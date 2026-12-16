@@ -1,7 +1,8 @@
 # Sterenn OS default applications (replaces Bluefin's list, which named Bazaar
 # and GNOME Showtime). Papers, Loupe and Gear Lever are first-boot flatpaks.
 # Windows programs and other distributions' packages open a dialog that
-# explains how to get the program (/usr/libexec/sterenn-tour --open).
+# explains how to get the program (/usr/libexec/sterenn-tour --open). Torrents
+# (a magnet link, a .torrent) open in Downloads.
 [Default Applications]
 application/pdf=org.gnome.Papers.desktop
 application/vnd.flatpak.ref=com.system76.CosmicStore.desktop
@@ -9,6 +10,7 @@ application/vnd.flatpak.repo=com.system76.CosmicStore.desktop
 application/vnd.appimage=it.mijorus.gearlever.desktop
 application/vnd.debian.binary-package=io.github.sterenn_os.OpenPackage.desktop
 application/vnd.microsoft.portable-executable=io.github.sterenn_os.OpenPackage.desktop
+application/x-bittorrent=io.github.sterenn_os.Downloads.desktop
 application/x-deb=io.github.sterenn_os.OpenPackage.desktop
 application/x-debian-package=io.github.sterenn_os.OpenPackage.desktop
 application/x-ms-dos-executable=io.github.sterenn_os.OpenPackage.desktop
@@ -38,3 +40,4 @@ video/x-m4v=com.system76.CosmicPlayer.desktop
 video/x-matroska=com.system76.CosmicPlayer.desktop
 video/x-msvideo=com.system76.CosmicPlayer.desktop
 video/x-ms-wmv=com.system76.CosmicPlayer.desktop
+x-scheme-handler/magnet=io.github.sterenn_os.Downloads.desktop

@@ -6,7 +6,8 @@ use crate::App;
 use crate::downloads_client::{self as client, Line, When};
 use crate::downloads_menu::reaches;
 use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
-use sterenn_apps::i18n::{fill, language, tr};
+use sterenn_apps::downloads_torrent_list::step as torrent_step;
+use sterenn_apps::i18n::{fill, language, tr, tr_n};
 use sterenn_apps::units;
 
 pub const TEXTS: &[&str] = &[
@@ -46,6 +47,18 @@ pub const TEXTS: &[&str] = &[
     "Saving videos from web pages is turned off for your account. A parent can turn it on in Parental controls.",
     "This site changed its pages and the video tool cannot read it yet. Try again in a few days.",
     "No video found on this page.",
+    "No source for 24 hours. Try again later.",
+    "This torrent cannot be read.",
+    "Torrents are turned off for your account. A parent can turn them on in Parental controls.",
+    // What a torrent's line is doing
+    "Looking for the list of files…",
+    "Looking for sources…",
+    "No source for now. It resumes by itself.",
+    "Checking what is already here…",
+    "Finishing: the files are checked…",
+    // How many computers send it pieces now
+    "{} source",
+    "{} sources",
     // When the video tool was last found up to date (after "Version of
     // 12/14/2026 · ")
     "checked today at {}",
@@ -113,6 +126,32 @@ fn video_stands(item: &Item) -> Option<String> {
     Some(words)
 }
 
+/// What a torrent's line is doing that a file's does not: its list of
+/// files, its sources, the check of what is already here
+fn torrent_stands(item: &Item) -> Option<String> {
+    item.torrent.as_ref()?;
+    if item.state != State::Running {
+        return None;
+    }
+    let words = match item.step.as_str() {
+        torrent_step::LIST => tr("Looking for the list of files…"),
+        torrent_step::SOURCES => tr("Looking for sources…"),
+        torrent_step::NOSOURCE => tr("No source for now. It resumes by itself."),
+        torrent_step::CHECK => tr("Checking what is already here…"),
+        torrent_step::FINISH => tr("Finishing: the files are checked…"),
+        _ => return None,
+    };
+    Some(words.to_owned())
+}
+
+/// "23 sources"
+pub(crate) fn sources(count: u32) -> String {
+    fill(
+        tr_n("{} source", "{} sources", u64::from(count)),
+        &count.to_string(),
+    )
+}
+
 /// Where a line under way stands, in words, and whether it needs the person
 pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
     let item = &line.item;
@@ -136,12 +175,19 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
         }
         parts.join(" · ")
     };
-    if let Some(words) = video_stands(item) {
+    if let Some(words) = video_stands(item).or_else(|| torrent_stands(item)) {
         return (words, false);
     }
     match item.state {
         State::Running => {
-            let left = item.left.map(time_left).unwrap_or_default();
+            let mut left = item.left.map(time_left).unwrap_or_default();
+            if let Some(torrent) = item.torrent.as_ref().filter(|torrent| torrent.sources > 0) {
+                left = [left, sources(torrent.sources)]
+                    .into_iter()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+            }
             let starting = item.got == 0 && item.speed == 0;
             (
                 figures(if starting { tr("Starting…") } else { &left }),
@@ -191,6 +237,9 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
                 true,
             )
         }
+        State::Failed if item.torrent.is_some() => {
+            (torrent_problem_words(item.problem).to_owned(), true)
+        }
         State::Failed => (
             problem_words(item.problem, item.video.is_some()).to_owned(),
             true,
@@ -232,6 +281,17 @@ pub fn problem_words(problem: Problem, video: bool) -> &'static str {
         Problem::NoSource => tr("No source for 24 hours. Try again later."),
         Problem::Torrent => tr("This torrent cannot be read."),
         Problem::None | Problem::Other => tr("The download stopped. Try again."),
+    }
+}
+
+/// Why a torrent failed, or was left aside: a file's words, a parent's
+/// rule in its own
+pub fn torrent_problem_words(problem: Problem) -> &'static str {
+    match problem {
+        Problem::Off => tr(
+            "Torrents are turned off for your account. A parent can turn them on in Parental controls.",
+        ),
+        _ => problem_words(problem, false),
     }
 }
 

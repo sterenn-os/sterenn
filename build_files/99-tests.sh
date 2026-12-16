@@ -582,9 +582,20 @@ fi
 test -s /usr/share/licenses/sterenn-capsule/CREDITS
 # Downloads: its launcher, its texts, its engine on the system's libcurl,
 # started by its socket and at sign-in when a download is still to come,
-# and the browsers' way to it
-grep -qx 'Exec=/usr/libexec/sterenn-downloads' \
+# and the browsers' way to it. A magnet link or a .torrent opens in it,
+# from Firefox too (without asking)
+grep -qx 'Exec=/usr/libexec/sterenn-downloads %u' \
     /usr/share/applications/io.github.sterenn_os.Downloads.desktop
+grep -qx 'MimeType=x-scheme-handler/magnet;application/x-bittorrent;' \
+    /usr/share/applications/io.github.sterenn_os.Downloads.desktop
+for type in x-scheme-handler/magnet application/x-bittorrent; do
+    grep -qx "${type}=io.github.sterenn_os.Downloads.desktop" /etc/xdg/mimeapps.list
+done
+jq -e '.policies.Handlers
+    | .schemes.magnet == {"action": "useSystemDefault", "ask": false}
+      and .mimeTypes."application/x-bittorrent" == {"action": "useSystemDefault", "ask": false}
+      and .extensions.torrent == {"action": "useSystemDefault", "ask": false}' \
+    "${FIREFOX_POLICIES}" >/dev/null
 for program in sterenn-downloads sterenn-downloads-engine; do
     if ldd "/usr/libexec/${program}" | grep 'not found'; then
         echo "${program}: missing libraries"; exit 1

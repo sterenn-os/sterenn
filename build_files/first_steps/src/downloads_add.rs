@@ -3,6 +3,7 @@
 // tool looks at the page (after one question, the first time, and once
 // the tool is on the computer), and the dialog shows what it found.
 
+use crate::downloads_add_torrent::{self as torrents, Torrents};
 use crate::downloads_client::{self as client, Looked, Page, Video};
 use crate::downloads_words::{best_name, length, problem_words, quality_name};
 use crate::{App, Dialog, Message};
@@ -91,6 +92,8 @@ pub struct Adding {
     /// The qualities offered (list::QUALITIES), and their names
     offered: Vec<usize>,
     labels: Vec<String>,
+    /// The torrents among the links (downloads_add_torrent.rs)
+    pub torrent: Torrents,
 }
 
 #[derive(Clone, Debug)]
@@ -130,6 +133,7 @@ impl Adding {
             quality: settings.quality,
             offered: Vec::new(),
             labels: Vec::new(),
+            torrent: Torrents::default(),
         }
     }
 
@@ -223,9 +227,13 @@ fn look_soon(typed: u64) -> Task<Message> {
     })
 }
 
-fn adding(app: &mut App, at: Option<u64>) -> Option<&mut Adding> {
+/// The dialog's links and what was found, also while a question is
+/// asked in front of it
+pub(crate) fn adding(app: &mut App, at: Option<u64>) -> Option<&mut Adding> {
     match &mut app.dialog {
-        Some(Dialog::Add(adding)) if at.is_none_or(|at| adding.typed == at) => Some(adding),
+        Some(
+            Dialog::Add(adding) | Dialog::Videos(Some(adding)) | Dialog::Torrents(Some(adding)),
+        ) if at.is_none_or(|at| adding.typed == at) => Some(adding),
         _ => None,
     }
 }
@@ -245,6 +253,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
                 adding.video_looking = false;
                 adding.fetching = false;
                 adding.fetch_failed = false;
+                adding.torrent.edited();
                 return look_soon(adding.typed);
             }
         }
@@ -252,13 +261,29 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             let Some(adding) = adding(app, Some(at)) else {
                 return Task::none();
             };
-            let found = client::links_in(&adding.links.text());
-            if found.is_empty() {
-                adding.looked = Some(Vec::new());
+            let (torrent_links, found): (Vec<String>, Vec<String>) =
+                client::links_in(&adding.links.text())
+                    .into_iter()
+                    .partition(|link| client::is_torrent(link));
+            adding.torrent.links = torrent_links;
+            let access = torrents::access(app);
+            let Some(adding) = self::adding(app, Some(at)) else {
+                return Task::none();
+            };
+            // Torrents, the first time: the question comes before any look
+            if torrents::ask_first(adding, access) {
+                if let Some(Dialog::Add(adding)) = app.dialog.take() {
+                    app.dialog = Some(Dialog::Torrents(Some(adding)));
+                }
                 return Task::none();
             }
+            let torrent_look = torrents::look(adding, access);
+            if found.is_empty() {
+                adding.looked = Some(Vec::new());
+                return torrent_look.unwrap_or_else(Task::none);
+            }
             adding.looking = true;
-            return Task::perform(
+            let look = Task::perform(
                 client::ask(json!({ "do": "look", "links": found })),
                 move |answer| {
                     cosmic::Action::App(Message::Looked(
@@ -267,6 +292,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
                     ))
                 },
             );
+            return Task::batch([look].into_iter().chain(torrent_look));
         }
         Message::Looked(at, result) => {
             let Some(adding) = adding(app, Some(at)) else {
@@ -283,7 +309,12 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
         }
         Message::Download => return download(app),
         Message::ShowDuplicate => {
-            let Some(Dialog::Duplicate { looked, videos }) = &app.dialog else {
+            let Some(Dialog::Duplicate {
+                looked,
+                videos,
+                torrents,
+            }) = &app.dialog
+            else {
                 return Task::none();
             };
             let shown = looked
@@ -304,15 +335,21 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
                 .filter(|video| video.duplicate.is_none())
                 .cloned()
                 .collect();
-            return add(app, files, videos);
+            let torrents = torrents.clone();
+            return add(app, files, videos, torrents);
         }
         Message::DownloadAgain => {
-            let Some(Dialog::Duplicate { looked, videos }) = &app.dialog else {
+            let Some(Dialog::Duplicate {
+                looked,
+                videos,
+                torrents,
+            }) = &app.dialog
+            else {
                 return Task::none();
             };
             let files = looked.iter().map(|look| look.link.clone()).collect();
-            let videos = videos.clone();
-            return add(app, files, videos);
+            let (videos, torrents) = (videos.clone(), torrents.clone());
+            return add(app, files, videos, torrents);
         }
         Message::Video(message) => return video(app, message),
         _ => {}
@@ -468,22 +505,29 @@ fn download(app: &mut App) -> Task<Message> {
             }
         })
         .collect();
+    let torrents = adding.torrent.requests();
     if files.iter().any(|look| look.duplicate.is_some())
         || videos.iter().any(|video| video.duplicate.is_some())
     {
         app.dialog = Some(Dialog::Duplicate {
             looked: files,
             videos,
+            torrents,
         });
         return Task::none();
     }
     let files = files.into_iter().map(|look| look.link).collect();
-    add(app, files, videos)
+    add(app, files, videos, torrents)
 }
 
-fn add(app: &mut App, files: Vec<String>, videos: Vec<VideoAdd>) -> Task<Message> {
+fn add(
+    app: &mut App,
+    files: Vec<String>,
+    videos: Vec<VideoAdd>,
+    torrents: Vec<Value>,
+) -> Task<Message> {
     app.dialog = None;
-    if files.is_empty() && videos.is_empty() {
+    if files.is_empty() && videos.is_empty() && torrents.is_empty() {
         return Task::none();
     }
     // Back to the list, where the new lines show
@@ -494,14 +538,15 @@ fn add(app: &mut App, files: Vec<String>, videos: Vec<VideoAdd>) -> Task<Message
         asks.push(App::ask(json!({ "do": "add", "links": files })));
     }
     asks.extend(videos.into_iter().map(|video| App::ask(video.request)));
+    asks.extend(torrents.into_iter().map(App::ask));
     Task::batch(asks)
 }
 
-fn caption<'a>(words: String) -> Element<'a, Message> {
+pub(crate) fn caption<'a>(words: String) -> Element<'a, Message> {
     style::dim_caption(words).wrapping(Wrapping::Word).into()
 }
 
-fn warning<'a>(words: String) -> Element<'a, Message> {
+pub(crate) fn warning<'a>(words: String) -> Element<'a, Message> {
     widget::text::caption(words)
         .wrapping(Wrapping::Word)
         .class(theme::Text::Custom(|theme| {
@@ -514,7 +559,7 @@ fn warning<'a>(words: String) -> Element<'a, Message> {
 }
 
 /// A line of the dialog with a small symbol before its words
-fn note<'a>(icon: &'static str, words: Element<'a, Message>) -> Element<'a, Message> {
+pub(crate) fn note<'a>(icon: &'static str, words: Element<'a, Message>) -> Element<'a, Message> {
     widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
@@ -638,15 +683,21 @@ fn what<'a>(adding: &Adding) -> Element<'a, Message> {
 fn summary(adding: &Adding, free: u64) -> (String, u64) {
     let files = adding.files();
     let found = adding.found();
-    let files_size: u64 = files.iter().filter_map(|look| look.size).sum();
+    // A torrent's files count with the others; a magnet link's size may
+    // come only once it downloads
+    let (torrent_files, torrent_size, size_later) = adding.torrent.coming();
+    let files_count = files.len() + torrent_files;
+    let files_size: u64 = files.iter().filter_map(|look| look.size).sum::<u64>() + torrent_size;
     let mut parts = Vec::new();
     let mut size = files_size;
     if found.is_empty() {
-        parts.push(
-            tr("Files: {} · {} in all")
-                .replacen("{}", &files.len().to_string(), 1)
-                .replacen("{}", &units::size(files_size), 1),
-        );
+        if !size_later {
+            parts.push(
+                tr("Files: {} · {} in all")
+                    .replacen("{}", &files_count.to_string(), 1)
+                    .replacen("{}", &units::size(files_size), 1),
+            );
+        }
     } else {
         let shown = if adding.sound { 4 } else { adding.quality };
         let lists: Vec<&Video> = found
@@ -668,8 +719,8 @@ fn summary(adding: &Adding, free: u64) -> (String, u64) {
             .collect();
         size += sizes.iter().flatten().sum::<u64>();
         // A total that leaves out a video says less than nothing
-        let unknown = sizes.contains(&None);
-        match (files.is_empty(), found.as_slice(), lists.first()) {
+        let unknown = sizes.contains(&None) || size_later;
+        match (files_count == 0, found.as_slice(), lists.first()) {
             // A list: how many videos, how long in all
             (true, [_], Some(video)) => {
                 parts.push(fill(
@@ -683,8 +734,8 @@ fn summary(adding: &Adding, free: u64) -> (String, u64) {
             (true, [_], None) => {}
             _ => {
                 parts.push(fill(tr("Videos: {}"), &count.to_string()));
-                if !files.is_empty() {
-                    parts.push(fill(tr("Files: {}"), &files.len().to_string()));
+                if files_count > 0 {
+                    parts.push(fill(tr("Files: {}"), &files_count.to_string()));
                 }
                 if size > 0 && lists.is_empty() && !unknown {
                     parts.push(fill(tr("about {} in all"), &units::size(size)));
@@ -750,7 +801,7 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
             .on_action(Message::Edit)
             .height(height),
     );
-    let busy = adding.looking || adding.video_looking || adding.fetching;
+    let busy = adding.looking || adding.video_looking || adding.fetching || adding.torrent.looking;
     if adding.looking {
         control = control.push(caption(tr("Looking at the links…").to_owned()));
     } else if adding.fetching {
@@ -779,6 +830,8 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
             );
     } else if adding.video_looking {
         control = control.push(caption(tr("Looking for a video on this page…").to_owned()));
+    } else if adding.torrent.looking {
+        control = control.push(caption(tr("Looking for the list of files…").to_owned()));
     }
     if !busy && adding.looked.is_some() {
         for video in found.iter().take(SHOWN_VIDEOS) {
@@ -811,7 +864,9 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
         if !found.is_empty() {
             control = control.push(what(adding));
         }
-        if !files.is_empty() || !found.is_empty() {
+        control = torrents::push(control, app, adding);
+        let torrents_come = !adding.torrent.ready().is_empty() && !adding.torrent.holds_back();
+        if !files.is_empty() || !found.is_empty() || torrents_come {
             let free = app.snapshot.as_ref().map_or(0, |snapshot| snapshot.free);
             let (words, size) = summary(adding, free);
             control = control.push(note("", caption(words)));
@@ -843,12 +898,14 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
                 caption(problem_words(Problem::Off, true).to_owned()),
             ));
         }
+        control = torrents::notes(control, adding);
         if pages && adding.fetch_failed {
             control = control.push(warning(
                 tr("The video tool could not be fetched. Try again later.").to_owned(),
             ));
         }
-        let aside = aside(app, adding);
+        let mut aside = aside(app, adding);
+        aside.extend(torrents::aside(adding));
         for words in aside.iter().take(SHOWN_ASIDE) {
             control = control.push(warning(words.clone()));
         }
@@ -859,7 +916,10 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
             )));
         }
     }
-    let ready = !busy && (!files.is_empty() || !found.is_empty());
+    let torrents = !adding.torrent.ready().is_empty();
+    let ready = !busy
+        && (!files.is_empty() || !found.is_empty() || torrents)
+        && !adding.torrent.holds_back();
     widget::dialog()
         .title(tr("Add links"))
         .body(tr(

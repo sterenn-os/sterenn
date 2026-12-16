@@ -667,3 +667,110 @@ msgstr ""
 
 msgid "No room left"
 msgstr ""
+
+msgid "Download torrents?"
+msgstr ""
+
+msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
+msgstr ""
+
+msgid "Your computer sends them no piece. They still see your Internet address while the torrent downloads."
+msgstr ""
+
+msgid "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address."
+msgstr ""
+
+msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
+msgstr ""
+
+msgid "Everything: {} file"
+msgid_plural "Everything: {} files"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Choose the files"
+msgstr ""
+
+msgid "Tick the files to download."
+msgstr ""
+
+msgid "Too many files to choose one by one: everything comes."
+msgstr ""
+
+msgid "The list of files comes once the download starts."
+msgstr ""
+
+msgid "While it downloads, your computer also sends pieces to the others."
+msgstr ""
+
+msgid "Torrents are left aside."
+msgstr ""
+
+msgid "And {} more torrent."
+msgid_plural "And {} more torrents."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Files of this torrent"
+msgstr ""
+
+msgid "Torrent"
+msgstr ""
+
+msgid "{} file"
+msgid_plural "{} files"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Sources"
+msgstr ""
+
+msgid "Sent to others"
+msgstr ""
+
+msgid "Videos and torrents"
+msgstr ""
+
+msgid "Also send torrent pieces"
+msgstr ""
+
+msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards."
+msgstr ""
+
+msgid "Off (recommended): it sends nothing."
+msgstr ""
+
+msgid "Sending to others: {}"
+msgstr ""
+
+msgid "No source for 24 hours. Try again later."
+msgstr ""
+
+msgid "This torrent cannot be read."
+msgstr ""
+
+msgid "Torrents are turned off for your account. A parent can turn them on in Parental controls."
+msgstr ""
+
+msgid "Looking for the list of files…"
+msgstr ""
+
+msgid "Looking for sources…"
+msgstr ""
+
+msgid "No source for now. It resumes by itself."
+msgstr ""
+
+msgid "Checking what is already here…"
+msgstr ""
+
+msgid "Finishing: the files are checked…"
+msgstr ""
+
+msgid "{} source"
+msgid_plural "{} sources"
+msgstr[0] ""
+msgstr[1] ""

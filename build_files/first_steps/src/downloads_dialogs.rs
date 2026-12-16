@@ -1,8 +1,8 @@
-// The window's dialogs: "Add links" (downloads_add.rs), a file already
-// here, "Stop and delete", "Clear the list".
+// The window's dialogs: "Add links" (downloads_add.rs) and its questions
+// about videos and torrents, a file already here, "Stop and delete", "Clear the list".
 
-use crate::downloads_add;
 use crate::{App, Dialog, Message};
+use crate::{downloads_add, downloads_add_torrent};
 use cosmic::Element;
 use cosmic::widget;
 use sterenn_apps::i18n::{fill, tr};
@@ -25,7 +25,8 @@ pub fn dialog(app: &App) -> Option<Element<'_, Message>> {
     match app.dialog.as_ref()? {
         Dialog::Add(adding) => Some(downloads_add::dialog(app, adding)),
         Dialog::Videos(_) => Some(downloads_add::question()),
-        Dialog::Duplicate { looked, videos } => {
+        Dialog::Torrents(_) => Some(downloads_add_torrent::question(app)),
+        Dialog::Duplicate { looked, videos, .. } => {
             let name = looked
                 .iter()
                 .find(|look| look.duplicate.is_some())

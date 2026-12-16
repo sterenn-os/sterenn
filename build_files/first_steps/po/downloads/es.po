@@ -668,3 +668,110 @@ msgstr "Sin conexión"
 
 msgid "No room left"
 msgstr "Sin espacio"
+
+msgid "Download torrents?"
+msgstr "¿Descargar torrents?"
+
+msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
+msgstr "Un torrent llega en trozos desde los ordenadores de otras personas, y cada trozo se comprueba."
+
+msgid "Your computer sends them no piece. They still see your Internet address while the torrent downloads."
+msgstr "Tu ordenador no les envía ningún trozo. Aun así, ven tu dirección de Internet mientras se descarga el torrent."
+
+msgid "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address."
+msgstr "Mientras se descarga el torrent, tu ordenador también les envía trozos. Ven tu dirección de Internet."
+
+msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
+msgstr "Descarga solo lo que puedas obtener de esta forma. Descargar una película, música o un juego protegidos es ilegal en la mayoría de los países."
+
+msgid "Everything: {} file"
+msgid_plural "Everything: {} files"
+msgstr[0] "Todo: {} archivo"
+msgstr[1] "Todo: {} archivos"
+
+msgid "Choose the files"
+msgstr "Elegir los archivos"
+
+msgid "Tick the files to download."
+msgstr "Marca los archivos que quieres descargar."
+
+msgid "Too many files to choose one by one: everything comes."
+msgstr "Demasiados archivos para elegirlos uno a uno: llega todo."
+
+msgid "The list of files comes once the download starts."
+msgstr "La lista de archivos llega cuando empieza la descarga."
+
+msgid "While it downloads, your computer also sends pieces to the others."
+msgstr "Mientras se descarga, tu ordenador también envía trozos a los demás."
+
+msgid "Torrents are left aside."
+msgstr "Los torrents se dejan de lado."
+
+msgid "And {} more torrent."
+msgid_plural "And {} more torrents."
+msgstr[0] "Y {} torrent más."
+msgstr[1] "Y {} torrents más."
+
+msgid "Files of this torrent"
+msgstr "Archivos de este torrent"
+
+msgid "Torrent"
+msgstr "Torrent"
+
+msgid "{} file"
+msgid_plural "{} files"
+msgstr[0] "{} archivo"
+msgstr[1] "{} archivos"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Sources"
+msgstr "Fuentes"
+
+msgid "Sent to others"
+msgstr "Enviado a otros"
+
+msgid "Videos and torrents"
+msgstr "Vídeos y torrents"
+
+msgid "Also send torrent pieces"
+msgstr "Enviar también trozos de torrent"
+
+msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards."
+msgstr "Activado: mientras se descarga un torrent, tu ordenador también envía trozos a otras personas en Internet, nunca después."
+
+msgid "Off (recommended): it sends nothing."
+msgstr "Desactivado (recomendado): no envía nada."
+
+msgid "Sending to others: {}"
+msgstr "Enviando a otros: {}"
+
+msgid "No source for 24 hours. Try again later."
+msgstr "Ninguna fuente desde hace 24 horas. Vuelve a intentarlo más tarde."
+
+msgid "This torrent cannot be read."
+msgstr "Este torrent no se puede leer."
+
+msgid "Torrents are turned off for your account. A parent can turn them on in Parental controls."
+msgstr "Los torrents están desactivados en tu cuenta. Tu padre o tu madre puede activarlos en Control parental."
+
+msgid "Looking for the list of files…"
+msgstr "Buscando la lista de archivos…"
+
+msgid "Looking for sources…"
+msgstr "Buscando fuentes…"
+
+msgid "No source for now. It resumes by itself."
+msgstr "Ninguna fuente por ahora. Se reanuda solo."
+
+msgid "Checking what is already here…"
+msgstr "Comprobando lo que ya está aquí…"
+
+msgid "Finishing: the files are checked…"
+msgstr "Terminando: se comprueban los archivos…"
+
+msgid "{} source"
+msgid_plural "{} sources"
+msgstr[0] "{} fuente"
+msgstr[1] "{} fuentes"

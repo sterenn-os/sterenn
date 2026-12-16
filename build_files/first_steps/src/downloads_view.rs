@@ -15,7 +15,7 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use sterenn_apps::downloads_list::{self as list, Kind, Problem, State};
-use sterenn_apps::i18n::{fill, tr};
+use sterenn_apps::i18n::{fill, tr, tr_n};
 use sterenn_apps::{style, units};
 
 pub const TEXTS: &[&str] = &[
@@ -44,6 +44,11 @@ pub const TEXTS: &[&str] = &[
     "Their name or their site contains “{}”.",
     "Starting…",
     "No longer where it arrived",
+    // A torrent of several files, arrived ("4 files · 738 MB · 13:25")
+    "{} file",
+    "{} files",
+    // Where a torrent comes from, as a file shows its site
+    "Torrent",
     "Pause",
     "Resume",
     "More actions",
@@ -115,6 +120,14 @@ pub const TEXTS: &[&str] = &[
     "Get it now",
     "Length",
     "Quality",
+    // A torrent's details and settings
+    "Files",
+    "Sources",
+    "Sent to others",
+    "Videos and torrents",
+    "Also send torrent pieces",
+    "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards.",
+    "Off (recommended): it sends nothing.",
 ];
 
 /// The width of a page's content, as in Control Center
@@ -537,12 +550,25 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
                 tr("No longer where it arrived")
             )
         } else {
-            format!(
-                "{} · {} · {}",
+            // A torrent of several files: how many came ("4 files · 738 MB")
+            let mut about: Vec<String> = item
+                .torrent
+                .as_ref()
+                .filter(|torrent| torrent.folder)
+                .map(|torrent| {
+                    fill(
+                        tr_n("{} file", "{} files", u64::from(torrent.chosen)),
+                        &torrent.chosen.to_string(),
+                    )
+                })
+                .into_iter()
+                .collect();
+            about.extend([
                 units::size(item.size.unwrap_or(0)),
                 moment(app, item.ended, true),
-                item.site()
-            )
+                client::source(item),
+            ]);
+            about.join(" · ")
         };
         let lines = widget::column::with_capacity(2)
             .spacing(2)
@@ -678,7 +704,7 @@ const ONE_LINE: Ellipsize = Ellipsize::Middle(EllipsizeHeightLimit::Lines(1));
 /// A line's name (a link without one shows its site)
 pub(crate) fn item_name(line: &Line) -> String {
     if line.item.name.is_empty() {
-        line.item.site().to_owned()
+        client::source(&line.item)
     } else {
         line.item.name.clone()
     }

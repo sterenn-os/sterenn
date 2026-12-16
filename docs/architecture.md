@@ -415,6 +415,30 @@ no site. A child saves videos only once a parent turned on "Save videos
 from web pages", and the parental service closes the tool's folder with an
 ACL to the other children (`parental_video_tool.rs`).
 
+Torrents come through Add links too: a magnet link, a .torrent's address
+or a .torrent of this computer, which a click in Firefox (a policy) or in
+Files hands to the window (`x-scheme-handler/magnet` and
+`application/x-bittorrent` in `/etc/xdg/mimeapps.list`). Fedora's
+transmission-daemon fetches them, never shown: no window, no launcher, no
+name in the app. Each account has its own, `sterenn-torrent@<uid>.service`,
+a system unit that runs as the account in walls of its own: no home folder,
+one writable folder (`/var/lib/sterenn-torrent/<uid>`), the Internet only
+(not this computer nor the home network), no port opened on the router,
+its control socket in `/run/sterenn-torrent/<uid>` for that account alone.
+An engine cannot start it itself: it asks a small root gate
+(`/run/sterenn-torrent-gate.sock`, `downloads_torrent_gate.rs`), which
+learns from the kernel who asks and checks the parental rule; the unit
+checks the rule again before it starts, and it stops with the session.
+The engine drives it (`downloads_torrent*.rs`): it looks at a torrent
+first (its files, its size), adds only the files chosen, holds the
+service's settings every few seconds, stops what it did not ask for, and
+moves the checked files into Downloads. Nothing is sent to others by
+default: the session's upload limit is zero, and a line that sends anyway
+stops. "Also send torrent pieces" (Settings, never on a child's account)
+sends at 100 kB/s (25 with Leave room) while a torrent downloads, never
+after. A child downloads torrents only once a parent allowed them, never
+with Only allowed sites.
+
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Settings |
@@ -424,6 +448,8 @@ ACL to the other children (`parental_video_tool.rs`).
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |
 | `sterenn-downloads-engine --video-tool` | `sterenn-video-tool` (`sterenn-video-tool@.service`) | Fetches and updates the video tool (above), one request a connection |
+| `sterenn-downloads-engine --torrent-gate` | root (`sterenn-torrent-gate@.service`) | Starts or stops the asking account's torrent service (above), one request a connection |
+| `sterenn-downloads-engine --torrent-allowed <uid>` | root (`sterenn-torrent@.service`, before it starts) | Says whether that account may download torrents: the parental rule |
 
 ### The family backup (`backup.rs`)
 
@@ -529,6 +555,7 @@ refuse everything else.
 | `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
 | `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
 | `sterenn-video-tool.socket`, `sterenn-video-tool@.service` | When an engine asks for the video tool | Fetches or updates the video tool of Downloads (above) |
+| `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`; `sterenn-torrent@.service` | When an engine has a torrent to fetch; until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
 | `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |

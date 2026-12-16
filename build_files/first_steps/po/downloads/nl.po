@@ -668,3 +668,110 @@ msgstr "Geen verbinding"
 
 msgid "No room left"
 msgstr "Geen ruimte meer"
+
+msgid "Download torrents?"
+msgstr "Torrents downloaden?"
+
+msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
+msgstr "Een torrent komt in stukjes van de computers van andere mensen, en elk stukje wordt gecontroleerd."
+
+msgid "Your computer sends them no piece. They still see your Internet address while the torrent downloads."
+msgstr "Je computer stuurt hun geen enkel stukje. Ze zien wel je internetadres zolang de torrent wordt gedownload."
+
+msgid "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address."
+msgstr "Zolang de torrent wordt gedownload, stuurt je computer hun ook stukjes ervan. Ze zien je internetadres."
+
+msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
+msgstr "Download alleen wat je op deze manier mag krijgen. Een beschermde film, muziek of game downloaden is in de meeste landen illegaal."
+
+msgid "Everything: {} file"
+msgid_plural "Everything: {} files"
+msgstr[0] "Alles: {} bestand"
+msgstr[1] "Alles: {} bestanden"
+
+msgid "Choose the files"
+msgstr "Bestanden kiezen"
+
+msgid "Tick the files to download."
+msgstr "Vink de bestanden aan die je wilt downloaden."
+
+msgid "Too many files to choose one by one: everything comes."
+msgstr "Te veel bestanden om één voor één te kiezen: alles komt."
+
+msgid "The list of files comes once the download starts."
+msgstr "De lijst met bestanden komt zodra de download begint."
+
+msgid "While it downloads, your computer also sends pieces to the others."
+msgstr "Tijdens het downloaden stuurt je computer ook stukjes naar de anderen."
+
+msgid "Torrents are left aside."
+msgstr "De torrents worden opzijgezet."
+
+msgid "And {} more torrent."
+msgid_plural "And {} more torrents."
+msgstr[0] "En nog {} torrent."
+msgstr[1] "En nog {} torrents."
+
+msgid "Files of this torrent"
+msgstr "Bestanden van deze torrent"
+
+msgid "Torrent"
+msgstr "Torrent"
+
+msgid "{} file"
+msgid_plural "{} files"
+msgstr[0] "{} bestand"
+msgstr[1] "{} bestanden"
+
+msgid "Files"
+msgstr "Bestanden"
+
+msgid "Sources"
+msgstr "Bronnen"
+
+msgid "Sent to others"
+msgstr "Naar anderen gestuurd"
+
+msgid "Videos and torrents"
+msgstr "Video’s en torrents"
+
+msgid "Also send torrent pieces"
+msgstr "Ook stukjes van torrents sturen"
+
+msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards."
+msgstr "Aan: zolang een torrent wordt gedownload, stuurt je computer ook stukjes ervan naar andere mensen op internet, nooit daarna."
+
+msgid "Off (recommended): it sends nothing."
+msgstr "Uit (aanbevolen): hij stuurt niets."
+
+msgid "Sending to others: {}"
+msgstr "Naar anderen: {}"
+
+msgid "No source for 24 hours. Try again later."
+msgstr "Al 24 uur geen bron. Probeer het later opnieuw."
+
+msgid "This torrent cannot be read."
+msgstr "Deze torrent kan niet worden gelezen."
+
+msgid "Torrents are turned off for your account. A parent can turn them on in Parental controls."
+msgstr "Torrents staan uit voor je account. Een ouder kan ze aanzetten in Ouderlijk toezicht."
+
+msgid "Looking for the list of files…"
+msgstr "Zoeken naar de lijst met bestanden…"
+
+msgid "Looking for sources…"
+msgstr "Zoeken naar bronnen…"
+
+msgid "No source for now. It resumes by itself."
+msgstr "Nu geen bron. Het gaat vanzelf verder."
+
+msgid "Checking what is already here…"
+msgstr "Controleren wat er al is…"
+
+msgid "Finishing: the files are checked…"
+msgstr "Afronden: de bestanden worden gecontroleerd…"
+
+msgid "{} source"
+msgid_plural "{} sources"
+msgstr[0] "{} bron"
+msgstr[1] "{} bronnen"

@@ -461,8 +461,8 @@ fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     json!({ "ok": true, "videos": videos })
 }
 
-/// Torrents, for Add links: magnet links, .torrent addresses or a .torrent
-/// file of this computer, side by side; only once the person said yes to
+/// Torrents, for Add links: magnet links, .torrent addresses or .torrent
+/// files of this computer, side by side; only once the person said yes to
 /// torrents, and never where a parent did not allow them
 fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     if downloads_torrent::permission() == downloads_video::Permission::Off {
@@ -471,18 +471,20 @@ fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     if !shared.lock().settings.torrents {
         return json!({ "ok": false, "ask": true });
     }
-    let file = request
-        .get("file")
-        .and_then(Value::as_str)
+    let files = request
+        .get("files")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
         .filter(|file| file.starts_with('/') && file.len() <= 4096)
-        .map(std::path::PathBuf::from);
-    let mut looks: Vec<(String, Option<std::path::PathBuf>)> = links(request)
+        .take(MOST_LINKS)
+        .map(|file| (String::new(), Some(std::path::PathBuf::from(file))));
+    let looks: Vec<(String, Option<std::path::PathBuf>)> = links(request)
         .into_iter()
         .map(|link| (link, None))
+        .chain(files)
         .collect();
-    if let Some(file) = file {
-        looks.push((String::new(), Some(file)));
-    }
     let torrents: Vec<Value> = std::thread::scope(|scope| {
         let looking: Vec<_> = looks
             .iter()

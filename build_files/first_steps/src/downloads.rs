@@ -14,6 +14,7 @@ use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::widget::{self, text_editor, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use downloads_add::{Adding, VideoAdd, VideoMessage};
+use downloads_add_torrent::{TorrentFile, TorrentMessage};
 use downloads_client::{Line, Looked, Page, Snapshot, Sort, Watched};
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -23,6 +24,7 @@ use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, process, units};
 
 mod downloads_add;
+mod downloads_add_torrent;
 mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
@@ -64,9 +66,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(1000.0, 760.0))
         .size_limits(Limits::NONE.min_width(640.0).min_height(480.0));
-    // Started again (the browser's button, a notification's Open): the
-    // window already open comes to the front instead of a second one
-    cosmic::app::run_single_instance::<App>(settings, Flags)?;
+    // Started again (the browser's button, a notification's Open, a
+    // torrent clicked in the browser): the window already open comes to
+    // the front instead of a second one, with the torrent in Add links
+    cosmic::app::run_single_instance::<App>(settings, Flags::from_args())?;
     Ok(())
 }
 
@@ -79,6 +82,7 @@ fn checked() -> bool {
         downloads_words::TEXTS,
         downloads_dialogs::TEXTS,
         downloads_add::TEXTS,
+        downloads_add_torrent::TEXTS,
         list::ENGINE_TEXTS,
         failure::TEXTS,
         units::TEXTS,
@@ -115,10 +119,14 @@ pub enum Dialog {
     /// Saving the videos of web pages, asked once: from Add links (back to
     /// it after the answer) or from Settings
     Videos(Option<Box<Adding>>),
-    /// Some of the files or videos are already here
+    /// Torrents, asked once, from Add links (back to it after the answer)
+    Torrents(Option<Box<Adding>>),
+    /// Some of the files or videos are already here (the torrents come
+    /// with the others)
     Duplicate {
         looked: Vec<Looked>,
         videos: Vec<VideoAdd>,
+        torrents: Vec<Value>,
     },
     /// "Stop and delete" a download under way
     Stop(u64),
@@ -151,6 +159,8 @@ pub enum Message {
     Download,
     /// What the video tool found, the question, the choices
     Video(VideoMessage),
+    /// Torrents: what the engine found, the question, the files chosen
+    Torrent(TorrentMessage),
     /// The video tool, from Settings: "get" or "now"
     Tool(&'static str),
     ShowDuplicate,
@@ -161,6 +171,8 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
+    /// "Also send torrent pieces"
+    Send(bool),
     CloseDialog,
     /// The engine's answer to a request
     Answered(Result<Value, String>),
@@ -194,6 +206,8 @@ pub struct App {
     pub(crate) speed: downloads_band::Speed,
     /// The window's width, for the rows of a narrow window
     pub(crate) width: f32,
+    /// The files of the torrent whose details are open (its line's number)
+    pub(crate) torrent_files: Option<(u64, Vec<TorrentFile>)>,
 }
 
 fn search_id() -> widget::Id {
@@ -251,6 +265,10 @@ impl App {
             Act::Pause => return App::ask(downloads_client::command("pause", id)),
             Act::Resume => return App::ask(downloads_client::command("resume", id)),
             Act::First => return App::ask(downloads_client::command("first", id)),
+            // A torrent that arrived then went: Add links, to look at it again
+            Act::Again if line.item.torrent.is_some() && line.item.state == State::Done => {
+                return downloads_add::open(self, &line.item.link);
+            }
             Act::Again => return App::ask(downloads_client::command("again", id)),
             Act::Stop => {
                 if line.item.state == State::Running || line.item.got > 0 {
@@ -284,6 +302,23 @@ impl App {
             Act::FreeSpace => process::spawn(TOOLS, &["--tool", "space"]),
         }
         Task::none()
+    }
+
+    /// Torrents from the browser or Files: in Add links, after the links
+    /// already typed there
+    fn open_torrents(&mut self, links: &[String]) -> Task<Message> {
+        if links.is_empty() {
+            return Task::none();
+        }
+        let mut text = match &self.dialog {
+            Some(Dialog::Add(adding)) => adding.links.text(),
+            _ => String::new(),
+        };
+        for link in links {
+            text.push('\n');
+            text.push_str(link);
+        }
+        downloads_add::open(self, &text)
     }
 
     /// Escape and Cancel; Escape on the question about videos goes back
@@ -386,13 +421,45 @@ fn menu() -> widget::nav_bar::Model {
     model
 }
 
-/// The app takes no arguments: another start only shows the window
+/// A magnet link or a .torrent the app was started with (from the
+/// browser, or a file opened in Files); nothing else is taken
 #[derive(Clone, Debug, Default)]
-pub struct Flags;
+pub struct Flags {
+    open: Option<String>,
+    links: Vec<String>,
+}
+
+impl Flags {
+    fn from_args() -> Flags {
+        let links: Vec<String> = std::env::args()
+            .skip(1)
+            .map(|arg| downloads_client::torrent_link(&arg))
+            .filter(|link| downloads_client::is_torrent(link))
+            .take(MOST_OPENED)
+            .collect();
+        Flags {
+            open: (!links.is_empty()).then(|| OPEN.to_owned()),
+            links,
+        }
+    }
+}
+
+/// The action that brings links to the window already open, and how
+/// many it takes (as many as the engine looks at)
+const OPEN: &str = "open";
+const MOST_OPENED: usize = 50;
 
 impl cosmic::app::CosmicFlags for Flags {
     type SubCommand = String;
     type Args = Vec<String>;
+
+    fn action(&self) -> Option<&String> {
+        self.open.as_ref()
+    }
+
+    fn args(&self) -> Vec<&str> {
+        self.links.iter().map(String::as_str).collect()
+    }
 }
 
 impl Application for App {
@@ -409,7 +476,7 @@ impl Application for App {
         &mut self.core
     }
 
-    fn init(core: Core, _: Flags) -> (Self, Task<Message>) {
+    fn init(core: Core, flags: Flags) -> (Self, Task<Message>) {
         let mut app = App {
             core,
             nav: menu(),
@@ -427,19 +494,27 @@ impl Application for App {
             offset: downloads_client::utc_offset(),
             speed: downloads_band::Speed::default(),
             width: 1000.0,
+            torrent_files: None,
         };
         app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Downloads").to_owned(), id),
             None => Task::none(),
         };
-        (app, title)
+        if flags.links.is_empty() {
+            return (app, title);
+        }
+        let open = downloads_add::open(&mut app, &flags.links.join("\n"));
+        (app, Task::batch([title, open]))
     }
 
     /// Escape: closes the line's menu, a dialog, the details
     fn on_escape(&mut self) -> Task<Message> {
         if self.menu.is_some() {
             self.menu = None;
+        } else if self.cards.is_empty() && matches!(self.dialog, Some(Dialog::Torrents(Some(_)))) {
+            // As "Not now": back to Add links, the torrents aside
+            return downloads_add_torrent::update(self, TorrentMessage::Answer(false));
         } else if !self.cards.is_empty() || self.dialog.is_some() {
             self.cards.clear();
             self.close_dialog();
@@ -462,14 +537,28 @@ impl Application for App {
     }
 
     /// Another start of the app: the window asks COSMIC for a token of its
-    /// own and comes to the front with it (an app outside a sandbox may)
-    fn dbus_activation(&mut self, _: cosmic::dbus_activation::Message) -> Task<Message> {
+    /// own and comes to the front with it (an app outside a sandbox may),
+    /// with the torrents it was started with in Add links
+    fn dbus_activation(&mut self, message: cosmic::dbus_activation::Message) -> Task<Message> {
+        use cosmic::dbus_activation::Details;
         use cosmic::iced::runtime::platform_specific::{self as platform, wayland};
         use cosmic::iced::runtime::{Action, task};
-        let Some(id) = self.core.main_window_id() else {
-            return Task::none();
+        let links: Vec<String> = match message.msg {
+            Details::ActivateAction { action, args } if action == OPEN => args,
+            Details::Open { url } => url.into_iter().map(String::from).collect(),
+            _ => Vec::new(),
         };
-        task::oneshot(move |channel| {
+        let links: Vec<String> = links
+            .iter()
+            .map(|link| downloads_client::torrent_link(link))
+            .filter(|link| downloads_client::is_torrent(link))
+            .take(MOST_OPENED)
+            .collect();
+        let open = self.open_torrents(&links);
+        let Some(id) = self.core.main_window_id() else {
+            return open;
+        };
+        let front = task::oneshot(move |channel| {
             Action::PlatformSpecific(platform::Action::Wayland(wayland::Action::Activation(
                 wayland::activation::Action::RequestToken {
                     app_id: Some(Self::APP_ID.to_owned()),
@@ -481,7 +570,8 @@ impl Application for App {
         .then(|token: Option<String>| match token {
             Some(token) => Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Activate(token))),
             None => Task::none(),
-        })
+        });
+        Task::batch([open, front])
     }
 
     fn on_window_resize(&mut self, id: window::Id, width: f32, _height: f32) {
@@ -561,6 +651,9 @@ impl Application for App {
                 self.details = id;
                 self.technical = false;
                 self.set_show_context(id.is_some());
+                if let Some(id) = id {
+                    return downloads_add_torrent::details_opened(self, id);
+                }
             }
             Message::Technical(on) => self.technical = on,
             Message::PauseAll(pause) => {
@@ -599,6 +692,7 @@ impl Application for App {
             | Message::Video(_)
             | Message::ShowDuplicate
             | Message::DownloadAgain => return downloads_add::update(self, message),
+            Message::Torrent(message) => return downloads_add_torrent::update(self, message),
             Message::Tool(why) => {
                 let allowed = self
                     .snapshot
@@ -630,6 +724,7 @@ impl Application for App {
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
+            Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
             Message::CloseDialog => {
                 self.close_dialog();
                 if !self.cards.is_empty() {
