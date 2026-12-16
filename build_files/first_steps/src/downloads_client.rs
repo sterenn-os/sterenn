@@ -22,6 +22,32 @@ pub struct Snapshot {
     /// A parent allowed the app (false: nothing starts)
     pub allowed: bool,
     pub browsers: Vec<Seen>,
+    /// The video tool, as its service left it
+    pub tool: Tool,
+    /// A parent did not allow the videos of web pages on this account
+    pub videos_off: bool,
+}
+
+/// The video tool (yt-dlp), shared by the accounts of the computer
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Tool {
+    /// On this computer, ready to use
+    pub ready: bool,
+    /// On this computer, even while a newer one is fetched
+    pub here: bool,
+    /// Being fetched (got and total say how far)
+    pub fetching: bool,
+    /// yt-dlp's version ("2026.12.14.235905")
+    pub version: String,
+    /// When it was last found up to date (seconds since 1970, 0: never)
+    pub checked: u64,
+    /// Bytes received and expected while it is fetched
+    pub got: u64,
+    pub total: u64,
+    /// The last try failed
+    pub failed: bool,
+    /// A window of this account asked for it and waits
+    pub busy: bool,
 }
 
 /// A browser the engine heard from
@@ -78,6 +104,15 @@ impl Snapshot {
                         } else {
                             (false, None)
                         };
+                        // A video's picture, made by the video tool, until
+                        // the system has a thumbnail of the file
+                        let thumbnail = thumbnail.or_else(|| {
+                            item.video
+                                .as_ref()
+                                .filter(|video| video.picture && !gone)
+                                .map(|_| list::picture_path(item.id))
+                                .filter(|path| path.is_file())
+                        });
                         Line {
                             item,
                             gone,
@@ -88,6 +123,9 @@ impl Snapshot {
             })
             .unwrap_or_default();
         let number = |key: &str| value.get(key).and_then(Value::as_u64).unwrap_or(0);
+        let tool = value.get("tool").unwrap_or(&Value::Null);
+        let tool_number = |key: &str| tool.get(key).and_then(Value::as_u64).unwrap_or(0);
+        let tool_text = |key: &str| tool.get(key).and_then(Value::as_str).unwrap_or("");
         Snapshot {
             lines,
             settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
@@ -115,6 +153,18 @@ impl Snapshot {
                         .collect()
                 })
                 .unwrap_or_default(),
+            tool: Tool {
+                ready: tool_text("state") == "ready",
+                here: tool.get("here").and_then(Value::as_bool) == Some(true),
+                fetching: tool_text("state") == "fetching",
+                version: tool_text("version").to_owned(),
+                checked: tool_number("checked"),
+                got: tool_number("got"),
+                total: tool_number("total"),
+                failed: !tool_text("failed").is_empty(),
+                busy: tool.get("busy").and_then(Value::as_bool) == Some(true),
+            },
+            videos_off: value.get("videos").and_then(Value::as_str) == Some("off"),
         }
     }
 }
@@ -192,11 +242,17 @@ pub fn watch() -> impl Stream<Item = Watched> {
 
 /// One request to the engine, and its answer
 pub async fn ask(request: Value) -> Result<Value, String> {
+    // Looking at links waits for the sites: up to a minute
+    ask_waiting(request, Duration::from_secs(60)).await
+}
+
+/// A request whose answer takes longer: looking for videos (a minute or
+/// two), fetching the video tool (minutes on a slow connection)
+pub async fn ask_waiting(request: Value, most: Duration) -> Result<Value, String> {
     tokio::task::spawn_blocking(move || {
         let stream = UnixStream::connect(list::socket_path()).map_err(|error| error.to_string())?;
-        // Looking at links waits for the sites: up to a minute
         stream
-            .set_read_timeout(Some(Duration::from_secs(60)))
+            .set_read_timeout(Some(most))
             .map_err(|error| error.to_string())?;
         let mut writing = &stream;
         writeln!(writing, "{request}").map_err(|error| error.to_string())?;
@@ -259,6 +315,90 @@ impl Looked {
                     .collect()
             })
             .unwrap_or_default()
+    }
+}
+
+/// What "Add links" found on a web page: its video, or why none
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Video {
+    pub link: String,
+    pub title: String,
+    pub site: String,
+    /// Seconds, when the site tells
+    pub duration: Option<u64>,
+    /// Its picture, made by the video tool
+    pub picture: Option<PathBuf>,
+    /// The sharpest height it comes in
+    pub top: Option<u64>,
+    /// What each of the qualities (list::QUALITIES) weighs, when the site
+    /// tells
+    pub sizes: Vec<Option<u64>>,
+    /// The list it is in (two videos at least)
+    pub list: Option<VideoList>,
+    /// The link is the list's page itself: only the list is offered
+    pub list_only: bool,
+    /// "" when there is a video to save; else why not ("novideo"...)
+    pub problem: String,
+    /// The same video, already in the Downloads folder
+    pub duplicate: Option<PathBuf>,
+    /// The video tool is not on this computer yet
+    pub absent: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct VideoList {
+    pub title: String,
+    pub count: usize,
+    /// Every video's length added up, when the site tells them all
+    pub duration: Option<u64>,
+}
+
+impl Video {
+    pub fn read(answer: &Value) -> Vec<Video> {
+        let text = |value: &Value, key: &str| {
+            value
+                .get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let Some(videos) = answer.get("videos").and_then(Value::as_array) else {
+            return Vec::new();
+        };
+        videos
+            .iter()
+            .map(|video| Video {
+                link: text(video, "link"),
+                title: text(video, "title"),
+                site: text(video, "site"),
+                duration: video.get("duration").and_then(Value::as_u64),
+                picture: video
+                    .get("picture")
+                    .and_then(Value::as_str)
+                    .map(PathBuf::from),
+                top: video.get("top").and_then(Value::as_u64),
+                sizes: list::QUALITIES
+                    .iter()
+                    .map(|quality| video["sizes"].get(*quality).and_then(Value::as_u64))
+                    .collect(),
+                list: video
+                    .get("list")
+                    .filter(|value| value.is_object())
+                    .map(|value| VideoList {
+                        title: text(value, "title"),
+                        count: value.get("count").and_then(Value::as_u64).unwrap_or(0) as usize,
+                        duration: value.get("duration").and_then(Value::as_u64),
+                    })
+                    .filter(|list| list.count >= 2),
+                list_only: video.get("list_only").and_then(Value::as_bool) == Some(true),
+                problem: text(video, "problem"),
+                duplicate: video
+                    .get("duplicate")
+                    .and_then(Value::as_str)
+                    .map(PathBuf::from),
+                absent: video.get("tool").and_then(Value::as_str) == Some("absent"),
+            })
+            .collect()
     }
 }
 

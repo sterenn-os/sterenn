@@ -478,3 +478,189 @@ msgstr ""
 
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr ""
+
+msgid "Looking at the page…"
+msgstr ""
+
+msgid "Finishing: picture and sound are put together…"
+msgstr ""
+
+msgid "The site asks to slow down. It resumes by itself in {} min."
+msgstr ""
+
+msgid "This site changed its pages. The video tool is updated, then it starts again."
+msgstr ""
+
+msgid "This video is no longer on its site."
+msgstr ""
+
+msgid "The site asks you to sign in: this video can only be watched in your browser."
+msgstr ""
+
+msgid "This video is protected: it can only be watched on its site."
+msgstr ""
+
+msgid "This is a live broadcast: it can be saved once it has ended."
+msgstr ""
+
+msgid "The site does not show this video in your country."
+msgstr ""
+
+msgid "This video is for adults: it is not saved on this account."
+msgstr ""
+
+msgid "Saving videos from web pages is turned off for your account. A parent can turn it on in Parental controls."
+msgstr ""
+
+msgid "This site changed its pages and the video tool cannot read it yet. Try again in a few days."
+msgstr ""
+
+msgid "No video found on this page."
+msgstr ""
+
+msgid "checked today at {}"
+msgstr ""
+
+msgid "checked yesterday at {}"
+msgstr ""
+
+msgid "checked on {}"
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "{} min"
+msgstr ""
+
+msgid "{} h"
+msgstr ""
+
+msgid "{} h {} min"
+msgstr ""
+
+msgid "Best available"
+msgstr ""
+
+msgid "Best available ({})"
+msgstr ""
+
+msgid "Full HD (1080p)"
+msgstr ""
+
+msgid "HD (720p)"
+msgstr ""
+
+msgid "Light (480p)"
+msgstr ""
+
+msgid "Sound only"
+msgstr ""
+
+msgid "The video of a web page"
+msgstr ""
+
+msgid "Paste the address of its page in Add links…: the video arrives here, or only its sound."
+msgstr ""
+
+msgid "Videos from web pages"
+msgstr ""
+
+msgid "Video tool (yt-dlp)"
+msgstr ""
+
+msgid "Version of {}"
+msgstr ""
+
+msgid "It updates by itself when you save a video: sites change often."
+msgstr ""
+
+msgid "Not on this computer yet."
+msgstr ""
+
+msgid "Downloads fetches it the first time you save a video ({})."
+msgstr ""
+
+msgid "Updating the video tool: {} of {}"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "Check now"
+msgstr ""
+
+msgid "Get it now"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Looking for a video on this page…"
+msgstr ""
+
+msgid "Getting the video tool, this first time only: {} of {}"
+msgstr ""
+
+msgid "The video tool could not be fetched. Try again later."
+msgstr ""
+
+msgid "Save videos from web pages?"
+msgstr ""
+
+msgid "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({})."
+msgstr ""
+
+msgid "Only save videos you have the right to keep."
+msgstr ""
+
+msgid "Not now"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "This video only"
+msgstr ""
+
+msgid "The whole list: {} video"
+msgid_plural "The whole list: {} videos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "In the list “{}”"
+msgstr ""
+
+msgid "And {} more video."
+msgid_plural "And {} more videos."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Videos: {}"
+msgstr ""
+
+msgid "About {}"
+msgstr ""
+
+msgid "about {} in all"
+msgstr ""
+
+msgid "{} in all"
+msgstr ""
+
+msgid "They download one after the other."
+msgstr ""
+
+msgid "The last check failed. It tries again by itself."
+msgstr ""

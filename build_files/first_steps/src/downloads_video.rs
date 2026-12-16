@@ -10,7 +10,7 @@
 use crate::downloads_fetch::Failure;
 use crate::downloads_files as files;
 use crate::downloads_sandbox::{Ended, Sandbox, drive};
-use crate::downloads_state::{Event, GO, Job};
+use crate::downloads_state::{Engine, Event, GO, Job};
 use crate::downloads_tool::{self as tool, Why};
 use crate::downloads_video_info::{self as info, Entry, GaveUp};
 use crate::downloads_worker::Shared;
@@ -72,8 +72,9 @@ pub struct Memory {
     pub updates: HashMap<u64, u32>,
     /// Why the watch stopped a line's run
     pub stops: HashMap<u64, Stop>,
-    /// The window asked for the tool and it is on its way
-    pub fetching: bool,
+    /// The window asked for the tool and it is on its way (one request
+    /// for each window waiting)
+    pub fetching: usize,
 }
 
 impl Memory {
@@ -297,6 +298,12 @@ pub fn look(shared: &Shared, link: &str) -> Value {
     } else {
         Vec::new()
     };
+    // The link is the list's own page (not one of its videos): only the
+    // list is offered
+    let list_only = !entries.is_empty()
+        && ["playlist_index", "playlist_id"]
+            .iter()
+            .any(|key| value.get(*key).is_some_and(|value| !value.is_null()));
     let sizes_by_name: serde_json::Map<String, Value> = QUALITIES
         .iter()
         .zip(&sizes)
@@ -317,6 +324,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
             "count": entries.len(),
             "duration": entries.iter().map(|entry| entry.duration).sum::<Option<u64>>(),
         })),
+        "list_only": list_only,
         "duplicate": duplicate.map(|path| path.to_string_lossy().into_owned()),
     });
     engine.video.looks.insert(
@@ -815,17 +823,42 @@ fn arrive(
     Ok(())
 }
 
-/// "Try again" on a video line that failed: the same line waits again
-pub fn again(item: &mut Item) -> bool {
-    if item.video.is_none() || item.state != State::Failed {
+/// "Try again" on a video line that failed: the same line waits again.
+/// "Download again" on one that arrived: a new line, the same height asked.
+pub fn again(engine: &mut Engine, id: u64) -> bool {
+    let Some(item) = engine.item_mut(id) else {
         return false;
+    };
+    let Some(video) = item.video.clone() else {
+        return false;
+    };
+    match item.state {
+        State::Failed => {
+            item.state = State::Waiting;
+            item.problem = Problem::None;
+            item.got = 0;
+            item.step.clear();
+            item.wait = None;
+            true
+        }
+        State::Done => {
+            let link = item.link.clone();
+            let Some(new) = engine.add(&link) else {
+                return false;
+            };
+            if let Some(item) = engine.item_mut(new)
+                && item.video.is_none()
+                && item.name.is_empty()
+            {
+                item.video = Some(list::Video {
+                    picture: false,
+                    ..video
+                });
+            }
+            true
+        }
+        _ => false,
     }
-    item.state = State::Waiting;
-    item.problem = Problem::None;
-    item.got = 0;
-    item.step.clear();
-    item.wait = None;
-    true
 }
 
 /// A line that will not arrive: its folder of pieces (its picture goes

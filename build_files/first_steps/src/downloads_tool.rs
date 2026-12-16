@@ -4,13 +4,12 @@
 // account, no other right) fetches them from their projects the first time
 // someone saves a video, keeps them in /var/lib/sterenn-video-tool, readable
 // by every account, and updates yt-dlp when videos are saved, at most once a
-// day (sites change often). yt-dlp's list of files is signed by its
-// project: gpgv checks it with the project's key, which comes with the
-// image; Deno's archive is checked against the hash the image holds. A
+// day. yt-dlp's list of files is signed by its project (gpgv checks it with
+// the key the image holds), Deno's archive is checked against a hash, and a
 // version older than the one there is never installed.
 //
-// The engine of each account asks the service through its socket (one
-// JSON line, one answer) and reads where it stands in its state file.
+// Each account's engine asks the service through its socket (one JSON line,
+// one answer) and reads where it stands in its state file.
 
 use crate::downloads_fetch::{self as fetch, Take};
 use serde_json::{Value, json};
@@ -165,6 +164,7 @@ impl Status {
         let (got, total) = self.fetching.unwrap_or((0, 0));
         json!({
             "state": state,
+            "here": self.folder.is_some(),
             "version": self.version,
             "checked": self.checked,
             "got": got,

@@ -1,8 +1,10 @@
 //! The Downloads window's quieter panels: Settings, a file's Details and
 //! the explanation shown before the first download
 
+use crate::downloads_add::tool_size;
 use crate::downloads_client::{self as client, Line};
-use crate::downloads_view::{arrived, caption, frame, item_name};
+use crate::downloads_view::{caption, frame, item_name, warning_caption};
+use crate::downloads_words::{arrived, checked, date, length, quality_name, version_day};
 use crate::{Act, App, Message};
 use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
@@ -12,26 +14,62 @@ use sterenn_apps::downloads_list::{self as list, State};
 use sterenn_apps::i18n::{fill, tr};
 use sterenn_apps::{style, units};
 
+/// A row that explains: its symbol, what, how
+fn explains<'a>(
+    icon: &'static str,
+    title: &'static str,
+    about: &'static str,
+) -> Element<'a, Message> {
+    let lines = widget::column::with_capacity(2)
+        .spacing(2)
+        .push(style::row_title(tr(title)))
+        .push(caption(tr(about)))
+        .width(Length::Fill);
+    settings::item_row(vec![style::symbol(icon, 24).into(), lines.into()])
+        .spacing(theme::spacing().space_s)
+        .into()
+}
+
+/// How a web page's video gets here (not on an account where a parent
+/// did not allow it)
+fn video_row<'a>(app: &App) -> Option<Element<'a, Message>> {
+    let off = app
+        .snapshot
+        .as_ref()
+        .is_some_and(|snapshot| snapshot.videos_off);
+    (!off).then(|| {
+        explains(
+            "video-x-generic-symbolic",
+            "The video of a web page",
+            "Paste the address of its page in Add links…: the video arrives here, or only its sound.",
+        )
+    })
+}
+
+/// The Videos page before the first video
+pub fn no_videos(app: &App) -> Element<'_, Message> {
+    let mut column = widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_m)
+        .push(caption(tr("No files of this kind yet.")));
+    if let Some(row) = video_row(app) {
+        column = column.push(settings::section().add(row));
+    }
+    column.into()
+}
+
 /// The list before the first download: how files get here
-pub fn first_time<'a>() -> Element<'a, Message> {
-    let explains =
-        |icon: &'static str, title: &'static str, about: &'static str| -> Element<'a, Message> {
-            let lines = widget::column::with_capacity(2)
-                .spacing(2)
-                .push(style::row_title(tr(title)))
-                .push(caption(tr(about)))
-                .width(Length::Fill);
-            settings::item_row(vec![style::symbol(icon, 24).into(), lines.into()])
-                .spacing(theme::spacing().space_s)
-                .into()
-        };
-    settings::section()
+pub fn first_time(app: &App) -> Element<'_, Message> {
+    let mut section = settings::section()
         .title(tr("How files get here"))
         .add(explains(
             "list-add-symbolic",
             "A link from elsewhere",
             "Use Add links…, paste one with Ctrl + V, or drop one on this window.",
-        ))
+        ));
+    if let Some(row) = video_row(app) {
+        section = section.add(row);
+    }
+    section
         .add(explains(
             "network-wireless-symbolic",
             "A cut no longer loses a download",
@@ -118,10 +156,11 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         ])
         .spacing(theme::spacing().space_s),
     );
-    let content = widget::column::with_capacity(3)
+    let content = widget::column::with_capacity(4)
         .spacing(theme::spacing().space_m)
         .push_maybe(browsers)
         .push(how)
+        .push_maybe(video_tool(app))
         .push(list);
     frame(
         "preferences-system-symbolic",
@@ -129,6 +168,90 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         tr("How downloads are handled. Nothing technical to set.").to_owned(),
         None,
         content.into(),
+    )
+}
+
+/// The video tool: its version and last check, or how far it came
+fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
+    let snapshot = app.snapshot.as_ref()?;
+    if snapshot.videos_off {
+        return None;
+    }
+    let tool = &snapshot.tool;
+    let busy = tool.busy || tool.fetching;
+    let mut lines = widget::column::with_capacity(4)
+        .spacing(2)
+        .push(style::row_title(tr("Video tool (yt-dlp)")))
+        .width(Length::Fill);
+    if tool.fetching {
+        let total = if tool.total > 0 {
+            tool.total
+        } else {
+            list::VIDEO_TOOL_SIZE
+        };
+        let words = if tool.here {
+            tr("Updating the video tool: {} of {}")
+        } else {
+            tr("Getting the video tool, this first time only: {} of {}")
+        };
+        lines = lines
+            .push(caption(
+                words.replacen("{}", &units::size(tool.got), 1).replacen(
+                    "{}",
+                    &units::size(total),
+                    1,
+                ),
+            ))
+            .push(
+                widget::progress_bar::determinate_linear(
+                    (tool.got as f32 / total as f32).clamp(0.0, 1.0),
+                )
+                .width(Length::Fill)
+                .girth(4),
+            );
+    } else if busy {
+        lines = lines.push(caption(tr("Checking…")));
+    } else if tool.here {
+        let mut about: Vec<String> = version_day(&tool.version)
+            .map(|day| fill(tr("Version of {}"), &date(day)))
+            .into_iter()
+            .collect();
+        if tool.checked > 0 {
+            about.push(checked(app, tool.checked));
+        }
+        lines = lines.push(caption(about.join(" · "))).push(caption(tr(
+            "It updates by itself when you save a video: sites change often.",
+        )));
+    } else {
+        lines = lines
+            .push(caption(tr("Not on this computer yet.")))
+            .push(caption(fill(
+                tr("Downloads fetches it the first time you save a video ({})."),
+                &tool_size(),
+            )));
+    }
+    if tool.failed && !busy {
+        lines = lines.push(warning_caption(if tool.here {
+            tr("The last check failed. It tries again by itself.")
+        } else {
+            tr("The video tool could not be fetched. Try again later.")
+        }));
+    }
+    let (label, why) = if tool.here {
+        ("Check now", "now")
+    } else {
+        ("Get it now", "get")
+    };
+    let button =
+        widget::button::standard(tr(label)).on_press_maybe((!busy).then_some(Message::Tool(why)));
+    Some(
+        settings::section()
+            .title(tr("Videos from web pages"))
+            .add(
+                settings::item_row(vec![lines.into(), button.into()])
+                    .spacing(theme::spacing().space_s),
+            )
+            .into(),
     )
 }
 
@@ -203,6 +326,12 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     let mut facts = settings::section();
     if let Some(size) = item.size {
         facts = facts.add(fact("Size", units::size(size)));
+    }
+    if let Some(video) = &item.video {
+        if let Some(seconds) = video.duration {
+            facts = facts.add(fact("Length", length(seconds)));
+        }
+        facts = facts.add(fact("Quality", quality_name(&video.quality).to_owned()));
     }
     if item.state == State::Done {
         facts = facts.add(fact("Arrived", arrived(app, item.ended)));

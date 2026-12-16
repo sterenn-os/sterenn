@@ -295,7 +295,17 @@ impl Item {
     }
 
     pub fn kind(&self) -> Kind {
-        kind(&self.name, &self.mime)
+        match &self.video {
+            // Until the video tool gives its title: what was asked
+            Some(video) if self.name.is_empty() => {
+                if video.quality == "sound" {
+                    Kind::Music
+                } else {
+                    Kind::Video
+                }
+            }
+            _ => kind(&self.name, &self.mime),
+        }
     }
 
     /// A video counts as a large file, whatever its size
@@ -642,6 +652,7 @@ pub const LIST: &str = "list.json";
 pub fn picture_path(id: u64) -> PathBuf {
     state_folder().join("pictures").join(format!("{id}.jpg"))
 }
+
 /// Present while a download is still to come: the engine starts at sign-in
 /// only then (its unit's ConditionPathExists)
 pub const UNFINISHED: &str = "unfinished";

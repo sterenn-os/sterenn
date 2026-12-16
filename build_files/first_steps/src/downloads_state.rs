@@ -648,7 +648,7 @@ impl Engine {
             }
             // A video starts again on its own line; a file on a new one
             "again" if self.items[at].video.is_some() => {
-                if !video::again(&mut self.items[at]) {
+                if !video::again(self, id) {
                     return false;
                 }
                 self.retries.remove(&id);

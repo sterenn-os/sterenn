@@ -479,3 +479,189 @@ msgstr "Activé (recommandé) : au-delà de 100 Mo, les fichiers arrivent ici e
 
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Désactivé : le navigateur les garde. Ils s’affichent quand même dans cette liste."
+
+msgid "Looking at the page…"
+msgstr "Examen de la page…"
+
+msgid "Finishing: picture and sound are put together…"
+msgstr "Finalisation : l’image et le son sont assemblés…"
+
+msgid "The site asks to slow down. It resumes by itself in {} min."
+msgstr "Le site demande de ralentir. Il reprendra tout seul dans {} min."
+
+msgid "This site changed its pages. The video tool is updated, then it starts again."
+msgstr "Ce site a changé ses pages. L’outil vidéo est mis à jour, puis il recommence."
+
+msgid "This video is no longer on its site."
+msgstr "Cette vidéo n’est plus sur son site."
+
+msgid "The site asks you to sign in: this video can only be watched in your browser."
+msgstr "Le site demande de vous connecter : cette vidéo ne se regarde que dans votre navigateur."
+
+msgid "This video is protected: it can only be watched on its site."
+msgstr "Cette vidéo est protégée : elle ne se regarde que sur son site."
+
+msgid "This is a live broadcast: it can be saved once it has ended."
+msgstr "C’est un direct : il pourra être enregistré une fois terminé."
+
+msgid "The site does not show this video in your country."
+msgstr "Le site ne montre pas cette vidéo dans votre pays."
+
+msgid "This video is for adults: it is not saved on this account."
+msgstr "Cette vidéo est réservée aux adultes : elle n’est pas enregistrée sur ce compte."
+
+msgid "Saving videos from web pages is turned off for your account. A parent can turn it on in Parental controls."
+msgstr "L’enregistrement des vidéos des pages web est désactivé pour votre compte. Un parent peut l’activer dans Contrôle parental."
+
+msgid "This site changed its pages and the video tool cannot read it yet. Try again in a few days."
+msgstr "Ce site a changé ses pages et l’outil vidéo ne sait pas encore le lire. Réessayez dans quelques jours."
+
+msgid "No video found on this page."
+msgstr "Aucune vidéo trouvée sur cette page."
+
+msgid "checked today at {}"
+msgstr "vérifiée aujourd’hui à {}"
+
+msgid "checked yesterday at {}"
+msgstr "vérifiée hier à {}"
+
+msgid "checked on {}"
+msgstr "vérifiée le {}"
+
+msgid "{} s"
+msgstr "{} s"
+
+msgid "{} min"
+msgstr "{} min"
+
+msgid "{} h"
+msgstr "{} h"
+
+msgid "{} h {} min"
+msgstr "{} h {} min"
+
+msgid "Best available"
+msgstr "Meilleure possible"
+
+msgid "Best available ({})"
+msgstr "Meilleure possible ({})"
+
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+msgid "HD (720p)"
+msgstr "HD (720p)"
+
+msgid "Light (480p)"
+msgstr "Légère (480p)"
+
+msgid "Sound only"
+msgstr "Son seul"
+
+msgid "The video of a web page"
+msgstr "La vidéo d’une page web"
+
+msgid "Paste the address of its page in Add links…: the video arrives here, or only its sound."
+msgstr "Collez l’adresse de sa page dans « Ajouter des liens… » : la vidéo arrive ici, ou bien le son seul."
+
+msgid "Videos from web pages"
+msgstr "Vidéos des pages web"
+
+msgid "Video tool (yt-dlp)"
+msgstr "Outil vidéo (yt-dlp)"
+
+msgid "Version of {}"
+msgstr "Version du {}"
+
+msgid "It updates by itself when you save a video: sites change often."
+msgstr "Il se met à jour tout seul quand vous enregistrez une vidéo : les sites changent souvent."
+
+msgid "Not on this computer yet."
+msgstr "Pas encore sur cet ordinateur."
+
+msgid "Downloads fetches it the first time you save a video ({})."
+msgstr "Téléchargements le récupère la première fois que vous enregistrez une vidéo ({})."
+
+msgid "Updating the video tool: {} of {}"
+msgstr "Mise à jour de l’outil vidéo : {} sur {}"
+
+msgid "Checking…"
+msgstr "Vérification…"
+
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Get it now"
+msgstr "Le récupérer maintenant"
+
+msgid "Length"
+msgstr "Durée"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Looking for a video on this page…"
+msgstr "Recherche d’une vidéo sur cette page…"
+
+msgid "Getting the video tool, this first time only: {} of {}"
+msgstr "Récupération de l’outil vidéo, cette première fois seulement : {} sur {}"
+
+msgid "The video tool could not be fetched. Try again later."
+msgstr "L’outil vidéo n’a pas pu être récupéré. Réessayez plus tard."
+
+msgid "Save videos from web pages?"
+msgstr "Enregistrer les vidéos des pages web ?"
+
+msgid "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({})."
+msgstr "Téléchargements peut enregistrer la vidéo d’une page web, pour la regarder plus tard sans connexion. Il utilise pour cela un outil libre, yt-dlp, récupéré auprès de son projet la première fois ({})."
+
+msgid "Only save videos you have the right to keep."
+msgstr "N’enregistrez que les vidéos que vous avez le droit de garder."
+
+msgid "Not now"
+msgstr "Pas maintenant"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "This video only"
+msgstr "Cette vidéo seulement"
+
+msgid "The whole list: {} video"
+msgid_plural "The whole list: {} videos"
+msgstr[0] "Toute la liste : {} vidéo"
+msgstr[1] "Toute la liste : {} vidéos"
+
+msgid "In the list “{}”"
+msgstr "Dans la liste « {} »"
+
+msgid "And {} more video."
+msgid_plural "And {} more videos."
+msgstr[0] "Et {} autre vidéo."
+msgstr[1] "Et {} autres vidéos."
+
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} vidéo"
+msgstr[1] "{} vidéos"
+
+msgid "Videos: {}"
+msgstr "Vidéos : {}"
+
+msgid "About {}"
+msgstr "Environ {}"
+
+msgid "about {} in all"
+msgstr "environ {} au total"
+
+msgid "{} in all"
+msgstr "{} au total"
+
+msgid "They download one after the other."
+msgstr "Elles se téléchargent l’une après l’autre."
+
+msgid "The last check failed. It tries again by itself."
+msgstr "La dernière vérification a échoué. L’outil réessaiera tout seul."

@@ -201,7 +201,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
         }
         let mut engine = shared.lock();
         // The video tool on its way: the window follows its progress
-        if engine.video.fetching {
+        if engine.video.fetching > 0 {
             engine.generation += 1;
             shared.changed.notify_all();
         }
@@ -330,7 +330,7 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
                 Some("now") => downloads_tool::Why::Now,
                 _ => downloads_tool::Why::Get,
             };
-            fetch_tool(shared, why)
+            return fetch_tool(shared, why);
         }
         "add" if allowed => {
             let mut engine = shared.lock();
@@ -404,29 +404,25 @@ fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     json!({ "ok": true, "videos": videos })
 }
 
-/// The window asks for the tool (the first time, or "Check now"): the
-/// service fetches it while the window follows on the list's view
-fn fetch_tool(shared: &Arc<Shared>, why: downloads_tool::Why) -> bool {
-    {
-        let mut engine = shared.lock();
-        if engine.video.fetching {
-            return true;
-        }
-        engine.video.fetching = true;
-    }
-    let shared = shared.clone();
-    std::thread::spawn(move || {
-        let answer = downloads_tool::ask(why, Duration::from_secs(1800));
-        if let Err(word) = &answer {
+/// The window asks for the tool (the first time, or "Check now"), and
+/// waits: the service fetches it while the window follows its progress on
+/// the list's view
+fn fetch_tool(shared: &Arc<Shared>, why: downloads_tool::Why) -> Value {
+    shared.lock().video.fetching += 1;
+    shared.changed.notify_all();
+    let answer = downloads_tool::ask(why, Duration::from_secs(1800));
+    let mut engine = shared.lock();
+    engine.video.fetching -= 1;
+    engine.generation += 1;
+    drop(engine);
+    shared.changed.notify_all();
+    match answer {
+        Ok(updated) => json!({ "ok": true, "updated": updated }),
+        Err(word) => {
             eprintln!("Video tool: {word}");
+            json!({ "ok": false, "error": word })
         }
-        let mut engine = shared.lock();
-        engine.video.fetching = false;
-        engine.generation += 1;
-        drop(engine);
-        shared.changed.notify_all();
-    });
-    true
+    }
 }
 
 /// The window's view of the list: the whole list now, then again at each
@@ -450,6 +446,7 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
         };
         let mut snapshot = snapshot;
         snapshot["tool"] = downloads_tool::status().for_window();
+        snapshot["tool"]["busy"] = json!(shared.lock().video.fetching > 0);
         snapshot["videos"] = json!(if VIDEOS_OFF.load(Ordering::Relaxed) {
             "off"
         } else {
