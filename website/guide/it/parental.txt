@@ -59,9 +59,10 @@ La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e
 - **Blocca i social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
 - **Altri siti bloccati** aggiunge siti a tua scelta. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
+- **Salvare i video delle pagine web**, disattivato all'inizio, permette al bambino di salvare i video con **Download**, dai siti che può aprire.
 - **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
 
-!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
+!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro, Salvare i video delle pagine web e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
 Un sito viene bloccato con tutti i suoi indirizzi: `youtube.com` blocca anche `m.youtube.com`.
 

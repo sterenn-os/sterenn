@@ -59,9 +59,10 @@ The **Internet** tab sets what the child can open, in every browser and every ap
 - **Block social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps.
 - **Other blocked sites** adds sites of your own. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
+- **Save videos from web pages**, off from the start, lets the child save videos with **Downloads**, from the sites they can open.
 - **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. A message tells the child when a site is not on your list.
 
-!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions and, for the youngest, Only allowed sites. | A child's Internet tab.
+!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Save videos from web pages and, for the youngest, Only allowed sites. | A child's Internet tab.
 
 A site is blocked with all its addresses: `youtube.com` also blocks `m.youtube.com`.
 

@@ -59,9 +59,10 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 - **Bloquear as redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
 - **Outros sites bloqueados** adiciona sites de sua escolha. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
+- **Salvar vídeos de páginas da web**, desligado no início, deixa a criança salvar vídeos com o **Downloads**, dos sites que ela pode abrir.
 - **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
-!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Outros sites bloqueados, Exceções ao filtro e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
+!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Outros sites bloqueados, Exceções ao filtro, Salvar vídeos de páginas da web e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
 
 Um site é bloqueado com todos os seus endereços: `youtube.com` também bloqueia `m.youtube.com`.
 

@@ -110,7 +110,9 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 - **Ruimte laten voor de anderen**, in **Instellingen**, houdt gesprekken en spellen soepel terwijl er bestanden binnenkomen.
 - In Firefox is de extensie Sterenn Downloadmanager al geïnstalleerd: de downloads van Firefox staan ook in de lijst, een mislukte download begint vanzelf opnieuw en een groot bestand gaat naar **Downloads**, dat het in delen binnenhaalt. Privévensters blijven erbuiten.
 - **Downloaden met Sterenn**, in het menu van een link in Firefox, stuurt het bestand meteen hierheen. Wil je grote bestanden aan Firefox overlaten, zet dan **Grote downloads overnemen** uit in **Instellingen**.
-- Een ouder kan **Downloads** voor een kind uitzetten in Ouderlijk toezicht, zoals elke app.
+- **De video van een webpagina**: plak het adres van de pagina in **Links toevoegen…** en kies dan **Video** of **Alleen geluid**, en de kwaliteit. De eerste keer vraagt **Downloads** het je voordat het de vrije tool die het hiervoor gebruikt, yt-dlp, bij het project ophaalt. Sla alleen video’s op die je mag bewaren: een beschermde video, zoals de films en series van betaalde diensten, of een video waarvoor je moet inloggen, kun je alleen op de site zelf bekijken.
+- De videotool werkt zichzelf bij, want sites veranderen vaak: **Videotool (yt-dlp)**, in **Instellingen**, toont de versie.
+- Een ouder kan **Downloads** voor een kind uitzetten in Ouderlijk toezicht, zoals elke app. Op het account van een kind blijft video’s opslaan uit tot een ouder **Video’s van webpagina’s opslaan** aanzet.
 
 related:
 - [Apps installeren op het account van een kind](../parental/#apps)

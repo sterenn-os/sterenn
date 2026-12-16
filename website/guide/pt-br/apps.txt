@@ -110,7 +110,9 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 - **Deixar espaço para os outros**, em **Configurações**, mantém chamadas e jogos fluidos enquanto os arquivos chegam.
 - No Firefox, a extensão Gerenciador de downloads Sterenn já vem instalada: os downloads do Firefox também aparecem na lista, um download que falhou recomeça sozinho e um arquivo grande passa para o **Downloads**, que o traz em partes. As janelas privativas ficam de fora.
 - **Baixar com o Sterenn**, no menu de um link no Firefox, manda o arquivo direto para cá. Para deixar os arquivos grandes com o Firefox, desligue **Assumir os downloads grandes** em **Configurações**.
-- Um responsável pode desligar **Downloads** para uma criança no controle parental, como qualquer aplicativo.
+- **O vídeo de uma página da web**: cole o endereço da página em **Adicionar links…** e depois escolha **Vídeo** ou **Só o som**, e a qualidade. Na primeira vez, o **Downloads** pergunta antes de buscar no projeto dela a ferramenta livre que ele usa para isso, o yt-dlp. Salve só os vídeos que você tem o direito de guardar: um vídeo protegido, como os filmes e séries dos serviços pagos, ou um que pede para entrar na conta só pode ser assistido no site dele.
+- A ferramenta de vídeo se atualiza sozinha, porque os sites mudam com frequência: **Ferramenta de vídeo (yt-dlp)**, em **Configurações**, mostra a versão dela.
+- Um responsável pode desligar **Downloads** para uma criança no controle parental, como qualquer aplicativo. Na conta de uma criança, salvar vídeos fica desligado até um responsável ativar **Salvar vídeos de páginas da web**.
 
 related:
 - [Instalar aplicativos na conta de uma criança](../parental/#apps)

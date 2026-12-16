@@ -2155,6 +2155,86 @@ PROBE
     return 1
 }
 
+# The video of a web page (downloads_video.rs), as the test user: the engine
+# asks first, the system service fetches yt-dlp and Deno from GitHub, then
+# the page's video comes through yt-dlp in its sandbox, with its picture and
+# its sound. A VM without the network only warns. Returns 1 when something
+# is wrong.
+video_checks() {
+    local answer
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/video.py" <<'PROBE' || true
+import functools, http.server, json, os, socket, subprocess, sys, tempfile, threading, time
+
+def ask(path, request, wait=30):
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(wait)
+        s.connect(path)
+        s.sendall((json.dumps(request) + "\n").encode())
+        return json.loads(s.makefile().readline())
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+app = os.path.join(os.environ["XDG_RUNTIME_DIR"], "sterenn-downloads", "app.sock")
+folder = tempfile.mkdtemp()
+os.mkdir(os.path.join(folder, "page"))
+with open(os.path.join(folder, "page", "index.html"), "w") as f:
+    f.write('<!DOCTYPE html><html><head><title>Sterenn video check</title></head>'
+            '<body><video controls src="../clip.mp4"></video></body></html>')
+subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=25",
+                "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:v", "mpeg4", "-c:a", "aac",
+                "-shortest", os.path.join(folder, "clip.mp4")], check=True)
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+link = "http://127.0.0.1:%d/page/" % server.server_address[1]
+if not ask(app, {"do": "video", "links": [link]}).get("ask"):
+    sys.exit("the engine did not ask before saving videos")
+ask(app, {"do": "set", "videos": True})
+answer = ask(app, {"do": "tool", "why": "get"}, 900)
+if not answer.get("ok"):
+    print("no tool: %s" % answer.get("error"))
+    sys.exit(0)
+looked = (ask(app, {"do": "video", "links": [link]}, 120).get("videos") or [{}])[0]
+if looked.get("problem") or not looked.get("title"):
+    sys.exit("the page's video was not found: %s" % looked)
+ids = ask(app, {"do": "add_video", "link": link, "whole": False, "quality": "best", "sound": False}).get("ids") or []
+if not ids:
+    sys.exit("the engine did not take the video")
+deadline = time.time() + 180
+item = None
+with socket.socket(socket.AF_UNIX) as s:
+    s.settimeout(30)
+    s.connect(app)
+    s.sendall(b'{"do": "watch"}\n')
+    for line in s.makefile():
+        item = next((i for i in json.loads(line).get("items", []) if i.get("id") == ids[0]), None)
+        if not item or item["state"] in ("done", "failed", "expired", "full") or time.time() > deadline:
+            break
+if not item or item["state"] != "done":
+    sys.exit("the video did not arrive: %s" % item)
+path = os.path.join(item["folder"], item["name"])
+streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout.split()
+runnable = os.stat(path).st_mode & 0o111
+os.remove(path)
+ask(app, {"do": "forget", "id": ids[0]})
+print("arrived" if sorted(streams) == ["audio", "video"] and not runnable else "streams %s, mode %o" % (streams, runnable))
+PROBE
+    answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} python3 ${PROBES}/video.py" 2>&1)" || true
+    sleep 8
+    [[ "${answer}" == arrived ]] && return 0
+    if [[ "${answer}" == "no tool: offline" ]]; then
+        echo "::warning::Downloads: the video tool could not be fetched (no network?)"
+        return 0
+    fi
+    echo "::error::Downloads, the video of a web page: ${answer:-no answer}"
+    vm "journalctl -b -q --no-pager -o cat -u 'sterenn-video-tool@*' | tail -n 10; \
+        journalctl -b -q --no-pager -o cat _UID=\$(id -u ${DEMO_USER}) -g 'Video|yt-dlp|sandbox' | tail -n 20; \
+        journalctl -b -q --no-pager -g 'avc: +denied' | tail -n 5" || true
+    return 1
+}
+
 # Downloads in Firefox (tests/vm-downloads-browser.py): with the Sterenn
 # Download Manager extension, Firefox's own downloads show in the list
 # through the relay in its sandbox, one cut on the way is resumed, and a
@@ -2368,6 +2448,28 @@ family_folder_checks() {
     vm "runuser -u ${PARENTAL_CHILD} -- sh -c 'echo sweets >> ${file}'" 2>/dev/null \
         && problem "a child with the Family folder off still changes its files"
     vm "rm -f ${file}; printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed"
+}
+
+# The folder of Downloads' video tool, shared by every account, is closed
+# to a child until a parent turns on "Save videos from web pages", then
+# opens to them within a tick of the service (parental_video_tool.rs).
+# Uses parental_checks's rules and problem.
+video_tool_checks() {
+    local folder=/var/lib/sterenn-video-tool answer
+    local reads="runuser -u ${PARENTAL_CHILD} -- ls ${folder} >/dev/null 2>&1"
+    vm "runuser -u ${DEMO_USER} -- ls ${folder} >/dev/null 2>&1" \
+        || problem "an adult cannot open the video tool's folder"
+    wait_for 40 "! ${reads}" || {
+        problem "a child not allowed to save videos opens the video tool's folder"
+        vm "getfacl -p ${folder}; journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service -g 'video tool'" || true
+    }
+    vm "printf '%s\n' '${rules%\}},\"videos\":true}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed for the videos"
+    wait_for 40 "${reads}" || problem "a child allowed to save videos cannot open the video tool's folder"
+    answer="$(vm "stat -c '%U %a' ${folder}")" || answer=""
+    [[ "${answer}" == "sterenn-video-tool 755" ]] || problem "the video tool's folder is ${answer:-missing}"
+    vm "printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
         || problem "sterenn-parental-helper set failed"
 }
 
@@ -2714,6 +2816,7 @@ PROBE
     fi
     sites_checks
     family_folder_checks
+    video_tool_checks
 
     # Unlock the test user's session (locked by the tour)
     vm 'loginctl unlock-sessions' || true
