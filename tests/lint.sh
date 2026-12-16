@@ -153,6 +153,8 @@ signed_extension=system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi
 if [[ -f "${signed_extension}" ]]; then
     python3 -I build_files/downloads_extension/build.py --check "${signed_extension}"
 fi
+# Its Chrome Web Store listing: a reason for each permission, every language
+python3 -I build_files/downloads_chrome/build.py --lint
 
 # ujust install-dev-tools offers the same list as the tour and Tools
 tests/check-dev-tools.py

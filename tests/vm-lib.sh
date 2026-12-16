@@ -2400,9 +2400,10 @@ PROBE
 
 # Downloads in Firefox (tests/vm-downloads-browser.py): with the Sterenn
 # Download Manager extension, Firefox's own downloads show in the list
-# through the relay in its sandbox, one cut on the way is resumed, and a
-# large file is taken over by the engine. The extension is the signed one
-# the image ships, which Firefox's policies install (Lint checks that it
+# through the relay in its sandbox, one cut on the way is resumed, a large
+# file is taken over by the engine, and a private window's download leaves
+# no trace. The extension is the signed one the image ships, which Firefox's
+# policies install, removable as the theme and uBlock (Lint checks that it
 # holds the sources); without it, the sources packed, as Firefox installs
 # an unsigned one for a session. After firefox_shot (Firefox has run once);
 # its notifications leave the screen before the next screenshots. Returns 1
