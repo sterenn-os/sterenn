@@ -11,7 +11,7 @@
 // parents see: missions_progress.rs.
 
 use crate::failure::{self, Card, CardAction, CardMessage, Failed};
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_n};
 use checks::{Places, State};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
@@ -173,9 +173,20 @@ fn place_launcher(child: bool, system: Option<&str>, own: &Path) -> std::io::Res
 }
 
 /// The notification is due: a child who never opened the missions, never
-/// told yet, and whose tour does not open now (it has their row)
-fn due(opened: bool, told: bool, tour: bool) -> bool {
-    !opened && !told && !tour
+/// told yet, whose tour does not open now (it has their row), and with a
+/// mission left (the tour's picks light stars too)
+fn due(opened: bool, told: bool, tour: bool, left: usize) -> bool {
+    !opened && !told && !tour && left > 0
+}
+
+/// The missions of a constellation still to do
+fn left(constellation: &Constellation, state: &State) -> usize {
+    constellation
+        .figure
+        .missions
+        .iter()
+        .filter(|(id, _)| !state.done.contains_key(*id))
+        .count()
 }
 
 /// At sign-in: the launcher, then the one notification when it is due.
@@ -194,10 +205,13 @@ fn login() {
     // family board's notice)
     std::thread::sleep(Duration::from_secs(5));
     let told = told_path();
+    let (state, constellation) = (State::load(), current());
+    let left = left(constellation, &state);
     if !due(
-        State::load().opened,
+        state.opened,
         told.exists(),
         crate::system::tour_opens(),
+        left,
     ) {
         return;
     }
@@ -210,8 +224,9 @@ fn login() {
         eprintln!("Explorer's missions: {}: {error}", told.display());
         return;
     }
-    let constellation = current();
     let action = format!("open={}", tr("Open"));
+    let (one, more) = constellation.waiting;
+    let title = tr_n(one, more, left as u64).replace("{}", &left.to_string());
     let output = std::process::Command::new("notify-send")
         .args([
             "--app-name",
@@ -221,7 +236,7 @@ fn login() {
             "--action",
             &action,
             "--wait",
-            tr(constellation.waiting),
+            &title,
             tr(constellation.waiting_more),
         ])
         .stdin(std::process::Stdio::null())
@@ -614,11 +629,25 @@ mod tests {
 
     #[test]
     fn told_once_never_with_the_tour() {
-        assert!(due(false, false, false));
-        // Opened once, told once, or the tour opening (it has their row)
-        assert!(!due(true, false, false));
-        assert!(!due(false, true, false));
-        assert!(!due(false, false, true));
+        assert!(due(false, false, false, 7));
+        // Opened once, told once, the tour opening (it has their row), or
+        // every star already lit
+        assert!(!due(true, false, false, 7));
+        assert!(!due(false, true, false, 7));
+        assert!(!due(false, false, true, 7));
+        assert!(!due(false, false, false, 0));
+    }
+
+    #[test]
+    fn the_notification_counts_the_missions_left() {
+        let mut state = State::read("{}");
+        assert_eq!(left(&data::POLARIS, &state), 7);
+        // A picture and a wallpaper chosen in the tour
+        for (id, _) in &data::POLARIS.figure.missions[..2] {
+            state.done.insert((*id).to_owned(), 1);
+        }
+        state.done.insert("another-constellation-1".to_owned(), 1);
+        assert_eq!(left(&data::POLARIS, &state), 5);
     }
 
     #[test]

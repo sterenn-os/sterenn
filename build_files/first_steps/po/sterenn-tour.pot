@@ -1510,10 +1510,12 @@ msgstr ""
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr ""
 
-msgid "7 missions are waiting for you"
-msgstr ""
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
 msgstr ""
 
 msgid "Mission {} of 7 of the Little Bear."

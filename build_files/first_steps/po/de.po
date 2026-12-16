@@ -1510,11 +1510,13 @@ msgstr "Der Kleine Bär ist vollständig. Polaris, an der Spitze seines Schwanze
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr "7 Missionen, damit du dich an diesem Computer wie zu Hause fühlst. Jede lässt einen Stern leuchten."
 
-msgid "7 missions are waiting for you"
-msgstr "7 Missionen warten auf dich"
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] "{} Mission wartet auf dich"
+msgstr[1] "{} Missionen warten auf dich"
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
-msgstr "Lerne, dich an diesem Computer wie zu Hause zu fühlen. Die erste dauert zwei Minuten."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
+msgstr "Lerne, dich an diesem Computer wie zu Hause zu fühlen. Eine Mission dauert zwei oder drei Minuten."
 
 msgid "Mission {} of 7 of the Little Bear."
 msgstr "Mission {} von 7 des Kleinen Bären."

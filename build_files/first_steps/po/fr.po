@@ -1510,11 +1510,13 @@ msgstr "La Petite Ourse est complète. Polaris, au bout de sa queue, indique tou
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr "7 missions pour te sentir chez toi sur cet ordinateur. Chacune allume une étoile."
 
-msgid "7 missions are waiting for you"
-msgstr "7 missions t’attendent"
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] "{} mission t’attend"
+msgstr[1] "{} missions t’attendent"
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
-msgstr "Apprends à te sentir chez toi sur cet ordinateur. La première prend deux minutes."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
+msgstr "Apprends à te sentir chez toi sur cet ordinateur. Une mission prend deux ou trois minutes."
 
 msgid "Mission {} of 7 of the Little Bear."
 msgstr "Mission {} sur 7 de la Petite Ourse."
