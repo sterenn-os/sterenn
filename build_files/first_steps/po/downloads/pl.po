@@ -114,9 +114,6 @@ msgstr "Wstrzymane: {}"
 msgid "Nothing is downloading."
 msgstr "Nic się nie pobiera."
 
-msgid "Everything arrived."
-msgstr "Wszystko zostało pobrane."
-
 msgid "Files: {}"
 msgstr "Pliki: {}"
 
@@ -668,3 +665,9 @@ msgstr "Pobierają się po kolei."
 
 msgid "The last check failed. It tries again by itself."
 msgstr "Ostatnie sprawdzenie się nie udało. Narzędzie spróbuje ponownie samo."
+
+msgid "No connection"
+msgstr "Brak połączenia"
+
+msgid "No room left"
+msgstr "Brak miejsca"

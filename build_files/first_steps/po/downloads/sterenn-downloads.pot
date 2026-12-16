@@ -112,9 +112,6 @@ msgstr ""
 msgid "Nothing is downloading."
 msgstr ""
 
-msgid "Everything arrived."
-msgstr ""
-
 msgid "Files: {}"
 msgstr ""
 
@@ -663,4 +660,10 @@ msgid "They download one after the other."
 msgstr ""
 
 msgid "The last check failed. It tries again by itself."
+msgstr ""
+
+msgid "No connection"
+msgstr ""
+
+msgid "No room left"
 msgstr ""

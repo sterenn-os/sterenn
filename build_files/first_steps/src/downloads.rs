@@ -23,6 +23,7 @@ use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, process, units};
 
 mod downloads_add;
+mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
 mod downloads_menu;
@@ -72,6 +73,7 @@ fn checked() -> bool {
     let texts: Vec<&str> = [
         TEXTS,
         downloads_view::TEXTS,
+        downloads_band::TEXTS,
         downloads_words::TEXTS,
         downloads_dialogs::TEXTS,
         downloads_add::TEXTS,
@@ -134,6 +136,8 @@ pub enum Message {
     Details(Option<u64>),
     Technical(bool),
     PauseAll(bool),
+    /// The band at the foot of the menu: All downloads
+    ShowAll,
     /// "Add links", with what is already in the field
     AddLinks(String),
     Paste,
@@ -184,6 +188,10 @@ pub struct App {
     cards: Vec<Card<Message>>,
     /// The time zone, for the days of the list
     pub(crate) offset: i64,
+    /// The speed of everything under way, as the band shows it
+    pub(crate) speed: downloads_band::Speed,
+    /// The window's width, for the rows of a narrow window
+    pub(crate) width: f32,
 }
 
 fn search_id() -> widget::Id {
@@ -406,6 +414,8 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             offset: downloads_client::utc_offset(),
+            speed: downloads_band::Speed::default(),
+            width: 1000.0,
         };
         app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
@@ -438,6 +448,12 @@ impl Application for App {
 
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
+    }
+
+    fn on_window_resize(&mut self, id: window::Id, width: f32, _height: f32) {
+        if self.core.main_window_is(id) {
+            self.width = width;
+        }
     }
 
     fn nav_bar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
@@ -480,6 +496,8 @@ impl Application for App {
         match message {
             Message::Watched(Watched::List(snapshot)) => {
                 self.snapshot = Some(*snapshot);
+                let speed = downloads_band::Overall::of(self.lines()).speed;
+                self.speed.follow(speed, std::time::Instant::now());
                 self.lost = false;
                 // A line removed by the engine takes its menu and details along
                 if self.menu.is_some_and(|id| self.line(id).is_none()) {
@@ -514,6 +532,12 @@ impl Application for App {
             Message::PauseAll(pause) => {
                 let what = if pause { "pause_all" } else { "resume_all" };
                 return App::ask(json!({ "do": what }));
+            }
+            Message::ShowAll => {
+                self.query.clear();
+                self.menu = None;
+                self.select(Page::All);
+                return page_keys::scroll(PageKey::Home);
             }
             Message::AddLinks(text) => return downloads_add::open(self, &text),
             Message::Paste => {

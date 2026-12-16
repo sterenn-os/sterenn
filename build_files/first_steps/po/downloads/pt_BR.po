@@ -114,9 +114,6 @@ msgstr "Pausados: {}"
 msgid "Nothing is downloading."
 msgstr "Nada está sendo baixado."
 
-msgid "Everything arrived."
-msgstr "Tudo chegou."
-
 msgid "Files: {}"
 msgstr "Arquivos: {}"
 
@@ -665,3 +662,9 @@ msgstr "Eles são baixados um depois do outro."
 
 msgid "The last check failed. It tries again by itself."
 msgstr "A última verificação falhou. Ela tenta de novo sozinha."
+
+msgid "No connection"
+msgstr "Sem conexão"
+
+msgid "No room left"
+msgstr "Sem espaço"

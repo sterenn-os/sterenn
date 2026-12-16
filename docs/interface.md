@@ -223,6 +223,12 @@ Few sizes, so that the windows of the product line up:
   ("Step 3 of 4"), and the bar never goes back under the same title. What
   to know meanwhile goes on the row it is about (leave the drive plugged
   in: the drive's row), never in a note that comes and goes under it.
+- What sums up the work of a whole window sits at the foot of its menu,
+  above the room on the disk (Downloads' band, `downloads_band.rs`): one
+  figure the size of a page's title (the speed, or what holds everything
+  back), the bar, its figures as above, then how many run, wait or are
+  paused. It shows only while work is under way, and a click on it shows
+  the page that lists the work.
 - In a list of accounts, "Administrator" goes under the person's name. The
   pictures of the login and lock screens carry no such mark. There, the
   accounts to pick are 64 px and the chosen one, above the password field,
@@ -390,8 +396,9 @@ Few sizes, so that the windows of the product line up:
 - A window whose page, dialog or side menu Space does not reach
   (`space_key::like_enter`).
 - A color written in the code rather than taken from the theme.
-- A title size other than the tour's and the page header's, and a page
-  title outside `style::page_header_with` (centered windows apart).
+- A title size other than the tour's and the page header's (the figure at
+  the foot of a menu is a page header's), and a page title outside
+  `style::page_header_with` (centered windows apart).
 - A switch, a tick box or a radio button outside `style::switch_row`.
 - A mark or a tick made in place: a layer over an icon outside
   `style::marked` and `style::warned`, a "done" tick other than

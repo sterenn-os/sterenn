@@ -114,9 +114,6 @@ msgstr "Gepauzeerd: {}"
 msgid "Nothing is downloading."
 msgstr "Er wordt niets gedownload."
 
-msgid "Everything arrived."
-msgstr "Alles is binnen."
-
 msgid "Files: {}"
 msgstr "Bestanden: {}"
 
@@ -665,3 +662,9 @@ msgstr "Ze worden na elkaar gedownload."
 
 msgid "The last check failed. It tries again by itself."
 msgstr "De laatste controle is mislukt. Het wordt vanzelf opnieuw geprobeerd."
+
+msgid "No connection"
+msgstr "Geen verbinding"
+
+msgid "No room left"
+msgstr "Geen ruimte meer"

@@ -1,13 +1,14 @@
-// The window's look: the menu with the room on the disk at its foot, the
-// pages (all downloads, a kind of file, search, settings), one shape of
+// The window's look: the menu with the downloads under way and the room on
+// the disk at its foot (downloads_band.rs for the first), the pages (all downloads, a kind of file, search, settings), one shape of
 // row for every line (its icon or thumbnail, its name and where it stands,
 // what can be done), the grids of videos and pictures, and the details
 // panel.
 
+use crate::downloads_band::{self as band, Overall};
 use crate::downloads_client::{self as client, Line, Page, Sort, When};
 use crate::downloads_menu::{more, reaches};
 use crate::downloads_panels as panels;
-use crate::downloads_words::{moment, stands, time_left};
+use crate::downloads_words::{moment, stands};
 use crate::{Act, App, Message};
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
 use cosmic::iced::{Alignment, Length};
@@ -32,7 +33,6 @@ pub const TEXTS: &[&str] = &[
     "Waiting: {}",
     "Paused: {}",
     "Nothing is downloading.",
-    "Everything arrived.",
     "Files: {}",
     "No files of this kind yet.",
     "Add links…",
@@ -120,6 +120,20 @@ pub const TEXTS: &[&str] = &[
 /// The width of a page's content, as in Control Center
 const WIDTH: f32 = 640.0;
 
+/// A page this wide or wider has room for a line's speed at the end of
+/// its bar
+const ROOMY: f32 = 560.0;
+
+/// The width of a page's content, beside the menu when it shows
+fn content_width(app: &App) -> f32 {
+    let menu = if app.core.nav_bar_active() && !app.core.is_condensed() {
+        280.0
+    } else {
+        0.0
+    };
+    (app.width - menu - 2.0 * f32::from(theme::spacing().space_m)).min(WIDTH)
+}
+
 pub(crate) fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
     style::dim_caption(words.into())
         .wrapping(Wrapping::Word)
@@ -141,7 +155,8 @@ pub(crate) fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Messa
         .into()
 }
 
-/// The menu, with the room on the disk at its foot
+/// The menu, with the downloads under way and the room on the disk at its
+/// foot
 pub fn nav_bar<'a>(
     app: &'a App,
     nav: &'a widget::nav_bar::Model,
@@ -160,7 +175,10 @@ pub fn nav_bar<'a>(
         .into_container()
         .width(Length::Fill)
         .height(Length::Fill);
-    let mut column = widget::column::with_capacity(2).push(menu);
+    let mut column = widget::column::with_capacity(3).push(menu);
+    if let Some(band) = band::band(app) {
+        column = column.push(band.map(cosmic::Action::App));
+    }
     if let Some((free, total, taken)) = crate::space(app) {
         let used = 1.0 - free as f32 / total as f32;
         let mut room = widget::column::with_capacity(3)
@@ -274,29 +292,6 @@ fn page_title(page: Page) -> (&'static str, &'static str) {
     }
 }
 
-/// The sentence under the title: what runs, what waits, the time left
-fn summary(lines: &[&Line]) -> String {
-    let count = |state: State| lines.iter().filter(|line| line.item.state == state).count();
-    let running = count(State::Running);
-    let waiting = count(State::Waiting) + count(State::Offline);
-    let paused = count(State::Paused);
-    let mut parts = Vec::new();
-    if running > 0 {
-        parts.push(fill(tr("Downloading: {}"), &running.to_string()));
-    }
-    if waiting > 0 {
-        parts.push(fill(tr("Waiting: {}"), &waiting.to_string()));
-    }
-    if paused > 0 {
-        parts.push(fill(tr("Paused: {}"), &paused.to_string()));
-    }
-    let left = lines.iter().filter_map(|line| line.item.left).max();
-    if let Some(left) = left.filter(|_| running > 0) {
-        parts.push(time_left(left));
-    }
-    parts.join(" · ")
-}
-
 fn sort_index(sort: Sort) -> usize {
     match sort {
         Sort::Newest => 0,
@@ -315,15 +310,20 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
     let under_way = client::under_way(lines, page, "");
     let arrived = client::arrived(lines, page, "", app.sort);
     let (title, symbol) = page_title(page);
-    let busy = summary(&under_way);
+    // Under the title, what the page holds: what is under way is in the
+    // band at the foot of the menu, here only when the menu is hidden
+    let busy = if app.core.nav_bar_active() {
+        String::new()
+    } else {
+        band::summary(&under_way)
+    };
+    let counts = Overall::of(under_way.iter().copied()).counts();
     let under = if !busy.is_empty() {
         busy
-    } else if page == Page::All {
-        if arrived.is_empty() {
-            tr("Nothing is downloading.").to_owned()
-        } else {
-            tr("Everything arrived.").to_owned()
-        }
+    } else if arrived.is_empty() && !counts.is_empty() {
+        counts
+    } else if arrived.is_empty() && page == Page::All {
+        tr("Nothing is downloading.").to_owned()
     } else {
         let size: u64 = arrived.iter().map(|line| line.item.size.unwrap_or(0)).sum();
         format!(
@@ -570,7 +570,14 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .spacing(space_s)
         .into();
     }
-    let (words, warns) = stands(app, line);
+    let (mut words, warns) = stands(app, line);
+    let speed = (item.state == State::Running && item.speed > 0)
+        .then(|| fill(tr("{}/s"), &units::size(item.speed)));
+    // A narrow window: the speed ends the words, which wrap
+    let roomy = content_width(app) >= ROOMY;
+    if let Some(speed) = speed.as_ref().filter(|_| !roomy) {
+        words = format!("{words} · {speed}");
+    }
     let share = match item.size {
         Some(size) if size > 0 => (item.got as f32 / size as f32).clamp(0.0, 1.0),
         _ => 0.0,
@@ -588,7 +595,14 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
                 .width(Length::Fill)
                 .girth(6),
         )
-        .push(said)
+        .push(
+            // The speed at the end of the bar, at the same place on every
+            // line, to compare them at a glance
+            widget::row::with_capacity(2)
+                .spacing(space_s)
+                .push(said)
+                .push_maybe(speed.filter(|_| roomy).map(style::dim_caption)),
+        )
         .width(Length::Fill);
     let action: Element<'a, Message> = match (item.state, item.problem) {
         (State::Expired, _) => widget::button::standard(tr("New link…"))
