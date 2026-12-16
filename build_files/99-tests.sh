@@ -1107,6 +1107,8 @@ fi
 if echo 1234 | /usr/libexec/sterenn-parental-daemon code-check root 2>/dev/null; then
     echo "sterenn-parental-daemon accepted a code without one chosen"; exit 1
 fi
+# No wrong code or password typed yet: both can be typed now
+[[ "$(/usr/libexec/sterenn-parental-daemon code-waits)" == "0 0" ]]
 test ! -e /etc/sterenn/parental-controls
 test ! -e /var/lib/sterenn/parental-rules
 # The child accounts' group and what it restricts: polkit (no VPN of their

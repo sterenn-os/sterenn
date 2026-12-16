@@ -5,7 +5,9 @@
 // Its hash is readable by root alone (sterenn-parental-helper set-code
 // writes it; the service checks a code typed, parental_daemon.rs). Each code
 // typed is noted, so that wrong ones lead to a wait that grows, and the
-// parent sees them (the home page, the family check-up).
+// parent sees them (the home page, the family check-up). A parent's password
+// typed instead is noted too, with tries of its own: a child who guessed
+// codes does not keep a parent from typing their password.
 
 use crate::parental_rules::{CONFIG_DIR, STATE_DIR};
 use std::path::PathBuf;
@@ -41,6 +43,13 @@ pub fn valid(code: &str) -> bool {
     (SHORTEST..=LONGEST).contains(&code.len()) && code.bytes().all(|b| b.is_ascii_digit())
 }
 
+/// What was typed: the parental code, or a parent's password
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Code,
+    Password,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Right,
@@ -57,10 +66,12 @@ pub struct Attempt {
     /// The account whose session it was typed in ("-" for a new code)
     pub user: String,
     pub outcome: Outcome,
+    pub kind: Kind,
 }
 
 impl Attempt {
-    /// A line of the file: "unix user right|wrong|new"
+    /// A line of the file: "unix user right|wrong|new", followed by
+    /// "password" for a parent's password
     fn parse(line: &str) -> Option<Attempt> {
         let mut words = line.split_whitespace();
         let at = words.next()?.parse().ok()?;
@@ -71,7 +82,16 @@ impl Attempt {
             "new" => Outcome::New,
             _ => return None,
         };
-        Some(Attempt { at, user, outcome })
+        let kind = match words.next() {
+            Some("password") => Kind::Password,
+            _ => Kind::Code,
+        };
+        Some(Attempt {
+            at,
+            user,
+            outcome,
+            kind,
+        })
     }
 
     fn line(&self) -> String {
@@ -80,7 +100,11 @@ impl Attempt {
             Outcome::Wrong => "wrong",
             Outcome::New => "new",
         };
-        format!("{} {} {outcome}\n", self.at, self.user)
+        let kind = match self.kind {
+            Kind::Code => "",
+            Kind::Password => " password",
+        };
+        format!("{} {} {outcome}{kind}\n", self.at, self.user)
     }
 }
 
@@ -102,7 +126,7 @@ pub fn with(attempts: &[Attempt], new: Attempt) -> String {
         .collect()
 }
 
-/// Whether a code can be typed now
+/// Whether a code (or a password) can be typed now
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lock {
     /// Yes, with this many tries before a wait
@@ -111,11 +135,12 @@ pub enum Lock {
     Until(i64),
 }
 
-pub fn lock(attempts: &[Attempt], now: i64) -> Lock {
-    // The wrong codes in a row, since the last right one or new code
+pub fn lock(attempts: &[Attempt], kind: Kind, now: i64) -> Lock {
+    // The wrong ones in a row, since the last right one (or new code)
     let wrong: Vec<&Attempt> = attempts
         .iter()
         .rev()
+        .filter(|attempt| attempt.kind == kind)
         .take_while(|attempt| attempt.outcome == Outcome::Wrong)
         .collect();
     let count = wrong.len() as u32;
@@ -131,8 +156,8 @@ pub fn lock(attempts: &[Attempt], now: i64) -> Lock {
     Lock::Open(TRIES - count % TRIES)
 }
 
-/// The wrong codes typed since `since` (unix time), and the last of them;
-/// none from before a new code (the parent saw to them)
+/// The wrong codes (and passwords) typed since `since` (unix time), and the
+/// last of them; none from before a new code (the parent saw to them)
 pub fn wrong_since(attempts: &[Attempt], since: i64) -> Option<(usize, &Attempt)> {
     let after_new = attempts
         .iter()
@@ -158,6 +183,14 @@ mod tests {
             at,
             user: "lea".into(),
             outcome,
+            kind: Kind::Code,
+        }
+    }
+
+    fn password(at: i64, outcome: Outcome) -> Attempt {
+        Attempt {
+            kind: Kind::Password,
+            ..attempt(at, outcome)
         }
     }
 
@@ -170,23 +203,60 @@ mod tests {
     #[test]
     fn wrong_codes_lead_to_a_wait_that_grows() {
         let mut attempts = vec![attempt(0, Outcome::New)];
-        assert_eq!(lock(&attempts, 10), Lock::Open(3));
+        assert_eq!(lock(&attempts, Kind::Code, 10), Lock::Open(3));
         attempts.push(attempt(100, Outcome::Wrong));
         attempts.push(attempt(110, Outcome::Wrong));
-        assert_eq!(lock(&attempts, 120), Lock::Open(1));
+        assert_eq!(lock(&attempts, Kind::Code, 120), Lock::Open(1));
         attempts.push(attempt(120, Outcome::Wrong));
-        assert_eq!(lock(&attempts, 130), Lock::Until(120 + 15 * 60));
-        assert_eq!(lock(&attempts, 120 + 15 * 60), Lock::Open(3));
+        assert_eq!(lock(&attempts, Kind::Code, 130), Lock::Until(120 + 15 * 60));
+        assert_eq!(lock(&attempts, Kind::Code, 120 + 15 * 60), Lock::Open(3));
         for at in [2000, 2010, 2020] {
             attempts.push(attempt(at, Outcome::Wrong));
         }
-        assert_eq!(lock(&attempts, 2030), Lock::Until(2020 + 30 * 60));
+        assert_eq!(
+            lock(&attempts, Kind::Code, 2030),
+            Lock::Until(2020 + 30 * 60)
+        );
         // A day at most
         let many: Vec<Attempt> = (0..60).map(|at| attempt(at, Outcome::Wrong)).collect();
-        assert_eq!(lock(&many, 100), Lock::Until(59 + 24 * 3600));
+        assert_eq!(lock(&many, Kind::Code, 100), Lock::Until(59 + 24 * 3600));
         // The right code, or a new one, starts again
         attempts.push(attempt(2040, Outcome::Right));
-        assert_eq!(lock(&attempts, 2050), Lock::Open(3));
+        assert_eq!(lock(&attempts, Kind::Code, 2050), Lock::Open(3));
+    }
+
+    #[test]
+    fn codes_and_passwords_have_their_own_tries() {
+        let mut attempts: Vec<Attempt> = [100, 110, 120]
+            .into_iter()
+            .map(|at| attempt(at, Outcome::Wrong))
+            .collect();
+        // Too many wrong codes: a parent's password is still let in
+        assert_eq!(lock(&attempts, Kind::Code, 130), Lock::Until(120 + 15 * 60));
+        assert_eq!(lock(&attempts, Kind::Password, 130), Lock::Open(3));
+        attempts.push(password(140, Outcome::Wrong));
+        assert_eq!(lock(&attempts, Kind::Password, 150), Lock::Open(2));
+        attempts.push(password(150, Outcome::Right));
+        assert_eq!(lock(&attempts, Kind::Password, 160), Lock::Open(3));
+        // The code still waits; a new code ends that wait, not a password's
+        assert_eq!(lock(&attempts, Kind::Code, 160), Lock::Until(120 + 15 * 60));
+        for at in [200, 210, 220] {
+            attempts.push(password(at, Outcome::Wrong));
+        }
+        attempts.push(Attempt {
+            user: "-".into(),
+            ..attempt(230, Outcome::New)
+        });
+        assert_eq!(lock(&attempts, Kind::Code, 240), Lock::Open(3));
+        assert_eq!(
+            lock(&attempts, Kind::Password, 240),
+            Lock::Until(220 + 15 * 60)
+        );
+        // The parent is told of both
+        assert_eq!(
+            wrong_since(&attempts[..7], 0).map(|(count, _)| count),
+            Some(6)
+        );
     }
 
     #[test]
@@ -196,6 +266,9 @@ mod tests {
         let text = with(&attempts, attempt(800_000, Outcome::Right));
         assert_eq!(text, "700000 - new\n800000 lea right\n");
         assert_eq!(parse(&text)[1], attempt(800_000, Outcome::Right));
+        let text = with(&parse(&text), password(800_010, Outcome::Wrong));
+        assert!(text.ends_with("\n800010 lea wrong password\n"));
+        assert_eq!(parse(&text)[2], password(800_010, Outcome::Wrong));
         let two = parse("5 lea wrong\n9 tom wrong\n");
         let (count, last) = wrong_since(&two, 0).expect("two");
         assert_eq!((count, last.user.as_str()), (2, "tom"));

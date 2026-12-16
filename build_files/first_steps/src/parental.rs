@@ -537,6 +537,7 @@ impl Application for App {
         if matches!(app.mode, Mode::MoreTime | Mode::Ask(_)) {
             app.child = ChildTime::read(&user_name());
             app.code.exists = parental_code::has_code();
+            sent = Task::batch([sent, parental_code_view::read_waits(user_name())]);
             // The code or password step at once: the VM test's screenshots
             // of them (tests/vm-lib.sh)
             match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {

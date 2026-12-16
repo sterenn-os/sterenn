@@ -185,6 +185,7 @@ mod tests {
             at,
             user: user.to_owned(),
             outcome: Outcome::Right,
+            kind: parental_code::Kind::Code,
         };
         let attempts = [
             right("lea", now.unix - 55 * 60 - 5),
