@@ -214,7 +214,8 @@ pub fn ask(why: Why, most: Duration) -> Result<bool, String> {
 
 /// The service (sterenn-video-tool@.service): one request on its socket
 /// (standard input and output), then it ends. Two at once wait for each
-/// other (a lock in its folder): the second finds the work done.
+/// other (a lock in its folder): the second finds the work done. Its
+/// output is the answer alone: what it tells the journal goes to stderr.
 pub fn serve() -> i32 {
     let mut line = String::new();
     let stdin = std::io::stdin();
@@ -439,7 +440,7 @@ impl Service {
         self.state.folder = Some(place);
         self.state.version = version;
         self.state.deno = DENO_VERSION.to_owned();
-        println!(
+        eprintln!(
             "Video tool: yt-dlp {} and Deno {DENO_VERSION} in place",
             self.state.version
         );
