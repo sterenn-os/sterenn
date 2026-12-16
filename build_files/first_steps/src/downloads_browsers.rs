@@ -3,13 +3,13 @@
 // only hand over a file, tell how its own downloads go and hear what the
 // window asks of them. Its messages, one JSON object a line ("n" comes back
 // in the answer): hello {version, private}; take {id, link, name, folder,
-// size} or {link, menu}, answered taken {ok} once the engine has the same
-// file from the site, then released {id}, or untake {id} if it finished
-// first; mirror {items} and erased {ids}: its own downloads; show: its
-// button was pressed; bye: it closes, with nothing more to tell. What comes
-// from a private window says private: true (protocol 2, extension 1.2).
-// The engine's: act {id, act}, count {running} for the button, and a tick
-// while files are on their way or a window is open (downloads_connect.rs).
+// size} or {link, menu}, answered taken {ok} once the engine has the file,
+// then released {id}, or untake {id}; mirror {items} and erased {ids}: its
+// own downloads; show: its button was pressed; bye: it closes on purpose.
+// What a private window does says private: true (protocol 2, extension 1.2).
+// The engine's: act {id, act}, count {running} for the button, settings
+// {take, private} when changed, and a tick while files are on their way or
+// a window is open (downloads_connect.rs).
 
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;
@@ -57,7 +57,7 @@ pub fn session(
     stream: UnixStream,
     reader: BufReader<UnixStream>,
     id: &str,
-    allowed: &AtomicBool,
+    allowed: &'static AtomicBool,
 ) {
     if browsers::browser(id).is_none() {
         return;
@@ -75,7 +75,7 @@ pub fn session(
     let telling = {
         let (shared, writer, open, id) =
             (shared.clone(), writer.clone(), open.clone(), id.to_owned());
-        std::thread::spawn(move || tell(&shared, &writer, &open, &id))
+        std::thread::spawn(move || tell(&shared, &writer, &open, &id, allowed))
     };
     let mut reader = reader;
     let mut takes = VecDeque::new();
@@ -133,15 +133,21 @@ pub fn session(
 }
 
 /// What the window asked of this browser's lines, the count on its button,
-/// and the ticks
-fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
+/// the settings it answered hello with, when they change, and the ticks
+fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str, allowed: &AtomicBool) {
     let mut ticked = Instant::now();
     let mut counted = None;
+    let mut said = None;
     while open.load(Ordering::Relaxed) {
-        let (acts, busy, running) = {
+        let (acts, busy, running, settings) = {
             let watched = crate::WATCHERS.load(Ordering::Relaxed) > 0;
             let engine = shared.lock();
             let mut engine = shared.wait(engine, Duration::from_secs(2));
+            let allowed = allowed.load(Ordering::Relaxed);
+            let settings = (
+                engine.settings.take && allowed,
+                engine.settings.private && allowed,
+            );
             let running = running(&engine.items);
             let busy = running > 0
                 || watched
@@ -154,8 +160,16 @@ fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
                 .get_mut(id)
                 .map(|link| std::mem::take(&mut link.acts))
                 .unwrap_or_default();
-            (acts, busy, running)
+            (acts, busy, running, settings)
         };
+        if said.is_some_and(|before| before != settings) {
+            let (take, private) = settings;
+            let message = json!({ "type": "settings", "take": take, "private": private });
+            if !send(writer, &message) {
+                return;
+            }
+        }
+        said = Some(settings);
         if counted != Some(running) {
             counted = Some(running);
             if !send(writer, &json!({ "type": "count", "running": running })) {
@@ -451,6 +465,10 @@ impl Engine {
             }
             return None;
         };
+        // An ended private download left the list: it does not come back
+        if private && at.is_none() && state == State::Done {
+            return None;
+        }
         let at = match at {
             Some(at) => at,
             None => {
@@ -606,6 +624,25 @@ mod tests {
         // A line the browser received is only removed from the list
         engine.mirror(FIREFOX, &[told(8, "complete", 1000)]);
         assert!(engine.command("forget", id));
+        assert!(engine.items.is_empty());
+    }
+
+    #[test]
+    fn a_private_download_only_when_asked() {
+        let mut engine = engine();
+        let mut private = told(5, "in_progress", 100);
+        private["private"] = json!(true);
+        engine.mirror(FIREFOX, &[private.clone()]);
+        assert!(engine.items.is_empty());
+        engine.settings.private = true;
+        engine.browsers.entry(FIREFOX.into()).or_default().sessions = 1;
+        engine.mirror(FIREFOX, &[private.clone()]);
+        assert!(engine.items[0].private);
+        // Ended: it leaves, and the browser's list does not bring it back
+        private["state"] = json!("complete");
+        engine.mirror(FIREFOX, &[private.clone()]);
+        assert!(engine.tidy_private());
+        engine.mirror(FIREFOX, &[private]);
         assert!(engine.items.is_empty());
     }
 
