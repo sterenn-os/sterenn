@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-comp package (the COSMIC compositor, also used by
-# the login screen) with the four changes below, from the same source
+# the login screen) with the five changes below, from the same source
 # package and build flags as Fedora. Runs in a Fedora container of the same
 # release as the image; the binary is written to /out and installed by
 # build_files/23-compositor.sh.
@@ -10,7 +10,7 @@
 # "TODO use a theme neutral color" upstream), a gray flash between the black
 # boot screen and the wallpaper at startup and at each login. Black continues
 # the boot screen instead. Goes when upstream's color is black or the theme's.
-# The other three changes are told above their code.
+# The other four changes are told above their code.
 set -euox pipefail
 
 TOPDIR=/rpmbuild
@@ -131,6 +131,45 @@ after = """    // Sterenn OS: shared memory only on virgl (virtual machines with
 text = open(path, encoding="utf-8").read()
 if text.count(before) != 1:
     sys.exit(f"{path}: the capture constraints' lines to replace were found {text.count(before)} times, not once")
+open(path, "w", encoding="utf-8").write(text.replace(before, after))
+PY
+
+# Apps drawn by the graphics card in a virtual machine with 3D (virgl), such
+# as VS Code and other Electron apps: the virtual card takes buffers only
+# without a stated layout, the apps' buffers come back marked linear, and
+# the compositor refused them and cut the app off (zwp_linux_buffer_params_v1
+# error 7) before its first window. When a card states no layout at all for
+# a format, a linear buffer of that format is taken as one without a stated
+# layout, which is what it is there. Goes when upstream takes these buffers.
+python3 - "${src}/src/backend/kms/mod.rs" <<'PY'
+import sys
+path = sys.argv[1]
+before = """        if dmabuf.node().is_none() && !device.texture_formats.contains(&dmabuf.format()) {
+            device = self
+                .drm_devices
+                .values_mut()
+                .find(|device| device.texture_formats.contains(&dmabuf.format()))"""
+after = """        // Sterenn OS: a linear buffer also goes to a card that states no
+        // layout for its format (virgl), which takes it as implicit
+        let takes = |formats: &FormatSet| {
+            use smithay::backend::allocator::Modifier;
+            let format = dmabuf.format();
+            formats.contains(&format)
+                || (format.modifier == Modifier::Linear
+                    && formats
+                        .iter()
+                        .filter(|known| known.code == format.code)
+                        .all(|known| known.modifier == Modifier::Invalid)
+                    && formats.iter().any(|known| known.code == format.code))
+        };
+        if dmabuf.node().is_none() && !takes(&device.texture_formats) {
+            device = self
+                .drm_devices
+                .values_mut()
+                .find(|device| takes(&device.texture_formats))"""
+text = open(path, encoding="utf-8").read()
+if text.count(before) != 1:
+    sys.exit(f"{path}: the dmabuf import check to replace was found {text.count(before)} times, not once")
 open(path, "w", encoding="utf-8").write(text.replace(before, after))
 PY
 
