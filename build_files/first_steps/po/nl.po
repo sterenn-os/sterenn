@@ -1500,11 +1500,13 @@ msgstr "De Kleine Beer is compleet. Polaris, aan het puntje van zijn staart, wij
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr "7 missies om je thuis te voelen op deze computer. Elke missie laat een ster stralen."
 
-msgid "7 missions are waiting for you"
-msgstr "7 missies wachten op je"
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] "{} missie wacht op je"
+msgstr[1] "{} missies wachten op je"
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
-msgstr "Leer je thuis te voelen op deze computer. De eerste duurt twee minuten."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
+msgstr "Leer je thuis te voelen op deze computer. Een missie duurt twee of drie minuten."
 
 msgid "Mission {} of 7 of the Little Bear."
 msgstr "Missie {} van 7 van de Kleine Beer."

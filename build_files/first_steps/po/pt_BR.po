@@ -70,7 +70,7 @@ msgid "Open"
 msgstr "Abrir"
 
 msgid "Get started"
-msgstr "Começar"
+msgstr "Vamos lá"
 
 msgid "A desktop for the whole family that stays out of your way and keeps itself up to date."
 msgstr "Uma área de trabalho para toda a família, que não atrapalha e se mantém atualizada sozinha."
@@ -1507,11 +1507,13 @@ msgstr "A Ursa Menor está completa. Polaris, na ponta da cauda, sempre indica o
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr "7 missões para você se sentir em casa neste computador. Cada uma acende uma estrela."
 
-msgid "7 missions are waiting for you"
-msgstr "7 missões esperam por você"
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] "{} missão espera por você"
+msgstr[1] "{} missões esperam por você"
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
-msgstr "Aprenda a se sentir em casa neste computador. A primeira leva dois minutos."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
+msgstr "Aprenda a se sentir em casa neste computador. Uma missão leva dois ou três minutos."
 
 msgid "Mission {} of 7 of the Little Bear."
 msgstr "Missão {} de 7 da Ursa Menor."
