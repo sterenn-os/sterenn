@@ -102,11 +102,13 @@ md-5 = { version = "0.11", default-features = false }
 git = "https://github.com/pop-os/libcosmic.git"
 
 # "applet" and "applet-token": the time left in a child's panel, a COSMIC
-# panel applet (src/parental_panel.rs); the other apps are not changed by it
+# panel applet (src/parental_panel.rs); the other apps are not changed by it.
+# "single-instance": Downloads opens one window, brought to the front when
+# started again (src/downloads.rs); only the apps that ask for it
 [dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic.git"
 default-features = false
-features = ["a11y", "applet", "applet-token", "dbus-config", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
+features = ["a11y", "applet", "applet-token", "dbus-config", "single-instance", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
 
 [profile.release]
 lto = "thin"

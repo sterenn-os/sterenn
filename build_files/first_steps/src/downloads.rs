@@ -64,7 +64,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(1000.0, 760.0))
         .size_limits(Limits::NONE.min_width(640.0).min_height(480.0));
-    cosmic::app::run::<App>(settings, ())?;
+    // Started again (the browser's button, a notification's Open): the
+    // window already open comes to the front instead of a second one
+    cosmic::app::run_single_instance::<App>(settings, Flags)?;
     Ok(())
 }
 
@@ -384,9 +386,18 @@ fn menu() -> widget::nav_bar::Model {
     model
 }
 
+/// The app takes no arguments: another start only shows the window
+#[derive(Clone, Debug, Default)]
+pub struct Flags;
+
+impl cosmic::app::CosmicFlags for Flags {
+    type SubCommand = String;
+    type Args = Vec<String>;
+}
+
 impl Application for App {
     type Executor = executor::Default;
-    type Flags = ();
+    type Flags = Flags;
     type Message = Message;
     const APP_ID: &'static str = list::APP_ID;
 
@@ -398,7 +409,7 @@ impl Application for App {
         &mut self.core
     }
 
-    fn init(core: Core, _: ()) -> (Self, Task<Message>) {
+    fn init(core: Core, _: Flags) -> (Self, Task<Message>) {
         let mut app = App {
             core,
             nav: menu(),
@@ -448,6 +459,29 @@ impl Application for App {
 
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
+    }
+
+    /// Another start of the app: the window asks COSMIC for a token of its
+    /// own and comes to the front with it (an app outside a sandbox may)
+    fn dbus_activation(&mut self, _: cosmic::dbus_activation::Message) -> Task<Message> {
+        use cosmic::iced::runtime::platform_specific::{self as platform, wayland};
+        use cosmic::iced::runtime::{Action, task};
+        let Some(id) = self.core.main_window_id() else {
+            return Task::none();
+        };
+        task::oneshot(move |channel| {
+            Action::PlatformSpecific(platform::Action::Wayland(wayland::Action::Activation(
+                wayland::activation::Action::RequestToken {
+                    app_id: Some(Self::APP_ID.to_owned()),
+                    window: Some(id),
+                    channel,
+                },
+            )))
+        })
+        .then(|token: Option<String>| match token {
+            Some(token) => Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Activate(token))),
+            None => Task::none(),
+        })
     }
 
     fn on_window_resize(&mut self, id: window::Id, width: f32, _height: f32) {

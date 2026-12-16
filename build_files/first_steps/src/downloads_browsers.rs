@@ -6,12 +6,14 @@
 //   hello (may large files come here?); take {id, link, name, folder, size}
 //     or {link, menu}, answered taken {ok} once the engine has the same file
 //     from the site, then released {id}, or untake {id} if it finished first;
-//   mirror {items} and erased {ids}: its own downloads.
-// The engine's: act {id, act} (pause, resume, cancel), and a tick every few
-// seconds while files are on their way.
+//   mirror {items} and erased {ids}: its own downloads;
+//   show: its button was pressed, the window opens.
+// The engine's: act {id, act} (pause, resume, cancel), count {running} for
+// the button when it changes, and a tick while files are on their way.
 
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;
+use crate::downloads_notify;
 use crate::downloads_state::{DELETE, Engine};
 use crate::downloads_worker::Shared;
 use serde_json::{Value, json};
@@ -37,6 +39,8 @@ const LOOK: Duration = Duration::from_secs(4);
 /// While files are on their way, the browser hears from the engine this
 /// often (its extension's background stays awake)
 const TICK: Duration = Duration::from_secs(10);
+/// The button opens the window once in this time at most
+const SHOWN: Duration = Duration::from_secs(2);
 
 type Writer = Arc<Mutex<UnixStream>>;
 
@@ -66,6 +70,7 @@ pub fn session(
         .or_default()
         .sessions += 1;
     let open = Arc::new(AtomicBool::new(true));
+    let mut shown = None;
     let telling = {
         let (shared, writer, open, id) =
             (shared.clone(), writer.clone(), open.clone(), id.to_owned());
@@ -83,6 +88,13 @@ pub fn session(
         if let Ok(message) = serde_json::from_str::<Value>(&line) {
             let allowed = allowed.load(Ordering::Relaxed);
             heard(shared, &writer, id, &message, &mut takes, allowed);
+            if message.get("type").and_then(Value::as_str) == Some("show")
+                && allowed
+                && shown.is_none_or(|at: Instant| at.elapsed() >= SHOWN)
+            {
+                shown = Some(Instant::now());
+                downloads_notify::open_window();
+            }
         }
     }
     open.store(false, Ordering::Relaxed);
@@ -115,25 +127,34 @@ pub fn session(
     shared.changed.notify_all();
 }
 
-/// What the window asked of this browser's lines, and the ticks
+/// What the window asked of this browser's lines, the count on its button,
+/// and the ticks
 fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
     let mut ticked = Instant::now();
+    let mut counted = None;
     while open.load(Ordering::Relaxed) {
-        let (acts, busy) = {
+        let (acts, busy, running) = {
             let engine = shared.lock();
             let mut engine = shared.wait(engine, Duration::from_secs(2));
-            let busy = engine.items.iter().any(|item| {
-                item.browser == id
-                    && (engine.holds.contains_key(&item.id)
-                        || (item.mirror && item.state == State::Running))
-            });
+            let running = running(&engine.items);
+            let busy = running > 0
+                || engine
+                    .items
+                    .iter()
+                    .any(|item| item.browser == id && engine.holds.contains_key(&item.id));
             let acts = engine
                 .browsers
                 .get_mut(id)
                 .map(|link| std::mem::take(&mut link.acts))
                 .unwrap_or_default();
-            (acts, busy)
+            (acts, busy, running)
         };
+        if counted != Some(running) {
+            counted = Some(running);
+            if !send(writer, &json!({ "type": "count", "running": running })) {
+                return;
+            }
+        }
         for (key, act) in acts {
             if !send(writer, &json!({ "type": "act", "id": key, "act": act })) {
                 return;
@@ -146,6 +167,14 @@ fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
             }
         }
     }
+}
+
+/// The files downloading now, as the window counts them ("Downloading")
+fn running(items: &[Item]) -> usize {
+    items
+        .iter()
+        .filter(|item| item.state == State::Running)
+        .count()
 }
 
 fn heard(
@@ -166,7 +195,14 @@ fn heard(
                 engine.changed();
                 engine.settings.take
             };
-            let hello = json!({ "type": "hello", "n": n, "version": 1, "take": take && allowed });
+            // "window": the button may open it (Downloads allowed here)
+            let hello = json!({
+                "type": "hello",
+                "n": n,
+                "version": 1,
+                "take": take && allowed,
+                "window": allowed,
+            });
             send(writer, &hello);
         }
         "take" => {

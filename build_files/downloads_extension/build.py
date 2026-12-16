@@ -3,7 +3,8 @@
 
 One extension for the browsers based on Firefox and on Chrome: its files are
 in this folder. Firefox installs it only once Mozilla signed it (unlisted):
-sign-downloads-extension.yml, started by hand, has the packed files signed.
+sign-downloads-extension.yml, started by a push that changes them, has the
+packed files signed.
 
 Usage: python3 build.py pack OUTPUT.xpi   (unsigned: for the boot test,
                                            which installs it for a session)
@@ -19,8 +20,9 @@ import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 # What goes in the package, and nothing else
-FILES = ["manifest.json", "background.js", "icons/48.png", "icons/96.png", "icons/128.png"]
-KEYS = {"extensionName", "extensionDescription", "menu"}
+FILES = ["manifest.json", "background.js", "icons/16.png", "icons/32.png", "icons/48.png",
+         "icons/96.png", "icons/128.png"]
+KEYS = {"extensionName", "extensionDescription", "menu", "downloading"}
 # The Chrome Web Store's limit, which Firefox shares
 MOST_DESCRIPTION = 132
 
@@ -47,6 +49,9 @@ def lint():
     for key in ("host_permissions", "content_scripts", "externally_connectable", "web_accessible_resources"):
         if key in manifest:
             problems.append(f"manifest.json: {key}: the extension reaches no page, and no page reaches it")
+    # Its button only opens the Downloads window: no page of its own
+    if "default_popup" in manifest.get("action", {}):
+        problems.append("manifest.json: action: no popup, the button opens the Downloads window")
     for code in languages():
         path = HERE / "_locales" / code / "messages.json"
         if not path.exists():

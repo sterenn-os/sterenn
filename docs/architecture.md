@@ -387,7 +387,11 @@ and only that browser pauses, resumes or stops them; Settings shows a
 browser once the image has its extension, or once it spoke to the engine.
 Firefox installs the extension from the image by policy, signed by Mozilla
 (unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
-based on Chrome once the Chrome Web Store has it.
+based on Chrome once the Chrome Web Store has it. Its button, pinned to the
+toolbar, counts the files downloading now (the gate sends the count while
+the browser listens) and opens the window: the gate starts it, and a
+window already open comes to the front instead (one window per account,
+libcosmic's single instance over D-Bus).
 
 The video of a web page comes through Add links too, never from a browser
 (`downloads_video.rs`, `downloads_video_info.rs`), with yt-dlp, which the

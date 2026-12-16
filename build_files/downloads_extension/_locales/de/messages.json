@@ -10,5 +10,15 @@
   "menu": {
     "message": "Mit Sterenn herunterladen",
     "description": "The menu item on a link, when right-clicked"
+  },
+  "downloading": {
+    "message": "Wird geladen: $COUNT$",
+    "description": "Under the extension's name, on its toolbar button: how many files download now (the Downloads app's count)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
   }
 }

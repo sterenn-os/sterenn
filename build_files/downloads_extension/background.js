@@ -5,6 +5,8 @@
 // same file in parts, and every download shows in the app's list.
 // Nothing from private windows, nothing from the pages (no content script,
 // no access to the sites), no cookies: the engine asks the site itself.
+// Its button in the toolbar shows how many files download now and opens
+// the Downloads window.
 // The engine is reached through the native messaging host
 // io.github.sterenn_os.downloads, a relay Sterenn OS puts in the browser's
 // own folder; it answers the messages that carry a number ("n").
@@ -23,6 +25,9 @@ const QUIET_MS = 30_000;
 const PROGRESS_MS = 1000;
 /** No Sterenn OS on the other side: the next try waits this long */
 const ABSENT_MS = 60_000;
+/** The button's count: white, the number in the logo's dark blue */
+const BADGE = "#ffffff";
+const BADGE_TEXT = "#142c68";
 /** The errors after which a download is worth resuming */
 const WORTH_AGAIN = new Set([
   "NETWORK_FAILED",
@@ -53,6 +58,10 @@ const handed = new Set();
 const considered = new Set();
 /** Tries of each failed download, kept while the browser runs */
 let tries = new Map();
+/** What the button shows: files downloading now, and whether the Downloads
+ * window can open (Sterenn OS there, the app allowed on this account) */
+let running = 0;
+let usable = false;
 
 const isWeb = (link) => /^https?:\/\//i.test(link ?? "");
 const linkOf = (item) => item.finalUrl || item.url || "";
@@ -64,7 +73,12 @@ const folderOf = (path) => path.slice(0, Math.max(path.lastIndexOf("/"), 0));
 
 function closed(which) {
   if (port !== which) return;
-  if (!hello) absentUntil = Date.now() + ABSENT_MS;
+  if (!hello) {
+    absentUntil = Date.now() + ABSENT_MS;
+    usable = false;
+  }
+  running = 0;
+  button();
   port = null;
   hello = null;
   greeting = null;
@@ -90,6 +104,8 @@ function open() {
   opened.onDisconnect.addListener(() => closed(opened));
   greeting = request({ type: "hello", version: 1 }).then((answer) => {
     hello = answer;
+    usable = Boolean(answer?.window);
+    button();
     if (answer) sync();
     return answer;
   });
@@ -139,6 +155,11 @@ function received(message) {
     act(message);
     return;
   }
+  if (message.type === "count") {
+    running = Number.isInteger(message.running) && message.running > 0 ? message.running : 0;
+    button();
+    return;
+  }
   // "tick" has no number: it only keeps this background awake while
   // files arrive
   answers.get(message.n)?.(message);
@@ -151,8 +172,9 @@ function awake() {
 }
 
 async function rest() {
-  const running = await api.downloads.search({ state: "in_progress" });
-  if (handing.size || running.some(shown)) {
+  const ours = await api.downloads.search({ state: "in_progress" });
+  // While files download, the button keeps counting them
+  if (handing.size || running || ours.some(shown)) {
     awake();
     return;
   }
@@ -272,6 +294,31 @@ async function consider(item) {
   tell({ type: "mirror", items: [described(item)] });
   if (item.state === "in_progress") follow();
 }
+
+// The button: the files downloading now on it, and a click opens the
+// Downloads window (it comes to the front when already open). Without the
+// engine, or when a parent did not allow Downloads, it does nothing.
+
+function button() {
+  const name = api.i18n.getMessage("extensionName");
+  const count = usable && running ? String(running) : "";
+  const title = count ? `${name}\n${api.i18n.getMessage("downloading", count)}` : name;
+  api.action.setBadgeText({ text: count }).catch(() => {});
+  api.action.setTitle({ title }).catch(() => {});
+  (usable ? api.action.enable() : api.action.disable()).catch(() => {});
+}
+
+api.action.setBadgeBackgroundColor({ color: BADGE }).catch(() => {});
+api.action.setBadgeTextColor({ color: BADGE_TEXT }).catch(() => {});
+
+api.action.onClicked.addListener(async () => {
+  if ((await engine())?.window) tell({ type: "show" });
+});
+
+// Back in the browser: the count again, which may have changed meanwhile
+api.windows.onFocusChanged.addListener((id) => {
+  if (id !== api.windows.WINDOW_ID_NONE) engine();
+});
 
 // The safety net: a failed download starts again after 5 s, then less and
 // less often, up to every 5 minutes, while the browser can resume it

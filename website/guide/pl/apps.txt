@@ -109,6 +109,7 @@ Aplikacja **Pobrane**, w bibliotece aplikacji, pobiera do folderu Pobrane pliki 
 - Opcja **Pobierz jako pierwsze** w menu wiersza przesuwa go przed pozostałe.
 - Opcja **Zostaw miejsce dla innych** w sekcji **Ustawienia** sprawia, że rozmowy i gry działają płynnie, gdy pobierają się pliki.
 - W przeglądarce Firefox rozszerzenie Menedżer pobierania Sterenn jest już zainstalowane: pobierania z przeglądarki Firefox też są na liście, nieudane pobieranie wznawia się samo, a duży plik trafia do aplikacji **Pobrane**, która pobiera go w częściach. Pobierania z okien prywatnych są pomijane.
+- Przycisk rozszerzenia na pasku narzędzi przeglądarki Firefox pokazuje, ile plików się teraz pobiera, a kliknięcie go otwiera aplikację **Pobrane**.
 - Opcja **Pobierz przez Sterenn** w menu linku w przeglądarce Firefox od razu wysyła tu plik. Aby zostawić duże pliki przeglądarce Firefox, wyłącz opcję **Przejmuj duże pobierania** w sekcji **Ustawienia**.
 - **Film ze strony internetowej**: wklej adres jego strony w oknie **Dodaj linki…**, a potem wybierz **Wideo** lub **Tylko dźwięk** oraz jakość. Za pierwszym razem aplikacja **Pobrane** pyta o zgodę, zanim pobierze ze strony projektu wolne narzędzie, którego do tego używa: yt-dlp. Zapisuj tylko filmy, które masz prawo zachować: chroniony film, na przykład filmy i seriale płatnych serwisów, albo film wymagający zalogowania można obejrzeć tylko na jego stronie.
 - Narzędzie do filmów aktualizuje się samo, bo strony często się zmieniają: w sekcji **Ustawienia** pozycja **Narzędzie do filmów (yt-dlp)** pokazuje jego wersję.
