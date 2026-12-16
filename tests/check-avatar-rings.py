@@ -32,7 +32,7 @@ def accent_mask(image):
 
 
 def rings(mask):
-    """The hollow, nearly square patches of the accent color, 30 to 90 px"""
+    """The hollow, nearly square patches of the accent color, 30 to 120 px"""
     seen, found = set(), []
     for start in mask:
         if start in seen:
@@ -52,7 +52,7 @@ def rings(mask):
         ys = [p[1] for p in patch]
         box = (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
         w, h = box[2] - box[0], box[3] - box[1]
-        if 30 <= w <= 90 and abs(w - h) <= 3 and len(patch) < 0.35 * w * h:
+        if 30 <= w <= 120 and abs(w - h) <= 3 and len(patch) < 0.35 * w * h:
             found.append((box, patch))
     return found
 

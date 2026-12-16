@@ -75,7 +75,7 @@ class Qmp:
 
 
 def prepare(qmp, action):
-    """For a click, the pointer on its target first (a hover moves nothing)."""
+    """For a click, the pointer on its target first (a hover does not move the panel)."""
     kind, _, value = action.partition(":")
     if kind == "click":
         x, y = (int(v) for v in value.split(","))
