@@ -8,7 +8,8 @@
 // (sterenn-downloads-browser@<id>.socket) and starts `--browser`, the gate,
 // for each connection. The gate knows the browser by the socket's place,
 // never by what it says, and turns its messages (a length, then JSON) into
-// the engine's lines and back. Nothing is added to the browser's sandbox.
+// the engine's lines and back. Nothing is added to the browser's sandbox,
+// but its own ~/.mozilla for Zen and Floorp (keep_mozilla).
 
 use crate::same_account;
 use serde_json::{Value, json};
@@ -168,7 +169,51 @@ pub fn prepare_browser(home: &Path, browser: &Browser, relay: &[u8]) -> std::io:
             .join(format!("{}.json", browsers::HOST_NAME));
         write_if_changed(&path, card.as_bytes(), 0o644)?;
     }
+    if browser.keep_mozilla {
+        keep_mozilla(home, browser.id)?;
+    }
     Ok(())
+}
+
+/// A Flatpak override of this account, as Firefox's own package has it:
+/// ~/.mozilla in the browser's sandbox is the .mozilla of its own folder,
+/// with the card. No other access; added once.
+fn keep_mozilla(home: &Path, id: &str) -> std::io::Result<()> {
+    let data = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|data| data.is_absolute())
+        .unwrap_or_else(|| home.join(".local/share"));
+    let file = data.join("flatpak/overrides").join(id);
+    if kept(&std::fs::read_to_string(file).unwrap_or_default()) {
+        return Ok(());
+    }
+    let done = std::process::Command::new("flatpak")
+        .args(["override", "--user", "--persist=.mozilla", id])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .status()?;
+    if done.success() {
+        Ok(())
+    } else {
+        Err(std::io::Error::other(
+            "flatpak override did not keep ~/.mozilla",
+        ))
+    }
+}
+
+/// An override file already keeps ~/.mozilla
+fn kept(overrides: &str) -> bool {
+    let mut context = false;
+    overrides.lines().map(str::trim).any(|line| {
+        if line.starts_with('[') {
+            context = line == "[Context]";
+            return false;
+        }
+        context
+            && line
+                .strip_prefix("persistent=")
+                .is_some_and(|list| list.split(';').any(|folder| folder == ".mozilla"))
+    })
 }
 
 /// The relay's file, as the image has it
@@ -295,6 +340,14 @@ mod tests {
         }
         assert!(!home.join(".mozilla").exists());
         std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn an_override_that_keeps_mozilla() {
+        assert!(kept("[Context]\npersistent=.zen;.mozilla;\n"));
+        assert!(!kept("[Context]\npersistent=.zen;\n"));
+        assert!(!kept("[Environment]\npersistent=.mozilla;\n"));
+        assert!(!kept(""));
     }
 
     #[test]

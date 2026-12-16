@@ -22,6 +22,9 @@ pub struct Browser {
     /// programs its extensions may start (native messaging hosts). A fork
     /// of Firefox also gets Firefox's own place, in case it kept it.
     pub hosts: &'static [&'static str],
+    /// It looks for them where Firefox does (~/.mozilla), which its Flatpak
+    /// does not keep: this account's override keeps it in its own folder
+    pub keep_mozilla: bool,
 }
 
 /// Our item on the Chrome Web Store: empty until it is public, and the
@@ -54,39 +57,47 @@ pub const BROWSERS: &[Browser] = &[
         name: "Firefox",
         family: Family::Firefox,
         hosts: FIREFOX_HOSTS,
+        keep_mozilla: false,
     },
     Browser {
         id: "com.google.Chrome",
         name: "Google Chrome",
         family: Family::Chrome,
         hosts: &["config/google-chrome/NativeMessagingHosts"],
+        keep_mozilla: false,
     },
     Browser {
         id: "com.brave.Browser",
         name: "Brave",
         family: Family::Chrome,
         hosts: &["config/BraveSoftware/Brave-Browser/NativeMessagingHosts"],
+        keep_mozilla: false,
     },
     Browser {
         id: "org.chromium.Chromium",
         name: "Chromium",
         family: Family::Chrome,
         hosts: &["config/chromium/NativeMessagingHosts"],
+        keep_mozilla: false,
     },
     Browser {
         id: "com.microsoft.Edge",
         name: "Microsoft Edge",
         family: Family::Chrome,
         hosts: &["config/microsoft-edge/NativeMessagingHosts"],
+        keep_mozilla: false,
     },
     Browser {
         id: "com.vivaldi.Vivaldi",
         name: "Vivaldi",
         family: Family::Chrome,
         hosts: &["config/vivaldi/NativeMessagingHosts"],
+        keep_mozilla: false,
     },
     // The forks keep their profile in a folder of their own (--persist).
-    // Waterfox also sees the real ~/.mozilla, read-only: never a card there.
+    // LibreWolf and Waterfox look for the cards there, Zen and Floorp in
+    // ~/.mozilla as Firefox. Waterfox also sees the real ~/.mozilla,
+    // read-only: never a card there.
     Browser {
         id: "app.zen_browser.zen",
         name: "Zen",
@@ -95,6 +106,7 @@ pub const BROWSERS: &[Browser] = &[
             ".zen/native-messaging-hosts",
             ".mozilla/native-messaging-hosts",
         ],
+        keep_mozilla: true,
     },
     Browser {
         id: "io.gitlab.librewolf-community",
@@ -104,6 +116,7 @@ pub const BROWSERS: &[Browser] = &[
             ".librewolf/native-messaging-hosts",
             ".mozilla/native-messaging-hosts",
         ],
+        keep_mozilla: false,
     },
     Browser {
         id: "net.waterfox.waterfox",
@@ -113,6 +126,7 @@ pub const BROWSERS: &[Browser] = &[
             ".waterfox/native-messaging-hosts",
             ".mozilla/native-messaging-hosts",
         ],
+        keep_mozilla: false,
     },
     Browser {
         id: "one.ablaze.floorp",
@@ -122,6 +136,7 @@ pub const BROWSERS: &[Browser] = &[
             ".floorp/native-messaging-hosts",
             ".mozilla/native-messaging-hosts",
         ],
+        keep_mozilla: true,
     },
 ];
 
@@ -168,6 +183,11 @@ mod tests {
         assert_eq!(BROWSERS.len(), 10);
         let firefox = BROWSERS.iter().filter(|b| b.family == Family::Firefox);
         assert_eq!(firefox.count(), 5);
+        // Only forks of Firefox, which also get a card there
+        for browser in BROWSERS.iter().filter(|b| b.keep_mozilla) {
+            assert_eq!(browser.family, Family::Firefox);
+            assert!(browser.hosts.contains(&".mozilla/native-messaging-hosts"));
+        }
         for browser in BROWSERS {
             assert!(!browser.hosts.is_empty(), "{}", browser.id);
             for hosts in browser.hosts {

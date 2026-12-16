@@ -393,9 +393,12 @@ Ten Flatpak browsers are known (`downloads_browser_list.rs`, with their card
 folders): Firefox, Zen, LibreWolf, Waterfox and Floorp take the extension
 signed by Mozilla (unlisted, `sterenn-downloads.xpi`); Chrome, Brave,
 Chromium, Edge and Vivaldi take it from the Chrome Web Store, and stay
-hidden until the store's item id is set there. Firefox installs it once
-from the image by policy, as uBlock and the theme (`Extensions.Install`);
-the person may remove all three. Settings lists each browser installed for
+hidden until the store's item id is set there. Zen and Floorp look for the
+cards in `~/.mozilla`, as Firefox's code does, which their Flatpak does not
+keep: an override of the account keeps it in their own folder
+(`flatpak override --user --persist=.mozilla`, no other access). Firefox
+installs it once from the image by policy, as uBlock and the theme
+(`Extensions.Install`); the person may remove all three. Settings lists each browser installed for
 the account that a parent allows, connected or not (`downloads_connect.rs`):
 connected once it said hello, until it runs 20 s without saying it, or its
 connection drops without a goodbye (the extension removed or turned off)
