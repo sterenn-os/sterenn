@@ -86,6 +86,10 @@ pub struct Rules {
     /// Takes part in the family board (family_board.rs); off: no box, so
     /// no note to or from the child
     pub board: bool,
+    /// May save the videos of web pages with Downloads (downloads_video.rs);
+    /// off, as for every child until a parent turns it on: the video tool's
+    /// folder is closed to the account
+    pub videos: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
     /// (bedtime closes it all the same); off: it closes
@@ -138,6 +142,7 @@ impl Default for Rules {
             family_folder: true,
             phone: true,
             board: true,
+            videos: false,
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
@@ -229,6 +234,7 @@ impl Rules {
             family_folder: value["family_folder"].as_bool().unwrap_or(true),
             phone: value["phone"].as_bool().unwrap_or(true),
             board: value["board"].as_bool().unwrap_or(true),
+            videos: value["videos"].as_bool().unwrap_or(false),
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -264,6 +270,7 @@ impl Rules {
             "family_folder": self.family_folder,
             "phone": self.phone,
             "board": self.board,
+            "videos": self.videos,
             "school": {
                 "enabled": self.school_enabled,
                 "apps": self.school_apps,
@@ -864,6 +871,12 @@ mod tests {
         board.board = false;
         assert_eq!(Rules::from_json(&board.to_json()), Some(board.clone()));
         assert!(Rules::from_json("{}").is_some_and(|rules| rules.board));
+        // Videos of web pages: on, and off in rules made before them
+        let mut videos = board.clone();
+        videos.videos = true;
+        assert_eq!(Rules::from_json(&videos.to_json()), Some(videos.clone()));
+        assert!(Rules::from_json("{}").is_some_and(|rules| !rules.videos));
+        assert!(!Rules::default().videos);
         // A file that is not JSON, or JSON of another shape: the default
         // rules, never none
         for damaged in [

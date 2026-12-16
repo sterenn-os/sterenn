@@ -108,6 +108,12 @@ pub enum Failure {
     /// Not enough room on the disk
     Full,
     Other(u32),
+    /// A video of a web page: what the video tool said (downloads_video.rs)
+    Problem(sterenn_core::downloads_list::Problem),
+    /// The site asked to slow down: again after these seconds
+    Slow(u64),
+    /// The video tool was updated: the line starts again
+    Updated,
 }
 
 /// What the body's receiver says after each block
