@@ -2,13 +2,21 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "1.0",
+  "version": "1.1",
   "default_locale": "en",
   "homepage_url": "https://sterenn-os.org/",
   "icons": {
     "48": "icons/48.png",
     "96": "icons/96.png",
     "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "__MSG_extensionName__",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    },
+    "default_area": "navbar"
   },
   "background": {
     "service_worker": "background.js",

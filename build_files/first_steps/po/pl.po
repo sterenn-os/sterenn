@@ -1503,11 +1503,14 @@ msgstr "Mała Niedźwiedzica jest kompletna. Polaris, na końcu jej ogona, zawsz
 msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr "7 misji, aby poczuć się jak u siebie na tym komputerze. Każda zapala gwiazdę."
 
-msgid "7 missions are waiting for you"
-msgstr "Czeka na ciebie 7 misji"
+msgid "{} mission is waiting for you"
+msgid_plural "{} missions are waiting for you"
+msgstr[0] "Czeka na ciebie {} misja"
+msgstr[1] "Czekają na ciebie {} misje"
+msgstr[2] "Czeka na ciebie {} misji"
 
-msgid "Learn to feel at home on this computer. The first one takes two minutes."
-msgstr "Naucz się czuć jak u siebie na tym komputerze. Pierwsza zajmuje dwie minuty."
+msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
+msgstr "Naucz się czuć jak u siebie na tym komputerze. Misja zajmuje dwie lub trzy minuty."
 
 msgid "Mission {} of 7 of the Little Bear."
 msgstr "Misja {} z 7 Małej Niedźwiedzicy."

@@ -109,8 +109,11 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 - **Descargar primero**, en el menú de una línea, la pone delante de las demás.
 - **Dejar sitio a los demás**, en **Configuración**, mantiene fluidas las llamadas y los juegos mientras llegan archivos.
 - En Firefox, la extensión Gestor de descargas Sterenn ya viene instalada: las descargas de Firefox también aparecen en la lista, una descarga fallida vuelve a empezar sola y un archivo grande pasa a **Descargas**, que lo trae en partes. Las ventanas privadas quedan fuera.
+- El botón de la extensión, en la barra de herramientas de Firefox, muestra cuántos archivos se están descargando y abre **Descargas** al hacer clic.
 - **Descargar con Sterenn**, en el menú de un enlace en Firefox, envía su archivo aquí directamente. Para dejar los archivos grandes a Firefox, desactiva **Encargarse de las descargas grandes** en **Configuración**.
-- Un padre o una madre puede desactivar **Descargas** para un niño en el control parental, como cualquier aplicación.
+- **El vídeo de una página web**: pega la dirección de su página en **Añadir enlaces…** y luego elige **Vídeo** o **Solo sonido**, y la calidad. La primera vez, **Descargas** te pregunta antes de obtener de su proyecto la herramienta libre que usa para ello, yt-dlp. Guarda solo los vídeos que tengas derecho a conservar: un vídeo protegido, como las películas y series de los servicios de pago, o uno que pide iniciar sesión solo se puede ver en su sitio.
+- La herramienta de vídeo se actualiza sola, porque los sitios cambian a menudo: **Herramienta de vídeo (yt-dlp)**, en **Configuración**, muestra su versión.
+- Un padre o una madre puede desactivar **Descargas** para un niño en el control parental, como cualquier aplicación. En la cuenta de un niño, guardar vídeos sigue desactivado hasta que un padre o una madre activa **Guardar vídeos de páginas web**.
 
 related:
 - [Instalar aplicaciones en la cuenta de un niño](../parental/#apps)

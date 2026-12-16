@@ -1,0 +1,14 @@
+# Downloads' video tool: each account's engine asks here for yt-dlp and Deno
+# (fetched the first time someone saves a video, then kept up to date), one
+# JSON line, one answer (src/downloads_tool.rs)
+[Unit]
+Description=Sterenn OS video tool for Downloads
+
+[Socket]
+ListenStream=/run/sterenn-video-tool.sock
+SocketMode=0666
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

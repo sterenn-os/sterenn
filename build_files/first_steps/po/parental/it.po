@@ -1546,6 +1546,12 @@ msgstr "Bacheca di famiglia"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} può lasciare e leggere messaggi sulla bacheca di famiglia. Disattivato: nessun messaggio da o per {name}."
 
+msgid "Save videos from web pages"
+msgstr "Salvare i video delle pagine web"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} può salvare i video con Download, dai siti che si aprono su questo account. Disattivato: solo guardarli nel browser."
+
 msgid "Explorer’s missions"
 msgstr "Missioni dell’esploratore"
 

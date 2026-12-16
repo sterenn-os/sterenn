@@ -1546,6 +1546,12 @@ msgstr "Mural da família"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} pode deixar e ler recados no mural da família. Desativado: sem recados de ou para {name}."
 
+msgid "Save videos from web pages"
+msgstr "Salvar vídeos de páginas da web"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} pode salvar vídeos com o Downloads, dos sites que abrem nesta conta. Desativado: só assistir no navegador."
+
 msgid "Explorer’s missions"
 msgstr "Missões do explorador"
 

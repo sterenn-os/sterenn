@@ -1,26 +1,24 @@
-// The window's look: the menu with the room on the disk at its foot, the
-// pages (all downloads, a kind of file, search, settings), one shape of
+// The window's look: the menu with the downloads under way and the room on
+// the disk at its foot (downloads_band.rs for the first), the pages (all downloads, a kind of file, search, settings), one shape of
 // row for every line (its icon or thumbnail, its name and where it stands,
 // what can be done), the grids of videos and pictures, and the details
 // panel.
 
+use crate::downloads_band::{self as band, Overall};
 use crate::downloads_client::{self as client, Line, Page, Sort, When};
 use crate::downloads_menu::{more, reaches};
 use crate::downloads_panels as panels;
+use crate::downloads_words::{moment, stands};
 use crate::{Act, App, Message};
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use sterenn_apps::downloads_list::{self as list, Kind, Problem, State};
-use sterenn_apps::i18n::{fill, language, tr};
+use sterenn_apps::i18n::{fill, tr};
 use sterenn_apps::{style, units};
 
 pub const TEXTS: &[&str] = &[
-    "{}%",
-    "about {} min left",
-    "about {} h left",
-    "{} of {}",
     "{} free on this computer",
     "Your downloads take {}.",
     "In progress",
@@ -30,14 +28,11 @@ pub const TEXTS: &[&str] = &[
     "Yesterday",
     "Last 7 days",
     "Earlier",
-    "Today at {}",
-    "Yesterday at {}",
     "Arrived",
     "Downloading: {}",
     "Waiting: {}",
     "Paused: {}",
     "Nothing is downloading.",
-    "Everything arrived.",
     "Files: {}",
     "No files of this kind yet.",
     "Add links…",
@@ -47,24 +42,7 @@ pub const TEXTS: &[&str] = &[
     "Search",
     "Nothing found for “{}”.",
     "Their name or their site contains “{}”.",
-    "Waiting for its turn.",
-    "Waiting for its turn: two large files download at a time.",
-    "Waiting for the connection. It resumes by itself.",
-    "Paused",
-    // {} is a browser ("Via Firefox"): it downloads the file itself
-    "Via {}",
-    "Open {} to resume it.",
     "Starting…",
-    "This link has expired. Paste a new link from its site: it resumes from here.",
-    "Not enough room on this computer: {} missing.",
-    "The site no longer has this file.",
-    "The site asks you to sign in: download it from your browser.",
-    "This link opens a web page, not a file.",
-    "The connection to this site could not be checked: nothing was downloaded.",
-    "The site kept failing. Try again later.",
-    "The file could not be written in your Downloads folder.",
-    "This is not a web link.",
-    "The download stopped. Try again.",
     "No longer where it arrived",
     "Pause",
     "Resume",
@@ -120,32 +98,40 @@ pub const TEXTS: &[&str] = &[
     "Found by kind, by day, by name",
     "The menu sorts the files by kind; the search finds a word of their name or their site.",
     "Downloads are not available right now.",
+    "The video of a web page",
+    "Paste the address of its page in Add links…: the video arrives here, or only its sound.",
+    "Videos from web pages",
+    "Video tool (yt-dlp)",
+    // {} is a date: the day of the video tool's version
+    "Version of {}",
+    "It updates by itself when you save a video: sites change often.",
+    "Not on this computer yet.",
+    // {} is the tool's size ("46 MB")
+    "Downloads fetches it the first time you save a video ({}).",
+    "Updating the video tool: {} of {}",
+    "Checking…",
+    "The last check failed. It tries again by itself.",
+    "Check now",
+    "Get it now",
+    "Length",
+    "Quality",
 ];
 
 /// The width of a page's content, as in Control Center
 const WIDTH: f32 = 640.0;
 
-/// "45%", rounded down: never 100% before the end
-fn percent(share: f64) -> String {
-    let percent = (share.clamp(0.0, 1.0) * 100.0).floor() as u32;
-    fill(tr("{}%"), &percent.to_string())
-}
+/// A page this wide or wider has room for a line's speed at the end of
+/// its bar
+const ROOMY: f32 = 560.0;
 
-/// "about 3 min left", "about 2 h left"
-fn time_left(seconds: u64) -> String {
-    let minutes = seconds.div_ceil(60).max(1);
-    if minutes < 60 {
-        fill(tr("about {} min left"), &minutes.to_string())
+/// The width of a page's content, beside the menu when it shows
+fn content_width(app: &App) -> f32 {
+    let menu = if app.core.nav_bar_active() && !app.core.is_condensed() {
+        280.0
     } else {
-        fill(tr("about {} h left"), &minutes.div_ceil(60).to_string())
-    }
-}
-
-/// "2.0 GB of 4.7 GB"
-fn of(got: u64, size: u64) -> String {
-    tr("{} of {}")
-        .replacen("{}", &units::size(got), 1)
-        .replacen("{}", &units::size(size), 1)
+        0.0
+    };
+    (app.width - menu - 2.0 * f32::from(theme::spacing().space_m)).min(WIDTH)
 }
 
 pub(crate) fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
@@ -156,7 +142,7 @@ pub(crate) fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
 }
 
 /// Said in the warning color: the line needs the person
-fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
+pub(crate) fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
     text::caption(words.into())
         .wrapping(Wrapping::Word)
         .class(theme::Text::Custom(|theme| {
@@ -169,7 +155,8 @@ fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
         .into()
 }
 
-/// The menu, with the room on the disk at its foot
+/// The menu, with the downloads under way and the room on the disk at its
+/// foot
 pub fn nav_bar<'a>(
     app: &'a App,
     nav: &'a widget::nav_bar::Model,
@@ -188,7 +175,10 @@ pub fn nav_bar<'a>(
         .into_container()
         .width(Length::Fill)
         .height(Length::Fill);
-    let mut column = widget::column::with_capacity(2).push(menu);
+    let mut column = widget::column::with_capacity(3).push(menu);
+    if let Some(band) = band::band(app) {
+        column = column.push(band.map(cosmic::Action::App));
+    }
     if let Some((free, total, taken)) = crate::space(app) {
         let used = 1.0 - free as f32 / total as f32;
         let mut room = widget::column::with_capacity(3)
@@ -302,29 +292,6 @@ fn page_title(page: Page) -> (&'static str, &'static str) {
     }
 }
 
-/// The sentence under the title: what runs, what waits, the time left
-fn summary(lines: &[&Line]) -> String {
-    let count = |state: State| lines.iter().filter(|line| line.item.state == state).count();
-    let running = count(State::Running);
-    let waiting = count(State::Waiting) + count(State::Offline);
-    let paused = count(State::Paused);
-    let mut parts = Vec::new();
-    if running > 0 {
-        parts.push(fill(tr("Downloading: {}"), &running.to_string()));
-    }
-    if waiting > 0 {
-        parts.push(fill(tr("Waiting: {}"), &waiting.to_string()));
-    }
-    if paused > 0 {
-        parts.push(fill(tr("Paused: {}"), &paused.to_string()));
-    }
-    let left = lines.iter().filter_map(|line| line.item.left).max();
-    if let Some(left) = left.filter(|_| running > 0) {
-        parts.push(time_left(left));
-    }
-    parts.join(" · ")
-}
-
 fn sort_index(sort: Sort) -> usize {
     match sort {
         Sort::Newest => 0,
@@ -343,15 +310,20 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
     let under_way = client::under_way(lines, page, "");
     let arrived = client::arrived(lines, page, "", app.sort);
     let (title, symbol) = page_title(page);
-    let busy = summary(&under_way);
+    // Under the title, what the page holds: what is under way is in the
+    // band at the foot of the menu, here only when the menu is hidden
+    let busy = if app.core.nav_bar_active() {
+        String::new()
+    } else {
+        band::summary(&under_way)
+    };
+    let counts = Overall::of(under_way.iter().copied()).counts();
     let under = if !busy.is_empty() {
         busy
-    } else if page == Page::All {
-        if arrived.is_empty() {
-            tr("Nothing is downloading.").to_owned()
-        } else {
-            tr("Everything arrived.").to_owned()
-        }
+    } else if arrived.is_empty() && !counts.is_empty() {
+        counts
+    } else if arrived.is_empty() && page == Page::All {
+        tr("Nothing is downloading.").to_owned()
     } else {
         let size: u64 = arrived.iter().map(|line| line.item.size.unwrap_or(0)).sum();
         format!(
@@ -369,19 +341,26 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
         style::choices(&sorts, sort_index(app.sort), Message::Sort)
     };
     if under_way.is_empty() && arrived.is_empty() {
-        let content = if page == Page::All {
-            panels::first_time()
-        } else {
-            caption(tr("No files of this kind yet."))
+        let content = match page {
+            Page::All => panels::first_time(app),
+            Page::Kind(Kind::Video) => panels::no_videos(app),
+            _ => caption(tr("No files of this kind yet.")),
         };
         return frame(symbol, tr(title).to_owned(), under, Some(action), content);
     }
     let mut content = widget::column::with_capacity(6).spacing(space_m);
     if !under_way.is_empty() {
-        // A closed browser's downloads wait for it, whatever is asked here
+        // A closed browser's downloads wait for it, whatever is asked here;
+        // a failed or expired line is neither paused nor resumed
         let reachable: Vec<&&Line> = under_way
             .iter()
             .filter(|line| reaches(app, &line.item))
+            .filter(|line| {
+                matches!(
+                    line.item.state,
+                    State::Running | State::Waiting | State::Offline | State::Paused | State::Full
+                )
+            })
             .collect();
         let all_paused = reachable.iter().all(|line| {
             line.item.state != State::Running
@@ -539,158 +518,6 @@ fn buttons<'a>(first: Element<'a, Message>, second: Element<'a, Message>) -> Ele
         .into()
 }
 
-/// Where a line under way stands, in words, and whether it needs the person
-fn stands(app: &App, line: &Line) -> (String, bool) {
-    let item = &line.item;
-    let figures = |end: &str| {
-        let mut parts = Vec::new();
-        if item.mirror {
-            parts.push(fill(tr("Via {}"), list::browser_name(&item.browser)));
-        }
-        match item.size {
-            // Nothing arrived yet: the size alone says more than "0%"
-            Some(size) if size > 0 && item.got > 0 => {
-                parts.push(percent(item.got as f64 / size as f64));
-                parts.push(of(item.got, size));
-            }
-            _ if item.got > 0 => parts.push(units::size(item.got)),
-            Some(size) => parts.push(units::size(size)),
-            None => {}
-        }
-        if !end.is_empty() {
-            parts.push(end.to_owned());
-        }
-        parts.join(" · ")
-    };
-    match item.state {
-        State::Running => {
-            let left = item.left.map(time_left).unwrap_or_default();
-            let starting = item.got == 0 && item.speed == 0;
-            (
-                figures(if starting { tr("Starting…") } else { &left }),
-                false,
-            )
-        }
-        State::Waiting => {
-            let large_running = app
-                .lines()
-                .iter()
-                .filter(|other| other.item.state == State::Running && other.item.is_large())
-                .count();
-            let words = if item.is_large() && large_running >= 2 {
-                tr("Waiting for its turn: two large files download at a time.")
-            } else {
-                tr("Waiting for its turn.")
-            };
-            (figures(words), false)
-        }
-        State::Offline => (
-            figures(tr("Waiting for the connection. It resumes by itself.")),
-            false,
-        ),
-        State::Paused if item.mirror && !reaches(app, item) => (
-            figures(&fill(
-                tr("Open {} to resume it."),
-                list::browser_name(&item.browser),
-            )),
-            false,
-        ),
-        State::Paused => (figures(tr("Paused")), false),
-        State::Expired => (
-            tr("This link has expired. Paste a new link from its site: it resumes from here.")
-                .to_owned(),
-            true,
-        ),
-        State::Full => {
-            let left = item.size.unwrap_or(0).saturating_sub(item.got);
-            let missing = app.snapshot.as_ref().map_or(left, |snapshot| {
-                (left + 200_000_000).saturating_sub(snapshot.free)
-            });
-            (
-                fill(
-                    tr("Not enough room on this computer: {} missing."),
-                    &units::size(missing.max(1)),
-                ),
-                true,
-            )
-        }
-        State::Failed => (problem_words(item.problem).to_owned(), true),
-        State::Done => (String::new(), false),
-    }
-}
-
-pub fn problem_words(problem: Problem) -> &'static str {
-    match problem {
-        Problem::Missing => tr("The site no longer has this file."),
-        Problem::Denied => tr("The site asks you to sign in: download it from your browser."),
-        Problem::Page => tr("This link opens a web page, not a file."),
-        Problem::Insecure => {
-            tr("The connection to this site could not be checked: nothing was downloaded.")
-        }
-        Problem::Server => tr("The site kept failing. Try again later."),
-        Problem::Disk => tr("The file could not be written in your Downloads folder."),
-        Problem::Link => tr("This is not a web link."),
-        Problem::None | Problem::Other => tr("The download stopped. Try again."),
-    }
-}
-
-/// When a file arrived: "14:32" under the Today and Yesterday headings,
-/// "Today at 14:32" without them (albums, search), else the date
-/// ("12/4/2026", "04/12/2026")
-fn moment(app: &App, ended: u64, headed: bool) -> String {
-    let local = ended as i64 + app.offset;
-    let day = local.div_euclid(86_400);
-    let minutes = local.rem_euclid(86_400) / 60;
-    let time = format!("{:02}:{:02}", minutes / 60, minutes % 60);
-    let headed = headed && app.query.trim().is_empty();
-    match client::when(ended, list::now(), app.offset) {
-        When::Today | When::Yesterday if headed => time,
-        When::Today => fill(tr("Today at {}"), &time),
-        When::Yesterday => fill(tr("Yesterday at {}"), &time),
-        _ => date(day),
-    }
-}
-
-/// When a file arrived, with its time even long ago: "Today at 14:32",
-/// "12/4/2026 14:32"
-pub(crate) fn arrived(app: &App, ended: u64) -> String {
-    let local = ended as i64 + app.offset;
-    let minutes = local.rem_euclid(86_400) / 60;
-    match client::when(ended, list::now(), app.offset) {
-        When::Today | When::Yesterday => moment(app, ended, false),
-        _ => format!(
-            "{} {:02}:{:02}",
-            date(local.div_euclid(86_400)),
-            minutes / 60,
-            minutes % 60
-        ),
-    }
-}
-
-/// A day (days since 1970) as the session language writes dates
-pub fn date(day: i64) -> String {
-    // (Howard Hinnant's civil_from_days)
-    let z = day + 719_468;
-    let era = z.div_euclid(146_097);
-    let of_era = z - era * 146_097;
-    let year_of_era = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
-    let of_year = of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let shifted = (5 * of_year + 2) / 153;
-    let d = of_year - (153 * shifted + 2) / 5 + 1;
-    let m = if shifted < 10 {
-        shifted + 3
-    } else {
-        shifted - 9
-    };
-    let y = year_of_era + era * 400 + i64::from(m <= 2);
-    match language() {
-        None => format!("{m}/{d}/{y}"),
-        Some("de" | "pl") => format!("{d}.{m}.{y}"),
-        Some("nl") => format!("{d}-{m}-{y}"),
-        Some(_) => format!("{d:02}/{m:02}/{y}"),
-    }
-}
-
 /// One line of the list: under way (its bar between its name and where it
 /// stands) or arrived (its size, when, its site)
 fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
@@ -743,7 +570,14 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .spacing(space_s)
         .into();
     }
-    let (words, warns) = stands(app, line);
+    let (mut words, warns) = stands(app, line);
+    let speed = (item.state == State::Running && item.speed > 0)
+        .then(|| fill(tr("{}/s"), &units::size(item.speed)));
+    // A narrow window: the speed ends the words, which wrap
+    let roomy = content_width(app) >= ROOMY;
+    if let Some(speed) = speed.as_ref().filter(|_| !roomy) {
+        words = format!("{words} · {speed}");
+    }
     let share = match item.size {
         Some(size) if size > 0 => (item.got as f32 / size as f32).clamp(0.0, 1.0),
         _ => 0.0,
@@ -761,7 +595,14 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
                 .width(Length::Fill)
                 .girth(6),
         )
-        .push(said)
+        .push(
+            // The speed at the end of the bar, at the same place on every
+            // line, to compare them at a glance
+            widget::row::with_capacity(2)
+                .spacing(space_s)
+                .push(said)
+                .push_maybe(speed.filter(|_| roomy).map(style::dim_caption)),
+        )
         .width(Length::Fill);
     let action: Element<'a, Message> = match (item.state, item.problem) {
         (State::Expired, _) => widget::button::standard(tr("New link…"))
@@ -770,12 +611,12 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         (State::Full, _) => widget::button::standard(tr("Free up space"))
             .on_press(Message::Row(id, Act::FreeSpace))
             .into(),
-        (State::Failed, Problem::Denied | Problem::Page | Problem::Missing) => {
+        (State::Failed, problem) if opens_the_link(problem) => {
             widget::button::standard(tr("Open the link"))
                 .on_press(Message::Row(id, Act::OpenLink))
                 .into()
         }
-        (State::Failed, Problem::Insecure | Problem::Link) => symbol_button(
+        (State::Failed, problem) if menu_only(problem) => symbol_button(
             "view-more-symbolic",
             tr("More actions"),
             Message::Details(Some(id)),
@@ -796,10 +637,8 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     };
     // A browser's own download while the browser is closed: nothing to
     // pause or resume from here
-    let action = if matches!(
-        (item.state, item.problem),
-        (State::Failed, Problem::Insecure | Problem::Link)
-    ) || (item.state != State::Failed && !reaches(app, item))
+    let action = if (item.state == State::Failed && menu_only(item.problem))
+        || (item.state != State::Failed && !reaches(app, item))
     {
         more(app, line)
     } else {
@@ -808,6 +647,29 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     settings::item_row(vec![face(line), lines.into(), action])
         .spacing(space_s)
         .into()
+}
+
+/// A failed line whose site has it all the same: watched there, or
+/// fetched from the browser
+fn opens_the_link(problem: Problem) -> bool {
+    matches!(
+        problem,
+        Problem::Denied
+            | Problem::Page
+            | Problem::Missing
+            | Problem::Protected
+            | Problem::SignIn
+            | Problem::Country
+            | Problem::NoVideo
+    )
+}
+
+/// A failed line nothing can be done about from here, but remove it
+fn menu_only(problem: Problem) -> bool {
+    matches!(
+        problem,
+        Problem::Insecure | Problem::Link | Problem::Adult | Problem::Off
+    )
 }
 
 /// Long names are cut in the middle, so that the extension stays
@@ -913,20 +775,4 @@ fn play_disc<'a>() -> Element<'a, Message> {
         .center_x(189)
         .center_y(106)
         .into()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dates() {
-        if language().is_none() {
-            // 2026-12-14
-            assert_eq!(date(20_801), "12/14/2026");
-            assert_eq!(date(0), "1/1/1970");
-            assert_eq!(time_left(61), "about 2 min left");
-            assert_eq!(percent(0.999), "99%");
-        }
-    }
 }

@@ -63,6 +63,22 @@ pub enum Problem {
     /// Not an http or https link
     Link,
     Other,
+    /// A video of a web page: protected against copies (DRM)
+    Protected,
+    /// Only for people signed in to the site
+    SignIn,
+    /// A live broadcast, not over yet
+    Live,
+    /// Not shown in this country
+    Country,
+    /// For adults only: never saved on a child's account
+    Adult,
+    /// Videos of web pages are turned off for this account (a parent)
+    Off,
+    /// The site changed its pages and the video tool cannot read them yet
+    Unreadable,
+    /// The page holds no video the tool can see
+    NoVideo,
 }
 
 /// What the file is, for the window's menu
@@ -86,7 +102,7 @@ const STATES: [(State, &str); 8] = [
     (State::Done, "done"),
 ];
 
-const PROBLEMS: [(Problem, &str); 9] = [
+const PROBLEMS: [(Problem, &str); 17] = [
     (Problem::None, ""),
     (Problem::Missing, "missing"),
     (Problem::Denied, "denied"),
@@ -96,6 +112,14 @@ const PROBLEMS: [(Problem, &str); 9] = [
     (Problem::Disk, "disk"),
     (Problem::Link, "link"),
     (Problem::Other, "other"),
+    (Problem::Protected, "protected"),
+    (Problem::SignIn, "signin"),
+    (Problem::Live, "live"),
+    (Problem::Country, "country"),
+    (Problem::Adult, "adult"),
+    (Problem::Off, "off"),
+    (Problem::Unreadable, "unreadable"),
+    (Problem::NoVideo, "novideo"),
 ];
 
 impl State {
@@ -156,6 +180,31 @@ impl Part {
     }
 }
 
+/// What a line saved from a web page holds besides a file's
+/// (downloads_video.rs)
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Video {
+    /// The height asked: "1080", "720", "480", "best"; "sound" for the
+    /// sound alone
+    pub quality: String,
+    /// Seconds, when the site tells
+    pub duration: Option<u64>,
+    /// Its picture is kept with the list (picture_path)
+    pub picture: bool,
+}
+
+/// What a video line is doing, beyond its state (not kept)
+pub mod step {
+    /// The video tool looks at the page
+    pub const LOOK: &str = "look";
+    /// Picture and sound are put together
+    pub const FINISH: &str = "finish";
+    /// The site asked to slow down: it resumes by itself (Item::wait)
+    pub const SLOW: &str = "slow";
+    /// The site changed its pages: the video tool is updated first
+    pub const UPDATE: &str = "update";
+}
+
 /// A line of the list
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
@@ -195,6 +244,12 @@ pub struct Item {
     pub key: u64,
     /// The browser receives it itself: the line only shows how it goes
     pub mirror: bool,
+    /// The video of a web page, saved by the video tool
+    pub video: Option<Video>,
+    /// What a video line is doing (step::LOOK...), and the seconds before
+    /// it resumes by itself (not kept)
+    pub step: String,
+    pub wait: Option<u64>,
 }
 
 impl Item {
@@ -222,6 +277,9 @@ impl Item {
             browser: String::new(),
             key: 0,
             mirror: false,
+            video: None,
+            step: String::new(),
+            wait: None,
         }
     }
 
@@ -230,17 +288,29 @@ impl Item {
         self.folder.join(&self.name)
     }
 
-    /// The file while it arrives: "name.part", as the browsers do
+    /// The file while it arrives: "name.part", as the browsers do (a
+    /// video's is a folder: the video tool's pieces)
     pub fn part_path(&self) -> PathBuf {
         self.folder.join(format!("{}.part", self.name))
     }
 
     pub fn kind(&self) -> Kind {
-        kind(&self.name, &self.mime)
+        match &self.video {
+            // Until the video tool gives its title: what was asked
+            Some(video) if self.name.is_empty() => {
+                if video.quality == "sound" {
+                    Kind::Music
+                } else {
+                    Kind::Video
+                }
+            }
+            _ => kind(&self.name, &self.mime),
+        }
     }
 
+    /// A video counts as a large file, whatever its size
     pub fn is_large(&self) -> bool {
-        self.size.is_some_and(|size| size >= LARGE)
+        self.video.is_some() || self.size.is_some_and(|size| size >= LARGE)
     }
 
     /// The site's name, all the window and the logs show of the link (a
@@ -279,10 +349,22 @@ impl Item {
             map.insert("key".into(), json!(self.key));
             map.insert("mirror".into(), json!(self.mirror));
         }
+        if let Some(video) = &self.video {
+            map.insert(
+                "video".into(),
+                json!({
+                    "quality": video.quality,
+                    "duration": video.duration,
+                    "picture": video.picture,
+                }),
+            );
+        }
         if !kept {
             map.insert("speed".into(), json!(self.speed));
             map.insert("left".into(), json!(self.left));
             map.insert("connections".into(), json!(self.connections));
+            map.insert("step".into(), json!(self.step));
+            map.insert("wait".into(), json!(self.wait));
         }
         Value::Object(map)
     }
@@ -342,9 +424,32 @@ impl Item {
                 .get("mirror")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            video: value
+                .get("video")
+                .filter(|video| video.is_object())
+                .map(|video| Video {
+                    quality: video
+                        .get("quality")
+                        .and_then(Value::as_str)
+                        .filter(|quality| QUALITIES.contains(quality))
+                        .unwrap_or("best")
+                        .to_owned(),
+                    duration: video.get("duration").and_then(Value::as_u64),
+                    picture: video.get("picture").and_then(Value::as_bool) == Some(true),
+                }),
+            step: text("step"),
+            wait: number("wait"),
         })
     }
 }
+
+/// What the video tool weighs the first time it is fetched, about (yt-dlp
+/// and Deno, downloads_tool.rs)
+pub const VIDEO_TOOL_SIZE: u64 = 46_000_000;
+
+/// The heights a video can be asked in, the sharpest first, then its sound
+/// alone
+pub const QUALITIES: &[&str] = &["best", "1080", "720", "480", "sound"];
 
 /// The engine's settings, kept with the list
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -355,6 +460,12 @@ pub struct Settings {
     pub awake: bool,
     /// "Take over large downloads" from the browsers
     pub take: bool,
+    /// The person said yes to saving the videos of web pages (asked once)
+    pub videos: bool,
+    /// The last height picked for a video (QUALITIES), and whether only its
+    /// sound was asked: offered first the next time
+    pub quality: usize,
+    pub sound: bool,
 }
 
 impl Default for Settings {
@@ -363,23 +474,43 @@ impl Default for Settings {
             room: false,
             awake: true,
             take: true,
+            videos: false,
+            // Full HD
+            quality: 1,
+            sound: false,
         }
     }
 }
 
 impl Settings {
     pub fn to_json(self) -> Value {
-        json!({ "room": self.room, "awake": self.awake, "take": self.take })
+        json!({
+            "room": self.room,
+            "awake": self.awake,
+            "take": self.take,
+            "videos": self.videos,
+            "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
+            "sound": self.sound,
+        })
     }
 
     pub fn from_json(value: &Value) -> Settings {
         let default = Settings::default();
         let flag =
             |key: &str, default: bool| value.get(key).and_then(Value::as_bool).unwrap_or(default);
+        let quality = value
+            .get("quality")
+            .and_then(Value::as_str)
+            .and_then(|quality| QUALITIES.iter().position(|q| *q == quality))
+            .filter(|at| QUALITIES[*at] != "sound")
+            .unwrap_or(default.quality);
         Settings {
             room: flag("room", default.room),
             awake: flag("awake", default.awake),
             take: flag("take", default.take),
+            videos: flag("videos", default.videos),
+            quality,
+            sound: flag("sound", default.sound),
         }
     }
 }
@@ -515,6 +646,13 @@ pub fn state_folder() -> PathBuf {
 
 /// The list's file in that folder
 pub const LIST: &str = "list.json";
+
+/// The picture of a video line, kept with the list (a JPEG the video tool
+/// made from the site's)
+pub fn picture_path(id: u64) -> PathBuf {
+    state_folder().join("pictures").join(format!("{id}.jpg"))
+}
+
 /// Present while a download is still to come: the engine starts at sign-in
 /// only then (its unit's ConditionPathExists)
 pub const UNFINISHED: &str = "unfinished";
@@ -724,6 +862,26 @@ mod tests {
             }]
         );
         assert!(Item::from_json(&json!({"id": 1, "state": "nonsense"})).is_none());
+        // A video keeps what it was asked; its step only matters now
+        item.video = Some(Video {
+            quality: "720".into(),
+            duration: Some(3120),
+            picture: true,
+        });
+        item.step = step::FINISH.into();
+        assert!(item.is_large());
+        let back = Item::from_json(&item.to_json(false)).unwrap();
+        assert_eq!(back.video, item.video);
+        assert_eq!(back.step, step::FINISH);
+        assert_eq!(Item::from_json(&item.to_json(true)).unwrap().step, "");
+        let mut value = item.to_json(true);
+        value["video"]["quality"] = json!("8k");
+        assert_eq!(
+            Item::from_json(&value).unwrap().video.unwrap().quality,
+            "best"
+        );
+        assert_eq!(Problem::from_word("signin"), Problem::SignIn);
+        assert_eq!(Problem::Unreadable.word(), "unreadable");
     }
 
     #[test]
@@ -731,5 +889,12 @@ mod tests {
         assert_eq!(Settings::from_json(&json!({})), Settings::default());
         assert!(Settings::from_json(&json!({"room": true})).room);
         assert!(Settings::from_json(&json!({})).take);
+        let mut settings = Settings::default();
+        assert_eq!(QUALITIES[settings.quality], "1080");
+        settings.quality = 2;
+        settings.sound = true;
+        settings.videos = true;
+        assert_eq!(Settings::from_json(&settings.to_json()), settings);
+        assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
     }
 }

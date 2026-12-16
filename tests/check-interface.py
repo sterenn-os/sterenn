@@ -37,6 +37,9 @@ PICTURES = {"sky_chart.rs"}
 CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental_family.rs",
             "parental_more_time.rs", "parental_panel.rs", "parental_password_view.rs",
             "tour_windows.rs"}
+# The figure that sums up a window's work at the foot of its menu: a page
+# header's size, not a page's title
+FIGURES = {"downloads_band.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window), the service and the downloads' relay
 EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
@@ -90,7 +93,7 @@ for path in sorted(SRC.glob("*.rs")):
         fail(path, source, match.start(), "a row starts with a symbol (style::icon_disc), not a launcher's icon")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
-    if name != "style.rs" and name not in CENTERED:
+    if name != "style.rs" and name not in CENTERED and name not in FIGURES:
         for match in re.finditer(r"\btext::title3\(", source):
             fail(path, source, match.start(), "a page's title goes through style::page_header")
     if name != "style.rs":

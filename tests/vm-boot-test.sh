@@ -284,6 +284,7 @@ elif (( errors == 0 )); then
         archive_checks || errors=1
         name_checks || errors=1
         downloads_checks || errors=1
+        video_checks || errors=1
         browser_checks || errors=1
         switch_user_checks || errors=1
         parental_checks || errors=1

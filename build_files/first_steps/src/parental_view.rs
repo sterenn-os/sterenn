@@ -780,7 +780,22 @@ impl App {
                 modify(SiteList::Exceptions),
             ])
             .spacing(space_s)
-        }));
+        }))
+        // Saving the videos of web pages with Downloads (downloads_video.rs),
+        // from the sites the rules above let open: off until a parent allows it
+        .add(style::switch_row(
+            settings::item_row(vec![
+                two_lines(
+                    tr("Save videos from web pages"),
+                    tr("{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser.")
+                        .replace("{name}", &account.name),
+                ),
+                toggle(rules.videos, |r, v| r.videos = v).into(),
+            ])
+            .spacing(space_s),
+            tr("Save videos from web pages"),
+            flip(rules.videos, |r, v| r.videos = v),
+        ));
         // Only the sites of a list, with the list under it
         let youngest = settings::section()
             .title(tr("For the youngest"))

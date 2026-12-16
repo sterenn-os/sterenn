@@ -187,13 +187,26 @@ fn notify(
 }
 
 /// The window, as a unit of its own so that it stays once the engine ends
-fn open_window() {
+/// (one already open comes to the front instead)
+pub(crate) fn open_window() {
+    // The browser's gate speaks on its standard output: nothing else there
     let started = Command::new("systemd-run")
         .args(["--user", "--quiet", "--collect", "--", WINDOW])
         .stdin(Stdio::null())
+        .stdout(Stdio::null())
         .status();
-    if !started.is_ok_and(|status| status.success()) {
-        sterenn_core::process::spawn(WINDOW, &[]);
+    if started.is_ok_and(|status| status.success()) {
+        return;
+    }
+    match Command::new(WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .spawn()
+    {
+        Ok(mut child) => {
+            std::thread::spawn(move || child.wait());
+        }
+        Err(error) => eprintln!("{WINDOW}: {error}"),
     }
 }
 

@@ -13,6 +13,7 @@ use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::widget::{self, text_editor, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
+use downloads_add::{Adding, VideoAdd, VideoMessage};
 use downloads_client::{Line, Looked, Page, Snapshot, Sort, Watched};
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -21,11 +22,14 @@ use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, process, units};
 
+mod downloads_add;
+mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
 mod downloads_menu;
 mod downloads_panels;
 mod downloads_view;
+mod downloads_words;
 
 use i18n::tr;
 
@@ -60,7 +64,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(1000.0, 760.0))
         .size_limits(Limits::NONE.min_width(640.0).min_height(480.0));
-    cosmic::app::run::<App>(settings, ())?;
+    // Started again (the browser's button, a notification's Open): the
+    // window already open comes to the front instead of a second one
+    cosmic::app::run_single_instance::<App>(settings, Flags)?;
     Ok(())
 }
 
@@ -69,7 +75,10 @@ fn checked() -> bool {
     let texts: Vec<&str> = [
         TEXTS,
         downloads_view::TEXTS,
+        downloads_band::TEXTS,
+        downloads_words::TEXTS,
         downloads_dialogs::TEXTS,
+        downloads_add::TEXTS,
         list::ENGINE_TEXTS,
         failure::TEXTS,
         units::TEXTS,
@@ -102,15 +111,15 @@ pub enum Act {
 /// The dialogs of the window, one at a time
 pub enum Dialog {
     /// "Add links": the links typed, what the engine found at them
-    Add {
-        links: text_editor::Content<cosmic::Renderer>,
-        /// Grows with each change of the text: only the last look counts
-        typed: u64,
-        looked: Option<Vec<Looked>>,
-        looking: bool,
+    Add(Box<Adding>),
+    /// Saving the videos of web pages, asked once: from Add links (back to
+    /// it after the answer) or from Settings
+    Videos(Option<Box<Adding>>),
+    /// Some of the files or videos are already here
+    Duplicate {
+        looked: Vec<Looked>,
+        videos: Vec<VideoAdd>,
     },
-    /// Some of the files are already here
-    Duplicate { looked: Vec<Looked> },
     /// "Stop and delete" a download under way
     Stop(u64),
     /// "Clear the list" of the files arrived
@@ -129,6 +138,8 @@ pub enum Message {
     Details(Option<u64>),
     Technical(bool),
     PauseAll(bool),
+    /// The band at the foot of the menu: All downloads
+    ShowAll,
     /// "Add links", with what is already in the field
     AddLinks(String),
     Paste,
@@ -138,6 +149,10 @@ pub enum Message {
     Look(u64),
     Looked(u64, Result<Vec<Looked>, String>),
     Download,
+    /// What the video tool found, the question, the choices
+    Video(VideoMessage),
+    /// The video tool, from Settings: "get" or "now"
+    Tool(&'static str),
     ShowDuplicate,
     DownloadAgain,
     StopConfirmed,
@@ -175,6 +190,10 @@ pub struct App {
     cards: Vec<Card<Message>>,
     /// The time zone, for the days of the list
     pub(crate) offset: i64,
+    /// The speed of everything under way, as the band shows it
+    pub(crate) speed: downloads_band::Speed,
+    /// The window's width, for the rows of a narrow window
+    pub(crate) width: f32,
 }
 
 fn search_id() -> widget::Id {
@@ -220,34 +239,6 @@ impl App {
         }
     }
 
-    fn open_add(&mut self, text: &str) -> Task<Message> {
-        let links = downloads_client::links_in(text);
-        let typed = links.join("\n");
-        let content = text_editor::Content::with_text(&typed);
-        self.dialog = Some(Dialog::Add {
-            links: content,
-            typed: 1,
-            looked: None,
-            looking: false,
-        });
-        let focus = cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(
-            downloads_dialogs::LINKS,
-        ));
-        if links.is_empty() {
-            focus
-        } else {
-            Task::batch([focus, self.look_soon(1)])
-        }
-    }
-
-    /// Looks at the links once the typing stops
-    fn look_soon(&self, typed: u64) -> Task<Message> {
-        Task::perform(
-            tokio::time::sleep(std::time::Duration::from_millis(600)),
-            move |()| cosmic::Action::App(Message::Look(typed)),
-        )
-    }
-
     fn act(&mut self, id: u64, act: Act) -> Task<Message> {
         self.menu = None;
         let Some(line) = self.line(id).cloned() else {
@@ -289,46 +280,22 @@ impl App {
                 return Task::batch([copy, toast]);
             }
             Act::OpenLink => process::spawn("xdg-open", &[&line.item.link]),
-            Act::NewLink => return self.open_add(""),
+            Act::NewLink => return downloads_add::open(self, ""),
             Act::FreeSpace => process::spawn(TOOLS, &["--tool", "space"]),
         }
         Task::none()
     }
 
+    /// Escape and Cancel; Escape on the question about videos goes back
+    /// to Add links, as Not now does
     fn close_dialog(&mut self) {
-        self.dialog = None;
-    }
-
-    /// "Download" in Add links: the files already here ask first
-    fn download(&mut self) -> Task<Message> {
-        let Some(Dialog::Add {
-            looked: Some(looked),
-            ..
-        }) = &self.dialog
-        else {
-            return Task::none();
+        self.dialog = match self.dialog.take() {
+            Some(Dialog::Videos(Some(mut adding))) => {
+                adding.declined = true;
+                Some(Dialog::Add(adding))
+            }
+            _ => None,
         };
-        let looked: Vec<Looked> = looked
-            .iter()
-            .filter(|look| look.problem.is_empty() || look.problem == downloads_dialogs::OFFLINE)
-            .cloned()
-            .collect();
-        if looked.iter().any(|look| look.duplicate.is_some()) {
-            self.dialog = Some(Dialog::Duplicate { looked });
-            return Task::none();
-        }
-        self.add(looked.iter().map(|look| look.link.clone()).collect())
-    }
-
-    fn add(&mut self, links: Vec<String>) -> Task<Message> {
-        self.close_dialog();
-        if links.is_empty() {
-            return Task::none();
-        }
-        // Back to the list, where the new lines show
-        self.query.clear();
-        self.select(Page::All);
-        App::ask(json!({ "do": "add", "links": links }))
     }
 
     fn select(&mut self, page: Page) {
@@ -419,9 +386,18 @@ fn menu() -> widget::nav_bar::Model {
     model
 }
 
+/// The app takes no arguments: another start only shows the window
+#[derive(Clone, Debug, Default)]
+pub struct Flags;
+
+impl cosmic::app::CosmicFlags for Flags {
+    type SubCommand = String;
+    type Args = Vec<String>;
+}
+
 impl Application for App {
     type Executor = executor::Default;
-    type Flags = ();
+    type Flags = Flags;
     type Message = Message;
     const APP_ID: &'static str = list::APP_ID;
 
@@ -433,7 +409,7 @@ impl Application for App {
         &mut self.core
     }
 
-    fn init(core: Core, _: ()) -> (Self, Task<Message>) {
+    fn init(core: Core, _: Flags) -> (Self, Task<Message>) {
         let mut app = App {
             core,
             nav: menu(),
@@ -449,6 +425,8 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             offset: downloads_client::utc_offset(),
+            speed: downloads_band::Speed::default(),
+            width: 1000.0,
         };
         app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
@@ -481,6 +459,35 @@ impl Application for App {
 
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
+    }
+
+    /// Another start of the app: the window asks COSMIC for a token of its
+    /// own and comes to the front with it (an app outside a sandbox may)
+    fn dbus_activation(&mut self, _: cosmic::dbus_activation::Message) -> Task<Message> {
+        use cosmic::iced::runtime::platform_specific::{self as platform, wayland};
+        use cosmic::iced::runtime::{Action, task};
+        let Some(id) = self.core.main_window_id() else {
+            return Task::none();
+        };
+        task::oneshot(move |channel| {
+            Action::PlatformSpecific(platform::Action::Wayland(wayland::Action::Activation(
+                wayland::activation::Action::RequestToken {
+                    app_id: Some(Self::APP_ID.to_owned()),
+                    window: Some(id),
+                    channel,
+                },
+            )))
+        })
+        .then(|token: Option<String>| match token {
+            Some(token) => Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Activate(token))),
+            None => Task::none(),
+        })
+    }
+
+    fn on_window_resize(&mut self, id: window::Id, width: f32, _height: f32) {
+        if self.core.main_window_is(id) {
+            self.width = width;
+        }
     }
 
     fn nav_bar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
@@ -523,6 +530,8 @@ impl Application for App {
         match message {
             Message::Watched(Watched::List(snapshot)) => {
                 self.snapshot = Some(*snapshot);
+                let speed = downloads_band::Overall::of(self.lines()).speed;
+                self.speed.follow(speed, std::time::Instant::now());
                 self.lost = false;
                 // A line removed by the engine takes its menu and details along
                 if self.menu.is_some_and(|id| self.line(id).is_none()) {
@@ -558,7 +567,13 @@ impl Application for App {
                 let what = if pause { "pause_all" } else { "resume_all" };
                 return App::ask(json!({ "do": what }));
             }
-            Message::AddLinks(text) => return self.open_add(&text),
+            Message::ShowAll => {
+                self.query.clear();
+                self.menu = None;
+                self.select(Page::All);
+                return page_keys::scroll(PageKey::Home);
+            }
+            Message::AddLinks(text) => return downloads_add::open(self, &text),
             Message::Paste => {
                 if self.dialog.is_some() {
                     return Task::none();
@@ -567,101 +582,39 @@ impl Application for App {
                     .map(|text| cosmic::Action::App(Message::Pasted(text)));
             }
             Message::Pasted(Some(text)) if !downloads_client::links_in(&text).is_empty() => {
-                return self.open_add(&text);
+                return downloads_add::open(self, &text);
             }
             Message::Pasted(_) => {}
             Message::Dropped(data) => {
                 // A link dropped from a browser (text/uri-list, or text)
                 let text = String::from_utf8_lossy(&data).into_owned();
                 if self.dialog.is_none() && !downloads_client::links_in(&text).is_empty() {
-                    return self.open_add(&text);
+                    return downloads_add::open(self, &text);
                 }
             }
-            Message::Edit(action) => {
-                if let Some(Dialog::Add {
-                    links,
-                    typed,
-                    looked,
-                    ..
-                }) = &mut self.dialog
-                {
-                    let edits = action.is_edit();
-                    links.perform(action);
-                    if edits {
-                        *typed += 1;
-                        *looked = None;
-                        let typed = *typed;
-                        return self.look_soon(typed);
-                    }
-                }
-            }
-            Message::Look(at) => {
-                if let Some(Dialog::Add {
-                    links,
-                    typed,
-                    looking,
-                    looked,
-                }) = &mut self.dialog
-                    && *typed == at
-                {
-                    let found = downloads_client::links_in(&links.text());
-                    if found.is_empty() {
-                        *looked = Some(Vec::new());
-                        return Task::none();
-                    }
-                    *looking = true;
-                    return Task::perform(
-                        downloads_client::ask(json!({ "do": "look", "links": found })),
-                        move |answer| {
-                            cosmic::Action::App(Message::Looked(
-                                at,
-                                answer.map(|answer| Looked::read(&answer)),
-                            ))
-                        },
-                    );
-                }
-            }
-            Message::Looked(at, result) => {
-                if let Some(Dialog::Add {
-                    typed,
-                    looked,
-                    looking,
-                    ..
-                }) = &mut self.dialog
-                    && *typed == at
-                {
-                    *looking = false;
-                    match result {
-                        Ok(found) => *looked = Some(found),
-                        Err(error) => {
-                            *looked = None;
-                            self.failed(&error);
-                        }
-                    }
-                }
-            }
-            Message::Download => return self.download(),
-            Message::ShowDuplicate => {
-                let Some(Dialog::Duplicate { looked }) = &self.dialog else {
+            Message::Edit(_)
+            | Message::Look(_)
+            | Message::Looked(..)
+            | Message::Download
+            | Message::Video(_)
+            | Message::ShowDuplicate
+            | Message::DownloadAgain => return downloads_add::update(self, message),
+            Message::Tool(why) => {
+                let allowed = self
+                    .snapshot
+                    .as_ref()
+                    .is_some_and(|snapshot| snapshot.settings.videos);
+                if !allowed {
+                    self.dialog = Some(Dialog::Videos(None));
                     return Task::none();
-                };
-                if let Some(path) = looked.iter().find_map(|look| look.duplicate.clone()) {
-                    list::show_in_folder(&path);
                 }
-                // The other files come all the same
-                let others: Vec<String> = looked
-                    .iter()
-                    .filter(|look| look.duplicate.is_none())
-                    .map(|look| look.link.clone())
-                    .collect();
-                return self.add(others);
-            }
-            Message::DownloadAgain => {
-                let Some(Dialog::Duplicate { looked }) = &self.dialog else {
-                    return Task::none();
-                };
-                let links = looked.iter().map(|look| look.link.clone()).collect();
-                return self.add(links);
+                return Task::perform(
+                    downloads_client::ask_waiting(
+                        json!({ "do": "tool", "why": why }),
+                        downloads_add::FETCH_WAIT,
+                    ),
+                    |answer| cosmic::Action::App(Message::Answered(answer)),
+                );
             }
             Message::StopConfirmed => {
                 if let Some(Dialog::Stop(id)) = self.dialog {

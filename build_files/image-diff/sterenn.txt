@@ -599,6 +599,7 @@
 + unit sterenn-root-mount-options.service # ours (docs/architecture.md)
 + unit sterenn-signed-updates.timer # ours (docs/architecture.md)
 + unit sterenn-user-defaults.service # ours (docs/architecture.md)
++ unit sterenn-video-tool.socket # ours (docs/architecture.md)
 + unit switcheroo-control.service # laptops with two graphics cards
 + unit tailscaled.service # Tailscale, idle until someone signs in
 + unit tuned-ppd.service # power profiles in the panel

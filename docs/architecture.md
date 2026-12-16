@@ -163,7 +163,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app NAME` | The child, from the notification of what was refused | Sends the request to the parents; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
@@ -390,7 +390,30 @@ and only that browser pauses, resumes or stops them; Settings shows a
 browser once the image has its extension, or once it spoke to the engine.
 Firefox installs the extension from the image by policy, signed by Mozilla
 (unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
-based on Chrome once the Chrome Web Store has it.
+based on Chrome once the Chrome Web Store has it. Its button, pinned to the
+toolbar, counts the files downloading now (the gate sends the count while
+the browser listens) and opens the window: the gate starts it, and a
+window already open comes to the front instead (one window per account,
+libcosmic's single instance over D-Bus).
+
+The video of a web page comes through Add links too, never from a browser
+(`downloads_video.rs`, `downloads_video_info.rs`), with yt-dlp, which the
+image does not hold. The first time a person agrees to save videos, a
+small system service fetches it (`downloads_tool.rs`: its own account,
+`sterenn-video-tool`, and no other right): yt-dlp's nightly build, whose
+list of files its project signs (checked with gpgv and the key in
+`/usr/share/sterenn/video-tool/`), and Deno, checked against a hash, kept
+in `/var/lib/sterenn-video-tool` for every account. It looks for a newer
+yt-dlp at most once a day while videos are saved, and at once when a site
+changed its pages; it never installs an older one. The engine asks it
+through `/run/sterenn-video-tool.sock`, then runs the tool as the account,
+in a sandbox (`downloads_sandbox.rs`: bubblewrap and a seccomp filter, the
+network and the video's own folder in Downloads, nothing else of the
+account), so the child's web filter holds for it as for the browser.
+Nothing protected (DRM), no signing in to a site, no cookie; the app names
+no site. A child saves videos only once a parent turned on "Save videos
+from web pages", and the parental service closes the tool's folder with an
+ACL to the other children (`parental_video_tool.rs`).
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -400,6 +423,7 @@ based on Chrome once the Chrome Web Store has it.
 | `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |
+| `sterenn-downloads-engine --video-tool` | `sterenn-video-tool` (`sterenn-video-tool@.service`) | Fetches and updates the video tool (above), one request a connection |
 
 ### The family backup (`backup.rs`)
 
@@ -504,6 +528,7 @@ refuse everything else.
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
 | `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
 | `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
+| `sterenn-video-tool.socket`, `sterenn-video-tool@.service` | When an engine asks for the video tool | Fetches or updates the video tool of Downloads (above) |
 | `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |

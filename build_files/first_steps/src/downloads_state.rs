@@ -5,6 +5,7 @@
 
 use crate::downloads_fetch::Failure;
 use crate::downloads_files as files;
+use crate::downloads_video as video;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::Write;
@@ -13,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use sterenn_core::downloads_list::{self as list, Item, Problem, Settings, State};
+use sterenn_core::downloads_list::{self as list, Item, Problem, Settings, State, step};
 
 /// Connections for all the files at once
 pub const CONNECTIONS: usize = 12;
@@ -137,6 +138,7 @@ pub struct Engine {
     pub wanted: HashMap<u64, String>,
     /// A browser's line: its bytes when last told, for its speed
     pub samples: HashMap<u64, (Instant, u64)>,
+    pub video: video::Memory,
 }
 
 impl Engine {
@@ -212,6 +214,7 @@ impl Engine {
             holds: HashMap::new(),
             wanted: HashMap::new(),
             samples: HashMap::new(),
+            video: video::Memory::default(),
         }
     }
 
@@ -371,12 +374,18 @@ impl Engine {
             })
             .collect();
         waiting.sort_by_key(|item| item.order);
-        let mut start = Vec::new();
+        let mut start: Vec<u64> = Vec::new();
         for item in waiting {
             if running >= MOST_RUNNING || used >= CONNECTIONS {
                 break;
             }
             if item.is_large() && large >= MOST_LARGE {
+                continue;
+            }
+            // One video at a time from a site: a list does not look like a
+            // flood
+            let busy = |id: u64| self.jobs.contains_key(&id) || start.contains(&id);
+            if video::site_busy(&self.items, &busy, item) {
                 continue;
             }
             used += 1;
@@ -457,7 +466,18 @@ impl Engine {
                 .is_none_or(|retry| retry.at <= now);
             if item.state == State::Offline && due {
                 item.state = State::Waiting;
+                item.step.clear();
+                item.wait = None;
                 woken = true;
+            }
+            // The site asked a video to slow down: the minutes left
+            if item.state == State::Offline
+                && item.step == step::SLOW
+                && let Some(retry) = self.retries.get(&item.id)
+            {
+                let left = Some(retry.at.saturating_duration_since(now).as_secs());
+                woken |= left.map(|s| s.div_ceil(60)) != item.wait.map(|s| s.div_ceil(60));
+                item.wait = left;
             }
             if item.state == State::Full
                 && files::missing(
@@ -473,6 +493,7 @@ impl Engine {
         self.stash.retain(|(at, _)| at.elapsed() < UNDO);
         self.looked
             .retain(|_, looked| looked.at.elapsed() < Duration::from_secs(600));
+        self.video.tidy();
         if woken {
             self.changed();
         }
@@ -543,6 +564,14 @@ impl Engine {
             }
             Err(Failure::Disk(_)) => fail(item, Problem::Disk),
             Err(Failure::TooManyRedirects | Failure::Other(_)) => fail(item, Problem::Other),
+            Err(Failure::Problem(problem)) => fail(item, problem),
+            Err(Failure::Slow(seconds)) => {
+                retry.at = Instant::now() + Duration::from_secs(seconds);
+                item.state = State::Offline;
+                item.step = step::SLOW.to_owned();
+                item.wait = Some(seconds);
+            }
+            Err(Failure::Updated) => item.state = State::Waiting,
         }
         if item.state == State::Failed {
             delete_part(item);
@@ -616,6 +645,13 @@ impl Engine {
                 }
                 let item = self.items.remove(at);
                 self.stash.push((Instant::now(), item));
+            }
+            // A video starts again on its own line; a file on a new one
+            "again" if self.items[at].video.is_some() => {
+                if !video::again(self, id) {
+                    return false;
+                }
+                self.retries.remove(&id);
             }
             "again" => {
                 let link = self.items[at].link.clone();
@@ -779,7 +815,9 @@ fn fail(item: &mut Item, problem: Problem) {
 
 /// What was received of a line that will not arrive
 fn delete_part(item: &Item) {
-    if !item.name.is_empty()
+    if item.video.is_some() {
+        video::forget(item);
+    } else if !item.name.is_empty()
         && (item.got > 0 || !item.parts.is_empty() || item.state != State::Done)
     {
         let _ = std::fs::remove_file(item.part_path());

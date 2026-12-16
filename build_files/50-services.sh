@@ -89,6 +89,9 @@ systemctl --global enable sterenn-board-notice.path
 # Firefox reaches it through its relay and socket (src/downloads_gate.rs).
 systemctl --global enable sterenn-downloads.socket sterenn-downloads-resume.service \
     sterenn-downloads-browsers.service sterenn-downloads-browser@org.mozilla.firefox.socket
+# Its video tool, fetched by a system service the first time someone saves
+# the video of a web page (src/downloads_tool.rs)
+systemctl enable sterenn-video-tool.socket
 
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)

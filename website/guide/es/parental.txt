@@ -59,9 +59,10 @@ La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegado
 - **Bloquear las redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
 - **Otros sitios bloqueados** añade tus propios sitios. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
+- **Guardar vídeos de páginas web**, desactivado al principio, deja que el niño guarde vídeos con **Descargas**, de los sitios que puede abrir.
 - **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
 
-!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Bloquear las redes sociales, Otros sitios bloqueados, Excepciones al filtro y, para los más pequeños, Solo sitios permitidos. | La pestaña Internet de un niño.
+!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Bloquear las redes sociales, Otros sitios bloqueados, Excepciones al filtro, Guardar vídeos de páginas web y, para los más pequeños, Solo sitios permitidos. | La pestaña Internet de un niño.
 
 Un sitio se bloquea con todas sus direcciones: `youtube.com` también bloquea `m.youtube.com`.
 

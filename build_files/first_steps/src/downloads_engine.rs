@@ -14,7 +14,11 @@ mod downloads_fetch;
 mod downloads_files;
 mod downloads_gate;
 mod downloads_notify;
+mod downloads_sandbox;
 mod downloads_state;
+mod downloads_tool;
+mod downloads_video;
+mod downloads_video_info;
 mod downloads_worker;
 
 use downloads_state::{Engine, Event};
@@ -44,6 +48,8 @@ static CLIENTS: AtomicUsize = AtomicUsize::new(0);
 static WATCHERS: AtomicUsize = AtomicUsize::new(0);
 /// A parent allowed the app for this account (or no rules apply)
 static ALLOWED: AtomicBool = AtomicBool::new(true);
+/// A parent did not allow the videos of web pages on this account
+static VIDEOS_OFF: AtomicBool = AtomicBool::new(false);
 /// The socket the engine made itself (started by hand rather than by
 /// systemd): removed when it ends
 static OWN_SOCKET: OnceLock<std::path::PathBuf> = OnceLock::new();
@@ -55,6 +61,8 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("--browser") => std::process::exit(downloads_gate::gate()),
         Some("--browsers") => std::process::exit(downloads_gate::prepare()),
+        // The system service that fetches the video tool (downloads_tool.rs)
+        Some("--video-tool") => std::process::exit(downloads_tool::serve()),
         _ => {}
     }
     i18n::init(&i18n::DOWNLOADS);
@@ -66,7 +74,9 @@ fn main() {
         }
     };
     ALLOWED.store(allowed(), Ordering::Relaxed);
+    VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
     let engine = Engine::load(&list::downloads_folder(), &list::state_folder());
+    downloads_video::tidy(&engine.items.iter().map(|item| item.id).collect::<Vec<_>>());
     let shared = Arc::new(Shared::new(engine));
     let (events, received) = std::sync::mpsc::channel();
     std::thread::spawn(move || downloads_notify::tell(received));
@@ -156,6 +166,10 @@ fn allowed() -> bool {
     !rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(list::APP_ID))
 }
 
+fn videos_off() -> bool {
+    downloads_video::permission() == downloads_video::Permission::Off
+}
+
 /// Twice a second: starts what can start, tells what happened, keeps the
 /// journal, keeps the computer awake while a file arrives, and ends the
 /// engine once there is nothing left to do
@@ -170,6 +184,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
         if rules.elapsed() >= Duration::from_secs(30) {
             rules = now;
             ALLOWED.store(allowed(), Ordering::Relaxed);
+            VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
         }
         let allowed = ALLOWED.load(Ordering::Relaxed);
         let plan = {
@@ -185,6 +200,11 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             shared.changed.notify_all();
         }
         let mut engine = shared.lock();
+        // The video tool on its way: the window follows its progress
+        if engine.video.fetching > 0 {
+            engine.generation += 1;
+            shared.changed.notify_all();
+        }
         for event in engine.events.drain(..) {
             let _ = events.send(event);
         }
@@ -292,6 +312,26 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             });
             return json!({ "ok": true, "files": files });
         }
+        "video" if allowed => return video_looks(shared, request),
+        "add_video" if allowed && shared.lock().settings.videos => {
+            let text = |key: &str| request.get(key).and_then(Value::as_str).unwrap_or("");
+            let flag = |key: &str| request.get(key).and_then(Value::as_bool) == Some(true);
+            let link = text("link");
+            let ids = if link.len() <= MOST_LINK {
+                downloads_video::add(shared, link, flag("whole"), text("quality"), flag("sound"))
+            } else {
+                Vec::new()
+            };
+            shared.changed.notify_all();
+            return json!({ "ok": !ids.is_empty(), "ids": ids });
+        }
+        "tool" if allowed && shared.lock().settings.videos => {
+            let why = match request.get("why").and_then(Value::as_str) {
+                Some("now") => downloads_tool::Why::Now,
+                _ => downloads_tool::Why::Get,
+            };
+            return fetch_tool(shared, why);
+        }
         "add" if allowed => {
             let mut engine = shared.lock();
             let ids: Vec<u64> = links(request)
@@ -322,6 +362,10 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             if let Some(take) = flag("take") {
                 engine.settings.take = take;
             }
+            // Asked once, the first time a page's video is saved
+            if flag("videos") == Some(true) {
+                engine.settings.videos = true;
+            }
             engine.changed();
             true
         }
@@ -333,6 +377,52 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
     };
     shared.changed.notify_all();
     json!({ "ok": done })
+}
+
+/// The videos of web pages, for Add links: side by side, as the files'
+/// looks; only once the person said yes to saving them
+fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
+    if !shared.lock().settings.videos {
+        return json!({ "ok": false, "ask": true });
+    }
+    let links = links(request);
+    let videos: Vec<Value> = std::thread::scope(|scope| {
+        let looking: Vec<_> = links
+            .iter()
+            .map(|link| scope.spawn(|| downloads_video::look(shared, link)))
+            .collect();
+        looking
+            .into_iter()
+            .zip(&links)
+            .map(|(looking, link)| {
+                looking
+                    .join()
+                    .unwrap_or_else(|_| json!({ "link": link, "problem": "other" }))
+            })
+            .collect()
+    });
+    json!({ "ok": true, "videos": videos })
+}
+
+/// The window asks for the tool (the first time, or "Check now"), and
+/// waits: the service fetches it while the window follows its progress on
+/// the list's view
+fn fetch_tool(shared: &Arc<Shared>, why: downloads_tool::Why) -> Value {
+    shared.lock().video.fetching += 1;
+    shared.changed.notify_all();
+    let answer = downloads_tool::ask(why, Duration::from_secs(1800));
+    let mut engine = shared.lock();
+    engine.video.fetching -= 1;
+    engine.generation += 1;
+    drop(engine);
+    shared.changed.notify_all();
+    match answer {
+        Ok(updated) => json!({ "ok": true, "updated": updated }),
+        Err(word) => {
+            eprintln!("Video tool: {word}");
+            json!({ "ok": false, "error": word })
+        }
+    }
 }
 
 /// The window's view of the list: the whole list now, then again at each
@@ -354,6 +444,14 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
                 engine.generation,
             )
         };
+        let mut snapshot = snapshot;
+        snapshot["tool"] = downloads_tool::status().for_window();
+        snapshot["tool"]["busy"] = json!(shared.lock().video.fetching > 0);
+        snapshot["videos"] = json!(if VIDEOS_OFF.load(Ordering::Relaxed) {
+            "off"
+        } else {
+            "on"
+        });
         if writeln!(stream, "{snapshot}").is_err() {
             break;
         }

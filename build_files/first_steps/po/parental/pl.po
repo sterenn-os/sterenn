@@ -1554,6 +1554,12 @@ msgstr "Tablica rodzinna"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} może zostawiać i czytać liściki na tablicy rodzinnej. Wyłączone: {name} nie wysyła ani nie dostaje liścików."
 
+msgid "Save videos from web pages"
+msgstr "Zapisuj filmy ze stron internetowych"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} może zapisywać filmy za pomocą aplikacji Pobrane, ze stron, które otwierają się na tym koncie. Wyłączone: tylko oglądanie w przeglądarce."
+
 msgid "Explorer’s missions"
 msgstr "Misje odkrywcy"
 

@@ -6,8 +6,10 @@ extension (the signed one its policies install, or one packed from the
 sources for the session), and downloads from a web server of the machine a
 small file (its line shows in the list: the relay reached the engine from
 Firefox's sandbox), a file cut on the way (the extension resumes it) and a
-large file (the engine takes it over: it arrives whole and once). Prints
-"all arrived", else what went wrong.
+large file (the engine takes it over: it arrives whole and once). The
+extension's button sits in the toolbar, counts the large file while the
+engine downloads it, and opens the Downloads window, one window however
+often it is pressed. Prints "all arrived", else what went wrong.
 
 Usage: vm-downloads-browser.py EXTENSION.xpi|installed [FIREFOX COMMAND...]
        (installed: the policies' own; Firefox's Flatpak by default)
@@ -29,6 +31,11 @@ import time
 FIREFOX = "org.mozilla.firefox"
 HOST = "io.github.sterenn_os.downloads"
 EXTENSION = "downloads@sterenn-os.github.io"
+# The button's id in Firefox's toolbar (its makeWidgetId)
+BUTTON = re.sub(r"[^a-z0-9_-]", "_", EXTENSION.lower()) + "-browser-action"
+# Inside it, the part that is clicked and carries the count
+PRESSED = ".unified-extensions-item-action-button"
+WINDOW = "/usr/libexec/sterenn-downloads"
 MIB = 2**20
 # Every file repeats this block: quick to serve and to compare
 BLOCK = os.urandom(MIB)
@@ -191,6 +198,27 @@ class Marionette:
         except (Failed, OSError) as error:
             return "unknown (%s)" % error
 
+    def chrome(self, script, *args):
+        self.ask("Marionette:SetContext", value="chrome")
+        try:
+            return self.ask("WebDriver:ExecuteScript", script=script, args=list(args)).get("value")
+        finally:
+            self.ask("Marionette:SetContext", value="content")
+
+    def button(self):
+        """The extension's button: its toolbar, its count, whether it is on"""
+        return self.chrome(
+            """const place = window.CustomizableUI.getPlacementOfWidget(arguments[0]);
+            const node = document.getElementById(arguments[0])?.querySelector(arguments[1]);
+            return {area: place ? place.area : null, badge: node ? node.getAttribute("badge") || "" : null,
+                    off: node ? node.hasAttribute("disabled") : null};""",
+            BUTTON,
+            PRESSED,
+        )
+
+    def press(self):
+        self.chrome("document.getElementById(arguments[0]).querySelector(arguments[1]).doCommand()", BUTTON, PRESSED)
+
     def active(self, addon):
         """Whether Firefox has the add-on, turned on"""
         self.ask("Marionette:SetContext", value="chrome")
@@ -306,6 +334,46 @@ def ready():
     return None
 
 
+def windows():
+    """The Downloads windows of this account"""
+    found = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", "^%s$" % WINDOW], capture_output=True, text=True)
+    return [int(pid) for pid in found.stdout.split()]
+
+
+def counted(marionette, badge, seconds, what):
+    """Waits for the button to show badge, else Failed(what)"""
+    deadline = time.time() + seconds
+    shown = None
+    while time.time() < deadline:
+        shown = marionette.button()
+        if shown and shown.get("badge") == badge:
+            return
+        time.sleep(0.3)
+    raise Failed("%s: the button shows %s" % (what, shown))
+
+
+def opens(marionette):
+    """The button opens the window, and only one however often it is pressed"""
+    # One left open by the checks before
+    for pid in windows():
+        os.kill(pid, signal.SIGTERM)
+    time.sleep(2)
+    marionette.press()
+    deadline = time.time() + 30
+    while not windows():
+        if time.time() > deadline:
+            raise Failed("the button did not open the Downloads window")
+        time.sleep(0.5)
+    time.sleep(3)
+    marionette.press()
+    time.sleep(5)
+    opened = windows()
+    for pid in opened:
+        os.kill(pid, signal.SIGTERM)
+    if len(opened) != 1:
+        raise Failed("pressed twice, the button opened %d Downloads windows" % len(opened))
+
+
 def check(extension, command, port, log):
     packed = None
     if extension != "installed":
@@ -365,9 +433,16 @@ def check(extension, command, port, log):
         problem = whole(item, SIZES[AGAIN]) or (None if cut.is_set() else "the file was not cut")
         if problem:
             raise Failed(problem)
-        # Large: the engine takes it over
+        # The button: in the toolbar, on, no count once those arrived
+        shown = marionette.button()
+        if shown.get("area") != "nav-bar" or shown.get("off"):
+            raise Failed("the extension's button is not on in the toolbar: %s" % shown)
+        counted(marionette, "", 15, "Nothing downloads")
+        # Large: the engine takes it over, and the button counts it
         visit(LARGE)
+        counted(marionette, "1", 60, "The engine downloads the large file")
         item = watch(done(LARGE, False), 180, "The large file did not arrive through the engine")
+        counted(marionette, "", 15, "The large file arrived")
         problem = whole(item, SIZES[LARGE])
         if problem:
             raise Failed(problem)
@@ -380,6 +455,7 @@ def check(extension, command, port, log):
         browsers = {browser.get("id"): browser for browser in state.get("browsers", [])}
         if not browsers.get(FIREFOX, {}).get("seen"):
             raise Failed("the list does not say Firefox was seen: %s" % state.get("browsers"))
+        opens(marionette)
     finally:
         if marionette:
             try:

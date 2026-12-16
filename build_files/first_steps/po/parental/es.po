@@ -1546,6 +1546,12 @@ msgstr "Tablón de la familia"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} puede dejar y leer notas en el tablón de la familia. Desactivado: ninguna nota para {name} ni de su parte."
 
+msgid "Save videos from web pages"
+msgstr "Guardar vídeos de páginas web"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} puede guardar vídeos con Descargas, de los sitios que se abren en esta cuenta. Desactivado: solo verlos en el navegador."
+
 msgid "Explorer’s missions"
 msgstr "Misiones del explorador"
 

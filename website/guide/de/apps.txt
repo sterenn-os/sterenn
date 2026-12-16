@@ -109,8 +109,11 @@ Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine and
 - **Zuerst herunterladen**, im Menü einer Zeile, stellt sie vor die anderen.
 - **Platz für die anderen lassen**, unter **Einstellungen**, hält Anrufe und Spiele flüssig, während Dateien ankommen.
 - In Firefox ist die Erweiterung Sterenn Download-Manager schon installiert: Die Downloads von Firefox erscheinen auch in der Liste, ein fehlgeschlagener Download startet von selbst neu, und eine große Datei geht an **Downloads**, das sie in Teilen holt. Private Fenster bleiben außen vor.
+- Die Schaltfläche der Erweiterung, in der Symbolleiste von Firefox, zeigt, wie viele Dateien gerade geladen werden, und öffnet bei einem Klick **Downloads**.
 - **Mit Sterenn herunterladen**, im Menü eines Links in Firefox, schickt seine Datei direkt hierher. Um große Dateien Firefox zu überlassen, schalten Sie **Große Downloads übernehmen** unter **Einstellungen** aus.
-- Ein Elternteil kann **Downloads** für ein Kind im Jugendschutz ausschalten, wie jede App.
+- **Das Video einer Webseite**: Fügen Sie die Adresse der Seite unter **Links hinzufügen…** ein und wählen Sie dann **Video** oder **Nur Ton** und die Qualität. Beim ersten Mal fragt **Downloads** nach, bevor es das freie Werkzeug, das es dafür nutzt, yt-dlp, von seinem Projekt holt. Speichern Sie nur Videos, die Sie behalten dürfen: Ein geschütztes Video, etwa Filme und Serien bezahlter Dienste, oder eines, das eine Anmeldung verlangt, lässt sich nur auf seiner Website ansehen.
+- Das Videowerkzeug aktualisiert sich von selbst, da sich Websites oft ändern: **Videowerkzeug (yt-dlp)** unter **Einstellungen** zeigt seine Version.
+- Ein Elternteil kann **Downloads** für ein Kind im Jugendschutz ausschalten, wie jede App. In einem Kinderkonto bleibt das Speichern von Videos aus, bis ein Elternteil **Videos aus Webseiten speichern** einschaltet.
 
 related:
 - [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
