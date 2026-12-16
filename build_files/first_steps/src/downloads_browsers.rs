@@ -3,13 +3,18 @@
 // only hand over a file, tell how its own downloads go and hear what the
 // window asks of them. Its messages, one JSON object a line ("n" comes back
 // in the answer):
-//   hello (may large files come here?); take {id, link, name, folder, size}
-//     or {link, menu}, answered taken {ok} once the engine has the same file
-//     from the site, then released {id}, or untake {id} if it finished first;
+//   hello {version, private} (may large files come here, and private
+//     windows' files?); take {id, link, name, folder, size} or {link, menu},
+//     answered taken {ok} once the engine has the same file from the site,
+//     then released {id}, or untake {id} if it finished first;
 //   mirror {items} and erased {ids}: its own downloads;
-//   show: its button was pressed, the window opens.
+//   show: its button was pressed, the window opens;
+//   bye: it closes, having nothing more to tell (protocol 2).
+// A file or a download of a private window says private: true (protocol 2,
+// extension 1.2), refused unless "Private windows too" is on.
 // The engine's: act {id, act} (pause, resume, cancel), count {running} for
-// the button when it changes, and a tick while files are on their way.
+// the button when it changes, and a tick while files are on their way or a
+// window is open (protocol 2 then keeps its connection: downloads_connect.rs).
 
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;
@@ -25,6 +30,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
+use sterenn_core::downloads_browser_list as browsers;
 use sterenn_core::downloads_list::{self as list, Item, State};
 
 /// A browser's message, at most
@@ -58,7 +64,7 @@ pub fn session(
     id: &str,
     allowed: &AtomicBool,
 ) {
-    if list::browser(id).is_none() {
+    if browsers::browser(id).is_none() {
         return;
     }
     let _ = stream.set_read_timeout(None);
@@ -78,6 +84,7 @@ pub fn session(
     };
     let mut reader = reader;
     let mut takes = VecDeque::new();
+    let mut bye = false;
     loop {
         let mut line = String::new();
         match (&mut reader).take(MOST_LINE).read_line(&mut line) {
@@ -87,6 +94,7 @@ pub fn session(
         }
         if let Ok(message) = serde_json::from_str::<Value>(&line) {
             let allowed = allowed.load(Ordering::Relaxed);
+            bye |= message.get("type").and_then(Value::as_str) == Some("bye");
             heard(shared, &writer, id, &message, &mut takes, allowed);
             if message.get("type").and_then(Value::as_str) == Some("show")
                 && allowed
@@ -110,9 +118,11 @@ pub fn session(
         if link.sessions == 0 {
             link.acts.clear();
         }
+        crate::downloads_connect::closed(link, bye);
         link.sessions == 0
     });
-    // The browser closed with files on their way: they stopped there
+    // The browser closed with files on their way: they stopped there (a
+    // private window's leave: downloads_private.rs)
     if gone {
         for item in engine.items.iter_mut() {
             if item.mirror && item.browser == id && item.state == State::Running {
@@ -134,10 +144,12 @@ fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
     let mut counted = None;
     while open.load(Ordering::Relaxed) {
         let (acts, busy, running) = {
+            let watched = crate::WATCHERS.load(Ordering::Relaxed) > 0;
             let engine = shared.lock();
             let mut engine = shared.wait(engine, Duration::from_secs(2));
             let running = running(&engine.items);
             let busy = running > 0
+                || watched
                 || engine
                     .items
                     .iter()
@@ -189,19 +201,22 @@ fn heard(
     let id = message.get("id").and_then(Value::as_u64).unwrap_or(0);
     match message.get("type").and_then(Value::as_str).unwrap_or("") {
         "hello" => {
-            let take = {
+            let (take, private) = {
                 let mut engine = shared.lock();
-                engine.browsers.entry(browser.to_owned()).or_default().seen = list::now();
+                let link = engine.browsers.entry(browser.to_owned()).or_default();
+                crate::downloads_connect::hello(link, message);
                 engine.changed();
-                engine.settings.take
+                (engine.settings.take, engine.settings.private)
             };
-            // "window": the button may open it (Downloads allowed here)
+            // "window": the button may open it (Downloads allowed here);
+            // "private": private windows' files may come (protocol 2)
             let hello = json!({
                 "type": "hello",
                 "n": n,
-                "version": 1,
+                "version": 2,
                 "take": take && allowed,
                 "window": allowed,
+                "private": private && allowed,
             });
             send(writer, &hello);
         }
@@ -259,7 +274,8 @@ fn take(
 ) -> Result<u64, &'static str> {
     let text = |key: &str| message.get(key).and_then(Value::as_str).unwrap_or("");
     let link = text("link").trim();
-    if !allowed {
+    let private = message.get("private").and_then(Value::as_bool) == Some(true);
+    if !allowed || (private && !shared.lock().settings.private) {
         return Err("off");
     }
     if !list::is_web_link(link) || link.len() > 8 * 1024 {
@@ -268,9 +284,12 @@ fn take(
     if message.get("menu").and_then(Value::as_bool) == Some(true) {
         // "Download with Sterenn": a link, as if added in the window
         let mut engine = shared.lock();
+        let newest = engine.items.iter().map(|item| item.id).max().unwrap_or(0);
         let id = engine.add(link).ok_or("full")?;
         if let Some(item) = engine.item_mut(id).filter(|item| item.browser.is_empty()) {
             item.browser = browser.to_owned();
+            // A line already on its way keeps its own
+            item.private = private && id > newest;
         }
         return Ok(id);
     }
@@ -304,7 +323,7 @@ fn take(
     let key = message.get("id").and_then(Value::as_u64).unwrap_or(0);
     shared
         .lock()
-        .taken(browser, key, link, &answer, &name)
+        .taken(browser, key, link, &answer, &name, private)
         .ok_or("full")
 }
 
@@ -343,10 +362,13 @@ impl Engine {
         link: &str,
         answer: &Answer,
         name: &str,
+        private: bool,
     ) -> Option<u64> {
+        let newest = self.items.iter().map(|item| item.id).max().unwrap_or(0);
         let id = self.add(link)?;
         let item = self.item_mut(id)?;
         if item.name.is_empty() && item.got == 0 {
+            item.private = private && id > newest;
             item.browser = browser.to_owned();
             item.key = key;
             item.size = answer.total;
@@ -421,6 +443,10 @@ impl Engine {
         }
         let retried = value.get("retry").and_then(Value::as_bool) == Some(true);
         let paused = value.get("paused").and_then(Value::as_bool) == Some(true);
+        let private = value.get("private").and_then(Value::as_bool) == Some(true);
+        if private && !self.settings.private {
+            return None;
+        }
         let at = self.items.iter().position(|item| {
             item.mirror && item.browser == browser && item.added == started && item.link == link
         });
@@ -437,6 +463,7 @@ impl Engine {
                 let mut item = Item::new(id, link, folder, started);
                 item.browser = browser.to_owned();
                 item.mirror = true;
+                item.private = private;
                 self.items.push(item);
                 self.items.len() - 1
             }

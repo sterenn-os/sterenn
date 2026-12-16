@@ -251,6 +251,8 @@ pub struct Item {
     pub key: u64,
     /// The browser receives it itself: the line only shows how it goes
     pub mirror: bool,
+    /// From a private window: never kept, and gone once it ends
+    pub private: bool,
     /// The video of a web page, saved by the video tool
     pub video: Option<Video>,
     /// A torrent, received through the account's torrent service
@@ -287,6 +289,7 @@ impl Item {
             browser: String::new(),
             key: 0,
             mirror: false,
+            private: false,
             video: None,
             torrent: None,
             step: String::new(),
@@ -301,8 +304,14 @@ impl Item {
 
     /// The file while it arrives: "name.part", as the browsers do (a
     /// video's is a folder: the video tool's pieces)
+    /// What arrived so far; a private window's file goes under a hidden
+    /// name that tells nothing of it (PRIVATE_PART)
     pub fn part_path(&self) -> PathBuf {
-        self.folder.join(format!("{}.part", self.name))
+        if self.private {
+            self.folder.join(format!("{PRIVATE_PART}{}.part", self.id))
+        } else {
+            self.folder.join(format!("{}.part", self.name))
+        }
     }
 
     pub fn kind(&self) -> Kind {
@@ -361,6 +370,9 @@ impl Item {
             map.insert("browser".into(), json!(self.browser));
             map.insert("key".into(), json!(self.key));
             map.insert("mirror".into(), json!(self.mirror));
+            if self.private {
+                map.insert("private".into(), json!(true));
+            }
         }
         if let Some(video) = &self.video {
             map.insert(
@@ -440,6 +452,7 @@ impl Item {
                 .get("mirror")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            private: value.get("private").and_then(Value::as_bool) == Some(true),
             video: value
                 .get("video")
                 .filter(|video| video.is_object())
@@ -464,6 +477,10 @@ impl Item {
 /// and Deno, downloads_tool.rs)
 pub const VIDEO_TOOL_SIZE: u64 = 46_000_000;
 
+/// The start of a private window's part file in the Downloads folder: the
+/// engine deletes those left over when it starts
+pub const PRIVATE_PART: &str = ".sterenn-private-";
+
 /// The heights a video can be asked in, the sharpest first, then its sound
 /// alone
 pub const QUALITIES: &[&str] = &["best", "1080", "720", "480", "sound"];
@@ -483,6 +500,8 @@ pub struct Settings {
     /// torrent pieces" (never on a child's account)
     pub torrents: bool,
     pub send: bool,
+    /// "Private windows too": their downloads come here, and leave no trace
+    pub private: bool,
     /// The last height picked for a video (QUALITIES), and whether only its
     /// sound was asked: offered first the next time
     pub quality: usize,
@@ -498,6 +517,7 @@ impl Default for Settings {
             videos: false,
             torrents: false,
             send: false,
+            private: false,
             // Full HD
             quality: 1,
             sound: false,
@@ -514,6 +534,7 @@ impl Settings {
             "videos": self.videos,
             "torrents": self.torrents,
             "send": self.send,
+            "private": self.private,
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
         })
@@ -536,6 +557,7 @@ impl Settings {
             videos: flag("videos", default.videos),
             torrents: flag("torrents", default.torrents),
             send: flag("send", default.send),
+            private: flag("private", default.private),
             quality,
             sound: flag("sound", default.sound),
         }
@@ -692,47 +714,6 @@ pub fn socket_path() -> PathBuf {
         .unwrap_or_else(|| std::env::temp_dir().join(format!("sterenn-downloads-{}", uid())));
     runtime.join("sterenn-downloads").join("app.sock")
 }
-
-/// A browser whose downloads come here, as Flatpak installs it
-pub struct Browser {
-    /// Its Flatpak id
-    pub id: &'static str,
-    pub name: &'static str,
-    /// Where, in its own folder (~/.var/app/<id>), it looks for the
-    /// programs its extensions may start (native messaging hosts)
-    pub hosts: &'static [&'static str],
-    /// Our extension, signed for it, where the image installs it from
-    pub extension: &'static str,
-}
-
-/// The browsers connected so far. Ours comes with its extension (the
-/// Firefox policies); the sockets are sterenn-downloads-browser@<id>.socket
-pub const BROWSERS: &[Browser] = &[Browser {
-    id: "org.mozilla.firefox",
-    name: "Firefox",
-    hosts: &[
-        ".mozilla/native-messaging-hosts",
-        "config/mozilla/native-messaging-hosts",
-    ],
-    extension: "/usr/share/sterenn/firefox/sterenn-downloads.xpi",
-}];
-
-pub fn browser(id: &str) -> Option<&'static Browser> {
-    BROWSERS.iter().find(|browser| browser.id == id)
-}
-
-/// The browser's name for a line ("" for a link added here)
-pub fn browser_name(id: &str) -> &str {
-    browser(id).map_or(id, |browser| browser.name)
-}
-
-/// The extension's id, and the name its browser knows the relay by
-pub const EXTENSION_ID: &str = "downloads@sterenn-os.github.io";
-pub const HOST_NAME: &str = "io.github.sterenn_os.downloads";
-
-/// Where a browser's relay reaches the engine: a folder Flatpak shares with
-/// that browser only ($XDG_RUNTIME_DIR/app/<id>)
-pub const BROWSER_SOCKET: &str = "sterenn-downloads.sock";
 
 fn uid() -> String {
     std::fs::metadata("/proc/self")

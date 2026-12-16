@@ -95,16 +95,7 @@ pub struct Looked {
     pub resumable: bool,
 }
 
-/// A browser that spoke to the engine
-#[derive(Default)]
-pub struct Link {
-    /// When it last said hello (seconds since 1970, kept)
-    pub seen: u64,
-    /// Its connections open now
-    pub sessions: usize,
-    /// What the window asked of its lines: (its number, "pause"...)
-    pub acts: Vec<(u64, &'static str)>,
-}
+pub use crate::downloads_connect::Link;
 
 struct Retry {
     at: Instant,
@@ -176,26 +167,7 @@ impl Engine {
             item.speed = 0;
             item.left = None;
         }
-        let browsers = value
-            .get("browsers")
-            .and_then(Value::as_object)
-            .map(|browsers| {
-                browsers
-                    .iter()
-                    .filter(|(id, _)| list::browser(id).is_some())
-                    .map(|(id, seen)| {
-                        let seen = seen.as_u64().unwrap_or(0);
-                        (
-                            id.clone(),
-                            Link {
-                                seen,
-                                ..Link::default()
-                            },
-                        )
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let browsers = crate::downloads_connect::links_from(&value);
         let next = items.iter().map(|item| item.id + 1).max().unwrap_or(1);
         let next = next.max(value.get("next").and_then(Value::as_u64).unwrap_or(1));
         Engine {
@@ -237,21 +209,24 @@ impl Engine {
         }
         std::fs::create_dir_all(&self.state_folder)?;
         std::fs::set_permissions(&self.state_folder, std::fs::Permissions::from_mode(0o700))?;
-        let items: Vec<Value> = self.items.iter().map(|item| item.to_json(true)).collect();
-        let browsers: serde_json::Map<String, Value> = self
-            .browsers
+        // A private window's line is never written down
+        let items: Vec<Value> = self
+            .items
             .iter()
-            .map(|(id, link)| (id.clone(), json!(link.seen)))
+            .filter(|item| !item.private)
+            .map(|item| item.to_json(true))
             .collect();
-        let text = json!({
+        let mut journal = json!({
             "version": 1,
             "next": self.next,
             "peak": self.peak,
             "settings": self.settings.to_json(),
-            "browsers": browsers,
             "items": items,
-        })
-        .to_string();
+        });
+        if let Some(journal) = journal.as_object_mut() {
+            crate::downloads_connect::links_into(&self.browsers, journal);
+        }
+        let text = journal.to_string();
         let path = self.state_folder.join(list::LIST);
         let temporary = self.state_folder.join(format!(".{}.tmp", list::LIST));
         let _ = std::fs::remove_file(&temporary);
@@ -268,7 +243,7 @@ impl Engine {
         if self
             .items
             .iter()
-            .any(|item| item.state.is_coming() && !item.mirror)
+            .any(|item| item.state.is_coming() && !item.mirror && !item.private)
         {
             std::fs::write(mark, b"")?;
         } else if mark.exists() {
@@ -784,11 +759,10 @@ impl Engine {
     pub fn snapshot(&self, allowed: bool) -> Value {
         let items: Vec<Value> = self.items.iter().map(|item| item.to_json(false)).collect();
         let (free, total) = files::space(&self.folder).unwrap_or((0, 0));
-        let browsers: Vec<Value> = self
-            .browsers
-            .iter()
-            .map(|(id, link)| json!({ "id": id, "seen": link.seen, "open": link.sessions > 0 }))
-            .collect();
+        let home = std::env::var_os("HOME")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_default();
+        let browsers = crate::downloads_connect::rows(&self.browsers, &home);
         json!({
             "items": items,
             "settings": self.settings.to_json(),

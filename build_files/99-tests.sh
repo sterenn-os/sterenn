@@ -609,7 +609,12 @@ ldd /usr/libexec/sterenn-downloads-engine | grep 'libcurl\.so\.4' >/dev/null
 systemctl --global is-enabled sterenn-downloads.socket
 systemctl --global is-enabled sterenn-downloads-resume.service
 systemctl --global is-enabled sterenn-downloads-browsers.service
-systemctl --global is-enabled sterenn-downloads-browser@org.mozilla.firefox.socket
+# One socket per browser of src/downloads_browser_list.rs
+for browser in org.mozilla.firefox com.google.Chrome com.brave.Browser org.chromium.Chromium \
+    com.microsoft.Edge com.vivaldi.Vivaldi app.zen_browser.zen io.gitlab.librewolf-community \
+    net.waterfox.waterfox one.ablaze.floorp; do
+    systemctl --global is-enabled "sterenn-downloads-browser@${browser}.socket"
+done
 # The relay runs in a browser's Flatpak runtime: static, no library of ours
 ldd /usr/libexec/sterenn-downloads-relay 2>&1 | grep -qE 'statically linked|not a dynamic executable'
 # The videos of web pages: the service that fetches the tool, its account

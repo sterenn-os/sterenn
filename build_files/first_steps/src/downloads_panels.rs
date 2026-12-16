@@ -11,6 +11,7 @@ use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
+use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, State};
 use sterenn_apps::i18n::{fill, tr};
 use sterenn_apps::{style, units};
@@ -284,26 +285,21 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     )
 }
 
-/// The browsers that come with their extension, or that spoke to the
-/// engine: whether each is connected, and whether their large files come
-/// here
+/// The browsers installed: whether each is connected, and whether their
+/// large files come here
 fn browsers<'a>(app: &App, take: bool) -> Option<Element<'a, Message>> {
-    let seen = |id: &str| {
-        app.snapshot
-            .as_ref()
-            .is_some_and(|snapshot| snapshot.seen(id))
-    };
-    let shown: Vec<&list::Browser> = list::BROWSERS
-        .iter()
-        .filter(|browser| seen(browser.id) || std::path::Path::new(browser.extension).exists())
-        .collect();
+    let shown: Vec<&client::Seen> = app
+        .snapshot
+        .as_ref()
+        .map(|snapshot| snapshot.browsers.iter().filter(|seen| seen.shown).collect())
+        .unwrap_or_default();
     if shown.is_empty() {
         return None;
     }
     let mut section = settings::section().title(tr("Browsers"));
-    for browser in shown {
+    for seen in shown {
         // Where it stands, as in Control Center: a green tick once connected
-        let (icon, words): (Element<'a, Message>, _) = if seen(browser.id) {
+        let (icon, words): (Element<'a, Message>, _) = if seen.connected {
             (
                 style::done_icon(24),
                 tr("Connected: its downloads show in this list."),
@@ -319,7 +315,9 @@ fn browsers<'a>(app: &App, take: bool) -> Option<Element<'a, Message>> {
                 icon,
                 widget::column::with_capacity(2)
                     .spacing(2)
-                    .push(style::row_title(browser.name))
+                    .push(style::row_title(
+                        browser_list::browser_name(&seen.id).to_owned(),
+                    ))
                     .push(caption(words))
                     .width(Length::Fill)
                     .into(),
@@ -385,7 +383,7 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     if !item.browser.is_empty() {
         facts = facts.add(fact(
             "Started in",
-            list::browser_name(&item.browser).to_owned(),
+            browser_list::browser_name(&item.browser).to_owned(),
         ));
     }
     let folder = item
