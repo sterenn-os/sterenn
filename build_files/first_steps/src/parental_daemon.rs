@@ -22,6 +22,7 @@ mod parental_asks;
 mod parental_code_check;
 mod parental_lock;
 mod parental_session;
+mod parental_torrents;
 mod parental_turn;
 mod parental_video_tool;
 mod parental_watch;
@@ -343,8 +344,10 @@ struct Applied {
     unsaved: BTreeMap<String, Usage>,
     /// The accounts with rules that are administrators (logged once)
     admins: BTreeSet<String>,
-    /// The children closed out of Downloads' video tool
+    /// The children closed out of Downloads' video tool, and those whose
+    /// torrent service was stopped
     video_tool: parental_video_tool::VideoTool,
+    torrents: parental_torrents::Torrents,
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
@@ -475,9 +478,10 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
     let mut schooling = BTreeSet::new();
-    // The children who may not save videos (Downloads), until their rules
-    // say they may
+    // The children who may not save videos or download torrents
+    // (Downloads), until their rules say they may
     let mut no_videos = BTreeSet::new();
+    let mut no_torrents = BTreeSet::new();
     let children = children();
     for user in parental_rules::children() {
         // Made an administrator since (COSMIC Settings): an adult is never
@@ -501,11 +505,15 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             continue;
         };
         no_videos.insert(uid);
+        no_torrents.insert(uid);
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
         if rules.videos {
             no_videos.remove(&uid);
+        }
+        if rules.torrents && !rules.only_allowed {
+            no_torrents.remove(&uid);
         }
         parental_session::missions_seen(&user);
         // With what a parent allowed for today only
@@ -625,6 +633,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
+    applied.torrents.apply(no_torrents);
     sync_group(&children);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");

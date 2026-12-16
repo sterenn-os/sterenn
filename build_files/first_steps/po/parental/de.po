@@ -1219,10 +1219,8 @@ msgstr "Starten Sie den Computer neu. Bleibt es so, melden Sie das Problem."
 
 # The parent's own backup (Déjà Dup)
 
-
 msgid "Backup"
 msgstr "Sicherung"
-
 
 msgid "Last copy of your files: today."
 msgstr "Letzte Kopie Ihrer Dateien: heute."
@@ -1549,9 +1547,6 @@ msgstr "{name} kann Nachrichten an der Familien-Pinnwand hinterlassen und lesen.
 msgid "Save videos from web pages"
 msgstr "Videos aus Webseiten speichern"
 
-msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
-msgstr "{name} kann mit Downloads Videos speichern, von den Websites, die sich in diesem Konto öffnen. Aus: nur im Browser ansehen."
-
 msgid "Explorer’s missions"
 msgstr "Entdecker-Missionen"
 
@@ -1584,3 +1579,33 @@ msgstr "Rette eine Datei aus dem Papierkorb"
 
 msgid "Lock your session"
 msgstr "Sperre deine Sitzung"
+
+msgid "Videos and torrents"
+msgstr "Videos und Torrents"
+
+msgid "{name} cannot save videos or torrents with Downloads."
+msgstr "{name} kann mit Downloads weder Videos noch Torrents speichern."
+
+msgid "{name} can save videos with Downloads, not torrents."
+msgstr "{name} kann mit Downloads Videos speichern, keine Torrents."
+
+msgid "{name} can download torrents with Downloads, not videos."
+msgstr "{name} kann mit Downloads Torrents laden, keine Videos."
+
+msgid "{name} can save videos and torrents with Downloads."
+msgstr "{name} kann mit Downloads Videos und Torrents speichern."
+
+msgid "What {name} can do with Downloads, besides downloading files."
+msgstr "Was {name} mit Downloads tun kann, außer Dateien herunterzuladen."
+
+msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgstr "Von den Websites, die sich in diesem Konto öffnen. Aus: nur im Browser ansehen."
+
+msgid "Download torrents"
+msgstr "Torrents herunterladen"
+
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgstr "Der Webfilter kann diese Dateien nicht prüfen, sie kommen von den Computern anderer Menschen. Dieser Computer sendet ihnen nichts. Wird etwas Illegales heruntergeladen, wird der Inhaber des Internetanschlusses kontaktiert."
+
+msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
+msgstr "Nicht verfügbar mit „Nur erlaubte Websites“: Ein Torrent muss die Computer anderer Menschen erreichen."

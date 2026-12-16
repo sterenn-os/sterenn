@@ -865,8 +865,8 @@ pub fn layout_cards<'a, M: Clone + 'static>(
 /// A row with a switch or a tick box, made one button so that the keyboard
 /// reaches it (Tab, then Enter) and a click anywhere on it flips
 /// it: COSMIC's switch and box take only the mouse. The switch keeps its
-/// own click. `flip` is what flipping sends (None: it cannot be flipped
-/// now).
+/// own click (switch_release.rs). `flip` is what flipping sends (None: it
+/// cannot be flipped now).
 pub fn switch_row<'a, M: Clone + 'static>(
     row: impl Into<cosmic::Element<'a, M>>,
     name: impl Into<Cow<'a, str>>,
@@ -894,7 +894,8 @@ pub fn switch_row<'a, M: Clone + 'static>(
         .width(cosmic::iced::Length::Fill)
         .name(name)
         .on_press_maybe(flip)
-        .into()
+        .apply(cosmic::Element::from)
+        .apply(crate::switch_release::let_go)
 }
 
 /// A layout card or a wallpaper: COSMIC's image button (an accent border

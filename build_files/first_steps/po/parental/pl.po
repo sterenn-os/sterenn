@@ -1557,9 +1557,6 @@ msgstr "{name} może zostawiać i czytać liściki na tablicy rodzinnej. Wyłąc
 msgid "Save videos from web pages"
 msgstr "Zapisuj filmy ze stron internetowych"
 
-msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
-msgstr "{name} może zapisywać filmy za pomocą aplikacji Pobrane, ze stron, które otwierają się na tym koncie. Wyłączone: tylko oglądanie w przeglądarce."
-
 msgid "Explorer’s missions"
 msgstr "Misje odkrywcy"
 
@@ -1592,3 +1589,33 @@ msgstr "Uratuj plik z kosza"
 
 msgid "Lock your session"
 msgstr "Zablokuj sesję"
+
+msgid "Videos and torrents"
+msgstr "Filmy i torrenty"
+
+msgid "{name} cannot save videos or torrents with Downloads."
+msgstr "{name} nie może zapisywać filmów ani torrentów za pomocą aplikacji Pobrane."
+
+msgid "{name} can save videos with Downloads, not torrents."
+msgstr "{name} może zapisywać filmy za pomocą aplikacji Pobrane, ale nie torrenty."
+
+msgid "{name} can download torrents with Downloads, not videos."
+msgstr "{name} może pobierać torrenty za pomocą aplikacji Pobrane, ale nie filmy."
+
+msgid "{name} can save videos and torrents with Downloads."
+msgstr "{name} może zapisywać filmy i torrenty za pomocą aplikacji Pobrane."
+
+msgid "What {name} can do with Downloads, besides downloading files."
+msgstr "Co {name} może robić w aplikacji Pobrane poza pobieraniem plików."
+
+msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgstr "Ze stron, które otwierają się na tym koncie. Wyłączone: tylko oglądanie w przeglądarce."
+
+msgid "Download torrents"
+msgstr "Pobieraj torrenty"
+
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgstr "Filtr stron nie może sprawdzić tych plików, bo pochodzą z komputerów innych osób. Ten komputer nic im nie wysyła. Jeśli zostanie pobrane coś nielegalnego, kontaktuje się z właścicielem abonamentu internetowego."
+
+msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
+msgstr "Niedostępne przy „Tylko dozwolone strony”: torrent musi łączyć się z komputerami innych osób."
