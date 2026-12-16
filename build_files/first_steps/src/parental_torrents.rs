@@ -1,37 +1,34 @@
 // Downloads' torrents (downloads_torrent_gate.rs): a child's torrent service
-// stops as soon as a parent turns torrents off or turns on "Only allowed
-// sites". The gate and the unit refuse its next start by themselves; this
-// ends the one already running.
+// stops as soon as the child may no longer download torrents. The gate and
+// the unit refuse its next start by themselves; this ends the one already
+// running, however soon after being allowed it started.
 
 use super::run_quiet;
 use std::collections::BTreeSet;
+use std::path::Path;
 
-/// The children whose torrent service was stopped since they lost the
-/// right (stopped again only once they get it back and lose it again)
-#[derive(Default)]
-pub(super) struct Torrents {
-    stopped: BTreeSet<u32>,
+/// `closed`: the children who may not download torrents, those whose rules
+/// could not be read included. A service runs while its runtime folder
+/// (RuntimeDirectory=) is there; a stop that failed is tried again at the
+/// next tick
+pub(super) fn stop(closed: &BTreeSet<u32>) {
+    stop_with(
+        closed,
+        |uid| Path::new(&format!("/run/sterenn-torrent/{uid}")).exists(),
+        |args| run_quiet("systemctl", args),
+    );
 }
 
-impl Torrents {
-    /// `closed`: the children who may not download torrents, those whose
-    /// rules could not be read included
-    pub(super) fn apply(&mut self, closed: BTreeSet<u32>) {
-        self.apply_with(closed, |args| run_quiet("systemctl", args));
-    }
-
-    fn apply_with(&mut self, closed: BTreeSet<u32>, systemctl: impl Fn(&[&str]) -> bool) {
-        let mut stopped = BTreeSet::new();
-        for uid in closed {
-            let unit = format!("sterenn-torrent@{uid}.service");
-            // A unit that is not running stops at once, without a word
-            if self.stopped.contains(&uid) || systemctl(&["stop", "--no-block", &unit]) {
-                stopped.insert(uid);
-            } else {
-                eprintln!("{unit}: could not stop it, tried again at the next tick");
-            }
+fn stop_with(
+    closed: &BTreeSet<u32>,
+    running: impl Fn(u32) -> bool,
+    systemctl: impl Fn(&[&str]) -> bool,
+) {
+    for &uid in closed.iter().filter(|&&uid| running(uid)) {
+        let unit = format!("sterenn-torrent@{uid}.service");
+        if !systemctl(&["stop", "--no-block", &unit]) {
+            eprintln!("{unit}: could not stop it, tried again at the next tick");
         }
-        self.stopped = stopped;
     }
 }
 
@@ -41,28 +38,20 @@ mod tests {
     use std::cell::RefCell;
 
     #[test]
-    fn stops_once_when_the_right_goes() {
+    fn stops_the_running_ones() {
         let calls = RefCell::new(Vec::<String>::new());
         let works = |args: &[&str]| {
             calls.borrow_mut().push(args.join(" "));
             true
         };
-        let mut torrents = Torrents::default();
-        torrents.apply_with(BTreeSet::from([1001]), works);
-        torrents.apply_with(BTreeSet::from([1001]), works);
+        // 1001 runs, 1002 does not
+        stop_with(&BTreeSet::from([1001, 1002]), |uid| uid == 1001, works);
         assert_eq!(
             *calls.borrow(),
             ["stop --no-block sterenn-torrent@1001.service"]
         );
-        // Allowed, then not again: stopped again
-        torrents.apply_with(BTreeSet::new(), works);
-        torrents.apply_with(BTreeSet::from([1001]), works);
-        assert_eq!(calls.borrow().len(), 2);
-        // A stop that failed is tried again
-        let mut failing = Torrents::default();
-        failing.apply_with(BTreeSet::from([1002]), |_| false);
-        assert!(failing.stopped.is_empty());
-        failing.apply_with(BTreeSet::from([1002]), works);
-        assert!(failing.stopped.contains(&1002));
+        // Nobody closed: nothing stopped
+        stop_with(&BTreeSet::new(), |_| true, works);
+        assert_eq!(calls.borrow().len(), 1);
     }
 }

@@ -2235,6 +2235,169 @@ PROBE
     return 1
 }
 
+# A torrent as the test user (downloads_torrent*.rs): a tracker and a
+# seeder on this computer, at its own address, which the account's torrent
+# service may reach for this test only (its walls keep out this computer
+# and the home network). The engine asks first; then the two files come
+# through the service, whole, into Downloads, and nothing is sent back.
+# No web interface listens meanwhile. Returns 1 when something is wrong.
+torrent_checks() {
+    local answer address uid unit dir=/var/tmp/sterenn-torrent-check
+    uid="$(vm "id -u ${DEMO_USER}")" || uid=""
+    address="$(vm "ip -4 -o route get 1.1.1.1 | sed -nE 's/.* src ([0-9.]+).*/\1/p'")" || address=""
+    if [[ -z "${uid}" || -z "${address}" ]]; then
+        echo "::error::Downloads, torrents: no uid (${uid}) or no address (${address})"
+        return 1
+    fi
+    unit="sterenn-torrent@${uid}.service"
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/torrent-seed.py" <<'PROBE' || true
+# The test's torrent: two files, a .torrent (v1) announced to this computer's
+# tracker, and the seeder's settings, which adds it from its watch folder
+import hashlib, json, os, sys
+
+def bencode(v):
+    if isinstance(v, int):
+        return b"i%de" % v
+    if isinstance(v, str):
+        v = v.encode()
+    if isinstance(v, bytes):
+        return b"%d:%s" % (len(v), v)
+    if isinstance(v, list):
+        return b"l" + b"".join(bencode(x) for x in v) + b"e"
+    return b"d" + b"".join(bencode(k) + bencode(v[k]) for k in sorted(v)) + b"e"
+
+address, top = sys.argv[1], sys.argv[2]
+seed = os.path.join(top, "seed", "Holiday")
+os.makedirs(seed)
+os.makedirs(os.path.join(top, "seeder", "watch"))
+files = [("a.bin", os.urandom(6_000_000)), ("b.txt", b"A torrent of Sterenn's boot test.\n" * 900)]
+for name, data in files:
+    with open(os.path.join(seed, name), "wb") as f:
+        f.write(data)
+piece = 262144
+blob = b"".join(data for _, data in files)
+info = {"name": "Holiday", "piece length": piece,
+        "pieces": b"".join(hashlib.sha1(blob[i:i + piece]).digest() for i in range(0, len(blob), piece)),
+        "files": [{"length": len(data), "path": [name]} for name, data in files]}
+torrent = bencode({"announce": "http://%s:6969/announce" % address, "info": info})
+for path in (os.path.join(top, "holiday.torrent"), os.path.join(top, "seeder", "watch", "holiday.torrent")):
+    with open(path, "wb") as f:
+        f.write(torrent)
+settings = {
+    "rpc_enabled": False, "dht_enabled": False, "pex_enabled": False, "lpd_enabled": False,
+    "port_forwarding_enabled": False, "peer_port": 51499, "peer_port_random_on_start": False,
+    "download_dir": os.path.join(top, "seed"), "incomplete_dir_enabled": False,
+    "watch_dir_enabled": True, "watch_dir": os.path.join(top, "seeder", "watch"),
+    "start_added_torrents": True, "ratio_limit_enabled": False, "speed_limit_up_enabled": False,
+    "encryption": "preferred", "message_level": 3,
+}
+with open(os.path.join(top, "seeder", "settings.json"), "w") as f:
+    json.dump(settings, f)
+PROBE
+    vm "cat > ${PROBES}/torrent-tracker.py" <<'PROBE' || true
+# A tiny HTTP tracker: every peer of a torrent at this computer's address;
+# a seeder gets none (on one address, its own connections would cross)
+import http.server, socket, struct, sys, urllib.parse
+
+peers = {}
+
+class Tracker(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        args = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query, encoding="latin-1"))
+        known = peers.setdefault(args.get("info_hash", ""), set())
+        who = (sys.argv[2], int(args.get("port", 0)))
+        if args.get("event") == "stopped":
+            known.discard(who)
+        else:
+            known.add(who)
+        others = [] if args.get("left") == "0" else [p for p in known if p != who]
+        blob = b"".join(socket.inet_aton(ip) + struct.pack(">H", port) for ip, port in others)
+        body = b"d8:intervali10e5:peers%d:%se" % (len(blob), blob)
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        print(args.get("event", "-"), "left", args.get("left"), "uploaded", args.get("uploaded"), flush=True)
+
+http.server.ThreadingHTTPServer((sys.argv[2], int(sys.argv[1])), Tracker).serve_forever()
+PROBE
+    vm "cat > ${PROBES}/torrent.py" <<'PROBE' || true
+import json, os, shutil, socket, sys, time
+
+def ask(request, wait=60):
+    app = os.path.join(os.environ["XDG_RUNTIME_DIR"], "sterenn-downloads", "app.sock")
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(wait)
+        s.connect(app)
+        s.sendall((json.dumps(request) + "\n").encode())
+        return json.loads(s.makefile().readline())
+
+torrent, seed = sys.argv[1], sys.argv[2]
+if not ask({"do": "torrent", "files": [torrent]}).get("ask"):
+    sys.exit("the engine did not ask before the first torrent")
+ask({"do": "set", "torrents": True})
+answer = ask({"do": "torrent", "files": [torrent]}, 120)
+looked = (answer.get("torrents") or [{}])[0]
+found = looked.get("torrent") or {}
+if looked.get("problem") or found.get("count") != 2:
+    sys.exit("the torrent was not read: %s" % answer)
+ids = ask({"do": "add_torrent", "hash": found["hash"]}).get("ids") or []
+if not ids:
+    sys.exit("the engine did not take the torrent")
+deadline = time.time() + 240
+item = None
+with socket.socket(socket.AF_UNIX) as s:
+    s.settimeout(30)
+    s.connect(os.path.join(os.environ["XDG_RUNTIME_DIR"], "sterenn-downloads", "app.sock"))
+    s.sendall(b'{"do": "watch"}\n')
+    for line in s.makefile():
+        item = next((i for i in json.loads(line).get("items", []) if i.get("id") == ids[0]), None)
+        if not item or item["state"] in ("done", "failed", "expired", "full") or time.time() > deadline:
+            break
+if not item or item["state"] != "done":
+    sys.exit("the torrent did not arrive: %s" % item)
+folder = os.path.join(item["folder"], item["name"])
+same = all(open(os.path.join(folder, name), "rb").read() == open(os.path.join(seed, name), "rb").read()
+           for name in ("a.bin", "b.txt"))
+runnable = any(os.stat(os.path.join(folder, name)).st_mode & 0o111 for name in os.listdir(folder))
+sent = (item.get("torrent") or {}).get("sent")
+shutil.rmtree(folder)
+ask({"do": "forget", "id": ids[0]})
+print("arrived" if same and not runnable and sent == 0
+      else "files %s, runnable %s, sent %s" % ("same" if same else "different", bool(runnable), sent))
+PROBE
+    # The test's address, for this account's service only
+    vm "rm -rf ${dir} && install -d -m 0755 ${dir} && python3 -I ${PROBES}/torrent-seed.py ${address} ${dir} \
+        && chmod -R a+rX ${dir} \
+        && systemctl set-property --runtime ${unit} 'IPAddressAllow=127.0.0.53 127.0.0.54 ${address}' \
+        && systemd-run --quiet --collect --unit=sterenn-torrent-check-tracker python3 -I ${PROBES}/torrent-tracker.py 6969 ${address} \
+        && systemd-run --quiet --collect --unit=sterenn-torrent-check-seeder \
+            --property=BindReadOnlyPaths=/usr/share/sterenn/torrent/hosts:/etc/hosts \
+            /usr/bin/transmission-daemon --foreground --config-dir ${dir}/seeder" \
+        || { echo "::error::Downloads, torrents: the test's tracker or seeder did not start"; return 1; }
+    sleep 5
+    answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} python3 ${PROBES}/torrent.py ${dir}/holiday.torrent ${dir}/seed/Holiday" 2>&1)" || true
+    local web
+    web="$(vm "ss -H -tln | grep -E ':9091 '" 2>&1)" || web=""
+    vm "journalctl -b -q --no-pager -o cat -u sterenn-torrent-check-tracker" | tail -n 4 || true
+    if [[ "${answer}" != arrived ]]; then
+        vm "journalctl -b -q --no-pager -o cat -u ${unit} -u sterenn-torrent-check-seeder | tail -n 15; \
+            journalctl -b -q --no-pager -o cat _UID=${uid} -g 'Torrent' | tail -n 15; \
+            journalctl -b -q --no-pager -o cat -g 'Torrents:' | tail -n 5; \
+            journalctl -b -q --no-pager -g 'avc: +denied' | tail -n 5" || true
+    fi
+    vm "systemctl stop sterenn-torrent-check-seeder sterenn-torrent-check-tracker ${unit}; \
+        systemctl revert ${unit} >/dev/null; rm -rf ${dir}" || true
+    sleep 5
+    [[ -z "${web}" ]] || { echo "::error::Downloads, torrents: a web interface listens (${web})"; return 1; }
+    [[ "${answer}" == arrived ]] && return 0
+    echo "::error::Downloads, torrents: ${answer:-no answer}"
+    return 1
+}
+
 # Downloads in Firefox (tests/vm-downloads-browser.py): with the Sterenn
 # Download Manager extension, Firefox's own downloads show in the list
 # through the relay in its sandbox, one cut on the way is resumed, and a
@@ -2471,6 +2634,42 @@ video_tool_checks() {
     [[ "${answer}" == "sterenn-video-tool 755" ]] || problem "the video tool's folder is ${answer:-missing}"
     vm "printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
         || problem "sterenn-parental-helper set failed"
+}
+
+# A child's torrents (downloads_torrent_gate.rs, parental_torrents.rs): its
+# torrent service may start only once a parent allowed torrents and
+# Downloads, never with Only allowed sites, and the parental service stops
+# it as soon as that right goes. Uses parental_checks's rules and problem.
+torrent_rule_checks() {
+    local uid unit allowed with
+    uid="$(vm "id -u ${PARENTAL_CHILD}")" || { problem "no uid for ${PARENTAL_CHILD}"; return; }
+    unit="sterenn-torrent@${uid}.service"
+    allowed="/usr/libexec/sterenn-downloads-engine --torrent-allowed ${uid}"
+    with="jq -c '.apps.allowed += [\"io.github.sterenn_os.Downloads\"] | .torrents = true'"
+    vm "${allowed}" && problem "a child not allowed torrents may start the torrent service"
+    vm "printf '%s\n' '${rules%\}},\"torrents\":true}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed for the torrents"
+    vm "${allowed}" && problem "a child allowed torrents but not Downloads may start the torrent service"
+    vm "printf '%s\n' '${rules}' | ${with} | jq -c '.sites.only_allowed = true' \
+            | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed for the torrents with only allowed sites"
+    vm "${allowed}" && problem "a child with only allowed sites may start the torrent service"
+    vm "printf '%s\n' '${rules}' | ${with} | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed for the torrents and Downloads"
+    vm "${allowed}" || problem "a child allowed torrents and Downloads may not start the torrent service"
+    # Started as the gate would (the child has no session here), then the
+    # right goes
+    if vm "systemctl start user@${uid}.service && systemctl start ${unit} && systemctl is-active --quiet ${unit}"; then
+        vm "printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+            || problem "sterenn-parental-helper set failed"
+        wait_for 40 "! systemctl is-active --quiet ${unit}" \
+            || problem "a child's torrent service goes on once torrents are no longer allowed"
+    else
+        problem "the torrent service did not start for a child allowed torrents"
+        vm "journalctl -b -q --no-pager -o cat -u ${unit} | tail -n 10" || true
+    fi
+    vm "systemctl stop ${unit} user@${uid}.service; printf '%s\n' '${rules}' \
+        | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" || problem "sterenn-parental-helper set failed"
 }
 
 # panel_report <screenshot> <name>: what the panel showed when the time left
@@ -2817,6 +3016,7 @@ PROBE
     sites_checks
     family_folder_checks
     video_tool_checks
+    torrent_rule_checks
 
     # Unlock the test user's session (locked by the tour)
     vm 'loginctl unlock-sessions' || true

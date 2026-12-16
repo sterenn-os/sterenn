@@ -9,7 +9,6 @@ use crate::downloads_video::Permission;
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 use std::process::{Command, Stdio};
-use sterenn_core::downloads_list as list;
 use sterenn_core::parental_rules::Rules;
 
 pub const SOCKET: &str = "/run/sterenn-torrent-gate.sock";
@@ -29,10 +28,7 @@ fn decide(rules: Option<&Rules>, unreadable: bool) -> Permission {
     match rules {
         None if unreadable => Permission::Off,
         None => Permission::Adult,
-        Some(rules) if rules.apps_enabled && !rules.allowed_apps.contains(list::APP_ID) => {
-            Permission::Off
-        }
-        Some(rules) if rules.torrents && !rules.only_allowed => Permission::Child,
+        Some(rules) if rules.torrents_allowed() => Permission::Child,
         Some(_) => Permission::Off,
     }
 }
@@ -171,6 +167,7 @@ pub fn allowed(uid: Option<&str>) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sterenn_core::downloads_list as list;
 
     #[test]
     fn only_people_get_a_service() {

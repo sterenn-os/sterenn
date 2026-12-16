@@ -344,10 +344,8 @@ struct Applied {
     unsaved: BTreeMap<String, Usage>,
     /// The accounts with rules that are administrators (logged once)
     admins: BTreeSet<String>,
-    /// The children closed out of Downloads' video tool, and those whose
-    /// torrent service was stopped
+    /// The children closed out of Downloads' video tool
     video_tool: parental_video_tool::VideoTool,
-    torrents: parental_torrents::Torrents,
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
@@ -512,7 +510,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         if rules.videos {
             no_videos.remove(&uid);
         }
-        if rules.torrents && !rules.only_allowed {
+        if rules.torrents_allowed() {
             no_torrents.remove(&uid);
         }
         parental_session::missions_seen(&user);
@@ -633,7 +631,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
-    applied.torrents.apply(no_torrents);
+    parental_torrents::stop(&no_torrents);
     sync_group(&children);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");

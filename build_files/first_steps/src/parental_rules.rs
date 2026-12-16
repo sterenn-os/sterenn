@@ -333,6 +333,15 @@ impl Rules {
         self.web_filter || self.only_allowed || self.block_social || !self.blocked_sites.is_empty()
     }
 
+    /// May download torrents: a parent allowed them and Downloads, never
+    /// with "Only allowed sites" (its network rules reject every other
+    /// address). The gate, the unit and the parental service all ask this
+    pub fn torrents_allowed(&self) -> bool {
+        self.torrents
+            && !self.only_allowed
+            && (!self.apps_enabled || self.allowed_apps.contains(crate::downloads_list::APP_ID))
+    }
+
     /// The rules of an account, if it has any
     pub fn load(user: &str) -> Option<Rules> {
         if !valid_user(user) {

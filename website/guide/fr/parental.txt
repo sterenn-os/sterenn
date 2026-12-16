@@ -59,10 +59,10 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 - **Bloquer les réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
 - **Autres sites bloqués** ajoute vos propres sites. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
-- **Enregistrer les vidéos des pages web**, désactivé au départ, permet à l'enfant d'enregistrer des vidéos avec **Téléchargements**, depuis les sites qu'il peut ouvrir.
+- **Vidéos et torrents**, désactivé au départ : **Modifier…** permet à l'enfant d'enregistrer les vidéos des sites qu'il peut ouvrir, et de télécharger des torrents, avec **Téléchargements**. Le filtre web ne peut pas vérifier les torrents, qui viennent des ordinateurs d'autres personnes : ils restent désactivés avec **Seulement les sites autorisés**.
 - **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Un message prévient l'enfant quand un site n'est pas dans votre liste.
 
-!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Autres sites bloqués, Exceptions au filtre, Enregistrer les vidéos des pages web et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
+!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Autres sites bloqués, Exceptions au filtre, Vidéos et torrents et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
 
 Un site est bloqué avec toutes ses adresses : `youtube.com` bloque aussi `m.youtube.com`.
 

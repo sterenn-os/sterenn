@@ -163,7 +163,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app NAME` | The child, from the notification of what was refused | Sends the request to the parents; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
@@ -436,8 +436,11 @@ moves the checked files into Downloads. Nothing is sent to others by
 default: the session's upload limit is zero, and a line that sends anyway
 stops. "Also send torrent pieces" (Settings, never on a child's account)
 sends at 100 kB/s (25 with Leave room) while a torrent downloads, never
-after. A child downloads torrents only once a parent allowed them, never
-with Only allowed sites.
+after. A child downloads torrents only once a parent allowed them (the
+Videos and torrents dialog of the Internet tab) and Downloads, never with
+Only allowed sites (`Rules::torrents_allowed`); the parental service stops
+a child's torrent service whenever it runs without that right
+(`parental_torrents.rs`).
 
 | Piece | Runs as | Role |
 | --- | --- | --- |

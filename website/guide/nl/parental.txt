@@ -59,10 +59,10 @@ Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elk
 - **Sociale netwerken blokkeren** blokkeert TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit en andere, websites en apps.
 - **Andere geblokkeerde sites** voegt je eigen sites toe. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
 - **Uitzonderingen op het filter** laat een site door die het filter per vergissing blokkeert.
-- **Video’s van webpagina’s opslaan**, eerst uit, laat het kind video’s opslaan met **Downloads**, van de sites die het kan openen.
+- **Video’s en torrents**, eerst uit: met **Wijzigen…** mag het kind met **Downloads** de video’s opslaan van de sites die het kan openen, en torrents downloaden. Het webfilter kan torrents niet controleren, want die komen van de computers van andere mensen: met **Alleen toegestane sites** blijven ze uit.
 - **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Een bericht laat het kind weten wanneer een site niet op je lijst staat.
 
-!shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s van webpagina’s opslaan en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
+!shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
 
 Een site wordt met al zijn adressen geblokkeerd: `youtube.com` blokkeert ook `m.youtube.com`.
 
