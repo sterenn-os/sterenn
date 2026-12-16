@@ -426,16 +426,13 @@ pub(super) fn pages(child: &Child) -> Vec<Page> {
         Some("Your parents set up this computer for you. Here is what changes."),
         Body::ChildRules,
     );
-    let apps = Page {
-        note: Some(
-            "One is missing? Ask a parent. To change your picture later, open “First steps” again.",
-        ),
-        ..Page::new(
-            "Apps for you",
-            Some("Here is what you can use on this computer."),
-            Body::ChildApps,
-        )
-    };
+    // (whom to ask for another app in the description: with the missions'
+    // row, a note under it would make the page scroll)
+    let apps = Page::new(
+        "Apps for you",
+        Some("Here is what you can use on this computer. One is missing? Ask a parent."),
+        Body::ChildApps,
+    );
     if rule_rows(child).is_empty() {
         vec![look, apps]
     } else {
@@ -513,7 +510,7 @@ impl<T: Tour> App<T> {
 
     /// The child's apps: a tile each, with what it is for and the button
     /// that opens it, then the row that shows them all (whom to ask for
-    /// another one: the page's note)
+    /// another one: the page's description)
     pub(super) fn child_apps_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         let Some(child) = &self.child else {
             return widget::space::horizontal().into();
