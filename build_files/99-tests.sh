@@ -640,9 +640,13 @@ if getent group 60600 | grep -v '^sterenn-torrent:'; then
 fi
 [[ "$(systemctl is-enabled transmission-daemon.service 2>&1 || true)" == masked ]]
 systemctl is-enabled sterenn-torrent-gate.socket
-torrent_home="$(mktemp -d)"
+torrent_home="$(mktemp -d -p /var/tmp)"
 cp /usr/share/sterenn/torrent/settings.json "${torrent_home}/"
-HOME="${torrent_home}" /usr/bin/transmission-daemon --dump-settings --config-dir "${torrent_home}" |
+# A copy of it, out of the build's /tmp (which may forbid running
+# programs): the build machine's AppArmor keeps
+# /usr/bin/transmission-daemon to its usual folders
+install -m 0700 /usr/bin/transmission-daemon "${torrent_home}/transmission-daemon"
+HOME="${torrent_home}" "${torrent_home}/transmission-daemon" --dump-settings --config-dir "${torrent_home}" |
     python3 -I -c '
 import json, sys
 # Its log lines may come first, on the same output
