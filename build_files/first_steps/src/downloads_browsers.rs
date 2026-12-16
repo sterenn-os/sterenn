@@ -2,19 +2,14 @@
 // (downloads_gate.rs), which alone says which browser it is. A browser may
 // only hand over a file, tell how its own downloads go and hear what the
 // window asks of them. Its messages, one JSON object a line ("n" comes back
-// in the answer):
-//   hello {version, private} (may large files come here, and private
-//     windows' files?); take {id, link, name, folder, size} or {link, menu},
-//     answered taken {ok} once the engine has the same file from the site,
-//     then released {id}, or untake {id} if it finished first;
-//   mirror {items} and erased {ids}: its own downloads;
-//   show: its button was pressed, the window opens;
-//   bye: it closes, having nothing more to tell (protocol 2).
-// A file or a download of a private window says private: true (protocol 2,
-// extension 1.2), refused unless "Private windows too" is on.
-// The engine's: act {id, act} (pause, resume, cancel), count {running} for
-// the button when it changes, and a tick while files are on their way or a
-// window is open (protocol 2 then keeps its connection: downloads_connect.rs).
+// in the answer): hello {version, private}; take {id, link, name, folder,
+// size} or {link, menu}, answered taken {ok} once the engine has the same
+// file from the site, then released {id}, or untake {id} if it finished
+// first; mirror {items} and erased {ids}: its own downloads; show: its
+// button was pressed; bye: it closes, with nothing more to tell. What comes
+// from a private window says private: true (protocol 2, extension 1.2).
+// The engine's: act {id, act}, count {running} for the button, and a tick
+// while files are on their way or a window is open (downloads_connect.rs).
 
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;

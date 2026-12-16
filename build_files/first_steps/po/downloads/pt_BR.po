@@ -477,6 +477,33 @@ msgstr "Ligado (recomendado): arquivos acima de 100 MB chegam aqui em várias pa
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Desligado: o navegador fica com eles. Eles continuam aparecendo nesta lista."
 
+msgid "Not connected yet: it needs our extension."
+msgstr "Ainda não conectado: ele precisa da nossa extensão."
+
+msgid "Connect…"
+msgstr "Conectar…"
+
+msgid "In the page that opened in {}, add the extension."
+msgstr "Na página que abriu no {}, adicione a extensão."
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr "Conectado. Para as janelas privadas, permita-a na página Extensões do {}."
+
+msgid "Private windows too"
+msgstr "Também as janelas privadas"
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr "Ligado: os downloads delas também chegam aqui. A linha sai da lista assim que terminam."
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr "Desligado: o navegador cuida deles sozinho e nada chega aqui."
+
+msgid "{}, private window"
+msgstr "{}, janela privada"
+
+msgid "{} could not be opened."
+msgstr "Não foi possível abrir o {}."
+
 msgid "Looking at the page…"
 msgstr "Verificando a página…"
 

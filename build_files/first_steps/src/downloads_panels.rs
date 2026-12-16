@@ -137,7 +137,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
             "Off: it may go to sleep. Downloads resume when it wakes.",
             Message::Awake,
         ));
-    let browsers = browsers(app, settings.take);
+    let browsers = browsers(app, settings.take, settings.private);
     let finished = app
         .lines()
         .iter()
@@ -285,9 +285,10 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     )
 }
 
-/// The browsers installed: whether each is connected, and whether their
-/// large files come here
-fn browsers<'a>(app: &App, take: bool) -> Option<Element<'a, Message>> {
+/// The browsers installed: whether each is connected, "Connect…" for those
+/// that are not, and whether their large files and private windows' come
+/// here
+fn browsers<'a>(app: &App, take: bool, private: bool) -> Option<Element<'a, Message>> {
     let shown: Vec<&client::Seen> = app
         .snapshot
         .as_ref()
@@ -298,40 +299,79 @@ fn browsers<'a>(app: &App, take: bool) -> Option<Element<'a, Message>> {
     }
     let mut section = settings::section().title(tr("Browsers"));
     for seen in shown {
+        let name = browser_list::browser_name(&seen.id);
+        let firefox = seen.id == "org.mozilla.firefox";
+        let connecting = app.connecting.contains(&seen.id);
         // Where it stands, as in Control Center: a green tick once connected
-        let (icon, words): (Element<'a, Message>, _) = if seen.connected {
+        let (connected, words) = if seen.connected && private && !seen.private {
             (
-                style::done_icon(24),
-                tr("Connected: its downloads show in this list."),
+                true,
+                fill(
+                    tr("Connected. For private windows, allow it in {}’s Extensions page."),
+                    name,
+                ),
             )
+        } else if seen.connected {
+            (
+                true,
+                tr("Connected: its downloads show in this list.").to_owned(),
+            )
+        } else if connecting {
+            (
+                false,
+                fill(
+                    tr("In the page that opened in {}, add the extension."),
+                    name,
+                ),
+            )
+        } else if firefox && seen.seen == 0 && !seen.lost {
+            // It installs the extension by itself the first time it opens
+            (false, tr("Open it once to connect it.").to_owned())
         } else {
             (
-                style::symbol("web-browser-symbolic", 24).into(),
-                tr("Open it once to connect it."),
+                false,
+                tr("Not connected yet: it needs our extension.").to_owned(),
             )
         };
-        section = section.add(
-            settings::item_row(vec![
-                icon,
-                widget::column::with_capacity(2)
-                    .spacing(2)
-                    .push(style::row_title(
-                        browser_list::browser_name(&seen.id).to_owned(),
-                    ))
-                    .push(caption(words))
-                    .width(Length::Fill)
+        let icon: Element<'a, Message> = if connected {
+            style::done_icon(24)
+        } else {
+            style::symbol("web-browser-symbolic", 24).into()
+        };
+        let mut row = vec![
+            icon,
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(style::row_title(name.to_owned()))
+                .push(caption(words))
+                .width(Length::Fill)
+                .into(),
+        ];
+        let offered = !connected && (connecting || !(firefox && seen.seen == 0 && !seen.lost));
+        if offered {
+            row.push(
+                widget::button::standard(tr("Connect…"))
+                    .on_press(Message::Connect(seen.id.clone()))
                     .into(),
-            ])
-            .spacing(theme::spacing().space_s),
-        );
+            );
+        }
+        section = section.add(settings::item_row(row).spacing(theme::spacing().space_s));
     }
-    section = section.add(switch(
-        "Take over large downloads",
-        take,
-        "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
-        "Off: the browser keeps them. They still show in this list.",
-        Message::Take,
-    ));
+    section = section
+        .add(switch(
+            "Take over large downloads",
+            take,
+            "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
+            "Off: the browser keeps them. They still show in this list.",
+            Message::Take,
+        ))
+        .add(switch(
+            "Private windows too",
+            private,
+            "On: their downloads come here too. Their line leaves the list as soon as they end.",
+            "Off: the browser handles them alone and nothing of them comes here.",
+            Message::Private,
+        ));
     Some(section.into())
 }
 
@@ -381,10 +421,13 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     }
     facts = facts.add(fact("From", client::source(item)));
     if !item.browser.is_empty() {
-        facts = facts.add(fact(
-            "Started in",
-            browser_list::browser_name(&item.browser).to_owned(),
-        ));
+        let name = browser_list::browser_name(&item.browser);
+        let started = if item.private {
+            fill(tr("{}, private window"), name)
+        } else {
+            name.to_owned()
+        };
+        facts = facts.add(fact("Started in", started));
     }
     let folder = item
         .folder
