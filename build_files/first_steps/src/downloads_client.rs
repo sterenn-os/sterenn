@@ -11,6 +11,7 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use sterenn_apps::downloads_list::{self as list, Item, Kind, Settings, State};
+use sterenn_apps::downloads_torrent_list as torrent_list;
 
 /// What the engine said last
 #[derive(Clone, Debug, Default)]
@@ -26,6 +27,10 @@ pub struct Snapshot {
     pub tool: Tool,
     /// A parent did not allow the videos of web pages on this account
     pub videos_off: bool,
+    /// Nor torrents; and a child's account, which never sends (Settings
+    /// does not offer it)
+    pub torrents_off: bool,
+    pub child: bool,
 }
 
 /// The video tool (yt-dlp), shared by the accounts of the computer
@@ -165,6 +170,8 @@ impl Snapshot {
                 busy: tool.get("busy").and_then(Value::as_bool) == Some(true),
             },
             videos_off: value.get("videos").and_then(Value::as_str) == Some("off"),
+            torrents_off: value.get("torrents").and_then(Value::as_str) == Some("off"),
+            child: value.get("torrents").and_then(Value::as_str) == Some("child"),
         }
     }
 }
@@ -179,8 +186,18 @@ fn look_at(item: &Item, known: &mut Known) -> (bool, Option<PathBuf>) {
         return (*gone, thumbnail.clone());
     }
     let path = item.path();
-    let gone = !path.is_file();
-    let thumbnail = if gone { None } else { thumbnail(&path) };
+    // A torrent of several files gives a folder
+    let folder = item.torrent.as_ref().is_some_and(|torrent| torrent.folder);
+    let gone = if folder {
+        !path.is_dir()
+    } else {
+        !path.is_file()
+    };
+    let thumbnail = if gone || folder {
+        None
+    } else {
+        thumbnail(&path)
+    };
     known.insert(key, (Instant::now(), gone, thumbnail.clone()));
     (gone, thumbnail)
 }
@@ -318,6 +335,140 @@ impl Looked {
     }
 }
 
+/// What "Add links" found at a torrent's link (or in a .torrent file of
+/// this computer)
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TorrentLook {
+    /// The link as typed (a file's path for a .torrent of this computer)
+    pub link: String,
+    /// Its info hash, which "Download" names
+    pub hash: String,
+    pub name: String,
+    /// None while a magnet link's list of files has not come
+    pub size: Option<u64>,
+    /// Several files, or one in a folder: a folder arrives
+    pub folder: bool,
+    /// Every file's path in the torrent ("sub/file") and size, up to the
+    /// number offered one by one (empty beyond)
+    pub files: Vec<(String, u64)>,
+    pub count: usize,
+    /// The line already downloading it
+    pub line: Option<u64>,
+    /// "" when it can be downloaded; else why not ("torrent", "off"...)
+    pub problem: String,
+}
+
+impl TorrentLook {
+    pub fn read(answer: &Value) -> Vec<TorrentLook> {
+        let text = |value: &Value, key: &str| {
+            value
+                .get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let Some(torrents) = answer.get("torrents").and_then(Value::as_array) else {
+            return Vec::new();
+        };
+        torrents
+            .iter()
+            .map(|look| {
+                let torrent = look.get("torrent").unwrap_or(&Value::Null);
+                TorrentLook {
+                    link: text(look, "link"),
+                    hash: text(torrent, "hash"),
+                    name: text(torrent, "name"),
+                    size: torrent.get("size").and_then(Value::as_u64),
+                    folder: torrent.get("folder").and_then(Value::as_bool) == Some(true),
+                    files: torrent
+                        .get("files")
+                        .and_then(Value::as_array)
+                        .map(|files| {
+                            files
+                                .iter()
+                                .map(|file| {
+                                    let size = file.get("size").and_then(Value::as_u64);
+                                    (text(file, "name"), size.unwrap_or(0))
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    count: torrent.get("count").and_then(Value::as_u64).unwrap_or(0) as usize,
+                    line: torrent.get("line").and_then(Value::as_u64),
+                    problem: if torrent.is_object() {
+                        text(look, "problem")
+                    } else {
+                        let problem = text(look, "problem");
+                        if problem.is_empty() {
+                            "other".to_owned()
+                        } else {
+                            problem
+                        }
+                    },
+                }
+            })
+            .collect()
+    }
+}
+
+/// A torrent's link: a magnet link, a .torrent's web address, or a
+/// .torrent file of this computer (file://)
+pub fn is_torrent(link: &str) -> bool {
+    torrent_list::is_magnet(link)
+        || torrent_list::is_torrent_link(link)
+        || torrent_file(link).is_some()
+}
+
+/// The path of a .torrent file of this computer, from its file:// address
+/// or its path
+pub fn torrent_file(link: &str) -> Option<PathBuf> {
+    let path = match link.strip_prefix("file://") {
+        Some(rest) => percent_decoded(rest)?,
+        None => link.to_owned(),
+    };
+    let path = PathBuf::from(path);
+    (path.is_absolute()
+        && path
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("torrent")))
+    .then_some(path)
+}
+
+/// A path given to the app as one word: its file:// address (a space
+/// would cut it in two in Add links); a link stays as it is
+pub fn torrent_link(arg: &str) -> String {
+    if !arg.starts_with('/') {
+        return arg.to_owned();
+    }
+    let mut link = String::from("file://");
+    for byte in arg.bytes() {
+        if byte.is_ascii_alphanumeric() || b"/-._~".contains(&byte) {
+            link.push(byte as char);
+        } else {
+            link.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    link
+}
+
+/// "%20" and the like, as a file:// address writes them
+fn percent_decoded(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == b'%' {
+            let hex = std::str::from_utf8(bytes.get(at + 1..at + 3)?).ok()?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            at += 3;
+        } else {
+            out.push(bytes[at]);
+            at += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
 /// What "Add links" found on a web page: its video, or why none
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Video {
@@ -408,7 +559,8 @@ pub fn links_in(text: &str) -> Vec<String> {
     let mut links: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         let word = word.trim_matches(|c: char| matches!(c, '<' | '>' | '"' | '\''));
-        if list::is_web_link(word) && !links.iter().any(|link| link == word) {
+        let link = list::is_web_link(word) || is_torrent(word);
+        if link && !links.iter().any(|link| link == word) {
             links.push(word.to_owned());
         }
     }
@@ -477,7 +629,7 @@ fn on_page(line: &Line, page: Page) -> bool {
 pub fn matches(line: &Line, words: &str) -> bool {
     let words = folded(words);
     let name = folded(&line.item.name);
-    let site = folded(line.item.site());
+    let site = folded(&source(&line.item));
     words
         .split_whitespace()
         .all(|word| name.contains(word) || site.contains(word))
@@ -562,8 +714,21 @@ pub fn thumbnail(path: &Path) -> Option<PathBuf> {
         .find(|thumbnail| thumbnail.is_file())
 }
 
-/// A file's icon as COSMIC Files shows it, from its kind and extension
+/// Where a line comes from, as the list says it: its site, or "Torrent"
+pub fn source(item: &Item) -> String {
+    if item.torrent.is_some() {
+        sterenn_apps::i18n::tr("Torrent").to_owned()
+    } else {
+        item.site().to_owned()
+    }
+}
+
+/// A file's icon as COSMIC Files shows it, from its kind and extension; a
+/// folder for a torrent of several files
 pub fn icon_name(item: &Item) -> &'static str {
+    if item.torrent.as_ref().is_some_and(|torrent| torrent.folder) {
+        return "folder";
+    }
     let extension = list::extension(&item.name);
     match (item.kind(), extension.as_str()) {
         (Kind::Video, _) => "video-x-generic",
@@ -681,5 +846,57 @@ mod tests {
             list::file_uri(Path::new("/home/a/My file#1.png")),
             "file:///home/a/My%20file%231.png"
         );
+    }
+
+    #[test]
+    fn torrent_links() {
+        let magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Atlas";
+        assert!(is_torrent(magnet));
+        assert!(is_torrent("https://school.example.org/atlas.torrent"));
+        assert!(!is_torrent("https://school.example.org/atlas.pdf"));
+        assert!(!is_torrent("atlas.torrent"));
+        // A path with a space and an accent stays one word, and comes back
+        let link = torrent_link("/run/user/1000/doc/ab12/Été 2026.torrent");
+        assert_eq!(
+            link,
+            "file:///run/user/1000/doc/ab12/%C3%89t%C3%A9%202026.torrent"
+        );
+        assert_eq!(
+            links_in(&format!("{link}\n{magnet}")),
+            [link.as_str(), magnet]
+        );
+        assert_eq!(
+            torrent_file(&link),
+            Some(PathBuf::from("/run/user/1000/doc/ab12/Été 2026.torrent"))
+        );
+        assert_eq!(torrent_link(magnet), magnet);
+        assert_eq!(torrent_file("file:///home/a/notes.txt"), None);
+        assert_eq!(torrent_file("file:///home/a/bad%zz.torrent"), None);
+    }
+
+    #[test]
+    fn torrent_looks() {
+        let answer = serde_json::json!({ "ok": true, "torrents": [
+            { "link": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+              "torrent": { "hash": "0123456789abcdef0123456789abcdef01234567", "name": "Atlas",
+                "size": 300, "count": 2, "folder": true,
+                "files": [{ "name": "a.pdf", "size": 100 }, { "name": "b.pdf", "size": 200 }] } },
+            { "link": "/home/a/broken.torrent", "problem": "torrent" },
+            { "link": "/home/a/odd.torrent" },
+        ]});
+        let looks = TorrentLook::read(&answer);
+        assert_eq!(looks.len(), 3);
+        assert_eq!(
+            looks[0].files,
+            [("a.pdf".to_owned(), 100), ("b.pdf".to_owned(), 200)]
+        );
+        assert_eq!(
+            (looks[0].count, looks[0].size, looks[0].folder),
+            (2, Some(300), true)
+        );
+        assert!(looks[0].problem.is_empty());
+        assert_eq!(looks[1].problem, "torrent");
+        // Nothing found and no reason: left aside all the same
+        assert_eq!(looks[2].problem, "other");
     }
 }

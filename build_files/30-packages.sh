@@ -130,6 +130,16 @@ EVERYDAY_PACKAGES=(
 )
 dnf5 -y install "${EVERYDAY_PACKAGES[@]}"
 
+# Torrents in Downloads: Transmission's daemon, only ever run by
+# sterenn-torrent@.service, for the account whose engine asked
+# (docs/architecture.md, "Downloads"). Nobody may run it by hand: only its
+# group, which that unit alone gives (sysusers.d/sterenn-torrent.conf, a
+# fixed id, as the file's group is set here). Its own service stays off
+# (50-services.sh).
+dnf5 -y install transmission-daemon
+chgrp 60600 /usr/bin/transmission-daemon
+chmod 0750 /usr/bin/transmission-daemon
+
 # Tailscale (official Tailscale repo, disabled after use)
 dnf5 config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
 dnf5 config-manager setopt tailscale-stable.enabled=0

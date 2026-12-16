@@ -40,6 +40,7 @@ mod parental_ask;
 mod parental_checkup;
 mod parental_code_view;
 mod parental_dock;
+mod parental_downloads;
 mod parental_family;
 mod parental_fields;
 mod parental_focus;
@@ -326,6 +327,8 @@ struct App {
     /// rules "Remove the rules…" asks about
     menu: Option<String>,
     removing: Option<String>,
+    /// "Videos and torrents" open over the child's page
+    downloads: bool,
     /// What did not work, until closed or done again
     card: Option<Card<Retry>>,
     toasts: Toasts<Message>,
@@ -351,6 +354,7 @@ impl App {
             .as_ref()
             .map(|card| card.dialog(Message::Card))
             .or_else(|| self.remove_dialog())
+            .or_else(|| self.downloads_dialog())
             .or_else(|| self.code_dialog())
             .or_else(|| self.answer_dialog())
     }
@@ -426,6 +430,7 @@ impl App {
         if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
             self.card = None;
             self.removing = None;
+            self.downloads = false;
             self.kids_open = false;
             let _ = self.answer_update(AnswerMessage::Close);
             return self.code_update(CodeMessage::Close);
@@ -527,6 +532,7 @@ impl Application for App {
             refused: Vec::new(),
             menu: None,
             removing: None,
+            downloads: false,
             card: None,
             toasts: Toasts::new(Message::CloseToast),
             history: parental_history::History::new(),
@@ -899,6 +905,7 @@ impl Application for App {
                 return self.update(Message::Rules(rules));
             }
             Message::Remove(message) => return self.remove(message),
+            Message::Downloads(open) => self.downloads = open,
             Message::Allow(id, on) => return self.allow(id, on),
             Message::BlockTerminals => return self.block_terminals(),
             Message::AllowAll(on) => return self.allow_all(on),

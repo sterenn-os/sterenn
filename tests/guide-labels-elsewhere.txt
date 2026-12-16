@@ -160,6 +160,7 @@ The system
 The system itself
 Time only counts while you use the computer
 To move to Firefox
+Torrents
 USB drives and phones
 Updates download in the background
 Warnings

@@ -582,9 +582,20 @@ fi
 test -s /usr/share/licenses/sterenn-capsule/CREDITS
 # Downloads: its launcher, its texts, its engine on the system's libcurl,
 # started by its socket and at sign-in when a download is still to come,
-# and the browsers' way to it
-grep -qx 'Exec=/usr/libexec/sterenn-downloads' \
+# and the browsers' way to it. A magnet link or a .torrent opens in it,
+# from Firefox too (without asking)
+grep -qx 'Exec=/usr/libexec/sterenn-downloads %u' \
     /usr/share/applications/io.github.sterenn_os.Downloads.desktop
+grep -qx 'MimeType=x-scheme-handler/magnet;application/x-bittorrent;' \
+    /usr/share/applications/io.github.sterenn_os.Downloads.desktop
+for type in x-scheme-handler/magnet application/x-bittorrent; do
+    grep -qx "${type}=io.github.sterenn_os.Downloads.desktop" /etc/xdg/mimeapps.list
+done
+jq -e '.policies.Handlers
+    | .schemes.magnet == {"action": "useSystemDefault", "ask": false}
+      and .mimeTypes."application/x-bittorrent" == {"action": "useSystemDefault", "ask": false}
+      and .extensions.torrent == {"action": "useSystemDefault", "ask": false}' \
+    "${FIREFOX_POLICIES}" >/dev/null
 for program in sterenn-downloads sterenn-downloads-engine; do
     if ldd "/usr/libexec/${program}" | grep 'not found'; then
         echo "${program}: missing libraries"; exit 1
@@ -614,6 +625,44 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'
 for program in ffmpeg gpgv bwrap systemd-run; do
     command -v "${program}" >/dev/null
 done
+# Torrents: Fedora's Transmission, 4.1 or later (the names of its settings
+# and of its JSON-RPC), that only sterenn-torrent@.service may run: closed
+# to all but a group whose id nothing else in the image takes. Fedora's own
+# service masked, the gate's socket, and our settings as Transmission reads
+# them: nothing sent, no port opened on the router, no local discovery, no
+# scripts, no watch folder, a private socket
+transmission_version="$(/usr/bin/transmission-daemon --version 2>&1 | sed -nE 's/^transmission-daemon ([0-9]+\.[0-9]+).*/\1/p')"
+[[ "$(printf '4.1\n%s\n' "${transmission_version}" | sort -V | head -n 1)" == 4.1 ]]
+[[ "$(stat -c '%u %g %a' /usr/bin/transmission-daemon)" == "0 60600 750" ]]
+grep -qx 'g sterenn-torrent 60600' /usr/lib/sysusers.d/sterenn-torrent.conf
+if getent group 60600 | grep -v '^sterenn-torrent:'; then
+    echo "group id 60600 is taken"; exit 1
+fi
+[[ "$(systemctl is-enabled transmission-daemon.service 2>&1 || true)" == masked ]]
+systemctl is-enabled sterenn-torrent-gate.socket
+torrent_home="$(mktemp -d -p /var/tmp)"
+cp /usr/share/sterenn/torrent/settings.json "${torrent_home}/"
+# A copy of it, out of the build's /tmp (which may forbid running
+# programs): the build machine's AppArmor keeps
+# /usr/bin/transmission-daemon to its usual folders
+install -m 0700 /usr/bin/transmission-daemon "${torrent_home}/transmission-daemon"
+HOME="${torrent_home}" "${torrent_home}/transmission-daemon" --dump-settings --config-dir "${torrent_home}" |
+    python3 -I -c '
+import json, sys
+# Its log lines may come first, on the same output
+lines = sys.stdin.read().splitlines()
+start = next((at for at, line in enumerate(lines) if line.startswith("{")), len(lines))
+print("\n".join(lines[:start]), file=sys.stderr)
+read = json.JSONDecoder().raw_decode("\n".join(lines[start:]))[0]
+wanted = {"speed_limit_up_enabled": True, "speed_limit_up": 0, "ratio_limit_enabled": True,
+          "ratio_limit": 0, "port_forwarding_enabled": False, "lpd_enabled": False,
+          "script_torrent_added_enabled": False, "script_torrent_done_enabled": False,
+          "script_torrent_done_seeding_enabled": False, "watch_dir_enabled": False,
+          "rpc_socket_mode": "0600", "encryption": "preferred", "peer_limit_global": 60,
+          "peer_limit_per_torrent": 40, "umask": "077", "start_added_torrents": False}
+wrong = {key: read.get(key) for key, value in wanted.items() if read.get(key) != value}
+sys.exit(f"Transmission reads these settings otherwise: {wrong}" if wrong else 0)'
+rm -rf "${torrent_home}"
 # Explorer's missions: their launcher, hidden but for a child (the visible
 # copy is written in the child's session), and their sign-in step
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
@@ -1480,6 +1529,8 @@ while read -r unit most; do
     fi
 done <<'UNITS'
 sterenn-video-tool@0.service 1.5
+sterenn-torrent@1000.service 1.5
+sterenn-torrent-gate@0.service 0.9
 sterenn-family-dns@lea.service 3.2
 sterenn-parental-rules-move.service 5.9
 sterenn-switch-user.service 6.9

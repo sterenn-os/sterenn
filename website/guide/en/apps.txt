@@ -113,7 +113,9 @@ Command line tools install with Homebrew, and packages made for another Linux di
 - **Download with Sterenn**, in the menu of a link in Firefox, sends its file here straight away. To leave large files to Firefox, turn off **Take over large downloads** in **Settings**.
 - **The video of a web page**: paste the address of its page in **Add links…**, then choose **Video** or **Sound only**, and the quality. The first time, **Downloads** asks before fetching the free tool it uses for this, yt-dlp, from its project. Save only videos you have the right to keep: a protected video, such as the films and series of paid services, or one that asks you to sign in can only be watched on its site.
 - The video tool updates by itself, as sites change often: **Video tool (yt-dlp)**, in **Settings**, shows its version.
-- A parent can turn **Downloads** off for a child in Parental controls, like any app. On a child's account, saving videos stays off until a parent turns on **Save videos from web pages**.
+- **Torrents**: click a magnet link or a `.torrent` file in Firefox, or paste its address in **Add links…**. The first time, **Downloads** explains where the pieces of a torrent come from and asks before going on. Then take every file, or **Choose the files** you want. Download only what you have the right to: sharing films, series or music without their authors' consent is illegal in most countries.
+- While a torrent downloads, your computer sends nothing to the other computers that share it, which still see its Internet address. To help them, turn on **Also send torrent pieces** in **Settings**: pieces go out slowly, only while a torrent downloads, never afterwards.
+- A parent can turn **Downloads** off for a child in Parental controls, like any app. On a child's account, saving videos and downloading torrents stay off until a parent allows them in **Videos and torrents**.
 
 related:
 - [Install apps on a child's account](../parental/#apps)

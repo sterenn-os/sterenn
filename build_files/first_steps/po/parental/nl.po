@@ -1544,9 +1544,6 @@ msgstr "{name} kan briefjes achterlaten en lezen op het gezinsprikbord. Uit: gee
 msgid "Save videos from web pages"
 msgstr "Video’s van webpagina’s opslaan"
 
-msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
-msgstr "{name} kan video’s opslaan met Downloads, van de sites die op dit account opengaan. Uit: alleen bekijken in de browser."
-
 msgid "Explorer’s missions"
 msgstr "Ontdekkersmissies"
 
@@ -1579,3 +1576,33 @@ msgstr "Red een bestand uit de prullenbak"
 
 msgid "Lock your session"
 msgstr "Vergrendel je sessie"
+
+msgid "Videos and torrents"
+msgstr "Video’s en torrents"
+
+msgid "{name} cannot save videos or torrents with Downloads."
+msgstr "{name} kan geen video’s of torrents opslaan met Downloads."
+
+msgid "{name} can save videos with Downloads, not torrents."
+msgstr "{name} kan video’s opslaan met Downloads, geen torrents."
+
+msgid "{name} can download torrents with Downloads, not videos."
+msgstr "{name} kan torrents downloaden met Downloads, geen video’s."
+
+msgid "{name} can save videos and torrents with Downloads."
+msgstr "{name} kan video’s en torrents opslaan met Downloads."
+
+msgid "What {name} can do with Downloads, besides downloading files."
+msgstr "Wat {name} met Downloads kan doen, naast bestanden downloaden."
+
+msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgstr "Van de sites die op dit account opengaan. Uit: alleen bekijken in de browser."
+
+msgid "Download torrents"
+msgstr "Torrents downloaden"
+
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgstr "Het webfilter kan deze bestanden niet controleren: ze komen van de computers van andere mensen. Deze computer stuurt hun niets. Wordt er iets illegaals gedownload, dan wordt de houder van het internetabonnement aangesproken."
+
+msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
+msgstr "Niet beschikbaar met ‘Alleen toegestane sites’: een torrent moet de computers van andere mensen bereiken."

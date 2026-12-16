@@ -1219,10 +1219,8 @@ msgstr "Riavvia il computer. Se continua, segnala il problema."
 
 # The parent's own backup (Déjà Dup)
 
-
 msgid "Backup"
 msgstr "Backup"
-
 
 msgid "Last copy of your files: today."
 msgstr "Ultima copia dei tuoi file: oggi."
@@ -1549,9 +1547,6 @@ msgstr "{name} può lasciare e leggere messaggi sulla bacheca di famiglia. Disat
 msgid "Save videos from web pages"
 msgstr "Salvare i video delle pagine web"
 
-msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
-msgstr "{name} può salvare i video con Download, dai siti che si aprono su questo account. Disattivato: solo guardarli nel browser."
-
 msgid "Explorer’s missions"
 msgstr "Missioni dell’esploratore"
 
@@ -1584,3 +1579,33 @@ msgstr "Salva un file dal cestino"
 
 msgid "Lock your session"
 msgstr "Blocca la tua sessione"
+
+msgid "Videos and torrents"
+msgstr "Video e torrent"
+
+msgid "{name} cannot save videos or torrents with Downloads."
+msgstr "{name} non può salvare video né torrent con Download."
+
+msgid "{name} can save videos with Downloads, not torrents."
+msgstr "{name} può salvare video con Download, non torrent."
+
+msgid "{name} can download torrents with Downloads, not videos."
+msgstr "{name} può scaricare torrent con Download, non video."
+
+msgid "{name} can save videos and torrents with Downloads."
+msgstr "{name} può salvare video e torrent con Download."
+
+msgid "What {name} can do with Downloads, besides downloading files."
+msgstr "Cosa {name} può fare con Download, oltre a scaricare file."
+
+msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgstr "Dai siti che si aprono su questo account. Disattivato: solo guardarli nel browser."
+
+msgid "Download torrents"
+msgstr "Scaricare i torrent"
+
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgstr "Il filtro web non può controllare questi file, che arrivano dai computer di altre persone. Questo computer non invia loro nulla. Se viene scaricato qualcosa di illegale, viene contattato l’intestatario dell’abbonamento a Internet."
+
+msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
+msgstr "Non disponibile con «Solo siti consentiti»: un torrent deve raggiungere i computer di altre persone."

@@ -109,6 +109,8 @@ pub(super) enum Message {
     /// Enter, when no button or field takes it: the suggested button of
     /// More time
     Enter,
+    /// "Videos and torrents": its dialog opened or closed
+    Downloads(bool),
     /// "Remove the rules", once a child has grown up
     Remove(parental_remove::Remove),
     /// The history tab's controls

@@ -2,6 +2,7 @@
 //! the explanation shown before the first download
 
 use crate::downloads_add::tool_size;
+use crate::downloads_add_torrent;
 use crate::downloads_client::{self as client, Line};
 use crate::downloads_view::{caption, frame, item_name, warning_caption};
 use crate::downloads_words::{arrived, checked, date, length, quality_name, version_day};
@@ -160,7 +161,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         .spacing(theme::spacing().space_m)
         .push_maybe(browsers)
         .push(how)
-        .push_maybe(video_tool(app))
+        .push_maybe(videos_and_torrents(app, settings.send))
         .push(list);
     frame(
         "preferences-system-symbolic",
@@ -169,6 +170,38 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         None,
         content.into(),
     )
+}
+
+/// The video tool, and whether torrents also send pieces (an adult's
+/// choice: never on a child's account)
+fn videos_and_torrents<'a>(app: &App, send: bool) -> Option<Element<'a, Message>> {
+    let snapshot = app.snapshot.as_ref()?;
+    let video_tool = video_tool(app);
+    let sends = (!snapshot.child && !snapshot.torrents_off).then(|| {
+        switch(
+            "Also send torrent pieces",
+            send,
+            "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards.",
+            "Off (recommended): it sends nothing.",
+            Message::Send,
+        )
+    });
+    if video_tool.is_none() && sends.is_none() {
+        return None;
+    }
+    let title = if sends.is_some() {
+        "Videos and torrents"
+    } else {
+        "Videos from web pages"
+    };
+    let mut section = settings::section().title(tr(title));
+    if let Some(row) = video_tool {
+        section = section.add(row);
+    }
+    if let Some(row) = sends {
+        section = section.add(row);
+    }
+    Some(section.into())
 }
 
 /// The video tool: its version and last check, or how far it came
@@ -245,12 +278,8 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     let button =
         widget::button::standard(tr(label)).on_press_maybe((!busy).then_some(Message::Tool(why)));
     Some(
-        settings::section()
-            .title(tr("Videos from web pages"))
-            .add(
-                settings::item_row(vec![lines.into(), button.into()])
-                    .spacing(theme::spacing().space_s),
-            )
+        settings::item_row(vec![lines.into(), button.into()])
+            .spacing(theme::spacing().space_s)
             .into(),
     )
 }
@@ -327,6 +356,22 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     if let Some(size) = item.size {
         facts = facts.add(fact("Size", units::size(size)));
     }
+    if let Some(torrent) = item.torrent.as_ref().filter(|torrent| torrent.files > 0) {
+        let files = if torrent.chosen > 0 && torrent.chosen < torrent.files {
+            tr("{} of {}")
+                .replacen("{}", &torrent.chosen.to_string(), 1)
+                .replacen("{}", &torrent.files.to_string(), 1)
+        } else {
+            torrent.files.to_string()
+        };
+        facts = facts.add(fact("Files", files));
+        if item.state == State::Running {
+            facts = facts.add(fact("Sources", torrent.sources.to_string()));
+        }
+        if torrent.sent > 0 {
+            facts = facts.add(fact("Sent to others", units::size(torrent.sent)));
+        }
+    }
     if let Some(video) = &item.video {
         if let Some(seconds) = video.duration {
             facts = facts.add(fact("Length", length(seconds)));
@@ -336,7 +381,7 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     if item.state == State::Done {
         facts = facts.add(fact("Arrived", arrived(app, item.ended)));
     }
-    facts = facts.add(fact("From", item.site().to_owned()));
+    facts = facts.add(fact("From", client::source(item)));
     if !item.browser.is_empty() {
         facts = facts.add(fact(
             "Started in",
@@ -381,7 +426,9 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
                 ),
         );
     }
-    column = column.push(facts);
+    column = column
+        .push(facts)
+        .push_maybe(downloads_add_torrent::details(app, item.id));
     let toggle = widget::button::standard(tr("Technical details"))
         .trailing_icon(style::symbol_handle(
             if app.technical {

@@ -22,6 +22,26 @@
         "install_url": "file:///app/etc/firefox/sterenn-downloads.xpi"
       }
     },
+    "Handlers": {
+      "mimeTypes": {
+        "application/x-bittorrent": {
+          "action": "useSystemDefault",
+          "ask": false
+        }
+      },
+      "extensions": {
+        "torrent": {
+          "action": "useSystemDefault",
+          "ask": false
+        }
+      },
+      "schemes": {
+        "magnet": {
+          "action": "useSystemDefault",
+          "ask": false
+        }
+      }
+    },
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "Stories": false,

@@ -21,6 +21,8 @@ pub const TEXTS: &[&str] = &[
     "No connection",
     // Instead of the speed, when every download waits for room on the disk
     "No room left",
+    // Only with "Also send torrent pieces": {} is a speed ("25 kB/s")
+    "Sending to others: {}",
 ];
 
 /// How long the band's speed takes to follow a change, in seconds: the
@@ -43,8 +45,9 @@ pub(crate) struct Overall {
     pub left: u64,
     /// Some line that moves has no size yet: no time left can be said
     pub unknown: bool,
-    /// The lines' own speeds, added
+    /// The lines' own speeds, added, and what torrents send to others
     pub speed: u64,
+    pub sending: u64,
 }
 
 impl Overall {
@@ -67,6 +70,7 @@ impl Overall {
             }
             if item.state == State::Running {
                 overall.speed += item.speed;
+                overall.sending += item.torrent.as_ref().map_or(0, |torrent| torrent.sending);
             }
             let moves = item.state != State::Paused;
             match item.size {
@@ -208,6 +212,12 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
         column = column.push(words(time_left(seconds)));
     }
     column = column.push(words(overall.counts()));
+    if overall.sending > 0 {
+        column = column.push(words(fill(
+            tr("Sending to others: {}"),
+            &fill(tr("{}/s"), &units::size(overall.sending)),
+        )));
+    }
     // Its words line up with the room on the disk below; its light under
     // the pointer is as wide as the menu's
     let inset = space_m.saturating_sub(space_xxs);

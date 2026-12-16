@@ -1,0 +1,6 @@
+# /etc/hosts as sterenn-torrent@.service sees it: the usual names, and
+# Transmission's lookup of the computer's public address sent nowhere
+127.0.0.1 localhost localhost.localdomain
+::1 localhost localhost.localdomain
+0.0.0.0 ip4.transmissionbt.com
+:: ip6.transmissionbt.com

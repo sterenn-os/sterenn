@@ -1,0 +1,41 @@
+# Downloads' torrents: one request from an engine (sterenn-torrent-gate.socket).
+# As root, it reads who asks from the kernel (the socket's peer), checks the
+# parental rule, then starts or stops sterenn-torrent@<that uid>.service,
+# nothing else.
+[Unit]
+Description=Sterenn OS torrent gate for Downloads
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/libexec/sterenn-downloads-engine --torrent-gate
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=2min
+# Root only to speak to systemd (its private socket): no capability, no
+# network, nothing written
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+IPAddressDeny=any
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+UMask=0077
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

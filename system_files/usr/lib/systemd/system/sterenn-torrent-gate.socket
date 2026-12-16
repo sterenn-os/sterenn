@@ -1,0 +1,13 @@
+# Downloads' torrents: each account's engine asks here to start or stop the
+# account's torrent service, one line, one answer (src/downloads_torrent_gate.rs)
+[Unit]
+Description=Sterenn OS torrent gate for Downloads
+
+[Socket]
+ListenStream=/run/sterenn-torrent-gate.sock
+SocketMode=0666
+Accept=yes
+MaxConnections=16
+
+[Install]
+WantedBy=sockets.target

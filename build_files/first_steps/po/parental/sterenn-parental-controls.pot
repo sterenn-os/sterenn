@@ -1220,10 +1220,8 @@ msgstr ""
 
 # The parent's own backup (Déjà Dup)
 
-
 msgid "Backup"
 msgstr ""
-
 
 msgid "Last copy of your files: today."
 msgstr ""
@@ -1550,9 +1548,6 @@ msgstr ""
 msgid "Save videos from web pages"
 msgstr ""
 
-msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
-msgstr ""
-
 msgid "Explorer’s missions"
 msgstr ""
 
@@ -1584,4 +1579,34 @@ msgid "Rescue a file from the trash"
 msgstr ""
 
 msgid "Lock your session"
+msgstr ""
+
+msgid "Videos and torrents"
+msgstr ""
+
+msgid "{name} cannot save videos or torrents with Downloads."
+msgstr ""
+
+msgid "{name} can save videos with Downloads, not torrents."
+msgstr ""
+
+msgid "{name} can download torrents with Downloads, not videos."
+msgstr ""
+
+msgid "{name} can save videos and torrents with Downloads."
+msgstr ""
+
+msgid "What {name} can do with Downloads, besides downloading files."
+msgstr ""
+
+msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgstr ""
+
+msgid "Download torrents"
+msgstr ""
+
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgstr ""
+
+msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
 msgstr ""

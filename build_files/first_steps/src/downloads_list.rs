@@ -3,6 +3,7 @@
 // line holds, how it reads in JSON on the engine's socket and in its
 // journal, the kind of a file, and where things are.
 
+use crate::downloads_torrent_list::Torrent;
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 
@@ -79,6 +80,10 @@ pub enum Problem {
     Unreadable,
     /// The page holds no video the tool can see
     NoVideo,
+    /// A torrent found no source for a day
+    NoSource,
+    /// A torrent that cannot be read (damaged, or no file to give)
+    Torrent,
 }
 
 /// What the file is, for the window's menu
@@ -102,7 +107,7 @@ const STATES: [(State, &str); 8] = [
     (State::Done, "done"),
 ];
 
-const PROBLEMS: [(Problem, &str); 17] = [
+const PROBLEMS: [(Problem, &str); 19] = [
     (Problem::None, ""),
     (Problem::Missing, "missing"),
     (Problem::Denied, "denied"),
@@ -120,6 +125,8 @@ const PROBLEMS: [(Problem, &str); 17] = [
     (Problem::Off, "off"),
     (Problem::Unreadable, "unreadable"),
     (Problem::NoVideo, "novideo"),
+    (Problem::NoSource, "nosource"),
+    (Problem::Torrent, "torrent"),
 ];
 
 impl State {
@@ -246,6 +253,9 @@ pub struct Item {
     pub mirror: bool,
     /// The video of a web page, saved by the video tool
     pub video: Option<Video>,
+    /// A torrent, received through the account's torrent service
+    /// (downloads_torrent_list.rs)
+    pub torrent: Option<Torrent>,
     /// What a video line is doing (step::LOOK...), and the seconds before
     /// it resumes by itself (not kept)
     pub step: String,
@@ -278,6 +288,7 @@ impl Item {
             key: 0,
             mirror: false,
             video: None,
+            torrent: None,
             step: String::new(),
             wait: None,
         }
@@ -308,9 +319,11 @@ impl Item {
         }
     }
 
-    /// A video counts as a large file, whatever its size
+    /// A video or a torrent counts as a large file, whatever its size
     pub fn is_large(&self) -> bool {
-        self.video.is_some() || self.size.is_some_and(|size| size >= LARGE)
+        self.video.is_some()
+            || self.torrent.is_some()
+            || self.size.is_some_and(|size| size >= LARGE)
     }
 
     /// The site's name, all the window and the logs show of the link (a
@@ -358,6 +371,9 @@ impl Item {
                     "picture": video.picture,
                 }),
             );
+        }
+        if let Some(torrent) = &self.torrent {
+            map.insert("torrent".into(), torrent.to_json(kept));
         }
         if !kept {
             map.insert("speed".into(), json!(self.speed));
@@ -437,6 +453,7 @@ impl Item {
                     duration: video.get("duration").and_then(Value::as_u64),
                     picture: video.get("picture").and_then(Value::as_bool) == Some(true),
                 }),
+            torrent: value.get("torrent").and_then(Torrent::from_json),
             step: text("step"),
             wait: number("wait"),
         })
@@ -462,6 +479,10 @@ pub struct Settings {
     pub take: bool,
     /// The person said yes to saving the videos of web pages (asked once)
     pub videos: bool,
+    /// The person said yes to torrents (asked once), and "Also send
+    /// torrent pieces" (never on a child's account)
+    pub torrents: bool,
+    pub send: bool,
     /// The last height picked for a video (QUALITIES), and whether only its
     /// sound was asked: offered first the next time
     pub quality: usize,
@@ -475,6 +496,8 @@ impl Default for Settings {
             awake: true,
             take: true,
             videos: false,
+            torrents: false,
+            send: false,
             // Full HD
             quality: 1,
             sound: false,
@@ -489,6 +512,8 @@ impl Settings {
             "awake": self.awake,
             "take": self.take,
             "videos": self.videos,
+            "torrents": self.torrents,
+            "send": self.send,
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
         })
@@ -509,6 +534,8 @@ impl Settings {
             awake: flag("awake", default.awake),
             take: flag("take", default.take),
             videos: flag("videos", default.videos),
+            torrents: flag("torrents", default.torrents),
+            send: flag("send", default.send),
             quality,
             sound: flag("sound", default.sound),
         }
@@ -881,6 +908,21 @@ mod tests {
             "best"
         );
         assert_eq!(Problem::from_word("signin"), Problem::SignIn);
+        assert_eq!(Problem::from_word("nosource"), Problem::NoSource);
+        // A torrent keeps what makes it one
+        item.video = None;
+        item.torrent = Some(Torrent {
+            hash: "ab".repeat(20),
+            files: 3,
+            chosen: 2,
+            folder: true,
+            ..Torrent::default()
+        });
+        assert!(item.is_large());
+        assert_eq!(
+            Item::from_json(&item.to_json(true)).unwrap().torrent,
+            item.torrent
+        );
         assert_eq!(Problem::Unreadable.word(), "unreadable");
     }
 
@@ -894,7 +936,10 @@ mod tests {
         settings.quality = 2;
         settings.sound = true;
         settings.videos = true;
+        settings.torrents = true;
+        settings.send = true;
         assert_eq!(Settings::from_json(&settings.to_json()), settings);
+        assert!(!Settings::default().send && !Settings::default().torrents);
         assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
     }
 }

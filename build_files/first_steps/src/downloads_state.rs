@@ -5,6 +5,7 @@
 
 use crate::downloads_fetch::Failure;
 use crate::downloads_files as files;
+use crate::downloads_torrent as torrent;
 use crate::downloads_video as video;
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -139,6 +140,7 @@ pub struct Engine {
     /// A browser's line: its bytes when last told, for its speed
     pub samples: HashMap<u64, (Instant, u64)>,
     pub video: video::Memory,
+    pub torrent: torrent::Memory,
 }
 
 impl Engine {
@@ -158,7 +160,8 @@ impl Engine {
             if item.state == State::Running {
                 item.state = State::Waiting;
             }
-            if item.state.is_unfinished() {
+            // A torrent's service tells what it holds once it runs again
+            if item.state.is_unfinished() && item.torrent.is_none() {
                 item.got = item.parts.iter().map(|part| part.got).sum();
                 let part = item.part_path();
                 if !item.parts.is_empty() && files::open_part(&part).is_err() {
@@ -215,6 +218,7 @@ impl Engine {
             wanted: HashMap::new(),
             samples: HashMap::new(),
             video: video::Memory::default(),
+            torrent: torrent::Memory::default(),
         }
     }
 
@@ -653,6 +657,12 @@ impl Engine {
                 }
                 self.retries.remove(&id);
             }
+            "again" if self.items[at].torrent.is_some() => {
+                if !torrent::again(self, id) {
+                    return false;
+                }
+                self.retries.remove(&id);
+            }
             "again" => {
                 let link = self.items[at].link.clone();
                 return self.add(&link).is_some();
@@ -817,6 +827,8 @@ fn fail(item: &mut Item, problem: Problem) {
 fn delete_part(item: &Item) {
     if item.video.is_some() {
         video::forget(item);
+    } else if item.torrent.is_some() {
+        torrent::forget(item);
     } else if !item.name.is_empty()
         && (item.got > 0 || !item.parts.is_empty() || item.state != State::Done)
     {

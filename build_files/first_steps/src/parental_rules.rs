@@ -90,6 +90,11 @@ pub struct Rules {
     /// off, as for every child until a parent turns it on: the video tool's
     /// folder is closed to the account
     pub videos: bool,
+    /// May download torrents with Downloads (downloads_torrent.rs), never
+    /// with "Only allowed sites"; off, as for every child until a parent
+    /// turns it on: the root gate does not start the account's torrent
+    /// service, and the parental service stops it
+    pub torrents: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
     /// (bedtime closes it all the same); off: it closes
@@ -143,6 +148,7 @@ impl Default for Rules {
             phone: true,
             board: true,
             videos: false,
+            torrents: false,
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
@@ -235,6 +241,7 @@ impl Rules {
             phone: value["phone"].as_bool().unwrap_or(true),
             board: value["board"].as_bool().unwrap_or(true),
             videos: value["videos"].as_bool().unwrap_or(false),
+            torrents: value["torrents"].as_bool().unwrap_or(false),
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -271,6 +278,7 @@ impl Rules {
             "phone": self.phone,
             "board": self.board,
             "videos": self.videos,
+            "torrents": self.torrents,
             "school": {
                 "enabled": self.school_enabled,
                 "apps": self.school_apps,
@@ -323,6 +331,15 @@ impl Rules {
     /// (parental_sites.rs)
     pub fn filters_web(&self) -> bool {
         self.web_filter || self.only_allowed || self.block_social || !self.blocked_sites.is_empty()
+    }
+
+    /// May download torrents: a parent allowed them and Downloads, never
+    /// with "Only allowed sites" (its network rules reject every other
+    /// address). The gate, the unit and the parental service all ask this
+    pub fn torrents_allowed(&self) -> bool {
+        self.torrents
+            && !self.only_allowed
+            && (!self.apps_enabled || self.allowed_apps.contains(crate::downloads_list::APP_ID))
     }
 
     /// The rules of an account, if it has any
@@ -877,6 +894,15 @@ mod tests {
         assert_eq!(Rules::from_json(&videos.to_json()), Some(videos.clone()));
         assert!(Rules::from_json("{}").is_some_and(|rules| !rules.videos));
         assert!(!Rules::default().videos);
+        // Torrents: the same
+        let mut torrents = videos.clone();
+        torrents.torrents = true;
+        assert_eq!(
+            Rules::from_json(&torrents.to_json()),
+            Some(torrents.clone())
+        );
+        assert!(Rules::from_json("{}").is_some_and(|rules| !rules.torrents));
+        assert!(!Rules::default().torrents);
         // A file that is not JSON, or JSON of another shape: the default
         // rules, never none
         for damaged in [
