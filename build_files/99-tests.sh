@@ -596,6 +596,22 @@ systemctl --global is-enabled sterenn-downloads-browsers.service
 systemctl --global is-enabled sterenn-downloads-browser@org.mozilla.firefox.socket
 # The relay runs in a browser's Flatpak runtime: static, no library of ours
 ldd /usr/libexec/sterenn-downloads-relay 2>&1 | grep -qE 'statically linked|not a dynamic executable'
+# The videos of web pages: the service that fetches the tool, its account
+# and folder, yt-dlp's key (its fingerprint, as the engine checks it), and
+# what the tool needs in the image: Python 3.11 or later, ffmpeg (picture
+# and sound put together), bubblewrap (its sandbox), gpgv (the signature)
+systemctl is-enabled sterenn-video-tool.socket
+grep -q '^u sterenn-video-tool ' /usr/lib/sysusers.d/sterenn-video-tool.conf
+grep -q '^d /var/lib/sterenn-video-tool 0755 sterenn-video-tool ' \
+    /usr/lib/tmpfiles.d/sterenn-video-tool.conf
+gpg_home="$(mktemp -d)"
+gpg --homedir "${gpg_home}" --with-colons --show-keys /usr/share/sterenn/video-tool/yt-dlp.asc |
+    grep -x 'fpr:::::::::AC0CBBE6848D6A873464AF4E57CF65933B5A7581:' >/dev/null
+rm -rf "${gpg_home}"
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'
+for program in ffmpeg gpgv bwrap systemd-run; do
+    command -v "${program}" >/dev/null
+done
 # Explorer's missions: their launcher, hidden but for a child (the visible
 # copy is written in the child's session), and their sign-in step
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \

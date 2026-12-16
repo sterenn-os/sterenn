@@ -1,0 +1,44 @@
+# Downloads' video tool: one request from an engine (sterenn-video-tool.socket).
+# Fetches yt-dlp (its list of files signed by its project, checked with
+# gpgv) and Deno (checked against the hash in the image) into
+# /var/lib/sterenn-video-tool, readable by every account; never runs them.
+[Unit]
+Description=Sterenn OS video tool for Downloads
+After=network-online.target
+
+[Service]
+ExecStart=/usr/libexec/sterenn-downloads-engine --video-tool
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+User=sterenn-video-tool
+Group=sterenn-video-tool
+StateDirectory=sterenn-video-tool
+StateDirectoryMode=0755
+UMask=0022
+# A first fetch on a slow connection takes minutes, never an hour
+RuntimeMaxSec=1h
+# It writes only its own folder, talks to the network and runs gpgv and
+# python3 (to read the archives), nothing more
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

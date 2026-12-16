@@ -4805,6 +4805,7 @@ dependencies = [
  "curl",
  "libc",
  "serde_json",
+ "sha2",
  "sterenn-core",
 ]
 

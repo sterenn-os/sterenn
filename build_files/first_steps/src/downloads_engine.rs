@@ -15,6 +15,7 @@ mod downloads_files;
 mod downloads_gate;
 mod downloads_notify;
 mod downloads_state;
+mod downloads_tool;
 mod downloads_worker;
 
 use downloads_state::{Engine, Event};
@@ -55,6 +56,8 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("--browser") => std::process::exit(downloads_gate::gate()),
         Some("--browsers") => std::process::exit(downloads_gate::prepare()),
+        // The system service that fetches the video tool (downloads_tool.rs)
+        Some("--video-tool") => std::process::exit(downloads_tool::serve()),
         _ => {}
     }
     i18n::init(&i18n::DOWNLOADS);
