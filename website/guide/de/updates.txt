@@ -18,9 +18,9 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
 - **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite **Eine neue Version ist verfügbar**: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
 
-Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso die Zeile **Aktualisieren** auf **Ihr Computer**. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
+Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso die Zeile **Aktualisieren** auf **Das Wichtigste**. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
 
-Erhält Ihre Version keine Korrekturen mehr, weil ihr Support endete oder seit acht Wochen keine neuere Version angekommen ist? Die erste Zeile zeigt **Diese Version erhält keine Sicherheitskorrekturen mehr**, ebenso die Zeile **Aktualisieren** auf **Ihr Computer**.
+Erhält Ihre Version keine Korrekturen mehr, weil ihr Support endete oder seit acht Wochen keine neuere Version angekommen ist? Die erste Zeile zeigt **Diese Version erhält keine Sicherheitskorrekturen mehr**, ebenso die Zeile **Aktualisieren** auf **Das Wichtigste**.
 
 ## Ein Update abschließen {#restart | Ein Update abschließen}
 Ist eine neue Version heruntergeladen, zeigt die Seite **Eine neue Version ist bereit**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**, dann auf **Jetzt neu starten**.
@@ -44,19 +44,19 @@ Automatische Updates bringen die Sicherheitskorrekturen: Lassen Sie sie eingesch
 1. Öffnen Sie das **Kontrollzentrum** und dann **Aktualisieren**.
 2. Schalten Sie **Automatische Updates** aus und geben Sie dann das Passwort eines Elternteils oder Administrators ein.
 
-Dann wird nichts mehr von selbst heruntergeladen, weder das System noch die Apps: Klicken Sie ab und zu auf **Jetzt prüfen** und dann auf **Herunterladen**, wenn eine neue Version erscheint, und aktualisieren Sie die Apps in COSMIC Store. Die erste Zeile der Seite sagt, dass sie ausgeschaltet sind, ebenso die Zeile **Aktualisieren** auf **Ihr Computer** eine Woche später und dann eine Woche nach jedem **Später**. Um sie wieder einzuschalten, schalten Sie den Schalter wieder ein oder klicken Sie auf **Wieder einschalten**.
+Dann wird nichts mehr von selbst heruntergeladen, weder das System noch die Apps: Klicken Sie ab und zu auf **Jetzt prüfen** und dann auf **Herunterladen**, wenn eine neue Version erscheint, und aktualisieren Sie die Apps in COSMIC Store. Die erste Zeile der Seite sagt, dass sie ausgeschaltet sind, ebenso die Zeile **Aktualisieren** auf **Das Wichtigste** eine Woche später und dann eine Woche nach jedem **Später**. Um sie wieder einzuschalten, schalten Sie den Schalter wieder ein oder klicken Sie auf **Wieder einschalten**.
 
 ## Eine ältere Version nutzen {#older | Eine ältere Version}
 Für den seltenen Fall, dass eine Version zurück nicht reicht, können Sie die stabile Version einer vergangenen Woche installieren.
 
-1. Öffnen Sie das **Kontrollzentrum** und dann **Für Erfahrene**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Erweitert**.
 2. Klicken Sie neben **Eine ältere Version** auf **Auswählen…** und dann neben der gewünschten Woche auf **Diese verwenden**.
 3. Starten Sie den Computer neu.
 
 Der Computer bleibt dann auf dieser Version, ohne Updates. Die Seite **Aktualisieren** zeigt **Updates sind pausiert**: Klicken Sie auf **Updates fortsetzen**, um wieder ein getestetes Update pro Woche zu bekommen.
 
 ## Neuerungen früher erhalten {#early | Neuerungen früher}
-Schalten Sie im **Kontrollzentrum**, **Für Erfahrene**, die Option **Neuerungen früher erhalten** ein: ein Update jeden Tag statt einmal pro Woche, früher, aber weniger getestet. Lassen Sie sie auf einem Familiencomputer aus.
+Schalten Sie im **Kontrollzentrum**, **Erweitert**, die Option **Neuerungen früher erhalten** ein: ein Update jeden Tag statt einmal pro Woche, früher, aber weniger getestet. Lassen Sie sie auf einem Familiencomputer aus.
 
 ## Die Geräte aktualisieren {#devices | Geräte-Updates}
 Die Hersteller von Computern und ihren Teilen (BIOS, SSD, Dock…) veröffentlichen neue Versionen ihrer Firmware. Klicken Sie auf der Seite **Aktualisieren** neben **Geräte-Updates** auf **Öffnen**: Die App **Firmware** listet auf, was sich aktualisieren lässt.

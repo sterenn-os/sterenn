@@ -82,19 +82,20 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
 ## Centro de control {#tools}
-El **Centro de control**, el primero del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Tu ordenador**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre, liberar espacio, cambiar de ordenador y qué hay dentro. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. Bajo el título de la página, una frase dice si todo va bien o cuántos puntos necesitan tu atención. El menú de la izquierda abre el resto:
+El **Centro de control**, el primero del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Lo esencial**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre y liberar espacio. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. Bajo el título de la página, una frase dice si todo va bien o cuántos puntos necesitan tu atención. El menú de la izquierda abre el resto:
 
 - **Instalar aplicaciones**: las aplicaciones, las aplicaciones web, las fuentes de Microsoft.
 - **A tu gusto**: tu imagen, el tema, la disposición.
-- **Dispositivos**: imprimir y escanear, tu móvil, una tableta gráfica, otros discos, la batería, el controlador NVIDIA cuando te necesita, y después las páginas de Configuración para las pantallas, el sonido, el Bluetooth, el ratón y el teclado.
+- **Dispositivos**: imprimir y escanear, tu móvil, una tableta gráfica, y después las páginas de Configuración para las pantallas, el sonido, el Bluetooth, el ratón y el teclado.
+- **Tu ordenador**: su nombre, qué hay dentro, la batería, el controlador NVIDIA cuando te necesita, otros discos, cambiar de ordenador.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda, ver de nuevo los primeros pasos.
-- **Para usuarios avanzados**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
+- **Avanzado**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
 - **Configuración**, al final: todos los ajustes del ordenador, en una ventana aparte.
 
-!shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba, el nombre del ordenador con Cambiar nombre… y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | El Centro de control, abierto en Tu ordenador.
+!shot toolbox | Lo esencial: el menú a la izquierda, un campo de búsqueda arriba y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental y Liberar espacio con Limpiar, cada uno con su estado. | El Centro de control, abierto en Lo esencial.
 
 - Cada línea dice cómo están las cosas, con el botón que más se usa, como **Comprobar ahora** o **Limpiar**. Haz clic en la línea misma para abrir toda la herramienta.
-- Una línea con un aviso necesita tu atención. **Más tarde** la deja de lado durante una semana. Lo que te necesita en otra página aparece arriba de **Tu ordenador**.
+- Una línea con un aviso necesita tu atención. **Más tarde** la deja de lado durante una semana. Lo que te necesita en otra página aparece arriba de **Lo esencial**.
 - Escribe en el campo de búsqueda, arriba, para encontrar una herramienta: «impresora», «copia»…
 - En cada herramienta, el botón **?** abre su parte de esta guía.
 - Un candado marca lo que pide la contraseña de un padre, una madre o un administrador.

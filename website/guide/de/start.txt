@@ -82,19 +82,20 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Kontrollzentrum {#tools}
-Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Es öffnet sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Unter dem Seitentitel sagt ein Satz, ob alles in Ordnung ist oder wie viele Punkte Ihre Aufmerksamkeit brauchen. Das Menü links öffnet den Rest:
+Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Es öffnet sich auf der Seite **Das Wichtigste**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils und Speicherplatz freigeben. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Unter dem Seitentitel sagt ein Satz, ob alles in Ordnung ist oder wie viele Punkte Ihre Aufmerksamkeit brauchen. Das Menü links öffnet den Rest:
 
 - **Apps installieren**: die Apps, Web-Apps, Microsoft-Schriften.
 - **Nach Ihrem Geschmack**: Ihr Bild, das Design, die Anordnung.
-- **Geräte**: drucken und scannen, Ihr Handy, ein Grafiktablett, weitere Laufwerke, der Akku, der NVIDIA-Treiber, wenn er Sie braucht, dann die Seiten der Einstellungen für Bildschirme, Ton, Bluetooth, Maus und Tastatur.
+- **Geräte**: drucken und scannen, Ihr Handy, ein Grafiktablett, dann die Seiten der Einstellungen für Bildschirme, Ton, Bluetooth, Maus und Tastatur.
+- **Ihr Computer**: sein Name, was drinsteckt, der Akku, der NVIDIA-Treiber, wenn er Sie braucht, weitere Laufwerke, Computer wechseln.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten, die ersten Schritte erneut ansehen.
-- **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
+- **Erweitert**, unten im Menü: siehe [Für Erfahrene](../advanced/).
 - **Einstellungen**, ganz unten: alle Einstellungen des Computers, in einem eigenen Fenster.
 
-!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, der Name des Computers mit Umbenennen…, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Das Kontrollzentrum, geöffnet auf Ihr Computer.
+!shot toolbox | Das Wichtigste: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz und Speicherplatz freigeben mit Aufräumen, jeweils mit ihrem Zustand. | Das Kontrollzentrum, geöffnet auf Das Wichtigste.
 
 - Jede Zeile sagt, wie es steht, mit der Schaltfläche, die Sie am häufigsten brauchen, etwa **Jetzt prüfen** oder **Aufräumen**. Klicken Sie auf die Zeile selbst, um das ganze Werkzeug zu öffnen.
-- Eine Zeile mit einer Warnung braucht Ihre Aufmerksamkeit. **Später** legt sie für eine Woche beiseite. Was Sie auf einer anderen Seite braucht, steht oben auf **Ihr Computer**.
+- Eine Zeile mit einer Warnung braucht Ihre Aufmerksamkeit. **Später** legt sie für eine Woche beiseite. Was Sie auf einer anderen Seite braucht, steht oben auf **Das Wichtigste**.
 - Tippen Sie oben in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
 - In jedem Werkzeug öffnet die Schaltfläche **?** seinen Teil dieser Anleitung.
 - Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administrators fragt.

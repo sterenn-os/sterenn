@@ -1,7 +1,7 @@
 // Control Center: whose account the window is open in, at the start of
 // its header bar: picture, first name and role. A parent who opens Tools in
 // a child's session sees it at once. A child's window opens on Make it
-// yours and leaves out For experienced users (tools.rs, tools_menu.rs,
+// yours and leaves out Advanced (tools.rs, tools_menu.rs,
 // overview_search.rs).
 
 use super::*;
@@ -142,7 +142,7 @@ pub fn child() -> bool {
 
 /// Whether this account gets a tool: every adult gets Parental controls (an
 /// adult who is not an administrator unlocks it with a parent's password,
-/// parental_access.rs), a child neither it nor For experienced users
+/// parental_access.rs), a child neither it nor Advanced
 pub fn offered(tool: Tool) -> bool {
     offered_to(tool, child())
 }

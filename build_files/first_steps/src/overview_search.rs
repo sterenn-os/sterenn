@@ -831,8 +831,8 @@ mod tests {
         // Every word counts
         let battery = pages("battery limit");
         assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));
-        // Only what the account gets: neither Parental controls nor For
-        // experienced users and its settings for a child
+        // Only what the account gets: neither Parental controls nor
+        // Advanced and its settings for a child
         let child = |tool| tool != Tool::Parental && tool != Tool::Advanced;
         assert!(
             !search_in("parental", &child, &english)

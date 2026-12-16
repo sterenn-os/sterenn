@@ -150,7 +150,7 @@ impl Page {
 }
 
 impl Page {
-    /// Update's row on Your computer (tools_menu.rs): the page's main
+    /// Update's row on The essentials (tools_menu.rs): the page's main
     /// action. Restart when a version waits for it, Download when one was
     /// found, else Check now (not on a version of its own, which does not
     /// update). None while a change runs: the row says it.

@@ -82,19 +82,20 @@ Druk op [[Super]] + [[F1]] om alle sneltoetsen op één pagina te zien. De handi
 Om een sneltoets te wijzigen, klik je onderaan die pagina op **Ze wijzigen in Instellingen**.
 
 ## Het Bedieningspaneel {#tools}
-Het **Bedieningspaneel**, als eerste in het dock, brengt samen wat je nodig hebt om voor de computer te zorgen, zonder terminal. Het opent op **Je computer**: updates, je bestanden beschermen, ouderlijk toezicht op het account van een ouder, ruimte vrijmaken, van computer wisselen en wat erin zit. Updates gaan vanzelf, en hun regel zegt wanneer er een jou nodig heeft. Onder de titel van de pagina zegt één zin of alles in orde is, of hoeveel dingen je aandacht vragen. Het menu links opent de rest:
+Het **Bedieningspaneel**, als eerste in het dock, brengt samen wat je nodig hebt om voor de computer te zorgen, zonder terminal. Het opent op **Het belangrijkste**: updates, je bestanden beschermen, ouderlijk toezicht op het account van een ouder en ruimte vrijmaken. Updates gaan vanzelf, en hun regel zegt wanneer er een jou nodig heeft. Onder de titel van de pagina zegt één zin of alles in orde is, of hoeveel dingen je aandacht vragen. Het menu links opent de rest:
 
 - **Apps installeren**: de apps, webapps, de lettertypen van Microsoft.
 - **Maak het van jou**: je afbeelding, het thema, de indeling.
-- **Apparaten**: printen en scannen, je telefoon, een tekentablet, andere schijven, de batterij, het NVIDIA-stuurprogramma als het je nodig heeft, en dan de pagina’s van Instellingen voor beeldschermen, geluid, Bluetooth, de muis en het toetsenbord.
+- **Apparaten**: printen en scannen, je telefoon, een tekentablet, en dan de pagina’s van Instellingen voor beeldschermen, geluid, Bluetooth, de muis en het toetsenbord.
+- **Je computer**: de naam, wat erin zit, de batterij, het NVIDIA-stuurprogramma als het je nodig heeft, andere schijven, van computer wisselen.
 - **Als er iets mis is**: teruggaan naar de vorige versie, herstellen, hulp krijgen, de eerste stappen opnieuw bekijken.
-- **Voor ervaren gebruikers**, onderaan het menu: zie [Voor ervaren gebruikers](../advanced/).
+- **Geavanceerd**, onderaan het menu: zie [Voor ervaren gebruikers](../advanced/).
 - **Instellingen**, als laatste: elke instelling van de computer, in een eigen venster.
 
-!shot toolbox | Je computer: het menu links, een zoekveld bovenaan, de naam van de computer met Hernoemen…, dan Bijwerken met Nu controleren, Je bestanden beschermen met Instellen, Ouderlijk toezicht, Ruimte vrijmaken met Opruimen, Van computer wisselen en Wat erin zit, elk met de stand van zaken. | Het Bedieningspaneel, geopend op Je computer.
+!shot toolbox | Het belangrijkste: het menu links, een zoekveld bovenaan, dan Bijwerken met Nu controleren, Je bestanden beschermen met Instellen, Ouderlijk toezicht en Ruimte vrijmaken met Opruimen, elk met de stand van zaken. | Het Bedieningspaneel, geopend op Het belangrijkste.
 
 - Elke regel zegt hoe het ervoor staat, met de knop die je het vaakst nodig hebt, zoals **Nu controleren** of **Opruimen**. Klik op de regel zelf om het hele hulpmiddel te openen.
-- Een regel met een waarschuwing vraagt je aandacht. **Later** zet hem een week opzij. Wat je op een andere pagina nodig heeft, verschijnt bovenaan **Je computer**.
+- Een regel met een waarschuwing vraagt je aandacht. **Later** zet hem een week opzij. Wat je op een andere pagina nodig heeft, verschijnt bovenaan **Het belangrijkste**.
 - Typ in het zoekveld bovenaan om een hulpmiddel te vinden: ‘printer’, ‘back-up’…
 - In elk hulpmiddel opent de knop **?** het bijbehorende deel van deze handleiding.
 - Een hangslot markeert wat het wachtwoord van een ouder of een beheerder vraagt.

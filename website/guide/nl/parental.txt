@@ -5,7 +5,7 @@ lead: Eenvoudige regels voor elk kind: hoe lang, tot hoe laat, welke websites en
 
 > note: **Voor je begint.** Je hebt een ouderaccount nodig, dat wil zeggen een beheerdersaccount: het account dat bij de installatie van Sterenn OS is gemaakt, is er een. Geef het een wachtwoord dat je kinderen niet kennen, anders kunnen ze hun eigen regels wijzigen.
 
-Om **Ouderlijk toezicht** te openen, klik je op de regel ervan op **Je computer**, in het **Bedieningspaneel**, of zoek je het in de appbibliotheek ([[Super]] + [[A]]).
+Om **Ouderlijk toezicht** te openen, klik je op de regel ervan op **Het belangrijkste**, in het **Bedieningspaneel**, of zoek je het in de appbibliotheek ([[Super]] + [[A]]).
 
 Op elk ander account, van een volwassene of een kind, opent Ouderlijk toezicht vergrendeld: een ouder klikt op **Ontgrendelen…** en typt zijn of haar wachtwoord. Een paar minuten later vergrendelt het weer.
 

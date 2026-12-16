@@ -20,7 +20,7 @@ Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, die sich bei j
 
 !shot backup | Dateien schützen nach dem Einrichten: Die Dateien der Familie sind geschützt, darunter die Zeilen, um Dateien zurückzuholen und um zu sehen, was gesichert wird, wohin die Kopien gehen und das Passwort der Sicherung. | Dateien schützen, im Kontrollzentrum.
 
-Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Ihr Computer**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
+Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Das Wichtigste**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
 
 > note: **Gut zu wissen.** Notieren Sie das Passwort an einem sicheren Ort. Dieser Computer behält es, aber ein anderer Computer braucht es, um die Kopien zu lesen: **Passwort der Sicherung** zeigt es wieder an.
 
@@ -52,7 +52,7 @@ Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10
 ## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
 Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.
 
-1. Öffnen Sie das **Kontrollzentrum** und dann **Weitere Laufwerke** unter **Geräte**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Weitere Laufwerke** unter **Ihr Computer**.
 2. Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf **Anwenden**.
 
 !shot other-disks | Weitere Laufwerke: eine Festplatte im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt, und eine Schaltfläche Anwenden. | Weitere Laufwerke, im Kontrollzentrum.
@@ -62,7 +62,7 @@ Ein Laufwerk im Windows-Format (NTFS) öffnet sich nur, wenn Windows ganz herunt
 ## Computer wechseln {#change-computers | Computer wechseln}
 Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Computer mit Sterenn OS mit.
 
-1. Öffnen Sie auf dem alten Computer das **Kontrollzentrum**, dann **Computer wechseln**, und klicken Sie neben **Meine Einstellungen speichern** auf **Speichern**. Eine Datei wird in **Dokumente** gespeichert: Kopieren Sie sie auf einen USB-Stick.
+1. Öffnen Sie auf dem alten Computer das **Kontrollzentrum**, dann **Computer wechseln** unter **Ihr Computer**, und klicken Sie neben **Meine Einstellungen speichern** auf **Speichern**. Eine Datei wird in **Dokumente** gespeichert: Kopieren Sie sie auf einen USB-Stick.
 2. Kopieren Sie auch Ihre Dokumente und Fotos auf den USB-Stick, oder schicken Sie sie per WLAN mit **LocalSend**, auf beiden Computern geöffnet.
 3. Öffnen Sie auf dem neuen Computer dieselbe Seite, klicken Sie auf **Übernehmen…**, wählen Sie die gespeicherte Datei, haken Sie an, was Sie zurückhaben möchten, und klicken Sie auf **Übernehmen**.
 

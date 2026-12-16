@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## O driver NVIDIA não carrega {#nvidia | NVIDIA}
-Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra a **Central de controle** e depois **Driver NVIDIA** em **Dispositivos**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
+Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra a **Central de controle** e depois **Driver NVIDIA** em **Seu computador**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
 
 Instalou a edição padrão num computador com placa NVIDIA? A mesma página oferece a edição NVIDIA: clique em **Usar**.
 

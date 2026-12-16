@@ -4,9 +4,9 @@ description: Il terminale, un assistente IA, i comandi ujust, Homebrew, Distrobo
 lead: Niente in questa pagina serve tutti i giorni. Sterenn OS è un'immagine atomica costruita sulla base di Universal Blue: il sistema è in sola lettura e si aggiorna per intero, e le tue app e i tuoi strumenti vivono separati da esso.
 
 ## Gli strumenti per utenti esperti {#tools | Nel Centro di controllo}
-Nel **Centro di controllo**, **Per utenti esperti**, in fondo al menu, raccoglie ciò che è utile quando sai cosa stai facendo. Questa voce non compare nell'account di un bambino.
+Nel **Centro di controllo**, **Avanzate**, in fondo al menu, raccoglie ciò che è utile quando sai cosa stai facendo. Questa voce non compare nell'account di un bambino.
 
-!shot experienced | Per utenti esperti: dettagli tecnici, novità in anticipo, una versione precedente, firmware, macchine virtuali, strumenti di sviluppo e FlatPark. | Per utenti esperti, nel Centro di controllo.
+!shot experienced | Avanzate: dettagli tecnici, novità in anticipo, una versione precedente, firmware, macchine virtuali, strumenti di sviluppo e FlatPark. | Avanzate, nel Centro di controllo.
 
 - **Mostra i dettagli tecnici** mostra il comando `ujust` corrispondente quando il puntatore si ferma su un’impostazione che ne ha uno, e aggiunge la versione esatta e il registro degli aggiornamenti in **Aggiornare**, sotto il suo pulsante **Dettagli tecnici**.
 - **Impostazioni del firmware (BIOS/UEFI)** riavvia nelle impostazioni del computer stesso: ordine di avvio, virtualizzazione, Secure Boot.

@@ -49,7 +49,7 @@ pub fn from_args(args: &[String]) -> Start {
     }
 }
 
-/// The tool the window opens on (None: Your computer), from its options
+/// The tool the window opens on (None: The essentials), from its options
 fn first_tool(args: &[String]) -> Option<Tool> {
     // Run as /usr/libexec/sterenn-updates (a link): Update
     if args

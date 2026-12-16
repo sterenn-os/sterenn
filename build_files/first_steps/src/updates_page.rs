@@ -625,7 +625,7 @@ impl Page {
         content.into()
     }
 
-    /// For experienced users' first sections: `first` (the window's own
+    /// Advanced's first sections: `first` (the window's own
     /// row, "Show technical details") alone, then under Updates the
     /// channel switch, or the paused updates, and an older version
     pub fn advanced<'a, M: Clone + 'static>(

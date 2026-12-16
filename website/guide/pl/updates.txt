@@ -18,9 +18,9 @@ Otwórz **Centrum sterowania**, potem **Aktualizuj**, albo aplikację **Aktualiz
 - **Co nowego**, **Przeczytaj**: najnowsze zmiany w kilku linijkach.
 - **Sprawdź teraz** od razu szuka nowej wersji, bez jej pobierania. Gdy jest dostępna, strona mówi **Dostępna jest nowa wersja**: **Pobierz** przygotowuje ją na następne uruchomienie, albo zrobi to sama automatyczna aktualizacja.
 
-Aktualizacje nie przechodzą od kilku dni albo automatyczne aktualizacje są wyłączone? Mówi o tym pierwszy wiersz ze znakiem ostrzeżenia, a także wiersz **Aktualizuj** na stronie **Twój komputer**. **Włącz je ponownie** prosi o hasło rodzica lub administratora.
+Aktualizacje nie przechodzą od kilku dni albo automatyczne aktualizacje są wyłączone? Mówi o tym pierwszy wiersz ze znakiem ostrzeżenia, a także wiersz **Aktualizuj** na stronie **Najważniejsze**. **Włącz je ponownie** prosi o hasło rodzica lub administratora.
 
-Twoja wersja nie dostaje już poprawek, bo skończyło się jej wsparcie albo od ośmiu tygodni do komputera nie dotarła żadna nowsza wersja? Pierwszy wiersz mówi wtedy **Ta wersja nie dostaje już poprawek bezpieczeństwa**, podobnie jak wiersz **Aktualizuj** na stronie **Twój komputer**.
+Twoja wersja nie dostaje już poprawek, bo skończyło się jej wsparcie albo od ośmiu tygodni do komputera nie dotarła żadna nowsza wersja? Pierwszy wiersz mówi wtedy **Ta wersja nie dostaje już poprawek bezpieczeństwa**, podobnie jak wiersz **Aktualizuj** na stronie **Najważniejsze**.
 
 ## Dokończ aktualizację {#restart | Dokończ aktualizację}
 Gdy nowa wersja zostanie pobrana, strona mówi **Nowa wersja jest gotowa**. Nic nie jest pilne: zostanie zainstalowana przy następnym ponownym uruchomieniu lub włączeniu komputera. Aby zrobić to teraz, zapisz swoją pracę, potem kliknij **Uruchom ponownie** i **Uruchom ponownie teraz**.
@@ -44,19 +44,19 @@ Automatyczne aktualizacje przynoszą poprawki bezpieczeństwa: zostaw je włącz
 1. Otwórz **Centrum sterowania**, potem **Aktualizuj**.
 2. Wyłącz **Automatyczne aktualizacje**, potem wpisz hasło rodzica lub administratora.
 
-Wtedy nic nie pobiera się samo, ani system, ani aplikacje: od czasu do czasu kliknij **Sprawdź teraz**, potem **Pobierz**, gdy pojawi się nowa wersja, a aplikacje aktualizuj w Sklepie COSMIC. Pierwszy wiersz strony mówi, że są wyłączone, a tydzień później także wiersz **Aktualizuj** na stronie **Twój komputer**, potem znowu tydzień po każdym **Później**. Aby je ponownie włączyć, przestaw przełącznik albo kliknij **Włącz je ponownie**.
+Wtedy nic nie pobiera się samo, ani system, ani aplikacje: od czasu do czasu kliknij **Sprawdź teraz**, potem **Pobierz**, gdy pojawi się nowa wersja, a aplikacje aktualizuj w Sklepie COSMIC. Pierwszy wiersz strony mówi, że są wyłączone, a tydzień później także wiersz **Aktualizuj** na stronie **Najważniejsze**, potem znowu tydzień po każdym **Później**. Aby je ponownie włączyć, przestaw przełącznik albo kliknij **Włącz je ponownie**.
 
 ## Użyj starszej wersji {#older | Starsza wersja}
 Na rzadki wypadek, gdy cofnięcie o jedną wersję nie wystarcza, możesz zainstalować stabilną wersję z minionego tygodnia.
 
-1. Otwórz **Centrum sterowania**, potem **Dla doświadczonych**.
+1. Otwórz **Centrum sterowania**, potem **Zaawansowane**.
 2. Obok pozycji **Starsza wersja** kliknij **Wybierz…**, potem **Użyj tej** obok wybranego tygodnia.
 3. Uruchom komputer ponownie.
 
 Komputer zostaje wtedy przy tej wersji, bez aktualizacji. Strona **Aktualizuj** mówi **Aktualizacje są wstrzymane**: kliknij **Wznów aktualizacje**, aby znowu dostawać jedną przetestowaną aktualizację tygodniowo.
 
 ## Nowości wcześniej {#early | Nowości wcześniej}
-W **Centrum sterowania**, w sekcji **Dla doświadczonych**, włącz **Otrzymuj nowości wcześniej**: aktualizacja codziennie zamiast raz w tygodniu, szybciej, ale mniej przetestowana. Na komputerze rodzinnym zostaw to wyłączone.
+W **Centrum sterowania**, w sekcji **Zaawansowane**, włącz **Otrzymuj nowości wcześniej**: aktualizacja codziennie zamiast raz w tygodniu, szybciej, ale mniej przetestowana. Na komputerze rodzinnym zostaw to wyłączone.
 
 ## Aktualizuj urządzenia {#devices | Aktualizacje urządzeń}
 Producenci komputerów i ich podzespołów (BIOS, SSD, stacja dokująca…) publikują nowe wersje oprogramowania układowego. Na stronie **Aktualizuj**, obok pozycji **Aktualizacje urządzeń**, kliknij **Otwórz**: aplikacja **Firmware** pokazuje, co można zaktualizować.

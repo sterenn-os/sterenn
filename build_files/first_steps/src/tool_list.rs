@@ -41,23 +41,26 @@ pub enum Tool {
 
 /// The menu's entries, in order (tools_menu.rs). A theme's page lists its
 /// tools, each saying how things are, with its own action on its row;
-/// Install apps, Make it yours and For experienced users are the tool's
-/// page itself. Tools opens on Your computer.
+/// Install apps, Make it yours and Advanced are the tool's page itself.
+/// Tools opens on The essentials: what to keep an eye on. Your computer is
+/// the machine itself, Devices what is plugged in or connected to it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
-    Computer,
+    Essentials,
     Apps,
     Look,
     Devices,
+    Computer,
     Trouble,
     Advanced,
 }
 
-pub const SECTIONS: [Section; 6] = [
-    Section::Computer,
+pub const SECTIONS: [Section; 7] = [
+    Section::Essentials,
     Section::Apps,
     Section::Look,
     Section::Devices,
+    Section::Computer,
     Section::Trouble,
     Section::Advanced,
 ];
@@ -65,10 +68,12 @@ pub const SECTIONS: [Section; 6] = [
 /// The menu's texts, and the first line of the themes' pages (Your
 /// computer's says whether anything needs attention, tools_menu.rs)
 const SECTION_TEXTS: &[&str] = &[
-    "Your computer",
+    "The essentials",
     "Devices",
+    "Your computer",
     "When something is wrong",
-    "Printers, scanners and the other devices of this computer.",
+    "What you plug in or connect to this computer.",
+    "The machine itself: its name, what it is made of, and how to move to another one.",
     "Go back to the previous version, repair what is missing, or ask for help.",
 ];
 
@@ -80,7 +85,7 @@ impl Section {
             Section::Apps => Some(Tool::Apps),
             Section::Look => Some(Tool::Look),
             Section::Advanced => Some(Tool::Advanced),
-            Section::Computer | Section::Devices | Section::Trouble => None,
+            Section::Essentials | Section::Devices | Section::Computer | Section::Trouble => None,
         }
     }
 
@@ -90,25 +95,19 @@ impl Section {
     /// fonts under Install apps, Your picture under Make it yours)
     pub fn tools(self) -> &'static [Tool] {
         match self {
-            // The ones that keep it running, the family's limits, and the
-            // machine itself
-            Section::Computer => &[
-                Tool::Update,
-                Tool::Backup,
-                Tool::Parental,
-                Tool::Space,
-                Tool::Transfer,
-                Tool::Inside,
-            ],
+            // What to keep an eye on: they say when they need you
+            Section::Essentials => &[Tool::Update, Tool::Backup, Tool::Parental, Tool::Space],
             Section::Apps => &[Tool::Apps, Tool::WebApps, Tool::Fonts],
             Section::Look => &[Tool::Look, Tool::Picture],
-            Section::Devices => &[
-                Tool::Print,
-                Tool::Phone,
-                Tool::Tablet,
-                Tool::Disks,
+            // What is plugged in or connected to the computer
+            Section::Devices => &[Tool::Print, Tool::Phone, Tool::Tablet],
+            // The machine itself (its name above the rows, tools_menu.rs)
+            Section::Computer => &[
+                Tool::Inside,
                 Tool::Battery,
                 Tool::Nvidia,
+                Tool::Disks,
+                Tool::Transfer,
             ],
             Section::Trouble => &[Tool::Rollback, Tool::Repair, Tool::Help, Tool::RemoteHelp],
             Section::Advanced => &[Tool::Advanced],
@@ -120,7 +119,7 @@ impl Section {
         SECTIONS
             .into_iter()
             .find(|section| section.tools().contains(&tool))
-            .unwrap_or(Section::Computer)
+            .unwrap_or(Section::Essentials)
     }
 
     /// Its name in the menu (a text of the catalog): the tool's own when
@@ -128,8 +127,9 @@ impl Section {
     pub fn title(self) -> &'static str {
         match (self, self.page()) {
             (_, Some(tool)) => tool.title(),
-            (Section::Computer, _) => "Your computer",
+            (Section::Essentials, _) => "The essentials",
             (Section::Devices, _) => "Devices",
+            (Section::Computer, _) => "Your computer",
             _ => "When something is wrong",
         }
     }
@@ -137,7 +137,10 @@ impl Section {
     /// The first line of a theme's page
     pub fn lead(self) -> &'static str {
         match self {
-            Section::Devices => "Printers, scanners and the other devices of this computer.",
+            Section::Devices => "What you plug in or connect to this computer.",
+            Section::Computer => {
+                "The machine itself: its name, what it is made of, and how to move to another one."
+            }
             Section::Trouble => {
                 "Go back to the previous version, repair what is missing, or ask for help."
             }
@@ -149,10 +152,11 @@ impl Section {
     /// tool on its page (one symbol for one thing)
     pub fn icon(self) -> &'static str {
         match self {
-            Section::Computer => "computer-symbolic",
+            Section::Essentials => "go-home-symbolic",
             Section::Apps => "software-store-symbolic",
             Section::Look => "preferences-appearance-symbolic",
             Section::Devices => "devices-symbolic",
+            Section::Computer => "computer-symbolic",
             Section::Trouble => "sterenn-tools-maintenance-symbolic",
             Section::Advanced => "utilities-terminal-symbolic",
         }
@@ -328,7 +332,7 @@ impl Tool {
                 "Someone you trust sees your screen and guides you",
             ),
             Tool::Advanced => (
-                "For experienced users",
+                "Advanced",
                 "Nothing here is needed day to day. Useful when you know what you are doing.",
                 "Channel, versions, firmware, virtual machines",
             ),
@@ -434,7 +438,7 @@ mod tests {
             assert!(SECTION_TEXTS.contains(&section.title()) || section.page().is_some());
             assert!(
                 section.page().is_some()
-                    || section == Section::Computer
+                    || section == Section::Essentials
                     || SECTION_TEXTS.contains(&section.lead())
             );
         }
@@ -465,9 +469,9 @@ mod tests {
     }
 
     /// A theme's page stays short: six rows of tools at most, whatever
-    /// this computer shows (Your computer: a parent's, with backups;
-    /// Devices: a laptop with an NVIDIA card and a drawing tablet, the
-    /// rare case where it scrolls, with its list of Settings pages)
+    /// this computer shows (The essentials: a parent's, with backups;
+    /// Your computer: a laptop with an NVIDIA card and other disks;
+    /// Devices: a drawing tablet, with its list of Settings pages)
     #[test]
     fn theme_pages_stay_short() {
         for section in SECTIONS {

@@ -4,9 +4,9 @@ description: De terminal, een AI-assistent, ujust-opdrachten, Homebrew, Distrobo
 lead: Niets op deze pagina heb je dagelijks nodig. Sterenn OS is een atomaire image, gebouwd op de basis van Universal Blue: het systeem is alleen-lezen en wordt in zijn geheel bijgewerkt, en je apps en tools staan er los van.
 
 ## De tools voor ervaren gebruikers {#tools | In het Bedieningspaneel}
-In het **Bedieningspaneel** verzamelt **Voor ervaren gebruikers**, onderaan het menu, wat handig is als je weet wat je doet. Dit item staat niet op het account van een kind.
+In het **Bedieningspaneel** verzamelt **Geavanceerd**, onderaan het menu, wat handig is als je weet wat je doet. Dit item staat niet op het account van een kind.
 
-!shot experienced | Voor ervaren gebruikers: technische details, nieuwe functies eerder, een oudere versie, firmware-instellingen, virtuele machines, ontwikkeltools en FlatPark. | Voor ervaren gebruikers, in het Bedieningspaneel.
+!shot experienced | Geavanceerd: technische details, nieuwe functies eerder, een oudere versie, firmware-instellingen, virtuele machines, ontwikkeltools en FlatPark. | Geavanceerd, in het Bedieningspaneel.
 
 - **Technische details tonen** toont de bijbehorende opdracht `ujust` als de aanwijzer op een instelling rust die er een heeft, en voegt de exacte versie en het updatelogboek toe aan **Bijwerken**, onder de knop **Technische details**.
 - **Firmware-instellingen (BIOS/UEFI)** herstart naar de eigen instellingen van de computer: opstartvolgorde, virtualisatie, Secure Boot.

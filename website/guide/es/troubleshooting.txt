@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## El controlador NVIDIA no se carga {#nvidia | NVIDIA}
-En un ordenador con Secure Boot, el controlador NVIDIA solo se carga una vez permitido. Abre el **Centro de control** y luego **Controlador NVIDIA** en **Dispositivos**: la página muestra qué hacer, paso a paso. Consulta [Tarjetas gráficas NVIDIA](../devices/#nvidia).
+En un ordenador con Secure Boot, el controlador NVIDIA solo se carga una vez permitido. Abre el **Centro de control** y luego **Controlador NVIDIA** en **Tu ordenador**: la página muestra qué hacer, paso a paso. Consulta [Tarjetas gráficas NVIDIA](../devices/#nvidia).
 
 ¿Instalaste la edición estándar en un ordenador con una tarjeta NVIDIA? La misma página ofrece la edición NVIDIA: haz clic en **Usarla**.
 

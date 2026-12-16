@@ -387,7 +387,7 @@ impl Page {
         self.state.as_ref().map_or(0, |state| state.missing.len())
     }
 
-    /// Free up space's row on Your computer (tools_menu.rs): Clean up (None
+    /// Free up space's row on The essentials (tools_menu.rs): Clean up (None
     /// while it runs: the row says it)
     pub fn clean_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
         if self.cleaning() {

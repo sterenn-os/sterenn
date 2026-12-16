@@ -82,19 +82,20 @@ Naciśnij [[Super]] + [[F1]], aby zobaczyć wszystkie skróty na jednej stronie.
 Aby zmienić skrót, kliknij **Zmień je w Ustawieniach** na dole tej strony.
 
 ## Centrum sterowania {#tools}
-**Centrum sterowania**, pierwsze w doku, zbiera to, czego potrzebujesz, żeby dbać o komputer bez terminala. Otwiera się na stronie **Twój komputer**: aktualizacje, ochrona plików, kontrola rodzicielska na koncie rodzica, zwalnianie miejsca, zmiana komputera i to, co jest w środku. Aktualizacje działają same, a ich wiersz mówi, kiedy któraś cię potrzebuje. Pod tytułem strony jedno zdanie mówi, czy wszystko w porządku, albo ile rzeczy wymaga twojej uwagi. Menu po lewej otwiera resztę:
+**Centrum sterowania**, pierwsze w doku, zbiera to, czego potrzebujesz, żeby dbać o komputer bez terminala. Otwiera się na stronie **Najważniejsze**: aktualizacje, ochrona plików, kontrola rodzicielska na koncie rodzica i zwalnianie miejsca. Aktualizacje działają same, a ich wiersz mówi, kiedy któraś cię potrzebuje. Pod tytułem strony jedno zdanie mówi, czy wszystko w porządku, albo ile rzeczy wymaga twojej uwagi. Menu po lewej otwiera resztę:
 
 - **Zainstaluj aplikacje**: aplikacje, aplikacje webowe, czcionki Microsoft.
 - **Po swojemu**: twój obrazek, motyw, układ.
-- **Urządzenia**: drukowanie i skanowanie, twój telefon, tablet graficzny, inne dyski, bateria, sterownik NVIDIA, gdy cię potrzebuje, a potem strony Ustawień dotyczące wyświetlaczy, dźwięku, Bluetooth, myszy i klawiatury.
+- **Urządzenia**: drukowanie i skanowanie, twój telefon, tablet graficzny, a potem strony Ustawień dotyczące wyświetlaczy, dźwięku, Bluetooth, myszy i klawiatury.
+- **Twój komputer**: jego nazwa, to, co jest w środku, bateria, sterownik NVIDIA, gdy cię potrzebuje, inne dyski, zmiana komputera.
 - **Gdy coś nie działa**: powrót do poprzedniej wersji, naprawa, pomoc, ponowne pierwsze kroki.
-- **Dla doświadczonych**, na dole menu: zobacz [Dla doświadczonych](../advanced/).
+- **Zaawansowane**, na dole menu: zobacz [Dla doświadczonych](../advanced/).
 - **Ustawienia**, na końcu: każde ustawienie komputera, we własnym oknie.
 
-!shot toolbox | Twój komputer: menu po lewej, pole wyszukiwania u góry, nazwa komputera z przyciskiem Zmień nazwę…, potem Aktualizuj z przyciskiem Sprawdź teraz, Chroń swoje pliki z przyciskiem Skonfiguruj, Kontrola rodzicielska, Zwolnij miejsce z przyciskiem Wyczyść, Zmiana komputera i Co jest w środku, każdy ze swoim stanem. | Centrum sterowania otwarte na stronie Twój komputer.
+!shot toolbox | Najważniejsze: menu po lewej, pole wyszukiwania u góry, potem Aktualizuj z przyciskiem Sprawdź teraz, Chroń swoje pliki z przyciskiem Skonfiguruj, Kontrola rodzicielska i Zwolnij miejsce z przyciskiem Wyczyść, każdy ze swoim stanem. | Centrum sterowania otwarte na stronie Najważniejsze.
 
 - Każdy wiersz mówi, jak się sprawy mają, z najczęściej potrzebnym przyciskiem, takim jak **Sprawdź teraz** czy **Wyczyść**. Kliknij sam wiersz, aby otworzyć całe narzędzie.
-- Wiersz z ostrzeżeniem wymaga twojej uwagi. **Później** odkłada go na tydzień. To, co wymaga twojej uwagi na innej stronie, pojawia się u góry strony **Twój komputer**.
+- Wiersz z ostrzeżeniem wymaga twojej uwagi. **Później** odkłada go na tydzień. To, co wymaga twojej uwagi na innej stronie, pojawia się u góry strony **Najważniejsze**.
 - Wpisz coś w polu wyszukiwania u góry, aby znaleźć narzędzie: „drukarka”, „kopia”…
 - W każdym narzędziu przycisk **?** otwiera odpowiednią część tego podręcznika.
 - Kłódka oznacza to, co wymaga hasła rodzica lub administratora.

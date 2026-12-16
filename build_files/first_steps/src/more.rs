@@ -253,7 +253,7 @@ pub enum Message {
     /// Another tool: the web apps tile, Make it yours' picture (the window
     /// opens it, tools.rs)
     Open(crate::tool_list::Tool),
-    /// For experienced users' Development tools: Install apps, its list of
+    /// Advanced's Development tools: Install apps, its list of
     /// developer tools open (the window does, tools.rs)
     DevTools,
     Tick(usize, usize, bool),

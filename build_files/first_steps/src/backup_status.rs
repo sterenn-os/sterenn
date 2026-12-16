@@ -1,4 +1,4 @@
-// Where the backups stand, for Control Center's Your computer and the
+// Where the backups stand, for Control Center's The essentials and the
 // parental controls' family check-up: the family backup a parent set up
 // (sterenn-backup, backup.rs), and the account's own one, made with the
 // Backups app (Déjà Dup) for the network or online.

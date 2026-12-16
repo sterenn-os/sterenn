@@ -18,9 +18,9 @@ Ouvrez le **Centre de contrôle**, puis **Mettre à jour**, ou l'application **M
 - **Nouveautés**, **Lire** : les derniers changements, en quelques lignes.
 - **Vérifier maintenant** cherche une nouvelle version tout de suite, sans la télécharger. S'il y en a une, la page indique **Une nouvelle version est disponible** : **Télécharger** la prépare pour le prochain redémarrage, sinon la mise à jour automatique s'en charge.
 
-Les mises à jour ne passent plus depuis plusieurs jours, ou les mises à jour automatiques ont été coupées ? La première ligne le dit, avec un signe d'avertissement, tout comme la ligne **Mettre à jour** de **Votre ordinateur**. **Les réactiver** demande le mot de passe d'un parent ou d'un administrateur.
+Les mises à jour ne passent plus depuis plusieurs jours, ou les mises à jour automatiques ont été coupées ? La première ligne le dit, avec un signe d'avertissement, tout comme la ligne **Mettre à jour** de **L'essentiel**. **Les réactiver** demande le mot de passe d'un parent ou d'un administrateur.
 
-Votre version ne reçoit plus de correctifs, parce que son support a pris fin ou qu'aucune version plus récente n'est arrivée depuis huit semaines ? La première ligne indique **Cette version ne reçoit plus de correctifs de sécurité**, tout comme la ligne **Mettre à jour** de **Votre ordinateur**.
+Votre version ne reçoit plus de correctifs, parce que son support a pris fin ou qu'aucune version plus récente n'est arrivée depuis huit semaines ? La première ligne indique **Cette version ne reçoit plus de correctifs de sécurité**, tout comme la ligne **Mettre à jour** de **L'essentiel**.
 
 ## Terminer une mise à jour {#restart | Terminer une mise à jour}
 Quand une nouvelle version est téléchargée, la page indique **Une nouvelle version est prête**. Rien ne presse : elle s'installe la prochaine fois que vous redémarrez ou allumez l'ordinateur. Pour le faire maintenant, enregistrez votre travail, puis cliquez sur **Redémarrer** et **Redémarrer maintenant**.
@@ -44,19 +44,19 @@ Les mises à jour automatiques apportent les correctifs de sécurité : laissez-
 1. Ouvrez le **Centre de contrôle**, puis **Mettre à jour**.
 2. Désactivez **Mises à jour automatiques**, puis tapez le mot de passe d'un parent ou d'un administrateur.
 
-Plus rien ne se télécharge tout seul, ni le système ni les applications : cliquez de temps en temps sur **Vérifier maintenant**, puis sur **Télécharger** quand une nouvelle version s'affiche, et mettez à jour les applications dans COSMIC Store. La première ligne de la page indique qu'elles sont coupées, tout comme la ligne **Mettre à jour** de **Votre ordinateur** une semaine plus tard, puis une semaine après chaque **Plus tard**. Pour les réactiver, réactivez l'interrupteur ou cliquez sur **Les réactiver**.
+Plus rien ne se télécharge tout seul, ni le système ni les applications : cliquez de temps en temps sur **Vérifier maintenant**, puis sur **Télécharger** quand une nouvelle version s'affiche, et mettez à jour les applications dans COSMIC Store. La première ligne de la page indique qu'elles sont coupées, tout comme la ligne **Mettre à jour** de **L'essentiel** une semaine plus tard, puis une semaine après chaque **Plus tard**. Pour les réactiver, réactivez l'interrupteur ou cliquez sur **Les réactiver**.
 
 ## Utiliser une version plus ancienne {#older | Une version plus ancienne}
 Pour le cas rare où revenir d'une version ne suffit pas, vous pouvez installer la version stable d'une semaine passée.
 
-1. Ouvrez le **Centre de contrôle**, puis **Pour les initiés**.
+1. Ouvrez le **Centre de contrôle**, puis **Avancé**.
 2. À côté de **Une version plus ancienne**, cliquez sur **Choisir…**, puis sur **Utiliser celle-ci** à côté de la semaine voulue.
 3. Redémarrez l'ordinateur.
 
 L'ordinateur reste alors sur cette version, sans mises à jour. La page **Mettre à jour** indique **Les mises à jour sont en pause** : cliquez sur **Reprendre les mises à jour** pour retrouver une mise à jour testée chaque semaine.
 
 ## Recevoir les nouveautés en avance {#early | Nouveautés en avance}
-Dans le **Centre de contrôle**, **Pour les initiés**, activez **Recevoir les nouveautés en avance** : une mise à jour chaque jour au lieu d'une par semaine, plus tôt mais moins testée. Laissez-le désactivé sur un ordinateur familial.
+Dans le **Centre de contrôle**, **Avancé**, activez **Recevoir les nouveautés en avance** : une mise à jour chaque jour au lieu d'une par semaine, plus tôt mais moins testée. Laissez-le désactivé sur un ordinateur familial.
 
 ## Mettre à jour les appareils {#devices | Mises à jour des appareils}
 Les fabricants d'ordinateurs et de leurs composants (BIOS, SSD, station d'accueil…) publient de nouvelles versions de leur micrologiciel. Sur la page **Mettre à jour**, à côté de **Mises à jour des appareils**, cliquez sur **Ouvrir** : l'application **Firmware** liste ce qui peut être mis à jour.
