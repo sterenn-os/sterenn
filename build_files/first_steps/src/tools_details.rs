@@ -1,4 +1,4 @@
-// Control Center: "Show technical details" (For experienced users), this
+// Control Center: "Show technical details" (Advanced), this
 // account's choice: the command that does the same as a row, under it on
 // hover (with_command), the version's number on Update's tile
 // (overview.rs), the exact version and the update log on Update's page
@@ -82,7 +82,7 @@ pub fn set(on: bool) -> std::io::Result<()> {
 }
 
 impl App {
-    /// The switch, first on For experienced users' page, in the section
+    /// The switch, first on Advanced's page, in the section
     /// of the update channel (updates_page.rs)
     pub(super) fn details_row(&self) -> Element<'_, Message> {
         let row = widget::settings::item_row(vec![

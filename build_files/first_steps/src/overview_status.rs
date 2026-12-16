@@ -1,5 +1,5 @@
 // Control Center: what needs attention outside the page shown, at the
-// top of Your computer (tools_menu.rs): a card that says it in plain
+// top of The essentials (tools_menu.rs): a card that says it in plain
 // words, with the button that does it and "Later"; with more than one, the
 // most urgent, the next one named under it. The window lists what needs
 // attention (tools_status.rs); a tool's own row says its warning, with

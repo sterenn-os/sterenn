@@ -20,7 +20,7 @@ Una copia dei file di tutta la famiglia su un disco USB, rifatta da sola ogni vo
 
 !shot backup | Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup. | Proteggi i tuoi file, nel Centro di controllo.
 
-Poi non c'è più niente da fare. Ogni volta che il disco viene collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** di **Il tuo computer** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
+Poi non c'è più niente da fare. Ogni volta che il disco viene collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** in **L'essenziale** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
 
 > note: **Buono a sapersi.** Annota la password in un posto sicuro. Questo computer la conserva, ma un altro computer ne ha bisogno per leggere le copie: **Password del backup** la mostra di nuovo.
 
@@ -52,7 +52,7 @@ Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10 % libero, o 
 ## Altri dischi {#other-disks | Altri dischi}
 Un secondo disco dentro il computer, o l'unità D: di Windows, può aprirsi a ogni avvio, sempre nello stesso posto, così che File, Steam e le tue app lo trovino.
 
-1. Apri il **Centro di controllo**, poi **Altri dischi** in **Dispositivi**.
+1. Apri il **Centro di controllo**, poi **Altri dischi** in **Il tuo computer**.
 2. Spunta i dischi da aprire all'avvio, poi fai clic su **Applica**.
 
 !shot other-disks | Altri dischi: un disco rigido in formato Linux, ideale per una libreria di Steam, non spuntato, e un pulsante Applica. | Altri dischi, nel Centro di controllo.
@@ -62,7 +62,7 @@ Un disco in formato Windows (NTFS) si apre solo se Windows è stato spento compl
 ## Cambiare computer {#change-computers | Cambiare computer}
 Porta le tue impostazioni, le tue app e i tuoi file su un altro computer con Sterenn OS.
 
-1. Sul vecchio computer, apri il **Centro di controllo**, poi **Cambiare computer**, e fai clic su **Salva** accanto a **Salva le mie impostazioni**. Un file viene salvato in **Documenti**: copialo su una chiavetta USB.
+1. Sul vecchio computer, apri il **Centro di controllo**, poi **Cambiare computer** in **Il tuo computer**, e fai clic su **Salva** accanto a **Salva le mie impostazioni**. Un file viene salvato in **Documenti**: copialo su una chiavetta USB.
 2. Copia anche i tuoi documenti e le tue foto sulla chiavetta USB, o inviali via Wi-Fi con **LocalSend**, aperto sui due computer.
 3. Sul nuovo computer, apri la stessa pagina, fai clic su **Riprendi…**, scegli il file salvato, spunta ciò che vuoi recuperare, poi fai clic su **Riprendi**.
 

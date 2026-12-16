@@ -20,7 +20,7 @@ Une copie des fichiers de toute la famille sur un disque USB, refaite toute seul
 
 !shot backup | Protéger vos fichiers une fois en place : les fichiers de la famille sont protégés, puis les lignes pour retrouver des fichiers, voir ce qui est sauvegardé, où vont les copies et le mot de passe de la sauvegarde. | Protéger vos fichiers, dans le Centre de contrôle.
 
-Ensuite, plus rien à faire. Chaque fois que le disque est branché, même sans ouvrir de session, la copie se refait, et une fois par jour tant qu'il reste branché. Quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **Votre ordinateur** vous le dit. Une fois par mois, une partie des copies est relue : si elles sont abîmées, un parent est prévenu, et **Recommencer une sauvegarde** les refait.
+Ensuite, plus rien à faire. Chaque fois que le disque est branché, même sans ouvrir de session, la copie se refait, et une fois par jour tant qu'il reste branché. Quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **L'essentiel** vous le dit. Une fois par mois, une partie des copies est relue : si elles sont abîmées, un parent est prévenu, et **Recommencer une sauvegarde** les refait.
 
 > note: **Bon à savoir.** Notez le mot de passe en lieu sûr. Cet ordinateur le garde, mais un autre ordinateur en a besoin pour lire les copies : **Mot de passe de la sauvegarde** l'affiche de nouveau.
 
@@ -52,7 +52,7 @@ Quand le disque est presque plein, une notification vous prévient : moins de 10
 ## Autres disques {#other-disks | Autres disques}
 Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.
 
-1. Ouvrez le **Centre de contrôle**, puis **Autres disques** dans **Appareils**.
+1. Ouvrez le **Centre de contrôle**, puis **Autres disques** dans **Votre ordinateur**.
 2. Cochez les disques à ouvrir au démarrage, puis cliquez sur **Appliquer**.
 
 !shot other-disks | Autres disques : un disque dur au format Linux, bien pour une bibliothèque Steam, non coché, et un bouton Appliquer. | Autres disques, dans le Centre de contrôle.
@@ -62,7 +62,7 @@ Un disque au format Windows (NTFS) ne s'ouvre que si Windows a été complèteme
 ## Changer d'ordinateur {#change-computers | Changer d'ordinateur}
 Emportez vos réglages, vos applications et vos fichiers sur un autre ordinateur sous Sterenn OS.
 
-1. Sur l'ancien ordinateur, ouvrez le **Centre de contrôle**, puis **Changer d'ordinateur**, et cliquez sur **Enregistrer** à côté de **Enregistrer mes réglages**. Un fichier est enregistré dans **Documents** : copiez-le sur une clé USB.
+1. Sur l'ancien ordinateur, ouvrez le **Centre de contrôle**, puis **Changer d'ordinateur** dans **Votre ordinateur**, et cliquez sur **Enregistrer** à côté de **Enregistrer mes réglages**. Un fichier est enregistré dans **Documents** : copiez-le sur une clé USB.
 2. Copiez aussi vos documents et vos photos sur la clé USB, ou envoyez-les par Wi-Fi avec **LocalSend**, ouvert sur les deux ordinateurs.
 3. Sur le nouvel ordinateur, ouvrez la même page, cliquez sur **Reprendre…**, choisissez le fichier enregistré, cochez ce que vous voulez reprendre, puis cliquez sur **Reprendre**.
 

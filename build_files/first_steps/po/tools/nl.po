@@ -1002,8 +1002,8 @@ msgstr "Schijven die openen bij het opstarten"
 msgid "First steps again"
 msgstr "Eerste stappen opnieuw"
 
-msgid "For experienced users"
-msgstr "Voor ervaren gebruikers"
+msgid "Advanced"
+msgstr "Geavanceerd"
 
 msgid "Get help"
 msgstr "Hulp krijgen"
@@ -1107,6 +1107,12 @@ msgstr "Als er iets mis is"
 msgid "Your computer"
 msgstr "Je computer"
 
+msgid "The essentials"
+msgstr "Het belangrijkste"
+
+msgid "The machine itself: its name, what it is made of, and how to move to another one."
+msgstr "De machine zelf: de naam, wat erin zit en hoe je overstapt op een andere computer."
+
 msgid "Devices"
 msgstr "Apparaten"
 
@@ -1121,8 +1127,8 @@ msgid_plural "{} things need your attention."
 msgstr[0] "{} punt vraagt je aandacht."
 msgstr[1] "{} punten vragen je aandacht."
 
-msgid "Printers, scanners and the other devices of this computer."
-msgstr "Printers, scanners en de andere apparaten van deze computer."
+msgid "What you plug in or connect to this computer."
+msgstr "Wat je op deze computer aansluit of ermee verbindt."
 
 msgid "Resolution, scale, several screens"
 msgstr "Resolutie, schaal, meerdere schermen"

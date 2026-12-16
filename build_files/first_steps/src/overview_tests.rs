@@ -1,5 +1,5 @@
 // overview.rs' tests: the web apps' names and captions, the words under
-// each app of the lists, and the warnings of the card on Your computer, fit
+// each app of the lists, and the warnings of the card on The essentials, fit
 // in every language; what the rows compare
 
 use super::*;
@@ -65,7 +65,7 @@ fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
     crate::text_width::catalogs("po/tools")
 }
 
-/// A warning of the card on Your computer fits on its lines beside the
+/// A warning of the card on The essentials fits on its lines beside the
 /// card's two buttons, in every language: its title (14 px, semibold) and
 /// its caption (12 px). The card is as wide as the page, 640 px; its
 /// padding, border, symbol and spaces take 76 px, a button its label

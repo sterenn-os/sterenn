@@ -1010,7 +1010,7 @@ msgstr ""
 msgid "First steps again"
 msgstr ""
 
-msgid "For experienced users"
+msgid "Advanced"
 msgstr ""
 
 msgid "Get help"
@@ -1115,6 +1115,12 @@ msgstr ""
 msgid "Your computer"
 msgstr ""
 
+msgid "The essentials"
+msgstr ""
+
+msgid "The machine itself: its name, what it is made of, and how to move to another one."
+msgstr ""
+
 msgid "Devices"
 msgstr ""
 
@@ -1129,7 +1135,7 @@ msgid_plural "{} things need your attention."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Printers, scanners and the other devices of this computer."
+msgid "What you plug in or connect to this computer."
 msgstr ""
 
 msgid "Resolution, scale, several screens"

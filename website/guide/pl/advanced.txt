@@ -4,12 +4,12 @@ description: Terminal, asystent AI, polecenia ujust, Homebrew, Distrobox, narzę
 lead: Nic z tej strony nie jest potrzebne na co dzień. Sterenn OS to obraz atomowy zbudowany na bazie Universal Blue: system jest tylko do odczytu i aktualizowany w całości, a twoje aplikacje i narzędzia żyją oddzielnie od niego.
 
 ## Narzędzia dla doświadczonych {#tools | W Centrum sterowania}
-W **Centrum sterowania** pozycja **Dla doświadczonych**, na dole menu, zbiera to, co przydaje się, gdy wiesz, co robisz. Tej pozycji nie ma na koncie dziecka.
+W **Centrum sterowania** pozycja **Zaawansowane**, na dole menu, zbiera to, co przydaje się, gdy wiesz, co robisz. Tej pozycji nie ma na koncie dziecka.
 
-!shot experienced | Dla doświadczonych: szczegóły techniczne, nowości wcześniej, starsza wersja, ustawienia oprogramowania sprzętowego, maszyny wirtualne, narzędzia programistyczne i FlatPark. | Dla doświadczonych w Centrum sterowania.
+!shot experienced | Zaawansowane: szczegóły techniczne, nowości wcześniej, starsza wersja, ustawienia BIOS/UEFI, maszyny wirtualne, narzędzia programistyczne i FlatPark. | Zaawansowane w Centrum sterowania.
 
 - **Pokaż szczegóły techniczne** pokazuje odpowiadające polecenie `ujust`, gdy wskaźnik zatrzyma się na ustawieniu, które je ma, i dodaje dokładną wersję oraz dziennik aktualizacji na stronie **Aktualizuj**, pod przyciskiem **Szczegóły techniczne**.
-- **Ustawienia oprogramowania sprzętowego (BIOS/UEFI)** uruchamia ponownie komputer w jego własnych ustawieniach: kolejność rozruchu, wirtualizacja, Secure Boot.
+- **Ustawienia BIOS/UEFI** uruchamia ponownie komputer w jego własnych ustawieniach: kolejność rozruchu, wirtualizacja, Secure Boot.
 - **Maszyny wirtualne** instaluje virt-manager, żeby uruchomić Windowsa albo innego Linuksa w oknie.
 - **FlatPark** dodaje do Sklepu COSMIC aplikacje spoza Flathuba. Są słabiej sprawdzane: domyślnie jest wyłączony.
 

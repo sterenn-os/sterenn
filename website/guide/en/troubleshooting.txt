@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## The NVIDIA driver does not load {#nvidia | NVIDIA}
-On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Control Center**, then **NVIDIA driver** in **Devices**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
+On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Control Center**, then **NVIDIA driver** in **Your computer**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
 
 Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
 

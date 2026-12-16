@@ -46,7 +46,7 @@ Funciona en todas las cuentas, también en las de los niños, y cada cuenta guar
 ## Cuidar la batería {#battery | Batería}
 Un portátil que está enchufado todo el día conserva mejor su batería si no carga al 100 %.
 
-1. Abre el **Centro de control** y luego **Cuidar la batería** en **Dispositivos**.
+1. Abre el **Centro de control** y luego **Cuidar la batería** en **Tu ordenador**.
 2. Activa **Límite de carga de la batería**: la carga se detiene al 80 %.
 
 Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a activarlo al volver. El cambio se aplica enseguida y se mantiene tras un reinicio.
@@ -54,7 +54,7 @@ Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a
 ## Cambiar el nombre del ordenador {#computer-name | El nombre del ordenador}
 Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth: **sterenn** al principio.
 
-1. Abre el **Centro de control**: el nombre del ordenador está arriba de **Tu ordenador**.
+1. Abre el **Centro de control** y luego **Tu ordenador**: el nombre del ordenador está arriba.
 2. Haz clic en **Cambiar nombre…**, escribe el nombre que quieras y haz clic en **Guardar**.
 
 !shot computer-name | Tu ordenador, con encima la ventana que cambia el nombre del ordenador: un nombre nuevo escrito y, debajo, lo que se guardará. | Cambiar el nombre del ordenador, desde arriba de Tu ordenador.
@@ -66,7 +66,7 @@ Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de 
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
 Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.
 
-1. Abre el **Centro de control**, luego **Controlador NVIDIA** en **Dispositivos**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
+1. Abre el **Centro de control**, luego **Controlador NVIDIA** en **Tu ordenador**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
 2. Reinicia cuando esté lista.
 3. Si el ordenador usa Secure Boot, la página pide después permitir el controlador una vez: haz clic en **Permitir** y reinicia. En la pantalla azul, elige **Enroll MOK**, luego **Continue** y **Yes**, escribe `sterennos` y elige **Reboot**.
 

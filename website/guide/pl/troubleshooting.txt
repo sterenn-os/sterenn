@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## Sterownik NVIDIA się nie ładuje {#nvidia | NVIDIA}
-Na komputerze z Secure Boot sterownik NVIDIA ładuje się dopiero po zezwoleniu. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Urządzenia**: strona pokazuje krok po kroku, co zrobić. Zobacz [Karty graficzne NVIDIA](../devices/#nvidia).
+Na komputerze z Secure Boot sterownik NVIDIA ładuje się dopiero po zezwoleniu. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Twój komputer**: strona pokazuje krok po kroku, co zrobić. Zobacz [Karty graficzne NVIDIA](../devices/#nvidia).
 
 Edycja standardowa zainstalowana na komputerze z kartą NVIDIA? Ta sama strona proponuje edycję NVIDIA: kliknij **Użyj**.
 

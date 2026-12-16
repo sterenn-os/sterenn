@@ -46,7 +46,7 @@ Il marche dans tous les comptes, ceux des enfants compris, et chaque compte gard
 ## Ménager la batterie {#battery | Batterie}
 Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
 
-1. Ouvrez le **Centre de contrôle**, puis **Ménager la batterie** dans **Appareils**.
+1. Ouvrez le **Centre de contrôle**, puis **Ménager la batterie** dans **Votre ordinateur**.
 2. Activez **Limite de charge de la batterie** : la charge s'arrête à 80 %.
 
 Désactivez-la avant un voyage, pour que la batterie se charge complètement, et réactivez-la au retour. Le changement prend effet tout de suite et reste après un redémarrage.
@@ -54,7 +54,7 @@ Désactivez-la avant un voyage, pour que la batterie se charge complètement, et
 ## Renommer l'ordinateur {#computer-name | Le nom de l'ordinateur}
 Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Bluetooth : **sterenn** au départ.
 
-1. Ouvrez le **Centre de contrôle** : le nom de l'ordinateur est en haut de **Votre ordinateur**.
+1. Ouvrez le **Centre de contrôle**, puis **Votre ordinateur** : le nom de l'ordinateur est en haut.
 2. Cliquez sur **Renommer…**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
 
 !shot computer-name | Votre ordinateur, avec par-dessus la fenêtre qui renomme l'ordinateur : un nouveau nom tapé, et ce qui sera enregistré en dessous. | Renommer l'ordinateur, depuis le haut de Votre ordinateur.
@@ -66,7 +66,7 @@ Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de L�
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
 Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.
 
-1. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Appareils**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
+1. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Votre ordinateur**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
 2. Redémarrez quand elle est prête.
 3. Si l'ordinateur utilise Secure Boot, la page demande ensuite d'autoriser le pilote une fois : cliquez sur **Autoriser**, puis redémarrez. Sur l'écran bleu, choisissez **Enroll MOK**, puis **Continue** et **Yes**, tapez `sterennos`, et choisissez **Reboot**.
 

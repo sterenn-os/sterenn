@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## Het NVIDIA-stuurprogramma laadt niet {#nvidia | NVIDIA}
-Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Apparaten**: de pagina laat stap voor stap zien wat je moet doen. Zie [Grafische kaarten van NVIDIA](../devices/#nvidia).
+Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**: de pagina laat stap voor stap zien wat je moet doen. Zie [Grafische kaarten van NVIDIA](../devices/#nvidia).
 
 De gewone editie geïnstalleerd op een computer met een kaart van NVIDIA? Dezelfde pagina biedt de NVIDIA-editie aan: klik op **Gebruiken**.
 

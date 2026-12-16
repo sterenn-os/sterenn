@@ -667,7 +667,7 @@ desktop_login() {
     screenshot "${SHOTS}/02-first-login"
 }
 
-# What's inside, For experienced users and the terminal as a computer on the
+# What's inside, Advanced and the terminal as a computer on the
 # stable channel shows them: this image's version without the test build's
 # own suffix, from a made-up os-release and rpm-ostree status
 # (STERENN_OS_RELEASE, STERENN_UPDATES_STATUS_JSON). Prints the settings to

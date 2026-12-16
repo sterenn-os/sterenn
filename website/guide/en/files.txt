@@ -20,7 +20,7 @@ A copy of the whole family's files on a USB drive, made again by itself each tim
 
 !shot backup | Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup. | Protect your files, in Control Center.
 
-Then there is nothing more to do. Each time the drive is plugged in, even with no one logged in, the copy is made again, and once a day while it stays plugged in. When the last copy gets old, the **Protect your files** line of **Your computer** tells you. Once a month, part of the copies is read again: if they are damaged, a parent is told, and **Start a new backup** makes them again.
+Then there is nothing more to do. Each time the drive is plugged in, even with no one logged in, the copy is made again, and once a day while it stays plugged in. When the last copy gets old, the **Protect your files** line of **The essentials** tells you. Once a month, part of the copies is read again: if they are damaged, a parent is told, and **Start a new backup** makes them again.
 
 > note: **Good to know.** Write the password down somewhere safe. This computer keeps it, but another computer needs it to read the copies: **Password of the backup** shows it again.
 
@@ -52,7 +52,7 @@ When the disk is almost full, a notification warns you: under 10 % free, or unde
 ## Other disks {#other-disks | Other disks}
 A second disk inside the computer, or Windows' D: drive, can open at every startup, always at the same place, so that Files, Steam and your apps find it.
 
-1. Open **Control Center**, then **Other disks** in **Devices**.
+1. Open **Control Center**, then **Other disks** in **Your computer**.
 2. Tick the disks to open at startup, then click **Apply**.
 
 !shot other-disks | Other disks: a hard disk in Linux format, good for a Steam library, not ticked, and an Apply button. | Other disks, in Control Center.
@@ -62,7 +62,7 @@ A disk in Windows format (NTFS) only opens if Windows was fully shut down: in Wi
 ## Change computers {#change-computers | Change computers}
 Take your settings, your apps and your files to another Sterenn OS computer.
 
-1. On the old computer, open **Control Center**, then **Change computers**, and click **Save** next to **Save my settings**. A file is saved in **Documents**: copy it to a USB drive.
+1. On the old computer, open **Control Center**, then **Change computers** in **Your computer**, and click **Save** next to **Save my settings**. A file is saved in **Documents**: copy it to a USB drive.
 2. Copy your documents and photos to the USB drive too, or send them over Wi-Fi with **LocalSend**, open on both computers.
 3. On the new computer, open the same page, click **Restore…**, choose the saved file, tick what you want back, then click **Take them back**.
 

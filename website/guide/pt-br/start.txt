@@ -82,19 +82,20 @@ Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os ma
 Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
 
 ## Central de controle {#tools}
-A **Central de controle**, primeira no dock, reúne o que você precisa para cuidar do computador, sem terminal. Ela abre em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. Abaixo do título da página, uma frase diz se está tudo certo ou quantos pontos precisam da sua atenção. O menu à esquerda abre o resto:
+A **Central de controle**, primeira no dock, reúne o que você precisa para cuidar do computador, sem terminal. Ela abre em **O essencial**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável e liberar espaço. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. Abaixo do título da página, uma frase diz se está tudo certo ou quantos pontos precisam da sua atenção. O menu à esquerda abre o resto:
 
 - **Instalar aplicativos**: os aplicativos, os aplicativos web, as fontes da Microsoft.
 - **Do seu jeito**: sua imagem, o tema, a disposição.
-- **Dispositivos**: imprimir e digitalizar, seu celular, uma mesa digitalizadora, outros discos, a bateria, o driver NVIDIA quando ele precisa de você, e depois as páginas das Configurações para telas, som, Bluetooth, mouse e teclado.
+- **Dispositivos**: imprimir e digitalizar, seu celular, uma mesa digitalizadora, e depois as páginas das Configurações para telas, som, Bluetooth, mouse e teclado.
+- **Seu computador**: o nome dele, o que há dentro, a bateria, o driver NVIDIA quando ele precisa de você, outros discos, trocar de computador.
 - **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda, rever os primeiros passos.
-- **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
+- **Avançado**, no fim do menu: veja [Para usuários experientes](../advanced/).
 - **Configurações**, por último: todos os ajustes do computador, numa janela à parte.
 
-!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto, o nome do computador com Renomear… e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | A Central de controle, aberta em Seu computador.
+!shot toolbox | O essencial: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental e Liberar espaço com Limpar, cada um com seu estado. | A Central de controle, aberta em O essencial.
 
 - Cada linha diz como estão as coisas, com o botão mais usado, como **Verificar agora** ou **Limpar**. Clique na própria linha para abrir a ferramenta inteira.
-- Uma linha com um alerta precisa da sua atenção. **Mais tarde** a deixa de lado por uma semana. O que precisa de você em outra página aparece no alto de **Seu computador**.
+- Uma linha com um alerta precisa da sua atenção. **Mais tarde** a deixa de lado por uma semana. O que precisa de você em outra página aparece no alto de **O essencial**.
 - Digite no campo de busca, no alto, para encontrar uma ferramenta: “impressora”, “backup”…
 - Em cada ferramenta, o botão **?** abre a parte dela neste guia.
 - Um cadeado marca o que pede a senha de um responsável ou de um administrador.

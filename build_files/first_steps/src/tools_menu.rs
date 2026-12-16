@@ -2,12 +2,12 @@
 // after what people want to do (tool_list.rs), and the page of each theme:
 // a row for each of its tools, saying how things are, with the tool's own
 // action when it has one (the row itself opens the tool's page). Install
-// apps, Make it yours and For experienced users are tools of their own:
-// their entry opens the tool. Your computer, the page Tools opens on, also
-// says what needs attention on the other pages, as the menu has no badges,
-// and starts with a verdict: all is well, or how many things to look at,
-// then the computer's name.
-// Devices ends with the pages of COSMIC Settings people look for there.
+// apps, Make it yours and Advanced are tools of their own: their entry
+// opens the tool. The essentials, the page Tools opens on, also says what
+// needs attention on the other pages, as the menu has no badges, and starts
+// with a verdict: all is well, or how many things to look at.
+// Devices ends with the pages of COSMIC Settings people look for there;
+// Your computer starts with the computer's name.
 
 use super::*;
 use crate::i18n::tr_n;
@@ -76,9 +76,9 @@ pub(super) const TEXTS: &[&str] = &[
 #[derive(Clone, Copy)]
 pub(super) struct SettingsEntry;
 
-/// The menu: an entry for each theme, then apart For experienced users and
-/// Settings. Only the entries this account gets (a child's has no For
-/// experienced users, tools_account.rs).
+/// The menu: an entry for each theme, then apart Advanced and Settings.
+/// Only the entries this account gets (a child's has no Advanced,
+/// tools_account.rs).
 pub(super) fn menu() -> nav_bar::Model {
     let mut model = nav_bar::Model::default();
     let sections = SECTIONS
@@ -103,7 +103,7 @@ pub(super) fn menu() -> nav_bar::Model {
     model
 }
 
-/// COSMIC Settings' symbol, a gear (For experienced users has a terminal)
+/// COSMIC Settings' symbol, a gear (Advanced has a terminal)
 pub(super) const SETTINGS_ICON: &str = "preferences-system-symbolic";
 
 /// The tools with a row on a theme's page, in the menu's order
@@ -158,8 +158,8 @@ impl App {
         }
     }
 
-    /// A theme's page: its header, what needs attention elsewhere (Your
-    /// computer) or what runs (apps being installed), then a row for each
+    /// A theme's page: its header, what needs attention elsewhere (The
+    /// essentials) or what runs (apps being installed), then a row for each
     /// of its tools that applies to this computer
     pub(super) fn section_page(&self, section: Section) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
@@ -174,13 +174,13 @@ impl App {
             .map(|&tool| (tool, self.row_summary(tool)))
             .filter(|(_, summary)| *summary != Summary::Hidden)
             .collect();
-        // What needs attention on the other pages: Your computer says it
+        // What needs attention on the other pages: The essentials says it
         // in a card, unless apps being installed have the card
         let working = matches!(self.tile(Tool::Apps), Summary::Working(_));
-        let elsewhere = (section == Section::Computer)
+        let elsewhere = (section == Section::Essentials)
             .then(|| self.elsewhere())
             .flatten();
-        let mut under = vec![if section == Section::Computer {
+        let mut under = vec![if section == Section::Essentials {
             let shown = elsewhere.as_deref().filter(|_| !working);
             self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, <[Alert]>::len))
         } else {
@@ -218,7 +218,7 @@ impl App {
             .map(|(tool, summary)| self.row(*tool, summary, first_warning == Some(*tool)))
             .collect();
         // First steps again, where help is: the tour is an app of its own,
-        // as Parental controls on Your computer
+        // as Parental controls on The essentials
         if section == Section::Trouble {
             rows.push(page_row(
                 common::tool_icon("starred-symbolic", 32),
@@ -302,7 +302,7 @@ impl App {
             .into()
     }
 
-    /// What needs attention on the pages other than Your computer, the
+    /// What needs attention on the pages other than The essentials, the
     /// most urgent first, without what "Later" put aside; None until every
     /// row says something (so that nothing comes and goes as the window
     /// opens)
@@ -313,14 +313,14 @@ impl App {
         }
         let elsewhere: Vec<(Tool, Summary)> = all
             .into_iter()
-            .filter(|(tool, _)| !Section::Computer.tools().contains(tool))
+            .filter(|(tool, _)| !Section::Essentials.tools().contains(tool))
             .collect();
         let mut alerts = self.alerts(&elsewhere);
         alerts.retain(|alert| !self.overview.is_aside(alert.tool));
         Some(alerts)
     }
 
-    /// Your computer's first line: all is well, or how many things need
+    /// The essentials' first line: all is well, or how many things need
     /// attention, its own rows that warn and what the card says of the
     /// other pages (`elsewhere`). Until every row was `read` once, that it
     /// is being looked at.
@@ -358,7 +358,7 @@ impl App {
     }
 
     /// The card above the rows: apps being installed, wherever the person
-    /// went meanwhile; on Your computer, else, the most urgent thing that
+    /// went meanwhile; on The essentials, else, the most urgent thing that
     /// needs attention on the other pages
     fn card(&self, elsewhere: Option<&[Alert]>) -> Option<Element<'_, Message>> {
         if let Summary::Working(caption) = self.tile(Tool::Apps) {

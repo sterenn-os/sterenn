@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## Le pilote NVIDIA ne se charge pas {#nvidia | NVIDIA}
-Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu'une fois autorisé. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Appareils** : la page montre quoi faire, étape par étape. Voir [Cartes graphiques NVIDIA](../devices/#nvidia).
+Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu'une fois autorisé. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Votre ordinateur** : la page montre quoi faire, étape par étape. Voir [Cartes graphiques NVIDIA](../devices/#nvidia).
 
 Vous avez installé l'édition standard sur un ordinateur avec une carte NVIDIA ? La même page propose l'édition NVIDIA : cliquez sur **L'utiliser**.
 

@@ -218,7 +218,7 @@ impl Page {
         with_steps(row, steps)
     }
 
-    /// For experienced users: the firmware settings, virtual machines,
+    /// Advanced: the firmware settings, virtual machines,
     /// FlatPark
     pub(super) fn advanced<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
         let firmware = if state.efi {

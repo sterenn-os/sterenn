@@ -1,5 +1,5 @@
 // The versions of the system on the disk, for the Update tool
-// (updates_page.rs) and Update's row on Your computer (overview.rs): what
+// (updates_page.rs) and Update's row on The essentials (overview.rs): what
 // `rpm-ostree status --json` lists (readable without root), the channel each
 // version follows, the note the last rollback left
 // (/var/lib/sterenn/update-hold), the new version the last check found

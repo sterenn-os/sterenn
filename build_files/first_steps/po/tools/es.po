@@ -1011,8 +1011,8 @@ msgstr "Discos abiertos al inicio"
 msgid "First steps again"
 msgstr "Ver de nuevo Primeros pasos"
 
-msgid "For experienced users"
-msgstr "Para usuarios avanzados"
+msgid "Advanced"
+msgstr "Avanzado"
 
 msgid "Get help"
 msgstr "Obtener ayuda"
@@ -1116,6 +1116,12 @@ msgstr "Cuando algo va mal"
 msgid "Your computer"
 msgstr "Tu ordenador"
 
+msgid "The essentials"
+msgstr "Lo esencial"
+
+msgid "The machine itself: its name, what it is made of, and how to move to another one."
+msgstr "La máquina en sí: su nombre, qué hay dentro y cómo pasar a otro ordenador."
+
 msgid "Devices"
 msgstr "Dispositivos"
 
@@ -1130,8 +1136,8 @@ msgid_plural "{} things need your attention."
 msgstr[0] "{} punto necesita tu atención."
 msgstr[1] "{} puntos necesitan tu atención."
 
-msgid "Printers, scanners and the other devices of this computer."
-msgstr "Impresoras, escáneres y los demás dispositivos de este ordenador."
+msgid "What you plug in or connect to this computer."
+msgstr "Lo que enchufas o conectas a este ordenador."
 
 msgid "Resolution, scale, several screens"
 msgstr "Resolución, escala, varias pantallas"

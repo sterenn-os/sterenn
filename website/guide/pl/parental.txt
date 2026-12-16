@@ -5,7 +5,7 @@ lead: Proste zasady dla każdego dziecka: jak długo, do której godziny, jakie 
 
 > note: **Zanim zaczniesz.** Potrzebujesz konta rodzica, czyli konta administratora: konto utworzone przy instalacji Sterenn OS nim jest. Ustaw na nim hasło, którego twoje dzieci nie znają, inaczej mogłyby zmienić własne zasady.
 
-Aby otworzyć **Kontrola rodzicielska**, kliknij jej wiersz na stronie **Twój komputer** w **Centrum sterowania** albo poszukaj jej w bibliotece aplikacji ([[Super]] + [[A]]).
+Aby otworzyć **Kontrola rodzicielska**, kliknij jej wiersz na stronie **Najważniejsze** w **Centrum sterowania** albo poszukaj jej w bibliotece aplikacji ([[Super]] + [[A]]).
 
 Na każdym innym koncie, dorosłego czy dziecka, Kontrola rodzicielska otwiera się zablokowana: rodzic klika **Odblokuj…** i wpisuje swoje hasło. Po kilku minutach blokuje się znowu.
 

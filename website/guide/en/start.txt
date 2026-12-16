@@ -82,19 +82,20 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
 ## Control Center {#tools}
-**Control Center**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. Under the page's title, one sentence says whether all is well, or how many things need your attention. The menu on the left opens the rest:
+**Control Center**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **The essentials**: updates, protect your files, parental controls on a parent's account and free up space. Updates run by themselves, and their line says when one needs you. Under the page's title, one sentence says whether all is well, or how many things need your attention. The menu on the left opens the rest:
 
 - **Install apps**: the apps, web apps, Microsoft fonts.
 - **Make it yours**: your picture, the theme, the layout.
-- **Devices**: print and scan, your phone, a drawing tablet, other disks, the battery, the NVIDIA driver when it needs you, then the pages of Settings for displays, sound, Bluetooth, the mouse and the keyboard.
+- **Devices**: print and scan, your phone, a drawing tablet, then the pages of Settings for displays, sound, Bluetooth, the mouse and the keyboard.
+- **Your computer**: its name, what's inside, the battery, the NVIDIA driver when it needs you, other disks, change computers.
 - **When something is wrong**: go back to the previous version, repair, get help, see the first steps again.
-- **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
+- **Advanced**, at the bottom of the menu: see [For experienced users](../advanced/).
 - **Settings**, last: every setting of the computer, in a window of its own.
 
-!shot toolbox | Your computer: the menu on the left, a search field at the top, the computer's name with Rename…, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Control Center, open on Your computer.
+!shot toolbox | The essentials: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls and Free up space with Clean up, each with its state. | Control Center, open on The essentials.
 
 - Each line says how things stand, with the button you need most, such as **Check now** or **Clean up**. Click the line itself to open the whole tool.
-- A line with a warning needs your attention. **Later** puts it aside for a week. What needs you on another page shows at the top of **Your computer**.
+- A line with a warning needs your attention. **Later** puts it aside for a week. What needs you on another page shows at the top of **The essentials**.
 - Type in the search field at the top to find a tool: "printer", "backup"…
 - In each tool, the **?** button opens its part of this guide.
 - A padlock marks what asks for the password of a parent or an administrator.

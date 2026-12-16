@@ -18,9 +18,9 @@ Abra a **Central de controle** e depois **Atualizar**, ou o aplicativo **Atualiz
 - **Novidades**, **Ler**: as últimas mudanças, em poucas linhas.
 - **Verificar agora** procura uma nova versão na hora, sem baixá-la. Se houver uma, a página diz **Uma nova versão está disponível**: **Baixar** a prepara para a próxima reinicialização, ou a atualização automática faz isso sozinha.
 
-As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como a linha **Atualizar** de **Seu computador**. **Ativar de novo** pede a senha de um responsável ou de um administrador.
+As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como a linha **Atualizar** em **O essencial**. **Ativar de novo** pede a senha de um responsável ou de um administrador.
 
-Sua versão não recebe mais correções, porque o suporte dela terminou ou porque nenhuma versão mais nova chegou há oito semanas? A primeira linha diz **Esta versão não recebe mais correções de segurança**, assim como a linha **Atualizar** de **Seu computador**.
+Sua versão não recebe mais correções, porque o suporte dela terminou ou porque nenhuma versão mais nova chegou há oito semanas? A primeira linha diz **Esta versão não recebe mais correções de segurança**, assim como a linha **Atualizar** em **O essencial**.
 
 ## Concluir uma atualização {#restart | Concluir uma atualização}
 Quando uma nova versão é baixada, a página diz **Uma nova versão está pronta**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar** e depois em **Reiniciar agora**.
@@ -44,19 +44,19 @@ As atualizações automáticas trazem as correções de segurança: deixe-as ati
 1. Abra a **Central de controle** e depois **Atualizar**.
 2. Desative **Atualizações automáticas** e digite a senha de um responsável ou de um administrador.
 
-Nada mais é baixado sozinho, nem o sistema nem os aplicativos: clique de vez em quando em **Verificar agora** e depois em **Baixar** quando aparecer uma nova versão, e atualize os aplicativos na COSMIC Store. A primeira linha da página diz que elas estão desligadas, assim como a linha **Atualizar** de **Seu computador** uma semana depois, e depois uma semana após cada **Mais tarde**. Para ativá-las de novo, ative o interruptor ou clique em **Ativar de novo**.
+Nada mais é baixado sozinho, nem o sistema nem os aplicativos: clique de vez em quando em **Verificar agora** e depois em **Baixar** quando aparecer uma nova versão, e atualize os aplicativos na COSMIC Store. A primeira linha da página diz que elas estão desligadas, assim como a linha **Atualizar** em **O essencial** uma semana depois, e depois uma semana após cada **Mais tarde**. Para ativá-las de novo, ative o interruptor ou clique em **Ativar de novo**.
 
 ## Usar uma versão mais antiga {#older | Uma versão mais antiga}
 Para o caso raro em que voltar uma versão não basta, você pode instalar a versão estável de uma semana passada.
 
-1. Abra a **Central de controle** e depois **Para usuários experientes**.
+1. Abra a **Central de controle** e depois **Avançado**.
 2. Ao lado de **Uma versão mais antiga**, clique em **Escolher…** e depois em **Usar esta** ao lado da semana que você quer.
 3. Reinicie o computador.
 
 O computador fica então nessa versão, sem atualizações. A página **Atualizar** diz **As atualizações estão pausadas**: clique em **Retomar as atualizações** para voltar a receber uma atualização testada por semana.
 
 ## Receber as novidades antes {#early | Novidades antes}
-Na **Central de controle**, **Para usuários experientes**, ative **Receber as novidades antes**: uma atualização por dia em vez de uma por semana, antes, mas menos testada. Deixe desativado num computador da família.
+Na **Central de controle**, **Avançado**, ative **Receber as novidades antes**: uma atualização por dia em vez de uma por semana, antes, mas menos testada. Deixe desativado num computador da família.
 
 ## Atualizar os dispositivos {#devices | Atualizações dos dispositivos}
 Os fabricantes de computadores e de suas peças (BIOS, SSD, dock…) publicam novas versões do firmware deles. Na página **Atualizar**, ao lado de **Atualizações dos dispositivos**, clique em **Abrir**: o aplicativo **Firmware** lista o que pode ser atualizado.

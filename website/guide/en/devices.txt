@@ -46,7 +46,7 @@ It works in every account, children's included, and each account keeps its own s
 ## Spare the battery {#battery | Battery}
 A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100 %.
 
-1. Open **Control Center**, then **Spare the battery** in **Devices**.
+1. Open **Control Center**, then **Spare the battery** in **Your computer**.
 2. Turn on **Battery charge limit**: charging stops at 80 %.
 
 Turn it off before a trip, so that the battery charges fully, and on again once back. The change takes effect at once and stays after a restart.
@@ -54,7 +54,7 @@ Turn it off before a trip, so that the battery charges fully, and on again once 
 ## Rename the computer {#computer-name | The computer's name}
 Other devices see the computer under its name, on the network and in Bluetooth: **sterenn** at first.
 
-1. Open **Control Center**: the computer's name is at the top of **Your computer**.
+1. Open **Control Center**, then **Your computer**: the computer's name is at the top.
 2. Click **Rename…**, type the name you want, then click **Save**.
 
 !shot computer-name | Your computer, with the window that renames the computer over it: a new name typed, and what will be saved under it. | Renaming the computer, from the top of Your computer.
@@ -66,7 +66,7 @@ Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-
 ## NVIDIA graphics cards {#nvidia | NVIDIA}
 With an NVIDIA card, games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS.
 
-1. Open **Control Center**, then **NVIDIA driver** in **Devices**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
+1. Open **Control Center**, then **NVIDIA driver** in **Your computer**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
 2. Restart when it is ready.
 3. If the computer uses Secure Boot, the page then asks to allow the driver once: click **Allow**, then restart. On the blue screen, choose **Enroll MOK**, then **Continue** and **Yes**, type `sterennos`, and choose **Reboot**.
 

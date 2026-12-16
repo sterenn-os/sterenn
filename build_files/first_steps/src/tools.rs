@@ -19,7 +19,7 @@ use failure::{Card, CardAction, CardMessage, Failed};
 
 /// The first steps tour, opened again from When something is wrong
 const TOUR: &str = "/usr/libexec/sterenn-tour";
-/// The Parental controls app (its own window: its row on Your computer
+/// The Parental controls app (its own window: its row on The essentials
 /// opens it)
 const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 
@@ -444,7 +444,7 @@ impl App {
                     .map(|action| action.map(Message::Overview))
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
-            // Set up on Your computer: Protect your files, on its set-up
+            // Set up on The essentials: Protect your files, on its set-up
             Message::Overview(overview::Message::Backups) => {
                 let open = self.route(Message::Open(Some(Tool::Backup)));
                 let set_up = self.route(Message::Backup(tools_backup::Message::SetUp));
@@ -543,8 +543,8 @@ impl App {
             Message::More(more::Message::Toast(ask)) => self.toast(ask, Message::More),
             // Install apps' web apps tile
             Message::More(more::Message::Open(tool)) => self.route(Message::Open(Some(tool))),
-            // For experienced users' Development tools: Install apps, its
-            // list of developer tools open
+            // Advanced's Development tools: Install apps, its list of
+            // developer tools open
             Message::More(more::Message::DevTools) => self.route(Message::Overview(
                 overview::Message::Apps(apps::DEVELOPMENT),
             )),
@@ -750,7 +750,7 @@ impl Application for App {
 
     fn init(core: Core, start: tools_start::Start) -> (Self, Task<Message>) {
         // A child's window opens on Make it yours: the other pages are
-        // mostly the parents' (and For experienced users is not there)
+        // mostly the parents' (and Advanced is not there)
         let first = match start.tool {
             Some(tool) if tools_account::offered(tool) => Some(tool),
             _ if tools_account::child() => Some(Tool::Look),
@@ -780,7 +780,13 @@ impl Application for App {
         let mut app = App {
             core,
             tool: first,
-            section: first.map_or(Section::Computer, Section::of),
+            section: match first {
+                Some(tool) => Section::of(tool),
+                // (the screenshot test's Rename dialog, over the page of
+                // the name)
+                None if common::preview("rename") => Section::Computer,
+                None => Section::Essentials,
+            },
             nav: tools_menu::menu(),
             overview,
             updates,
@@ -796,8 +802,7 @@ impl Application for App {
             setting_toasts: common::SettingToasts::new(),
             cards: Vec::new(),
             kept: overview::kept(),
-            // (never on a child's account: the commands are For experienced
-            // users')
+            // (never on a child's account: the commands are Advanced's)
             details: tools_details::load(),
             account: tools_account::Account::current(),
         };
@@ -867,11 +872,11 @@ impl Application for App {
 
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
         use cosmic::iced::{Event, event, keyboard, mouse};
-        // (Your computer: Update's row says how far a download is)
+        // (The essentials: Update's row says how far a download is)
         let shown = match self.tool {
             Some(Tool::Update) => Some(updates_page::Part::Main),
             Some(Tool::Advanced) => Some(updates_page::Part::Advanced),
-            None if self.section == Section::Computer => Some(updates_page::Part::Main),
+            None if self.section == Section::Essentials => Some(updates_page::Part::Main),
             _ => None,
         };
         // Back as in a web browser: Alt + Left (not when a field has it), the

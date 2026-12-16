@@ -94,9 +94,9 @@ sizes, the way back, the errors, the texts.
 Tools named after what people want to do, under a menu of a few themes
 (`tool_list.rs`, `tools_menu.rs`). A theme's page has a row for each of its
 tools, saying how things are, with the tool's own action on the row (Check
-now, Set up, Clean up…); Install apps, Make it yours and For experienced
-users are the tool's page itself. The search is in the header bar
-(`overview_search.rs`). Your computer, the page the window opens on, also
+now, Set up, Clean up…); Install apps, Make it yours and Advanced are the
+tool's page itself. The search is in the header bar
+(`overview_search.rs`). The essentials, the page the window opens on, also
 says what needs attention on the other pages (`overview_status.rs`,
 `tools_status.rs`), as the menu has no badges. The tools are drawn by
 `tools_view.rs`; their code and state live in a few pages, and a tool may
@@ -104,29 +104,31 @@ show parts of several.
 
 | Menu | Tools | Page |
 | --- | --- | --- |
-| Your computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
+| The essentials | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
 | | Protect your files (the family backup; Déjà Dup under Other backups) | `tools_backup.rs`, `tools_backup_form.rs` (the set-up and who is backed up), `tools_backup_restore.rs` (Get files back), `tools_backup_view.rs` |
 | | Parental controls | Opens the Parental controls app |
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
-| | Change computers | `more_transfer.rs`, `transfer.rs` |
-| | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `more_name.rs`, `hardware.rs`, `more_devices.rs` |
 | Install apps | Install apps; Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
 | Make it yours | Make it yours (the page a child's window opens on); Your picture one level down; the wallpaper in COSMIC Settings | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
-| Devices | Print and scan, Spare the battery, NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
+| Devices | Print and scan | `more.rs` |
 | | Your phone: an Android phone linked with KDE Connect (its daemon on the session bus), an iPhone with LocalSend or a cable | `tools_phone.rs`, `phone_link.rs` |
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
-| | Other disks | `more_disks.rs`, `disks.rs` |
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
+| Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
+| | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
+| | Spare the battery, NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
+| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Change computers | `more_transfer.rs`, `transfer.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
 | | Get help from someone close: RustDesk (Flathub, installed for everyone at its first use), started for the time of a call and stopped from the page; its own window shows the ID and the one-time password (not on a child's account) | `tools_remote.rs` |
 | | First steps again | Opens the first steps tour |
-| For experienced users (not on a child's account: neither in the menu nor in the search) | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs`, `tools_account.rs` |
+| Advanced (not on a child's account: neither in the menu nor in the search) | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs`, `tools_account.rs` |
 | Settings | Opens COSMIC Settings (the page shown stays) | `tools_menu.rs` |
 
 | Command | What it does |
 | --- | --- |
-| `sterenn-tools` | The window, on Your computer |
+| `sterenn-tools` | The window, on The essentials |
 | `sterenn-tools --tool NAME` | The window, on one tool (`Tool::name`) |
 | `sterenn-tools --updates` | The window, on Update (the Updates launcher) |
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
@@ -494,7 +496,7 @@ way after the restart.
 
 `/var/lib/sterenn/backup/` holds what was chosen (`config.json`) and where
 the copy stands (`state.json`), which everyone may read: the window, the
-row of Your computer and the parental check-up show them
+row of The essentials and the parental check-up show them
 (`backup_status.rs`). The password, root's alone (`password`), is never
 asked again on this computer: it opens the copies on another one.
 

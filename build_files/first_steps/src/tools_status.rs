@@ -1,6 +1,6 @@
-// Control Center: what each row of Your computer says, and what needs
+// Control Center: what each row of the themes' pages says, and what needs
 // attention, in plain words, for the card at
-// the top of Your computer (overview_status.rs, tools_menu.rs): one alert
+// the top of The essentials (overview_status.rs, tools_menu.rs): one alert
 // for each row that warns, the most urgent first, each with the button
 // that deals with it. The pages that know say it: overview.rs for the
 // backups and the disk space, Update for the system and the devices,

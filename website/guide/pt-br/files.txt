@@ -20,7 +20,7 @@ Uma cópia dos arquivos de toda a família em um disco USB, refeita sozinha semp
 
 !shot backup | Proteja seus arquivos depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup. | Proteja seus arquivos, na Central de controle.
 
-Depois, não há mais nada a fazer. Sempre que o disco é conectado, mesmo sem ninguém ter entrado, a cópia é refeita, e uma vez por dia enquanto ele continua conectado. Quando a última cópia fica antiga, a linha **Proteja seus arquivos** de **Seu computador** avisa. Uma vez por mês, uma parte das cópias é lida de novo: se estiverem danificadas, um dos pais é avisado, e **Começar um novo backup** as refaz.
+Depois, não há mais nada a fazer. Sempre que o disco é conectado, mesmo sem ninguém ter entrado, a cópia é refeita, e uma vez por dia enquanto ele continua conectado. Quando a última cópia fica antiga, a linha **Proteja seus arquivos** em **O essencial** avisa. Uma vez por mês, uma parte das cópias é lida de novo: se estiverem danificadas, um dos pais é avisado, e **Começar um novo backup** as refaz.
 
 > note: **Bom saber.** Anote a senha em lugar seguro. Este computador a guarda, mas outro computador precisa dela para ler as cópias: **Senha do backup** mostra a senha de novo.
 
@@ -52,7 +52,7 @@ Quando o disco está quase cheio, uma notificação avisa você: menos de 10 % l
 ## Outros discos {#other-disks | Outros discos}
 Um segundo disco dentro do computador, ou a unidade D: do Windows, pode abrir a cada inicialização, sempre no mesmo lugar, para que o Arquivos, a Steam e seus aplicativos o encontrem.
 
-1. Abra a **Central de controle** e depois **Outros discos** em **Dispositivos**.
+1. Abra a **Central de controle** e depois **Outros discos** em **Seu computador**.
 2. Marque os discos que devem abrir na inicialização e clique em **Aplicar**.
 
 !shot other-disks | Outros discos: um disco rígido em formato Linux, ótimo para uma biblioteca do Steam, desmarcado, e um botão Aplicar. | Outros discos, na Central de controle.
@@ -62,7 +62,7 @@ Um disco em formato Windows (NTFS) só abre se o Windows foi desligado por compl
 ## Trocar de computador {#change-computers | Trocar de computador}
 Leve suas configurações, seus aplicativos e seus arquivos para outro computador com Sterenn OS.
 
-1. No computador antigo, abra a **Central de controle**, depois **Trocar de computador**, e clique em **Salvar** ao lado de **Salvar minhas configurações**. Um arquivo é salvo em **Documentos**: copie-o para um pendrive.
+1. No computador antigo, abra a **Central de controle**, depois **Trocar de computador** em **Seu computador**, e clique em **Salvar** ao lado de **Salvar minhas configurações**. Um arquivo é salvo em **Documentos**: copie-o para um pendrive.
 2. Copie também seus documentos e fotos para o pendrive, ou envie-os pelo Wi-Fi com o **LocalSend**, aberto nos dois computadores.
 3. No computador novo, abra a mesma página, clique em **Recuperar…**, escolha o arquivo salvo, marque o que quer de volta e clique em **Recuperar**.
 

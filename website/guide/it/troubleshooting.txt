@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## Il driver NVIDIA non si carica {#nvidia | NVIDIA}
-Su un computer con Secure Boot, il driver NVIDIA si carica solo una volta consentito. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Dispositivi**: la pagina mostra cosa fare, passo per passo. Vedi [Schede grafiche NVIDIA](../devices/#nvidia).
+Su un computer con Secure Boot, il driver NVIDIA si carica solo una volta consentito. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Il tuo computer**: la pagina mostra cosa fare, passo per passo. Vedi [Schede grafiche NVIDIA](../devices/#nvidia).
 
 Hai installato l'edizione standard su un computer con una scheda NVIDIA? La stessa pagina propone l'edizione NVIDIA: fai clic su **Usala**.
 

@@ -46,7 +46,7 @@ Het werkt in elk account, ook dat van de kinderen, en elk account houdt zijn eig
 ## Spaar de batterij {#battery | Batterij}
 Een laptop die de hele dag aan de stroom hangt, houdt zijn batterij langer goed als hij niet tot 100 % oplaadt.
 
-1. Open het **Bedieningspaneel** en dan **Spaar de batterij** onder **Apparaten**.
+1. Open het **Bedieningspaneel** en dan **Spaar de batterij** onder **Je computer**.
 2. Zet **Laadlimiet van de batterij** aan: het opladen stopt bij 80 %.
 
 Zet het uit voor een reis, zodat de batterij helemaal oplaadt, en weer aan als je terug bent. De wijziging werkt meteen en blijft na een herstart.
@@ -54,7 +54,7 @@ Zet het uit voor een reis, zodat de batterij helemaal oplaadt, en weer aan als j
 ## De computer hernoemen {#computer-name | De naam van de computer}
 Andere apparaten zien de computer onder zijn naam, op het netwerk en in Bluetooth: eerst **sterenn**.
 
-1. Open het **Bedieningspaneel**: de naam van de computer staat bovenaan **Je computer**.
+1. Open het **Bedieningspaneel** en dan **Je computer**: de naam van de computer staat bovenaan.
 2. Klik op **Hernoemen…**, typ de naam die je wilt en klik dan op **Opslaan**.
 
 !shot computer-name | Je computer, met het venster om de computer te hernoemen erboven: een nieuwe naam getypt, en wat eronder bewaard wordt. | De computer hernoemen, bovenaan Je computer.
@@ -66,7 +66,7 @@ Spaties en accenten worden wat een netwerk accepteert: *Léa’s laptop* wordt `
 ## Grafische kaarten van NVIDIA {#nvidia | NVIDIA}
 Met een kaart van NVIDIA draaien games en grafische apps beter met het eigen stuurprogramma van NVIDIA, dat met de NVIDIA-editie van Sterenn OS komt.
 
-1. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Apparaten**, en klik op **Gebruiken**. De NVIDIA-editie wordt op de achtergrond gedownload. Je bestanden en apps blijven zoals ze zijn.
+1. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**, en klik op **Gebruiken**. De NVIDIA-editie wordt op de achtergrond gedownload. Je bestanden en apps blijven zoals ze zijn.
 2. Herstart als het klaar is.
 3. Gebruikt de computer Secure Boot, dan vraagt de pagina daarna om het stuurprogramma één keer toe te staan: klik op **Toestaan** en herstart. Kies op het blauwe scherm **Enroll MOK**, dan **Continue** en **Yes**, typ `sterennos` en kies **Reboot**.
 

@@ -39,8 +39,12 @@ When a rule does not fit, the rule changes here, for every app at once.
   navigation bar, `tools_menu.rs`), which COSMIC hides when the window is
   narrow. An entry opens its tools themselves: the rows of a page of
   tools, or the tool, when it is the only one. Never a home page, nor a
-  page that only repeats the menu as links. Tools opens on Your computer;
-  its search field is in the header bar, and its results take the page.
+  page that only repeats the menu as links. Tools opens on The essentials,
+  what to keep an eye on (each says when it needs you); Your computer is
+  the machine itself, Devices what is plugged in or connected to it. A new
+  tool goes where people would look for it, never on a page of its own
+  for want of a place. Its search field is in the header bar, and its
+  results take the page.
   Its pages start 16 px under the header bar (`space_s`), so that the
   search field never touches a page's title or its way up. The room comes
   from under the page: its last row may come down to the foot of the menu.
@@ -49,7 +53,7 @@ When a rule does not fit, the rule changes here, for every app at once.
   that the search keeps its size.
   When nothing matches, a line says so, above the row that searches the
   guide.
-  Under its title, Your computer gives a verdict in one sentence: all is
+  Under its title, The essentials gives a verdict in one sentence: all is
   well, or how many things need attention (its rows that warn, and what
   the card says of the other pages).
   The menu's last entry, Settings, opens COSMIC Settings in a window of its
@@ -172,7 +176,7 @@ Few sizes, so that the windows of the product line up:
   its caption which position is recommended and what the other one gives
   up, on two lines ("On (recommended): …" / "Off: …"). Turned off, the
   page says so in its first row, with the button that turns it back on,
-  and Your computer recalls it a week later (as after Later).
+  and The essentials recalls it a week later (as after Later).
 - In a list of apps to install, nothing is ticked in advance: a ticked box
   is an app installed, or one the person chose. The recommended apps carry
   a star, explained under the list (`apps::checklist`, `apps::notes`).
@@ -208,7 +212,7 @@ Few sizes, so that the windows of the product line up:
   place once it is answered, so that the page never grows a list of them
   (it would scroll at the window's default size). In Tools, a tool's warning is on its row;
   only what needs attention on another page of the menu shows in a card
-  at the top of Your computer.
+  at the top of The essentials.
 - The row that says where things stand at the top of a page (Update,
   Protect your files, Get help from someone close, the AI assistant) is
   as high in every state: a title and two lines of caption

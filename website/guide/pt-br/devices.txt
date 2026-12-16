@@ -46,7 +46,7 @@ Ele funciona em todas as contas, inclusive nas das crianças, e cada conta mant�
 ## Poupar a bateria {#battery | Bateria}
 Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.
 
-1. Abra a **Central de controle** e depois **Poupar a bateria** em **Dispositivos**.
+1. Abra a **Central de controle** e depois **Poupar a bateria** em **Seu computador**.
 2. Ative **Limite de carga da bateria**: a carga para em 80 %.
 
 Desative antes de uma viagem, para que a bateria carregue por completo, e ative de novo na volta. A mudança vale na hora e continua depois de reiniciar.
@@ -54,7 +54,7 @@ Desative antes de uma viagem, para que a bateria carregue por completo, e ative 
 ## Renomear o computador {#computer-name | O nome do computador}
 Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth: **sterenn** no início.
 
-1. Abra a **Central de controle**: o nome do computador fica no topo de **Seu computador**.
+1. Abra a **Central de controle** e depois **Seu computador**: o nome do computador fica no topo.
 2. Clique em **Renomear…**, digite o nome que quiser e clique em **Salvar**.
 
 !shot computer-name | Seu computador, com a janela que renomeia o computador por cima: um nome novo digitado e, embaixo, o que será salvo. | Renomeando o computador, no topo de Seu computador.
@@ -66,7 +66,7 @@ Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Noteboo
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
 Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
 
-1. Abra a **Central de controle**, depois **Driver NVIDIA** em **Dispositivos**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
+1. Abra a **Central de controle**, depois **Driver NVIDIA** em **Seu computador**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
 2. Reinicie quando ela estiver pronta.
 3. Se o computador usa Secure Boot, a página pede depois para permitir o driver uma vez: clique em **Permitir** e reinicie. Na tela azul, escolha **Enroll MOK**, depois **Continue** e **Yes**, digite `sterennos` e escolha **Reboot**.
 

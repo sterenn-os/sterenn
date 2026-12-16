@@ -367,7 +367,7 @@ msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
 msgstr "Twoje kolory, motyw, czcionki i tapeta wracają do tych ze Sterenn OS."
 
 msgid "Firmware settings (BIOS/UEFI)"
-msgstr "Ustawienia oprogramowania sprzętowego (BIOS/UEFI)"
+msgstr "Ustawienia BIOS/UEFI"
 
 msgid "FlatPark"
 msgstr "FlatPark"
@@ -1011,8 +1011,8 @@ msgstr "Dyski otwierane przy uruchamianiu"
 msgid "First steps again"
 msgstr "Pierwsze kroki od nowa"
 
-msgid "For experienced users"
-msgstr "Dla doświadczonych"
+msgid "Advanced"
+msgstr "Zaawansowane"
 
 msgid "Get help"
 msgstr "Uzyskaj pomoc"
@@ -1116,6 +1116,12 @@ msgstr "Gdy coś nie działa"
 msgid "Your computer"
 msgstr "Twój komputer"
 
+msgid "The essentials"
+msgstr "Najważniejsze"
+
+msgid "The machine itself: its name, what it is made of, and how to move to another one."
+msgstr "Sam komputer: jego nazwa, co jest w środku i jak przejść na inny komputer."
+
 msgid "Devices"
 msgstr "Urządzenia"
 
@@ -1131,8 +1137,8 @@ msgstr[0] "{} rzecz wymaga twojej uwagi."
 msgstr[1] "{} rzeczy wymagają twojej uwagi."
 msgstr[2] "{} rzeczy wymaga twojej uwagi."
 
-msgid "Printers, scanners and the other devices of this computer."
-msgstr "Drukarki, skanery i inne urządzenia tego komputera."
+msgid "What you plug in or connect to this computer."
+msgstr "To, co podłączasz do tego komputera albo łączysz z nim."
 
 msgid "Resolution, scale, several screens"
 msgstr "Rozdzielczość, skala, kilka ekranów"

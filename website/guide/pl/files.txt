@@ -20,7 +20,7 @@ Kopia plików całej rodziny na dysku USB, robiona samoczynnie od nowa przy każ
 
 !shot backup | Chroń swoje pliki po skonfigurowaniu: pliki rodziny są chronione, potem wiersze do odzyskiwania plików, sprawdzania, co jest kopiowane, gdzie trafiają kopie, i hasło kopii zapasowej. | Chroń swoje pliki, w Centrum sterowania.
 
-Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Twój komputer**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
+Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Najważniejsze**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
 
 > note: **Dobrze wiedzieć.** Zapisz hasło w bezpiecznym miejscu. Ten komputer je pamięta, ale inny komputer potrzebuje go do odczytania kopii: **Hasło kopii zapasowej** pokazuje je ponownie.
 
@@ -52,7 +52,7 @@ Gdy dysk jest prawie pełny, ostrzega cię powiadomienie: poniżej 10% wolnego m
 ## Inne dyski {#other-disks | Inne dyski}
 Drugi dysk w komputerze albo dysk D: Windowsa może otwierać się przy każdym uruchomieniu, zawsze w tym samym miejscu, żeby Pliki, Steam i twoje aplikacje go znajdowały.
 
-1. Otwórz **Centrum sterowania**, potem **Inne dyski** w sekcji **Urządzenia**.
+1. Otwórz **Centrum sterowania**, potem **Inne dyski** w sekcji **Twój komputer**.
 2. Zaznacz dyski do otwierania przy starcie, potem kliknij **Zastosuj**.
 
 !shot other-disks | Inne dyski: dysk twardy w formacie Linuksa, dobry na bibliotekę Steam, niezaznaczony, i przycisk Zastosuj. | Inne dyski, w Centrum sterowania.
@@ -62,7 +62,7 @@ Dysk w formacie Windowsa (NTFS) otwiera się tylko wtedy, gdy Windows został ca
 ## Zmiana komputera {#change-computers | Zmiana komputera}
 Przenieś ustawienia, aplikacje i pliki na inny komputer ze Sterenn OS.
 
-1. Na starym komputerze otwórz **Centrum sterowania**, potem **Zmiana komputera**, i kliknij **Zapisz** obok pozycji **Zapisz moje ustawienia**. Plik zapisze się w folderze **Dokumenty**: skopiuj go na dysk USB.
+1. Na starym komputerze otwórz **Centrum sterowania**, potem **Zmiana komputera** w sekcji **Twój komputer**, i kliknij **Zapisz** obok pozycji **Zapisz moje ustawienia**. Plik zapisze się w folderze **Dokumenty**: skopiuj go na dysk USB.
 2. Skopiuj też na dysk USB dokumenty i zdjęcia albo wyślij je przez Wi-Fi aplikacją **LocalSend**, otwartą na obu komputerach.
 3. Na nowym komputerze otwórz tę samą stronę, kliknij **Przywróć…**, wybierz zapisany plik, zaznacz, co chcesz odzyskać, potem kliknij **Odzyskaj**.
 

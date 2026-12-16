@@ -130,7 +130,7 @@ ujust toggle-updates
 :::
 
 ## Der NVIDIA-Treiber lädt nicht {#nvidia | NVIDIA}
-Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie das **Kontrollzentrum** und dann **NVIDIA-Treiber** unter **Geräte**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
+Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie das **Kontrollzentrum** und dann **NVIDIA-Treiber** unter **Ihr Computer**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
 
 Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
 
