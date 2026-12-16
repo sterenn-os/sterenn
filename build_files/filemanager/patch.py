@@ -9,8 +9,8 @@
   the user's language in the path bar, as a place of its own.
 - The desktop icons no longer panic when the scale changes without a GPU.
 - .7z and .rar archives are extracted too (`sterenn-tools --extract`).
-Each replacement must match exactly once, so the build fails loudly when a
-new upstream version changes this code.
+- A folder's item count (the list view's Size column) is translated.
+Each replacement must match exactly once: a new upstream version fails the build.
 Usage: patch.py <source dir>
 """
 
@@ -33,6 +33,14 @@ def replace(rels, old, new):
     if count != 1:
         sys.exit(f"{found[0]}: expected 1 match, found {count}:\n{old}")
     path.write_text(text.replace(old, new))
+
+
+def append(rel, text):
+    """Adds text at the end of the file rel, which must exist."""
+    path = src / rel
+    if not path.exists():
+        sys.exit(f"{rel}: not found")
+    path.write_text(path.read_text().rstrip("\n") + "\n\n" + text)
 
 
 # The table is in src/tab.rs up to COSMIC 1.11, in src/item/mod.rs since 1.12
@@ -256,6 +264,79 @@ fn sterenn_extract(
 
 // From https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html#method.extract""",
 )
+
+
+# A folder's item count, in the list view's Size column: upstream leaves it
+# in English ("0 items"). The message is added to the languages of Sterenn
+# OS; the others show it in English.
+ITEMS = {
+    "en": "{ $items ->\n    [one] item\n   *[other] items\n}",
+    "fr": "{ $items ->\n    [one] élément\n   *[other] éléments\n}",
+    "de": "{ $items ->\n    [one] Element\n   *[other] Elemente\n}",
+    "es": "{ $items ->\n    [one] elemento\n   *[other] elementos\n}",
+    "it": "{ $items ->\n    [one] elemento\n   *[other] elementi\n}",
+    "nl": "{ $items ->\n    [one] item\n   *[other] items\n}",
+    "pl": "{ $items ->\n    [one] element\n    [few] elementy\n   *[other] elementów\n}",
+    "pt-BR": "{ $items ->\n    [one] item\n   *[other] itens\n}",
+}
+for language, words in ITEMS.items():
+    append(f"i18n/{language}/cosmic_files.ftl", f"sterenn-items = {{ $items }} {words}\n")
+for old, new in [
+    (
+        """                                //TODO: translate
+                                if let Some(children) = children_opt {
+                                    if *children == 1 {
+                                        format!("{children} item")
+                                    } else {
+                                        format!("{children} items")
+                                    }
+                                } else {
+""",
+        """                                if let Some(children) = children_opt {
+                                    fl!("sterenn-items", items = (*children))
+                                } else {
+""",
+    ),
+    (
+        """                            TrashItemSize::Entries(entries) => {
+                                //TODO: translate
+                                if *entries == 1 {
+                                    format!("{entries} item")
+                                } else {
+                                    format!("{entries} items")
+                                }
+                            }
+""",
+        """                            TrashItemSize::Entries(entries) => {
+                                fl!("sterenn-items", items = (*entries))
+                            }
+""",
+    ),
+    (
+        """                        ItemMetadata::SimpleDir { entries } => {
+                            //TODO: translate
+                            if *entries == 1 {
+                                format!("{entries} item")
+                            } else {
+                                format!("{entries} items")
+                            }
+                        }
+""",
+        """                        ItemMetadata::SimpleDir { entries } => {
+                            fl!("sterenn-items", items = (*entries))
+                        }
+""",
+    ),
+    (
+        """                                    //TODO: translate
+                                    Some(1) => "1 item".to_string(),
+                                    Some(child_count) => format!("{child_count} items"),
+""",
+        """                                    Some(child_count) => fl!("sterenn-items", items = (*child_count)),
+""",
+    ),
+]:
+    replace(["src/tab.rs"], old, new)
 
 
 # A frame drawn without a graphics card (tiny-skia, as in a VM without 3D)

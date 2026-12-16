@@ -1,0 +1,7 @@
+// Folders open as a grid of icons, easier to take in than a list for
+// children and newcomers. Only the view is set: the other options keep
+// COSMIC Files' own defaults. The open and save dialogs (key "dialog")
+// stay a list, with the details beside it.
+(
+    view: Grid,
+)

@@ -246,6 +246,8 @@ grep -qx L /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/size
 # Workspaces overview as a strip at the top: the "Horizontal" orientation
 # (COSMIC's default is Vertical, a column on the left)
 grep -q 'workspace_layout: Horizontal' /usr/share/cosmic/com.system76.CosmicComp/v1/workspaces
+# Files opens folders as a grid of icons (COSMIC's default is a list)
+grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
 # Firefox defaults (policies), linked into the flatpak's systemconfig
 # extension at boot; Bluefin's prefs and copy hook are gone
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
