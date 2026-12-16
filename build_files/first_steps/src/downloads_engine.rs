@@ -17,6 +17,11 @@ mod downloads_notify;
 mod downloads_sandbox;
 mod downloads_state;
 mod downloads_tool;
+mod downloads_torrent;
+mod downloads_torrent_files;
+mod downloads_torrent_gate;
+mod downloads_torrent_keep;
+mod downloads_torrent_rpc;
 mod downloads_video;
 mod downloads_video_info;
 mod downloads_worker;
@@ -63,6 +68,12 @@ fn main() {
         Some("--browsers") => std::process::exit(downloads_gate::prepare()),
         // The system service that fetches the video tool (downloads_tool.rs)
         Some("--video-tool") => std::process::exit(downloads_tool::serve()),
+        // The root gate of the torrent services, and their units' check of
+        // the parental rule (downloads_torrent_gate.rs)
+        Some("--torrent-gate") => std::process::exit(downloads_torrent_gate::gate()),
+        Some("--torrent-allowed") => std::process::exit(downloads_torrent_gate::allowed(
+            std::env::args().nth(2).as_deref(),
+        )),
         _ => {}
     }
     i18n::init(&i18n::DOWNLOADS);
@@ -75,6 +86,7 @@ fn main() {
     };
     ALLOWED.store(allowed(), Ordering::Relaxed);
     VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
+    downloads_torrent::read_permission();
     let engine = Engine::load(&list::downloads_folder(), &list::state_folder());
     downloads_video::tidy(&engine.items.iter().map(|item| item.id).collect::<Vec<_>>());
     let shared = Arc::new(Shared::new(engine));
@@ -82,6 +94,8 @@ fn main() {
     std::thread::spawn(move || downloads_notify::tell(received));
     let ticking = shared.clone();
     std::thread::spawn(move || tick(&ticking, &events));
+    let keeping = shared.clone();
+    std::thread::spawn(move || downloads_torrent_keep::keep(&keeping));
     for stream in listener.incoming() {
         let Ok(stream) = stream else {
             continue;
@@ -185,6 +199,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             rules = now;
             ALLOWED.store(allowed(), Ordering::Relaxed);
             VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
+            downloads_torrent::read_permission();
         }
         let allowed = ALLOWED.load(Ordering::Relaxed);
         let plan = {
@@ -232,6 +247,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
                 let _ = engine.save();
                 drop(engine);
                 drop(awake);
+                downloads_torrent_rpc::stop();
                 if let Some(path) = OWN_SOCKET.get() {
                     let _ = std::fs::remove_file(path);
                 }
@@ -332,6 +348,29 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             };
             return fetch_tool(shared, why);
         }
+        "torrent" if allowed => return torrent_looks(shared, request),
+        "add_torrent" if allowed => {
+            let hash = request.get("hash").and_then(Value::as_str).unwrap_or("");
+            let chosen = request.get("files").and_then(Value::as_array).map(|files| {
+                files
+                    .iter()
+                    .filter_map(Value::as_u64)
+                    .filter_map(|at| u32::try_from(at).ok())
+                    .collect()
+            });
+            let ids = downloads_torrent::add(shared, hash, chosen);
+            shared.changed.notify_all();
+            return json!({ "ok": !ids.is_empty(), "ids": ids });
+        }
+        "torrent_files" => return downloads_torrent_keep::files(shared, id),
+        "torrent_choose" if allowed => {
+            let at = request
+                .get("file")
+                .and_then(Value::as_u64)
+                .unwrap_or(u64::MAX);
+            let chosen = request.get("chosen").and_then(Value::as_bool) == Some(true);
+            u32::try_from(at).is_ok_and(|at| downloads_torrent_keep::choose(shared, id, at, chosen))
+        }
         "add" if allowed => {
             let mut engine = shared.lock();
             let ids: Vec<u64> = links(request)
@@ -366,7 +405,25 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             if flag("videos") == Some(true) {
                 engine.settings.videos = true;
             }
+            // The same for torrents; sending is never for a child's account
+            if flag("torrents") == Some(true) {
+                engine.settings.torrents = true;
+            }
+            if let Some(send) = flag("send") {
+                engine.settings.send =
+                    send && downloads_torrent::permission() == downloads_video::Permission::Adult;
+            }
+            let limits = downloads_torrent::current_limits(&engine);
             engine.changed();
+            drop(engine);
+            // At once rather than at the keeper's next look
+            if flag("send").is_some() || flag("room").is_some() {
+                std::thread::spawn(move || {
+                    if downloads_torrent_rpc::up() {
+                        downloads_torrent_keep::hold(limits);
+                    }
+                });
+            }
             true
         }
         "clear" => {
@@ -402,6 +459,48 @@ fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
             .collect()
     });
     json!({ "ok": true, "videos": videos })
+}
+
+/// Torrents, for Add links: magnet links, .torrent addresses or a .torrent
+/// file of this computer, side by side; only once the person said yes to
+/// torrents, and never where a parent did not allow them
+fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
+    if downloads_torrent::permission() == downloads_video::Permission::Off {
+        return json!({ "ok": false, "off": true });
+    }
+    if !shared.lock().settings.torrents {
+        return json!({ "ok": false, "ask": true });
+    }
+    let file = request
+        .get("file")
+        .and_then(Value::as_str)
+        .filter(|file| file.starts_with('/') && file.len() <= 4096)
+        .map(std::path::PathBuf::from);
+    let mut looks: Vec<(String, Option<std::path::PathBuf>)> = links(request)
+        .into_iter()
+        .map(|link| (link, None))
+        .collect();
+    if let Some(file) = file {
+        looks.push((String::new(), Some(file)));
+    }
+    let torrents: Vec<Value> = std::thread::scope(|scope| {
+        let looking: Vec<_> = looks
+            .iter()
+            .map(|(link, file)| {
+                scope.spawn(|| downloads_torrent::look(shared, link, file.as_deref()))
+            })
+            .collect();
+        looking
+            .into_iter()
+            .zip(&looks)
+            .map(|(looking, (link, _))| {
+                looking
+                    .join()
+                    .unwrap_or_else(|_| json!({ "link": link, "problem": "other" }))
+            })
+            .collect()
+    });
+    json!({ "ok": true, "torrents": torrents })
 }
 
 /// The window asks for the tool (the first time, or "Check now"), and
@@ -451,6 +550,12 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
             "off"
         } else {
             "on"
+        });
+        // A child's account never sends: Settings does not offer it
+        snapshot["torrents"] = json!(match downloads_torrent::permission() {
+            downloads_video::Permission::Adult => "on",
+            downloads_video::Permission::Child => "child",
+            downloads_video::Permission::Off => "off",
         });
         if writeln!(stream, "{snapshot}").is_err() {
             break;

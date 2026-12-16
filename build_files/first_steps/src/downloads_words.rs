@@ -229,6 +229,8 @@ pub fn problem_words(problem: Problem, video: bool) -> &'static str {
             "This site changed its pages and the video tool cannot read it yet. Try again in a few days.",
         ),
         Problem::NoVideo => tr("No video found on this page."),
+        Problem::NoSource => tr("No source for 24 hours. Try again later."),
+        Problem::Torrent => tr("This torrent cannot be read."),
         Problem::None | Problem::Other => tr("The download stopped. Try again."),
     }
 }

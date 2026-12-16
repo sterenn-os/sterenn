@@ -116,12 +116,13 @@ impl Limiter {
 
 /// Runs a download until it arrives, stops or fails, then tells the engine
 pub fn run(shared: Arc<Shared>, id: u64, job: Arc<Job>) {
-    let video = shared
-        .lock()
-        .item(id)
-        .is_some_and(|item| item.video.is_some());
+    let (video, torrent) = shared.lock().item(id).map_or((false, false), |item| {
+        (item.video.is_some(), item.torrent.is_some())
+    });
     let result = if video {
         crate::downloads_video::fetch(&shared, id, &job)
+    } else if torrent {
+        crate::downloads_torrent::fetch(&shared, id, &job)
     } else {
         fetch(&shared, id, &job)
     };
