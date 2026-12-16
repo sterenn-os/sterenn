@@ -49,7 +49,9 @@ programs say in their first comment when they can go.
 What the Firefox policies set: uBlock Origin installed (it can be turned
 off), no telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
-Firefox), the Home button after Reload, the Sterenn theme, and extensions
+Firefox), no Terms of Use screen at the first start (the policy accepts
+them; data sharing stays off), the Home button after Reload, the Sterenn
+theme, and extensions
 starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
