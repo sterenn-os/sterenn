@@ -230,15 +230,15 @@ if (searchButton) {
   // Pagefind marks the words found with <mark> and escapes the rest.
   // With no match, Pagefind tries shorter and shorter prefixes, down to one
   // letter: a typo then finds the "X" of a list, "polaczenie" finds "polu".
-  // A page counts when a word it marks starts like a word asked, accents
-  // aside ("dźwięk" for "dzwiek").
+  // A page counts when a word it marks, in its excerpt or in one of its
+  // parts, starts like a word asked, accents aside ("dźwięk" for "dzwiek").
   const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  const close = (query, excerpt, whole = false) => {
+  const close = (query, data, whole = false) => {
     const asked = words(query).filter((word) => !little.has(word));
     const starts = (asked.length ? asked : words(query))
       .map((word) => fold(word).slice(0, whole ? undefined : Math.max(3, Math.ceil(word.length * 0.6))));
-    return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
-      .some(([, word]) => starts.some((start) => fold(word).startsWith(start)));
+    return [data, ...(data.sub_results ?? [])].some((part) => [...(part.excerpt ?? "").matchAll(/<mark>(.*?)<\/mark>/g)]
+      .some(([, word]) => starts.some((start) => fold(word).startsWith(start))));
   };
   // How well a part's title answers the question: each word of it the
   // title holds, a whole word ("No sound" for "no sound", "websites" for
@@ -283,7 +283,7 @@ if (searchButton) {
       for (const result of results.slice(0, 8)) {
         if (seen.has(result.id)) continue;
         const data = await result.data();
-        if (!close(asked, data.excerpt, whole)) continue;
+        if (!close(asked, data, whole)) continue;
         seen.add(result.id);
         all.push(data);
       }
@@ -292,8 +292,11 @@ if (searchButton) {
     const kept = words(query).filter((word) => !little.has(word));
     if (kept.length && kept.join(" ") !== words(query).join(" ")) await add((await pagefind.search(kept.join(" "))).results, kept.join(" "));
     // A word the guide never uses ("höre" in "Ich höre keinen Ton") leaves
-    // no page with every word: each word is then looked for alone
-    if (!all.length && kept.length > 1) {
+    // no part whose title holds every word: each word is then looked for
+    // alone
+    const answered = all.some((data) => (data.sub_results?.length ? data.sub_results : [data])
+      .some((sub) => kept.every((word) => titleMatch(sub.title ?? data.meta.title, [word], []) >= 1)));
+    if (!answered && kept.length > 1) {
       for (const word of kept) await add((await pagefind.search(word)).results, word);
     }
     // Still nothing: the first half of each long word, for a form the guide
