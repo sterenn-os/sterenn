@@ -287,8 +287,9 @@ elif (( errors == 0 )); then
         video_checks || errors=1
         torrent_checks || errors=1
         browser_checks || errors=1
-        downloads_shot
         switch_user_checks || errors=1
+        # (the session is unlocked again from here)
+        downloads_shot
         parental_checks || errors=1
     fi
     # Display "Large" and back, then the screen follows the virtual
