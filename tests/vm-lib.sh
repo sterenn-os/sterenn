@@ -1980,8 +1980,8 @@ backup_checks() {
     if [[ -z "${id}" ]]; then
         problem "no copy of the test user listed"
     else
-        shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id}" 2>&1)" \
-            || problem "the copy did not open: ${shown}"
+        shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id} 2>/run/backup-open.log")" \
+            || problem "the copy did not open: $(vm "cat /run/backup-open.log" 2>/dev/null)"
         vm "grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
             || problem "the deleted file is not in the opened copy (${shown})"
         vm "PKEXEC_UID=${uid} ${backup} close" || true

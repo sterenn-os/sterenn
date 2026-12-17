@@ -31,6 +31,12 @@ fn unit(uid: u32) -> String {
     format!("sterenn-backup-open-{uid}.service")
 }
 
+/// A unit name as systemd-run reads it in a --property list, where a
+/// backslash escapes the next character (dev-disk-by\x2duuid-...)
+fn unit_word(name: &str) -> String {
+    name.replace('\\', "\\\\")
+}
+
 /// A copy as restic lists it
 struct Snapshot {
     time: u64,
@@ -221,13 +227,9 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
         release();
         return NOT_YOURS;
     };
-    let _ = Command::new("systemctl")
-        .args(["stop", &unit(uid)])
-        .status();
+    stop(uid);
     let Some(shown) = mount_copy(&at, &config, uid, &snapshot) else {
-        let _ = Command::new("systemctl")
-            .args(["stop", &unit(uid)])
-            .status();
+        stop(uid);
         return 1;
     };
     let about = Path::new(OPEN).join(uid.to_string()).join("about");
@@ -251,7 +253,7 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
         .arg(backup_files::disk_path(&config.disk))
         .output()
         .ok()?;
-    let device = String::from_utf8_lossy(&device.stdout).trim().to_owned();
+    let device = unit_word(String::from_utf8_lossy(&device.stdout).trim());
     let mut restic = restic(at, config);
     restic.args([
         "mount",
@@ -264,7 +266,8 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
     ]);
     restic.args(["--path-template", "ids/%i"]).arg(&point);
     let mut run = Command::new("systemd-run");
-    run.arg(format!("--unit={}", unit(uid)))
+    run.arg("--quiet")
+        .arg(format!("--unit={}", unit(uid)))
         .arg("--description=A copy of the family backup, open in Files")
         .arg(format!("--property=BindsTo=user@{uid}.service {device}"))
         .arg(format!("--property=After=user@{uid}.service {device}"))
@@ -315,10 +318,16 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
 
 /// The caller's open copy closed
 pub(crate) fn close(uid: u32) -> u8 {
+    stop(uid);
+    0
+}
+
+/// The service of a person's copy stopped (often none is running)
+fn stop(uid: u32) {
     let _ = Command::new("systemctl")
         .args(["stop", &unit(uid)])
+        .stderr(Stdio::null())
         .status();
-    0
 }
 
 /// After a copy was closed (its service's ExecStopPost): its folder
@@ -334,6 +343,14 @@ pub(crate) fn closed(uid: u32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn device_names_keep_their_backslashes() {
+        assert_eq!(
+            unit_word(r"dev-disk-by\x2duuid-1B2C\x2d3D4E.device"),
+            r"dev-disk-by\\x2duuid-1B2C\\x2d3D4E.device"
+        );
+    }
 
     #[test]
     fn restic_times_are_read() {
