@@ -53,11 +53,18 @@ fn exec_events() {
     assert_eq!(execs(&bare), [3]);
 }
 
-/// Only root may listen to the kernel's events: anyone else is told so
+/// Only root may listen to the kernel's events: anyone else is told so.
+/// Root in a container is refused too: the events stay in the system's
+/// own network namespace
 #[test]
 fn listens_with_the_right_to() {
-    if let Err(error) = listen() {
-        assert_eq!(error.raw_os_error(), Some(1));
+    use std::io::ErrorKind;
+    use std::os::unix::fs::MetadataExt;
+    let root = std::fs::metadata("/proc/self").unwrap().uid() == 0;
+    match listen() {
+        Ok(_) => assert!(root),
+        Err(error) if root => assert_eq!(error.kind(), ErrorKind::ConnectionRefused),
+        Err(error) => assert_eq!(error.kind(), ErrorKind::PermissionDenied),
     }
 }
 
