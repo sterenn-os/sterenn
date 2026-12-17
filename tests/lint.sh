@@ -148,9 +148,10 @@ done
 # and so is every command-line mode: an option the parsers compare the
 # arguments with, a subcommand of the service or of the Family folder
 src=build_files/first_steps/src
-modes="$(grep -ohE '(arg == |Some\()"--[a-z-]+"|^ +"--[a-z-]+" =>' "${src}"/*.rs | grep -oE -- '--[a-z-]+')
+modes="$(grep -ohE --exclude='*_tests.rs' '(arg == |Some\()"--[a-z-]+"|^ +"--[a-z-]+" =>' "${src}"/*.rs \
+    | grep -oE -- '--[a-z-]+')
 $(for file in "${src}/parental_daemon.rs" "${src}/family_folder.rs"; do
-    sed -n '/^fn main()/,/^}/p' "${file}" | grep -oE 'Some\("[a-z-]+"\) =>' | cut -d'"' -f2
+    sed -En '/^fn (main|command)\(/,/^}/p' "${file}" | grep -oE 'Some\("[a-z-]+"\)' | cut -d'"' -f2
 done)"
 for mode in ${modes}; do
     grep -qE -- "[\` ]${mode}([\` ]|$)" docs/architecture.md \
@@ -159,12 +160,9 @@ done
 
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the
-# 70 % target. Not these: the list of core's modules (core), texts only
-# (parental_texts), the tests' own measure (text_width), a root program
-# that only hands its arguments to a tested module (torrent_gate), and
-# those that still wait for theirs.
-untested=" core parental_texts text_width torrent_gate backup_disk downloads_engine \
-    downloads_notify parental_asks process session_watch toggle "
+# 75 % target. Not these: the list of core's modules (core), texts only
+# (parental_texts) and the tests' own measure (text_width).
+untested=" core parental_texts text_width "
 for file in "${src}"/*.rs; do
     name="$(basename "${file}" .rs)"
     [[ "${name}" == *_tests || "${untested}" == *" ${name} "* ]] && continue

@@ -343,13 +343,24 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 ## Test coverage
 
-The windowless code of the apps aims at 70 % of its lines covered by unit
-tests. `just coverage` prints that share and the modules under it
-(`tests/coverage.py`), and `just mutants` changes the code of the shared
-library and of the downloads' engine one spot at a time to find the changes
-no test of any package notices (`mutants.out/missed.txt`). Run them before
-and after a change to the parental service or the helpers. A new module
-without a window comes with its unit tests: the lint says so otherwise.
+Unit tests run at least 75 % of the lines of the apps' windowless code,
+and 90 % of the code the root programs are built from
+(`build_files/first_steps/core`: the parental service, the family folder,
+the family backup and the torrent gate, with the shared library). In that
+code, at least 90 % of the mutants, small changes to the code one at a time,
+make a test fail. `just coverage` and `just mutants` measure both
+(`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
+[test measures](../.github/workflows/test-measures.yml) run, which opens an
+issue under a floor. Before changing a root program, `cargo mutants
+--in-diff` on the change shows what its tests miss. A mutant no test can
+notice (only what is logged changes, an endless loop) goes in
+`build_files/first_steps/.cargo/mutants.toml` with its reason.
+
+The root programs reach the system through `src/host.rs`: in their tests a
+folder of the test's own stands in for it, with shell scripts for the
+programs they start, so that the code that only touches the system is
+tested too. A new module without a window comes with its unit tests: the
+lint says so otherwise.
 
 ## A vulnerability report
 
