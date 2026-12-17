@@ -642,7 +642,7 @@ msgstr ""
 msgid "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({})."
 msgstr ""
 
-msgid "Only save videos you have the right to keep."
+msgid "Some sites forbid saving their videos. Only save videos you have the right to keep."
 msgstr ""
 
 msgid "Not now"

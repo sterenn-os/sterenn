@@ -1031,8 +1031,8 @@ msgstr "Updates in de handleiding →"
 msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
 msgstr "Grote bestanden komen in meerdere delen tegelijk in je map Downloads. Een download die het netwerk onderbreekt, gaat verder waar hij stopte, zelfs de volgende dag."
 
-msgid "Your web browser hands its large downloads over, and the video of a web page can be kept too."
-msgstr "Je webbrowser geeft zijn grote downloads door, en ook de video van een webpagina kun je bewaren."
+msgid "Your web browser hands its large downloads over to it."
+msgstr "Je webbrowser geeft zijn grote downloads door."
 
 msgid "Downloads in the guide →"
 msgstr "Downloads in de handleiding →"

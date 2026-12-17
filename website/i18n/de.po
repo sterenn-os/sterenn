@@ -1031,8 +1031,8 @@ msgstr "Updates in der Anleitung →"
 msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
 msgstr "Große Dateien kommen in mehreren Teilen gleichzeitig in Ihren Ordner „Downloads“. Ein Download, den das Netz unterbricht, geht dort weiter, wo er aufgehört hat, auch am nächsten Tag."
 
-msgid "Your web browser hands its large downloads over, and the video of a web page can be kept too."
-msgstr "Ihr Webbrowser übergibt seine großen Downloads, und auch das Video einer Webseite lässt sich behalten."
+msgid "Your web browser hands its large downloads over to it."
+msgstr "Ihr Webbrowser übergibt seine großen Downloads."
 
 msgid "Downloads in the guide →"
 msgstr "Downloads in der Anleitung →"
