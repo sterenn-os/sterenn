@@ -212,6 +212,10 @@ pub mod step {
     pub const UPDATE: &str = "update";
 }
 
+/// The number of a browser's line once the browser gave it to another of
+/// its downloads (its numbers start again when it restarts; none is 0)
+pub const NO_KEY: u64 = 0;
+
 /// A line of the list
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
@@ -247,7 +251,8 @@ pub struct Item {
     pub connections: usize,
     /// The browser it came from (its Flatpak id), "" for a link added here
     pub browser: String,
-    /// The browser's own number for it, while the browser runs
+    /// The browser's own number for it, while the browser runs (NO_KEY
+    /// once that number went to another of its downloads)
     pub key: u64,
     /// The browser receives it itself: the line only shows how it goes
     pub mirror: bool,

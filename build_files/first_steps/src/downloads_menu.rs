@@ -7,7 +7,7 @@ use cosmic::app::Task;
 use cosmic::iced::{Length, Point};
 use cosmic::widget::{self, text};
 use cosmic::{Element, theme};
-use sterenn_apps::downloads_list::{Item, State};
+use sterenn_apps::downloads_list::{Item, NO_KEY, State};
 use sterenn_apps::i18n::tr;
 use sterenn_apps::menu_keys::{self, MenuKey};
 
@@ -114,13 +114,14 @@ pub(crate) fn key(app: &mut App, key: MenuKey) -> Task<Message> {
 }
 
 /// A browser's own download can be paused, resumed or stopped: the
-/// browser is there to do it
+/// browser is there to do it, and still knows it
 pub(crate) fn reaches(app: &App, item: &Item) -> bool {
     !item.mirror
-        || app
-            .snapshot
-            .as_ref()
-            .is_some_and(|snapshot| snapshot.reaches(&item.browser))
+        || (item.key != NO_KEY
+            && app
+                .snapshot
+                .as_ref()
+                .is_some_and(|snapshot| snapshot.reaches(&item.browser)))
 }
 
 /// The entries of a line's menu (None: a separator)
