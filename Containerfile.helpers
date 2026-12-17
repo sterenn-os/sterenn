@@ -20,8 +20,9 @@ ARG BASE_TAG
 # compiled again). Without it, /cargo is an ordinary directory of the stage.
 
 # Default COSMIC themes with frosted glass (see build_files/theme/src/main.rs;
-# its unit tests check the colors, the glass and the text contrast)
-FROM docker.io/library/rust:1 AS theme-build
+# its unit tests check the colors, the glass and the text contrast). The
+# compiler's image is pinned by digest (Renovate moves it once a week).
+FROM docker.io/library/rust:1@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2 AS theme-build
 COPY build_files/theme /theme
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # (the sources made newer than the cache: see the tours' stage)
@@ -69,6 +70,8 @@ COPY website/guide/de/start.txt /website/guide/de/start.txt
 COPY website/guide/es/start.txt /website/guide/es/start.txt
 COPY website/guide/it/start.txt /website/guide/it/start.txt
 COPY website/guide/pt-br/start.txt /website/guide/pt-br/start.txt
+COPY website/guide/nl/start.txt /website/guide/nl/start.txt
+COPY website/guide/pl/start.txt /website/guide/pl/start.txt
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. THIRD-PARTY.txt: the crates built in, with their

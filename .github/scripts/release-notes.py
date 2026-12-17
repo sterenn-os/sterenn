@@ -72,6 +72,9 @@ KIND = re.compile(r"^(Added|New|Changed|Deprecated|Removed|Small fixes|Bug fixes
                   r"Security|Known issues?)\s*:\s*", re.I)
 # A title such as "Fix the dock" is a fix, and stays whole
 FIX = re.compile(r"^Fix(es|ed)?\b", re.I)
+# Otherwise the verb that starts a title's summary ("Files: add ...", the
+# form CONTRIBUTING.md asks for) gives its kind; the line stays whole
+VERB_KINDS = {"add": "added", "fix": "fixed", "remove": "removed", "deprecate": "deprecated"}
 # Areas about the look alone (pictures, wallpapers, icons, themes, layout):
 # a version's notes say what people can do, not how it looks
 APPEARANCE = re.compile(
@@ -217,6 +220,8 @@ def entry(text, ref):
         kind = "fixed"
     area, colon, rest = text.partition(": ")
     if colon and rest and len(area) <= 40 and ". " not in area:
+        if not prefix and kind == "changed":
+            kind = VERB_KINDS.get(rest.split(maxsplit=1)[0].lower(), kind)
         return kind, area, rest, ref
     return kind, "", text, ref
 
@@ -310,6 +315,8 @@ def check():
     listed where it does not belong (tests/lint.sh)."""
     writer = "write"
     commits = [  # newest first, as release-notes.yml writes them
+        ("9" * 39 + "8", "dev", "Updates: fix the progress row (#16)", "build_files/x.rs"),
+        ("9" * 40, "dev", "Files: add .rar archives (#15)", "build_files/x.sh"),
         ("a" * 40, "dev", "Login screen: bigger pictures (#9)", "build_files/greeter/x.rs"),
         ("b" * 40, "dev", "Website: a new page (#8)", "website/a.html docs/b.md"),
         ("c" * 40, "dev", "CI: retry downloads (#7)", ".github/workflows/build.yml build_files/x.sh"),
@@ -340,10 +347,11 @@ def check():
     got = {kind: [(a, t, r) for k, a, t, r in changes if k == kind] for kind in ("added", "changed", "fixed")}
     got["components"] = [t for *_, t, _ in components]
     want = {
-        "added": [("Printing", "a new driver", "#2")],
+        "added": [("Printing", "a new driver", "#2"), ("Files", "add .rar archives", "#15")],
         "changed": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
                     ("Login screen", "bigger pictures", "#9")],
-        "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6")],
+        "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
+                  ("Updates", "fix the progress row", "#16")],
         "components": ["uupd v1.5.10"],
     }
     lines = grouped([c for c in changes if c[0] == "changed"])

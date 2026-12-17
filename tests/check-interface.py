@@ -1,16 +1,10 @@
 #!/usr/bin/python3
 """What a program can check of the rules every window of Sterenn OS follows
-(docs/interface.md): a button showing only a symbol has a name for screen
-readers; the way back to the page before is the link above the title, and
-"Back" is only a wizard's button; no drop-down and no mouse-only control;
-a switch, a tick box or a radio button sits in style::switch_row; every
-app window closes its dialogs with Escape, goes back with Alt + Left and the
-mouse's back button, and lets Space press buttons (space_key.rs); colors
-come from the theme; no accent-colored words but a link to the web and a
-dialog's third action; one scale of titles; text fields are 32 px; windows
-end through sterenn_apps::quit; pictures carry no SVG filter; a state on an
-icon and the tick of "all right" have one look (style_marks.rs); a row
-starts with a symbol, not with a launcher's picture. Run by tests/lint.sh."""
+(docs/interface.md, whose "What the lint checks" lists them all): a name
+for each symbol button, the way back, no mouse-only control, switches in
+their rows, Escape, Alt + Left and Space in every window, the theme's
+colors and titles, no error in a toast, a menu that takes the keyboard, a
+Remove that asks first or offers Undo, and more. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -53,6 +47,20 @@ TICK_OK = MARKS | {"style.rs", "updates_rollback.rs"}
 # (file, function)
 SWITCH_HELPERS = {("more.rs", "toggler")}
 FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))? )?fn (\w+)", re.M)
+# Known to break the last three rules (an error in a toast, a menu the
+# keyboard does not reach, a removal at once): (file, the rule's word). A
+# line goes once its window follows the rule; the list never grows.
+NOT_YET = {
+    ("downloads.rs", "toast"),
+    ("downloads_menu.rs", "popover"),
+    ("parental_remove.rs", "popover"),
+    ("ai.rs", "remove"),
+    ("board_view.rs", "remove"),
+    ("sky_view.rs", "remove"),
+}
+ERROR_TOAST = re.compile(r'\btoast\((?:[^;]{0,160}?)\btr\("[^"]*(?:could not|couldn’t|failed|cannot|did not work)')
+REMOVE = re.compile(r'\bbutton::(?:standard|text|custom|suggested)\(\s*(?:text::\w+\()?tr\("(?:Remove|Delete)"\)')
+HANDLERS = {path.name: path.read_text() for path in SRC.glob("*.rs")}
 
 errors = []
 
@@ -149,6 +157,35 @@ for path in sorted(SRC.glob("*.rs")):
                 fail(path, source, match.start(), "Space presses buttons too: space_key::like_enter")
         if "fn nav_model(" in source and "fn nav_bar(" not in source:
             fail(path, source, window.start(), "the side menu takes Space too: Application::nav_bar")
+
+    # An error never goes in a toast: it is gone before it is read
+    # (failure.rs)
+    if (name, "toast") not in NOT_YET:
+        for match in ERROR_TOAST.finditer(source):
+            fail(path, source, match.start(), "an error opens the failure card or dialog (failure.rs), not a toast")
+    # A menu over the page: the keyboard goes into it when it opens
+    if (name, "popover") not in NOT_YET and "::focus(" not in source:
+        for match in re.finditer(r"\bwidget::popover\(", source):
+            fail(path, source, match.start(), "a menu over the page gives the focus to its first entry")
+    # Remove or Delete: a question first (a dialog), or a toast with Undo
+    if (name, "remove") not in NOT_YET:
+        for match in REMOVE.finditer(source):
+            pressed = re.search(r"\.on_press\((?:\w+::)*Message::(\w+)", source[match.end() : match.end() + 300])
+            if not pressed:
+                continue
+            # Its handler, in the program's own files (board_view.rs: board*.rs),
+            # up to the next message's
+            program = re.split(r"[_.]", name)[0]
+            arm = re.compile(rf"\bMessage::{pressed.group(1)}\b[^=;]*=>")
+            handled = []
+            for file, text in HANDLERS.items():
+                if not file.startswith(program):
+                    continue
+                for m in arm.finditer(text):
+                    body = text[m.end() : m.end() + 900]
+                    handled.append(re.split(r"\bMessage::\w+\b[^=;]*=>", body, maxsplit=1)[0])
+            if not any(re.search(r"dialog|toast|confirm", body, re.I) for body in handled):
+                fail(path, source, match.start(), "a removal asks first (a dialog) or offers Undo (a toast)")
 
 # A filter is computed again each time a window shows the picture
 for path in sorted((ROOT / "system_files").rglob("*.svg")):

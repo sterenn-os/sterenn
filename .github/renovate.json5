@@ -14,7 +14,7 @@
   "packageRules": [
     {
       // Container images are followed by tag, not pinned by digest (except
-      // common and brew, below): base images are rebuilt every day, and a digest pin would mean one more
+      // common, brew and the theme tool's Rust, below): base images are rebuilt every day, and a digest pin would mean one more
       // pull request and one more image build each day for the same result
       // as the daily build. Tag updates (rare: Fedora moves are turned off
       // below) come as one grouped pull request.
@@ -32,6 +32,15 @@
       "matchManagers": ["dockerfile"],
       "matchPackageNames": ["ghcr.io/projectbluefin/common", "ghcr.io/ublue-os/brew"],
       "groupName": "Bluefin common and brew",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      // The theme tool's compiler, pinned by digest in Containerfile.helpers:
+      // the image moves with each Rust and Debian update
+      "description": "Rust image of the theme tool, by digest, once a week",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["docker.io/library/rust", "rust"],
+      "groupName": "Rust image",
       "schedule": ["* 0-7 * * 1"]
     },
     {
@@ -125,6 +134,16 @@
       "automerge": false
     },
     {
+      // Deno, which the video tool of Downloads fetches at its pinned
+      // version: the checksum and size of the new zip go beside the version
+      // by hand
+      "description": "Deno (video tool of Downloads), once a week, never merged by Renovate",
+      "matchDepNames": ["denoland/deno"],
+      "schedule": ["* 0-7 * * 1"],
+      "automerge": false,
+      "prBodyNotes": ["Write the new zip's `DENO_SHA256` and `DENO_SIZE` in `build_files/first_steps/src/downloads_tool.rs` (`sha256sum`, `stat -c %s` of `deno-x86_64-unknown-linux-gnu.zip`) before merging."]
+    },
+    {
       // The Bibata sources are kept in the repository: a new release only
       // updates the version recorded in bibata.sh, and the pull request must
       // be completed by hand with the new sources. Its last release is from
@@ -146,7 +165,8 @@
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
   // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
-  // it, Homebrew's installer at a pinned commit in check-app-sources.yml
+  // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
+  // Deno at a pinned release in build_files/first_steps/src/downloads_tool.rs
   "customManagers": [
     {
       "customType": "regex",
@@ -245,6 +265,14 @@
       "matchStrings": ["PLAYWRIGHT_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "playwright",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/first_steps/src/downloads_tool\\.rs$/"],
+      "matchStrings": ["const DENO_VERSION: &str = \"(?<currentValue>[^\"]+)\";"],
+      "depNameTemplate": "denoland/deno",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     },
     {
       "customType": "regex",

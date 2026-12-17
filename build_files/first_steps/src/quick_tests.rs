@@ -1,3 +1,7 @@
+// quick.rs' tests: the keyboard shortcuts it shows are those of the
+// shortcuts sheet, its first rows fit, its actions are found by their words
+// in every language, and the guide's examples of what to type find something.
+
 use super::*;
 use std::collections::HashMap;
 
@@ -132,7 +136,38 @@ fn actions_are_found_in_every_language() {
                 ("captura de tela", Entry::Screenshot),
             ],
         ),
+        (
+            "nl",
+            &[
+                ("uitschakelen", Entry::Power),
+                ("gebruiker wisselen", Entry::SwitchUser),
+                ("afmelden", Entry::LogOut),
+                ("slaapstand", Entry::Sleep),
+                ("schermafbeelding", Entry::Screenshot),
+                ("vergrendelen", Entry::Lock),
+            ],
+        ),
+        (
+            "pl",
+            &[
+                ("wyłącz", Entry::Power),
+                ("wylacz", Entry::Power),
+                ("przełącz użytkownika", Entry::SwitchUser),
+                ("wyloguj", Entry::LogOut),
+                ("uśpij", Entry::Sleep),
+                ("zrzut ekranu", Entry::Screenshot),
+                ("zablokuj", Entry::Lock),
+            ],
+        ),
     ];
+    // Every language of po/LINGUAS has its words here
+    for language in crate::i18n::LANGUAGES {
+        assert!(
+            cases.iter().any(|(code, _)| *code == language.code),
+            "no words for {}",
+            language.code
+        );
+    }
     for (code, queries) in cases {
         for (query, entry) in *queries {
             let found = actions(query, code);
@@ -150,27 +185,42 @@ fn actions_are_found_in_every_language() {
 #[test]
 fn the_guides_examples_find_something() {
     let guide = concat!(env!("CARGO_MANIFEST_DIR"), "/../../website/guide");
-    for (dir, code) in [
-        ("en", "en"),
-        ("fr", "fr"),
-        ("de", "de"),
-        ("es", "es"),
-        ("it", "it"),
-        ("pt-br", "pt_BR"),
-    ] {
+    // Each language's quotes around an example (a Dutch ’ is also an
+    // apostrophe: only what an opening quote starts is an example)
+    let guides = [
+        ("en", "en", '"', '"'),
+        ("fr", "fr", '«', '»'),
+        ("de", "de", '„', '“'),
+        ("es", "es", '«', '»'),
+        ("it", "it", '«', '»'),
+        ("pt-br", "pt_BR", '“', '”'),
+        ("nl", "nl", '‘', '’'),
+        ("pl", "pl", '„', '”'),
+    ];
+    for language in crate::i18n::LANGUAGES {
+        assert!(
+            guides.iter().any(|(_, code, ..)| *code == language.code),
+            "no guide for {}",
+            language.code
+        );
+    }
+    for (dir, code, open, close) in guides {
         let page = std::fs::read_to_string(format!("{guide}/{dir}/start.txt")).unwrap();
         let part = page
             .split("{#quick-menu}")
             .nth(1)
             .and_then(|after| after.lines().find(|line| !line.trim().is_empty()))
             .unwrap();
-        let examples: Vec<&str> = part
-            .split(['"', '«', '»', '„', '“', '”'])
-            .skip(1)
-            .step_by(2)
-            .map(str::trim)
-            .filter(|example| !example.is_empty())
-            .collect();
+        let mut examples = Vec::new();
+        let mut rest = part;
+        while let Some((_, after)) = rest.split_once(open)
+            && let Some((example, after)) = after.split_once(close)
+        {
+            if !example.trim().is_empty() {
+                examples.push(example.trim());
+            }
+            rest = after;
+        }
         assert!(examples.len() >= 3, "{dir}: {examples:?}");
         let translate = translator(code);
         for example in examples {

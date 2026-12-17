@@ -1,7 +1,7 @@
-# projectbluefin/common's flutter.just, removed on 2026-12-06 (#1753), as it
-# was at b7df009. build_files/10-system-files.sh drops its `flutter` shortcut,
+# projectbluefin/common's flutter.just, which it no longer has, as it is at
+# b7df009. build_files/10-system-files.sh drops its `flutter` shortcut,
 # renames install-flutter to create-flutter-project and fixes its Wayland
-# socket for COSMIC, as it did with Bluefin's copy.
+# socket for COSMIC.
 
 # vim: set ft=make :
 

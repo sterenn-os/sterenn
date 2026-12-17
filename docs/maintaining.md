@@ -18,7 +18,7 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
-| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test) |
+| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
 A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
@@ -101,9 +101,12 @@ build or the tests is not listed; the Full Changelog link covers it.
 - **Sections**: the kinds of change of
   [Keep a Changelog](https://keepachangelog.com) (Added, Changed,
   Deprecated, Removed, Fixed, Security), then Known issues. A line is the
-  pull request's title, under Changed, or under Fixed when the title starts
-  with "Small fixes:" or "Fix"; in each section it is grouped with the
-  others of its area (the words before the first colon).
+  pull request's title: under Fixed when the title starts with
+  "Small fixes:" or "Fix", or when its summary starts with "fix"
+  ("Updates: fix the progress row"); under Added or Removed when its
+  summary starts with "add" or "remove"; under Changed otherwise. In each
+  section it is grouped with the others of its area (the words before the
+  first colon).
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
@@ -304,6 +307,7 @@ step. The usual causes:
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 4 GB more to download | Change "about 4 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once; if it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
+| "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
@@ -340,10 +344,12 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 ## Test coverage
 
 The windowless code of the apps aims at 70 % of its lines covered by unit
-tests. `just coverage` prints the lines covered per file, and `just mutants`
-changes the shared library's code one spot at a time to find the changes no
-test notices (`mutants.out/missed.txt`). Run them before and after a change
-to the parental service or the helpers.
+tests. `just coverage` prints that share and the modules under it
+(`tests/coverage.py`), and `just mutants` changes the code of the shared
+library and of the downloads' engine one spot at a time to find the changes
+no test of any package notices (`mutants.out/missed.txt`). Run them before
+and after a change to the parental service or the helpers. A new module
+without a window comes with its unit tests: the lint says so otherwise.
 
 ## A vulnerability report
 
@@ -502,6 +508,20 @@ the new images until `cosign.pub` is copied to their
   credentials in addons.mozilla.org's Developer Hub ("Manage API Keys"),
   which revokes the old ones, then both secrets. The next theme change proves
   them.
+
+## The rule on main
+
+`main` takes a commit only once "All checks" (`all-checks.yml`) passed on
+it. That check waits for every other workflow run of the commit, so it is
+the only one the rule names: the others run only when their files change,
+and a check the rule names but that does not run keeps a pull request
+waiting forever.
+
+A push made with the workflow token starts no workflow. The workflows that
+bring a commit to `main` that way start "All checks" on their own branch
+first (`.github/scripts/all-checks-run.sh`): the README versions after a
+promotion (`release-notes.yml`) and the COSMIC update
+(`check-cosmic-version.yml`). A new one does the same.
 
 ## Pull requests that wait for a person
 

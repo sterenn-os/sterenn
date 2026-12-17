@@ -170,13 +170,12 @@ for path in "${GNOME_ONLY[@]}"; do
     rm -rf "${STAGE:?}/${path}"
 done
 
-# projectbluefin/common removed many ujust recipes on 2026-12-06 (#1753),
-# moved to its ChairLift app, which is GNOME only. The ones Sterenn OS's
-# commands and its Tools app run (Lima, CNCF, AI and JetBrains tools,
-# tablets, ASUS, Flutter, toggle-updates, reset-system, device-info, and
-# install-system-flatpaks, removed the day before by #1797) come
-# from our copies in build_files/bluefin-just, imported like Bluefin's own
-# were (Bluefin's imports live in 00-common.just since common #1825).
+# projectbluefin/common no longer has many ujust recipes: they are in its
+# ChairLift app, which is GNOME only. The ones Sterenn OS's commands and its
+# Tools app run (Lima, CNCF, AI and JetBrains tools, tablets, ASUS,
+# Flutter, toggle-updates, reset-system, device-info and
+# install-system-flatpaks) come from our copies in build_files/bluefin-just,
+# imported like Bluefin's own recipes (its imports are in 00-common.just).
 # Fails if upstream ships these files again, to drop our copies then.
 for file in apps flutter; do
     if [[ -e "${STAGE}/usr/share/ublue-os/just/${file}.just" ]]; then

@@ -101,7 +101,13 @@ for app in $(grep -o '"[^"]*"' "${DOCK}" | tr -d '"'); do
 done
 (( ${#dock_flatpaks[@]} > 0 )) || { echo "No flatpak found in the dock (${DOCK})" >&2; exit 1; }
 flatpak config --system --set languages 'en;fr;de;es;it;nl;pl;pt'
-flatpak install --system --noninteractive --assumeyes flathub "${dock_flatpaks[@]}"
+# Tried 3 times: Flathub failing once must not cost the whole ISO build
+for try in 1 2 3; do
+    flatpak install --system --noninteractive --assumeyes flathub "${dock_flatpaks[@]}" && break
+    (( try < 3 )) || exit 1
+    echo "Try ${try} of 3 failed: installing the dock's apps again in 30 s" >&2
+    sleep 30
+done
 flatpak config --system --unset languages
 for app in "${dock_flatpaks[@]}"; do
     flatpak info --system "${app%//*}" >/dev/null

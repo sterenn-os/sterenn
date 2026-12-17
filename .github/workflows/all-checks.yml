@@ -1,0 +1,43 @@
+name: All checks
+# One check that waits for every other workflow run of the same commit and
+# passes only when they all passed (.github/scripts/all-checks.sh): the check
+# the rule on main requires, since the other workflows run only when their
+# files change.
+# - On every pull request to main.
+# - Started by check-cosmic-version.yml and release-notes.yml on the branch
+#   they push with the workflow token, which starts no workflow by itself
+#   (.github/scripts/all-checks-run.sh).
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  wait:
+    name: All checks
+    runs-on: ubuntu-26.04
+    # Longer than the longest pull request run (image or live ISO build and test)
+    timeout-minutes: 355
+    permissions:
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Wait for the other workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: .github/scripts/all-checks.sh "${SHA}"

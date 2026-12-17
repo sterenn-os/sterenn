@@ -209,6 +209,8 @@ mkdir -p /tmp/7zip
 tar -xJf "/tmp/${SEVEN_ZIP_ASSET}" -C /tmp/7zip 7zz License.txt readme.txt
 install -Dm 0755 /tmp/7zip/7zz /usr/libexec/sterenn-7zip/7zz
 install -Dpm 0644 -t /usr/share/licenses/sterenn-7zip /tmp/7zip/License.txt /tmp/7zip/readme.txt
+# (License.txt names the GNU LGPL 2.1 without its text: glibc's copy of it)
+install -pm 0644 /usr/share/licenses/glibc/COPYING.LIB /usr/share/licenses/sterenn-7zip/COPYING.LIB
 rm -rf "/tmp/${SEVEN_ZIP_ASSET}" /tmp/7zip
 /usr/libexec/sterenn-7zip/7zz | grep -F "7-Zip (z) ${SEVEN_ZIP_VERSION} "
 

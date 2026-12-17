@@ -5,14 +5,21 @@ Sterenn OS's own files (scripts, settings, artwork) are under the Apache
 License 2.0, in LICENSE.
 
 Its programs sterenn-tour, sterenn-tools, sterenn-parental-controls,
-sterenn-parental-daemon, sterenn-family-folder (in /usr/libexec) and
-pam_sterenn_parental.so (in /usr/lib64/security) are built from the source
-in that repository, at the commit the image's
-org.opencontainers.image.revision label names. They include the Rust crates
-listed in THIRD-PARTY.txt, with their licence texts. Two of these crates,
-from COSMIC's panel, are under the GNU General Public License 3.0: as built,
-the programs are conveyed under the GPL-3.0, whose text is in
-THIRD-PARTY.txt. Their source stays under the Apache License 2.0.
+sterenn-parental-daemon, sterenn-family-folder, sterenn-backup,
+sterenn-sky, sterenn-capsule, sterenn-downloads, sterenn-downloads-engine,
+sterenn-downloads-relay (in /usr/libexec) and pam_sterenn_parental.so (in
+/usr/lib64/security) are built from the source in that repository, at the
+commit the image's org.opencontainers.image.revision label names. They
+include the Rust crates listed in THIRD-PARTY.txt, with their licence
+texts. Two of these crates, from COSMIC's panel, are under the GNU General
+Public License 3.0: as built, the programs are conveyed under the GPL-3.0,
+whose text is in THIRD-PARTY.txt. Their source stays under the Apache
+License 2.0.
+
+sterenn-downloads-relay is linked statically with the GNU C Library
+(glibc), under the GNU Lesser General Public License 2.1 or later, whose
+text is in /usr/share/licenses/glibc/COPYING.LIB. It can be built again
+with another glibc from the repository (Containerfile.helpers shows how).
 
 Modified COSMIC programs: cosmic-comp, cosmic-greeter, cosmic-applets,
 cosmic-files, cosmic-files-applet and cosmic-store, in /usr/bin, are
@@ -27,8 +34,9 @@ package, whose name and version rpm still shows.
 and .rar archives, is the official build by Igor Pavlov, unchanged, from
 the release that build_files/30-packages.sh of the repository names. It is
 under the GNU LGPL, with the unRAR licence restriction for its RAR code, in
-/usr/share/licenses/sterenn-7zip/License.txt; its source is published with
-the same release, at https://github.com/ip7z/7zip/releases.
+/usr/share/licenses/sterenn-7zip/License.txt, and the LGPL's text beside it
+(COPYING.LIB); its source is published with the same release, at
+https://github.com/ip7z/7zip/releases.
 
 The other programs of the image come from Fedora, Universal Blue and the
 projects named in the repository's README, each with its own licence in

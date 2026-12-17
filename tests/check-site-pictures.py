@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
@@ -84,14 +85,12 @@ def ocr(path, mode="3"):
     from PIL import Image, ImageOps
     image = Image.open(path).convert("L")
     image = ImageOps.invert(image).resize((image.width * 2, image.height * 2), Image.LANCZOS)
-    png = Path(f"/tmp/site-picture-{os.getpid()}-{path.stem}-{mode}.png")
-    image.save(png)
-    try:
+    with tempfile.TemporaryDirectory() as folder:
+        png = Path(folder) / f"{path.stem}.png"
+        image.save(png)
         # One thread each: the screenshots are read side by side
         result = subprocess.run(["tesseract", str(png), "-", "--psm", mode], capture_output=True,
                                 text=True, check=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
-    finally:
-        png.unlink(missing_ok=True)
     return result.stdout
 
 

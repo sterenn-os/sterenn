@@ -105,7 +105,8 @@ def fetch(cache, name):
     for attempt in range(4):
         time.sleep(65)
         try:
-            with urllib.request.urlopen(request, timeout=180) as answer:
+            # (Wikidata's https address, above)
+            with urllib.request.urlopen(request, timeout=180) as answer:  # nosec B310
                 rows = json.load(answer)["results"]["bindings"]
             path.write_text(json.dumps(rows))
             print(f"{name}: {len(rows)} rows", flush=True)
