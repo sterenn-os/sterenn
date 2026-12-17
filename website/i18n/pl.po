@@ -249,8 +249,8 @@ msgstr "<a href=\"why/\">Dlaczego Sterenn OS? →</a> <a href=\"apps/\">Aplikacj
 msgid "Install"
 msgstr "Instalacja"
 
-msgid "Ready in about half an hour"
-msgstr "Gotowe w około pół godziny"
+msgid "Ready in three steps"
+msgstr "Gotowe w trzech krokach"
 
 msgid "Try it from the USB stick first: nothing changes on the computer until you start the installation."
 msgstr "Najpierw wypróbuj z pendrive’a: na komputerze nic się nie zmieni, dopóki nie rozpoczniesz instalacji."
@@ -408,8 +408,8 @@ msgstr "Instalacja Sterenn OS krok po kroku: pendrive, menu startowe, obok Windo
 msgid "Install Sterenn OS, step by step"
 msgstr "Instalacja Sterenn OS krok po kroku"
 
-msgid "Allow half an hour. You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
-msgstr "Zarezerwuj pół godziny. Możesz najpierw wypróbować Sterenn OS z pendrive’a: na komputerze nic się nie zmieni, dopóki nie uruchomisz instalatora."
+msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
+msgstr "Możesz najpierw wypróbować Sterenn OS z pendrive’a: na komputerze nic się nie zmieni, dopóki nie uruchomisz instalatora."
 
 msgid "<strong>8 GB USB stick</strong>it will be erased"
 msgstr "<strong>Pendrive 8 GB</strong>zostanie wyczyszczony"
