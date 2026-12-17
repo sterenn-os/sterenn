@@ -62,6 +62,7 @@ on:
       - 'tests/check-interface.py'
       - 'tests/check-personal-info.py'
       - '.github/workflows/personal-info.yml'
+      - '.github/workflows/all-checks.yml'
       - '.github/workflows/share-screenshots.yml'
       - '.github/workflows/sign-firefox-theme.yml'
   schedule:

@@ -335,6 +335,16 @@ jobs:
 
           gh run watch "${run}" --interval 60 --exit-status > /dev/null
 
+      # The rule on main asks for "All checks" on the commit merged, by this
+      # workflow or by hand
+      - name: All checks on the branch
+        if: steps.branch.outputs.run == 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          SHA: ${{ steps.build.outputs.sha }}
+          GH_REPO: ${{ github.repository }}
+        run: .github/scripts/all-checks-run.sh "${BRANCH}" "${SHA}"
+
       - name: Merge
         if: steps.branch.outputs.run == 'true'
         env:

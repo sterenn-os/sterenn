@@ -237,6 +237,7 @@ step. The usual causes:
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 4 GB more to download | Change "about 4 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once; if it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
+| "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
@@ -437,6 +438,20 @@ the new images until `cosign.pub` is copied to their
   credentials in addons.mozilla.org's Developer Hub ("Manage API Keys"),
   which revokes the old ones, then both secrets. The next theme change proves
   them.
+
+## The rule on main
+
+`main` takes a commit only once "All checks" (`all-checks.yml`) passed on
+it. That check waits for every other workflow run of the commit, so it is
+the only one the rule names: the others run only when their files change,
+and a check the rule names but that does not run keeps a pull request
+waiting forever.
+
+A push made with the workflow token starts no workflow. The workflows that
+bring a commit to `main` that way start "All checks" on their own branch
+first (`.github/scripts/all-checks-run.sh`): the README versions after a
+promotion (`release-notes.yml`) and the COSMIC update
+(`check-cosmic-version.yml`). A new one does the same.
 
 ## Pull requests that wait for a person
 

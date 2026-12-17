@@ -412,6 +412,7 @@ jobs:
     needs: [pick, promote]
     if: ${{ !cancelled() && needs.promote.result == 'success' }}
     permissions:
+      actions: write
       contents: write
       packages: read
     uses: ./.github/workflows/release-notes.yml
