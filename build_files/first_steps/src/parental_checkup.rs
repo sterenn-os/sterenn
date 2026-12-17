@@ -455,6 +455,11 @@ impl App {
     /// The top of the home page, as Tools' status: the points to check in
     /// a card, else a line that all is in order (nothing before the facts
     /// are read). Always as high: the rows under it do not move.
+    /// A point of the check-up asks for the parent's attention
+    pub(super) fn checkup_warns(&self) -> bool {
+        self.points().iter().any(|point| point.level == Level::Warn)
+    }
+
     pub(super) fn checkup_status(&self) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xs, space_s, ..

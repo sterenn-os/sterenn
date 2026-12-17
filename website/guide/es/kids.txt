@@ -46,8 +46,10 @@ En Control parental, tus padres ven:
 - Las aplicaciones que más usaste.
 - Un código parental incorrecto escrito en tu cuenta, y cuándo.
 - Si solo puedes abrir algunos sitios web, los que intentaste abrir y no están en tu lista, para que puedan añadirlos.
+- Las misiones que completaste en Misiones del explorador, y cuándo.
+- Lo que les pediste, y sus respuestas.
 
-El control parental no les muestra lo que escribes, tus mensajes, tus fotos ni las páginas que lees.
+El control parental no les muestra lo que escribes, tus mensajes, tus fotos ni las páginas que lees. Un padre o una madre que se ocupa del ordenador también puede abrir la copia de seguridad de la familia, que guarda una copia de tus archivos.
 
 > note: **¿Algo va mal?** Un mensaje, un sitio web o un juego te hace sentir mal o incómodo: ciérralo y habla de ello con tu padre, tu madre o un adulto de confianza.
 

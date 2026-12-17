@@ -46,8 +46,10 @@ No Controle parental, seus pais veem:
 - Os aplicativos que você mais usou.
 - Um código dos responsáveis errado digitado na sua conta, e quando.
 - Se você só pode abrir alguns sites, os que você tentou abrir e não estão na sua lista, para que eles possam adicioná-los.
+- As missões que você completou em Missões do explorador, e quando.
+- O que você pediu a eles, e as respostas deles.
 
-O controle parental não mostra a eles o que você escreve, suas mensagens, suas fotos nem as páginas que você lê.
+O controle parental não mostra a eles o que você escreve, suas mensagens, suas fotos nem as páginas que você lê. Um responsável que cuida do computador também pode abrir o backup da família, que guarda uma cópia dos seus arquivos.
 
 > note: **Algo está errado?** Uma mensagem, um site ou um jogo deixa você mal ou desconfortável: feche e converse sobre isso com seu pai, sua mãe ou um adulto de confiança.
 

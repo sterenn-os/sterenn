@@ -12,11 +12,12 @@
 # 50-services.sh points KDE Connect's autostart and D-Bus files here.
 set -euo pipefail
 
-# A child's rules (parental_rules.rs), readable by that child
+# A child's rules (parental_rules.rs), readable by that child: rules that
+# cannot be read keep it off too
 rules="/var/lib/sterenn/parental-rules/$(id -un).json"
-if [[ -r "${rules}" ]] && python3 -I -c '
+if [[ -e "${rules}" ]] && ! python3 -I -c '
 import json, sys
-sys.exit(0 if json.load(open(sys.argv[1])).get("phone") is False else 1)
+sys.exit(0 if json.load(open(sys.argv[1])).get("phone", True) is not False else 1)
 ' "${rules}" 2>/dev/null; then
     exit 0
 fi

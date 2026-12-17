@@ -46,8 +46,10 @@ W Kontroli rodzicielskiej rodzice widzą:
 - Aplikacje, których używasz najczęściej.
 - Błędny kod rodzicielski wpisany na twoim koncie, i kiedy.
 - Jeśli możesz otwierać tylko niektóre strony: strony spoza twojej listy, które próbowano otworzyć, żeby mogli je dodać.
+- Misje ukończone w Misjach odkrywcy, i kiedy.
+- Twoje prośby do nich, i ich odpowiedzi.
 
-Kontrola rodzicielska nie pokazuje im, co piszesz, twoich wiadomości, zdjęć ani czytanych stron.
+Kontrola rodzicielska nie pokazuje im, co piszesz, twoich wiadomości, zdjęć ani czytanych stron. Rodzic, który zajmuje się komputerem, może też otworzyć kopię zapasową rodziny, w której jest kopia twoich plików.
 
 > note: **Coś jest nie tak?** Jeśli wiadomość, strona albo gra sprawia, że czujesz się źle lub nieswojo, zamknij ją i porozmawiaj o tym z rodzicem albo dorosłym, któremu ufasz.
 

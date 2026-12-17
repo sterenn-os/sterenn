@@ -3319,6 +3319,9 @@ NOTE
     local refused="/var/lib/sterenn/parental-controls/${PARENTAL_CHILD}"
     if vm "echo '[{\"kind\":\"site\",\"name\":\"scratch.mit.edu\",\"unix\":'\$(date +%s)'}]' > ${refused}.blocked \
             && /usr/libexec/sterenn-parental-daemon ask ${PARENTAL_CHILD} site scratch.mit.edu >/dev/null"; then
+        # The sessions' agents wait on this folder (parental_news.rs)
+        [[ "$(vm 'stat -c %a /run/sterenn/parental-news' 2>/dev/null)" == 755 ]] \
+            || problem "the requests' news folder is missing, or the sessions cannot watch it"
         if demo_start /usr/libexec/sterenn-parental-controls; then
             sleep 12
             screenshot "${SHOTS}/09-parental-requests"
@@ -3359,22 +3362,62 @@ NOTE
     # the agent of its session warns. From here on it is Tom, the family's
     # second child (the screenshots show one family: Alex, Léa and Tom)
     vm "usermod -c Tom ${DEMO_USER}" || warn "could not rename the test user Tom"
-    # The time zone: an adult's session changes it, a child's asks a parent
-    # (polkit's answer for a program of the graphical session, the panel:
-    # 0 yes, 2 a password; a command over ssh is in no active session)
+    # The time zone: a child's session asks a parent (polkit's answer for a
+    # program of the graphical session, the panel). An adult's gets "yes",
+    # or the session user's own password where polkit does not count the
+    # session as active (auth_admin_keep): a child's is "auth_admin", from
+    # 10-sterenn-parental.rules, in both cases
     local zone="pkcheck --action-id org.freedesktop.timedate1.set-timezone \
         --process \$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)"
-    local adult_zone=1
-    vm "${zone}" >/dev/null 2>&1 \
-        || { adult_zone=0; warn "polkit does not let the adult change the time zone: the child's check is skipped"; }
+    local zone_answer
+    zone_answer="$(vm "${zone}" 2>&1)" || true
+    echo "time zone for the test user, not a child: ${zone_answer:-yes}"
     demo_rules() { # <more rules, each after a comma>
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
     }
     demo_rules "" || problem "sterenn-parental-helper set failed"
-    if ((adult_zone)) && wait_for 30 "id -nG ${DEMO_USER} | grep -qw sterenn-children" \
-        && vm "${zone}" >/dev/null 2>&1; then
-        problem "a child can change the time zone without a parent"
+    if wait_for 30 "id -nG ${DEMO_USER} | grep -qw sterenn-children"; then
+        if zone_answer="$(vm "${zone}" 2>&1)"; then
+            problem "a child can change the time zone without a parent"
+        elif ! grep -q 'result=auth_admin$' <<<"${zone_answer}"; then
+            problem "a child's time zone change does not ask a parent: ${zone_answer}"
+        fi
+    else
+        problem "the test user did not join sterenn-children"
+    fi
+    # Linking a phone off (sterenn-phone-daemon): KDE Connect's daemon is
+    # not started, even when asked for over D-Bus
+    if demo_rules ',"phone":false'; then
+        local running=0
+        vm "pgrep -u ${DEMO_USER} -x kdeconnectd >/dev/null" && running=1
+        [[ "$(vm "timeout 10 runuser -u ${DEMO_USER} -- /usr/libexec/sterenn-phone-daemon --activated; echo \$?" \
+            2>/dev/null | tail -n 1)" == 0 ]] \
+            || problem "KDE Connect started for a child whose phone linking is off"
+        if ((!running)) && vm "pgrep -u ${DEMO_USER} -x kdeconnectd >/dev/null"; then
+            problem "KDE Connect runs for a child whose phone linking is off"
+        fi
+        demo_rules "" || problem "sterenn-parental-helper set failed"
+    else
+        problem "sterenn-parental-helper set failed for linking a phone off"
+    fi
+    # A child's own Flatpak sources (installing without a parent): the
+    # session's agent takes them away. The apps installed for the child alone
+    # are listed for the parents by the service.
+    local demo_home as_demo
+    demo_home="$(vm "getent passwd ${DEMO_USER} | cut -d: -f6" 2>/dev/null)"
+    as_demo="runuser -u ${DEMO_USER} -- env HOME=${demo_home}"
+    if vm "timeout 20 ${as_demo} flatpak remote-add --user --no-gpg-verify sterenn-test file:///var/empty" \
+        >/dev/null 2>&1; then
+        wait_for 40 "! ${as_demo} flatpak remotes --user --columns=name | grep -qx sterenn-test" \
+            || problem "a child's own Flatpak source stays"
+    else
+        warn "could not add a Flatpak source for the test user"
+    fi
+    if vm "${as_demo} mkdir -p ${demo_home}/.local/share/flatpak/app/org.example.Own"; then
+        wait_for 40 "grep -q org.example.Own /var/lib/sterenn/parental-controls/${DEMO_USER}.own-flatpaks" \
+            || problem "the apps installed for a child alone are not listed for the parents"
+        vm "rm -rf ${demo_home}/.local/share/flatpak/app/org.example.Own" || true
     fi
     # A usual day for the screenshots the website shows: 2 h a day
     usual_rules() {

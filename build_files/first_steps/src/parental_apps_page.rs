@@ -13,29 +13,72 @@ pub(super) fn load_apps() -> Task<Message> {
             tokio::task::spawn_blocking(|| {
                 let lang = i18n::locale();
                 let apps = parental_apps::installed(&lang);
-                let ages = parental_ages::ages(&apps);
-                (apps, parental_apps::launchers(&lang), ages)
+                let mut own = parental_apps::own_flatpaks(&apps);
+                for (_, app) in &mut own {
+                    tr("Installed for this child only").clone_into(&mut app.comment);
+                }
+                let mut ages = parental_ages::ages(&apps);
+                let own_list: Vec<parental_apps::App> =
+                    own.iter().map(|(_, app)| app.clone()).collect();
+                ages.extend(parental_ages::ages(&own_list));
+                (apps, parental_apps::launchers(&lang), ages, own)
             })
             .await
             .unwrap_or_default()
         },
-        |(apps, launchers, ages)| cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages)),
+        |(apps, launchers, ages, own)| {
+            cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages, own))
+        },
     )
 }
 
 impl App {
-    /// The applications the search finds (all of them without a search)
+    pub(super) fn apps_loaded(
+        &mut self,
+        apps: Vec<parental_apps::App>,
+        launchers: Vec<parental_apps::App>,
+        ages: BTreeMap<String, u8>,
+        own: Vec<(String, parental_apps::App)>,
+    ) {
+        self.apps = Some(apps);
+        self.launchers = launchers;
+        self.ages = ages;
+        self.own_apps = own;
+    }
+
+    /// The apps installed for this child alone
+    pub(super) fn own_apps_of<'a>(
+        &'a self,
+        user: &'a str,
+    ) -> impl Iterator<Item = &'a parental_apps::App> + 'a {
+        self.own_apps
+            .iter()
+            .filter(move |(owner, _)| owner == user)
+            .map(|(_, app)| app)
+    }
+
+    /// The applications the search finds (all of them without a search),
+    /// with those installed for the child alone on its list, by name
     pub(super) fn found_apps(&self) -> Vec<&parental_apps::App> {
         let search = self.search.trim().to_lowercase();
-        self.apps
+        let child = match &self.page {
+            Page::Apps(user) => user.as_str(),
+            _ => "",
+        };
+        let mut found: Vec<&parental_apps::App> = self
+            .apps
             .iter()
             .flatten()
+            .chain(self.own_apps_of(child))
             .filter(|app| {
                 search.is_empty()
                     || app.name.to_lowercase().contains(&search)
                     || app.comment.to_lowercase().contains(&search)
             })
-            .collect()
+            .collect();
+        // (the system's are in that order already)
+        found.sort_by_cached_key(|app| app.name.to_lowercase());
+        found
     }
 
     /// The applications ticked at first: those of the usual kinds, not the
@@ -86,6 +129,7 @@ impl App {
             // How many, and what never runs (more on the applications page)
             let caption = match &self.apps {
                 Some(apps) => {
+                    let apps: Vec<_> = apps.iter().chain(self.own_apps_of(&account.user)).collect();
                     tr("{allowed} of {total}. Downloaded programs and scripts are blocked.")
                         .replace(
                             "{allowed}",
@@ -150,7 +194,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return self.frame(avatar(account, 44), title, None, content.into());
+            return self.frame(avatar(account, 64), title, None, content.into());
         }
         let found = self.found_apps();
         // How many are allowed, or found; and both buttons for those
@@ -266,7 +310,7 @@ impl App {
                     .width(Length::Fill),
             );
         }
-        self.frame(avatar(account, 44), title, None, content.into())
+        self.frame(avatar(account, 64), title, None, content.into())
     }
 
     /// The list's groups made again: when it opens, and after Allow all,

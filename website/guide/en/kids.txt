@@ -46,8 +46,10 @@ In Parental controls, your parents see:
 - The apps you used the most.
 - A wrong parental code typed on your account, and when.
 - If you can only open some websites, the sites you tried that are not on your list, so that they can add them.
+- The missions you completed in Explorer's missions, and when.
+- What you asked them for, and their answers.
 
-Parental controls do not show them what you write, your messages, your photos or the pages you read.
+Parental controls do not show them what you write, your messages, your photos or the pages you read. A parent who looks after the computer can also open the family's backup, which holds a copy of your files.
 
 > note: **Something is wrong?** A message, a website or a game makes you feel bad or uneasy: close it, and talk about it with a parent or an adult you trust.
 

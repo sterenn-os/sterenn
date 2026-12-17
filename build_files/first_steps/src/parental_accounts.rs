@@ -82,8 +82,9 @@ pub(super) fn accounts() -> Vec<Account> {
                 extra: parental_rules::load_extra(user),
                 // No picture of their own: COSMIC's default one (our
                 // planet), as on the login screen
-                avatar: style::round_picture(&avatar, 128)
-                    .or_else(|| style::round_picture(&Path::new(FACES).join(DEFAULT_FACE), 128)),
+                // (shown at 96 px at most, sharp at twice the scale)
+                avatar: style::round_picture(&avatar, 192)
+                    .or_else(|| style::round_picture(&Path::new(FACES).join(DEFAULT_FACE), 192)),
             })
         })
         .collect();
