@@ -26,6 +26,8 @@ use sterenn_apps::{
     parental_sites, process, style, units,
 };
 
+#[cfg(test)]
+mod fits_check;
 mod parental_access;
 mod parental_accounts;
 mod parental_add;
@@ -105,6 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut texts: Vec<&str> = [
             TEXTS,
             parental_history::TEXTS,
+            &sterenn_apps::calendar::MONTHS,
             parental_panel::TEXTS,
             parental_code_view::TEXTS,
             parental_password_view::TEXTS,
@@ -162,18 +165,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         parental_password_view::keep_private();
     }
     let (size, narrowest) = match mode {
-        // The child's picture, the title, the amounts, bedtime, when the
-        // session closes and the buttons (wide enough for the amounts in
-        // German, "15 Min." to "Kein Limit")
-        Mode::MoreTime | Mode::Ask(_) => (cosmic::iced::Size::new(480.0, 620.0), 440.0),
-        // As high as Tools; the child's page is in tabs so that it fits
-        // (the Screen time tab and the history set the height). As narrow
-        // as a third of a 1920-pixel screen: the five tabs still fit, the
-        // widest being German's chosen first one
-        Mode::Parent { .. } => (cosmic::iced::Size::new(760.0, 760.0), 640.0),
+        Mode::MoreTime | Mode::Ask(_) => (SMALL, 440.0),
+        Mode::Parent { .. } => (SIZE, 640.0),
     };
     let settings = Settings::default()
-        .size(size)
+        .size(cosmic::iced::Size::new(size.0, size.1))
         .size_limits(Limits::NONE.min_width(narrowest).min_height(340.0));
     cosmic::app::run::<App>(settings, mode)?;
     Ok(())
@@ -955,20 +951,14 @@ impl Application for App {
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
-    /// back in front; back as in a web browser, Alt + Left (not when a
-    /// field has it) and the mouse's back button, as in Tools
+    /// back in front; back as in a web browser, as in Tools
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard, mouse, window};
+        use cosmic::iced::{Event, event, keyboard, window};
         let keys = event::listen_with(|event, status, _| match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 Some(Message::Shift(modifiers.shift()))
             }
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ if sterenn_apps::page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
             // Not when a button or a field has it: they take Enter. Nor
             // when a key held down repeats it: Enter kept pressed in a

@@ -5,6 +5,7 @@
 use crate::App;
 use crate::downloads_client::{self as client, Line, When};
 use crate::downloads_menu::reaches;
+use sterenn_apps::calendar;
 use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
 use sterenn_apps::downloads_torrent_list::step as torrent_step;
@@ -334,20 +335,7 @@ pub(crate) fn arrived(app: &App, ended: u64) -> String {
 
 /// A day (days since 1970) as the session language writes dates
 pub fn date(day: i64) -> String {
-    // (Howard Hinnant's civil_from_days)
-    let z = day + 719_468;
-    let era = z.div_euclid(146_097);
-    let of_era = z - era * 146_097;
-    let year_of_era = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
-    let of_year = of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let shifted = (5 * of_year + 2) / 153;
-    let d = of_year - (153 * shifted + 2) / 5 + 1;
-    let m = if shifted < 10 {
-        shifted + 3
-    } else {
-        shifted - 9
-    };
-    let y = year_of_era + era * 400 + i64::from(m <= 2);
+    let (y, m, d) = calendar::date_of(day);
     match language() {
         None => format!("{m}/{d}/{y}"),
         Some("de" | "pl") => format!("{d}.{m}.{y}"),
@@ -409,8 +397,6 @@ pub fn best_name(top: u64) -> String {
     fill(tr("Best available ({})"), &height)
 }
 
-/// The day of a version of the video tool ("2026.12.14.235905"), as days
-/// since 1970
 /// The day of a version of the video tool as people say it ("December 14")
 pub fn version_spoken(version: &str) -> Option<String> {
     version_day(version)?;
@@ -418,19 +404,11 @@ pub fn version_spoken(version: &str) -> Option<String> {
     sterenn_apps::days::day(parts.next()??, parts.next()??)
 }
 
+/// The day of a version of the video tool ("2026.12.14.235905"), as days
+/// since 1970
 pub fn version_day(version: &str) -> Option<i64> {
     let mut parts = version.split('.').map(|part| part.parse::<i64>().ok());
-    let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
-        return None;
-    }
-    // (Howard Hinnant's days_from_civil)
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let of_era = y - era * 400;
-    let of_year = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
-    let of_era_days = of_era * 365 + of_era / 4 - of_era / 100 + of_year;
-    Some(era * 146_097 + of_era_days - 719_468)
+    calendar::day_number_of(parts.next()??, parts.next()??, parts.next()??)
 }
 
 #[cfg(test)]

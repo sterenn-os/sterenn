@@ -8,7 +8,7 @@
 use std::process::{Command, Stdio};
 use std::time::UNIX_EPOCH;
 
-use sterenn_apps::parental_rules::day_number;
+use sterenn_apps::calendar::day_number;
 
 const CHECKED: &str = "/var/lib/sterenn/update-checked";
 /// Updates that did not go through at the last try are said to fail once

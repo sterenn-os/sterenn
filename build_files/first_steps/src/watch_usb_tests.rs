@@ -161,6 +161,29 @@ fn written_then_flushed() {
 }
 
 #[test]
+fn a_quiet_stick_is_looked_at_less_often() {
+    let (mut disks, start) = mounted("VACANCES");
+    let mut now = start + TICK;
+    disks.due(now, &reading(10, 500));
+    assert_eq!(disks.deadline(), Some(now + TICK));
+    // A minute since it was mounted, nothing written
+    while now < start + QUIET {
+        now += TICK;
+        assert!(disks.due(now, &reading(10, 500)).is_empty());
+    }
+    assert_eq!(disks.deadline(), Some(now + QUIET_TICK));
+    assert!(disks.due(now + TICK, &reading(10, 480)).is_empty());
+    // A file saved: seen at the next look, flushed, then every second again
+    now += QUIET_TICK;
+    assert_eq!(disks.due(now, &reading(10, 480)).len(), 1);
+    assert_eq!(disks.deadline(), Some(now + TICK));
+    disks.flushed(PART);
+    now += TICK;
+    assert!(disks.due(now, &reading(10, 480)).is_empty());
+    assert_eq!(disks.deadline(), Some(now + TICK));
+}
+
+#[test]
 fn eject_then_unplug() {
     let (mut disks, start) = mounted("VACANCES");
     disks.due(start + TICK, &reading(10, 500));

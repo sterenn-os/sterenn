@@ -49,7 +49,7 @@ impl Snapshot {
 }
 
 /// The date of a day number: (year, month, day)
-pub use sterenn_apps::parental_days::date_of as civil;
+pub use sterenn_apps::calendar::date_of as civil;
 
 /// The place and the clock's offset from UTC, in seconds
 #[derive(Clone, Copy, Debug)]
@@ -468,18 +468,7 @@ pub fn towards(place: Place) -> Towards {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Days since 1970-01-01 of a date
-    fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
-        let year = if month <= 2 { year - 1 } else { year };
-        let era = year.div_euclid(400);
-        let of_era = year - era * 400;
-        let month = i64::from(month);
-        let of_year =
-            (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + i64::from(day) - 1;
-        let of_era_days = of_era * 365 + of_era / 4 - of_era / 100 + of_year;
-        era * 146_097 + of_era_days - 719_468
-    }
+    use sterenn_apps::calendar::day_number_of;
 
     const LUXEMBOURG: Here = Here {
         lat: 49.6117,
@@ -491,9 +480,9 @@ mod tests {
 
     #[test]
     fn dates() {
-        assert_eq!(days_from_civil(2026, 12, 14), DAY_OF);
+        assert_eq!(day_number_of(2026, 12, 14), Some(DAY_OF));
         assert_eq!(civil(DAY_OF), (2026, 12, 14));
-        assert_eq!(civil(days_from_civil(2024, 2, 29)), (2024, 2, 29));
+        assert_eq!(civil(day_number_of(2024, 2, 29).unwrap()), (2024, 2, 29));
         assert_eq!(civil(0), (1970, 1, 1));
         // 22:00 and 03:00 the next night belong to the same evening
         let ten = 1_797_282_000;

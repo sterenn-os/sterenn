@@ -6,7 +6,8 @@
 
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
-    chown, env, file, input, lchown, lock_accounts, program, signal, stdin, unlock_accounts,
+    chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
+    unlock_accounts,
 };
 
 mod real {
@@ -44,6 +45,13 @@ mod real {
         fn kill(pid: i32, signal: i32) -> i32;
         fn lckpwdf() -> i32;
         fn ulckpwdf() -> i32;
+        fn setxattr(
+            path: *const std::ffi::c_char,
+            name: *const std::ffi::c_char,
+            value: *const std::ffi::c_void,
+            size: usize,
+            flags: i32,
+        ) -> i32;
     }
 
     /// Sends a signal to a process
@@ -57,6 +65,28 @@ mod real {
     /// Gives a file its owner and group, as root does
     pub fn chown(path: &Path, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
         std::os::unix::fs::chown(path, uid, gid)
+    }
+
+    /// Sets an extended attribute of a file (an ACL: system.posix_acl_access)
+    pub fn set_xattr(path: &Path, name: &str, value: &[u8]) -> std::io::Result<()> {
+        use std::os::unix::ffi::OsStrExt;
+        let path = std::ffi::CString::new(path.as_os_str().as_bytes())?;
+        let name = std::ffi::CString::new(name)?;
+        // SAFETY: two NUL-terminated strings and a buffer of the size given
+        let done = unsafe {
+            setxattr(
+                path.as_ptr(),
+                name.as_ptr(),
+                value.as_ptr().cast(),
+                value.len(),
+                0,
+            )
+        };
+        if done == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
     }
 
     /// The same for a link itself, never what it points to
@@ -79,7 +109,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, chown, env, file, input, lchown, lock_accounts, program, signal, stdin, unlock_accounts,
+    Host, chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
+    unlock_accounts,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -145,6 +176,22 @@ mod stand_in {
             return super::real::chown(path, uid, gid);
         };
         note(&root, &owner_call("chown", &root, path, uid, gid))
+    }
+
+    /// Noted in the host's calls, "setxattr <name> <path>", and not set:
+    /// the test's file system may have no ACLs. Refused as such a file
+    /// system does when the host takes none (Host::set_xattrs)
+    pub fn set_xattr(path: &Path, name: &str, value: &[u8]) -> std::io::Result<()> {
+        let Some(root) = root() else {
+            return super::real::set_xattr(path, name, value);
+        };
+        if root.join("no-xattrs").exists() {
+            return Err(std::io::ErrorKind::Unsupported.into());
+        }
+        let seen = path
+            .strip_prefix(&root)
+            .map_or(path.to_path_buf(), |inside| Path::new("/").join(inside));
+        note(&root, &format!("setxattr {name} {}", seen.display()))
     }
 
     /// Noted as chown is, as "lchown"
@@ -254,6 +301,17 @@ mod stand_in {
                 self.root.display()
             );
             std::fs::write(self.root.join("bin").join(name), text).unwrap();
+        }
+
+        /// Whether the file system takes extended attributes, ACLs among
+        /// them (it does at first)
+        pub fn set_xattrs(&self, taken: bool) {
+            let marker = self.root.join("no-xattrs");
+            if taken {
+                let _ = std::fs::remove_file(marker);
+            } else {
+                std::fs::write(marker, "").unwrap();
+            }
         }
 
         /// A variable of the program's environment, set

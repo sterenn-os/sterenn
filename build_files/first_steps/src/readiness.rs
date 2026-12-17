@@ -9,7 +9,7 @@ use crate::i18n::{fill, tr};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// Every text of the checks, for the translation check (main.rs all_texts)
+/// Every text of the checks, for the translation check (tour_pages.rs all_texts)
 pub const TEXTS: &[&str] = &[
     "Wi-Fi",
     "{}: works.",

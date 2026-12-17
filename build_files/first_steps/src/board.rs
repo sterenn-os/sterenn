@@ -13,7 +13,7 @@ use crate::i18n::{fill, tr, tr_n};
 use crate::page_keys::{self, PageKey};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::futures::{SinkExt, Stream};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Limits, Subscription, event, window};
 use cosmic::widget::text_editor::{self, Edit};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use state::{Copy, Sent};
@@ -152,37 +152,14 @@ fn waiting() -> Vec<Note> {
 /// notification when the person chose it or when the first steps tour
 /// opens (the board never covers it)
 fn login() -> i32 {
-    // (after the tour's own start, which leaves its mark first)
-    std::thread::sleep(Duration::from_secs(3));
     if waiting().is_empty() || state::window_open() {
         return 0;
     }
-    if state::quiet() || tour_first() {
+    if state::quiet() || crate::system::tour_opens() {
         notice();
         return 0;
     }
     run()
-}
-
-/// Whether the first steps tour is still to open, or open, in this session
-fn tour_first() -> bool {
-    if crate::system::config_dir()
-        .join("sterenn/first-steps-pending")
-        .exists()
-    {
-        return true;
-    }
-    let (_, uid) = me();
-    std::fs::read_dir("/proc")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| entry.metadata().is_ok_and(|metadata| metadata.uid() == uid))
-        .filter_map(|entry| std::fs::read(entry.path().join("cmdline")).ok())
-        .any(|cmdline| {
-            let program = cmdline.split(|byte| *byte == 0).next().unwrap_or_default();
-            program.ends_with(b"sterenn-tour")
-        })
 }
 
 /// One notification for the notes not announced yet, unless the window
@@ -277,10 +254,12 @@ fn open_window() {
     }
 }
 
-/// The window, 480 x 760: notes sent still show under a few received
+/// The window's default size: notes sent still show under a few received
+const SIZE: (f32, f32) = (480.0, 760.0);
+
 fn run() -> i32 {
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(480.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
     match cosmic::app::run::<Board>(settings, ()) {
         Ok(()) => 0,
@@ -790,16 +769,8 @@ impl Application for Board {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser: Alt + Left (not when the note has it),
-        // the mouse's back button
-        let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
+        let back = event::listen_with(|event, status, _| {
+            page_keys::is_back(&event, status).then_some(Message::Back)
         });
         Subscription::batch([
             back,
@@ -819,5 +790,65 @@ impl Application for Board {
             ));
         }
         view::remove_dialog(self).map(sterenn_apps::space_key::like_enter)
+    }
+}
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+    use crate::fits_check;
+
+    /// At the default size, in every language, for a family of four: three
+    /// notes received, or one received and one sent, read by one of two;
+    /// then a note being written. More notes may scroll.
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("board::fits_tests::no_page_scrolls", || {
+            crate::i18n::init(&crate::i18n::TOOLS);
+            let (mut app, _) = Board::init(Core::default(), ());
+            app.without = None;
+            app.people = ["Léa", "Tom", "Maximilian"]
+                .iter()
+                .zip(1001..)
+                .map(|(name, uid)| Person {
+                    user: name.to_lowercase(),
+                    uid,
+                    name: (*name).to_owned(),
+                    picture: None,
+                })
+                .collect();
+            let long = "Mot ".repeat(15).trim_end().to_owned();
+            app.notes = (0..3)
+                .map(|at| family_board::Note {
+                    id: format!("note-{at}"),
+                    from: 1001 + at,
+                    all: at == 0,
+                    text: long.clone(),
+                    written: 1_765_000_000 + i64::from(at) * 60,
+                })
+                .collect();
+            app.sent = vec![state::Sent {
+                all: true,
+                text: long.clone(),
+                at: 1_765_000_000,
+                copies: (1001..1003)
+                    .map(|uid| state::Copy {
+                        user: format!("user{uid}"),
+                        uid,
+                        id: format!("sent-{uid}"),
+                        read: (uid == 1001).then_some(1_765_000_100),
+                    })
+                    .collect(),
+            }];
+            let mut wrong = Vec::new();
+            let sent = std::mem::take(&mut app.sent);
+            fits_check::look(&mut wrong, &app, SIZE, "Three notes received");
+            app.notes.truncate(1);
+            app.sent = sent;
+            fits_check::look(&mut wrong, &app, SIZE, "A note received, a note sent");
+            let _ = app.update(Message::Write(None));
+            fits_check::look(&mut wrong, &app, SIZE, "Write a note");
+            wrong
+        });
     }
 }

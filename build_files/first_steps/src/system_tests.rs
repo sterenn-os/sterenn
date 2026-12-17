@@ -20,6 +20,18 @@ fn names_an_administrator_by_first_name() {
 }
 
 #[test]
+fn knows_the_first_steps_tour_by_its_command_line() {
+    assert!(is_tour(b"/usr/libexec/sterenn-tour\0"));
+    assert!(is_tour(b"/usr/libexec/sterenn-tour\0--first-login\0"));
+    assert!(!is_tour(b"/usr/libexec/sterenn-tour\0--missions\0"));
+    assert!(!is_tour(
+        b"/usr/libexec/sterenn-tour\0--first-login\0--missions\0"
+    ));
+    assert!(!is_tour(b"/usr/libexec/sterenn-tools\0"));
+    assert!(!is_tour(b""));
+}
+
+#[test]
 fn tour_offers_the_newest_release_wallpaper_first() {
     let pair = |name: &str| {
         (

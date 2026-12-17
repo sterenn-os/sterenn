@@ -249,8 +249,8 @@ msgstr "<a href=\"why/\">¿Por qué Sterenn OS? →</a> <a href=\"apps/\">Las ap
 msgid "Install"
 msgstr "Instalación"
 
-msgid "Ready in about half an hour"
-msgstr "Listo en una media hora"
+msgid "Ready in three steps"
+msgstr "Listo en tres pasos"
 
 msgid "Try it from the USB stick first: nothing changes on the computer until you start the installation."
 msgstr "Pruébalo primero desde la memoria USB: nada cambia en el ordenador hasta que empiezas la instalación."
@@ -408,8 +408,8 @@ msgstr "Instalar Sterenn OS paso a paso: memoria USB, menú de arranque, junto a
 msgid "Install Sterenn OS, step by step"
 msgstr "Instalar Sterenn OS paso a paso"
 
-msgid "Allow half an hour. You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
-msgstr "Calcula media hora. Puedes probar Sterenn OS primero desde la memoria USB: nada cambia en el ordenador hasta que empieces la instalación."
+msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
+msgstr "Puedes probar Sterenn OS primero desde la memoria USB: nada cambia en el ordenador hasta que empieces la instalación."
 
 msgid "<strong>8 GB USB stick</strong>it will be erased"
 msgstr "<strong>Memoria USB de 8 GB</strong>se borrará"

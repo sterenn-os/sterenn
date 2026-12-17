@@ -577,11 +577,26 @@ promotion (`release-notes.yml`) and the COSMIC update
 
 ## Update size
 
-`just chunkah-rechunk` splits the image into 127 layers of packages. One
-more rpm in `30-packages.sh` makes it pack most of the others differently:
-the next update has then been 2.5 to 2.8 GB on the standard image, against
-about 400 MB for a rebuild. Add packages together, in one merge between two
-promotions, rather than one at a time.
+`just chunkah-rechunk` splits the image into 127 layers of packages. A
+layer stays the same from one build to the next while its files do not
+change, so an update only downloads the layers that did:
+
+- `95-layers.sh` gives every directory the time 0, as installed systems do.
+  A package that adds a file under a shared directory (`/usr/lib/.build-id`)
+  would otherwise change that directory in most layers. Fontconfig keeps its
+  caches for a directory at 0, while any other fixed time makes it write
+  them again.
+- The files every build writes again (its version, the package database,
+  caches made by the installs) form a component of their own, in one small
+  layer.
+- `60-initramfs.sh` builds the initramfs without the build's version, so the
+  same packages give the same 250 MB file.
+
+Measured on published images: a build that added one rpm downloads about
+590 MB instead of 2.4 GB, and two builds with only our own changes differ by
+about 200 MB instead of 550 MB. A change to the packing itself (chunkah's
+version, these steps, the number of layers) makes the next update download
+most of the image once.
 
 ## Old images
 

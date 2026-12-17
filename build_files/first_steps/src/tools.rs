@@ -35,6 +35,8 @@ mod board;
 mod common;
 mod disks;
 mod extract;
+#[cfg(test)]
+mod fits_check;
 mod help;
 mod housekeeping;
 mod maintenance;
@@ -151,6 +153,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             quick::TEXTS,
             when::TEXTS,
             sterenn_apps::days::TEXTS,
+            &sterenn_apps::calendar::MONTHS,
             board::TEXTS,
             session_watch::MEMORY_TEXTS,
             session_watch::USB_TEXTS,
@@ -197,11 +200,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // (web apps made by an older version, without opening their page)
     webapps::update_older();
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(1000.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(520.0).min_height(480.0));
     cosmic::app::run::<App>(settings, tools_start::from_args(&args))?;
     Ok(())
 }
+
+/// The window's default size (docs/interface.md)
+const SIZE: (f32, f32) = (1000.0, 760.0);
 
 #[derive(Clone, Debug)]
 pub enum Message {
@@ -873,7 +879,7 @@ impl Application for App {
     }
 
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard, mouse};
+        use cosmic::iced::{Event, event, keyboard};
         // (The essentials: Update's row says how far a download is)
         let shown = match self.tool {
             Some(Tool::Update) => Some(updates_page::Part::Main),
@@ -881,16 +887,8 @@ impl Application for App {
             None if self.section == Section::Essentials => Some(updates_page::Part::Main),
             _ => None,
         };
-        // Back as in a web browser: Alt + Left (not when a field has it), the
-        // mouse's back button
-        let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
+        let back = event::listen_with(|event, status, _| {
+            page_keys::is_back(&event, status).then_some(Message::Back)
         });
         // Text typed while no field has the keys starts a search (shortcuts
         // with Ctrl, Alt or Super are left alone)
@@ -965,3 +963,28 @@ impl Application for App {
 #[cfg(test)]
 #[path = "tools_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+
+    /// At the default size, in every language, on a new account: each page
+    /// of the menu, then each tool's page
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("fits_tests::no_page_scrolls", || {
+            i18n::init(&i18n::TOOLS);
+            let (mut app, _) = App::init(Core::default(), tools_start::Start::default());
+            let mut wrong = fits_check::menu_pages(&mut app, SIZE.0, SIZE.1);
+            for tool in Tool::ALL {
+                let start = tools_start::Start {
+                    tool: Some(tool),
+                    then: None,
+                };
+                let (app, _) = App::init(Core::default(), start);
+                fits_check::look(&mut wrong, &app, SIZE, &format!("{tool:?}"));
+            }
+            wrong
+        });
+    }
+}

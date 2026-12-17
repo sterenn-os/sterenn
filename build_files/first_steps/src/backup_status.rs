@@ -168,14 +168,8 @@ fn parse_local(line: &str) -> Option<Local> {
     };
     let (year, month, mday): (i64, u32, u32) =
         (year.parse().ok()?, month.parse().ok()?, mday.parse().ok()?);
-    // Days from the civil date (Howard Hinnant's algorithm)
-    let y = if month <= 2 { year - 1 } else { year };
-    let era = y.div_euclid(400);
-    let of_era = y - era * 400;
-    let of_year = (153 * ((i64::from(month) + 9) % 12) + 2) / 5 + i64::from(mday) - 1;
-    let of_cycle = of_era * 365 + of_era / 4 - of_era / 100 + of_year;
     Some(Local {
-        day: era * 146_097 + of_cycle - 719_468,
+        day: crate::calendar::day_number_of(year, month.into(), mday.into())?,
         weekday: weekday.parse().ok()?,
         month,
         mday,

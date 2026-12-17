@@ -30,6 +30,10 @@ pub const TEXTS: &[&str] = &[
 
 /// How often a stick is looked at: what was written to it, and its free space
 const TICK: Duration = Duration::from_secs(1);
+/// Nothing written to any stick for this long (since it was mounted or
+/// last written to): looked at every QUIET_TICK instead
+const QUIET: Duration = Duration::from_secs(60);
+const QUIET_TICK: Duration = Duration::from_secs(5);
 /// Written to this lately: pulling it out may have cut something short
 const RECENT: Duration = Duration::from_secs(10);
 /// An Eject still writing after this says so
@@ -82,6 +86,8 @@ pub struct Volume {
     free: Option<(u64, u64)>,
     /// When something was last written to it
     active: Option<Instant>,
+    /// When it was mounted or last written to (QUIET)
+    calm: Option<Instant>,
     /// Written to since its last flush
     wanted: bool,
     flushing: bool,
@@ -304,13 +310,14 @@ impl Disks {
     fn refresh(&mut self, object: &str, now: Instant) -> Vec<Action> {
         match (self.mount_of(object), self.volumes.contains_key(object)) {
             (Some(mount), false) => {
-                if let Some(volume) = self.volume(object, mount) {
+                if let Some(mut volume) = self.volume(object, mount) {
                     let drive = self.drives.entry(volume.drive.clone()).or_default();
                     drive.name = volume.name.clone();
                     // (mounted again: not about to be unplugged)
                     drive.unplug = None;
+                    volume.calm = Some(now);
                     self.volumes.insert(object.to_owned(), volume);
-                    self.tick.get_or_insert(now + TICK);
+                    self.tick = Some(self.tick.map_or(now + TICK, |tick| tick.min(now + TICK)));
                 }
                 Vec::new()
             }
@@ -550,6 +557,22 @@ impl Disks {
         }
     }
 
+    /// The next look: every TICK while a stick was mounted or written to
+    /// within QUIET, or waits for its flush; every QUIET_TICK otherwise
+    fn next_tick(&self, now: Instant) -> Option<Instant> {
+        if self.volumes.is_empty() {
+            return None;
+        }
+        let lively = self.volumes.values().any(|volume| {
+            volume.wanted
+                || volume.flushing
+                || volume
+                    .calm
+                    .is_none_or(|calm| now.saturating_duration_since(calm) < QUIET)
+        });
+        Some(now + if lively { TICK } else { QUIET_TICK })
+    }
+
     pub fn deadline(&self) -> Option<Instant> {
         let gone = self
             .volumes
@@ -569,7 +592,6 @@ impl Disks {
     pub fn due(&mut self, now: Instant, read: &dyn Fn(&Volume) -> Reading) -> Vec<Action> {
         let mut actions = Vec::new();
         if self.tick.is_some_and(|tick| tick <= now) {
-            self.tick = (!self.volumes.is_empty()).then_some(now + TICK);
             for (object, volume) in &mut self.volumes {
                 if volume.unmounting.is_some() || volume.gone.is_some() {
                     continue;
@@ -578,6 +600,7 @@ impl Disks {
                 let first = volume.written.is_none() && volume.free.is_none();
                 if !first && (reading.written != volume.written || reading.free != volume.free) {
                     volume.active = Some(now);
+                    volume.calm = Some(now);
                     volume.wanted = true;
                 }
                 volume.written = reading.written;
@@ -588,6 +611,7 @@ impl Disks {
                     actions.push(Action::Flush(object.clone(), volume.mount.clone()));
                 }
             }
+            self.tick = self.next_tick(now);
         }
         // Unmounted by hand: it stayed, so it was not pulled out
         self.volumes

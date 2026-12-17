@@ -1,7 +1,7 @@
 // The first steps tour's content: where the person comes from, what each
 // page says and offers (rows, buttons, lists), for the tour, the live ISO's
 // welcome tour and the small dialogs (main.rs runs them, tour_view.rs
-// draws them).
+// draws them), and every text of them for the translation check.
 
 use super::*;
 
@@ -516,7 +516,7 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
 }
 
 /// sterenn-first-steps-autostart opens the tour at a login when this file
-/// is in ~/.config/sterenn, and takes it away
+/// is in ~/.config/sterenn (--first-login), and the tour takes it away
 pub(super) const PENDING: &str = "first-steps-pending";
 /// Later was pressed once: the tour came back, and comes back no more
 pub(super) const LATER_USED: &str = "first-steps-later";
@@ -782,6 +782,86 @@ pub(super) const TEXTS: &[&str] = &[
     "Change them in Settings",
     "Escape closes this window.",
 ];
+
+/// Every text of the tours and windows, for the translation check
+pub(super) fn all_texts() -> Vec<&'static str> {
+    let mut texts: Vec<&'static str> = TEXTS.to_vec();
+    texts.extend(failure::TEXTS);
+    texts.extend(units::TEXTS);
+    texts.extend(readiness::TEXTS);
+    texts.extend(tour_child::TEXTS);
+    texts.extend(tour_child::app_captions());
+    texts.extend(missions::texts());
+    texts.extend(tour_desktop::texts());
+    for origin in Origin::ALL {
+        let (_, name, caption) = origin.card();
+        // (names of operating systems are not translated)
+        if origin == Origin::Phone {
+            texts.push(name);
+        }
+        texts.push(caption);
+    }
+    texts.extend(apps::texts());
+    for thing in Try::ALL {
+        let (title, caption) = thing.texts();
+        texts.extend([title, caption]);
+    }
+    texts.extend(KEY_LABELS);
+    for (heading, rows) in SHORTCUTS {
+        texts.push(heading);
+        texts.extend(rows.iter().map(|(_, description)| *description));
+    }
+    let origins = [
+        None,
+        Some(Origin::Windows),
+        Some(Origin::Mac),
+        Some(Origin::Linux),
+        Some(Origin::Phone),
+    ];
+    for row in belongings_rows() {
+        texts.extend([row.title, row.caption]);
+        texts.extend(row.button.map(|(label, _)| label));
+    }
+    // (A child's tour: every page and every row, with every rule on)
+    let child = Child::sample();
+    for (mode, origin, experienced, child) in origins
+        .iter()
+        .flat_map(|origin| {
+            [
+                (Mode::FirstSteps, *origin, false, None),
+                (Mode::FirstSteps, *origin, true, None),
+            ]
+        })
+        .chain([
+            (Mode::Live, None, false, None),
+            (Mode::FirstSteps, None, false, Some(&child)),
+        ])
+    {
+        for page in pages(&mode, origin, experienced, child) {
+            texts.push(page.title);
+            texts.extend(page.description);
+            texts.extend(page.note);
+            texts.extend(page.button_after.map(|(label, _)| label));
+            match page.body {
+                Body::Highlights(highlights) => {
+                    for highlight in highlights {
+                        texts.extend([highlight.title, highlight.caption]);
+                    }
+                }
+                Body::Rows(rows) | Body::Essentials(rows) => {
+                    for row in rows {
+                        texts.extend([row.title, row.caption]);
+                        texts.extend(row.button.map(|(label, _)| label));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut seen = BTreeSet::new();
+    texts.retain(|text| seen.insert(*text));
+    texts
+}
 
 // (Control Center's tests measure their texts with it too)
 #[cfg(test)]

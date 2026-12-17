@@ -609,13 +609,16 @@ impl Application for App {
     }
 }
 
+/// The menu's size (docs/interface.md)
+const SIZE: (f32, f32) = (540.0, 660.0);
+
 /// The menu, unless it is open: then it closes
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     if crate::toggle::close_if_open("sterenn-quick-menu", "--quick") {
         return Ok(());
     }
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(540.0, 660.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .resizable(None);
     cosmic::app::run::<App>(settings, ())?;
     Ok(())
@@ -624,3 +627,19 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 #[path = "quick_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+    use crate::fits_check;
+
+    /// At its size, in every language
+    #[test]
+    fn nothing_scrolls() {
+        fits_check::each_language("quick::fits_tests::nothing_scrolls", || {
+            crate::i18n::init(&crate::i18n::TOOLS);
+            let (app, _) = App::init(Core::default(), ());
+            fits_check::scrolls(&app, SIZE.0, SIZE.1)
+        });
+    }
+}

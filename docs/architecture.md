@@ -258,7 +258,7 @@ box. An author keeps at most 10 notes waiting for one person.
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-tools --board` | Each person | The window: the notes received and sent, Write a note |
-| `sterenn-tools --board-login` | Each person (autostart `io.github.sterenn_os.BoardLogin.desktop`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
+| `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
 | `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
 
 The account keeps what it sent and who read it
@@ -293,7 +293,7 @@ sight is in the sky.
 | --- | --- | --- |
 | `sterenn-sky` | Each person | The window: the chart, To see tonight, the notebook, Settings |
 | `sterenn-sky --show ID` | Each person, from the notification | The window with the chart turned to a sight (`geminids`, `saturn`) |
-| `sterenn-sky --notice` | Each person (autostart `io.github.sterenn_os.SkyNotice.desktop`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window; once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
+| `sterenn-sky --notice` | Each person (`sterenn-sign-in-notices`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window; once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
 | `sterenn-sky --check` | The image test | No window: every text of the app is in its catalog, every star of the figures is found |
 
 ### Explorer's missions (`missions.rs`, `missions_*.rs`)
@@ -320,7 +320,7 @@ copies what parents see of it, the missions completed and when, to
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-tour --missions` | A child | The window: the sky map, the missions, a mission's steps and its hint |
-| `sterenn-tour --missions-login` | Each person (autostart `io.github.sterenn_os.MissionsLogin.desktop`) | Writes or removes the visible launcher; once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
+| `sterenn-tour --missions-login` | Each person (`sterenn-sign-in-notices`) | Writes or removes the visible launcher; once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
 
 ### Capsule of the day (`capsule.rs`, `capsule_*.rs`)
 
@@ -352,7 +352,7 @@ folder (marked `X-Sterenn-Away=true`), and both notices then say nothing.
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-capsule` | Each person | The window: a capsule, the album, Settings |
-| `sterenn-capsule --notice` | Each person (autostart `io.github.sterenn_os.CapsuleNotice.desktop`) | At sign-in, the day's capsule arrives; one notification whose button opens the window when "Tell me when a new capsule is there" is on (on by default for a child), not when the tour opens, the app is put away or a parent did not allow it |
+| `sterenn-capsule --notice` | Each person (`sterenn-sign-in-notices`) | At sign-in, the day's capsule arrives; one notification whose button opens the window when "Tell me when a new capsule is there" is on (on by default for a child), not when the tour opens, the app is put away or a parent did not allow it |
 | `sterenn-capsule --check` | The image build and test | No window: every text is in its catalog, each capsule's title and text within their length in every language |
 | `sterenn-capsule --check-pictures` | The image test | Every picture and small copy is there, at its size |
 
@@ -642,7 +642,8 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
 | `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one; never for a child whose parent turned linking a phone off |
-| `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login |
+| `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
+| `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |

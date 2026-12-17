@@ -274,14 +274,15 @@ helpers-keys:
     done
 
 # Splits the image into layers for smaller updates, with chunkah
-# (https://github.com/coreos/chunkah, rpm-ostree's successor): a rebuild with
-# the same content downloads about 360 MB. 127 layers. The image config
-# (labels included) is kept; the ostree labels go, as the result is a plain
-# image (--prune /sysroot/). Files without an RPM build time are clamped to a
-# fixed time (SOURCE_DATE_EPOCH=1): chunkah would otherwise clamp them to the
-# build time, and every build would change their layers. The image creation
-# time, which SOURCE_DATE_EPOCH also sets, is then set again to the build
-# time by a configuration-only rebuild (no new layer).
+# (https://github.com/coreos/chunkah, rpm-ostree's successor), 127 layers. Two
+# builds with only our own changes differ by about 200 MB (docs/maintaining.md,
+# "Update size"). The image config (labels included) is kept; the ostree
+# labels go, as the result is a plain image (--prune /sysroot/). Files without
+# an RPM build time are clamped to a fixed time (SOURCE_DATE_EPOCH=1): chunkah
+# would otherwise clamp them to the build time, and every build would change
+# their layers. The image creation time, which SOURCE_DATE_EPOCH also sets, is
+# then set again to the build time by a configuration-only rebuild (no new
+# layer).
 # Pinned by digest (Renovate, weekly), signature checked by
 # `just verify-sources`.
 chunkah_image := "quay.io/coreos/chunkah:latest@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"

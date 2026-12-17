@@ -17,25 +17,6 @@ use std::path::{Path, PathBuf};
 /// Months kept besides the current one: a year at least
 pub const HISTORY_MONTHS: i64 = 12;
 
-/// The date of a day number (days since 1970-01-01): (year, month, day)
-pub fn date_of(day: i64) -> (i64, u32, u32) {
-    // Howard Hinnant's civil_from_days
-    let z = day + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
-    (yoe + era * 400 + i64::from(m <= 2), m, d)
-}
-
-/// 1 = Monday ... 7 = Sunday, of a day number (1970-01-01 was a Thursday)
-pub fn weekday_of(day: i64) -> u32 {
-    (day + 3).rem_euclid(7) as u32 + 1
-}
-
 /// The folder of an account's history: one file a month
 pub fn history_dir(user: &str) -> PathBuf {
     crate::parental_rules::state_dir().join(format!("{user}.history"))
@@ -189,27 +170,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn dates_of_day_numbers() {
-        for date in [
-            "1970-01-01",
-            "2024-02-29",
-            "2026-11-21",
-            "2026-12-31",
-            "2027-01-01",
-            // (the ends of centuries and of the 400-year cycle)
-            "2000-02-29",
-            "2000-03-01",
-            "2100-02-28",
-            "2100-03-01",
-            "2400-02-29",
-            "9999-12-31",
-        ] {
-            let (y, m, d) = date_of(day_number(date).unwrap());
-            assert_eq!(format!("{y}-{m:02}-{d:02}"), date);
-        }
-        // 2026-11-23 was a Monday, 2026-11-29 a Sunday
-        assert_eq!(weekday_of(day_number("2026-11-23").unwrap()), 1);
-        assert_eq!(weekday_of(day_number("2026-11-29").unwrap()), 7);
+    fn month_numbers() {
         assert_eq!(month_number("2026-11"), Some(2026 * 12 + 10));
         assert_eq!(month_number("2026-13"), None);
     }

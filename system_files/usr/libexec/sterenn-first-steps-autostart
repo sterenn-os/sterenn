@@ -1,11 +1,11 @@
 #!/usr/bin/bash
-# Opens the first steps tour (sterenn-tour) once, at the first
-# login of a new account.
+# Opens the first steps tour (sterenn-tour) at a new account's first login.
 #
 # New accounts get ~/.config/sterenn/first-steps-pending from /etc/skel: an
 # account made without it (on a computer rebased from another image) never
-# sees the tour open by itself. The file is removed when the tour opens: it
-# never opens twice.
+# sees the tour open by itself. The tour removes the file once it runs
+# (--first-login): it never opens twice, and the sign-in notices
+# (sterenn-sign-in-notices) find either the file or the tour.
 #
 # COSMIC's own first-run assistant (cosmic-initial-setup) does not open for
 # new accounts (build_files/20-cosmic.sh): the tour takes its place. Should it
@@ -33,5 +33,4 @@ while initial_setup_running; do
     sleep 2
 done
 
-rm -f "${pending}"
-exec /usr/libexec/sterenn-tour
+exec /usr/libexec/sterenn-tour --first-login
