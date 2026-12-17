@@ -804,7 +804,8 @@ grep -q "source" "${licenses}/sterenn-os/README"
 # Each program built here is named there and in THIRD-PARTY.txt; the relay,
 # static, with glibc's licence
 for program in /usr/libexec/sterenn-* /usr/lib64/security/pam_sterenn_parental.so; do
-    [[ -f "${program}" && "$(head -c 4 "${program}")" == $'\x7fELF' ]] || continue
+    # A link (sterenn-updates, sterenn-session-watch) is another name of Tools
+    [[ -f "${program}" && ! -L "${program}" && "$(head -c 4 "${program}")" == $'\x7fELF' ]] || continue
     grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/README"
     grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/THIRD-PARTY.txt"
 done
