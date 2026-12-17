@@ -37,14 +37,15 @@ VERSIONS = [
     ("Fedora", "fedora-release-common"), ("Kernel", "kernel"),
     ("COSMIC", "cosmic-settings"), ("Mesa", "mesa-dri-drivers"),
 ]
-# "Main packages" table: (label, package), what the desktop, the hardware,
-# sound, video, apps and updates run on. NVIDIA comes from --nvidia.
+# "Main packages" table: (label, package), what the system is built on and
+# what people who know it look for first. NVIDIA comes from --nvidia.
 MAIN_PACKAGES = [
     ("COSMIC", "cosmic-settings"), ("Kernel", "kernel"),
     ("Mesa", "mesa-dri-drivers"), ("NVIDIA driver", None),
-    ("Firmware", "linux-firmware"), ("PipeWire", "pipewire"),
-    ("FFmpeg", "ffmpeg"), ("Flatpak", "flatpak"),
-    ("bootc", "bootc"), ("systemd", "systemd"),
+    ("Firmware", "linux-firmware"), ("systemd", "systemd"),
+    ("bootc", "bootc"), ("Flatpak", "flatpak"),
+    ("Podman", "podman"), ("Distrobox", "distrobox"),
+    ("PipeWire", "pipewire"), ("FFmpeg", "ffmpeg"),
 ]
 BADGE_COLOR = "4f8dff"
 # Not packages: imported signing keys
