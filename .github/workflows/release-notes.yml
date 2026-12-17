@@ -41,6 +41,10 @@ on:
         description: "With rewrite: its highlights, written for users (Markdown). Empty: keep those it has."
         type: string
         default: ""
+      previous:
+        description: "With rewrite of the first release: the image it followed (e.g. 45.20261202.1)"
+        type: string
+        default: ""
   pull_request:
     branches:
       - main
@@ -100,6 +104,7 @@ jobs:
           REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || inputs.rewrite }}
           REWRITE: ${{ inputs.rewrite }}
+          PREVIOUS_IMAGE: ${{ inputs.previous }}
           NVIDIA_TAG: ${{ github.event_name == 'pull_request' && 'testing' || inputs.rewrite || 'stable' }}
         run: |
           set -euo pipefail
@@ -185,7 +190,7 @@ jobs:
           if [[ -n "${REWRITE}" ]]; then
             # The dated stable tags of both images are kept (clean-images.yml)
             NEW="${REWRITE}"
-            OLD="${previous}"
+            OLD="${previous:-${PREVIOUS_IMAGE}}"
           fi
 
           new_ref="$(ref_of "${NEW}")"
@@ -206,10 +211,13 @@ jobs:
           echo "NVIDIA driver in ${image}-nvidia:${nvidia_tag}: ${nvidia:-not found}"
           [[ -n "${nvidia}" ]] && args+=(--nvidia "${nvidia}")
           args+=(--site "https://sterenn-os.org/" --repository "https://github.com/${REPO}")
-          # NVIDIA driver of the previous release, from the NVIDIA image's tag
           if [[ -n "${previous}" ]]; then
             args+=(--previous-release "${previous}")
-            nvidia_old="$(nvidia_of "${previous}")"
+          fi
+          # NVIDIA driver of the previous release, from the NVIDIA image's tag
+          nvidia_before="${previous:-${REWRITE:+${PREVIOUS_IMAGE}}}"
+          if [[ -n "${nvidia_before}" ]]; then
+            nvidia_old="$(nvidia_of "${nvidia_before}")"
             if [[ -n "${nvidia_old}" ]]; then args+=(--nvidia-old "${nvidia_old}"); fi
           fi
           if [[ -n "${OLD}" ]]; then

@@ -87,8 +87,11 @@ build or the tests is not listed; the link to every change covers it.
   live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
   `disk_config/`), not counting the checks of the image build and the unit
   tests, and whose title does not start with CI, Tests, Docs, Website,
-  Build, Lint, Chore or Refactor. Renovate's updates of the image are named
-  under the packages. `.github/scripts/release-notes.py` holds the rules;
+  Build, Lint, Chore or Refactor. Changes to the look alone (avatars,
+  wallpapers, icons, themes, sizes, spacing) are not listed either: their
+  pull request says `none`, and the areas Avatars, Wallpapers, Icons, UI
+  harmony and those naming a theme are left out. Renovate's updates of the
+  image are named under the packages. `.github/scripts/release-notes.py` holds the rules;
   `--check` tests them (lint).
 - **A line** is the pull request's title, grouped with the others of its
   area (the words before the first colon). Titles starting with "Small
@@ -113,7 +116,8 @@ build or the tests is not listed; the link to every change covers it.
 - **To write a release again** (a note or highlights fixed): run
   `release-notes.yml` by hand with `rewrite` set to its tag, and
   `highlights` if they change; a release written again keeps its
-  highlights otherwise.
+  highlights otherwise. The first release also needs `previous`, the image
+  it followed (`45.20261202.1` for `stable-20261203`).
 
 ## Live ISOs
 

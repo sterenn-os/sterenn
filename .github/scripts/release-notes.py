@@ -37,14 +37,14 @@ VERSIONS = [
     ("Fedora", "fedora-release-common"), ("Kernel", "kernel"),
     ("COSMIC", "cosmic-settings"), ("Mesa", "mesa-dri-drivers"),
 ]
-# "Main packages" table: (label, package). NVIDIA comes from --nvidia.
+# "Main packages" table: (label, package), what the desktop, the hardware,
+# sound, video, apps and updates run on. NVIDIA comes from --nvidia.
 MAIN_PACKAGES = [
     ("COSMIC", "cosmic-settings"), ("Kernel", "kernel"),
     ("Mesa", "mesa-dri-drivers"), ("NVIDIA driver", None),
-    ("Firmware", "linux-firmware"), ("systemd", "systemd"),
-    ("bootc", "bootc"), ("rpm-ostree", "rpm-ostree"), ("Flatpak", "flatpak"),
-    ("Podman", "podman"), ("PipeWire", "pipewire"),
-    ("NetworkManager", "NetworkManager"),
+    ("Firmware", "linux-firmware"), ("PipeWire", "pipewire"),
+    ("FFmpeg", "ffmpeg"), ("Flatpak", "flatpak"),
+    ("bootc", "bootc"), ("systemd", "systemd"),
 ]
 BADGE_COLOR = "4f8dff"
 # Not packages: imported signing keys
@@ -65,6 +65,11 @@ INTERNAL = re.compile(r"^(CI|Tests?|Docs?|Documentation|Website|Build|Lint|Chore
 # "Fix the dock" stays whole
 FIXES = re.compile(r"^(Small fixes|Bug fixes|Fixes|Fix(ed)?)\s*:\s*", re.I)
 FIX = re.compile(r"^Fix(es|ed)?\b", re.I)
+# Areas about the look alone (pictures, wallpapers, icons, themes, layout):
+# a version's notes say what people can do, not how it looks
+APPEARANCE = re.compile(
+    r"^(Avatars?|Account pictures?|Wallpapers?|Icons?|Logos?|Picture pickers?|UI harmony|"
+    r"(Shared )?(app )?look|Style|Fonts?|Colou?rs?|Layout|Animations?)\b|\btheme\b", re.I)
 # The README's versions block, committed by the release itself
 README_BOT = "github-actions[bot]"
 # Dependency updates: one line under the packages when they change the image
@@ -102,10 +107,12 @@ def evr_of(packages, name):
 
 
 def short(evr):
-    """Version for people: no epoch, no Fedora dist tag (1:26.2.7-2.fc44 -> 26.2.7-2)."""
+    """Version for people: no epoch, no Fedora dist tag (1:26.2.7-2.fc44 -> 26.2.7-2),
+    the version really shipped (1.19.0^really1.18.6-1 -> 1.18.6-1)."""
     if not evr:
         return None
-    return ", ".join(re.sub(r"\.fc\d+$", "", v.split(":")[-1]) for v in evr.split(", "))
+    return ", ".join(re.sub(r"\.fc\d+$", "", v.split(":")[-1].split("^really")[-1])
+                     for v in evr.split(", "))
 
 
 def upstream(evr):
@@ -242,7 +249,8 @@ def classify(commits, pulls=None):
             continue
         for line in lines:
             item = entry(line, ref)
-            (fixes if item[0] == "fix" else new).append(item)
+            if not APPEARANCE.search(item[1]):
+                (fixes if item[0] == "fix" else new).append(item)
     return new, fixes, components
 
 
@@ -306,10 +314,13 @@ def check():
         ("4" * 40, "dev", "Theme sources only (#10)", "branding/firefox-theme/x.json"),
         ("5" * 40, "dev", "Project organization: lint (#11)", "build_files/x.sh"),
         ("6" * 40, "dev", "Store: shown first (#12)", "build_files/store/x.py"),
+        ("7" * 40, "dev", "Wallpapers: a finer finish (#13)", "build_files/wallpapers/x.svg"),
+        ("8" * 40, "dev", "Firefox theme 2.0: new colours (#14)", "system_files/usr/x.xpi"),
     ]
     pulls = {
         3: (writer, "## What\n\nText.\n\n## Release note\n"
-                    "- Fix: Virtual machines: VS Code opens with 3D\n\n## Tests\nAll."),
+                    "- Fix: Virtual machines: VS Code opens with 3D\n- Icons: one style\n\n"
+                    "## Tests\nAll."),
         11: (writer, "## Release note\nnone"),
         12: ("read", "## Release note\n- Anything at all"),
     }
@@ -328,6 +339,8 @@ def check():
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
             or release_note("No section") is not None):
         sys.exit("release-notes.py --check: an empty or missing section must give the title")
+    if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
+        sys.exit("release-notes.py --check: a ^really version must show what is shipped")
     print("release-notes.py: sorting rules OK")
 
 
