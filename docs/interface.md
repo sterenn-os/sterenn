@@ -161,6 +161,10 @@ Few sizes, so that the windows of the product line up:
 - A tile says what it holds on one line under its title, cut with an
   ellipsis; the whole sentence goes to screen readers. The tile keeps its
   height however many apps there are (`apps::Says`).
+- Things to add or already there, whatever their number, are tiles with
+  their mark, three a line (`style::mark_tile` in `style::tile_grid`): the
+  sites of Web apps, the browsers of Downloads. Pressing a tile to add
+  adds it; what to do next is one line under the grid, its room kept.
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with

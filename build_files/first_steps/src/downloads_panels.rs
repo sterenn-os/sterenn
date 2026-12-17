@@ -304,9 +304,9 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     )
 }
 
-/// The Browsers page: the browsers installed, whether each is connected,
-/// "Connect…" for those that are not, and whether their large files and
-/// private windows' come here
+/// The Browsers page: a tile for each browser installed, connected or to
+/// connect (a press opens our extension's page in it), a line on what to do
+/// next, and whether their large files and private windows' come here
 pub fn browsers_page(app: &App) -> Element<'_, Message> {
     let settings = app
         .snapshot
@@ -318,9 +318,15 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
         .as_ref()
         .map(|snapshot| snapshot.browsers.iter().filter(|seen| seen.shown).collect())
         .unwrap_or_default();
+    // Connected, but kept out of private windows while they should come
+    let closed: Vec<&str> = shown
+        .iter()
+        .filter(|seen| settings.private && seen.connected && !seen.private)
+        .map(|seen| browser_list::browser_name(&seen.id))
+        .collect();
     let content = widget::column::with_capacity(2)
         .spacing(theme::spacing().space_m)
-        .push(browser_rows(app, &shown, settings.private))
+        .push(browser_tiles(app, &shown))
         .push_maybe((!shown.is_empty()).then(|| {
             settings::section()
                 .title(tr("Their downloads"))
@@ -338,84 +344,100 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
                     "Off: the browser handles them alone and nothing of them comes here.",
                     Message::Private,
                 ))
+                .add_maybe((!closed.is_empty()).then(|| {
+                    let says = fill(
+                        tr("For private windows, allow the extension in the Extensions page of {}."),
+                        &closed.join(", "),
+                    );
+                    settings::item_row(vec![
+                        style::warned(style::symbol("web-browser-symbolic", 24).into()),
+                        caption(says),
+                    ])
+                    .spacing(theme::spacing().space_s)
+                }))
         }));
     frame(
         "web-browser-symbolic",
         tr("Browsers").to_owned(),
-        tr("What they download shows in this list too.").to_owned(),
+        tr("Connect a browser: what it downloads shows in this list too.").to_owned(),
         None,
         content.into(),
     )
 }
 
-/// One row for each browser: where it stands, and "Connect…"
-fn browser_rows<'a>(app: &App, shown: &[&client::Seen], private: bool) -> Element<'a, Message> {
-    let mut section = settings::section();
+/// The browsers as tiles, three a line, with the mark of Web apps' sites
+/// (to connect, connecting, connected), and under them what to do next,
+/// its room kept so that nothing moves
+fn browser_tiles<'a>(app: &App, shown: &[&client::Seen]) -> Element<'a, Message> {
     if shown.is_empty() {
-        section = section.add(settings::item_row(vec![caption(tr(
-            "None of the browsers that work with Downloads is installed.",
-        ))]));
+        return settings::section()
+            .add(settings::item_row(vec![caption(tr(
+                "None of the browsers that work with Downloads is installed.",
+            ))]))
+            .into();
     }
-    for &seen in shown {
-        let name = browser_list::browser_name(&seen.id);
-        let firefox = seen.id == "org.mozilla.firefox";
-        let connecting = app.connecting.contains(&seen.id);
-        // Where it stands, as in Control Center: a green tick once connected
-        let (connected, words) = if seen.connected && private && !seen.private {
-            (
-                true,
-                fill(
-                    tr("Connected. For private windows, allow it in {}’s Extensions page."),
-                    name,
-                ),
+    // Firefox installs the extension by itself the first time it opens
+    let first = |seen: &client::Seen| {
+        seen.id == "org.mozilla.firefox" && seen.seen == 0 && !seen.lost && !seen.connected
+    };
+    let connecting = |seen: &client::Seen| !seen.connected && app.connecting.contains(&seen.id);
+    let tiles = shown
+        .iter()
+        .map(|&seen| {
+            let (mark, words) = if seen.connected {
+                (style::Mark::Done, "Connected")
+            } else if connecting(seen) {
+                (style::Mark::Working, "Connecting…")
+            } else if first(seen) {
+                (style::Mark::Add, "Open it once")
+            } else {
+                (style::Mark::Add, "Not connected")
+            };
+            // (its own icon; the theme's browser where it has none)
+            let mut named = widget::icon::from_name(seen.id.clone()).size(32);
+            named.fallback = Some(widget::icon::IconFallback::Names(vec![
+                "web-browser".into(),
+            ]));
+            let icon = widget::icon(named.handle()).size(32).into();
+            let name = browser_list::browser_name(&seen.id).to_owned();
+            let press = (!seen.connected).then(|| Message::Connect(seen.id.clone()));
+            style::mark_tile(icon, name, tr(words).to_owned(), mark, press)
+        })
+        .collect();
+    // The last one asked, still to add in the browser
+    let asked = app
+        .connecting
+        .iter()
+        .rev()
+        .find(|id| shown.iter().any(|seen| seen.id == **id && connecting(seen)));
+    let next = [
+        asked.map_or_else(String::new, |id| {
+            fill(
+                tr("In the page that opened in {}, add the extension."),
+                browser_list::browser_name(id),
             )
-        } else if seen.connected {
-            (
-                true,
-                tr("Connected: its downloads show in this list.").to_owned(),
-            )
-        } else if connecting {
-            (
-                false,
-                fill(
-                    tr("In the page that opened in {}, add the extension."),
-                    name,
-                ),
-            )
-        } else if firefox && seen.seen == 0 && !seen.lost {
-            // It installs the extension by itself the first time it opens
-            (false, tr("Open it once to connect it.").to_owned())
-        } else {
-            (
-                false,
-                tr("Not connected yet: it needs our extension.").to_owned(),
-            )
-        };
-        let icon: Element<'a, Message> = if connected {
-            style::done_icon(24)
-        } else {
-            style::symbol("web-browser-symbolic", 24).into()
-        };
-        let mut row = vec![
-            icon,
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(style::row_title(name.to_owned()))
-                .push(caption(words))
-                .width(Length::Fill)
-                .into(),
-        ];
-        let offered = !connected && (connecting || !(firefox && seen.seen == 0 && !seen.lost));
-        if offered {
-            row.push(
-                widget::button::standard(tr("Connect…"))
-                    .on_press(Message::Connect(seen.id.clone()))
-                    .into(),
-            );
-        }
-        section = section.add(settings::item_row(row).spacing(theme::spacing().space_s));
-    }
-    section.into()
+        }),
+        tr("Firefox connects by itself the first time it opens.").to_owned(),
+        tr("Choose a browser to add our extension to it.").to_owned(),
+        String::new(),
+    ];
+    let shown_next = if asked.is_some() {
+        0
+    } else if shown.iter().any(|seen| first(seen)) {
+        1
+    } else if shown.iter().any(|seen| !seen.connected) {
+        2
+    } else {
+        3
+    };
+    widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_xs)
+        .push(style::tile_grid(tiles, 3))
+        .push(style::one_of(
+            next.into_iter().map(caption).collect(),
+            shown_next,
+        ))
+        .into()
 }
 
 /// A file's details, in COSMIC's side panel

@@ -465,11 +465,11 @@ msgstr "Gestart in"
 msgid "Browsers"
 msgstr "Browsers"
 
-msgid "Connected: its downloads show in this list."
-msgstr "Verbonden: zijn downloads staan in deze lijst."
+msgid "Connected"
+msgstr "Verbonden"
 
-msgid "Open it once to connect it."
-msgstr "Open hem één keer om hem te verbinden."
+msgid "Open it once"
+msgstr "Eén keer openen"
 
 msgid "Take over large downloads"
 msgstr "Grote downloads overnemen"
@@ -480,8 +480,8 @@ msgstr "Aan (aanbevolen): bestanden boven 100 MB komen hier in meerdere delen en
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Uit: de browser houdt ze. Ze staan toch in deze lijst."
 
-msgid "Not connected yet: it needs our extension."
-msgstr "Nog niet verbonden: hij heeft onze extensie nodig."
+msgid "Not connected"
+msgstr "Niet verbonden"
 
 msgid "Connect…"
 msgstr "Verbinden…"
@@ -489,8 +489,8 @@ msgstr "Verbinden…"
 msgid "In the page that opened in {}, add the extension."
 msgstr "Voeg de extensie toe op de pagina die in {} is geopend."
 
-msgid "Connected. For private windows, allow it in {}’s Extensions page."
-msgstr "Verbonden. Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
+msgid "For private windows, allow the extension in the Extensions page of {}."
+msgstr "Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
 
 msgid "Private windows too"
 msgstr "Ook privévensters"
@@ -860,11 +860,20 @@ msgstr "1 {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Plak een adres om te zien wat het bevat."
 
-msgid "What they download shows in this list too."
-msgstr "Wat ze downloaden, staat ook in deze lijst."
+msgid "Connect a browser: what it downloads shows in this list too."
+msgstr "Verbind een browser: wat hij downloadt, staat ook in deze lijst."
 
 msgid "Their downloads"
 msgstr "Hun downloads"
 
 msgid "None of the browsers that work with Downloads is installed."
 msgstr "Geen van de browsers die met Downloads werken, is geïnstalleerd."
+
+msgid "Connecting…"
+msgstr "Bezig met verbinden…"
+
+msgid "Firefox connects by itself the first time it opens."
+msgstr "Firefox verbindt zichzelf de eerste keer dat hij opent."
+
+msgid "Choose a browser to add our extension to it."
+msgstr "Kies een browser om er onze extensie aan toe te voegen."

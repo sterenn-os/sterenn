@@ -465,10 +465,10 @@ msgstr ""
 msgid "Browsers"
 msgstr ""
 
-msgid "Connected: its downloads show in this list."
+msgid "Connected"
 msgstr ""
 
-msgid "Open it once to connect it."
+msgid "Open it once"
 msgstr ""
 
 msgid "Take over large downloads"
@@ -480,7 +480,7 @@ msgstr ""
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr ""
 
-msgid "Not connected yet: it needs our extension."
+msgid "Not connected"
 msgstr ""
 
 msgid "Connect…"
@@ -489,7 +489,7 @@ msgstr ""
 msgid "In the page that opened in {}, add the extension."
 msgstr ""
 
-msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr ""
 
 msgid "Private windows too"
@@ -860,11 +860,20 @@ msgstr ""
 msgid "Paste an address to see what it holds."
 msgstr ""
 
-msgid "What they download shows in this list too."
+msgid "Connect a browser: what it downloads shows in this list too."
 msgstr ""
 
 msgid "Their downloads"
 msgstr ""
 
 msgid "None of the browsers that work with Downloads is installed."
+msgstr ""
+
+msgid "Connecting…"
+msgstr ""
+
+msgid "Firefox connects by itself the first time it opens."
+msgstr ""
+
+msgid "Choose a browser to add our extension to it."
 msgstr ""

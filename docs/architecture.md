@@ -401,12 +401,12 @@ cards in `~/.mozilla`, as Firefox's code does, which their Flatpak does not
 keep: an override of the account keeps it in their own folder
 (`flatpak override --user --persist=.mozilla`, no other access). Firefox
 installs it once from the image by policy, as uBlock and the theme
-(`Extensions.Install`); the person may remove all three. The Browsers page lists each browser installed for
-the account that a parent allows, connected or not (`downloads_connect.rs`):
+(`Extensions.Install`); the person may remove all three. The Browsers page shows each browser installed for
+the account that a parent allows as a tile, connected or not (`downloads_connect.rs`):
 connected once it said hello, until it runs 20 s without saying it, or its
 connection drops without a goodbye (the extension removed or turned off)
 and it still runs 10 s later; running browsers come from Flatpak's instance
-folders. **Connect…** asks the engine to put the relay in place and open
+folders. A browser's tile asks the engine to put the relay in place and open
 the extension's page in that browser (`flatpak run` through `systemd-run`):
 the copy of the signed file for Firefox's family, the store page for
 Chrome's; the person adds it there. Firefox's family then updates it from

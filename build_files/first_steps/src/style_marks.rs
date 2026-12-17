@@ -1,11 +1,12 @@
 // The marks of Sterenn OS's apps (style.rs): a thing's state on its icon's
-// corner (a site added, a thing tried, a tool that needs a look), and the
-// tick of "all right" in front of a row. One look in every app
-// (docs/interface.md, Marks): green is what is already there, the accent
-// color stays for what one picks.
+// corner (a site added, a browser connected, a thing tried, a tool that
+// needs a look), the tiles that carry them, and the tick of "all right" in
+// front of a row. One look in every app (docs/interface.md, Marks): green
+// is what is already there, the accent color stays for what one picks.
 
-use super::{picked_ground, symbol};
-use cosmic::iced::{Color, Length};
+use super::{dim_caption, picked_ground, row_title, symbol, tile_style};
+use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
+use cosmic::iced::{Alignment, Color, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, theme};
 
@@ -139,4 +140,66 @@ pub fn done_tick<'a, M: 'a>() -> Element<'a, M> {
             }
         }))
         .into()
+}
+
+/// A thing to add or already there, as a tile of a grid (Web apps, the
+/// browsers of Downloads): its icon with its mark, its name and one line
+/// under it. A tile already there looks picked.
+pub fn mark_tile<'a, M: Clone + 'a>(
+    icon: Element<'a, M>,
+    name: String,
+    caption: String,
+    mark: Mark,
+    on_press: Option<M>,
+) -> Element<'a, M> {
+    let space_s = theme::spacing().space_s;
+    let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
+    let there = mark == Mark::Done;
+    widget::row::with_capacity(2)
+        .spacing(space_s)
+        .align_y(Alignment::Center)
+        .push(marked(icon, self::mark(mark, there)))
+        .push(
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(row_title(name.clone()).ellipsize(one_line))
+                .push(dim_caption(caption.clone()).ellipsize(one_line))
+                .width(Length::Fill)
+                .clip(true),
+        )
+        .padding([0, space_s])
+        .height(Length::Fill)
+        .apply(widget::button::custom)
+        .class(tile_style(there))
+        .padding(0)
+        .width(Length::Fill)
+        .height(Length::Fixed(TILE))
+        .name(name)
+        .description(caption)
+        .on_press_maybe(on_press)
+        .into()
+}
+
+/// A tile's height: an icon and two lines
+pub const TILE: f32 = 54.0;
+
+/// Tiles in lines of `per_line`, 12 px apart (the gaps of Install apps'
+/// tiles); the last line keeps the others' widths
+pub fn tile_grid<'a, M: 'a>(tiles: Vec<Element<'a, M>>, per_line: usize) -> Element<'a, M> {
+    let space_xs = theme::spacing().space_xs;
+    let mut grid = widget::column::with_capacity(tiles.len().div_ceil(per_line)).spacing(space_xs);
+    let mut tiles = tiles.into_iter().peekable();
+    while tiles.peek().is_some() {
+        let mut line = widget::row::with_capacity(per_line).spacing(space_xs);
+        let mut count = 0;
+        for tile in tiles.by_ref().take(per_line) {
+            line = line.push(tile);
+            count += 1;
+        }
+        for _ in count..per_line {
+            line = line.push(widget::space::horizontal().width(Length::Fill));
+        }
+        grid = grid.push(line);
+    }
+    grid.into()
 }

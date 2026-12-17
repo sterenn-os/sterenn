@@ -465,11 +465,11 @@ msgstr "Rozpoczęto w"
 msgid "Browsers"
 msgstr "Przeglądarki"
 
-msgid "Connected: its downloads show in this list."
-msgstr "Połączono: jej pobrane pliki są na tej liście."
+msgid "Connected"
+msgstr "Połączono"
 
-msgid "Open it once to connect it."
-msgstr "Otwórz ją raz, aby ją połączyć."
+msgid "Open it once"
+msgstr "Otwórz ją raz"
 
 msgid "Take over large downloads"
 msgstr "Przejmuj duże pobierania"
@@ -480,8 +480,8 @@ msgstr "Włączone (zalecane): pliki powyżej 100 MB pobierają się tutaj w kil
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Wyłączone: zostają w przeglądarce. Nadal są na tej liście."
 
-msgid "Not connected yet: it needs our extension."
-msgstr "Jeszcze nie połączono: potrzebuje naszego rozszerzenia."
+msgid "Not connected"
+msgstr "Nie połączono"
 
 msgid "Connect…"
 msgstr "Połącz…"
@@ -489,8 +489,8 @@ msgstr "Połącz…"
 msgid "In the page that opened in {}, add the extension."
 msgstr "Na stronie otwartej w przeglądarce {} dodaj rozszerzenie."
 
-msgid "Connected. For private windows, allow it in {}’s Extensions page."
-msgstr "Połączono. Aby działało w oknach prywatnych, zezwól na to na stronie Rozszerzenia przeglądarki {}."
+msgid "For private windows, allow the extension in the Extensions page of {}."
+msgstr "Aby działało w oknach prywatnych, zezwól na rozszerzenie na stronie Rozszerzenia: {}."
 
 msgid "Private windows too"
 msgstr "Także okna prywatne"
@@ -867,11 +867,20 @@ msgstr "1 {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Wklej adres, aby zobaczyć, co zawiera."
 
-msgid "What they download shows in this list too."
-msgstr "To, co pobierają, pojawia się też na tej liście."
+msgid "Connect a browser: what it downloads shows in this list too."
+msgstr "Połącz przeglądarkę: to, co pobiera, pojawi się też na tej liście."
 
 msgid "Their downloads"
 msgstr "Pobieranie z przeglądarek"
 
 msgid "None of the browsers that work with Downloads is installed."
 msgstr "Nie zainstalowano żadnej z przeglądarek, które działają z aplikacją Pobrane."
+
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+msgid "Firefox connects by itself the first time it opens."
+msgstr "Firefox połączy się sam przy pierwszym otwarciu."
+
+msgid "Choose a browser to add our extension to it."
+msgstr "Wybierz przeglądarkę, aby dodać do niej nasze rozszerzenie."

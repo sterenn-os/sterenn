@@ -465,11 +465,11 @@ msgstr "Commencé dans"
 msgid "Browsers"
 msgstr "Navigateurs"
 
-msgid "Connected: its downloads show in this list."
-msgstr "Connecté : ses téléchargements s’affichent dans cette liste."
+msgid "Connected"
+msgstr "Connecté"
 
-msgid "Open it once to connect it."
-msgstr "Ouvrez-le une fois pour le connecter."
+msgid "Open it once"
+msgstr "À ouvrir une fois"
 
 msgid "Take over large downloads"
 msgstr "Prendre en charge les gros téléchargements"
@@ -480,8 +480,8 @@ msgstr "Activé (recommandé) : au-delà de 100 Mo, les fichiers arrivent ici e
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Désactivé : le navigateur les garde. Ils s’affichent quand même dans cette liste."
 
-msgid "Not connected yet: it needs our extension."
-msgstr "Pas encore connecté : il lui faut notre extension."
+msgid "Not connected"
+msgstr "Non connecté"
 
 msgid "Connect…"
 msgstr "Connecter…"
@@ -489,8 +489,8 @@ msgstr "Connecter…"
 msgid "In the page that opened in {}, add the extension."
 msgstr "Dans la page ouverte dans {}, ajoutez l’extension."
 
-msgid "Connected. For private windows, allow it in {}’s Extensions page."
-msgstr "Connecté. Pour les fenêtres privées, autorisez-la dans la page Extensions de {}."
+msgid "For private windows, allow the extension in the Extensions page of {}."
+msgstr "Pour les fenêtres privées, autorisez l’extension dans la page Extensions de {}."
 
 msgid "Private windows too"
 msgstr "Aussi les fenêtres privées"
@@ -860,11 +860,20 @@ msgstr "1er {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Collez une adresse pour voir ce qu’elle contient."
 
-msgid "What they download shows in this list too."
-msgstr "Ce qu’ils téléchargent s’affiche aussi dans cette liste."
+msgid "Connect a browser: what it downloads shows in this list too."
+msgstr "Connectez un navigateur : ce qu’il télécharge s’affiche aussi dans cette liste."
 
 msgid "Their downloads"
 msgstr "Leurs téléchargements"
 
 msgid "None of the browsers that work with Downloads is installed."
 msgstr "Aucun des navigateurs qui fonctionnent avec Téléchargements n’est installé."
+
+msgid "Connecting…"
+msgstr "Connexion…"
+
+msgid "Firefox connects by itself the first time it opens."
+msgstr "Firefox se connecte tout seul à sa première ouverture."
+
+msgid "Choose a browser to add our extension to it."
+msgstr "Choisissez un navigateur pour lui ajouter notre extension."
