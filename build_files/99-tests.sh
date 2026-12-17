@@ -1,6 +1,8 @@
 #!/usr/bin/bash
 # Simple checks: if one fails, the build fails.
 set -euox pipefail
+# The checks leave the image as it is: no Python bytecode written into /usr
+export PYTHONDONTWRITEBYTECODE=1
 
 # ublue signing keys present (otherwise updates from ghcr.io/ublue-os are impossible)
 jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/null
