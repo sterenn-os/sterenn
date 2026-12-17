@@ -272,7 +272,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/(lint|pages)\\.yml$/"],
       "matchStrings": ["PLAYWRIGHT_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "playwright",
       "datasourceTemplate": "npm"

@@ -214,18 +214,18 @@ if (searchButton) {
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const plain = (text) => (text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const words = (text) => (text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  // The little words of a question ("how do I", "mot de passe"): a page
-  // needs every word typed, so the search is made again without them, and
-  // they do not count in the titles
+  // The little words of a question ("how do I", "mot de passe", "does not
+  // work"): a page needs every word typed, so the search is made again
+  // without them, and they do not count in the titles
   const little = new Set({
-    en: "a an the i my me we our you your it its is are am be do does did how what why where when which who can could to of in on at for with and or this that",
-    fr: "le la les l un une des de du d je j me m mon ma mes tu te t ton ta tes il elle on nous vous votre vos est sont suis ai as a avez comment pourquoi où quand que qu quoi qui ne n",
-    de: "der die das den dem des ein eine einen einem einer ich mein meine mich mir wie was warum wo wann ist sind bin habe hat kann zu und oder mit für im in am auf von",
-    es: "el la los las un una unos unas de del al y o me mi mis yo tu he ha cómo como qué que por para en con es son",
-    it: "il lo la i gli le l un una uno di del della dei da a al in con su per e o mi mio mia io ho ha come che cosa perché dove quando è",
-    nl: "de het een ik mijn me mij hoe wat waarom waar wanneer is zijn ben kan van in op met voor en of te",
-    pl: "i w z na do o jak co czy się mój moja moje mi mnie jest są to",
-    "pt-BR": "o a os as um uma de do da dos das no na em com por para e ou eu meu minha me como que onde quando é são",
+    en: "a an the i my me we our you your it its is are am be do does did doesn don isn t how what why where when which who can could to of in on at for with and or this that not work works working",
+    fr: "le la les l un une des de du d je j me m mon ma mes tu te t ton ta tes il elle on nous vous votre vos est sont suis ai as a avez comment pourquoi où quand que qu quoi qui ne n pas marche marchent fonctionne fonctionnent veut veux",
+    de: "der die das den dem des ein eine einen einem einer ich mein meine mich mir wie was warum wo wann ist sind bin habe hat kann zu und oder mit für im in am auf von es man nicht geht gehen funktioniert funktionieren mache machen will möchte",
+    es: "el la los las un una unos unas de del al y o me mi mis yo tu he ha cómo como qué que por para en con es son no funciona funcionan tengo quiere quiero",
+    it: "il lo la i gli le l un una uno di del della dei da a al in con su per e o mi mio mia io ho ha come che cosa perché dove quando è non funziona funzionano vuole voglio",
+    nl: "de het een ik mijn me mij hoe wat waarom waar wanneer is zijn ben kan van in op met voor en of te niet werkt werken doet wil",
+    pl: "i w z na do o jak co czy się mój moja moje mi mnie jest są to nie działa działają chce chcę",
+    "pt-BR": "o a os as um uma de do da dos das no na em com por para e ou eu meu minha me como que onde quando é são não funciona funcionam quer quero",
   }[document.documentElement.lang]?.split(" ") ?? []);
   // Pagefind marks the words found with <mark> and escapes the rest.
   // With no match, Pagefind tries shorter and shorter prefixes, down to one
@@ -233,24 +233,29 @@ if (searchButton) {
   // A page counts when a word it marks starts like a word asked, accents
   // aside ("dźwięk" for "dzwiek").
   const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  const close = (query, excerpt) => {
+  const close = (query, excerpt, whole = false) => {
     const asked = words(query).filter((word) => !little.has(word));
     const starts = (asked.length ? asked : words(query))
-      .map((word) => fold(word).slice(0, Math.max(3, Math.ceil(word.length * 0.6))));
+      .map((word) => fold(word).slice(0, whole ? undefined : Math.max(3, Math.ceil(word.length * 0.6))));
     return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
       .some(([, word]) => starts.some((start) => fold(word).startsWith(start)));
   };
   // How well a part's title answers the question: each word of it the
   // title holds, a whole word ("No sound" for "no sound", "websites" for
-  // "website") counting more than the start of one ("Printers" for
-  // "print") or than a part of the title from 4 letters ("Wi-Fi" for "wifi")
-  const titleMatch = (title, asked) => {
+  // "website") counting more than a word that starts the same ("Printers"
+  // for "print", "Kein" for "keinen") or than a part of the title from 4
+  // letters ("Wi-Fi" for "wifi"). Between titles that hold as many words, the
+  // longer words found tell more ("Bildschirmzeit" rather than "Kinder").
+  const near = (a, b) => b.length >= 4 && a.startsWith(b) && a.length - b.length <= 2;
+  const titleMatch = (title, asked, typed) => {
     const own = words(title);
-    return asked.reduce((sum, word) => {
-      if (own.some((w) => w === word || (word.length >= 4 && w.startsWith(word) && w.length - word.length <= 2))) return sum + 1;
-      if (word.length >= 3 && own.some((w) => w.startsWith(word))) return sum + 0.5;
+    const found = asked.reduce((sum, word) => {
+      if (own.some((w) => w === word || near(w, word))) return sum + 1 + word.length / 100;
+      if (own.some((w) => (word.length >= 3 && w.startsWith(word)) || near(word, w))) return sum + 0.5;
       return sum + (word.length >= 4 && plain(title).includes(word) ? 0.5 : 0);
     }, 0);
+    // Then the little words it holds ("Pas de son" for "pas de son")
+    return found && found + typed.filter((word) => little.has(word) && own.includes(word)).length / 1000;
   };
   const weight = (sub) => (sub.weighted_locations ?? []).reduce((sum, at) => sum + (at.balanced_score ?? at.weight ?? 0), 0);
   // The parts of the first pages, as one list: those whose title answers
@@ -262,7 +267,7 @@ if (searchButton) {
     const others = [];
     for (const [page, data] of pages.entries()) {
       const subs = (data.sub_results?.length ? data.sub_results : [data])
-        .map((sub) => ({ sub, data, page, match: titleMatch(sub.title ?? data.meta.title, asked), weight: weight(sub) }));
+        .map((sub) => ({ sub, data, page, match: titleMatch(sub.title ?? data.meta.title, asked, words(query)), weight: weight(sub) }));
       titled.push(...subs.filter((one) => one.match > 0));
       others.push(...subs.filter((one) => one.match === 0).sort((a, b) => b.weight - a.weight).slice(0, 3));
     }
@@ -274,18 +279,32 @@ if (searchButton) {
   const pages = async (query, found) => {
     const all = [];
     const seen = new Set();
-    const add = async (results, asked) => {
+    const add = async (results, asked, whole = false) => {
       for (const result of results.slice(0, 8)) {
         if (seen.has(result.id)) continue;
         const data = await result.data();
-        if (!close(asked, data.excerpt)) continue;
+        if (!close(asked, data.excerpt, whole)) continue;
         seen.add(result.id);
         all.push(data);
       }
     };
     await add(found.results, query);
-    const kept = words(query).filter((word) => !little.has(word)).join(" ");
-    if (kept && kept !== words(query).join(" ")) await add((await pagefind.search(kept)).results, kept);
+    const kept = words(query).filter((word) => !little.has(word));
+    if (kept.length && kept.join(" ") !== words(query).join(" ")) await add((await pagefind.search(kept.join(" "))).results, kept.join(" "));
+    // A word the guide never uses ("höre" in "Ich höre keinen Ton") leaves
+    // no page with every word: each word is then looked for alone
+    if (!all.length && kept.length > 1) {
+      for (const word of kept) await add((await pagefind.search(word)).results, word);
+    }
+    // Still nothing: the first half of each long word, for a form the guide
+    // does not use ("druk" for "drukować", where the guide says "Drukuj").
+    // The words found must start with all of it.
+    if (!all.length) {
+      for (const word of kept.filter((one) => one.length >= 6)) {
+        const start = word.slice(0, Math.ceil(word.length / 2));
+        await add((await pagefind.search(start)).results, start, true);
+      }
+    }
     return all;
   };
   // Polish: a word typed without "ł" (haslo) is tried with it (hasło), as
