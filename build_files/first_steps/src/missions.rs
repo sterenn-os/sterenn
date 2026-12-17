@@ -52,7 +52,7 @@ pub const TEXTS: &[&str] = &[
     "Ask a parent to allow {} for this mission.",
     "Your turn",
     "The star is waiting",
-    "Completed. Its star shines on your sky map.",
+    "Its star shines on your sky map.",
     "Need a hint?",
     "One more sentence to help you.",
     "Show me",
@@ -310,6 +310,8 @@ pub enum Message {
     Card(CardMessage),
     /// The "?": this window's part of the guide
     Help,
+    /// Keep the progress again, after it could not be
+    Save,
 }
 
 pub struct Missions {
@@ -363,10 +365,20 @@ impl Missions {
         );
     }
 
+    /// The missions' progress kept; a card when it could not be (once)
     fn save(&mut self) {
         self.merge_done();
-        if let Err(error) = self.state.save() {
-            eprintln!("Explorer's missions: {error}");
+        if let Err(error) = self.state.save()
+            && !self
+                .cards
+                .iter()
+                .any(|card| matches!(card.job, Message::Save))
+        {
+            self.cards.push(Card::new(
+                tr("Explorer’s missions"),
+                failure::local(&error),
+                Message::Save,
+            ));
         }
     }
 
@@ -613,6 +625,7 @@ impl Application for Missions {
             }
             Message::Keys(key) => return page_keys::scroll(key),
             Message::Failed(failed) => self.cards.push(Card::from(*failed)),
+            Message::Save => self.save(),
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
                     return Task::none();

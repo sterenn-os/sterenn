@@ -19,7 +19,7 @@ User=%i
 # even if that group id was taken on this computer
 SupplementaryGroups=60600
 # The parental rule, checked again as root: the gate is not the only way in
-ExecCondition=+/usr/libexec/sterenn-downloads-engine --torrent-allowed %i
+ExecCondition=+/usr/libexec/sterenn-torrent-gate --allowed %i
 # Our settings at each start (Transmission rewrites the file as it leaves):
 # nothing sent until the engine says otherwise, no port opened on the
 # router, no local discovery, no scripts, no watch folder

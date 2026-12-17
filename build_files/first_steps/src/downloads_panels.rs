@@ -5,7 +5,7 @@ use crate::downloads_add::tool_size;
 use crate::downloads_add_torrent;
 use crate::downloads_client::{self as client, Line};
 use crate::downloads_view::{caption, frame, item_name, warning_caption};
-use crate::downloads_words::{arrived, checked, date, length, quality_name, version_day};
+use crate::downloads_words::{arrived, checked, length, quality_name, version_spoken};
 use crate::{Act, App, Message};
 use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
@@ -61,12 +61,33 @@ pub fn no_videos(app: &App) -> Element<'_, Message> {
 
 /// The list before the first download: how files get here
 pub fn first_time(app: &App) -> Element<'_, Message> {
+    let paste = widget::row::with_capacity(3)
+        .spacing(3)
+        .align_y(cosmic::iced::Alignment::Center)
+        .push(style::keycap("Ctrl"))
+        .push(text::caption("+"))
+        .push(style::keycap("V"));
     let mut section = settings::section()
         .title(tr("How files get here"))
+        .add(
+            settings::item_row(vec![
+                style::symbol("list-add-symbolic", 24).into(),
+                widget::column::with_capacity(2)
+                    .spacing(2)
+                    .push(style::row_title(tr("A link from elsewhere")))
+                    .push(caption(tr(
+                        "Use Add links…, paste one, or drop one on this window.",
+                    )))
+                    .width(Length::Fill)
+                    .into(),
+                paste.into(),
+            ])
+            .spacing(theme::spacing().space_s),
+        )
         .add(explains(
-            "list-add-symbolic",
-            "A link from elsewhere",
-            "Use Add links…, paste one with Ctrl + V, or drop one on this window.",
+            "web-browser-symbolic",
+            "From a browser",
+            "Connect it in Browsers: what it downloads then shows here too.",
         ));
     if let Some(row) = video_row(app) {
         section = section.add(row);
@@ -137,7 +158,6 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
             "Off: it may go to sleep. Downloads resume when it wakes.",
             Message::Awake,
         ));
-    let browsers = browsers(app, settings.take, settings.private);
     let finished = app
         .lines()
         .iter()
@@ -158,9 +178,8 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         ])
         .spacing(theme::spacing().space_s),
     );
-    let content = widget::column::with_capacity(4)
+    let content = widget::column::with_capacity(3)
         .spacing(theme::spacing().space_m)
-        .push_maybe(browsers)
         .push(how)
         .push_maybe(videos_and_torrents(app, settings.send))
         .push(list);
@@ -246,8 +265,8 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     } else if busy {
         lines = lines.push(caption(tr("Checking…")));
     } else if tool.here {
-        let mut about: Vec<String> = version_day(&tool.version)
-            .map(|day| fill(tr("Version of {}"), &date(day)))
+        let mut about: Vec<String> = version_spoken(&tool.version)
+            .map(|day| fill(tr("Version of {}"), &day))
             .into_iter()
             .collect();
         if tool.checked > 0 {
@@ -285,20 +304,59 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     )
 }
 
-/// The browsers installed: whether each is connected, "Connect…" for those
-/// that are not, and whether their large files and private windows' come
-/// here
-fn browsers<'a>(app: &App, take: bool, private: bool) -> Option<Element<'a, Message>> {
+/// The Browsers page: the browsers installed, whether each is connected,
+/// "Connect…" for those that are not, and whether their large files and
+/// private windows' come here
+pub fn browsers_page(app: &App) -> Element<'_, Message> {
+    let settings = app
+        .snapshot
+        .as_ref()
+        .map(|snapshot| snapshot.settings)
+        .unwrap_or_default();
     let shown: Vec<&client::Seen> = app
         .snapshot
         .as_ref()
         .map(|snapshot| snapshot.browsers.iter().filter(|seen| seen.shown).collect())
         .unwrap_or_default();
+    let content = widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_m)
+        .push(browser_rows(app, &shown, settings.private))
+        .push_maybe((!shown.is_empty()).then(|| {
+            settings::section()
+                .title(tr("Their downloads"))
+                .add(switch(
+                    "Take over large downloads",
+                    settings.take,
+                    "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
+                    "Off: the browser keeps them. They still show in this list.",
+                    Message::Take,
+                ))
+                .add(switch(
+                    "Private windows too",
+                    settings.private,
+                    "On: their downloads come here too. Their line leaves the list as soon as they end.",
+                    "Off: the browser handles them alone and nothing of them comes here.",
+                    Message::Private,
+                ))
+        }));
+    frame(
+        "web-browser-symbolic",
+        tr("Browsers").to_owned(),
+        tr("What they download shows in this list too.").to_owned(),
+        None,
+        content.into(),
+    )
+}
+
+/// One row for each browser: where it stands, and "Connect…"
+fn browser_rows<'a>(app: &App, shown: &[&client::Seen], private: bool) -> Element<'a, Message> {
+    let mut section = settings::section();
     if shown.is_empty() {
-        return None;
+        section = section.add(settings::item_row(vec![caption(tr(
+            "None of the browsers that work with Downloads is installed.",
+        ))]));
     }
-    let mut section = settings::section().title(tr("Browsers"));
-    for seen in shown {
+    for &seen in shown {
         let name = browser_list::browser_name(&seen.id);
         let firefox = seen.id == "org.mozilla.firefox";
         let connecting = app.connecting.contains(&seen.id);
@@ -357,22 +415,7 @@ fn browsers<'a>(app: &App, take: bool, private: bool) -> Option<Element<'a, Mess
         }
         section = section.add(settings::item_row(row).spacing(theme::spacing().space_s));
     }
-    section = section
-        .add(switch(
-            "Take over large downloads",
-            take,
-            "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
-            "Off: the browser keeps them. They still show in this list.",
-            Message::Take,
-        ))
-        .add(switch(
-            "Private windows too",
-            private,
-            "On: their downloads come here too. Their line leaves the list as soon as they end.",
-            "Off: the browser handles them alone and nothing of them comes here.",
-            Message::Private,
-        ));
-    Some(section.into())
+    section.into()
 }
 
 /// A file's details, in COSMIC's side panel

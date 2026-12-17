@@ -1452,8 +1452,8 @@ msgstr "Jouw beurt"
 msgid "The star is waiting"
 msgstr "De ster wacht"
 
-msgid "Completed. Its star shines on your sky map."
-msgstr "Voltooid. Haar ster schittert op je sterrenkaart."
+msgid "Its star shines on your sky map."
+msgstr "Haar ster schittert op je sterrenkaart."
 
 msgid "Need a hint?"
 msgstr "Een tip nodig?"
@@ -1511,8 +1511,8 @@ msgstr[1] "{} missies wachten op je"
 msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
 msgstr "Leer je thuis te voelen op deze computer. Een missie duurt twee of drie minuten."
 
-msgid "Mission {} of 7 of the Little Bear."
-msgstr "Missie {} van 7 van de Kleine Beer."
+msgid "Mission {} of 7 in the Little Bear."
+msgstr "Missie {} van 7 in de Kleine Beer."
 
 msgid "Choose your profile picture"
 msgstr "Kies je profielfoto"

@@ -58,7 +58,7 @@ pub fn installed() -> Vec<WebApp> {
             })
         })
         .collect();
-    apps.sort_by_key(|app| app.name.to_lowercase());
+    apps.sort_by_key(|app| crate::i18n::fold(&app.name));
     apps
 }
 

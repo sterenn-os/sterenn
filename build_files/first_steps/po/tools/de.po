@@ -3203,16 +3203,16 @@ msgid "Leave the note"
 msgstr "Nachricht hinterlassen"
 
 msgid "Choose who it is for."
-msgstr "Wählen Sie, für wen sie ist."
+msgstr "Zuerst wählen, für wen sie ist."
 
 msgid "Write a few words first."
-msgstr "Schreiben Sie zuerst ein paar Worte."
+msgstr "Zuerst ein paar Worte schreiben."
 
 msgid "{} already has 10 notes from you waiting. Wait until some are read."
-msgstr "{} hat schon 10 ungelesene Nachrichten von Ihnen. Warten Sie, bis einige gelesen sind."
+msgstr "Für {} warten schon 10 ungelesene Nachrichten. Erst wenn einige gelesen sind, geht es weiter."
 
 msgid "The note could not be left. Try again."
-msgstr "Die Nachricht konnte nicht hinterlassen werden. Versuchen Sie es noch einmal."
+msgstr "Die Nachricht konnte nicht hinterlassen werden. Bitte noch einmal versuchen."
 
 msgid "Open the board when I sign in"
 msgstr "Pinnwand bei der Anmeldung öffnen"
@@ -3419,3 +3419,18 @@ msgstr "Das Laufwerk enthält keine Kopien dieser Sicherung."
 
 msgid "The last copies did not go through."
 msgstr "Die letzten Kopien haben nicht geklappt."
+
+msgid "Remove…"
+msgstr "Entfernen…"
+
+msgid "Remove the AI assistant?"
+msgstr "KI-Assistenten entfernen?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "Seine Werkzeuge und sein Modell ({}) werden von diesem Computer gelöscht. Sie können ihn später wieder einrichten: Das Modell wird dann erneut heruntergeladen."
+
+msgid "Remove this note?"
+msgstr "Diese Nachricht entfernen?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Sie verschwindet von der Pinnwand aller, für die sie war, ob gelesen oder nicht."

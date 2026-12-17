@@ -21,6 +21,7 @@ use std::path::PathBuf;
 use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Kind, State};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
+use sterenn_apps::menu_keys::{self, MenuKey};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, process, units};
 
@@ -31,6 +32,7 @@ mod downloads_client;
 mod downloads_dialogs;
 mod downloads_menu;
 mod downloads_panels;
+mod downloads_trash;
 mod downloads_view;
 mod downloads_words;
 
@@ -58,6 +60,7 @@ pub const TEXTS: &[&str] = &[
     "Move to the trash",
     // {} is a browser's name
     "{} could not be opened.",
+    "Downloads is not allowed for your account. A parent can allow it in Parental controls.",
     // (the shared style's name of a chosen entry)
     "{}, current choice",
 ];
@@ -90,6 +93,7 @@ fn checked() -> bool {
         list::ENGINE_TEXTS,
         failure::TEXTS,
         units::TEXTS,
+        sterenn_apps::days::TEXTS,
     ]
     .concat();
     i18n::check(&i18n::DOWNLOADS, &texts)
@@ -149,6 +153,8 @@ pub enum Message {
     Row(u64, Act),
     /// A line's menu, open or closed
     Menu(Option<u64>),
+    /// A key while it is open
+    MenuKey(MenuKey),
     Details(Option<u64>),
     Technical(bool),
     PauseAll(bool),
@@ -189,6 +195,8 @@ pub enum Message {
     Answered(Result<Value, String>),
     Trashed(u64, Result<(), String>),
     Undo(widget::ToastId, u64),
+    /// Undo of Move to the trash: the file back, then its line
+    Untrash(widget::ToastId, u64, PathBuf),
     CloseToast(widget::ToastId),
     Keys(PageKey),
     Card(CardMessage),
@@ -206,6 +214,8 @@ pub struct App {
     pub(crate) snapshot: Option<Snapshot>,
     pub(crate) lost: bool,
     pub(crate) menu: Option<u64>,
+    /// Its entry that has the keyboard
+    pub(crate) menu_at: usize,
     pub(crate) details: Option<u64>,
     pub(crate) technical: bool,
     pub(crate) dialog: Option<Dialog>,
@@ -219,7 +229,7 @@ pub struct App {
     pub(crate) width: f32,
     /// The files of the torrent whose details are open (its line's number)
     pub(crate) torrent_files: Option<(u64, Vec<TorrentFile>)>,
-    /// The browsers whose "Connect…" was pressed while Settings stays open
+    /// The browsers whose "Connect…" was pressed while Browsers stays open
     pub(crate) connecting: Vec<String>,
 }
 
@@ -232,6 +242,13 @@ impl App {
         self.snapshot
             .as_ref()
             .map_or(&[], |snapshot| snapshot.lines.as_slice())
+    }
+
+    /// The engine works for this account (a parent's rules may leave the app out)
+    pub(crate) fn allowed(&self) -> bool {
+        self.snapshot
+            .as_ref()
+            .is_none_or(|snapshot| snapshot.allowed)
     }
 
     pub(crate) fn line(&self, id: u64) -> Option<&Line> {
@@ -415,11 +432,12 @@ fn menu() -> widget::nav_bar::Model {
             "package-x-generic-symbolic",
             false,
         ),
+        (Page::Browsers, "Browsers", "web-browser-symbolic", true),
         (
             Page::Settings,
             "Settings",
             "preferences-system-symbolic",
-            true,
+            false,
         ),
     ] {
         let entry = model
@@ -500,6 +518,7 @@ impl Application for App {
             snapshot: None,
             lost: false,
             menu: None,
+            menu_at: 0,
             details: None,
             technical: false,
             dialog: None,
@@ -632,6 +651,70 @@ impl Application for App {
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
+        let menu = self.menu;
+        let task = self.handle(message);
+        downloads_menu::after(self, menu, task)
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        // Ctrl + F searches, Ctrl + V adds the links copied
+        // Back as in a web browser: Alt + Left, the mouse's back button
+        let keys = event::listen_with(|event, status, _| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Character(key),
+                modifiers,
+                ..
+            }) if modifiers.control() && status == event::Status::Ignored => match key.as_str() {
+                "f" => Some(Message::FocusSearch),
+                "v" => Some(Message::Paste),
+                _ => None,
+            },
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
+                modifiers,
+                ..
+            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ => None,
+        });
+        Subscription::batch([
+            Subscription::run(downloads_client::watch).map(Message::Watched),
+            keys,
+            page_keys::keys().map(Message::Keys),
+            match self.menu {
+                Some(_) => menu_keys::keys().map(Message::MenuKey),
+                None => Subscription::none(),
+            },
+        ])
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        let page = downloads_view::page(self);
+        let page = widget::dnd_destination::dnd_destination(
+            page,
+            vec![
+                "text/uri-list".into(),
+                "text/x-moz-url".into(),
+                "text/plain;charset=utf-8".into(),
+                "text/plain".into(),
+            ],
+        )
+        .on_finish(|_, data, _, _, _| Message::Dropped(data));
+        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+    }
+
+    fn dialog(&self) -> Option<Element<'_, Message>> {
+        let dialog = match self.cards.first() {
+            Some(card) => Some(card.dialog(Message::Card)),
+            None => downloads_dialogs::dialog(self),
+        };
+        dialog.map(sterenn_apps::space_key::like_enter)
+    }
+}
+
+impl App {
+    /// What each message does (update(): then the keyboard of a line's menu)
+    fn handle(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Watched(Watched::List(snapshot)) => {
                 self.snapshot = Some(*snapshot);
@@ -662,6 +745,7 @@ impl Application for App {
             }
             Message::Row(id, act) => return self.act(id, act),
             Message::Menu(id) => self.menu = id,
+            Message::MenuKey(key) => return downloads_menu::key(self, key),
             Message::Details(id) => {
                 self.menu = None;
                 self.details = id;
@@ -751,8 +835,14 @@ impl Application for App {
             Message::Connected(browser, ok) => {
                 if !ok {
                     self.connecting.retain(|id| *id != browser);
+                    // (the card every window uses, Try again connects again)
                     let name = browser_list::browser_name(&browser);
-                    return self.toast(&fill(tr("{} could not be opened."), name), None);
+                    self.cards.push(Card::new(
+                        tr("Connect…"),
+                        failure::known(fill(tr("{} could not be opened."), name)),
+                        Message::Connect(browser),
+                    ));
+                    return Task::none();
                 }
                 if !self.connecting.contains(&browser) {
                     self.connecting.push(browser);
@@ -769,8 +859,28 @@ impl Application for App {
             Message::Answered(Err(error)) => self.failed(&error),
             Message::Trashed(id, Ok(())) => {
                 let forget = App::ask(downloads_client::command("forget", id));
-                let toast = self.toast(tr("Moved to the trash."), None);
+                let path = self.line(id).map(|line| line.item.path());
+                let mut toast = widget::toaster::Toast::new(tr("Moved to the trash."));
+                if let Some(path) = path {
+                    toast = toast
+                        .action(tr("Undo").to_owned(), move |toast| {
+                            Message::Untrash(toast, id, path.clone())
+                        })
+                        .duration(widget::toaster::Duration::Long);
+                }
+                let toast = self.toasts.push(toast).map(cosmic::Action::App);
                 return Task::batch([forget, toast]);
+            }
+            Message::Untrash(toast, id, path) => {
+                self.toasts.remove(toast);
+                match downloads_trash::restore(&path) {
+                    Ok(()) => return App::ask(downloads_client::command("restore", id)),
+                    Err(error) => self.cards.push(Card::new(
+                        tr("Undo"),
+                        failure::local(&error),
+                        Message::CloseDialog,
+                    )),
+                }
             }
             Message::Trashed(_, Err(error)) => {
                 self.cards.push(Card::new(
@@ -804,64 +914,17 @@ impl Application for App {
                 };
                 match card.update(message) {
                     CardAction::None => {}
-                    CardAction::Close | CardAction::Retry(_) => {
+                    CardAction::Close | CardAction::Retry(Message::CloseDialog) => {
                         self.cards.remove(0);
+                    }
+                    CardAction::Retry(retry) => {
+                        self.cards.remove(0);
+                        return self.handle(retry);
                     }
                 }
             }
         }
         Task::none()
-    }
-
-    fn subscription(&self) -> Subscription<Message> {
-        // Ctrl + F searches, Ctrl + V adds the links copied
-        // Back as in a web browser: Alt + Left, the mouse's back button
-        let keys = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Character(key),
-                modifiers,
-                ..
-            }) if modifiers.control() && status == event::Status::Ignored => match key.as_str() {
-                "f" => Some(Message::FocusSearch),
-                "v" => Some(Message::Paste),
-                _ => None,
-            },
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
-        });
-        Subscription::batch([
-            Subscription::run(downloads_client::watch).map(Message::Watched),
-            keys,
-            page_keys::keys().map(Message::Keys),
-        ])
-    }
-
-    fn view(&self) -> Element<'_, Message> {
-        let page = downloads_view::page(self);
-        let page = widget::dnd_destination::dnd_destination(
-            page,
-            vec![
-                "text/uri-list".into(),
-                "text/x-moz-url".into(),
-                "text/plain;charset=utf-8".into(),
-                "text/plain".into(),
-            ],
-        )
-        .on_finish(|_, data, _, _, _| Message::Dropped(data));
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
-    }
-
-    fn dialog(&self) -> Option<Element<'_, Message>> {
-        let dialog = match self.cards.first() {
-            Some(card) => Some(card.dialog(Message::Card)),
-            None => downloads_dialogs::dialog(self),
-        };
-        dialog.map(sterenn_apps::space_key::like_enter)
     }
 }
 

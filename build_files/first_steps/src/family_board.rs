@@ -102,7 +102,8 @@ pub fn valid_text(text: &str) -> Option<String> {
 }
 
 /// The invisible marks that change the direction of the text after them
-fn turns_text(c: char) -> bool {
+/// (also kept out of downloaded files' names: downloads_files.rs)
+pub fn turns_text(c: char) -> bool {
     matches!(c, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }
 

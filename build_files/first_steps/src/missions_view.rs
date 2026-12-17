@@ -333,7 +333,7 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
             style::done_icon(24),
             two_lines(
                 tr("Completed"),
-                tr("Completed. Its star shines on your sky map.").to_owned(),
+                tr("Its star shines on your sky map.").to_owned(),
             ),
         ])
     } else {

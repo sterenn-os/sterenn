@@ -309,8 +309,8 @@ msgstr "Jak trafiają tu pliki"
 msgid "A link from elsewhere"
 msgstr "Link z innego miejsca"
 
-msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
-msgstr "Użyj przycisku „Dodaj linki…”, wklej link skrótem Ctrl + V albo upuść go na to okno."
+msgid "Use Add links…, paste one, or drop one on this window."
+msgstr "Użyj przycisku „Dodaj linki…”, wklej link albo upuść go na to okno."
 
 msgid "A cut no longer loses a download"
 msgstr "Przerwa nie przekreśla już pobierania"
@@ -812,3 +812,66 @@ msgid_plural "{} sources"
 msgstr[0] "{} źródło"
 msgstr[1] "{} źródła"
 msgstr[2] "{} źródeł"
+
+msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
+msgstr "Aplikacja Pobrane nie jest dozwolona na tym koncie. Rodzic może na nią zezwolić w Kontroli rodzicielskiej."
+
+msgid "From a browser"
+msgstr "Z przeglądarki"
+
+msgid "Connect it in Browsers: what it downloads then shows here too."
+msgstr "Połącz ją na stronie Przeglądarki: jej pobrane pliki pojawią się wtedy także tutaj."
+
+msgid "January"
+msgstr "stycznia"
+
+msgid "February"
+msgstr "lutego"
+
+msgid "March"
+msgstr "marca"
+
+msgid "April"
+msgstr "kwietnia"
+
+msgid "May"
+msgstr "maja"
+
+msgid "June"
+msgstr "czerwca"
+
+msgid "July"
+msgstr "lipca"
+
+msgid "August"
+msgstr "sierpnia"
+
+msgid "September"
+msgstr "września"
+
+msgid "October"
+msgstr "października"
+
+msgid "November"
+msgstr "listopada"
+
+msgid "December"
+msgstr "grudnia"
+
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgid "{month} 1"
+msgstr "1 {month}"
+
+msgid "Paste an address to see what it holds."
+msgstr "Wklej adres, aby zobaczyć, co zawiera."
+
+msgid "What they download shows in this list too."
+msgstr "To, co pobierają, pojawia się też na tej liście."
+
+msgid "Their downloads"
+msgstr "Pobieranie z przeglądarek"
+
+msgid "None of the browsers that work with Downloads is installed."
+msgstr "Nie zainstalowano żadnej z przeglądarek, które działają z aplikacją Pobrane."

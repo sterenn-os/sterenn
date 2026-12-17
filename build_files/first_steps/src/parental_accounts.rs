@@ -88,7 +88,7 @@ pub(super) fn accounts() -> Vec<Account> {
             })
         })
         .collect();
-    accounts.sort_by_key(|a| a.name.to_lowercase());
+    accounts.sort_by_key(|a| crate::i18n::fold(&a.name));
     accounts
 }
 

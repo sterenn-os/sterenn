@@ -851,3 +851,60 @@ msgstr "Les deux lumières les plus brillantes du soir, côte à côte."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "La Lune fait le tour du ciel en un mois et croise chaque planète en chemin. Elles ne semblent que proches : la planète est plus de cent fois plus loin."
+
+msgid "“{}” did not work"
+msgstr "« {} » n’a pas abouti"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Pas de connexion à Internet. Connectez-vous à un réseau, puis réessayez. Rien n’a été modifié."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Le disque est plein ({} libres). Libérez de l’espace avec le Centre de contrôle, puis réessayez."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "Le serveur ne répond pas. Réessayez dans quelques minutes."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Un problème inattendu est survenu. Rien n’a été modifié."
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "Network settings"
+msgstr "Paramètres réseau"
+
+msgid "Report the problem"
+msgstr "Signaler le problème"
+
+msgid "Technical details"
+msgstr "Détails techniques"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
+
+msgid "Open the report"
+msgstr "Ouvrir le rapport"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Removed from your notebook."
+msgstr "Retiré de ton carnet."
+
+msgid "B"
+msgstr "o"
+
+msgid "kB"
+msgstr "ko"
+
+msgid "MB"
+msgstr "Mo"
+
+msgid "GB"
+msgstr "Go"
+
+msgid "TB"
+msgstr "To"

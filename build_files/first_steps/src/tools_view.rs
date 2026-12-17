@@ -30,6 +30,11 @@ impl App {
         {
             return Some(dialog.map(Message::Backup));
         }
+        if self.tool == Some(Tool::Help)
+            && let Some(dialog) = self.help.ai.dialog()
+        {
+            return Some(dialog.map(|message| Message::Help(help::Message::Ai(message))));
+        }
         if self.tool == Some(Tool::Space)
             && let Some(dialog) = self.maintenance.dialog()
         {
@@ -70,6 +75,9 @@ impl App {
             Back::Wait => Task::none(),
             Back::Leave if self.tool == Some(Tool::Picture) => {
                 self.handle(Message::Open(Some(Tool::Look)))
+            }
+            Back::Leave if self.tool == Some(Tool::Help) && self.help.ai.is_asking() => {
+                self.handle(Message::Help(help::Message::Ai(crate::ai::Message::KeepIt)))
             }
             Back::Leave if self.tool == Some(Tool::Help) && self.help.ai.is_open() => {
                 self.handle(Message::Help(help::Message::Ai(crate::ai::Message::Close)))

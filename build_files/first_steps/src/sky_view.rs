@@ -301,25 +301,6 @@ fn row<'a>(app: &'a App, sight: &'static Sight) -> Element<'a, Message> {
         .into()
 }
 
-/// A hollow ring: not seen yet
-fn ring<'a>() -> Element<'a, Message> {
-    widget::container(widget::space::horizontal().width(0))
-        .width(16)
-        .height(16)
-        .class(theme::Container::custom(|theme| {
-            let on: cosmic::iced::Color = theme.current_container().component.on.into();
-            cosmic::iced::widget::container::Style {
-                border: cosmic::iced::Border {
-                    color: cosmic::iced::Color { a: 0.45, ..on },
-                    width: 1.5,
-                    radius: 8.0.into(),
-                },
-                ..Default::default()
-            }
-        }))
-        .into()
-}
-
 pub fn notebook(app: &App) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
         space_xs, space_s, ..
@@ -331,7 +312,13 @@ pub fn notebook(app: &App) -> Element<'_, Message> {
         .width(Length::Fill);
     let tile = |sight: &'static Sight| -> Element<'_, Message> {
         let seen = app.notebook.contains_key(sight.id);
-        let mark = if seen { style::done_icon(16) } else { ring() };
+        // The tick once seen; before, only its room (an empty ring read as
+        // a box to tick)
+        let mark: Element<'_, Message> = if seen {
+            style::done_icon(16)
+        } else {
+            widget::space::horizontal().width(16).into()
+        };
         let ours = app.edition == Some(sight.id);
         let words: Element<'_, Message> = if ours {
             widget::row::with_capacity(2)
@@ -568,6 +555,11 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
         title,
         Some(Message::Special(!app.settings.special)),
     );
+    // Room for the towns found from the start: the dialog keeps its size
+    // as the name is typed
+    let found = widget::container(found)
+        .height(Length::Fixed(FOUND_ROW * crate::sky_data::FOUND as f32))
+        .align_y(cosmic::iced::alignment::Vertical::Top);
     let control = widget::column::with_capacity(4)
         .spacing(space_xs)
         .push(field)
@@ -580,9 +572,12 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
             "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent.",
         ))
         .control(control)
-        .primary_action(widget::button::suggested(tr("Close")).on_press(Message::Close))
+        .primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         .into()
 }
+
+/// A town's row in the settings, its line between rows included
+const FOUND_ROW: f32 = 49.0;
 
 #[cfg(test)]
 mod tests {

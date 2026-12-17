@@ -409,6 +409,13 @@ pub fn best_name(top: u64) -> String {
 
 /// The day of a version of the video tool ("2026.12.14.235905"), as days
 /// since 1970
+/// The day of a version of the video tool as people say it ("December 14")
+pub fn version_spoken(version: &str) -> Option<String> {
+    version_day(version)?;
+    let mut parts = version.split('.').skip(1).map(|part| part.parse().ok());
+    sterenn_apps::days::day(parts.next()??, parts.next()??)
+}
+
 pub fn version_day(version: &str) -> Option<i64> {
     let mut parts = version.split('.').map(|part| part.parse::<i64>().ok());
     let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
@@ -435,6 +442,12 @@ mod tests {
         assert_eq!(version_day("2024.02.29"), Some(19_782));
         assert_eq!(version_day("nightly"), None);
         assert_eq!(version_day("2026.13.01"), None);
+        if language().is_none() {
+            assert_eq!(
+                version_spoken("2026.12.14.235905").as_deref(),
+                Some("December 14")
+            );
+        }
     }
 
     #[test]

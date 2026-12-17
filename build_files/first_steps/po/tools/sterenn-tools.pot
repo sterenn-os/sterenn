@@ -3417,3 +3417,18 @@ msgstr ""
 
 msgid "The last copies did not go through."
 msgstr ""
+
+msgid "Remove…"
+msgstr ""
+
+msgid "Remove the AI assistant?"
+msgstr ""
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr ""
+
+msgid "Remove this note?"
+msgstr ""
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr ""

@@ -12,16 +12,18 @@
 use crate::i18n::{fill, tr, tr_n};
 use crate::page_keys::{self, PageKey};
 use cosmic::app::{Core, Settings, Task};
+use cosmic::iced::futures::{SinkExt, Stream};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::widget::text_editor::{self, Edit};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use state::{Copy, Sent};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::MetadataExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use sterenn_apps::backup_status::{self as status, Local};
+use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::family_board::{self, MAX_CHARS, MAX_LINES, Note, PENDING};
 
 #[path = "board_state.rs"]
@@ -75,6 +77,9 @@ pub const TEXTS: &[&str] = &[
     "{} new note, from {}.",
     "{} new notes, from {}.",
     "Read",
+    "Remove…",
+    "Remove this note?",
+    "It is taken off the board of everyone it was for, read or not.",
 ];
 
 /// The board's command-line modes (None: not one of them)
@@ -272,10 +277,10 @@ fn open_window() {
     }
 }
 
-/// The window, 480 x 620 like More time
+/// The window, 480 x 760: notes sent still show under a few received
 fn run() -> i32 {
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(480.0, 620.0))
+        .size(cosmic::iced::Size::new(480.0, 760.0))
         .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
     match cosmic::app::run::<Board>(settings, ()) {
         Ok(()) => 0,
@@ -328,11 +333,17 @@ pub enum Message {
     Leave,
     Back,
     Read(String),
+    /// A note sent: asks first, as it leaves the others' boards
     Remove(usize),
+    KeepNote,
+    ConfirmRemove(usize),
+    /// Notes sent, written again after it did not work
+    SaveSent,
     Quiet(bool),
     Page(PageKey),
     /// The "?": this window's part of the guide
     Help,
+    Card(CardMessage),
 }
 
 pub struct Board {
@@ -355,11 +366,22 @@ pub struct Board {
     times: BTreeMap<i64, Local>,
     /// The minute they were read at
     minute: i64,
+    /// Why there is no board here, as last read (None: there is one)
+    without: Option<Without>,
+    /// The note sent whose removal is asked
+    pub(crate) removing: Option<usize>,
+    cards: Vec<Card<Message>>,
 }
 
 impl Board {
     /// Why there is no board here (None: there is one)
     pub(crate) fn without(&self) -> Option<Without> {
+        self.without
+    }
+
+    /// The same, read again (refresh(): not from the drawing, as it may
+    /// list the accounts)
+    fn find_without(&self) -> Option<Without> {
         if self.my_box.is_some() && !self.people.is_empty() {
             return None;
         }
@@ -400,6 +422,7 @@ impl Board {
             })
             .collect();
         self.my_box = mine;
+        self.without = self.find_without();
         let authors: BTreeSet<u32> = self.people.iter().map(|person| person.uid).collect();
         let contents = self
             .my_box
@@ -513,8 +536,9 @@ impl Board {
                 copies,
             },
         );
+        // (left on the boards, but not kept in Notes sent)
         if let Err(error) = state::save_sent(&self.sent) {
-            eprintln!("Family board: {error}");
+            self.failed("Leave the note", &error.to_string(), Message::SaveSent);
         }
         self.back();
     }
@@ -527,7 +551,11 @@ impl Board {
         if let Some(dir) = &self.my_box
             && let Err(error) = family_board::remove(dir, id, family_board::Kind::Note)
         {
-            eprintln!("Family board: {error}");
+            self.failed(
+                "Family board|Read",
+                &error.to_string(),
+                Message::Read(id.to_owned()),
+            );
             return;
         }
         if let Some(author) = self.person(note.from)
@@ -537,6 +565,13 @@ impl Board {
             eprintln!("Family board: the author could not be told: {error}");
         }
         self.notes.retain(|note| note.id != id);
+    }
+
+    /// What did not work, in the card every window uses
+    fn failed(&mut self, title: &'static str, error: &str, retry: Message) {
+        eprintln!("Family board: {error}");
+        self.cards
+            .push(Card::new(tr(title), failure::local(error), retry));
     }
 
     /// The page with the notes, the note written left out
@@ -593,6 +628,41 @@ fn people_count() -> usize {
     family_board::people(&passwd).len()
 }
 
+/// What the board's tick looks at: the boxes' folder (an account comes or
+/// goes), this account's box (a note or a receipt arrives) and the minute
+/// (the times shown, a week's end)
+fn stamp(login: &str) -> (Option<SystemTime>, Option<SystemTime>, u64) {
+    let changed = |path: &Path| {
+        std::fs::metadata(path)
+            .and_then(|data| data.modified())
+            .ok()
+    };
+    let minute = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs() / 60);
+    let mine = family_board::box_of(login).and_then(|path| changed(&path));
+    (changed(Path::new(family_board::BOXES)), mine, minute)
+}
+
+/// Refresh, only when the stamp moved: a tick that finds nothing new does
+/// not redraw the window
+fn changes(login: &std::sync::Arc<str>) -> impl Stream<Item = Message> + use<> {
+    let login = login.to_string();
+    cosmic::iced::stream::channel(1, async move |mut output| {
+        let mut last = stamp(&login);
+        loop {
+            tokio::time::sleep(EVERY).await;
+            let now = stamp(&login);
+            if now != last {
+                last = now;
+                if output.send(Message::Refresh).await.is_err() {
+                    return;
+                }
+            }
+        }
+    })
+}
+
 impl Application for Board {
     type Executor = executor::Default;
     type Flags = ();
@@ -626,6 +696,9 @@ impl Application for Board {
             today: None,
             times: BTreeMap::new(),
             minute: 0,
+            without: None,
+            removing: None,
+            cards: Vec::new(),
         };
         app.refresh();
         state::mark_window(Some(std::process::id()));
@@ -636,8 +709,12 @@ impl Application for Board {
         (app, title)
     }
 
-    /// Escape and Back: from the note being written to the notes
+    /// Escape and Back: the question taken back, else from the note being
+    /// written to the notes
     fn on_escape(&mut self) -> Task<Message> {
+        if self.removing.is_some() {
+            return self.update(Message::KeepNote);
+        }
         self.update(Message::Back)
     }
 
@@ -667,20 +744,47 @@ impl Application for Board {
             Message::Leave => self.leave(),
             Message::Back => self.back(),
             Message::Read(id) => self.read(&id),
-            Message::Remove(at) => {
+            Message::Remove(at) => self.removing = (at < self.sent.len()).then_some(at),
+            Message::KeepNote => self.removing = None,
+            Message::ConfirmRemove(at) => {
+                self.removing = None;
                 if at < self.sent.len() {
                     let entry = self.sent.remove(at);
                     state::take_out(&entry);
                     if let Err(error) = state::save_sent(&self.sent) {
-                        eprintln!("Family board: {error}");
+                        self.failed("Remove", &error.to_string(), Message::SaveSent);
                     }
                 }
             }
             Message::Quiet(quiet) => match state::set_quiet(quiet) {
                 Ok(()) => self.quiet = quiet,
-                Err(error) => eprintln!("Family board: {error}"),
+                Err(error) => self.failed(
+                    "Open the board when I sign in",
+                    &error.to_string(),
+                    Message::Quiet(quiet),
+                ),
             },
+            Message::SaveSent => {
+                if let Err(error) = state::save_sent(&self.sent) {
+                    self.failed("Notes sent", &error.to_string(), Message::SaveSent);
+                }
+            }
             Message::Page(key) => return page_keys::scroll(key),
+            Message::Card(message) => {
+                let Some(card) = self.cards.first_mut() else {
+                    return Task::none();
+                };
+                match card.update(message) {
+                    CardAction::None => {}
+                    CardAction::Close => {
+                        self.cards.remove(0);
+                    }
+                    CardAction::Retry(retry) => {
+                        self.cards.remove(0);
+                        return self.update(retry);
+                    }
+                }
+            }
         }
         Task::none()
     }
@@ -700,11 +804,20 @@ impl Application for Board {
         Subscription::batch([
             back,
             page_keys::keys().map(Message::Page),
-            cosmic::iced::time::every(EVERY).map(|_| Message::Refresh),
+            Subscription::run_with(std::sync::Arc::<str>::from(self.login.as_str()), changes),
         ])
     }
 
     fn view(&self) -> Element<'_, Message> {
         sterenn_apps::space_key::like_enter(view::view(self))
+    }
+
+    fn dialog(&self) -> Option<Element<'_, Message>> {
+        if let Some(card) = self.cards.first() {
+            return Some(sterenn_apps::space_key::like_enter(
+                card.dialog(Message::Card),
+            ));
+        }
+        view::remove_dialog(self).map(sterenn_apps::space_key::like_enter)
     }
 }

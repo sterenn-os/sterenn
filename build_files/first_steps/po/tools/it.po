@@ -3419,3 +3419,18 @@ msgstr "Il disco non contiene copie di questo backup."
 
 msgid "The last copies did not go through."
 msgstr "Le ultime copie non sono riuscite."
+
+msgid "Remove…"
+msgstr "Rimuovi…"
+
+msgid "Remove the AI assistant?"
+msgstr "Rimuovere l’assistente IA?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "I suoi strumenti e il suo modello ({}) vengono cancellati da questo computer. Potrà installarlo di nuovo più tardi: il modello verrà scaricato di nuovo."
+
+msgid "Remove this note?"
+msgstr "Rimuovere questo messaggio?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Viene tolto dalla bacheca di tutti quelli a cui era destinato, letto o no."

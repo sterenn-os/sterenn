@@ -851,3 +851,60 @@ msgstr "Die zwei hellsten Lichter des Abends, nebeneinander."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "Der Mond wandert in einem Monat einmal um den Himmel und zieht dabei an jedem Planeten vorbei. Sie wirken nur nah: Der Planet ist mehr als hundertmal weiter weg."
+
+msgid "“{}” did not work"
+msgstr "„{}“ hat nicht geklappt"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Keine Internetverbindung. Verbinden Sie sich mit einem Netzwerk und versuchen Sie es erneut. Nichts wurde geändert."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Etwas Unerwartetes ist schiefgegangen. Nichts wurde geändert."
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "Network settings"
+msgstr "Netzwerkeinstellungen"
+
+msgid "Report the problem"
+msgstr "Problem melden"
+
+msgid "Technical details"
+msgstr "Technische Details"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
+
+msgid "Open the report"
+msgstr "Bericht öffnen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Removed from your notebook."
+msgstr "Aus deinem Heft entfernt."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"

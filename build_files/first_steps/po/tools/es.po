@@ -3419,3 +3419,18 @@ msgstr "El disco no contiene las copias de la familia."
 
 msgid "The last copies did not go through."
 msgstr "Las últimas copias no se hicieron."
+
+msgid "Remove…"
+msgstr "Quitar…"
+
+msgid "Remove the AI assistant?"
+msgstr "¿Quitar el asistente de IA?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "Sus herramientas y su modelo ({}) se borran de este ordenador. Puede volver a instalarlo más adelante: el modelo se descargará de nuevo."
+
+msgid "Remove this note?"
+msgstr "¿Quitar esta nota?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Se quita del tablón de cada persona a la que iba dirigida, leída o no."

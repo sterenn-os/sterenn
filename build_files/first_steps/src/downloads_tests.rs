@@ -29,6 +29,34 @@ fn byte(at: u64, version: u64) -> u8 {
     ((at * 7 + at / 1000 + version * 13) % 251) as u8
 }
 
+/// The bytes of a file repeat every PERIOD bytes: one period is made once
+/// and copied, rather than each byte worked out
+const PERIOD: u64 = 251_000;
+
+fn pattern(version: u64) -> Vec<u8> {
+    (0..PERIOD).map(|at| byte(at, version)).collect()
+}
+
+/// A file's bytes from `at`, from its pattern
+fn bytes(pattern: &[u8], at: u64, length: usize) -> Vec<u8> {
+    let mut data = Vec::with_capacity(length);
+    let mut from = (at % PERIOD) as usize;
+    while data.len() < length {
+        let take = (pattern.len() - from).min(length - data.len());
+        data.extend_from_slice(&pattern[from..from + take]);
+        from = 0;
+    }
+    data
+}
+
+#[test]
+fn a_file_s_bytes_repeat() {
+    let pattern = pattern(2);
+    let at = 3 * PERIOD - 10;
+    let expected: Vec<u8> = (at..at + 100).map(|at| byte(at, 2)).collect();
+    assert_eq!(bytes(&pattern, at, 100), expected);
+}
+
 /// Connections sending a path's body now, and the most seen at once
 type Busy = Arc<Mutex<HashMap<String, (usize, usize)>>>;
 
@@ -246,12 +274,13 @@ fn serve(
     let send = cut.map_or(length, |cut| length.min(cut));
     let mut at = from;
     let end = from + send;
+    let pattern = pattern(version);
     while at < end {
         let block = (end - at).min(64 * 1024);
         if slow {
             std::thread::sleep(Duration::from_secs_f64(block as f64 / SLOW as f64));
         }
-        let data: Vec<u8> = (at..at + block).map(|at| byte(at, version)).collect();
+        let data = bytes(&pattern, at, block as usize);
         if out.write_all(&data).is_err() {
             return;
         }
@@ -337,11 +366,12 @@ fn arrived(shared: &Shared, id: u64, version: u64, size: u64) -> PathBuf {
     assert_eq!(file.metadata().unwrap().len(), size);
     let mut block = vec![0; 1 << 20];
     let mut at = 0;
+    let pattern = pattern(version);
     while at < size {
         let length = block.len().min((size - at) as usize);
         file.read_exact(&mut block[..length]).unwrap();
         assert!(
-            (0..length as u64).all(|n| block[n as usize] == byte(at + n, version)),
+            block[..length] == bytes(&pattern, at, length)[..],
             "the file differs from the server's near byte {at}"
         );
         at += length as u64;
@@ -699,4 +729,16 @@ fn the_window_reaches_the_browser() {
     assert!(!shared.lock().command("resume", id));
     assert!(shared.lock().command("forget", id));
     assert!(shared.lock().items.is_empty());
+}
+
+#[test]
+fn an_engine_with_nothing_to_do_sleeps() {
+    let second = Duration::from_secs(1);
+    assert_eq!(super::pause(None, None), super::RULES);
+    assert_eq!(super::pause(Some(8 * second), None), 8 * second);
+    assert_eq!(
+        super::pause(Some(90 * second), Some(12 * second)),
+        12 * second
+    );
+    assert_eq!(super::pause(Some(Duration::ZERO), None), super::TICK);
 }

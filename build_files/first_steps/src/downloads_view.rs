@@ -83,6 +83,9 @@ pub const TEXTS: &[&str] = &[
     "Off: it may go to sleep. Downloads resume when it wakes.",
     "How files are handled",
     "Browsers",
+    "What they download shows in this list too.",
+    "None of the browsers that work with Downloads is installed.",
+    "Their downloads",
     "Connected: its downloads show in this list.",
     "Open it once to connect it.",
     "Not connected yet: it needs our extension.",
@@ -104,7 +107,9 @@ pub const TEXTS: &[&str] = &[
     "How downloads are handled. Nothing technical to set.",
     "How files get here",
     "A link from elsewhere",
-    "Use Add links…, paste one with Ctrl + V, or drop one on this window.",
+    "Use Add links…, paste one, or drop one on this window.",
+    "From a browser",
+    "Connect it in Browsers: what it downloads then shows here too.",
     "A cut no longer loses a download",
     "It waits for the connection and resumes from where it stopped, even the next day.",
     "Large files come in several parts",
@@ -298,10 +303,23 @@ pub fn page(app: &App) -> Element<'_, Message> {
             widget::space::vertical().height(0).into(),
         );
     }
+    // A child whose allowed apps leave Downloads out (a rule changed while
+    // the window was open): the engine takes nothing, the page says why
+    if !app.allowed() {
+        return frame(
+            "folder-download-symbolic",
+            tr("All downloads").to_owned(),
+            tr("Downloads is not allowed for your account. A parent can allow it in Parental controls.")
+                .to_owned(),
+            None,
+            widget::space::vertical().height(0).into(),
+        );
+    }
     if !app.query.trim().is_empty() {
         return search(app);
     }
     match app.page {
+        Page::Browsers => panels::browsers_page(app),
         Page::Settings => panels::settings_page(app),
         Page::All => list_page(app, Page::All),
         Page::Kind(kind) => list_page(app, Page::Kind(kind)),
@@ -310,7 +328,9 @@ pub fn page(app: &App) -> Element<'_, Message> {
 
 fn page_title(page: Page) -> (&'static str, &'static str) {
     match page {
-        Page::All | Page::Settings => ("All downloads", "folder-download-symbolic"),
+        Page::All | Page::Browsers | Page::Settings => {
+            ("All downloads", "folder-download-symbolic")
+        }
         Page::Kind(Kind::Video) => ("Videos", "video-x-generic-symbolic"),
         Page::Kind(Kind::Music) => ("Music", "audio-x-generic-symbolic"),
         Page::Kind(Kind::Picture) => ("Pictures", "image-x-generic-symbolic"),
@@ -359,14 +379,9 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
             units::size(size)
         )
     };
-    let action: Element<'_, Message> = if page == Page::All {
-        widget::button::standard(tr("Add links…"))
-            .on_press(Message::AddLinks(String::new()))
-            .into()
-    } else {
-        let sorts: Vec<&'static str> = SORTS.iter().map(|sort| tr(sort)).collect();
-        style::choices(&sorts, sort_index(app.sort), Message::Sort)
-    };
+    let action: Element<'_, Message> = widget::button::standard(tr("Add links…"))
+        .on_press(Message::AddLinks(String::new()))
+        .into();
     if under_way.is_empty() && arrived.is_empty() {
         let content = match page {
             Page::All => panels::first_time(app),
@@ -407,7 +422,7 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
         content = content.push(titled(head(tr("In progress"), all), section));
     }
     let grid = matches!(page, Page::Kind(Kind::Video | Kind::Picture));
-    for (when, group) in groups(app, &arrived, grid) {
+    for (at, (when, group)) in groups(app, &arrived, grid).into_iter().enumerate() {
         let title = match when {
             Some(When::Today) => tr("Today"),
             Some(When::Yesterday) => tr("Yesterday"),
@@ -424,7 +439,19 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
             }
             section.into()
         };
-        content = content.push(titled(head(title, None), list));
+        // (the order of the files, beside the first of their titles)
+        let head = if at == 0 {
+            let sorts: Vec<&'static str> = SORTS.iter().map(|sort| tr(sort)).collect();
+            widget::row::with_capacity(2)
+                .align_y(Alignment::Center)
+                .push(text::heading(title).width(Length::Fill))
+                .push(style::choices(&sorts, sort_index(app.sort), Message::Sort))
+                .height(32)
+                .into()
+        } else {
+            head(title, None)
+        };
+        content = content.push(titled(head, list));
     }
     frame(
         symbol,
@@ -627,14 +654,16 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     } else {
         caption(words)
     };
+    // (a download that failed has no bar: nothing is on its way)
+    let bar = (item.state != State::Failed).then(|| {
+        widget::progress_bar::determinate_linear(share)
+            .width(Length::Fill)
+            .girth(6)
+    });
     let lines = widget::column::with_capacity(3)
         .spacing(6)
         .push(title)
-        .push(
-            widget::progress_bar::determinate_linear(share)
-                .width(Length::Fill)
-                .girth(6),
-        )
+        .push_maybe(bar)
         .push(
             // The speed at the end of the bar, at the same place on every
             // line, to compare them at a glance

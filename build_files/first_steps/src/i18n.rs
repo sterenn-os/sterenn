@@ -524,6 +524,40 @@ pub fn check(catalog: &Catalog, texts: &[&str]) -> bool {
     errors == 0
 }
 
+/// A text without case or accents, to find and sort words as people type
+/// them in the eight languages: "Łódź" is lodz, "Größe" grosse, "Œuvre"
+/// oeuvre
+pub fn fold(text: &str) -> String {
+    let mut folded = String::with_capacity(text.len());
+    for c in text.chars().flat_map(char::to_lowercase) {
+        match c {
+            'ß' => folded.push_str("ss"),
+            'æ' => folded.push_str("ae"),
+            'œ' => folded.push_str("oe"),
+            'ĳ' => folded.push_str("ij"),
+            c => folded.push(match c {
+                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ą' => 'a',
+                'ç' | 'ć' | 'č' => 'c',
+                'ď' => 'd',
+                'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ę' | 'ě' => 'e',
+                'ğ' => 'g',
+                'ì' | 'í' | 'î' | 'ï' | 'ī' | 'ı' => 'i',
+                'ł' => 'l',
+                'ñ' | 'ń' | 'ň' => 'n',
+                'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ő' => 'o',
+                'ř' => 'r',
+                'ś' | 'š' | 'ş' | 'ș' => 's',
+                'ť' | 'ț' => 't',
+                'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' | 'ű' => 'u',
+                'ý' | 'ÿ' => 'y',
+                'ź' | 'ż' | 'ž' => 'z',
+                c => c,
+            }),
+        }
+    }
+    folded
+}
+
 /// A translated text with its {} replaced by a value
 pub fn fill(text: &str, value: &str) -> String {
     let Some((before, after)) = text.split_once("{}") else {
@@ -582,6 +616,27 @@ fn spanish(before: &str, value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_letters_of_the_eight_languages_fold() {
+        assert_eq!(
+            fold("Œuvre d’Élodie à Noël, ça"),
+            "oeuvre d’elodie a noel, ca"
+        );
+        assert_eq!(fold("Größe der Straße, ÄÖÜ"), "grosse der strasse, aou");
+        assert_eq!(fold("Señor Pingüino"), "senor pinguino");
+        assert_eq!(fold("Perché più così"), "perche piu cosi");
+        assert_eq!(fold("Ĳsland, één"), "ijsland, een");
+        assert_eq!(
+            fold("Łódź Częstochowa Elbląg Gdańsk Źródło Żółw Ślęża"),
+            "lodz czestochowa elblag gdansk zrodlo zolw sleza"
+        );
+        assert_eq!(fold("Ação em São Paulo"), "acao em sao paulo");
+        // Sorted by it, a name with an accent takes its place
+        let mut names = ["Zoé", "Łukasz", "Élodie", "anna"];
+        names.sort_by_key(|name| fold(name));
+        assert_eq!(names, ["anna", "Élodie", "Łukasz", "Zoé"]);
+    }
 
     #[test]
     fn articles_before_a_value() {

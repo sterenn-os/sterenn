@@ -4,6 +4,7 @@
 // it. The account itself stays.
 
 use super::*;
+use sterenn_apps::menu_keys::{self, MenuKey};
 
 /// The menu's width, as the Downloads window's line menus
 const MENU_WIDTH: f32 = 250.0;
@@ -12,6 +13,8 @@ const MENU_WIDTH: f32 = 250.0;
 pub(super) enum Remove {
     /// The ⋯ menu of a child's page: open (that child's), or closed
     Menu(Option<String>),
+    /// A key while it is open (menu_keys.rs)
+    Key(MenuKey),
     /// Its entry: asks first
     Ask(String),
     /// "Cancel"
@@ -24,10 +27,30 @@ pub(super) enum Remove {
 impl App {
     pub(super) fn remove(&mut self, message: Remove) -> Task<Message> {
         match message {
-            Remove::Menu(user) => self.menu = user,
+            // The window's own Tab order waits while the menu is open: its
+            // entry has the keyboard, the ⋯ button gets it back after
+            Remove::Menu(user) => {
+                self.core.set_keyboard_nav(user.is_none());
+                let opens = user.is_some();
+                let was = std::mem::replace(&mut self.menu, user);
+                if opens {
+                    return menu_keys::focus(0);
+                }
+                if was.is_some() && self.removing.is_none() {
+                    return cosmic::iced::widget::operation::focus(more_id());
+                }
+            }
+            Remove::Key(MenuKey::Close) => return self.remove(Remove::Menu(None)),
+            Remove::Key(MenuKey::Run) => {
+                if let Some(user) = self.menu.clone().filter(|_| !self.saving && !self.busy) {
+                    return self.remove(Remove::Ask(user));
+                }
+            }
+            // One entry: it keeps the keyboard
+            Remove::Key(_) => return menu_keys::focus(0),
             Remove::Ask(user) => {
-                self.menu = None;
                 self.removing = Some(user);
+                return self.remove(Remove::Menu(None));
             }
             Remove::Keep => self.removing = None,
             Remove::Confirm(user) => {
@@ -71,6 +94,7 @@ impl App {
             widget::button::icon(widget::icon::from_name("view-more-symbolic"))
                 .name(tr("More actions"))
                 .tooltip(tr("More actions"))
+                .id(more_id())
                 .on_press(Message::Remove(Remove::Menu((!open).then(|| user.clone()))))
                 .into();
         if !open {
@@ -78,6 +102,7 @@ impl App {
         }
         let ready = !self.saving && !self.busy;
         let entry = widget::button::custom(text::body(tr("Remove the rules…")))
+            .id(menu_keys::entry(0))
             .class(theme::Button::MenuItem)
             .padding([8, 16])
             .width(Length::Fill)
@@ -96,6 +121,14 @@ impl App {
                 36.0,
             )))
             .into()
+    }
+
+    /// The keys of the ⋯ menu while it is open
+    pub(super) fn menu_keys(&self) -> cosmic::iced::Subscription<Message> {
+        match self.menu {
+            Some(_) => menu_keys::keys().map(|key| Message::Remove(Remove::Key(key))),
+            None => cosmic::iced::Subscription::none(),
+        }
     }
 
     /// The question, in a dialog over the page
@@ -121,4 +154,9 @@ impl App {
                 .into(),
         )
     }
+}
+
+/// The ⋯ button (one per page)
+fn more_id() -> widget::Id {
+    widget::Id::new("more-actions")
 }

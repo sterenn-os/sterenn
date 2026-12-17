@@ -203,9 +203,12 @@ impl Town {
     fn matches(&self, words: &str) -> bool {
         self.names
             .iter()
-            .any(|name| !name.is_empty() && plain(name).starts_with(words))
+            .any(|name| !name.is_empty() && crate::i18n::fold(name).starts_with(words))
     }
 }
+
+/// The towns a search shows at most: the settings dialog keeps their room
+pub const FOUND: usize = 3;
 
 impl Towns {
     pub fn country(&self, code: &str) -> &'static str {
@@ -218,14 +221,14 @@ impl Towns {
     /// At most five towns whose name starts with these words, in any
     /// language, accents or not
     pub fn search(&self, words: &str) -> Vec<&Town> {
-        let words = plain(words.trim());
+        let words = crate::i18n::fold(words.trim());
         if words.chars().count() < 2 {
             return Vec::new();
         }
         self.towns
             .iter()
             .filter(|town| town.matches(&words))
-            .take(5)
+            .take(FOUND)
             .collect()
     }
 
@@ -266,29 +269,6 @@ impl Towns {
             .or_else(|| self.nearest(51.51, -0.13, &["GB"]))
             .unwrap_or(&self.towns[0])
     }
-}
-
-/// Lower case, without accents: "Évora" and "evora" match
-pub fn plain(text: &str) -> String {
-    text.chars()
-        .flat_map(char::to_lowercase)
-        .map(|c| match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => 'a',
-            'ç' | 'ć' | 'č' => 'c',
-            'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ě' => 'e',
-            'ì' | 'í' | 'î' | 'ï' | 'ī' => 'i',
-            'ñ' | 'ń' | 'ň' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' => 'u',
-            'ý' | 'ÿ' => 'y',
-            'ś' | 'š' | 'ş' => 's',
-            'ź' | 'ż' | 'ž' => 'z',
-            'ł' => 'l',
-            'ř' => 'r',
-            'ğ' => 'g',
-            other => other,
-        })
-        .collect()
 }
 
 /// The computer's time zone ("Europe/Luxembourg")

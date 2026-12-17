@@ -40,7 +40,7 @@ static PERMISSION: AtomicU8 = AtomicU8::new(0);
 
 pub fn read_permission() {
     let user = std::env::var("USER").unwrap_or_default();
-    let permission = crate::downloads_torrent_gate::permission(&user);
+    let permission = sterenn_core::downloads_torrent_gate::permission(&user);
     PERMISSION.store(
         match permission {
             Permission::Adult => 0,

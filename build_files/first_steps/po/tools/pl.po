@@ -3410,3 +3410,18 @@ msgstr "Na dysku nie ma kopii zapasowej rodziny."
 
 msgid "The last copies did not go through."
 msgstr "Ostatnie kopie się nie udały."
+
+msgid "Remove…"
+msgstr "Usuń…"
+
+msgid "Remove the AI assistant?"
+msgstr "Usunąć asystenta AI?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "Jego narzędzia i model ({}) zostaną usunięte z tego komputera. Można go później zainstalować ponownie: model zostanie wtedy pobrany jeszcze raz."
+
+msgid "Remove this note?"
+msgstr "Usunąć ten liścik?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Zniknie z tablicy każdej osoby, do której był, przeczytany czy nie."

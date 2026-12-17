@@ -33,7 +33,7 @@ pub const TEXTS: &[&str] = &[
     "One notification, the first time you sign in that day.",
     "About the pictures",
     "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen.",
-    "ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS.",
+    "ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS.",
     "Close",
 ];
 
@@ -121,7 +121,8 @@ pub fn capsule(app: &App) -> Element<'_, Message> {
     let capsule = app.capsule();
     let picture = widget::image(widget::image::Handle::from_path(capsule.picture()))
         .width(PICTURE.0)
-        .height(PICTURE.1);
+        .height(PICTURE.1)
+        .border_radius(theme::active().cosmic().corner_radii.radius_s);
     // Set as wallpaper, or the tick once it is: the row keeps its height
     let set: Element<'_, Message> = if app.is_wallpaper() {
         widget::row::with_capacity(2)
@@ -167,8 +168,12 @@ pub fn capsule(app: &App) -> Element<'_, Message> {
         ],
         Some(actions.into()),
     );
+    // An older one, opened from the album, goes back to it
+    let up = app
+        .older()
+        .then(|| style::up_link(tr("My album"), Some(Message::Page(Page::Album))));
     frame(
-        None,
+        up,
         header,
         widget::column::with_capacity(2)
             .spacing(space_xs)
@@ -263,7 +268,7 @@ pub fn album(app: &App) -> Element<'_, Message> {
     frame(
         Some(style::up_link(
             tr("Capsule of the day"),
-            Some(Message::Page(Page::Capsule)),
+            Some(Message::Today),
         )),
         header,
         grid.into(),
@@ -302,7 +307,7 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
                     .wrapping(Wrapping::Word),
             )
             .push(
-                style::dim_caption(tr("ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS."))
+                style::dim_caption(tr("ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS."))
                     .wrapping(Wrapping::Word),
             ),
     );
@@ -314,7 +319,7 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
                 .push(settings::section().add(tell))
                 .push(about),
         )
-        .primary_action(widget::button::suggested(tr("Close")).on_press(Message::Close))
+        .primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         .into()
 }
 

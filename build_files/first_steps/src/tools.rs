@@ -150,6 +150,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             webapp_folder::TEXTS,
             quick::TEXTS,
             when::TEXTS,
+            sterenn_apps::days::TEXTS,
             board::TEXTS,
             session_watch::MEMORY_TEXTS,
             session_watch::USB_TEXTS,

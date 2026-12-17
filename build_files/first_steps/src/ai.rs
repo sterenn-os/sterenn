@@ -107,6 +107,10 @@ pub const TEXTS: &[&str] = &[
     "The download did not finish. Check the connection, then try again.",
     "The model did not start: this computer may not have the memory it needs.",
     "The setup stopped before the end.",
+    "Remove the AI assistant?",
+    "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again.",
+    "Remove",
+    "Cancel",
 ];
 
 /// What the setup is doing, from its state file
@@ -156,6 +160,9 @@ pub enum Message {
     Install,
     /// Goose, in the assistant's profile
     Launch,
+    /// Remove: asks first
+    AskRemove,
+    KeepIt,
     Remove,
     Removed,
     /// The state file again (every second while a setup runs)
@@ -177,6 +184,8 @@ pub struct Ai {
     open: bool,
     chosen: Option<usize>,
     status: Status,
+    /// Remove's question is open
+    asking: bool,
     /// How fast the model downloads, for the time left
     pace: Option<crate::common::Pace>,
 }
@@ -388,7 +397,10 @@ impl Ai {
                 return Some(Run::Setup(model.reference));
             }
             Message::Launch => return Some(Run::Goose),
+            Message::AskRemove => self.asking = true,
+            Message::KeepIt => self.asking = false,
             Message::Remove => {
+                self.asking = false;
                 self.status = Status::Removing;
                 return Some(Run::Remove);
             }
@@ -410,6 +422,41 @@ impl Ai {
 
     pub fn is_open(&self) -> bool {
         self.open
+    }
+
+    /// Escape takes Remove's question back first (tools_view.rs)
+    pub fn is_asking(&self) -> bool {
+        self.asking
+    }
+
+    /// Remove's question: the model is several gigabytes to download again
+    pub fn dialog(&self) -> Option<Element<'_, Message>> {
+        if !self.asking {
+            return None;
+        }
+        let model = match &self.status {
+            Status::Ready(model) | Status::Failed { model, .. } => model.as_str(),
+            _ => "",
+        };
+        let size = MODELS
+            .iter()
+            .find(|known| known.reference == model)
+            .map_or_else(String::new, |known| size(known.download));
+        Some(
+            widget::dialog()
+                .title(tr("Remove the AI assistant?"))
+                .body(fill(
+                    tr("Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."),
+                    &size,
+                ))
+                .primary_action(
+                    widget::button::destructive(tr("Remove")).on_press(Message::Remove),
+                )
+                .secondary_action(
+                    widget::button::standard(tr("Cancel")).on_press(Message::KeepIt),
+                )
+                .into(),
+        )
     }
 
     pub fn allowed(&self) -> bool {
@@ -537,7 +584,7 @@ impl Ai {
                 ),
                 widget::row::with_capacity(2)
                     .spacing(space_xs)
-                    .push(widget::button::standard(tr("Remove")).on_press(Message::Remove))
+                    .push(widget::button::standard(tr("Remove…")).on_press(Message::AskRemove))
                     .push(widget::button::standard(tr("Open")).on_press(Message::Launch))
                     .into(),
             ],
@@ -560,8 +607,8 @@ impl Ai {
                     })
                     .to_owned(),
                 ),
-                widget::button::standard(tr("Remove"))
-                    .on_press(Message::Remove)
+                widget::button::standard(tr("Remove…"))
+                    .on_press(Message::AskRemove)
                     .into(),
             ],
         };

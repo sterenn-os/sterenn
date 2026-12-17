@@ -153,8 +153,25 @@ fn sent<'a>(board: &'a Board, at: usize, entry: &'a Sent) -> Element<'a, Message
         .align_y(Alignment::Center)
         .push_maybe(everyone.then(style::done_tick))
         .push(caption(format!("{}. {state}", board.said(entry.at))));
-    let remove = widget::button::standard(tr("Remove")).on_press(Message::Remove(at));
+    let remove = widget::button::standard(tr("Remove…")).on_press(Message::Remove(at));
     note_row(picture, title, when.into(), &entry.text, remove.into())
+}
+
+/// The question before a note sent leaves the others' boards
+pub fn remove_dialog(board: &Board) -> Option<Element<'_, Message>> {
+    let at = board.removing?;
+    Some(
+        widget::dialog()
+            .title(tr("Remove this note?"))
+            .body(tr(
+                "It is taken off the board of everyone it was for, read or not.",
+            ))
+            .primary_action(
+                widget::button::destructive(tr("Remove")).on_press(Message::ConfirmRemove(at)),
+            )
+            .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::KeepNote))
+            .into(),
+    )
 }
 
 fn home(board: &Board) -> Element<'_, Message> {

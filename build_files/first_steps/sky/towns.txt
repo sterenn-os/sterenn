@@ -6,7 +6,7 @@ AE	United Arab Emirates	Émirats arabes unis	Vereinigte Arabische Emirate	Emirat
 AF	Afghanistan	Afghanistan	Afghanistan	Afganistán	Afghanistan	Afeganistão	Afghanistan	Afganistan
 AG	Antigua and Barbuda	Antigua-et-Barbuda	Antigua und Barbuda	Antigua y Barbuda	Antigua e Barbuda	Antígua e Barbuda	Antigua en Barbuda	Antigua i Barbuda
 AL	Albania	Albanie	Albanien	Albania	Albania	Albânia	Albanië	Albania
-AM	Armenia	Arménie	Armenien	Armenia	Armenia	Arménia	Armenië	Armenia
+AM	Armenia	Arménie	Armenien	Armenia	Armenia	Armênia	Armenië	Armenia
 AO	Angola	Angola	Angola	Angola	Angola	Angola	Angola	Angola
 AR	Argentina	Argentine	Argentinien	Argentina	Argentina	Argentina	Argentinië	Argentyna
 AT	Austria	Autriche	Österreich	Austria	Austria	Áustria	Oostenrijk	Austria
@@ -43,14 +43,14 @@ CR	Costa Rica	Costa Rica	Costa Rica	Costa Rica	Costa Rica	Costa Rica	Costa Rica	
 CU	Cuba	Cuba	Kuba	Cuba	Cuba	Cuba	Cuba	Kuba
 CV	Cape Verde	Cap-Vert	Kap Verde	Cabo Verde	Capo Verde	Cabo Verde	Kaapverdië	Republika Zielonego Przylądka
 CY	Cyprus	Chypre	Zypern	Chipre	Cipro	Chipre	Cyprus	Cypr
-CZ	Czech Republic	Tchéquie	Tschechien	República Checa	Repubblica Ceca	Chéquia	Tsjechië	Czechy
+CZ	Czech Republic	Tchéquie	Tschechien	República Checa	Repubblica Ceca	Tchéquia	Tsjechië	Czechy
 DE	Germany	Allemagne	Deutschland	Alemania	Germania	Alemanha	Duitsland	Niemcy
-DJ	Djibouti	Djibouti	Dschibuti	Yibuti	Gibuti	Djibouti	Djibouti	Dżibuti
+DJ	Djibouti	Djibouti	Dschibuti	Yibuti	Gibuti	Djibuti	Djibouti	Dżibuti
 DM	Dominica	Dominique	Dominica	Dominica	Dominica	Dominica	Dominica	Dominika
 DO	Dominican Republic	République dominicaine	Dominikanische Republik	República Dominicana	Repubblica Dominicana	República Dominicana	Dominicaanse Republiek	Dominikana
 DZ	Algeria	Algérie	Algerien	Argelia	Algeria	Argélia	Algerije	Algieria
 EC	Ecuador	Équateur	Ecuador	Ecuador	Ecuador	Equador	Ecuador	Ekwador
-EE	Estonia	Estonie	Estland	Estonia	Estonia	Estónia	Estland	Estonia
+EE	Estonia	Estonie	Estland	Estonia	Estonia	Estônia	Estland	Estonia
 EG	Egypt	Égypte	Ägypten	Egipto	Egitto	Egito	Egypte	Egipt
 ER	Eritrea	Érythrée	Eritrea	Eritrea	Eritrea	Eritreia	Eritrea	Erytrea
 ES	Spain	Espagne	Spanien	España	Spagna	Espanha	Spanje	Hiszpania
@@ -80,13 +80,13 @@ IE	Ireland	Irlande	Irland	Irlanda	Irlanda	Irlanda	Ierland	Irlandia
 IL	Israel	Israël	Israel	Israel	Israele	Israel	Israël	Izrael
 IN	India	Inde	Indien	India	India	Índia	India	Indie
 IQ	Iraq	Irak	Irak	Irak	Iraq	Iraque	Irak	Irak
-IR	Iran	Iran	Iran	Irán	Iran	Irão	Iran	Iran
+IR	Iran	Iran	Iran	Irán	Iran	Irã	Iran	Iran
 IS	Iceland	Islande	Island	Islandia	Islanda	Islândia	IJsland	Islandia
 IT	Italy	Italie	Italien	Italia	Italia	Itália	Italië	Włochy
 JM	Jamaica	Jamaïque	Jamaika	Jamaica	Giamaica	Jamaica	Jamaica	Jamajka
 JO	Jordan	Jordanie	Jordanien	Jordania	Giordania	Jordânia	Jordanië	Jordania
 JP	Japan	Japon	Japan	Japón	Giappone	Japão	Japan	Japonia
-KE	Kenya	Kenya	Kenia	Kenia	Kenya	Quénia	Kenia	Kenia
+KE	Kenya	Kenya	Kenia	Kenia	Kenya	Quênia	Kenia	Kenia
 KG	Kyrgyzstan	Kirghizistan	Kirgisistan	Kirguistán	Kirghizistan	Quirguistão	Kirgizië	Kirgistan
 KH	Cambodia	Cambodge	Kambodscha	Camboya	Cambogia	Camboja	Cambodja	Kambodża
 KI	Kiribati	Kiribati	Kiribati	Kiribati	Kiribati	Quiribáti	Kiribati	Kiribati
@@ -105,21 +105,21 @@ LR	Liberia	Liberia	Liberia	Liberia	Liberia	Libéria	Liberia	Liberia
 LS	Lesotho	Lesotho	Lesotho	Lesoto	Lesotho	Lesoto	Lesotho	Lesotho
 LT	Lithuania	Lituanie	Litauen	Lituania	Lituania	Lituânia	Litouwen	Litwa
 LU	Luxembourg	Luxembourg	Luxemburg	Luxemburgo	Lussemburgo	Luxemburgo	Luxemburg	Luksemburg
-LV	Latvia	Lettonie	Lettland	Letonia	Lettonia	Letónia	Letland	Łotwa
+LV	Latvia	Lettonie	Lettland	Letonia	Lettonia	Letônia	Letland	Łotwa
 LY	Libya	Libye	Libyen	Libia	Libia	Líbia	Libië	Libia
 MA	Morocco	Maroc	Marokko	Marruecos	Marocco	Marrocos	Marokko	Maroko
-MC	Monaco	Monaco	Monaco	Mónaco	Principato di Monaco	Mónaco	Monaco	Monako
+MC	Monaco	Monaco	Monaco	Mónaco	Principato di Monaco	Mônaco	Monaco	Monako
 MD	Moldova	Moldavie	Moldau	Moldavia	Moldavia	Moldávia	Moldavië	Mołdawia
 ME	Montenegro	Monténégro	Montenegro	Montenegro	Montenegro	Montenegro	Montenegro	Czarnogóra
-MG	Madagascar	Madagascar	Madagaskar	Madagascar	Madagascar	Madagáscar	Madagaskar	Madagaskar
+MG	Madagascar	Madagascar	Madagaskar	Madagascar	Madagascar	Madagascar	Madagaskar	Madagaskar
 MH	Marshall Islands	Îles Marshall	Marshallinseln	Islas Marshall	Isole Marshall	Ilhas Marshall	Marshalleilanden	Wyspy Marshalla
-MK	North Macedonia	Macédoine du Nord	Nordmazedonien	Macedonia del Norte	Macedonia del Nord	Macedónia do Norte	Noord-Macedonië	Macedonia Północna
+MK	North Macedonia	Macédoine du Nord	Nordmazedonien	Macedonia del Norte	Macedonia del Nord	Macedônia do Norte	Noord-Macedonië	Macedonia Północna
 ML	Mali	Mali	Mali	Mali	Mali	Mali	Mali	Mali
 MM	Myanmar	Birmanie	Myanmar	Birmania	Myanmar	Myanmar	Myanmar	Mjanma
 MN	Mongolia	Mongolie	Mongolei	Mongolia	Mongolia	Mongólia	Mongolië	Mongolia
 MR	Mauritania	Mauritanie	Mauretanien	Mauritania	Mauritania	Mauritânia	Mauritanië	Mauretania
 MT	Malta	Malte	Malta	Malta	Malta	Malta	Malta	Malta
-MU	Mauritius	Maurice	Mauritius	Mauricio	Mauritius	Maurícia	Mauritius	Mauritius
+MU	Mauritius	Maurice	Mauritius	Mauricio	Mauritius	Maurício	Mauritius	Mauritius
 MV	Maldives	Maldives	Malediven	Maldivas	Maldive	Maldivas	Malediven	Malediwy
 MW	Malawi	Malawi	Malawi	Malaui	Malawi	Malawi	Malawi	Malawi
 MX	Mexico	Mexique	Mexiko	México	Messico	México	Mexico	Meksyk
@@ -129,10 +129,10 @@ NA	Namibia	Namibie	Namibia	Namibia	Namibia	Namíbia	Namibië	Namibia
 NE	Niger	Niger	Niger	Níger	Niger	Níger	Niger	Niger
 NG	Nigeria	Nigeria	Nigeria	Nigeria	Nigeria	Nigéria	Nigeria	Nigeria
 NI	Nicaragua	Nicaragua	Nicaragua	Nicaragua	Nicaragua	Nicarágua	Nicaragua	Nikaragua
-NL	Kingdom of the Netherlands	Royaume des Pays-Bas	Königreich der Niederlande	Reino de los Países Bajos	Regno dei Paesi Bassi	Reino dos Países Baixos	Koninkrijk der Nederlanden	Królestwo Niderlandów
+NL	Netherlands	Pays-Bas	Niederlande	Países Bajos	Paesi Bassi	Países Baixos	Nederland	Holandia
 NO	Norway	Norvège	Norwegen	Noruega	Norvegia	Noruega	Noorwegen	Norwegia
 NP	Nepal	Népal	Nepal	Nepal	Nepal	Nepal	Nepal	Nepal
-NR	Nauru	Nauru	Naoero	Nauru	Nauru	Naoero	Naoëro	Naoero
+NR	Nauru	Nauru	Naoero	Nauru	Nauru	Nauru	Naoëro	Naoero
 NZ	New Zealand	Nouvelle-Zélande	Neuseeland	Nueva Zelanda	Nuova Zelanda	Nova Zelândia	Nieuw-Zeeland	Nowa Zelandia
 OM	Oman	Oman	Oman	Omán	Oman	Omã	Oman	Oman
 PA	Panama	Panama	Panama	Panamá	Panama	Panamá	Panama	Panama
@@ -140,23 +140,23 @@ PE	Peru	Pérou	Peru	Perú	Perù	Peru	Peru	Peru
 PG	Papua New Guinea	Papouasie-Nouvelle-Guinée	Papua-Neuguinea	Papúa Nueva Guinea	Papua Nuova Guinea	Papua-Nova Guiné	Papoea-Nieuw-Guinea	Papua-Nowa Gwinea
 PH	Philippines	Philippines	Philippinen	Filipinas	Filippine	Filipinas	Filipijnen	Filipiny
 PK	Pakistan	Pakistan	Pakistan	Pakistán	Pakistan	Paquistão	Pakistan	Pakistan
-PL	Poland	Pologne	Polen	Polonia	Polonia	Polónia	Polen	Polska
+PL	Poland	Pologne	Polen	Polonia	Polonia	Polônia	Polen	Polska
 PS	Palestine	État de Palestine	Palästina	Palestina	Stato di Palestina	Estado da Palestina	Palestina	Państwo Palestyna
 PT	Portugal	Portugal	Portugal	Portugal	Portogallo	Portugal	Portugal	Portugalia
 PW	Palau	Palaos	Palau	Palaos	Palau	Palau	Palau	Palau
 PY	Paraguay	Paraguay	Paraguay	Paraguay	Paraguay	Paraguai	Paraguay	Paragwaj
 QA	Qatar	Qatar	Katar	Catar	Qatar	Catar	Qatar	Katar
-RO	Romania	Roumanie	Rumänien	Rumania	Romania	Roménia	Roemenië	Rumunia
+RO	Romania	Roumanie	Rumänien	Rumania	Romania	Romênia	Roemenië	Rumunia
 RS	Serbia	Serbie	Serbien	Serbia	Serbia	Sérvia	Servië	Serbia
 RU	Russia	Russie	Russland	Rusia	Russia	Rússia	Rusland	Rosja
 RW	Rwanda	Rwanda	Ruanda	Ruanda	Ruanda	Ruanda	Rwanda	Rwanda
 SA	Saudi Arabia	Arabie saoudite	Saudi-Arabien	Arabia Saudí	Arabia Saudita	Arábia Saudita	Saoedi-Arabië	Arabia Saudyjska
 SB	Solomon Islands	Îles Salomon	Salomonen	Islas Salomón	Isole Salomone	Ilhas Salomão	Salomonseilanden	Wyspy Salomona
-SC	Seychelles	Seychelles	Seychellen	Seychelles	Seychelles	Seychelles	Seychellen	Seszele
+SC	Seychelles	Seychelles	Seychellen	Seychelles	Seychelles	Seicheles	Seychellen	Seszele
 SD	Sudan	Soudan	Sudan	Sudán	Sudan	Sudão	Soedan	Sudan
 SE	Sweden	Suède	Schweden	Suecia	Svezia	Suécia	Zweden	Szwecja
 SG	Singapore	Singapour	Singapur	Singapur	Singapore	Singapura	Singapore	Singapur
-SI	Slovenia	Slovénie	Slowenien	Eslovenia	Slovenia	Eslovénia	Slovenië	Słowenia
+SI	Slovenia	Slovénie	Slowenien	Eslovenia	Slovenia	Eslovênia	Slovenië	Słowenia
 SK	Slovakia	Slovaquie	Slowakei	Eslovaquia	Slovacchia	Eslováquia	Slowakije	Słowacja
 SL	Sierra Leone	Sierra Leone	Sierra Leone	Sierra Leona	Sierra Leone	Serra Leoa	Sierra Leone	Sierra Leone
 SM	San Marino	Saint-Marin	San Marino	San Marino	San Marino	San Marino	San Marino	San Marino
@@ -173,7 +173,7 @@ TG	Togo	Togo	Togo	Togo	Togo	Togo	Togo	Togo
 TH	Thailand	Thaïlande	Thailand	Tailandia	Tailandia	Tailândia	Thailand	Tajlandia
 TJ	Tajikistan	Tadjikistan	Tadschikistan	Tayikistán	Tagikistan	Tajiquistão	Tadzjikistan	Tadżykistan
 TL	Timor-Leste	Timor oriental	Osttimor	Timor Oriental	Timor Est	Timor-Leste	Oost-Timor	Timor Wschodni
-TM	Turkmenistan	Turkménistan	Turkmenistan	Turkmenistán	Turkmenistan	Turquemenistão	Turkmenistan	Turkmenistan
+TM	Turkmenistan	Turkménistan	Turkmenistan	Turkmenistán	Turkmenistan	Turcomenistão	Turkmenistan	Turkmenistan
 TN	Tunisia	Tunisie	Tunesien	Túnez	Tunisia	Tunísia	Tunesië	Tunezja
 TO	Tonga	Tonga	Tonga	Tonga	Tonga	Tonga	Tonga	Tonga
 TR	Turkey	Turquie	Türkei	Turquía	Turchia	Turquia	Turkije	Turcja
@@ -185,15 +185,15 @@ UA	Ukraine	Ukraine	Ukraine	Ucrania	Ucraina	Ucrânia	Oekraïne	Ukraina
 UG	Uganda	Ouganda	Uganda	Uganda	Uganda	Uganda	Oeganda	Uganda
 US	United States	États-Unis	Vereinigte Staaten	Estados Unidos	Stati Uniti d'America	Estados Unidos	Verenigde Staten	Stany Zjednoczone
 UY	Uruguay	Uruguay	Uruguay	Uruguay	Uruguay	Uruguai	Uruguay	Urugwaj
-UZ	Uzbekistan	Ouzbékistan	Usbekistan	Uzbekistán	Uzbekistan	Usbequistão	Oezbekistan	Uzbekistan
+UZ	Uzbekistan	Ouzbékistan	Usbekistan	Uzbekistán	Uzbekistan	Uzbequistão	Oezbekistan	Uzbekistan
 VA	Vatican City	Vatican	Vatikanstadt	Ciudad del Vaticano	Città del Vaticano	Vaticano	Vaticaanstad	Watykan
 VC	Saint Vincent and the Grenadines	Saint-Vincent-et-les-Grenadines	St. Vincent und die Grenadinen	San Vicente y las Granadinas	Saint Vincent e Grenadine	São Vicente e Granadinas	Saint Vincent en de Grenadines	Saint Vincent i Grenadyny
 VE	Venezuela	Venezuela	Venezuela	Venezuela	Venezuela	Venezuela	Venezuela	Wenezuela
-VN	Vietnam	Vietnam	Vietnam	Vietnam	Vietnam	Vietname	Vietnam	Wietnam
+VN	Vietnam	Vietnam	Vietnam	Vietnam	Vietnam	Vietnã	Vietnam	Wietnam
 VU	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu
 WS	Samoa	Samoa	Samoa	Samoa	Samoa	Samoa	Samoa	Samoa
 XK	Kosovo	Kosovo	Kosovo	Kosovo	Kosovo	Kosovo	Kosovo	Kosowo
-YE	Yemen	Yémen	Jemen	Yemen	Yemen	Iémen	Jemen	Jemen
+YE	Yemen	Yémen	Jemen	Yemen	Yemen	Iêmen	Jemen	Jemen
 ZA	South Africa	Afrique du Sud	Südafrika	Sudáfrica	Sudafrica	África do Sul	Zuid-Afrika	Południowa Afryka
 ZM	Zambia	Zambie	Sambia	Zambia	Zambia	Zâmbia	Zambia	Zambia
 ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
@@ -212,7 +212,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 35.69	139.69	JP	Tokyo		Tokio	Tokio		Tóquio	Tokio	Tokio
 10.78	106.70	VN	Ho Chi Minh City	Hô Chi Minh-Ville	Ho-Chi-Minh-Stadt	Ciudad Ho Chi Minh	Ho Chi Minh	Cidade de Ho Chi Minh	Ho Chi Minhstad	Ho Chi Minh
 39.15	117.21	CN	Tianjin				Tientsin			Tiencin
-55.75	37.62	RU	Moscow	Moscou	Moskau	Moscú	Mosca	Moscovo	Moskou	Moskwa
+55.75	37.62	RU	Moscow	Moscou	Moskau	Moscú	Mosca	Moscou	Moskou	Moskwa
 34.26	108.94	CN	Xi'an		Xi’an			Xian		Xi’an
 31.30	120.62	CN	Suzhou
 34.75	113.66	CN	Zhengzhou
@@ -243,7 +243,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 36.67	116.98	CN	Jinan
 17.36	78.47	IN	Hyderabad			Haidrābād	Haidrābād		Haiderabad	Hajdarabad
 34.26	117.19	CN	Xuzhou
-41.80	123.43	CN	Shenyang					Cheniangue
+41.80	123.43	CN	Shenyang
 43.88	125.32	CN	Changchun
 33.63	114.64	CN	Zhoukou
 3.15	101.70	MY	Kuala Lumpur
@@ -254,7 +254,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 24.91	118.59	CN	Quanzhou
 22.82	108.32	CN	Nanning
 21.02	105.84	VN	Hanoi	Hanoï		Hanói		Hanói
-35.69	51.39	IR	Tehran	Téhéran	Teheran	Teherán	Teheran	Teerão	Teheran	Teheran
+35.69	51.39	IR	Tehran	Téhéran	Teheran	Teherán	Teheran	Teerã	Teheran	Teheran
 25.04	102.71	CN	Kunming
 35.40	116.57	CN	Jining
 26.08	119.29	CN	Fuzhou
@@ -395,7 +395,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 31.33	118.36	CN	Wuhu
 35.23	113.23	CN	Jiaozuo
 24.69	108.08	CN	Hechi
-40.42	-3.70	ES	Madrid							Madryt
+40.42	-3.70	ES	Madrid					Madri		Madryt
 4.77	7.02	NG	Port Harcourt
 40.97	117.93	CN	Chengde
 35.18	129.07	KR	Busan	Pusan						Pusan
@@ -439,7 +439,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 34.58	105.73	CN	Tianshui
 35.40	119.53	CN	Rizhao
 15.35	44.20	YE	Sanaa			Saná	Sana'a	Sana		Sana
-41.31	69.28	UZ	Tashkent	Tachkent	Taschkent	Taskent		Tasquente	Tasjkent	Taszkent
+41.31	69.28	UZ	Tashkent	Tachkent	Taschkent	Taskent			Tasjkent	Taszkent
 30.06	103.84	CN	Meishan
 50.45	30.52	UA	Kyiv	Kiev	Kiew	Kiev	Kiev	Kiev	Kiev	Kijów
 37.50	122.10	CN	Weihai
@@ -512,7 +512,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 22.92	112.04	CN	Yunfu
 33.58	114.01	CN	Luohe
 36.78	3.06	DZ	Algiers	Alger	Algier	Argel	Algeri	Argel		Algier
-2.04	45.34	SO	Mogadishu	Mogadiscio	Mogadischu	Mogadiscio	Mogadiscio	Mogadixo		Mogadiszu
+2.04	45.34	SO	Mogadishu	Mogadiscio	Mogadischu	Mogadiscio	Mogadiscio	Mogadíscio		Mogadiszu
 35.18	136.91	JP	Nagoya					Nagoia		Nagoja
 -19.93	-43.94	BR	Belo Horizonte
 29.76	-95.38	US	Houston
@@ -587,7 +587,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -0.22	-78.51	EC	Quito
 6.31	-10.80	LR	Monrovia					Monróvia
 9.30	13.40	CM	Garoua			Garua
--1.95	30.11	RW	Kigali					Quigali
+-1.95	30.11	RW	Kigali
 25.38	68.37	PK	Hyderabad	Hyderâbâd						Hajdarabad
 37.91	40.24	TR	Diyarbakır
 41.38	2.18	ES	Barcelona	Barcelone			Barcellona
@@ -599,7 +599,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 9.06	7.49	NG	Abuja			Abuya				Abudża
 25.61	85.14	IN	Patna
 37.06	37.38	TR	Gaziantep					Gaziantepe
-0.31	32.58	UG	Kampala					Campala
+0.31	32.58	UG	Kampala
 47.50	19.04	HU	Budapest					Budapeste	Boedapest	Budapeszt
 50.25	127.49	CN	Heihe
 40.76	107.41	CN	Bayannur	Baynnur	Bayan Nur		Baynnur	Bayan Nur	Bayan Nur	Bayan Nur
@@ -652,7 +652,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 50.09	14.42	CZ	Prague		Prag	Praga	Praga	Praga	Praag	Praga
 36.50	102.10	CN	Haidong	préfecture de Haidong			prefettura di Haidong		Prefectuur Haidong
 21.25	107.33	VN	Quảng Ninh				provincia di Quảng Ninh	Quang Ninh
-47.92	106.91	MN	Ulaanbaatar	Oulan-Bator		Ulán Bator	Ulan Bator	Ulã Bator		Ułan Bator
+47.92	106.91	MN	Ulaanbaatar	Oulan-Bator		Ulán Bator	Ulan Bator	Ulan Bator		Ułan Bator
 41.12	122.06	CN	Panjin
 38.72	35.49	TR	Kayseri					Caiseri
 -30.03	-51.23	BR	Porto Alegre
@@ -725,13 +725,13 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 26.42	112.85	CN	Leiyang
 47.72	128.89	CN	Yichun
 47.22	39.71	RU	Rostov-on-Don	Rostov-sur-le-Don	Rostow am Don	Rostov del Don	Rostov sul Don	Rostov do Don	Rostov aan de Don	Rostów nad Donem
-25.68	-100.32	MX	Monterrey					Monterrei
+25.68	-100.32	MX	Monterrey
 52.48	-1.90	GB	Birmingham
 -25.97	32.57	MZ	Maputo
-38.50	43.42	TR	Van					Vã		Wan
+38.50	43.42	TR	Van							Wan
 35.55	129.32	KR	Ulsan
 26.18	91.75	IN	Guwahati
-40.18	44.51	AM	Yerevan	Erevan	Jerewan	Ereván	Erevan	Erevã	Jerevan	Erywań
+40.18	44.51	AM	Yerevan	Erevan	Jerewan	Ereván	Erevan	Erevan	Jerevan	Erywań
 10.25	-67.60	VE	Maracay
 54.97	73.38	RU	Omsk
 39.74	98.50	CN	Jiuquan
@@ -764,10 +764,10 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -33.63	-71.65	CL	Santo Domingo
 37.78	29.10	TR	Denizli
 58.01	56.25	RU	Perm				Perm'
-50.94	6.96	DE	Cologne		Köln	Colonia	Colonia	Colónia	Keulen	Kolonia
+50.94	6.96	DE	Cologne		Köln	Colonia	Colonia	Colônia	Keulen	Kolonia
 6.90	122.08	PH	Zamboanga
 45.42	-75.69	CA	Ottawa
-33.70	73.04	PK	Islamabad					Islamabade
+33.70	73.04	PK	Islamabad
 37.30	-121.87	US	San Jose	San José	San José	San José		São José
 48.71	44.51	RU	Volgograd		Wolgograd	Volgogrado		Volgogrado	Wolgograd	Wołgograd
 53.53	-113.50	CA	Edmonton
@@ -790,7 +790,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 35.47	44.40	IQ	Kirkuk	Kirkouk					Kirkoek
 34.17	112.84	CN	Ruzhou
 48.47	35.04	UA	Dnipro			Dnipró				Dniepr
-10.29	123.90	PH	Cebu City	Cebu		Cebú	Cebu	Cidade de Cebu		Cebu
+10.29	123.90	PH	Cebu City	Cebu		Cebú	Cebu	Cebu		Cebu
 35.23	-80.84	US	Charlotte
 15.33	38.92	ER	Asmara
 -20.47	-54.62	BR	Campo Grande
@@ -809,7 +809,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 21.88	-102.30	MX	Aguascalientes
 22.82	89.55	BD	Khulna	Khulnâ				Culna
 28.64	-106.08	MX	Chihuahua City	Chihuahua	Chihuahua	Chihuahua	Chihuahua	Chihuahua	Chihuahua	Chihuahua
-52.37	4.88	NL	Amsterdam			Ámsterdam		Amesterdão
+52.37	4.88	NL	Amsterdam			Ámsterdam		Amsterdã
 12.31	76.65	IN	Mysore		Mysuru
 45.77	131.01	CN	Qitaihe
 -8.11	-79.03	PE	Trujillo
@@ -867,7 +867,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 29.25	88.88	CN	Shigatse	Ville-préfecture de Shigatsé	Schigatse		Prefettura di Shigatse			Xigazê
 1.46	103.76	MY	Johor Bahru
 36.98	120.71	CN	Laiyang
-20.59	-100.39	MX	Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro
+20.59	-100.39	MX	Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro
 5.41	100.34	MY	George Town
 31.26	32.31	EG	Port Said	Port-Saïd		Puerto Saíd	Porto Said	Porto Said
 37.92	139.04	JP	Niigata
@@ -897,7 +897,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 8.49	76.95	IN	Thiruvananthapuram	Trivandrum					Trivandrum
 -15.12	39.27	MZ	Nampula
 -25.75	28.19	ZA	Pretoria					Pretória
-8.48	124.65	PH	Cagayan de Oro	Cagayán de Oro		Cagayán de Oro		Cagayan de Ouro
+8.48	124.65	PH	Cagayan de Oro	Cagayán de Oro		Cagayán de Oro
 4.95	8.32	NG	Calabar
 7.68	-5.03	CI	Bouaké
 -5.57	12.20	AO	Cabinda							Kabinda
@@ -929,7 +929,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 33.90	70.10	PK	Parachinar
 33.51	126.52	KR	Jeju	Jeju-si	Jeju-si					Czedżu
 35.13	36.75	SY	Hama
-60.17	24.94	FI	Helsinki					Helsínquia
+60.17	24.94	FI	Helsinki					Helsinque
 42.95	89.18	CN	Turpan	Tourfan		Turfán	Turfan			Turfan
 10.32	9.84	NG	Bauchi							Bauczi
 11.65	78.17	IN	Salem							Selam
@@ -958,7 +958,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -8.67	115.23	ID	Denpasar					Dempassar
 41.78	129.78	KP	Chongjin	Ch'ŏngjin	Ch’ŏngjin	Ch'ŏngjin			Ch'ŏngjin	Ch'ŏngjin
 41.66	-0.88	ES	Zaragoza	Saragosse			Saragozza	Saragoça	van Zaragoza	Saragossa
--20.17	28.57	ZW	Bulawayo					Bulavaio
+-20.17	28.57	ZW	Bulawayo
 4.14	-73.63	CO	Villavicencio
 53.52	49.42	RU	Tolyatti	Togliatti	Toljatti	Toliatti	Togliatti	Togliatti	Toljatti	Togliatti
 42.98	47.51	RU	Makhachkala	Makhatchkala	Machatschkala	Majachkalá	Machačkala	Mahackala	Machatsjkala	Machaczkała
@@ -1002,17 +1002,17 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -6.12	106.15	ID	Serang
 54.32	48.37	RU	Ulyanovsk	Oulianovsk	Uljanowsk	Uliánovsk	Ul'janovsk	Ulianovsk	Oeljanovsk	Uljanowsk
 -1.63	103.61	ID	Jambi
-48.78	9.18	DE	Stuttgart				Stoccarda	Estugarda
+48.78	9.18	DE	Stuttgart				Stoccarda
 11.25	75.78	IN	Kozhikode	Calicut				Calecute
 3.82	103.33	MY	Kuantan
 -28.02	153.40	AU	Gold Coast
 52.29	104.28	RU	Irkutsk	Irkoutsk					Irkoetsk	Irkuck
 -9.54	16.34	AO	Malanje
 47.91	33.39	UA	Kryvyi Rih	Kryvyï Rih	Krywyj Rih	Krivói Rog	Kryvyj Rih		Kryvy Rih	Krzywy Róg
-11.60	43.15	DJ	Djibouti		Dschibuti	Yibuti	Gibuti			Dżibuti
+11.60	43.15	DJ	Djibouti		Dschibuti	Yibuti	Gibuti	Djibuti		Dżibuti
 32.69	119.00	CN	Tianchang
-36.80	10.18	TN	Tunis			Túnez	Tunisi	Tunes
--26.82	-65.22	AR	San Miguel de Tucumán					São Miguel de Tucumã
+36.80	10.18	TN	Tunis			Túnez	Tunisi	Túnis
+-26.82	-65.22	AR	San Miguel de Tucumán
 51.51	7.47	DE	Dortmund
 36.72	-4.42	ES	Málaga	Malaga			Malaga			Malaga
 -1.24	116.86	ID	Balikpapan
@@ -1045,7 +1045,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -6.13	24.48	CD	Kabinda
 43.26	-79.87	CA	Hamilton
 8.10	-63.55	VE	Ciudad Bolívar
-44.41	8.93	IT	Genoa	Gênes	Genua	Génova	Genova	Génova	Genua	Genua
+44.41	8.93	IT	Genoa	Gênes	Genua	Génova	Genova	Gênova	Genua	Genua
 47.02	28.84	MD	Chișinău		Kischinau	Chisináu			Chisinau	Kiszyniów
 23.55	87.32	IN	Durgapur
 35.08	-106.65	US	Albuquerque
@@ -1089,7 +1089,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 51.77	55.10	RU	Orenburg	Orenbourg		Oremburgo		Oremburgo
 53.80	-1.54	GB	Leeds
 15.45	36.40	SD	Kassala			Kasala	Cassala
-49.45	11.08	DE	Nuremberg		Nürnberg	Núremberg	Norimberga	Nuremberga	Neurenberg	Norymberga
+49.45	11.08	DE	Nuremberg		Nürnberg	Núremberg	Norimberga		Neurenberg	Norymberga
 -19.83	34.85	MZ	Beira
 31.90	54.37	IR	Yazd							Jazd
 51.22	4.40	BE	Antwerp	Anvers	Antwerpen	Amberes	Anversa	Antuérpia	Antwerpen	Antwerpia
@@ -1173,7 +1173,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 32.08	34.78	IL	Tel Aviv		Tel Aviv-Jaffa					Tel Awiw-Jafa
 26.33	43.97	SA	Burayda	Buraydah	Buraida	Buraidá		Buraydah	Buraidah	Burajda
 33.77	-118.20	US	Long Beach
--10.16	123.58	ID	Kupang					Cupão
+-10.16	123.58	ID	Kupang
 46.35	48.03	RU	Astrakhan		Astrachan	Astracán	Astrachan'	Astracã	Astrachan	Astrachań
 36.37	6.61	DZ	Constantine			Constantina	Costantina	Constantina		Konstantyna
 21.52	70.47	IN	Junagadh	Junâgadh						Dźunagadh
@@ -1224,7 +1224,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 20.73	77.00	IN	Akola
 -22.73	-47.65	BR	Piracicaba
 35.57	-5.38	MA	Tétouan			Tetuán		Tetuão		Tetuan
--7.80	110.39	ID	Yogyakarta					Joguejacarta
+-7.80	110.39	ID	Yogyakarta
 42.00	21.43	MK	Skopje			Skopie
 -10.98	26.73	CD	Likasi
 42.98	-81.25	CA	London
@@ -1306,7 +1306,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 2.93	-75.29	CO	Neiva
 27.00	49.67	SA	Jubail	al-Jubayl	al-Dschubail		al-Jubayl			Al-Dżubajl
 -12.07	-75.22	PE	Huancayo
-36.20	36.16	TR	Antakya			Antioquía	Antiochia	Antáquia	Antiochië	Antiochia
+36.20	36.16	TR	Antakya			Antioquía	Antiochia		Antiochië	Antiochia
 -3.73	-73.25	PE	Iquitos
 32.51	45.82	IQ	Kut				Al-Kut		Al Koet	Al-Kut
 24.79	112.37	CN	Lianzhou
@@ -1477,7 +1477,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 54.78	32.05	RU	Smolensk							Smoleńsk
 43.61	3.88	FR	Montpellier
 36.57	53.06	IR	Sari		Sāri	Sarí
-40.64	22.94	GR	Thessaloniki	Thessalonique		Salónica	Salonicco	Salonica		Saloniki
+40.64	22.94	GR	Thessaloniki	Thessalonique		Salónica	Salonicco	Salônica		Saloniki
 54.18	45.18	RU	Saransk							Sarańsk
 39.10	-84.51	US	Cincinnati
 49.02	8.40	DE	Karlsruhe
@@ -1594,7 +1594,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 50.25	19.00	PL	Katowice
 2.96	99.06	ID	Pematangsiantar	Pematang Siantar	Pematang Siantar				Pematang Siantar	Pematang Siantar
 53.62	55.96	RU	Sterlitamak
-50.83	-0.15	GB	Brighton and Hove	Brighton et Hove		Brighton & Hove	Brighton & Hove
+50.83	-0.15	GB	Brighton and Hove	Brighton et Hove		Brighton & Hove	Brighton & Hove	Brighton e Hove
 6.13	-5.93	CI	Gagnoa
 9.58	41.87	ET	Dire Dawa				Dire Daua			Dire Daua
 -15.49	-70.13	PE	Juliaca
@@ -1674,7 +1674,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 53.74	-0.33	GB	Kingston upon Hull	Kingston-upon-Hull
 8.00	124.28	PH	Marawi			Marahui
 11.24	125.00	PH	Tacloban
-32.38	15.09	LY	Misrata			Misurata	Misurata	Misratah	Misratah
+32.38	15.09	LY	Misrata			Misurata	Misurata		Misratah
 37.85	27.85	TR	Aydın			Aydin		Aidim
 53.21	63.62	KZ	Kostanay	Kostanaï	Qostanai	Kostanái	Qostanay	Qostanay	Qostanay	Kustanaj
 24.20	90.47	BD	Sreepur
@@ -1787,7 +1787,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 33.23	-8.52	MA	El Jadida			El-Yadida				Al-Dżadida
 41.65	41.64	GE	Batumi	Batoumi					Batoemi
 13.80	8.99	NE	Zinder
-5.55	95.32	ID	Banda Aceh					Banda Achém	Banda Atjeh
+5.55	95.32	ID	Banda Aceh						Banda Atjeh
 32.63	51.37	IR	Najafabad	Nadjafabad						Nadżafabad
 -3.40	29.14	CD	Uvira
 20.38	-76.64	CU	Bayamo
@@ -1940,14 +1940,14 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 49.80	30.12	UA	Bila Tserkva		Bila Zerkwa	Belaya Tserkov	Bila Cerkva			Biała Cerkiew
 10.47	-66.54	VE	Guarenas
 -21.21	-50.43	BR	Araçatuba
-53.95	-1.08	GB	York					Iorque
+53.95	-1.08	GB	York
 -3.30	102.86	ID	Lubuk Linggau	Lubuklinggau		Lubuklinggau	Lubuklinggau		Lubuklinggau	Lubuklinggau
 19.98	-102.28	MX	Zamora de Hidalgo	Zamora	Zamora				Zamora	Zamora
 14.83	-91.52	GT	Quetzaltenango
 22.33	87.32	IN	Kharagpur
 22.11	95.14	MM	Monywa							Munywa
 10.36	77.97	IN	Dindigul
--33.30	-66.34	AR	San Luis					São Luiz
+-33.30	-66.34	AR	San Luis
 37.76	128.90	KR	Gangneung
 31.42	31.82	EG	Damietta	Damiette	Damiette	Damieta		Damieta
 31.10	77.17	IN	Shimla
@@ -2153,7 +2153,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 9.79	125.50	PH	Surigao City			Surigao	Surigao	Cidade de Surigao	Surigao	Surigao
 -1.24	-78.63	EC	Ambato
 -1.67	-78.65	EC	Riobamba
-53.14	8.21	DE	Oldenburg	Oldenbourg		Oldemburgo		Oldemburgo
+53.14	8.21	DE	Oldenburg	Oldenbourg		Oldemburgo
 32.44	-114.77	MX	San Luis Río Colorado
 33.77	72.37	PK	Attock
 -37.78	175.28	NZ	Hamilton
@@ -2388,14 +2388,14 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -11.45	34.03	MW	Mzuzu
 -39.81	-73.25	CL	Valdivia
 40.51	43.57	TR	Ani
-32.52	44.42	IQ	Babylon	Babylone		Babilonia	Babilonia	Babilónia		Babilon
+32.52	44.42	IQ	Babylon	Babylone		Babilonia	Babilonia	Babilônia		Babilon
 4.60	8.57	NG	Bakassi
 37.89	21.38	GR	Elis	Élis		Ilida	Elide	Élida		Elida
 62.24	25.74	FI	Jyväskylä
 22.77	-102.58	MX	Zacatecas
 22.94	97.75	MM	Lashio							Lasho
 -20.16	57.50	MU	Port Louis	Port-Louis
-39.72	43.05	TR	Ağrı					Are
+39.72	43.05	TR	Ağrı
 -15.42	23.28	ZM	Mongu
 -33.69	-71.21	CL	Melipilla
 48.42	-71.07	CA	Saguenay
@@ -2582,7 +2582,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 13.01	76.10	IN	Hassan
 -29.72	-52.43	BR	Santa Cruz do Sul
 10.49	123.41	PH	San Carlos
-40.66	29.27	TR	Yalova					Ialova
+40.66	29.27	TR	Yalova
 31.95	5.32	DZ	Ouargla			Uargla				Warkala
 4.17	73.51	MV	Malé				Male			Male
 55.10	36.62	RU	Obninsk			Óbninsk
@@ -2878,7 +2878,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 35.01	37.05	SY	Salamiyah	Salamyeh	Salamiyya	Salamíe	Salamiyya	Salamiyeh		As-Salamija
 47.96	-122.20	US	Everett
 -1.63	13.58	GA	Franceville
-47.56	-52.71	CA	St. John's	Saint-Jean de Terre-Neuve		San Juan de Terranova	Saint John's	São João da Terra Nova
+47.56	-52.71	CA	St. John's	Saint-Jean de Terre-Neuve		San Juan de Terranova	Saint John's
 8.23	-70.82	VE	Socopó					Socopo
 7.95	39.12	ET	Assela	Assella		Asella	Aselle	Asella	Asela
 -28.47	-49.01	BR	Tubarão
@@ -2969,7 +2969,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 50.08	45.40	RU	Kamyshin	Kamychine	Kamyschin		Kamyšin	Kamyschin	Kamysjin	Kamyszyn
 41.98	2.82	ES	Girona	Gérone		Gerona
 -21.13	-42.37	BR	Muriaé
-45.05	9.70	IT	Piacenza	Plaisance				Placência
+45.05	9.70	IT	Piacenza	Plaisance
 -4.18	13.29	CG	Nkayi
 46.32	44.27	RU	Elista			Elistá	Ėlista
 55.58	42.05	RU	Murom	Mourom		Múrom			Moerom
@@ -3056,7 +3056,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 -17.73	168.32	VU	Port Vila	Port-Vila				Porto Vila
 10.67	-61.52	TT	Port of Spain	Port-d'Espagne		Puerto España
 31.90	35.20	PS	Ramallah			Ramala
-43.73	7.42	MC	Monaco			Mónaco	Principato di Monaco	Mónaco		Monako
+43.73	7.42	MC	Monaco			Mónaco	Principato di Monaco	Mônaco		Monako
 -13.83	-171.83	WS	Apia
 12.05	-61.75	GD	St. George's	Saint-Georges	St. George’s	Saint George	Saint George's	São Jorge	Saint George's	Saint George's
 13.45	-16.58	GM	Banjul							Bandżul
@@ -3075,7 +3075,7 @@ ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue	Zimbabwe	Zimbabwe
 47.14	9.52	LI	Vaduz
 35.90	14.51	MT	Valletta	La Valette		La Valeta	La Valletta	Valeta
 43.93	12.45	SM	San Marino	Saint-Marin
-1.59	10.82	GQ	Ciudad de la Paz	la Paz	la Paz	la Paz	la Paz	la Paz	la Paz	la Paz
+1.59	10.82	GQ	Ciudad de la Paz	la Paz	la Paz	la Paz	la Paz		la Paz	la Paz
 41.90	12.45	VA	Vatican City	Vatican	Vatikanstadt	Ciudad del Vaticano	Città del Vaticano	Vaticano	Vaticaanstad	Watykan
 -0.55	166.92	NR	Yaren District	Yaren	Yaren	Yaren	Yaren	Yaren	Yaren	Yaren
 12.15	-86.27	NI	Managua

@@ -39,16 +39,8 @@ const MOST_PICTURE: u64 = 2_000_000;
 /// is not saved)
 const CHILD_AGE: &str = "17";
 
-/// Who saves videos here
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Permission {
-    /// An account without parental rules
-    Adult,
-    /// A child a parent allowed
-    Child,
-    /// A child without it
-    Off,
-}
+/// Who saves videos here: the same three answers as for torrents
+pub use sterenn_core::downloads_torrent_gate::Permission;
 
 /// From the account's rules, readable by the child; rules that cannot be
 /// read count as a child without it

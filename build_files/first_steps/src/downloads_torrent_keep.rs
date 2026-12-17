@@ -12,6 +12,7 @@ use crate::downloads_video::Permission;
 use crate::downloads_worker::Shared;
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, State};
 use sterenn_core::downloads_torrent_list::{self as torrent_list, MOST_CHOICE};
@@ -23,6 +24,18 @@ const UNKNOWN_KEPT: Duration = Duration::from_secs(90);
 const IDLE_STOP: Duration = Duration::from_secs(60);
 /// How often the keeper checks what the service is held to
 const KEEP_CHECK: Duration = Duration::from_secs(10);
+/// The service down: how often the keeper looks at what is left on the disk
+const DOWN_LOOK: Duration = Duration::from_secs(60);
+
+/// The keeper's thread, woken when the service starts
+static KEEPER: OnceLock<std::thread::Thread> = OnceLock::new();
+
+/// The service was started: the keeper looks after it at once
+pub fn started() {
+    if let Some(keeper) = KEEPER.get() {
+        keeper.unpark();
+    }
+}
 
 /// The files of a torrent's line, for its details: path, size, chosen,
 /// arrived (up to MOST_CHOICE)
@@ -120,14 +133,21 @@ pub fn choose(shared: &Shared, id: u64, at: u32, chosen: bool) -> bool {
 /// While the engine runs: the service held to its settings (every few
 /// seconds, whoever else speaks to it), running only what the list runs,
 /// the torrents the list no longer has taken out of it and off the disk,
-/// and the service stopped once idle for a minute
+/// and the service stopped once idle for a minute. While the service is
+/// down the keeper sleeps until it starts (started), a minute at most.
 pub fn keep(shared: &Shared) {
+    let _ = KEEPER.set(std::thread::current());
     let mut idle: Option<Instant> = None;
     let mut unknown: HashMap<String, Instant> = HashMap::new();
     let mut checked: Option<Instant> = None;
+    let mut up = true;
     loop {
-        std::thread::sleep(Duration::from_secs(2));
-        let up = rpc::up();
+        if up {
+            std::thread::sleep(Duration::from_secs(2));
+        } else {
+            std::thread::park_timeout(DOWN_LOOK);
+        }
+        up = rpc::up();
         if up && permission() == Permission::Off {
             rpc::stop();
             continue;

@@ -68,7 +68,7 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | Package | Builds | Role |
 | --- | --- | --- |
 | root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`, library `sterenn_apps` (`lib.rs`) | The apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
-| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
@@ -311,7 +311,8 @@ copies what parents see of it, the missions completed and when, to
 ### Capsule of the day (`capsule.rs`, `capsule_*.rs`)
 
 A picture of space for each day a person signs in, with a title and two
-sentences a child can read, kept in an album that grows day after day
+sentences written for children (a ten-year-old reads them alone, a younger
+child with a parent), kept in an album that grows day after day
 (`capsule_store.rs`: `~/.local/state/sterenn/capsule.json`, the day each
 capsule arrived). Sixty capsules, in a fixed order; once all are there,
 nothing more arrives. Any of them can become the wallpaper (both themes,
@@ -400,7 +401,7 @@ cards in `~/.mozilla`, as Firefox's code does, which their Flatpak does not
 keep: an override of the account keeps it in their own folder
 (`flatpak override --user --persist=.mozilla`, no other access). Firefox
 installs it once from the image by policy, as uBlock and the theme
-(`Extensions.Install`); the person may remove all three. Settings lists each browser installed for
+(`Extensions.Install`); the person may remove all three. The Browsers page lists each browser installed for
 the account that a parent allows, connected or not (`downloads_connect.rs`):
 connected once it said hello, until it runs 20 s without saying it, or its
 connection drops without a goodbye (the extension removed or turned off)
@@ -473,15 +474,15 @@ a child's torrent service whenever it runs without that right
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Settings |
+| `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Browsers, Settings |
 | `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
 | `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when they arrived or need the person (notifications), keeps the computer awake while it works; ends once nothing is left and nobody watches |
 | `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |
 | `sterenn-downloads-engine --video-tool` | `sterenn-video-tool` (`sterenn-video-tool@.service`) | Fetches and updates the video tool (above), one request a connection |
-| `sterenn-downloads-engine --torrent-gate` | root (`sterenn-torrent-gate@.service`) | Starts or stops the asking account's torrent service (above), one request a connection |
-| `sterenn-downloads-engine --torrent-allowed <uid>` | root (`sterenn-torrent@.service`, before it starts) | Says whether that account may download torrents: the parental rule |
+| `sterenn-torrent-gate` | root (`sterenn-torrent-gate@.service`) | Starts or stops the asking account's torrent service (above), one request a connection; built from `core/` alone |
+| `sterenn-torrent-gate --allowed <uid>` | root (`sterenn-torrent@.service`, before it starts) | Says whether that account may download torrents: the parental rule |
 
 ### The family backup (`backup.rs`)
 

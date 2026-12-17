@@ -309,8 +309,8 @@ msgstr "Comment les fichiers arrivent ici"
 msgid "A link from elsewhere"
 msgstr "Un lien venu d’ailleurs"
 
-msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
-msgstr "Avec « Ajouter des liens… », en collant un lien avec Ctrl + V ou en le déposant sur cette fenêtre."
+msgid "Use Add links…, paste one, or drop one on this window."
+msgstr "Avec « Ajouter des liens… », en collant un lien ou en le déposant sur cette fenêtre."
 
 msgid "A cut no longer loses a download"
 msgstr "Une coupure ne fait plus perdre un téléchargement"
@@ -805,3 +805,66 @@ msgid "{} source"
 msgid_plural "{} sources"
 msgstr[0] "{} source"
 msgstr[1] "{} sources"
+
+msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
+msgstr "Téléchargements n’est pas autorisé pour ce compte. Un parent peut l’autoriser dans Contrôle parental."
+
+msgid "From a browser"
+msgstr "Depuis un navigateur"
+
+msgid "Connect it in Browsers: what it downloads then shows here too."
+msgstr "Connectez-le dans Navigateurs : ses téléchargements s’affichent alors aussi ici."
+
+msgid "January"
+msgstr "janvier"
+
+msgid "February"
+msgstr "février"
+
+msgid "March"
+msgstr "mars"
+
+msgid "April"
+msgstr "avril"
+
+msgid "May"
+msgstr "mai"
+
+msgid "June"
+msgstr "juin"
+
+msgid "July"
+msgstr "juillet"
+
+msgid "August"
+msgstr "août"
+
+msgid "September"
+msgstr "septembre"
+
+msgid "October"
+msgstr "octobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "décembre"
+
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgid "{month} 1"
+msgstr "1er {month}"
+
+msgid "Paste an address to see what it holds."
+msgstr "Collez une adresse pour voir ce qu’elle contient."
+
+msgid "What they download shows in this list too."
+msgstr "Ce qu’ils téléchargent s’affiche aussi dans cette liste."
+
+msgid "Their downloads"
+msgstr "Leurs téléchargements"
+
+msgid "None of the browsers that work with Downloads is installed."
+msgstr "Aucun des navigateurs qui fonctionnent avec Téléchargements n’est installé."

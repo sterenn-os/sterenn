@@ -24,7 +24,7 @@ pub struct Constellation {
     /// then one more sentence
     pub waiting: (&'static str, &'static str),
     pub waiting_more: &'static str,
-    /// Under a mission's title: "Mission {} of 7 of the Little Bear."
+    /// Under a mission's title: "Mission {} of 7 in the Little Bear."
     pub of: &'static str,
     pub missions: &'static [Mission],
     /// The figure: each star where it is (x towards the east, y towards
@@ -129,7 +129,7 @@ pub const POLARIS: Constellation = Constellation {
         "{} missions are waiting for you",
     ),
     waiting_more: "Learn to feel at home on this computer. A mission takes two or three minutes.",
-    of: "Mission {} of 7 of the Little Bear.",
+    of: "Mission {} of 7 in the Little Bear.",
     missions: &[
         Mission {
             reason: "So that everyone knows it is you.",

@@ -140,7 +140,7 @@ msgstr "Over de afbeeldingen"
 msgid "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen."
 msgstr "Ze komen van NASA en ESA (de Hubble- en Webb-telescopen). Bij elke afbeelding staat de bron. Sterenn OS heeft ze bijgesneden tot de vorm van het scherm."
 
-msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
+msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
 msgstr "De afbeeldingen van ESA worden gedeeld onder de licentie Creative Commons Naamsvermelding 4.0 (CC BY 4.0). NASA en ESA hebben niets met Sterenn OS te maken."
 
 msgid "Close"
@@ -616,3 +616,9 @@ msgstr "Het hart van ons sterrenstelsel"
 
 msgid "This is the center of the Milky Way, our own galaxy, seen by three space telescopes at once. A giant black hole hides there."
 msgstr "Dit is het centrum van de Melkweg, ons eigen sterrenstelsel, gezien door drie ruimtetelescopen tegelijk. Er verstopt zich een reusachtig zwart gat."
+
+msgid "Wallpaper changed."
+msgstr "Achtergrond gewijzigd."
+
+msgid "Undo"
+msgstr "Ongedaan maken"

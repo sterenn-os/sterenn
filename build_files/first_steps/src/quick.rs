@@ -264,14 +264,9 @@ fn tr_owned(text: &'static str) -> String {
     tr(text).to_owned()
 }
 
-/// Lower case, without accents, to search
-fn fold(text: &str) -> String {
-    crate::overview::fold(text)
-}
-
 /// The words typed, folded
 fn typed(query: &str) -> Vec<String> {
-    fold(query)
+    crate::i18n::fold(query)
         .split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .map(str::to_owned)
@@ -286,7 +281,7 @@ fn finds(
     own: &'static str,
     translate: &dyn Fn(&'static str) -> &'static str,
 ) -> bool {
-    let among = fold(&format!(
+    let among = crate::i18n::fold(&format!(
         "{title} {own} {} {}",
         translate(title),
         translate(own)

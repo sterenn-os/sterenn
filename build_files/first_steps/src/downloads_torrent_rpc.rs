@@ -5,7 +5,6 @@
 // settings the engine holds the service to, checked again every few
 // seconds: what the person chose for sending, and nothing else.
 
-use crate::downloads_torrent_gate as gate;
 use curl::easy::{Easy, List};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
@@ -13,6 +12,7 @@ use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
+use sterenn_core::downloads_torrent_gate as gate;
 
 /// An answer, at most (the files of 10,000 files fit well within)
 const MOST_ANSWER: usize = 32 * 1024 * 1024;
@@ -66,6 +66,7 @@ pub fn start() -> Result<(), Error> {
         }
         std::thread::sleep(Duration::from_millis(200));
     }
+    crate::downloads_torrent_keep::started();
     Ok(())
 }
 

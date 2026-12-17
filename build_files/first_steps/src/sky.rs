@@ -13,13 +13,14 @@
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
-use cosmic::widget::segmented_button;
+use cosmic::widget::{self, segmented_button, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use sky_chart::{Scene, VIEWS, View};
 use sky_sights::{Kind, Sight, Tab};
 use sky_tonight::{Here, Snapshot};
 use std::collections::BTreeMap;
 use std::time::Duration;
+use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::style::Tabs;
 use sterenn_apps::{i18n, style};
@@ -94,14 +95,24 @@ pub const TEXTS: &[&str] = &[
     "{}: shooting stars at their best tonight.",
     "The Moon next to {} tonight.",
     "Show",
+    "Removed from your notebook.",
+    "Undo",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::SKY);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {
-        let mut texts: Vec<&str> =
-            [TEXTS, &WEEKDAYS, &MONTHS, sky_view::TEXTS, sky_chart::TEXTS].concat();
+        let mut texts: Vec<&str> = [
+            TEXTS,
+            &WEEKDAYS,
+            &MONTHS,
+            sky_view::TEXTS,
+            sky_chart::TEXTS,
+            failure::TEXTS,
+            sterenn_apps::units::TEXTS,
+        ]
+        .concat();
         for text in sky_sights::texts() {
             if !texts.contains(&text) {
                 texts.push(text);
@@ -340,6 +351,10 @@ pub enum Message {
     Show(&'static str),
     Saw(&'static str),
     Remove(&'static str),
+    /// Undo: the sight and the evening it was seen
+    Undo(widget::ToastId, &'static str, String),
+    CloseToast(widget::ToastId),
+    Card(CardMessage),
     Page(Page),
     Tab(segmented_button::Entity),
     Open(&'static str),
@@ -381,6 +396,8 @@ pub struct App {
     pub(crate) next: Option<i64>,
     pub(crate) settings: sky_store::Settings,
     pub(crate) search: String,
+    cards: Vec<Card<Message>>,
+    toasts: Toasts<Message>,
 }
 
 impl App {
@@ -470,20 +487,29 @@ impl App {
         self.redraw();
     }
 
-    fn saw(&mut self, id: &str) {
+    fn saw(&mut self, id: &'static str) {
         self.notebook.insert(id.to_owned(), self.tonight_key());
-        self.save_notebook();
+        self.save_notebook(tr("I saw it"), Message::Saw(id));
     }
 
-    fn save_notebook(&mut self) {
+    /// Not kept: the notebook shows what the disk holds, and the card says
+    /// why (`title`, the button pressed; `retry`, its message)
+    fn save_notebook(&mut self, title: &str, retry: Message) {
         if let Err(error) = sky_store::save_notebook(&self.notebook) {
-            eprintln!("Tonight's sky: {error}");
+            self.notebook = sky_store::notebook();
+            self.cards
+                .push(Card::new(title, failure::local(&error.to_string()), retry));
         }
     }
 
-    fn save_settings(&self) {
+    fn save_settings(&mut self, retry: Message) {
         if let Err(error) = sky_store::save_settings(&self.settings) {
-            eprintln!("Tonight's sky: {error}");
+            self.settings = sky_store::settings();
+            self.cards.push(Card::new(
+                tr("Settings"),
+                failure::local(&error.to_string()),
+                retry,
+            ));
         }
     }
 
@@ -556,7 +582,7 @@ impl App {
             lat: town.lat,
             lon: town.lon,
         });
-        self.save_settings();
+        self.save_settings(Message::Town(at));
         let (here, name) = place(&self.settings);
         self.here = here;
         self.town = name;
@@ -620,6 +646,8 @@ impl Application for App {
             next: None,
             settings,
             search: String::new(),
+            cards: Vec::new(),
+            toasts: Toasts::new(Message::CloseToast),
         };
         app.set_view(View::South);
         app.tonight();
@@ -662,9 +690,42 @@ impl Application for App {
                 self.saw(id);
                 self.dialog = None;
             }
+            // The dialog closes; the toast at the foot can put it back
             Message::Remove(id) => {
-                self.notebook.remove(id);
-                self.save_notebook();
+                let Some(date) = self.notebook.remove(id) else {
+                    return Task::none();
+                };
+                self.dialog = None;
+                self.save_notebook(tr("Remove"), Message::Remove(id));
+                if self.cards.is_empty() {
+                    let toast = widget::toaster::Toast::new(tr("Removed from your notebook."))
+                        .action(tr("Undo").to_owned(), move |toast| {
+                            Message::Undo(toast, id, date.clone())
+                        })
+                        .duration(widget::toaster::Duration::Long);
+                    return self.toasts.push(toast).map(cosmic::Action::App);
+                }
+            }
+            Message::Undo(toast, id, date) => {
+                self.toasts.remove(toast);
+                self.notebook.insert(id.to_owned(), date.clone());
+                self.save_notebook(tr("Undo"), Message::Undo(toast, id, date));
+            }
+            Message::CloseToast(toast) => self.toasts.remove(toast),
+            Message::Card(message) => {
+                let Some(card) = self.cards.first_mut() else {
+                    return Task::none();
+                };
+                match card.update(message) {
+                    CardAction::None => {}
+                    CardAction::Close => {
+                        self.cards.remove(0);
+                    }
+                    CardAction::Retry(retry) => {
+                        self.cards.remove(0);
+                        return self.update(retry);
+                    }
+                }
             }
             Message::Page(page) => {
                 self.page = page;
@@ -703,7 +764,7 @@ impl Application for App {
             Message::Town(at) => self.choose_town(at),
             Message::Special(on) => {
                 self.settings.special = on;
-                self.save_settings();
+                self.save_settings(Message::Special(on));
             }
             Message::Close => self.dialog = None,
             Message::Back => self.back(),
@@ -742,10 +803,15 @@ impl Application for App {
             Page::Home => sky_view::home(self),
             Page::Notebook => sky_view::notebook(self),
         };
-        sterenn_apps::space_key::like_enter(page)
+        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
+        if let Some(card) = self.cards.first() {
+            return Some(sterenn_apps::space_key::like_enter(
+                card.dialog(Message::Card),
+            ));
+        }
         let dialog = match self.dialog? {
             Dialog::Sight(id) => sky_view::sight_dialog(self, sky_sights::by_id(id)?),
             Dialog::Settings => Some(sky_view::settings_dialog(self)),

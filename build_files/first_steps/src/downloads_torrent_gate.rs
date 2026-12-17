@@ -2,14 +2,25 @@
 // one request from its socket) learns from the kernel which account asks,
 // checks the parental rule, then starts or stops that account's torrent
 // service (sterenn-torrent@<uid>.service) and nothing else. The unit
-// checks the rule again itself (--torrent-allowed). The engine's side is
-// in downloads_torrent_rpc.rs.
+// checks the rule again itself (--allowed). Run as root, so built from this
+// crate alone (the program: torrent_gate.rs); the engine's side is in
+// downloads_torrent_rpc.rs.
 
-use crate::downloads_video::Permission;
+use crate::parental_rules::Rules;
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 use std::process::{Command, Stdio};
-use sterenn_core::parental_rules::Rules;
+
+/// Who may fetch torrents, or save videos (downloads_video.rs)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Permission {
+    /// An account without parental rules
+    Adult,
+    /// A child a parent allowed
+    Child,
+    /// A child without it
+    Off,
+}
 
 pub const SOCKET: &str = "/run/sterenn-torrent-gate.sock";
 /// The uids of people's accounts (systemd's dynamic ones start after)
@@ -58,25 +69,33 @@ fn entry_name(line: &str, uid: u32) -> Option<String> {
     (same && !name.is_empty()).then(|| name.to_owned())
 }
 
+/// struct ucred of <sys/socket.h>, what SO_PEERCRED fills
+#[repr(C)]
+struct Ucred {
+    pid: i32,
+    uid: u32,
+    gid: u32,
+}
+
+// (SOL_SOCKET and SO_PEERCRED: Linux's values on x86_64 and aarch64)
+const SOL_SOCKET: i32 = 1;
+const SO_PEERCRED: i32 = 17;
+
+unsafe extern "C" {
+    fn getsockopt(fd: i32, level: i32, name: i32, value: *mut Ucred, length: *mut u32) -> i32;
+}
+
 /// The uid of the program at the other end of the socket on stdin
 fn peer_uid() -> Option<u32> {
-    let mut cred = libc::ucred {
+    let mut cred = Ucred {
         pid: 0,
         uid: u32::MAX,
         gid: 0,
     };
-    let mut length = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    let mut length = std::mem::size_of::<Ucred>() as u32;
     // SAFETY: descriptor 0 is the connection systemd passed (Accept=yes),
     // cred is a ucred and length its size, as SO_PEERCRED expects
-    let done = unsafe {
-        libc::getsockopt(
-            0,
-            libc::SOL_SOCKET,
-            libc::SO_PEERCRED,
-            (&raw mut cred).cast(),
-            &raw mut length,
-        )
-    };
+    let done = unsafe { getsockopt(0, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
     (done == 0 && cred.uid != u32::MAX).then_some(cred.uid)
 }
 
@@ -131,7 +150,7 @@ fn start(uid: u32) -> Value {
     // own: the only one on this computer its service may reach besides the
     // system's resolver (the unit's address filter)
     if permission == Permission::Child {
-        let address = sterenn_core::parental_sites::address(uid);
+        let address = crate::parental_sites::address(uid);
         let allowed = format!("IPAddressAllow=127.0.0.53 127.0.0.54 {address}");
         if !systemctl(&[
             "set-property",
@@ -164,7 +183,7 @@ pub fn allowed(uid: Option<&str>) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sterenn_core::downloads_list as list;
+    use crate::downloads_list as list;
 
     #[test]
     fn only_people_get_a_service() {

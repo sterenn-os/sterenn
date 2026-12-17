@@ -3389,3 +3389,18 @@ msgstr "De schijf bevat geen kopieën van deze back-up."
 
 msgid "The last copies did not go through."
 msgstr "De laatste kopieën zijn niet gelukt."
+
+msgid "Remove…"
+msgstr "Verwijderen…"
+
+msgid "Remove the AI assistant?"
+msgstr "De AI-assistent verwijderen?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "Zijn hulpmiddelen en zijn model ({}) worden van deze computer gewist. U kunt hem later opnieuw instellen: het model wordt dan opnieuw gedownload."
+
+msgid "Remove this note?"
+msgstr "Dit briefje verwijderen?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Het verdwijnt van het prikbord van iedereen voor wie het was, gelezen of niet."

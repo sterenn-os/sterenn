@@ -368,29 +368,9 @@ impl Found {
     }
 }
 
-/// Lower case, without accents, so that "theme" finds "Thème"
-pub(crate) fn fold(text: &str) -> String {
-    text.to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'ą' => 'a',
-            'ç' | 'ć' => 'c',
-            'è' | 'é' | 'ê' | 'ë' | 'ę' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ł' => 'l',
-            'ñ' | 'ń' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ß' | 'ś' => 's',
-            'ź' | 'ż' => 'z',
-            c => c,
-        })
-        .collect()
-}
-
 /// The words of a text, folded: "Fond d’écran" is fond, d, ecran
 fn words(text: &str) -> Vec<String> {
-    fold(text)
+    crate::i18n::fold(text)
         .split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .map(str::to_owned)
@@ -780,12 +760,9 @@ mod tests {
 
     #[test]
     fn folds_accents() {
-        assert_eq!(fold("Thème Sombre"), "theme sombre");
+        assert_eq!(words("Thème Sombre"), ["theme", "sombre"]);
         assert_eq!(words("Fond d’écran"), ["fond", "d", "ecran"]);
-        assert_eq!(
-            fold("Tło pulpitu, źródła dźwięku"),
-            "tlo pulpitu, zrodla dzwieku"
-        );
+        assert_eq!(words("Größe"), ["grosse"]);
     }
 
     /// The tool a result opens, or the page of COSMIC Settings

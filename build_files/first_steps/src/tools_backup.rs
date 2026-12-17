@@ -119,7 +119,7 @@ pub enum Asked {
 }
 
 /// What is read in the background
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Read {
     family: Option<Family>,
     /// A copy this account opened in Files: whose, from when
@@ -234,7 +234,15 @@ impl Page {
 
     /// Where the copy stands, read again while the page shows
     pub fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        cosmic::iced::time::every(EVERY).map(|_| Message::Tick)
+        let reads = crate::common::changes(EVERY, read).map(|read| Message::Read(Box::new(read)));
+        // (the set-up and Get files back also look for drives)
+        if matches!(self.view, View::Status) {
+            return reads;
+        }
+        cosmic::iced::Subscription::batch([
+            reads,
+            cosmic::iced::time::every(EVERY).map(|_| Message::Tick),
+        ])
     }
 
     /// Back (Escape, Alt + Left): out of a question, then out of the set-up
@@ -303,7 +311,7 @@ impl Page {
                 return Task::batch([self.read(), people]);
             }
             Message::Tick => {
-                let mut tasks = vec![self.read()];
+                let mut tasks = Vec::new();
                 if let View::SetUp(_) = self.view {
                     tasks.push(form::read_drives().map(|action| action.map(Message::Form)));
                 }

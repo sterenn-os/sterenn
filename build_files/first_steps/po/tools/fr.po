@@ -3203,16 +3203,16 @@ msgid "Leave the note"
 msgstr "Déposer le mot"
 
 msgid "Choose who it is for."
-msgstr "Choisissez pour qui il est."
+msgstr "Il faut choisir pour qui il est."
 
 msgid "Write a few words first."
-msgstr "Écrivez d’abord quelques mots."
+msgstr "Il faut d’abord écrire quelques mots."
 
 msgid "{} already has 10 notes from you waiting. Wait until some are read."
-msgstr "{} a déjà 10 mots de vous en attente. Attendez que certains soient lus."
+msgstr "{} a déjà 10 mots en attente. Il faut attendre que certains soient lus."
 
 msgid "The note could not be left. Try again."
-msgstr "Le mot n’a pas pu être déposé. Réessayez."
+msgstr "Le mot n’a pas pu être déposé. Il faut réessayer."
 
 msgid "Open the board when I sign in"
 msgstr "Ouvrir le tableau à la connexion"
@@ -3419,3 +3419,18 @@ msgstr "Le disque ne contient aucune copie de cette sauvegarde."
 
 msgid "The last copies did not go through."
 msgstr "Les dernières copies n’ont pas abouti."
+
+msgid "Remove…"
+msgstr "Supprimer…"
+
+msgid "Remove the AI assistant?"
+msgstr "Supprimer l’assistant IA ?"
+
+msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
+msgstr "Ses outils et son modèle ({}) sont effacés de cet ordinateur. Vous pourrez l’installer à nouveau plus tard : le modèle sera alors téléchargé à nouveau."
+
+msgid "Remove this note?"
+msgstr "Supprimer ce mot ?"
+
+msgid "It is taken off the board of everyone it was for, read or not."
+msgstr "Il est retiré du tableau de chaque personne à qui il était destiné, lu ou non."

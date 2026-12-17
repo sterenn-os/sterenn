@@ -309,8 +309,8 @@ msgstr "Wie Dateien hierherkommen"
 msgid "A link from elsewhere"
 msgstr "Ein Link von woanders"
 
-msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
-msgstr "Mit „Links hinzufügen…“, durch Einfügen mit Strg + V oder durch Ablegen auf diesem Fenster."
+msgid "Use Add links…, paste one, or drop one on this window."
+msgstr "Mit „Links hinzufügen…“, durch Einfügen oder durch Ablegen auf diesem Fenster."
 
 msgid "A cut no longer loses a download"
 msgstr "Eine Unterbrechung kostet keinen Download mehr"
@@ -805,3 +805,66 @@ msgid "{} source"
 msgid_plural "{} sources"
 msgstr[0] "{} Quelle"
 msgstr[1] "{} Quellen"
+
+msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
+msgstr "Downloads ist für dieses Konto nicht erlaubt. Ein Elternteil kann es im Jugendschutz erlauben."
+
+msgid "From a browser"
+msgstr "Aus einem Browser"
+
+msgid "Connect it in Browsers: what it downloads then shows here too."
+msgstr "Verbinden Sie ihn unter Browser: Seine Downloads erscheinen dann auch hier."
+
+msgid "January"
+msgstr "Januar"
+
+msgid "February"
+msgstr "Februar"
+
+msgid "March"
+msgstr "März"
+
+msgid "April"
+msgstr "April"
+
+msgid "May"
+msgstr "Mai"
+
+msgid "June"
+msgstr "Juni"
+
+msgid "July"
+msgstr "Juli"
+
+msgid "August"
+msgstr "August"
+
+msgid "September"
+msgstr "September"
+
+msgid "October"
+msgstr "Oktober"
+
+msgid "November"
+msgstr "November"
+
+msgid "December"
+msgstr "Dezember"
+
+msgid "{month} {day}"
+msgstr "{day}. {month}"
+
+msgid "{month} 1"
+msgstr "1. {month}"
+
+msgid "Paste an address to see what it holds."
+msgstr "Fügen Sie eine Adresse ein, um zu sehen, was sie enthält."
+
+msgid "What they download shows in this list too."
+msgstr "Was sie herunterladen, erscheint auch in dieser Liste."
+
+msgid "Their downloads"
+msgstr "Downloads der Browser"
+
+msgid "None of the browsers that work with Downloads is installed."
+msgstr "Keiner der Browser, die mit Downloads zusammenarbeiten, ist installiert."
