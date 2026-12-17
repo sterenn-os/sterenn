@@ -290,6 +290,14 @@ pub fn blocked(rules: &Rules) -> BTreeSet<String> {
     sites
 }
 
+/// Whether a child's rules keep a site closed: on its blocked list, a
+/// social network while those are blocked, or not on the list of "Only
+/// allowed sites"
+pub fn closed(rules: &Rules, name: &str) -> bool {
+    let on = |sites: &BTreeSet<String>| sites.iter().any(|site| under(name, site));
+    on(&blocked(rules)) || (rules.only_allowed && !on(&reachable(rules)))
+}
+
 /// What a child may reach with "Only allowed sites": the allowed sites,
 /// the other addresses they need, and the usual fonts and libraries
 pub fn reachable(rules: &Rules) -> BTreeSet<String> {

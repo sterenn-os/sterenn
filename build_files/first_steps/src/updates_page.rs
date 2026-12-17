@@ -93,7 +93,6 @@ pub const TEXTS: &[&str] = &[
     "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them.",
     "Choose…",
     "Hide",
-    "Stable version of {}",
     "Use this one",
     "No older version found.",
     "Updates are paused",

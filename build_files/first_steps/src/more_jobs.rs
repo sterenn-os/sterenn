@@ -201,7 +201,28 @@ pub(crate) async fn apply_list(
 
 #[cfg(test)]
 mod tests {
+    use super::super::{Message, Page, State};
     use super::*;
+
+    /// A list opened before the state is read (the quick menu opens one at
+    /// start) ticks what is installed, so Apply removes nothing unasked;
+    /// what was ticked by hand stays when the state is read again
+    #[test]
+    fn a_list_opened_early_ticks_what_is_installed() {
+        let n = crate::apps::GAMES;
+        let mut state = State {
+            installed: vec![BTreeSet::new(); CATEGORIES.len()],
+            ..Default::default()
+        };
+        state.installed[n] = BTreeSet::from([0, 2]);
+        let (mut page, _) = Page::new();
+        let _ = page.update(Message::ListOpen(Some(n)));
+        let _ = page.update(Message::State(state.clone()));
+        assert_eq!(page.chosen[n], state.installed[n]);
+        let _ = page.update(Message::Tick(n, 1, true));
+        let _ = page.update(Message::State(state));
+        assert_eq!(page.chosen[n], BTreeSet::from([0, 1, 2]));
+    }
 
     #[test]
     fn a_job_run_through_ujust_shows_its_own_recipe() {

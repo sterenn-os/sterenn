@@ -565,30 +565,24 @@ fn any_tile<'a, M: Clone + 'static>(
         .into()
 }
 
-/// Tiles in two columns
+/// Tiles in two columns, or in one where two would cut their texts (a
+/// window on half of a small screen)
 pub fn grid<'a, M: 'static>(tiles: Vec<Element<'a, M>>) -> Element<'a, M> {
-    let space_xs = theme::spacing().space_xs;
-    let mut lines = widget::column::with_capacity(tiles.len().div_ceil(2)).spacing(space_xs);
-    let mut tiles = tiles.into_iter().peekable();
-    while tiles.peek().is_some() {
-        let mut line = widget::row::with_capacity(2).spacing(space_xs);
-        let mut count = 0;
-        for tile in tiles.by_ref().take(2) {
-            line = line.push(tile);
-            count += 1;
-        }
-        if count == 1 {
-            line = line.push(widget::space::horizontal().width(Length::Fill));
-        }
-        lines = lines.push(line);
-    }
-    lines.width(Length::Fill).into()
+    crate::columns::two_or_one(tiles, TILE_MIN_WIDTH, theme::spacing().space_xs.into())
 }
+
+/// The narrowest a tile is: two side by side only if both get this much
+pub const TILE_MIN_WIDTH: f32 = 310.0;
+
+/// The room a tile's title has on one line at its narrowest: its width
+/// less the paddings (24 each side), the symbol (24), the arrow (16) and
+/// the spaces between them (16 each)
+pub const TILE_TITLE_ROOM: f32 = TILE_MIN_WIDTH - 2.0 * 24.0 - 24.0 - 16.0 - 2.0 * 16.0;
 
 /// A category's apps by group, each with its checkbox and what it is in a
 /// few words: the group's name on the left, its apps in two columns on the
-/// right. The developer tools, known by their names, have no words: three
-/// columns, so that their long list does not scroll. `can_tick` says
+/// right. The developer tools, known by their names, have no words (two
+/// columns too: their long names wrapped in three). `can_tick` says
 /// whether an app's box can change (numbers of Category::tools()).
 pub fn checklist<'a, M: Clone + 'static>(
     category: &'static Category,
@@ -600,7 +594,7 @@ pub fn checklist<'a, M: Clone + 'static>(
         space_xxs, space_s, ..
     } = theme::spacing();
     let described = category.tools().all(|tool| what(tool.name).is_some());
-    let columns = if described { 2 } else { 3 };
+    let columns = 2;
     let mut rows = Vec::with_capacity(category.groups.len());
     let mut next = 0;
     for (heading, tools) in category.groups {
@@ -639,20 +633,17 @@ pub fn checklist<'a, M: Clone + 'static>(
                 .push_maybe(words.map(|words| dim_caption(words).wrapping(Wrapping::Word)));
             // 32 px high at least, as every button; 40 with words (more
             // when a long name wraps)
-            let cell = widget::row::with_capacity(2)
-                .align_y(Alignment::Center)
-                .push(
-                    widget::space::vertical()
-                        .height(if described { 40 } else { 32 })
-                        .width(0),
-                )
-                .push(
-                    widget::row::with_capacity(2)
-                        .spacing(space_xxs)
-                        .align_y(Alignment::Center)
-                        .push(checkbox)
-                        .push(label),
-                );
+            let cell = crate::style::at_least(
+                widget::row::with_capacity(2)
+                    .spacing(space_xxs)
+                    .align_y(Alignment::Center)
+                    .push(checkbox)
+                    .push(label)
+                    .into(),
+                widget::space::vertical()
+                    .height(if described { 40 } else { 32 })
+                    .into(),
+            );
             // (said to screen readers: its name, what it is, the star)
             let mut name = String::from(tool.name);
             for more in words.into_iter().chain(star.then(|| tr("Recommended"))) {

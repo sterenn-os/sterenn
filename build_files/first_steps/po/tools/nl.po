@@ -102,9 +102,6 @@ msgstr "Kiezen…"
 msgid "Hide"
 msgstr "Verbergen"
 
-msgid "Stable version of {}"
-msgstr "Stabiele versie van {}"
-
 msgid "Use this one"
 msgstr "Deze gebruiken"
 
@@ -3362,3 +3359,15 @@ msgstr "Er is niet genoeg ruimte op de schijf."
 
 msgid "This archive could not be extracted."
 msgstr "Dit archief kon niet worden uitgepakt."
+
+msgid "Put aside for a week."
+msgstr "Een week uitgesteld."
+
+msgid "Ask a parent for help"
+msgstr "Een ouder om hulp vragen"
+
+msgid "They can also ask the makers of Sterenn OS."
+msgstr "Ouders kunnen het ook aan de makers van Sterenn OS vragen."
+
+msgid "Wallpaper settings"
+msgstr "Achtergrondinstellingen"
