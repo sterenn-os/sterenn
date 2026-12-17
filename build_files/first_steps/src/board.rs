@@ -152,37 +152,14 @@ fn waiting() -> Vec<Note> {
 /// notification when the person chose it or when the first steps tour
 /// opens (the board never covers it)
 fn login() -> i32 {
-    // (after the tour's own start, which leaves its mark first)
-    std::thread::sleep(Duration::from_secs(3));
     if waiting().is_empty() || state::window_open() {
         return 0;
     }
-    if state::quiet() || tour_first() {
+    if state::quiet() || crate::system::tour_opens() {
         notice();
         return 0;
     }
     run()
-}
-
-/// Whether the first steps tour is still to open, or open, in this session
-fn tour_first() -> bool {
-    if crate::system::config_dir()
-        .join("sterenn/first-steps-pending")
-        .exists()
-    {
-        return true;
-    }
-    let (_, uid) = me();
-    std::fs::read_dir("/proc")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| entry.metadata().is_ok_and(|metadata| metadata.uid() == uid))
-        .filter_map(|entry| std::fs::read(entry.path().join("cmdline")).ok())
-        .any(|cmdline| {
-            let program = cmdline.split(|byte| *byte == 0).next().unwrap_or_default();
-            program.ends_with(b"sterenn-tour")
-        })
 }
 
 /// One notification for the notes not announced yet, unless the window

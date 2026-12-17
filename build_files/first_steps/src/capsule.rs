@@ -16,7 +16,6 @@ use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::widget::{self, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use std::path::PathBuf;
-use std::time::Duration;
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, own_apps, style, system};
@@ -177,8 +176,6 @@ fn notice() {
     if own_apps::is_away(own_apps::CAPSULE) {
         return;
     }
-    // (after the tour, the board and the sky, which come first)
-    std::thread::sleep(Duration::from_secs(12));
     let user = std::env::var("USER").unwrap_or_default();
     let rules = sterenn_apps::parental_rules::Rules::load(&user);
     if rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(APP_ID)) {

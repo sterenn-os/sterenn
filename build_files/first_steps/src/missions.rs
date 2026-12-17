@@ -227,9 +227,6 @@ fn login() {
     if !child {
         return;
     }
-    // (after the tour's own start, which leaves its mark first, and the
-    // family board's notice)
-    std::thread::sleep(Duration::from_secs(5));
     let told = told_path();
     let (state, constellation) = (State::load(), current());
     let left = left(constellation, &state);

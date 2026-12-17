@@ -212,6 +212,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .size_limits(Limits::NONE.min_width(480.0).min_height(400.0));
             cosmic::app::run::<App<ShortcutsApp>>(settings, Mode::Shortcuts)?;
         }
+        // (sterenn-first-steps-autostart: the pending mark goes once this
+        // process runs, so that the sign-in notices see one or the other)
+        Some("--first-login") => {
+            system::tour_forget(PENDING);
+            cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstSteps)?;
+        }
         _ => cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstSteps)?,
     }
     Ok(())
@@ -664,8 +670,8 @@ impl<T: Tour> Application for App<T> {
             Message::CloseToast(id) => self.toasts.remove(id),
             Message::Exit => sterenn_apps::quit(),
             Message::Later => {
-                // (sterenn-first-steps-autostart opens the tour when the
-                // pending file is there, and takes it away)
+                // (sterenn-first-steps-autostart opens the tour at the next
+                // login when the pending file is there)
                 if system::tour_read(LATER_USED).is_none() {
                     system::tour_write(LATER_USED, "");
                     system::tour_write(PENDING, "");

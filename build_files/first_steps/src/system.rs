@@ -143,7 +143,8 @@ pub fn release_wallpaper(wallpaper: &Path) -> bool {
 }
 
 /// Whether the first steps tour is still to open, or open, in this session
-/// (sterenn-tour without options, not the process that asks)
+/// (sterenn-tour without options or as the first login opens it, not the
+/// process that asks)
 pub fn tour_opens() -> bool {
     if config_dir().join("sterenn/first-steps-pending").exists() {
         return true;
@@ -157,13 +158,20 @@ pub fn tour_opens() -> bool {
         .filter(|entry| entry.file_name() != me.as_str())
         .filter(|entry| entry.metadata().is_ok_and(|metadata| metadata.uid() == uid))
         .filter_map(|entry| std::fs::read(entry.path().join("cmdline")).ok())
-        .any(|cmdline| {
-            let mut words = cmdline
-                .split(|byte| *byte == 0)
-                .filter(|word| !word.is_empty());
-            let program = words.next().unwrap_or_default();
-            program.ends_with(b"sterenn-tour") && words.next().is_none()
-        })
+        .any(|cmdline| is_tour(&cmdline))
+}
+
+/// Whether a process's command line is the first steps tour's
+fn is_tour(cmdline: &[u8]) -> bool {
+    let mut words = cmdline
+        .split(|byte| *byte == 0)
+        .filter(|word| !word.is_empty());
+    let program = words.next().unwrap_or_default();
+    program.ends_with(b"sterenn-tour")
+        && matches!(
+            (words.next(), words.next()),
+            (None | Some(b"--first-login"), None)
+        )
 }
 
 /// The wallpapers of Sterenn OS the tour offers, those with a small copy:

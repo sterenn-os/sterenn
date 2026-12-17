@@ -553,26 +553,29 @@ systemctl --global is-enabled sterenn-housekeeping.timer
 systemctl --global is-enabled sterenn-backup-notice.path
 # The family board: its notification, its window at sign-in, its launcher
 systemctl --global is-enabled sterenn-board-notice.path
-grep -qx 'Exec=/usr/libexec/sterenn-tools --board-login' \
-    /etc/xdg/autostart/io.github.sterenn_os.BoardLogin.desktop
+# At sign-in, one entry starts the board, the missions, the sky and the
+# capsule, once notifications show
+grep -qx 'Exec=/usr/libexec/sterenn-sign-in-notices' \
+    /etc/xdg/autostart/io.github.sterenn_os.SignInNotices.desktop
+for notice in 'sterenn-tools --board-login' 'sterenn-tour --missions-login' \
+    'sterenn-sky --notice' 'sterenn-capsule --notice'; do
+    grep -qx "/usr/libexec/${notice} &" /usr/libexec/sterenn-sign-in-notices
+done
+command -v gdbus >/dev/null
 grep -qx 'Exec=/usr/libexec/sterenn-tools --board' \
     /usr/share/applications/io.github.sterenn_os.Board.desktop
-# Tonight's sky: its launcher, its notification on special evenings, the
-# time zones it finds the town from, its texts and its sky data
+# Tonight's sky: its launcher, the time zones it finds the town from, its
+# texts and its sky data
 grep -qx 'Exec=/usr/libexec/sterenn-sky' /usr/share/applications/io.github.sterenn_os.Sky.desktop
-grep -qx 'Exec=/usr/libexec/sterenn-sky --notice' \
-    /etc/xdg/autostart/io.github.sterenn_os.SkyNotice.desktop
 test -s /usr/share/zoneinfo/zone1970.tab
 if ldd /usr/libexec/sterenn-sky | grep 'not found'; then
     echo "sterenn-sky: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-sky --check
-# Capsule of the day: its launcher, its notice at sign-in, its texts, its
-# sixty pictures with their small copies, and their credits
+# Capsule of the day: its launcher, its texts, its sixty pictures with their
+# small copies, and their credits
 grep -qx 'Exec=/usr/libexec/sterenn-capsule' \
     /usr/share/applications/io.github.sterenn_os.Capsule.desktop
-grep -qx 'Exec=/usr/libexec/sterenn-capsule --notice' \
-    /etc/xdg/autostart/io.github.sterenn_os.CapsuleNotice.desktop
 if ldd /usr/libexec/sterenn-capsule | grep 'not found'; then
     echo "sterenn-capsule: missing libraries"; exit 1
 fi
@@ -669,12 +672,10 @@ wrong = {key: read.get(key) for key, value in wanted.items() if read.get(key) !=
 sys.exit(f"Transmission reads these settings otherwise: {wrong}" if wrong else 0)'
 rm -rf "${torrent_home}"
 # Explorer's missions: their launcher, hidden but for a child (the visible
-# copy is written in the child's session), and their sign-in step
+# copy is written in the child's session at sign-in)
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
     /usr/share/applications/io.github.sterenn_os.Missions.desktop
 grep -qx 'NoDisplay=true' /usr/share/applications/io.github.sterenn_os.Missions.desktop
-grep -qx 'Exec=/usr/libexec/sterenn-tour --missions-login' \
-    /etc/xdg/autostart/io.github.sterenn_os.MissionsLogin.desktop
 # The Games folder, made at login, and the icons Files shows for it and for
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder

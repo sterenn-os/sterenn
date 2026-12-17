@@ -271,8 +271,6 @@ fn notice() {
     if sterenn_apps::own_apps::is_away(sterenn_apps::own_apps::SKY) {
         return;
     }
-    // (after the tour and the board, which open first)
-    std::thread::sleep(Duration::from_secs(8));
     let settings = sky_store::settings();
     if !settings.special {
         return;

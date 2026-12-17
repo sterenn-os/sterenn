@@ -516,7 +516,7 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
 }
 
 /// sterenn-first-steps-autostart opens the tour at a login when this file
-/// is in ~/.config/sterenn, and takes it away
+/// is in ~/.config/sterenn (--first-login), and the tour takes it away
 pub(super) const PENDING: &str = "first-steps-pending";
 /// Later was pressed once: the tour came back, and comes back no more
 pub(super) const LATER_USED: &str = "first-steps-later";
