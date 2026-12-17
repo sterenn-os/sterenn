@@ -74,6 +74,47 @@ passed go online, then the release notes and the website follow.
 
 Tags are copied by digest, so the signature made by the build stays valid.
 
+### Release notes
+
+Each promotion publishes the notes of the new `stable` on the releases
+page, which Control Center's Update page opens ("What's new"). They
+describe the system people install: what changed in Sterenn OS, the main
+packages and every package change, how to get the version and how to go
+back. A change to the website, the documentation, the
+build or the tests is not listed; the link to every change covers it.
+
+- **Which pull requests are listed**: those that change the image or the
+  live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
+  `disk_config/`), not counting the checks of the image build and the unit
+  tests, and whose title does not start with CI, Tests, Docs, Website,
+  Build, Lint, Chore or Refactor. Renovate's updates of the image are named
+  under the packages. `.github/scripts/release-notes.py` holds the rules;
+  `--check` tests them (lint).
+- **A line** is the pull request's title, grouped with the others of its
+  area (the words before the first colon). Titles starting with "Small
+  fixes:" or "Fix" go under Fixes.
+- **A "Release note" section** in a pull request's description replaces its
+  title when the title speaks to developers, or when one pull request
+  brings several changes: one line each, "Fix:" first for a fix, "Area:
+  text" for its area. `none` leaves the pull request out. It is read only
+  for authors who can write to the repository. A note changed after the
+  merge reaches the release once it is written again (below).
+
+  ```markdown
+  ## Release note
+  - Fix: Virtual machines: VS Code opens with 3D acceleration turned on
+  ```
+
+- **Highlights**: a few lines written for users, at the top of the notes,
+  for a version that deserves them. Give them in the `highlights` input
+  when running `promote-stable.yml` by hand (Markdown, for example
+  `- **Downloads:** files, videos and torrents from ten browsers.`); the
+  weekly promotion has none.
+- **To write a release again** (a note or highlights fixed): run
+  `release-notes.yml` by hand with `rewrite` set to its tag, and
+  `highlights` if they change; a release written again keeps its
+  highlights otherwise.
+
 ## Live ISOs
 
 `build-live-iso.yml` builds one ISO per image (with the live session files,
