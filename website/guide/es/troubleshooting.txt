@@ -75,6 +75,8 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 2. Pulsa [[Super]] + [[Q]] para cerrar su ventana y vuelve a abrir la aplicación.
 3. ¿No pasa nada? Haz clic en el botón de apagado, en el extremo derecho del panel, luego en **Cerrar sesión**, y vuelve a iniciar sesión. Tus otras aplicaciones también se cierran: guarda antes tu trabajo en ellas.
 
+> note: **¿Una aplicación se ha cerrado sola?** Cuando el ordenador se queda sin memoria, cierra una aplicación y un aviso te dice cuál. Cierra las aplicaciones que no necesites y vuelve a abrirla.
+
 ::: expert
 Cerrar una aplicación Flatpak que ya no responde:
 ```

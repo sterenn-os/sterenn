@@ -86,7 +86,7 @@ pub const TEXTS: &[&str] = &[
     "Checked today at {}.",
     "Checked yesterday at {}.",
     "Last checked on {}.",
-    "The latest changes, in a few lines.",
+    "The release notes, in English, on GitHub.",
     "Read",
     "Your apps",
     "An older version",
@@ -785,7 +785,7 @@ impl Page {
                     state_icon("starred-symbolic", false),
                     two_lines(
                         row_title(tr("What’s new")).into(),
-                        tr("The latest changes, in a few lines.").to_owned(),
+                        tr("The release notes, in English, on GitHub.").to_owned(),
                     ),
                     crate::style::web_button(tr("Read"))
                         .on_press(Message::OpenReleases)

@@ -254,6 +254,8 @@ pub enum Message {
     Turn(i64),
     Wallpaper,
     Settings,
+    /// The "?": this window's part of the guide
+    Help,
     Tell(bool),
     Close,
     Back,
@@ -400,6 +402,7 @@ impl Application for App {
                 }
             }
             Message::Settings => self.settings = true,
+            Message::Help => sterenn_apps::open_guide("docs/apps/#capsule"),
             Message::Tell(on) => {
                 self.tell = on;
                 if let Err(error) = capsule_store::save_tell(on) {

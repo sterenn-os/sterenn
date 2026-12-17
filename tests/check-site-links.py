@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Checks the links between the pages of the website, and from the image's
-programs to the website.
-
-- Every link to a page of the site or to a part ("#updates") leads to a
-  page and a part that exist, the site's own address in full included.
-- Every entry of a language menu has its language's own name and leads to
-  the same page in that language.
-- Every page a program opens ("?" of Tools, tours, guide launcher, tips of
-  the terminal) exists in every language, with its part.
+programs to the website: every link to a page or a part ("#updates") leads
+to one that exists, the site's own address in full included; each entry of
+a language menu has its language's name and leads to the same page in it;
+every page has the same parts (id) in every language; a guide picture that
+a page describes (an alt text other than "Screenshot: <name>") is described
+as the guide does; every page a program opens ("?" of Tools and the apps,
+tours, guide launcher, tips of the terminal) exists in every language.
 
 The pages are the ones website/render.py writes; website/build.sh checks
 the images. Run by tests/lint.sh.
@@ -20,6 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "website"))
 import render  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "website/guide"))
+import build as guide  # noqa: E402
 
 ADDRESS = "https://sterenn-os.org/"
 # The folders of the languages ("" is English, at the root), and each
@@ -40,6 +42,8 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.links = []
+        # The guide's pictures: (name, alt text, line)
+        self.pictures = []
         # The language menu's entries: (hreflang, href, name, line)
         self.languages = []
         self.in_language = False
@@ -50,6 +54,9 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if attrs.get("id"):
             self.ids.add(attrs["id"])
+        picture = re.search(r"img/guide/([a-z0-9-]+)\.webp", attrs.get("src") or "")
+        if tag == "img" and picture:
+            self.pictures.append((picture[1], attrs.get("alt", ""), self.getpos()[0]))
         if tag in ("a", "link") and attrs.get("href"):
             self.links.append((attrs["href"], self.getpos()[0]))
         if tag == "details" and "lang" in (attrs.get("class") or "").split():
@@ -131,9 +138,34 @@ def main():
             if shown.strip() != own_name:
                 errors.append(f"{where}: the {hreflang} entry reads “{shown.strip()}”, not “{own_name}”")
             found = target(folder, link)
-            if found and found[0] != own_folder + name[len(language):]:
-                errors.append(f"{where}: the {hreflang} entry leads to {found[0] or link}, "
-                              f"not {own_folder + name[len(language):]}")
+            # (the page of an address that has none: to each language's home)
+            wanted = own_folder + ("index.html" if name == "404.html" else name[len(language):])
+            if found and found[0] != wanted:
+                errors.append(f"{where}: the {hreflang} entry leads to {found[0] or link}, not {wanted}")
+
+    for name, page in pages.items():
+        language = next((lang for lang in LANGUAGES[1:] if name.startswith(lang)), "")
+        english = pages.get(name[len(language):]) if language else None
+        if english is None or page.ids == english.ids:
+            continue
+        for part in sorted(english.ids - page.ids):
+            errors.append(f"{name}: no part #{part}, which the English page has")
+        for part in sorted(page.ids - english.ids):
+            errors.append(f"{name}: part #{part} is not on the English page")
+
+    described = {}
+    for path in sorted((ROOT / "website/guide/en").glob("*.txt")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("!shot "):
+                name, alt, _ = (part.strip() for part in line[6:].split(" | "))
+                described[name] = guide.typographic(alt, "en")
+    for name, page in pages.items():
+        if "docs/" in name or any(name.startswith(lang) for lang in LANGUAGES[1:]):
+            continue
+        for picture, alt, line in page.pictures:
+            if picture in described and not alt.startswith("Screenshot: ") and alt != described[picture]:
+                errors.append(f"{name}:{line}: {picture} is described otherwise in the guide: "
+                              f"“{described[picture]}”")
 
     # The programs: addresses written in full, and the pages the apps open
     # in the session language (site_url("docs/#updates") in Tools, the

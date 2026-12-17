@@ -102,6 +102,9 @@ msgstr "Carnet"
 msgid "Settings…"
 msgstr "Paramètres…"
 
+msgid "Help on this app"
+msgstr "Aide sur cette application"
+
 msgid "Earlier"
 msgstr "Plus tôt"
 

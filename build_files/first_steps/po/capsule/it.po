@@ -94,6 +94,9 @@ msgstr "Il mio album"
 msgid "Settings…"
 msgstr "Impostazioni…"
 
+msgid "Help on this app"
+msgstr "Aiuto su questa app"
+
 msgid "{date}. A picture of space each day you sign in."
 msgstr "{date}. Un’immagine dello spazio ogni giorno in cui accedi."
 

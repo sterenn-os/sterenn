@@ -9,6 +9,16 @@ Questo account è tuo: i tuoi file, il tuo sfondo e la tua immagine. Gli altri b
 
 La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire quello che c'è dentro.
 
+## Fatto per te {#for-you | Fatto per te}
+Non ci sono solo regole: queste app sono fatte per te. Le trovi nella libreria delle app.
+
+- **Missioni dell'esploratore**: brevi missioni per imparare a usare il computer, come cambiare il tuo sfondo o salvare un file dal cestino. Ognuna accende una stella di una costellazione.
+- **Il cielo di stasera**: cosa puoi vedere nel cielo stasera, la Luna, i pianeti e le costellazioni. Di ritorno da fuori, **L'ho visto** lo mette nel tuo quaderno.
+- **La capsula del giorno**: un'immagine dello spazio per ogni giorno in cui accedi, con due frasi su di essa. Restano tutte in **Il mio album**.
+- **Bacheca di famiglia**: qualche parola per qualcuno della famiglia, o per tutti. Un messaggio lasciato per te appare quando accedi.
+
+!shot missions | Missioni dell'esploratore: l'Orsa Minore con 3 delle sue 7 stelle accese, e le sue sette missioni, le prime tre completate. | Tre missioni completate, tre stelle accese.
+
 ## Il tuo tempo di utilizzo {#time | Tempo di utilizzo}
 - **Il disco** in alto sullo schermo si svuota mentre il tuo tempo passa. Fai clic sopra per vedere il tempo rimasto e quando si chiude la tua sessione.
 - **Un messaggio** ti avvisa 10, 5 e 1 minuto prima della fine: salva quello che stai facendo.
@@ -24,7 +34,7 @@ Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando
 2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password o il codice genitori sul tuo computer.
 
 ## Un sito non si apre {#websites | Siti web}
-Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Quando un genitore ha bloccato un sito, un messaggio te lo dice. Un sito che ti serve, per la scuola per esempio, non si apre? Chiedi a un genitore: può permetterlo.
+Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Quando un genitore ha bloccato un sito, un messaggio te lo dice. Un sito che ti serve, per la scuola per esempio, non si apre? Fai clic su **Chiedi a un genitore** nel suo messaggio, o chiedi a un genitore: può permetterlo.
 
 ## Installare un'app {#apps | App}
 Puoi usare le app che i tuoi genitori hanno spuntato. Per averne una nuova, chiedi a un genitore: per installarla serve la sua password, poi la permette. I programmi scaricati dai siti web non si avviano sul tuo account.

@@ -63,6 +63,8 @@ Gdy komputer ma dwa konta, aplikacja **Pliki** pokazuje na pasku bocznym folder 
 ## Zostaw liścik na tablicy rodzinnej {#family-board | Tablica rodzinna}
 **Tablica rodzinna** w bibliotece aplikacji pozwala zostawić kilka słów jednej osobie albo całej rodzinie. Liścik pojawia się, gdy ta osoba się zaloguje, zostaje na tablicy przez tydzień i znika po przeczytaniu: autor widzi wtedy, kto go przeczytał.
 
+!shot family-board | Tablica rodzinna z liścikiem od Léi, która pyta, czy możemy dziś wieczorem popatrzeć na Księżyc. | Liścik od Léi na tablicy rodzinnej.
+
 - Liściki nigdy nie opuszczają komputera, a rodzice nie czytają liścików między innymi kontami.
 - Wyłącz **Otwieraj tablicę, gdy się loguję**, aby zamiast tego dostać powiadomienie.
 - Dziecko, któremu rodzic wyłączył **Tablica rodzinna** w Kontroli rodzicielskiej, nie dostaje ani nie zostawia liścików.

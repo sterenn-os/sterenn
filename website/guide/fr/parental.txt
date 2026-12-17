@@ -73,7 +73,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite. Une application reste à sa place jusqu'à la prochaine ouverture de la liste.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone et Missions de l’explorateur. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone, Tableau de la famille et Missions de l’explorateur. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 

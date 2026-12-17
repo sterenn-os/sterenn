@@ -73,7 +73,7 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 2. Click **Choose…** next to **Allowed applications**.
 3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster. An app stays in its place until the list opens again.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone and Explorer’s missions. | A child's Applications tab.
+!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone, Family board and Explorer’s missions. | A child's Applications tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 

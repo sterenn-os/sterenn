@@ -8,7 +8,7 @@ lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne
 
 !shot files | File: posizioni come Documenti, Scaricati e il Cestino a sinistra, e le cartelle della tua cartella home a destra. | File, nella cartella home.
 
-- **Le chiavette USB e i telefoni** compaiono nella barra laterale di File quando li colleghi. Prima di scollegare una chiavetta, fai clic su **Espelli** accanto al suo nome.
+- **Le chiavette USB e i telefoni** compaiono nella barra laterale di File quando li colleghi. Prima di scollegare una chiavetta, fai clic su **Espelli** accanto al suo nome, poi aspetta l'avviso che dice che puoi scollegarla.
 - Per condividere file con il resto della famiglia, vedi [La cartella Famiglia](../family/#family-folder).
 
 ## Proteggere i tuoi file {#backup | Proteggere i tuoi file}

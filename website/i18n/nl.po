@@ -23,7 +23,7 @@ msgstr "Apps"
 
 msgctxt "menu"
 msgid "Screenshots"
-msgstr "Schermafbeeldingen"
+msgstr "Schermfoto’s"
 
 msgctxt "menu"
 msgid "Install"
@@ -36,8 +36,8 @@ msgstr "Handleiding"
 msgid "Language"
 msgstr "Taal"
 
-msgid "Language: {{ language }}"
-msgstr "Taal: {{ language }}"
+msgid "{{ code }}, language: {{ language }}"
+msgstr "{{ code }}, taal: {{ language }}"
 
 msgid "GitHub"
 msgstr "GitHub"
@@ -61,13 +61,13 @@ msgid "The apps"
 msgstr "De apps"
 
 msgid "Screenshots"
-msgstr "Schermafbeeldingen"
+msgstr "Schermfoto’s"
 
 msgid "Help"
 msgstr "Hulp"
 
 msgid "Installation guide"
-msgstr "Installatiegids"
+msgstr "Installatiehandleiding"
 
 msgid "Sterenn OS guide"
 msgstr "Handleiding van Sterenn OS"
@@ -147,8 +147,8 @@ msgstr "Veilige updates op de achtergrond, ingebouwd ouderlijk toezicht en syste
 msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
 msgstr "Gratis · AMD, Intel en NVIDIA · Uitproberen zonder te installeren"
 
-msgid "The Sterenn OS desktop: a dark blue sky with a constellation, the panel at the top and the dock at the bottom"
-msgstr "Het bureaublad van Sterenn OS: een donkerblauwe hemel met een sterrenbeeld, het paneel bovenaan en het dock onderaan"
+msgid "A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom."
+msgstr "Een donkerblauwe hemel met een sterrenbeeld, een smalle balk bovenaan en een rij app-pictogrammen onderaan."
 
 msgid "Signed images"
 msgstr "Ondertekende images"
@@ -184,10 +184,10 @@ msgid "See how it works →"
 msgstr "Bekijk hoe het werkt →"
 
 msgid "Screenshot: Parental controls"
-msgstr "Schermafbeelding: Ouderlijk toezicht"
+msgstr "Schermfoto: Ouderlijk toezicht"
 
 msgid "Screenshot: Time left"
-msgstr "Schermafbeelding: Resterende tijd"
+msgstr "Schermfoto: Resterende tijd"
 
 msgid "Welcome tour"
 msgstr "Rondleiding"
@@ -199,7 +199,7 @@ msgid "Coming from Windows or a Mac? The tour adapts to you: layout, wallpaper a
 msgstr "Kom je van Windows of een Mac? De rondleiding past zich aan jou aan: indeling, achtergrond en programma’s voor wat je doet."
 
 msgid "Screenshot: Tour, welcome"
-msgstr "Schermafbeelding: Rondleiding, welkom"
+msgstr "Schermfoto: Rondleiding, welkom"
 
 msgid "Updates"
 msgstr "Updates"
@@ -211,19 +211,19 @@ msgid "Downloaded in the background, applied at the next start. The previous ver
 msgstr "Op de achtergrond gedownload, toegepast bij de volgende start. Gaat er iets mis, dan blijft de vorige versie beschikbaar."
 
 msgid "Screenshot: Updates"
-msgstr "Schermafbeelding: Updates"
+msgstr "Schermfoto: Updates"
 
 msgid "Control Center"
 msgstr "Bedieningspaneel"
 
 msgid "System tools for everyone"
-msgstr "Systeemprogramma’s voor iedereen"
+msgstr "Systeemtools voor iedereen"
 
 msgid "Updates, disk space, backups, repairs and help, in one place."
 msgstr "Updates, schijfruimte, back-ups, reparaties en hulp, op één plek."
 
 msgid "Screenshot: Control Center"
-msgstr "Schermafbeelding: Bedieningspaneel"
+msgstr "Schermfoto: Bedieningspaneel"
 
 msgid "COSMIC, ready to use"
 msgstr "COSMIC, klaar voor gebruik"
@@ -244,7 +244,7 @@ msgid "<code>ujust</code> commands and Homebrew, for those who want to go furthe
 msgstr "<code>ujust</code>-opdrachten en Homebrew, voor wie verder wil gaan."
 
 msgid "<a href=\"why/\">Why Sterenn OS? →</a> <a href=\"apps/\">The apps →</a> <a href=\"screenshots/\">All screenshots →</a>"
-msgstr "<a href=\"why/\">Waarom Sterenn OS? →</a> <a href=\"apps/\">De apps →</a> <a href=\"screenshots/\">Alle schermafbeeldingen →</a>"
+msgstr "<a href=\"why/\">Waarom Sterenn OS? →</a> <a href=\"apps/\">De apps →</a> <a href=\"screenshots/\">Alle schermfoto’s →</a>"
 
 msgid "Install"
 msgstr "Installeren"
@@ -262,7 +262,7 @@ msgid "Live ISO: try it before installing."
 msgstr "Live-ISO: probeer het voor je het installeert."
 
 msgid "Graphics card"
-msgstr "Grafische kaart"
+msgstr "Videokaart"
 
 msgid "AMD or Intel"
 msgstr "AMD of Intel"
@@ -372,7 +372,7 @@ msgstr "Uitproberen vanaf de USB-stick verandert niets op de computer. Je kunt h
 msgid "Are my files safe?"
 msgstr "Zijn mijn bestanden veilig?"
 
-msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family's files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
+msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family’s files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
 msgstr "Installeren naast Windows raakt de bestanden van Windows niet aan, maar <a href=\"install/#backup\">maak er toch eerst een back-up van</a>. Eenmaal geïnstalleerd kopieert het Bedieningspaneel zelf de bestanden van het hele gezin naar een USB-schijf, en Déjà Dup-reservekopieën kan ze in een cloudaccount bewaren."
 
 msgid "Do my Windows programs work?"
@@ -384,14 +384,14 @@ msgstr "Windows-programma’s (.exe) installeer je hier niet, maar bijna elk pro
 msgid "Do my games work?"
 msgstr "Werken mijn games?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam's Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
 msgstr "Steam en Heroic installeer je vanuit de rondleiding, en de meeste Windows-games draaien via Proton van Steam. Sommige onlinegames met anticheat werken niet: controleer de jouwe op <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, ook aangeboden in de rondleiding, laat er een aantal in de cloud draaien, Fortnite inbegrepen. Met een NVIDIA-kaart neem je de NVIDIA-versie."
 
 msgid "What if an update breaks something?"
 msgstr "En als een update iets kapotmaakt?"
 
-msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, the Updates app goes back to the previous version in one click."
-msgstr "Elke update wordt getest voor hij bij jou komt en wordt pas bij de volgende herstart toegepast. Gaat er iets mis, dan gaat de app Updates met één klik terug naar de vorige versie."
+msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, Control Center goes back to the previous version in one click."
+msgstr "Elke update wordt getest voor hij bij jou komt en wordt pas bij de volgende herstart toegepast. Gaat er iets mis, dan gaat het Bedieningspaneel met één klik terug naar de vorige versie."
 
 msgid "Where can I get help?"
 msgstr "Waar vind ik hulp?"
@@ -446,7 +446,7 @@ msgctxt "install"
 msgid "Start from the stick"
 msgstr "Start vanaf de stick"
 
-msgid "With the stick plugged in, turn the computer on while pressing your brand's key a few times, then pick the USB stick."
+msgid "With the stick plugged in, turn the computer on while pressing your brand’s key a few times, then pick the USB stick."
 msgstr "Zet de computer aan met de stick erin en druk een paar keer op de toets van je merk, kies dan de USB-stick."
 
 msgid "Brand"
@@ -558,7 +558,7 @@ msgid "After the restart, log in with the account you just made. The tour then o
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
 
 msgid "Screenshots · Sterenn OS"
-msgstr "Schermafbeeldingen · Sterenn OS"
+msgstr "Schermfoto’s · Sterenn OS"
 
 msgid "Sterenn OS in pictures: parental controls, the first steps, updates and the desktop."
 msgstr "Sterenn OS in beeld: ouderlijk toezicht, de eerste stappen, updates en het bureaublad."
@@ -567,7 +567,7 @@ msgid "A fresh Sterenn OS install, its look untouched, with a family set up: par
 msgstr "Een nieuwe installatie van Sterenn OS, de stijl onaangeroerd, met een gezin ingesteld: ouderlijk toezicht, zoals ouders en kinderen het zien, de rondleiding, het Bedieningspaneel, de thema’s en de terminal."
 
 msgid "Click a screenshot to see the whole screen (1920×1080). On a phone or a tablet, tap it to see its window alone, then Zoom for its real size."
-msgstr "Klik op een schermafbeelding om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte."
+msgstr "Klik op een schermfoto om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte."
 
 msgid "For the family"
 msgstr "Voor het gezin"
@@ -582,10 +582,10 @@ msgid "For the curious"
 msgstr "Voor nieuwsgierigen"
 
 msgid "No screenshots right now: they come from the latest build, and will be back after the next one."
-msgstr "Op dit moment geen schermafbeeldingen: ze komen van de laatste build en zijn terug na de volgende."
+msgstr "Op dit moment geen schermfoto’s: ze komen van de laatste build en zijn terug na de volgende."
 
 msgid "Screenshot: Login screen"
-msgstr "Schermafbeelding: Aanmeldscherm"
+msgstr "Schermfoto: Aanmeldscherm"
 
 msgid "Login screen"
 msgstr "Aanmeldscherm"
@@ -597,7 +597,7 @@ msgid "Choose how long and when your children can use this computer."
 msgstr "Kies hoelang en wanneer je kinderen deze computer mogen gebruiken."
 
 msgid "Screenshot: A child’s settings"
-msgstr "Schermafbeelding: De instellingen van een kind"
+msgstr "Schermfoto: De instellingen van een kind"
 
 msgid "A child’s settings"
 msgstr "De instellingen van een kind"
@@ -606,7 +606,7 @@ msgid "Screen time and bedtime, set by a parent."
 msgstr "Schermtijd en bedtijd, ingesteld door een ouder."
 
 msgid "Screenshot: History"
-msgstr "Schermafbeelding: Geschiedenis"
+msgstr "Schermfoto: Geschiedenis"
 
 msgid "History"
 msgstr "Geschiedenis"
@@ -621,7 +621,7 @@ msgid "The child sees how much time is left, at the top of the screen."
 msgstr "Het kind ziet bovenaan het scherm hoeveel tijd er nog over is."
 
 msgid "Screenshot: More time"
-msgstr "Schermafbeelding: Meer tijd"
+msgstr "Schermfoto: Meer tijd"
 
 msgid "More time"
 msgstr "Meer tijd"
@@ -630,7 +630,7 @@ msgid "The child asks, a parent agrees with their password or a parental code."
 msgstr "Het kind vraagt, een ouder gaat akkoord met een wachtwoord of de oudercode."
 
 msgid "Screenshot: Your rules"
-msgstr "Schermafbeelding: Jouw regels"
+msgstr "Schermfoto: Jouw regels"
 
 msgid "Your rules"
 msgstr "Jouw regels"
@@ -639,7 +639,7 @@ msgid "The child’s own tour explains their rules in plain words."
 msgstr "De eigen rondleiding van het kind legt de regels in gewone woorden uit."
 
 msgid "Screenshot: Family folder"
-msgstr "Schermafbeelding: Map Familie"
+msgstr "Schermfoto: Map Familie"
 
 msgid "Family folder"
 msgstr "Map Familie"
@@ -648,7 +648,7 @@ msgid "A folder every account sees, for the family’s photos and papers."
 msgstr "Een map die elk account ziet, voor de foto’s en papieren van het gezin."
 
 msgid "Screenshot: First login"
-msgstr "Schermafbeelding: Eerste aanmelding"
+msgstr "Schermfoto: Eerste aanmelding"
 
 msgid "First login"
 msgstr "Eerste aanmelding"
@@ -657,7 +657,7 @@ msgid "The Sterenn OS tour, at the first login of a new account."
 msgstr "De rondleiding van Sterenn OS, bij de eerste aanmelding van een nieuw account."
 
 msgid "Screenshot: Make it yours"
-msgstr "Schermafbeelding: Maak het van jou"
+msgstr "Schermfoto: Maak het van jou"
 
 msgid "Make it yours"
 msgstr "Maak het van jou"
@@ -666,7 +666,7 @@ msgid "Theme, layout, wallpaper and account picture, right from the tour."
 msgstr "Thema, indeling, achtergrond en accountafbeelding, meteen vanuit de rondleiding."
 
 msgid "Screenshot: Install apps"
-msgstr "Schermafbeelding: Apps installeren"
+msgstr "Schermfoto: Apps installeren"
 
 msgid "Install apps"
 msgstr "Apps installeren"
@@ -675,7 +675,7 @@ msgid "For each need, the best-known apps, ready in one click."
 msgstr "Voor elke behoefte de bekendste apps, klaar met één klik."
 
 msgid "Screenshot: Appearance"
-msgstr "Schermafbeelding: Uiterlijk"
+msgstr "Schermfoto: Uiterlijk"
 
 msgid "Appearance"
 msgstr "Uiterlijk"
@@ -687,7 +687,7 @@ msgid "The Updates page, with a new version ready for the next restart."
 msgstr "De pagina Updates, met een nieuwe versie klaar voor de volgende herstart."
 
 msgid "Screenshot: Change computers"
-msgstr "Schermafbeelding: Van computer wisselen"
+msgstr "Schermfoto: Van computer wisselen"
 
 msgid "Change computers"
 msgstr "Van computer wisselen"
@@ -696,7 +696,7 @@ msgid "Take your settings, your apps and your files to another Sterenn OS comput
 msgstr "Neem je instellingen, je apps en je bestanden mee naar een andere computer met Sterenn OS."
 
 msgid "Screenshot: Web apps"
-msgstr "Schermafbeelding: Webapps"
+msgstr "Schermfoto: Webapps"
 
 msgid "Web apps"
 msgstr "Webapps"
@@ -705,7 +705,7 @@ msgid "Your favourite sites in their own window, with their icon in your apps an
 msgstr "Je favoriete sites in een eigen venster, met hun pictogram bij je apps en in het dock."
 
 msgid "Screenshot: Terminal"
-msgstr "Schermafbeelding: Terminal"
+msgstr "Schermfoto: Terminal"
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -713,11 +713,11 @@ msgstr "Terminal"
 msgid "The Sterenn OS command line, and the system at a glance with fastfetch."
 msgstr "De opdrachtregel van Sterenn OS, en het systeem in één oogopslag met fastfetch."
 
-msgid "Screenshot: For experienced users"
-msgstr "Schermafbeelding: Voor ervaren gebruikers"
+msgid "Screenshot: Advanced"
+msgstr "Schermfoto: Geavanceerd"
 
-msgid "For experienced users"
-msgstr "Voor ervaren gebruikers"
+msgid "Advanced"
+msgstr "Geavanceerd"
 
 msgid "Advanced settings have their own page, with no command to remember."
 msgstr "Geavanceerde instellingen hebben een eigen pagina, zonder opdracht om te onthouden."
@@ -794,7 +794,7 @@ msgstr "Voor ervaren gebruikers →"
 msgid "Good to know"
 msgstr "Goed om te weten"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora's official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Onder de motorkap: Fedora, het COSMIC-bureaublad uit de officiële pakketten van Fedora, en een atomisch systeem, dezelfde basis als Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
@@ -806,8 +806,8 @@ msgstr "<a class=\"button primary\" href=\"../#download\">Sterenn OS downloaden<
 msgid "The Sterenn OS apps · Sterenn OS"
 msgstr "De apps van Sterenn OS · Sterenn OS"
 
-msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget and a few handy extras."
-msgstr "De apps gemaakt voor Sterenn OS: een rondleiding, ouderlijk toezicht, het Bedieningspaneel, updates waar je niet aan hoeft te denken en een paar handige extra’s."
+msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget, downloads, apps for the family and a few handy extras."
+msgstr "De apps gemaakt voor Sterenn OS: een rondleiding, ouderlijk toezicht, het Bedieningspaneel, updates waar je niet aan hoeft te denken, downloads, apps voor het gezin en een paar handige extra’s."
 
 msgid "The Sterenn OS apps"
 msgstr "De apps van Sterenn OS"
@@ -815,13 +815,16 @@ msgstr "De apps van Sterenn OS"
 msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
 msgstr "Sterenn OS heeft eigen apps, ervoor gemaakt. Ze zorgen voor het gezin, de computer en je eerste stappen, in gewone woorden en zonder terminal."
 
+msgid "Downloads"
+msgstr "Downloads"
+
 msgid "The little extras"
 msgstr "De kleine extra’s"
 
 msgid "Looking for Firefox, office apps or games? <a href=\"../docs/apps/\">The apps that come with Sterenn OS →</a>"
 msgstr "Op zoek naar Firefox, kantoorapps of games? <a href=\"../docs/apps/\">De apps die bij Sterenn OS horen →</a>"
 
-msgid "At an account's first login, a few pages help you find your way around:"
+msgid "At an account’s first login, a few pages help you find your way around:"
 msgstr "Bij de eerste aanmelding van een account helpen een paar pagina’s je de weg te vinden:"
 
 msgid "Coming from Windows, a Mac or another Linux? The tour adapts to you."
@@ -834,7 +837,7 @@ msgid "The desktop layout, the wallpaper and the account picture."
 msgstr "De indeling van het bureaublad, de achtergrond en de accountafbeelding."
 
 msgid "Screenshot: Tour, make it yours"
-msgstr "Schermafbeelding: Rondleiding, maak het van jou"
+msgstr "Schermfoto: Rondleiding, maak het van jou"
 
 msgid "Theme, layout, wallpaper and account picture."
 msgstr "Thema, indeling, achtergrond en accountafbeelding."
@@ -843,7 +846,7 @@ msgid "Software for what you do: office, games, graphics, video, development."
 msgstr "Software voor wat je doet: kantoor, games, grafisch werk, video, ontwikkeling."
 
 msgid "Screenshot: Tour, your apps"
-msgstr "Schermafbeelding: Rondleiding, je apps"
+msgstr "Schermfoto: Rondleiding, je apps"
 
 msgid "The apps, sorted by what you need."
 msgstr "De apps, gesorteerd op wat je nodig hebt."
@@ -852,7 +855,7 @@ msgid "Workspaces, windows side by side and screenshots, to try for real."
 msgstr "Werkbladen, vensters naast elkaar en schermafbeeldingen, om echt uit te proberen."
 
 msgid "Screenshot: Tour, try it"
-msgstr "Schermafbeelding: Rondleiding, probeer het"
+msgstr "Schermfoto: Rondleiding, probeer het"
 
 msgid "The moves worth knowing, to try right away."
 msgstr "De handelingen die het kennen waard zijn, om meteen te proberen."
@@ -861,7 +864,7 @@ msgid "At the end, what is done and what is left: backups, and your things from 
 msgstr "Aan het eind, wat klaar is en wat er nog te doen is: back-ups, en je spullen van vroeger."
 
 msgid "Screenshot: Tour, you are ready"
-msgstr "Schermafbeelding: Rondleiding, je bent klaar"
+msgstr "Schermfoto: Rondleiding, je bent klaar"
 
 msgid "What is done, and what is left for later."
 msgstr "Wat klaar is, en wat er voor later overblijft."
@@ -878,25 +881,25 @@ msgstr "Elk kind heeft een eigen account, ingesteld door een ouder in één app.
 msgid "Screen time for each day, and a bedtime: no computer at night."
 msgstr "Schermtijd voor elke dag, en een bedtijd: geen computer ’s nachts."
 
-msgid "A child account's settings."
+msgid "A child account’s settings."
 msgstr "De instellingen van een kinderaccount."
 
 msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
 msgstr "Apps goedgekeurd door een ouder, met de leeftijd die de appwinkel aanraadt: de andere gaan niet open."
 
-msgid "Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgid "Léa’s applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
 msgstr "De toepassingen van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, dan de geblokkeerde."
 
-msgid "A child's applications, with the age the app store suggests."
+msgid "A child’s applications, with the age the app store suggests."
 msgstr "De toepassingen van een kind, met de leeftijd die de appwinkel aanraadt."
 
 msgid "A family web filter that blocks adult websites."
 msgstr "Een webfilter voor het gezin dat websites voor volwassenen blokkeert."
 
-msgid "Léa's Internet tab: Block unsuitable websites is on, then Filter exceptions, Only allowed sites and Blocked sites."
-msgstr "Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Uitzonderingen op het filter, Alleen toegestane sites en Geblokkeerde sites."
+msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
+msgstr "Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites."
 
-msgid "A child's Internet tab."
+msgid "A child’s Internet tab."
 msgstr "Het tabblad Internet van een kind."
 
 msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
@@ -917,11 +920,11 @@ msgstr "Een kind vraagt om een site."
 msgid "When the time is up, the session closes, keeps only the apps for school, or only warns a teenager."
 msgstr "Als de tijd op is, sluit de sessie, blijven alleen de apps voor school over, of krijgt een tiener alleen een waarschuwing."
 
-msgid "Léa's Applications tab: applications validated by a parent, with Choose…, then When screen time is up and Family folder."
-msgstr "Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, dan Als de schermtijd op is en Map Familie."
+msgid "The time left, opened at the top of Tom’s screen: time over by 25 min, the bar in yellow, and Ask for more time."
+msgstr "De resterende tijd, geopend bovenaan het scherm van Tom: 25 min over de tijd, de balk in het geel, en Om meer tijd vragen."
 
-msgid "A child's Applications tab."
-msgstr "Het tabblad Toepassingen van een kind."
+msgid "Only warn, on the child’s screen."
+msgstr "Alleen waarschuwen, op het scherm van het kind."
 
 msgid "The week at a glance, and the most used apps."
 msgstr "De week in één oogopslag, en de meest gebruikte apps."
@@ -929,7 +932,7 @@ msgstr "De week in één oogopslag, en de meest gebruikte apps."
 msgid "A family check-up: what to check so that the rules hold."
 msgstr "Een gezinscontrole: wat je nakijkt zodat de regels werken."
 
-msgid "The family check-up: the points to check first, each with its button, then what is in order and the computer's start."
+msgid "The family check-up: the points to check first, each with its button, then what is in order and the computer’s start."
 msgstr "De gezinscontrole: eerst de punten om na te kijken, elk met een knop, dan wat in orde is en het opstarten van de computer."
 
 msgid "The family check-up."
@@ -938,7 +941,7 @@ msgstr "De gezinscontrole."
 msgid "Children discover their rules in plain words, in a tour of their own."
 msgstr "Kinderen ontdekken hun regels in gewone woorden, in een eigen rondleiding."
 
-msgid "The child's own tour: their rules, in plain words."
+msgid "The child’s own tour: their rules, in plain words."
 msgstr "De eigen rondleiding van het kind: de regels, in gewone woorden."
 
 msgid "<a href=\"../docs/parental/\">Parental controls in the guide →</a> <a href=\"../docs/parental/#limits\">What it cannot stop →</a>"
@@ -962,10 +965,10 @@ msgstr "Teruggaan: de versie van voor de laatste update, met een knop Ernaar ter
 msgid "Go back, in Control Center."
 msgstr "Teruggaan, in het Bedieningspaneel."
 
-msgid "A copy of the whole family's files on a USB drive, made again each time it is plugged in."
+msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Een kopie van de bestanden van het hele gezin op een USB-schijf, telkens opnieuw gemaakt als die wordt aangesloten."
 
-msgid "Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
 msgstr "Je bestanden beschermen, eenmaal ingesteld: de bestanden van het gezin zijn beschermd, dan de rijen om bestanden terug te halen, om te zien wat wordt bewaard, waar de kopieën heen gaan en het wachtwoord van de back-up."
 
 msgid "Protect your files, in Control Center."
@@ -983,10 +986,10 @@ msgstr "Ruimte vrijmaken, in het Bedieningspaneel."
 msgid "Information about the computer, useful when asking for help."
 msgstr "Informatie over de computer, handig als je om hulp vraagt."
 
-msgid "Screenshot: What's inside"
-msgstr "Schermafbeelding: Wat erin zit"
+msgid "Screenshot: What’s inside"
+msgstr "Schermfoto: Wat erin zit"
 
-msgid "What's inside, in Control Center."
+msgid "What’s inside, in Control Center."
 msgstr "Wat erin zit, in het Bedieningspaneel."
 
 msgid "Help from someone close: a relative you call sees your screen and guides you, for the time of the call."
@@ -1002,13 +1005,13 @@ msgid "Extra apps, installed in one click."
 msgstr "Extra apps, met één klik geïnstalleerd."
 
 msgid "Screenshot: extra apps"
-msgstr "Schermafbeelding: extra apps"
+msgstr "Schermfoto: extra apps"
 
 msgid "Put back what is missing: the apps, the look, the desktop settings."
 msgstr "Herstellen wat ontbreekt: de apps, het uiterlijk, de instellingen van het bureaublad."
 
 msgid "Screenshot: Repair"
-msgstr "Schermafbeelding: Herstellen"
+msgstr "Schermfoto: Herstellen"
 
 msgid "Repair, in Control Center."
 msgstr "Herstellen, in het Bedieningspaneel."
@@ -1025,6 +1028,57 @@ msgstr "Elke versie wordt getest voor ze uitkomt (opstarten, bijwerken vanaf de 
 msgid "Updates in the guide →"
 msgstr "Updates in de handleiding →"
 
+msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
+msgstr "Grote bestanden komen in meerdere delen tegelijk in je map Downloads. Een download die het netwerk onderbreekt, gaat verder waar hij stopte, zelfs de volgende dag."
+
+msgid "Your web browser hands its large downloads over, and the video of a web page can be kept too."
+msgstr "Je webbrowser geeft zijn grote downloads door, en ook de video van een webpagina kun je bewaren."
+
+msgid "Downloads in the guide →"
+msgstr "Downloads in de handleiding →"
+
+msgid "Downloads: five files that arrived today, yesterday and this week, each with Open, and the kinds of files in the side menu."
+msgstr "Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met Openen, en de soorten bestanden in het zijmenu."
+
+msgid "Every file that arrived, sorted by day."
+msgstr "Elk bestand dat aankwam, per dag gesorteerd."
+
+msgid "Explorer’s missions: the Little Bear with 3 of its 7 stars lit, and its seven missions, the first three completed."
+msgstr "Ontdekkersmissies: de Kleine Beer met 3 van zijn 7 sterren aan, en zijn zeven missies, de eerste drie voltooid."
+
+msgid "Explorer’s missions"
+msgstr "Ontdekkersmissies"
+
+msgid "Short missions that teach a child the desktop, each one lighting a star."
+msgstr "Korte missies die een kind het bureaublad leren kennen, en elke missie laat een ster oplichten."
+
+msgid "Tonight’s sky: the chart of the sky toward one point of the compass, then three sights to see tonight, each with Show."
+msgstr "De hemel vanavond: de hemelkaart in één windrichting, dan drie dingen om vanavond te zien, elk met Tonen."
+
+msgid "Tonight’s sky"
+msgstr "De hemel vanavond"
+
+msgid "What to see in the sky this evening from your town, hour by hour."
+msgstr "Wat er vanavond vanuit je woonplaats aan de hemel te zien is, uur na uur."
+
+msgid "Capsule of the day: a picture of space, its title and two sentences about it, with Set as wallpaper and My album."
+msgstr "Capsule van de dag: een ruimtefoto, de titel en twee zinnen erover, met Als schermachtergrond instellen en Mijn album."
+
+msgid "Capsule of the day"
+msgstr "Capsule van de dag"
+
+msgid "A picture of space for each day, in two sentences a child can read."
+msgstr "Een ruimtefoto voor elke dag, in twee zinnen die een kind kan lezen."
+
+msgid "The family board, with a note from Léa who asks if we can look at the Moon tonight."
+msgstr "Het gezinsprikbord, met een briefje van Léa die vraagt of we vanavond naar de maan kunnen kijken."
+
+msgid "Family board"
+msgstr "Gezinsprikbord"
+
+msgid "A few words for one person or the whole family, shown when they sign in."
+msgstr "Een paar woorden voor één persoon of het hele gezin, zichtbaar bij het aanmelden."
+
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
 msgstr "Je telefoon: een Pixel 8 verbonden, dan de foto’s van de telefoon, er bestanden naartoe sturen en de meldingen."
 
@@ -1034,8 +1088,8 @@ msgstr "Je telefoon"
 msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "De foto’s, je bestanden en de meldingen, via je wifi."
 
-msgid "The quick menu: What do you want to do?, then a screenshot, the keyboard shortcuts, locking the screen and the Control Center tasks."
-msgstr "Het snelmenu: Wat wil je doen?, dan een schermafbeelding, de sneltoetsen, het scherm vergrendelen en de taken van het Bedieningspaneel."
+msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center."
+msgstr "Het snelmenu: een zoekveld, vier snelle acties zoals Het scherm vergrendelen en Gebruiker wisselen, vier hulpmiddelen zoals Apps installeren en Bijwerken, en Bedieningspaneel openen."
 
 msgid "Quick menu"
 msgstr "Snelmenu"
@@ -1043,8 +1097,8 @@ msgstr "Snelmenu"
 msgid "What you do most, one shortcut away: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd></span>."
 msgstr "Wat je het meest doet, één sneltoets verderop: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Spatie</kbd></span>."
 
-msgid "Keyboard shortcuts: the desktop, windows, workspaces, apps and accessibility, each with its keys."
-msgstr "Sneltoetsen: het bureaublad, vensters, werkbladen, apps en toegankelijkheid, elk met de toetsen."
+msgid "The keyboard shortcuts in groups, such as Desktop, Windows and Apps, each action with its keys."
+msgstr "De sneltoetsen in groepen, zoals Bureaublad, Vensters en Apps, elke handeling met haar toetsen."
 
 msgid "Keyboard shortcuts"
 msgstr "Sneltoetsen"
@@ -1090,6 +1144,9 @@ msgstr "Zoeken"
 
 msgid "Breadcrumb"
 msgstr "Kruimelpad"
+
+msgid "For experienced users"
+msgstr "Voor ervaren gebruikers"
 
 msgid "See also"
 msgstr "Zie ook"

@@ -1423,6 +1423,9 @@ msgstr "Beginnen"
 msgid "Explorer’s missions"
 msgstr "Ontdekkersmissies"
 
+msgid "Help on this app"
+msgstr "Hulp bij deze app"
+
 msgid "Continue"
 msgstr "Doorgaan"
 

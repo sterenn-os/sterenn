@@ -75,6 +75,8 @@ Eine App aus FlatPark macht Ärger? `ujust toggle-flatpark off` entfernt ihre Ap
 2. Drücken Sie [[Super]] + [[Q]], um ihr Fenster zu schließen, und öffnen Sie die App dann erneut.
 3. Nichts passiert? Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste, dann auf **Abmelden**, und melden Sie sich wieder an. Ihre anderen Apps schließen sich auch: Speichern Sie dort zuerst Ihre Arbeit.
 
+> note: **Eine App hat sich von selbst geschlossen?** Wenn der Arbeitsspeicher voll ist, schließt der Computer eine App, und eine Meldung sagt, welche. Schließen Sie die Apps, die Sie nicht brauchen, und öffnen Sie sie dann wieder.
+
 ::: expert
 Eine Flatpak-App schließen, die nicht mehr antwortet:
 ```

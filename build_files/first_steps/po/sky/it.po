@@ -102,6 +102,9 @@ msgstr "Quaderno"
 msgid "Settings…"
 msgstr "Impostazioni…"
 
+msgid "Help on this app"
+msgstr "Aiuto su questa app"
+
 msgid "Earlier"
 msgstr "Prima"
 

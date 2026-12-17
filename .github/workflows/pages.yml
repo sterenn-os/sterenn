@@ -30,6 +30,12 @@ on:
       - 'website/**'
       - 'branding/logo/**'
       - 'branding/wallpaper/sterenn-logo-scene.jpg'
+      # Read by the build too
+      - 'system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg'
+      - 'system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi'
+      - 'tests/vm-lib.sh'
+      - 'Containerfile'
+      - 'build_files/release-names'
   # Each stable promotion, weekly or by hand. That workflow only starts on
   # its schedule or by hand, never from a fork's pull request.
   workflow_run: # zizmor: ignore[dangerous-triggers]

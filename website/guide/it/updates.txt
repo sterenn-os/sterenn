@@ -15,7 +15,7 @@ Apri il **Centro di controllo**, poi **Aggiornare**, oppure l'app **Aggiornament
 
 !shot update | Aggiornare: una nuova versione pronta con un pulsante Riavvia, la versione in uso ora con Controlla ora, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, nel Centro di controllo: una nuova versione è pronta.
 
-- **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
+- **Novità**, **Leggi**: le note di rilascio, in inglese, su GitHub.
 - **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina dice **È disponibile una nuova versione**: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
 
 Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la riga **Aggiornare** in **L'essenziale**. **Riattivali** chiede la password di un genitore o di un amministratore.

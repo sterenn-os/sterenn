@@ -8,7 +8,7 @@ lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes
 
 !shot files | Archivos: lugares como Documentos, Descargas y la papelera a la izquierda, y las carpetas de tu carpeta personal a la derecha. | Archivos, en la carpeta personal.
 
-- **Las memorias USB y los teléfonos** aparecen en la barra lateral de Archivos al conectarlos. Antes de desconectar una memoria, haz clic en **Expulsar** junto a su nombre.
+- **Las memorias USB y los teléfonos** aparecen en la barra lateral de Archivos al conectarlos. Antes de desconectar una memoria, haz clic en **Expulsar** junto a su nombre y espera el aviso que dice que ya puedes desconectarla.
 - Para compartir archivos con el resto de la familia, consulta [La carpeta Familia](../family/#family-folder).
 
 ## Proteger tus archivos {#backup | Proteger tus archivos}

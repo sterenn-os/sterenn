@@ -180,15 +180,16 @@ for page in "${all_pages[@]}"; do
 done
 (( indent_errors == 0 )) || exit 1
 
-# French and Italian text uses the typographic apostrophe (l’écran), like
-# the apps (tests/check-translations.py); commands keep the straight one
+# English, French, Italian and Dutch text uses the typographic apostrophe
+# (l’écran), like the apps (tests/check-translations.py); commands keep the
+# straight one
 apostrophe_errors=0
 for page in "${all_pages[@]}"; do
-  [[ "${page}" == fr/* || "${page}" == it/* ]] || continue
+  [[ "${page}" =~ ^(de|es|pl|pt-br)/ ]] && continue
   if ! perl -CSD -0ne '
       s/<(pre|code|script)\b.*?<\/\1>//gs;
       my $bad = 0;
-      while (/(.{0,30}\p{L}\x27[\p{L}\d].{0,30})/g) { print STDERR "  $1\n"; $bad = 1 }
+      while (/(.{0,30}\p{L}\x27(?:<[^>]*>)*[\p{L}\d].{0,30})/g) { print STDERR "  $1\n"; $bad = 1 }
       exit $bad;' "${src}/${page}"; then
     echo "::error::${page}: straight apostrophe in the text (use ’ in website/i18n/ or website/guide/)"
     apostrophe_errors=1
@@ -257,11 +258,9 @@ cp "${src}/404.html" "${out}/404.html"
 cp "${root}/branding/logo/sterenn-logo.svg" "${out}/img/sterenn-logo.svg"
 cp "${root}/branding/logo/sterenn-favicon.svg" "${out}/img/sterenn-favicon.svg"
 cp "${root}/branding/logo/sterenn-os-name-dark.svg" "${out}/img/sterenn-os-name.svg"
-cp "${root}/branding/logo/sterenn-logo-horizontal-dark.svg" \
-   "${out}/img/sterenn-logo-horizontal-dark.svg"
 # The Apps page shows each app with its own icon, as in the list of apps
 mkdir -p "${out}/img/apps"
-for icon in sterenn-welcome sterenn-parental-controls sterenn-tools sterenn-update; do
+for icon in sterenn-welcome sterenn-parental-controls sterenn-tools sterenn-update sterenn-downloads; do
   cp "${root}/system_files/usr/share/icons/hicolor/scalable/apps/${icon}.svg" "${out}/img/apps/"
 done
 

@@ -344,6 +344,8 @@ pub enum Message {
     Tab(segmented_button::Entity),
     Open(&'static str),
     Settings,
+    /// The "?": this window's part of the guide
+    Help,
     Search(String),
     Town(usize),
     Special(bool),
@@ -696,6 +698,7 @@ impl Application for App {
                     sky_view::TOWN,
                 ));
             }
+            Message::Help => sterenn_apps::open_guide("docs/apps/#tonights-sky"),
             Message::Search(words) => self.search = words,
             Message::Town(at) => self.choose_town(at),
             Message::Special(on) => {

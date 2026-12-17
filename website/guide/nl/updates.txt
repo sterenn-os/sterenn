@@ -15,7 +15,7 @@ Open het **Bedieningspaneel** en dan **Bijwerken**, of de app **Updates**. De pa
 
 !shot update | Bijwerken: een nieuwe versie klaar met een knop Herstarten, de versie die nu draait met Nu controleren, dan Wat is er nieuw, je apps en updates voor apparaten. | Bijwerken, in het Bedieningspaneel: een nieuwe versie is klaar.
 
-- **Wat is er nieuw**, **Lezen**: de laatste wijzigingen, in een paar regels.
+- **Wat is er nieuw**, **Lezen**: de release-opmerkingen, in het Engels, op GitHub.
 - **Nu controleren** zoekt meteen naar een nieuwe versie, zonder haar te downloaden. Is er een, dan zegt de pagina **Er is een nieuwe versie beschikbaar**: **Downloaden** maakt haar klaar voor de volgende herstart, of de automatische update doet het zelf.
 
 Zijn er al een paar dagen geen updates gelukt, of zijn de automatische updates uitgezet? Dat zegt de eerste regel, met een waarschuwingsteken, en ook de regel **Bijwerken** op **Het belangrijkste**. **Weer aanzetten** vraagt het wachtwoord van een ouder of een beheerder.
