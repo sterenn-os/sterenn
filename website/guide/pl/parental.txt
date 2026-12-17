@@ -73,7 +73,7 @@ Gdy **Aplikacje zatwierdzone przez rodzica** jest włączone, dziecko używa tyl
 2. Kliknij **Wybierz…** obok pozycji **Dozwolone aplikacje**.
 3. Zaznacz aplikacje, na które zezwalasz, i odznacz pozostałe. **Zezwól na wszystkie** i **Zablokuj wszystkie** działają szybciej. Aplikacja zostaje na swoim miejscu, dopóki lista nie otworzy się ponownie.
 
-!shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon i Misje odkrywcy. | Karta Aplikacje dziecka.
+!shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon, Tablica rodzinna i Misje odkrywcy. | Karta Aplikacje dziecka.
 
 Aplikacja zainstalowana później zostaje zablokowana, dopóki jej nie zaznaczysz, a instalacja aplikacji prosi o hasło rodzica. Pobrane programy (AppImage, pliki wykonywalne) i skrypty nie uruchamiają się na koncie dziecka.
 

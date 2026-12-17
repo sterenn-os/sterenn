@@ -15,7 +15,7 @@ Ouvrez le **Centre de contrôle**, puis **Mettre à jour**, ou l'application **M
 
 !shot update | Mettre à jour : une nouvelle version prête avec un bouton Redémarrer, la version utilisée maintenant avec Vérifier maintenant, puis Nouveautés, vos applications et les mises à jour des appareils. | Mettre à jour, dans le Centre de contrôle : une nouvelle version est prête.
 
-- **Nouveautés**, **Lire** : les derniers changements, en quelques lignes.
+- **Nouveautés**, **Lire** : les notes de version, en anglais, sur GitHub.
 - **Vérifier maintenant** cherche une nouvelle version tout de suite, sans la télécharger. S'il y en a une, la page indique **Une nouvelle version est disponible** : **Télécharger** la prépare pour le prochain redémarrage, sinon la mise à jour automatique s'en charge.
 
 Les mises à jour ne passent plus depuis plusieurs jours, ou les mises à jour automatiques ont été coupées ? La première ligne le dit, avec un signe d'avertissement, tout comme la ligne **Mettre à jour** de **L'essentiel**. **Les réactiver** demande le mot de passe d'un parent ou d'un administrateur.

@@ -75,6 +75,8 @@ Une application de FlatPark se comporte mal ? `ujust toggle-flatpark off` retire
 2. Appuyez sur [[Super]] + [[Q]] pour fermer sa fenêtre, puis rouvrez l'application.
 3. Rien ne se passe ? Cliquez sur le bouton d'alimentation, tout à droite du panneau, puis sur **Se déconnecter**, et reconnectez-vous. Vos autres applications se ferment aussi : enregistrez d'abord votre travail.
 
+> note: **Une application s'est fermée toute seule ?** Quand l'ordinateur manque de mémoire, il ferme une application et un avis dit laquelle. Fermez les applications dont vous n'avez pas besoin, puis rouvrez-la.
+
 ::: expert
 Fermer une application Flatpak qui ne répond plus :
 ```

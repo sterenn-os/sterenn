@@ -1,7 +1,8 @@
 #!/usr/bin/bash
 # Report a Sterenn OS bug: the system details (sterenn-system-info, no
 # personal data) go into the "System details" field of the bug report form
-# through its URL. Nothing is sent until the report is submitted on GitHub.
+# through its URL, so GitHub receives them when the form opens. Nothing is
+# published until the report is submitted.
 # Run by `ujust report-bug` and by "Report a problem" in Control Center.
 #
 #   sterenn-report-bug open    open the form in the browser
@@ -29,6 +30,10 @@ if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
     # not the "jo" of "jobs")
     export LC_ALL=C.UTF-8
     error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}"/'~'}"
+    # An address keeps only where it leads: a user in it, or what follows
+    # "?" or "#", can be a password or a token
+    error="$(sed -E -e 's|(://)[^/[:space:]@]*@|\1|g' \
+        -e 's|(://[^[:space:]?#]*)[?#][^[:space:]]*|\1|g' <<<"${error}")"
     declare -A hidden=()
     while IFS=: read -r name _ uid _ gecos _; do
         if ! [[ "${uid}" =~ ^[0-9]+$ ]] || (( uid < 1000 || uid >= 60000 )); then

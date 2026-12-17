@@ -93,6 +93,9 @@ msgstr "Mój album"
 msgid "Settings…"
 msgstr "Ustawienia…"
 
+msgid "Help on this app"
+msgstr "Pomoc do tej aplikacji"
+
 msgid "{date}. A picture of space each day you sign in."
 msgstr "{date}. Zdjęcie kosmosu każdego dnia, gdy się logujesz."
 

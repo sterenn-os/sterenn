@@ -15,7 +15,7 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 
 !shot update | Aktualisieren: eine neue Version bereit, mit einer Schaltfläche Neu starten, die jetzt laufende Version mit Jetzt prüfen, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, im Kontrollzentrum: Eine neue Version ist bereit.
 
-- **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
+- **Neuigkeiten**, **Lesen**: die Versionshinweise, auf Englisch, auf GitHub.
 - **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite **Eine neue Version ist verfügbar**: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
 
 Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso die Zeile **Aktualisieren** auf **Das Wichtigste**. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.

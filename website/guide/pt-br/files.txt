@@ -8,7 +8,7 @@ O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documento
 
 !shot files | Arquivos: lugares como Documentos, Downloads e a Lixeira à esquerda, e as pastas da sua pasta pessoal à direita. | O Arquivos, na pasta pessoal.
 
-- **Pendrives e celulares** aparecem na barra lateral do Arquivos quando você os conecta. Antes de desconectar um pendrive, clique em **Desmontar** ao lado do nome dele.
+- **Pendrives e celulares** aparecem na barra lateral do Arquivos quando você os conecta. Antes de desconectar um pendrive, clique em **Desmontar** ao lado do nome dele e espere o aviso de que você já pode desconectá-lo.
 - Para compartilhar arquivos com o resto da família, veja [A pasta Família](../family/#family-folder).
 
 ## Proteger seus arquivos {#backup | Proteger seus arquivos}

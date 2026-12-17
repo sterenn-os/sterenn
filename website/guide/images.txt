@@ -30,6 +30,9 @@ install-apps         tools-software             page
 games                tools-games                page
 store                store                      window
 web-apps             tools-web-apps-logos       page
+sky                  sky                        window
+capsule              capsule                    window
+downloads            downloads                  window
 
 # Family and parental controls
 parental-family      parental-family            page
@@ -51,6 +54,8 @@ parental-requests    parental-requests          window
 parental-time-over   parental-time-over         part
 parental-warning     parental-warning           part
 child-tour-rules     parental-tour-2            window
+family-board         family-board               window
+missions             missions                   window
 
 # Files, updates, devices
 files                files                      window

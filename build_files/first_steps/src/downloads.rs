@@ -48,6 +48,7 @@ pub const TEXTS: &[&str] = &[
     "Documents",
     "Other files",
     "Settings",
+    "Help on this app",
     "Search a file or a site",
     "Removed from the list.",
     "Undo",
@@ -142,6 +143,8 @@ pub enum Message {
     Watched(Watched),
     Search(String),
     FocusSearch,
+    /// The "?": this window's part of the guide
+    Help,
     Sort(usize),
     Row(u64, Act),
     /// A line's menu, open or closed
@@ -650,6 +653,7 @@ impl Application for App {
                 self.menu = None;
             }
             Message::FocusSearch => return widget::text_input::focus(search_id()),
+            Message::Help => sterenn_apps::open_guide("docs/apps/#downloads"),
             Message::Sort(n) => {
                 self.sort = [Sort::Newest, Sort::Largest, Sort::Name]
                     .get(n)

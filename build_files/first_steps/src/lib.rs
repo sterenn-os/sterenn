@@ -42,6 +42,13 @@ pub fn quit() -> ! {
     std::process::exit(0)
 }
 
+/// A page of the guide in the session language ("docs/apps/#capsule"), from
+/// a window's "?" (style::help_button)
+pub fn open_guide(page: &str) {
+    let address = format!("https://sterenn-os.org/{}{page}", i18n::site_folder());
+    process::spawn("xdg-open", &[&address]);
+}
+
 /// The closed window is the app's own: it ends there (on_close_requested)
 pub fn quit_if_main(core: &cosmic::app::Core, id: cosmic::iced::window::Id) {
     if core.main_window_id() == Some(id) {

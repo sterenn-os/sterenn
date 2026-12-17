@@ -28,6 +28,9 @@ tools-software           Install apps; Office; Web apps; Passwords
 tools-games              Games; Steam; Heroic; Lutris; GeForce NOW
 store                    Explore; Create; Work; Installed apps
 tools-web-apps-logos     Web apps; WhatsApp; Netflix; Gmail; Another site
+sky                      Notebook; To see tonight; Show
+capsule                  Capsule of the day; My album; Set as wallpaper
+downloads                All downloads; Big Buck Bunny; Moonlight Sonata; Other files
 
 # Family and parental controls
 login-family             -
@@ -51,6 +54,8 @@ parental-time-left       min left; Your session closes at; Ask for more time
 parental-time-over       Time over by; Your session stays open; Ask for more time
 parental-warning         5 min left; Save your work
 parental-tour-2          Your rules; The disc at the top of the screen; Need more time?; minute before the end
+family-board             Family board; look at the Moon tonight
+missions                 The Little Bear; 3 stars out of 7; Rename a file; Completed
 
 # Files
 files                    Documents; Downloads; Trash; Pictures

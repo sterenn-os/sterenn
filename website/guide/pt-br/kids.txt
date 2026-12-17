@@ -9,6 +9,16 @@ Esta conta é sua: seus arquivos, seu papel de parede e sua foto. As outras cria
 
 A pasta **Família**, no Arquivos, é a exceção: toda a família pode abrir o que está nela.
 
+## Feito para você {#for-you | Feito para você}
+Nem tudo são regras: estes aplicativos são feitos para você. Você os encontra na biblioteca de aplicativos.
+
+- **Missões do explorador**: missões curtas para aprender a usar o computador, como trocar o seu papel de parede ou resgatar um arquivo da lixeira. Cada uma acende uma estrela de uma constelação.
+- **O céu desta noite**: o que você pode ver no céu esta noite, a Lua, os planetas e as constelações. De volta lá de fora, **Eu vi** guarda isso no seu caderno.
+- **A cápsula do dia**: uma imagem do espaço a cada dia em que você entra, com duas frases sobre ela. Todas ficam em **Meu álbum**.
+- **Mural da família**: algumas palavras para alguém da família, ou para todos. Um recado deixado para você aparece quando você entra.
+
+!shot missions | Missões do explorador: a Ursa Menor com 3 das suas 7 estrelas acesas, e as suas sete missões, as três primeiras concluídas. | Três missões concluídas, três estrelas acesas.
+
 ## Seu tempo de tela {#time | Tempo de tela}
 - **O disco** no alto da tela vai se esvaziando conforme seu tempo passa. Clique nele para ver o tempo que resta e quando sua sessão fecha.
 - **Uma mensagem** avisa você 10, 5 e 1 minuto antes do fim: salve o que estiver fazendo.
@@ -24,7 +34,7 @@ Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tem
 2. Seu pai ou sua mãe vem, escolhe quanto tempo dar e digita a senha ou o código dos responsáveis no seu computador.
 
 ## Um site não abre {#websites | Sites}
-Alguns sites são bloqueados na sua conta, como os feitos para adultos. Quando seu pai ou sua mãe bloqueou um site, uma mensagem avisa você. Um site de que você precisa, para a escola por exemplo, não abre? Peça ao seu pai ou à sua mãe: eles podem liberá-lo.
+Alguns sites são bloqueados na sua conta, como os feitos para adultos. Quando seu pai ou sua mãe bloqueou um site, uma mensagem avisa você. Um site de que você precisa, para a escola por exemplo, não abre? Clique em **Pedir a um responsável** na mensagem ou peça ao seu pai ou à sua mãe: eles podem liberá-lo.
 
 ## Instalar um aplicativo {#apps | Aplicativos}
 Você pode usar os aplicativos que seus pais marcaram. Para ter um novo, peça ao seu pai ou à sua mãe: instalar precisa da senha deles, e depois eles o liberam. Programas baixados de sites não abrem na sua conta.

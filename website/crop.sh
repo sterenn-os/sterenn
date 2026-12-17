@@ -136,29 +136,40 @@ cut_page() {
   [[ "${text}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
   tw="${BASH_REMATCH[1]}" th="${BASH_REMATCH[2]}" tx="${BASH_REMATCH[3]}" ty="${BASH_REMATCH[4]}"
   (( tw >= 200 && th >= 60 )) || return 1
+  # Text against the left side: the menu was not found where it ends
+  if (( tx < m )); then
+    echo "::error file=website/crop.sh::${1##*/}: the page's text starts at its left side (${tx} px)" >&2
+    return 1
+  fi
   local x0=$(( tx - m )) y0=$(( ty - m )) x1=$(( tx + tw + m )) y1=$(( ty + th + m ))
   (( x0 < 0 )) && x0=0
   (( y0 < 0 )) && y0=0
   (( x1 > w )) && x1="${w}"
   (( y1 > h )) && y1="${h}"
+  # A page is about 700 px wide: less is a cut inside it
+  if (( x1 - x0 < 600 )); then
+    echo "::error file=website/crop.sh::${1##*/}: the page comes out $(( x1 - x0 )) px wide" >&2
+    return 1
+  fi
   webp "$1" -crop "$(( x1 - x0 ))x$(( y1 - y0 ))+$(( x + x0 ))+$(( y + y0 ))" +repage "$2"
 }
 
 # Usage: menu_width <screenshot> <WxH+X+Y>
 #   How wide the menu at the left of a page is (Control Center), 0
-#   without one: its panel, lighter than the window, runs down the whole
-#   side (its middle half is read), at least 150 px wide and less than half
-#   the page. A page's lists and text never fill a column from top to
-#   bottom.
+#   without one: where its edge is, a column at least 150 px from the left
+#   and before the middle of the page where the brightness steps on most of
+#   the rows read (the middle half). The menu and the page differ by only a
+#   few levels of gray, but the step is at the same place on every row; the
+#   edges of text and icons never line up from top to bottom.
 menu_width() {
   [[ "$2" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || { echo 0; return; }
   local w="${BASH_REMATCH[1]}" h="${BASH_REMATCH[2]}" x="${BASH_REMATCH[3]}" y="${BASH_REMATCH[4]}"
   convert "$1" -crop "${w}x$(( h / 2 ))+${x}+$(( y + h / 4 ))" +repage -colorspace Gray \
-    -threshold 13% -scale "${w}x1!" -depth 16 txt:- \
+    \( +clone -roll +1+0 \) -compose Difference -composite -threshold 1% \
+    -scale "${w}x1!" -depth 16 txt:- \
     | awk -F'[,:() ]+' -v half=$(( w / 2 )) '
-        NR > 1 && $3 + 0 >= 65000 { if (start == "") start = $1; if (!done) end = $1; next }
-        NR > 1 && start != "" { done = 1 }
-        END { print (start != "" && start <= 40 && end - start >= 150 && end < half) ? end + 1 : 0 }'
+        NR > 1 && $1 >= 150 && $1 < half && $3 + 0 > best { best = $3 + 0; at = $1 }
+        END { print (best >= 0.6 * 65535) ? at : 0 }'
 }
 # Usage: cut_part <screenshot> <desktop screenshot> <out.webp>
 #   What the screenshot adds to the desktop, with a margin of wallpaper. A

@@ -29,8 +29,11 @@ CI, and the advisory is published once installed systems can update.
 ## Scope
 
 In scope: what this repository adds to the image (the Containerfile, build
-scripts, services and configuration under `system_files/`), the CI that
-builds, signs and publishes the images and live ISOs, and the website.
+scripts, services and configuration under `system_files/`), its apps and
+their services (`build_files/first_steps`: Control Center, Parental controls
+and its login module, Downloads, the family backup…), the Sterenn Download
+Manager browser extension, the CI that builds, signs and publishes the
+images and live ISOs, and the website.
 
 Problems in the software Sterenn OS ships unchanged (Fedora packages, COSMIC,
 the Universal Blue base, Flatpak apps) belong to those projects: please report

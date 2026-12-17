@@ -9,6 +9,16 @@ Esta cuenta es tuya: tus archivos, tu fondo de pantalla y tu foto. Los otros ni�
 
 La carpeta **Familia**, en Archivos, es la excepción: toda la familia puede abrir lo que hay dentro.
 
+## Hecho para ti {#for-you | Hecho para ti}
+No todo son reglas: estas aplicaciones están hechas para ti. Las encuentras en la biblioteca de aplicaciones.
+
+- **Misiones del explorador**: misiones cortas para aprender a usar el ordenador, como cambiar tu fondo de pantalla o rescatar un archivo de la papelera. Cada una enciende una estrella de una constelación.
+- **El cielo de esta noche**: lo que puedes ver en el cielo esta noche, la Luna, los planetas y las constelaciones. De vuelta de fuera, **Lo he visto** lo guarda en tu cuaderno.
+- **La cápsula del día**: una imagen del espacio por cada día que inicias sesión, con dos frases sobre ella. Todas se quedan en **Mi álbum**.
+- **Tablón de la familia**: unas palabras para alguien de la familia, o para todos. Una nota que te dejan aparece cuando inicias sesión.
+
+!shot missions | Misiones del explorador: la Osa Menor con 3 de sus 7 estrellas encendidas, y sus siete misiones, las tres primeras completadas. | Tres misiones completadas, tres estrellas encendidas.
+
 ## Tu tiempo de pantalla {#time | Tiempo de pantalla}
 - **El disco** de arriba de la pantalla se vacía a medida que pasa tu tiempo. Haz clic en él para ver el tiempo que te queda y cuándo se cierra tu sesión.
 - **Un mensaje** te avisa 10, 5 y 1 minuto antes del final: guarda lo que estás haciendo.
@@ -24,7 +34,7 @@ Si tus padres lo permitieron, las aplicaciones para la escuela siguen abiertas c
 2. Tu padre o tu madre viene, elige cuánto tiempo darte y escribe su contraseña o el código parental en tu ordenador.
 
 ## Un sitio web no se abre {#websites | Sitios web}
-Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. Cuando tu padre o tu madre ha bloqueado un sitio, un mensaje te lo dice. ¿Un sitio que necesitas, para la escuela por ejemplo, no se abre? Pídeselo a tu padre o a tu madre: pueden permitirlo.
+Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. Cuando tu padre o tu madre ha bloqueado un sitio, un mensaje te lo dice. ¿Un sitio que necesitas, para la escuela por ejemplo, no se abre? Haz clic en **Pedir permiso** en su mensaje o pídeselo a tu padre o a tu madre: pueden permitirlo.
 
 ## Instalar una aplicación {#apps | Aplicaciones}
 Puedes usar las aplicaciones que tus padres marcaron. Para tener una nueva, pídesela a tu padre o a tu madre: instalarla necesita su contraseña, y luego la permiten. Los programas descargados de sitios web no se abren en tu cuenta.

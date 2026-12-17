@@ -38,6 +38,7 @@ const EVERY: Duration = Duration::from_secs(3);
 pub const TEXTS: &[&str] = &[
     "Family board",
     "Notes left between the accounts of this computer.",
+    "Help on this app",
     "Notes received",
     "Notes sent",
     "No notes for now.",
@@ -330,6 +331,8 @@ pub enum Message {
     Remove(usize),
     Quiet(bool),
     Page(PageKey),
+    /// The "?": this window's part of the guide
+    Help,
 }
 
 pub struct Board {
@@ -649,6 +652,7 @@ impl Application for Board {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Refresh => self.refresh(),
+            Message::Help => sterenn_apps::open_guide("docs/family/#family-board"),
             Message::Write(to) => {
                 self.page = Page::Write;
                 self.to = to.map(To::One);

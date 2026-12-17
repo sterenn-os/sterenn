@@ -1025,6 +1025,10 @@ msgstr ""
 msgid "Help on this tool"
 msgstr ""
 
+# The "?" at the top of the window: its part of the guide
+msgid "Help on this app"
+msgstr ""
+
 msgid "In a terminal:"
 msgstr ""
 
@@ -1908,7 +1912,7 @@ msgstr ""
 msgid "Last checked on {}."
 msgstr ""
 
-msgid "The latest changes, in a few lines."
+msgid "The release notes, in English, on GitHub."
 msgstr ""
 
 msgid "Read"

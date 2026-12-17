@@ -55,7 +55,7 @@ Windows (.exe) and Mac programs do not install here. Almost every one has a free
 | Music, videos | Spotify, VLC | **Spotify, VLC, Media Player** | COSMIC Store · Media Player: {{already installed}} |
 | Calls, chat | Teams, Zoom, Discord | **The same apps** | Install apps, *Email, chat and video calls*, and *Games* for Discord · Teams: COSMIC Store |
 | Games | Steam, Epic, GOG | **Steam, Heroic** | Install apps, *Games* |
-| Files, .zip archives | Explorer, Finder, 7-Zip | **Files** | {{Already installed}} |
+| Files, archives (.zip, .7z, .rar) | Explorer, Finder, 7-Zip | **Files** | {{Already installed}} |
 | Settings | Control Panel | **Settings** | {{Already installed}} |
 | Task manager | Task Manager | **COSMIC Monitor** | {{Already installed}} |
 | Updates | Windows Update | **Updates** | {{Already installed}} |
@@ -87,12 +87,16 @@ Command line tools install with Homebrew, and packages made for another Linux di
 ## Tonight's sky {#tonights-sky | Tonight's sky}
 **Tonight's sky**, in the App Library, shows what can be seen this evening from your town: the Moon, the planets, the bright stars and the constellations, toward each point of the compass, hour by hour. Under the chart, three sights to look for tonight: **Show** turns the chart toward one.
 
-- Back from outside, **I saw it** puts the sight in your notebook: **Notebook** shows what you have seen, for each person of the family.
+!shot sky | Tonight's sky: the chart of the sky toward one point of the compass, then three sights to see tonight, each with Show. | Three sights to see tonight.
+
+- Back from outside, **I saw it** puts the sight in your notebook: **Notebook** shows what you have seen. Each person of the family has their own notebook.
 - The town comes from the computer's time zone: change it in **Settings…**. The sky is computed on the computer, and nothing is sent.
 - On a special evening, with shooting stars or the Moon next to a planet, a notification tells you. Turn off **Tell me on special evenings** in **Settings…** to stop it.
 
 ## Capsule of the day {#capsule | Capsule of the day}
 **Capsule of the day**, in the App Library, gives a picture of space for each day you sign in, with two sentences a child can read: the Earth seen from above, the planets, nebulae and galaxies, the rockets and the people who fly them. Each one stays in **My album**, sixty in all.
+
+!shot capsule | Capsule of the day: a picture of space, its title and two sentences about it, with Set as wallpaper and My album. | The capsule of the day.
 
 - **Set as wallpaper** puts the picture on your desktop.
 - On a child's account, a notification says when a new capsule is there. Turn **Tell me when a new capsule is there** on or off in **Settings…**.
@@ -104,6 +108,8 @@ Command line tools install with Homebrew, and packages made for another Linux di
 
 1. Copy the link of the file on its site.
 2. Open **Downloads**, click **Add links…**, paste the link, then click **Download**. You can paste several links, one per line.
+
+!shot downloads | Downloads: five files that arrived today, yesterday and this week, each with Open, and the kinds of files in the side menu. | The files of the last days.
 
 - A large file comes in several parts at once, as many as its site allows: often faster. Two large files come at a time, the others wait their turn.
 - **Download first**, in the menu of a line, puts it before the others.

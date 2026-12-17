@@ -102,6 +102,9 @@ msgstr "Heft"
 msgid "Settings…"
 msgstr "Einstellungen…"
 
+msgid "Help on this app"
+msgstr "Hilfe zu dieser App"
+
 msgid "Earlier"
 msgstr "Früher"
 

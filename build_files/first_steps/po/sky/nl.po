@@ -102,6 +102,9 @@ msgstr "Notitieboek"
 msgid "Settings…"
 msgstr "Instellingen…"
 
+msgid "Help on this app"
+msgstr "Hulp bij deze app"
+
 msgid "Earlier"
 msgstr "Eerder"
 

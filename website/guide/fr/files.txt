@@ -8,7 +8,7 @@ lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n
 
 !shot files | Fichiers : des emplacements comme Documents, Téléchargements et la corbeille à gauche, et les dossiers de votre dossier personnel à droite. | Fichiers, sur le dossier personnel.
 
-- **Les clés USB et les téléphones** apparaissent dans la barre latérale de Fichiers quand vous les branchez. Avant de débrancher une clé, cliquez sur **Éjecter** à côté de son nom.
+- **Les clés USB et les téléphones** apparaissent dans la barre latérale de Fichiers quand vous les branchez. Avant de débrancher une clé, cliquez sur **Éjecter** à côté de son nom, puis attendez l'avis qui dit que vous pouvez la débrancher.
 - Pour partager des fichiers avec le reste de la famille, voir [Le dossier Famille](../family/#family-folder).
 
 ## Protéger vos fichiers {#backup | Protéger vos fichiers}

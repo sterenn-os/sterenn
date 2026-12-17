@@ -1017,6 +1017,9 @@ msgstr "De handleiding, een vraag stellen, een probleem melden"
 msgid "Help on this tool"
 msgstr "Hulp bij dit hulpmiddel"
 
+msgid "Help on this app"
+msgstr "Hulp bij deze app"
+
 msgid "In a terminal:"
 msgstr "In een terminal:"
 
@@ -1888,8 +1891,8 @@ msgstr "Gisteren gecontroleerd om {}."
 msgid "Last checked on {}."
 msgstr "Laatst gecontroleerd op {}."
 
-msgid "The latest changes, in a few lines."
-msgstr "De laatste wijzigingen, in een paar regels."
+msgid "The release notes, in English, on GitHub."
+msgstr "De release-opmerkingen, in het Engels, op GitHub."
 
 msgid "Read"
 msgstr "Lezen"

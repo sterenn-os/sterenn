@@ -33,8 +33,17 @@ SITE_URL = "https://sterenn-os.org/"
 REPORT_URL = "https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&page="
 PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
          "devices", "look", "accessibility", "privacy", "advanced", "troubleshooting"]
-# French, Italian and Dutch get typographic apostrophes
-TYPOGRAPHIC = {"fr", "it", "nl"}
+# The pictures with smaller copies (images.txt: name-W ... @W), by width,
+# and the width of the picture itself
+SMALLER = {}
+for row in (HERE / "images.txt").read_text().splitlines():
+    found = re.match(r"([a-z0-9-]+)-(\d+)\s+\S+\s+(\d+)x\d+\S*@(\d+)$", row)
+    if found and found[2] == found[4]:
+        SMALLER.setdefault(found[1], [int(found[3])]).insert(0, int(found[2]))
+# The width a picture of the guide takes on the page (style.css)
+SHOT_SIZES = "(max-width: 560px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), (max-width: 960px) 760px, 620px"
+# English, French, Italian and Dutch get typographic apostrophes
+TYPOGRAPHIC = {"en", "fr", "it", "nl"}
 # The words of the page frame, in English (website/i18n/ translates them)
 TEXTS = dict(
     guide="Guide", home="Guide home", search="Search", crumbs="Breadcrumb",
@@ -65,7 +74,8 @@ def typographic(text, lang):
     """The typographic apostrophe between letters, and in French the spaces
     that keep : ; ! ? % » on the line of the word before (and « on the next)"""
     if lang in TYPOGRAPHIC:
-        text = re.sub(r"(?<=\w)'(?=\w)", "’", text)
+        # Also before markup: l'**ID**
+        text = re.sub(r"(?<=\w)'(?=[*\[{]*\w)", "’", text)
     if lang == "fr":
         # A plain no-break space: the site's font has no narrow one
         text = re.sub(r" ([:;!?%»])", "\u00a0\\1", text).replace("« ", "«\u00a0")
@@ -148,6 +158,8 @@ class Page:
         """The page's sections, as HTML; `depth` folders below the site root"""
         lang, w = self.lang, WORDS[self.lang]
         self.img = "../" * depth + "img/guide/"
+        # The first picture may be on the first screen: not lazy
+        self.first_shot = True
         out = ['    <section class="block">']
         if self.name != "index":
             out += [f'{IND}<ol class="crumbs" aria-label="{w["crumbs"]}">',
@@ -242,9 +254,15 @@ class Page:
             # by the whole description. build.sh drops the figure while the
             # image does not exist.
             enlarge = f'<a class="enlarge" href="{src}">{WORDS[lang]["enlarge"]}</a>'
+            load = ' fetchpriority="high"' if self.first_shot else ' loading="lazy"'
+            self.first_shot = False
+            if name in SMALLER:
+                *small, full = SMALLER[name]
+                files = ", ".join(f"{self.img}{name}-{w}.webp {w}w" for w in sorted(small))
+                load += f' srcset="{files}, {src} {full}w" sizes="{SHOT_SIZES}"'
             out += [f"{IND}<!-- shot:{name} -->",
                     f'{IND}<figure class="shot">',
-                    f'{IND}  <img src="{src}" loading="lazy" alt="{attr(alt, lang)}">',
+                    f'{IND}  <img src="{src}"{load} alt="{attr(alt, lang)}">',
                     f"{IND}  <figcaption>{inline(caption, lang)} {enlarge}</figcaption>",
                     f"{IND}</figure>",
                     f"{IND}<!-- /shot -->"]
@@ -397,7 +415,7 @@ def build(lang):
         main = ['<main id="main" class="docs doc-layout">',
                 '    <aside class="doc-side">',
                 '      <button type="button" class="search-open" data-search hidden>',
-                f'        {SEARCH_ICON}{w["search"]}<kbd>/</kbd>',
+                f'        {SEARCH_ICON}<span>{w["search"]}</span><kbd>/</kbd>',
                 "      </button>",
                 '      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav">'
                 f'<small>{w["guide"]}</small><span>{label}</span></button>',

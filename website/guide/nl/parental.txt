@@ -73,7 +73,7 @@ Met **Toepassingen goedgekeurd door een ouder** gebruikt het kind alleen de apps
 2. Klik op **Kiezen…** naast **Toegestane toepassingen**.
 3. Vink de apps aan die mogen en vink de andere uit. **Alles toestaan** en **Alles blokkeren** gaan sneller. Een app blijft op zijn plaats tot de lijst opnieuw opent.
 
-!shot parental-apps | Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen en Ontdekkersmissies. | Het tabblad Toepassingen van een kind.
+!shot parental-apps | Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen, Gezinsprikbord en Ontdekkersmissies. | Het tabblad Toepassingen van een kind.
 
 Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind.
 

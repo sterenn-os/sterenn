@@ -1425,6 +1425,9 @@ msgstr "Zacznij"
 msgid "Explorer’s missions"
 msgstr "Misje odkrywcy"
 
+msgid "Help on this app"
+msgstr "Pomoc do tej aplikacji"
+
 msgid "Continue"
 msgstr "Dalej"
 

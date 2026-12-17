@@ -9,6 +9,16 @@ Dit account is van jou: je bestanden, je achtergrond en je afbeelding. De andere
 
 De map **Familie**, in Bestanden, is de uitzondering: iedereen in het gezin kan openen wat erin staat.
 
+## Voor jou gemaakt {#for-you | Voor jou gemaakt}
+Er zijn niet alleen regels: deze apps zijn voor jou gemaakt. Je vindt ze in de appbibliotheek.
+
+- **Ontdekkersmissies**: korte missies om de computer te leren kennen, zoals je achtergrond wijzigen of een bestand uit de prullenbak redden. Elke missie laat een ster van een sterrenbeeld oplichten.
+- **De hemel vanavond**: wat je vanavond aan de hemel kunt zien, de maan, de planeten en de sterrenbeelden. Terug van buiten zet **Ik heb het gezien** het in je notitieboek.
+- **Capsule van de dag**: een ruimtefoto voor elke dag dat je je aanmeldt, met twee zinnen erover. Ze blijven allemaal in **Mijn album**.
+- **Gezinsprikbord**: een paar woorden voor iemand uit het gezin, of voor iedereen. Een briefje voor jou verschijnt als je je aanmeldt.
+
+!shot missions | Ontdekkersmissies: de Kleine Beer met 3 van zijn 7 sterren aan, en zijn zeven missies, de eerste drie voltooid. | Drie missies voltooid, drie sterren aan.
+
 ## Je schermtijd {#time | Schermtijd}
 - **Het rondje** bovenaan het scherm loopt leeg terwijl je tijd verstrijkt. Klik erop om te zien hoeveel tijd je nog hebt en wanneer je sessie sluit.
 - **Een bericht** waarschuwt je 10, 5 en 1 minuut voor het einde: bewaar waar je mee bezig bent.
@@ -24,7 +34,7 @@ Als je ouders het hebben toegestaan, blijven de apps voor school open als de tij
 2. Een ouder komt erbij, kiest hoeveel tijd je krijgt en typt het eigen wachtwoord of de oudercode op jouw computer.
 
 ## Een website gaat niet open {#websites | Websites}
-Sommige websites zijn geblokkeerd op je account, zoals die voor volwassenen. Heeft een ouder een site geblokkeerd, dan zegt een bericht dat. Gaat een site die je nodig hebt niet open, voor school bijvoorbeeld? Vraag het een ouder: die kan hem toestaan.
+Sommige websites zijn geblokkeerd op je account, zoals die voor volwassenen. Heeft een ouder een site geblokkeerd, dan zegt een bericht dat. Gaat een site die je nodig hebt niet open, voor school bijvoorbeeld? Klik in het bericht op **Vraag het een ouder**, of vraag het een ouder: die kan hem toestaan.
 
 ## Een app installeren {#apps | Apps}
 Je kunt de apps gebruiken die je ouders hebben aangevinkt. Wil je een nieuwe, vraag het dan een ouder: om hem te installeren is het wachtwoord van een ouder nodig, en daarna staat die hem toe. Programma’s die van websites zijn gedownload, werken niet op je account.

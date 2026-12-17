@@ -164,10 +164,15 @@ fn home(board: &Board) -> Element<'_, Message> {
         space_m,
         ..
     } = theme::spacing();
-    let header = style::page_header(
+    let header = style::page_header_with(
         style::icon_disc("chat-symbolic", 44),
         tr("Family board"),
-        Some(tr("Notes left between the accounts of this computer.").to_owned()),
+        vec![
+            style::dim_caption(tr("Notes left between the accounts of this computer."))
+                .wrapping(Wrapping::Word)
+                .into(),
+        ],
+        Some(style::help_button(tr("Help on this app"), Message::Help)),
     );
     let plain = |words: &'static str| {
         settings::section().add(text::body(tr(words)).wrapping(Wrapping::Word))

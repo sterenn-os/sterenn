@@ -1026,6 +1026,9 @@ msgstr "O guia, uma pergunta a fazer, um problema a relatar"
 msgid "Help on this tool"
 msgstr "Ajuda sobre esta ferramenta"
 
+msgid "Help on this app"
+msgstr "Ajuda sobre este aplicativo"
+
 msgid "In a terminal:"
 msgstr "Num terminal:"
 
@@ -1909,8 +1912,8 @@ msgstr "Verificado ontem às {}."
 msgid "Last checked on {}."
 msgstr "Última verificação em {}."
 
-msgid "The latest changes, in a few lines."
-msgstr "As últimas mudanças, em poucas linhas."
+msgid "The release notes, in English, on GitHub."
+msgstr "As notas da versão, em inglês, no GitHub."
 
 msgid "Read"
 msgstr "Ler"

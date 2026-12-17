@@ -1,7 +1,7 @@
 // Keeps the guide readable without the internet. Its pages, pictures and
 // the style they need are fetched from the network as usual, and a copy is
 // kept; offline, the copy answers. A guide page sends the list of its
-// language's pages (site.js), kept in the background. Nothing else of the
+// language's pages (site.js), kept in the background with their pictures. Nothing else of the
 // site goes through here.
 
 const CACHE = "guide";
@@ -31,11 +31,14 @@ self.addEventListener("fetch", (event) => {
       if (response.ok) event.waitUntil(keep(cache, event.request, response.clone()));
       return response;
     } catch {
-      // A picture the browser wants in AVIF, kept only in WebP (keepGuide
-      // keeps the img's): the WebP, which it reads as well
-      return (await cache.match(event.request, { ignoreSearch: true }))
-        || (await cache.match(url.href.replace(/\.avif(?=\?|$)/, ".webp"), { ignoreSearch: true }))
-        || Response.error();
+      // Else the same picture kept in WebP (the browser reads it as well),
+      // or in full size instead of a smaller copy (desktop-960)
+      for (const other of [url.href, url.href.replace(/\.avif(?=\?|$)/, ".webp")]) {
+        const found = (await cache.match(other, { ignoreSearch: true }))
+          || (await cache.match(other.replace(/-\d+(\.(?:avif|webp))(?=\?|$)/, "$1"), { ignoreSearch: true }));
+        if (found) return found;
+      }
+      return Response.error();
     }
   })());
 });
@@ -54,7 +57,7 @@ async function forgetGone(cache, urls) {
   }
 }
 
-async function keepGuide(urls) {
+async function keepGuide(urls, avif) {
   const cache = await caches.open(CACHE);
   await forgetGone(cache, urls);
   for (const url of urls) {
@@ -66,13 +69,18 @@ async function keepGuide(urls) {
       if (!response.ok) continue;
       await keep(cache, url, response.clone());
       if (!response.headers.get("content-type")?.startsWith("text/html")) continue;
-      // The page's pictures
+      // The page's pictures, in the format the browser takes (AVIF offered
+      // first, else the img's WebP), unless kept at that version (?v=)
       const page = await response.text();
-      for (const [, src] of page.matchAll(/<img src="([^"]+)"/g)) {
-        const picture = new URL(src, url).href;
-        if (!kept(new URL(picture)) || (await cache.match(picture, { ignoreSearch: true }))) continue;
+      for (const [, offered, src] of page.matchAll(/(<source type="image\/avif"[^>]*>)?<img src="([^"]+)"/g)) {
+        const picture = new URL(avif && offered ? src.replace(/\.webp(?=\?|$)/, ".avif") : src, url).href;
+        if (!kept(new URL(picture)) || (await cache.match(picture))) continue;
         const image = await fetch(picture);
-        if (image.ok) await keep(cache, picture, image);
+        if (!image.ok) continue;
+        await keep(cache, picture, image);
+        // A WebP copy kept before is no longer needed
+        const webp = picture.replace(/\.avif(?=\?|$)/, ".webp");
+        if (webp !== picture) await cache.delete(webp, { ignoreSearch: true });
       }
     } catch {
       return; // offline again: the rest waits for the next visit
@@ -81,5 +89,5 @@ async function keepGuide(urls) {
 }
 
 self.addEventListener("message", (event) => {
-  if (Array.isArray(event.data?.guide)) event.waitUntil(keepGuide(event.data.guide));
+  if (Array.isArray(event.data?.guide)) event.waitUntil(keepGuide(event.data.guide, event.data.avif === true));
 });

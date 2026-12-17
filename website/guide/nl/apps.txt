@@ -55,7 +55,7 @@ Programma’s voor Windows (.exe) en Mac installeren hier niet. Bijna elk progra
 | Muziek, video’s | Spotify, VLC | **Spotify, VLC**, een mediaspeler | COSMIC Store · mediaspeler: {{al geïnstalleerd}} |
 | Bellen, chatten | Teams, Zoom, Discord | **Dezelfde apps** | Apps installeren, *E-mail, chat en videobellen*, en *Games* voor Discord · Teams: COSMIC Store |
 | Games | Steam, Epic, GOG | **Steam, Heroic** | Apps installeren, *Games* |
-| Bestanden, .zip-archieven | Verkenner, Finder, 7-Zip | **Bestanden** | {{Al geïnstalleerd}} |
+| Bestanden, archieven (.zip, .7z, .rar) | Verkenner, Finder, 7-Zip | **Bestanden** | {{Al geïnstalleerd}} |
 | Instellingen | Configuratiescherm | **Instellingen** | {{Al geïnstalleerd}} |
 | Taakbeheer | Taakbeheer | **COSMIC Monitor** | {{Al geïnstalleerd}} |
 | Updates | Windows Update | **Updates** | {{Al geïnstalleerd}} |
@@ -87,12 +87,16 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 ## De hemel vanavond {#tonights-sky | De hemel vanavond}
 **De hemel vanavond**, in de appbibliotheek, toont wat er vanavond vanuit je woonplaats te zien is: de maan, de planeten, de heldere sterren en de sterrenbeelden, in elke windrichting, uur na uur. Onder de kaart staan drie dingen om vanavond te zoeken: **Tonen** draait de kaart ernaartoe.
 
-- Terug van buiten zet **Ik heb het gezien** het in je notitieboek: **Notitieboek** toont wat je hebt gezien, voor elke persoon in het gezin.
+!shot sky | De hemel vanavond: de hemelkaart in één windrichting, dan drie dingen om vanavond te zien, elk met Tonen. | Drie dingen om vanavond te zien.
+
+- Terug van buiten zet **Ik heb het gezien** het in je notitieboek: **Notitieboek** toont wat je hebt gezien. Iedereen in het gezin heeft een eigen notitieboek.
 - De woonplaats komt uit de tijdzone van de computer: wijzig hem in **Instellingen…**. De hemel wordt op de computer berekend, en er wordt niets verstuurd.
 - Op een bijzondere avond, met vallende sterren of de maan vlak bij een planeet, krijg je een melding. Zet **Waarschuw me op bijzondere avonden** in **Instellingen…** uit om dat te stoppen.
 
 ## Capsule van de dag {#capsule | Capsule van de dag}
 **Capsule van de dag**, in de appbibliotheek, geeft een ruimtefoto voor elke dag dat je je aanmeldt, met twee zinnen die een kind kan lezen: de aarde van bovenaf gezien, de planeten, nevels en sterrenstelsels, de raketten en de mensen die ermee vliegen. Elke foto blijft in **Mijn album**, zestig in totaal.
+
+!shot capsule | Capsule van de dag: een ruimtefoto, de titel en twee zinnen erover, met Als schermachtergrond instellen en Mijn album. | De capsule van de dag.
 
 - **Als schermachtergrond instellen** zet de foto op je bureaublad.
 - Op het account van een kind krijgt het kind een melding als er een nieuwe capsule is. Zet **Waarschuw me als er een nieuwe capsule is** aan of uit in **Instellingen…**.
@@ -104,6 +108,8 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 
 1. Kopieer de link van het bestand op de site.
 2. Open **Downloads**, klik op **Links toevoegen…**, plak de link en klik dan op **Downloaden**. Je kunt meerdere links plakken, één per regel.
+
+!shot downloads | Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met Openen, en de soorten bestanden in het zijmenu. | De bestanden van de laatste dagen.
 
 - Een groot bestand komt in meerdere delen tegelijk binnen, zoveel als de site toestaat: vaak sneller. Er komen twee grote bestanden tegelijk binnen, de andere wachten op hun beurt.
 - **Eerst downloaden**, in het menu van een regel, zet hem vóór de andere.

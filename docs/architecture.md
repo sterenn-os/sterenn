@@ -117,8 +117,8 @@ show parts of several.
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
 | | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
-| | Spare the battery, NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
-| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
+| | Other disks (only with another disk) | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
@@ -549,7 +549,7 @@ stays under Apache-2.0.
 
 Texts are written in English in the code, through `tr("…")`, and
 translated from the PO files of `po/` (the tours), `po/tools/`,
-`po/parental/` and `po/sky/`. Each module lists its texts in a `TEXTS` constant; every
+`po/parental/`, `po/sky/`, `po/capsule/` and `po/downloads/`. Each module lists its texts in a `TEXTS` constant; every
 app run with `--check` (in the image build) fails when one has no
 translation, and `tests/check-translations.py` (in the lint) when one is
 missing from a template.
@@ -635,13 +635,14 @@ Variables the programs read, for the tests and the screenshots:
 
 | Variable | Read by | What |
 | --- | --- | --- |
-| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games` or `offline` |
+| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games`, `offline`, `backup`, `phone` or `rename` |
 | `STERENN_PARENTAL_PREVIEW` | Parental controls, `--more-time` | The code (`code`) or the password (`password`) step at once |
 | `STERENN_UPDATES_STATUS_JSON`, `STERENN_UPDATES_FOUND_JSON` | Tools (`updates_status.rs`) | Files read in place of `bootc status --json` and of the version the last check found |
 | `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant` | Homebrew's folder, for its test (`tests/check-scripts.sh`) |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

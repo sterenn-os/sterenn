@@ -75,6 +75,8 @@ Aplikacja z FlatPark działa dziwnie? `ujust toggle-flatpark off` usuwa jego apl
 2. Naciśnij [[Super]] + [[Q]], aby zamknąć jej okno, potem otwórz aplikację ponownie.
 3. Nic się nie dzieje? Kliknij przycisk zasilania, na samym prawym końcu panelu, potem **Wyloguj się**, i zaloguj się ponownie. Inne aplikacje też się zamkną: najpierw zapisz w nich swoją pracę.
 
+> note: **Aplikacja zamknęła się sama?** Gdy komputerowi brakuje pamięci, zamyka jedną aplikację, a powiadomienie mówi którą. Zamknij niepotrzebne aplikacje, a potem otwórz ją ponownie.
+
 ::: expert
 Zamknij aplikację Flatpak, która już nie odpowiada:
 ```

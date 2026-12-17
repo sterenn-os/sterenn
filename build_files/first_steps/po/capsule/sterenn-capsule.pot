@@ -93,6 +93,10 @@ msgstr ""
 msgid "Settings…"
 msgstr ""
 
+# The "?" at the top of the window: its part of the guide
+msgid "Help on this app"
+msgstr ""
+
 msgid "{date}. A picture of space each day you sign in."
 msgstr ""
 

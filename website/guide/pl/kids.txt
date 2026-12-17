@@ -9,6 +9,16 @@ To konto jest twoje: twoje pliki, twoja tapeta i twój obrazek. Inne dzieci w do
 
 Wyjątkiem jest folder **Rodzina** w aplikacji Pliki: każdy w rodzinie może otworzyć to, co w nim jest.
 
+## Dla ciebie {#for-you | Dla ciebie}
+Nie wszystko to zasady: te aplikacje są zrobione dla ciebie. Znajdziesz je w bibliotece aplikacji.
+
+- **Misje odkrywcy**: krótkie misje, dzięki którym poznasz komputer, na przykład zmiana tapety albo ratowanie pliku z kosza. Każda zapala gwiazdę gwiazdozbioru.
+- **Niebo dziś wieczorem**: co możesz dziś wieczorem zobaczyć na niebie, Księżyc, planety i gwiazdozbiory. Po powrocie z zewnątrz **Zobaczone** wpisuje to do twojego notatnika.
+- **Kapsuła dnia**: zdjęcie kosmosu na każdy dzień, w którym się logujesz, z dwoma zdaniami o nim. Wszystkie zostają w albumie **Mój album**.
+- **Tablica rodzinna**: kilka słów dla kogoś z rodziny albo dla wszystkich. Liścik zostawiony dla ciebie pojawia się, gdy się logujesz.
+
+!shot missions | Misje odkrywcy: Mała Niedźwiedzica z 3 z 7 gwiazd zapalonymi i jej siedem misji, pierwsze trzy wykonane. | Trzy misje wykonane, trzy gwiazdy zapalone.
+
 ## Twój czas ekranowy {#time | Czas ekranowy}
 - **Kółko** u góry ekranu opróżnia się w miarę upływu czasu. Kliknij je, aby zobaczyć, ile czasu zostało i kiedy zamknie się sesja.
 - **Komunikat** ostrzega cię 10, 5 i 1 minutę przed końcem: zapisz to, nad czym pracujesz.
@@ -21,10 +31,10 @@ Jeśli rodzice na to pozwolili, aplikacje do szkoły zostają otwarte po końcu 
 
 ## Poproś o więcej czasu {#more-time | Więcej czasu}
 1. Kliknij kółko u góry ekranu, potem **Poproś o więcej czasu**.
-2. Rodzic podchodzi, wybiera, ile czasu dać, i wpisuje na twoim komputerze swoje hasło lub kod rodzica.
+2. Rodzic podchodzi, wybiera, ile czasu dać, i wpisuje na twoim komputerze swoje hasło lub kod rodzicielski.
 
 ## Strona się nie otwiera {#websites | Strony}
-Niektóre strony są zablokowane na twoim koncie, na przykład te dla dorosłych. Gdy stronę zablokował rodzic, mówi o tym komunikat. Nie otwiera się strona, której potrzebujesz, na przykład do szkoły? Poproś rodzica: może na nią zezwolić.
+Niektóre strony są zablokowane na twoim koncie, na przykład te dla dorosłych. Gdy stronę zablokował rodzic, mówi o tym komunikat. Nie otwiera się strona, której potrzebujesz, na przykład do szkoły? Kliknij **Poproś rodzica** w komunikacie albo poproś rodzica: może na nią zezwolić.
 
 ## Zainstaluj aplikację {#apps | Aplikacje}
 Możesz używać aplikacji, które zaznaczyli rodzice. Aby dostać nową, poproś rodzica: do instalacji potrzebne jest jego hasło, a potem rodzic na nią zezwala. Programy pobrane ze stron nie działają na twoim koncie.
@@ -34,7 +44,7 @@ W Kontroli rodzicielskiej rodzice widzą:
 
 - Jak długo używasz komputera każdego dnia, przez rok, i o jakich porach dnia.
 - Aplikacje, których używasz najczęściej.
-- Błędny kod rodzica wpisany na twoim koncie, i kiedy.
+- Błędny kod rodzicielski wpisany na twoim koncie, i kiedy.
 - Jeśli możesz otwierać tylko niektóre strony: strony spoza twojej listy, które próbowano otworzyć, żeby mogli je dodać.
 
 Kontrola rodzicielska nie pokazuje im, co piszesz, twoich wiadomości, zdjęć ani czytanych stron.

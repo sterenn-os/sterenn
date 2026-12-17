@@ -55,7 +55,7 @@ I programmi Windows (.exe) e Mac non si installano qui. Quasi tutti hanno un equ
 | Musica, video | Spotify, VLC | **Spotify, VLC**, un lettore multimediale | COSMIC Store · lettore multimediale: {{già installato}} |
 | Chiamate, chat | Teams, Zoom, Discord | **Le stesse app** | Installare app, *Email, chat e chiamate*, e *Giochi* per Discord · Teams: COSMIC Store |
 | Giochi | Steam, Epic, GOG | **Steam, Heroic** | Installare app, *Giochi* |
-| File, archivi .zip | Esplora file, Finder, 7-Zip | **File** | {{Già installata}} |
+| File, archivi (.zip, .7z, .rar) | Esplora file, Finder, 7-Zip | **File** | {{Già installata}} |
 | Impostazioni | Pannello di controllo | **Impostazioni** | {{Già installata}} |
 | Gestione attività | Gestione attività | **COSMIC Monitor** | {{Già installata}} |
 | Aggiornamenti | Windows Update | **Aggiornamenti** | {{Già installata}} |
@@ -87,12 +87,16 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 ## Il cielo di stasera {#tonights-sky | Il cielo di stasera}
 **Il cielo di stasera**, nella libreria delle app, mostra cosa si vede stasera dalla tua città: la Luna, i pianeti, le stelle luminose e le costellazioni, verso ogni punto cardinale, ora per ora. Sotto la mappa, tre cose da cercare stasera: **Mostra** gira la mappa verso una di esse.
 
-- Di ritorno da fuori, **L'ho visto** mette l'osservazione nel tuo quaderno: **Quaderno** mostra cosa hai visto, per ogni persona della famiglia.
+!shot sky | Il cielo di stasera: la mappa del cielo verso un punto cardinale, poi tre cose da vedere stasera, ognuna con Mostra. | Tre cose da vedere stasera.
+
+- Di ritorno da fuori, **L'ho visto** mette l'osservazione nel tuo quaderno: **Quaderno** mostra cosa hai visto. Ogni persona della famiglia ha il suo quaderno.
 - La città viene dal fuso orario del computer: cambiala in **Impostazioni…**. Il cielo è calcolato sul computer, e non viene inviato nulla.
 - In una sera speciale, con stelle cadenti o la Luna vicino a un pianeta, una notifica ti avvisa. Disattiva **Avvisami nelle sere speciali** in **Impostazioni…** per toglierla.
 
 ## La capsula del giorno {#capsule | La capsula del giorno}
 **La capsula del giorno**, nella libreria delle app, porta un'immagine dello spazio per ogni giorno in cui accedi, con due frasi che un bambino può leggere: la Terra vista dall'alto, i pianeti, le nebulose e le galassie, i razzi e le persone che ci volano. Ognuna resta in **Il mio album**, sessanta in tutto.
+
+!shot capsule | La capsula del giorno: un'immagine dello spazio, il suo titolo e due frasi su di essa, con Imposta come sfondo e Il mio album. | La capsula del giorno.
 
 - **Imposta come sfondo** mette l'immagine sulla tua scrivania.
 - Sull'account di un bambino, una notifica avvisa quando c'è una nuova capsula. Attiva o disattiva **Avvisami quando c'è una nuova capsula** in **Impostazioni…**.
@@ -104,6 +108,8 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 
 1. Copia il link del file sul suo sito.
 2. Apri **Download**, fai clic su **Aggiungi link…**, incolla il link, poi fai clic su **Scarica**. Puoi incollare più link, uno per riga.
+
+!shot downloads | Download: cinque file arrivati oggi, ieri e questa settimana, ognuno con Apri, e i tipi di file nel menu laterale. | I file degli ultimi giorni.
 
 - Un file grande arriva in più parti insieme, tante quante ne consente il suo sito: spesso è più veloce. Arrivano due file grandi alla volta, gli altri aspettano il loro turno.
 - **Scarica per primo**, nel menu di una riga, la mette davanti alle altre.

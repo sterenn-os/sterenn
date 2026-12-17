@@ -55,7 +55,7 @@ Les programmes Windows (.exe) et Mac ne s'installent pas ici. Presque tous ont u
 | Musique, vidéos | Spotify, VLC | **Spotify, VLC**, un lecteur multimédia | COSMIC Store · lecteur multimédia : {{déjà installé}} |
 | Appels, messagerie | Teams, Zoom, Discord | **Les mêmes applications** | Installer des applications, *E-mail, messagerie et visio*, et *Jeux* pour Discord · Teams : COSMIC Store |
 | Jeux | Steam, Epic, GOG | **Steam, Heroic** | Installer des applications, *Jeux* |
-| Fichiers, archives .zip | Explorateur, Finder, 7-Zip | **Fichiers** | {{Déjà installé}} |
+| Fichiers, archives (.zip, .7z, .rar) | Explorateur, Finder, 7-Zip | **Fichiers** | {{Déjà installé}} |
 | Réglages | Panneau de configuration | **Paramètres** | {{Déjà installé}} |
 | Gestionnaire des tâches | Gestionnaire des tâches | **COSMIC Monitor** | {{Déjà installé}} |
 | Mises à jour | Windows Update | **Mises à jour** | {{Déjà installé}} |
@@ -87,12 +87,16 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 ## Le ciel de ce soir {#tonights-sky | Le ciel de ce soir}
 **Le ciel de ce soir**, dans la bibliothèque d'applications, montre ce qui se voit ce soir depuis votre ville : la Lune, les planètes, les étoiles brillantes et les constellations, vers chaque point cardinal, heure par heure. Sous la carte, trois choses à chercher ce soir : **Afficher** tourne la carte vers l'une d'elles.
 
-- De retour de dehors, **Je l'ai vu** range l'observation dans votre carnet : **Carnet** montre ce que vous avez vu, pour chaque personne de la famille.
+!shot sky | Le ciel de ce soir : la carte du ciel vers un point cardinal, puis trois choses à voir ce soir, chacune avec Afficher. | Trois choses à voir ce soir.
+
+- De retour de dehors, **Je l'ai vu** range l'observation dans votre carnet : **Carnet** montre ce que vous avez vu. Chaque personne de la famille a son propre carnet.
 - La ville vient du fuseau horaire de l'ordinateur : changez-la dans **Paramètres…**. Le ciel est calculé sur l'ordinateur, et rien n'est envoyé.
 - Un soir spécial, avec des étoiles filantes ou la Lune près d'une planète, une notification vous prévient. Désactivez **Me prévenir les soirs spéciaux** dans **Paramètres…** pour l'arrêter.
 
 ## La capsule du jour {#capsule | La capsule du jour}
 **La capsule du jour**, dans la bibliothèque d'applications, offre une image de l'espace pour chaque jour où vous vous connectez, avec deux phrases qu'un enfant peut lire : la Terre vue d'en haut, les planètes, les nébuleuses et les galaxies, les fusées et celles et ceux qui volent à bord. Chacune reste dans **Mon album**, soixante en tout.
+
+!shot capsule | La capsule du jour : une image de l'espace, son titre et deux phrases sur elle, avec Mettre en fond d'écran et Mon album. | La capsule du jour.
 
 - **Mettre en fond d'écran** met l'image sur votre bureau.
 - Sur le compte d'un enfant, une notification prévient quand une nouvelle capsule est là. Activez ou désactivez **Me prévenir quand une nouvelle capsule est là** dans **Paramètres…**.
@@ -104,6 +108,8 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 
 1. Copiez le lien du fichier sur son site.
 2. Ouvrez **Téléchargements**, cliquez sur **Ajouter des liens…**, collez le lien, puis cliquez sur **Télécharger**. Vous pouvez coller plusieurs liens, un par ligne.
+
+!shot downloads | Téléchargements : cinq fichiers arrivés aujourd'hui, hier et cette semaine, chacun avec Ouvrir, et les sortes de fichiers dans le menu latéral. | Les fichiers des derniers jours.
 
 - Un gros fichier arrive en plusieurs parties à la fois, autant que son site le permet : c'est souvent plus rapide. Deux gros fichiers arrivent en même temps, les autres attendent leur tour.
 - **Télécharger en premier**, dans le menu d'une ligne, la fait passer devant les autres.

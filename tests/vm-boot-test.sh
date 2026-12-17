@@ -287,6 +287,7 @@ elif (( errors == 0 )); then
         video_checks || errors=1
         torrent_checks || errors=1
         browser_checks || errors=1
+        downloads_shot
         switch_user_checks || errors=1
         parental_checks || errors=1
     fi
