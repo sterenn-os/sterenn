@@ -64,6 +64,8 @@ pub const TEXTS: &[&str] = &[
     "The backup drive is full.",
     "The backup copies are damaged.",
     "The backup drive is almost full.",
+    "The drive holds no copies of this backup.",
+    "The last copies did not go through.",
     "{} free",
     "Almost full: {} free.",
     "Set up",
@@ -500,8 +502,14 @@ fn backup_summary(facts: &Facts) -> Summary {
         (Some(family), _) if family.damaged() => {
             return Summary::Warns(tr("The backup copies are damaged.").to_owned());
         }
+        (Some(family), _) if family.state.problem == Some(Problem::Other) => {
+            return Summary::Warns(tr("The drive holds no copies of this backup.").to_owned());
+        }
         (Some(family), _) if family.state.problem == Some(Problem::Full) => {
             return Summary::Warns(tr("The backup drive is full.").to_owned());
+        }
+        (Some(family), _) if family.failing() => {
+            return Summary::Warns(tr("The last copies did not go through.").to_owned());
         }
         (Some(family), _)
             if family.almost_full() && family.days().is_some_and(|days| days <= BACKUP_DAYS) =>

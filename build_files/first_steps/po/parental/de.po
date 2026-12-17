@@ -1609,3 +1609,9 @@ msgstr "Der Webfilter kann diese Dateien nicht prüfen, sie kommen von den Compu
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
 msgstr "Nicht verfügbar mit „Nur erlaubte Websites“: Ein Torrent muss die Computer anderer Menschen erreichen."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Das Laufwerk enthält keine Kopien dieser Sicherung."
+
+msgid "The last copies did not go through."
+msgstr "Die letzten Kopien haben nicht geklappt."

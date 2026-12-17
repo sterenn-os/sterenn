@@ -245,7 +245,8 @@ pub(crate) fn due() -> bool {
         return false;
     };
     let state = State::load();
-    let since = |moment: Option<u64>| moment.map(|moment| now().saturating_sub(moment));
+    // (a moment ahead of now, from a clock that was wrong: not known)
+    let since = |moment: Option<u64>| moment.and_then(|moment| now().checked_sub(moment));
     backup_files::disk_path(&config.disk).exists()
         && !state.copying
         && since(state.last).is_none_or(|elapsed| elapsed >= DAY)
@@ -260,7 +261,9 @@ const DAY: u64 = 23 * 3600;
 /// another failure
 fn retry_after(problem: Option<Problem>) -> u64 {
     match problem {
-        Some(Problem::Stopped | Problem::Full) => DAY,
+        // (and nothing changes for copies the drive does not hold until a
+        // parent starts a new backup, or the drive is plugged in again)
+        Some(Problem::Stopped | Problem::Full | Problem::Other) => DAY,
         Some(Problem::Failed) => 3 * 3600,
         Some(Problem::Gone) | None => 0,
     }
@@ -269,6 +272,11 @@ fn retry_after(problem: Option<Problem>) -> u64 {
 /// A copy now, when the chosen drive is plugged in
 pub(crate) fn run() -> u8 {
     let Some(mut config) = Config::load() else {
+        // (its file damaged: the drive is known, the rest is not)
+        if Path::new(backup_files::CONFIG).exists() {
+            eprintln!("The family backup's set-up cannot be read: set it up again");
+            return 1;
+        }
         return 0;
     };
     let device = backup_files::disk_path(&config.disk);
@@ -287,16 +295,10 @@ pub(crate) fn run() -> u8 {
     let Some(disk) = backup_disk::mount(&device, Path::new(MOUNTED)) else {
         return ended_with(state, Some(Problem::Failed));
     };
-    // (the copies' folder deleted from the drive: they start again)
-    if !disk.join(backup_files::FOLDER).exists() {
-        if !backup_disk::make_copies(&disk, &config) {
-            backup_disk::unmount(Path::new(MOUNTED));
-            return ended_with(state, Some(Problem::Failed));
-        }
-        state.last = None;
-        state.restarted = Some(now());
-        state.damaged = None;
-        state.checked = None;
+    // (only on the drive that holds this backup's copies)
+    if let Err(problem) = backup_disk::ours(&disk, &config) {
+        backup_disk::unmount(Path::new(MOUNTED));
+        return ended_with(state, Some(problem));
     }
     backup_disk::read_me(&disk);
     let first = state.last.is_none();

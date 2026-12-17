@@ -2915,8 +2915,6 @@ msgstr "Wer wird gesichert?"
 msgid "Whose?"
 msgstr "Von wem?"
 
-msgid "Without it, anyone who finds the drive can read your files."
-msgstr "Ohne Passwort kann jeder, der das Laufwerk findet, Ihre Dateien lesen."
 
 msgid "Yesterday at {}"
 msgstr "Gestern um {}"
@@ -2966,11 +2964,7 @@ msgstr "Dateien von {}, nicht mehr gesichert"
 msgid "The Family folder, no longer backed up"
 msgstr "Der Ordner „Familie“, nicht mehr gesichert"
 
-msgid "The backup on “{}” started again"
-msgstr "Die Sicherung auf „{}“ hat neu begonnen"
 
-msgid "Its folder was deleted from the drive: the copies made before are lost."
-msgstr "Der Ordner der Sicherung wurde vom Laufwerk gelöscht: Die früheren Kopien sind verloren."
 
 msgid "The copies on “{}” are damaged"
 msgstr "Die Kopien auf „{}“ sind beschädigt"
@@ -3404,3 +3398,24 @@ msgstr "Eltern können auch die Macher von Sterenn OS fragen."
 
 msgid "Wallpaper settings"
 msgstr "Hintergrundeinstellungen"
+
+msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
+msgstr "Ohne Passwort kann jeder die Kopien lesen, der das Laufwerk findet oder diesen Computer benutzt, während es angeschlossen ist."
+
+msgid "“{}” holds no copies of this backup"
+msgstr "„{}“ enthält keine Kopien dieser Sicherung"
+
+msgid "Plug in the right drive, or start a new backup on this one."
+msgstr "Schließen Sie das richtige Laufwerk an oder beginnen Sie neu."
+
+msgid "The family backup does not work"
+msgstr "Die Familiensicherung funktioniert nicht"
+
+msgid "Try Back up now in Protect your files."
+msgstr "Versuchen Sie „Jetzt sichern“ in „Dateien schützen“."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Das Laufwerk enthält keine Kopien dieser Sicherung."
+
+msgid "The last copies did not go through."
+msgstr "Die letzten Kopien haben nicht geklappt."
