@@ -163,6 +163,18 @@ jobs:
             echo "$(wc -l < "$2") packages in $1"
           }
 
+          # A pull request as release-notes.py reads it: number, its author's
+          # permission on the repository (the author association shows
+          # private organization members as contributors to this token)
+          # and description
+          pull_of() {
+            local pull permission
+            pull="$(gh api "repos/${REPO}/pulls/$1")" || return 1
+            permission="$(gh api "repos/${REPO}/collaborators/$(jq -r .user.login <<< "${pull}")/permission" \
+                            --jq .permission 2>/dev/null)" || permission=none
+            jq -c --arg permission "${permission}" '[.number, $permission, (.body // "")]' <<< "${pull}"
+          }
+
           # Previous stable release: the last one before this one (not this
           # one if promoted again the same day; all of them for a preview)
           previous="$(gh api "repos/${REPO}/releases?per_page=100" \
@@ -211,17 +223,15 @@ jobs:
               if [[ "${old_commit}" != "${new_commit}" ]]; then
                 # SHA, author, subject and changed files of each commit,
                 # to keep only what changes the system in the notes, and the
-                # pull request a squashed commit came from ("... (#123)"):
-                # its author's rights and its description, which may hold a
-                # "Release note" section
+                # pull request a squashed commit came from ("... (#123)"),
+                # whose description may hold a "Release note" section
                 gh api "repos/${REPO}/compare/${old_commit}...${new_commit}" \
                   --jq '.commits | reverse | .[] | [.sha, (.author.login // ""), (.commit.message | split("\n")[0])] | @tsv' \
                   | while IFS=$'\t' read -r sha author subject; do
                       files="$(gh api "repos/${REPO}/commits/${sha}" --jq '[.files[].filename] | join(" ")')"
                       printf '%s\t%s\t%s\t%s\n' "${sha}" "${author}" "${subject}" "${files}" >> "${out}/commits.tsv"
                       if [[ "${subject}" =~ \(#([0-9]+)\)$ ]] \
-                        && ! gh api "repos/${REPO}/pulls/${BASH_REMATCH[1]}" \
-                               --jq '[.number, .author_association, (.body // "")] | @json' >> "${out}/pulls.jsonl"; then
+                        && ! pull_of "${BASH_REMATCH[1]}" >> "${out}/pulls.jsonl"; then
                         echo "::warning::Pull request ${BASH_REMATCH[1]} not read: the notes use its title"
                       fi
                     done

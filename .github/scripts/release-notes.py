@@ -20,7 +20,7 @@ Usage: release-notes.py --new new.tsv [--old old.tsv] --title TITLE
 
 commits.tsv: one commit per line, newest first:
 SHA <tab> author login <tab> subject <tab> space-separated changed files
-pulls.jsonl: one pull request per line, [number, author association, body]
+pulls.jsonl: one pull request per line, [number, author's permission, body]
 --keep-highlights: a published release's text, whose highlights stay when
 --highlights gives none
 """
@@ -72,7 +72,7 @@ UPDATE_BOT = "renovate[bot]"
 # A pull request's "Release note" section, read only when its author can
 # write to the repository: a description can change after the merge
 NOTE_HEADING = re.compile(r"^#{2,3}[ \t]*Release notes?[ \t]*$", re.I | re.M)
-TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+TRUSTED = {"admin", "write"}
 NO_NOTE = {"none", "n/a", "nothing"}
 MAX_NOTE_LINES, MAX_NOTE_LENGTH = 12, 300
 # Around the highlights, so that a release written again keeps them
@@ -214,7 +214,7 @@ def component(subject):
 def classify(commits, pulls=None):
     """The commits that change the system, oldest first, as (new, fixes,
     components) lists of (kind, area, text, ref). The others stay out.
-    pulls: {number: (author association, description)}."""
+    pulls: {number: (author's permission, description)}."""
     pulls = pulls or {}
     new, fixes, components = [], [], []
     for sha, author, subject, files in reversed(commits):
@@ -228,8 +228,8 @@ def classify(commits, pulls=None):
         if files and all(SITE_PATHS.match(f) for f in files):
             continue
         in_image = any(IMAGE_PATHS.match(f) and not CHECK_PATHS.search(f) for f in files)
-        association, body = pulls.get(int(number[1]), ("", "")) if number else ("", "")
-        note = release_note(body) if association in TRUSTED else None
+        permission, body = pulls.get(int(number[1]), ("", "")) if number else ("", "")
+        note = release_note(body) if permission in TRUSTED else None
         if note is not None:
             lines = note
         elif author == UPDATE_BOT:
@@ -269,13 +269,13 @@ def grouped(entries):
 
 
 def read_pulls(path):
-    """{number: (author association, description)} from pulls.jsonl."""
+    """{number: (author's permission, description)} from pulls.jsonl."""
     pulls = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             if line.strip():
-                number, association, body = json.loads(line)
-                pulls[int(number)] = (association or "", body or "")
+                number, permission, body = json.loads(line)
+                pulls[int(number)] = (permission or "", body or "")
     return pulls
 
 
@@ -290,7 +290,7 @@ def highlights_of(path):
 def check():
     """The sorting rules on sample commits: exits with an error if one is
     listed where it does not belong (tests/lint.sh)."""
-    member = "MEMBER"
+    writer = "write"
     commits = [  # newest first, as release-notes.yml writes them
         ("a" * 40, "dev", "Login screen: bigger pictures (#9)", "build_files/greeter/x.rs"),
         ("b" * 40, "dev", "Website: a new page (#8)", "website/a.html docs/b.md"),
@@ -308,10 +308,10 @@ def check():
         ("6" * 40, "dev", "Store: shown first (#12)", "build_files/store/x.py"),
     ]
     pulls = {
-        3: (member, "## What\n\nText.\n\n## Release note\n"
+        3: (writer, "## What\n\nText.\n\n## Release note\n"
                     "- Fix: Virtual machines: VS Code opens with 3D\n\n## Tests\nAll."),
-        11: (member, "## Release note\nnone"),
-        12: ("NONE", "## Release note\n- Anything at all"),
+        11: (writer, "## Release note\nnone"),
+        12: ("read", "## Release note\n- Anything at all"),
     }
     new, fixes, components = classify(commits, pulls)
     got = {"new": [(a, t, r) for _, a, t, r in new], "fixes": [(a, t, r) for _, a, t, r in fixes],
@@ -341,7 +341,7 @@ def main():
     parser.add_argument("--title", required=True)
     parser.add_argument("--image", help="Image reference of this exact build")
     parser.add_argument("--commits")
-    parser.add_argument("--pulls", help="pulls.jsonl: author association and description by number")
+    parser.add_argument("--pulls", help="pulls.jsonl: author's permission and description by number")
     parser.add_argument("--compare-url")
     parser.add_argument("--previous-release", help="Tag of the previous stable release")
     parser.add_argument("--site", help="Website URL")
