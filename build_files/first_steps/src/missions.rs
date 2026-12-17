@@ -136,12 +136,14 @@ fn now() -> i64 {
         .map_or(0, |now| now.as_secs() as i64)
 }
 
-/// The window, 760 x 760 like Tonight's sky
+/// The window's default size, like Tonight's sky (docs/interface.md)
+const SIZE: (f32, f32) = (760.0, 760.0);
+
 fn run() -> i32 {
     // (the missions say du / tu where the tour says Sie / vous)
     failure::speak_familiarly();
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(760.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));
     match cosmic::app::run::<Missions>(settings, ()) {
         Ok(()) => 0,
@@ -728,5 +730,36 @@ mod tests {
         std::fs::write(&own, system).unwrap();
         place_launcher(false, Some(system), &own).unwrap();
         assert!(own.exists());
+    }
+}
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+    use crate::fits_check;
+
+    /// At the default size, in every language: the missions' home, then
+    /// each mission, its hint shown
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("missions::fits_tests::no_page_scrolls", || {
+            crate::i18n::init(&crate::i18n::TOUR);
+            failure::speak_familiarly();
+            let (mut app, _) = Missions::init(Core::default(), ());
+            let mut wrong = Vec::new();
+            fits_check::look(&mut wrong, &app, SIZE, "Missions");
+            for at in 0..app.constellation.missions.len() {
+                app.page = Page::Mission(at);
+                fits_check::look(&mut wrong, &app, SIZE, &format!("Mission {}", at + 1));
+                let _ = app.update(Message::Hint);
+                fits_check::look(
+                    &mut wrong,
+                    &app,
+                    SIZE,
+                    &format!("Mission {}, its hint", at + 1),
+                );
+            }
+            wrong
+        });
     }
 }

@@ -254,10 +254,12 @@ fn open_window() {
     }
 }
 
-/// The window, 480 x 760: notes sent still show under a few received
+/// The window's default size: notes sent still show under a few received
+const SIZE: (f32, f32) = (480.0, 760.0);
+
 fn run() -> i32 {
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(480.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
     match cosmic::app::run::<Board>(settings, ()) {
         Ok(()) => 0,
@@ -796,5 +798,65 @@ impl Application for Board {
             ));
         }
         view::remove_dialog(self).map(sterenn_apps::space_key::like_enter)
+    }
+}
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+    use crate::fits_check;
+
+    /// At the default size, in every language, for a family of four: three
+    /// notes received, or one received and one sent, read by one of two;
+    /// then a note being written. More notes may scroll.
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("board::fits_tests::no_page_scrolls", || {
+            crate::i18n::init(&crate::i18n::TOOLS);
+            let (mut app, _) = Board::init(Core::default(), ());
+            app.without = None;
+            app.people = ["Léa", "Tom", "Maximilian"]
+                .iter()
+                .zip(1001..)
+                .map(|(name, uid)| Person {
+                    user: name.to_lowercase(),
+                    uid,
+                    name: (*name).to_owned(),
+                    picture: None,
+                })
+                .collect();
+            let long = "Mot ".repeat(15).trim_end().to_owned();
+            app.notes = (0..3)
+                .map(|at| family_board::Note {
+                    id: format!("note-{at}"),
+                    from: 1001 + at,
+                    all: at == 0,
+                    text: long.clone(),
+                    written: 1_765_000_000 + i64::from(at) * 60,
+                })
+                .collect();
+            app.sent = vec![state::Sent {
+                all: true,
+                text: long.clone(),
+                at: 1_765_000_000,
+                copies: (1001..1003)
+                    .map(|uid| state::Copy {
+                        user: format!("user{uid}"),
+                        uid,
+                        id: format!("sent-{uid}"),
+                        read: (uid == 1001).then_some(1_765_000_100),
+                    })
+                    .collect(),
+            }];
+            let mut wrong = Vec::new();
+            let sent = std::mem::take(&mut app.sent);
+            fits_check::look(&mut wrong, &app, SIZE, "Three notes received");
+            app.notes.truncate(1);
+            app.sent = sent;
+            fits_check::look(&mut wrong, &app, SIZE, "A note received, a note sent");
+            let _ = app.update(Message::Write(None));
+            fits_check::look(&mut wrong, &app, SIZE, "Write a note");
+            wrong
+        });
     }
 }

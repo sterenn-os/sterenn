@@ -39,6 +39,8 @@ const SKY: &str = "/usr/libexec/sterenn-sky";
 /// The app's own symbol, its launcher's
 const ICON: &str = "sterenn-sky";
 const APP_ID: &str = "io.github.sterenn_os.Sky";
+/// The window's default size (docs/interface.md)
+const SIZE: (f32, f32) = (760.0, 760.0);
 
 /// The constellation of each Sterenn OS release, its star's
 /// (build_files/release-names)
@@ -131,7 +133,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .and_then(|at| args.get(at + 1))
         .cloned();
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(760.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));
     cosmic::app::run::<App>(settings, shown)?;
     Ok(())
@@ -836,5 +838,45 @@ mod tests {
             WEEKDAYS[(20_801i64 + 3).rem_euclid(7) as usize],
             "weekday|Monday"
         );
+    }
+}
+
+#[cfg(test)]
+mod fits_check;
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+
+    /// At the default size, in every language: each view of tonight's sky,
+    /// a sight, each part of a full notebook, and Settings
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("fits_tests::no_page_scrolls", || {
+            i18n::init(&i18n::SKY);
+            let (mut app, _) = App::init(Core::default(), None);
+            let mut wrong = Vec::new();
+            let views: Vec<_> = app.views.iter().collect();
+            for view in views {
+                let _ = app.update(Message::View(view));
+                fits_check::look(&mut wrong, &app, SIZE, &format!("Tonight ({:?})", app.view));
+            }
+            for sight in sky_sights::SIGHTS {
+                app.notebook
+                    .insert(sight.id.to_owned(), "2026-12-01".to_owned());
+            }
+            let _ = app.update(Message::Open(sky_sights::SIGHTS[0].id));
+            fits_check::look(&mut wrong, &app, SIZE, "A sight");
+            app.dialog = None;
+            let _ = app.update(Message::Page(Page::Notebook));
+            let tabs: Vec<_> = app.tabs.iter().collect();
+            for tab in tabs {
+                let _ = app.update(Message::Tab(tab));
+                fits_check::look(&mut wrong, &app, SIZE, &format!("Notebook ({:?})", app.tab));
+            }
+            let _ = app.update(Message::Settings);
+            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            wrong
+        });
     }
 }

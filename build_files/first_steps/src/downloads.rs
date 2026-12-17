@@ -65,13 +65,16 @@ pub const TEXTS: &[&str] = &[
     "{}, current choice",
 ];
 
+/// The window's default size (docs/interface.md)
+const SIZE: (f32, f32) = (1000.0, 760.0);
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::DOWNLOADS);
     if std::env::args().skip(1).any(|arg| arg == "--check") {
         std::process::exit(if checked() { 0 } else { 1 });
     }
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(1000.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(640.0).min_height(480.0));
     // Started again (the browser's button, a notification's Open, a
     // torrent clicked in the browser): the window already open comes to
@@ -941,4 +944,27 @@ pub(crate) fn space(app: &App) -> Option<(u64, u64, u64)> {
         })
         .sum();
     (snapshot.total > 0).then_some((snapshot.free, snapshot.total, taken))
+}
+
+#[cfg(test)]
+mod fits_check;
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+
+    /// At the default size, in every language, on a new account: each page
+    /// of the menu
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("fits_tests::no_page_scrolls", || {
+            i18n::init(&i18n::DOWNLOADS);
+            let flags = Flags {
+                open: None,
+                links: Vec::new(),
+            };
+            let (mut app, _) = App::init(Core::default(), flags);
+            fits_check::menu_pages(&mut app, SIZE.0, SIZE.1)
+        });
+    }
 }

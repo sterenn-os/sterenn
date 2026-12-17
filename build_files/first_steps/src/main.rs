@@ -28,6 +28,8 @@ use sterenn_apps::{
     system, toggle, units, web_apps,
 };
 
+#[cfg(test)]
+mod fits_check;
 mod missions;
 mod readiness;
 mod shortcuts;
@@ -74,6 +76,15 @@ const TOOLS: &str = "/usr/libexec/sterenn-tools";
 /// One shortcut per line (the Settings button next to it opens the rest)
 const ACCESSIBILITY: &str = "Screen reader: Super + Alt + S\nZoom: Super + = and Super + -";
 
+/// The windows' sizes (docs/interface.md). The tours: as wide as
+/// cosmic-initial-setup, a little taller, so that every page fits without
+/// scrolling (the page scrolls on smaller screens). The small windows are
+/// as wide as one another, as high as their content.
+const TOUR_SIZE: (f32, f32) = (900.0, 720.0);
+const OPEN_SIZE: (f32, f32) = (680.0, 380.0);
+const BELONGINGS_SIZE: (f32, f32) = (680.0, 660.0);
+const SHORTCUTS_SIZE: (f32, f32) = (1120.0, 680.0);
+
 #[derive(Clone, Debug, PartialEq)]
 enum Mode {
     FirstSteps,
@@ -82,86 +93,6 @@ enum Mode {
     Shortcuts,
     /// "Bring your things": files, photos, bookmarks and email from before
     Belongings,
-}
-
-/// Every text of the tours and windows, for the translation check
-fn all_texts() -> Vec<&'static str> {
-    let mut texts: Vec<&'static str> = TEXTS.to_vec();
-    texts.extend(failure::TEXTS);
-    texts.extend(units::TEXTS);
-    texts.extend(readiness::TEXTS);
-    texts.extend(tour_child::TEXTS);
-    texts.extend(tour_child::app_captions());
-    texts.extend(missions::texts());
-    texts.extend(tour_desktop::texts());
-    for origin in Origin::ALL {
-        let (_, name, caption) = origin.card();
-        // (names of operating systems are not translated)
-        if origin == Origin::Phone {
-            texts.push(name);
-        }
-        texts.push(caption);
-    }
-    texts.extend(apps::texts());
-    for thing in Try::ALL {
-        let (title, caption) = thing.texts();
-        texts.extend([title, caption]);
-    }
-    texts.extend(KEY_LABELS);
-    for (heading, rows) in SHORTCUTS {
-        texts.push(heading);
-        texts.extend(rows.iter().map(|(_, description)| *description));
-    }
-    let origins = [
-        None,
-        Some(Origin::Windows),
-        Some(Origin::Mac),
-        Some(Origin::Linux),
-        Some(Origin::Phone),
-    ];
-    for row in belongings_rows() {
-        texts.extend([row.title, row.caption]);
-        texts.extend(row.button.map(|(label, _)| label));
-    }
-    // (A child's tour: every page and every row, with every rule on)
-    let child = Child::sample();
-    for (mode, origin, experienced, child) in origins
-        .iter()
-        .flat_map(|origin| {
-            [
-                (Mode::FirstSteps, *origin, false, None),
-                (Mode::FirstSteps, *origin, true, None),
-            ]
-        })
-        .chain([
-            (Mode::Live, None, false, None),
-            (Mode::FirstSteps, None, false, Some(&child)),
-        ])
-    {
-        for page in pages(&mode, origin, experienced, child) {
-            texts.push(page.title);
-            texts.extend(page.description);
-            texts.extend(page.note);
-            texts.extend(page.button_after.map(|(label, _)| label));
-            match page.body {
-                Body::Highlights(highlights) => {
-                    for highlight in highlights {
-                        texts.extend([highlight.title, highlight.caption]);
-                    }
-                }
-                Body::Rows(rows) | Body::Essentials(rows) => {
-                    for row in rows {
-                        texts.extend([row.title, row.caption]);
-                        texts.extend(row.button.map(|(label, _)| label));
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-    let mut seen = BTreeSet::new();
-    texts.retain(|text| seen.insert(*text));
-    texts
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -179,26 +110,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(code) = missions::command_line(&args) {
         std::process::exit(code);
     }
-    // The tour's small windows are as wide as one another, as high as
-    // their content
-    const DIALOG_WIDTH: f32 = 680.0;
-    // As wide as cosmic-initial-setup, a little taller, so that every
-    // page fits without scrolling (the page scrolls on smaller screens)
     let tour = Settings::default()
-        .size(cosmic::iced::Size::new(900.0, 720.0))
-        .size_limits(Limits::NONE.max_width(900.0).max_height(720.0));
+        .size(cosmic::iced::Size::new(TOUR_SIZE.0, TOUR_SIZE.1))
+        .size_limits(Limits::NONE.max_width(TOUR_SIZE.0).max_height(TOUR_SIZE.1));
     match args.first().map(String::as_str) {
         Some("--live") => cosmic::app::run::<App<LiveTour>>(tour, Mode::Live)?,
         Some("--open") => {
             let file = PathBuf::from(args.get(1).ok_or("--open needs a file")?);
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 380.0))
+                .size(cosmic::iced::Size::new(OPEN_SIZE.0, OPEN_SIZE.1))
                 .resizable(None);
             cosmic::app::run::<App<OpenDialog>>(settings, Mode::Open(file))?;
         }
         Some("--belongings") => {
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 660.0))
+                .size(cosmic::iced::Size::new(
+                    BELONGINGS_SIZE.0,
+                    BELONGINGS_SIZE.1,
+                ))
                 .resizable(None);
             cosmic::app::run::<App<BelongingsDialog>>(settings, Mode::Belongings)?;
         }
@@ -208,7 +137,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return Ok(());
             }
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(1120.0, 680.0))
+                .size(cosmic::iced::Size::new(SHORTCUTS_SIZE.0, SHORTCUTS_SIZE.1))
                 .size_limits(Limits::NONE.min_width(480.0).min_height(400.0));
             cosmic::app::run::<App<ShortcutsApp>>(settings, Mode::Shortcuts)?;
         }
@@ -1004,3 +933,7 @@ impl<T: Tour> Application for App<T> {
 fn installer() -> Option<&'static str> {
     INSTALLERS.into_iter().find(|path| Path::new(path).exists())
 }
+
+#[cfg(test)]
+#[path = "main_tests.rs"]
+mod tests;

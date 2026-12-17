@@ -85,3 +85,42 @@ fn time_errors_fit() {
         too_long.join("\n")
     );
 }
+
+fn parent(family: bool, add: bool, checkup: bool) -> Mode {
+    Mode::Parent {
+        user: None,
+        tab: None,
+        family,
+        add,
+        checkup,
+        apps: false,
+    }
+}
+
+/// At the default size, in every language, on a computer with no child
+/// yet: the home page, who uses the computer, adding a child and the
+/// check-up; a child's More time and Ask a parent windows
+#[test]
+fn no_page_scrolls() {
+    fits_check::each_language("tests::no_page_scrolls", || {
+        i18n::init(&i18n::PARENTAL);
+        let mut wrong = Vec::new();
+        let windows = [
+            ("Home", parent(false, false, false), SIZE),
+            ("Who uses this computer", parent(true, false, false), SIZE),
+            ("Add a child", parent(false, true, false), SIZE),
+            ("Check-up", parent(false, false, true), SIZE),
+            ("More time", Mode::MoreTime, SMALL),
+        ];
+        for (what, mode, size) in windows {
+            let (app, _) = App::init(Core::default(), mode);
+            fits_check::look(&mut wrong, &app, size, what);
+        }
+        for (kind, name) in [("site", "example.com"), ("app", "org.example.App")] {
+            let item = parental_requests::Item::new(kind, name).expect("a request");
+            let (app, _) = App::init(Core::default(), Mode::Ask(item));
+            fits_check::look(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
+        }
+        wrong
+    });
+}

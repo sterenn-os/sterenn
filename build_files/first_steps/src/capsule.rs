@@ -32,6 +32,8 @@ const CAPSULE: &str = "/usr/libexec/sterenn-capsule";
 /// The app's own symbol, its launcher's
 const ICON: &str = "sterenn-capsule";
 const APP_ID: &str = "io.github.sterenn_os.Capsule";
+/// The window's default size (docs/interface.md)
+const SIZE: (f32, f32) = (760.0, 760.0);
 /// The album's capsules on one page: three rows of four
 pub const PER_PAGE: usize = 12;
 
@@ -85,7 +87,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(760.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));
     cosmic::app::run::<App>(settings, ())?;
     Ok(())
@@ -497,8 +499,36 @@ impl Application for App {
 }
 
 #[cfg(test)]
+mod fits_check;
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    /// At the default size, in every language: today's capsule, the album
+    /// with every capsule received, an older capsule, and Settings
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("tests::no_page_scrolls", || {
+            i18n::init(&i18n::CAPSULE);
+            let all = capsule_data::all().len();
+            let (mut app, _) = App::init(Core::default(), ());
+            app.days = (1..=all)
+                .map(|day| format!("2026-01-{:02}", day % 28 + 1))
+                .collect();
+            app.shown = all - 1;
+            let mut wrong = Vec::new();
+            fits_check::look(&mut wrong, &app, SIZE, "Today's capsule");
+            let _ = app.update(Message::Page(Page::Album));
+            fits_check::look(&mut wrong, &app, SIZE, "Album");
+            app.shown = 0;
+            app.page = Page::Capsule;
+            fits_check::look(&mut wrong, &app, SIZE, "An older capsule");
+            app.settings = true;
+            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            wrong
+        });
+    }
 
     #[test]
     fn dates() {
