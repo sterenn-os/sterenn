@@ -25,13 +25,14 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    on `main`, and that of one that changes the image a line of the release
    notes, which people who use Sterenn OS read. Write it as
    "Area: summary", the summary in the imperative mood and saying what
-   changes for them (for example "Login screen: show one row of 4
-   accounts"), at most 72 characters once GitHub adds " (#number)", with no
-   full stop. Say what the change does, plainly, without comparing
-   Sterenn OS with other systems. A check of every pull request holds the
-   title to this (`tests/check-pr-title.py`). When the title cannot say
-   what changes for people, a "Release note" section in the description
-   does ([docs/maintaining.md](docs/maintaining.md#release-notes)).
+   changes for them (for example "Files: extract .7z and .rar archives"),
+   at most 72 characters once GitHub adds " (#number)", with no full stop.
+   Say what the change does, plainly, without comparing Sterenn OS with
+   other systems. A check of every pull request holds the title to this
+   (`tests/check-pr-title.py`). When the title cannot say what changes for
+   people, a "Release note" section in the description does; for a change
+   to the look alone, it says `none`
+   ([docs/maintaining.md](docs/maintaining.md#release-notes)).
 
 No personal information goes in the repository, which is public: commit
 with your GitHub noreply address (<https://github.com/settings/emails>),

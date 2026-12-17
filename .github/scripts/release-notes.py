@@ -20,7 +20,7 @@ Usage: release-notes.py --new new.tsv [--old old.tsv] --title TITLE
 
 commits.tsv: one commit per line, newest first:
 SHA <tab> author login <tab> subject <tab> space-separated changed files
-pulls.jsonl: one pull request per line, [number, author association, body]
+pulls.jsonl: one pull request per line, [number, author's permission, body]
 --keep-highlights: a published release's text, whose highlights stay when
 --highlights gives none
 """
@@ -37,14 +37,15 @@ VERSIONS = [
     ("Fedora", "fedora-release-common"), ("Kernel", "kernel"),
     ("COSMIC", "cosmic-settings"), ("Mesa", "mesa-dri-drivers"),
 ]
-# "Main packages" table: (label, package). NVIDIA comes from --nvidia.
+# "Main packages" table: (label, package), what the system is built on and
+# what people who know it look for first. NVIDIA comes from --nvidia.
 MAIN_PACKAGES = [
     ("COSMIC", "cosmic-settings"), ("Kernel", "kernel"),
     ("Mesa", "mesa-dri-drivers"), ("NVIDIA driver", None),
     ("Firmware", "linux-firmware"), ("systemd", "systemd"),
     ("bootc", "bootc"), ("rpm-ostree", "rpm-ostree"), ("Flatpak", "flatpak"),
-    ("Podman", "podman"), ("PipeWire", "pipewire"),
-    ("NetworkManager", "NetworkManager"),
+    ("Podman", "podman"), ("Distrobox", "distrobox"), ("PipeWire", "pipewire"),
+    ("FFmpeg", "ffmpeg"), ("NetworkManager", "NetworkManager"),
 ]
 BADGE_COLOR = "4f8dff"
 # Not packages: imported signing keys
@@ -61,10 +62,24 @@ CHECK_PATHS = re.compile(
 SITE_PATHS = re.compile(r"^(website/|docs/|[A-Z_]+\.md$)")
 # Titles about the project's own tooling ("CI: retry every download")
 INTERNAL = re.compile(r"^(CI|Tests?|Docs?|Documentation|Website|Build|Lint|Chore|Refactor)\b")
-# Fixes: "Fix: ..." and "Small fixes: ..." give the text after the colon,
-# "Fix the dock" stays whole
-FIXES = re.compile(r"^(Small fixes|Bug fixes|Fixes|Fix(ed)?)\s*:\s*", re.I)
+# The kinds of change, in the order and with the names of Keep a Changelog
+# (https://keepachangelog.com), and the known issues. A line says its kind
+# first ("Added: ...", "Fix: ...", "Small fixes: ..."); "Changed" otherwise.
+KINDS = {"added": "Added", "changed": "Changed", "deprecated": "Deprecated",
+         "removed": "Removed", "fixed": "Fixed", "security": "Security",
+         "known": "Known issues"}
+KIND = re.compile(r"^(Added|New|Changed|Deprecated|Removed|Small fixes|Bug fixes|Fix(es|ed)?|"
+                  r"Security|Known issues?)\s*:\s*", re.I)
+# A title such as "Fix the dock" is a fix, and stays whole
 FIX = re.compile(r"^Fix(es|ed)?\b", re.I)
+# Otherwise the verb that starts a title's summary ("Files: add ...", the
+# form CONTRIBUTING.md asks for) gives its kind; the line stays whole
+VERB_KINDS = {"add": "added", "fix": "fixed", "remove": "removed", "deprecate": "deprecated"}
+# Areas about the look alone (pictures, wallpapers, icons, themes, layout):
+# a version's notes say what people can do, not how it looks
+APPEARANCE = re.compile(
+    r"^(Avatars?|Account pictures?|Wallpapers?|Icons?|Logos?|Picture pickers?|UI harmony|"
+    r"(Shared )?(app )?look|Style|Fonts?|Colou?rs?|Layout|Animations?)\b|\btheme\b", re.I)
 # The README's versions block, committed by the release itself
 README_BOT = "github-actions[bot]"
 # Dependency updates: one line under the packages when they change the image
@@ -72,7 +87,7 @@ UPDATE_BOT = "renovate[bot]"
 # A pull request's "Release note" section, read only when its author can
 # write to the repository: a description can change after the merge
 NOTE_HEADING = re.compile(r"^#{2,3}[ \t]*Release notes?[ \t]*$", re.I | re.M)
-TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+TRUSTED = {"admin", "write"}
 NO_NOTE = {"none", "n/a", "nothing"}
 MAX_NOTE_LINES, MAX_NOTE_LENGTH = 12, 300
 # Around the highlights, so that a release written again keeps them
@@ -102,10 +117,12 @@ def evr_of(packages, name):
 
 
 def short(evr):
-    """Version for people: no epoch, no Fedora dist tag (1:26.2.7-2.fc44 -> 26.2.7-2)."""
+    """Version for people: no epoch, no Fedora dist tag (1:26.2.7-2.fc44 -> 26.2.7-2),
+    the version really shipped (1.19.0^really1.18.6-1 -> 1.18.6-1)."""
     if not evr:
         return None
-    return ", ".join(re.sub(r"\.fc\d+$", "", v.split(":")[-1]) for v in evr.split(", "))
+    return ", ".join(re.sub(r"\.fc\d+$", "", v.split(":")[-1].split("^really")[-1])
+                     for v in evr.split(", "))
 
 
 def upstream(evr):
@@ -190,19 +207,21 @@ def release_note(body):
 
 
 def entry(text, ref):
-    """(kind, area, text, ref) of a line: fixes apart, and "Area: text"
-    names what it is about."""
-    kind = "new"
-    fixes = FIXES.match(text)
-    if fixes:
-        kind, text = "fix", text[fixes.end():]
+    """(kind, area, text, ref) of a line: its kind of change (KINDS), and
+    "Area: text" names what it is about."""
+    kind = "changed"
+    prefix = KIND.match(text)
+    if prefix:
+        word = prefix[1].lower()
+        kind = ("fixed" if "fix" in word else "added" if word == "new"
+                else "known" if word.startswith("known") else word)
+        text = text[prefix.end():]
     elif FIX.match(text):
-        kind = "fix"
+        kind = "fixed"
     area, colon, rest = text.partition(": ")
     if colon and rest and len(area) <= 40 and ". " not in area:
-        # "Updates: fix the progress row", the title's form (CONTRIBUTING.md)
-        if FIX.match(rest):
-            kind = "fix"
+        if not prefix and kind == "changed":
+            kind = VERB_KINDS.get(rest.split(maxsplit=1)[0].lower(), kind)
         return kind, area, rest, ref
     return kind, "", text, ref
 
@@ -215,11 +234,11 @@ def component(subject):
 
 
 def classify(commits, pulls=None):
-    """The commits that change the system, oldest first, as (new, fixes,
-    components) lists of (kind, area, text, ref). The others stay out.
-    pulls: {number: (author association, description)}."""
+    """The commits that change the system, oldest first: the changes as
+    (kind, area, text, ref), and the components updated. The others stay out.
+    pulls: {number: (author's permission, description)}."""
     pulls = pulls or {}
-    new, fixes, components = [], [], []
+    changes, components = [], []
     for sha, author, subject, files in reversed(commits):
         files = files.split()
         number = re.search(r"\s*\(#(\d+)\)$", subject)
@@ -231,8 +250,8 @@ def classify(commits, pulls=None):
         if files and all(SITE_PATHS.match(f) for f in files):
             continue
         in_image = any(IMAGE_PATHS.match(f) and not CHECK_PATHS.search(f) for f in files)
-        association, body = pulls.get(int(number[1]), ("", "")) if number else ("", "")
-        note = release_note(body) if association in TRUSTED else None
+        permission, body = pulls.get(int(number[1]), ("", "")) if number else ("", "")
+        note = release_note(body) if permission in TRUSTED else None
         if note is not None:
             lines = note
         elif author == UPDATE_BOT:
@@ -245,8 +264,9 @@ def classify(commits, pulls=None):
             continue
         for line in lines:
             item = entry(line, ref)
-            (fixes if item[0] == "fix" else new).append(item)
-    return new, fixes, components
+            if not APPEARANCE.search(item[1]):
+                changes.append(item)
+    return changes, components
 
 
 def capital(text):
@@ -272,13 +292,13 @@ def grouped(entries):
 
 
 def read_pulls(path):
-    """{number: (author association, description)} from pulls.jsonl."""
+    """{number: (author's permission, description)} from pulls.jsonl."""
     pulls = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             if line.strip():
-                number, association, body = json.loads(line)
-                pulls[int(number)] = (association or "", body or "")
+                number, permission, body = json.loads(line)
+                pulls[int(number)] = (permission or "", body or "")
     return pulls
 
 
@@ -293,9 +313,10 @@ def highlights_of(path):
 def check():
     """The sorting rules on sample commits: exits with an error if one is
     listed where it does not belong (tests/lint.sh)."""
-    member = "MEMBER"
+    writer = "write"
     commits = [  # newest first, as release-notes.yml writes them
-        ("7" * 40, "dev", "Updates: fix the progress row (#13)", "build_files/x.rs"),
+        ("9" * 39 + "8", "dev", "Updates: fix the progress row (#16)", "build_files/x.rs"),
+        ("9" * 40, "dev", "Files: add .rar archives (#15)", "build_files/x.sh"),
         ("a" * 40, "dev", "Login screen: bigger pictures (#9)", "build_files/greeter/x.rs"),
         ("b" * 40, "dev", "Website: a new page (#8)", "website/a.html docs/b.md"),
         ("c" * 40, "dev", "CI: retry downloads (#7)", ".github/workflows/build.yml build_files/x.sh"),
@@ -310,29 +331,37 @@ def check():
         ("4" * 40, "dev", "Theme sources only (#10)", "branding/firefox-theme/x.json"),
         ("5" * 40, "dev", "Project organization: lint (#11)", "build_files/x.sh"),
         ("6" * 40, "dev", "Store: shown first (#12)", "build_files/store/x.py"),
+        ("7" * 40, "dev", "Wallpapers: a finer finish (#13)", "build_files/wallpapers/x.svg"),
+        ("8" * 40, "dev", "Firefox theme 2.0: new colours (#14)", "system_files/usr/x.xpi"),
     ]
     pulls = {
-        3: (member, "## What\n\nText.\n\n## Release note\n"
-                    "- Fix: Virtual machines: VS Code opens with 3D\n\n## Tests\nAll."),
-        11: (member, "## Release note\nnone"),
-        12: ("NONE", "## Release note\n- Anything at all"),
+        3: (writer, "## What\n\nText.\n\n## Release note\n"
+                    "- Fix: Virtual machines: VS Code opens with 3D\n- Icons: one style\n\n"
+                    "## Tests\nAll."),
+        11: (writer, "## Release note\nnone"),
+        12: ("read", "## Release note\n- Anything at all"),
+        13: (writer, "## Release note\n- Added: Wallpapers: a new one"),
+        2: (writer, "## Release note\n- Added: Printing: a new driver"),
     }
-    new, fixes, components = classify(commits, pulls)
-    got = {"new": [(a, t, r) for _, a, t, r in new], "fixes": [(a, t, r) for _, a, t, r in fixes],
-           "components": [t for *_, t, _ in components]}
+    changes, components = classify(commits, pulls)
+    got = {kind: [(a, t, r) for k, a, t, r in changes if k == kind] for kind in ("added", "changed", "fixed")}
+    got["components"] = [t for *_, t, _ in components]
     want = {
-        "new": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
-                ("Login screen", "bigger pictures", "#9")],
-        "fixes": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
-                  ("Updates", "fix the progress row", "#13")],
+        "added": [("Printing", "a new driver", "#2"), ("Files", "add .rar archives", "#15")],
+        "changed": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
+                    ("Login screen", "bigger pictures", "#9")],
+        "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
+                  ("Updates", "fix the progress row", "#16")],
         "components": ["uupd v1.5.10"],
     }
-    lines = grouped(new)
+    lines = grouped([c for c in changes if c[0] == "changed"])
     if got != want or lines[0] != "- **Login screen**" or len(lines) != 4:
         sys.exit(f"release-notes.py --check: expected {want}, got {got}, lines {lines}")
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
             or release_note("No section") is not None):
         sys.exit("release-notes.py --check: an empty or missing section must give the title")
+    if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
+        sys.exit("release-notes.py --check: a ^really version must show what is shipped")
     print("release-notes.py: sorting rules OK")
 
 
@@ -346,7 +375,7 @@ def main():
     parser.add_argument("--title", required=True)
     parser.add_argument("--image", help="Image reference of this exact build")
     parser.add_argument("--commits")
-    parser.add_argument("--pulls", help="pulls.jsonl: author association and description by number")
+    parser.add_argument("--pulls", help="pulls.jsonl: author's permission and description by number")
     parser.add_argument("--compare-url")
     parser.add_argument("--previous-release", help="Tag of the previous stable release")
     parser.add_argument("--site", help="Website URL")
@@ -392,7 +421,7 @@ def main():
     if not highlights and args.keep_highlights:
         highlights = highlights_of(args.keep_highlights)
     if highlights:
-        out += ["## 🌟 Highlights", "", HIGHLIGHTS[0], highlights, HIGHLIGHTS[1], ""]
+        out += ["## Highlights", "", HIGHLIGHTS[0], highlights, HIGHLIGHTS[1], ""]
 
     commits = []
     if args.commits:
@@ -402,21 +431,16 @@ def main():
                     parts = line.rstrip("\n").split("\t")
                     commits.append((parts + ["", "", ""])[:4])
     pulls = read_pulls(args.pulls) if args.pulls else {}
-    new_items, fixes, components = classify(commits, pulls)
+    changes, components = classify(commits, pulls)
 
-    if args.commits:
-        out += ["## ✨ New and improved", ""]
-        if new_items:
-            out += grouped(new_items)
-        else:
-            out.append("No new feature in Sterenn OS itself this week"
-                       + (": only the fixes and updates below." if fixes
-                          else ": only the updates below."))
-        out.append("")
-        if fixes:
-            out += ["## 🔧 Fixes", ""] + grouped(fixes) + [""]
+    for kind, heading in KINDS.items():
+        entries = [change for change in changes if change[0] == kind]
+        if entries:
+            out += [f"## {heading}", ""] + grouped(entries) + [""]
+    if args.commits and not changes:
+        out += ["No change to Sterenn OS itself in this version: only the package updates below.", ""]
 
-    out += ["## 📦 Main packages", ""]
+    out += ["## Main packages", ""]
     out += main_table(old, new, args.nvidia_old, args.nvidia) + [""]
     if components:
         out += ["Also updated: " + ", ".join(f"{text} ({ref})" for *_, text, ref in components)
@@ -438,7 +462,7 @@ def main():
     else:
         out += [f"{len(new)} packages, no previous version to compare with.", ""]
 
-    out += ["## ⬆️ Get this version", ""]
+    out += ["## Install or upgrade", ""]
     if old or args.previous_release:
         out.append("- **Already installed:** nothing to do. To get it sooner: **Control Center**, "
                    "then **Update** (or `ujust update`).")
@@ -462,13 +486,11 @@ def main():
         out += [wrong, ""]
     if args.image:
         out += [f"This exact build: `{args.image}`", ""]
-    links = []
+    # Every change, the website and the build included
     if args.compare_url:
-        links.append(f"[Every change, website and build included]({args.compare_url})")
+        out += [f"**Full Changelog**: {args.compare_url}", ""]
     if args.site:
-        links.append(f"[Documentation]({args.site.rstrip('/')}/docs/)")
-    if links:
-        out += [" · ".join(links), ""]
+        out += [f"**Documentation**: {args.site.rstrip('/')}/docs/", ""]
 
     text = "\n".join(out)
     if len(text) > MAX_LENGTH:

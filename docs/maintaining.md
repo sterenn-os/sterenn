@@ -86,28 +86,38 @@ page, which Control Center's Update page opens ("What's new"). They
 describe the system people install: what changed in Sterenn OS, the main
 packages and every package change, how to get the version and how to go
 back. A change to the website, the documentation, the
-build or the tests is not listed; the link to every change covers it.
+build or the tests is not listed; the Full Changelog link covers it.
 
 - **Which pull requests are listed**: those that change the image or the
   live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
   `disk_config/`), not counting the checks of the image build and the unit
   tests, and whose title does not start with CI, Tests, Docs, Website,
-  Build, Lint, Chore or Refactor. Renovate's updates of the image are named
-  under the packages. `.github/scripts/release-notes.py` holds the rules;
+  Build, Lint, Chore or Refactor. Changes to the look alone (avatars,
+  wallpapers, icons, themes, sizes, spacing) are not listed either: their
+  pull request says `none`, and the areas Avatars, Wallpapers, Icons, UI
+  harmony and those naming a theme are left out. Renovate's updates of the
+  image are named under the packages. `.github/scripts/release-notes.py` holds the rules;
   `--check` tests them (lint).
-- **A line** is the pull request's title, grouped with the others of its
-  area (the words before the first colon). Titles whose summary starts
-  with "fix" ("Updates: fix the progress row"), and those starting with
-  "Small fixes:" or "Fix", go under Fixes.
+- **Sections**: the kinds of change of
+  [Keep a Changelog](https://keepachangelog.com) (Added, Changed,
+  Deprecated, Removed, Fixed, Security), then Known issues. A line is the
+  pull request's title: under Fixed when the title starts with
+  "Small fixes:" or "Fix", or when its summary starts with "fix"
+  ("Updates: fix the progress row"); under Added or Removed when its
+  summary starts with "add" or "remove"; under Changed otherwise. In each
+  section it is grouped with the others of its area (the words before the
+  first colon).
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
-  brings several changes: one line each, "Fix:" first for a fix, "Area:
-  text" for its area. `none` leaves the pull request out. It is read only
+  brings several changes: one line each, its kind first when it is not
+  Changed ("Added:", "Removed:", "Deprecated:", "Fix:", "Security:",
+  "Known issue:"), then "Area: text". `none` leaves the pull request out. It is read only
   for authors who can write to the repository. A note changed after the
   merge reaches the release once it is written again (below).
 
   ```markdown
   ## Release note
+  - Added: Files: extract .7z and .rar archives
   - Fix: Virtual machines: VS Code opens with 3D acceleration turned on
   ```
 
@@ -119,7 +129,8 @@ build or the tests is not listed; the link to every change covers it.
 - **To write a release again** (a note or highlights fixed): run
   `release-notes.yml` by hand with `rewrite` set to its tag, and
   `highlights` if they change; a release written again keeps its
-  highlights otherwise.
+  highlights otherwise. The first release also needs `previous`, the image
+  it followed (`45.20261202.1` for `stable-20261203`).
 
 ## Live ISOs
 
