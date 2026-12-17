@@ -60,6 +60,28 @@ fn web_app_texts_fit() {
     );
 }
 
+/// The kinds of apps' titles hold on one line of a tile at its narrowest,
+/// in Control Center and in the tour, in every language
+#[test]
+fn tile_titles_fit() {
+    use sterenn_apps::apps::{CATEGORIES, TILE_TITLE_ROOM, WEB_APPS_TITLE};
+    let titles = CATEGORIES.iter().map(|category| category.title);
+    let titles: Vec<&str> = titles.chain([WEB_APPS_TITLE]).collect();
+    let mut cut = Vec::new();
+    for folder in ["po/tools", "po"] {
+        for (lang, catalog) in &crate::text_width::catalogs(folder) {
+            for title in &titles {
+                let shown = in_catalog(catalog, title);
+                let px = width(shown, 14.0) * 1.05;
+                if px > TILE_TITLE_ROOM {
+                    cut.push(format!("{lang}: {shown} ({px:.0} px)"));
+                }
+            }
+        }
+    }
+    assert!(cut.is_empty(), "longer than {TILE_TITLE_ROOM} px: {cut:#?}");
+}
+
 /// English, then the Tools catalogs (po/tools)
 fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
     crate::text_width::catalogs("po/tools")

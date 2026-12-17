@@ -6,7 +6,7 @@ lead: Maak de computer van jou: het uiterlijk, de taal en het toetsenbord.
 ## Donker of licht, grootte en indeling {#look | Het uiterlijk}
 1. Open het **Bedieningspaneel** en dan **Maak het van jou**.
 2. **Je afbeelding**: **Wijzigen…** opent de afbeeldingen om uit te kiezen, zie [Je afbeelding wijzigen](#picture).
-3. **Schermachtergrond**: **Wijzigen…** opent de achtergronden van **Instellingen**: een afbeelding van Sterenn OS, of een van je foto’s.
+3. **Schermachtergrond**: **Achtergrondinstellingen** opent de achtergronden van **Instellingen**: een afbeelding van Sterenn OS, of een van je foto’s.
 4. **Weergave**: **Groot** maakt de tekst, de aanwijzer en de vensters in één keer groter.
 5. **Thema**: **Donker** of **Licht**, voor elke app en het bureaublad.
 6. **Indeling**: **Paneel en dock**, zoals op een Mac, of **Balk onderaan**, zoals in Windows.

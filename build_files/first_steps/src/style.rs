@@ -6,7 +6,7 @@
 use cosmic::iced::Color;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::widget::{self, button, text};
-use cosmic::{Apply, theme};
+use cosmic::{Apply, cosmic_theme, theme};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -423,6 +423,54 @@ pub fn tabs() -> theme::SegmentedButton {
         }
         look
     }))
+}
+
+/// The side menu of Control Center and Downloads: COSMIC's navigation bar,
+/// with the page shown in the text color as the other entries (the accent
+/// measures 3.7:1 on the translucent window) on a ground tinted with the
+/// accent, as a tile picked (`picked_ground`); under the mouse, a light grey
+/// ground. The sizes are COSMIC's own (`nav_bar`).
+pub fn side_menu<'a, M: Clone + 'static>(
+    menu: widget::segmented_button::VerticalSegmentedButton<
+        'a,
+        widget::segmented_button::SingleSelect,
+        M,
+    >,
+) -> widget::Container<'a, M, cosmic::Theme, cosmic::Renderer> {
+    use cosmic::iced::{Background, Length};
+    let cosmic_theme::Spacing {
+        space_xxs, space_s, ..
+    } = theme::spacing();
+    menu.button_height(32)
+        .button_padding([space_s, space_xxs, space_s, space_xxs])
+        .button_spacing(space_xxs)
+        .spacing(space_xxs)
+        .style(theme::SegmentedButton::Custom(Box::new(|theme| {
+            use cosmic::widget::segmented_button::StyleSheet;
+            let cosmic = theme.cosmic();
+            let mut look = theme.vertical(&theme::SegmentedButton::NavBar);
+            let on = look.inactive.text_color;
+            let mut accent: Color = cosmic.accent_color().into();
+            accent.a = 0.25;
+            let mut grey: Color = cosmic.palette.neutral_5.into();
+            grey.a = 0.15;
+            look.active.background = Some(Background::Color(accent));
+            look.hover.background = Some(Background::Color(grey));
+            grey.a = 0.25;
+            look.pressed.background = Some(Background::Color(grey));
+            for status in [&mut look.active, &mut look.hover, &mut look.pressed] {
+                status.text_color = on;
+            }
+            look
+        })))
+        .apply(widget::container)
+        .padding(space_xxs)
+        .apply(widget::scrollable)
+        .class(cosmic::style::iced::Scrollable::Minimal)
+        .height(Length::Fill)
+        .apply(widget::container)
+        .height(Length::Fill)
+        .class(theme::Container::custom(widget::nav_bar::nav_bar_style))
 }
 
 /// The tabs' models (`tabs`): COSMIC draws its check mark only in its own
@@ -883,6 +931,12 @@ pub fn switch_row<'a, M: Clone + 'static>(
         }
         style
     }
+    // Nothing to change: no button, which the keyboard would stop on
+    let Some(flip) = flip else {
+        return widget::container(row)
+            .width(cosmic::iced::Length::Fill)
+            .into();
+    };
     widget::button::custom(row)
         .class(theme::Button::Custom {
             active: Box::new(|focused, theme| style(theme, focused)),
@@ -893,7 +947,7 @@ pub fn switch_row<'a, M: Clone + 'static>(
         .padding(0)
         .width(cosmic::iced::Length::Fill)
         .name(name)
-        .on_press_maybe(flip)
+        .on_press(flip)
         .apply(cosmic::Element::from)
         .apply(crate::switch_release::let_go)
 }

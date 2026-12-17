@@ -476,7 +476,15 @@ impl Page {
                             .width(Length::Fill)
                             .girth(6),
                     )
-                    .push(dim_caption(fill(tr("{} free"), &size(info.free))))
+                    // Almost full: said as on The essentials, which sent here
+                    .push(if share >= 0.9 {
+                        crate::overview::warning(
+                            text::caption(fill(tr("Almost full: {} free."), &size(info.free)))
+                                .into(),
+                        )
+                    } else {
+                        dim_caption(fill(tr("{} free"), &size(info.free))).into()
+                    })
                     .width(Length::Fill)
                     .into(),
             ];

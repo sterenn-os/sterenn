@@ -576,7 +576,7 @@ impl Page {
                     "preferences-desktop-wallpaper-symbolic",
                     "Wallpaper",
                     "A picture of Sterenn OS, or one of your photos.",
-                    widget::button::standard(tr("Change…"))
+                    widget::button::standard(tr("Wallpaper settings"))
                         .on_press(Message::OpenSettings("wallpaper"))
                         .into(),
                 ),

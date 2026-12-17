@@ -183,6 +183,7 @@ pub const TEXTS: &[&str] = &[
     "Change…",
     "Wallpaper",
     "A picture of Sterenn OS, or one of your photos.",
+    "Wallpaper settings",
     "Open",
     "The Sterenn OS look",
     "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
@@ -424,7 +425,12 @@ impl Page {
         match message {
             Message::State(state) => {
                 self.disks_reread(&state.disks);
-                self.state = Some(state);
+                let first = self.state.replace(state).is_none();
+                // A list opened before the state was read (the quick
+                // menu's `--found apps:N`) ticks what is installed too
+                if first && self.open.is_some() {
+                    let _ = self.update(Message::ListOpen(self.open));
+                }
                 if let Some(list) = self.preview_list.take() {
                     let open = self.update(Message::ListOpen(Some(list)));
                     // The guide's picture of Games: Steam and Heroic just

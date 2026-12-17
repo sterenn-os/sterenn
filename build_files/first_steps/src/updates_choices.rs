@@ -164,7 +164,7 @@ impl Page {
                 settings::item_row(vec![
                     // In line with the title above, its symbol's place kept
                     widget::space::horizontal().width(24).into(),
-                    row_title(fill(tr("Stable version of {}"), &date(tag)))
+                    row_title(fill(tr("Version of {}"), &date(tag)))
                         .width(Length::Fill)
                         .into(),
                     crate::common::admin_only(
