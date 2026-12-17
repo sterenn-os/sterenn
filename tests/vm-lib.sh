@@ -1937,12 +1937,13 @@ archive_checks() {
 
 # The family backup (backup.rs, Protect your files in Control Center) on a
 # USB drive, as a parent sets it up: its service makes the first copy, a
-# file deleted since is found in the copy opened as Files opens it, and a
-# drive with the same filesystem id that does not hold these copies gets
-# none. Logs the service's confinement score. Before it ends, the drive goes
-# and the backup is no longer set up. Returns 1 when something is wrong.
+# file deleted since is found in the copy opened as Files opens it, the
+# system's own drive is refused, and a drive with the same filesystem id
+# that does not hold these copies (none, or another computer's) gets none.
+# Logs the service's confinement score. Before it ends, the drive goes and
+# the backup is no longer set up. Returns 1 when something is wrong.
 backup_checks() {
-    local backup_failed=0 disk="" uuid uid id shown state i
+    local backup_failed=0 disk="" uuid uid id shown state i system output tried before password
     local backup=/usr/libexec/sterenn-backup dir=/var/lib/sterenn/backup
     problem() { echo "::error::Family backup: $*"; backup_failed=1; }
     state() { vm "cat ${dir}/state.json" 2>/dev/null || echo '{}'; }
@@ -1995,6 +1996,15 @@ backup_checks() {
         vm "PKEXEC_UID=${uid} ${backup} close" || true
     fi
 
+    # The system's own drive offered instead: refused, the backup stays on
+    # its drive
+    system="$(vm 'findmnt -nvo UUID /sysroot')"
+    output="$(vm "printf sterenn-test | PKEXEC_UID=${uid} ${backup} set-up ${system} password family" 2>&1)" \
+        && problem "the system's drive was accepted"
+    [[ "${output}" == *"system's"* ]] || problem "the system's drive: ${output}"
+    jq -e --arg disk "${uuid}" '.disk == $disk' <<< "$(vm "cat ${dir}/config.json")" >/dev/null 2>&1 \
+        || problem "the backup left its drive for the system's"
+
     # Another drive with the same filesystem id, without these copies: none
     # made on it, and the backup says so
     on_drive "mv 'Sterenn backup' kept" || problem "could not take the copies away"
@@ -2003,6 +2013,21 @@ backup_checks() {
     jq -e '.problem == "other"' <<< "${state}" >/dev/null 2>&1 \
         || problem "a drive without the copies: ${state}"
     on_drive "test ! -e 'Sterenn backup'" || problem "copies were started on a drive without them"
+    # Then holding another computer's copies, under the same password or
+    # another: they stay as they are, and the backup says so
+    for password in sterenn-test another; do
+        tried="$(jq '.tried' <<< "$(state)" 2>/dev/null)" || tried=null
+        on_drive "RESTIC_PASSWORD=${password} restic init -q --repo 'Sterenn backup' >/dev/null" \
+            || { problem "could not make other copies on the drive"; break; }
+        before="$(on_drive "ls -lR --time-style=full-iso 'Sterenn backup' | sha256sum")"
+        vm "systemctl start sterenn-backup.service" 2>/dev/null || true
+        state="$(state)"
+        jq -e --argjson tried "${tried:-null}" '.tried != $tried and .problem == "other"' <<< "${state}" >/dev/null 2>&1 \
+            || problem "a drive with other copies (password ${password}): ${state}"
+        [[ "$(on_drive "ls -lR --time-style=full-iso 'Sterenn backup' | sha256sum")" == "${before}" ]] \
+            || problem "the other copies were changed (password ${password})"
+        on_drive "rm -rf 'Sterenn backup'" || true
+    done
 
     log "Family backup's service: $(vm "systemd-analyze security --no-pager sterenn-backup.service" 2>/dev/null | tail -n 1)"
     qmp '{"execute":"device_del","arguments":{"id":"backup"}}'
@@ -3040,7 +3065,7 @@ missions_shot() {
 # when a rule is not applied; a missing screenshot or an unreachable family
 # filter is a warning.
 parental_checks() {
-    local parental_failed=0 rules state day json
+    local parental_failed=0 rules state day json who code
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
     # (3 h on Wednesday and at the weekend, bedtime later on Friday and
     # Saturday: the child's page shows a time for each day)
@@ -3054,6 +3079,14 @@ parental_checks() {
             && [ \"\$(stat -c %a \"\${home}\")\" = 700 ] \
             && ! runuser -u ${DEMO_USER} -- ls \"\${home}\" >/dev/null 2>&1" \
         || problem "another account can open the child's folder"
+    # The family backup's copies are none of a child's to open, a parent's
+    # or the Family folder's (refused before any drive is looked for)
+    for who in "${DEMO_USER}" family-folder; do
+        code=0
+        vm "PKEXEC_UID=\$(id -u ${PARENTAL_CHILD}) /usr/libexec/sterenn-backup open ${who} 0123abcd" \
+            >/dev/null 2>&1 || code=$?
+        [[ "${code}" == 31 ]] || problem "the child opened the backup's copies of ${who} (${code})"
+    done
     # A game from Flathub, allowed to Léa: her list of applications shows the
     # age it declares (screenshot below). It downloads during the checks
     vm "rm -f /var/tmp/rated-app.done; setsid -f sh -c 'timeout 900 flatpak install --system \

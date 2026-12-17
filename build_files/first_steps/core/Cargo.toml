@@ -37,5 +37,13 @@ path = "../src/torrent_gate.rs"
 [dependencies]
 serde_json = "1"
 
+# The tests' stand-in for the system (host.rs): this package's tests turn
+# it on, a program built for the image never has it
+[features]
+stand-in = []
+
+[dev-dependencies]
+sterenn-core = { path = ".", features = ["stand-in"] }
+
 [lints]
 workspace = true

@@ -5,11 +5,13 @@
 // are damaged or not there (renew): their folder set aside.
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use sterenn_core::backup_files::{self, Config, PASSWORD, Problem, REPOSITORY, State};
 
-use crate::{NO_ROOM, NOT_PLUGGED, OTHER_PASSWORD, mark_disk, restic_with, save, write};
+use crate::{
+    NO_ROOM, NOT_PLUGGED, OTHER_PASSWORD, device, host, mark_disk, restic_with, save, write,
+};
 
 /// Where set-up mounts the drive, and keeps the new password until the
 /// drive took it
@@ -28,7 +30,7 @@ pub(crate) fn mount(device: &Path, at: &Path) -> Option<PathBuf> {
     if mounted(at) {
         return Some(at.to_path_buf());
     }
-    let status = Command::new("mount")
+    let status = host::program("mount")
         .args(["-o", "nosuid,nodev,noexec,nosymfollow"])
         .arg(device)
         .arg(at)
@@ -45,7 +47,7 @@ pub(crate) fn mount(device: &Path, at: &Path) -> Option<PathBuf> {
 
 /// Whether something is mounted at `at`
 pub(crate) fn mounted(at: &Path) -> bool {
-    Command::new("mountpoint")
+    host::program("mountpoint")
         .arg("-q")
         .arg(at)
         .status()
@@ -55,13 +57,13 @@ pub(crate) fn mounted(at: &Path) -> bool {
 /// Unmounted, even when busy or gone (the drive pulled out)
 pub(crate) fn unmount(at: &Path) {
     if mounted(at) {
-        let _ = Command::new("umount").arg("--lazy").arg(at).status();
+        let _ = host::program("umount").arg("--lazy").arg(at).status();
     }
 }
 
 /// The free bytes where `at` is
 pub(crate) fn free(at: &Path) -> Option<u64> {
-    let output = Command::new("df")
+    let output = host::program("df")
         .args(["--output=avail", "-B1"])
         .arg(at)
         .output()
@@ -78,7 +80,7 @@ pub(crate) fn free(at: &Path) -> Option<u64> {
 /// and its size
 fn name(device: &Path) -> (String, u64) {
     let read = |program: &str, args: &[&str], device: &Path| {
-        Command::new(program)
+        host::program(program)
             .args(args)
             .arg(device)
             .output()
@@ -107,14 +109,14 @@ fn name(device: &Path) -> (String, u64) {
         return (label, size);
     }
     // (a partition's maker and model are its disk's)
-    let disk = Path::new("/dev").join(lsblk("PKNAME", device));
+    let disk = host::file("/dev").join(lsblk("PKNAME", device));
     (lsblk("VENDOR,MODEL", &disk), size)
 }
 
 /// Whether the drive is one the system itself uses (mounted elsewhere
 /// than under /run/media, where Files puts the drives plugged in)
 fn system_disk(disk: &str) -> bool {
-    Command::new("findmnt")
+    host::program("findmnt")
         .args(["--noheadings", "--output", "TARGET", "--source"])
         .arg(format!("UUID={disk}"))
         .output()
@@ -133,7 +135,7 @@ fn system_disk(disk: &str) -> bool {
 /// it holds kept, when the password matches), the choice written, then
 /// the first copy started
 pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str]) -> u8 {
-    let device = backup_files::disk_path(disk);
+    let device = device(disk);
     if !device.exists() {
         return NOT_PLUGGED;
     }
@@ -143,7 +145,8 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
     }
     // (nothing on the standard input: the password already set stays)
     let password = if protected {
-        match crate::read_password().or_else(|| std::fs::read_to_string(PASSWORD).ok()) {
+        match crate::read_password().or_else(|| std::fs::read_to_string(host::file(PASSWORD)).ok())
+        {
             Some(password) => Some(password),
             None => {
                 eprintln!("No password on the standard input");
@@ -155,7 +158,7 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
     };
     let (name, capacity) = name(&device);
     // (another drive: this computer keeps its name in the copies)
-    let computer = Config::load()
+    let computer = crate::config()
         .map(|config| config.computer)
         .filter(|computer| !computer.is_empty())
         .unwrap_or_else(crate::computer);
@@ -175,21 +178,24 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
     {
         return 1;
     }
-    let key = password.is_some().then_some(Path::new(NEW_PASSWORD));
-    let made = match mount(&device, Path::new(SETTING_UP)) {
+    let new_password = host::file(NEW_PASSWORD);
+    let key = password.is_some().then_some(new_password.as_path());
+    let setting_up = host::file(SETTING_UP);
+    let made = match mount(&device, &setting_up) {
         Some(at) => {
             let made = make_folder(&at, &config, key);
-            unmount(Path::new(SETTING_UP));
+            unmount(&setting_up);
             made
         }
         None => Err(1),
     };
+    let old = host::file(PASSWORD);
     let kept = made.is_ok()
         && match key {
-            Some(key) => std::fs::rename(key, PASSWORD).is_ok(),
-            None => std::fs::remove_file(PASSWORD).is_ok() || !Path::new(PASSWORD).exists(),
+            Some(key) => std::fs::rename(key, &old).is_ok(),
+            None => std::fs::remove_file(&old).is_ok() || !old.exists(),
         };
-    let _ = std::fs::remove_file(NEW_PASSWORD);
+    let _ = std::fs::remove_file(&new_password);
     let id = match made {
         Ok(id) => id,
         Err(code) => return code,
@@ -227,7 +233,7 @@ fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String,
         .map(|(_, _, home)| crate::backup_copy::measure(home))
         .sum::<u64>()
         + if config.family {
-            crate::backup_copy::measure(Path::new(backup_files::FAMILY_FOLDER))
+            crate::backup_copy::measure(&host::file(backup_files::FAMILY_FOLDER))
         } else {
             0
         };
@@ -242,26 +248,27 @@ fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String,
 /// set aside (renamed, the person who asked may delete it), a new one
 /// made, then the first copy started. Nothing is deleted.
 pub(crate) fn renew(uid: u32) -> u8 {
-    let Some(config) = Config::load() else {
+    let Some(config) = crate::config() else {
         return 1;
     };
-    let device = backup_files::disk_path(&config.disk);
+    let device = device(&config.disk);
     if !device.exists() {
         return NOT_PLUGGED;
     }
-    if State::load().copying {
+    if crate::state().copying {
         eprintln!("A copy is under way");
         return 1;
     }
     // (a copy open in Files reads the old folder)
-    let _ = Command::new("systemctl")
+    let _ = host::program("systemctl")
         .args(["stop", "sterenn-backup-open-*.service"])
         .status();
-    let Some(at) = mount(&device, Path::new(SETTING_UP)) else {
+    let setting_up = host::file(SETTING_UP);
+    let Some(at) = mount(&device, &setting_up) else {
         return 1;
     };
     let folder = at.join(backup_files::FOLDER);
-    let day = Command::new("date")
+    let day = host::program("date")
         .arg("+%F")
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
@@ -277,21 +284,21 @@ pub(crate) fn renew(uid: u32) -> u8 {
         || aside.is_some_and(|aside| {
             std::fs::rename(&folder, &aside).is_ok() && {
                 // (on a Linux drive, root's files: theirs to delete now)
-                let _ = Command::new("chown")
+                let _ = host::program("chown")
                     .args(["-R", "--no-dereference", &uid.to_string()])
                     .arg(&aside)
                     .status();
                 true
             }
         });
-    let key = config.protected.then_some(Path::new(PASSWORD));
-    let made = set_aside.then(|| init(&at, key)).flatten();
-    unmount(Path::new(SETTING_UP));
+    let password = config.protected.then(|| host::file(PASSWORD));
+    let made = set_aside.then(|| init(&at, password.as_deref())).flatten();
+    unmount(&setting_up);
     if !made.is_some_and(|id| remember(&id)) {
         eprintln!("No new backup could be made on the drive");
         return 1;
     }
-    let mut state = State::load();
+    let mut state = crate::state();
     state.last = None;
     state.problem = None;
     state.tried = None;
@@ -369,8 +376,9 @@ fn remember(id: &str) -> bool {
 /// made at set-up, with its password. (A backup set up before the id was
 /// kept writes it down at its next copy.)
 pub(crate) fn ours(at: &Path, config: &Config) -> Result<(), Problem> {
-    let id = repository(at, config.protected.then_some(Path::new(PASSWORD)))?;
-    match std::fs::read_to_string(REPOSITORY) {
+    let password = config.protected.then(|| host::file(PASSWORD));
+    let id = repository(at, password.as_deref())?;
+    match std::fs::read_to_string(host::file(REPOSITORY)) {
         Ok(known) if known.trim() == id => Ok(()),
         Ok(_) => {
             eprintln!("The drive holds other copies than this backup's");
@@ -388,7 +396,7 @@ pub(crate) fn ours(at: &Path, config: &Config) -> Result<(), Problem> {
 }
 
 /// The note next to the copies' folder, for whoever opens the drive
-const READ_ME: &str = "Sterenn backup - read me.txt";
+pub(crate) const READ_ME: &str = "Sterenn backup - read me.txt";
 const READ_ME_TEXT: &str = include_str!("backup_read_me.txt");
 
 /// The note written, if nothing is there yet (O_EXCL: never over what is
@@ -402,3 +410,7 @@ pub(crate) fn read_me(at: &Path) {
         .open(at.join(READ_ME))
         .and_then(|mut note| std::io::Write::write_all(&mut note, READ_ME_TEXT.as_bytes()));
 }
+
+#[cfg(test)]
+#[path = "backup_disk_tests.rs"]
+mod tests;

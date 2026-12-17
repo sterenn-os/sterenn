@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use sterenn_core::backup_files::{self, Config, FAMILY, FAMILY_FOLDER, Problem, State};
 
-use crate::{backup_disk, now, people, restic, save};
+use crate::{backup_disk, host, now, people, restic, save};
 
 /// The copy's own files in /run: Stop pressed, the drive's mount point
 pub(crate) const RUN: &str = "/run/sterenn-backup";
@@ -222,11 +222,12 @@ fn parts(config: &Config) -> Vec<Part> {
             bytes: 0,
         })
         .collect();
-    if config.family && Path::new(FAMILY_FOLDER).is_dir() {
+    let family = host::file(FAMILY_FOLDER);
+    if config.family && family.is_dir() {
         parts.push(Part {
             who: FAMILY.to_owned(),
             tag: FAMILY.to_owned(),
-            folder: PathBuf::from(FAMILY_FOLDER),
+            folder: family,
             bytes: 0,
         });
     }
@@ -241,13 +242,13 @@ fn parts(config: &Config) -> Vec<Part> {
 /// sterenn-backup-daily.service). Plugging the drive in and Back up now
 /// start a copy at once.
 pub(crate) fn due() -> bool {
-    let Some(config) = Config::load() else {
+    let Some(config) = crate::config() else {
         return false;
     };
-    let state = State::load();
+    let state = crate::state();
     // (a moment ahead of now, from a clock that was wrong: not known)
     let since = |moment: Option<u64>| moment.and_then(|moment| now().checked_sub(moment));
-    backup_files::disk_path(&config.disk).exists()
+    crate::device(&config.disk).exists()
         && !state.copying
         && since(state.last).is_none_or(|elapsed| elapsed >= DAY)
         && since(state.tried).is_none_or(|elapsed| elapsed >= retry_after(state.problem))
@@ -271,15 +272,15 @@ fn retry_after(problem: Option<Problem>) -> u64 {
 
 /// A copy now, when the chosen drive is plugged in
 pub(crate) fn run() -> u8 {
-    let Some(mut config) = Config::load() else {
+    let Some(mut config) = crate::config() else {
         // (its file damaged: the drive is known, the rest is not)
-        if Path::new(backup_files::CONFIG).exists() {
+        if host::file(backup_files::CONFIG).exists() {
             eprintln!("The family backup's set-up cannot be read: set it up again");
             return 1;
         }
         return 0;
     };
-    let device = backup_files::disk_path(&config.disk);
+    let device = crate::device(&config.disk);
     if !device.exists() {
         println!("The drive of the family backup is not plugged in");
         return 0;
@@ -288,16 +289,17 @@ pub(crate) fn run() -> u8 {
         config.computer = crate::computer();
         crate::write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644);
     }
-    let _ = std::fs::remove_file(STOPPING);
-    let _ = std::fs::create_dir_all(RUN);
-    let _ = std::fs::write(backup_files::COPYING, "");
-    let mut state = State::load();
-    let Some(disk) = backup_disk::mount(&device, Path::new(MOUNTED)) else {
+    let _ = std::fs::remove_file(host::file(STOPPING));
+    let _ = std::fs::create_dir_all(host::file(RUN));
+    let _ = std::fs::write(host::file(backup_files::COPYING), "");
+    let mut state = crate::state();
+    let mounted = host::file(MOUNTED);
+    let Some(disk) = backup_disk::mount(&device, &mounted) else {
         return ended_with(state, Some(Problem::Failed));
     };
     // (only on the drive that holds this backup's copies)
     if let Err(problem) = backup_disk::ours(&disk, &config) {
-        backup_disk::unmount(Path::new(MOUNTED));
+        backup_disk::unmount(&mounted);
         return ended_with(state, Some(problem));
     }
     backup_disk::read_me(&disk);
@@ -341,7 +343,7 @@ pub(crate) fn run() -> u8 {
         }
     }
     state.free = backup_disk::free(&disk);
-    backup_disk::unmount(Path::new(MOUNTED));
+    backup_disk::unmount(&mounted);
     if problem.is_none() {
         state.last = Some(now());
         state.size = state.total;
@@ -408,8 +410,8 @@ fn ended_with(mut state: State, problem: Option<Problem>) -> u8 {
     state.problem = problem;
     state.tried = Some(now());
     save(&state);
-    let _ = std::fs::remove_file(backup_files::COPYING);
-    let _ = std::fs::write(backup_files::ENDED, now().to_string());
+    let _ = std::fs::remove_file(host::file(backup_files::COPYING));
+    let _ = std::fs::write(host::file(backup_files::ENDED), now().to_string());
     u8::from(problem.is_some())
 }
 
@@ -476,9 +478,9 @@ fn copy(
         return Ok(());
     }
     eprint!("{errors}");
-    Err(if Path::new(STOPPING).exists() {
+    Err(if host::file(STOPPING).exists() {
         Problem::Stopped
-    } else if !backup_files::disk_path(&config.disk).exists() {
+    } else if !crate::device(&config.disk).exists() {
         Problem::Gone
     } else if errors.contains("no space left on device") {
         Problem::Full
@@ -502,7 +504,7 @@ fn seconds_left(done: u64, total: u64, elapsed: u64) -> Option<u64> {
 /// The copies too old to keep; once a week, or `now` when room is short,
 /// the room they took
 fn forget(disk: &Path, config: &Config, now_too: bool) {
-    let last = std::fs::read_to_string(PRUNED)
+    let last = std::fs::read_to_string(host::file(PRUNED))
         .ok()
         .and_then(|text| text.trim().parse::<u64>().ok());
     let prune = now_too || last.is_none_or(|last| now().saturating_sub(last) >= 7 * 86_400);
@@ -513,13 +515,13 @@ fn forget(disk: &Path, config: &Config, now_too: bool) {
     }
     // (a copy open in Files keeps a lock: the room is taken back next time)
     if command.status().is_ok_and(|status| status.success()) && prune {
-        let _ = std::fs::write(PRUNED, now().to_string());
+        let _ = std::fs::write(host::file(PRUNED), now().to_string());
     }
 }
 
 /// Whether the computer is shutting down or restarting
 fn shutting_down() -> bool {
-    std::process::Command::new("systemctl")
+    host::program("systemctl")
         .arg("is-system-running")
         .output()
         .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "stopping")
@@ -528,130 +530,21 @@ fn shutting_down() -> bool {
 /// After a copy (ExecStopPost): one stopped in the middle (Stop, the
 /// computer shut down) says so; one that broke off, that it did not work
 pub(crate) fn ended() -> u8 {
-    let state = State::load();
+    let state = crate::state();
     if state.copying {
-        let problem = if Path::new(STOPPING).exists() || shutting_down() {
+        let problem = if host::file(STOPPING).exists() || shutting_down() {
             Problem::Stopped
         } else {
             Problem::Failed
         };
         ended_with(state, Some(problem));
     }
-    let _ = std::fs::remove_file(backup_files::COPYING);
-    let _ = std::fs::remove_file(STOPPING);
-    backup_disk::unmount(Path::new(MOUNTED));
+    let _ = std::fs::remove_file(host::file(backup_files::COPYING));
+    let _ = std::fs::remove_file(host::file(STOPPING));
+    backup_disk::unmount(&host::file(MOUNTED));
     0
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn games_caches_and_machines_are_left_out() {
-        let home = Path::new("/var/home/lea");
-        let out = excluded(home);
-        let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, Path::new(path)));
-        assert!(left_out("/var/home/lea/.cache"));
-        assert!(left_out("/var/home/lea/.var/app/org.mozilla.firefox/cache"));
-        assert!(left_out("/var/home/lea/Games"));
-        assert!(left_out("/var/home/lea/vm/windows.qcow2"));
-        assert!(!left_out("/var/home/lea/Documents"));
-        assert!(!left_out("/var/home/lea/.var/app/org.mozilla.firefox/data"));
-        assert!(!left_out("/var/home/lea/Pictures/cache"));
-        // Steam: the games and Steam itself go, the saves and settings stay
-        assert!(left_out(
-            "/var/home/lea/.local/share/Steam/steamapps/common"
-        ));
-        assert!(left_out("/var/home/lea/.local/share/Steam/ubuntu12_64"));
-        assert!(left_out(
-            "/var/home/lea/.local/share/Steam/steamapps/compatdata/620/pfx/drive_c/windows"
-        ));
-        assert!(!left_out("/var/home/lea/.local/share/Steam/userdata"));
-        assert!(!left_out(
-            "/var/home/lea/.local/share/Steam/steamapps/compatdata/620/pfx/drive_c/users"
-        ));
-        assert!(left_out("/var/home/lea/.local/share/llmman"));
-        assert!(left_out("/var/home/lea/.config/heroic/tools"));
-    }
-
-    #[test]
-    fn downloads_keep_all_but_disks_images_and_installers() {
-        let home = Path::new("/var/home/lea");
-        let out = excluded_any_case(home);
-        let left_out = |path: &str| {
-            let lower = PathBuf::from(path.to_lowercase());
-            out.iter()
-                .any(|pattern| matches(&pattern.to_lowercase(), &lower))
-        };
-        assert!(left_out("/var/home/lea/Downloads/Fedora.ISO"));
-        assert!(left_out("/var/home/lea/Downloads/old/setup.exe"));
-        assert!(!left_out("/var/home/lea/Downloads/invoice.pdf"));
-        assert!(!left_out("/var/home/lea/Documents/disk.iso"));
-        assert_eq!(out[0], "/var/home/lea/Downloads/**/*.iso");
-    }
-
-    #[test]
-    fn a_part_of_the_copies_is_read_again_each_month() {
-        let state = |checked: Option<u64>, damaged: Option<u64>| State {
-            checked,
-            damaged,
-            ..State::default()
-        };
-        assert!(checks_due(&state(None, None)));
-        assert!(checks_due(&state(Some(now() - 31 * 86_400), None)));
-        assert!(!checks_due(&state(Some(now() - 86_400), None)));
-        // Known to be damaged: nothing more to learn
-        assert!(!checks_due(&state(None, Some(now()))));
-    }
-
-    #[test]
-    fn a_try_that_did_not_end_waits_before_the_next() {
-        assert_eq!(retry_after(None), 0);
-        assert_eq!(retry_after(Some(Problem::Failed)), 3 * 3600);
-        assert_eq!(retry_after(Some(Problem::Stopped)), DAY);
-        assert_eq!(retry_after(Some(Problem::Full)), DAY);
-    }
-
-    #[test]
-    fn the_games_folder_in_its_language_is_left_out() {
-        let home = std::env::temp_dir().join(format!("backup-games-{}", std::process::id()));
-        std::fs::create_dir_all(home.join(".config")).unwrap();
-        std::fs::write(
-            home.join(".config/user-dirs.dirs"),
-            "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\nXDG_GAMES_DIR=\"$HOME/Jeux\"\n",
-        )
-        .unwrap();
-        assert_eq!(user_folder(&home, "XDG_GAMES_DIR"), Some(home.join("Jeux")));
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-
-    #[test]
-    fn a_home_is_measured_without_what_is_left_out() {
-        let home = std::env::temp_dir().join(format!("backup-measure-{}", std::process::id()));
-        std::fs::create_dir_all(home.join("Documents")).unwrap();
-        std::fs::create_dir_all(home.join(".cache/thumbnails")).unwrap();
-        std::fs::write(home.join("Documents/letter.txt"), [0u8; 1000]).unwrap();
-        std::fs::write(home.join(".cache/thumbnails/big.png"), [0u8; 5000]).unwrap();
-        assert_eq!(measure(&home), 1000);
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-
-    #[test]
-    fn restic_says_how_far_it_is() {
-        let status =
-            r#"{"message_type":"status","percent_done":0.5,"total_bytes":2000,"bytes_done":1000}"#;
-        assert_eq!(bytes_done(status), Some(1000));
-        assert_eq!(bytes_done(r#"{"message_type":"summary"}"#), None);
-        assert_eq!(seconds_left(100, 300, 60), Some(120));
-        assert_eq!(seconds_left(100, 300, 10), None);
-    }
-
-    #[test]
-    fn a_week_of_copies_then_weeks_then_months() {
-        assert_eq!(
-            KEEP.join(" "),
-            "--group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 12"
-        );
-    }
-}
+#[path = "backup_copy_tests.rs"]
+mod tests;

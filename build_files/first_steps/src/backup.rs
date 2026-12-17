@@ -11,7 +11,6 @@
 // each, io.github.sterenn_os.backup.policy); each argument is checked again
 // here: sizes, set-up, who, password, now, stop, renew, dates, open, close.
 
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -23,6 +22,7 @@ use sterenn_core::backup_files::{
     self, Config, DIR, DISKS, FAMILY, FAMILY_FOLDER, OTHERS, PASSWORD, State, valid_disk,
     valid_user,
 };
+use sterenn_core::host;
 
 /// What the window is told when the drive has no room for the first copy
 /// (the bytes it needs on the output), when it already holds a copy with
@@ -41,50 +41,112 @@ const USAGE: &str = "Usage: sterenn-backup run | due | ended | closed UID | size
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let code = match args[..] {
-        ["run"] => backup_copy::run(),
-        ["due"] => u8::from(!backup_copy::due()),
-        ["ended"] => backup_copy::ended(),
-        ["closed", uid] => uid.parse().map_or(2, backup_restore::closed),
-        ["sizes"] => sizes(),
-        ["set-up", disk, password, family, ref left_out @ ..] => {
-            match (password, family, valid_disk(disk)) {
-                ("password" | "no-password", "family" | "no-family", true)
-                    if left_out.iter().all(|user| valid_user(user)) =>
-                {
-                    backup_disk::set_up(disk, password == "password", family == "family", left_out)
-                }
-                _ => usage(),
-            }
-        }
-        ["who", family, ref left_out @ ..]
-            if matches!(family, "family" | "no-family")
-                && left_out.iter().all(|user| valid_user(user)) =>
-        {
-            who(family == "family", left_out)
-        }
-        ["password"] => match std::fs::read_to_string(PASSWORD) {
+    ExitCode::from(command(&args))
+}
+
+/// What a request does, and what it exits with
+fn command(args: &[&str]) -> u8 {
+    match ask(args, allowed) {
+        Ask::Run => backup_copy::run(),
+        Ask::Due => u8::from(!backup_copy::due()),
+        Ask::Ended => backup_copy::ended(),
+        Ask::Closed(uid) => uid.parse().map_or(2, backup_restore::closed),
+        Ask::Sizes => sizes(&mut std::io::stdout()),
+        Ask::SetUp {
+            disk,
+            protected,
+            family,
+            left_out,
+        } => backup_disk::set_up(disk, protected, family, left_out),
+        Ask::Who { family, left_out } => who(family, left_out),
+        Ask::Password => match std::fs::read_to_string(host::file(PASSWORD)) {
             Ok(password) => {
                 println!("{password}");
                 0
             }
             Err(_) => 1,
         },
-        ["now"] => systemctl(&["start", "--no-block", "sterenn-backup.service"]),
-        ["stop"] => {
-            // (what `ended` reads: a copy stopped on purpose)
-            let _ = std::fs::create_dir_all(backup_copy::RUN);
-            let _ = std::fs::write(backup_copy::STOPPING, "");
-            systemctl(&["stop", "sterenn-backup.service"])
+        Ask::Now => systemctl(&["start", "--no-block", "sterenn-backup.service"]),
+        Ask::Stop => stop(),
+        Ask::Renew => backup_disk::renew(caller().1),
+        Ask::Dates(who) => backup_restore::dates(who),
+        Ask::Open(who, id) => backup_restore::open(who, id),
+        Ask::NotYours => NOT_YOURS,
+        Ask::Close => backup_restore::close(caller().1),
+        Ask::Usage => usage(),
+    }
+}
+
+/// A request, its arguments checked
+#[derive(Debug, PartialEq)]
+enum Ask<'a> {
+    Run,
+    Due,
+    Ended,
+    Closed(&'a str),
+    Sizes,
+    SetUp {
+        disk: &'a str,
+        protected: bool,
+        family: bool,
+        left_out: &'a [&'a str],
+    },
+    Who {
+        family: bool,
+        left_out: &'a [&'a str],
+    },
+    Password,
+    Now,
+    Stop,
+    Renew,
+    Dates(&'a str),
+    Open(&'a str, &'a str),
+    /// Dates or open, for copies the caller may not open
+    NotYours,
+    Close,
+    Usage,
+}
+
+/// What the arguments ask; `allowed` says whose copies the caller may open
+fn ask<'a>(args: &'a [&'a str], allowed: impl Fn(&str) -> bool) -> Ask<'a> {
+    match *args {
+        ["run"] => Ask::Run,
+        ["due"] => Ask::Due,
+        ["ended"] => Ask::Ended,
+        ["closed", uid] => Ask::Closed(uid),
+        ["sizes"] => Ask::Sizes,
+        ["set-up", disk, password, family, ref left_out @ ..]
+            if matches!(password, "password" | "no-password")
+                && matches!(family, "family" | "no-family")
+                && valid_disk(disk)
+                && left_out.iter().all(|user| valid_user(user)) =>
+        {
+            Ask::SetUp {
+                disk,
+                protected: password == "password",
+                family: family == "family",
+                left_out,
+            }
         }
-        ["renew"] => backup_disk::renew(caller().1),
-        ["dates", who] if allowed(who) => backup_restore::dates(who),
-        ["open", who, id] if allowed(who) && valid_id(id) => backup_restore::open(who, id),
-        ["dates" | "open", ..] => NOT_YOURS,
-        ["close"] => backup_restore::close(caller().1),
-        _ => usage(),
-    };
-    ExitCode::from(code)
+        ["who", family, ref left_out @ ..]
+            if matches!(family, "family" | "no-family")
+                && left_out.iter().all(|user| valid_user(user)) =>
+        {
+            Ask::Who {
+                family: family == "family",
+                left_out,
+            }
+        }
+        ["password"] => Ask::Password,
+        ["now"] => Ask::Now,
+        ["stop"] => Ask::Stop,
+        ["renew"] => Ask::Renew,
+        ["dates", who] if allowed(who) => Ask::Dates(who),
+        ["open", who, id] if allowed(who) && valid_id(id) => Ask::Open(who, id),
+        ["dates" | "open", ..] => Ask::NotYours,
+        ["close"] => Ask::Close,
+        _ => Ask::Usage,
+    }
 }
 
 fn usage() -> u8 {
@@ -103,8 +165,16 @@ pub(crate) fn now() -> u64 {
         .map_or(0, |now| now.as_secs())
 }
 
+/// The copy under way stopped
+fn stop() -> u8 {
+    // (what `ended` reads: a copy stopped on purpose)
+    let _ = std::fs::create_dir_all(host::file(backup_copy::RUN));
+    let _ = std::fs::write(host::file(backup_copy::STOPPING), "");
+    systemctl(&["stop", "sterenn-backup.service"])
+}
+
 pub(crate) fn systemctl(args: &[&str]) -> u8 {
-    match Command::new("systemctl").args(args).status() {
+    match host::program("systemctl").args(args).status() {
         Ok(status) if status.success() => 0,
         _ => 1,
     }
@@ -112,64 +182,86 @@ pub(crate) fn systemctl(args: &[&str]) -> u8 {
 
 /// The accounts of people, with their uid and home
 pub(crate) fn people() -> Vec<(String, u32, PathBuf)> {
-    let passwd = Command::new("getent")
+    let passwd = host::program("getent")
         .arg("passwd")
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();
     backup_files::people(&passwd)
+        .into_iter()
+        .map(|(user, uid, home)| (user, uid, host::file(&home.to_string_lossy())))
+        .collect()
 }
 
 /// The members of a group
 fn members(group: &str) -> Vec<String> {
-    Command::new("getent")
+    host::program("getent")
         .args(["group", group])
         .output()
-        .map(|output| {
-            String::from_utf8_lossy(&output.stdout)
-                .trim()
-                .split(':')
-                .nth(3)
-                .unwrap_or_default()
-                .split(',')
-                .filter(|name| !name.is_empty())
-                .map(str::to_owned)
-                .collect()
-        })
+        .map(|output| group_members(&String::from_utf8_lossy(&output.stdout)))
         .unwrap_or_default()
+}
+
+/// The members on a group's line ("wheel:x:10:marie,paul")
+fn group_members(line: &str) -> Vec<String> {
+    line.trim()
+        .split(':')
+        .nth(3)
+        .unwrap_or_default()
+        .split(',')
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Who asked through pkexec: their user name and uid (root when run
 /// without pkexec)
 fn caller() -> (String, u32) {
-    let uid: u32 = std::env::var("PKEXEC_UID")
-        .ok()
+    let uid: u32 = host::env("PKEXEC_UID")
         .and_then(|uid| uid.parse().ok())
         .unwrap_or(0);
-    let user = people()
-        .into_iter()
-        .find(|(_, id, _)| *id == uid)
-        .map_or_else(|| "root".to_owned(), |(user, ..)| user);
-    (user, uid)
+    (name_of(uid, &people()), uid)
 }
 
-/// Whether the caller may open these copies: an administrator everyone's,
-/// the other copies of the drive included, another adult their own and the
-/// Family folder's, a child none
+/// The user name of `uid` among the accounts (root when none has it)
+fn name_of(uid: u32, people: &[(String, u32, PathBuf)]) -> String {
+    people
+        .iter()
+        .find(|(_, id, _)| *id == uid)
+        .map_or_else(|| "root".to_owned(), |(user, ..)| user.clone())
+}
+
+/// Whether the caller may open these copies
 fn allowed(who: &str) -> bool {
     let (user, uid) = caller();
-    if uid == 0 || members("wheel").contains(&user) {
-        return who == FAMILY
-            || who == OTHERS
-            || people().iter().any(|(account, ..)| account == who);
+    let accounts: Vec<String> = people().into_iter().map(|(account, ..)| account).collect();
+    let groups = Groups {
+        admins: members("wheel"),
+        children: members("sterenn-children"),
+    };
+    may_open(&user, uid, who, &groups, &accounts)
+}
+
+/// The administrators and the children
+struct Groups {
+    admins: Vec<String>,
+    children: Vec<String>,
+}
+
+/// Whether `user` may open the copies of `who`: an administrator (or root)
+/// everyone's, the other copies of the drive included, another adult their
+/// own and the Family folder's, a child none
+fn may_open(user: &str, uid: u32, who: &str, groups: &Groups, accounts: &[String]) -> bool {
+    if uid == 0 || groups.admins.iter().any(|admin| admin == user) {
+        return who == FAMILY || who == OTHERS || accounts.iter().any(|account| account == who);
     }
-    !members("sterenn-children").contains(&user) && (who == FAMILY || who == user)
+    !groups.children.iter().any(|child| child == user) && (who == FAMILY || who == user)
 }
 
 /// This computer's name in its copies: its host name and the start of its
 /// machine id (installed again, it is another computer)
 pub(crate) fn computer() -> String {
-    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    let read = |path: &str| std::fs::read_to_string(host::file(path)).unwrap_or_default();
     let name: String = read("/proc/sys/kernel/hostname")
         .trim()
         .chars()
@@ -187,22 +279,26 @@ pub(crate) fn computer() -> String {
 
 /// The accounts and the Family folder, with their size as a copy would
 /// take them: "<user> <bytes>" on a line, then "family-folder <bytes>"
-fn sizes() -> u8 {
-    for (user, _, home) in people() {
-        println!("{user} {}", backup_copy::measure(&home));
-    }
-    if Path::new(FAMILY_FOLDER).is_dir() {
-        println!(
-            "{FAMILY} {}",
-            backup_copy::measure(Path::new(FAMILY_FOLDER))
-        );
-    }
+fn sizes(out: &mut impl std::io::Write) -> u8 {
+    let _ = out.write_all(size_lines().as_bytes());
     0
+}
+
+fn size_lines() -> String {
+    let mut lines: String = people()
+        .into_iter()
+        .map(|(user, _, home)| format!("{user} {}\n", backup_copy::measure(&home)))
+        .collect();
+    let family = host::file(FAMILY_FOLDER);
+    if family.is_dir() {
+        lines += &format!("{FAMILY} {}\n", backup_copy::measure(&family));
+    }
+    lines
 }
 
 /// Who is in the copy, changed
 fn who(family: bool, left_out: &[&str]) -> u8 {
-    let Some(mut config) = Config::load() else {
+    let Some(mut config) = config() else {
         eprintln!("The family backup is not set up");
         return 1;
     };
@@ -218,10 +314,16 @@ fn who(family: bool, left_out: &[&str]) -> u8 {
 /// A file of the backup's folder, written whole (a reader never sees half
 /// of it, and a power cut leaves the old one or the new), with its mode
 pub(crate) fn write(path: &str, contents: &[u8], mode: u32) -> bool {
+    write_in(&host::file(DIR), &host::file(path), contents, mode)
+}
+
+/// The same, the backup's folder being `dir`
+fn write_in(dir: &Path, path: &Path, contents: &[u8], mode: u32) -> bool {
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-    let new = format!("{path}.new");
-    let written = std::fs::create_dir_all(DIR).is_ok()
-        && std::fs::set_permissions(DIR, std::fs::Permissions::from_mode(0o755)).is_ok()
+    let mut new = path.as_os_str().to_owned();
+    new.push(".new");
+    let written = std::fs::create_dir_all(dir).is_ok()
+        && std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o755)).is_ok()
         && {
             let _ = std::fs::remove_file(&new);
             std::fs::OpenOptions::new()
@@ -237,9 +339,24 @@ pub(crate) fn write(path: &str, contents: &[u8], mode: u32) -> bool {
         }
         && std::fs::rename(&new, path).is_ok();
     if !written {
-        eprintln!("Could not write {path}");
+        eprintln!("Could not write {}", path.display());
     }
     written
+}
+
+/// The chosen drive, while it is plugged in
+pub(crate) fn device(disk: &str) -> PathBuf {
+    host::file(&backup_files::disk_path(disk).to_string_lossy())
+}
+
+/// The backup's set-up (None: not set up, or its file is damaged)
+pub(crate) fn config() -> Option<Config> {
+    Config::load()
+}
+
+/// Where the copy stands (nothing copied yet when unreadable)
+pub(crate) fn state() -> State {
+    State::load()
 }
 
 /// Where the copy stands, written for the windows
@@ -249,27 +366,29 @@ pub(crate) fn save(state: &State) {
 
 /// The chosen drive, for the udev rule: only its marker
 pub(crate) fn mark_disk(disk: &str) -> bool {
-    let _ = std::fs::remove_dir_all(DISKS);
-    std::fs::create_dir_all(DISKS).is_ok()
-        && std::fs::write(Path::new(DISKS).join(disk), "").is_ok()
+    let disks = host::file(DISKS);
+    let _ = std::fs::remove_dir_all(&disks);
+    std::fs::create_dir_all(&disks).is_ok() && std::fs::write(disks.join(disk), "").is_ok()
 }
 
 /// The password typed in the window, from the standard input
 pub(crate) fn read_password() -> Option<String> {
-    let mut password = String::new();
-    std::io::stdin().read_to_string(&mut password).ok()?;
+    let password = host::input()?;
     let password = password.trim_end_matches('\n').to_owned();
     (!password.is_empty()).then_some(password)
 }
 
 /// restic, on the copies of a drive mounted at `disk`
 pub(crate) fn restic(disk: &Path, config: &Config) -> Command {
-    restic_with(disk, config.protected.then_some(Path::new(PASSWORD)))
+    restic_with(
+        disk,
+        config.protected.then(|| host::file(PASSWORD)).as_deref(),
+    )
 }
 
 /// restic, its password in this file (None: copies without one)
 pub(crate) fn restic_with(disk: &Path, password: Option<&Path>) -> Command {
-    let mut command = Command::new("restic");
+    let mut command = host::program("restic");
     command
         .env_clear()
         .env("PATH", "/usr/bin:/usr/sbin")
@@ -279,7 +398,8 @@ pub(crate) fn restic_with(disk: &Path, password: Option<&Path>) -> Command {
         .env("RESTIC_PROGRESS_FPS", "0.5")
         .arg("--repo")
         .arg(disk.join(backup_files::FOLDER))
-        .args(["--cache-dir", "/var/cache/sterenn-backup"])
+        .arg("--cache-dir")
+        .arg(host::file("/var/cache/sterenn-backup"))
         .stdin(Stdio::null());
     match password {
         Some(file) => command.arg("--password-file").arg(file),
@@ -289,17 +409,5 @@ pub(crate) fn restic_with(disk: &Path, password: Option<&Path>) -> Command {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn this_computer_has_a_name_for_its_copies() {
-        assert!(backup_files::valid_host(&computer()));
-    }
-
-    #[test]
-    fn snapshot_ids_are_checked() {
-        assert!(valid_id("4f2a91c0") && valid_id(&"a".repeat(64)));
-        assert!(!valid_id("4f2a91") && !valid_id("--help00") && !valid_id("../../x0"));
-    }
-}
+#[path = "backup_tests.rs"]
+mod tests;

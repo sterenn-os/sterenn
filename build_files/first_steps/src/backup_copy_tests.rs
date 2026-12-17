@@ -1,0 +1,467 @@
+// One copy of the family backup: what it leaves out, when it is due,
+// how far it is, how it ends, and the room it needs.
+
+use super::*;
+
+#[test]
+fn games_caches_and_machines_are_left_out() {
+    let home = Path::new("/var/home/lea");
+    let out = excluded(home);
+    let left_out = |path: &str| out.iter().any(|pattern| matches(pattern, Path::new(path)));
+    assert!(left_out("/var/home/lea/.cache"));
+    assert!(left_out("/var/home/lea/.var/app/org.mozilla.firefox/cache"));
+    assert!(left_out("/var/home/lea/Games"));
+    assert!(left_out("/var/home/lea/vm/windows.qcow2"));
+    assert!(!left_out("/var/home/lea/Documents"));
+    assert!(!left_out("/var/home/lea/.var/app/org.mozilla.firefox/data"));
+    assert!(!left_out("/var/home/lea/Pictures/cache"));
+    // Steam: the games and Steam itself go, the saves and settings stay
+    assert!(left_out(
+        "/var/home/lea/.local/share/Steam/steamapps/common"
+    ));
+    assert!(left_out("/var/home/lea/.local/share/Steam/ubuntu12_64"));
+    assert!(left_out(
+        "/var/home/lea/.local/share/Steam/steamapps/compatdata/620/pfx/drive_c/windows"
+    ));
+    assert!(!left_out("/var/home/lea/.local/share/Steam/userdata"));
+    assert!(!left_out(
+        "/var/home/lea/.local/share/Steam/steamapps/compatdata/620/pfx/drive_c/users"
+    ));
+    assert!(left_out("/var/home/lea/.local/share/llmman"));
+    assert!(left_out("/var/home/lea/.config/heroic/tools"));
+}
+
+#[test]
+fn downloads_keep_all_but_disks_images_and_installers() {
+    let home = Path::new("/var/home/lea");
+    let out = excluded_any_case(home);
+    let left_out = |path: &str| {
+        let lower = PathBuf::from(path.to_lowercase());
+        out.iter()
+            .any(|pattern| matches(&pattern.to_lowercase(), &lower))
+    };
+    assert!(left_out("/var/home/lea/Downloads/Fedora.ISO"));
+    assert!(left_out("/var/home/lea/Downloads/old/setup.exe"));
+    assert!(!left_out("/var/home/lea/Downloads/invoice.pdf"));
+    assert!(!left_out("/var/home/lea/Documents/disk.iso"));
+    assert_eq!(out[0], "/var/home/lea/Downloads/**/*.iso");
+}
+
+#[test]
+fn a_part_of_the_copies_is_read_again_each_month() {
+    let state = |checked: Option<u64>, damaged: Option<u64>| State {
+        checked,
+        damaged,
+        ..State::default()
+    };
+    assert!(checks_due(&state(None, None)));
+    assert!(checks_due(&state(Some(now() - 31 * 86_400), None)));
+    assert!(!checks_due(&state(Some(now() - 86_400), None)));
+    assert!(!checks_due(&state(Some(now() - 29 * 86_400), None)));
+    // Known to be damaged: nothing more to learn
+    assert!(!checks_due(&state(None, Some(now()))));
+}
+
+#[test]
+fn a_try_that_did_not_end_waits_before_the_next() {
+    assert_eq!(retry_after(None), 0);
+    assert_eq!(retry_after(Some(Problem::Failed)), 3 * 3600);
+    assert_eq!(retry_after(Some(Problem::Stopped)), DAY);
+    assert_eq!(retry_after(Some(Problem::Full)), DAY);
+}
+
+#[test]
+fn the_games_folder_in_its_language_is_left_out() {
+    let home = std::env::temp_dir().join(format!("backup-games-{}", std::process::id()));
+    std::fs::create_dir_all(home.join(".config")).unwrap();
+    std::fs::write(
+        home.join(".config/user-dirs.dirs"),
+        "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\nXDG_GAMES_DIR=\"$HOME/Jeux\"\n",
+    )
+    .unwrap();
+    assert_eq!(user_folder(&home, "XDG_GAMES_DIR"), Some(home.join("Jeux")));
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn a_home_is_measured_without_what_is_left_out() {
+    let home = std::env::temp_dir().join(format!("backup-measure-{}", std::process::id()));
+    std::fs::create_dir_all(home.join("Documents")).unwrap();
+    std::fs::create_dir_all(home.join(".cache/thumbnails")).unwrap();
+    std::fs::write(home.join("Documents/letter.txt"), [0u8; 1000]).unwrap();
+    std::fs::write(home.join(".cache/thumbnails/big.png"), [0u8; 5000]).unwrap();
+    assert_eq!(measure(&home), 1000);
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn restic_says_how_far_it_is() {
+    let status =
+        r#"{"message_type":"status","percent_done":0.5,"total_bytes":2000,"bytes_done":1000}"#;
+    assert_eq!(bytes_done(status), Some(1000));
+    assert_eq!(bytes_done(r#"{"message_type":"summary"}"#), None);
+    assert_eq!(seconds_left(100, 300, 60), Some(120));
+    assert_eq!(seconds_left(100, 300, 10), None);
+}
+
+#[test]
+fn a_week_of_copies_then_weeks_then_months() {
+    assert_eq!(
+        KEEP.join(" "),
+        "--group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 12"
+    );
+}
+
+use crate::host::Host;
+use crate::tests::{DISK, ID, backup_host, restic_answers, set_up_backup};
+
+/// A computer whose backup is set up (Paul left out, the Family folder in)
+/// on the drive plugged in; the drive holds its copies once mounted
+fn copy_host(name: &str) -> Host {
+    let host = backup_host(name);
+    set_up_backup(&host, false);
+    let folder = host.path(MOUNTED).join(backup_files::FOLDER);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("config"), "{}").unwrap();
+    host.write("/var/home/Family/photo.jpg", "1234567");
+    host
+}
+
+/// restic's calls for one of its commands (the word after the drive, the
+/// cache and the password)
+fn restic_calls(host: &Host, command: &str) -> Vec<String> {
+    let word = |call: &str| -> Option<String> {
+        let mut words = call.split_once(" --cache-dir ")?.1.split(' ').skip(1);
+        if words.next()? == "--password-file" {
+            words.next();
+        }
+        words.next().map(str::to_owned)
+    };
+    host.calls()
+        .into_iter()
+        .filter(|call| word(call).as_deref() == Some(command))
+        .collect()
+}
+
+#[test]
+fn a_folder_of_the_account_stays_in_its_home() {
+    let home = std::env::temp_dir().join(format!("backup-dirs-{}", std::process::id()));
+    std::fs::create_dir_all(home.join(".config")).unwrap();
+    let dirs = |line: &str| {
+        std::fs::write(home.join(".config/user-dirs.dirs"), format!("{line}\n")).unwrap();
+        user_folder(&home, "XDG_GAMES_DIR")
+    };
+    assert_eq!(
+        dirs(r#"XDG_GAMES_DIR="$HOME/Jeux""#),
+        Some(home.join("Jeux"))
+    );
+    assert_eq!(dirs(r#"XDG_GAMES_DIR="$HOME/../marie""#), None);
+    assert_eq!(dirs(r#"XDG_GAMES_DIR="$HOME/""#), None);
+    assert_eq!(dirs(r#"XDG_GAMES_DIR="/var/home/marie""#), None);
+    assert_eq!(dirs(r#"XDG_DOWNLOAD_DIR="$HOME/Downloads""#), None);
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn a_copy_is_due_once_a_day_and_after_a_wait_when_one_failed() {
+    let host = backup_host("due");
+    assert!(!due());
+    set_up_backup(&host, false);
+    assert!(due());
+    let state = |last: Option<u64>, tried: Option<u64>, problem| State {
+        last,
+        tried,
+        problem,
+        ..State::default()
+    };
+    let hours = |n: u64| Some(now() - n * 3600);
+    for (last, tried, problem, is_due) in [
+        (hours(1), None, None, false),
+        (hours(23), None, None, true),
+        (Some(now() + 3600), None, None, true),
+        (hours(48), hours(1), Some(Problem::Failed), false),
+        (hours(48), hours(4), Some(Problem::Failed), true),
+        (hours(48), hours(2), Some(Problem::Stopped), false),
+        (hours(48), hours(1), Some(Problem::Gone), true),
+    ] {
+        crate::save(&state(last, tried, problem));
+        assert_eq!(due(), is_due, "{last:?} {tried:?} {problem:?}");
+    }
+    // A copy under way, or the drive not plugged in
+    crate::save(&State {
+        copying: true,
+        ..State::default()
+    });
+    host.write(backup_files::COPYING, "");
+    assert!(!due());
+    std::fs::remove_file(host.path(backup_files::COPYING)).unwrap();
+    crate::save(&State::default());
+    std::fs::remove_file(host.path(&format!("/dev/disk/by-uuid/{DISK}"))).unwrap();
+    assert!(!due());
+}
+
+#[test]
+fn a_copy_takes_each_account_chosen_then_the_family_folder() {
+    let host = copy_host("run");
+    let status = r#"{"message_type":"status","bytes_done":3}"#;
+    restic_answers(&host, "backup", &format!("{status}\nnot json\n"), 0);
+    assert_eq!(run(), 0);
+    let backups = restic_calls(&host, "backup");
+    assert_eq!(backups.len(), 3);
+    for (call, tag) in backups.iter().zip(["account-marie", "account-lea", FAMILY]) {
+        assert!(
+            call.contains(&format!("--host marie-pc_3f9a1c --tag {tag} ")),
+            "{call}"
+        );
+        assert!(call.contains("--one-file-system --exclude-caches"));
+    }
+    assert!(backups[0].contains("--exclude") && backups[0].contains("--iexclude"));
+    assert_eq!(restic_calls(&host, "unlock").len(), 1);
+    assert!(restic_calls(&host, "forget")[0].ends_with("--prune"));
+    let state = crate::state();
+    assert!(state.last.is_some() && state.tried.is_some());
+    assert_eq!(state.problem, None);
+    assert!(!state.copying && !state.checking && state.left.is_none());
+    assert_eq!((state.count, state.index), (3, 3));
+    assert_eq!((state.total, state.done, state.size), (17, 17, 17));
+    assert_eq!(state.free, Some(500_000_000_000));
+    // The first copy: its first check in a month
+    assert!(state.checked.is_some() && restic_calls(&host, "check").is_empty());
+    assert!(!host.exists(backup_files::COPYING) && host.exists(backup_files::ENDED));
+    assert!(host.exists(PRUNED));
+    assert!(!host.path(MOUNTED).join(".mounted").exists());
+    assert!(host.path(MOUNTED).join(backup_disk::READ_ME).is_file());
+}
+
+#[test]
+fn the_copy_tells_how_far_it_is() {
+    let host = copy_host("progress");
+    // restic says 3 bytes of the part are done, then waits for the state
+    // the copy saves and notes it
+    host.write(
+        "/restic/backup.sh",
+        r#"s="$ROOT/var/lib/sterenn/backup/state.json"; old="$(cat "$s" 2>/dev/null)"
+echo '{"message_type":"status","bytes_done":3}'
+i=0
+while [ "$(cat "$s" 2>/dev/null)" = "$old" ] && [ "$i" -lt 100 ]; do sleep 0.05; i=$((i+1)); done
+cat "$s" >> "$ROOT/seen"; echo >> "$ROOT/seen""#,
+    );
+    assert_eq!(run(), 0);
+    let seen = std::fs::read_to_string(host.path("/seen")).unwrap();
+    let done: Vec<u64> = seen
+        .lines()
+        .filter_map(|line| State::parse(line).map(|state| state.done))
+        .collect();
+    // After the parts before it: 5, 5 and 7 bytes
+    assert_eq!(done, [3, 8, 13]);
+}
+
+#[test]
+fn a_month_after_the_last_check_a_twelfth_is_read_again() {
+    let host = copy_host("check");
+    let month_ago = Some(now() - 31 * 86_400);
+    crate::save(&State {
+        last: Some(now() - 2 * 86_400),
+        checked: month_ago,
+        check_part: 12,
+        ..State::default()
+    });
+    assert_eq!(run(), 0);
+    assert!(restic_calls(&host, "check")[0].ends_with("--read-data-subset=1/12"));
+    let state = crate::state();
+    assert_eq!(state.check_part, 1);
+    assert!(state.checked > month_ago && state.damaged.is_none());
+    // Damage found twice in a row is kept
+    crate::save(&State {
+        last: Some(1),
+        checked: month_ago,
+        check_part: 1,
+        ..State::default()
+    });
+    restic_answers(&host, "check", "", 1);
+    host.write("/restic/check.err", "Fatal: repository contains errors");
+    assert_eq!(run(), 0);
+    assert_eq!(restic_calls(&host, "check").len(), 3);
+    let state = crate::state();
+    assert!(state.damaged.is_some() && state.check_part == 2);
+    // Damaged: no check until a new backup
+    assert_eq!(run(), 0);
+    assert_eq!(restic_calls(&host, "check").len(), 3);
+    // A check that could not run is made after the next copy
+    crate::save(&State {
+        last: Some(1),
+        checked: month_ago,
+        check_part: 4,
+        ..State::default()
+    });
+    host.write("/restic/check.err", "Fatal: unable to create lock");
+    assert_eq!(run(), 0);
+    let state = crate::state();
+    assert_eq!(
+        (state.checked, state.check_part, state.damaged),
+        (month_ago, 4, None)
+    );
+}
+
+#[test]
+fn check_keeps_damage_only_when_seen_twice() {
+    let config = Config::parse(&format!(r#"{{"disk":"{DISK}"}}"#)).unwrap();
+    let host = backup_host("check-twice");
+    let disk = host.path("/drive");
+    let mut state = State::default();
+    // Once damaged, then sound: the drive's hiccup
+    host.write("/restic/check.sh", r#"[ -e "$d/seen" ] && exit 0; touch "$d/seen"; echo "repository contains errors" >&2; exit 1"#);
+    check(&disk, &config, &mut state);
+    assert!(state.damaged.is_none() && state.checked.is_some() && state.check_part == 1);
+}
+
+#[test]
+fn a_copy_that_cannot_end_says_why() {
+    let host = copy_host("problems");
+    let problem = || crate::state().problem;
+    // Other copies on the drive: no copy at all
+    host.write(backup_files::REPOSITORY, &"0".repeat(64));
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Other));
+    assert!(restic_calls(&host, "backup").is_empty());
+    host.write(backup_files::REPOSITORY, ID);
+    // No room, even after the old copies went
+    host.write("/free", "500");
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Full));
+    assert!(restic_calls(&host, "forget")[0].ends_with("--prune"));
+    assert!(restic_calls(&host, "backup").is_empty());
+    std::fs::remove_file(host.path("/free")).unwrap();
+    // restic stops on a full drive, on Stop, or when the drive goes
+    restic_answers(&host, "backup", "", 1);
+    host.write("/restic/backup.err", "Fatal: no space left on device");
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Full));
+    host.write("/restic/backup.err", "Fatal: something else");
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Failed));
+    assert_eq!(restic_calls(&host, "backup").len(), 2);
+    host.write(
+        "/restic/backup.sh",
+        r#"touch "$ROOT/run/sterenn-backup/stopping""#,
+    );
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Stopped));
+    let device = format!("$ROOT/dev/disk/by-uuid/{DISK}");
+    host.write("/restic/backup.sh", &format!(r#"rm -f "{device}""#));
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Gone));
+    host.write(&format!("/dev/disk/by-uuid/{DISK}"), "");
+    // A file that could not be read: the copy of the rest was made
+    std::fs::remove_file(host.path("/restic/backup.sh")).unwrap();
+    restic_answers(&host, "backup", "", 3);
+    assert_eq!(run(), 0);
+    assert_eq!(problem(), None);
+    // The drive does not mount
+    host.program("mount", "exit 32");
+    assert_eq!(run(), 1);
+    assert_eq!(problem(), Some(Problem::Failed));
+}
+
+#[test]
+fn no_copy_without_a_set_up_or_a_drive() {
+    let host = backup_host("run-nothing");
+    assert_eq!(run(), 0);
+    host.write(backup_files::CONFIG, "damaged");
+    assert_eq!(run(), 1);
+    let host = copy_host("run-unplugged");
+    std::fs::remove_file(host.path(&format!("/dev/disk/by-uuid/{DISK}"))).unwrap();
+    assert_eq!(run(), 0);
+    assert!(host.calls().iter().all(|call| !call.starts_with("restic ")));
+}
+
+#[test]
+fn a_backup_without_a_computer_name_gets_one() {
+    let host = copy_host("run-name");
+    let mut config = crate::config().unwrap();
+    config.computer = String::new();
+    host.write(backup_files::CONFIG, &config.to_json());
+    assert_eq!(run(), 0);
+    assert_eq!(crate::config().unwrap().computer, "marie-pc_3f9a1c");
+}
+
+#[test]
+fn old_copies_take_their_room_back_once_a_week() {
+    let host = copy_host("forget");
+    let config = crate::config().unwrap();
+    let disk = host.path(MOUNTED);
+    host.write(PRUNED, &(now() - 6 * 86_400).to_string());
+    forget(&disk, &config, false);
+    assert!(!restic_calls(&host, "forget")[0].ends_with("--prune"));
+    forget(&disk, &config, true);
+    assert!(restic_calls(&host, "forget")[1].ends_with("--prune"));
+    let week_ago = (now() - 7 * 86_400).to_string();
+    host.write(PRUNED, &week_ago);
+    restic_answers(&host, "forget", "", 1);
+    forget(&disk, &config, false);
+    assert!(restic_calls(&host, "forget")[2].ends_with("--prune"));
+    assert_eq!(
+        std::fs::read_to_string(host.path(PRUNED)).unwrap(),
+        week_ago
+    );
+    restic_answers(&host, "forget", "", 0);
+    forget(&disk, &config, false);
+    assert_ne!(
+        std::fs::read_to_string(host.path(PRUNED)).unwrap(),
+        week_ago
+    );
+    assert!(restic_calls(&host, "forget")[3].contains("--keep-daily 7"));
+}
+
+#[test]
+fn a_copy_cut_short_says_if_it_was_stopped() {
+    let host = copy_host("ended");
+    let copying = || {
+        host.write(backup_files::COPYING, "");
+        crate::save(&State {
+            copying: true,
+            ..State::default()
+        });
+    };
+    copying();
+    assert_eq!(ended(), 0);
+    assert_eq!(crate::state().problem, Some(Problem::Failed));
+    assert!(!host.exists(backup_files::COPYING));
+    copying();
+    host.write(STOPPING, "");
+    assert_eq!(ended(), 0);
+    assert_eq!(crate::state().problem, Some(Problem::Stopped));
+    assert!(!host.exists(STOPPING));
+    copying();
+    host.program("systemctl", "echo stopping");
+    assert_eq!(ended(), 0);
+    assert_eq!(crate::state().problem, Some(Problem::Stopped));
+    // Not copying: where it stands is left alone
+    crate::save(&State::default());
+    host.program("systemctl", "echo running");
+    host.write(&format!("{MOUNTED}/.mounted"), "");
+    assert_eq!(ended(), 0);
+    assert_eq!(crate::state(), State::default());
+    assert!(!host.path(MOUNTED).join(".mounted").exists());
+}
+
+/// The Family folder is copied only when chosen; there must be room for
+/// more than the floor; no time left is told before half a minute, nor
+/// before anything was copied
+#[test]
+fn the_family_folder_room_and_time_left() {
+    let host = copy_host("family-room");
+    host.write("/var/home/Family/photo.jpg", "1234567");
+    let mut config = crate::config().unwrap();
+    assert!(parts(&config).iter().any(|part| part.who == FAMILY));
+    config.family = false;
+    assert!(!parts(&config).iter().any(|part| part.who == FAMILY));
+    let disk = host.path(MOUNTED);
+    host.write("/free", &backup_files::ROOM_FLOOR.to_string());
+    assert_eq!(room(&disk, &config, 1), None);
+    host.write("/free", &(backup_files::ROOM_FLOOR - 1).to_string());
+    assert_eq!(room(&disk, &config, 1), Some(Problem::Full));
+    assert_eq!(seconds_left(50, 100, 60), Some(60));
+    assert_eq!(seconds_left(50, 100, 29), None);
+    assert_eq!(seconds_left(0, 100, 60), None);
+}

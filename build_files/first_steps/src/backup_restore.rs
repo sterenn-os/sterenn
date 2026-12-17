@@ -6,13 +6,13 @@
 // computer's, or of an account no longer in the copy (OTHERS).
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::Duration;
 
 use sterenn_core::backup_files::{self, Config, FAMILY, OPEN, OTHERS};
 
 use crate::backup_disk::{mount, unmount};
-use crate::{NOT_PLUGGED, NOT_YOURS, restic};
+use crate::{NOT_PLUGGED, NOT_YOURS, host, restic};
 
 /// Where the drive is mounted while copies are listed or open
 const DISK: &str = "/run/sterenn-backup/disk";
@@ -125,16 +125,16 @@ fn unix_time(text: &str) -> Option<u64> {
 
 /// The drive mounted for the copies, or why not
 fn disk(config: &Config) -> Result<PathBuf, u8> {
-    let device = backup_files::disk_path(&config.disk);
+    let device = crate::device(&config.disk);
     if !device.exists() {
         return Err(NOT_PLUGGED);
     }
-    mount(&device, Path::new(DISK)).ok_or(1)
+    mount(&device, &host::file(DISK)).ok_or(1)
 }
 
 /// The drive let go once no copy is open
 fn release() {
-    let open = Command::new("systemctl")
+    let open = host::program("systemctl")
         .args([
             "list-units",
             "--quiet",
@@ -146,7 +146,7 @@ fn release() {
         .output()
         .is_ok_and(|output| !output.stdout.is_empty());
     if !open {
-        unmount(Path::new(DISK));
+        unmount(&host::file(DISK));
     }
 }
 
@@ -154,13 +154,18 @@ fn release() {
 /// 1970> <id>" on a line; for OTHERS, the drive's other copies, each line
 /// followed by the copy's computer and name
 pub(crate) fn dates(who: &str) -> u8 {
-    let Some(config) = Config::load() else {
-        return 1;
-    };
-    let at = match disk(&config) {
-        Ok(at) => at,
-        Err(code) => return code,
-    };
+    match date_lines(who) {
+        Ok(lines) => {
+            print!("{lines}");
+            0
+        }
+        Err(code) => code,
+    }
+}
+
+fn date_lines(who: &str) -> Result<String, u8> {
+    let config = crate::config().ok_or(1)?;
+    let at = disk(&config)?;
     let mut command = restic(&at, &config);
     command.args(["snapshots", "--json", "--no-lock"]);
     if who != OTHERS {
@@ -171,32 +176,36 @@ pub(crate) fn dates(who: &str) -> u8 {
     let output = command.output();
     release();
     let Ok(output) = output.map_err(|error| eprintln!("restic: {error}")) else {
-        return 1;
+        return Err(1);
     };
     if !output.status.success() {
         eprint!("{}", String::from_utf8_lossy(&output.stderr));
-        return 1;
+        return Err(1);
     }
+    let listed = snapshots(&output.stdout);
     if who != OTHERS {
-        for snapshot in snapshots(&output.stdout) {
-            println!("{} {}", snapshot.time, snapshot.id);
-        }
-        return 0;
+        return Ok(listed
+            .iter()
+            .map(|snapshot| format!("{} {}\n", snapshot.time, snapshot.id))
+            .collect());
     }
     let people = people();
-    for snapshot in snapshots(&output.stdout) {
-        if !snapshot.own(&config, &people) && backup_files::tag_owner(snapshot.tag()).is_some() {
+    Ok(listed
+        .iter()
+        .filter(|snapshot| {
+            !snapshot.own(&config, &people) && backup_files::tag_owner(snapshot.tag()).is_some()
+        })
+        .map(|snapshot| {
             let (time, id, host) = (snapshot.time, &snapshot.id, &snapshot.host);
-            println!("{time} {id} {host} {}", snapshot.tag());
-        }
-    }
-    0
+            format!("{time} {id} {host} {}\n", snapshot.tag())
+        })
+        .collect())
 }
 
 /// One of someone's copies, opened for the caller: prints the folder to
 /// show in Files
 pub(crate) fn open(who: &str, id: &str) -> u8 {
-    let Some(config) = Config::load() else {
+    let Some(config) = crate::config() else {
         return 1;
     };
     let uid = crate::caller().1;
@@ -232,7 +241,7 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
         stop(uid);
         return 1;
     };
-    let about = Path::new(OPEN).join(uid.to_string()).join("about");
+    let about = host::file(OPEN).join(uid.to_string()).join("about");
     let _ = std::fs::write(about, format!("{whose}\n{}\n", snapshot.time));
     println!("{}", shown.display());
     0
@@ -243,12 +252,12 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
 /// the copy chosen, once there
 fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
-    let own = Path::new(OPEN).join(uid.to_string());
+    let own = host::file(OPEN).join(uid.to_string());
     let point = own.join("copy");
     std::fs::create_dir_all(&point).ok()?;
     std::fs::set_permissions(&own, std::fs::Permissions::from_mode(0o700)).ok()?;
     std::os::unix::fs::chown(&own, Some(uid), None).ok()?;
-    let device = Command::new("systemd-escape")
+    let device = host::program("systemd-escape")
         .args(["--path", "--suffix=device"])
         .arg(backup_files::disk_path(&config.disk))
         .output()
@@ -265,7 +274,7 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
         "--no-default-permissions",
     ]);
     restic.args(["--path-template", "ids/%i"]).arg(&point);
-    let mut run = Command::new("systemd-run");
+    let mut run = host::program("systemd-run");
     run.arg("--quiet")
         .arg(format!("--unit={}", unit(uid)))
         .arg("--description=A copy of the family backup, open in Files")
@@ -324,7 +333,7 @@ pub(crate) fn close(uid: u32) -> u8 {
 
 /// The service of a person's copy stopped (often none is running)
 fn stop(uid: u32) {
-    let _ = Command::new("systemctl")
+    let _ = host::program("systemctl")
         .args(["stop", &unit(uid)])
         .stderr(Stdio::null())
         .status();
@@ -333,7 +342,7 @@ fn stop(uid: u32) {
 /// After a copy was closed (its service's ExecStopPost): its folder
 /// emptied, the drive let go if no other copy is open
 pub(crate) fn closed(uid: u32) -> u8 {
-    let own = Path::new(OPEN).join(uid.to_string());
+    let own = host::file(OPEN).join(uid.to_string());
     unmount(&own.join("copy"));
     let _ = std::fs::remove_file(own.join("about"));
     release();
@@ -341,68 +350,5 @@ pub(crate) fn closed(uid: u32) -> u8 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn device_names_keep_their_backslashes() {
-        assert_eq!(
-            unit_word(r"dev-disk-by\x2duuid-1B2C\x2d3D4E.device"),
-            r"dev-disk-by\\x2duuid-1B2C\\x2d3D4E.device"
-        );
-    }
-
-    #[test]
-    fn restic_times_are_read() {
-        assert_eq!(unix_time("1970-01-01T00:00:00Z"), Some(0));
-        assert_eq!(
-            unix_time("2026-12-06T17:40:12.123456789+01:00"),
-            Some(1_796_575_212)
-        );
-        assert_eq!(unix_time("2026-12-06T16:40:12Z"), Some(1_796_575_212));
-        assert_eq!(unix_time("2026-12-06T11:40:12-05:00"), Some(1_796_575_212));
-        assert_eq!(unix_time("yesterday"), None);
-    }
-
-    #[test]
-    fn copies_are_listed_newest_first() {
-        let json = br#"[
-            {"time":"2026-12-05T18:15:00+01:00","short_id":"aaaa1111","hostname":"marie-pc_3f9a1c","paths":["/var/home/lea"],"tags":["account-lea"]},
-            {"time":"2026-12-07T18:02:00+01:00","short_id":"bbbb2222","hostname":"marie-pc_3f9a1c","paths":["/var/home/lea"],"tags":["account-lea"]}
-        ]"#;
-        let listed = snapshots(json);
-        assert_eq!(listed[0].id, "bbbb2222");
-        assert_eq!(listed[1].path, "/var/home/lea");
-        assert_eq!(listed[1].host, "marie-pc_3f9a1c");
-        assert!(listed[1].tags.contains(&tag("lea")));
-        assert_eq!(tag(FAMILY), "family-folder");
-    }
-
-    #[test]
-    fn the_other_copies_are_another_computers_or_of_someone_gone() {
-        let config = Config {
-            disk: "1b2c-3d4e".to_owned(),
-            name: "SanDisk".to_owned(),
-            capacity: 0,
-            left_out: vec!["tom".to_owned()],
-            family: true,
-            protected: true,
-            computer: "marie-pc_3f9a1c".to_owned(),
-        };
-        let people = ["lea".to_owned(), "tom".to_owned()];
-        let copy = |host: &str, tag: &str| Snapshot {
-            time: 0,
-            id: "aaaa1111".to_owned(),
-            host: host.to_owned(),
-            path: String::new(),
-            tags: vec![tag.to_owned()],
-        };
-        assert!(copy("marie-pc_3f9a1c", "account-lea").own(&config, &people));
-        assert!(copy("marie-pc_3f9a1c", FAMILY).own(&config, &people));
-        // Left out, an account removed, another computer
-        assert!(!copy("marie-pc_3f9a1c", "account-tom").own(&config, &people));
-        assert!(!copy("marie-pc_3f9a1c", "account-paul").own(&config, &people));
-        assert!(!copy("old-pc_77aa01", "account-lea").own(&config, &people));
-        assert!(!copy("old-pc_77aa01", FAMILY).own(&config, &people));
-    }
-}
+#[path = "backup_restore_tests.rs"]
+mod tests;

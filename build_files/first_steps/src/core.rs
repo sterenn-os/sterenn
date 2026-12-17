@@ -14,6 +14,7 @@ pub mod downloads_list;
 pub mod downloads_torrent_gate;
 pub mod downloads_torrent_list;
 pub mod family_board;
+pub mod host;
 pub mod i18n;
 pub mod missions_progress;
 pub mod network;
