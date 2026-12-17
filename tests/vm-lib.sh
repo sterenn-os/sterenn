@@ -1543,12 +1543,18 @@ login_screen_size_checks() {
 
     # Another mode of the screen's list, smaller than the window, set in the
     # login screen's session (COSMIC refuses a size not in the list); read
-    # back at once
+    # back at once, up to 3 times: sterenn-vm-display puts the window's size
+    # back every 2 seconds, and may do it before the reading
     other="$(vm "cat /sys/class/drm/card*-${screen:-none}/modes" | grep -xE '[0-9]+x[0-9]+' \
         | awk -F x -v w="${WINDOW_SIZE%x*}" -v h="${WINDOW_SIZE#*x}" '$1 < w && $2 < h { print; exit }')" || other=""
-    now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
-        && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
-        | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
+    for _ in 1 2 3; do
+        now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
+            && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
+            | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
+        if [[ -z "${other}" || "${now}" == "${other}" ]]; then
+            break
+        fi
+    done
     if [[ -z "${other}" || "${now}" != "${other}" ]]; then
         problem "could not give the login screen another size (${screen:-no screen} at ${other:-no smaller mode}: ${now:-no answer})"
     else
