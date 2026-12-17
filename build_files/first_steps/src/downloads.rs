@@ -223,8 +223,6 @@ pub struct App {
     cards: Vec<Card<Message>>,
     /// The time zone, for the days of the list
     pub(crate) offset: i64,
-    /// The speed of everything under way, as the band shows it
-    pub(crate) speed: downloads_band::Speed,
     /// The window's width, for the rows of a narrow window
     pub(crate) width: f32,
     /// The files of the torrent whose details are open (its line's number)
@@ -525,7 +523,6 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             offset: downloads_client::utc_offset(),
-            speed: downloads_band::Speed::default(),
             width: 1000.0,
             torrent_files: None,
             connecting: Vec::new(),
@@ -718,8 +715,6 @@ impl App {
         match message {
             Message::Watched(Watched::List(snapshot)) => {
                 self.snapshot = Some(*snapshot);
-                let speed = downloads_band::Overall::of(self.lines()).speed;
-                self.speed.follow(speed, std::time::Instant::now());
                 self.lost = false;
                 // A line removed by the engine takes its menu and details along
                 if self.menu.is_some_and(|id| self.line(id).is_none()) {
