@@ -126,9 +126,10 @@ fn forget_torrents(root: &Path, passwd: &str) {
         if !folder || uids.contains(uid) {
             continue;
         }
-        match fs::remove_dir_all(entry.path()) {
-            Ok(()) => println!("Torrents of uid {uid} removed: no account has it now"),
-            Err(error) => eprintln!("Torrents of uid {uid}: {error}"),
+        let path = entry.path();
+        match fs::remove_dir_all(&path) {
+            Ok(()) => println!("{}: removed, no account has this uid now", path.display()),
+            Err(error) => eprintln!("{}: {error}", path.display()),
         }
     }
 }

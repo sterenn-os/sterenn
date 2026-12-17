@@ -160,10 +160,11 @@ done
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the
 # 70 % target. Not these: the list of core's modules (core), texts only
-# (parental_texts), the tests' own measure (text_width), and those that
-# still wait for theirs.
-untested=" core parental_texts text_width backup_disk downloads_engine downloads_notify \
-    parental_asks process session_watch toggle "
+# (parental_texts), the tests' own measure (text_width), a root program
+# that only hands its arguments to a tested module (torrent_gate), and
+# those that still wait for theirs.
+untested=" core parental_texts text_width torrent_gate backup_disk downloads_engine \
+    downloads_notify parental_asks process session_watch toggle "
 for file in "${src}"/*.rs; do
     name="$(basename "${file}" .rs)"
     [[ "${name}" == *_tests || "${untested}" == *" ${name} "* ]] && continue

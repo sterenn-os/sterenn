@@ -50,14 +50,7 @@ FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))? )?fn (\w+)", re.M)
 # Known to break the last three rules (an error in a toast, a menu the
 # keyboard does not reach, a removal at once): (file, the rule's word). A
 # line goes once its window follows the rule; the list never grows.
-NOT_YET = {
-    ("downloads.rs", "toast"),
-    ("downloads_menu.rs", "popover"),
-    ("parental_remove.rs", "popover"),
-    ("ai.rs", "remove"),
-    ("board_view.rs", "remove"),
-    ("sky_view.rs", "remove"),
-}
+NOT_YET: set[tuple[str, str]] = set()
 ERROR_TOAST = re.compile(r'\btoast\((?:[^;]{0,160}?)\btr\("[^"]*(?:could not|couldn’t|failed|cannot|did not work)')
 REMOVE = re.compile(r'\bbutton::(?:standard|text|custom|suggested)\(\s*(?:text::\w+\()?tr\("(?:Remove|Delete)"\)')
 HANDLERS = {path.name: path.read_text() for path in SRC.glob("*.rs")}
