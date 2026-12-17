@@ -24,8 +24,9 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 3. Pull requests are squash-merged. The title of one that changes the
    image becomes a line of the release notes, which people who use
    Sterenn OS read: "Area: what changes for them" (for example
-   "Login screen: one row of 4 accounts"). When the title cannot say it, a
-   "Release note" section in the description does
+   "Files: extract .7z and .rar archives"). When the title cannot say it, a
+   "Release note" section in the description does; for a change to the look
+   alone, it says `none`
    ([docs/maintaining.md](docs/maintaining.md#release-notes)).
 
 No personal information goes in the repository, which is public: commit
