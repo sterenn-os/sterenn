@@ -1,16 +1,16 @@
 #!/usr/bin/bash
 # ISO install test: installs Sterenn OS from the live ISO with its Anaconda
 # installer (a kickstart that keeps the ISO's own settings) on an empty
-# virtual disk, then boots it with Secure Boot and checks what a person
-# would see: clean boot, image followed for updates, btrfs layout, the
-# installer's time zone, keyboard and clock, its user able to log in.
-#
+# virtual disk, then boots it with Secure Boot and checks what a person would
+# see: clean boot, updates followed, btrfs, time zone, keyboard, clock, login.
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start on the
 #     virtual machine's keyboard, in the layout chosen in the installer
-# Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM.
+#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone;
+#     the hardware clock then counts in local time
+# Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 
@@ -72,8 +72,23 @@ mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.servic
 
 # The smallest disk the welcome accepts without a red mark
 truncate -s 40G "${WORK}/disk.raw"
+# WINDOWS=1: Windows on a second disk, an NTFS partition as its installer
+# makes one (vdb, after the install's disk)
+windows_disk=()
+if [[ -n "${WINDOWS:-}" ]]; then
+    truncate -s 1G "${WORK}/windows.raw"
+    printf 'label: gpt\nstart=2048, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"\n' \
+        | sfdisk -q "${WORK}/windows.raw"
+    sectors="$(sfdisk --json "${WORK}/windows.raw" | jq '.partitiontable.partitions[0].size')"
+    truncate -s "$(( sectors * 512 ))" "${WORK}/windows.ntfs"
+    mkntfs -q -F -Q -s 512 -p 2048 -H 255 -S 63 -L Windows "${WORK}/windows.ntfs" 2>/dev/null
+    dd if="${WORK}/windows.ntfs" of="${WORK}/windows.raw" bs=512 seek=2048 conv=notrunc,sparse status=none
+    rm -f "${WORK}/windows.ntfs"
+    # shellcheck disable=SC2054 # QEMU options are comma-separated
+    windows_disk=(-drive "file=${WORK}/windows.raw,format=raw,if=virtio")
+fi
 export VM_CDROM="${LIVE_ISO}" VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
-VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 vm_start
 vm_wait_ssh no-ssh-live
 vm 'cat /proc/cmdline; findmnt -n -o SOURCE,FSTYPE /run/rootfsbase || true'
@@ -265,7 +280,7 @@ unlock_disk() {
 # SELinux labels). Since Fedora 45 the installed system did not accept the
 # key the kickstart's sshkey command wrote (no SSH within 10 minutes, login
 # prompt on the serial console), and people never install with that command.
-VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 export VM_MEMORY=4096 VM_CPUS=2 VM_SERIAL=serial.log
 vm_start
 if [[ -n "${ENCRYPT:-}" ]]; then
@@ -351,11 +366,24 @@ expected_zone="${live_zone:-Europe/Zurich}"
 zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
 [[ "${zone}" == "${expected_zone}" ]] \
     || error "The installed system uses the time zone '${zone}', not ${expected_zone}"
-# With no Windows on the disk, the hardware clock counts in UTC: in local
-# time, the clock would be off by the time zone until the network sets it
+# With no Windows on the computer, the hardware clock counts in UTC: in
+# local time, the clock would be off by the time zone until the network sets
+# it. With Windows (WINDOWS=1), in local time as Windows counts, when the
+# installer was given the live session's time zone (the kickstart's own
+# keeps UTC otherwise); its partition stays as it was.
+expected_rtc=no
+if [[ -n "${WINDOWS:-}" ]]; then
+    vm 'lsblk -nro FSTYPE,LABEL /dev/vdb1' | grep -qx 'ntfs Windows' \
+        || error "The install changed the Windows partition of the second disk"
+    if [[ -n "${live_zone}" ]]; then
+        expected_rtc=yes
+    else
+        echo "::warning::No time zone from the live session: the clock with Windows beside was not tested"
+    fi
+fi
 local_rtc="$(vm 'timedatectl show --property=LocalRTC --value' || true)"
-[[ "${local_rtc}" == no ]] \
-    || error "The installed system reads its hardware clock in local time (LocalRTC=${local_rtc})"
+[[ "${local_rtc}" == "${expected_rtc}" ]] \
+    || error "The installed system reads its hardware clock with LocalRTC=${local_rtc}, not ${expected_rtc}"
 
 # Keyboard layout and clock format from the installer, given to COSMIC by
 # sterenn-user-defaults before the login screen
@@ -424,7 +452,8 @@ power_off "installed system"
 unset VM_CDROM
 # shellcheck disable=SC2054 # QEMU options are comma-separated
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}"
-    -drive "file=${LIVE_ISO},media=cdrom,if=none,id=stick,readonly=on" -device ide-cd,drive=stick,bootindex=0)
+    -drive "file=${LIVE_ISO},media=cdrom,if=none,id=stick,readonly=on" -device ide-cd,drive=stick,bootindex=0
+    "${windows_disk[@]}")
 export VM_SERIAL=serial-reset.log
 vm_start
 vm_wait_ssh no-ssh-live-reset
@@ -436,7 +465,7 @@ echo "${reset}"
 grep -q "^Done: ${DEMO_USER} " <<<"${reset}" || error "sterenn-reset-password did not set a new password"
 power_off "live session"
 # The installed system without the ISO: the firmware starts its own entry
-VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 export VM_SERIAL=serial-after-reset.log
 vm_start
 if [[ -n "${ENCRYPT:-}" ]]; then

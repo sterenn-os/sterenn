@@ -305,10 +305,11 @@ jobs:
         if: steps.image.outputs.published == 'true'
         uses: ./.github/actions/vm-test-setup
 
-      # To give the test's copy of the ISO a serial console and SSH
+      # To give the test's copy of the ISO a serial console and SSH, and to
+      # make the NVIDIA ISO's Windows disk
       - name: Install ISO tools
         if: steps.image.outputs.published == 'true'
-        run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk
+        run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk ntfs-3g
 
       - name: Download the ISO
         if: steps.image.outputs.published == 'true'
@@ -345,8 +346,10 @@ jobs:
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
           # One of the two installs on an encrypted disk, the passphrase typed
-          # at start: the one every pull request of the ISO runs
+          # at start: the one every pull request of the ISO runs. The other
+          # has Windows on a second disk (its clock in local time).
           ENCRYPT: ${{ matrix.image_suffix != 'nvidia' && '1' || '' }}
+          WINDOWS: ${{ matrix.image_suffix == 'nvidia' && '1' || '' }}
         run: |
           tests/vm-iso-install-test.sh "output/${ISO_NAME}.iso" "${IMAGE_REF}" "${RUNNER_TEMP}/iso-install-test"
 
