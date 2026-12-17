@@ -200,6 +200,9 @@ def entry(text, ref):
         kind = "fix"
     area, colon, rest = text.partition(": ")
     if colon and rest and len(area) <= 40 and ". " not in area:
+        # "Updates: fix the progress row", the title's form (CONTRIBUTING.md)
+        if FIX.match(rest):
+            kind = "fix"
         return kind, area, rest, ref
     return kind, "", text, ref
 
@@ -292,6 +295,7 @@ def check():
     listed where it does not belong (tests/lint.sh)."""
     member = "MEMBER"
     commits = [  # newest first, as release-notes.yml writes them
+        ("7" * 40, "dev", "Updates: fix the progress row (#13)", "build_files/x.rs"),
         ("a" * 40, "dev", "Login screen: bigger pictures (#9)", "build_files/greeter/x.rs"),
         ("b" * 40, "dev", "Website: a new page (#8)", "website/a.html docs/b.md"),
         ("c" * 40, "dev", "CI: retry downloads (#7)", ".github/workflows/build.yml build_files/x.sh"),
@@ -319,7 +323,8 @@ def check():
     want = {
         "new": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
                 ("Login screen", "bigger pictures", "#9")],
-        "fixes": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6")],
+        "fixes": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
+                  ("Updates", "fix the progress row", "#13")],
         "components": ["uupd v1.5.10"],
     }
     lines = grouped(new)

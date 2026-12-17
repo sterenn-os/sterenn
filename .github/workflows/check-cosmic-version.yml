@@ -158,10 +158,10 @@ jobs:
           set -euo pipefail
           if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
             branch="fedora-update/${TARGET_TAG}"
-            title="Move to Fedora ${TARGET_TAG} (COSMIC ${CURRENT})"
+            title="Fedora: move to Fedora ${TARGET_TAG} (COSMIC ${CURRENT})"
           else
             branch="cosmic-update/${CURRENT//\~/-}"
-            title="Update to COSMIC ${CURRENT}"
+            title="COSMIC: update to ${CURRENT}"
           fi
           {
             echo "branch=${branch}"

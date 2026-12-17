@@ -268,6 +268,9 @@ done
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
 
+# The pull request title rule holds its own examples
+python3 -I tests/check-pr-title.py --self-test
+
 if command -v actionlint >/dev/null; then
     SHELLCHECK_OPTS="--severity=warning" actionlint
 fi

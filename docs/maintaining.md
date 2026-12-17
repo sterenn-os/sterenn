@@ -96,8 +96,9 @@ build or the tests is not listed; the link to every change covers it.
   under the packages. `.github/scripts/release-notes.py` holds the rules;
   `--check` tests them (lint).
 - **A line** is the pull request's title, grouped with the others of its
-  area (the words before the first colon). Titles starting with "Small
-  fixes:" or "Fix" go under Fixes.
+  area (the words before the first colon). Titles whose summary starts
+  with "fix" ("Updates: fix the progress row"), and those starting with
+  "Small fixes:" or "Fix", go under Fixes.
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, "Fix:" first for a fix, "Area:
