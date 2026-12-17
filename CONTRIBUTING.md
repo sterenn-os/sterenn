@@ -21,7 +21,12 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 2. CI builds the image, installs it in a virtual machine, boots it and checks
    the desktop (screenshots in the run summary); shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
-3. Pull requests are squash-merged.
+3. Pull requests are squash-merged. The title of one that changes the
+   image becomes a line of the release notes, which people who use
+   Sterenn OS read: "Area: what changes for them" (for example
+   "Login screen: one row of 4 accounts"). When the title cannot say it, a
+   "Release note" section in the description does
+   ([docs/maintaining.md](docs/maintaining.md#release-notes)).
 
 No personal information goes in the repository, which is public: commit
 with your GitHub noreply address (<https://github.com/settings/emails>),
