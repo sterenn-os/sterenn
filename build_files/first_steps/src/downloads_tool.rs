@@ -32,10 +32,9 @@ const FINGERPRINT: &str = "AC0CBBE6848D6A873464AF4E57CF65933B5A7581";
 /// as sites change faster than its monthly releases
 const YT_DLP: &str = "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/";
 /// Deno: the JavaScript runtime yt-dlp prefers, the code it runs has no
-/// access to files or the network
+/// access to files or the network. Renovate proposes its new releases; the
+/// checksum and size of the new zip are written here by hand.
 const DENO_VERSION: &str = "2.9.9";
-const DENO: &str =
-    "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-unknown-linux-gnu.zip";
 const DENO_SHA256: &str = "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909";
 const DENO_SIZE: u64 = 43_134_427;
 /// Files fetched, at most
@@ -406,7 +405,10 @@ impl Service {
             Some(folder) => link_or_copy(&folder.join("deno"), &deno).map_err(Failed::disk)?,
             None => {
                 let got = expected.saturating_sub(DENO_SIZE);
-                let archive = self.fetch(DENO, work, DENO_SIZE + 1, (got, expected))?;
+                let link = format!(
+                    "https://github.com/denoland/deno/releases/download/v{DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip"
+                );
+                let archive = self.fetch(&link, work, DENO_SIZE + 1, (got, expected))?;
                 if sha256_of(&archive).map_err(Failed::disk)? != DENO_SHA256 {
                     return Err(Failed(
                         "Deno is not the archive expected".into(),

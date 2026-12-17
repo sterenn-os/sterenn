@@ -683,8 +683,11 @@ systemctl --global is-enabled sterenn-opentabletdriver.service
 # .7z and .rar in Files: the official 7-Zip for its helper only (not on
 # PATH), and the patched Files that runs `sterenn-tools --extract`
 /usr/libexec/sterenn-7zip/7zz | grep -q '^7-Zip (z) '
+# (a build without the RAR code reads no .rar: its formats list says it)
+grep -qw 'Rar5' <<< "$(/usr/libexec/sterenn-7zip/7zz i)"
 if command -v 7zz >/dev/null; then echo "7zz is on PATH"; exit 1; fi
 grep -q 'application/x-7z-compressed' /usr/bin/cosmic-files
+grep -q 'application/vnd.rar' /usr/bin/cosmic-files
 grep -q -- '--extract' /usr/bin/cosmic-files
 command -v bwrap >/dev/null
 # The session's watch: which app closed for lack of memory ("Open again"
@@ -798,6 +801,14 @@ awk '/^Shipped by: / { head = 1; panel = 0 }
     panel && !head && NR <= at + 6 && /Version 3, 29 June 2007/ { ok = 1 }
     END { exit !ok }' "${licenses}/sterenn-os/THIRD-PARTY.txt"
 grep -q "source" "${licenses}/sterenn-os/README"
+# Each program built here is named there and in THIRD-PARTY.txt; the relay,
+# static, with glibc's licence
+for program in /usr/libexec/sterenn-* /usr/lib64/security/pam_sterenn_parental.so; do
+    [[ -f "${program}" && "$(head -c 4 "${program}")" == $'\x7fELF' ]] || continue
+    grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/README"
+    grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/THIRD-PARTY.txt"
+done
+grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/glibc/COPYING.LIB"
 # The COSMIC programs rebuilt with our changes are said to be modified, each
 # with the GPL-3.0 of its package
 for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-files-applet cosmic-store; do
@@ -809,6 +820,7 @@ done
 test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
 grep -q "^ISC License" "${licenses}/starship/LICENSE"
 grep -q "unRAR" "${licenses}/sterenn-7zip/License.txt"
+grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/sterenn-7zip/COPYING.LIB"
 # The Nerd Font symbols, the COSMIC theme bundles (wallpapers) and the cursors
 test -s "${licenses}/nerd-fonts-symbols/LICENSE"
 test -n "$(find "${licenses}/cosmic-theme-bundles" -maxdepth 1 -type f -size +0)"

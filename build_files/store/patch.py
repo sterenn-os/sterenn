@@ -130,7 +130,7 @@ replace(
 
 # For an app that several sources offer, the Store picks Flathub only when it
 # is in the user's installation: with Flathub system-wide, the COSMIC remote
-# came first (alphabetical order). Flathub now comes first, whichever
+# would come first (alphabetical order). Flathub comes first, whichever
 # installation has it.
 replace(
     "src/priority.rs",

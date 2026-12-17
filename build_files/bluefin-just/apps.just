@@ -1,11 +1,11 @@
-# ujust recipes that projectbluefin/common removed on 2026-12-06 (#1753),
-# when Bluefin moved them to its ChairLift app (GNOME only), and on
-# 2026-12-05 (#1797, install-system-flatpaks). Copied as they were at
+# ujust recipes that projectbluefin/common no longer has (Bluefin offers
+# them in its ChairLift app, GNOME only). Copied as they are at
 # projectbluefin/common b7df009: its apps.just, then setup-lima (system.just),
 # powerwash (shared.just), toggle-updates (update.just), device-info
-# (default.just), and install-system-flatpaks (system.just at 17d6005). build_files/10-system-files.sh renames them like
-# the rest of Bluefin's recipes; Sterenn OS's install-* commands in
-# 60-custom.just and the Tools app run them. Not copied: install-asus and
+# (default.just), and install-system-flatpaks (system.just at 17d6005).
+# build_files/10-system-files.sh renames them like the rest of Bluefin's
+# recipes; Sterenn OS's install-* commands in 60-custom.just and the Tools
+# app run them. Not copied: install-asus and
 # install-opentabletdriver, which 60-custom.just replaces (for every account).
 
 # vim: set ft=make :

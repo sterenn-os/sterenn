@@ -38,6 +38,15 @@ Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
 the build fails and the update waits for the patch. Workarounds of other
 programs say in their first comment when they can go.
 
+Other folders of `build_files` that are not a step of their own:
+
+| Folder | What |
+| --- | --- |
+| `bluefin-just` | ujust recipes that Bluefin no longer ships and that Sterenn OS's commands run, copied from projectbluefin/common (`10-system-files.sh` imports them, and fails once upstream ships them again) |
+| `cursor_theme` | The Bibata cursors recolored (`bibata.sh`, a stage of `Containerfile.helpers`), from the sources kept in `bibata/` |
+| `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs |
+| `previous_defaults` | Former default settings that `sterenn-migrate-defaults` recognizes in an account, to bring it to the new default (its `README.md`) |
+
 ## The defaults
 
 | What | Where | Notes |
@@ -319,12 +328,14 @@ nothing more arrives. Any of them can become the wallpaper (both themes,
 
 The pictures are in the image (`/usr/share/sterenn/capsule`, 1920 × 1080,
 with small copies in `thumbs/`): nothing is ever fetched. 44 come from
-NASA (not under copyright) and 16 from ESA/Hubble and ESA/Webb (CC BY 4.0:
-their credit, word for word, shows under each one, with the licence).
+NASA (used under its media usage guidelines) and 16 from ESA/Hubble and
+ESA/Webb (CC BY 4.0: their credit, as their page gives it, shows under
+each one, with the licence).
 `capsule/capsules.tsv` lists them with their source, credit and English
 texts; `capsule/make.py` fetches the originals again and cuts the frames,
-the small copies and `/usr/share/licenses/sterenn-capsule/CREDITS`. The
-texts in the other languages are in the catalog (`po/capsule`).
+the small copies and `/usr/share/licenses/sterenn-capsule/CREDITS`, which
+the lint compares with the list. The texts in the other languages are in
+the catalog (`po/capsule`).
 
 Tonight's sky and Capsule of the day are "Sterenn's own apps": an adult
 can put either away in Control Center's Install apps (`more_own.rs`).
@@ -549,7 +560,8 @@ stays under Apache-2.0.
 
 Texts are written in English in the code, through `tr("…")`, and
 translated from the PO files of `po/` (the tours), `po/tools/`,
-`po/parental/` and `po/sky/`. Each module lists its texts in a `TEXTS` constant; every
+`po/parental/`, `po/sky/`, `po/capsule/` and `po/downloads/`. Each module
+lists its texts in a `TEXTS` constant; every
 app run with `--check` (in the image build) fails when one has no
 translation, and `tests/check-translations.py` (in the lint) when one is
 missing from a template.
@@ -642,6 +654,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew` |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

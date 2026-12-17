@@ -25,7 +25,8 @@ ENTRY = re.compile(r"<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>\s*<
 
 def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": "sterenn-website-build"})
-    with urllib.request.urlopen(request, timeout=20) as answer:
+    # (the site's own https pages)
+    with urllib.request.urlopen(request, timeout=20) as answer:  # nosec B310
         return answer.read().decode("utf-8")
 
 

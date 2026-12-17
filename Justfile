@@ -184,11 +184,20 @@ helpers-keys:
     base_tag="$(just fedora-version)"
     fedora="registry.fedoraproject.org/fedora:${base_tag}"
     # Fedora packages: source packages rebuilt, Plymouth spinner recolored,
-    # and cosmic-settings for the COSMIC version
-    packages="$(podman run --rm --pull=newer "${fedora}" \
-        dnf5 -q repoquery --enablerepo=fedora-source --enablerepo=updates-source \
-        --latest-limit=1 --queryformat '%{full_nevra}\n' \
-        cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-settings cosmic-store plymouth-theme-spinner | sort)"
+    # and cosmic-settings for the COSMIC version. Tried 3 times: a registry
+    # or mirror that fails once must not stop the build.
+    query() {
+        podman run --rm --pull=newer "${fedora}" \
+            dnf5 -q repoquery --enablerepo=fedora-source --enablerepo=updates-source \
+            --latest-limit=1 --queryformat '%{full_nevra}\n' \
+            cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-settings cosmic-store plymouth-theme-spinner
+    }
+    for try in 1 2 3; do
+        packages="$(query | sort)" && [[ -n "${packages}" ]] && break
+        (( try < 3 )) || { echo "::error::Failed 3 times: the Fedora packages of ${fedora}" >&2; exit 1; }
+        echo "::warning::Try ${try} of 3 failed: the Fedora packages of ${fedora}, next one in 30 s" >&2
+        sleep 30
+    done
     # COSMIC must be the version Sterenn OS is tested against
     # (build_files/cosmic-version): a new one first goes through the pull
     # request of check-cosmic-version.yml, which moves that file. Checked here,
@@ -217,9 +226,8 @@ helpers-keys:
                 Containerfile.helpers
             case "${stage}" in
                 theme)
-                    files build_files/theme
-                    rust=docker.io/library/rust:1
-                    echo "${rust} $(skopeo inspect --retry-times 3 --format '{{ '{{.Digest}}' }}' "docker://${rust}")" ;;
+                    # (the compiler's image: its digest, in the stage above)
+                    files build_files/theme ;;
                 tour)
                     files build_files/first_steps \
                         system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
@@ -663,15 +671,19 @@ lint:
     tests/lint.sh
     tests/check-personal-info.py
 
-# Lines of the apps covered by their unit tests, per file (needs
-# cargo-llvm-cov)
+# Lines of the apps covered by their unit tests: the windowless code, whose
+# target is 70 %, and its modules under it (needs cargo-llvm-cov)
 coverage:
-    cd build_files/first_steps && cargo llvm-cov --workspace --summary-only
+    cd build_files/first_steps && cargo llvm-cov --workspace --summary-only --json \
+        | python3 -I ../../tests/coverage.py
 
-# Mutation tests of the apps' shared library (needs cargo-mutants; about 25
-# minutes with 2 jobs). Survivors: build_files/first_steps/mutants.out/missed.txt
+# Mutation tests of the apps' shared library and of the downloads' engine,
+# against the tests of every package (needs cargo-mutants; about 40 minutes
+# with 2 jobs; the engine's tests wait on real time, hence the longer
+# timeout). Survivors: build_files/first_steps/mutants.out/missed.txt
 mutants jobs="2":
-    cd build_files/first_steps && env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core -j {{ jobs }}
+    cd build_files/first_steps && env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core \
+        -p sterenn-downloads-engine --test-workspace=true --timeout-multiplier 3 -j {{ jobs }}
 
 # Runs shfmt on all Bash scripts
 format:

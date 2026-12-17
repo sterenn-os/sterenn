@@ -761,7 +761,8 @@ desktop_tour() {
     # and games lists, Change computers, Web apps
     # without its sites' logos for the screenshot comparison, then with the
     # logos that came in the usual wait, which shows they come quickly),
-    # Backups and Keyboard shortcuts
+    # Backups, Keyboard shortcuts, Downloads, Tonight's sky, Capsule of the
+    # day, Explorer's missions and the family board
     # (Sterenn OS's own apps; images before them skip them). A command may
     # start with VARIABLE=value settings.
     local entry name cmd program settings fixed stable
@@ -790,7 +791,12 @@ desktop_tour() {
         "06-tools-web-apps|STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps" \
         "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \
         "06-quick-menu|/usr/libexec/sterenn-tools --quick" \
-        "06-shortcuts|/usr/libexec/sterenn-tour --shortcuts"; do
+        "06-shortcuts|/usr/libexec/sterenn-tour --shortcuts" \
+        "06-downloads|/usr/libexec/sterenn-downloads" \
+        "06-sky|/usr/libexec/sterenn-sky" \
+        "06-capsule|/usr/libexec/sterenn-capsule" \
+        "06-missions|/usr/libexec/sterenn-tour --missions" \
+        "06-board|/usr/libexec/sterenn-tools --board"; do
         name="${entry%%|*}"
         cmd="${entry#*|}"
         settings=""
@@ -1542,19 +1548,16 @@ login_screen_size_checks() {
         || problem "the login screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
 
     # Another mode of the screen's list, smaller than the window, set in the
-    # login screen's session (COSMIC refuses a size not in the list); read
-    # back at once, up to 3 times: sterenn-vm-display puts the window's size
-    # back every 2 seconds, and may do it before the reading
+    # login screen's session (COSMIC refuses a size not in the list) and
+    # read back. sterenn-vm-display, which puts the window's size back every
+    # 2 seconds, is paused meanwhile, so that it cannot do it before the
+    # reading; then it must put it back.
     other="$(vm "cat /sys/class/drm/card*-${screen:-none}/modes" | grep -xE '[0-9]+x[0-9]+' \
         | awk -F x -v w="${WINDOW_SIZE%x*}" -v h="${WINDOW_SIZE#*x}" '$1 < w && $2 < h { print; exit }')" || other=""
-    for _ in 1 2 3; do
-        now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
-            && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
-            | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
-        if [[ -z "${other}" || "${now}" == "${other}" ]]; then
-            break
-        fi
-    done
+    local keeper="pkill -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'"
+    now="$(vm "${keeper/pkill/pkill -STOP}; runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
+        && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
+        | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'; ${keeper/pkill/pkill -CONT}")" || now=""
     if [[ -z "${other}" || "${now}" != "${other}" ]]; then
         problem "could not give the login screen another size (${screen:-no screen} at ${other:-no smaller mode}: ${now:-no answer})"
     else
@@ -1899,14 +1902,15 @@ $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
     return "${watch_failed}"
 }
 
-# .7z archives in Files: `sterenn-tools --extract` as Files runs it (its
-# patch), as the test user, with 7-Zip in its sandbox (bubblewrap): an
+# .7z and .rar archives in Files: `sterenn-tools --extract` as Files runs it
+# (its patch), as the test user, with 7-Zip in its sandbox (bubblewrap): an
 # archive made here, then one whose names and data are encrypted, with a
 # wrong password (exit 2, which opens Files' password dialog, nothing left
-# behind) and with the right one. Returns 1 when something is wrong.
+# behind) and with the right one, then a .rar. Returns 1 when something is
+# wrong.
 archive_checks() {
     local archive_failed=0 dir="/home/${DEMO_USER}/archive-test" out code
-    problem() { echo "::error::7z archives: $*"; archive_failed=1; }
+    problem() { echo "::error::7z and rar archives: $*"; archive_failed=1; }
     as_test_user() { vm "runuser -u ${DEMO_USER} -- sh -c \"cd ${dir} && $1\""; }
     vm "runuser -u ${DEMO_USER} -- sh -c 'rm -rf ${dir} && mkdir -p ${dir}/src/sub \
         && echo homework > ${dir}/src/sub/notes.txt && cd ${dir}/src \
@@ -1923,6 +1927,15 @@ archive_checks() {
     out="$(as_test_user "echo secret | /usr/libexec/sterenn-tools --extract secret.7z right" 2>&1)" \
         || problem "an encrypted archive was not extracted with its password: ${out}"
     as_test_user "grep -qx homework right/sub/notes.txt" || problem "an encrypted archive's file is missing"
+    # A .rar (tests/homework.rar: sub/notes.txt, stored, as 7-Zip's RAR
+    # reader sees any other)
+    if vm "runuser -u ${DEMO_USER} -- sh -c 'cat > ${dir}/homework.rar'" < "${TESTS_DIR}/homework.rar"; then
+        out="$(as_test_user "echo | /usr/libexec/sterenn-tools --extract homework.rar rar" 2>&1)" \
+            || problem "a .rar archive was not extracted: ${out}"
+        as_test_user "grep -qx homework rar/sub/notes.txt" || problem "a .rar archive's file is missing"
+    else
+        problem "could not copy the test .rar"
+    fi
     vm "rm -rf ${dir}" || true
     return "${archive_failed}"
 }
@@ -2514,11 +2527,12 @@ fake_lock_checks() {
 # starts it again, within a tick of the service): a blocked site and the
 # social networks get "no such name"; with "Only allowed sites", every other
 # name too, every address but those of the allowed sites is refused, and the
-# sites refused are kept for the parents. The names answered "no such name"
-# are the filter's own answers: no internet needed. Uses parental_checks's
-# rules, problem and probes.
+# sites refused are kept for the parents; a parent's answer to a request
+# allows a site for today, until taken back. The names answered "no such
+# name" are the filter's own answers: no internet needed. Uses
+# parental_checks's rules, problem and probes.
 sites_checks() {
-    local env="/run/sterenn/parental-dns/${child_uid}.conf" answer
+    local env="/run/sterenn/parental-dns/${child_uid}.conf" answer online=false
     set_sites() { # <"sites" JSON> <text the filter's options then hold>
         vm "printf '%s\n' '${rules%\}},\"sites\":$1}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
             || { problem "sterenn-parental-helper set failed for the sites ($1)"; return 1; }
@@ -2554,6 +2568,7 @@ sites_checks() {
         echo "An address of no allowed site, for the child: ${answer}"
         [[ "${answer}" == refused ]] || problem "an address of no allowed site is not refused (${answer})"
         if resolves example.com resolved "An allowed site"; then
+            online=true
             vm "nft list set inet sterenn_parental allowed4_${child_uid}" | grep -q elements \
                 || problem "the filter did not give the allowed site's addresses to nftables (dnsmasq nftset)"
             answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py example.com 443" 2>&1)" || true
@@ -2572,6 +2587,34 @@ sites_checks() {
             problem "the sites refused with Only allowed sites are not kept for the parents"
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
         fi
+        # A parent's answer to the child's request (Ask a parent): for today,
+        # the site joins the allowed ones until midnight, and "undo" takes it
+        # back. On the child's screen ("here"), only "today" is taken.
+        answer="$(vm "/usr/libexec/sterenn-parental-daemon answer ${PARENTAL_CHILD} site example.net always here \
+            >/dev/null 2>&1; echo \$?")" || answer=""
+        [[ "${answer}" == 1 ]] || problem "an answer for good was taken from the child's screen (exit ${answer})"
+        if vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net today" >/dev/null; then
+            if wait_for 40 "grep -qF -- '/example.net/' ${env}"; then
+                sleep 2
+                if ! resolves example.net resolved "A site allowed today"; then
+                    if [[ "${online}" == true ]]; then
+                        problem "a site a parent allowed for today does not answer for the child"
+                    else
+                        echo "::warning::Parental controls: the site allowed today does not resolve (no internet?)"
+                    fi
+                fi
+            else
+                problem "a site a parent allowed for today did not reach the child's filter"
+                vm "cat ${env}" || true
+            fi
+            vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net undo" >/dev/null \
+                || problem "a parent could not take back a site allowed for today"
+            wait_for 40 "! grep -qF -- 'example.net' ${env}" \
+                || problem "a site allowed for today, then taken back, stayed in the child's filter"
+        else
+            problem "a parent's answer for today was refused"
+        fi
+        vm "rm -f /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.requests" || true
     fi
     # (-q: nothing refused prints nothing, not "-- No entries --")
     vm "journalctl -b -q --no-pager -g 'avc: +denied.*dnsmasq'" | tail -n 5 | sed 's/^/::warning::Parental controls: SELinux: /' || true

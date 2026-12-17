@@ -94,39 +94,6 @@ pub fn figure(constellation: &Constellation, lit: &[bool], width: f32, height: f
     svg::Handle::from_memory(svg.into_bytes())
 }
 
-/// A page of the window: 640 px wide, its header, then its content
-fn frame<'a>(
-    up: Option<Element<'a, Message>>,
-    header: Element<'a, Message>,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs,
-        space_m,
-        space_l,
-        ..
-    } = theme::spacing();
-    let top = match up {
-        Some(up) => style::below_up_link(up, header),
-        None => widget::column::with_capacity(2)
-            .push(widget::space::vertical().height(space_xxs))
-            .push(header)
-            .into(),
-    };
-    widget::column::with_capacity(4)
-        .push(top)
-        .push(widget::space::vertical().height(space_m))
-        .push(content)
-        .push(widget::space::vertical().height(space_l))
-        .max_width(640.0)
-        .width(640.0)
-        .apply(widget::container)
-        .center_x(Length::Fill)
-        .apply(widget::scrollable)
-        .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
-        .into()
-}
-
 fn two_lines<'a>(title: impl Into<String>, caption: String) -> Element<'a, Message> {
     widget::column::with_capacity(2)
         .spacing(2)
@@ -237,7 +204,7 @@ pub fn home(app: &Missions) -> Element<'_, Message> {
         ],
         action,
     );
-    frame(
+    style::page_frame(
         None,
         header,
         widget::row::with_capacity(2)
@@ -367,7 +334,7 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
         fill(tr(constellation.of), &(at + 1).to_string()),
         tr(mission.reason)
     );
-    frame(
+    style::page_frame(
         Some(style::up_link(
             tr("Explorer’s missions"),
             Some(Message::Page(Page::Home)),

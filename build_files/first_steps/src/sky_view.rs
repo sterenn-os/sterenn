@@ -140,39 +140,6 @@ fn where_and_when(app: &App, seen: &Seen) -> String {
     text.replace("{place}", place)
 }
 
-/// A page of the window: 640 px wide, its header, then its content
-fn frame<'a>(
-    up: Option<Element<'a, Message>>,
-    header: Element<'a, Message>,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs,
-        space_m,
-        space_l,
-        ..
-    } = theme::spacing();
-    let top = match up {
-        Some(up) => style::below_up_link(up, header),
-        None => widget::column::with_capacity(2)
-            .push(widget::space::vertical().height(space_xxs))
-            .push(header)
-            .into(),
-    };
-    widget::column::with_capacity(4)
-        .push(top)
-        .push(widget::space::vertical().height(space_m))
-        .push(content)
-        .push(widget::space::vertical().height(space_l))
-        .max_width(640.0)
-        .width(640.0)
-        .apply(widget::container)
-        .center_x(Length::Fill)
-        .apply(widget::scrollable)
-        .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
-        .into()
-}
-
 pub fn home(app: &App) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
         space_xs,
@@ -238,7 +205,7 @@ pub fn home(app: &App) -> Element<'_, Message> {
         ],
         Some(actions.into()),
     );
-    frame(
+    style::page_frame(
         None,
         header,
         widget::column::with_capacity(3)
@@ -402,7 +369,7 @@ pub fn notebook(app: &App) -> Element<'_, Message> {
         vec![style::dim_caption(caption).wrapping(Wrapping::Word).into()],
         None,
     );
-    frame(
+    style::page_frame(
         Some(style::up_link(
             tr("Tonight’s sky"),
             Some(Message::Page(Page::Home)),

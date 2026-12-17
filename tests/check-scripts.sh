@@ -200,9 +200,14 @@ reset_password $'wrong\nsecret\n1\nnew pass\nnew pass' PASSPHRASE=secret
 for deploy in aaa.0 bbb.1; do
     shadow="${D}/root/ostree/deploy/default/deploy/${deploy}/etc/shadow"
     hash="$(awk -F: '$1 == "alex" { print $2 }' "${shadow}")"
-    salt="$(cut -d '$' -f 3 <<<"${hash}")"
-    { [[ "${status}" == 0 && "${hash}" == '$6$'* ]] \
-        && [[ "$(openssl passwd -6 -salt "${salt}" 'new pass')" == "${hash}" ]] \
+    # (yescrypt: the hash again from the same setting)
+    again="$(HASH="${hash}" python3 -I -c '
+import ctypes, ctypes.util, os
+crypt = ctypes.CDLL(ctypes.util.find_library("crypt"))
+crypt.crypt.restype = ctypes.c_char_p
+crypt.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+print(crypt.crypt(b"new pass", os.environ["HASH"].encode()).decode())')"
+    { [[ "${status}" == 0 && "${hash}" == '$y$'* && "${again}" == "${hash}" ]] \
         && grep -qxF 'lea:$y$old$lea:20000:0:99999:7:::' "${shadow}" \
         && grep -qxF 'gdm:!!:20000::::::' "${shadow}"; } \
         && ok || fail "reset password in ${deploy}: ${output} ($(cat "${shadow}"))"

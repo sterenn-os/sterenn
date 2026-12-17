@@ -10,7 +10,7 @@ use crate::{
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
-use cosmic::{Apply, Element, cosmic_theme, theme};
+use cosmic::{Element, cosmic_theme, theme};
 
 pub const TEXTS: &[&str] = &[
     // Said by the screen reader on the album's tile shown (style::chosen_name)
@@ -40,40 +40,6 @@ pub const TEXTS: &[&str] = &[
 /// these sizes)
 const PICTURE: (u16, u16) = (640, 360);
 const TILE: (u16, u16) = (135, 90);
-
-/// A page: its way up, its header, its content, in a column of 640 px that
-/// scrolls if the window is made smaller
-fn frame<'a>(
-    up: Option<Element<'a, Message>>,
-    header: Element<'a, Message>,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs,
-        space_m,
-        space_l,
-        ..
-    } = theme::spacing();
-    let top = match up {
-        Some(up) => style::below_up_link(up, header),
-        None => widget::column::with_capacity(2)
-            .push(widget::space::vertical().height(space_xxs))
-            .push(header)
-            .into(),
-    };
-    widget::column::with_capacity(4)
-        .push(top)
-        .push(widget::space::vertical().height(space_m))
-        .push(content)
-        .push(widget::space::vertical().height(space_l))
-        .max_width(640.0)
-        .width(640.0)
-        .apply(widget::container)
-        .center_x(Length::Fill)
-        .apply(widget::scrollable)
-        .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
-        .into()
-}
 
 /// A sentence that starts with a day's name: "lundi" opens it as "Lundi"
 fn capitalized(text: &str) -> String {
@@ -165,7 +131,7 @@ pub fn capsule(app: &App) -> Element<'_, Message> {
         ],
         Some(actions.into()),
     );
-    frame(
+    style::page_frame(
         None,
         header,
         widget::column::with_capacity(2)
@@ -258,7 +224,7 @@ pub fn album(app: &App) -> Element<'_, Message> {
         vec![style::dim_caption(count).wrapping(Wrapping::Word).into()],
         pager,
     );
-    frame(
+    style::page_frame(
         Some(style::up_link(
             tr("Capsule of the day"),
             Some(Message::Page(Page::Capsule)),

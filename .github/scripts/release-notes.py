@@ -162,7 +162,7 @@ def classify(commits):
 
 
 def commit_line(sha, subject):
-    """'Subject (#141)' stays as is (GitHub links the number), otherwise the
+    """'Subject (#<number>)' stays as is (GitHub links the number), otherwise the
     short commit hash is added (linked too)."""
     if re.search(r"\(#\d+\)$", subject):
         return f"- {subject}"

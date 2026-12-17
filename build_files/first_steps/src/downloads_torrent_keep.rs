@@ -77,22 +77,10 @@ pub fn choose(shared: &Shared, id: u64, at: u32, chosen: bool) -> bool {
         return false;
     };
     let all = files_of(&torrent);
-    if at as usize >= all.len() || all.len() > MOST_CHOICE {
+    let chosen_now: Vec<bool> = all.iter().map(|file| file.2).collect();
+    let Some(wanted) = chosen_after(&chosen_now, at, chosen) else {
         return false;
-    }
-    let mut wanted: Vec<u32> = (0..all.len() as u32)
-        .filter(|n| all[*n as usize].2)
-        .collect();
-    if chosen {
-        wanted.push(at);
-    } else {
-        wanted.retain(|n| *n != at);
-    }
-    wanted.sort_unstable();
-    wanted.dedup();
-    if wanted.is_empty() {
-        return false;
-    }
+    };
     let mut asked = json!({ "ids": [hash] });
     asked[if chosen {
         "files_wanted"
@@ -115,6 +103,26 @@ pub fn choose(shared: &Shared, id: u64, at: u32, chosen: bool) -> bool {
     drop(engine);
     shared.changed.notify_all();
     true
+}
+
+/// The files chosen once the box of file `at` is ticked or cleared, from
+/// those chosen now (None: no such file, too many files to choose from, or
+/// none left)
+fn chosen_after(chosen_now: &[bool], at: u32, chosen: bool) -> Option<Vec<u32>> {
+    if at as usize >= chosen_now.len() || chosen_now.len() > MOST_CHOICE {
+        return None;
+    }
+    let mut wanted: Vec<u32> = (0..chosen_now.len() as u32)
+        .filter(|n| chosen_now[*n as usize])
+        .collect();
+    if chosen {
+        wanted.push(at);
+    } else {
+        wanted.retain(|n| *n != at);
+    }
+    wanted.sort_unstable();
+    wanted.dedup();
+    (!wanted.is_empty()).then_some(wanted)
 }
 
 /// While the engine runs: the service held to its settings (every few
@@ -184,27 +192,53 @@ pub fn keep(shared: &Shared) {
         if !looking {
             let mut present = left_on_disk();
             present.extend(in_service.iter().cloned());
-            unknown.retain(|hash, _| present.contains(hash) && !known.contains(hash));
-            for hash in present.into_iter().filter(|hash| !known.contains(hash)) {
-                let since = *unknown.entry(hash.clone()).or_insert_with(Instant::now);
-                if since.elapsed() >= UNKNOWN_KEPT {
-                    forget_torrent(&hash);
-                    unknown.remove(&hash);
-                }
+            for hash in left_over(&mut unknown, present, &known, Instant::now()) {
+                forget_torrent(&hash);
             }
         }
         // The service stays while it has something to do or to clear
         let clearing = in_service.iter().any(|hash| !known.contains(hash));
-        match (!up || looking || !running.is_empty() || clearing, idle) {
-            (true, _) => idle = None,
-            (false, None) => idle = Some(Instant::now()),
-            (false, Some(since)) if since.elapsed() >= IDLE_STOP => {
-                rpc::stop();
-                idle = None;
-            }
-            (false, Some(_)) => {}
+        let busy = !up || looking || !running.is_empty() || clearing;
+        if stops(busy, &mut idle, Instant::now()) {
+            rpc::stop();
         }
     }
+}
+
+/// The torrents the list no longer has (`present`: on the disk or in the
+/// service) that waited UNKNOWN_KEPT since first seen (`unknown`): to take
+/// out now
+fn left_over(
+    unknown: &mut HashMap<String, Instant>,
+    present: HashSet<String>,
+    known: &HashSet<String>,
+    now: Instant,
+) -> Vec<String> {
+    unknown.retain(|hash, _| present.contains(hash) && !known.contains(hash));
+    let mut gone = Vec::new();
+    for hash in present.into_iter().filter(|hash| !known.contains(hash)) {
+        let since = *unknown.entry(hash.clone()).or_insert(now);
+        if now.saturating_duration_since(since) >= UNKNOWN_KEPT {
+            unknown.remove(&hash);
+            gone.push(hash);
+        }
+    }
+    gone
+}
+
+/// Whether the service stops now: once it had nothing to do (`busy`) for
+/// IDLE_STOP; `idle` says since when
+fn stops(busy: bool, idle: &mut Option<Instant>, now: Instant) -> bool {
+    match (busy, *idle) {
+        (true, _) => *idle = None,
+        (false, None) => *idle = Some(now),
+        (false, Some(since)) if now.saturating_duration_since(since) >= IDLE_STOP => {
+            *idle = None;
+            return true;
+        }
+        (false, Some(_)) => {}
+    }
+    false
 }
 
 /// The torrents something of which is still on the disk: in the service's
@@ -246,5 +280,72 @@ pub fn hold(limits: rpc::Limits) {
     }
     if let Err(error) = rpc::call("session_set", wanted) {
         eprintln!("Torrents: the service's settings could not be set: {error:?}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_box_ticked_or_cleared() {
+        let now = [true, false, true];
+        assert_eq!(chosen_after(&now, 1, true), Some(vec![0, 1, 2]));
+        assert_eq!(chosen_after(&now, 0, false), Some(vec![2]));
+        // (ticked again: the same files)
+        assert_eq!(chosen_after(&now, 2, true), Some(vec![0, 2]));
+        // One file at least stays
+        assert_eq!(chosen_after(&[false, true], 1, false), None);
+        // No such file, or too many to choose from
+        assert_eq!(chosen_after(&now, 3, true), None);
+        assert_eq!(chosen_after(&vec![true; MOST_CHOICE + 1], 0, false), None);
+        assert!(chosen_after(&vec![true; MOST_CHOICE], 0, false).is_some());
+    }
+
+    #[test]
+    fn what_the_list_no_longer_has_goes_after_a_while() {
+        let start = Instant::now();
+        let set = |hashes: &[&str]| {
+            hashes
+                .iter()
+                .map(|h| (*h).to_owned())
+                .collect::<HashSet<_>>()
+        };
+        let known = set(&["kept"]);
+        let mut unknown = HashMap::new();
+        // First seen: kept a while (Undo may bring its line back)
+        assert!(left_over(&mut unknown, set(&["kept", "old"]), &known, start).is_empty());
+        let later = start + UNKNOWN_KEPT - Duration::from_secs(1);
+        assert!(left_over(&mut unknown, set(&["kept", "old"]), &known, later).is_empty());
+        let after = start + UNKNOWN_KEPT;
+        assert_eq!(
+            left_over(&mut unknown, set(&["kept", "old"]), &known, after),
+            ["old"]
+        );
+        assert!(unknown.is_empty());
+        // Back in the list, or gone meanwhile: forgotten as left over
+        left_over(&mut unknown, set(&["back", "gone"]), &known, start);
+        let known = set(&["kept", "back"]);
+        assert!(left_over(&mut unknown, set(&["back"]), &known, after).is_empty());
+        assert!(unknown.is_empty());
+    }
+
+    #[test]
+    fn the_service_stops_once_idle_for_a_minute() {
+        let start = Instant::now();
+        let mut idle = None;
+        assert!(!stops(false, &mut idle, start));
+        assert_eq!(idle, Some(start));
+        assert!(!stops(
+            false,
+            &mut idle,
+            start + IDLE_STOP - Duration::from_secs(1)
+        ));
+        // Something to do meanwhile: the minute starts again
+        assert!(!stops(true, &mut idle, start + Duration::from_secs(30)));
+        assert_eq!(idle, None);
+        assert!(!stops(false, &mut idle, start + IDLE_STOP));
+        assert!(stops(false, &mut idle, start + 2 * IDLE_STOP));
+        assert_eq!(idle, None);
     }
 }

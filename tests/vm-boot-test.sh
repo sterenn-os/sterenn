@@ -22,6 +22,10 @@ source "$(dirname "$0")/vm-lib.sh"
 SYSTEM_FILES="$(dirname "$0")/../system_files"
 
 vm_install "${IMAGE}" "${TARGET_IMGREF}"
+# The SBOM of build.yml starts once the image is installed
+if [[ -n "${INSTALLED_MARK:-}" ]]; then
+    touch "${INSTALLED_MARK}" || echo "::warning::Could not write ${INSTALLED_MARK}: the SBOM will not start"
+fi
 # A second, empty disk for Other disks (disks_prepare in vm-lib.sh). The
 # SPICE channel of spice-vdagent, as GNOME Boxes and virt-manager give their
 # virtual machines, and a VNC server to resize the "window" through

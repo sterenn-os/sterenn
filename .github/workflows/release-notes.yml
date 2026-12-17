@@ -136,7 +136,7 @@ jobs:
                    | jq -r '.payload | @base64d | fromjson | .predicate.packages[]
                             | select(.name == "nvidia-driver") | .versionInfo' \
                    | head -n 1)" || evr=""
-            if [[ -z "${evr}" ]] && podman pull -q "${nv}" >/dev/null 2>&1; then
+            if [[ -z "${evr}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
               evr="$(podman run --rm --pull=never --entrypoint rpm "${nv}" \
                        -q --qf '%{EPOCH}:%{VERSION}-%{RELEASE}' nvidia-driver 2>/dev/null)" || evr=""
               podman rmi -f "${nv}" >/dev/null
@@ -146,7 +146,7 @@ jobs:
 
           # One image at a time to keep the disk usage down
           packages_of() {
-            podman pull -q "$1" >/dev/null
+            .github/scripts/retry.sh podman pull -q "$1" >/dev/null
             podman run --rm --pull=never --entrypoint rpm "$1" \
               -qa --qf '%{NAME}\t%{EVR}\t%{SOURCERPM}\n' | sort > "$2"
             podman rmi -f "$1" >/dev/null

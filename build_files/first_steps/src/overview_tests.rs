@@ -97,7 +97,26 @@ fn alert_captions_fit() {
         ),
         ("Repair puts them back in one click.", "", "Repair"),
         ("Repair puts it back in one click.", "", "Repair"),
+        (
+            "{} app that comes with Sterenn OS was removed",
+            "1",
+            "Repair",
+        ),
     ];
+    // The warnings of The essentials' own tools: their rows say them, the
+    // card does not
+    let own_rows = [
+        "The disk is almost full: {} free",
+        "Free up space removes what is unused. Your files stay.",
+        "This computer stays on the version you chose, without updates.",
+        "Open Update to see why.",
+    ];
+    for text in crate::tools_status::TEXTS {
+        assert!(
+            alerts.iter().any(|(listed, ..)| listed == text) || own_rows.contains(text),
+            "{text}: a new warning, to measure here"
+        );
+    }
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;

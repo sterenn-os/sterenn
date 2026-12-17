@@ -117,7 +117,11 @@ still missing. In short:
     `po/parental/sterenn-parental-controls.pot`;
   - Tonight's sky: `po/sky/sterenn-sky.pot`, and the towns' names in
     `sky/towns.txt` (`sky/make.py`);
-  - Capsule of the day: `po/capsule/sterenn-capsule.pot`.
+  - Capsule of the day: `po/capsule/sterenn-capsule.pot`;
+  - Downloads (the window and its engine): `po/downloads/sterenn-downloads.pot`.
+- The Downloads browser extension: its texts in
+  `build_files/downloads_extension/_locales/<language>/messages.json`
+  (a change there starts Mozilla's signing of the extension).
 - Folder names: the Family folder (`src/family_folder.rs` and
   `build_files/filemanager/patch.py`) and the games folder
   (`system_files/usr/libexec/sterenn-games-folder`).

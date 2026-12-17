@@ -1,8 +1,9 @@
 // What the windows of Sterenn OS's apps share (crate sterenn_apps): the tours
-// (main.rs), Control Center (tools.rs) and Parental controls (parental.rs).
-// Compiled once for the three programs, each of which uses its part: the
-// error card, the look, what is read from and written to the system, the
-// lists of apps and developer tools.
+// (main.rs), Control Center (tools.rs), Parental controls (parental.rs),
+// Tonight's sky (sky.rs), Capsule of the day (capsule.rs) and Downloads
+// (downloads.rs). Compiled once for the six programs, each of which uses
+// its part: the error card, the look, what is read from and written to the
+// system, the lists of apps and developer tools.
 //
 // What needs no window comes from sterenn_core (core.rs) and is handed on
 // here, so that a module is reached the same way from everywhere:

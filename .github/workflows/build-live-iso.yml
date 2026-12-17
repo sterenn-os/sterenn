@@ -169,7 +169,7 @@ jobs:
           # digest checked before the build, and still the tag's after it
           digest_of() { skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${image_ref}"; }
           digest="$(digest_of)"
-          cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
           titanoboa_dir="${RUNNER_TEMP}/titanoboa"
           .github/scripts/retry.sh git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
           git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
@@ -317,6 +317,23 @@ jobs:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
+      # What the upload after the test needs (runs by hand on main), fetched
+      # before the test's two hours rather than after them
+      - name: Install Cosign
+        if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request' && !inputs.image_tag
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.6'
+
+      - name: Download the sizes of the run's ISOs
+        if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request' && !inputs.image_tag
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-size-*
+          path: iso-sizes
+          merge-multiple: true
+
       - name: Install test
         id: install-test
         if: steps.image.outputs.published == 'true'
@@ -344,21 +361,7 @@ jobs:
       # Public download for the website (.github/scripts/upload-iso.sh), only
       # after a passed install test. Not for pull requests, nor for
       # promote-stable.yml, which publishes the ISOs once stable has moved.
-      - name: Install Cosign
-        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-        with:
-          # be careful when upgrading major versions
-          cosign-release: 'v3.1.6'
-
-      - name: Download the sizes of the run's ISOs
-        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
-
+      # (Its tools are downloaded before the test, above.)
       - name: Upload ISO to Cloudflare R2
         if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
         env:

@@ -10,34 +10,34 @@
 # missing. A change fails the build until it has had a look and is written
 # here (the build log prints the new list).
 + capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep # NFS shares in COSMIC Files (gvfs-nfs)
-+ dbus-system /etc/dbus-1/system.d/oddjob-mkhomedir.conf
-+ dbus-system /etc/dbus-1/system.d/oddjob.conf
-+ dbus-system /usr/share/dbus-1/system-services/net.connman.ead.service
-+ dbus-system /usr/share/dbus-1/system-services/net.connman.iwd.service
-+ dbus-system /usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service
-+ dbus-system /usr/share/dbus-1/system-services/net.reactivated.Fprint.service
-+ dbus-system /usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service
-+ dbus-system /usr/share/dbus-1/system-services/org.opensuse.CupsPkHelper.Mechanism.service
-+ dbus-system /usr/share/dbus-1/system.d/com.redhat.tuned.conf
-+ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicGreeter.conf
-+ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicSettings.Applet.NetworkManager.SecretAgent.conf
-+ dbus-system /usr/share/dbus-1/system.d/ead-dbus.conf
-+ dbus-system /usr/share/dbus-1/system.d/hwsim-dbus.conf
-+ dbus-system /usr/share/dbus-1/system.d/inputremapper.Control.conf
-+ dbus-system /usr/share/dbus-1/system.d/iwd-dbus.conf
-+ dbus-system /usr/share/dbus-1/system.d/net.hadess.PowerProfiles.conf
-+ dbus-system /usr/share/dbus-1/system.d/net.hadess.SwitcherooControl.conf
-+ dbus-system /usr/share/dbus-1/system.d/net.reactivated.Fprint.conf
-+ dbus-system /usr/share/dbus-1/system.d/nm-openconnect-service.conf
-+ dbus-system /usr/share/dbus-1/system.d/nm-openvpn-service.conf
-+ dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UPower.PowerProfiles.conf
-+ dbus-system /usr/share/dbus-1/system.d/org.kde.kf5auth.conf
-+ dbus-system /usr/share/dbus-1/system.d/org.opensuse.CupsPkHelper.Mechanism.conf
-+ dbus-system /usr/share/dbus-1/system.d/sterenn-parental.conf
-+ flatpak-key /usr/share/flatpak/remotes.d/cosmic.flatpakrepo 63C46DF0140D738961429F4E204DD8AEC33A7AFF
-+ flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE
-+ flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC
-+ flatpak-key /usr/share/sterenn/flatpak/geforcenow.flatpakrepo 33C4376F2B08C183CA8EF2E4FED93C7DB8FC5717
++ dbus-system /etc/dbus-1/system.d/oddjob-mkhomedir.conf # home folders made at first login for network accounts (oddjob-mkhomedir)
++ dbus-system /etc/dbus-1/system.d/oddjob.conf # home folders made at first login for network accounts (oddjob-mkhomedir)
++ dbus-system /usr/share/dbus-1/system-services/net.connman.ead.service # the iwd Wi-Fi service, idle unless NetworkManager is set to use it
++ dbus-system /usr/share/dbus-1/system-services/net.connman.iwd.service # the iwd Wi-Fi service, idle unless NetworkManager is set to use it
++ dbus-system /usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service # power profiles in the panel (tuned-ppd)
++ dbus-system /usr/share/dbus-1/system-services/net.reactivated.Fprint.service # fingerprint readers (fprintd)
++ dbus-system /usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service # power profiles in the panel (tuned-ppd)
++ dbus-system /usr/share/dbus-1/system-services/org.opensuse.CupsPkHelper.Mechanism.service # printers added and set in Settings (cups-pk-helper)
++ dbus-system /usr/share/dbus-1/system.d/com.redhat.tuned.conf # power profiles in the panel (tuned)
++ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicGreeter.conf # the login screen
++ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicSettings.Applet.NetworkManager.SecretAgent.conf # Wi-Fi and VPN passwords asked by COSMIC's network applet
++ dbus-system /usr/share/dbus-1/system.d/ead-dbus.conf # the iwd Wi-Fi service, idle unless NetworkManager is set to use it
++ dbus-system /usr/share/dbus-1/system.d/hwsim-dbus.conf # the iwd Wi-Fi service, idle unless NetworkManager is set to use it
++ dbus-system /usr/share/dbus-1/system.d/inputremapper.Control.conf # Input Remapper (keys, mice and game controllers)
++ dbus-system /usr/share/dbus-1/system.d/iwd-dbus.conf # the iwd Wi-Fi service, idle unless NetworkManager is set to use it
++ dbus-system /usr/share/dbus-1/system.d/net.hadess.PowerProfiles.conf # power profiles in the panel (tuned-ppd)
++ dbus-system /usr/share/dbus-1/system.d/net.hadess.SwitcherooControl.conf # laptops with two graphics cards
++ dbus-system /usr/share/dbus-1/system.d/net.reactivated.Fprint.conf # fingerprint readers (fprintd)
++ dbus-system /usr/share/dbus-1/system.d/nm-openconnect-service.conf # VPN connections (NetworkManager's OpenConnect plugin)
++ dbus-system /usr/share/dbus-1/system.d/nm-openvpn-service.conf # VPN connections (NetworkManager's OpenVPN plugin)
++ dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UPower.PowerProfiles.conf # power profiles in the panel (tuned-ppd)
++ dbus-system /usr/share/dbus-1/system.d/org.kde.kf5auth.conf # KDE Frameworks 5's helper for actions that need a password (kf5-kauth, a dependency)
++ dbus-system /usr/share/dbus-1/system.d/org.opensuse.CupsPkHelper.Mechanism.conf # printers added and set in Settings (cups-pk-helper)
++ dbus-system /usr/share/dbus-1/system.d/sterenn-parental.conf # ours (docs/architecture.md)
++ flatpak-key /usr/share/flatpak/remotes.d/cosmic.flatpakrepo 63C46DF0140D738961429F4E204DD8AEC33A7AFF # COSMIC's Flatpak repository (COSMIC Store)
++ flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE # Flathub, where the apps come from
++ flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC # FlatPark, off until `ujust toggle-flatpark` (10-system-files.sh)
++ flatpak-key /usr/share/sterenn/flatpak/geforcenow.flatpakrepo 33C4376F2B08C183CA8EF2E4FED93C7DB8FC5717 # GeForce NOW (50-services.sh)
 + kargs /usr/lib/bootc/kargs.d/10-sterenn-quiet-boot.toml kargs = ["rd.systemd.show_status=error", "systemd.show_status=error"] # boot messages only for errors, behind the boot screen
 + package NetworkManager-openconnect
 + package NetworkManager-openvpn
@@ -555,31 +555,31 @@
 + package zinnia-tomoe-ja
 + package zsh
 + package-key 458ca832957f5868
-+ polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy
-+ polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy
-+ polkit /usr/share/polkit-1/actions/input-remapper.policy
-+ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy
-+ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy
-+ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy
-+ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy
-+ polkit /usr/share/polkit-1/actions/net.hadess.PowerProfiles.policy
-+ polkit /usr/share/polkit-1/actions/net.reactivated.fprint.device.policy
-+ polkit /usr/share/polkit-1/actions/org.freedesktop.UPower.PowerProfiles.policy
-+ polkit /usr/share/polkit-1/actions/org.gtk.vfs.file-operations.policy
-+ polkit /usr/share/polkit-1/actions/org.opensuse.cupspkhelper.mechanism.policy
-+ polkit /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
-+ polkit /usr/share/polkit-1/rules.d/10-sterenn-parental.rules
-+ polkit /usr/share/polkit-1/rules.d/11-sterenn-parental-ask-again.rules
-+ polkit /usr/share/polkit-1/rules.d/20-cosmic-initial-setup.rules
-+ polkit /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
-+ polkit /usr/share/polkit-1/rules.d/20-sterenn-backup.rules
-+ polkit /usr/share/polkit-1/rules.d/20-sterenn-switch-user.rules
-+ polkit /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
-+ polkit /usr/share/polkit-1/rules.d/cosmic-settings-daemon.rules
-+ polkit /usr/share/polkit-1/rules.d/cosmic-settings.rules
-+ polkit /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
-+ polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules
-+ polkit /usr/share/polkit-1/rules.d/uupd.rules
++ polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy # power profiles in the panel (tuned)
++ polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy # accounts added and changed in COSMIC Settings, with an administrator's password
++ polkit /usr/share/polkit-1/actions/input-remapper.policy # Input Remapper (keys, mice and game controllers)
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/actions/net.hadess.PowerProfiles.policy # power profiles in the panel (tuned-ppd)
++ polkit /usr/share/polkit-1/actions/net.reactivated.fprint.device.policy # fingerprint readers (fprintd)
++ polkit /usr/share/polkit-1/actions/org.freedesktop.UPower.PowerProfiles.policy # power profiles in the panel (tuned-ppd)
++ polkit /usr/share/polkit-1/actions/org.gtk.vfs.file-operations.policy # files opened as an administrator in COSMIC Files (gvfs's admin backend)
++ polkit /usr/share/polkit-1/actions/org.opensuse.cupspkhelper.mechanism.policy # printers added and set in Settings (cups-pk-helper)
++ polkit /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy # Universal Blue's first-login hooks (ublue-user-setup)
++ polkit /usr/share/polkit-1/rules.d/10-sterenn-parental.rules # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/rules.d/11-sterenn-parental-ask-again.rules # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/rules.d/20-cosmic-initial-setup.rules # COSMIC's first-run assistant (its own account only)
++ polkit /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules # Universal Blue's first-login hooks, without a password prompt
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-backup.rules # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-switch-user.rules # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules # ours (docs/architecture.md)
++ polkit /usr/share/polkit-1/rules.d/cosmic-settings-daemon.rules # COSMIC: an administrator changes the keyboard layout without a prompt
++ polkit /usr/share/polkit-1/rules.d/cosmic-settings.rules # COSMIC Settings: an administrator changes the language, keyboard, computer name and mobile broadband without a prompt
++ polkit /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules # smart cards and security keys (pcsc-lite)
++ polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules # gvfs: an administrator's files opened with one password prompt, not two
++ polkit /usr/share/polkit-1/rules.d/uupd.rules # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
 + unit brew-setup.service # Homebrew, from Bluefin's brew files
 + unit cosmic-greeter.service # the login screen
@@ -635,10 +635,10 @@
 - package ublue-os-luks
 - package ublue-os-signing
 - package ublue-os-update-services
-- unit flatpak-add-fedora-repos.service
-- unit flatpak-system-update.timer
-- unit rpm-ostreed-automatic.timer
-- user-unit flatpak-user-update.timer
+- unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
+- unit flatpak-system-update.timer # uupd updates the apps (uupd.timer)
+- unit rpm-ostreed-automatic.timer # uupd updates the system (uupd.timer)
+- user-unit flatpak-user-update.timer # uupd updates the apps (uupd.timer)
 bluefin /etc/containers/policy.json e389eb189e5a
 bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
 bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0
@@ -658,7 +658,7 @@ bluefin /usr/bin/brew-preinstall 22638cadaab7
 bluefin /usr/bin/ublue-bling 3226ec5c6c7e
 bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
 bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
-bluefin /usr/bin/ublue-firstboot-date b559f342cfac
+bluefin /usr/bin/ublue-firstboot-date b559f342cfac # writes the install date once the clock is set (no network)
 bluefin /usr/bin/ublue-image-info.sh 9b9ab427c2dd
 bluefin /usr/bin/ublue-privileged-setup 83867c49c459
 bluefin /usr/bin/ublue-system-setup 56d331e910d2
@@ -669,10 +669,10 @@ bluefin /usr/lib/dracut/dracut.conf.d/90-passkeys-tpm.conf 270d414149af
 bluefin /usr/lib/modprobe.d/amd-legacy.conf d52a1d682333
 bluefin /usr/lib/modprobe.d/zz-nvidia-suspend.conf 66a4fcae7c32
 bluefin /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
-bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9
+bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9 # the daily update turned on
 bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset 8f75cf54d81e
-bluefin /usr/lib/systemd/system-preset/04-ublue-booted-image.preset 5dad5fc18061
-bluefin /usr/lib/systemd/system-preset/05-ublue-firstboot-date.preset 3b0c66a0bec3
+bluefin /usr/lib/systemd/system-preset/04-ublue-booted-image.preset 5dad5fc18061 # writes the running image's name for unprivileged readers (no network)
+bluefin /usr/lib/systemd/system-preset/05-ublue-firstboot-date.preset 3b0c66a0bec3 # writes the install date once the clock is set (no network)
 bluefin /usr/lib/systemd/system/brew-setup.service fc4341cafce6
 bluefin /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
 bluefin /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
@@ -681,18 +681,18 @@ bluefin /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
 bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 32d521112ac0
 bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer e192edebac5a
 bluefin /usr/lib/systemd/system/flatpak-preinstall.service 4637a98fa74a
-bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service -> ../ublue-booted-image.service
-bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path -> ../ublue-firstboot-date.path
-bluefin /usr/lib/systemd/system/ublue-booted-image.service d58601963f64
-bluefin /usr/lib/systemd/system/ublue-firstboot-date.path 63420428bf6c
-bluefin /usr/lib/systemd/system/ublue-firstboot-date.service 3236abb988a5
+bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service -> ../ublue-booted-image.service # writes the running image's name for unprivileged readers (no network)
+bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path -> ../ublue-firstboot-date.path # writes the install date once the clock is set (no network)
+bluefin /usr/lib/systemd/system/ublue-booted-image.service d58601963f64 # writes the running image's name for unprivileged readers (no network)
+bluefin /usr/lib/systemd/system/ublue-firstboot-date.path 63420428bf6c # writes the install date once the clock is set (no network)
+bluefin /usr/lib/systemd/system/ublue-firstboot-date.service 3236abb988a5 # writes the install date once the clock is set (no network)
 bluefin /usr/lib/systemd/system/ublue-system-setup.service 3724671e5c0e
-bluefin /usr/lib/systemd/system/uupd-manual.service 708a542df388
-bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c
-bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3
-bluefin /usr/lib/systemd/system/uupd.service 758980d2e6b3
-bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585
-bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65
+bluefin /usr/lib/systemd/system/uupd-manual.service 708a542df388 # the update Download in Updates starts
+bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c # the update once a laptop is plugged in, when automatic updates are on
+bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3 # the update 20 minutes after waking from sleep
+bluefin /usr/lib/systemd/system/uupd.service 758980d2e6b3 # the daily update (uupd.timer)
+bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585 # the daily update only on mains power (Bluefin's setting)
+bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65 # the daily update
 bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset 7edb0fd62dae
 bluefin /usr/lib/systemd/user/brew-preinstall.service 0b21387b37fb
 bluefin /usr/lib/systemd/user/ublue-user-setup.service 94125ee7ad3d
@@ -742,14 +742,14 @@ bluefin /usr/lib/udev/rules.d/90-apple-superdrive.rules 680e9f9c2d03
 bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules b3c18d7a28c5
 bluefin /usr/libexec/brew-preinstall b25228042a5f
 bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
-bluefin /usr/libexec/ublue-booted-image a2a256648cf9
-bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9
+bluefin /usr/libexec/ublue-booted-image a2a256648cf9 # reads the running image's name (bootc)
+bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9 # writes the running image's name for unprivileged readers (no network)
 bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
 bluefin /usr/libexec/ublue-luks-tpm2-autounlock d5d9143dd3b9
-bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793
-bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423
-bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec
-bluefin /usr/share/polkit-1/rules.d/uupd.rules 6e799298c44c
+bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793 # Universal Blue's first-login hooks (ublue-user-setup)
+bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423 # Universal Blue's first-login hooks, without a password prompt
+bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec # smart cards and security keys (pcsc-lite)
+bluefin /usr/share/polkit-1/rules.d/uupd.rules 6e799298c44c # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
 bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
 bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
 bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67

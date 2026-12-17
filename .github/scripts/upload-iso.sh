@@ -87,7 +87,7 @@ if [[ -z "${COSIGN_PRIVATE_KEY:-}" ]]; then
     echo "::error::The SIGNING_SECRET secret is missing: the ISO checksum cannot be signed"
     exit 1
 fi
-cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
+"${GITHUB_WORKSPACE}/.github/scripts/retry.sh" cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
 cosign verify-blob --key "${GITHUB_WORKSPACE}/cosign.pub" \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"

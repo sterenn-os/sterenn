@@ -352,6 +352,8 @@ pub fn date(day: i64) -> String {
         None => format!("{m}/{d}/{y}"),
         Some("de" | "pl") => format!("{d}.{m}.{y}"),
         Some("nl") => format!("{d}-{m}-{y}"),
+        Some("fr" | "es" | "it" | "pt_BR") => format!("{d:02}/{m:02}/{y}"),
+        // (a new language: tests/check-languages.py asks for its own line)
         Some(_) => format!("{d:02}/{m:02}/{y}"),
     }
 }

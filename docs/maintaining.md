@@ -18,7 +18,7 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
-| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test) |
+| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
 A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
@@ -273,10 +273,12 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 ## Test coverage
 
 The windowless code of the apps aims at 70 % of its lines covered by unit
-tests. `just coverage` prints the lines covered per file, and `just mutants`
-changes the shared library's code one spot at a time to find the changes no
-test notices (`mutants.out/missed.txt`). Run them before and after a change
-to the parental service or the helpers.
+tests. `just coverage` prints that share and the modules under it
+(`tests/coverage.py`), and `just mutants` changes the code of the shared
+library and of the downloads' engine one spot at a time to find the changes
+no test of any package notices (`mutants.out/missed.txt`). Run them before
+and after a change to the parental service or the helpers. A new module
+without a window comes with its unit tests: the lint says so otherwise.
 
 ## A vulnerability report
 

@@ -387,9 +387,14 @@ jobs:
           cosign-release: 'v3.1.6'
 
       # The boot test's tools, before the build: a download that fails here
-      # costs minutes, not the whole build
+      # costs minutes, not the whole build. Syft too, for the SBOM (below).
       - name: Prepare the boot test
         uses: ./.github/actions/vm-test-setup
+
+      - name: Install Syft
+        if: needs.version.outputs.full == 'true'
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        id: syft
 
       # base-main, brew and projectbluefin/common must carry their publishers'
       # signatures; the build then uses the verified base-main digest
@@ -426,6 +431,11 @@ jobs:
             echo N | sudo tee "/sys/module/overlay/parameters/${param}" >/dev/null
           done
           ${root_env} podman info --format '{{ json .Store.GraphStatus }}'
+
+      # The rechunker's image, before the build rather than after it
+      - name: Pull the rechunker
+        if: needs.version.outputs.full == 'true'
+        run: .github/scripts/retry.sh ${ROOT_ENV} podman pull -q "$(just --evaluate chunkah_image)"
 
       # Helper stages (Containerfile.helpers: rebuilt COSMIC programs, recolored
       # themes): each one restored from the Actions cache, where the helpers
@@ -492,12 +502,8 @@ jobs:
       # (with every cataloger: 10,000 entries, 93 MB, 4.5 minutes). Made in
       # the background while the boot test runs (about 4 minutes saved), and
       # for pull requests only when they change it (see the version job);
-      # attached to the published image after it is signed.
-      - name: Install Syft
-        if: needs.version.outputs.full == 'true'
-        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        id: syft
-
+      # attached to the published image after it is signed. Syft itself is
+      # installed before the build (above).
       - name: Start the SBOM
         if: needs.version.outputs.full == 'true'
         env:
@@ -507,12 +513,13 @@ jobs:
           dir="${RUNNER_TEMP}/sbom"
           mkdir -p "${dir}"
           root=$(${ROOT_ENV} podman image mount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}")
-          # At the lowest CPU priority, so it slows the virtual machine less.
-          # The disk's idle class only works with a scheduler that has
-          # classes (BFQ): the install step still takes about 3 minutes
-          # longer beside Syft.
+          # Once the boot test has installed the image (INSTALLED_MARK
+          # below): beside the install, which reads the same files, Syft made
+          # it about 3.5 minutes longer. At the lowest CPU priority, so it
+          # slows the virtual machine less (the disk's idle class only works
+          # with a scheduler that has classes, BFQ).
           nohup sudo ionice -c 3 nice -n 19 env SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
-            sh -c '"$0" "$@"; echo $? > "'"${dir}"'/status"' \
+            sh -c 'while [ ! -e "'"${dir}"'/installed" ]; do sleep 5; done; "$0" "$@"; echo $? > "'"${dir}"'/status"' \
             "${SYFT}" scan "dir:${root}" --quiet --select-catalogers rpm,binary \
             --source-name "${IMAGE_REGISTRY}/${IMAGE_NAME}" --source-version "${VERSION}" \
             -o "spdx-json=${dir}/sbom.spdx.json" > "${dir}/syft.log" 2>&1 &
@@ -533,6 +540,8 @@ jobs:
           # session (start, units, Secure Boot, kernel arguments, first-boot
           # apps, login, crashes).
           BOOT_TEST: ${{ matrix.image_suffix == 'nvidia' && 'short' || 'full' }}
+          # Made once the image is installed: the SBOM waits for it
+          INSTALLED_MARK: ${{ needs.version.outputs.full == 'true' && format('{0}/sbom/installed', runner.temp) || '' }}
         run: |
           tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${RUNNER_TEMP}/boot-test"
 
@@ -684,7 +693,9 @@ jobs:
         run: |
           set -euo pipefail
           # The login above is for cosign; root podman has its own credentials
-          ${ROOT_ENV} podman login ghcr.io --username "${REGISTRY_USER}" --password-stdin <<< "${REGISTRY_PASSWORD}"
+          # (the password on standard input again at each try)
+          .github/scripts/retry.sh bash -c \
+            '${ROOT_ENV} podman login ghcr.io --username "${REGISTRY_USER}" --password-stdin <<< "${REGISTRY_PASSWORD}"'
           read -r first _ <<< "${ALIAS_TAGS}"
           if [[ "${DEFAULT_TAG}" == testing ]]; then
             [[ "${first}" == "${VERSION}" ]] || { echo "::error::The first build tag (${first}) is not the version (${VERSION})"; exit 1; }
@@ -730,7 +741,10 @@ jobs:
             echo "::error::The SIGNING_SECRET secret is missing: installed systems would refuse this image"
             exit 1
           fi
-          cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
+          # Tried again when the registry or the transparency log fails: a
+          # second signature of the same digest with the same key is harmless
+          .github/scripts/retry.sh cosign sign -y --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN_PRIVATE_KEY "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
 
       # The tags installed systems follow move in the publish job below, once
       # every image of this build got this far
@@ -786,7 +800,7 @@ jobs:
           DIGEST: ${{ steps.push-image.outputs.digest }}
           SBOM: ${{ steps.sbom.outputs.file }}
         run: |
-          cosign attest -y --new-bundle-format=false --use-signing-config=false --tlog-upload=false \
+          .github/scripts/retry.sh cosign attest -y --new-bundle-format=false --use-signing-config=false --tlog-upload=false \
             --key env://COSIGN_PRIVATE_KEY --type spdxjson --predicate "${SBOM}" \
             "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
 
@@ -811,7 +825,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: cosign.pub
+          sparse-checkout: |
+            cosign.pub
+            .github/scripts/retry.sh
           sparse-checkout-cone-mode: false
 
       # Nothing to download when no image got that far
@@ -854,7 +870,7 @@ jobs:
           # Every signature first: no tag moves unless all images can move
           for file in "${dir}"/*; do
             read -r image digest _ < "${file}"
-            cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
+            .github/scripts/retry.sh cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
           done
           # A re-run of an older build never moves a channel back: a tag that
           # holds a later commit of main stays, on every image
