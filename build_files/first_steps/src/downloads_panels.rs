@@ -201,7 +201,7 @@ fn videos_and_torrents<'a>(app: &App, send: bool) -> Option<Element<'a, Message>
         switch(
             "Also send torrent pieces",
             send,
-            "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards.",
+            "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards.",
             "Off (recommended): it sends nothing.",
             Message::Send,
         )

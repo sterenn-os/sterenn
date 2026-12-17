@@ -251,8 +251,8 @@ msgstr "Super + Y les range côte à côte."
 msgid "For Linux users"
 msgstr "Pour les habitués de Linux"
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic et COSMIC, comme Bluefin. Homebrew, Distrobox et ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic et COSMIC. Homebrew, Distrobox et ujust."
 
 msgid "Ready to install?"
 msgstr "Prêt à installer ?"
@@ -777,6 +777,18 @@ msgstr "Détails techniques"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Pas de connexion à Internet. Connecte-toi à un réseau, puis réessaie. Rien n’a été modifié."
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Le disque est plein ({} libres). Libère de l’espace avec le Centre de contrôle, puis réessaie."
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr "Le serveur ne répond pas. Réessaie dans quelques minutes."
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Le rapport s’ouvre dans ton navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Tu le relis avant de l’envoyer ; écris dans ta langue. L’envoi demande un compte GitHub."
 
 msgid "Open the report"
 msgstr "Ouvrir le rapport"

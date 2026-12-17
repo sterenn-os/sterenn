@@ -122,6 +122,10 @@ for path in sorted(SRC.glob("*.rs")):
     for match in re.finditer(r"\bbutton::text\(", source):
         if "tertiary_action(" not in source[max(0, match.start() - 80) : match.start()]:
             fail(path, source, match.start(), "a text button is only a dialog's third action")
+    # The accent marks the action a dialog is for: a button that only
+    # closes it is a standard one
+    for match in re.finditer(r'\bbutton::suggested\(\s*tr\("Close"\)', source):
+        fail(path, source, match.start(), "Close is a standard button, never the accent one")
     for match in re.finditer(r"\bsegmented_control::horizontal\(", source):
         if ".style(style::tabs())" not in source[match.end() :].split(";")[0][:400]:
             fail(path, source, match.start(), "tabs and views to pick use .style(style::tabs())")

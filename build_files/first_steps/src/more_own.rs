@@ -108,7 +108,7 @@ impl Page {
                 .body(tr("Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."))
                 .control(section)
                 .primary_action(
-                    widget::button::suggested(tr("Close"))
+                    widget::button::standard(tr("Close"))
                         .on_press(Message::Own(OwnMessage::Close)),
                 )
                 .into(),

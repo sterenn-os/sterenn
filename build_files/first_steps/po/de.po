@@ -251,8 +251,8 @@ msgstr "Super + Y ordnet sie nebeneinander an."
 msgid "For Linux users"
 msgstr "Für Linux-Kenner"
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic und COSMIC, wie Bluefin. Homebrew, Distrobox und ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic und COSMIC. Homebrew, Distrobox und ujust."
 
 msgid "Ready to install?"
 msgstr "Bereit zur Installation?"
@@ -777,6 +777,18 @@ msgstr "Technische Details"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Keine Internetverbindung. Verbinde dich mit einem Netzwerk und versuche es erneut. Nichts wurde geändert."
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Gib mit dem Kontrollzentrum Speicherplatz frei und versuche es erneut."
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr "Der Server antwortet nicht. Versuche es in ein paar Minuten erneut."
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Du liest ihn vor dem Senden; schreib in deiner Sprache. Zum Senden braucht es ein GitHub-Konto."
 
 msgid "Open the report"
 msgstr "Bericht öffnen"

@@ -856,13 +856,13 @@ msgid "“{}” did not work"
 msgstr "« {} » n’a pas abouti"
 
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
-msgstr "Pas de connexion à Internet. Connectez-vous à un réseau, puis réessayez. Rien n’a été modifié."
+msgstr "Pas de connexion à Internet. Connecte-toi à un réseau, puis réessaie. Rien n’a été modifié."
 
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
-msgstr "Le disque est plein ({} libres). Libérez de l’espace avec le Centre de contrôle, puis réessayez."
+msgstr "Le disque est plein ({} libres). Libère de l’espace avec le Centre de contrôle, puis réessaie."
 
 msgid "The server does not answer. Try again in a few minutes."
-msgstr "Le serveur ne répond pas. Réessayez dans quelques minutes."
+msgstr "Le serveur ne répond pas. Réessaie dans quelques minutes."
 
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Un problème inattendu est survenu. Rien n’a été modifié."
@@ -880,7 +880,7 @@ msgid "Technical details"
 msgstr "Détails techniques"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
+msgstr "Le rapport s’ouvre dans ton navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Tu le relis avant de l’envoyer ; écris dans ta langue. L’envoi demande un compte GitHub."
 
 msgid "Open the report"
 msgstr "Ouvrir le rapport"

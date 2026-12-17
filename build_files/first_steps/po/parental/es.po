@@ -1602,7 +1602,7 @@ msgstr "De los sitios que se abren en esta cuenta. Desactivado: solo verlos en e
 msgid "Download torrents"
 msgstr "Descargar torrents"
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
 msgstr "El filtro web no puede comprobar estos archivos, que vienen de los ordenadores de otras personas. Este ordenador no les envía nada. Si se descarga algo ilegal, se contacta al titular de la conexión a Internet."
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."

@@ -24,8 +24,8 @@ use sterenn_apps::{style, units};
 pub const TEXTS: &[&str] = &[
     "Download torrents?",
     "A torrent arrives in pieces from other people’s computers, and every piece is checked.",
-    "Your computer sends them no piece. They still see your Internet address while the torrent downloads.",
-    "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address.",
+    "Your computer sends them no piece. They still see your internet address while the torrent downloads.",
+    "While the torrent downloads, your computer also sends them pieces of it. They see your internet address.",
     "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries.",
     // The choice of a torrent's files: all of them, or some
     "Everything: {} file",
@@ -305,11 +305,11 @@ pub fn question<'a>(app: &App) -> Element<'a, Message> {
         .is_some_and(|snapshot| snapshot.settings.send && !snapshot.child);
     let sending = if sends {
         tr(
-            "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address.",
+            "While the torrent downloads, your computer also sends them pieces of it. They see your internet address.",
         )
     } else {
         tr(
-            "Your computer sends them no piece. They still see your Internet address while the torrent downloads.",
+            "Your computer sends them no piece. They still see your internet address while the torrent downloads.",
         )
     };
     let body = format!(

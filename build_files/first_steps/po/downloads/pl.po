@@ -708,10 +708,10 @@ msgstr "Pobierać torrenty?"
 msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
 msgstr "Torrent przychodzi w kawałkach z komputerów innych osób, a każdy kawałek jest sprawdzany."
 
-msgid "Your computer sends them no piece. They still see your Internet address while the torrent downloads."
+msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
 msgstr "Twój komputer nie wysyła im żadnego kawałka. Mimo to widzą twój adres internetowy, gdy torrent się pobiera."
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address."
+msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
 msgstr "Gdy torrent się pobiera, twój komputer również wysyła im jego kawałki. Widzą twój adres internetowy."
 
 msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
@@ -774,7 +774,7 @@ msgstr "Filmy i torrenty"
 msgid "Also send torrent pieces"
 msgstr "Wysyłaj też kawałki torrentów"
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards."
+msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
 msgstr "Włączone: gdy torrent się pobiera, twój komputer wysyła też jego kawałki innym osobom w internecie, nigdy potem."
 
 msgid "Off (recommended): it sends nothing."

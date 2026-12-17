@@ -251,8 +251,8 @@ msgstr "Super + Y as coloca lado a lado."
 msgid "For Linux users"
 msgstr "Para quem já usa Linux"
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic e COSMIC, como o Bluefin. Homebrew, Distrobox e ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic e COSMIC. Homebrew, Distrobox e ujust."
 
 msgid "Ready to install?"
 msgstr "Tudo pronto para instalar?"
@@ -776,6 +776,18 @@ msgid "Technical details"
 msgstr "Detalhes técnicos"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar; escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Sem conexão com a internet. Conecte-se a uma rede e tente de novo. Nada foi alterado."
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "O disco está cheio ({} livres). Libere espaço com a Central de controle e tente de novo."
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr "O servidor não responde. Tente de novo em alguns minutos."
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar; escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
 
 msgid "Open the report"

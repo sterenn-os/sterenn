@@ -251,8 +251,8 @@ msgstr "Super + Y las coloca lado a lado."
 msgid "For Linux users"
 msgstr "Para quienes ya usan Linux"
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic y COSMIC, como Bluefin. Homebrew, Distrobox y ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic y COSMIC. Homebrew, Distrobox y ujust."
 
 msgid "Ready to install?"
 msgstr "¿Todo listo para instalar?"
@@ -776,6 +776,18 @@ msgid "Technical details"
 msgstr "Detalles técnicos"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "No hay conexión a Internet. Conéctate a una red y vuelve a intentarlo. No se ha cambiado nada."
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "El disco está lleno ({} libres). Libera espacio con el Centro de control y vuelve a intentarlo."
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr "El servidor no responde. Vuelve a intentarlo en unos minutos."
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
 
 msgid "Open the report"

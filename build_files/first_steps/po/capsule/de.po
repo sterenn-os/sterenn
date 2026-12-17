@@ -151,13 +151,13 @@ msgid "“{}” did not work"
 msgstr "„{}“ hat nicht geklappt"
 
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
-msgstr "Keine Internetverbindung. Verbinden Sie sich mit einem Netzwerk und versuchen Sie es erneut. Nichts wurde geändert."
+msgstr "Keine Internetverbindung. Verbinde dich mit einem Netzwerk und versuche es erneut. Nichts wurde geändert."
 
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
-msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
+msgstr "Der Speicher ist voll ({} frei). Gib mit dem Kontrollzentrum Speicherplatz frei und versuche es erneut."
 
 msgid "The server does not answer. Try again in a few minutes."
-msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."
+msgstr "Der Server antwortet nicht. Versuche es in ein paar Minuten erneut."
 
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Etwas Unerwartetes ist schiefgegangen. Nichts wurde geändert."
@@ -181,7 +181,7 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Du liest ihn vor dem Senden; schreib in deiner Sprache. Zum Senden braucht es ein GitHub-Konto."
 
 msgid "B"
 msgstr "B"

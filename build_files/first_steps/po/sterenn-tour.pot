@@ -251,7 +251,7 @@ msgstr ""
 msgid "For Linux users"
 msgstr ""
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
 msgstr ""
 
 msgid "Ready to install?"
@@ -776,6 +776,18 @@ msgid "Technical details"
 msgstr ""
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr ""
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr ""
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr ""
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "Open the report"

@@ -120,7 +120,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Save videos from web pages",
     "From the sites that open on this account. Off: only watch them in the browser.",
     "Download torrents",
-    "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted.",
+    "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted.",
     "Not available with Only allowed sites: a torrent has to reach other people’s computers.",
     "Applications of {}",
     "Search for an application",

@@ -251,8 +251,8 @@ msgstr "Super + Y le affianca."
 msgid "For Linux users"
 msgstr "Per chi conosce Linux"
 
-msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic e COSMIC, come Bluefin. Homebrew, Distrobox e ujust."
+msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic e COSMIC. Homebrew, Distrobox e ujust."
 
 msgid "Ready to install?"
 msgstr "Tutto pronto per l’installazione?"
@@ -776,6 +776,18 @@ msgid "Technical details"
 msgstr "Dettagli tecnici"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+
+msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Nessuna connessione a Internet. Collegatevi a una rete, poi riprovate. Non è stato modificato nulla."
+
+msgid "familiar|The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Il disco è pieno ({} liberi). Libera spazio con il Centro di controllo, poi riprova."
+
+msgid "familiar|The server does not answer. Try again in a few minutes."
+msgstr "Il server non risponde. Riprovate tra qualche minuto."
+
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
 
 msgid "Open the report"

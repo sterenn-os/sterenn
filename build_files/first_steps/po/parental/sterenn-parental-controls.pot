@@ -1603,7 +1603,7 @@ msgstr ""
 msgid "Download torrents"
 msgstr ""
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
 msgstr ""
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."

@@ -72,6 +72,7 @@ pub const TEXTS: &[&str] = &[
 pub fn texts() -> Vec<&'static str> {
     let mut texts = TEXTS.to_vec();
     texts.extend(data::texts());
+    texts.extend(failure::FAMILIAR_TEXTS);
     texts
 }
 
@@ -137,6 +138,8 @@ fn now() -> i64 {
 
 /// The window, 760 x 760 like Tonight's sky
 fn run() -> i32 {
+    // (the missions say du / tu where the tour says Sie / vous)
+    failure::speak_familiarly();
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(760.0, 760.0))
         .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));

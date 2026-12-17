@@ -144,7 +144,7 @@ pub const TEXTS: &[&str] = &[
     "Sent to others",
     "Videos and torrents",
     "Also send torrent pieces",
-    "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards.",
+    "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards.",
     "Off (recommended): it sends nothing.",
 ];
 

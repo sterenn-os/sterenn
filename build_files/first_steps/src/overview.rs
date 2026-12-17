@@ -137,8 +137,6 @@ pub enum Message {
     /// The family backup's set-up (handled by the window, which opens
     /// Protect your files on it)
     Backups,
-    /// The first steps tour again
-    Tour,
     /// Up or down among the search's results (the arrows, tools.rs)
     Move(isize),
     /// A page of COSMIC Settings the search found: its title, its name
@@ -311,15 +309,6 @@ impl Page {
                     &[&search::guide_url(&query)],
                     fill(tr("Search “{}” in the guide"), &query),
                     Message::Guide(query.clone()),
-                    Message::Failed,
-                );
-            }
-            Message::Tour => {
-                return failure::launch(
-                    crate::TOUR,
-                    &[],
-                    tr("First steps again"),
-                    Message::Tour,
                     Message::Failed,
                 );
             }

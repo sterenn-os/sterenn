@@ -77,7 +77,7 @@ impl App {
             )
         } else {
             tr(
-                "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted.",
+                "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted.",
             )
         };
         let switches = settings::section()

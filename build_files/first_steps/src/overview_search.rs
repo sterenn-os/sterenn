@@ -73,6 +73,11 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Panel and dock always visible", "", Tool::Look),
     ("The Sterenn OS look", "", Tool::Repair),
     ("All desktop settings", "COSMIC", Tool::Repair),
+    (
+        "First steps again",
+        "The guided tour of the first start.",
+        Tool::Help,
+    ),
     ("Apps that come with Sterenn OS", "", Tool::Repair),
     ("Read the guide", "", Tool::Help),
     ("Ask a question", "", Tool::Help),
