@@ -1,13 +1,15 @@
-// A line's menu (its entries change with where the line stands), and
-// whether the window can act on a browser's own download.
+// A line's menu (its entries change with where the line stands), its keys,
+// and whether the window can act on a browser's own download.
 
 use crate::downloads_client::Line;
 use crate::{Act, App, Message};
+use cosmic::app::Task;
 use cosmic::iced::{Length, Point};
 use cosmic::widget::{self, text};
 use cosmic::{Element, theme};
 use sterenn_apps::downloads_list::{Item, State};
 use sterenn_apps::i18n::tr;
+use sterenn_apps::menu_keys::{self, MenuKey};
 
 const MENU_WIDTH: f32 = 250.0;
 
@@ -19,6 +21,7 @@ pub(crate) fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         widget::button::icon(widget::icon::from_name("view-more-symbolic"))
             .name(tr("More actions"))
             .tooltip(tr("More actions"))
+            .id(more_id(id))
             .on_press(Message::Menu(if open { None } else { Some(id) }))
             .into();
     if !open {
@@ -26,18 +29,23 @@ pub(crate) fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     }
     let entries = menu_entries(app, line);
     let mut list = widget::column::with_capacity(entries.len());
+    let mut at = 0;
     for entry in entries {
         list = match entry {
             None => {
                 list.push(widget::container(widget::divider::horizontal::light()).padding([4, 12]))
             }
-            Some((label, message)) => list.push(
-                widget::button::custom(text::body(tr(label)))
-                    .class(theme::Button::MenuItem)
-                    .padding([8, 16])
-                    .width(Length::Fill)
-                    .on_press(message),
-            ),
+            Some((label, message)) => {
+                at += 1;
+                list.push(
+                    widget::button::custom(text::body(tr(label)))
+                        .id(menu_keys::entry(at - 1))
+                        .class(theme::Button::MenuItem)
+                        .padding([8, 16])
+                        .width(Length::Fill)
+                        .on_press(message),
+                )
+            }
         };
     }
     widget::popover(button)
@@ -55,6 +63,54 @@ pub(crate) fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
             36.0,
         )))
         .into()
+}
+
+/// The ⋮ button of a line: the keyboard comes back to it
+fn more_id(id: u64) -> widget::Id {
+    widget::Id::new(format!("more-{id}"))
+}
+
+/// After each message: the window's own Tab order waits while a menu is
+/// open; the first entry gets the keyboard when one opens, and the ⋮ button
+/// gets it back when it closes (unless a question took its place)
+pub(crate) fn after(app: &mut App, before: Option<u64>, task: Task<Message>) -> Task<Message> {
+    app.core.set_keyboard_nav(app.menu.is_none());
+    match (before, app.menu) {
+        (before, Some(id)) if before != Some(id) => {
+            app.menu_at = 0;
+            Task::batch([task, menu_keys::focus(0)])
+        }
+        (Some(id), None) if app.dialog.is_none() && app.cards.is_empty() => {
+            Task::batch([task, cosmic::iced::widget::operation::focus(more_id(id))])
+        }
+        _ => task,
+    }
+}
+
+/// A key while a line's menu is open
+pub(crate) fn key(app: &mut App, key: MenuKey) -> Task<Message> {
+    let Some(line) = app.menu.and_then(|id| app.line(id)) else {
+        return Task::none();
+    };
+    let messages: Vec<Message> = menu_entries(app, line)
+        .into_iter()
+        .flatten()
+        .map(|(_, message)| message)
+        .collect();
+    match key {
+        MenuKey::Close => {
+            app.menu = None;
+            Task::none()
+        }
+        MenuKey::Run => match messages.get(app.menu_at) {
+            Some(message) => cosmic::Application::update(app, message.clone()),
+            None => Task::none(),
+        },
+        key => {
+            app.menu_at = menu_keys::step(app.menu_at, messages.len(), key);
+            menu_keys::focus(app.menu_at)
+        }
+    }
 }
 
 /// A browser's own download can be paused, resumed or stopped: the

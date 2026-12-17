@@ -2844,7 +2844,7 @@ torrent_rule_checks() {
     local uid unit allowed with
     uid="$(vm "id -u ${PARENTAL_CHILD}")" || { problem "no uid for ${PARENTAL_CHILD}"; return; }
     unit="sterenn-torrent@${uid}.service"
-    allowed="/usr/libexec/sterenn-downloads-engine --torrent-allowed ${uid}"
+    allowed="/usr/libexec/sterenn-torrent-gate --allowed ${uid}"
     with="jq -c '.apps.allowed += [\"io.github.sterenn_os.Downloads\"] | .torrents = true'"
     vm "${allowed}" && problem "a child not allowed torrents may start the torrent service"
     vm "printf '%s\n' '${rules%\}},\"torrents\":true}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \

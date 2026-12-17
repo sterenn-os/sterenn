@@ -309,8 +309,8 @@ msgstr "Come arrivano qui i file"
 msgid "A link from elsewhere"
 msgstr "Un link da altrove"
 
-msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
-msgstr "Con «Aggiungi link…», incollandone uno con Ctrl + V o trascinandolo su questa finestra."
+msgid "Use Add links…, paste one, or drop one on this window."
+msgstr "Con «Aggiungi link…», incollandone uno o trascinandolo su questa finestra."
 
 msgid "A cut no longer loses a download"
 msgstr "Un’interruzione non fa più perdere un download"
@@ -465,11 +465,11 @@ msgstr "Avviato in"
 msgid "Browsers"
 msgstr "Browser"
 
-msgid "Connected: its downloads show in this list."
-msgstr "Connesso: i suoi download compaiono in questo elenco."
+msgid "Connected"
+msgstr "Connesso"
 
-msgid "Open it once to connect it."
-msgstr "Aprilo una volta per collegarlo."
+msgid "Open it once"
+msgstr "Aprilo una volta"
 
 msgid "Take over large downloads"
 msgstr "Prendi in carico i download grandi"
@@ -480,8 +480,8 @@ msgstr "Attivo (consigliato): i file oltre 100 MB arrivano qui in più parti e r
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Disattivo: li tiene il browser. Compaiono comunque in questo elenco."
 
-msgid "Not connected yet: it needs our extension."
-msgstr "Non ancora connesso: gli serve la nostra estensione."
+msgid "Not connected"
+msgstr "Non connesso"
 
 msgid "Connect…"
 msgstr "Collega…"
@@ -489,8 +489,8 @@ msgstr "Collega…"
 msgid "In the page that opened in {}, add the extension."
 msgstr "Nella pagina aperta in {}, aggiungi l’estensione."
 
-msgid "Connected. For private windows, allow it in {}’s Extensions page."
-msgstr "Connesso. Per le finestre private, consentila nella pagina Estensioni di {}."
+msgid "For private windows, allow the extension in the Extensions page of {}."
+msgstr "Per le finestre private, consenti l’estensione nella pagina Estensioni di {}."
 
 msgid "Private windows too"
 msgstr "Anche le finestre private"
@@ -805,3 +805,75 @@ msgid "{} source"
 msgid_plural "{} sources"
 msgstr[0] "{} fonte"
 msgstr[1] "{} fonti"
+
+msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
+msgstr "Download non è consentito per questo account. Un genitore può consentirlo in Controllo parentale."
+
+msgid "From a browser"
+msgstr "Da un browser"
+
+msgid "Connect it in Browsers: what it downloads then shows here too."
+msgstr "Collegalo in Browser: i suoi download compaiono poi anche qui."
+
+msgid "January"
+msgstr "gennaio"
+
+msgid "February"
+msgstr "febbraio"
+
+msgid "March"
+msgstr "marzo"
+
+msgid "April"
+msgstr "aprile"
+
+msgid "May"
+msgstr "maggio"
+
+msgid "June"
+msgstr "giugno"
+
+msgid "July"
+msgstr "luglio"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "September"
+msgstr "settembre"
+
+msgid "October"
+msgstr "ottobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "dicembre"
+
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgid "{month} 1"
+msgstr "1º {month}"
+
+msgid "Paste an address to see what it holds."
+msgstr "Incolla un indirizzo per vedere cosa contiene."
+
+msgid "Connect a browser: what it downloads shows in this list too."
+msgstr "Collega un browser: ciò che scarica compare anche in questo elenco."
+
+msgid "Their downloads"
+msgstr "I loro download"
+
+msgid "None of the browsers that work with Downloads is installed."
+msgstr "Nessuno dei browser che funzionano con Download è installato."
+
+msgid "Connecting…"
+msgstr "Collegamento…"
+
+msgid "Firefox connects by itself the first time it opens."
+msgstr "Firefox si collega da solo la prima volta che si apre."
+
+msgid "Choose a browser to add our extension to it."
+msgstr "Scegli un browser per aggiungergli la nostra estensione."

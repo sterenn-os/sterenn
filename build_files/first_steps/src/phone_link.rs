@@ -179,7 +179,7 @@ pub fn read() -> Result<State, String> {
             notifications,
         });
     }
-    phones.sort_by_key(|phone| (phone.pair != Pair::Linked, phone.name.to_lowercase()));
+    phones.sort_by_key(|phone| (phone.pair != Pair::Linked, crate::i18n::fold(&phone.name)));
     Ok(State { computer, phones })
 }
 

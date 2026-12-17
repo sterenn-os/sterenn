@@ -28,6 +28,12 @@ path = "../src/family_folder.rs"
 name = "sterenn-backup"
 path = "../src/backup.rs"
 
+# Downloads' torrents, as root: the gate that starts an account's torrent
+# service, and that service's check of the parental rule
+[[bin]]
+name = "sterenn-torrent-gate"
+path = "../src/torrent_gate.rs"
+
 [dependencies]
 serde_json = "1"
 

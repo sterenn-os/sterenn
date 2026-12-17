@@ -867,3 +867,60 @@ msgstr ""
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr ""
+
+msgid "“{}” did not work"
+msgstr ""
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr ""
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr ""
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Network settings"
+msgstr ""
+
+msgid "Report the problem"
+msgstr ""
+
+msgid "Technical details"
+msgstr ""
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr ""
+
+msgid "Open the report"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Removed from your notebook."
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "kB"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "TB"
+msgstr ""

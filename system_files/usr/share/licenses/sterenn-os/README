@@ -7,14 +7,14 @@ License 2.0, in LICENSE.
 Its programs sterenn-tour, sterenn-tools, sterenn-parental-controls,
 sterenn-parental-daemon, sterenn-family-folder, sterenn-backup,
 sterenn-sky, sterenn-capsule, sterenn-downloads, sterenn-downloads-engine,
-sterenn-downloads-relay (in /usr/libexec) and pam_sterenn_parental.so (in
-/usr/lib64/security) are built from the source in that repository, at the
-commit the image's org.opencontainers.image.revision label names. They
-include the Rust crates listed in THIRD-PARTY.txt, with their licence
-texts. Two of these crates, from COSMIC's panel, are under the GNU General
-Public License 3.0: as built, the programs are conveyed under the GPL-3.0,
-whose text is in THIRD-PARTY.txt. Their source stays under the Apache
-License 2.0.
+sterenn-downloads-relay, sterenn-torrent-gate (in /usr/libexec) and
+pam_sterenn_parental.so (in /usr/lib64/security) are built from the source
+in that repository, at the commit the image's
+org.opencontainers.image.revision label names. They include the Rust
+crates listed in THIRD-PARTY.txt, with their licence texts. Two of these
+crates, from COSMIC's panel, are under the GNU General Public License 3.0:
+as built, the programs are conveyed under the GPL-3.0, whose text is in
+THIRD-PARTY.txt. Their source stays under the Apache License 2.0.
 
 sterenn-downloads-relay is linked statically with the GNU C Library
 (glibc), under the GNU Lesser General Public License 2.1 or later, whose

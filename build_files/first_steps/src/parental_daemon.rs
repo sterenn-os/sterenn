@@ -482,6 +482,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     // (Downloads), until their rules say they may
     let mut no_videos = BTreeSet::new();
     let mut no_torrents = BTreeSet::new();
+    let mut child_uids = BTreeSet::new();
     let children = children();
     for user in parental_rules::children() {
         // Made an administrator since (COSMIC Settings): an adult is never
@@ -506,6 +507,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         };
         no_videos.insert(uid);
         no_torrents.insert(uid);
+        child_uids.insert(uid);
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
@@ -634,7 +636,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
-    parental_torrents::stop(&no_torrents);
+    parental_torrents::stop(&no_torrents, &child_uids);
     sync_group(&children);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");

@@ -141,7 +141,7 @@ msgstr "Sobre as imagens"
 msgid "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen."
 msgstr "Elas vêm da NASA e da ESA (os telescópios Hubble e Webb). Cada uma mostra seu crédito. O Sterenn OS as recortou no formato da tela."
 
-msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
+msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
 msgstr "As imagens da ESA são compartilhadas sob a licença Creative Commons Atribuição 4.0 (CC BY 4.0). A NASA e a ESA não participam do Sterenn OS."
 
 msgid "Close"
@@ -617,3 +617,9 @@ msgstr "O coração da nossa galáxia"
 
 msgid "This is the center of the Milky Way, our own galaxy, seen by three space telescopes at once. A giant black hole hides there."
 msgstr "Este é o centro da Via Láctea, a nossa galáxia, visto por três telescópios espaciais ao mesmo tempo. Um buraco negro gigante se esconde ali."
+
+msgid "Wallpaper changed."
+msgstr "Papel de parede alterado."
+
+msgid "Undo"
+msgstr "Desfazer"

@@ -160,9 +160,12 @@ pub struct Scene {
     horizon: Vec<Point>,
     labels: Vec<Label>,
     cards: Vec<(String, Point)>,
-    planets: Vec<(String, Point, Color)>,
+    /// A planet: its name, where, its color, where its name starts
+    planets: Vec<(String, Point, Color, Point)>,
     /// Where, the lit part, the angle towards the Sun
     moon: Option<(Point, f32, f32)>,
+    /// The middle of the Moon's name
+    moon_name: Point,
     ring: Option<(Point, String)>,
     radiant: Option<(Point, String)>,
 }
@@ -337,9 +340,12 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
         let place = at.planet(planet);
         if let Some(point) = to_point(place).filter(|point| place.alt > -1.0 && inside(*point, 0.0))
         {
-            scene
-                .planets
-                .push((planet_name(planet).to_owned(), point, planet_color(planet)));
+            scene.planets.push((
+                planet_name(planet).to_owned(),
+                point,
+                planet_color(planet),
+                Point::new(point.x + 11.0, point.y),
+            ));
         }
     }
     if at.moon.alt > -1.0
@@ -399,17 +405,6 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
     for label in &scene.labels {
         taken.push(text_box(&label.words, label.at, 14.0, true));
     }
-    for (name, at, _) in &scene.planets {
-        taken.push(text_box(name, Point::new(at.x + 11.0, at.y), 13.0, false));
-    }
-    if let Some((at, ..)) = scene.moon {
-        taken.push(text_box(
-            tr("Moon"),
-            Point::new(at.x, at.y - 20.0),
-            13.0,
-            true,
-        ));
-    }
     // The ring and the radiant's rays too: no name across them
     if let Some((at, label)) = &scene.ring {
         taken.push(text_box(label, Point::new(at.x + 16.0, at.y), 13.0, false));
@@ -418,6 +413,41 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
     if let Some((at, label)) = &scene.radiant {
         taken.push(text_box(label, Point::new(at.x, at.y - 42.0), 13.0, true));
         taken.push(around(at, 30.0));
+    }
+    // The Moon and the planets, then their names where they fit: on the
+    // free side, inside the chart
+    for (_, at, ..) in &scene.planets {
+        taken.push(around(at, 8.0));
+    }
+    if let Some((at, ..)) = scene.moon {
+        taken.push(around(&at, 10.0));
+        let name = tr("Moon");
+        let width = text_box(name, at, 13.0, true).width;
+        let sides = [
+            (0.0, -20.0),
+            (0.0, 20.0),
+            (14.0 + width / 2.0, 0.0),
+            (-14.0 - width / 2.0, 0.0),
+        ];
+        let (dx, dy) = free_side(&taken, &sides, |dx, dy| {
+            text_box(name, Point::new(at.x + dx, at.y + dy), 13.0, true)
+        });
+        scene.moon_name = Point::new(at.x + dx, at.y + dy);
+        taken.push(text_box(name, scene.moon_name, 13.0, true));
+    }
+    for (name, at, _, start) in &mut scene.planets {
+        let width = text_box(name, *at, 13.0, false).width;
+        let sides = [
+            (11.0, 0.0),
+            (-11.0 - width, 0.0),
+            (-width / 2.0, 18.0),
+            (-width / 2.0, -18.0),
+        ];
+        let (dx, dy) = free_side(&taken, &sides, |dx, dy| {
+            text_box(name, Point::new(at.x + dx, at.y + dy), 13.0, false)
+        });
+        *start = Point::new(at.x + dx, at.y + dy);
+        taken.push(text_box(name, *start, 13.0, false));
     }
     let mut names: Vec<(f64, &str, Point)> = SIGHTS
         .iter()
@@ -451,6 +481,32 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
         });
     }
     scene
+}
+
+/// The first of the sides where a name is inside the chart and over no
+/// other, else the first inside the chart, else the first
+fn free_side(
+    taken: &[Rectangle],
+    sides: &[(f32, f32)],
+    room: impl Fn(f32, f32) -> Rectangle,
+) -> (f32, f32) {
+    let inside = |side: &&(f32, f32)| {
+        let room = room(side.0, side.1);
+        room.x >= 0.0
+            && room.y >= 0.0
+            && room.x + room.width <= WIDTH
+            && room.y + room.height <= HEIGHT
+    };
+    let free = |side: &&(f32, f32)| {
+        let room = room(side.0, side.1);
+        !taken.iter().any(|other| other.intersects(&room))
+    };
+    sides
+        .iter()
+        .find(|side| inside(side) && free(side))
+        .or_else(|| sides.iter().find(inside))
+        .copied()
+        .unwrap_or(sides[0])
 }
 
 /// About where a name is written: its box
@@ -613,17 +669,10 @@ impl<M> canvas::Program<M, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
         for dot in &scene.dots {
             star(&mut frame, dot);
         }
-        for (name, at, color) in &scene.planets {
+        for (name, at, color, start) in &scene.planets {
             frame.fill(&Path::circle(*at, 8.0), with(*color, 0.14));
             frame.fill(&Path::circle(*at, 3.6), *color);
-            words(
-                &mut frame,
-                name,
-                Point::new(at.x + 11.0, at.y),
-                WHITE,
-                13.0,
-                false,
-            );
+            words(&mut frame, name, *start, WHITE, 13.0, false);
         }
         if let Some((at, lit, angle)) = scene.moon {
             let r = 8.0;
@@ -642,23 +691,17 @@ impl<M> canvas::Program<M, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
                 &Path::circle(shadow, r + 0.4),
                 night_at(at.y / bounds.height),
             );
-            words(
-                &mut frame,
-                tr("Moon"),
-                Point::new(at.x, at.y - 20.0),
-                WHITE,
-                13.0,
-                true,
-            );
+            words(&mut frame, tr("Moon"), scene.moon_name, WHITE, 13.0, true);
         }
         if !scene.horizon.is_empty() {
             ground(&mut frame, &scene.horizon, bounds.size(), radius);
         }
         for label in &scene.labels {
+            // (the others at 4.5:1 or more down to the lightest night)
             let (color, size) = if label.bright {
                 (WHITE, 14.0)
             } else {
-                (with(LINE, 0.62), 12.0)
+                (with(LINE, 0.8), 12.0)
             };
             words(&mut frame, &label.words, label.at, color, size, true);
         }

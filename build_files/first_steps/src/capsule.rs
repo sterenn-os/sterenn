@@ -1,7 +1,7 @@
 // Capsule of the day: a picture of space each day a person signs in, with a
-// title and two sentences a child can read, kept in an album that grows day
-// after day; any of them can become the wallpaper. The pictures are in the
-// system: nothing is ever asked of the network.
+// title and two sentences for children of about ten, kept in an album that
+// grows day after day; any of them can become the wallpaper. The pictures
+// are in the system: nothing is ever asked of the network.
 //
 //   sterenn-capsule                    the window
 //   sterenn-capsule --notice           at sign-in (autostart): today's capsule, told once
@@ -13,6 +13,7 @@
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::widget::{self, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -67,6 +68,8 @@ pub const TEXTS: &[&str] = &[
     "notification|Look",
     "A new picture of space is waiting in your album.",
     "Set as wallpaper",
+    "Wallpaper changed.",
+    "Undo",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -236,7 +239,12 @@ pub enum Message {
     Page(Page),
     /// The album's earlier (1) or more recent (-1) capsules
     Turn(i64),
+    /// The capsule of today, from the album's way up
+    Today,
     Wallpaper,
+    /// Undo: the wallpaper before
+    Undo(widget::ToastId, PathBuf),
+    CloseToast(widget::ToastId),
     Settings,
     /// The "?": this window's part of the guide
     Help,
@@ -262,6 +270,7 @@ pub struct App {
     pub(crate) settings: bool,
     pub(crate) tell: bool,
     cards: Vec<Card<Message>>,
+    toasts: Toasts<Message>,
 }
 
 impl App {
@@ -283,12 +292,22 @@ impl App {
         self.wallpaper.as_deref() == Some(self.capsule().picture().as_path())
     }
 
-    fn back(&mut self) {
+    /// The capsule shown is not today's (opened from the album)
+    pub(crate) fn older(&self) -> bool {
+        self.shown + 1 < self.received()
+    }
+
+    /// Escape, Alt + Left: the settings close; the album goes back to
+    /// today's capsule, an older capsule to the album
+    fn back(&mut self) -> Task<Message> {
         if self.settings {
             self.settings = false;
         } else if self.page == Page::Album {
-            self.page = Page::Capsule;
+            return self.update(Message::Today);
+        } else if self.older() {
+            return self.update(Message::Page(Page::Album));
         }
+        Task::none()
     }
 
     fn top() -> Task<Message> {
@@ -336,6 +355,7 @@ impl Application for App {
             settings: false,
             tell: capsule_store::tell(),
             cards: Vec::new(),
+            toasts: Toasts::new(Message::CloseToast),
         };
         app.set_header_title(tr("Capsule of the day").to_owned());
         let title = match app.core.main_window_id() {
@@ -374,10 +394,26 @@ impl Application for App {
                 let last = self.pages().saturating_sub(1) as i64;
                 self.turned = (self.turned as i64 + step).clamp(0, last) as usize;
             }
+            Message::Today => {
+                self.shown = self.received() - 1;
+                self.page = Page::Capsule;
+                return App::top();
+            }
             Message::Wallpaper => {
                 let picture = self.capsule().picture();
                 match system::set_wallpaper(&picture) {
-                    Ok(()) => self.wallpaper = Some(picture),
+                    Ok(()) => {
+                        let before = self.wallpaper.replace(picture);
+                        let mut toast = widget::toaster::Toast::new(tr("Wallpaper changed."));
+                        if let Some(before) = before {
+                            toast = toast
+                                .action(tr("Undo").to_owned(), move |toast| {
+                                    Message::Undo(toast, before.clone())
+                                })
+                                .duration(widget::toaster::Duration::Long);
+                        }
+                        return self.toasts.push(toast).map(cosmic::Action::App);
+                    }
                     Err(error) => self.cards.push(Card::new(
                         tr("Set as wallpaper"),
                         failure::local(&error),
@@ -385,16 +421,31 @@ impl Application for App {
                     )),
                 }
             }
-            Message::Settings => self.settings = true,
-            Message::Help => sterenn_apps::open_guide("docs/apps/#capsule"),
-            Message::Tell(on) => {
-                self.tell = on;
-                if let Err(error) = capsule_store::save_tell(on) {
-                    eprintln!("Capsule of the day: {error}");
+            Message::Undo(toast, before) => {
+                self.toasts.remove(toast);
+                match system::set_wallpaper(&before) {
+                    Ok(()) => self.wallpaper = Some(before),
+                    Err(error) => self.cards.push(Card::new(
+                        tr("Set as wallpaper"),
+                        failure::local(&error),
+                        Message::Undo(toast, before),
+                    )),
                 }
             }
+            Message::CloseToast(toast) => self.toasts.remove(toast),
+            Message::Settings => self.settings = true,
+            Message::Help => sterenn_apps::open_guide("docs/apps/#capsule"),
+            // (not saved: the switch goes back, and the card says why)
+            Message::Tell(on) => match capsule_store::save_tell(on) {
+                Ok(()) => self.tell = on,
+                Err(error) => self.cards.push(Card::new(
+                    tr("Tell me when a new capsule is there"),
+                    failure::local(&error.to_string()),
+                    Message::Tell(on),
+                )),
+            },
             Message::Close => self.settings = false,
-            Message::Back => self.back(),
+            Message::Back => return self.back(),
             Message::Focused => self.wallpaper = system::current_wallpaper(),
             Message::Keys(key) => return page_keys::scroll(key),
             Message::Card(message) => {
@@ -436,7 +487,7 @@ impl Application for App {
             Page::Capsule => capsule_view::capsule(self),
             Page::Album => capsule_view::album(self),
         };
-        sterenn_apps::space_key::like_enter(page)
+        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {

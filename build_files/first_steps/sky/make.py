@@ -21,9 +21,13 @@ import urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
 LANGS = ("en", "fr", "de", "es", "it", "pt", "nl", "pl")
 VARS = " ".join(f"?{lang}" for lang in LANGS)
+# Portuguese as written in Brazil (the interface's pt_BR), else Portugal's
 LABELS = "\n".join(
-    f'  OPTIONAL {{ ?c rdfs:label ?{lang} FILTER(lang(?{lang}) = "{lang}") }}' for lang in LANGS
-)
+    f'  OPTIONAL {{ ?c rdfs:label ?{lang} FILTER(lang(?{lang}) = "{lang}") }}' for lang in LANGS if lang != "pt"
+) + """
+  OPTIONAL { ?c rdfs:label ?ptbr FILTER(lang(?ptbr) = "pt-br") }
+  OPTIONAL { ?c rdfs:label ?ptpt FILTER(lang(?ptpt) = "pt") }
+  BIND(COALESCE(?ptbr, ?ptpt) AS ?pt)"""
 # Stars of the Bright Star catalogue (Q499138): its number, position,
 # constellation, magnitudes, designations, spectral class
 STAR = "?star p:P528 ?c . ?c pq:P972 wd:Q499138"
@@ -76,8 +80,9 @@ QUERIES = {
   ?c p:P625/psv:P625 ?node . ?node wikibase:geoLatitude ?lat ; wikibase:geoLongitude ?lon .
 {LABELS}
 }}""",
-    "countries": f"""SELECT ?cc {VARS} WHERE {{
-  ?c wdt:P31 wd:Q3624078 ; wdt:P297 ?cc .
+    # (and the Netherlands, rather than the kingdom of four countries)
+    "countries": f"""SELECT ?c ?cc {VARS} WHERE {{
+  {{ ?c wdt:P31 wd:Q3624078 ; wdt:P297 ?cc . }} UNION {{ VALUES ?c {{ wd:Q55 }} BIND("NL" AS ?cc) }}
 {LABELS}
 }}""",
 }
@@ -284,7 +289,11 @@ def town_names(row):
 def write_towns(cache):
     countries = {}
     for row in fetch(cache, "countries"):
-        countries.setdefault(row["cc"]["value"], {lang: label(row, lang) for lang in LANGS})
+        names = {lang: label(row, lang) for lang in LANGS}
+        if item(row, "c") == "Q55":
+            countries[row["cc"]["value"]] = names
+        else:
+            countries.setdefault(row["cc"]["value"], names)
     towns = {}
     for source in ("capitals", "cities"):
         for row in fetch(cache, source):

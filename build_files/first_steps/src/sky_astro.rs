@@ -426,6 +426,135 @@ mod tests {
         assert!((moment.moon_lit() - 0.2728).abs() < 0.01);
     }
 
+    type Row = (i64, f64, f64, [(f64, f64); 7], f64);
+
+    /// The same elsewhere and at other times: south of the equator, by the
+    /// date line, in 1900 and 2049, the Moon near its perigee, Mercury far
+    /// from the Sun (PyEphem 4.2, pressure 0). Each row: the time, the
+    /// place, then the Sun, the Moon, Saturn, Jupiter, Mars, Venus and
+    /// Mercury (altitude, azimuth), the Moon's lit part
+    const MOMENTS: [Row; 6] = [
+        // Sydney, a winter evening, 2026-06-21 09:00 UTC
+        (
+            1_782_032_400,
+            -33.8688,
+            151.2093,
+            [
+                (-25.38, 282.23),
+                (48.81, 324.11),
+                (-59.31, 175.56),
+                (-0.27, 295.31),
+                (-54.0, 254.19),
+                (9.07, 301.45),
+                (-4.15, 292.95),
+            ],
+            0.4452,
+        ),
+        // Suva, by the date line, 2026-03-20 08:30 UTC
+        (
+            1_773_995_400,
+            -18.1416,
+            178.4419,
+            [
+                (-32.13, 257.99),
+                (-22.41, 273.38),
+                (-27.54, 259.78),
+                (45.6, 337.0),
+                (-41.52, 242.06),
+                (-18.54, 270.31),
+                (-46.36, 237.38),
+            ],
+            0.0228,
+        ),
+        // Reykjavik, 1900-01-01 18:00 UTC
+        (
+            -2_208_924_000,
+            64.1466,
+            -21.9426,
+            [
+                (-11.28, 239.85),
+                (-9.34, 238.8),
+                (-16.43, 252.32),
+                (-26.13, 278.88),
+                (-10.37, 236.25),
+                (0.57, 216.07),
+                (-19.67, 259.83),
+            ],
+            0.0007,
+        ),
+        // Luxembourg, 2049-12-31 20:00 UTC
+        (
+            2_524_593_600,
+            49.6117,
+            6.1319,
+            [
+                (-39.98, 281.44),
+                (40.87, 225.97),
+                (-26.71, 268.67),
+                (23.42, 85.86),
+                (-56.7, 2.52),
+                (-40.03, 280.45),
+                (-44.89, 294.52),
+            ],
+            0.552,
+        ),
+        // Quito, the Moon near its perigee, 2027-01-21 22:00 UTC
+        (
+            1_800_568_800,
+            -0.1807,
+            -78.4678,
+            [
+                (20.05, 248.94),
+                (-12.85, 65.65),
+                (86.59, 300.97),
+                (-42.98, 70.48),
+                (-58.18, 67.76),
+                (-25.97, 247.87),
+                (33.1, 248.36),
+            ],
+            0.9942,
+        ),
+        // Cape Town, Mercury 27.6 degrees from the Sun, 2027-03-17 07:00 UTC
+        (
+            1_805_266_800,
+            -33.9249,
+            18.4241,
+            [
+                (26.41, 72.48),
+                (-78.62, 137.93),
+                (8.88, 79.24),
+                (-63.04, 235.18),
+                (-60.15, 244.04),
+                (61.75, 54.53),
+                (53.12, 63.03),
+            ],
+            0.6816,
+        ),
+    ];
+
+    #[test]
+    fn the_sky_elsewhere_and_at_other_times() {
+        let planets = [
+            Planet::Saturn,
+            Planet::Jupiter,
+            Planet::Mars,
+            Planet::Venus,
+            Planet::Mercury,
+        ];
+        for (at, lat, lon, places, lit) in MOMENTS {
+            let moment = Moment::new(at, lat, lon);
+            near(moment.sun(), places[0].0, places[0].1, 0.05);
+            near(moment.moon(), places[1].0, places[1].1, 0.6);
+            for (planet, (alt, az)) in planets.into_iter().zip(&places[2..]) {
+                near(moment.planet(planet), *alt, *az, 0.15);
+            }
+            assert!(
+                (moment.moon_lit() - lit).abs() < 0.01,
+                "{at}: the Moon's lit part"
+            );
+        }
+    }
+
     #[test]
     fn projection() {
         let centre = Place {

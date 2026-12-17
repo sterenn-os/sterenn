@@ -5,7 +5,7 @@ use crate::downloads_add::tool_size;
 use crate::downloads_add_torrent;
 use crate::downloads_client::{self as client, Line};
 use crate::downloads_view::{caption, frame, item_name, warning_caption};
-use crate::downloads_words::{arrived, checked, date, length, quality_name, version_day};
+use crate::downloads_words::{arrived, checked, length, quality_name, version_spoken};
 use crate::{Act, App, Message};
 use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
@@ -61,12 +61,33 @@ pub fn no_videos(app: &App) -> Element<'_, Message> {
 
 /// The list before the first download: how files get here
 pub fn first_time(app: &App) -> Element<'_, Message> {
+    let paste = widget::row::with_capacity(3)
+        .spacing(3)
+        .align_y(cosmic::iced::Alignment::Center)
+        .push(style::keycap("Ctrl"))
+        .push(text::caption("+"))
+        .push(style::keycap("V"));
     let mut section = settings::section()
         .title(tr("How files get here"))
+        .add(
+            settings::item_row(vec![
+                style::symbol("list-add-symbolic", 24).into(),
+                widget::column::with_capacity(2)
+                    .spacing(2)
+                    .push(style::row_title(tr("A link from elsewhere")))
+                    .push(caption(tr(
+                        "Use Add links…, paste one, or drop one on this window.",
+                    )))
+                    .width(Length::Fill)
+                    .into(),
+                paste.into(),
+            ])
+            .spacing(theme::spacing().space_s),
+        )
         .add(explains(
-            "list-add-symbolic",
-            "A link from elsewhere",
-            "Use Add links…, paste one with Ctrl + V, or drop one on this window.",
+            "web-browser-symbolic",
+            "From a browser",
+            "Connect it in Browsers: what it downloads then shows here too.",
         ));
     if let Some(row) = video_row(app) {
         section = section.add(row);
@@ -137,7 +158,6 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
             "Off: it may go to sleep. Downloads resume when it wakes.",
             Message::Awake,
         ));
-    let browsers = browsers(app, settings.take, settings.private);
     let finished = app
         .lines()
         .iter()
@@ -158,9 +178,8 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         ])
         .spacing(theme::spacing().space_s),
     );
-    let content = widget::column::with_capacity(4)
+    let content = widget::column::with_capacity(3)
         .spacing(theme::spacing().space_m)
-        .push_maybe(browsers)
         .push(how)
         .push_maybe(videos_and_torrents(app, settings.send))
         .push(list);
@@ -246,8 +265,8 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     } else if busy {
         lines = lines.push(caption(tr("Checking…")));
     } else if tool.here {
-        let mut about: Vec<String> = version_day(&tool.version)
-            .map(|day| fill(tr("Version of {}"), &date(day)))
+        let mut about: Vec<String> = version_spoken(&tool.version)
+            .map(|day| fill(tr("Version of {}"), &day))
             .into_iter()
             .collect();
         if tool.checked > 0 {
@@ -285,94 +304,140 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
     )
 }
 
-/// The browsers installed: whether each is connected, "Connect…" for those
-/// that are not, and whether their large files and private windows' come
-/// here
-fn browsers<'a>(app: &App, take: bool, private: bool) -> Option<Element<'a, Message>> {
+/// The Browsers page: a tile for each browser installed, connected or to
+/// connect (a press opens our extension's page in it), a line on what to do
+/// next, and whether their large files and private windows' come here
+pub fn browsers_page(app: &App) -> Element<'_, Message> {
+    let settings = app
+        .snapshot
+        .as_ref()
+        .map(|snapshot| snapshot.settings)
+        .unwrap_or_default();
     let shown: Vec<&client::Seen> = app
         .snapshot
         .as_ref()
         .map(|snapshot| snapshot.browsers.iter().filter(|seen| seen.shown).collect())
         .unwrap_or_default();
+    // Connected, but kept out of private windows while they should come
+    let closed: Vec<&str> = shown
+        .iter()
+        .filter(|seen| settings.private && seen.connected && !seen.private)
+        .map(|seen| browser_list::browser_name(&seen.id))
+        .collect();
+    let content = widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_m)
+        .push(browser_tiles(app, &shown))
+        .push_maybe((!shown.is_empty()).then(|| {
+            settings::section()
+                .title(tr("Their downloads"))
+                .add(switch(
+                    "Take over large downloads",
+                    settings.take,
+                    "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
+                    "Off: the browser keeps them. They still show in this list.",
+                    Message::Take,
+                ))
+                .add(switch(
+                    "Private windows too",
+                    settings.private,
+                    "On: their downloads come here too. Their line leaves the list as soon as they end.",
+                    "Off: the browser handles them alone and nothing of them comes here.",
+                    Message::Private,
+                ))
+                .add_maybe((!closed.is_empty()).then(|| {
+                    let says = fill(
+                        tr("For private windows, allow the extension in the Extensions page of {}."),
+                        &closed.join(", "),
+                    );
+                    settings::item_row(vec![
+                        style::warned(style::symbol("web-browser-symbolic", 24).into()),
+                        caption(says),
+                    ])
+                    .spacing(theme::spacing().space_s)
+                }))
+        }));
+    frame(
+        "web-browser-symbolic",
+        tr("Browsers").to_owned(),
+        tr("Connect a browser: what it downloads shows in this list too.").to_owned(),
+        None,
+        content.into(),
+    )
+}
+
+/// The browsers as tiles, three a line, with the mark of Web apps' sites
+/// (to connect, connecting, connected), and under them what to do next,
+/// its room kept so that nothing moves
+fn browser_tiles<'a>(app: &App, shown: &[&client::Seen]) -> Element<'a, Message> {
     if shown.is_empty() {
-        return None;
+        return settings::section()
+            .add(settings::item_row(vec![caption(tr(
+                "None of the browsers that work with Downloads is installed.",
+            ))]))
+            .into();
     }
-    let mut section = settings::section().title(tr("Browsers"));
-    for seen in shown {
-        let name = browser_list::browser_name(&seen.id);
-        let firefox = seen.id == "org.mozilla.firefox";
-        let connecting = app.connecting.contains(&seen.id);
-        // Where it stands, as in Control Center: a green tick once connected
-        let (connected, words) = if seen.connected && private && !seen.private {
-            (
-                true,
-                fill(
-                    tr("Connected. For private windows, allow it in {}’s Extensions page."),
-                    name,
-                ),
+    // Firefox installs the extension by itself the first time it opens
+    let first = |seen: &client::Seen| {
+        seen.id == "org.mozilla.firefox" && seen.seen == 0 && !seen.lost && !seen.connected
+    };
+    let connecting = |seen: &client::Seen| !seen.connected && app.connecting.contains(&seen.id);
+    let tiles = shown
+        .iter()
+        .map(|&seen| {
+            let (mark, words) = if seen.connected {
+                (style::Mark::Done, "Connected")
+            } else if connecting(seen) {
+                (style::Mark::Working, "Connecting…")
+            } else if first(seen) {
+                (style::Mark::Add, "Open it once")
+            } else {
+                (style::Mark::Add, "Not connected")
+            };
+            // (its own icon; the theme's browser where it has none)
+            let mut named = widget::icon::from_name(seen.id.clone()).size(32);
+            named.fallback = Some(widget::icon::IconFallback::Names(vec![
+                "web-browser".into(),
+            ]));
+            let icon = widget::icon(named.handle()).size(32).into();
+            let name = browser_list::browser_name(&seen.id).to_owned();
+            let press = (!seen.connected).then(|| Message::Connect(seen.id.clone()));
+            style::mark_tile(icon, name, tr(words).to_owned(), mark, press)
+        })
+        .collect();
+    // The last one asked, still to add in the browser
+    let asked = app
+        .connecting
+        .iter()
+        .rev()
+        .find(|id| shown.iter().any(|seen| seen.id == **id && connecting(seen)));
+    let next = [
+        asked.map_or_else(String::new, |id| {
+            fill(
+                tr("In the page that opened in {}, add the extension."),
+                browser_list::browser_name(id),
             )
-        } else if seen.connected {
-            (
-                true,
-                tr("Connected: its downloads show in this list.").to_owned(),
-            )
-        } else if connecting {
-            (
-                false,
-                fill(
-                    tr("In the page that opened in {}, add the extension."),
-                    name,
-                ),
-            )
-        } else if firefox && seen.seen == 0 && !seen.lost {
-            // It installs the extension by itself the first time it opens
-            (false, tr("Open it once to connect it.").to_owned())
-        } else {
-            (
-                false,
-                tr("Not connected yet: it needs our extension.").to_owned(),
-            )
-        };
-        let icon: Element<'a, Message> = if connected {
-            style::done_icon(24)
-        } else {
-            style::symbol("web-browser-symbolic", 24).into()
-        };
-        let mut row = vec![
-            icon,
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(style::row_title(name.to_owned()))
-                .push(caption(words))
-                .width(Length::Fill)
-                .into(),
-        ];
-        let offered = !connected && (connecting || !(firefox && seen.seen == 0 && !seen.lost));
-        if offered {
-            row.push(
-                widget::button::standard(tr("Connect…"))
-                    .on_press(Message::Connect(seen.id.clone()))
-                    .into(),
-            );
-        }
-        section = section.add(settings::item_row(row).spacing(theme::spacing().space_s));
-    }
-    section = section
-        .add(switch(
-            "Take over large downloads",
-            take,
-            "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
-            "Off: the browser keeps them. They still show in this list.",
-            Message::Take,
+        }),
+        tr("Firefox connects by itself the first time it opens.").to_owned(),
+        tr("Choose a browser to add our extension to it.").to_owned(),
+        String::new(),
+    ];
+    let shown_next = if asked.is_some() {
+        0
+    } else if shown.iter().any(|seen| first(seen)) {
+        1
+    } else if shown.iter().any(|seen| !seen.connected) {
+        2
+    } else {
+        3
+    };
+    widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_xs)
+        .push(style::tile_grid(tiles, 3))
+        .push(style::one_of(
+            next.into_iter().map(caption).collect(),
+            shown_next,
         ))
-        .add(switch(
-            "Private windows too",
-            private,
-            "On: their downloads come here too. Their line leaves the list as soon as they end.",
-            "Off: the browser handles them alone and nothing of them comes here.",
-            Message::Private,
-        ));
-    Some(section.into())
+        .into()
 }
 
 /// A file's details, in COSMIC's side panel

@@ -6,12 +6,9 @@ use std::collections::HashMap;
 
 #[test]
 fn folds_accents() {
-    assert_eq!(fold("Thème Sombre"), "theme sombre");
+    assert_eq!(words("Thème Sombre"), ["theme", "sombre"]);
     assert_eq!(words("Fond d’écran"), ["fond", "d", "ecran"]);
-    assert_eq!(
-        fold("Tło pulpitu, źródła dźwięku"),
-        "tlo pulpitu, zrodla dzwieku"
-    );
+    assert_eq!(words("Größe"), ["grosse"]);
 }
 
 /// The tool a result opens, or the page of COSMIC Settings

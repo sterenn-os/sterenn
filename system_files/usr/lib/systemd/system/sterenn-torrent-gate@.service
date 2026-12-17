@@ -7,7 +7,7 @@ Description=Sterenn OS torrent gate for Downloads
 CollectMode=inactive-or-failed
 
 [Service]
-ExecStart=/usr/libexec/sterenn-downloads-engine --torrent-gate
+ExecStart=/usr/libexec/sterenn-torrent-gate
 StandardInput=socket
 StandardOutput=socket
 StandardError=journal

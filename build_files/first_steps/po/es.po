@@ -1459,8 +1459,8 @@ msgstr "Te toca"
 msgid "The star is waiting"
 msgstr "La estrella espera"
 
-msgid "Completed. Its star shines on your sky map."
-msgstr "Completada. Su estrella brilla en tu mapa del cielo."
+msgid "Its star shines on your sky map."
+msgstr "Su estrella brilla en tu mapa del cielo."
 
 msgid "Need a hint?"
 msgstr "¿Necesitas una pista?"
@@ -1518,7 +1518,7 @@ msgstr[1] "{} misiones te esperan"
 msgid "Learn to feel at home on this computer. A mission takes two or three minutes."
 msgstr "Aprende a sentirte como en casa en este ordenador. Una misión lleva dos o tres minutos."
 
-msgid "Mission {} of 7 of the Little Bear."
+msgid "Mission {} of 7 in the Little Bear."
 msgstr "Misión {} de 7 de la Osa Menor."
 
 msgid "Choose your profile picture"

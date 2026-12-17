@@ -22,6 +22,7 @@ use sterenn_apps::{style, units};
 pub const TEXTS: &[&str] = &[
     "Add links",
     "Paste one or more addresses, one per line. Files arrive in your Downloads folder.",
+    "Paste an address to see what it holds.",
     "Looking at the links…",
     "Files: {} · {} in all",
     "{} free",
@@ -202,6 +203,9 @@ impl Adding {
 
 /// Opens "Add links" with what is already there, and looks at it
 pub fn open(app: &mut App, text: &str) -> Task<Message> {
+    if !app.allowed() {
+        return Task::none();
+    }
     let links = client::links_in(text);
     let settings = app
         .snapshot
@@ -225,6 +229,21 @@ fn look_soon(typed: u64) -> Task<Message> {
     Task::perform(tokio::time::sleep(Duration::from_millis(600)), move |()| {
         cosmic::Action::App(Message::Look(typed))
     })
+}
+
+/// Puts a question in front of the dialog. Only the dialog itself steps
+/// aside: an answer that arrives while a question is already there leaves
+/// it as it is (taking it would close the dialog and what was typed).
+pub(crate) fn ask_over(app: &mut App, question: fn(Box<Adding>) -> Dialog) {
+    step_aside(&mut app.dialog, question);
+}
+
+fn step_aside(dialog: &mut Option<Dialog>, question: fn(Box<Adding>) -> Dialog) {
+    if matches!(dialog, Some(Dialog::Add(_)))
+        && let Some(Dialog::Add(adding)) = dialog.take()
+    {
+        *dialog = Some(question(adding));
+    }
 }
 
 /// The dialog's links and what was found, also while a question is
@@ -272,9 +291,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             };
             // Torrents, the first time: the question comes before any look
             if torrents::ask_first(adding, access) {
-                if let Some(Dialog::Add(adding)) = app.dialog.take() {
-                    app.dialog = Some(Dialog::Torrents(Some(adding)));
-                }
+                ask_over(app, |adding| Dialog::Torrents(Some(adding)));
                 return Task::none();
             }
             let torrent_look = torrents::look(adding, access);
@@ -374,9 +391,7 @@ fn look_videos(app: &mut App, at: u64) -> Task<Message> {
         return look_at(at, pages);
     }
     // The question, then back to the dialog
-    if let Some(Dialog::Add(adding)) = app.dialog.take() {
-        app.dialog = Some(Dialog::Videos(Some(adding)));
-    }
+    ask_over(app, |adding| Dialog::Videos(Some(adding)));
     Task::none()
 }
 
@@ -440,9 +455,7 @@ fn video(app: &mut App, message: VideoMessage) -> Task<Message> {
             adding.video_looking = false;
             if answer.get("ask").and_then(Value::as_bool) == Some(true) {
                 adding.declined = false;
-                if let Some(Dialog::Add(adding)) = app.dialog.take() {
-                    app.dialog = Some(Dialog::Videos(Some(adding)));
-                }
+                ask_over(app, |adding| Dialog::Videos(Some(adding)));
                 return Task::none();
             }
             let videos = Video::read(&answer);
@@ -784,6 +797,9 @@ fn aside(app: &App, adding: &Adding) -> Vec<String> {
 /// "Add links": a field of several lines, and what the links are once the
 /// engine looked at them: how many files and videos, how large, left aside
 /// what cannot come
+/// The least height of what the links hold, under the field
+const RESULTS: f32 = 56.0;
+
 pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
     let space_xs = theme::spacing().space_xs;
     let off = app
@@ -795,14 +811,18 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
     let pages = !adding.pages().is_empty();
     // Room for a video's picture when there is no file to list
     let height = if pages && files.is_empty() { 64 } else { 112 };
-    let mut control = widget::column::with_capacity(12).spacing(space_xs).push(
-        style::text_area(&adding.links)
-            .id(widget::Id::new(LINKS))
-            .on_action(Message::Edit)
-            .height(height),
-    );
+    let field = style::text_area(&adding.links)
+        .id(widget::Id::new(LINKS))
+        .on_action(Message::Edit)
+        .height(height);
+    // What the links hold, under the field
+    let mut control = widget::column::with_capacity(12).spacing(space_xs);
     let busy = adding.looking || adding.video_looking || adding.fetching || adding.torrent.looking;
-    if adding.looking {
+    if adding.links.text().trim().is_empty() {
+        control = control.push(caption(
+            tr("Paste an address to see what it holds.").to_owned(),
+        ));
+    } else if adding.looking {
         control = control.push(caption(tr("Looking at the links…").to_owned()));
     } else if adding.fetching {
         let tool = app
@@ -925,11 +945,41 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
         .body(tr(
             "Paste one or more addresses, one per line. Files arrive in your Downloads folder.",
         ))
-        .control(control)
+        .control(
+            widget::column::with_capacity(2)
+                .spacing(space_xs)
+                .push(field)
+                // (room kept for a file's line and a warning: the dialog
+                // does not jump as the links are looked at)
+                .push(
+                    widget::row::with_capacity(2)
+                        .push(widget::Space::new().height(RESULTS))
+                        .push(control.width(Length::Fill)),
+                ),
+        )
         .primary_action(
             widget::button::suggested(tr("Download"))
                 .on_press_maybe(ready.then_some(Message::Download)),
         )
         .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::CloseDialog))
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_second_answer_leaves_the_question_in_front() {
+        let adding = Box::new(Adding::new(
+            "magnet:?xt=urn:btih:0",
+            list::Settings::default(),
+        ));
+        let mut dialog = Some(Dialog::Add(adding));
+        step_aside(&mut dialog, |adding| Dialog::Torrents(Some(adding)));
+        assert!(matches!(dialog, Some(Dialog::Torrents(Some(_)))));
+        // (the look of another link answers while the question is there)
+        step_aside(&mut dialog, |adding| Dialog::Videos(Some(adding)));
+        assert!(matches!(dialog, Some(Dialog::Torrents(Some(_)))));
+    }
 }

@@ -85,7 +85,6 @@ pub enum Kind {
 pub enum Message {
     /// The page was opened: phones that are on answer again
     Opened,
-    Tick,
     Read(Result<phone_link::State, String>),
     Kind(usize),
     Link(String),
@@ -157,7 +156,7 @@ impl Page {
         if self.off {
             return cosmic::iced::Subscription::none();
         }
-        cosmic::iced::time::every(EVERY).map(|_| Message::Tick)
+        crate::common::changes(EVERY, || read(false)).map(Message::Read)
     }
 
     fn read(&mut self, look_again: bool) -> Task<Message> {
@@ -167,17 +166,9 @@ impl Page {
         self.reading = true;
         Task::perform(
             async move {
-                tokio::task::spawn_blocking(move || {
-                    if crate::common::preview("phone") {
-                        return Ok(preview());
-                    }
-                    if look_again {
-                        phone_link::look_again()?;
-                    }
-                    phone_link::read()
-                })
-                .await
-                .unwrap_or_else(|error| Err(error.to_string()))
+                tokio::task::spawn_blocking(move || read(look_again))
+                    .await
+                    .unwrap_or_else(|error| Err(error.to_string()))
             },
             |result| cosmic::Action::App(Message::Read(result)),
         )
@@ -227,7 +218,6 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Opened => return self.read(true),
-            Message::Tick => return self.read(false),
             Message::Read(Ok(state)) => {
                 self.reading = false;
                 // Linking ends once the phone said yes or no
@@ -880,6 +870,18 @@ fn localsend_installed() -> bool {
 
 /// A phone linked and there, for the image's screenshots
 /// (STERENN_TOOLS_PREVIEW=phone)
+/// The phones as KDE Connect knows them (after asking those that are on
+/// to answer again, when look_again)
+fn read(look_again: bool) -> Result<phone_link::State, String> {
+    if crate::common::preview("phone") {
+        return Ok(preview());
+    }
+    if look_again {
+        phone_link::look_again()?;
+    }
+    phone_link::read()
+}
+
 fn preview() -> phone_link::State {
     phone_link::State {
         computer: "sterenn".to_owned(),

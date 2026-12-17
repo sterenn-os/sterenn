@@ -368,29 +368,9 @@ impl Found {
     }
 }
 
-/// Lower case, without accents, so that "theme" finds "Thème"
-pub(crate) fn fold(text: &str) -> String {
-    text.to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'ą' => 'a',
-            'ç' | 'ć' => 'c',
-            'è' | 'é' | 'ê' | 'ë' | 'ę' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ł' => 'l',
-            'ñ' | 'ń' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ß' | 'ś' => 's',
-            'ź' | 'ż' => 'z',
-            c => c,
-        })
-        .collect()
-}
-
 /// The words of a text, folded: "Fond d’écran" is fond, d, ecran
 fn words(text: &str) -> Vec<String> {
-    fold(text)
+    crate::i18n::fold(text)
         .split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .map(str::to_owned)

@@ -77,7 +77,7 @@ impl App {
             })
             .collect();
         // (the system's are in that order already)
-        found.sort_by_cached_key(|app| app.name.to_lowercase());
+        found.sort_by_cached_key(|app| crate::i18n::fold(&app.name));
         found
     }
 

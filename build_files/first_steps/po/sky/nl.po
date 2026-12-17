@@ -181,7 +181,7 @@ msgid "Constellations"
 msgstr "Sterrenbeelden"
 
 msgid "Special sights"
-msgstr "Bijzondere verschijnselen"
+msgstr "Verschijnselen"
 
 msgid "The constellation of this edition"
 msgstr "Het sterrenbeeld van deze editie"
@@ -851,3 +851,60 @@ msgstr "De twee helderste lichten van de avond, naast elkaar."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "De maan gaat in een maand rond de hemel en passeert onderweg elke planeet. Ze lijken alleen dicht bij elkaar: de planeet staat meer dan honderd keer verder weg."
+
+msgid "“{}” did not work"
+msgstr "‘{}’ is niet gelukt"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Geen internetverbinding. Maak verbinding met een netwerk en probeer het opnieuw. Er is niets gewijzigd."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en probeer het opnieuw."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Network settings"
+msgstr "Netwerkinstellingen"
+
+msgid "Report the problem"
+msgstr "Het probleem melden"
+
+msgid "Technical details"
+msgstr "Technische details"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+
+msgid "Open the report"
+msgstr "Het rapport openen"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+msgid "Removed from your notebook."
+msgstr "Uit je notitieboek gehaald."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"

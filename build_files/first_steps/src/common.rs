@@ -240,6 +240,33 @@ where
     .and_then(cosmic::iced::Task::done)
 }
 
+/// What `read` gives, looked at again every `every` in the background and
+/// sent only when it differs from what was sent last: a page that shows
+/// where something stands redraws only when it moved
+pub fn changes<T>(every: std::time::Duration, read: fn() -> T) -> cosmic::iced::Subscription<T>
+where
+    T: Clone + PartialEq + Send + 'static,
+{
+    use cosmic::iced::futures::SinkExt;
+    cosmic::iced::Subscription::run_with((every, read), |&(every, read)| {
+        cosmic::iced::stream::channel(1, async move |mut output| {
+            let mut last: Option<T> = None;
+            loop {
+                let Ok(now) = tokio::task::spawn_blocking(read).await else {
+                    return;
+                };
+                if last.as_ref() != Some(&now) {
+                    if output.send(now.clone()).await.is_err() {
+                        return;
+                    }
+                    last = Some(now);
+                }
+                tokio::time::sleep(every).await;
+            }
+        })
+    })
+}
+
 /// The words of work under way, for the translation check
 pub const PROGRESS_TEXTS: &[&str] = &["{}%", "about {} min left", "about {} h left"];
 

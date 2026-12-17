@@ -18,6 +18,7 @@ pub use sterenn_core::{
 pub mod apps;
 pub mod backup_status;
 mod columns;
+pub mod days;
 pub mod devtools;
 pub mod display_size;
 pub mod edition;
@@ -25,6 +26,7 @@ pub mod failure;
 pub mod flatpaks;
 pub mod hardware;
 pub mod layout;
+pub mod menu_keys;
 mod one_of;
 pub mod own_apps;
 pub mod page_keys;

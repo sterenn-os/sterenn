@@ -252,9 +252,7 @@ pub fn update(app: &mut App, message: TorrentMessage) -> Task<Message> {
                 torrents.off = true;
             } else if answer.get("ask").and_then(Value::as_bool) == Some(true) {
                 torrents.yes = false;
-                if let Some(Dialog::Add(adding)) = app.dialog.take() {
-                    app.dialog = Some(Dialog::Torrents(Some(adding)));
-                }
+                downloads_add::ask_over(app, |adding| Dialog::Torrents(Some(adding)));
             } else {
                 torrents.found = Some(TorrentLook::read(&answer));
             }

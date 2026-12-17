@@ -27,6 +27,8 @@ use sterenn_core::parental_rules::Rules;
 /// The folder, and the group of the accounts that may write in it
 const FOLDER: &str = "/var/home/Family";
 const GROUP: &str = "sterenn-family";
+/// Downloads' torrents, a folder per account's uid (sterenn-torrent@.service)
+const TORRENTS: &str = "/var/lib/sterenn-torrent";
 
 // (no libc crate here: Linux's values)
 const IN_CLOEXEC: i32 = 0o2_000_000;
@@ -99,11 +101,37 @@ fn sync() -> io::Result<()> {
     }
     // The family board's boxes: every person's, but a child's whose parent
     // turned "Family board" off
-    let people: Vec<_> = family_board::people(&getent(&["passwd"])?)
+    let passwd = getent(&["passwd"])?;
+    let people: Vec<_> = family_board::people(&passwd)
         .into_iter()
         .filter(|person| Rules::load(&person.user).is_none_or(|rules| rules.board))
         .collect();
+    forget_torrents(Path::new(TORRENTS), &passwd);
     family_board::sync(Path::new(family_board::BOXES), &people)
+}
+
+/// The torrents of a removed account: their folder goes, else the next
+/// account given the same uid would find them
+fn forget_torrents(root: &Path, passwd: &str) {
+    let uids: BTreeSet<&str> = passwd
+        .lines()
+        .filter_map(|line| line.split(':').nth(2))
+        .collect();
+    for entry in fs::read_dir(root).into_iter().flatten().flatten() {
+        let name = entry.file_name();
+        let Some(uid) = name.to_str().filter(|name| name.parse::<u32>().is_ok()) else {
+            continue;
+        };
+        let folder = fs::symlink_metadata(entry.path()).is_ok_and(|data| data.is_dir());
+        if !folder || uids.contains(uid) {
+            continue;
+        }
+        let path = entry.path();
+        match fs::remove_dir_all(&path) {
+            Ok(()) => println!("{}: removed, no account has this uid now", path.display()),
+            Err(error) => eprintln!("{}: {error}", path.display()),
+        }
+    }
 }
 
 /// The group's id and members, and the accounts that may write in the
@@ -743,6 +771,23 @@ mod tests {
         let mut two = event(16, b"a.txt\0\0\0\0\0\0\0\0\0\0\0");
         two.extend(&event(0, b"")[..12]);
         assert_eq!(parse_events(&two), [(7, IN_CREATE, &b"a.txt"[..])]);
+    }
+
+    #[test]
+    fn a_gone_account_s_torrents_go() {
+        let root = std::env::temp_dir().join(format!("sterenn-torrents-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        for name in ["1001/files", "1002/files", "config"] {
+            fs::create_dir_all(root.join(name)).unwrap();
+        }
+        fs::write(root.join("1003"), "").unwrap();
+        forget_torrents(&root, "lea:x:1001:1001::/var/home/lea:/bin/bash\n");
+        assert!(root.join("1001/files").is_dir());
+        assert!(!root.join("1002").exists());
+        // (what is not an account's folder stays)
+        assert!(root.join("config").is_dir());
+        assert!(root.join("1003").is_file());
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

@@ -431,8 +431,8 @@ impl App {
     /// from a child's lists (and More time) to the child's page, from the
     /// others to the first page
     fn back(&mut self) -> Task<Message> {
-        if self.menu.take().is_some() {
-            return Task::none();
+        if self.menu.is_some() {
+            return self.remove(parental_remove::Remove::Menu(None));
         }
         if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
             self.card = None;
@@ -981,7 +981,7 @@ impl Application for App {
             _ => None,
         });
         let page = sterenn_apps::page_keys::keys().map(Message::Page);
-        cosmic::iced::Subscription::batch([keys, page])
+        cosmic::iced::Subscription::batch([keys, page, self.menu_keys()])
     }
 
     fn on_escape(&mut self) -> Task<Message> {

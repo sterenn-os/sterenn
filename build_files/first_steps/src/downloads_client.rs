@@ -14,7 +14,7 @@ use sterenn_apps::downloads_list::{self as list, Item, Kind, Settings, State};
 use sterenn_apps::downloads_torrent_list as torrent_list;
 
 /// What the engine said last
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Snapshot {
     pub lines: Vec<Line>,
     pub settings: Settings,
@@ -56,7 +56,7 @@ pub struct Tool {
 }
 
 /// A browser installed, or that the engine heard from
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Seen {
     pub id: String,
     /// Settings shows it: installed, and a parent lets this account open it
@@ -73,6 +73,16 @@ pub struct Seen {
 }
 
 impl Snapshot {
+    /// The same on the screen: the free space only as the window writes it
+    fn looks_like(&self, other: &Snapshot) -> bool {
+        let shown = |snapshot: &Snapshot| crate::units::size(snapshot.free);
+        let rest = |snapshot: &Snapshot| Snapshot {
+            free: 0,
+            ..snapshot.clone()
+        };
+        shown(self) == shown(other) && rest(self) == rest(other)
+    }
+
     /// The browser's own downloads can be paused, resumed or stopped
     pub fn reaches(&self, browser: &str) -> bool {
         self.browsers
@@ -82,7 +92,7 @@ impl Snapshot {
 }
 
 /// A line as the window shows it
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     pub item: Item,
     /// Arrived, then moved or deleted
@@ -236,6 +246,7 @@ pub fn watch() -> impl Stream<Item = Watched> {
                 // (the engine sends every few seconds: a silence is a lost engine)
                 let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
                 let mut known = Known::new();
+                let mut sent: Option<(Snapshot, Instant)> = None;
                 for line in BufReader::new(&stream).lines() {
                     let Ok(line) = line else {
                         return;
@@ -244,6 +255,14 @@ pub fn watch() -> impl Stream<Item = Watched> {
                         continue;
                     };
                     let snapshot = Snapshot::read(&value, &mut known);
+                    // (the engine says it again every few seconds: the same
+                    // list is drawn again only once a minute, for "Today")
+                    if sent.as_ref().is_some_and(|(sent, at)| {
+                        sent.looks_like(&snapshot) && at.elapsed() < Duration::from_secs(60)
+                    }) {
+                        continue;
+                    }
+                    sent = Some((snapshot.clone(), Instant::now()));
                     if sender
                         .blocking_send(Watched::List(Box::new(snapshot)))
                         .is_err()
@@ -581,6 +600,7 @@ pub fn links_in(text: &str) -> Vec<String> {
 pub enum Page {
     All,
     Kind(Kind),
+    Browsers,
     Settings,
 }
 
@@ -621,14 +641,14 @@ pub fn arrived<'a>(lines: &'a [Line], page: Page, words: &str, sort: Sort) -> Ve
             found.sort_by_key(|line| std::cmp::Reverse((line.item.ended, line.item.id)))
         }
         Sort::Largest => found.sort_by_key(|line| std::cmp::Reverse(line.item.size.unwrap_or(0))),
-        Sort::Name => found.sort_by_cached_key(|line| line.item.name.to_lowercase()),
+        Sort::Name => found.sort_by_cached_key(|line| sterenn_apps::i18n::fold(&line.item.name)),
     }
     found
 }
 
 fn on_page(line: &Line, page: Page) -> bool {
     match page {
-        Page::All | Page::Settings => true,
+        Page::All | Page::Browsers | Page::Settings => true,
         Page::Kind(kind) => line.item.kind() == kind,
     }
 }
@@ -636,37 +656,12 @@ fn on_page(line: &Line, page: Page) -> bool {
 /// The words searched are in the file's name or its site (case and
 /// accents aside)
 pub fn matches(line: &Line, words: &str) -> bool {
-    let words = folded(words);
-    let name = folded(&line.item.name);
-    let site = folded(&source(&line.item));
+    let words = sterenn_apps::i18n::fold(words);
+    let name = sterenn_apps::i18n::fold(&line.item.name);
+    let site = sterenn_apps::i18n::fold(&source(&line.item));
     words
         .split_whitespace()
         .all(|word| name.contains(word) || site.contains(word))
-}
-
-/// Lower case without accents: "Éclipse" finds "eclipse"
-pub fn folded(text: &str) -> String {
-    text.to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'ç' => 'c',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ñ' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ý' | 'ÿ' => 'y',
-            'ł' => 'l',
-            'ś' => 's',
-            'ź' | 'ż' => 'z',
-            'ć' => 'c',
-            'ń' => 'n',
-            'ę' => 'e',
-            'ą' => 'a',
-            c => c,
-        })
-        .collect()
 }
 
 /// The days the files arrived, for the groups of a page: today,

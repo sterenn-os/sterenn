@@ -29,6 +29,10 @@ const MOST_LINES: usize = 2_000;
 const MOST_UNFINISHED: usize = 200;
 /// "Remove from list" can be undone this long
 const UNDO: Duration = Duration::from_secs(60);
+/// A browser that is slow to let go of its file holds its line this long
+const HOLD: Duration = Duration::from_secs(15);
+/// A line that waits for room on the disk: how often the disk is looked at
+const FULL_LOOK: Duration = Duration::from_secs(5);
 /// A site that keeps answering with an error is given up after this many tries
 const MOST_BUSY: u32 = 30;
 /// The same file changing on the site again and again
@@ -438,12 +442,25 @@ impl Engine {
         self.site_most.remove(site);
     }
 
+    /// When a waiting line is looked at again (its next try, a browser's
+    /// hold on its file, room on the disk); None if no line waits for these
+    pub fn next_try(&self, now: Instant) -> Option<Duration> {
+        let waits =
+            |item: &&Item| !item.mirror && matches!(item.state, State::Offline | State::Waiting);
+        let tries = self.items.iter().filter(waits);
+        let tries = tries.filter_map(|item| self.retries.get(&item.id));
+        let tries = tries.map(|retry| retry.at.saturating_duration_since(now));
+        let left = |since: &Instant| HOLD.saturating_sub(since.elapsed());
+        let holds = self.holds.values().map(left);
+        let full = self.items.iter().any(|item| item.state == State::Full);
+        tries.chain(holds).chain(full.then_some(FULL_LOOK)).min()
+    }
+
     /// Lines that waited for the network or the disk come back to the queue
     pub fn wake(&mut self, now: Instant) {
         let mut woken = false;
         // A browser that took long to let go of its file: the line goes on
-        self.holds
-            .retain(|_, since| since.elapsed() < Duration::from_secs(15));
+        self.holds.retain(|_, since| since.elapsed() < HOLD);
         for item in self.items.iter_mut().filter(|item| !item.mirror) {
             let due = self
                 .retries
@@ -930,6 +947,20 @@ mod tests {
         let count = engine.items.len();
         assert_eq!(engine.add(&link), Some(coming));
         assert_eq!(engine.items.len(), count);
+    }
+
+    #[test]
+    fn the_engine_sleeps_until_the_next_try() {
+        let mut engine = engine();
+        let now = Instant::now();
+        assert_eq!(engine.next_try(now), None);
+        let id = line(&mut engine, 1_000);
+        assert_eq!(engine.next_try(now), None, "a new line starts at once");
+        engine.ended(id, Err(Failure::Offline), GO);
+        let next = engine.next_try(Instant::now()).unwrap();
+        assert!(next > Duration::ZERO && next <= Duration::from_secs(2));
+        engine.item_mut(id).unwrap().state = State::Full;
+        assert!(engine.next_try(Instant::now()).unwrap() <= FULL_LOOK);
     }
 
     #[test]

@@ -851,3 +851,60 @@ msgstr "Le due luci più luminose della sera, una accanto all’altra."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "La Luna fa il giro del cielo in un mese e passa accanto a ogni pianeta lungo la strada. Sembrano solo vicini: il pianeta è più di cento volte più lontano."
+
+msgid "“{}” did not work"
+msgstr "«{}» non è riuscito"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Nessuna connessione a Internet. Collegatevi a una rete, poi riprovate. Non è stato modificato nulla."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Il disco è pieno ({} liberi). Libera spazio con il Centro di controllo, poi riprova."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "Il server non risponde. Riprovate tra qualche minuto."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Qualcosa di inatteso è andato storto. Non è stato modificato nulla."
+
+msgid "Try again"
+msgstr "Riprova"
+
+msgid "Network settings"
+msgstr "Impostazioni di rete"
+
+msgid "Report the problem"
+msgstr "Segnala il problema"
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+
+msgid "Open the report"
+msgstr "Apri il rapporto"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Undo"
+msgstr "Annulla"
+
+msgid "Removed from your notebook."
+msgstr "Tolto dal tuo quaderno."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"

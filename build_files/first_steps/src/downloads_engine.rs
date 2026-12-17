@@ -21,7 +21,6 @@ mod downloads_state;
 mod downloads_tool;
 mod downloads_torrent;
 mod downloads_torrent_files;
-mod downloads_torrent_gate;
 mod downloads_torrent_keep;
 mod downloads_torrent_rpc;
 mod downloads_video;
@@ -50,6 +49,10 @@ const MOST_LINK: usize = 8 * 1024;
 const MOST_CLIENTS: usize = 16;
 /// Nothing to do for this long: the engine ends (its socket stays)
 const IDLE: Duration = Duration::from_secs(30);
+/// The engine's beat while a file arrives
+const TICK: Duration = Duration::from_millis(500);
+/// How often the parental rules are read again
+const RULES: Duration = Duration::from_secs(30);
 
 static CLIENTS: AtomicUsize = AtomicUsize::new(0);
 static WATCHERS: AtomicUsize = AtomicUsize::new(0);
@@ -70,12 +73,6 @@ fn main() {
         Some("--browsers") => std::process::exit(downloads_gate::prepare()),
         // The system service that fetches the video tool (downloads_tool.rs)
         Some("--video-tool") => std::process::exit(downloads_tool::serve()),
-        // The root gate of the torrent services, and their units' check of
-        // the parental rule (downloads_torrent_gate.rs)
-        Some("--torrent-gate") => std::process::exit(downloads_torrent_gate::gate()),
-        Some("--torrent-allowed") => std::process::exit(downloads_torrent_gate::allowed(
-            std::env::args().nth(2).as_deref(),
-        )),
         _ => {}
     }
     i18n::init(&i18n::DOWNLOADS);
@@ -187,9 +184,10 @@ fn videos_off() -> bool {
     downloads_video::permission() == downloads_video::Permission::Off
 }
 
-/// Twice a second: starts what can start, tells what happened, keeps the
-/// journal, keeps the computer awake while a file arrives, and ends the
-/// engine once there is nothing left to do
+/// Twice a second while something runs, else at the next change or try:
+/// starts what can start, tells what happened, keeps the journal, keeps
+/// the computer awake while a file arrives, and ends the engine once there
+/// is nothing left to do
 fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
     let mut awake = downloads_notify::Awake::default();
     let mut saved = Instant::now();
@@ -197,9 +195,8 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
     let mut links = Instant::now();
     let mut idle: Option<Instant> = None;
     loop {
-        std::thread::sleep(Duration::from_millis(500));
         let now = Instant::now();
-        if rules.elapsed() >= Duration::from_secs(30) {
+        if rules.elapsed() >= RULES {
             rules = now;
             ALLOWED.store(allowed(), Ordering::Relaxed);
             VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
@@ -270,7 +267,36 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             }
             (true, Some(_)) => {}
         }
+        let pause = match engine.next_try(now) {
+            _ if !engine.jobs.is_empty()
+                || engine.video.fetching > 0
+                || watched
+                || downloads_connect::pending(&engine.browsers) =>
+            {
+                TICK
+            }
+            next => pause(next, idle.map(|since| IDLE.saturating_sub(since.elapsed()))),
+        };
+        if pause > TICK {
+            // (the guard is let go only inside the wait: no change is missed)
+            drop(shared.wait(engine, pause));
+        } else {
+            drop(engine);
+            std::thread::sleep(TICK);
+        }
     }
+}
+
+/// How long the engine may sleep when nothing runs: until the next try of
+/// a line that waits, the end of its idle time, or a look at the parental
+/// rules, whichever comes first; never less than a tick
+fn pause(next_try: Option<Duration>, idle_left: Option<Duration>) -> Duration {
+    [Some(RULES), next_try, idle_left]
+        .into_iter()
+        .flatten()
+        .min()
+        .unwrap_or(RULES)
+        .max(TICK)
 }
 
 fn check_links(engine: &mut Engine) {
@@ -457,7 +483,7 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             shared.lock().clear();
             true
         }
-        // "Connect…" in Settings > Browsers
+        // "Connect…" on the Browsers page
         "connect" if allowed => {
             let browser = request.get("browser").and_then(Value::as_str).unwrap_or("");
             downloads_connect::connect(browser)

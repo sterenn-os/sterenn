@@ -15,13 +15,14 @@ const MOST: usize = 200;
 const DOUBLE: &[&str] = &[".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst"];
 
 /// A name safe to write in the Downloads folder: only its last part, no
-/// control characters, not hidden, no characters a USB stick formatted for
-/// Windows refuses, not too long
+/// control characters, none of the marks that turn text around (an ending
+/// that would read as another kind of file), not hidden, no characters a
+/// USB stick formatted for Windows refuses, not too long
 pub fn clean_name(raw: &str) -> String {
     let last = raw.rsplit(['/', '\\']).next().unwrap_or("");
     let name: String = last
         .chars()
-        .filter(|c| !c.is_control())
+        .filter(|c| !c.is_control() && !sterenn_core::family_board::turns_text(*c))
         .map(|c| if "<>:\"|?*".contains(c) { '_' } else { c })
         .collect();
     let name = name
@@ -264,6 +265,7 @@ mod tests {
         assert_eq!(clean_name("a\u{7}b\nc.txt"), "abc.txt");
         assert_eq!(clean_name("what?.iso"), "what_.iso");
         assert_eq!(clean_name(""), "download");
+        assert_eq!(clean_name("invoice\u{202e}fdp.exe"), "invoicefdp.exe");
         assert_eq!(clean_name("/"), "download");
         assert_eq!(clean_name(".."), "download");
         let long = format!("{}.tar.xz", "é".repeat(300));

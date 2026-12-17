@@ -81,7 +81,7 @@ Few sizes, so that the windows of the product line up:
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
-| The family board | 480 × 620, as More time |
+| The family board | 480 × 760, as high as Control Center |
 | Tonight's sky | 760 × 760, as Parental controls |
 | Explorer's missions | 760 × 760, as Parental controls |
 | Capsule of the day | 760 × 760, as Parental controls |
@@ -161,6 +161,10 @@ Few sizes, so that the windows of the product line up:
 - A tile says what it holds on one line under its title, cut with an
   ellipsis; the whole sentence goes to screen readers. The tile keeps its
   height however many apps there are (`apps::Says`).
+- Things to add or already there, whatever their number, are tiles with
+  their mark, three a line (`style::mark_tile` in `style::tile_grid`): the
+  sites of Web apps, the browsers of Downloads. Pressing a tile to add
+  adds it; what to do next is one line under the grid, its room kept.
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with

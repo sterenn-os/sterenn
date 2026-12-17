@@ -342,7 +342,7 @@ fn launchers_in(dirs: &[PathBuf], lang: &str, every: bool) -> Vec<App> {
         }
     }
     let mut apps: Vec<App> = apps.into_values().collect();
-    apps.sort_by_key(|app| app.name.to_lowercase());
+    apps.sort_by_key(|app| crate::i18n::fold(&app.name));
     apps
 }
 

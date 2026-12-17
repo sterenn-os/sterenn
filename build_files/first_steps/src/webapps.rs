@@ -8,7 +8,7 @@
 // Firefox's system policies and the parental controls apply to every
 // profile. People sign in once in each web app: each has its own cookies.
 
-use crate::common::{Back, ToastAsk, dim_caption, label, row_title, toast, tool_icon};
+use crate::common::{Back, ToastAsk, dim_caption, label, toast, tool_icon};
 use crate::failure::{self, Failed, Failure};
 use crate::i18n::{fill, tr};
 use crate::style::{self, Mark};
@@ -22,10 +22,10 @@ use crate::webapp_launcher::{
 };
 use crate::webapp_site::{fetch, name_from_host, site_name};
 use cosmic::app::Task;
-use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
-use cosmic::iced::{Alignment, Length};
+use cosmic::iced::Length;
+use cosmic::iced::core::text::Wrapping;
 use cosmic::widget::{self, settings};
-use cosmic::{Apply, Element, cosmic_theme, theme};
+use cosmic::{Element, cosmic_theme, theme};
 use std::path::PathBuf;
 
 /// Tiles on a line, in a page as wide as the others beside the menu:
@@ -519,23 +519,7 @@ impl Page {
                     )
                 }),
         );
-        // (the gaps of Install apps' tiles)
-        let space_xs = theme::spacing().space_xs;
-        let mut grid =
-            widget::column::with_capacity(tiles.len().div_ceil(PER_LINE)).spacing(space_xs);
-        let mut tiles = tiles.into_iter().peekable();
-        while tiles.peek().is_some() {
-            let mut line = widget::row::with_capacity(PER_LINE).spacing(space_xs);
-            let mut count = 0;
-            for tile in tiles.by_ref().take(PER_LINE) {
-                line = line.push(tile);
-                count += 1;
-            }
-            for _ in count..PER_LINE {
-                line = line.push(widget::space::horizontal().width(Length::Fill));
-            }
-            grid = grid.push(line);
-        }
+        let grid = style::tile_grid(tiles, PER_LINE);
 
         // Another site: its address
         let address_ok = normalize(&self.address).is_some();
@@ -600,36 +584,11 @@ fn tile<'a>(
     mark: Mark,
     on_press: Option<Message>,
 ) -> Element<'a, Message> {
-    let space_s = theme::spacing().space_s;
-    let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
-    let added = mark == Mark::Done;
     let icon: Element<'a, Message> = match icon {
         Some(file) => widget::icon(widget::icon::from_path(file)).size(32).into(),
         None => tool_icon("web-browser-symbolic", 32),
     };
-    widget::row::with_capacity(3)
-        .spacing(space_s)
-        .align_y(Alignment::Center)
-        .push(style::marked(icon, style::mark(mark, added)))
-        .push(
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(row_title(name.clone()).ellipsize(one_line))
-                .push(dim_caption(caption.clone()).ellipsize(one_line))
-                .width(Length::Fill)
-                .clip(true),
-        )
-        .padding([0, space_s])
-        .height(Length::Fill)
-        .apply(widget::button::custom)
-        .class(style::tile_style(added))
-        .padding(0)
-        .width(Length::Fill)
-        .height(Length::Fixed(54.0))
-        .name(name)
-        .description(caption)
-        .on_press_maybe(on_press)
-        .into()
+    style::mark_tile(icon, name, caption, mark, on_press)
 }
 
 /// Why a site of an address typed by the person gave no page: no network

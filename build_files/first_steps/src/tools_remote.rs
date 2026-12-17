@@ -182,7 +182,15 @@ impl Page {
     /// Read again while the page shows, to follow RustDesk closed from its
     /// own window
     pub fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        cosmic::iced::time::every(EVERY).map(|_| Message::Tick)
+        let reads = common::changes(EVERY, read).map(Message::Read);
+        // (RustDesk just started, or not heard back yet: looked at each tick)
+        if self.read && self.started.is_none() {
+            return reads;
+        }
+        cosmic::iced::Subscription::batch([
+            reads,
+            cosmic::iced::time::every(EVERY).map(|_| Message::Tick),
+        ])
     }
 
     /// Shown open: running, or started a moment ago

@@ -644,6 +644,7 @@ if getent group 60600 | grep -v '^sterenn-torrent:'; then
 fi
 [[ "$(systemctl is-enabled transmission-daemon.service 2>&1 || true)" == masked ]]
 systemctl is-enabled sterenn-torrent-gate.socket
+test -x /usr/libexec/sterenn-torrent-gate
 torrent_home="$(mktemp -d -p /var/tmp)"
 cp /usr/share/sterenn/torrent/settings.json "${torrent_home}/"
 # A copy of it, out of the build's /tmp (which may forbid running
