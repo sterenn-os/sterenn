@@ -43,9 +43,9 @@ MAIN_PACKAGES = [
     ("COSMIC", "cosmic-settings"), ("Kernel", "kernel"),
     ("Mesa", "mesa-dri-drivers"), ("NVIDIA driver", None),
     ("Firmware", "linux-firmware"), ("systemd", "systemd"),
-    ("bootc", "bootc"), ("Flatpak", "flatpak"),
-    ("Podman", "podman"), ("Distrobox", "distrobox"),
-    ("PipeWire", "pipewire"), ("FFmpeg", "ffmpeg"),
+    ("bootc", "bootc"), ("rpm-ostree", "rpm-ostree"), ("Flatpak", "flatpak"),
+    ("Podman", "podman"), ("Distrobox", "distrobox"), ("PipeWire", "pipewire"),
+    ("FFmpeg", "ffmpeg"), ("NetworkManager", "NetworkManager"),
 ]
 BADGE_COLOR = "4f8dff"
 # Not packages: imported signing keys
@@ -62,9 +62,15 @@ CHECK_PATHS = re.compile(
 SITE_PATHS = re.compile(r"^(website/|docs/|[A-Z_]+\.md$)")
 # Titles about the project's own tooling ("CI: retry every download")
 INTERNAL = re.compile(r"^(CI|Tests?|Docs?|Documentation|Website|Build|Lint|Chore|Refactor)\b")
-# Fixes: "Fix: ..." and "Small fixes: ..." give the text after the colon,
-# "Fix the dock" stays whole
-FIXES = re.compile(r"^(Small fixes|Bug fixes|Fixes|Fix(ed)?)\s*:\s*", re.I)
+# The kinds of change, in the order and with the names of Keep a Changelog
+# (https://keepachangelog.com), and the known issues. A line says its kind
+# first ("Added: ...", "Fix: ...", "Small fixes: ..."); "Changed" otherwise.
+KINDS = {"added": "Added", "changed": "Changed", "deprecated": "Deprecated",
+         "removed": "Removed", "fixed": "Fixed", "security": "Security",
+         "known": "Known issues"}
+KIND = re.compile(r"^(Added|New|Changed|Deprecated|Removed|Small fixes|Bug fixes|Fix(es|ed)?|"
+                  r"Security|Known issues?)\s*:\s*", re.I)
+# A title such as "Fix the dock" is a fix, and stays whole
 FIX = re.compile(r"^Fix(es|ed)?\b", re.I)
 # Areas about the look alone (pictures, wallpapers, icons, themes, layout):
 # a version's notes say what people can do, not how it looks
@@ -198,14 +204,17 @@ def release_note(body):
 
 
 def entry(text, ref):
-    """(kind, area, text, ref) of a line: fixes apart, and "Area: text"
-    names what it is about."""
-    kind = "new"
-    fixes = FIXES.match(text)
-    if fixes:
-        kind, text = "fix", text[fixes.end():]
+    """(kind, area, text, ref) of a line: its kind of change (KINDS), and
+    "Area: text" names what it is about."""
+    kind = "changed"
+    prefix = KIND.match(text)
+    if prefix:
+        word = prefix[1].lower()
+        kind = ("fixed" if "fix" in word else "added" if word == "new"
+                else "known" if word.startswith("known") else word)
+        text = text[prefix.end():]
     elif FIX.match(text):
-        kind = "fix"
+        kind = "fixed"
     area, colon, rest = text.partition(": ")
     if colon and rest and len(area) <= 40 and ". " not in area:
         return kind, area, rest, ref
@@ -220,11 +229,11 @@ def component(subject):
 
 
 def classify(commits, pulls=None):
-    """The commits that change the system, oldest first, as (new, fixes,
-    components) lists of (kind, area, text, ref). The others stay out.
+    """The commits that change the system, oldest first: the changes as
+    (kind, area, text, ref), and the components updated. The others stay out.
     pulls: {number: (author's permission, description)}."""
     pulls = pulls or {}
-    new, fixes, components = [], [], []
+    changes, components = [], []
     for sha, author, subject, files in reversed(commits):
         files = files.split()
         number = re.search(r"\s*\(#(\d+)\)$", subject)
@@ -251,8 +260,8 @@ def classify(commits, pulls=None):
         for line in lines:
             item = entry(line, ref)
             if not APPEARANCE.search(item[1]):
-                (fixes if item[0] == "fix" else new).append(item)
-    return new, fixes, components
+                changes.append(item)
+    return changes, components
 
 
 def capital(text):
@@ -324,17 +333,20 @@ def check():
                     "## Tests\nAll."),
         11: (writer, "## Release note\nnone"),
         12: ("read", "## Release note\n- Anything at all"),
+        13: (writer, "## Release note\n- Added: Wallpapers: a new one"),
+        2: (writer, "## Release note\n- Added: Printing: a new driver"),
     }
-    new, fixes, components = classify(commits, pulls)
-    got = {"new": [(a, t, r) for _, a, t, r in new], "fixes": [(a, t, r) for _, a, t, r in fixes],
-           "components": [t for *_, t, _ in components]}
+    changes, components = classify(commits, pulls)
+    got = {kind: [(a, t, r) for k, a, t, r in changes if k == kind] for kind in ("added", "changed", "fixed")}
+    got["components"] = [t for *_, t, _ in components]
     want = {
-        "new": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
-                ("Login screen", "bigger pictures", "#9")],
-        "fixes": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6")],
+        "added": [("Printing", "a new driver", "#2")],
+        "changed": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
+                    ("Login screen", "bigger pictures", "#9")],
+        "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6")],
         "components": ["uupd v1.5.10"],
     }
-    lines = grouped(new)
+    lines = grouped([c for c in changes if c[0] == "changed"])
     if got != want or lines[0] != "- **Login screen**" or len(lines) != 4:
         sys.exit(f"release-notes.py --check: expected {want}, got {got}, lines {lines}")
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
@@ -401,7 +413,7 @@ def main():
     if not highlights and args.keep_highlights:
         highlights = highlights_of(args.keep_highlights)
     if highlights:
-        out += ["## 🌟 Highlights", "", HIGHLIGHTS[0], highlights, HIGHLIGHTS[1], ""]
+        out += ["## Highlights", "", HIGHLIGHTS[0], highlights, HIGHLIGHTS[1], ""]
 
     commits = []
     if args.commits:
@@ -411,21 +423,16 @@ def main():
                     parts = line.rstrip("\n").split("\t")
                     commits.append((parts + ["", "", ""])[:4])
     pulls = read_pulls(args.pulls) if args.pulls else {}
-    new_items, fixes, components = classify(commits, pulls)
+    changes, components = classify(commits, pulls)
 
-    if args.commits:
-        out += ["## ✨ New and improved", ""]
-        if new_items:
-            out += grouped(new_items)
-        else:
-            out.append("No new feature in Sterenn OS itself this week"
-                       + (": only the fixes and updates below." if fixes
-                          else ": only the updates below."))
-        out.append("")
-        if fixes:
-            out += ["## 🔧 Fixes", ""] + grouped(fixes) + [""]
+    for kind, heading in KINDS.items():
+        entries = [change for change in changes if change[0] == kind]
+        if entries:
+            out += [f"## {heading}", ""] + grouped(entries) + [""]
+    if args.commits and not changes:
+        out += ["No change to Sterenn OS itself in this version: only the package updates below.", ""]
 
-    out += ["## 📦 Main packages", ""]
+    out += ["## Main packages", ""]
     out += main_table(old, new, args.nvidia_old, args.nvidia) + [""]
     if components:
         out += ["Also updated: " + ", ".join(f"{text} ({ref})" for *_, text, ref in components)
@@ -447,7 +454,7 @@ def main():
     else:
         out += [f"{len(new)} packages, no previous version to compare with.", ""]
 
-    out += ["## ⬆️ Get this version", ""]
+    out += ["## Install or upgrade", ""]
     if old or args.previous_release:
         out.append("- **Already installed:** nothing to do. To get it sooner: **Control Center**, "
                    "then **Update** (or `ujust update`).")
@@ -471,13 +478,11 @@ def main():
         out += [wrong, ""]
     if args.image:
         out += [f"This exact build: `{args.image}`", ""]
-    links = []
+    # Every change, the website and the build included
     if args.compare_url:
-        links.append(f"[Every change, website and build included]({args.compare_url})")
+        out += [f"**Full Changelog**: {args.compare_url}", ""]
     if args.site:
-        links.append(f"[Documentation]({args.site.rstrip('/')}/docs/)")
-    if links:
-        out += [" · ".join(links), ""]
+        out += [f"**Documentation**: {args.site.rstrip('/')}/docs/", ""]
 
     text = "\n".join(out)
     if len(text) > MAX_LENGTH:

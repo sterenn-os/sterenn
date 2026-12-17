@@ -81,7 +81,7 @@ page, which Control Center's Update page opens ("What's new"). They
 describe the system people install: what changed in Sterenn OS, the main
 packages and every package change, how to get the version and how to go
 back. A change to the website, the documentation, the
-build or the tests is not listed; the link to every change covers it.
+build or the tests is not listed; the Full Changelog link covers it.
 
 - **Which pull requests are listed**: those that change the image or the
   live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
@@ -93,18 +93,23 @@ build or the tests is not listed; the link to every change covers it.
   harmony and those naming a theme are left out. Renovate's updates of the
   image are named under the packages. `.github/scripts/release-notes.py` holds the rules;
   `--check` tests them (lint).
-- **A line** is the pull request's title, grouped with the others of its
-  area (the words before the first colon). Titles starting with "Small
-  fixes:" or "Fix" go under Fixes.
+- **Sections**: the kinds of change of
+  [Keep a Changelog](https://keepachangelog.com) (Added, Changed,
+  Deprecated, Removed, Fixed, Security), then Known issues. A line is the
+  pull request's title, under Changed, or under Fixed when the title starts
+  with "Small fixes:" or "Fix"; in each section it is grouped with the
+  others of its area (the words before the first colon).
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
-  brings several changes: one line each, "Fix:" first for a fix, "Area:
-  text" for its area. `none` leaves the pull request out. It is read only
+  brings several changes: one line each, its kind first when it is not
+  Changed ("Added:", "Removed:", "Deprecated:", "Fix:", "Security:",
+  "Known issue:"), then "Area: text". `none` leaves the pull request out. It is read only
   for authors who can write to the repository. A note changed after the
   merge reaches the release once it is written again (below).
 
   ```markdown
   ## Release note
+  - Added: Files: extract .7z and .rar archives
   - Fix: Virtual machines: VS Code opens with 3D acceleration turned on
   ```
 
