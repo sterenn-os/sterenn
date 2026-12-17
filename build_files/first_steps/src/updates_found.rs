@@ -114,7 +114,7 @@ impl Page {
                     "{}. {}",
                     crate::when::version_full(&found.version),
                     // (turned off, nothing downloads it by itself)
-                    if status.health == crate::updates_checked::Health::Off {
+                    if status.health.off() {
                         tr("Download it when you want. It starts at the next restart.")
                     } else {
                         tr("Download it now, or let the automatic update do it.")

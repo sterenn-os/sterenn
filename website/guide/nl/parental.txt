@@ -23,11 +23,11 @@ Elk kind heeft zijn eigen account: zijn bestanden, zijn achtergrond en zijn rege
 
 !shot parental-add-child | Een kinderaccount toevoegen, stap 1 van 2: de naam, het wachtwoord en een afbeelding. | Een kinderaccount toevoegen: de naam, het wachtwoord en een afbeelding.
 
-!shot parental-add-child-rules | Een kinderaccount toevoegen, stap 2 van 2: de schermtijd op schooldagen en in het weekend, de bedtijd, het webfilter, de toepassingen goedgekeurd door een ouder en de apps voor kinderen. | De regels waarmee het account begint.
+!shot parental-add-child-rules | Een kinderaccount toevoegen, stap 2 van 2: de schermtijd op schooldagen en in het weekend, de bedtijd, het webfilter, de apps goedgekeurd door een ouder en de apps voor kinderen. | De regels waarmee het account begint.
 
 Het account verschijnt op het aanmeldscherm, en zijn pagina gaat open: elke regel kan daar later worden gewijzigd. Laat je ze zoals ze zijn, dan zijn de regels: 2 u per dag (3 u op zaterdag en zondag), geen computer van 20:30 tot 07:00 (21:30 op vrijdag en zaterdag), ongeschikte websites geblokkeerd, en alleen de gewone apps. **Apps voor kinderen** biedt gratis apps aan om met het account te installeren en toe te staan: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math en SuperTuxKart. Vink aan wat je wilt: er is vooraf niets aangevinkt.
 
-> note: **Een account dat al bestaat?** Klik onder **Andere accounts** op **Limieten instellen** ernaast. Zijn pagina begint met elke regel uit: zet aan wat je wilt, het webfilter en **Toepassingen goedgekeurd door een ouder** inbegrepen. Om ook de volwassenen in huis toe te voegen, zie [Een account voor iedereen](../family/#accounts).
+> note: **Een account dat al bestaat?** Klik onder **Andere accounts** op **Limieten instellen** ernaast. Zijn pagina begint met elke regel uit: zet aan wat je wilt, het webfilter en **Apps goedgekeurd door een ouder** inbegrepen. Om ook de volwassenen in huis toe te voegen, zie [Een account voor iedereen](../family/#accounts).
 
 Is een kind zijn wachtwoord vergeten? Zie [Een wachtwoord wijzigen of opnieuw instellen](../family/#password).
 
@@ -67,19 +67,19 @@ Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elk
 Een site wordt met al zijn adressen geblokkeerd: `youtube.com` blokkeert ook `m.youtube.com`.
 
 ## De apps kiezen {#apps | Apps}
-Met **Toepassingen goedgekeurd door een ouder** gebruikt het kind alleen de apps die je hebt aangevinkt. Het staat vanaf het begin aan.
+Met **Apps goedgekeurd door een ouder** gebruikt het kind alleen de apps die je hebt aangevinkt. Het staat vanaf het begin aan.
 
-1. Open op de pagina van het kind het tabblad **Toepassingen**.
-2. Klik op **Kiezen…** naast **Toegestane toepassingen**.
+1. Open op de pagina van het kind het tabblad **Apps**.
+2. Klik op **Kiezen…** naast **Toegestane apps**.
 3. Vink de apps aan die mogen en vink de andere uit. **Alles toestaan** en **Alles blokkeren** gaan sneller. Een app blijft op zijn plaats tot de lijst opnieuw opent.
 
-!shot parental-apps | Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen, Gezinsprikbord en Ontdekkersmissies. | Het tabblad Toepassingen van een kind.
+!shot parental-apps | Het tabblad Apps van Léa: apps goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen, Gezinsprikbord en Ontdekkersmissies. | Het tabblad Apps van een kind.
 
 Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind.
 
 Naast sommige apps staat een leeftijd zoals 15+: de leeftijd die de appwinkel (Flathub) aanraadt, op basis van wat de app zegt te tonen: geweld, aankopen, chatten met onbekenden… Ze beschrijft de inhoud van de app, niet wat de app het kind laat openen: een webbrowser heeft geen leeftijd, maar opent elke site.
 
-!shot parental-apps-list | De toepassingen van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, en dan de geblokkeerde. | De toepassingen van een kind, met de leeftijd die de appwinkel aanraadt.
+!shot parental-apps-list | De apps van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, en dan de geblokkeerde. | De apps van een kind, met de leeftijd die de appwinkel aanraadt.
 
 > warn: **Belangrijk.** Een terminal kan opdrachten uitvoeren die de regels niet controleren. Als er een is toegestaan, zegt de pagina het je: klik op **Blokkeren** als het kind hem niet nodig heeft.
 
@@ -90,7 +90,7 @@ Hetzelfde tabblad stelt de **Map Familie** in: staat die uit, dan kan het kind d
 ## Als de schermtijd op is {#homework | Tijd op}
 Is de schermtijd opgebruikt, dan sluit de sessie. Op de pagina van het kind, tabblad **Schermtijd**, biedt **Als de schermtijd op is** twee andere keuzes:
 
-- **Toepassingen voor school**, om huiswerk af te kunnen maken: de sessie blijft open met alleen de apps en sites voor school. Kies ze bij **Toepassingen die altijd mogen** (eerst: LibreOffice, GCompris en Scratch) en bij **Sites die altijd mogen**, bijvoorbeeld de website van de school. De andere apps sluiten, en het kind wordt een minuut van tevoren gewaarschuwd.
+- **Apps voor school**, om huiswerk af te kunnen maken: de sessie blijft open met alleen de apps en sites voor school. Kies ze bij **Apps die altijd mogen** (eerst: LibreOffice, GCompris en Scratch) en bij **Sites die altijd mogen**, bijvoorbeeld de website van de school. De andere apps sluiten, en het kind wordt een minuut van tevoren gewaarschuwd.
 - **Alleen waarschuwen**, voor tieners: de sessie blijft open, en het kind hoort dat de tijd op is. De tijd boven de limiet verschijnt in het geel op het tabblad **Geschiedenis**.
 
 !shot parental-time-over | De resterende tijd, geopend bovenaan het scherm van Tom: 25 min over de tijd, de balk in het geel, en Om meer tijd vragen. | Alleen waarschuwen, op het scherm van het kind.
@@ -140,7 +140,7 @@ Het tabblad **Geschiedenis** bewaart een jaar schermtijd.
 1. Open op de pagina van het kind het tabblad **Geschiedenis**.
 2. Kies **Dag**, **Week** of **Maand**, en ga met de pijlen van de ene periode naar de volgende.
 
-!shot parental-history | Het tabblad Geschiedenis van Léa, per week: een balk voor elke dag, het totaal van de week, en de meest gebruikte toepassingen. | Een week schermtijd, met de meest gebruikte apps.
+!shot parental-history | Het tabblad Geschiedenis van Léa, per week: een balk voor elke dag, het totaal van de week, en de meest gebruikte apps. | Een week schermtijd, met de meest gebruikte apps.
 
 Heb je vandaag of gisteren meer tijd gegeven, dan zegt **Meer tijd gegeven** hoeveel en wanneer, en of die op het scherm van het kind is getypt (met de oudercode of een wachtwoord) of vanuit het account van een ouder is gegeven.
 
@@ -163,7 +163,7 @@ Elk punt om te controleren heeft zijn knop, bijvoorbeeld **Blokkeren** voor een 
 De regels zijn geen verrassing voor het kind: de computer legt ze in eenvoudige woorden uit.
 
 - **Een eigen rondleiding** bij de eerste aanmelding: het kind kiest zijn afbeelding en achtergrond, ontdekt **Jouw regels** (zijn tijd, zijn bedtijd, hoe het om meer vraagt) en zijn apps.
-- **Ontdekkersmissies**, in de appbibliotheek van het kind: korte missies die het echte bureaublad leren kennen, zoals de achtergrond wijzigen, een schermafbeelding maken of een bestand uit de prullenbak redden. Elke missie laat een ster van een sterrenbeeld oplichten, een nieuw sterrenbeeld bij elke editie van Sterenn OS. Op de pagina van het kind toont het tabblad **Toepassingen** hoeveel sterren er branden.
+- **Ontdekkersmissies**, in de appbibliotheek van het kind: korte missies die het echte bureaublad leren kennen, zoals de achtergrond wijzigen, een schermafbeelding maken of een bestand uit de prullenbak redden. Elke missie laat een ster van een sterrenbeeld oplichten, een nieuw sterrenbeeld bij elke editie van Sterenn OS. Op de pagina van het kind toont het tabblad **Apps** hoeveel sterren er branden.
 - **Een schijfje in het paneel**, bovenaan het scherm, dat leegloopt naarmate de tijd verstrijkt. Erop klikken toont de resterende tijd, wanneer de sessie sluit, en de knop **Om meer tijd vragen**. In de laatste 10 minuten verandert het van kleur en toont het de resterende minuten.
 - **Waarschuwingen** 10, 5 en 1 minuut voor het einde, om het werk op te slaan.
 - Een bericht voor elke geweigerde site of app, met **Vraag het een ouder** als een ouder het kan toestaan (zie [Als een kind om een site of een app vraagt](#ask)).
@@ -187,7 +187,7 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 
 - Schermtijd, bedtijd en de toegestane apps werken zonder internet: de computer controleert ze zelf. Een kind kan de klok of de tijdzone niet wijzigen zonder het wachtwoord van een ouder. Start de computer met een klok die achterloopt (een lege batterij), dan blijft de al gebruikte tijd geteld.
 - Het filter weigert de gewone manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
-- Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Toepassingen goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
+- Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
 - In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum vooruitzetten: zolang de computer offline blijft, telt elke nieuwe datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole het, met de gebruikte tijd onder die datum.

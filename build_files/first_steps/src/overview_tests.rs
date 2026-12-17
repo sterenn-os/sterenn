@@ -281,7 +281,7 @@ fn update_row_says_what_its_page_says() {
         page.update_summary(staged, false),
         says(tr("Ready at the next restart."))
     );
-    let off = system(Health::Off, None);
+    let off = system(Health::Off(None), None);
     assert_eq!(page.devices_waiting(off.as_ref()), None);
     assert!(matches!(page.update_summary(off, false), Summary::Warns(_)));
     // fwupd did not answer: nothing about the devices

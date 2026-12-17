@@ -80,9 +80,11 @@ check_child() {
 
 # Prints the rules read from JSON (the first argument), each value checked
 # and kept in its range. Fails, with nothing changed, when they are not
-# understood.
+# understood. Top-level true or false values it does not know (a newer
+# version's, after going back to this one) are kept as they are.
 read_rules() {
-    jq -ce '
+    jq -ce '. as $in
+        |
         def minutes($top): if type == "number" then ([floor, 0] | max) as $v | [$v, $top] | min else error("not a number") end;
         def flag: if type == "boolean" then . else error("not true or false") end;
         def sites: if type == "array" then
@@ -136,7 +138,10 @@ read_rules() {
             apps: ((.school.apps // ["org.libreoffice.LibreOffice", "org.kde.gcompris", "edu.mit.Scratch"]) | app_ids),
             sites: ((.school.sites // []) | sites)
           }
-        }' <<<"$1" || { echo "Rules not understood (${#1} characters)" >&2; return 1; }
+        } as $known
+        | $known + ($in | to_entries | map(select((.value | type) == "boolean"
+            and (.key | test("^[a-z][a-z0-9_]{0,31}$")) and (.key as $key | $known | has($key) | not)))
+            | .[:32] | from_entries)' <<<"$1" || { echo "Rules not understood (${#1} characters)" >&2; return 1; }
 }
 
 # Writes the rules of an account (as read_rules printed them) and applies them

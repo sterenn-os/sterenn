@@ -277,8 +277,8 @@ TWINS = {
     "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b",  # el recorrido, la terminal
     "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
     "pt-br": r"(?i)\bpen drive\b",  # pendrive
-    "nl": r"\b[Kk]indaccount",  # kinderaccount
-    "pl": r"\b\d+ godz\.",  # 2 h
+    "nl": r"(?i)\bgrafische kaart|\bkindaccount",  # videokaart, kinderaccount
+    "pl": r"\bkod(?:u|em)? rodzica\b|\b\d+ godz\.",  # kod rodzicielski, 2 h
 }
 sys.path.insert(0, str(SITE))
 import render  # noqa: E402

@@ -106,9 +106,9 @@ impl Page {
                             Standing::Plain("battery-level-80-symbolic"),
                             tr("Battery charge limit").to_owned(),
                             tr(if on {
-                                "Charging stops at 80 %."
+                                "Charging stops at 80%."
                             } else {
-                                "Off: charges to 100 %."
+                                "Off: charges to 100%."
                             })
                             .to_owned(),
                             self.toggler(on, Job::BatteryLimit),

@@ -124,7 +124,7 @@ impl App {
                 tr("Not among the sites allowed on this account."),
             ),
             Kind::App => (
-                tr("{} asks for an application"),
+                tr("{} asks for an app"),
                 tr("Not allowed on this account yet."),
             ),
         };
@@ -233,7 +233,7 @@ impl App {
 pub(super) const TEXTS: &[&str] = &[
     "Ask a parent",
     "{} asks for a site",
-    "{} asks for an application",
+    "{} asks for an app",
     "Not among the sites allowed on this account.",
     "Not allowed on this account yet.",
     "Request sent",

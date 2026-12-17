@@ -515,7 +515,7 @@ impl Application for App {
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
                 .insert(|b| b.text(tr("Bedtime")).data(Tab::Bedtime))
-                .insert(|b| b.text(tr("Applications")).data(Tab::Apps))
+                .insert(|b| b.text(tr("Apps")).data(Tab::Apps))
                 .insert(|b| b.text(tr("Internet")).data(Tab::Internet))
                 .insert(|b| b.text(tr("History")).data(Tab::History))
                 .build()
@@ -720,7 +720,7 @@ impl Application for App {
                     self.card = Some(Card::new(
                         tr("Saving the settings"),
                         failure,
-                        Retry::Save(user, rules),
+                        Retry::Save(user, Box::new(rules)),
                     ));
                 }
                 return load();
@@ -811,7 +811,7 @@ impl Application for App {
                         match retry {
                             Retry::Save(user, rules) => {
                                 self.saving = true;
-                                return save(user, rules);
+                                return save(user, *rules);
                             }
                             Retry::Create => return self.update(Message::Create),
                             Retry::Give => return self.update(Message::Give),

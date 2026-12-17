@@ -15,11 +15,11 @@ use cosmic::{Element, theme};
 pub const TEXTS: &[&str] = &[
     "Sterenn’s own apps",
     "Tonight’s sky and Capsule of the day: keep them or put them away.",
-    "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept.",
+    "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept.",
     "Tonight’s sky",
     "The sky above your town, and what to see tonight.",
     "Capsule of the day",
-    "own|A picture of space each day you sign in.",
+    "own|A picture of space each day you log in.",
 ];
 
 /// Each app's disc (its window's own symbol), name and line
@@ -34,7 +34,7 @@ const APPS: [(OwnApp, &str, &str, &str); 2] = [
         own_apps::CAPSULE,
         "camera-photo-symbolic",
         "Capsule of the day",
-        "own|A picture of space each day you sign in.",
+        "own|A picture of space each day you log in.",
     ),
 ];
 
@@ -105,7 +105,7 @@ impl Page {
         Some(
             widget::dialog()
                 .title(tr("Sterenn’s own apps"))
-                .body(tr("Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."))
+                .body(tr("Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."))
                 .control(section)
                 .primary_action(
                     widget::button::suggested(tr("Close"))

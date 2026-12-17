@@ -27,7 +27,7 @@ Each child has their own account: their files, their wallpaper and their rules.
 
 The account shows on the login screen, and its page opens: every rule can be changed there afterwards. Left as they are, the rules are 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
 
-> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Applications validated by a parent** included. To add the adults of the house too, see [An account for each person](../family/#accounts).
+> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Apps validated by a parent** included. To add the adults of the house too, see [An account for each person](../family/#accounts).
 
 A child forgot their password? See [Change or reset a password](../family/#password).
 
@@ -67,19 +67,19 @@ The **Internet** tab sets what the child can open, in every browser and every ap
 A site is blocked with all its addresses: `youtube.com` also blocks `m.youtube.com`.
 
 ## Choose the apps {#apps | Apps}
-With **Applications validated by a parent**, the child only uses the apps you ticked. It is on from the start.
+With **Apps validated by a parent**, the child only uses the apps you ticked. It is on from the start.
 
-1. On the child's page, open the **Applications** tab.
-2. Click **Choose…** next to **Allowed applications**.
+1. On the child's page, open the **Apps** tab.
+2. Click **Choose…** next to **Allowed apps**.
 3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster. An app stays in its place until the list opens again.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone, Family board and Explorer’s missions. | A child's Applications tab.
+!shot parental-apps | Léa's Apps tab: apps validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone, Family board and Explorer’s missions. | A child's Apps tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
 Next to some apps, an age such as 15+ is the age suggested by the app store (Flathub), from what the app declares it shows: violence, purchases, chatting with strangers… It describes the app's content, not what it lets the child open: a web browser has no age, yet opens any site.
 
-!shot parental-apps-list | Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones. | A child's applications, with the age the app store suggests.
+!shot parental-apps-list | Léa's apps: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones. | A child's apps, with the age the app store suggests.
 
 > warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it.
 
@@ -90,7 +90,7 @@ The same tab sets the **Family folder**: off, the child can only open the files 
 ## When the screen time is up {#homework | Time up}
 Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:
 
-- **Applications for school**, to let homework be finished: the session stays open with the apps and sites for school only. Choose them in **Applications always allowed** (at first: LibreOffice, GCompris and Scratch) and in **Sites always allowed**, for example the school's website. The other apps close, and the child is warned one minute before.
+- **Apps for school**, to let homework be finished: the session stays open with the apps and sites for school only. Choose them in **Apps always allowed** (at first: LibreOffice, GCompris and Scratch) and in **Sites always allowed**, for example the school's website. The other apps close, and the child is warned one minute before.
 - **Only warn**, for teenagers: the session stays open, and the child is told that the time is up. The time over the limit shows in yellow in the **History** tab.
 
 !shot parental-time-over | The time left, opened at the top of Tom's screen: time over by 25 min, the bar in yellow, and Ask for more time. | Only warn, on the child's screen.
@@ -140,7 +140,7 @@ The **History** tab keeps a year of screen time.
 1. On the child's page, open the **History** tab.
 2. Choose **Day**, **Week** or **Month**, then go from one period to the next with the arrows.
 
-!shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used applications. | A week of screen time, with the most used apps.
+!shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used apps. | A week of screen time, with the most used apps.
 
 When you gave more time today or yesterday, **More time given** says how much and when, and whether it was typed on the child's screen (with the parental code or a password) or given from a parent's account.
 
@@ -163,7 +163,7 @@ Each point to check has its button, for example **Block it** for a terminal. Bel
 The rules are no surprise for the child: the computer explains them in simple words.
 
 - **A tour of their own** at their first login: they pick their picture and wallpaper, discover **Your rules** (their time, their bedtime, how to ask for more) and their apps.
-- **Explorer's missions**, in their App Library: short missions that teach the real desktop, such as changing the wallpaper, taking a screenshot or rescuing a file from the trash. Each one lights a star of a constellation, a new one with each edition of Sterenn OS. On the child's page, the **Applications** tab shows how many stars are lit.
+- **Explorer's missions**, in their App Library: short missions that teach the real desktop, such as changing the wallpaper, taking a screenshot or rescuing a file from the trash. Each one lights a star of a constellation, a new one with each edition of Sterenn OS. On the child's page, the **Apps** tab shows how many stars are lit.
 - **A disc in the panel**, at the top of the screen, that empties as the time goes. Clicking it shows the time left, when the session closes, and the button **Ask for more time**. In the last 10 minutes, it changes color and shows the minutes left.
 - **Warnings** 10, 5 and 1 minute before the end, to save their work.
 - A message for each site or app refused, with **Ask a parent** when a parent can allow it (see [When a child asks](#ask)).
@@ -187,7 +187,7 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 
 - Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password. If the computer starts with its clock behind (a flat battery), the time already used stays counted.
 - The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.
-- An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Applications validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
+- An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Apps validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
 - Someone with the computer in hand can start it from a USB stick, with another system.
 - In the computer's startup settings (BIOS, UEFI), someone can move the date forward: as long as the computer stays offline, each new date counts as a new day. Once the computer is back online and its clock set right, the family check-up shows it, with the time used under that date.

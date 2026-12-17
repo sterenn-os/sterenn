@@ -188,7 +188,7 @@ msgstr ""
 msgid "Warn when the disk is almost full"
 msgstr ""
 
-msgid "A notification when less than 10 % is free (20 GB at most)."
+msgid "A notification when less than 10% is free (20 GB at most)."
 msgstr ""
 
 msgid "The disk is almost full"
@@ -1163,7 +1163,7 @@ msgstr ""
 msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
 msgstr ""
 
-msgid "Charging stops at 80 %."
+msgid "Charging stops at 80%."
 msgstr ""
 
 msgid "None opens at startup yet."
@@ -1184,7 +1184,7 @@ msgstr ""
 msgid "No printer added yet."
 msgstr ""
 
-msgid "Off: charges to 100 %."
+msgid "Off: charges to 100%."
 msgstr ""
 
 msgid "The open driver is in use."
@@ -2401,7 +2401,7 @@ msgstr ""
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr ""
 
-msgid "Connected. Battery {} %."
+msgid "Connected. Battery {}%."
 msgstr ""
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
@@ -3180,7 +3180,7 @@ msgstr ""
 msgid "Write a note"
 msgstr ""
 
-msgid "It shows when the person signs in."
+msgid "It shows when the person logs in."
 msgstr ""
 
 msgid "Who is it for?"
@@ -3212,7 +3212,7 @@ msgstr ""
 msgid "The note could not be left. Try again."
 msgstr ""
 
-msgid "Open the board when I sign in"
+msgid "Open the board when I log in"
 msgstr ""
 
 msgid "Off: a notification tells you about new notes."
@@ -3241,7 +3241,7 @@ msgstr ""
 msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
 msgstr ""
 
-msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr ""
 
 msgid "Tonight’s sky"
@@ -3253,7 +3253,7 @@ msgstr ""
 msgid "Capsule of the day"
 msgstr ""
 
-msgid "own|A picture of space each day you sign in."
+msgid "own|A picture of space each day you log in."
 msgstr ""
 
 msgid "Switch user"

@@ -387,6 +387,10 @@ Few sizes, so that the windows of the product line up:
 - A text shown on one line fits in every language: Tools' menu entries,
   rows, their actions and its alerts have tests that measure them
   (`tools_menu_tests.rs`, `overview_tests.rs`).
+- Downloads names no website: its texts, examples and pictures say "a web
+  page" or "its site", never a video service or a store, and so do the
+  guide and the website about it. Only an address the person gave it is
+  shown, as it is.
 - Screenshots, of the website, the README and the guide, are in dark mode
   and in English.
 - Pictures carry no SVG filter: a window would blur them again each time

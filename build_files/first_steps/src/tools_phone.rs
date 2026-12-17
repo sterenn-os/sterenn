@@ -35,7 +35,7 @@ pub const TEXTS: &[&str] = &[
     "Unlock the phone and allow access to its files: its photos show in Files.",
     "Open Files",
     "An iPhone keeps its notifications to itself: they cannot show here.",
-    "Connected. Battery {} %.",
+    "Connected. Battery {}%.",
     "Not connected: away, or its Wi-Fi is off. It comes back by itself.",
     "Ring",
     "Unlink…",
@@ -674,7 +674,7 @@ impl Page {
 fn phone_section(phone: &phone_link::Phone) -> Element<'_, Message> {
     let space_s = theme::spacing().space_s;
     let state = match (phone.reachable, phone.battery) {
-        (true, Some(level)) => fill(tr("Connected. Battery {} %."), &level.to_string()),
+        (true, Some(level)) => fill(tr("Connected. Battery {}%."), &level.to_string()),
         (true, None) => tr("Found on your Wi-Fi.").to_owned(),
         (false, _) => {
             tr("Not connected: away, or its Wi-Fi is off. It comes back by itself.").to_owned()

@@ -20,7 +20,7 @@ Uma cópia dos arquivos de toda a família em um disco USB, refeita sozinha semp
 
 !shot backup | Proteja seus arquivos depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup. | Proteja seus arquivos, na Central de controle.
 
-Depois, não há mais nada a fazer. Sempre que o disco é conectado, mesmo sem ninguém ter entrado, a cópia é refeita, e uma vez por dia enquanto ele continua conectado. Quando a última cópia fica antiga, a linha **Proteja seus arquivos** em **O essencial** avisa. Uma vez por mês, uma parte das cópias é lida de novo: se estiverem danificadas, um dos pais é avisado, e **Começar um novo backup** as refaz.
+Depois, não há mais nada a fazer. Sempre que o disco é conectado ou o computador liga com ele conectado, mesmo sem ninguém ter entrado, a cópia é refeita, e uma vez por dia enquanto ele continua conectado. Quando a última cópia fica antiga, a linha **Proteja seus arquivos** em **O essencial** avisa. Uma vez por mês, uma parte das cópias é lida de novo: se estiverem danificadas, um dos pais é avisado, e **Começar um novo backup** as refaz.
 
 > note: **Bom saber.** Anote a senha em lugar seguro. Este computador a guarda, mas outro computador precisa dela para ler as cópias: **Senha do backup** mostra a senha de novo.
 
@@ -33,7 +33,7 @@ Para copiar também os seus próprios arquivos para uma pasta compartilhada na s
 2. Não está mais lá? Conecte o disco do backup, abra **Proteja seus arquivos** na **Central de controle** e clique em **Recuperar…**.
 3. Escolha de quem são os arquivos e o dia da cópia, e clique em **Abrir em Arquivos**. A cópia abre como estava, e nada nela muda: copie o que quiser recuperar e clique em **Fechar a cópia**.
 
-Um dos pais abre as cópias de todos, outro adulto as suas e as da pasta Família. Em **Outros**, um dos pais também encontra as cópias feitas em outro computador ou de alguém que não está mais no backup: depois de trocar de computador, por exemplo. Uma cópia por dia é mantida por uma semana, depois uma por semana por um mês, depois uma por mês por um ano. Uma cópia feita com o aplicativo **Backups** volta pela aba **Restaurar** dele.
+Um dos pais abre as cópias de todos, outro adulto as suas e as da pasta Família. Uma criança não abre nenhuma cópia: para devolver um arquivo a ela, coloque-o na pasta Família, onde ela o encontra. Em **Outros**, um dos pais também encontra as cópias feitas em outro computador ou de alguém que não está mais no backup: depois de trocar de computador, por exemplo. Uma cópia por dia é mantida por uma semana, depois uma por semana por um mês, depois uma por mês por um ano. Uma cópia feita com o aplicativo **Backups** volta pela aba **Restaurar** dele.
 
 ## A lixeira {#trash}
 Um arquivo que você exclui vai para a **Lixeira**, na barra lateral do Arquivos. Para colocá-lo de volta, clique nele com o botão direito na lixeira e depois em **Restaurar da lixeira**.

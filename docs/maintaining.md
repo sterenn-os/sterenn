@@ -14,7 +14,8 @@ together, [architecture.md](architecture.md).
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 4 GB more to download |
-| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, once its update tests and live ISOs pass, then publishes those ISOs |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
+| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from: a notice when one no longer applies |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
@@ -66,6 +67,12 @@ passed go online, then the release notes and the website follow.
   Each page names its versions in the other languages (hreflang). The
   sitemap, named in `robots.txt`, dates each page by the last change of its
   text, compared with the site online (`website/sitemap.py`).
+- **Sensitive code spends 7 days in `testing`** once Sterenn OS is
+  announced publicly: a change to code that runs as root, talks to the
+  network or applies children's rules reaches `stable` only after a week in
+  `testing`. The weekly promotion already waits that long; a promotion
+  sooner does not skip it: promote an older build without the change, or
+  wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
   hand with `source_tag` set to `testing`.
@@ -178,13 +185,17 @@ changes to COSMIC no longer fitting the new code:
     its ring, exactly where the picture is with one account, the others 64,
     all standing on one line; it grows or shrinks in 0.3 s. Names are 14 px,
     the chosen one's in semibold, the others dimmed a little. The row keeps
-    its width: the spaces between the pictures give the room. As in the
-    macOS Dock, the pictures near the pointer grow (16 px right under it,
-    10 between the arrows; not the chosen one), following it, the one right
-    under it with a faint ring. The password field stays where it is with
+    its width: the spaces between the pictures give the room. The pictures
+    near the pointer grow (16 px right under it, 10 between the arrows; not
+    the chosen one), following it, the one right under it with a faint
+    ring. The password field stays where it is with
     one account and on the lock screen. Every picture is a disc, as in the
     tour and Parental controls, its selection ring centered on it, and an
-    account without one gets COSMIC's default picture.
+    account without one gets COSMIC's default picture. The row is in
+    `src/greeter/accounts.rs`, a file the patch adds: `greeter.rs` only
+    calls it.
+  - Account pictures are read up to 6,000 px a side (the default picture
+    instead above that) and kept at 512 px at most.
   - With one account, its picture is 96 px (78 in COSMIC), as high as the
     date with either clock.
   - A login message (wrong password, login refused by parental controls)
@@ -199,11 +210,18 @@ changes to COSMIC no longer fitting the new code:
     account's login asks for the password answers it when it does.
   - The keyboard layout button only shows with a layout to name (an account
     that keeps the system's keyboard has none).
+  - The date and the time are in the text color, not the accent color, and
+    the lock screen's panel is centered as the login screen's.
   - "Switch user" (`src/switch_user.rs`): a button on the lock screen, kept
     while the password is checked, the lock screen's logind LockedHint, and
     on the login screen a mark on the accounts whose session is open, which
     their password unlocks instead of starting a second session (see
-    `/usr/libexec/sterenn-switch-user`).
+    `/usr/libexec/sterenn-switch-user`). The open sessions are read again
+    at each signal of logind, on one connection, and every 30 seconds.
+
+  `check-cosmic-patches.yml` tries this patch and the applets' one every
+  Wednesday on the main branch of COSMIC's code: a notice in its run says
+  which one to adapt before the next release.
 
   To regenerate it against the new release:
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
@@ -233,14 +251,15 @@ changes to COSMIC no longer fitting the new code:
   `build_files/filemanager/patch.py`). Each replacement must match exactly
   once. The build log names the one that no longer matches: update its
   "before" text to the new code.
-- **Compositor** (`build_files/compositor/build.sh`): four changes, the
+- **Compositor** (`build_files/compositor/build.sh`): five changes, the
   background color shown before the wallpaper (`CLEAR_COLOR`), two for
-  screens drawn without a graphics card and one for virtual machines with 3D
-  (virgl). If one no longer matches, update its "before" text to the new
-  code; drop it once COSMIC does the same (each change says when). The VM
-  test of the workspaces overview proves the two without a graphics card.
-  The test VM has no 3D: check the virgl one in a VM with 3D acceleration
-  (the workspaces overview must open) before dropping it.
+  screens drawn without a graphics card and two for virtual machines with 3D
+  (virgl: window captures and apps' buffers). If one no longer matches,
+  update its "before" text to the new code; drop it once COSMIC does the
+  same (each change says when). The VM test of the workspaces overview
+  proves the two without a graphics card. The test VM has no 3D: check the
+  virgl ones in a VM with 3D acceleration (the workspaces overview must open
+  and VS Code must show its window) before dropping them.
 - **Our apps** (`build_files/first_steps`) follow the libcosmic revision of
   the new COSMIC. Fix what `cargo clippy --all-targets -- -D warnings` and
   `cargo test` report.
@@ -299,6 +318,7 @@ step. The usual causes:
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
+| Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ; anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
@@ -544,6 +564,14 @@ promotion (`release-notes.yml`) and the COSMIC update
     language): change it with the list. A text shown in the apps goes in
     the templates and every `.po` (CONTRIBUTING.md).
 
+## Update size
+
+`just chunkah-rechunk` splits the image into 127 layers of packages. One
+more rpm in `30-packages.sh` makes it pack most of the others differently:
+the next update has then been 2.5 to 2.8 GB on the standard image, against
+about 400 MB for a rebuild. Add packages together, in one merge between two
+promotions, rather than one at a time.
+
 ## Old images
 
 `clean-images.yml` only lists what it would delete. Run it by hand with
@@ -555,4 +583,5 @@ version, or `dev-<commit>`) before its twin has passed. When the twin fails,
 that image keeps its own tag although no channel tag moved: nothing
 follows it, and `clean-images.yml` lists it after 90 days. A re-run of the
 failed jobs within a week moves the channel tags, unless they already hold
-a later commit.
+a later commit. The weekly promotion starts from the tags of `sterenn`,
+so a version that only `sterenn-nvidia` has is never promoted.

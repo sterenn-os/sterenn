@@ -196,8 +196,8 @@ pub const TEXTS: &[&str] = &[
     "Log out and back in to finish.",
     "Save",
     "No printer added yet.",
-    "Charging stops at 80 %.",
-    "Off: charges to 100 %.",
+    "Charging stops at 80%.",
+    "Off: charges to 100%.",
     "None opens at startup yet.",
     "Its driver waits for your OK.",
     "Installed and in use.",
@@ -903,8 +903,8 @@ impl Page {
             }
             Part::Battery => match state.battery_limit {
                 None => Summary::Hidden,
-                Some(true) => Summary::Says(tr("Charging stops at 80 %.").to_owned()),
-                Some(false) => Summary::Says(tr("Off: charges to 100 %.").to_owned()),
+                Some(true) => Summary::Says(tr("Charging stops at 80%.").to_owned()),
+                Some(false) => Summary::Says(tr("Off: charges to 100%.").to_owned()),
             },
             Part::Disks => {
                 if state.disks.is_empty() {

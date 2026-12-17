@@ -20,7 +20,7 @@ Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, die sich bei j
 
 !shot backup | Dateien schützen nach dem Einrichten: Die Dateien der Familie sind geschützt, darunter die Zeilen, um Dateien zurückzuholen und um zu sehen, was gesichert wird, wohin die Kopien gehen und das Passwort der Sicherung. | Dateien schützen, im Kontrollzentrum.
 
-Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Das Wichtigste**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
+Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks und bei jedem Start des Computers mit ihm, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Das Wichtigste**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
 
 > note: **Gut zu wissen.** Notieren Sie das Passwort an einem sicheren Ort. Dieser Computer behält es, aber ein anderer Computer braucht es, um die Kopien zu lesen: **Passwort der Sicherung** zeigt es wieder an.
 
@@ -33,7 +33,7 @@ Um Ihre eigenen Dateien zusätzlich in einen freigegebenen Ordner im Netzwerk (N
 2. Nicht mehr dort? Schließen Sie das Sicherungslaufwerk an, öffnen Sie **Dateien schützen** im **Kontrollzentrum** und klicken Sie auf **Zurückholen…**.
 3. Wählen Sie, wessen Dateien und den Tag der Kopie, dann klicken Sie auf **In Dateien öffnen**. Die Kopie öffnet sich, wie sie war, und nichts darin ändert sich: Kopieren Sie, was Sie zurückhaben möchten, dann klicken Sie auf **Kopie schließen**.
 
-Ein Elternteil öffnet die Kopien aller, ein anderer Erwachsener seine eigenen und die des Ordners „Familie“. Unter **Andere** findet ein Elternteil auch die Kopien, die auf einem anderen Computer gemacht wurden oder von jemandem, der nicht mehr gesichert wird: zum Beispiel nach einem Computerwechsel. Eine Kopie pro Tag bleibt eine Woche lang erhalten, danach eine pro Woche für einen Monat, danach eine pro Monat für ein Jahr. Eine mit der App **Datensicherung** gemachte Kopie holen Sie über ihren Reiter **Wiederherstellen** zurück.
+Ein Elternteil öffnet die Kopien aller, ein anderer Erwachsener seine eigenen und die des Ordners „Familie“. Ein Kind öffnet keine Kopie: Um ihm eine Datei zurückzugeben, legen Sie sie in den Ordner „Familie“, wo es sie findet. Unter **Andere** findet ein Elternteil auch die Kopien, die auf einem anderen Computer gemacht wurden oder von jemandem, der nicht mehr gesichert wird: zum Beispiel nach einem Computerwechsel. Eine Kopie pro Tag bleibt eine Woche lang erhalten, danach eine pro Woche für einen Monat, danach eine pro Monat für ein Jahr. Eine mit der App **Datensicherung** gemachte Kopie holen Sie über ihren Reiter **Wiederherstellen** zurück.
 
 ## Der Papierkorb {#trash}
 Eine gelöschte Datei kommt in den **Papierkorb**, in der Seitenleiste von Dateien. Um sie zurückzulegen, klicken Sie sie im Papierkorb mit der rechten Maustaste an und wählen **Aus dem Papierkorb wiederherstellen**.

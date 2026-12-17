@@ -2,7 +2,6 @@
 # Tests of scripts that run in the person's session (system_files/usr/bin
 # and usr/libexec, iso_files), with the commands they call replaced by stubs
 # that only log their arguments: nothing here touches the machine.
-#
 # - sterenn-docs and sterenn-tips open the documentation in the language of
 #   the session, at a page the website has (website/).
 # - sterenn-switch-user only shows the login screen once the session is
@@ -10,7 +9,8 @@
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug keeps names and address tokens out of the report.
-# - upload-iso.sh (CI) counts both ISOs of a run at their new size. By lint.sh.
+# - upload-iso.sh (CI) counts both ISOs of a run at their new size, its
+#   folders given relative or absolute. By lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -490,6 +490,18 @@ for iso in sterenn-live-amd64 sterenn-nvidia-live-amd64; do
         && ! grep -q '^gh ' "${LOG}"; } \
         && ok || fail "upload ${iso}: not 9.17 GB, or not uploaded (${output})"
 done
+# As the workflows call it: both folders relative to the working directory
+cd "${T}"
+run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b \
+    COSIGN_PRIVATE_KEY=key GITHUB_WORKSPACE="${OLDPWD}" GITHUB_SERVER_URL=s \
+    GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" isos sterenn-live-amd64 sizes
+cd "${OLDPWD}"
+[[ "${status}" == 0 && "${output}" == *"9.17 GB (with sterenn-live-amd64.iso, sterenn-nvidia-live-amd64.iso"* ]] \
+    && ok || fail "upload with relative folders: ${output}"
+# A sizes folder without this ISO's size: refused
+upload sterenn-live-amd64 "${T}/no-sizes"
+[[ "${status}" == 1 && "${output}" == *"holds no size for sterenn-live-amd64"* ]] \
+    && ok || fail "upload with a missing sizes folder: ${output}"
 # Without sizes: the other ISO at its size in the bucket
 upload sterenn-live-amd64
 [[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 8.71 GB"* ]] \

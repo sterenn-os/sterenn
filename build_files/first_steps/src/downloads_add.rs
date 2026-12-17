@@ -35,7 +35,7 @@ pub const TEXTS: &[&str] = &[
     "Save videos from web pages?",
     // {} is the tool's size ("46 MB")
     "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({}).",
-    "Only save videos you have the right to keep.",
+    "Some sites forbid saving their videos. Only save videos you have the right to keep.",
     "Not now",
     "Continue",
     "Video",
@@ -605,7 +605,7 @@ pub fn question<'a>() -> Element<'a, Message> {
             ),
             &tool_size()
         ),
-        tr("Only save videos you have the right to keep.")
+        tr("Some sites forbid saving their videos. Only save videos you have the right to keep.")
     );
     widget::dialog()
         .title(tr("Save videos from web pages?"))

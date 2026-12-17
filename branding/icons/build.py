@@ -28,6 +28,7 @@ REPO = HERE.parent.parent
 LAYER = REPO / "build_files" / "icon_theme" / "layer"
 APPS = REPO / "iso_files" / "welcome"
 HICOLOR_APPS = REPO / "system_files/usr/share/icons/hicolor/scalable/apps"
+SKY_DIR = REPO / "build_files/first_steps/sky"
 FIRST_STEPS_ICON = HICOLOR_APPS / "sterenn-welcome.svg"
 DOCS_ICON = HICOLOR_APPS / "sterenn-docs.svg"
 UPDATE_ICON = HICOLOR_APPS / "sterenn-update.svg"
@@ -393,18 +394,6 @@ def circle_arrow(r, start, end, opacity=None, head=6.2, width=5):
 # the lower one translucent
 UPDATE = tela_app(circle_arrow(13.5, 165, 40) + circle_arrow(13.5, 345, 220, ".45"))
 
-# A wrench, with a screwdriver behind it in translucent white: the
-# Maintenance page of Control Center
-WRENCH = (
-    '<g transform="translate(32 32) rotate(45)">'
-    '<rect x="-2.6" y="-17" width="5.2" height="14" rx="1.2" fill="#fff" opacity=".45"/>'
-    '<rect x="-4.2" y="-3" width="8.4" height="20" rx="4.2" fill="#fff" opacity=".45"/></g>'
-    '<mask id="wrench-jaw"><rect x="-20" y="-24" width="40" height="44" fill="#fff"/>'
-    '<path d="M-3.2 -25h6.4v8.5a3.2 3.2 0 0 1 -6.4 0z" fill="#000"/></mask>'
-    '<g transform="translate(32 32) rotate(-45)"><g mask="url(#wrench-jaw)">'
-    '<circle cx="0" cy="-12" r="8.6" fill="#fff"/>'
-    '<rect x="-3.4" y="-8" width="6.8" height="25" rx="3.4" fill="#fff"/></g></g>'
-)
 # Control Center, the way into everything Sterenn OS adds (first in the
 # dock): the logo mark, as big as the disks of the other app icons
 TOOLS = svg(f'<g transform="translate(32 32) scale({27 / mark.R:.4f})">{mark.svg()}</g>')
@@ -425,8 +414,12 @@ TILING = tela_app(
 )
 
 # Our launchers' icons, in the same style as the dock buttons. Their symbol
-# covers 11 to 28 % of the disk and spans 52 to 66 % of its width, so that
-# none of the group looks fuller than the others.
+# covers 11 to 28 % of the disk and its longer side spans 52 to 66 % of the
+# disk (but the planet of Downloads, an edge across it), so that none of the
+# group looks fuller than the others. Measured at 640 px, translucent parts
+# by their opacity: board 25.3 % and 54 %, phone 14.5 % and 65 %, Parental
+# controls 17.9 % and 62 %, sky 13.6 % and 63 %, missions 13.8 % and 62 %,
+# capsule 21.5 % and 65 %, keyboard 24.9 % and 63 %, files 26.4 % and 57 %.
 def scaled(body, k, cx=32, cy=32.5):
     """A symbol drawn larger, brought down to k of its size around cx, cy"""
     return f'<g transform="translate({cx} {cy}) scale({k}) translate({-cx} {-cy})">{body}</g>'
@@ -447,12 +440,11 @@ PHONE = tela_app(
     '<rect x="29.2" y="45" width="5.6" height="2.2" rx="1.1" fill="#4f8dff"/>'
 )
 # Family board: a speech bubble with two lines of a note
-BOARD = tela_app(
+BOARD = tela_app(scaled(
     '<path d="M21 18.5h22a4.6 4.6 0 0 1 4.6 4.6v14.8a4.6 4.6 0 0 1-4.6 4.6H31.5l-7 6v-6H21'
     'a4.6 4.6 0 0 1-4.6-4.6V23.1a4.6 4.6 0 0 1 4.6-4.6z" fill="#fff"/>'
     '<rect x="22.4" y="25.6" width="19.2" height="2.6" rx="1.3" fill="#4f8dff"/>'
-    '<rect x="22.4" y="32" width="12.8" height="2.6" rx="1.3" fill="#4f8dff"/>'
-)
+    '<rect x="22.4" y="32" width="12.8" height="2.6" rx="1.3" fill="#4f8dff"/>', 0.93))
 # Tonight's sky: a crescent Moon and two stars
 def sparkle(x, y, r):
     return (f'<path d="M{x} {y - r}Q{x} {y} {x + r} {y}Q{x} {y} {x} {y + r}Q{x} {y} {x - r} {y}'
@@ -492,46 +484,67 @@ PARENTAL = tela_app(
     '<path d="M32.2 46v-4.4a7.8 7.8 0 0 1 15.6 0V46z"/></g>'
 )
 
-# The symbol of Control Center's When something is wrong: the glyph alone, in
-# one color (the app tints it), the translucent parts kept translucent. Drawn
-# in the 64px space of the app icons, shown through a 40px window around the
-# glyph. The accent details become holes (masks).
+# Control Center's own symbols, in one color (the app tints it), the
+# translucent parts kept translucent, drawn like the rows' symbols below:
+# 16 px, lines 2 px wide on the pixel grid. The details cut out of a part
+# are masks.
 def tools_symbolic(body):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="12 12 40 40">'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
             # (a mask stays white: gray would make it translucent)
             + "".join(part if part.startswith("<mask") else part.replace("#fff", SYMBOLIC_COLOR)
                       for part in re.split(r"(<mask.*?</mask>)", body))
             + "</svg>\n")
 
 
-# The wrench and screwdriver
-TOOLS_MAINTENANCE = tools_symbolic(WRENCH)
+# When something is wrong: a wrench over a screwdriver in translucent white
+TOOLS_MAINTENANCE = tools_symbolic(
+    '<g transform="rotate(45 8 8)" opacity=".45">'
+    '<rect x="7" y="-.2" width="2" height="7" fill="#fff"/>'
+    '<rect x="6.1" y="6.3" width="3.8" height="9.9" rx="1.9" fill="#fff"/></g>'
+    '<mask id="jaw"><rect width="16" height="16" fill="#fff"/>'
+    '<path d="M6.75-1h2.5v3.6a1.25 1.25 0 0 1-2.5 0z" fill="#000" transform="rotate(-45 8 8)"/></mask>'
+    '<g mask="url(#jaw)"><g transform="rotate(-45 8 8)">'
+    '<circle cx="8" cy="3.3" r="3.7" fill="#fff"/>'
+    '<rect x="6.75" y="5" width="2.5" height="11.2" rx="1.25" fill="#fff"/></g></g>'
+)
 
 
-# The symbol of Control Center's "Change computers" tool, on its tile and at
-# the top of its page: the old computer's screen (translucent), the new one's,
-# and an arrow from the first to the second. Same 64px space and 40px window
-# as TOOLS_MAINTENANCE, drawn bold: the app shows it at 18 and 22 px.
-def screen(x, y, w=19, h=14.5, t=4, r=2.8):
-    """A screen on its stand, the screen hollow; x, y: its top left corner"""
-    def n(v):
-        return f"{v:g}"
-    cx = x + w / 2
-    side, top = w - 2 * r, h - 2 * r
-    return (f'<path fill-rule="evenodd" d="M{n(x + r)} {n(y)}h{n(side)}a{r} {r} 0 0 1 {r} {r}v{n(top)}'
-            f'a{r} {r} 0 0 1 -{r} {r}h-{n(side)}a{r} {r} 0 0 1 -{r} -{r}v-{n(top)}a{r} {r} 0 0 1 {r} -{r}z'
-            f'M{n(x + t)} {n(y + t)}v{n(h - 2 * t)}h{n(w - 2 * t)}v-{n(h - 2 * t)}z" fill="#fff"/>'
-            f'<rect x="{n(cx - 2.5)}" y="{n(y + h - 1)}" width="5" height="4.1" fill="#fff"/>'
-            f'<rect x="{n(cx - 6)}" y="{n(y + h + 2.6)}" width="12" height="3" rx="1.5" fill="#fff"/>')
+def computer(x):
+    """A screen 7 px wide with its foot, the screen hollow; x: its left side"""
+    return (f'<path fill-rule="evenodd" d="M{x + 1} 7h5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-4'
+            f'a1 1 0 0 1 1-1zM{x + 2} 9v2h3v-2z" fill="#fff"/>'
+            f'<path d="M{x + 1} 15v-1c0-1 1-1 1-1h3s1 0 1 1v1z" fill="#fff"/>')
 
 
-# (the translucent screen is one group, so that its overlapping parts are
-# not darker)
+# Change computers, on its tile and at the top of its page: the old
+# computer (translucent), the new one, and an arrow from the first to the
+# second. (The translucent computer is one group, so that its parts do not
+# overlap darker.)
 TOOLS_TRANSFER = tools_symbolic(
-    f'<g opacity=".45">{screen(12, 28)}</g>' + screen(33, 28)
-    + '<path d="M21.5 25C22.5 13 35.5 12 40.3 19.3" fill="none" stroke="#fff" stroke-width="4" '
+    f'<g opacity=".45">{computer(0)}</g>' + computer(9)
+    + '<path d="M3 6V3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2" fill="none" stroke="#fff" stroke-width="2" '
     'stroke-linecap="round"/>'
-    '<path d="M42 25.8l-6.6-7.4h13.2z" fill="#fff" transform="rotate(-16 42 25.8)"/>')
+    '<path d="M10 3h6l-3 3z" fill="#fff"/>'
+)
+
+
+# Tonight's sky's symbols, drawn the same way (the app tints them): the
+# notebook, a shooting star for a meteor shower, a ringed planet
+SKY_SYMBOLIC = {
+    "notebook": tools_symbolic(
+        '<path d="M5 1h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5z" fill="none" stroke="#fff" stroke-width="2" '
+        'stroke-linejoin="round"/>'
+        '<path d="M2 4h3M2 8h3M2 12h3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+        '<path d="M9 5l.8 1.7 1.7.8-1.7.8L9 10l-.8-1.7-1.7-.8 1.7-.8z" fill="#fff"/>'),
+    "meteor": tools_symbolic(
+        '<path d="M5 7.2l1.05 2.15 2.15 1.05-2.15 1.05L5 13.6l-1.05-2.15L1.8 10.4l2.15-1.05z" fill="#fff"/>'
+        '<path d="M8.5 7.5L14 2M11 9.5l3.5-3.5M6.5 5L10 1.5" fill="none" stroke="#fff" stroke-width="2" '
+        'stroke-linecap="round"/>'),
+    "planet": tools_symbolic(
+        '<path d="M3.9 9.9C2.1 11 1.1 12 1.4 12.6c.5 1 4-.2 7.7-2.5s6-4.9 5.5-5.9c-.3-.6-1.6-.4-3.4.3" '
+        'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+        '<circle cx="8" cy="8" r="3.9" fill="#fff"/>'),
+}
 
 
 # Icon -> names (the desktop entries of the dock buttons and of the apps
@@ -773,6 +786,8 @@ def main():
     TOUR_STORE_ICON.write_text(TOUR_STORE)
     (HICOLOR_APPS / "sterenn-tools-maintenance-symbolic.svg").write_text(TOOLS_MAINTENANCE)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
+    for name, icon in SKY_SYMBOLIC.items():
+        (SKY_DIR / f"{name}.svg").write_text(icon)
     for name, d in RULES_SYMBOLIC.items():
         (HICOLOR_APPS / f"{name}.svg").write_text(symbolic(d))
     for name, icon in LAUNCHERS.items():

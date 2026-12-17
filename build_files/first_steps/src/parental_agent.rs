@@ -55,7 +55,7 @@ pub(super) fn agent() {
     let lang = i18n::locale();
     let mut hidden: Option<Option<BTreeSet<String>>> = None;
     let mut rounds: u32 = 0;
-    // The application in front, for the parent's "Most used applications":
+    // The application in front, for the parent's "Most used apps":
     // only once the account has rules
     let mut focus: Option<parental_focus::Focus> = None;
     let focus_file = home.join(parental_rules::FOCUS);

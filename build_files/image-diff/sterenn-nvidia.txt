@@ -8,7 +8,8 @@
 # system services and policies, kernel arguments, Flatpak repository keys.
 # After " # ", the reason a line is there; "? " before a line: it may be
 # missing. A change fails the build until it has had a look and is written
-# here (the build log prints the new list).
+# here (the build log prints the new list). Testing builds of main only warn
+# and open an issue when package names alone differ.
 + capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep # NFS shares in COSMIC Files (gvfs-nfs)
 + dbus-system /etc/dbus-1/system.d/oddjob-mkhomedir.conf # home folders made at first login for network accounts (oddjob-mkhomedir)
 + dbus-system /etc/dbus-1/system.d/oddjob.conf # home folders made at first login for network accounts (oddjob-mkhomedir)

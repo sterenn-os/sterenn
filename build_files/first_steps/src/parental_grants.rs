@@ -78,7 +78,10 @@ impl App {
         for given in shown {
             let title = match given.minutes {
                 0 => tr("No limit for the rest of the day").to_owned(),
-                minutes => fill(tr("{} more"), &duration(u64::from(minutes) * 60)),
+                minutes => fill(
+                    tr("More time given|{} more"),
+                    &duration(u64::from(minutes) * 60),
+                ),
             };
             let when = fill(
                 tr(if given.day == 0 {

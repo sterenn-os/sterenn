@@ -20,7 +20,7 @@ Kopia plików całej rodziny na dysku USB, robiona samoczynnie od nowa przy każ
 
 !shot backup | Chroń swoje pliki po skonfigurowaniu: pliki rodziny są chronione, potem wiersze do odzyskiwania plików, sprawdzania, co jest kopiowane, gdzie trafiają kopie, i hasło kopii zapasowej. | Chroń swoje pliki, w Centrum sterowania.
 
-Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Najważniejsze**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
+Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku i każdym uruchomieniu komputera z podłączonym dyskiem, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Najważniejsze**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
 
 > note: **Dobrze wiedzieć.** Zapisz hasło w bezpiecznym miejscu. Ten komputer je pamięta, ale inny komputer potrzebuje go do odczytania kopii: **Hasło kopii zapasowej** pokazuje je ponownie.
 
@@ -33,7 +33,7 @@ Aby kopiować swoje pliki także do folderu udostępnionego w sieci domowej (NAS
 2. Już go tam nie ma? Podłącz dysk z kopią, otwórz **Chroń swoje pliki** w **Centrum sterowania**, potem kliknij **Odzyskaj…**.
 3. Wybierz, czyje pliki i z którego dnia ma być kopia, potem kliknij **Otwórz w Plikach**. Kopia otwiera się taka, jaka była, i nic się w niej nie zmienia: skopiuj z powrotem to, co chcesz, potem kliknij **Zamknij kopię**.
 
-Rodzic otwiera kopie wszystkich, inna osoba dorosła swoje i folderu Rodzina. W pozycji **Inni** rodzic znajdzie też kopie zrobione na innym komputerze albo kogoś, kto nie jest już kopiowany: na przykład po zmianie komputera. Przez tydzień zachowywana jest jedna kopia dziennie, potem przez miesiąc jedna tygodniowo, potem przez rok jedna miesięcznie. Kopia zrobiona aplikacją **Kopie zapasowe** wraca z jej karty **Przywracanie**.
+Rodzic otwiera kopie wszystkich, inna osoba dorosła swoje i folderu Rodzina. Dziecko nie otwiera kopii: aby oddać mu plik, umieść go w folderze Rodzina, gdzie go znajdzie. W pozycji **Inni** rodzic znajdzie też kopie zrobione na innym komputerze albo kogoś, kto nie jest już kopiowany: na przykład po zmianie komputera. Przez tydzień zachowywana jest jedna kopia dziennie, potem przez miesiąc jedna tygodniowo, potem przez rok jedna miesięcznie. Kopia zrobiona aplikacją **Kopie zapasowe** wraca z jej karty **Przywracanie**.
 
 ## Kosz {#trash}
 Usunięty plik trafia do **Kosza** na pasku bocznym Plików. Aby go przywrócić, kliknij go prawym przyciskiem w koszu, potem **Przywróć z kosza**.

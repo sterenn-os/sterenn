@@ -134,10 +134,11 @@ fn note_json(all: bool, text: &str) -> String {
     serde_json::json!({"v": 1, "all": all, "text": text}).to_string()
 }
 
-/// A note's words and whether it went to everyone, from its file
+/// A note's words and whether it went to everyone, from its file (one of a
+/// newer version too, for what it holds that this one knows)
 fn parse_note(content: &str) -> Option<(bool, String)> {
     let value: serde_json::Value = serde_json::from_str(content).ok()?;
-    if value["v"].as_u64() != Some(1) {
+    if !value["v"].as_u64().is_some_and(|version| version >= 1) {
         return None;
     }
     let all = value["all"].as_bool()?;
@@ -414,6 +415,14 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_newer_note_is_read_for_what_it_knows() {
+        let newer = r#"{"v":2,"all":true,"text":"Dinner at 7","seen":[]}"#;
+        assert_eq!(parse_note(newer), Some((true, "Dinner at 7".to_owned())));
+        assert_eq!(parse_note(r#"{"v":0,"all":true,"text":"Hi"}"#), None);
+        assert_eq!(parse_note(r#"{"all":true,"text":"Hi"}"#), None);
     }
 
     #[test]

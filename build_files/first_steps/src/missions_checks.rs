@@ -135,9 +135,13 @@ impl State {
             .unwrap_or_default()
     }
 
-    /// Written in one go (a temporary file renamed)
+    /// Written in one go (a temporary file renamed); one of a newer
+    /// version stays as it is (state_files)
     pub fn save(&self) -> Result<(), String> {
         let path = State::path();
+        if sterenn_apps::state_files::newer_on_disk(&path, "v", 1) {
+            return Ok(());
+        }
         let tmp = path.with_extension("json.tmp");
         path.parent()
             .map_or(Ok(()), std::fs::create_dir_all)

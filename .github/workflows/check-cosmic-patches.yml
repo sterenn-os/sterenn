@@ -1,0 +1,59 @@
+---
+name: Check COSMIC patches ahead
+# Every week, tries Sterenn OS's patches to COSMIC (the login screen and the
+# panel's power menu) on the main branch of their upstream code, which the
+# next COSMIC release comes from. A patch that no longer applies gives a
+# notice, not a failure: it has to be adapted before that release reaches
+# Fedora (docs/maintaining.md, "COSMIC updates"), and the image builds stop
+# once it does.
+on:
+  schedule:
+    - cron: '23 5 * * 3'  # Wednesdays at 05:23 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  check:
+    name: Apply on upstream main
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Try the patches
+        run: |
+          set -uo pipefail
+          check() { # <upstream repository> <patch>
+            local work
+            work="$(mktemp -d)"
+            if ! git clone --quiet --depth 1 "https://github.com/$1.git" "${work}"; then
+              echo "::warning::Could not clone $1"
+              return
+            fi
+            if patch --directory="${work}" --strip=1 --forward --fuzz=0 --dry-run \
+                < "$2" > "${work}.log" 2>&1; then
+              echo "$2 applies on $1's main branch ($(git -C "${work}" rev-parse --short HEAD))"
+            else
+              echo "::notice::$2 no longer applies on $1's main branch: adapt it before the next COSMIC release"
+              cat "${work}.log"
+              {
+                echo "### $2 no longer applies on $1's main branch"
+                echo '```'
+                grep -E 'FAILED|hunks? ignored|can.t find file' "${work}.log" || true
+                echo '```'
+              } >> "${GITHUB_STEP_SUMMARY}"
+            fi
+          }
+          check pop-os/cosmic-greeter build_files/greeter/user-switch.patch
+          check pop-os/cosmic-applets build_files/applets/power-switch-user.patch

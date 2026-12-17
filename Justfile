@@ -94,8 +94,10 @@ build $target_image=image_name $tag=default_tag $version="":
         version="$(just fedora-version).$(date -u +%Y%m%d)"
     fi
 
-    # The image name selects the variant (e.g. sterenn-nvidia)
+    # The image name selects the variant (e.g. sterenn-nvidia). PACKAGE_DRIFT:
+    # see 99-tests.sh
     BUILD_ARGS=("--build-arg" "IMAGE_NAME=${target_image}" "--build-arg" "VERSION=${version}")
+    BUILD_ARGS+=("--build-arg" "PACKAGE_DRIFT=${PACKAGE_DRIFT:-fail}")
     # Read by bootc (bootc status) and written to the aleph file by bootc install
     LABELS=("--label" "org.opencontainers.image.version=${version}")
     if [[ -z "$(git status -s)" ]]; then

@@ -54,12 +54,12 @@ impl Page {
         status: &'a Status,
         space_s: u16,
     ) -> Option<Element<'a, Message>> {
-        if !matches!(status.health, Health::Off | Health::Failing(_)) {
+        if !matches!(status.health, Health::Off(_) | Health::Failing(_)) {
             return None;
         }
         // Paused on an older version: its own row says nothing comes, and
         // Resume updates turns them back on too
-        if status.health == Health::Off && status.channel() == Some(Channel::Pinned) {
+        if status.health.off() && status.channel() == Some(Channel::Pinned) {
             return None;
         }
         let (standing, title, said) = words(&status.health);
@@ -68,7 +68,7 @@ impl Page {
             status_text(title, said.unwrap_or_default()),
         ];
         // (the version's own button stays the main one)
-        if status.health == Health::Off {
+        if status.health.off() {
             row.push(self.turn_on_button());
             return Some(crate::tools_details::with_command(
                 settings::item_row(row).spacing(space_s),
@@ -121,10 +121,10 @@ fn words(health: &Health) -> (Standing, String, Option<String>) {
             tr("Updates are not going through").to_owned(),
             Some(failing_text(since.as_ref())),
         ),
-        Health::Off => (
+        Health::Off(ended) => (
             Standing::Warns,
             tr("Automatic updates are turned off").to_owned(),
-            Some(tr("Security fixes no longer arrive by themselves.").to_owned()),
+            Some(off_text(ended.as_ref())),
         ),
         Health::Ended(ended) => (
             Standing::Warns,
@@ -142,6 +142,15 @@ fn failing_text(since: Option<&Checked>) -> String {
             || tr("No check has gone through yet.").to_owned(),
             |day| fill(tr("No check has gone through since {}."), &day),
         )
+}
+
+/// Off for months, or past the end of support: the second sentence says so
+fn off_text(ended: Option<&Ended>) -> String {
+    let off = tr("Security fixes no longer arrive by themselves.");
+    match ended.map(ended_text) {
+        Some(why) if why != off => format!("{off} {why}"),
+        _ => off.to_owned(),
+    }
 }
 
 /// "Support for this version ended on December 9."
@@ -166,9 +175,9 @@ fn ended_text(ended: &Ended) -> String {
 /// with how urgent it is (tools_status.rs)
 pub fn alert(health: &Health) -> Option<(&'static str, String)> {
     match health {
-        Health::Off => Some((
+        Health::Off(ended) => Some((
             tr("Automatic updates are turned off"),
-            tr("Security fixes no longer arrive by themselves.").to_owned(),
+            off_text(ended.as_ref()),
         )),
         Health::Failing(since) => Some((
             tr("Updates are not going through"),
@@ -205,6 +214,16 @@ mod tests {
         assert_eq!(
             ended_text(&Ended::Weeks(8)),
             "No newer version has reached this computer for 8 weeks."
+        );
+        // Turned off: the reason comes after the warning
+        assert_eq!(
+            off_text(None),
+            "Security fixes no longer arrive by themselves."
+        );
+        assert_eq!(
+            off_text(Some(&Ended::Weeks(8))),
+            "Security fixes no longer arrive by themselves. \
+             No newer version has reached this computer for 8 weeks."
         );
     }
 

@@ -86,6 +86,7 @@ jobs:
         id: pick
         env:
           SOURCE_TAG: ${{ inputs.source_tag }}
+          EVENT: ${{ github.event_name }}
           GH_ACTOR: ${{ github.actor }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # output of build.yml, keep in sync
@@ -122,9 +123,15 @@ jobs:
             [[ -n "${version}" ]] || { echo "::error::${std}:${tag} not found, or it has no version"; exit 1; }
           else
             # The most recent daily build at least SOAK_DAYS old (a day
-            # without a green build has no date tag: up to a week further)
+            # without a green build has no date tag: up to a week further),
+            # counted from the Tuesday of the schedule however late GitHub
+            # starts the run
+            from="$(date -u +%F)"
+            if [[ "${EVENT}" == schedule ]]; then
+              from="$(date -u -d "${from} -$((($(date -u +%u) + 5) % 7)) days" +%F)"
+            fi
             for days in $(seq "${SOAK_DAYS}" $((SOAK_DAYS + 7))); do
-              tag="$(date -u -d "${days} days ago" +%Y%m%d)"
+              tag="$(date -u -d "${from} -${days} days" +%Y%m%d)"
               version="$(version_of "${std}:${tag}")"
               [[ -n "${version}" ]] || continue
               source_of "${nv}" "${tag}" "${version}" >/dev/null && break
