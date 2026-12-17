@@ -33,6 +33,7 @@ for step in \
     60-initramfs.sh \
     85-defaults-manifest.sh \
     90-cleanup.sh \
+    95-layers.sh \
     99-tests.sh; do
     echo "::group:: ===${step}==="
     "/ctx/build_files/${step}"

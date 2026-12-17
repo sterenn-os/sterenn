@@ -1618,3 +1618,13 @@ if [[ -n "${worse}" ]]; then
     echo "::error::More exposed than their score in 99-tests.sh:${worse}"
     exit 1
 fi
+
+# Directories keep the fixed time 95-layers.sh gives them, and the files
+# every build writes again keep their own component (smaller updates)
+newer="$(find /usr /etc -xdev -type d -newermt @1 -print -quit)"
+if [[ -n "${newer}" ]]; then
+    echo "::error::${newer} is newer than the time 95-layers.sh gives directories"
+    exit 1
+fi
+python3 -I -c 'import os, sys; sys.exit(os.getxattr(sys.argv[1], "user.component") != b"sterenn-rebuilt")' \
+    /usr/lib/os-release
