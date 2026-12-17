@@ -6,10 +6,11 @@
 // crate alone (the program: torrent_gate.rs); the engine's side is in
 // downloads_torrent_rpc.rs.
 
+use crate::host;
 use crate::parental_rules::Rules;
 use serde_json::{Value, json};
-use std::io::{BufRead, Write};
-use std::process::{Command, Stdio};
+use std::io::{BufRead, Read, Write};
+use std::process::Stdio;
 
 /// Who may fetch torrents, or save videos (downloads_video.rs)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,7 +51,7 @@ fn user_name(uid: u32) -> Option<String> {
     if !PEOPLE.contains(&uid) || uid == NOBODY {
         return None;
     }
-    let output = Command::new("/usr/bin/getent")
+    let output = host::program("/usr/bin/getent")
         .args(["passwd", &uid.to_string()])
         .stderr(Stdio::null())
         .output()
@@ -85,17 +86,17 @@ unsafe extern "C" {
     fn getsockopt(fd: i32, level: i32, name: i32, value: *mut Ucred, length: *mut u32) -> i32;
 }
 
-/// The uid of the program at the other end of the socket on stdin
-fn peer_uid() -> Option<u32> {
+/// The uid of the program at the other end of a socket
+fn peer_uid(fd: i32) -> Option<u32> {
     let mut cred = Ucred {
         pid: 0,
         uid: u32::MAX,
         gid: 0,
     };
     let mut length = std::mem::size_of::<Ucred>() as u32;
-    // SAFETY: descriptor 0 is the connection systemd passed (Accept=yes),
+    // SAFETY: getsockopt only fails on a descriptor that is not a socket;
     // cred is a ucred and length its size, as SO_PEERCRED expects
-    let done = unsafe { getsockopt(0, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
+    let done = unsafe { getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
     (done == 0 && cred.uid != u32::MAX).then_some(cred.uid)
 }
 
@@ -104,7 +105,7 @@ fn unit(uid: u32) -> String {
 }
 
 fn systemctl(args: &[&str]) -> bool {
-    Command::new(SYSTEMCTL)
+    host::program(SYSTEMCTL)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -112,28 +113,36 @@ fn systemctl(args: &[&str]) -> bool {
         .is_ok_and(|status| status.success())
 }
 
-/// sterenn-torrent-gate@.service: "start" or "stop", one JSON answer
+/// sterenn-torrent-gate@.service: "start" or "stop", one JSON answer.
+/// Descriptor 0 is the connection systemd passed (Accept=yes).
 pub fn gate() -> i32 {
-    let Some(uid) = peer_uid() else {
+    serve(0, host::stdin(), &mut std::io::stdout())
+}
+
+fn serve(socket: i32, request: impl Read, out: &mut impl Write) -> i32 {
+    let Some(uid) = peer_uid(socket) else {
         return 1;
     };
     let mut line = String::new();
-    if std::io::Read::take(std::io::stdin().lock(), 64)
+    if std::io::BufReader::new(request.take(64))
         .read_line(&mut line)
         .is_err()
     {
         return 1;
     }
-    let answer = match line.trim() {
+    let _ = writeln!(out, "{}", answer(uid, line.trim()));
+    0
+}
+
+fn answer(uid: u32, request: &str) -> Value {
+    match request {
         "start" => start(uid),
         "stop" => {
             systemctl(&["stop", "--no-block", &unit(uid)]);
             json!({ "ok": true })
         }
         _ => json!({ "ok": false, "error": "other" }),
-    };
-    let _ = writeln!(std::io::stdout(), "{answer}");
-    0
+    }
 }
 
 fn start(uid: u32) -> Value {
@@ -181,48 +190,5 @@ pub fn allowed(uid: Option<&str>) -> i32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::downloads_list as list;
-
-    #[test]
-    fn only_people_get_a_service() {
-        // root, system accounts and nobody have no torrents
-        assert_eq!(user_name(0), None);
-        assert_eq!(user_name(999), None);
-        assert_eq!(user_name(65534), None);
-        assert_eq!(allowed(Some("0")), 1);
-        assert_eq!(allowed(Some("not a number")), 1);
-        assert_eq!(allowed(None), 1);
-        assert_eq!(unit(1001), "sterenn-torrent@1001.service");
-    }
-
-    #[test]
-    fn a_passwd_line() {
-        let line = "lea:x:1001:1001:Léa:/home/lea:/bin/bash\n";
-        assert_eq!(entry_name(line, 1001).as_deref(), Some("lea"));
-        assert_eq!(entry_name(line, 1002), None);
-        assert_eq!(entry_name("", 1001), None);
-        assert_eq!(entry_name(":x:1001:1001::/:/bin/sh", 1001), None);
-    }
-
-    #[test]
-    fn the_parental_rule() {
-        assert_eq!(decide(None, false), Permission::Adult);
-        // Rules that cannot be read say no
-        assert_eq!(decide(None, true), Permission::Off);
-        let mut rules = Rules::default();
-        assert_eq!(decide(Some(&rules), false), Permission::Off);
-        rules.torrents = true;
-        assert_eq!(decide(Some(&rules), false), Permission::Child);
-        // Never with "Only allowed sites", nor without the app
-        rules.only_allowed = true;
-        assert_eq!(decide(Some(&rules), false), Permission::Off);
-        rules.only_allowed = false;
-        rules.apps_enabled = true;
-        rules.allowed_apps.clear();
-        assert_eq!(decide(Some(&rules), false), Permission::Off);
-        rules.allowed_apps.insert(list::APP_ID.to_owned());
-        assert_eq!(decide(Some(&rules), false), Permission::Child);
-    }
-}
+#[path = "downloads_torrent_gate_tests.rs"]
+mod tests;
