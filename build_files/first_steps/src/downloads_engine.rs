@@ -332,7 +332,7 @@ fn client(shared: &Arc<Shared>, stream: UnixStream) {
         downloads_browsers::session(shared, stream, reader, id, &ALLOWED);
         return;
     }
-    let answer = answer(shared, what, &request);
+    let answer = answer(shared, what, &request, ALLOWED.load(Ordering::Relaxed));
     let mut stream = stream;
     let _ = writeln!(stream, "{answer}");
 }
@@ -354,8 +354,9 @@ fn links(request: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
-    let allowed = ALLOWED.load(Ordering::Relaxed);
+/// The answer to the window's request `what`; `allowed`: a parent did not
+/// take the app away (only stopping and tidying are left then)
+fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> Value {
     let id = request.get("id").and_then(Value::as_u64).unwrap_or(0);
     let done = match what {
         "look" if allowed => {
@@ -628,4 +629,5 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
 }
 
 #[cfg(test)]
-mod downloads_tests;
+#[path = "downloads_engine_tests.rs"]
+mod tests;
