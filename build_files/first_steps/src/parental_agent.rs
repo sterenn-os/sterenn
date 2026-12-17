@@ -205,7 +205,7 @@ fn remove_own_sources(config: &Path, seen: &mut Option<std::time::SystemTime>) {
         return;
     }
     *seen = changed;
-    let Ok(output) = std::process::Command::new("flatpak")
+    let Ok(output) = host::program("flatpak")
         .args(["remotes", "--user", "--columns=name"])
         .output()
     else {
@@ -216,7 +216,7 @@ fn remove_own_sources(config: &Path, seen: &mut Option<std::time::SystemTime>) {
         .map(str::trim)
         .filter(|name| !name.is_empty())
     {
-        let removed = std::process::Command::new("flatpak")
+        let removed = host::program("flatpak")
             .args(["remote-delete", "--user", "--force", "--", name])
             .status()
             .is_ok_and(|status| status.success());
@@ -230,7 +230,7 @@ fn remove_own_sources(config: &Path, seen: &mut Option<std::time::SystemTime>) {
 /// while its screen time is limited, so that it can ask at any time, not only
 /// from a warning
 pub(super) fn more_time_launcher(show: bool) {
-    let Some(home) = std::env::var_os("HOME") else {
+    let Some(home) = host::env("HOME") else {
         return;
     };
     let path = Path::new(&home).join(format!(".local/share/applications/{MORE_TIME_ID}.desktop"));
@@ -329,11 +329,13 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
         *shown
     };
     if let Some(pid) = waiting {
-        let _ = std::process::Command::new("kill")
-            .arg(pid.to_string())
-            .status();
+        let _ = host::program("kill").arg(pid.to_string()).status();
     }
     let replace = id.map(|id| id.to_string());
+    // (made here: the thread below starts them)
+    let mut notify_send = host::program("notify-send");
+    let mut window = host::program("/proc/self/exe");
+    let mut installed = host::program("/usr/libexec/sterenn-parental-controls");
     std::thread::spawn(move || {
         use std::io::BufRead;
         let action = button
@@ -359,7 +361,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
             args.extend(["--replace-id", replace]);
         }
         args.extend([shown.title.as_str(), shown.body.as_str()]);
-        let child = std::process::Command::new("notify-send")
+        let child = notify_send
             .args(&args)
             .stdout(std::process::Stdio::piped())
             .spawn();
@@ -387,14 +389,10 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
             }
         }
         if let Some(button) = button.filter(|_| clicked.trim() == "open")
-            && let Err(error) = std::process::Command::new("/proc/self/exe")
+            && let Err(error) = window
                 .args(&button.args)
                 .spawn()
-                .or_else(|_| {
-                    std::process::Command::new("/usr/libexec/sterenn-parental-controls")
-                        .args(&button.args)
-                        .spawn()
-                })
+                .or_else(|_| installed.args(&button.args).spawn())
         {
             eprintln!("Could not open the window: {error}");
         }
@@ -415,7 +413,7 @@ fn close_warning() {
     let Some(id) = id else {
         return;
     };
-    let closed = std::process::Command::new("busctl")
+    let closed = host::program("busctl")
         .args([
             "--user",
             "call",
@@ -471,6 +469,138 @@ mod tests {
         let mut warned: BTreeSet<u64> = [600, 300].into();
         assert!(more_time_given(&mut warned, 8 * 60));
         assert_eq!(warned, [600].into());
+    }
+
+    /// The host's calls once `count` have come (a notification is shown
+    /// from a thread of its own)
+    fn calls_soon(host: &host::Host, count: usize) -> Vec<String> {
+        for _ in 0..500 {
+            if host.calls().len() >= count {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        host.calls()
+    }
+
+    #[test]
+    fn a_notification_and_its_button() {
+        static TOLD: Slot = Slot::new((None, None));
+        let host = host::Host::new("agent-notify");
+        host.program("notify-send", "echo 7; echo open");
+        host.program("exe", "");
+        notify_in(&TOLD, "Time is up", "Ask for more time");
+        let calls = calls_soon(&host, 2);
+        assert_eq!(
+            calls[0],
+            "notify-send --app-name Parental controls --icon sterenn-parental-controls \
+             --urgency critical --print-id --wait --expire-time 0 \
+             --action open=Ask for more time Time is up Ask for more time"
+        );
+        assert_eq!(calls[1], "exe --more-time");
+        // The next one replaces it; the installed program when this one
+        // cannot be started again
+        std::fs::remove_file(host.path("/bin/exe")).unwrap();
+        host.program("sterenn-parental-controls", "");
+        notify_in(&TOLD, "Time is up", "Again");
+        let calls = calls_soon(&host, 4);
+        assert!(calls[2].contains("--replace-id 7"), "{calls:?}");
+        assert_eq!(calls[3], "sterenn-parental-controls --more-time");
+        // One still waiting for a click is stopped first
+        host.program("notify-send", "echo 8; sleep 1");
+        host.program("kill", "");
+        notify_in(&TOLD, "Time is up", "Waiting");
+        while TOLD.lock().unwrap().1.is_none() {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let pid = TOLD.lock().unwrap().1.unwrap();
+        host.program("notify-send", "");
+        notify_in(&TOLD, "Time is up", "Last");
+        assert!(calls_soon(&host, 7).contains(&format!("kill {pid}")));
+    }
+
+    /// notify(), in a slot of the test's own
+    fn notify_in(slot: &'static Slot, title: &str, body: &str) {
+        show(
+            slot,
+            Shown {
+                title: title.to_owned(),
+                body: body.to_owned(),
+                urgent: true,
+                stays: true,
+            },
+            Some(Button {
+                label: "Ask for more time".to_owned(),
+                args: vec!["--more-time".to_owned()],
+            }),
+        );
+    }
+
+    #[test]
+    fn closes_the_warning_shown() {
+        let host = host::Host::new("agent-close");
+        host.program("busctl", "");
+        close_warning();
+        assert!(host.calls().is_empty());
+        SHOWN.lock().unwrap().0 = Some(9);
+        close_warning();
+        assert_eq!(
+            host.calls(),
+            [
+                "busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+              org.freedesktop.Notifications CloseNotification u 9"
+            ]
+        );
+        assert_eq!(SHOWN.lock().unwrap().0, None);
+    }
+
+    #[test]
+    fn takes_the_child_s_own_sources_away() {
+        let host = host::Host::new("agent-sources");
+        host.program(
+            "flatpak",
+            r#"case "$1" in
+  remotes) printf 'flathub\n\nmine\n' ;;
+  remote-delete) [ "$5" != mine ] ;;
+esac"#,
+        );
+        let config = host.write("/home/lea/.local/share/flatpak/repo/config", "");
+        let mut seen = None;
+        remove_own_sources(&host.path("/nowhere"), &mut seen);
+        assert!(host.calls().is_empty());
+        remove_own_sources(&config, &mut seen);
+        assert_eq!(
+            host.calls(),
+            [
+                "flatpak remotes --user --columns=name",
+                "flatpak remote-delete --user --force -- flathub",
+                "flatpak remote-delete --user --force -- mine",
+            ]
+        );
+        // Again only when their set-up changes
+        remove_own_sources(&config, &mut seen);
+        assert_eq!(host.calls().len(), 3);
+    }
+
+    #[test]
+    fn the_launcher_to_ask_for_more_time() {
+        let host = host::Host::new("agent-launcher");
+        more_time_launcher(true);
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        let path = format!("/home/lea/.local/share/applications/{MORE_TIME_ID}.desktop");
+        more_time_launcher(true);
+        let entry = std::fs::read_to_string(host.path(&path)).unwrap();
+        assert!(entry.contains("Exec=/usr/libexec/sterenn-parental-controls --more-time"));
+        assert!(entry.contains("Comment=A parent confirms with their password."));
+        more_time_launcher(true);
+        let code = parental_code::hash_path();
+        std::fs::create_dir_all(code.parent().unwrap()).unwrap();
+        std::fs::write(code, "").unwrap();
+        more_time_launcher(true);
+        let entry = std::fs::read_to_string(host.path(&path)).unwrap();
+        assert!(entry.contains("with the parental code or their password."));
+        more_time_launcher(false);
+        assert!(!host.exists(&path));
     }
 
     #[test]

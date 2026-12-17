@@ -57,7 +57,7 @@ pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
 /// The launchers, to name an application: the system's and the child's own
 fn apps(lang: &str) -> Vec<parental_apps::App> {
     let mut dirs: Vec<PathBuf> = parental_apps::APP_DIRS.iter().map(PathBuf::from).collect();
-    if let Some(home) = std::env::var_os("HOME") {
+    if let Some(home) = host::env("HOME") {
         dirs.insert(
             0,
             Path::new(&home).join(".local/share/flatpak/exports/share/applications"),
@@ -176,7 +176,7 @@ fn tell_answer(item: &Item, answer: Answer, lang: &str) {
 
 /// A person's name, as their account has it
 fn person(user: &str) -> String {
-    let output = std::process::Command::new("getent")
+    let output = host::program("getent")
         .args(["passwd", user])
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
@@ -240,6 +240,47 @@ pub(super) fn parent() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tells_the_child_and_names_the_parent() {
+        let host = host::Host::new("agent-asks");
+        host.program(
+            "getent",
+            r#"[ "$2" = marie ] && echo "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash""#,
+        );
+        assert_eq!(person("marie"), "Marie Dupont");
+        assert_eq!(person("paul"), "paul");
+        host.program("notify-send", "echo 3");
+        let told = |count: usize| {
+            for _ in 0..500 {
+                let slot = *ASKS.lock().unwrap();
+                if host.calls().len() >= count && slot.0.is_some() && slot.1.is_none() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            host.calls()
+        };
+        let site = Item::new("site", "scratch.mit.edu").unwrap();
+        tell_refused(&site, "en");
+        let calls = told(3);
+        assert!(
+            calls[2].ends_with(
+                "--action open=Ask a parent The site scratch.mit.edu is not allowed \
+                 This account only opens the sites a parent allowed."
+            ),
+            "{calls:?}"
+        );
+        tell_answer(&site, Answer::Today, "en");
+        let calls = told(4);
+        assert!(
+            calls[3].ends_with(
+                "--replace-id 3 You can open scratch.mit.edu today \
+                 A parent allowed it until midnight."
+            ),
+            "{calls:?}"
+        );
+    }
 
     #[test]
     fn an_application_is_named_as_its_launcher_says() {

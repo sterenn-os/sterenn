@@ -124,7 +124,7 @@ pub fn progress(text: &str) -> Progress {
 
 /// The service's copy for an account, readable by the parents
 pub fn summary_path(user: &str) -> PathBuf {
-    PathBuf::from(crate::parental_rules::STATE_DIR).join(format!("{user}.missions"))
+    crate::parental_rules::state_dir().join(format!("{user}.missions"))
 }
 
 /// What the parents see of a child (nothing started: empty)
@@ -159,5 +159,24 @@ mod tests {
     fn last_on_the_same_second_is_the_one_further_on() {
         let seen = progress(r#"{"done":{"polaris-3":5,"polaris-2":5}}"#);
         assert_eq!(seen.last(), Some("polaris-3"));
+        let seen = progress(r#"{"done":{"polaris-1":5,"polaris-2":5}}"#);
+        assert_eq!(seen.last(), Some("polaris-2"));
+    }
+
+    #[test]
+    fn what_the_parents_see() {
+        let host = crate::host::Host::new("missions-summary");
+        assert_eq!(summary("lea"), Progress::default());
+        host.write(
+            &format!("{}/lea.missions", crate::parental_rules::STATE_DIR),
+            r#"{"v":1,"done":{"polaris-4":1765720000}}"#,
+        );
+        let seen = summary("lea");
+        assert_eq!(seen.of("Polaris"), (1, 7));
+        assert_eq!(seen.last().and_then(title), Some("Rename a file"));
+        assert_eq!(title("other-1"), None);
+        // An edition without its own constellation: the newest
+        assert_eq!(figure_of(None).star, "Polaris");
+        assert_eq!(figure_of(Some("Arcturus")).star, "Polaris");
     }
 }

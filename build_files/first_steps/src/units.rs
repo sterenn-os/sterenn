@@ -38,6 +38,8 @@ mod tests {
     #[test]
     fn sizes() {
         assert_eq!(size(0), "0 B");
+        // (no unit past TB)
+        assert_eq!(size(u64::MAX), "18446744 TB");
         assert_eq!(size(350_000_000), "350 MB");
         assert_eq!(size(9_400_000_000), "9.4 GB");
         assert_eq!(size(238_000_000_000), "238 GB");

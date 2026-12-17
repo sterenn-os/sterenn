@@ -15,7 +15,7 @@ use crate::system::xdg;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use sterenn_apps::parental_rules;
+use sterenn_apps::{host, parental_rules};
 
 #[path = "housekeeping_backup.rs"]
 mod backup;
@@ -194,14 +194,14 @@ fn last_warning() -> Option<(u8, SystemTime)> {
 
 /// Whether this account is a child of Parental controls (it has rules)
 pub fn is_child() -> bool {
-    std::env::var("USER").is_ok_and(|user| parental_rules::config_path(&user).exists())
+    host::env("USER").is_some_and(|user| parental_rules::config_path(&user).exists())
 }
 
 /// One notification, with a button that opens a tool of Control Center.
 /// Waits for it to be clicked or closed.
 fn notify(title: &str, body: &str, button: &str, tool: &str) {
     let action = format!("open={button}");
-    let output = std::process::Command::new("notify-send")
+    let output = host::program("notify-send")
         .args([
             "--app-name",
             tr("Control Center"),
@@ -298,6 +298,92 @@ mod tests {
         // 2 TB disk: almost full under 20 GB, not 200 GB
         assert_eq!(level(2000 * GB, 100 * GB), 0);
         assert_eq!(level(2000 * GB, 19 * GB), 1);
+    }
+
+    #[test]
+    fn settings_and_the_trash() {
+        use std::fs::File;
+        let host = host::Host::new("housekeeping");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        // On unless turned off
+        assert!(trash_auto() && disk_warning());
+        set_trash_auto(false).unwrap();
+        set_disk_warning(false).unwrap();
+        assert!(!trash_auto() && !disk_warning());
+        set_trash_auto(true).unwrap();
+        set_trash_auto(true).unwrap();
+        assert!(trash_auto());
+        // Files trashed more than 30 days ago go, with their info
+        let trashed = |name: &str, content: Option<&str>, days: u64| {
+            if let Some(content) = content {
+                host.write(
+                    &format!("/home/lea/.local/share/Trash/files/{name}"),
+                    content,
+                );
+            }
+            let info = host.write(
+                &format!("/home/lea/.local/share/Trash/info/{name}.trashinfo"),
+                "",
+            );
+            let when = SystemTime::now() - Duration::from_secs(days * 24 * 3600);
+            File::options()
+                .write(true)
+                .open(info)
+                .unwrap()
+                .set_modified(when)
+                .unwrap();
+        };
+        trashed("old.txt", Some("hello"), 40);
+        trashed("folder/inside.txt", Some("abc"), 40);
+        trashed("new.txt", Some("abcd"), 2);
+        trashed("gone.txt", None, 40);
+        // (the info of the folder itself)
+        trashed("folder", None, 40);
+        host.write("/home/lea/.local/share/Trash/info/notes.txt", "");
+        assert_eq!(trash_size(), 12);
+        assert_eq!(purge_trash(TRASH_DAYS), 3);
+        assert_eq!(trash_size(), 4);
+        assert!(host.exists("/home/lea/.local/share/Trash/info/notes.txt"));
+        // The last warning: its level and when
+        assert_eq!(last_warning(), None);
+        host.write("/home/lea/.local/state/sterenn/disk-warned", "1\n");
+        assert_eq!(last_warning().map(|(level, _)| level), Some(1));
+        // A child: an account with rules
+        host.set_env("USER", "lea");
+        assert!(!is_child());
+        let rules = parental_rules::config_path("lea");
+        fs::create_dir_all(rules.parent().unwrap()).unwrap();
+        fs::write(rules, "{}").unwrap();
+        assert!(is_child());
+        // A setting that cannot be kept: which file, and why
+        fs::remove_dir_all(host.path("/home/lea/.config/sterenn")).unwrap();
+        host.write("/home/lea/.config/sterenn", "");
+        let error = set_trash_auto(false).unwrap_err();
+        assert!(error.contains("keep-trash"), "{error}");
+        assert_eq!(command_line(&["--other".to_owned()]), None);
+    }
+
+    #[test]
+    fn its_notification_opens_the_tool() {
+        let host = host::Host::new("housekeeping-notify");
+        host.program("notify-send", "echo open");
+        host.program("sterenn-tools", "");
+        notify("Title", "Body", "Free up space", "space");
+        for _ in 0..500 {
+            if host.calls().len() == 2 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let calls = host.calls();
+        assert!(calls[0].starts_with("notify-send --app-name"), "{calls:?}");
+        assert!(calls[0].ends_with("--action open=Free up space --wait Title Body"));
+        assert_eq!(calls[1], "sterenn-tools --tool space");
+        // Closed without a click: nothing opens
+        host.program("notify-send", "");
+        notify("Title", "Body", "Free up space", "space");
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(host.calls().len(), 3);
     }
 
     #[test]

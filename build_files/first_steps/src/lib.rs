@@ -10,7 +10,7 @@
 // crate::i18n in this crate, and in a program that imports it at its root.
 
 pub use sterenn_core::{
-    downloads_browser_list, downloads_list, downloads_torrent_list, family_board, i18n,
+    downloads_browser_list, downloads_list, downloads_torrent_list, family_board, host, i18n,
     missions_progress, network, parental_apps, parental_code, parental_days, parental_files,
     parental_news, parental_requests, parental_rules, parental_sites, process, units,
 };

@@ -72,6 +72,39 @@ mod tests {
     use super::*;
 
     #[test]
+    fn finds_the_account_s_web_apps() {
+        let host = crate::host::Host::new("web-apps");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        assert!(installed().is_empty());
+        let launcher = |id: &str, content: &str| {
+            host.write(
+                &format!("/home/lea/.local/share/applications/{id}.desktop"),
+                content,
+            );
+        };
+        launcher(
+            "io.github.sterenn_os.WebApp_Zoo",
+            "[Desktop Entry]\nName=Zoo\nX-Sterenn-WebApp-Url=https://zoo.example.org\n",
+        );
+        launcher(
+            "io.github.sterenn_os.WebApp_Eclair",
+            "[Desktop Entry]\nName=Éclair\nX-Sterenn-WebApp-Url=https://eclair.example.org\n",
+        );
+        // Not a web app, a name that is no id, no address
+        launcher(
+            "org.example.App",
+            "Name=App\nX-Sterenn-WebApp-Url=https://example.org\n",
+        );
+        launcher(
+            "io.github.sterenn_os.WebApp_a.b",
+            "Name=Dot\nX-Sterenn-WebApp-Url=x\n",
+        );
+        launcher("io.github.sterenn_os.WebApp_None", "Name=None\n");
+        assert_eq!(names(), ["Éclair", "Zoo"]);
+        assert_eq!(installed()[1].url, "https://zoo.example.org");
+    }
+
+    #[test]
     fn validates_ids() {
         assert!(valid_id("io.github.sterenn_os.WebApp_laposte_fr"));
         assert!(!valid_id("io.github.sterenn_os.WebApp_"));

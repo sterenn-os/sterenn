@@ -1,14 +1,14 @@
 // Whether the computer reaches the internet, as NetworkManager sees it:
 // shared by the tour (system.rs) and the error cards (failure.rs)
 
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 /// Some(true) with full internet access; Some(false) without, and also on a
 /// network that does not reach the internet ("limited") or that asks to log
 /// in first (a captive portal: "portal", hotel or station Wi-Fi); None when
 /// unknown
 pub fn online() -> Option<bool> {
-    let output = Command::new("nmcli")
+    let output = crate::host::program("nmcli")
         .args(["networking", "connectivity"])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -38,5 +38,12 @@ mod tests {
         }
         assert_eq!(connectivity("unknown"), None);
         assert_eq!(connectivity(""), None);
+        let host = crate::host::Host::new("network-online");
+        assert_eq!(super::online(), None);
+        host.program("nmcli", "echo portal");
+        assert_eq!(super::online(), Some(false));
+        host.program("nmcli", "echo full");
+        assert_eq!(super::online(), Some(true));
+        assert_eq!(host.calls(), ["nmcli networking connectivity"; 2]);
     }
 }

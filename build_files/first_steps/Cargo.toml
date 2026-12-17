@@ -97,6 +97,10 @@ zbus = { version = "6", default-features = false, features = ["tokio"] }
 # freedesktop.org says (downloads_client.rs)
 md-5 = { version = "0.11", default-features = false }
 
+# The tests' stand-in for the system (sterenn-core's host.rs)
+[dev-dependencies]
+sterenn-core = { path = "core", features = ["stand-in"] }
+
 # libcosmic's own copy, named by whole_pixels.rs (what screen readers read)
 [dependencies.iced_accessibility]
 git = "https://github.com/pop-os/libcosmic.git"

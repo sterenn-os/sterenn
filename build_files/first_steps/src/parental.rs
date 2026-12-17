@@ -22,8 +22,8 @@ use std::path::{Path, PathBuf};
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, i18n, parental_apps, parental_code, parental_requests, parental_rules, parental_sites,
-    process, style, units,
+    failure, host, i18n, parental_apps, parental_code, parental_requests, parental_rules,
+    parental_sites, process, style, units,
 };
 
 mod parental_access;
