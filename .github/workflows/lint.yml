@@ -25,6 +25,7 @@ on:
       - 'build_files/first_steps/po/**'
       - 'build_files/app_translations/**'
       - 'system_files/**'
+      - 'build_files/image-diff/**'
       - 'tests/**'
       - 'website/**.html'
       - 'website/i18n/**'

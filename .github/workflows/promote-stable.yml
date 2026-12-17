@@ -164,8 +164,8 @@ jobs:
           fi
 
           # Only images signed by build.yml with our key
-          cosign verify --key cosign.pub "${std}@${std_digest}" >/dev/null
-          cosign verify --key cosign.pub "${nv}@${nv_digest}" >/dev/null
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${std}@${std_digest}" >/dev/null
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${nv}@${nv_digest}" >/dev/null
 
           # What each update test starts from: stable, else the testing
           # build before this one (none at all: no update test). What it
@@ -334,7 +334,7 @@ jobs:
           done
           [[ "$(skopeo inspect --retry-times 3 --creds "${creds}" --format '{{.Digest}}' "docker://${IMAGE}:stable")" == "${DIGEST}" ]] \
             || { echo "::error::stable digest mismatch after copy"; exit 1; }
-          cosign verify --key cosign.pub "${IMAGE}:stable" >/dev/null
+          .github/scripts/retry.sh cosign verify --key cosign.pub "${IMAGE}:stable" >/dev/null
           echo "- \`${IMAGE}:stable\` is ${VERSION} (\`${DIGEST}\`)" >> "${GITHUB_STEP_SUMMARY}"
 
   # The ISOs tested above go online, now that they install the current stable
@@ -416,6 +416,7 @@ jobs:
     needs: [pick, promote]
     if: ${{ !cancelled() && needs.promote.result == 'success' }}
     permissions:
+      actions: write
       contents: write
       packages: read
       # The "Release note" section of each merged pull request

@@ -45,7 +45,7 @@ jobs:
       - name: Copy the image's lists and recipes
         run: |
           mkdir -p "${RUNNER_TEMP}/image/usr/share/flatpak"
-          podman pull -q "${IMAGE}"
+          .github/scripts/retry.sh podman pull -q "${IMAGE}"
           podman create --name image "${IMAGE}" true >/dev/null
           podman cp image:/usr/share/ublue-os "${RUNNER_TEMP}/image/usr/share/"
           podman cp image:/usr/share/flatpak/preinstall.d "${RUNNER_TEMP}/image/usr/share/flatpak/"
@@ -59,7 +59,7 @@ jobs:
           BREW_INSTALL_COMMIT: "6096e4c85b4908be92dafd6e9a49633622a0003e"
         run: |
           command -v flatpak >/dev/null || .github/scripts/apt-install.sh flatpak
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          .github/scripts/retry.sh flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           if ! command -v brew >/dev/null; then
             [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] \
               || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://raw.githubusercontent.com/Homebrew/install/${BREW_INSTALL_COMMIT}/install.sh")"

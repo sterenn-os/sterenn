@@ -15,7 +15,13 @@ UUPD_COMMIT="63f97b0a61b06b39e683993f03c7a096775ede13"
 
 dnf5 -y install git golang make
 
-git clone --quiet --depth 1 --branch "${UUPD_VERSION}" "${UUPD_REPO}" /src
+# Tried 3 times: GitHub failing once must not stop the build
+for try in 1 2 3; do
+    git clone --quiet --depth 1 --branch "${UUPD_VERSION}" "${UUPD_REPO}" /src && break
+    (( try < 3 )) || exit 1
+    rm -rf /src
+    sleep 30
+done
 cd /src
 test "$(git rev-parse HEAD)" = "${UUPD_COMMIT}"
 # Go modules come from the vendor directory of the repository: no download

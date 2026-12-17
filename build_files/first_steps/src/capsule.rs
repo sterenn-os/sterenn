@@ -19,6 +19,7 @@ use std::time::Duration;
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, own_apps, style, system};
+use sterenn_core::parental_usage::day_number;
 
 mod capsule_data;
 mod capsule_store;
@@ -143,23 +144,6 @@ fn pictures_checked() -> bool {
         }
     }
     ok
-}
-
-/// The day number of a date (days since 1970-01-01), "2026-12-14"
-fn day_number(date: &str) -> Option<i64> {
-    let mut parts = date.split('-').map(str::parse::<i64>);
-    let (Some(Ok(year)), Some(Ok(month)), Some(Ok(day))) =
-        (parts.next(), parts.next(), parts.next())
-    else {
-        return None;
-    };
-    // (from the civil calendar, March first, as in Howard Hinnant's days_from_civil)
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = year.div_euclid(400);
-    let of_era = year - era * 400;
-    let of_year = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + day - 1;
-    let of_cycle = of_era * 365 + of_era / 4 - of_era / 100 + of_year;
-    Some(era * 146_097 + of_cycle - 719_468)
 }
 
 /// "Monday, December 14" (the first of a month has its own: "1er décembre")

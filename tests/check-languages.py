@@ -48,6 +48,16 @@ LINES = [
     ("build_files/greeter/user-switch.patch", r"^\+\+\+ b/i18n/{cosmic}(?:-\w+)?/"),
     ("build_files/applets/power-switch-user.patch",
      r"^\+\+\+ b/cosmic-applet-power/i18n/{cosmic}(?:-\w+)?/"),
+    # The apps' tests (they also check that each language of i18n.rs has
+    # its line) and what the image build copies for them
+    ("build_files/first_steps/src/quick_tests.rs", r'^\s*\("{site}", "{code}", \'.\', \'.\'\),'),
+    ("build_files/first_steps/src/quick_tests.rs", r'^\s*"{code}",\n\s*&\['),
+    ("build_files/first_steps/src/overview_search_tests.rs", r'^\s*\("{code}", "[^"]+", "[^"]+"\),'),
+    ("Containerfile.helpers", r"^COPY website/guide/{site}/start\.txt "),
+    # How each language writes a date in Downloads
+    ("build_files/first_steps/src/downloads_words.rs", r'^\s*Some\([^)]*"{code}"[^)]*\) => format!'),
+    # The website's words that differ from the apps' ones
+    ("tests/check-translations.py", r'^\s*"{site}": r"'),
 ]
 # Lines that list the languages: (file, how to find the line, as a regular
 # expression); each language is in each line found

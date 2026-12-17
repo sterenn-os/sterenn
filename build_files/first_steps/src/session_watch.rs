@@ -3,9 +3,10 @@
 // the link /usr/libexec/sterenn-session-watch). It says why an app closed
 // when the computer ran out of memory (watch_memory.rs), and looks after USB
 // sticks and memory cards: what is saved to them is written within seconds,
-// and a notification says when one can be unplugged (watch_usb.rs). Everything comes and goes by D-Bus: the
-// session's systemd and notifications on the session bus, UDisks on the
-// system's. One loop handles it all, so the state needs no lock.
+// and a notification says when one can be unplugged (watch_usb.rs).
+// Everything comes and goes by D-Bus: the session's systemd and
+// notifications on the session bus, UDisks on the system's. One loop
+// handles it all, so the state needs no lock.
 
 use futures_util::StreamExt;
 use std::collections::HashMap;

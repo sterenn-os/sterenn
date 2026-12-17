@@ -2,7 +2,8 @@
 # Publishes the release notes of a stable image as a GitHub Release (what
 # changed in Sterenn OS itself and the package changes since the previous
 # stable image, no file attached), then updates the "Versions" block of
-# README.md with a commit on the default branch.
+# README.md with a commit on the default branch, once "All checks" passed on
+# it.
 #
 # - Called by promote-stable.yml each time `stable` moves.
 # - On a pull request that changes it: only a preview in the run summary (the
@@ -66,6 +67,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
+      # Starts "All checks" on the README commit
+      actions: write
       contents: write
       packages: read
       # The "Release note" section of each merged pull request
@@ -151,7 +154,7 @@ jobs:
                    | jq -r '.payload | @base64d | fromjson | .predicate.packages[]
                             | select(.name == "nvidia-driver") | .versionInfo' \
                    | head -n 1)" || evr=""
-            if [[ -z "${evr}" ]] && podman pull -q "${nv}" >/dev/null 2>&1; then
+            if [[ -z "${evr}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
               evr="$(podman run --rm --pull=never --entrypoint rpm "${nv}" \
                        -q --qf '%{EPOCH}:%{VERSION}-%{RELEASE}' nvidia-driver 2>/dev/null)" || evr=""
               podman rmi -f "${nv}" >/dev/null
@@ -161,7 +164,7 @@ jobs:
 
           # One image at a time to keep the disk usage down
           packages_of() {
-            podman pull -q "$1" >/dev/null
+            .github/scripts/retry.sh podman pull -q "$1" >/dev/null
             podman run --rm --pull=never --entrypoint rpm "$1" \
               -qa --qf '%{NAME}\t%{EVR}\t%{SOURCERPM}\n' | sort > "$2"
             podman rmi -f "$1" >/dev/null
@@ -231,7 +234,7 @@ jobs:
               if [[ "${old_commit}" != "${new_commit}" ]]; then
                 # SHA, author, subject and changed files of each commit,
                 # to keep only what changes the system in the notes, and the
-                # pull request a squashed commit came from ("... (#123)"),
+                # pull request a squashed commit came from ("... (#NNN)"),
                 # whose description may hold a "Release note" section
                 gh api "repos/${REPO}/compare/${old_commit}...${new_commit}" \
                   --jq '.commits | reverse | .[] | [.sha, (.author.login // ""), (.commit.message | split("\n")[0])] | @tsv' \
@@ -341,15 +344,21 @@ jobs:
           echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}" >> "${GITHUB_STEP_SUMMARY}"
 
       # A commit with the default token starts no workflow (and build.yml
-      # ignores README.md anyway). Retried if the branch moved meanwhile.
+      # ignores README.md anyway): it goes first to a branch of its own, where
+      # "All checks" is started, since the rule on the default branch lets a
+      # commit in only once that check passed. Retried if the branch moved
+      # meanwhile.
       - name: Update the README
         if: github.event_name != 'pull_request' && inputs.rewrite == ''
         env:
           BRANCH: ${{ github.event.repository.default_branch }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           block="${RUNNER_TEMP}/notes/versions.md"
+          checked="readme-versions"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
@@ -361,7 +370,10 @@ jobs:
               exit 0
             fi
             git commit -q -m "Update README versions for ${RELEASE_TAG:-stable}" README.md
+            .github/scripts/retry.sh git push -q -f origin "HEAD:refs/heads/${checked}"
+            .github/scripts/all-checks-run.sh "${checked}" "$(git rev-parse HEAD)"
             if git push -q origin "HEAD:refs/heads/${BRANCH}"; then
+              git push -q origin --delete "${checked}" || true
               echo "README updated: $(git rev-parse HEAD)" >> "${GITHUB_STEP_SUMMARY}"
               exit 0
             fi

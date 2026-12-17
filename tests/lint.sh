@@ -118,6 +118,21 @@ for id in $(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' build_files/first_steps/src/dow
     done
 done
 
+# The NVIDIA image is the standard one with a driver added: what the
+# standard image changes in its base, the NVIDIA one changes too. Pull
+# requests build the NVIDIA image only when they name it
+# (.github/actions/pr-images), so a line missing there would only fail
+# main's build.
+image_diff() {
+    grep -v '^#' "build_files/image-diff/$1" | sed -E 's/[[:space:]]+# .*$//' | grep . | LC_ALL=C sort -u
+}
+missing="$(LC_ALL=C comm -23 <(image_diff sterenn.txt) <(image_diff sterenn-nvidia.txt))"
+if [[ -n "${missing}" ]]; then
+    echo "build_files/image-diff/sterenn-nvidia.txt misses these lines of sterenn.txt:"
+    echo "${missing}"
+    exit 1
+fi
+
 # Every unit and script of system_files/ and of the live ISO is named in
 # docs/architecture.md
 for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
@@ -140,6 +155,39 @@ for mode in ${modes}; do
     grep -qE -- "[\` ]${mode}([\` ]|$)" docs/architecture.md \
         || { echo "docs/architecture.md: the mode ${mode} is in none of its tables"; exit 1; }
 done
+
+# Every module of the apps that draws no window has unit tests, in it or
+# beside it (<name>_tests.rs), which `just coverage` measures against the
+# 70 % target. Not these: the list of core's modules (core), texts only
+# (parental_texts), the tests' own measure (text_width), and those that
+# still wait for theirs.
+untested=" core parental_texts text_width backup_disk downloads_engine downloads_notify \
+    parental_asks process session_watch toggle "
+for file in "${src}"/*.rs; do
+    name="$(basename "${file}" .rs)"
+    [[ "${name}" == *_tests || "${untested}" == *" ${name} "* ]] && continue
+    grep -qE '\b(cosmic|iced)::|\bElement<|\bwidget::' "${file}" && continue
+    if ! grep -q '#\[test\]' "${file}" && [[ ! -e "${src}/${name}_tests.rs" ]]; then
+        echo "${file}: no unit tests (a module without a window comes with its tests)"
+        exit 1
+    fi
+done
+
+# Each capsule's credit, page and licence, as capsules.tsv gives them, are in
+# the CREDITS file the image ships (capsule/make.py thumbs writes it)
+python3 -I - <<'EOF'
+import csv
+import sys
+from pathlib import Path
+
+tsv = Path("build_files/first_steps/capsule/capsules.tsv")
+credits = Path("system_files/usr/share/licenses/sterenn-capsule/CREDITS").read_text(encoding="utf-8")
+for row in csv.DictReader(tsv.open(encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+    block = (f"{row['n']}. {row['title']} ({row['slug']}.jpg)\n   Source: {row['page']}\n"
+             f"   Credit: {row['credit']}\n   Licence: {row['licence']}\n")
+    if block not in credits:
+        sys.exit(f"CREDITS: capsule {row['n']} ({row['slug']}) is not as in capsules.tsv: run capsule/make.py thumbs")
+EOF
 
 # A comment stays short too: a block of more than 12 lines is documentation
 # (docs/, a script's --help)
@@ -219,6 +267,9 @@ done
 
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
+
+# The pull request title rule holds its own examples
+python3 -I tests/check-pr-title.py --self-test
 
 if command -v actionlint >/dev/null; then
     SHELLCHECK_OPTS="--severity=warning" actionlint

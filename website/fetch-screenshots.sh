@@ -20,6 +20,8 @@ trap 'rm -rf "${tmp}"' EXIT
 mkdir -p "${out}"
 
 fail() { echo "::error file=website/fetch-screenshots.sh::Screenshots: $*"; exit 1; }
+# GitHub's API tried 3 times before a step fails
+retry="$(dirname "$0")/../.github/scripts/retry.sh"
 
 labels="$(skopeo inspect --retry-times 3 "${image}")" || fail "could not read ${image}"
 # The boot test artifact is named after the image (boot-test-sterenn)
@@ -30,13 +32,13 @@ version="$(jq -r '.Labels["org.opencontainers.image.version"] // empty' <<< "${l
 echo "stable is ${version}"
 
 artifact="site-screenshots-${version}"
-found="$(gh api "repos/${repo}/actions/artifacts?name=${artifact}&per_page=10" \
+found="$("${retry}" gh api "repos/${repo}/actions/artifacts?name=${artifact}&per_page=10" \
     --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last
           | select(. != null) | "\(.workflow_run.id) \(.created_at)"')" \
     || fail "could not list the ${artifact} artifacts"
 read -r run created <<< "${found}"
 if [[ -n "${run}" ]]; then
-    gh run download "${run}" -R "${repo}" -n "${artifact}" -D "${tmp}" >/dev/null \
+    "${retry}" gh run download "${run}" -R "${repo}" -n "${artifact}" -D "${tmp}" >/dev/null \
         || fail "could not download ${artifact} from run ${run}"
     shots="${tmp}"
 else
@@ -58,7 +60,7 @@ else
     [[ -n "${run}" ]] || fail "no screenshots of stable (${version}, ${revision:0:7}): promote a newer testing build"
     shots="${tmp}/screenshots"
 fi
-sha="$(gh api "repos/${repo}/actions/runs/${run}" --jq .head_sha)" || fail "could not read run ${run}"
+sha="$("${retry}" gh api "repos/${repo}/actions/runs/${run}" --jq .head_sha)" || fail "could not read run ${run}"
 compgen -G "${shots}/*-desktop.png" >/dev/null || fail "the screenshots of ${version} have no desktop one"
 cp "${shots}"/*.png "${out}/"
 printf 'SHOTS_DATE=%s\nSHOTS_VERSION=%s\nSHOTS_COMMIT=%s\nSHOTS_RUN=%s\n' \

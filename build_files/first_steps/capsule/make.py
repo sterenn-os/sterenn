@@ -30,7 +30,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent.parent
 OUT = REPO / "system_files/usr/share/sterenn/capsule"
 CREDITS = REPO / "system_files/usr/share/licenses/sterenn-capsule/CREDITS"
-CACHE = Path(os.environ.get("CACHE", "/tmp/capsule-sources"))
+# The sources, kept from one run to the next in the user's own cache
+CACHE = Path(os.environ.get("CACHE") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+             / "sterenn-capsule-sources")
 # A generic client name: the sources need no more
 AGENT = "capsule-pictures/1.0"
 W, H = 1920, 1080
@@ -90,7 +92,8 @@ def fetch(capsule):
             "https://images-api.nasa.gov/asset/" + urllib.parse.quote(ident),
             headers={"User-Agent": AGENT},
         )
-        with urllib.request.urlopen(request, timeout=90) as answer:
+        # (an https address of NASA's, built here)
+        with urllib.request.urlopen(request, timeout=90) as answer:  # nosec B310
             items = json.load(answer)["collection"]["items"]
         hrefs = [item["href"].replace("http://", "https://") for item in items]
         urls = [h for h in hrefs if "~orig." in h] + [h for h in hrefs if h.endswith("~large.jpg")]
@@ -190,11 +193,11 @@ def credits(rows):
         "Capsule of the day: the pictures",
         "",
         "Each picture was cropped and resized to the shape of a screen by",
-        "Sterenn OS. NASA's pictures are not copyrighted; NASA has no part in",
-        "Sterenn OS and does not endorse it. ESA's pictures are shared under",
-        "the Creative Commons Attribution 4.0 International licence",
-        "(https://creativecommons.org/licenses/by/4.0/); ESA has no part in",
-        "Sterenn OS and does not endorse it.",
+        "Sterenn OS. NASA's pictures are used under NASA's media usage",
+        "guidelines; NASA has no part in Sterenn OS and does not endorse it.",
+        "ESA's pictures are shared under the Creative Commons Attribution 4.0",
+        "International licence (https://creativecommons.org/licenses/by/4.0/);",
+        "ESA has no part in Sterenn OS and does not endorse it.",
         "",
     ]
     for row in rows:

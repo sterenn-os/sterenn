@@ -21,12 +21,17 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 2. CI builds the image, installs it in a virtual machine, boots it and checks
    the desktop (screenshots in the run summary); shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
-3. Pull requests are squash-merged. The title of one that changes the
-   image becomes a line of the release notes, which people who use
-   Sterenn OS read: "Area: what changes for them" (for example
-   "Files: extract .7z and .rar archives"). When the title cannot say it, a
-   "Release note" section in the description does; for a change to the look
-   alone, it says `none`
+3. Pull requests are squash-merged: the title becomes the commit's subject
+   on `main`, and that of one that changes the image a line of the release
+   notes, which people who use Sterenn OS read. Write it as
+   "Area: summary", the summary in the imperative mood and saying what
+   changes for them (for example "Files: extract .7z and .rar archives"),
+   at most 72 characters once GitHub adds " (#number)", with no full stop.
+   Say what the change does, plainly, without comparing Sterenn OS with
+   other systems. A check of every pull request holds the title to this
+   (`tests/check-pr-title.py`). When the title cannot say what changes for
+   people, a "Release note" section in the description does; for a change
+   to the look alone, it says `none`
    ([docs/maintaining.md](docs/maintaining.md#release-notes)).
 
 No personal information goes in the repository, which is public: commit

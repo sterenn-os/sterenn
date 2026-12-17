@@ -187,7 +187,7 @@ for lang in languages:
     for name, found in catalogs.items():
         where = CATALOGS[name].format(lang)
         for text, translation in pairs(found):
-            if lang in ("fr", "it") and STRAIGHT_APOSTROPHE.search(translation):
+            if STRAIGHT_APOSTROPHE.search(translation):
                 print(f"{where}: straight apostrophe, use ’: {translation!r}")
                 errors += 1
             if lang == "fr" and FRENCH_SPACE.search(translation):
@@ -241,11 +241,11 @@ for root, pot in PROGRAMS.items():
                     line = source.count("\n", 0, match.start()) + 1
                     print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
                     errors += 1
-# The French and Italian texts of the launchers and the password prompts,
-# installed or on the live ISO (Keywords stay as people type them: a search
-# with ' finds them)
+# The translated texts of the launchers and the password prompts, installed
+# or on the live ISO (Keywords stay as people type them: a search with '
+# finds them)
 SYSTEM_TEXT = re.compile(
-    r'^(?:Name|GenericName|Comment)\[(?:fr|it)\]=(.*)$|xml:lang="(?:fr|it)">([^<]*)<', re.M
+    r'^(?:Name|GenericName|Comment)\[[a-z]{2}(?:_[A-Z]{2})?\]=(.*)$|xml:lang="[a-z]{2}(?:_[A-Z]{2})?">([^<]*)<', re.M
 )
 ROOT = CRATE.parent.parent
 system_files = [*(ROOT / "system_files").rglob("*"), *(ROOT / "iso_files").rglob("*")]
@@ -257,10 +257,10 @@ for file in sorted(system_files):
         if STRAIGHT_APOSTROPHE.search(text):
             print(f"{file.relative_to(ROOT)}: straight apostrophe, use ’: {text!r}")
             errors += 1
-# The tips the terminal shows, French and Italian
+# The tips the terminal shows, in every language
 for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt")):
     for number, line in enumerate(tips.read_text().splitlines(), 1):
-        if tips.stem in ("fr", "it") and STRAIGHT_APOSTROPHE.search(line):
+        if tips.stem != "en" and STRAIGHT_APOSTROPHE.search(line):
             print(f"{tips.relative_to(ROOT)}:{number}: straight apostrophe, use ’")
             errors += 1
         if tips.stem == "fr" and FRENCH_SPACE.search(line):
@@ -277,6 +277,8 @@ TWINS = {
     "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b",  # el recorrido, la terminal
     "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
     "pt-br": r"(?i)\bpen drive\b",  # pendrive
+    "nl": r"\b[Kk]indaccount",  # kinderaccount
+    "pl": r"\b\d+ godz\.",  # 2 h
 }
 sys.path.insert(0, str(SITE))
 import render  # noqa: E402

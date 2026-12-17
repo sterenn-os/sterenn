@@ -17,7 +17,12 @@ dnf5 -y install git-core /usr/bin/gtk-update-icon-cache
 
 SRC=/tmp/tela
 git init -q "${SRC}"
-git -C "${SRC}" fetch -q --depth 1 "${TELA_REPO}" "${TELA_COMMIT}"
+# Tried 3 times: GitHub failing once must not stop the build
+for try in 1 2 3; do
+    git -C "${SRC}" fetch -q --depth 1 "${TELA_REPO}" "${TELA_COMMIT}" && break
+    (( try < 3 )) || exit 1
+    sleep 30
+done
 git -C "${SRC}" checkout -q FETCH_HEAD
 test "$(git -C "${SRC}" rev-parse HEAD)" = "${TELA_COMMIT}"
 

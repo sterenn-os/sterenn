@@ -416,3 +416,11 @@ Few sizes, so that the windows of the product line up:
 - An SVG filter in a picture of `system_files`.
 - A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol
   goes.
+- A toast whose text says something failed ("could not", "failed").
+- A menu over the page (`widget::popover`) in a file that never gives the
+  focus to anything.
+- A Remove or Delete button whose message neither opens a dialog nor
+  shows a toast (with Undo).
+
+The last three have a short list of windows that do not follow them yet
+(`NOT_YET`); it only gets shorter.
