@@ -14,7 +14,7 @@ use crate::failure::{self, Card, CardAction, CardMessage, Failed};
 use crate::i18n::{tr, tr_n};
 use checks::{Places, State};
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Event, Limits, Subscription, event, window};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use data::{Constellation, Place};
 use std::path::{Path, PathBuf};
@@ -648,15 +648,10 @@ impl Application for Missions {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser: Alt + Left, the mouse's back button;
-        // the window back in front: a mission's page looks again at once
+        // Back as in a web browser; the window back in front: a mission's
+        // page looks again at once
         let events = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ if page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Tick),
             _ => None,
         });

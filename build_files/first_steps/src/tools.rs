@@ -153,6 +153,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             quick::TEXTS,
             when::TEXTS,
             sterenn_apps::days::TEXTS,
+            &sterenn_apps::calendar::MONTHS,
             board::TEXTS,
             session_watch::MEMORY_TEXTS,
             session_watch::USB_TEXTS,
@@ -878,7 +879,7 @@ impl Application for App {
     }
 
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard, mouse};
+        use cosmic::iced::{Event, event, keyboard};
         // (The essentials: Update's row says how far a download is)
         let shown = match self.tool {
             Some(Tool::Update) => Some(updates_page::Part::Main),
@@ -886,16 +887,8 @@ impl Application for App {
             None if self.section == Section::Essentials => Some(updates_page::Part::Main),
             _ => None,
         };
-        // Back as in a web browser: Alt + Left (not when a field has it), the
-        // mouse's back button
-        let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
+        let back = event::listen_with(|event, status, _| {
+            page_keys::is_back(&event, status).then_some(Message::Back)
         });
         // Text typed while no field has the keys starts a search (shortcuts
         // with Ctrl, Alt or Super are left alone)

@@ -9,6 +9,7 @@
 // these modules on.
 
 pub mod backup_files;
+pub mod calendar;
 pub mod downloads_browser_list;
 pub mod downloads_list;
 pub mod downloads_torrent_gate;

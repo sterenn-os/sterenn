@@ -10,7 +10,7 @@
 // speaking to the engine and sorting its list: downloads_client.rs.
 
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Event, Limits, Subscription, event, keyboard, window};
 use cosmic::widget::{self, text_editor, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use downloads_add::{Adding, VideoAdd, VideoMessage};
@@ -97,6 +97,7 @@ fn checked() -> bool {
         failure::TEXTS,
         units::TEXTS,
         sterenn_apps::days::TEXTS,
+        &sterenn_apps::calendar::MONTHS,
     ]
     .concat();
     i18n::check(&i18n::DOWNLOADS, &texts)
@@ -660,9 +661,10 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Ctrl + F searches, Ctrl + V adds the links copied
-        // Back as in a web browser: Alt + Left, the mouse's back button
+        // Ctrl + F searches, Ctrl + V adds the links copied; back as in a web
+        // browser
         let keys = event::listen_with(|event, status, _| match event {
+            _ if page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Character(key),
                 modifiers,
@@ -672,12 +674,6 @@ impl Application for App {
                 "v" => Some(Message::Paste),
                 _ => None,
             },
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             _ => None,
         });
         Subscription::batch([

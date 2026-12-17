@@ -107,6 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut texts: Vec<&str> = [
             TEXTS,
             parental_history::TEXTS,
+            &sterenn_apps::calendar::MONTHS,
             parental_panel::TEXTS,
             parental_code_view::TEXTS,
             parental_password_view::TEXTS,
@@ -950,20 +951,14 @@ impl Application for App {
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
-    /// back in front; back as in a web browser, Alt + Left (not when a
-    /// field has it) and the mouse's back button, as in Tools
+    /// back in front; back as in a web browser, as in Tools
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard, mouse, window};
+        use cosmic::iced::{Event, event, keyboard, window};
         let keys = event::listen_with(|event, status, _| match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 Some(Message::Shift(modifiers.shift()))
             }
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ if sterenn_apps::page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
             // Not when a button or a field has it: they take Enter. Nor
             // when a key held down repeats it: Enter kept pressed in a

@@ -13,7 +13,7 @@ use crate::i18n::{fill, tr, tr_n};
 use crate::page_keys::{self, PageKey};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::futures::{SinkExt, Stream};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Limits, Subscription, event, window};
 use cosmic::widget::text_editor::{self, Edit};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use state::{Copy, Sent};
@@ -769,16 +769,8 @@ impl Application for Board {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser: Alt + Left (not when the note has it),
-        // the mouse's back button
-        let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
+        let back = event::listen_with(|event, status, _| {
+            page_keys::is_back(&event, status).then_some(Message::Back)
         });
         Subscription::batch([
             back,

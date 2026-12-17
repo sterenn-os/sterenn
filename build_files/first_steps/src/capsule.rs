@@ -12,14 +12,14 @@
 // person keeps: capsule_store.rs.
 
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Event, Limits, Subscription, event, window};
 use cosmic::widget::{self, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use std::path::PathBuf;
+use sterenn_apps::calendar::{MONTHS, WEEKDAYS, day_number, weekday_of};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::{i18n, own_apps, style, system};
-use sterenn_core::parental_usage::day_number;
 
 mod capsule_data;
 mod capsule_store;
@@ -36,30 +36,6 @@ const APP_ID: &str = "io.github.sterenn_os.Capsule";
 const SIZE: (f32, f32) = (760.0, 760.0);
 /// The album's capsules on one page: three rows of four
 pub const PER_PAGE: usize = 12;
-
-const WEEKDAYS: [&str; 7] = [
-    "weekday|Monday",
-    "weekday|Tuesday",
-    "weekday|Wednesday",
-    "weekday|Thursday",
-    "weekday|Friday",
-    "weekday|Saturday",
-    "weekday|Sunday",
-];
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
 
 pub const TEXTS: &[&str] = &[
     "Capsule of the day",
@@ -158,7 +134,7 @@ pub fn date_words(date: &str) -> Option<String> {
         .skip(1)
         .filter_map(|part| part.parse::<usize>().ok());
     let (month, day) = (parts.next()?, parts.next()?);
-    let weekday = WEEKDAYS[(number + 3).rem_euclid(7) as usize];
+    let weekday = WEEKDAYS[weekday_of(number) as usize - 1];
     let text = if day == 1 {
         tr("{weekday}, {month} 1")
     } else {
@@ -467,14 +443,9 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser: Alt + Left, the mouse's back button
+        // Back as in a web browser; the window back in front
         let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ if page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
             _ => None,
         });

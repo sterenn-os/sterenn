@@ -12,7 +12,7 @@
 // window's look: sky_view.rs; what a person keeps: sky_store.rs.
 
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Limits, Subscription, event, window};
 use cosmic::widget::{self, segmented_button, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use sky_chart::{Scene, VIEWS, View};
@@ -20,6 +20,7 @@ use sky_sights::{Kind, Sight, Tab};
 use sky_tonight::{Here, Snapshot};
 use std::collections::BTreeMap;
 use std::time::Duration;
+use sterenn_apps::calendar::{MONTHS, WEEKDAYS, weekday_of};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::style::Tabs;
@@ -60,30 +61,6 @@ const EDITIONS: [(&str, &str); 15] = [
     ("Pollux", "Gem"),
     ("Regulus", "Leo"),
     ("Procyon", "CMi"),
-];
-
-const WEEKDAYS: [&str; 7] = [
-    "weekday|Monday",
-    "weekday|Tuesday",
-    "weekday|Wednesday",
-    "weekday|Thursday",
-    "weekday|Friday",
-    "weekday|Saturday",
-    "weekday|Sunday",
-];
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
 ];
 
 pub const TEXTS: &[&str] = &[
@@ -524,7 +501,7 @@ impl App {
     /// "From Luxembourg, Monday, December 14."
     pub(crate) fn caption(&self) -> String {
         let (_, month, day) = sky_tonight::civil(self.day);
-        let weekday = WEEKDAYS[(self.day + 3).rem_euclid(7) as usize];
+        let weekday = WEEKDAYS[weekday_of(self.day) as usize - 1];
         let date = if day == 1 {
             tr("{weekday}, {month} 1")
         } else {
@@ -779,16 +756,8 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser: Alt + Left (not when a field has it),
-        // the mouse's back button
-        let back = event::listen_with(|event, status, _| match event {
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
-            _ => None,
+        let back = event::listen_with(|event, status, _| {
+            page_keys::is_back(&event, status).then_some(Message::Back)
         });
         Subscription::batch([
             back,
@@ -834,10 +803,7 @@ mod tests {
         }
         assert_eq!(date_key(20_801), "2026-12-14");
         // 2026-12-14 was a Monday
-        assert_eq!(
-            WEEKDAYS[(20_801i64 + 3).rem_euclid(7) as usize],
-            "weekday|Monday"
-        );
+        assert_eq!(WEEKDAYS[weekday_of(20_801) as usize - 1], "weekday|Monday");
     }
 }
 
