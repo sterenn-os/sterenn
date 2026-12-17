@@ -51,6 +51,9 @@ fn finds_settings() {
     assert_eq!(pages("hostname"), ["name"]);
     assert_eq!(pages("wifi")[0], "settings:wireless");
     assert!(pages("nothing like this").is_empty());
+    // The tour of the first start, on Get help
+    assert_eq!(pages("first steps")[0], "help");
+    assert!(pages("tour").contains(&"help".to_owned()));
     // Every word counts
     let battery = pages("battery limit");
     assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));

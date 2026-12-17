@@ -497,12 +497,22 @@ fn sites(value: &Value) -> BTreeSet<String> {
         .collect()
 }
 
+/// CONFIG_DIR as the programs reach it (host.rs)
+pub fn config_dir() -> PathBuf {
+    crate::host::file(CONFIG_DIR)
+}
+
+/// STATE_DIR as the programs reach it
+pub fn state_dir() -> PathBuf {
+    crate::host::file(STATE_DIR)
+}
+
 pub fn config_path(user: &str) -> PathBuf {
-    PathBuf::from(CONFIG_DIR).join(format!("{user}.json"))
+    config_dir().join(format!("{user}.json"))
 }
 
 pub fn usage_path(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.json"))
+    state_dir().join(format!("{user}.json"))
 }
 
 /// How often the service counts the time used and writes it
@@ -515,10 +525,10 @@ pub const ALIVE_PATH: &str = "/run/sterenn/parental-alive";
 
 /// Said by the service at each tick (written by root, read by the parents)
 pub fn tell_alive(now: &Now, filter_working: bool) -> std::io::Result<()> {
-    let path = std::path::Path::new(ALIVE_PATH);
+    let path = crate::host::file(ALIVE_PATH);
     let tmp = path.with_extension("tmp");
     std::fs::write(&tmp, format!("{} {}\n", now.unix, u8::from(filter_working)))?;
-    std::fs::rename(&tmp, path)
+    std::fs::rename(&tmp, &path)
 }
 
 /// What the service last said there: whether it is late by more than four
@@ -562,7 +572,7 @@ fn uncounted(written: i64, now: &Now) -> u64 {
 }
 
 pub fn extra_path(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.extra"))
+    state_dir().join(format!("{user}.extra"))
 }
 
 /// Erases everything kept about an account: its rules, the time it used
@@ -593,7 +603,7 @@ pub fn forget(user: &str) -> std::io::Result<()> {
 
 /// The accounts that have rules
 pub fn children() -> Vec<String> {
-    let mut users: Vec<String> = std::fs::read_dir(CONFIG_DIR)
+    let mut users: Vec<String> = std::fs::read_dir(config_dir())
         .into_iter()
         .flatten()
         .flatten()
@@ -632,13 +642,18 @@ impl Now {
         {
             return Some(now.clone());
         }
-        let output = std::process::Command::new("date")
+        let now = Now::date()?;
+        *last = Some((Instant::now(), now.clone()));
+        Some(now)
+    }
+
+    /// From date(1) at once: the service's clock, which needs no cache
+    pub fn date() -> Option<Now> {
+        let output = crate::host::program("date")
             .arg("+%F %H %M %u %s")
             .output()
             .ok()?;
-        let now = Now::parse(&String::from_utf8_lossy(&output.stdout))?;
-        *last = Some((Instant::now(), now.clone()));
-        Some(now)
+        Now::parse(&String::from_utf8_lossy(&output.stdout))
     }
 
     pub fn parse(text: &str) -> Option<Now> {

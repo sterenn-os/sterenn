@@ -118,6 +118,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn what_each_person_keeps() {
+        let host = sterenn_apps::host::Host::new("sky-store");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        assert!(notebook().is_empty());
+        assert_eq!(settings(), Settings::default());
+        assert_eq!(told(), "");
+        let seen = BTreeMap::from([("saturn".to_owned(), "2026-12-14".to_owned())]);
+        save_notebook(&seen).unwrap();
+        assert_eq!(notebook(), seen);
+        let chosen = Settings {
+            town: Some(Chosen {
+                name: "Luxembourg".into(),
+                country: "LU".into(),
+                lat: 49.61,
+                lon: 6.13,
+            }),
+            special: false,
+        };
+        save_settings(&chosen).unwrap();
+        assert_eq!(settings(), chosen);
+        save_told("2026-12-14");
+        assert_eq!(told(), "2026-12-14");
+        assert!(host.exists("/home/lea/.local/share/sterenn/sky/notebook.json"));
+        assert!(host.exists("/home/lea/.config/sterenn/sky.json"));
+        assert!(host.exists("/home/lea/.local/state/sterenn/sky-told"));
+    }
+
+    #[test]
     fn files() {
         let notebook: NotebookFile =
             serde_json::from_str(r#"{"v":1,"seen":{"saturn":"2026-12-14"}}"#).unwrap();

@@ -383,7 +383,7 @@ pub fn sync(root: &Path, people: &[Person]) -> io::Result<()> {
         }
         let metadata = fs::symlink_metadata(&path)?;
         if metadata.uid() != person.uid || metadata.gid() != person.gid {
-            std::os::unix::fs::lchown(&path, Some(person.uid), Some(person.gid))?;
+            crate::host::lchown(&path, Some(person.uid), Some(person.gid))?;
         }
         if metadata.mode() & 0o7777 != BOX_MODE {
             fs::set_permissions(&path, Permissions::from_mode(BOX_MODE))?;
@@ -625,5 +625,106 @@ mod tests {
         sync(&root, &[]).unwrap();
         assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
         fs::remove_dir_all(root.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn a_note_stays_a_week() {
+        let (uid, _) = me();
+        let dir = scratch("week");
+        let authors = BTreeSet::from([uid]);
+        let id = drop_note(&dir, uid, false, "Back at six").unwrap();
+        let changed = fs::metadata(dir.join(format!("{id}.note")))
+            .unwrap()
+            .ctime();
+        let notes = |now| read(&dir, uid + 1, &authors, now).unwrap().notes.len();
+        // Six days on, then a week to the second: still there; then gone
+        assert_eq!(notes(changed + 6 * 24 * 3600), 1);
+        assert_eq!(notes(changed + KEPT), 1);
+        assert_eq!(notes(changed + KEPT + 1), 0);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_largest_file_a_box_takes() {
+        let (uid, _) = me();
+        let dir = scratch("largest");
+        let note = note_json(false, "Fits");
+        let padded = |bytes: u64| format!("{note}{}", " ".repeat(bytes as usize - note.len()));
+        fs::write(
+            dir.join("0000000000000000000000000000000a.note"),
+            padded(MAX_BYTES),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("0000000000000000000000000000000b.note"),
+            padded(MAX_BYTES + 1),
+        )
+        .unwrap();
+        let found = read(&dir, uid + 1, &BTreeSet::from([uid]), now()).unwrap();
+        assert_eq!(found.notes.len(), 1);
+        assert_eq!(found.notes[0].id, "0000000000000000000000000000000a");
+        // What is not a file stays in its place: an error
+        fs::create_dir(dir.join("0000000000000000000000000000000c.note")).unwrap();
+        assert!(remove(&dir, "0000000000000000000000000000000c", Kind::Note).is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn boxes_only_in_a_folder() {
+        let dir = scratch("in-a-folder");
+        // A file in its place is left as it is
+        let file = dir.join("board");
+        fs::write(&file, "").unwrap();
+        fs::set_permissions(&file, Permissions::from_mode(0o600)).unwrap();
+        assert!(sync(&file, &[]).is_err());
+        assert_eq!(fs::metadata(&file).unwrap().mode() & 0o7777, 0o600);
+        assert_eq!(
+            sync(&file.join("board"), &[]).unwrap_err().kind(),
+            io::ErrorKind::NotADirectory
+        );
+        // Its rights put back
+        let root = dir.join("boxes");
+        fs::create_dir(&root).unwrap();
+        fs::set_permissions(&root, Permissions::from_mode(0o700)).unwrap();
+        sync(&root, &[]).unwrap();
+        assert_eq!(fs::metadata(&root).unwrap().mode() & 0o7777, 0o755);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn each_box_is_its_owner_s() {
+        let host = crate::host::Host::new("board-owners");
+        let (uid, gid) = me();
+        let root = host.path("/var/lib/sterenn/board");
+        let person = |user: &str, uid, gid| Person {
+            user: user.into(),
+            uid,
+            gid,
+        };
+        // Its owner already: nothing to change; another group: given to it
+        sync(
+            &root,
+            &[person("lea", uid, gid), person("tom", uid, gid + 1)],
+        )
+        .unwrap();
+        assert_eq!(
+            host.calls(),
+            [format!(
+                "lchown {uid}:{} /var/lib/sterenn/board/tom",
+                gid + 1
+            )]
+        );
+        // Found with another owner (an account made again under the same
+        // name): it starts empty
+        fs::write(root.join("lea/0000000000000000000000000000000d.note"), "{}").unwrap();
+        sync(&root, &[person("lea", uid + 1, gid)]).unwrap();
+        assert_eq!(fs::read_dir(root.join("lea")).unwrap().count(), 0);
+        assert_eq!(
+            host.calls()[1..],
+            [format!(
+                "lchown {}:{gid} /var/lib/sterenn/board/lea",
+                uid + 1
+            )]
+        );
     }
 }

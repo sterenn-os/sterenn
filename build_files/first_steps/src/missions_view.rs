@@ -394,7 +394,7 @@ pub fn lit_dialog(app: &Missions, at: usize) -> Element<'_, Message> {
             )
             .secondary_action(widget::button::standard(tr("Close")).on_press(Message::Close)),
         None => {
-            dialog.primary_action(widget::button::suggested(tr("Close")).on_press(Message::Close))
+            dialog.primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         }
     }
     .into()

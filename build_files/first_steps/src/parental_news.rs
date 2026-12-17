@@ -40,7 +40,7 @@ unsafe extern "C" {
 /// Tells the programs waiting (root): the service at its start, then at
 /// each request, answer or refusal noted
 pub fn tell() {
-    tell_in(Path::new(DIR));
+    tell_in(&crate::host::file(DIR));
 }
 
 fn tell_in(dir: &Path) {
@@ -62,7 +62,7 @@ impl Watch {
     /// None when the folder is not there (the service makes it as it
     /// starts): the caller reads the files again from time to time instead
     pub fn new() -> Option<Watch> {
-        Watch::on(Path::new(DIR))
+        Watch::on(&crate::host::file(DIR))
     }
 
     fn on(dir: &Path) -> Option<Watch> {
@@ -124,5 +124,43 @@ mod tests {
         // (the events were read: nothing left)
         assert!(!watch.wait(Duration::from_millis(20)));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn each_kind_of_change_wakes_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("parental-news-kinds-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(CHANGED), "").unwrap();
+        // (a file is no folder to watch)
+        assert!(Watch::on(&dir.join(CHANGED)).is_none());
+        let mut watch = Watch::on(&dir).expect("no watch");
+        let woken = |watch: &mut Watch, what: &str| {
+            assert!(watch.wait(Duration::from_secs(5)), "{what}");
+            assert!(!watch.wait(Duration::from_millis(10)), "{what}");
+        };
+        // Written (opened and closed, nothing else), moved in, made, its rights
+        drop(
+            std::fs::OpenOptions::new()
+                .write(true)
+                .open(dir.join(CHANGED))
+                .unwrap(),
+        );
+        woken(&mut watch, "closed");
+        std::fs::write(dir.with_extension("new"), "").unwrap();
+        std::fs::rename(dir.with_extension("new"), dir.join("moved")).unwrap();
+        woken(&mut watch, "moved in");
+        std::fs::create_dir(dir.join("made")).unwrap();
+        woken(&mut watch, "made");
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o750)).unwrap();
+        woken(&mut watch, "rights");
+        // Many events at once: all read
+        for n in 0..300 {
+            std::fs::create_dir(dir.join(format!("folder-{n:03}"))).unwrap();
+        }
+        woken(&mut watch, "many");
+        std::fs::remove_dir_all(&dir).unwrap();
+        woken(&mut watch, "removed");
     }
 }

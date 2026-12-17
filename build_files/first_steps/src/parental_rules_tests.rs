@@ -1,5 +1,6 @@
-// parental_rules.rs' tests: rules files damaged, from an older version or a
-// newer one; what the limits, bedtime, sites and school time give
+// The parental rules: files damaged, from an older version or a newer one;
+// their JSON, new children's rules, what the limits, bedtime, sites and
+// school time give, the time used and what each switch asks of the service.
 
 use super::*;
 
@@ -35,6 +36,57 @@ fn damaged_rules() {
         ["ok.example"]
     );
     assert_eq!(rules.school_apps, default.school_apps);
+    // Each time of the evening, the last minute of the day at most
+    let late =
+        Rules::from_json(r#"{"bedtime": {"start": 1440, "start_weekend": 1440, "end": 1440}}"#)
+            .unwrap();
+    assert_eq!(
+        (
+            late.bedtime_start,
+            late.bedtime_start_weekend,
+            late.bedtime_end
+        ),
+        (1439, 1439, 1439)
+    );
+    // A file without both switches is damaged: the default rules, not none
+    for text in [
+        r#"{"limit": {"enabled": false}, "bedtime": {}}"#,
+        r#"{"limit": {}, "bedtime": {"enabled": false}}"#,
+    ] {
+        assert_eq!(Rules::from_file(text), default, "{text}");
+    }
+    let none = Rules::none();
+    assert!(!none.limit_enabled && !none.bedtime_enabled && !none.web_filter);
+}
+
+#[test]
+fn the_time_and_the_time_used() {
+    let host = crate::host::Host::new("parental-rules-now");
+    host.program("date", "echo 2025-12-03 21 04 3 1764792245");
+    let now = Now::read().unwrap();
+    assert_eq!(
+        (now.date.as_str(), now.minute, now.weekday),
+        ("2025-12-03", 21 * 60 + 4, 3)
+    );
+    // Read again a second later, not at each redraw
+    host.program("date", "echo 2025-12-03 21 05 3 1764792305");
+    assert_eq!(Now::read().unwrap().minute, 21 * 60 + 4);
+    assert_eq!(Now::date().unwrap().minute, 21 * 60 + 5);
+    assert!(Now::parse("2025-12-03 21 60 3 1764792245").is_none());
+    assert!(Now::parse("2025-12-03 24 00 3 1764792245").is_none());
+    // The service wrote 600 s five seconds ago
+    let path = host.write(
+        &format!("{STATE_DIR}/lea.json"),
+        r#"{"today": {"date": "2025-12-03", "seconds": 600}}"#,
+    );
+    std::fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_764_792_240))
+        .unwrap();
+    assert_eq!(used_now("lea", &now), 605);
+    assert_eq!(used_now("tom", &now), 0);
 }
 
 #[test]
@@ -342,4 +394,9 @@ fn what_the_service_said() {
     assert_eq!(alive("", now), None);
     assert_eq!(alive("soon 1", now), None);
     assert_eq!(alive("-9223372036854775808 1", now), Some((true, true)));
+    // Four ticks exactly: still on time
+    assert_eq!(
+        alive(&format!("{} 1", now - 4 * TICK_SECONDS as i64), now),
+        Some((false, true))
+    );
 }

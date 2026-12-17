@@ -119,13 +119,14 @@ pub fn execs(data: &[u8]) -> Vec<u32> {
 /// Sends the id of each process that starts a program, until the receiver
 /// is gone; returns at once when the kernel gives no events
 pub fn forward(to: std::sync::mpsc::Sender<u32>) {
-    let mut socket = match listen() {
-        Ok(socket) => socket,
-        Err(error) => {
-            eprintln!("No process events ({error}): programs are checked every 2 s");
-            return;
-        }
-    };
+    match listen() {
+        Ok(socket) => forward_from(socket, &to),
+        Err(error) => eprintln!("No process events ({error}): programs are checked every 2 s"),
+    }
+}
+
+/// The same from what the socket gives
+fn forward_from(mut socket: impl Read, to: &std::sync::mpsc::Sender<u32>) {
     let mut buffer = vec![0u8; 8192];
     loop {
         match socket.read(&mut buffer) {
@@ -151,51 +152,5 @@ pub fn forward(to: std::sync::mpsc::Sender<u32>) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A message as the kernel writes it: an event of that kind for that
-    /// process
-    fn event(what: u32, pid: u32) -> Vec<u8> {
-        let length = NLMSG_HEADER + CN_MSG_HEADER + 24;
-        let mut message = Vec::new();
-        message.extend((length as u32).to_ne_bytes());
-        message.extend(NLMSG_DONE.to_ne_bytes());
-        message.extend([0u8; 10]);
-        message.extend(CN_IDX_PROC.to_ne_bytes());
-        message.extend(CN_VAL_PROC.to_ne_bytes());
-        message.extend([0u8; 8]);
-        message.extend(24u16.to_ne_bytes());
-        message.extend([0u8; 2]);
-        message.extend(what.to_ne_bytes());
-        message.extend(3u32.to_ne_bytes()); // cpu
-        message.extend(123_456u64.to_ne_bytes()); // timestamp
-        message.extend(pid.to_ne_bytes());
-        message.extend(pid.to_ne_bytes());
-        message
-    }
-
-    #[test]
-    fn exec_events() {
-        assert_eq!(execs(&event(PROC_EVENT_EXEC, 4242)), [4242]);
-        // A fork (1) or an exit (0x80000000): not an exec
-        assert!(execs(&event(1, 4242)).is_empty());
-        assert!(execs(&event(0x8000_0000, 4242)).is_empty());
-        // Two messages at once, and a cut one
-        let mut two = event(PROC_EVENT_EXEC, 1);
-        two.extend(event(PROC_EVENT_EXEC, 2));
-        assert_eq!(execs(&two), [1, 2]);
-        assert!(execs(&two[..10]).is_empty());
-        assert!(execs(&[]).is_empty());
-    }
-
-    #[test]
-    fn listen_request() {
-        let message = listen_message();
-        assert_eq!(message.len(), 44);
-        assert_eq!(&message[..4], &44u32.to_ne_bytes());
-        // Listen, exec events only
-        assert_eq!(&message[36..40], &1u32.to_ne_bytes());
-        assert_eq!(&message[40..44], &2u32.to_ne_bytes());
-    }
-}
+#[path = "exec_events_tests.rs"]
+mod tests;

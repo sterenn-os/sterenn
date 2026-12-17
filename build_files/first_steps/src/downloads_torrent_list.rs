@@ -238,6 +238,11 @@ mod tests {
         assert!(magnet_hash("magnet:?dn=nothing").is_none());
         assert!(magnet_hash("magnet:?xt=urn:btih:12345").is_none());
         assert_eq!(magnet_name("magnet:?dn=a%2Fb%0A%zz"), "ab%zz");
+        assert!(!is_magnet("https://example.org/magnet:?") && !is_magnet("magnet:"));
+        // A % too near the end stays as it is
+        assert_eq!(decode("50%"), "50%");
+        assert_eq!(decode("a%4"), "a%4");
+        assert_eq!(decode("a%41"), "aA");
         assert_eq!(magnet_name("magnet:?xt=urn:btih:x"), "");
     }
 

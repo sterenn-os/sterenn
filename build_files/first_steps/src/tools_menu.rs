@@ -216,25 +216,10 @@ impl App {
             under,
             None,
         );
-        let mut rows: Vec<Element<'_, Message>> = tiles
+        let rows: Vec<Element<'_, Message>> = tiles
             .iter()
             .map(|(tool, summary)| self.row(*tool, summary, first_warning == Some(*tool)))
             .collect();
-        // First steps again, where help is: the tour is an app of its own,
-        // as Parental controls on The essentials
-        if section == Section::Trouble {
-            rows.push(page_row(
-                common::tool_icon("starred-symbolic", 32),
-                tr("First steps again"),
-                dim_caption(tr("The guided tour of the first start.").trim_end_matches('.'))
-                    .ellipsize(ONE_LINE)
-                    .into(),
-                tr("The guided tour of the first start."),
-                None,
-                false,
-                Message::Overview(overview::Message::Tour),
-            ));
-        }
         let mut body = widget::column::with_capacity(9)
             .push(header)
             .push(widget::space::vertical().height(space_m));

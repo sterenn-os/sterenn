@@ -673,19 +673,20 @@ lint:
     tests/lint.sh
     tests/check-personal-info.py
 
-# Lines of the apps covered by their unit tests: the windowless code, whose
-# target is 70 %, and its modules under it (needs cargo-llvm-cov)
+# Lines of the apps covered by their unit tests, and the modules under their
+# floor: 75 % of the windowless code, 90 % of the root programs' code
+# (needs cargo-llvm-cov; the weekly measure, test-measures.yml, runs it too)
 coverage:
-    cd build_files/first_steps && cargo llvm-cov --workspace --summary-only --json \
-        | python3 -I ../../tests/coverage.py
+    cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --summary-only \
+        --json | python3 -I ../../tests/coverage.py
 
-# Mutation tests of the apps' shared library and of the downloads' engine,
-# against the tests of every package (needs cargo-mutants; about 40 minutes
-# with 2 jobs; the engine's tests wait on real time, hence the longer
-# timeout). Survivors: build_files/first_steps/mutants.out/missed.txt
-mutants jobs="2":
-    cd build_files/first_steps && env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core \
-        -p sterenn-downloads-engine --test-workspace=true --timeout-multiplier 3 -j {{ jobs }}
+# Mutation tests of the root programs' code (core/): the small changes to it
+# that no unit test notices, against a floor of 90 % noticed (needs
+# cargo-mutants; about an hour with 3 jobs; .cargo/mutants.toml leaves out
+# those no test can notice). Survivors: build_files/first_steps/mutants.out/missed.txt
+mutants jobs="3":
+    cd build_files/first_steps && { env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core \
+        -j {{ jobs }} || true; } && python3 -I ../../tests/mutants.py mutants.out/outcomes.json
 
 # Runs shfmt on all Bash scripts
 format:

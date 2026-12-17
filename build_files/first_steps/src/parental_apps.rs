@@ -173,7 +173,7 @@ fn program(exec: &str) -> Option<PathBuf> {
 
 /// The applications a parent can allow or block, by name
 pub fn installed(lang: &str) -> Vec<App> {
-    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(PathBuf::from).collect();
+    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(|dir| crate::host::file(dir)).collect();
     installed_in(&dirs, lang)
 }
 
@@ -187,7 +187,7 @@ pub fn installed_in(dirs: &[PathBuf], lang: &str) -> Vec<App> {
 /// applications list (NoDisplay, the parental controls themselves): the
 /// names and icons of the windows a child had in front
 pub fn launchers(lang: &str) -> Vec<App> {
-    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(PathBuf::from).collect();
+    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(|dir| crate::host::file(dir)).collect();
     launchers_in(&dirs, lang, true)
 }
 
@@ -210,7 +210,7 @@ pub fn short_name(id: &str) -> String {
 
 /// The app ids of the system's Flatpak installation, with a launcher or not
 pub fn system_flatpaks() -> BTreeSet<String> {
-    std::fs::read_dir("/var/lib/flatpak/app")
+    std::fs::read_dir(crate::host::file("/var/lib/flatpak/app"))
         .into_iter()
         .flatten()
         .flatten()
@@ -221,7 +221,7 @@ pub fn system_flatpaks() -> BTreeSet<String> {
 /// Where the service lists the apps of a child's own Flatpak installation
 /// (parental_watch.rs), for the parents (who cannot read the child's folder)
 pub fn own_flatpaks_path(user: &str) -> PathBuf {
-    PathBuf::from(crate::parental_rules::STATE_DIR).join(format!("{user}.own-flatpaks"))
+    crate::parental_rules::state_dir().join(format!("{user}.own-flatpaks"))
 }
 
 /// The apps installed for one child's account alone, with that account, as
@@ -229,7 +229,7 @@ pub fn own_flatpaks_path(user: &str) -> PathBuf {
 /// symbol, no description. Those the system has too are left out.
 pub fn own_flatpaks(known: &[App]) -> Vec<(String, App)> {
     let mut own = Vec::new();
-    for path in crate::parental_files::list(Path::new(crate::parental_rules::STATE_DIR)) {
+    for path in crate::parental_files::list(&crate::parental_rules::state_dir()) {
         let Some(user) = path
             .file_name()
             .and_then(|name| name.to_str()?.strip_suffix(".own-flatpaks"))
@@ -511,6 +511,135 @@ mod tests {
         assert_eq!(
             entry_value(&entries, "Name", "de_DE.UTF-8"),
             Some("Files".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_window_s_app() {
+        // By its launcher id or its last word, its Flatpak id, its program
+        let game = app("org.example.Game", None, None);
+        assert!(game.matches("ORG.example.game"));
+        assert!(game.matches("game"));
+        assert!(app("launcher", Some("com.Other.Flat"), None).matches("com.other.flat"));
+        assert!(app("launcher", None, Some("/opt/x/RealGame")).matches("realgame"));
+        let all = app("launcher", Some("com.other.flat"), Some("/opt/x/realgame"));
+        assert!(!all.matches("other") && !all.matches("x") && !game.matches("example"));
+        let mut terminal = app("org.example.Term", None, None);
+        assert!(!terminal.is_terminal());
+        terminal.categories = vec!["Game".to_owned()];
+        assert!(!terminal.is_terminal());
+        terminal.categories = vec!["System".to_owned(), "TerminalEmulator".to_owned()];
+        assert!(terminal.is_terminal());
+    }
+
+    #[test]
+    fn what_a_launcher_says() {
+        let host = crate::host::Host::new("parental-apps-entries");
+        let path = host.write(
+            "/usr/share/applications/org.example.Game.desktop",
+            "# Name=Not this\n[Desktop Entry]\n# Name=Nor this\nName = Game \nName=Later\n\
+             Type=Application\nExec=env GAME=1 /opt/game --start\nCategories=Game;;Kids;\n\
+             [Desktop Action new]\nName=New game\nIcon=other\n",
+        );
+        let entries = read_entry(&path).unwrap();
+        assert_eq!(entries.get("Name").map(String::as_str), Some("Game"));
+        assert_eq!(entries.get("Icon"), None);
+        assert_eq!(read_entry(&host.path("/nowhere.desktop")), None);
+        // The program after env, its words with = left out
+        assert_eq!(
+            program("env LANG=C /opt/game"),
+            Some(PathBuf::from("/opt/game"))
+        );
+        assert_eq!(
+            program("/usr/bin/env /opt/game %U"),
+            Some(PathBuf::from("/opt/game"))
+        );
+        assert_eq!(program("\"/opt/my game\""), Some(PathBuf::from("/opt/my")));
+        assert_eq!(program("env"), None);
+        for (id, extra) in [
+            ("org.example.Gnome", "OnlyShowIn=GNOME;"),
+            ("org.example.Both", "OnlyShowIn=GNOME;COSMIC;"),
+            ("org.example.NotHere", "NotShowIn=KDE;COSMIC;"),
+            ("org.example.Elsewhere", "NotShowIn=KDE;"),
+            ("org.example.Link", "Type=Link"),
+        ] {
+            host.write(
+                &format!("/usr/local/share/applications/{id}.desktop"),
+                &format!("[Desktop Entry]\nName={id}\n{extra}\nType=Application\n"),
+            );
+        }
+        let ids = |apps: Vec<App>| apps.into_iter().map(|a| a.id).collect::<Vec<_>>();
+        assert_eq!(
+            ids(installed("C")),
+            [
+                "org.example.Game",
+                "org.example.Both",
+                "org.example.Elsewhere"
+            ]
+        );
+        let every = launchers("C");
+        assert_eq!(
+            ids(every.clone()),
+            [
+                "org.example.Game",
+                "org.example.Both",
+                "org.example.Elsewhere",
+                "org.example.Gnome",
+                "org.example.NotHere"
+            ]
+        );
+        let game = every.iter().find(|a| a.id == "org.example.Game").unwrap();
+        assert_eq!(game.categories, ["Game", "Kids"]);
+        assert_eq!(game.program, Some(PathBuf::from("/opt/game")));
+    }
+
+    #[test]
+    fn flatpaks_of_the_system_and_of_a_child() {
+        let host = crate::host::Host::new("parental-apps-flatpaks");
+        assert!(system_flatpaks().is_empty());
+        host.write("/var/lib/flatpak/app/org.example.Game/current", "");
+        host.write("/var/lib/flatpak/app/org.mozilla.firefox/current", "");
+        assert_eq!(
+            system_flatpaks(),
+            [
+                "org.example.Game".to_owned(),
+                "org.mozilla.firefox".to_owned()
+            ]
+            .into()
+        );
+        let state = |user: &str, ids: &str| {
+            std::fs::create_dir_all(crate::parental_rules::state_dir()).unwrap();
+            std::fs::write(own_flatpaks_path(user), ids).unwrap();
+        };
+        state("tom", r#"["org.own.Zebra", "org.own.Bee"]"#);
+        state(
+            "lea",
+            r#"["org.own.Paint", "org.mozilla.firefox", "not an id!", "org.own.Paint "]"#,
+        );
+        std::fs::write(
+            crate::parental_rules::state_dir().join("Bad Name.own-flatpaks"),
+            r#"["org.own.X"]"#,
+        )
+        .unwrap();
+        std::fs::write(crate::parental_rules::state_dir().join("lea.json"), "[]").unwrap();
+        let known = [app(
+            "org.mozilla.firefox",
+            Some("org.mozilla.firefox"),
+            None,
+        )];
+        let own: Vec<(String, String, String)> = own_flatpaks(&known)
+            .into_iter()
+            .map(|(user, app)| (user, app.id, app.name))
+            .collect();
+        let line =
+            |user: &str, id: &str, name: &str| (user.to_owned(), id.to_owned(), name.to_owned());
+        assert_eq!(
+            own,
+            [
+                line("lea", "org.own.Paint", "Paint"),
+                line("tom", "org.own.Bee", "Bee"),
+                line("tom", "org.own.Zebra", "Zebra")
+            ]
         );
     }
 

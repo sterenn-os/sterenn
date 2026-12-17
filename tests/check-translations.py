@@ -55,17 +55,29 @@ CATALOGS = {
     "capsule": "po/capsule/{}.po",
     "downloads": "po/downloads/{}.po",
 }
-# Shared texts that may read differently in one program, on purpose:
-# (text, language): the program whose translation differs
+# Shared texts that may read differently in some programs, on purpose:
+# (text, language): the programs whose translation differs, alike among them
 SHARED_EXCEPTIONS = {
     # The tour's "Back" goes to the previous step of a wizard (Précédent);
     # the other apps' goes back to their main page (Retour)
-    ("Back", "fr"): "tour",
+    ("Back", "fr"): {"tour"},
     # The tour invites to try (imperative); the Tools menus name an action
     # (infinitive), like every other entry there
-    ("Lock the screen", "it"): "tour",
-    ("Take a screenshot", "it"): "tour",
+    ("Lock the screen", "it"): {"tour"},
+    ("Take a screenshot", "it"): {"tour"},
 }
+# Tonight's sky and Capsule of the day say du / tu, the other windows Sie /
+# vous: the failure card's texts that speak to the person (failure.rs)
+for _text in [
+    "No internet connection. Connect to a network, then try again. Nothing was changed.",
+    "The disk is full ({} free). Free up space with Control Center, then try again.",
+    "The server does not answer. Try again in a few minutes.",
+    "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this "
+    "error. No files or personal data. You read it before sending it; write in your own language. "
+    "Sending needs a GitHub account.",
+]:
+    for _lang in ["de", "fr"]:
+        SHARED_EXCEPTIONS[(_text, _lang)] = {"sky", "capsule"}
 STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_]|})'(?=[^\W_])")
 # A space that can break a line before French ? ! : ; or inside « »
 FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
@@ -207,13 +219,16 @@ for lang in languages:
     for found in catalogs.values():
         shared |= {text for text in found if sum(text in other for other in catalogs.values()) > 1}
     for text in sorted(shared):
-        apart = SHARED_EXCEPTIONS.get((text, lang))
-        versions = {
-            name: tuple(found[text][1]) for name, found in catalogs.items() if text in found and name != apart
-        }
-        if len(set(versions.values())) > 1:
-            print(f"{lang}: {text!r} reads differently: {versions}")
-            errors += 1
+        apart = SHARED_EXCEPTIONS.get((text, lang), set())
+        for aside in (False, True):
+            versions = {
+                name: tuple(found[text][1])
+                for name, found in catalogs.items()
+                if text in found and (name in apart) == aside
+            }
+            if len(set(versions.values())) > 1:
+                print(f"{lang}: {text!r} reads differently: {versions}")
+                errors += 1
 for root, pot in PROGRAMS.items():
     known = template(CRATE / pot)
     # The program's modules, and theirs (src/ is flat: a module's own

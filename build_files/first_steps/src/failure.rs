@@ -10,7 +10,7 @@
 // does not answer). A program started from a button is watched a moment:
 // one that ends at once with an error is a failure too.
 
-use crate::i18n::tr;
+use crate::i18n::{tr, without_context};
 use crate::process::{spawn, spawn_with};
 use crate::units::size;
 use cosmic::iced::core::text::Wrapping;
@@ -18,6 +18,7 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, theme};
 use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 /// The bug report (sterenn-report-bug), from this card and from Help
@@ -40,6 +41,36 @@ pub const TEXTS: &[&str] = &[
     "Cancel",
     "Close",
 ];
+
+/// The texts above that speak to the person, as a window that says du / tu
+/// says them where its catalog says Sie / vous elsewhere (Explorer's
+/// missions, in the tour's catalog): entries of their own
+pub const FAMILIAR_TEXTS: &[&str] = &[
+    "familiar|No internet connection. Connect to a network, then try again. Nothing was changed.",
+    "familiar|The disk is full ({} free). Free up space with Control Center, then try again.",
+    "familiar|The server does not answer. Try again in a few minutes.",
+    "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account.",
+];
+
+static FAMILIAR: AtomicBool = AtomicBool::new(false);
+
+/// For a window that says du / tu: the cards take FAMILIAR_TEXTS
+pub fn speak_familiarly() {
+    FAMILIAR.store(true, Ordering::Relaxed);
+}
+
+/// A text of the card in the session language, in the window's form
+fn said(text: &'static str) -> &'static str {
+    let familiar = FAMILIAR
+        .load(Ordering::Relaxed)
+        .then(|| {
+            FAMILIAR_TEXTS
+                .iter()
+                .find(|familiar| without_context(familiar) == text)
+        })
+        .flatten();
+    tr(familiar.copied().unwrap_or(text))
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Cause {
@@ -433,15 +464,15 @@ impl<J: Clone> Card<J> {
     fn reason(&self) -> String {
         match &self.failure.cause {
             Cause::Known(reason) => reason.clone(),
-            Cause::Offline => tr(
+            Cause::Offline => said(
                 "No internet connection. Connect to a network, then try again. Nothing was changed.",
             )
             .to_owned(),
-            Cause::DiskFull(free) => tr(
+            Cause::DiskFull(free) => said(
                 "The disk is full ({} free). Free up space with Control Center, then try again.",
             )
             .replacen("{}", &free.map(size).unwrap_or_default(), 1),
-            Cause::Server => tr("The server does not answer. Try again in a few minutes.").to_owned(),
+            Cause::Server => said("The server does not answer. Try again in a few minutes.").to_owned(),
             Cause::Other => tr("Something unexpected went wrong. Nothing was changed.").to_owned(),
         }
     }
@@ -458,7 +489,7 @@ impl<J: Clone> Card<J> {
             .body(self.reason());
         if self.reporting {
             return dialog
-                .control(text::body(tr(REPORT_NOTE)).wrapping(Wrapping::Word))
+                .control(text::body(said(REPORT_NOTE)).wrapping(Wrapping::Word))
                 .primary_action(
                     widget::button::suggested(tr("Open the report"))
                         .on_press(map(CardMessage::ReportOpen)),
@@ -584,7 +615,7 @@ impl<J: Clone> Card<J> {
             column = column.push(
                 widget::column::with_capacity(2)
                     .spacing(space.space_xs)
-                    .push(text::caption(tr(REPORT_NOTE)).wrapping(Wrapping::Word))
+                    .push(text::caption(said(REPORT_NOTE)).wrapping(Wrapping::Word))
                     .push(
                         widget::row::with_capacity(3)
                             .spacing(space.space_xs)
@@ -727,6 +758,17 @@ mod tests {
 
     /// What needs no network is never blamed on the connection or on a
     /// server, whatever the error says
+    /// The familiar texts are the card's own, with their context
+    #[test]
+    fn familiar_texts_are_the_card_s() {
+        for familiar in FAMILIAR_TEXTS {
+            assert!(familiar.starts_with("familiar|"));
+            assert!(TEXTS.contains(&without_context(familiar)), "{familiar}");
+        }
+        // (no window speaks familiarly in the tests: the usual texts)
+        assert_eq!(said("Close"), "Close");
+    }
+
     #[test]
     fn local_failures_never_blame_the_network() {
         for error in [

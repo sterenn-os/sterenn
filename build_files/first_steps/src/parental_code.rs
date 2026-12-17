@@ -9,7 +9,6 @@
 // typed instead is noted too, with tries of its own: a child who guessed
 // codes does not keep a parent from typing their password.
 
-use crate::parental_rules::{CONFIG_DIR, STATE_DIR};
 use std::path::PathBuf;
 
 /// Digits in a code
@@ -25,12 +24,12 @@ const KEPT: i64 = 7 * 24 * 3600;
 
 /// The code's hash (yescrypt), root's alone
 pub fn hash_path() -> PathBuf {
-    PathBuf::from(CONFIG_DIR).join("code.hash")
+    crate::parental_rules::config_dir().join("code.hash")
 }
 
 /// The codes typed: root writes, the parents read
 pub fn attempts_path() -> PathBuf {
-    PathBuf::from(STATE_DIR).join("code-attempts")
+    crate::parental_rules::state_dir().join("code-attempts")
 }
 
 /// Whether a parent chose a code (the file is not readable, but seen)
@@ -275,5 +274,22 @@ mod tests {
         assert_eq!(wrong_since(&attempts, 10), None);
         let changed = parse("5 lea wrong\n7 - new\n9 tom wrong\n");
         assert_eq!(wrong_since(&changed, 0).map(|(count, _)| count), Some(1));
+        // A week old exactly: gone
+        let week = parse(&format!("{} lea wrong\n", 800_000 - KEPT));
+        assert_eq!(
+            with(&week, attempt(800_000, Outcome::Right)),
+            "800000 lea right\n"
+        );
+    }
+
+    #[test]
+    fn a_parent_chose_a_code() {
+        let host = crate::host::Host::new("parental-code-chosen");
+        assert!(!has_code());
+        host.write(
+            &format!("{}/code.hash", crate::parental_rules::CONFIG_DIR),
+            "",
+        );
+        assert!(has_code());
     }
 }

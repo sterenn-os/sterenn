@@ -1597,7 +1597,7 @@ msgstr "Von den Websites, die sich in diesem Konto öffnen. Aus: nur im Browser 
 msgid "Download torrents"
 msgstr "Torrents herunterladen"
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the Internet subscription is the one contacted."
+msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
 msgstr "Der Webfilter kann diese Dateien nicht prüfen, sie kommen von den Computern anderer Menschen. Dieser Computer sendet ihnen nichts. Wird etwas Illegales heruntergeladen, wird der Inhaber des Internetanschlusses kontaktiert."
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."

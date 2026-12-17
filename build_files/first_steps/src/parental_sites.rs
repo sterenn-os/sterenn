@@ -16,7 +16,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
-use crate::parental_rules::{Rules, STATE_DIR};
+use crate::parental_rules::Rules;
 
 /// The nftables table of the parental controls (parental_daemon.rs)
 pub const TABLE: &str = "sterenn_parental";
@@ -505,7 +505,7 @@ pub struct Attempt {
 /// The sites refused to a child lately (written by the service, readable by
 /// the parents only)
 pub fn attempts_path(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.refused"))
+    crate::parental_rules::state_dir().join(format!("{user}.refused"))
 }
 
 pub fn load_attempts(user: &str) -> Vec<Attempt> {
@@ -756,6 +756,54 @@ mod tests {
         ));
         let json = attempts_json(&attempts);
         assert!(json.contains("wikimedia.org") && json.contains("100000"));
+    }
+
+    #[test]
+    fn what_a_child_cannot_open() {
+        let blocked = rules(r#"{"sites":{"blocked":["roblox.com"],"social":true}}"#);
+        assert!(closed(&blocked, "www.roblox.com") && closed(&blocked, "tiktok.com"));
+        assert!(!closed(&blocked, "vikidia.org"));
+        let only = rules(
+            r#"{"sites":{"blocked":["roblox.com"],"allowed":["vikidia.org"],"only_allowed":true}}"#,
+        );
+        assert!(!closed(&only, "fr.vikidia.org"));
+        assert!(closed(&only, "example.org") && closed(&only, "roblox.com"));
+        assert!(!closed(&rules("{}"), "example.org"));
+        // Five labels: the country's second level is two from the end
+        assert_eq!(base("a.b.example.co.uk"), "example.co.uk");
+    }
+
+    #[test]
+    fn refused_lately() {
+        let host = crate::host::Host::new("parental-sites-attempts");
+        assert!(load_attempts("lea").is_empty());
+        host.write(
+            &format!("{}/lea.refused", crate::parental_rules::STATE_DIR),
+            r#"[{"site": "roblox.com", "unix": 5}, {"site": "not a site", "unix": 6}, {"site": "a.org"}]"#,
+        );
+        assert_eq!(
+            load_attempts("lea"),
+            [Attempt {
+                site: "roblox.com".into(),
+                unix: 5
+            }]
+        );
+        // Kept a day: two hours old stays, a day old goes
+        let at = |site: &str, unix: u64| Attempt {
+            site: site.into(),
+            unix,
+        };
+        let mut attempts = vec![
+            at("hours.org", 100_000 - 7200),
+            at("day.org", 100_000 - ATTEMPTS_FOR),
+        ];
+        assert!(record(
+            &mut attempts,
+            &BTreeSet::new(),
+            &BTreeSet::new(),
+            100_000
+        ));
+        assert_eq!(attempts, [at("hours.org", 100_000 - 7200)]);
     }
 
     #[test]

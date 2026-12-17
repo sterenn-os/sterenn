@@ -14,7 +14,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
-use crate::parental_rules::{Rules, STATE_DIR, clean_app_id};
+use crate::parental_rules::{Rules, clean_app_id};
 use crate::parental_sites;
 
 /// Requests waiting per child, at most: a child cannot fill a parent's
@@ -148,11 +148,11 @@ pub struct Requests {
 }
 
 pub fn path(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.requests"))
+    crate::parental_rules::state_dir().join(format!("{user}.requests"))
 }
 
 pub fn blocked_path(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.blocked"))
+    crate::parental_rules::state_dir().join(format!("{user}.blocked"))
 }
 
 impl Requests {
@@ -316,7 +316,7 @@ pub fn with_grants_now(user: &str, rules: Rules) -> Rules {
     if requests.answered.is_empty() {
         return rules;
     }
-    match crate::parental_rules::Now::read() {
+    match crate::parental_rules::Now::date() {
         Some(now) => requests.with_grants(rules, &now.date),
         None => rules,
     }
@@ -325,7 +325,7 @@ pub fn with_grants_now(user: &str, rules: Rules) -> Rules {
 /// Every child's requests waiting, each with its account, the oldest first
 /// (a parent's group reads the service's files)
 pub fn all_waiting(unix: u64) -> Vec<(String, Asked)> {
-    let Ok(files) = std::fs::read_dir(STATE_DIR) else {
+    let Ok(files) = std::fs::read_dir(crate::parental_rules::state_dir()) else {
         return Vec::new();
     };
     let mut waiting: Vec<(String, Asked)> = files
@@ -568,5 +568,70 @@ mod tests {
             note_blocked(&mut blocked, site(&format!("site{n}.org")), NOON + n);
         }
         assert_eq!(blocked.len(), BLOCKED_KEPT);
+    }
+
+    #[test]
+    fn how_long_each_thing_is_kept() {
+        let mut requests = Requests::default();
+        for (name, age) in [("week.org", WAITING_FOR), ("six.org", 6 * 86_400)] {
+            requests.ask(site(name), NOON - age, DAY).expect("asked");
+        }
+        for (name, age) in [("two.org", ANSWERS_FOR), ("day.org", 86_400 + 43_200)] {
+            requests.answer(site(name), Answer::No, false, NOON - age, "2026-12-07");
+        }
+        requests.trim(NOON);
+        assert_eq!(requests.waiting.len(), 1);
+        assert_eq!(requests.waiting[0].item, site("six.org"));
+        assert_eq!(requests.answered.len(), 1);
+        assert_eq!(requests.answered[0].item, site("day.org"));
+        // Refused a day ago, or later than now: no longer, or not yet
+        let mut blocked = Vec::new();
+        note_blocked(&mut blocked, site("ahead.org"), NOON + 60);
+        note_blocked(&mut blocked, site("day.org"), NOON - BLOCKED_FOR);
+        note_blocked(&mut blocked, site("hours.org"), NOON - 7200);
+        note_blocked(&mut blocked, site("now.org"), NOON);
+        assert_eq!(
+            blocked
+                .iter()
+                .map(|b| b.item.name.as_str())
+                .collect::<Vec<_>>(),
+            ["now.org", "hours.org"]
+        );
+        assert!(askable(&blocked, &site("hours.org"), NOON));
+        assert!(!askable(&blocked, &site("now.org"), NOON + BLOCKED_FOR));
+    }
+
+    #[test]
+    fn every_child_s_requests() {
+        let _host = crate::host::Host::new("parental-requests-all");
+        assert!(all_waiting(NOON).is_empty());
+        std::fs::create_dir_all(crate::parental_rules::state_dir()).unwrap();
+        for (user, name, unix) in [
+            ("lea", "b.org", NOON - 60),
+            ("tom", "a.org", NOON - 120),
+            ("lea", "c.org", NOON),
+        ] {
+            let mut requests = Requests::load(user);
+            requests.ask(site(name), unix, DAY).expect("asked");
+            std::fs::write(path(user), requests.to_json()).unwrap();
+        }
+        std::fs::write(
+            crate::parental_rules::state_dir().join("Bad.requests"),
+            "{}",
+        )
+        .unwrap();
+        let waiting: Vec<(String, String)> = all_waiting(NOON)
+            .into_iter()
+            .map(|(user, asked)| (user, asked.item.name))
+            .collect();
+        let line = |user: &str, name: &str| (user.to_owned(), name.to_owned());
+        assert_eq!(
+            waiting,
+            [
+                line("tom", "a.org"),
+                line("lea", "b.org"),
+                line("lea", "c.org")
+            ]
+        );
     }
 }

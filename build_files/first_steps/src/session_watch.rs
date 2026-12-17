@@ -187,3 +187,28 @@ impl Notices {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_where_a_signal_comes_from() {
+        let path = "/org/freedesktop/UDisks2/block_devices/sdb1";
+        let message = Message::signal(path, "org.freedesktop.DBus.Properties", "PropertiesChanged")
+            .build(&())
+            .unwrap();
+        assert_eq!(
+            header(&message),
+            (
+                path.to_owned(),
+                "org.freedesktop.DBus.Properties".to_owned(),
+                "PropertiesChanged".to_owned()
+            )
+        );
+        assert!(received(Some(Ok(message))).is_ok());
+        // A bus gone: the watch ends, and systemd starts it again
+        assert!(received(None).is_err());
+        assert_eq!(command_line(&["--housekeeping".to_owned()]), None);
+    }
+}

@@ -85,7 +85,7 @@ pub fn is_child() -> bool {
 
 /// Today's date on this computer's clock, "2026-12-14"
 pub fn today() -> String {
-    std::process::Command::new("date")
+    sterenn_apps::host::program("date")
         .arg("+%F")
         .stdin(std::process::Stdio::null())
         .output()
@@ -96,6 +96,30 @@ pub fn today() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_album_and_its_switch() {
+        let host = sterenn_apps::host::Host::new("capsule-store");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        assert!(days().is_empty());
+        let kept = ["2026-12-14".to_owned(), "2026-12-15".to_owned()];
+        save_days(&kept).unwrap();
+        assert_eq!(days(), kept);
+        // Unreadable: kept aside, never written over
+        let album = "/home/lea/.local/state/sterenn/capsule.json";
+        host.write(album, "{damaged");
+        assert!(days().is_empty());
+        assert!(!host.exists(album));
+        assert!(host.exists("/home/lea/.local/state/sterenn/capsule.json.unreadable"));
+        // The person's choice of a notification
+        save_tell(true).unwrap();
+        assert!(tell());
+        save_tell(false).unwrap();
+        assert!(!tell());
+        host.program("date", "echo 2026-12-14");
+        assert_eq!(today(), "2026-12-14");
+        assert!(host.calls().contains(&"date +%F".to_owned()));
+    }
 
     #[test]
     fn a_capsule_a_day() {

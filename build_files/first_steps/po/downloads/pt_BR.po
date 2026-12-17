@@ -705,10 +705,10 @@ msgstr "Baixar torrents?"
 msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
 msgstr "Um torrent chega em pedaços dos computadores de outras pessoas, e cada pedaço é verificado."
 
-msgid "Your computer sends them no piece. They still see your Internet address while the torrent downloads."
+msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
 msgstr "Seu computador não envia nenhum pedaço a elas. Mesmo assim, elas veem seu endereço de internet enquanto o torrent é baixado."
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your Internet address."
+msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
 msgstr "Enquanto o torrent é baixado, seu computador também envia pedaços dele a elas. Elas veem seu endereço de internet."
 
 msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
@@ -768,7 +768,7 @@ msgstr "Vídeos e torrents"
 msgid "Also send torrent pieces"
 msgstr "Enviar também pedaços de torrent"
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the Internet, never afterwards."
+msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
 msgstr "Ligado: enquanto um torrent é baixado, seu computador também envia pedaços dele a outras pessoas na internet, nunca depois."
 
 msgid "Off (recommended): it sends nothing."

@@ -654,11 +654,11 @@ pub fn is_program(name: &str) -> bool {
 }
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from)
+    crate::host::env("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from)
 }
 
 fn xdg(variable: &str, default: &str) -> PathBuf {
-    std::env::var_os(variable)
+    crate::host::env(variable)
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .unwrap_or_else(|| home().join(default))
@@ -708,7 +708,7 @@ pub const UNFINISHED: &str = "unfinished";
 
 /// The engine's socket for the window, in a folder only the account opens
 pub fn socket_path() -> PathBuf {
-    let runtime = std::env::var_os("XDG_RUNTIME_DIR")
+    let runtime = crate::host::env("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .unwrap_or_else(|| std::env::temp_dir().join(format!("sterenn-downloads-{}", uid())));
@@ -739,7 +739,7 @@ pub fn file_uri(path: &Path) -> String {
 /// (org.freedesktop.FileManager1), else the folder alone
 pub fn show_in_folder(path: &Path) {
     let items = format!("['{}']", file_uri(path).replace('\'', "%27"));
-    let shown = std::process::Command::new("gdbus")
+    let shown = crate::host::program("gdbus")
         .args([
             "call",
             "--session",
@@ -779,148 +779,5 @@ pub fn now() -> u64 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn sites() {
-        assert_eq!(site("https://www.example.org/a/b?c=d"), "example.org");
-        assert_eq!(
-            site("http://user:key@files.example.org:8080/x"),
-            "files.example.org"
-        );
-        assert_eq!(site("https://[::1]:8000/x"), "[::1]");
-        assert_eq!(site("https://example.org"), "example.org");
-    }
-
-    #[test]
-    fn web_links() {
-        assert!(is_web_link("https://example.org/file.iso"));
-        assert!(is_web_link("HTTP://example.org/"));
-        assert!(!is_web_link("ftp://example.org/file"));
-        assert!(!is_web_link("file:///etc/passwd"));
-        assert!(!is_web_link("magnet:?xt=urn:btih:abc"));
-        assert!(!is_web_link("https:///nothing"));
-        assert!(!is_web_link("https://example.org/a b"));
-        assert!(!is_web_link("javascript:alert(1)"));
-    }
-
-    #[test]
-    fn kinds() {
-        assert_eq!(kind("film.MKV", ""), Kind::Video);
-        assert_eq!(kind("download", "audio/mpeg"), Kind::Music);
-        assert_eq!(kind("x.bin", "image/png; charset=binary"), Kind::Picture);
-        assert_eq!(
-            kind("report.pdf", "application/octet-stream"),
-            Kind::Document
-        );
-        assert_eq!(kind("fedora.iso", ""), Kind::Other);
-        assert_eq!(kind(".mp4", ""), Kind::Other);
-        assert!(is_program("setup.EXE"));
-        assert!(is_program("tool.AppImage"));
-        assert!(!is_program("holiday.jpg"));
-        assert!(!is_program("sh"));
-    }
-
-    #[test]
-    fn lines_read_back() {
-        let mut item = Item::new(
-            7,
-            "https://example.org/f.iso",
-            Path::new("/home/a/Downloads"),
-            100,
-        );
-        item.name = "f.iso".into();
-        item.size = Some(400_000_000);
-        item.state = State::Paused;
-        item.parts = vec![
-            Part {
-                start: 0,
-                end: 200,
-                got: 50,
-            },
-            Part {
-                start: 200,
-                end: 400,
-                got: 0,
-            },
-        ];
-        item.speed = 12;
-        item.connections = 3;
-        let back = Item::from_json(&item.to_json(false)).unwrap();
-        assert_eq!(back, item);
-        // A line from a browser keeps where it came from
-        item.browser = "org.mozilla.firefox".into();
-        item.key = 4;
-        item.mirror = true;
-        assert_eq!(Item::from_json(&item.to_json(true)).unwrap().key, 4);
-        assert!(Item::from_json(&item.to_json(true)).unwrap().mirror);
-        // The journal leaves the speed and the connections out
-        let kept = Item::from_json(&item.to_json(true)).unwrap();
-        assert_eq!((kept.speed, kept.connections), (0, 0));
-        // A part that says more than it holds is dropped
-        let mut value = item.to_json(true);
-        value["parts"] = json!([[0, 10, 11], [10, 5, 0], [0, 10, 3]]);
-        assert_eq!(
-            Item::from_json(&value).unwrap().parts,
-            vec![Part {
-                start: 0,
-                end: 10,
-                got: 3
-            }]
-        );
-        assert!(Item::from_json(&json!({"id": 1, "state": "nonsense"})).is_none());
-        // A video keeps what it was asked; its step only matters now
-        item.video = Some(Video {
-            quality: "720".into(),
-            duration: Some(3120),
-            picture: true,
-        });
-        item.step = step::FINISH.into();
-        assert!(item.is_large());
-        let back = Item::from_json(&item.to_json(false)).unwrap();
-        assert_eq!(back.video, item.video);
-        assert_eq!(back.step, step::FINISH);
-        assert_eq!(Item::from_json(&item.to_json(true)).unwrap().step, "");
-        let mut value = item.to_json(true);
-        value["video"]["quality"] = json!("8k");
-        assert_eq!(
-            Item::from_json(&value).unwrap().video.unwrap().quality,
-            "best"
-        );
-        assert_eq!(Problem::from_word("signin"), Problem::SignIn);
-        assert_eq!(Problem::from_word("nosource"), Problem::NoSource);
-        // A torrent keeps what makes it one
-        item.video = None;
-        item.torrent = Some(Torrent {
-            hash: "ab".repeat(20),
-            files: 3,
-            chosen: 2,
-            folder: true,
-            ..Torrent::default()
-        });
-        assert!(item.is_large());
-        assert_eq!(
-            Item::from_json(&item.to_json(true)).unwrap().torrent,
-            item.torrent
-        );
-        assert_eq!(Problem::Unreadable.word(), "unreadable");
-    }
-
-    #[test]
-    fn settings_default() {
-        assert_eq!(Settings::from_json(&json!({})), Settings::default());
-        assert!(Settings::from_json(&json!({"room": true})).room);
-        assert!(Settings::from_json(&json!({})).take);
-        let mut settings = Settings::default();
-        assert_eq!(QUALITIES[settings.quality], "1080");
-        settings.quality = 2;
-        settings.sound = true;
-        settings.videos = true;
-        settings.torrents = true;
-        settings.send = true;
-        assert_eq!(Settings::from_json(&settings.to_json()), settings);
-        assert!(!Settings::default().send && !Settings::default().torrents);
-        assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
-    }
-}
+#[path = "downloads_list_tests.rs"]
+mod tests;

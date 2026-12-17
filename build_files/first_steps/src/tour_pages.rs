@@ -246,7 +246,7 @@ pub(super) const HIGHLIGHTS: &[Highlight] = &[
     highlight(
         "org.gnome.Terminal",
         "For Linux users",
-        "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust.",
+        "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust.",
     ),
 ];
 

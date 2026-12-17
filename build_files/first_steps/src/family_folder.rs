@@ -19,9 +19,10 @@ use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use sterenn_core::family_board;
+use sterenn_core::host;
 use sterenn_core::parental_rules::Rules;
 
 /// The folder, and the group of the accounts that may write in it
@@ -50,24 +51,27 @@ unsafe extern "C" {
     fn inotify_init1(flags: i32) -> i32;
     fn inotify_add_watch(fd: i32, path: *const std::ffi::c_char, mask: u32) -> i32;
     fn inotify_rm_watch(fd: i32, wd: i32) -> i32;
-    fn lckpwdf() -> i32;
-    fn ulckpwdf() -> i32;
 }
 
 fn main() -> ExitCode {
-    let result = match std::env::args().nth(1).as_deref() {
+    ExitCode::from(command(std::env::args().nth(1).as_deref()))
+}
+
+/// What a command does, and what it exits with
+fn command(name: Option<&str>) -> u8 {
+    let result = match name {
         Some("sync") => sync(),
         Some("session") => session(),
         _ => {
             eprintln!("Usage: sterenn-family-folder sync | session");
-            return ExitCode::from(2);
+            return 2;
         }
     };
     match result {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(()) => 0,
         Err(error) => {
             eprintln!("Family folder: {error}");
-            ExitCode::FAILURE
+            1
         }
     }
 }
@@ -91,7 +95,7 @@ fn sync() -> io::Result<()> {
             break;
         }
         let list = writers.iter().cloned().collect::<Vec<_>>().join(",");
-        let status = Command::new("gpasswd")
+        let status = host::program("gpasswd")
             .args(["-M", &list, GROUP])
             .status()?;
         if !status.success() {
@@ -106,8 +110,8 @@ fn sync() -> io::Result<()> {
         .into_iter()
         .filter(|person| Rules::load(&person.user).is_none_or(|rules| rules.board))
         .collect();
-    forget_torrents(Path::new(TORRENTS), &passwd);
-    family_board::sync(Path::new(family_board::BOXES), &people)
+    forget_torrents(&host::file(TORRENTS), &passwd);
+    family_board::sync(&host::file(family_board::BOXES), &people)
 }
 
 /// The torrents of a removed account: their folder goes, else the next
@@ -140,8 +144,7 @@ fn forget_torrents(root: &Path, passwd: &str) {
 /// this as soon as they close the first one, before the new account is in
 /// it.
 fn accounts() -> io::Result<(u32, BTreeSet<String>, BTreeSet<String>)> {
-    // SAFETY: no argument; waits for the lock, 15 s at most
-    let locked = unsafe { lckpwdf() } == 0;
+    let locked = host::lock_accounts();
     if !locked {
         eprintln!("Family folder: the account files are read without their lock");
     }
@@ -155,9 +158,9 @@ fn accounts() -> io::Result<(u32, BTreeSet<String>, BTreeSet<String>)> {
         Ok((gid, members, writers))
     };
     let accounts = read();
+    // (gpasswd takes the lock itself)
     if locked {
-        // SAFETY: no argument; gpasswd takes the lock itself
-        unsafe { ulckpwdf() };
+        host::unlock_accounts();
     }
     accounts
 }
@@ -165,7 +168,7 @@ fn accounts() -> io::Result<(u32, BTreeSet<String>, BTreeSet<String>)> {
 /// The accounts or groups of the system (/etc's files and the system's own
 /// in /usr/lib)
 fn getent(args: &[&str]) -> io::Result<String> {
-    let output = Command::new("getent").args(args).output()?;
+    let output = host::program("getent").args(args).output()?;
     // (2: not found)
     if !output.status.success() && output.status.code() != Some(2) {
         return Err(io::Error::other(format!(
@@ -179,12 +182,12 @@ fn getent(args: &[&str]) -> io::Result<String> {
 /// The folder, root's, in the group, setgid (what is made in it gets the
 /// group too); the others may open it
 fn make_folder(gid: u32) -> io::Result<()> {
-    let folder = Path::new(FOLDER);
+    let folder = &host::file(FOLDER);
     match fs::symlink_metadata(folder) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
             fs::create_dir(folder)?;
             // The security label of its place
-            let _ = Command::new("restorecon").arg(folder).status();
+            let _ = host::program("restorecon").arg(folder).status();
         }
         Err(error) => return Err(error),
         Ok(metadata) if !metadata.is_dir() => {
@@ -195,7 +198,7 @@ fn make_folder(gid: u32) -> io::Result<()> {
     // (/var/home is root's: no one else can put something else there)
     let metadata = fs::symlink_metadata(folder)?;
     if metadata.uid() != 0 || metadata.gid() != gid {
-        std::os::unix::fs::lchown(folder, Some(0), Some(gid))?;
+        host::lchown(folder, Some(0), Some(gid))?;
     }
     if metadata.mode() & 0o7777 != 0o2775 {
         fs::set_permissions(folder, Permissions::from_mode(0o2775))?;
@@ -253,21 +256,23 @@ fn group(text: &str) -> Option<(u32, BTreeSet<String>)> {
 /// group), a copy those of the original. Each session sees to its own
 /// files, so nothing runs as root on them.
 fn session() -> io::Result<()> {
-    let folder = Path::new(FOLDER);
+    let folder = &host::file(FOLDER);
     let Ok(metadata) = fs::metadata(folder) else {
         // (not made yet: at the next login)
         return Ok(());
     };
-    let home =
-        PathBuf::from(std::env::var_os("HOME").ok_or_else(|| io::Error::other("no home folder"))?);
+    let home = PathBuf::from(host::env("HOME").ok_or_else(|| io::Error::other("no home folder"))?);
     // Alone on the computer, the folder would be one more place for nothing
     if people(&getent(&["passwd"])?).len() >= 2
         && let Err(error) = add_places(&home)
     {
         eprintln!("Family folder: the places could not be added: {error}");
     }
-    let me = fs::metadata("/proc/self")?.uid();
-    if !in_group(&fs::read_to_string("/proc/self/status")?, metadata.gid()) {
+    let me = fs::metadata(host::file("/proc/self"))?.uid();
+    if !in_group(
+        &fs::read_to_string(host::file("/proc/self/status"))?,
+        metadata.gid(),
+    ) {
         // Only open the files: nothing to keep writable
         return Ok(());
     }
@@ -296,7 +301,7 @@ fn add_places(home: &Path) -> io::Result<()> {
 }
 
 fn xdg_dir(variable: &str, home: &Path, default: &str) -> PathBuf {
-    std::env::var_os(variable)
+    host::env(variable)
         .map(PathBuf::from)
         .filter(|dir| dir.is_absolute())
         .unwrap_or_else(|| home.join(default))
@@ -316,7 +321,7 @@ fn write(path: &Path, text: &str) -> io::Result<()> {
 fn language() -> String {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
-        .find_map(|variable| std::env::var(variable).ok().filter(|v| !v.is_empty()))
+        .find_map(|variable| host::env(variable).filter(|v| !v.is_empty()))
         .unwrap_or_default()
 }
 
@@ -563,45 +568,57 @@ impl Watcher {
 }
 
 fn watch(folder: &Path, me: u32, group: u32) -> io::Result<()> {
-    // SAFETY: inotify_init1() takes a plain flag
-    let fd = unsafe { inotify_init1(IN_CLOEXEC) };
-    if fd < 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: a descriptor just opened, which nothing else holds: the File
-    // owns it and closes it
-    let events = unsafe { File::from_raw_fd(fd) };
-    let mut watcher = Watcher {
-        events,
-        dirs: HashMap::new(),
-        me,
-        group,
-    };
+    let mut watcher = Watcher::new(me, group)?;
     watcher.scan(folder);
     let mut buffer = vec![0_u8; 64 * 1024];
     loop {
         let read = watcher.events.read(&mut buffer)?;
+        watcher.handle(&buffer[..read], folder);
+    }
+}
+
+impl Watcher {
+    /// For the files of `me`, to give to `group`; nothing watched yet
+    fn new(me: u32, group: u32) -> io::Result<Watcher> {
+        // SAFETY: inotify_init1() takes a plain flag
+        let fd = unsafe { inotify_init1(IN_CLOEXEC) };
+        if fd < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        // SAFETY: a descriptor just opened, which nothing else holds: the
+        // File owns it and closes it
+        let events = unsafe { File::from_raw_fd(fd) };
+        Ok(Watcher {
+            events,
+            dirs: HashMap::new(),
+            me,
+            group,
+        })
+    }
+
+    /// What the events read at once ask for
+    fn handle(&mut self, events: &[u8], folder: &Path) {
         let mut rescan = false;
-        for (wd, mask, name) in parse_events(&buffer[..read]) {
+        for (wd, mask, name) in parse_events(events) {
             if mask & IN_Q_OVERFLOW != 0 {
                 rescan = true;
             } else if mask & IN_IGNORED != 0 {
-                watcher.dirs.remove(&wd);
-            } else if let Some(dir) = watcher.dirs.get(&wd)
+                self.dirs.remove(&wd);
+            } else if let Some(dir) = self.dirs.get(&wd)
                 && !name.is_empty()
             {
                 let path = dir.join(OsStr::from_bytes(name));
                 if mask & IN_ISDIR != 0 && mask & IN_MOVED_TO != 0 {
                     rescan = true;
                 } else if mask & IN_ISDIR != 0 && mask & IN_CREATE != 0 {
-                    watcher.scan(&path);
+                    self.scan(&path);
                 } else {
-                    watcher.fix(&path);
+                    self.fix(&path);
                 }
             }
         }
         if rescan {
-            watcher.rescan(folder);
+            self.rescan(folder);
         }
     }
 }
@@ -627,204 +644,5 @@ fn parse_events(buffer: &[u8]) -> Vec<(i32, u32, &[u8])> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn people_are_the_accounts_to_log_in_with() {
-        let passwd = "root:x:0:0:root:/root:/bin/bash\n\
-                      lea:x:1001:1001:Léa:/var/home/lea:/bin/bash\n\
-                      tom:x:1000:1000:Tom:/home/tom:/usr/bin/zsh\n\
-                      gone:x:1002:1002::/var/home/gone:/usr/sbin/nologin\n\
-                      nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin\n\
-                      service:x:1003:1003::/var/lib/service:/bin/bash\n";
-        assert_eq!(people(passwd), ["lea", "tom"]);
-    }
-
-    #[test]
-    fn group_members() {
-        let text = "wheel:x:10:tom\nsterenn-family:x:975:lea,tom\nfamily:x:1005:\n";
-        let (gid, members) = group(text).unwrap();
-        assert_eq!(gid, 975);
-        assert_eq!(members.into_iter().collect::<Vec<_>>(), ["lea", "tom"]);
-        assert!(group("sterenn-family:x:975:\n").unwrap().1.is_empty());
-        assert!(group("wheel:x:10:tom\n").is_none());
-    }
-
-    #[test]
-    fn names_in_the_website_languages() {
-        assert_eq!(folder_name("fr_CH.UTF-8"), "Famille");
-        assert_eq!(folder_name("nl_BE.UTF-8"), "Familie");
-        assert_eq!(folder_name("pl_PL.UTF-8"), "Rodzina");
-        assert_eq!(folder_name("pt_BR.UTF-8"), "Família");
-        assert_eq!(folder_name("C.UTF-8"), "Family");
-        assert_eq!(folder_name(""), "Family");
-    }
-
-    #[test]
-    fn favorite_after_the_home() {
-        let named =
-            "    Named(\n        path: \"/var/home/Family\",\n        name: \"Famille\",\n    ),\n";
-        // COSMIC Files' own list
-        assert_eq!(
-            with_favorite(None, "Famille").unwrap(),
-            format!(
-                "[\n    Home,\n{named}    Documents,\n    Downloads,\n    Music,\n    Pictures,\n    Videos,\n]\n"
-            )
-        );
-        // The user's, as written, with its own places
-        let text = "[\n    Home,\n    Path(\"/var/home/tom/Projets, 2026\"),\n    Named(\n        path: \"/mnt/photos\",\n        name: \"Photos (NAS)\",\n    ),\n]";
-        assert_eq!(
-            with_favorite(Some(text), "Famille").unwrap(),
-            format!(
-                "[\n    Home,\n{named}    Path(\"/var/home/tom/Projets, 2026\"),\n    Named(\n        path: \"/mnt/photos\",\n        name: \"Photos (NAS)\",\n    ),\n]\n"
-            )
-        );
-        // No home in the list: first
-        assert!(
-            with_favorite(Some("[Documents]"), "Family")
-                .unwrap()
-                .starts_with("[\n    Named(")
-        );
-        // Once, and never in a file not understood
-        let added = with_favorite(None, "Famille").unwrap();
-        assert_eq!(with_favorite(Some(&added), "Famille"), None);
-        assert_eq!(with_favorite(Some("[Home, Path(\"/x\""), "Famille"), None);
-        assert_eq!(with_favorite(Some("Home"), "Famille"), None);
-    }
-
-    #[test]
-    fn bookmark_once() {
-        assert_eq!(
-            with_bookmark("", "Famille").unwrap(),
-            "file:///var/home/Family Famille\n"
-        );
-        let text = with_bookmark("file:///var/home/tom/Projets Projets", "Famille").unwrap();
-        assert_eq!(
-            text,
-            "file:///var/home/tom/Projets Projets\nfile:///var/home/Family Famille\n"
-        );
-        assert_eq!(with_bookmark(&text, "Family"), None);
-    }
-
-    #[test]
-    fn groups_of_the_process() {
-        let status = "Name:\tsterenn-family\nGid:\t1000\t1000\t1000\t1000\nGroups:\t10 975 1000 \n";
-        assert!(in_group(status, 975));
-        assert!(!in_group(status, 97));
-        assert!(!in_group("Groups:\n", 975));
-    }
-
-    #[test]
-    fn rights_in_the_folder() {
-        assert_eq!(wanted_mode(0o100_644, false), 0o664);
-        assert_eq!(wanted_mode(0o600, false), 0o664);
-        assert_eq!(wanted_mode(0o755, false), 0o775);
-        assert_eq!(wanted_mode(0o6755, false), 0o775);
-        assert_eq!(wanted_mode(0o040_755, true), 0o2775);
-        assert_eq!(wanted_mode(0o700, true), 0o2775);
-    }
-
-    #[test]
-    fn events_from_the_kernel() {
-        let mut buffer = Vec::new();
-        for (wd, mask, name) in [(1_i32, IN_CREATE, &b"photo.jpg"[..]), (2, IN_IGNORED, b"")] {
-            let length = if name.is_empty() { 0 } else { 16 };
-            buffer.extend(wd.to_ne_bytes());
-            buffer.extend(mask.to_ne_bytes());
-            buffer.extend(0_u32.to_ne_bytes());
-            buffer.extend((length as u32).to_ne_bytes());
-            let mut padded = name.to_vec();
-            padded.resize(length, 0);
-            buffer.extend(padded);
-        }
-        assert_eq!(
-            parse_events(&buffer),
-            [(1, IN_CREATE, &b"photo.jpg"[..]), (2, IN_IGNORED, &b""[..])]
-        );
-    }
-
-    #[test]
-    fn cut_events() {
-        // A header cut short, a name longer than what was read, a length
-        // that would go past the end of memory: no panic, nothing past the
-        // buffer
-        let event = |length: u32, name: &[u8]| {
-            let mut bytes = Vec::new();
-            bytes.extend(7_i32.to_ne_bytes());
-            bytes.extend(IN_CREATE.to_ne_bytes());
-            bytes.extend(0_u32.to_ne_bytes());
-            bytes.extend(length.to_ne_bytes());
-            bytes.extend(name);
-            bytes
-        };
-        assert!(parse_events(&[]).is_empty());
-        assert!(parse_events(&event(0, b"")[..10]).is_empty());
-        assert_eq!(
-            parse_events(&event(16, b"cut")),
-            [(7, IN_CREATE, &b"cut"[..])]
-        );
-        assert_eq!(
-            parse_events(&event(u32::MAX, b"x\0")),
-            [(7, IN_CREATE, &b"x"[..])]
-        );
-        let mut two = event(16, b"a.txt\0\0\0\0\0\0\0\0\0\0\0");
-        two.extend(&event(0, b"")[..12]);
-        assert_eq!(parse_events(&two), [(7, IN_CREATE, &b"a.txt"[..])]);
-    }
-
-    #[test]
-    fn a_gone_account_s_torrents_go() {
-        let root = std::env::temp_dir().join(format!("sterenn-torrents-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        for name in ["1001/files", "1002/files", "config"] {
-            fs::create_dir_all(root.join(name)).unwrap();
-        }
-        fs::write(root.join("1003"), "").unwrap();
-        forget_torrents(&root, "lea:x:1001:1001::/var/home/lea:/bin/bash\n");
-        assert!(root.join("1001/files").is_dir());
-        assert!(!root.join("1002").exists());
-        // (what is not an account's folder stays)
-        assert!(root.join("config").is_dir());
-        assert!(root.join("1003").is_file());
-        fs::remove_dir_all(&root).unwrap();
-    }
-
-    #[test]
-    fn own_files_get_the_rights() {
-        let dir = std::env::temp_dir().join(format!("sterenn-family-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(dir.join("sub")).unwrap();
-        let me = fs::metadata("/proc/self").unwrap().uid();
-        // (the user's own group: changing to it needs no other right)
-        let group = fs::metadata(&dir).unwrap().gid();
-        let file = dir.join("sub/list.txt");
-        fs::write(&file, "milk").unwrap();
-        fs::set_permissions(&file, Permissions::from_mode(0o600)).unwrap();
-        fs::set_permissions(dir.join("sub"), Permissions::from_mode(0o700)).unwrap();
-        // A link to a private file is not followed
-        let private = dir.join("private.txt");
-        fs::write(&private, "secret").unwrap();
-        fs::set_permissions(&private, Permissions::from_mode(0o600)).unwrap();
-        std::os::unix::fs::symlink(&private, dir.join("sub/link")).unwrap();
-        // Nor is a file with another hard link
-        let linked = dir.join("sub/linked.txt");
-        fs::hard_link(&private, &linked).unwrap();
-
-        // (only the fixes: no watches on /dev/null)
-        let watcher = Watcher {
-            events: File::open("/dev/null").unwrap(),
-            dirs: HashMap::new(),
-            me,
-            group,
-        };
-        for path in [dir.join("sub"), file.clone(), dir.join("sub/link"), linked] {
-            watcher.fix(&path);
-        }
-        let mode = |path: &Path| fs::symlink_metadata(path).unwrap().mode() & 0o7777;
-        assert_eq!(mode(&file), 0o664);
-        assert_eq!(mode(&dir.join("sub")), 0o2775);
-        assert_eq!(mode(&private), 0o600);
-        fs::remove_dir_all(&dir).unwrap();
-    }
-}
+#[path = "family_folder_tests.rs"]
+mod tests;

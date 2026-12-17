@@ -14,7 +14,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 mod exec_events;
@@ -31,6 +31,7 @@ mod parental_web_filter;
 use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
+use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_days;
@@ -50,20 +51,24 @@ fn main() {
     // The texts of the login check are the app's (po/parental)
     i18n::init(&i18n::PARENTAL);
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("run") {
+        run();
+    }
+    std::process::exit(command(&args));
+}
+
+/// Every command but `run`, and what it exits with
+fn command(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
-        Some("run") => run(),
-        Some("login-check") => std::process::exit(login_check()),
+        Some("login-check") => login_check(),
         Some("status") => status(),
-        Some("forget") => std::process::exit(forget(args.get(1))),
-        Some("code-set") => std::process::exit(parental_code_check::set()),
-        Some("code-check") => std::process::exit(parental_code_check::check(args.get(1))),
-        Some("password-check") => std::process::exit(parental_code_check::check_password(
-            args.get(1),
-            args.get(2),
-        )),
-        Some("code-waits") => std::process::exit(parental_code_check::waits()),
-        Some("ask") => std::process::exit(parental_asks::ask(&args[1..])),
-        Some("answer") => std::process::exit(parental_asks::answer(&args[1..])),
+        Some("forget") => forget(args.get(1)),
+        Some("code-set") => parental_code_check::set(),
+        Some("code-check") => parental_code_check::check(args.get(1)),
+        Some("password-check") => parental_code_check::check_password(args.get(1), args.get(2)),
+        Some("code-waits") => parental_code_check::waits(&mut std::io::stdout()),
+        Some("ask") => parental_asks::ask(&args[1..]),
+        Some("answer") => parental_asks::answer(&args[1..]),
         Some("refusal") => {
             // The login screen's message when the check gives no reason
             system_language();
@@ -71,19 +76,20 @@ fn main() {
                 "{}",
                 tr("Parental controls do not allow logging in now. Ask a parent.")
             );
+            0
         }
         _ => {
             eprintln!(
                 "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | code-waits | ask | answer"
             );
-            std::process::exit(2);
+            2
         }
     }
 }
 
 /// The user id of an account
 fn uid(user: &str) -> Option<u32> {
-    let output = Command::new("id").args(["-u", user]).output().ok()?;
+    let output = host::program("id").args(["-u", user]).output().ok()?;
     String::from_utf8_lossy(&output.stdout).trim().parse().ok()
 }
 
@@ -106,7 +112,7 @@ fn counts(sessions: &[Session], locker: bool) -> bool {
 
 /// The login sessions of an account (none when it is not logged in)
 fn sessions(user: &str) -> Vec<Session> {
-    let Ok(output) = Command::new("loginctl")
+    let Ok(output) = host::program("loginctl")
         .args(["show-user", user, "-p", "Sessions", "--value"])
         .output()
     else {
@@ -115,7 +121,7 @@ fn sessions(user: &str) -> Vec<Session> {
     String::from_utf8_lossy(&output.stdout)
         .split_whitespace()
         .filter_map(|id| {
-            let props = Command::new("loginctl")
+            let props = host::program("loginctl")
                 .args([
                     "show-session",
                     id,
@@ -164,7 +170,7 @@ fn children() -> Vec<String> {
 /// The administrators (group wheel); none when that cannot be read, so that
 /// the rules still apply
 fn admins() -> BTreeSet<String> {
-    Command::new("getent")
+    host::program("getent")
         .args(["group", ADMINS])
         .output()
         .map(|output| {
@@ -184,7 +190,7 @@ fn admins() -> BTreeSet<String> {
 /// Whether network time set the clock (asked only when the date went back,
 /// see Usage::roll)
 fn clock_set() -> bool {
-    Command::new("timedatectl")
+    host::program("timedatectl")
         .args(["show", "-p", "NTPSynchronized", "--value"])
         .output()
         .is_ok_and(|output| output.stdout.trim_ascii() == b"yes")
@@ -193,7 +199,7 @@ fn clock_set() -> bool {
 /// Whether an account exists; None when that could not be found out
 /// (getent's status 2 alone says there is no such account)
 fn account_exists(user: &str) -> Option<bool> {
-    let status = Command::new("getent")
+    let status = host::program("getent")
         .args(["passwd", user])
         .stdout(Stdio::null())
         .status()
@@ -225,7 +231,7 @@ fn write_root_only(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// The id of a group
 fn gid(group: &str) -> Option<u32> {
-    let output = Command::new("getent")
+    let output = host::program("getent")
         .args(["group", group])
         .output()
         .ok()?;
@@ -261,7 +267,7 @@ fn write_for(
         .mode(mode)
         .open(&tmp)?
         .write_all(text.as_bytes())?;
-    std::os::unix::fs::chown(&tmp, Some(0), gid(group))?;
+    host::chown(&tmp, Some(0), gid(group))?;
     if let Some(uid) = reader
         && !run_quiet(
             "setfacl",
@@ -284,7 +290,7 @@ fn restrict(path: &Path, group: u32, reader: u32) -> std::io::Result<()> {
     ) {
         return Ok(());
     }
-    std::os::unix::fs::chown(path, Some(0), Some(group))?;
+    host::chown(path, Some(0), Some(group))?;
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o640))
 }
 
@@ -310,7 +316,7 @@ fn write_usage(user: &str, uid: u32, usage: &Usage) -> std::io::Result<()> {
 }
 
 fn run_quiet(program: &str, args: &[&str]) -> bool {
-    Command::new(program)
+    host::program(program)
         .args(args)
         .stdout(Stdio::null())
         .status()
@@ -426,7 +432,7 @@ fn run() {
     loop {
         let elapsed = last.elapsed().as_secs().min(60);
         last = Instant::now();
-        match Now::read() {
+        match Now::date() {
             Some(now) => tick(&now, elapsed, &mut applied),
             None => eprintln!("Could not read the time: no rules applied"),
         }
@@ -650,7 +656,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
 const GROUP: &str = "sterenn-children";
 
 fn sync_group(children: &[String]) {
-    let Ok(output) = Command::new("getent").args(["group", GROUP]).output() else {
+    let Ok(output) = host::program("getent").args(["group", GROUP]).output() else {
         return;
     };
     if !output.status.success() {
@@ -685,17 +691,7 @@ fn sync_group(children: &[String]) {
 /// The language of the system (/etc/locale.conf), for the login check: PAM
 /// modules do not get the greeter's
 fn system_language() {
-    if std::env::var_os("LANG").is_some() {
-        return;
-    }
-    let lang = std::fs::read_to_string("/etc/locale.conf")
-        .unwrap_or_default()
-        .lines()
-        .find_map(|line| {
-            line.strip_prefix("LANG=")
-                .map(|value| value.trim_matches('"').to_owned())
-        });
-    if let Some(lang) = lang {
+    if let Some(lang) = language_to_set() {
         // SAFETY: every caller is still single-threaded (run() calls this
         // before it starts the applications thread), and no translation
         // was read
@@ -703,10 +699,24 @@ fn system_language() {
     }
 }
 
+/// The system's language, when the program was given none
+fn language_to_set() -> Option<String> {
+    if host::env("LANG").is_some() {
+        return None;
+    }
+    std::fs::read_to_string(host::file("/etc/locale.conf"))
+        .unwrap_or_default()
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("LANG=")
+                .map(|value| value.trim_matches('"').to_owned())
+        })
+}
+
 /// The message shown on the login screen, when the rules refuse the login
 fn refusal(user: &str) -> Option<String> {
     let rules = Rules::load(user)?;
-    let now = Now::read()?;
+    let now = Now::date()?;
     let usage = Usage::load(user);
     let extra = parental_rules::load_extra(user);
     let verdict = parental_rules::verdict(&rules, usage.used_today(&now), &extra, &now);
@@ -741,7 +751,7 @@ fn refusal_message(block: Block, back: u32) -> String {
 }
 
 fn login_check() -> i32 {
-    let Ok(user) = std::env::var("PAM_USER") else {
+    let Some(user) = host::env("PAM_USER") else {
         return 0;
     };
     system_language();
@@ -779,21 +789,30 @@ fn forget(user: Option<&String>) -> i32 {
     }
 }
 
-fn status() {
-    let Some(now) = Now::read() else {
+fn status() -> i32 {
+    let Some(now) = Now::date() else {
         eprintln!("Could not read the time");
-        std::process::exit(1);
+        return 1;
     };
+    for line in status_lines(&now) {
+        println!("{line}");
+    }
+    0
+}
+
+/// What `status` prints, two or three lines a child
+fn status_lines(now: &Now) -> Vec<String> {
+    let mut lines = Vec::new();
     for user in parental_rules::children() {
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
         let usage = Usage::load(&user);
         let extra = parental_rules::load_extra(&user);
-        let verdict = parental_rules::verdict(&rules, usage.used_today(&now), &extra, &now);
-        println!(
+        let verdict = parental_rules::verdict(&rules, usage.used_today(now), &extra, now);
+        lines.push(format!(
             "{user}: used {}s, allowed {}, remaining {}, blocked {}, web filter {}",
-            usage.used_today(&now),
+            usage.used_today(now),
             verdict
                 .allowed_today
                 .map_or("unlimited".to_owned(), |s| format!("{s}s")),
@@ -808,9 +827,9 @@ fn status() {
                 None => "no",
             },
             if rules.web_filter { "on" } else { "off" },
-        );
+        ));
         if rules.filters_web() {
-            println!(
+            lines.push(format!(
                 "{user}: sites: {} blocked, social networks {}, {} filter exception(s), {} allowed, only allowed sites {}",
                 rules.blocked_sites.len(),
                 if rules.block_social {
@@ -821,159 +840,18 @@ fn status() {
                 rules.exception_sites.len(),
                 rules.allowed_sites.len(),
                 if rules.only_allowed { "on" } else { "off" },
-            );
+            ));
         }
         if rules.apps_enabled {
-            println!(
+            lines.push(format!(
                 "{user}: applications validated by a parent: {}",
                 rules.allowed_apps.len()
-            );
+            ));
         }
     }
+    lines
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Screen time only counts for the session on screen, not locked by
-    /// the lock screen
-    #[test]
-    fn counts_only_the_session_on_screen() {
-        let props = |state: &str, locked: &str, class: &str| {
-            format!("State={state}\nLockedHint={locked}\nClass={class}\n")
-        };
-        let on_screen = |props: &str| counts(&[session("2", props)], true);
-        assert!(on_screen(&props("active", "no", "user")));
-        // Whatever order loginctl prints them in
-        assert!(on_screen("Class=user\nLockedHint=no\nState=active\n"));
-        // Locked: the lock screen is up
-        assert!(!on_screen(&props("active", "yes", "user")));
-        // Behind another account's session ("Switch user"), or ending
-        assert!(!on_screen(&props("online", "no", "user")));
-        assert!(!on_screen(&props("closing", "no", "user")));
-        // The login screen's own session, or a background one
-        assert!(!on_screen(&props("active", "no", "greeter")));
-        assert!(!on_screen(&props("active", "no", "manager")));
-        assert!(!on_screen(&props("active", "no", "background")));
-        // Nothing read (the session just ended): not on screen
-        assert!(!on_screen(""));
-        // A property is found by its whole name
-        assert!(!on_screen("StateX=active\nLockedHint=no\nClass=user\n"));
-    }
-
-    /// The login screen always says why a login is refused, and when the
-    /// child can come back
-    #[test]
-    fn says_why_and_until_when_a_login_is_refused() {
-        if i18n::language().is_some() {
-            return;
-        }
-        assert_eq!(
-            refusal_message(Block::Bedtime, 7 * 60),
-            "It is bedtime.\nYou can log in again at 07:00."
-        );
-        assert_eq!(
-            refusal_message(Block::Limit, 0),
-            "Screen time is over for today.\nYou can log in again tomorrow."
-        );
-        // Tomorrow starts in bedtime hours
-        assert_eq!(
-            refusal_message(Block::Limit, 6 * 60 + 30),
-            "Screen time is over for today.\nYou can log in again tomorrow at 06:30."
-        );
-    }
-
-    /// A session, on screen or not, locked or not
-    fn test_session(shown: bool, locked: bool) -> Session {
-        Session {
-            id: "2".to_owned(),
-            shown,
-            locked,
-        }
-    }
-
-    #[test]
-    fn screen_time_counts() {
-        // On screen, unlocked: counts, whether the lock screen runs or not
-        assert!(counts(&[test_session(true, false)], true));
-        assert!(counts(&[test_session(true, false)], false));
-        // Locked by the lock screen: does not count
-        assert!(!counts(&[test_session(true, true)], true));
-        // Says it is locked, but no lock screen runs: counts
-        assert!(counts(&[test_session(true, true)], false));
-        // Not on screen (another console, another account's turn)
-        assert!(!counts(&[test_session(false, false)], true));
-        assert!(!counts(&[test_session(false, true)], false));
-        assert!(!counts(&[], false));
-        // One of two sessions on screen
-        assert!(counts(
-            &[test_session(false, false), test_session(true, false)],
-            true
-        ));
-    }
-
-    #[test]
-    fn keeps_the_time_used_while_it_cannot_be_written() {
-        let mut applied = Applied::default();
-        let mut usage = Usage::default();
-        usage.today.seconds = 600;
-        // The first failure is told, the next ones not; the last time kept
-        assert!(applied.note_written("lea", &usage, false));
-        usage.today.seconds = 630;
-        assert!(!applied.note_written("lea", &usage, false));
-        assert_eq!(
-            applied.unsaved.get("lea").map(|u| u.today.seconds),
-            Some(630)
-        );
-        // Written again: nothing kept, and a new failure is told
-        assert!(!applied.note_written("lea", &usage, true));
-        assert!(applied.unsaved.is_empty());
-        assert!(applied.note_written("lea", &usage, false));
-    }
-
-    /// The rules of an account are erased only once it is known not to
-    /// exist, two ticks in a row
-    #[test]
-    fn erases_the_rules_of_a_deleted_account_only() {
-        let mut applied = Applied::default();
-        assert!(!applied.gone("lea", Some(false)));
-        assert!(applied.gone("lea", Some(false)));
-        // Counted from zero again after that
-        assert!(!applied.gone("lea", Some(false)));
-        // The account is there again, or nothing is known: not counted
-        assert!(!applied.gone("lea", Some(true)));
-        assert!(!applied.gone("lea", Some(false)));
-        assert!(!applied.gone("lea", None));
-        assert!(!applied.gone("lea", Some(false)));
-        // Each account is counted apart
-        assert!(!applied.gone("tom", Some(false)));
-        assert!(applied.gone("lea", Some(false)));
-    }
-
-    /// A session that says it is locked is locked for real at every tick
-    /// while its lock screen runs (logged once per lock), and seen anew once
-    /// its lock screen runs again after being stopped
-    #[test]
-    fn locks_for_real_while_the_lock_screen_runs() {
-        let mut applied = Applied::default();
-        let locked = [test_session(true, true)];
-        let first = ("2".to_owned(), true);
-        let again = ("2".to_owned(), false);
-        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
-        // Still saying it is locked, even if it was unlocked and said so
-        // again between two ticks: asked again
-        assert_eq!(applied.sessions_to_lock(&locked, true), vec![again.clone()]);
-        assert_eq!(applied.sessions_to_lock(&locked, true), vec![again]);
-        // The lock screen stopped, then running again
-        assert!(applied.sessions_to_lock(&locked, false).is_empty());
-        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
-        // Unlocked, then locked again
-        applied.forget_locks(&BTreeSet::new());
-        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first]);
-        // Not on screen, or not locked
-        let mut applied = Applied::default();
-        let others = [test_session(false, true), test_session(true, false)];
-        assert!(applied.sessions_to_lock(&others, true).is_empty());
-    }
-}
+#[path = "parental_daemon_tests.rs"]
+mod tests;

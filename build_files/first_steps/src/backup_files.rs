@@ -96,7 +96,7 @@ pub struct Config {
 
 impl Config {
     pub fn load() -> Option<Config> {
-        Config::parse(&std::fs::read_to_string(CONFIG).ok()?)
+        Config::parse(&std::fs::read_to_string(crate::host::file(CONFIG)).ok()?)
     }
 
     pub fn parse(text: &str) -> Option<Config> {
@@ -215,11 +215,11 @@ pub struct State {
 impl State {
     /// Where the copy stands (nothing copied yet when unreadable)
     pub fn load() -> State {
-        std::fs::read_to_string(STATE)
+        std::fs::read_to_string(crate::host::file(STATE))
             .ok()
             .and_then(|text| State::parse(&text))
             .unwrap_or_default()
-            .settled(Path::new(COPYING).exists())
+            .settled(crate::host::file(COPYING).exists())
     }
 
     /// A copy said to be under way when none runs (the computer went off

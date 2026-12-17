@@ -28,9 +28,15 @@ pub(super) fn wait(tick: Duration) {
     if watch.is_none() {
         *watch = parental_news::Watch::new();
     }
+    wait_with(tick, watch.as_mut());
+}
+
+/// The same, woken by that watch of the news' folder (none: it looks for
+/// an answer every second)
+fn wait_with(tick: Duration, mut watch: Option<&mut parental_news::Watch>) {
     let start = Instant::now();
     while start.elapsed() < tick {
-        if std::fs::remove_file(ANSWERED).is_ok() {
+        if std::fs::remove_file(host::file(ANSWERED)).is_ok() {
             return;
         }
         let left = tick.saturating_sub(start.elapsed());
@@ -45,13 +51,13 @@ pub(super) fn wait(tick: Duration) {
 
 fn locked() -> Option<std::fs::File> {
     use std::os::unix::fs::OpenOptionsExt;
-    let _ = std::fs::create_dir_all("/run/sterenn");
+    let _ = std::fs::create_dir_all(host::file("/run/sterenn"));
     let file = std::fs::OpenOptions::new()
         .write(true)
         .create(true)
         .truncate(false)
         .mode(0o600)
-        .open(LOCK)
+        .open(host::file(LOCK))
         .ok()?;
     file.lock().ok()?;
     Some(file)
@@ -90,7 +96,7 @@ fn read(args: &[String]) -> Option<(String, u32, Item, Now)> {
     }
     let uid = uid(user)?;
     let item = Item::new(args.get(1)?, args.get(2)?)?;
-    Some((user.clone(), uid, item, Now::read()?))
+    Some((user.clone(), uid, item, Now::date()?))
 }
 
 fn save(user: &str, uid: u32, requests: &Requests) -> i32 {
@@ -196,9 +202,13 @@ pub(super) fn answer(args: &[String]) -> i32 {
     );
     let saved = save(&user, uid, &requests);
     if saved == 0 && answer != Answer::No {
-        let _ = std::fs::write(ANSWERED, "");
+        let _ = std::fs::write(host::file(ANSWERED), "");
         // (the service's wait wakes and finds it)
         parental_news::tell();
     }
     saved
 }
+
+#[cfg(test)]
+#[path = "parental_asks_tests.rs"]
+mod tests;

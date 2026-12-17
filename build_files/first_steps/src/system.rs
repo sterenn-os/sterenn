@@ -7,10 +7,11 @@
 // desktop watches them and applies a change at once (the same files that
 // COSMIC Settings and `ujust toggle-dark-mode` write).
 
+use crate::host;
 use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 /// Apps installed at the first boot (flatpak-preinstall.service)
 const PREINSTALL_DIR: &str = "/usr/share/flatpak/preinstall.d";
@@ -32,14 +33,14 @@ pub fn in_path(program: &str) -> bool {
 
 /// The home folder ("/" when HOME is not set)
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from)
+    host::env("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from)
 }
 
 /// An XDG base folder (XDG_CONFIG_HOME, XDG_DATA_HOME...) when it is set to
 /// an absolute path, else its default under the home folder (the XDG Base
 /// Directory rule: a relative path is ignored)
 pub fn xdg(variable: &str, default: &str) -> PathBuf {
-    std::env::var_os(variable)
+    host::env(variable)
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .unwrap_or_else(|| home().join(default))
@@ -52,7 +53,10 @@ pub fn config_dir() -> PathBuf {
 /// A COSMIC setting: the person's value, else the system default
 pub fn cosmic_read(id: &str, key: &str) -> Option<String> {
     let user = config_dir().join("cosmic").join(id).join("v1").join(key);
-    let system = Path::new("/usr/share/cosmic").join(id).join("v1").join(key);
+    let system = host::file("/usr/share/cosmic")
+        .join(id)
+        .join("v1")
+        .join(key);
     std::fs::read_to_string(user)
         .or_else(|_| std::fs::read_to_string(system))
         .ok()
@@ -167,14 +171,14 @@ pub fn tour_opens() -> bool {
 /// the others sorted by name; the earlier releases' wallpapers stay in COSMIC
 /// Settings. (wallpaper, its small copy)
 pub fn wallpapers() -> Vec<(PathBuf, PathBuf)> {
-    let Ok(entries) = std::fs::read_dir(THUMBNAILS) else {
+    let Ok(entries) = std::fs::read_dir(host::file(THUMBNAILS)) else {
         return Vec::new();
     };
     let found: Vec<(PathBuf, PathBuf)> = entries
         .flatten()
         .map(|entry| entry.path())
         .filter_map(|thumb| {
-            let wallpaper = Path::new(WALLPAPERS).join(thumb.file_name()?);
+            let wallpaper = host::file(WALLPAPERS).join(thumb.file_name()?);
             wallpaper.is_file().then_some((wallpaper, thumb))
         })
         .collect();
@@ -277,7 +281,7 @@ fn with_source(entry: &str, source: &str) -> Option<String> {
 /// pop-robot.png, COSMIC Settings' default picture, is a link to planet.png
 /// and would show the planet twice.
 pub fn avatars() -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(AVATARS) else {
+    let Ok(entries) = std::fs::read_dir(host::file(AVATARS)) else {
         return Vec::new();
     };
     let mut found: Vec<PathBuf> = entries
@@ -292,7 +296,7 @@ pub fn avatars() -> Vec<PathBuf> {
 
 fn uid() -> String {
     // The user's own files are theirs: the owner of the home folder
-    std::env::var_os("HOME")
+    host::env("HOME")
         .and_then(|home| std::fs::metadata(home).ok())
         .map(|meta| meta.uid().to_string())
         .unwrap_or_default()
@@ -300,7 +304,7 @@ fn uid() -> String {
 
 /// What a system service answers; the error is what busctl said
 fn busctl(args: &[&str]) -> Result<String, String> {
-    let output = Command::new("busctl")
+    let output = host::program("busctl")
         .args(args)
         .stdin(Stdio::null())
         .output()
@@ -364,7 +368,7 @@ pub fn current_avatar() -> Option<PathBuf> {
     .ok()?;
     // s "/usr/share/pixmaps/faces/rocket.png"
     let path = std::fs::canonicalize(reply.split('"').nth(1)?).ok()?;
-    path.starts_with(AVATARS).then_some(path)
+    path.starts_with(host::file(AVATARS)).then_some(path)
 }
 
 /// Whether the account is an administrator (in the wheel group): its
@@ -372,26 +376,29 @@ pub fn current_avatar() -> Option<PathBuf> {
 /// tour and Control Center offer them the parental controls)
 pub fn is_admin() -> bool {
     static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ADMIN.get_or_init(|| {
-        Command::new("id")
-            .arg("-nG")
-            .stderr(Stdio::null())
-            .output()
-            .map(|output| {
-                String::from_utf8_lossy(&output.stdout)
-                    .split_whitespace()
-                    .any(|group| group == "wheel")
-            })
-            // Unknown: no notice about the administrator password, and
-            // the parental controls offered (they ask for it themselves)
-            .unwrap_or(true)
-    })
+    *ADMIN.get_or_init(in_wheel)
+}
+
+/// Asked each time (is_admin keeps the first answer)
+fn in_wheel() -> bool {
+    host::program("id")
+        .arg("-nG")
+        .stderr(Stdio::null())
+        .output()
+        .map(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .split_whitespace()
+                .any(|group| group == "wheel")
+        })
+        // Unknown: no notice about the administrator password, and the
+        // parental controls offered (they ask for it themselves)
+        .unwrap_or(true)
 }
 
 /// What getent answers to a query ("passwd marie"), "" when it knows
 /// nothing or is not there
 fn getent(args: &[&str]) -> String {
-    Command::new("getent")
+    host::program("getent")
         .args(args)
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -408,26 +415,26 @@ fn getent(args: &[&str]) -> String {
 /// for Marie's password" (Control Center, on a child's account)
 pub fn admin_names() -> &'static [String] {
     static NAMES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    NAMES.get_or_init(|| {
-        // wheel:x:10:marie,paul
-        let group = getent(&["group", "wheel"]);
-        group
-            .rsplit(':')
-            .next()
-            .unwrap_or_default()
-            .split(',')
-            .filter(|login| !login.is_empty())
-            .map(|login| {
-                // marie:x:1000:1000:Marie Dupont:/home/marie:/bin/bash
-                let account = getent(&["passwd", login]);
-                first_name(&account).unwrap_or(login).to_owned()
-            })
-            .collect()
-    })
+    NAMES.get_or_init(admins)
+}
+
+/// Asked each time (admin_names keeps the first answer)
+fn admins() -> Vec<String> {
+    // wheel:x:10:marie,paul
+    let group = getent(&["group", "wheel"]);
+    group
+        .rsplit(':')
+        .next()
+        .unwrap_or_default()
+        .split(',')
+        .filter(|login| !login.is_empty())
+        .map(first_name_of)
+        .collect()
 }
 
 /// The first name of an account, as admin_names gives the administrators'
 pub fn first_name_of(login: &str) -> String {
+    // marie:x:1000:1000:Marie Dupont:/home/marie:/bin/bash
     let account = getent(&["passwd", login]);
     first_name(&account).unwrap_or(login).to_owned()
 }
@@ -435,7 +442,7 @@ pub fn first_name_of(login: &str) -> String {
 /// The first name of the person whose session this is: "Welcome, Léa" in a
 /// child's first steps tour
 pub fn own_first_name() -> String {
-    first_name_of(&std::env::var("USER").unwrap_or_default())
+    first_name_of(&host::env("USER").unwrap_or_default())
 }
 
 /// The first word of the full name of an account (a line of passwd), if
@@ -469,7 +476,7 @@ pub fn set_tiling(on: bool) -> Result<(), String> {
 /// The flatpak apps installed for everyone (where the first-boot apps and
 /// COSMIC Store put them)
 pub fn installed_apps() -> BTreeSet<String> {
-    Command::new("flatpak")
+    host::program("flatpak")
         .args(["list", "--system", "--app", "--columns=application"])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -486,7 +493,7 @@ pub fn installed_apps() -> BTreeSet<String> {
 
 /// The apps installed at the first boot ([Flatpak Preinstall <id>] sections)
 pub fn preinstall_apps() -> Vec<String> {
-    preinstall_in(Path::new(PREINSTALL_DIR))
+    preinstall_in(&host::file(PREINSTALL_DIR))
 }
 
 /// The apps the files of a folder ask flatpak to install at the first boot,
@@ -520,7 +527,7 @@ fn preinstall_in(dir: &Path) -> Vec<String> {
 
 /// The first-boot installation is still running
 pub fn preinstall_running() -> bool {
-    Command::new("systemctl")
+    host::program("systemctl")
         .args(["is-active", "flatpak-preinstall.service"])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -552,7 +559,7 @@ pub struct Computer {
 }
 
 fn secure_boot() -> bool {
-    Command::new("mokutil")
+    host::program("mokutil")
         .arg("--sb-state")
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -563,7 +570,7 @@ fn secure_boot() -> bool {
 /// Firmware updates from LVFS (fwupd), from the metadata the system already
 /// has (fwupd-refresh.timer keeps it fresh): no download, no question
 fn firmware() -> Option<Vec<String>> {
-    let mut child = Command::new("fwupdmgr")
+    let mut child = host::program("fwupdmgr")
         .args([
             "get-updates",
             "--json",
@@ -625,7 +632,7 @@ fn upower_property(device: &str, name: &str) -> Option<String> {
 /// (its object, whether the cap is on). Same rules as
 /// `ujust toggle-battery-limit`.
 fn battery() -> Option<(String, bool)> {
-    let output = Command::new("upower")
+    let output = host::program("upower")
         .arg("--enumerate")
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -778,130 +785,5 @@ pub fn search_term(path: &Path) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn names_an_administrator_by_first_name() {
-        assert_eq!(
-            first_name("marie:x:1000:1000:Marie Dupont:/home/marie:/bin/bash"),
-            Some("Marie")
-        );
-        assert_eq!(
-            first_name("paul:x:1001:1001:Paul,,,:/home/paul:/bin/bash"),
-            Some("Paul")
-        );
-        assert_eq!(first_name("admin:x:1002:1002::/home/admin:/bin/bash"), None);
-        assert_eq!(first_name(""), None);
-    }
-
-    #[test]
-    fn tour_offers_the_newest_release_wallpaper_first() {
-        let pair = |name: &str| {
-            (
-                PathBuf::from(format!("/bg/{name}")),
-                PathBuf::from(format!("/th/{name}")),
-            )
-        };
-        let found = [
-            "sterenn-supernova.jpg",
-            "sterenn-46-arcturus.jpg",
-            "sterenn-aurora.jpg",
-            "sterenn-45-polaris.jpg",
-        ]
-        .map(pair)
-        .to_vec();
-        let names: Vec<PathBuf> = tour_wallpapers(found)
-            .into_iter()
-            .map(|(wallpaper, _)| wallpaper)
-            .collect();
-        assert_eq!(
-            names,
-            [
-                "/bg/sterenn-46-arcturus.jpg",
-                "/bg/sterenn-aurora.jpg",
-                "/bg/sterenn-supernova.jpg"
-            ]
-            .map(PathBuf::from)
-        );
-        assert!(release_wallpaper(Path::new("/bg/sterenn-45-polaris.jpg")));
-        assert!(!release_wallpaper(Path::new("/bg/sterenn-star-trails.jpg")));
-        assert_eq!(
-            crate::style::image_name(Path::new("/bg/sterenn-45-polaris.jpg")),
-            "polaris"
-        );
-    }
-
-    #[test]
-    fn wallpaper_entry() {
-        let entry =
-            "(\n    output: \"all\",\n    source: Path(\"/a/b.jpg\"),\n    new_field: 3,\n)";
-        assert_eq!(
-            with_source(entry, "Path(\"/c d.jpg\")").as_deref(),
-            Some("(\n    output: \"all\",\n    source: Path(\"/c d.jpg\"),\n    new_field: 3,\n)")
-        );
-        assert_eq!(
-            with_source("(source: Color(Single([0.0, 0.0, 0.0])))", "x"),
-            None
-        );
-        assert_eq!(with_source("(output: \"all\")", "x"), None);
-        assert!(
-            with_source(
-                "(source: Path(\"/q\\\"uote.jpg\"), x: 1)",
-                "Path(\"/n.jpg\")"
-            )
-            .is_some_and(|e| e == "(source: Path(\"/n.jpg\"), x: 1)")
-        );
-    }
-
-    #[test]
-    fn lists_the_apps_of_the_first_boot() {
-        let dir = std::env::temp_dir().join(format!("sterenn-preinstall-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        assert!(preinstall_in(&dir).is_empty());
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(
-            dir.join("sterenn.preinstall"),
-            "[Flatpak Preinstall org.mozilla.firefox]\nBranch=stable\nIsRuntime=false\n\n\
-             # A theme for older apps: not an app the person waits for\n\
-             [Flatpak Preinstall org.gtk.Gtk3theme.adw-gtk3-dark]\nIsRuntime=true\n\n\
-             \t[Flatpak Preinstall com.github.tchx84.Flatseal]  \n\
-             [Flatpak Preinstall]\n[Other org.example.App]\n",
-        )
-        .unwrap();
-        std::fs::write(
-            dir.join("more.preinstall"),
-            "[Flatpak Preinstall be.alexandervanhee.gradia]\n\
-             [Flatpak Preinstall org.mozilla.firefox]\n",
-        )
-        .unwrap();
-        assert_eq!(
-            preinstall_in(&dir),
-            [
-                "be.alexandervanhee.gradia",
-                "com.github.tchx84.Flatseal",
-                "org.mozilla.firefox",
-            ]
-        );
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn search_terms() {
-        for (file, term) in [
-            ("SpotifySetup.exe", "spotify"),
-            ("setup-spotify.exe", "spotify"),
-            ("google-chrome-stable_current_amd64.deb", "google chrome"),
-            ("code_1.95.3-1731513102_amd64.deb", "code"),
-            ("ZoomInstallerFull.exe", "zoom"),
-            ("discord-0.0.75.deb", "discord"),
-            ("vlc-3.0.21-win64.exe", "vlc"),
-            ("steam_latest.deb", "steam"),
-            ("teamviewer.x86_64.rpm", "teamviewer"),
-            ("Photoshop_Set-Up.exe", "photoshop"),
-            ("FirefoxSetUp.exe", "firefox"),
-        ] {
-            assert_eq!(search_term(Path::new(file)), term, "{file}");
-        }
-    }
-}
+#[path = "system_tests.rs"]
+mod tests;

@@ -1,0 +1,140 @@
+name: Test measures
+# How well the unit tests check the apps' code. Every week: the share of the
+# lines they run (cargo llvm-cov, tests/coverage.py), at least 75 % of the
+# code without a window and 90 % of the code the root programs are built
+# from (build_files/first_steps/core), and the share of small changes to
+# that code (mutants, cargo mutants, tests/mutants.py) that a test notices,
+# at least 90 %. A shortfall fails the run, which opens a "CI failure"
+# issue. Never on pull requests: the unit tests themselves run in the image
+# build.
+on:
+  schedule:
+    - cron: '23 2 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  coverage:
+    name: Lines covered
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Libraries of the apps
+        run: |
+          .github/scripts/apt-install.sh --no-install-recommends pkg-config \
+            libxkbcommon-dev libwayland-dev libcrypt-dev libcurl4-openssl-dev
+          rustup component add llvm-tools
+
+      - name: cargo-llvm-cov
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        with:
+          tool: cargo-llvm-cov@0.9.4
+
+      - name: Measure
+        working-directory: build_files/first_steps
+        run: |
+          cargo llvm-cov --workspace --locked --no-fail-fast --summary-only --json \
+            --output-path "${RUNNER_TEMP}/coverage.json"
+          python3 -I ../../tests/coverage.py --check < "${RUNNER_TEMP}/coverage.json"
+
+  # The root programs' code alone builds in seconds; its 2,900 mutants take
+  # about two hours, hence four jobs
+  mutants:
+    name: Mutants
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: cargo-mutants
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        with:
+          tool: cargo-mutants@27.1.0
+
+      - name: Mutants, a quarter of them
+        working-directory: build_files/first_steps
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          # (missed mutants make it end with 2: the total decides, below)
+          status=0
+          cargo mutants -p sterenn-core --shard "${SHARD}/4" -j 3 -o "${RUNNER_TEMP}" || status=$?
+          [[ "${status}" == 0 || "${status}" == 2 ]]
+
+      - name: Keep the outcomes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: ${{ runner.temp }}/mutants.out/outcomes.json
+          retention-days: 14
+
+  mutants-total:
+    name: Mutants noticed
+    needs: mutants
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tests
+
+      - name: Outcomes of the four jobs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-*
+          path: ${{ runner.temp }}/mutants
+
+      - name: Total
+        run: python3 -I tests/mutants.py --check "${RUNNER_TEMP}"/mutants/*/outcomes.json
+
+  report:
+    name: Report the result
+    needs: [coverage, mutants, mutants-total]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.coverage.result == 'success' && needs.mutants-total.result == 'success' && 'success' || 'none') }}

@@ -99,14 +99,21 @@ table inet {TABLE} {{
 pub(super) type Filtered = BTreeMap<u32, (String, Rules, Ids)>;
 
 fn log_path(uid: u32) -> String {
-    format!("{FILTER_DIR}/{uid}.log")
+    filter_file(uid, "log")
+}
+
+/// A file of a child's filter, where the programs reach it (host.rs)
+fn filter_file(uid: u32, kind: &str) -> String {
+    host::file(&format!("{FILTER_DIR}/{uid}.{kind}"))
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// The filter's options (sterenn-family-dns@.service), root's only: the
 /// sites lists of a child are not for the other accounts, so they are not
 /// on dnsmasq's command line either
 fn conf_path(uid: u32) -> String {
-    format!("{FILTER_DIR}/{uid}.conf")
+    filter_file(uid, "conf")
 }
 
 impl Applied {
@@ -232,13 +239,13 @@ impl Applied {
         }
         // dnsmasq runs in its own SELinux domain, which reads only its own
         // files in /run: the options get the type of dnsmasq's runtime files
-        if Path::new("/sys/fs/selinux/enforce").exists()
+        if host::file("/sys/fs/selinux/enforce").exists()
             && !run_quiet("chcon", &["-t", "dnsmasq_var_run_t", &conf_path(uid)])
         {
             eprintln!("{user}: could not give the web filter's options to dnsmasq (SELinux)");
         }
         // Written by the versions before, readable by everyone
-        let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
+        let _ = std::fs::remove_file(filter_file(uid, "env"));
         let _ = std::fs::remove_file(&log);
         self.logs.insert(uid, 0);
         if run_quiet("systemctl", &["restart", &unit]) {
@@ -328,7 +335,7 @@ impl Applied {
 }
 
 fn apply_nft(rules: &str) -> bool {
-    Command::new("nft")
+    host::program("nft")
         .args(["-f", "-"])
         .stdin(Stdio::piped())
         .spawn()
@@ -363,159 +370,5 @@ fn read_log(file: &mut std::fs::File, offset: u64) -> (Vec<u8>, u64) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_log_is_read_once_then_emptied() {
-        use std::io::Write;
-        let path = std::env::temp_dir().join(format!("sterenn-filter-log-{}", std::process::id()));
-        let open = || {
-            std::fs::OpenOptions::new()
-                .read(true)
-                .append(true)
-                .create(true)
-                .open(&path)
-                .expect("log")
-        };
-        let mut file = open();
-        file.write_all(b"query[A] a.org from 10.0.0.1\nquery[A] b.o")
-            .expect("write");
-        // The whole lines; the cut one waits
-        let (bytes, offset) = read_log(&mut file, 0);
-        assert_eq!(bytes, b"query[A] a.org from 10.0.0.1\n");
-        assert_eq!(offset, 29);
-        assert_eq!(std::fs::metadata(&path).expect("log").len(), 41);
-        // The rest of it: read to the end, the log is emptied
-        file.write_all(b"rg from 10.0.0.1\n").expect("write");
-        let (bytes, offset) = read_log(&mut file, offset);
-        assert_eq!(bytes, b"query[A] b.org from 10.0.0.1\n");
-        assert_eq!(offset, 0);
-        assert_eq!(std::fs::metadata(&path).expect("log").len(), 0);
-        // Emptied by someone else meanwhile: from the start again
-        file.write_all(b"query[A] c.org from 10.0.0.1\n")
-            .expect("write");
-        let (bytes, _) = read_log(&mut open(), 500);
-        assert_eq!(bytes, b"query[A] c.org from 10.0.0.1\n");
-        let _ = std::fs::remove_file(&path);
-    }
-
-    /// The web filter's rules only ever apply to the filtered accounts:
-    /// every rule that redirects or refuses starts with their ids, and each
-    /// child's DNS goes to their own filter
-    /// Children without subordinate ids, user id -> "Only allowed sites"
-    fn children(list: &[(u32, bool)]) -> BTreeMap<u32, (Ids, bool)> {
-        list.iter()
-            .map(|&(id, only)| (id, (Ids::parse("", "", id), only)))
-            .collect()
-    }
-
-    #[test]
-    fn filters_only_the_chosen_accounts() {
-        let rules = filter_rules(&children(&[(1002, false), (1001, false)]));
-        let acting: Vec<&str> = rules
-            .lines()
-            .map(str::trim)
-            .filter(|line| line.contains("reject") || line.contains("dnat"))
-            .collect();
-        assert_eq!(acting.len(), 8);
-        for line in &acting {
-            assert!(
-                [
-                    "meta skuid { 1001, 1002 } ",
-                    "meta skuid 1001 ",
-                    "meta skuid 1002 "
-                ]
-                .iter()
-                .any(|start| line.starts_with(start)),
-                "{line}"
-            );
-        }
-        // Everything else goes through
-        assert_eq!(rules.matches("policy accept;").count(), 2);
-        assert!(!rules.contains("policy drop"));
-        // The table is replaced in one go, whether it was there or not
-        assert!(rules.starts_with(&format!(
-            "table inet {TABLE}\ndelete table inet {TABLE}\ntable inet {TABLE} {{\n"
-        )));
-        assert_eq!(rules.matches('{').count(), rules.matches('}').count());
-        // Each child's DNS goes to their own filter, and nowhere else
-        for id in [1001, 1002] {
-            let to = format!("th dport 53 dnat ip to {}:53", parental_sites::address(id));
-            let start = format!("meta skuid {id} ");
-            let redirected = acting
-                .iter()
-                .any(|line| line.starts_with(&start) && line.ends_with(&to));
-            assert!(redirected, "child {id}");
-        }
-        assert!(rules.contains("ip daddr != 127.0.0.0/8"));
-        assert!(rules.contains("th dport { 53, 853 } reject"));
-        // Without "Only allowed sites", no other address is refused
-        assert!(!rules.contains("@allowed"));
-        // One account
-        assert!(filter_rules(&children(&[(1001, false)])).contains("meta skuid { 1001 } "));
-        // "Only allowed sites" for one of two: only the addresses their
-        // filter gave are reachable, for them alone
-        let strict = filter_rules(&children(&[(1001, false), (1002, true)]));
-        assert!(strict.contains("    set allowed4_1002 {\n        type ipv4_addr\n    }\n"));
-        assert!(strict.contains("    set allowed6_1002 {\n        type ipv6_addr\n    }\n"));
-        assert!(strict.contains(
-            "meta skuid 1002 ip daddr != 127.0.0.0/8 ip daddr != @allowed4_1002 reject\n"
-        ));
-        assert!(
-            strict
-                .contains("meta skuid 1002 ip6 daddr != ::1 ip6 daddr != @allowed6_1002 reject\n")
-        );
-        assert!(!strict.contains("_1001"));
-        assert_eq!(strict.matches('{').count(), strict.matches('}').count());
-        // The programs of a child's containers (subordinate ids) are
-        // filtered as the child's own, with its filter
-        let subuid = "lea:589824:65536\ntom:524288:65536\n";
-        let mut filters = children(&[(1001, false)]);
-        filters.insert(1002, (Ids::parse(subuid, "lea", 1002), true));
-        filters.insert(1003, (Ids::parse(subuid, "tom", 1003), false));
-        let with_ids = filter_rules(&filters);
-        assert!(with_ids.contains(
-            "meta skuid { 1001, 1002, 1003, 524288-589823, 589824-655359 } ip daddr != 127.0.0.0/8"
-        ));
-        assert!(with_ids.contains(&format!(
-            "meta skuid {{ 1002, 589824-655359 }} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {}:53\n",
-            parental_sites::address(1002)
-        )));
-        assert!(with_ids.contains("meta skuid { 1002, 589824-655359 } ip daddr != 127.0.0.0/8 ip daddr != @allowed4_1002 reject\n"));
-        assert!(with_ids.contains("meta skuid { 1003, 524288-589823 } ip daddr { 127.0.0.53"));
-        assert!(with_ids.contains("meta skuid 1001 ip daddr { 127.0.0.53"));
-        assert_eq!(with_ids.matches('{').count(), with_ids.matches('}').count());
-    }
-
-    /// The lists of public resolvers and VPN ports are well formed (one
-    /// mistake and nftables refuses the whole table: no filter at all), and
-    /// the filter itself (CleanBrowsing) is not refused
-    #[test]
-    fn lists_addresses_nftables_accepts() {
-        for address in DOH_V4.split(", ") {
-            let (ip, prefix) = address.split_once('/').unwrap_or((address, "32"));
-            assert!(ip.parse::<std::net::Ipv4Addr>().is_ok(), "{address}");
-            assert!(
-                prefix.parse::<u8>().is_ok_and(|bits| bits <= 32),
-                "{address}"
-            );
-            assert!(!ip.starts_with("185.228."), "{address} is the filter's own");
-        }
-        for address in DOH_V6.split(", ") {
-            let (ip, prefix) = address.split_once('/').unwrap_or((address, "128"));
-            assert!(ip.parse::<std::net::Ipv6Addr>().is_ok(), "{address}");
-            assert!(
-                prefix.parse::<u8>().is_ok_and(|bits| bits <= 128),
-                "{address}"
-            );
-            assert!(
-                !ip.starts_with("2a0d:2a00:"),
-                "{address} is the filter's own"
-            );
-        }
-        for port in VPN_UDP.split(", ").chain(VPN_TCP.split(", ")) {
-            assert!(port.parse::<u16>().is_ok_and(|port| port > 0), "{port}");
-        }
-    }
-}
+#[path = "parental_web_filter_tests.rs"]
+mod tests;

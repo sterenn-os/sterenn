@@ -9,7 +9,7 @@
 //         "apps": {...}, "hours": [0, ..., 1800, ...]}, ...]
 // About 1 KB a day: less than half a megabyte a year.
 
-use crate::parental_rules::{Day, STATE_DIR, Usage, day_number};
+use crate::parental_rules::{Day, Usage, day_number};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -38,7 +38,7 @@ pub fn weekday_of(day: i64) -> u32 {
 
 /// The folder of an account's history: one file a month
 pub fn history_dir(user: &str) -> PathBuf {
-    PathBuf::from(STATE_DIR).join(format!("{user}.history"))
+    crate::parental_rules::state_dir().join(format!("{user}.history"))
 }
 
 /// A month as a number, to count months: 2026-11 is 2026 * 12 + 10
@@ -107,7 +107,7 @@ fn month_of(day: &Day) -> Option<&str> {
 fn restrict(path: &Path, mode: u32, readers: Option<u32>) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     if readers.is_some() {
-        std::os::unix::fs::chown(path, Some(0), readers)?;
+        crate::host::chown(path, Some(0), readers)?;
     }
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
 }
@@ -196,6 +196,13 @@ mod tests {
             "2026-11-21",
             "2026-12-31",
             "2027-01-01",
+            // (the ends of centuries and of the 400-year cycle)
+            "2000-02-29",
+            "2000-03-01",
+            "2100-02-28",
+            "2100-03-01",
+            "2400-02-29",
+            "9999-12-31",
         ] {
             let (y, m, d) = date_of(day_number(date).unwrap());
             assert_eq!(format!("{y}-{m:02}-{d:02}"), date);
@@ -205,6 +212,53 @@ mod tests {
         assert_eq!(weekday_of(day_number("2026-11-29").unwrap()), 7);
         assert_eq!(month_number("2026-11"), Some(2026 * 12 + 10));
         assert_eq!(month_number("2026-13"), None);
+    }
+
+    #[test]
+    fn an_account_s_days() {
+        let host = crate::host::Host::new("parental-days-account");
+        let day = |date: &str, seconds: u64| Day {
+            date: date.into(),
+            seconds,
+            ..Default::default()
+        };
+        assert!(all_days("lea", &Usage::default()).is_empty());
+        archive(
+            "lea",
+            &[day("2026-11-30", 60), day("2026-12-01", 120)],
+            "2026-12-02",
+            None,
+        )
+        .unwrap();
+        assert!(host.exists(&format!(
+            "{}/lea.history/2026-11.json",
+            crate::parental_rules::STATE_DIR
+        )));
+        // (a file that is not a month's is not read, whatever it holds)
+        host.write(
+            &format!(
+                "{}/lea.history/2026-10.json.old",
+                crate::parental_rules::STATE_DIR
+            ),
+            r#"[{"date": "2026-10-01", "seconds": 5}]"#,
+        );
+        let usage = Usage {
+            today: day("2026-12-02", 30),
+            ..Default::default()
+        };
+        let days: Vec<(String, u64)> = all_days("lea", &usage)
+            .into_iter()
+            .map(|day| (day.date, day.seconds))
+            .collect();
+        let line = |date: &str, seconds: u64| (date.to_owned(), seconds);
+        assert_eq!(
+            days,
+            [
+                line("2026-11-30", 60),
+                line("2026-12-01", 120),
+                line("2026-12-02", 30)
+            ]
+        );
     }
 
     #[test]

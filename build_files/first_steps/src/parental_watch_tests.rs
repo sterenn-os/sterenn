@@ -1,0 +1,381 @@
+// The applications check: which children it watches, how a program that
+// may not run is stopped, and what the child is told.
+
+use super::*;
+use parental_apps::Stop;
+
+#[test]
+fn checks_only_the_children_it_should() {
+    let rules = |apps_enabled| Rules {
+        apps_enabled,
+        ..Rules::default()
+    };
+    let load = |user: &str| match user {
+        "lea" | "admin" => Some(rules(true)),
+        "tom" | "zoe" => Some(rules(false)),
+        _ => None,
+    };
+    let users = ["lea", "tom", "zoe", "admin", "gone"]
+        .map(String::from)
+        .to_vec();
+    let admins = BTreeSet::from(["admin".to_owned()]);
+    // Zoe's time is up and she keeps the applications for school: only
+    // those, whatever her other rules say
+    let school = BTreeSet::from(["zoe".to_owned()]);
+    let found = watched(users, &admins, &school, load);
+    let names: Vec<_> = found
+        .iter()
+        .map(|(user, _, s)| (user.as_str(), *s))
+        .collect();
+    assert_eq!(names, [("lea", false), ("tom", false), ("zoe", true)]);
+    assert!(!found[1].1.apps_enabled);
+    assert!(found[2].1.apps_enabled && found[2].1.only_allowed);
+}
+
+#[test]
+fn an_app_open_when_the_time_ran_out_is_asked_to_quit_first() {
+    let app = Stop::App("Minecraft".to_owned());
+    assert_eq!(how(&app, true, false, None), How::Quit);
+    assert_eq!(
+        how(&app, true, false, Some(Duration::from_secs(4))),
+        How::Wait
+    );
+    assert_eq!(how(&app, true, false, Some(QUIT_WITHIN)), How::Kill);
+}
+
+#[test]
+fn a_child_is_told_once_what_was_stopped() {
+    let lea = |school| {
+        let policy = parental_apps::Policy::new(&[], &BTreeSet::new());
+        Watcher {
+            children: BTreeMap::from([(1001, ("lea".to_owned(), policy, school))]),
+            ..Watcher::default()
+        }
+    };
+    let game = parental_apps::Process {
+        pid: 4242,
+        cgroup: "0::/user.slice/user-1001.slice/user@1001.service/app.slice/\
+                 app-flatpak-org.example.Game-1234.scope"
+            .to_owned(),
+        ..Default::default()
+    };
+    let told = |user: &str, school| Some((user.to_owned(), Stop::App("Game".to_owned()), school));
+    // Not allowed: stopped at once, the child told once
+    let mut watcher = lea(false);
+    assert_eq!(
+        watcher.decide(1001, &game, true),
+        Some((How::Kill, told("lea", false)))
+    );
+    assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
+    // Not a child's process: nothing
+    assert_eq!(watcher.decide(1000, &game, false), None);
+    // Open when the time ran out: asked to quit, given time, then
+    // stopped (told once)
+    let mut watcher = lea(true);
+    assert_eq!(
+        watcher.decide(1001, &game, false),
+        Some((How::Quit, told("lea", true)))
+    );
+    assert_eq!(watcher.decide(1001, &game, false), Some((How::Wait, None)));
+    let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
+    watcher.quitting.insert(game.pid, long_ago);
+    assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
+    // Once the message is old, told again
+    watcher.told.values_mut().for_each(|at| *at = long_ago);
+    assert_eq!(
+        watcher.decide(1001, &game, false),
+        Some((How::Kill, told("lea", true)))
+    );
+}
+
+#[test]
+fn what_should_not_run_at_all_is_stopped_at_once() {
+    let app = Stop::App("Minecraft".to_owned());
+    // Not allowed by a parent, whatever the time
+    assert_eq!(how(&app, false, false, None), How::Kill);
+    // Started once the time is up
+    assert_eq!(how(&app, true, true, None), How::Kill);
+    // A downloaded program or a script, even while only the applications
+    // for school are left
+    assert_eq!(
+        how(&Stop::Downloaded("game".to_owned()), true, false, None),
+        How::Kill
+    );
+    assert_eq!(
+        how(&Stop::Code("cheat.sh".to_owned()), true, false, None),
+        How::Kill
+    );
+}
+
+/// A process of the tests' /proc, owned by the tests' user (Léa): its
+/// program is `exe` (a link), run with `args`
+pub(crate) fn process(host: &sterenn_core::host::Host, pid: u32, exe: &Path, args: &[&str]) {
+    let dir = host.path(&format!("/proc/{pid}"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let _ = std::fs::remove_file(dir.join("exe"));
+    std::os::unix::fs::symlink(exe, dir.join("exe")).unwrap();
+    let mut cmdline = Vec::new();
+    for arg in args {
+        cmdline.extend(arg.as_bytes());
+        cmdline.push(0);
+    }
+    std::fs::write(dir.join("cmdline"), cmdline).unwrap();
+    std::fs::write(dir.join("cgroup"), "0::/user.slice/app.scope\n").unwrap();
+    let _ = std::os::unix::fs::symlink(&host.root, dir.join("root"));
+}
+
+/// What was started without being waited for, once it ran
+fn calls_soon(host: &sterenn_core::host::Host, starting: &str) -> Vec<String> {
+    calls_at_least(host, starting, 1)
+}
+
+fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize) -> Vec<String> {
+    let mut calls = Vec::new();
+    for _ in 0..200 {
+        calls = host
+            .calls()
+            .into_iter()
+            .filter(|call| call.starts_with(starting))
+            .collect();
+        if calls.len() >= count {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    calls
+}
+
+/// With the applications validated by a parent, a program the child
+/// downloaded is stopped at once, and the child told; without, it runs
+#[test]
+fn stops_a_downloaded_program() {
+    let host = crate::tests::family("watch-downloaded");
+    let game = host.write("/home/lea/game", "");
+    process(&host, 4242, &game, &["./game"]);
+    Watching::new("en".to_owned()).turn();
+    assert!(!host.calls().iter().any(|call| call.starts_with("kill")));
+    crate::tests::set_rules(
+        &host,
+        "lea",
+        &Rules {
+            apps_enabled: true,
+            ..Rules::default()
+        },
+    );
+    process(&host, 4242, &game, &["./game"]);
+    let mut watching = Watching::new("en".to_owned());
+    watching.turn();
+    assert!(host.calls().contains(&"kill -9 4242".to_owned()));
+    let told = calls_soon(&host, "timeout ");
+    assert_eq!(told.len(), 1);
+    assert!(told[0].starts_with(&format!(
+        "timeout 5 runuser -u lea -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{}/bus notify-send",
+        crate::tests::me()
+    )));
+    // Started again within 10 s: stopped, the child not told again
+    watching.watcher.started(4242);
+    assert_eq!(
+        host.calls()
+            .iter()
+            .filter(|call| *call == "kill -9 4242")
+            .count(),
+        2
+    );
+    assert_eq!(calls_soon(&host, "timeout ").len(), 1);
+    // Another account's process, or one gone: left alone
+    watching.watcher.started(1);
+    watching.watcher.started(999_999);
+    assert_eq!(
+        host.calls()
+            .iter()
+            .filter(|call| call.starts_with("kill"))
+            .count(),
+        2
+    );
+}
+
+/// An application a parent did not allow is stopped, and the child can
+/// ask for it (its agent is not there: told by a notification)
+#[test]
+fn stops_an_application_not_allowed() {
+    let host = crate::tests::family("watch-app");
+    let program = std::fs::canonicalize("/usr/bin/true").unwrap();
+    host.write(
+        "/usr/share/applications/org.example.Game.desktop",
+        "[Desktop Entry]\nType=Application\nName=Game\nExec=/usr/bin/true\n",
+    );
+    crate::tests::set_rules(
+        &host,
+        "lea",
+        &Rules {
+            apps_enabled: true,
+            ..Rules::default()
+        },
+    );
+    process(&host, 4243, &program, &["true"]);
+    let mut watching = Watching::new("en".to_owned());
+    watching.turn();
+    assert!(host.calls().contains(&"kill -9 4243".to_owned()));
+    let blocked =
+        std::fs::read_to_string(host.path("/var/lib/sterenn/parental-controls/lea.blocked"))
+            .unwrap();
+    assert!(blocked.contains("org.example.Game"));
+    assert_eq!(calls_soon(&host, "timeout ").len(), 1);
+    // Allowed since: it runs
+    crate::tests::set_rules(
+        &host,
+        "lea",
+        &Rules {
+            apps_enabled: true,
+            allowed_apps: BTreeSet::from(["org.example.Game".to_owned()]),
+            ..Rules::default()
+        },
+    );
+    watching.turn();
+    assert_eq!(
+        host.calls()
+            .iter()
+            .filter(|call| call.starts_with("kill"))
+            .count(),
+        1
+    );
+}
+
+/// No children: nothing watched
+#[test]
+fn watches_no_one_without_children() {
+    let host = crate::tests::family("watch-none");
+    let game = host.write("/home/lea/game", "");
+    process(&host, 4244, &game, &["./game"]);
+    for user in ["lea", "tom"] {
+        std::fs::remove_file(host.path(&format!("/var/lib/sterenn/parental-rules/{user}.json")))
+            .unwrap();
+    }
+    let mut watching = Watching::new("en".to_owned());
+    watching.turn();
+    assert!(watching.watcher.children.is_empty());
+    assert!(!host.calls().iter().any(|call| call.starts_with("kill")));
+}
+
+/// What it told a child, and the programs it asked to quit, are forgotten
+/// after a minute
+#[test]
+fn forgets_after_a_minute() {
+    let _host = crate::tests::family("watch-forget");
+    let ago = |seconds| {
+        Instant::now()
+            .checked_sub(Duration::from_secs(seconds))
+            .unwrap()
+    };
+    let mut watcher = Watcher::default();
+    watcher
+        .told
+        .insert((1001, Stop::App("Old".to_owned())), ago(61));
+    watcher
+        .told
+        .insert((1001, Stop::App("New".to_owned())), ago(50));
+    watcher.quitting.insert(1, ago(61));
+    watcher.quitting.insert(2, ago(50));
+    watcher.scan();
+    let told: Vec<_> = watcher.told.keys().map(|(_, stop)| stop.clone()).collect();
+    assert_eq!(told, [Stop::App("New".to_owned())]);
+    assert_eq!(watcher.quitting.keys().copied().collect::<Vec<_>>(), [2]);
+}
+
+/// A process is a child's when the child's ids own it
+#[test]
+fn a_process_is_the_child_s_its_ids_own() {
+    let host = crate::tests::family("watch-owner");
+    let me = crate::tests::me();
+    process(&host, 4245, Path::new("/usr/bin/true"), &["true"]);
+    let mut watcher = Watcher::default();
+    assert_eq!(watcher.child_of(4245), None);
+    watcher.ids = vec![Ids::parse("", "lea", me)];
+    assert_eq!(watcher.child_of(4245), Some((me, me)));
+    assert_eq!(watcher.child_of(4246), None);
+}
+
+/// The children's ids and the applications are read again after a minute,
+/// not at every turn
+#[test]
+fn reads_ids_and_apps_again_after_a_minute() {
+    let host = crate::tests::family("watch-again");
+    let me = crate::tests::me();
+    host.write(
+        "/usr/share/applications/org.example.Game.desktop",
+        "[Desktop Entry]\nType=Application\nName=Game\nExec=/usr/bin/true\n",
+    );
+    let rules = Rules {
+        apps_enabled: true,
+        ..Rules::default()
+    };
+    crate::tests::set_rules(&host, "lea", &rules);
+    let mut watching = Watching::new("en".to_owned());
+    watching.ids = (
+        Instant::now(),
+        BTreeMap::from([("lea".to_owned(), Ids::parse("", "lea", 4321))]),
+    );
+    watching.apps = Some((Instant::now(), Vec::new(), BTreeSet::new()));
+    watching.turn();
+    assert_eq!(watching.ids.1["lea"].uid, 4321);
+    assert!(watching.apps.as_ref().unwrap().1.is_empty());
+    let ago = Instant::now()
+        .checked_sub(APPS_AGAIN + Duration::from_secs(1))
+        .unwrap();
+    watching.ids.0 = ago;
+    watching.apps.as_mut().unwrap().0 = ago;
+    watching.turn();
+    assert_eq!(watching.ids.1["lea"].uid, me);
+    assert!(!watching.apps.as_ref().unwrap().1.is_empty());
+}
+
+/// With the applications validated, KDE Connect runs only for a child
+/// allowed to link a phone
+#[test]
+fn kde_connect_needs_the_phone_allowed() {
+    let host = crate::tests::family("watch-phone");
+    let me = crate::tests::me();
+    let kde_connect = parental_apps::Process {
+        pid: 4246,
+        exe: Some(std::path::PathBuf::from("/usr/bin/kdeconnectd")),
+        host_root: true,
+        host_program: true,
+        ..Default::default()
+    };
+    for (apps_enabled, phone, stopped) in [
+        (true, false, true),
+        (true, true, false),
+        (false, false, false),
+    ] {
+        let rules = Rules {
+            apps_enabled,
+            phone,
+            ..Rules::default()
+        };
+        crate::tests::set_rules(&host, "lea", &rules);
+        let mut watching = Watching::new("en".to_owned());
+        watching.turn();
+        let (_, policy, _) = &watching.watcher.children[&me];
+        let stop = policy.check(&kde_connect, &|_| parental_apps::Place::System);
+        assert_eq!(
+            stop.is_some(),
+            stopped,
+            "apps {apps_enabled}, phone {phone}"
+        );
+    }
+}
+
+/// The child is told why: not allowed, or closed with the time up
+#[test]
+fn tells_the_child_why() {
+    let host = crate::tests::family("watch-tell");
+    let me = crate::tests::me();
+    tell_child("lea", me, &Stop::App("Game".to_owned()), true);
+    calls_soon(&host, "timeout ");
+    tell_child("lea", me, &Stop::App("Game".to_owned()), false);
+    let told = calls_at_least(&host, "timeout ", 2);
+    assert_eq!(told.len(), 2);
+    assert!(told.iter().all(|call| call.contains("Game")));
+    assert_ne!(told[0], told[1]);
+    assert!(unix_now() > 1_700_000_000);
+}

@@ -212,6 +212,13 @@ mod tests {
         let mut s = seen(&rules, used("2026-11-20", 600), true, 30);
         s.unsaved = Some(&kept);
         assert_eq!(turn(s, &now, never, || None).usage.today.seconds, 630);
+        // As much in both: the file's
+        let mut kept = used("2026-11-20", 600);
+        kept.today.apps.insert("org.example.Game".to_owned(), 600);
+        let mut s = seen(&rules, used("2026-11-20", 600), true, 30);
+        s.unsaved = Some(&kept);
+        let usage = turn(s, &now, never, || None).usage;
+        assert!(!usage.today.apps.contains_key("org.example.Game"));
         // Of another day: not today's time
         let kept = used("2026-11-19", 5000);
         let mut s = seen(&rules, used("2026-11-20", 600), true, 30);

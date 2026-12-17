@@ -133,6 +133,8 @@ impl Server {
     }
 }
 
+/// One request a connection, and each answer says so (Connection: close):
+/// curl never sends the next one on a connection the server is closing
 fn serve(
     stream: TcpStream,
     hits: &Mutex<Vec<String>>,
@@ -181,21 +183,21 @@ fn serve(
         "/redirect" => {
             let _ = write!(
                 out,
-                "HTTP/1.1 302 Found\r\nLocation: /good.bin\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: /good.bin\r\nContent-Length: 0\r\n\r\n"
             );
             return;
         }
         "/loop" => {
             let _ = write!(
                 out,
-                "HTTP/1.1 301 Moved\r\nLocation: /loop\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 301 Moved\r\nConnection: close\r\nLocation: /loop\r\nContent-Length: 0\r\n\r\n"
             );
             return;
         }
         "/to-ftp" => {
             let _ = write!(
                 out,
-                "HTTP/1.1 302 Found\r\nLocation: ftp://127.0.0.1/x\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: ftp://127.0.0.1/x\r\nContent-Length: 0\r\n\r\n"
             );
             return;
         }
@@ -203,26 +205,32 @@ fn serve(
             let body = "<html><body>Not a file</body></html>";
             let _ = write!(
                 out,
-                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\r\n{body}",
+                "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\r\n{body}",
                 body.len()
             );
             return;
         }
         "/gone" => {
-            let _ = write!(out, "HTTP/1.1 410 Gone\r\nContent-Length: 0\r\n\r\n");
+            let _ = write!(
+                out,
+                "HTTP/1.1 410 Gone\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+            );
             return;
         }
         "/attachment" => {
             let body = "hello";
             let _ = write!(
                 out,
-                "HTTP/1.1 200 OK\r\nContent-Disposition: attachment; filename=\"../../.bashrc\"\r\nContent-Length: {}\r\n\r\n{body}",
+                "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Disposition: attachment; filename=\"../../.bashrc\"\r\nContent-Length: {}\r\n\r\n{body}",
                 body.len()
             );
             return;
         }
         _ => {
-            let _ = write!(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n");
+            let _ = write!(
+                out,
+                "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+            );
             return;
         }
     };
@@ -235,7 +243,9 @@ fn serve(
         _ => (200, 0, size - 1),
     };
     let length = to + 1 - from;
-    let mut head = format!("HTTP/1.1 {code} X\r\nContent-Type: application/octet-stream\r\n");
+    let mut head = format!(
+        "HTTP/1.1 {code} X\r\nConnection: close\r\nContent-Type: application/octet-stream\r\n"
+    );
     // The liar announces more than it sends
     let announced = if path == "/liar.bin" {
         length + 500
@@ -256,7 +266,7 @@ fn serve(
         if path == "/limited.bin" && count.0 >= LIMIT {
             let _ = write!(
                 out,
-                "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
             );
             return;
         }
@@ -741,6 +751,130 @@ fn an_engine_with_nothing_to_do_sleeps() {
         12 * second
     );
     assert_eq!(super::pause(Some(Duration::ZERO), None), super::TICK);
+}
+
+/// The window's request, through a socket as the window sends it, and the
+/// engine's answer
+fn ask(shared: &Arc<Shared>, request: &serde_json::Value) -> serde_json::Value {
+    let (mut window, engine) = UnixStream::pair().unwrap();
+    let serving = shared.clone();
+    let serve = std::thread::spawn(move || super::client(&serving, engine));
+    writeln!(window, "{request}").unwrap();
+    let mut line = String::new();
+    BufReader::new(&window).read_line(&mut line).unwrap();
+    serve.join().unwrap();
+    serde_json::from_str(&line).unwrap()
+}
+
+#[test]
+fn answers_the_window() {
+    use serde_json::json;
+    let folder = folder("window");
+    let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
+    let (_window, engine) = UnixStream::pair().unwrap();
+    assert!(super::same_account(&engine));
+    // Links added, a line each; blank and overlong ones left out
+    let long = format!("https://example.org/{}", "x".repeat(super::MOST_LINK));
+    let added = ask(
+        &shared,
+        &json!({"do": "add", "links": [" https://example.org/a.iso ", " ", long]}),
+    );
+    assert_eq!(added["ok"], json!(true));
+    let id = added["ids"][0].as_u64().unwrap();
+    assert_eq!(added["ids"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        shared.lock().item(id).unwrap().link,
+        "https://example.org/a.iso"
+    );
+    let many: Vec<String> = (0..60)
+        .map(|n| format!("https://example.org/{n}"))
+        .collect();
+    assert_eq!(
+        super::links(&json!({ "links": many })).len(),
+        super::MOST_LINKS
+    );
+    // Its commands, and the settings asked
+    assert_eq!(
+        ask(&shared, &json!({"do": "pause", "id": id}))["ok"],
+        json!(true)
+    );
+    assert_eq!(shared.lock().item(id).unwrap().state, State::Paused);
+    let set = json!({"do": "set", "awake": false, "take": false, "private": true, "videos": true});
+    assert_eq!(ask(&shared, &set)["ok"], json!(true));
+    let settings = shared.lock().settings;
+    assert!(!settings.awake && !settings.take && settings.private && settings.videos);
+    assert_eq!(ask(&shared, &json!({"do": "nonsense"}))["ok"], json!(false));
+    assert_eq!(ask(&shared, &json!("not a request"))["ok"], json!(false));
+    // Taken away by a parent: nothing new starts; what is there can stop
+    // and go
+    let refused = |what: &str, request: serde_json::Value| {
+        super::answer(&shared, what, &request, false)["ok"] == json!(false)
+    };
+    assert!(refused(
+        "add",
+        json!({"links": ["https://example.org/b.iso"]})
+    ));
+    assert!(refused("resume", json!({"id": id})));
+    assert!(refused(
+        "look",
+        json!({"links": ["https://example.org/b.iso"]})
+    ));
+    assert!(refused("connect", json!({"browser": "firefox"})));
+    assert!(!refused("stop", json!({"id": id})));
+    assert!(shared.lock().items.is_empty());
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn the_window_s_view_of_the_list() {
+    let folder = folder("view");
+    let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
+    shared.lock().add("https://example.org/a.iso").unwrap();
+    let (mut window, engine) = UnixStream::pair().unwrap();
+    let serving = shared.clone();
+    let watch = std::thread::spawn(move || super::client(&serving, engine));
+    writeln!(window, "{}", serde_json::json!({"do": "watch"})).unwrap();
+    let mut line = String::new();
+    BufReader::new(&window).read_line(&mut line).unwrap();
+    let view: serde_json::Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(view["items"].as_array().unwrap().len(), 1);
+    assert_eq!(view["videos"], "on");
+    assert!(["on", "child", "off"].contains(&view["torrents"].as_str().unwrap()));
+    assert!(view["tool"].is_object());
+    // The window gone, the view ends at the next change
+    drop(window);
+    shared.lock().changed();
+    shared.changed.notify_all();
+    watch.join().unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn its_socket_is_the_account_s_alone() {
+    use std::os::unix::fs::PermissionsExt;
+    let host = sterenn_core::host::Host::new("engine-socket");
+    let mode = |path: &std::path::Path| {
+        std::fs::symlink_metadata(path)
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777
+    };
+    let runtime = host.path("/run/user/1001");
+    host.set_env("XDG_RUNTIME_DIR", &runtime.to_string_lossy());
+    let listener = super::listener().unwrap();
+    assert_eq!(mode(&runtime.join("sterenn-downloads")), 0o700);
+    assert_eq!(mode(&runtime.join("sterenn-downloads/app.sock")), 0o600);
+    // One engine at a time
+    assert!(super::listener().is_err());
+    drop(listener);
+    // Its folder a link to another: refused
+    let other = host.path("/run/user/1002");
+    std::fs::create_dir_all(other.join("elsewhere")).unwrap();
+    std::os::unix::fs::symlink(other.join("elsewhere"), other.join("sterenn-downloads")).unwrap();
+    host.set_env("XDG_RUNTIME_DIR", &other.to_string_lossy());
+    assert!(super::listener().is_err());
+    assert!(!other.join("elsewhere/app.sock").exists());
 }
 
 /// A list that a newer version wrote (found after "Go back") is read for what

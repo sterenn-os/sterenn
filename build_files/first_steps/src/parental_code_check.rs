@@ -8,6 +8,7 @@ use super::write_private;
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong, c_void};
 use std::io::{BufRead, Read};
 use std::time::Duration;
+use sterenn_core::host;
 use sterenn_core::parental_code::{self, Attempt, Kind, Lock, Outcome};
 use sterenn_core::parental_rules;
 
@@ -73,7 +74,7 @@ fn same(a: &[u8], b: &[u8]) -> bool {
 
 /// The first line of the standard input
 fn read_line() -> Option<String> {
-    first_line(std::io::stdin())
+    first_line(host::stdin())
 }
 
 fn first_line(input: impl Read) -> Option<String> {
@@ -199,7 +200,7 @@ pub(super) fn check(user: Option<&String>) -> i32 {
         eprintln!("No parental code");
         return NO_CODE;
     };
-    let Some(typed) = line_within(std::io::stdin(), TYPED_WITHIN) else {
+    let Some(typed) = line_within(host::stdin(), TYPED_WITHIN) else {
         eprintln!("Nothing typed in time");
         return 1;
     };
@@ -217,12 +218,12 @@ pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> 
         eprintln!("Usage: sterenn-parental-daemon password-check <user> <parent>");
         return 2;
     };
-    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    let read = |path: &str| std::fs::read_to_string(host::file(path)).unwrap_or_default();
     let Some(stored) = parent_hash(parent, &read("/etc/group"), &read("/etc/shadow")) else {
         eprintln!("{parent} is not a parent with a password");
         return NOT_A_PARENT;
     };
-    let Some(typed) = line_within(std::io::stdin(), TYPED_WITHIN) else {
+    let Some(typed) = line_within(host::stdin(), TYPED_WITHIN) else {
         eprintln!("Nothing typed in time");
         return 1;
     };
@@ -231,22 +232,24 @@ pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> 
 
 /// `code-waits`: when a code, then a parent's password, can be typed again
 /// (unix times, 0: now), for the child's window to show it when it opens
-pub(super) fn waits() -> i32 {
-    let attempts = parental_code::load();
-    let now = unix_now();
-    let until = |kind| match parental_code::lock(&attempts, kind, now) {
+pub(super) fn waits(out: &mut impl std::io::Write) -> i32 {
+    let _ = writeln!(out, "{}", waits_at(&parental_code::load(), unix_now()));
+    0
+}
+
+fn waits_at(attempts: &[Attempt], now: i64) -> String {
+    let until = |kind| match parental_code::lock(attempts, kind, now) {
         Lock::Until(at) => at,
         Lock::Open(_) => 0,
     };
-    println!("{} {}", until(Kind::Code), until(Kind::Password));
-    0
+    format!("{} {}", until(Kind::Code), until(Kind::Password))
 }
 
 /// Checks what was typed in that account's session and notes it: right, or
 /// the tries left, or a wait
 fn attempt(user: &str, kind: Kind, right: impl FnOnce() -> bool) -> i32 {
     // One check at a time: two at once would both be let in by the count
-    let _ = std::fs::create_dir_all(parental_rules::STATE_DIR);
+    let _ = std::fs::create_dir_all(parental_rules::state_dir());
     let lock_path = parental_code::attempts_path().with_extension("lock");
     let Ok(lock) = std::fs::File::create(&lock_path) else {
         eprintln!("Could not open {}", lock_path.display());
@@ -294,76 +297,5 @@ fn attempt(user: &str, kind: Kind, right: impl FnOnce() -> bool) -> i32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// What was typed is read in time, or the check gives up: a caller
-    /// that keeps its input open holds nobody up
-    #[test]
-    fn reads_what_was_typed_in_time() {
-        let typed = std::io::Cursor::new(b"1234\nmore".to_vec());
-        assert_eq!(
-            line_within(typed, Duration::from_secs(5)),
-            Some(Some("1234".to_owned()))
-        );
-        let (open, _writer) = std::io::pipe().expect("a pipe");
-        let started = std::time::Instant::now();
-        assert_eq!(line_within(open, Duration::from_millis(200)), None);
-        assert!(started.elapsed() < Duration::from_secs(2));
-    }
-
-    #[test]
-    fn a_code_is_hashed_and_checked() {
-        let hashed = hash("2468").expect("a hash");
-        assert!(hashed.starts_with("$y$"));
-        let setting = CString::new(hashed.clone()).expect("no zero");
-        assert_eq!(crypt("2468", &setting).as_deref(), Some(hashed.as_str()));
-        assert_ne!(crypt("2469", &setting).as_deref(), Some(hashed.as_str()));
-        // A new salt each time
-        assert_ne!(hash("2468").as_ref(), Some(&hashed));
-        assert!(same(b"abc", b"abc") && !same(b"abc", b"abd") && !same(b"abc", b"ab"));
-        assert!(matches(Some("2468".into()), &hashed) && !matches(None, &hashed));
-    }
-
-    #[test]
-    fn a_damaged_or_old_hash_lets_no_code_in() {
-        // Empty, cut, an unknown method, a zero inside, a locked password,
-        // an old DES hash (no "$")
-        let stored = [
-            "",
-            "*",
-            "*0",
-            "$y$",
-            "$y$j9T$",
-            "$zz$j9T$a$b",
-            "$y$j9T$a\0$b",
-            "!$y$j9T$a$b",
-            "abJnggxhB/yWI",
-        ];
-        for stored in stored {
-            for phrase in ["", "2468", stored] {
-                assert!(
-                    !matches(Some(phrase.into()), stored),
-                    "{stored:?} {phrase:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn only_a_parent_with_a_password_can_give_time() {
-        let groups = "wheel:x:10:marie,alex,tom\nsterenn-children:x:975:lea,tom\n";
-        let shadow = "marie:$y$j9T$salt$hash:20000::::::\nalex:!$y$locked:20000::::::\n\
-                      tom:$y$j9T$x$y:20000::::::\nlea:$y$j9T$a$b:20000::::::\n";
-        assert_eq!(
-            parent_hash("marie", groups, shadow).as_deref(),
-            Some("$y$j9T$salt$hash")
-        );
-        // Locked, a child made administrator, a child, nobody
-        for user in ["alex", "tom", "lea", "bob"] {
-            assert_eq!(parent_hash(user, groups, shadow), None, "{user}");
-        }
-        assert_eq!(members(groups, "wheel"), ["marie", "alex", "tom"]);
-        assert!(members("wheel:x:10:\n", "wheel").is_empty());
-    }
-}
+#[path = "parental_code_check_tests.rs"]
+mod tests;

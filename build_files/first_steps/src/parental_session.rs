@@ -25,13 +25,13 @@ fn agent_among(processes: &[parental_apps::Process]) -> bool {
 
 /// The home folder of an account
 fn home(user: &str) -> Option<std::path::PathBuf> {
-    let output = Command::new("getent")
+    let output = host::program("getent")
         .args(["passwd", user])
         .output()
         .ok()?;
     let line = String::from_utf8_lossy(&output.stdout).into_owned();
     let home = line.trim_end().split(':').nth(5)?;
-    home.starts_with('/').then(|| home.into())
+    home.starts_with('/').then(|| host::file(home))
 }
 
 /// The application in front in a child's session: the app id its agent
@@ -152,51 +152,5 @@ fn libc_flags() -> i32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_apps_of_a_child_s_own_installation() {
-        let home = std::env::temp_dir().join(format!("sterenn-own-{}", std::process::id()));
-        let apps = home.join(".local/share/flatpak/app");
-        for id in ["org.example.Game", "com.example.Draw", "not an id"] {
-            std::fs::create_dir_all(apps.join(id)).unwrap();
-        }
-        assert_eq!(
-            own_flatpaks_in(&home),
-            ["com.example.Draw", "org.example.Game"]
-        );
-        // A link on the way: nothing
-        std::fs::rename(home.join(".local/share"), home.join("share")).unwrap();
-        std::os::unix::fs::symlink(home.join("share"), home.join(".local/share")).unwrap();
-        assert!(own_flatpaks_in(&home).is_empty());
-        std::fs::remove_dir_all(&home).unwrap();
-    }
-
-    #[test]
-    fn the_agent_is_the_system_s_program() {
-        let process = |exe: &str, args: &[&str], host: bool| parental_apps::Process {
-            pid: 1,
-            exe: Some(exe.into()),
-            exe_owner: Some(0),
-            cgroup: String::new(),
-            args: args.iter().map(|arg| (*arg).to_owned()).collect(),
-            host_root: true,
-            host_program: host,
-        };
-        assert!(agent_among(&[process(AGENT, &[AGENT, "--agent"], true)]));
-        // The window, a copy of it, or the same path in a sandbox
-        assert!(!agent_among(&[process(
-            AGENT,
-            &[AGENT, "--more-time"],
-            true
-        )]));
-        assert!(!agent_among(&[process(
-            "/home/lea/agent",
-            &["x", "--agent"],
-            true
-        )]));
-        assert!(!agent_among(&[process(AGENT, &[AGENT, "--agent"], false)]));
-        assert!(!agent_among(&[]));
-    }
-}
+#[path = "parental_session_tests.rs"]
+mod tests;
