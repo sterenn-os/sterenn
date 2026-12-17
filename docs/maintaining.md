@@ -67,6 +67,12 @@ passed go online, then the release notes and the website follow.
   Each page names its versions in the other languages (hreflang). The
   sitemap, named in `robots.txt`, dates each page by the last change of its
   text, compared with the site online (`website/sitemap.py`).
+- **Sensitive code spends 7 days in `testing`** once Sterenn OS is
+  announced publicly: a change to code that runs as root, talks to the
+  network or applies children's rules reaches `stable` only after a week in
+  `testing`. The weekly promotion already waits that long; a promotion
+  sooner does not skip it: promote an older build without the change, or
+  wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
   hand with `source_tag` set to `testing`.
