@@ -338,7 +338,7 @@ msgstr "Firmware openen"
 msgid "Take care of the battery"
 msgstr "Zorg voor de batterij"
 
-msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgid "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."
 msgstr "Stop met laden bij 80 % als de laptop aan de stekker blijft: de batterij gaat langer mee."
 
 msgid "{} thing to look at on this computer"
@@ -884,7 +884,7 @@ msgid "Your office apps are ready."
 msgstr "Je kantoorapps zijn klaar."
 
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
-msgstr "LibreOffice en OnlyOffice openen en bewaren Word-, Excel- en PowerPoint-bestanden."
+msgstr "LibreOffice en OnlyOffice openen Word-, Excel- en PowerPoint-bestanden en slaan ze op."
 
 msgid "Office suites"
 msgstr "Kantoorpakketten"
@@ -1266,13 +1266,13 @@ msgid "{first} and {last}"
 msgstr "{first} en {last}"
 
 msgid "The disc at the top of the screen"
-msgstr "De schijf bovenaan het scherm"
+msgstr "Het rondje bovenaan het scherm"
 
 msgid "The disc at the bottom of the screen"
-msgstr "De schijf onderaan het scherm"
+msgstr "Het rondje onderaan het scherm"
 
 msgid "It empties during the day. Click it to see how much time you have left."
-msgstr "Hij loopt leeg tijdens de dag. Klik erop om te zien hoeveel tijd je nog hebt."
+msgstr "Het loopt leeg tijdens de dag. Klik erop om te zien hoeveel tijd je nog hebt."
 
 # The child's rules, with only a warning once the screen time is used up (tour_child.rs)
 msgid "Then, your session stays open until bedtime, and your parents see the extra time."

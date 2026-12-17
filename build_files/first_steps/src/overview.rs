@@ -371,7 +371,7 @@ impl Page {
             })) => Summary::Says(tr("Ready at the next restart.").to_owned()),
             // A choice, not a problem: said as such
             Some(Ok(System {
-                health: Health::Off,
+                health: Health::Off(None),
                 ..
             })) => Summary::Warns(tr("Automatic updates are off").to_owned()),
             Some(Ok(system)) if system.health.warns() => {

@@ -341,7 +341,7 @@ msgstr "Ouvrir Micrologiciel"
 msgid "Take care of the battery"
 msgstr "Ménager la batterie"
 
-msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgid "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."
 msgstr "Arrêter la charge à 80 % quand le portable reste branché : la batterie dure plus longtemps."
 
 msgid "{} thing to look at on this computer"

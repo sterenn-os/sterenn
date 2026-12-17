@@ -709,7 +709,7 @@ impl App {
                 widget::icon::from_name("video-display-symbolic")
                     .size(24)
                     .handle(),
-                tr("Desktop, menus and other applications").to_owned(),
+                tr("Desktop, menus and other apps").to_owned(),
                 rest,
             ));
         }
@@ -722,7 +722,7 @@ impl App {
             .map(|(_, _, secs)| duration(*secs).chars().count())
             .max()
             .map_or(72.0, |chars| (chars as f32 * 7.5 + 8.0).max(72.0));
-        let mut section = settings::section().title(tr("Most used applications"));
+        let mut section = settings::section().title(tr("Most used apps"));
         for (icon, name, secs) in rows {
             section = section.add(row(icon, name, secs, width));
         }

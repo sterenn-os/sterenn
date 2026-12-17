@@ -642,8 +642,8 @@ msgstr "Videos aus Webseiten speichern?"
 msgid "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({})."
 msgstr "Downloads kann das Video einer Webseite speichern, damit Sie es später ohne Verbindung ansehen können. Dafür nutzt es ein freies Werkzeug, yt-dlp, das beim ersten Mal von seinem Projekt geholt wird ({})."
 
-msgid "Only save videos you have the right to keep."
-msgstr "Speichern Sie nur Videos, die Sie behalten dürfen."
+msgid "Some sites forbid saving their videos. Only save videos you have the right to keep."
+msgstr "Manche Seiten verbieten, ihre Videos zu speichern. Speichern Sie nur Videos, die Sie behalten dürfen."
 
 msgid "Not now"
 msgstr "Nicht jetzt"

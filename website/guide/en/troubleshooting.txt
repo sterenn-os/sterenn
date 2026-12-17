@@ -153,7 +153,7 @@ RustDesk's public servers put the two computers in touch, and the connection is 
 
 Are you the one helping? **Help someone close**, at the foot of the same page, opens RustDesk: type the other person's ID, then the password they read out to you.
 
-This page is not on a child's account. There, RustDesk opens only if a parent ticked it among the child's apps. With **Applications validated by a parent** turned off, a child opens it like any other installed app. RustDesk stays installed for the next time: to remove it, see [Remove an app](../apps/#remove).
+This page is not on a child's account. There, RustDesk opens only if a parent ticked it among the child's apps. With **Apps validated by a parent** turned off, a child opens it like any other installed app. RustDesk stays installed for the next time: to remove it, see [Remove an app](../apps/#remove).
 
 ::: expert
 ```

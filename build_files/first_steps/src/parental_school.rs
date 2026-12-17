@@ -12,7 +12,7 @@ use super::*;
 /// The choices once the screen time is used up, in their order
 pub(super) const LIMIT_ENDS: [(LimitEnd, &str); 3] = [
     (LimitEnd::Close, "Close the session"),
-    (LimitEnd::School, "Applications for school"),
+    (LimitEnd::School, "Apps for school"),
     (LimitEnd::Warn, "Only warn"),
 ];
 
@@ -21,7 +21,7 @@ fn limit_end_caption(end: LimitEnd) -> &'static str {
     match end {
         LimitEnd::Close => "The session closes. A parent can give more time.",
         LimitEnd::School => {
-            "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+            "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
         }
         LimitEnd::Warn => {
             "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
@@ -103,7 +103,7 @@ impl App {
             section = section
                 .add(
                     settings::item_row(vec![
-                        two_lines(tr("Applications always allowed"), apps),
+                        two_lines(tr("Apps always allowed"), apps),
                         widget::button::standard(tr("Choose…"))
                             .on_press(Message::OpenSchoolApps(account.user.clone()))
                             .into(),
@@ -136,12 +136,12 @@ impl App {
             );
         };
         let rules = account.rules.clone().unwrap_or_else(Rules::none);
-        let title = fill(tr("Applications for school for {}"), &account.name);
+        let title = fill(tr("Apps for school for {}"), &account.name);
         let caption = Some(
             tr("Once the screen time is used up, only these stay open, until bedtime.").to_owned(),
         );
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(
-            widget::search_input(tr("Search for an application"), self.search.clone())
+            widget::search_input(tr("Search for an app"), self.search.clone())
                 .on_input(Message::Search)
                 .on_clear(Message::Search(String::new()))
                 .width(Length::Fill),
@@ -180,17 +180,15 @@ impl App {
         }
         if !any {
             section = section.add(settings::item_row(vec![
-                style::dim_caption(tr("No application found.")).into(),
+                style::dim_caption(tr("No app found.")).into(),
             ]));
         }
         content = content.push(section);
         if rules.apps_enabled {
             content = content.push(
-                text::caption(tr(
-                    "Only the applications allowed to this account are listed.",
-                ))
-                .align_x(Alignment::Center)
-                .width(Length::Fill),
+                text::caption(tr("Only the apps allowed to this account are listed."))
+                    .align_x(Alignment::Center)
+                    .width(Length::Fill),
             );
         }
         self.frame(avatar(account, 64), title, caption, content.into())

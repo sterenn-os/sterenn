@@ -232,7 +232,7 @@ fn home(board: &Board) -> Element<'_, Message> {
         .padding([space_s, space_m, space_m, space_m]);
     if without.is_none() {
         let on = !board.quiet;
-        let title = tr("Open the board when I sign in");
+        let title = tr("Open the board when I log in");
         let switch = style::switch_row(
             settings::item_row(vec![
                 two_lines(
@@ -267,7 +267,7 @@ fn write(board: &Board) -> Element<'_, Message> {
     let header = style::page_header(
         style::icon_disc("chat-symbolic", 44),
         tr("Write a note"),
-        Some(tr("It shows when the person signs in.").to_owned()),
+        Some(tr("It shows when the person logs in.").to_owned()),
     );
     // The whole family first, then each person, five on a line
     let choices: Vec<(To, Option<&Person>, String)> =

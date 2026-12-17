@@ -183,7 +183,7 @@ msgstr "Zoals op Windows en de Mac. Recentere kun je nog terugzetten."
 msgid "Warn when the disk is almost full"
 msgstr "Waarschuwen als de schijf bijna vol is"
 
-msgid "A notification when less than 10 % is free (20 GB at most)."
+msgid "A notification when less than 10% is free (20 GB at most)."
 msgstr "Een melding als minder dan 10 % vrij is (hoogstens 20 GB)."
 
 msgid "The disk is almost full"
@@ -641,7 +641,7 @@ msgid "Recommended: the most used on Linux."
 msgstr "Aanbevolen: het meest gebruikt op Linux."
 
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
-msgstr "LibreOffice en OnlyOffice openen en bewaren Word-, Excel- en PowerPoint-bestanden."
+msgstr "LibreOffice en OnlyOffice openen Word-, Excel- en PowerPoint-bestanden en slaan ze op."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
@@ -1154,7 +1154,7 @@ msgstr "Instellingen, apps en bestanden"
 msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
 msgstr "Sterenn OS werkt zichzelf bij op de achtergrond. Een nieuwe versie start bij de volgende herstart, zonder je te storen."
 
-msgid "Charging stops at 80 %."
+msgid "Charging stops at 80%."
 msgstr "Het laden stopt bij 80 %."
 
 msgid "None opens at startup yet."
@@ -1175,7 +1175,7 @@ msgstr "Geen vorige versie"
 msgid "No printer added yet."
 msgstr "Nog geen printer toegevoegd."
 
-msgid "Off: charges to 100 %."
+msgid "Off: charges to 100%."
 msgstr "Uit: laadt tot 100 %."
 
 msgid "The open driver is in use."
@@ -2378,7 +2378,7 @@ msgstr "Ontgrendel de telefoon en geef toegang tot de bestanden: de foto’s ver
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Een iPhone houdt zijn meldingen voor zichzelf: ze kunnen hier niet verschijnen."
 
-msgid "Connected. Battery {} %."
+msgid "Connected. Battery {}%."
 msgstr "Verbonden. Batterij {} %."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
@@ -2832,7 +2832,7 @@ msgid "The drive was unplugged."
 msgstr "De schijf is losgekoppeld."
 
 msgid "The family backup has no copy yet"
-msgstr "De back-up van het gezin heeft nog geen kopie"
+msgstr "De gezinsback-up heeft nog geen kopie"
 
 msgid "The family’s documents and photos are only on this computer."
 msgstr "De documenten en foto’s van het gezin staan alleen op deze computer."
@@ -2853,7 +2853,7 @@ msgid "The whole family at first: each account, and the Family folder."
 msgstr "Eerst het hele gezin: elk account, en de map Familie."
 
 msgid "This drive already holds a family backup with another password."
-msgstr "Op deze schijf staat al een back-up van het gezin met een ander wachtwoord."
+msgstr "Op deze schijf staat al een gezinsback-up met een ander wachtwoord."
 
 msgid "Thursday"
 msgstr "Donderdag"
@@ -3152,7 +3152,7 @@ msgstr "Een briefje schrijven…"
 msgid "Write a note"
 msgstr "Een briefje schrijven"
 
-msgid "It shows when the person signs in."
+msgid "It shows when the person logs in."
 msgstr "Het verschijnt wanneer de persoon zich aanmeldt."
 
 msgid "Who is it for?"
@@ -3184,7 +3184,7 @@ msgstr "{} heeft al 10 briefjes van jou die wachten. Wacht tot er een paar gelez
 msgid "The note could not be left. Try again."
 msgstr "Het briefje kon niet worden achtergelaten. Probeer het opnieuw."
 
-msgid "Open the board when I sign in"
+msgid "Open the board when I log in"
 msgstr "Het prikbord openen als ik me aanmeld"
 
 msgid "Off: a notification tells you about new notes."
@@ -3213,7 +3213,7 @@ msgstr "De eigen apps van Sterenn"
 msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
 msgstr "De hemel vanavond en Capsule van de dag: houd ze of berg ze op."
 
-msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr "Uitgezet verdwijnt een app uit je apps en zegt ze niets meer bij het aanmelden. Je notitieboek en je album blijven bewaard."
 
 msgid "Tonight’s sky"
@@ -3225,7 +3225,7 @@ msgstr "De hemel boven je stad, en wat er vanavond te zien is."
 msgid "Capsule of the day"
 msgstr "Capsule van de dag"
 
-msgid "own|A picture of space each day you sign in."
+msgid "own|A picture of space each day you log in."
 msgstr "Een ruimtefoto op elke dag dat je je aanmeldt."
 
 msgid "Switch user"
@@ -3379,7 +3379,7 @@ msgid "Plug in the right drive, or start a new backup on this one."
 msgstr "Sluit de juiste schijf aan, of begin opnieuw op deze."
 
 msgid "The family backup does not work"
-msgstr "De back-up van het gezin werkt niet"
+msgstr "De gezinsback-up werkt niet"
 
 msgid "Try Back up now in Protect your files."
 msgstr "Probeer ‘Nu back-up maken’ in ‘Je bestanden beschermen’."

@@ -18,19 +18,19 @@ pub const TEXTS: &[&str] = &[
     "My album",
     "Settings…",
     "Help on this app",
-    "{date}. A picture of space each day you sign in.",
+    "{date}. A picture of space each day you log in.",
     "{date}. Capsule {n} of {total}.",
     "{date}. Your album is complete.",
-    "A picture of space each day you sign in.",
+    "A picture of space each day you log in.",
     "This is your wallpaper.",
-    "{count} capsule out of {total}. A new one each day you sign in.",
-    "{count} capsules out of {total}. A new one each day you sign in.",
+    "{count} capsule out of {total}. A new one each day you log in.",
+    "{count} capsules out of {total}. A new one each day you log in.",
     "{total} capsules. Your album is complete.",
     "More recent capsules",
     "Earlier capsules",
     "Settings",
     "Tell me when a new capsule is there",
-    "One notification, the first time you sign in that day.",
+    "One notification, the first time you log in that day.",
     "About the pictures",
     "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen.",
     "ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS.",
@@ -63,7 +63,7 @@ fn caption_of(days: &[String], shown: usize, total: usize) -> String {
     } else if days.len() >= total {
         tr("{date}. Your album is complete.")
     } else {
-        tr("{date}. A picture of space each day you sign in.")
+        tr("{date}. A picture of space each day you log in.")
     };
     match days.get(shown).and_then(|day| date_words(day)) {
         Some(date) => capitalized(
@@ -73,7 +73,7 @@ fn caption_of(days: &[String], shown: usize, total: usize) -> String {
                 .replace("{total}", &total.to_string()),
         ),
         // (no date read from the clock: the capsule, not recorded)
-        None => tr("A picture of space each day you sign in.").to_owned(),
+        None => tr("A picture of space each day you log in.").to_owned(),
     }
 }
 
@@ -198,8 +198,8 @@ pub fn album(app: &App) -> Element<'_, Message> {
         tr("{total} capsules. Your album is complete.").to_owned()
     } else {
         tr_n(
-            "{count} capsule out of {total}. A new one each day you sign in.",
-            "{count} capsules out of {total}. A new one each day you sign in.",
+            "{count} capsule out of {total}. A new one each day you log in.",
+            "{count} capsules out of {total}. A new one each day you log in.",
             received as u64,
         )
         .replace("{count}", &received.to_string())
@@ -252,10 +252,8 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
                 .spacing(2)
                 .push(style::row_title(title))
                 .push(
-                    style::dim_caption(tr(
-                        "One notification, the first time you sign in that day.",
-                    ))
-                    .wrapping(Wrapping::Word),
+                    style::dim_caption(tr("One notification, the first time you log in that day."))
+                        .wrapping(Wrapping::Word),
                 )
                 .width(Length::Fill)
                 .into(),
@@ -298,7 +296,7 @@ mod tests {
         let days: Vec<String> = ["2026-12-09", "2026-12-14"].map(String::from).to_vec();
         assert_eq!(
             caption_of(&days, 1, 60),
-            "Monday, December 14. A picture of space each day you sign in."
+            "Monday, December 14. A picture of space each day you log in."
         );
         assert_eq!(
             caption_of(&days, 0, 60),
@@ -311,7 +309,7 @@ mod tests {
         // Today's capsule when the clock could not be read
         assert_eq!(
             caption_of(&[], 0, 60),
-            "A picture of space each day you sign in."
+            "A picture of space each day you log in."
         );
     }
 }

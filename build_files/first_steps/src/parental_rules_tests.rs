@@ -1,5 +1,6 @@
-// The parental rules: damaged or old files, their JSON, new children's rules,
-// the time used and what each switch asks of the service.
+// The parental rules: files damaged, from an older version or a newer one;
+// their JSON, new children's rules, what the limits, bedtime, sites and
+// school time give, the time used and what each switch asks of the service.
 
 use super::*;
 
@@ -359,6 +360,26 @@ fn json() {
     assert_eq!(day_number("nonsense"), None);
     assert!(!valid_user("../etc"));
     assert!(!valid_user("Lea"));
+}
+
+/// After going back a version, a parent's change keeps what the newer
+/// version set: its flags come back as they were, other unknown values not
+#[test]
+fn a_newer_version_s_rules() {
+    let newer = r#"{"limit":{"enabled":true,"days":[60,60,60,60,60,90,90]},"phone":false,
+        "board":false,"later":false,"note":"x","school":{"enabled":false,"more":true}}"#;
+    let mut rules = Rules::from_json(newer).expect("rules");
+    assert!(!rules.phone && !rules.board);
+    rules.limits[0] = 30;
+    let saved: Value = serde_json::from_str(&rules.to_json()).expect("json");
+    assert_eq!(saved["later"], json!(false));
+    assert_eq!(saved["limit"]["days"][0], json!(30));
+    assert_eq!(
+        (saved["phone"].clone(), saved["board"].clone()),
+        (json!(false), json!(false))
+    );
+    assert!(saved.get("note").is_none());
+    assert_eq!(Rules::from_json(&rules.to_json()), Some(rules));
 }
 
 #[test]

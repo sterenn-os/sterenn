@@ -14,8 +14,8 @@ use cosmic_theme::{AlphaMap, BlurStrength, Theme, ThemeBuilder};
 
 /// Dark theme accent: the middle band of the logo mark (#4f8dff).
 const ACCENT_DARK: Srgb<u8> = Srgb::new(0x4f, 0x8d, 0xff);
-/// Dark theme accent of earlier images (reverted: the cyan
-/// side felt harsh and not "space" enough)
+/// Dark theme accent that accounts may still hold as a copy: only to tell
+/// it from a choice of their own (main, "accent-3a9dff")
 const ACCENT_DARK_3A9DFF: Srgb<u8> = Srgb::new(0x3a, 0x9d, 0xff);
 /// Light theme accent: the deep blue of the logo's bottom band (#1d47c4), dark
 /// enough to stay readable on light surfaces.

@@ -123,9 +123,10 @@ they make a series:
   the real sky has around that constellation (below)
 - "Sterenn OS" and the release's name, in Manrope Regular and pale blue
   (`wallpaper/release-glyphs.json`, written by `wallpaper/release_glyphs.py`),
-  sit in the bottom right corner, whole on 16:9, 16:10 and 3:2 screens once
-  COSMIC crops the wallpaper to fill (4:3, 5:4 and 21:9 screens cut part of
-  it), with no stars next to them
+  sit in the bottom right corner, with no stars next to them. Once COSMIC
+  crops the wallpaper to fill, they are whole on 16:9 and 16:10 screens,
+  whole but against the edge on 3:2 ones; 4:3, 5:4 and 21:9 screens cut
+  part of them
 
 The names follow the sky of each release's season: after Polaris, an April
 release (even Fedora number) takes a star of the spring and summer sky, an
@@ -261,10 +262,12 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
 - our launchers' icons (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg`),
   in the style of the dock buttons: an accent disk, white symbols, the less
   important parts in translucent white. So that none looks fuller than the
-  others, a symbol covers 11 to 28 % of the disk and spans 52 to 66 % of its
-  width.
+  others, a symbol covers 11 to 28 % of the disk and its longer side spans
+  52 to 66 % of it (but the planet of Downloads, an edge across the disk);
+  each icon's figures are in `branding/icons/build.py`.
 - the few symbols the icon themes lack (`sterenn-*-symbolic.svg` next to
-  them), drawn like Tela's: lines 2 px wide on a 16 px grid
+  them, and Tonight's sky's own in `build_files/first_steps/sky/`), drawn
+  like Tela's: lines 2 px wide on a 16 px grid
 - Firefox and Thunderbird (`build_files/icon_theme/layer/apps/`): their
   official logos (`icons/mozilla/`, Mozilla's files unchanged), only scaled
   so that their round body is as wide as the other icons' disks. Mozilla's
@@ -331,6 +334,33 @@ then compress them losslessly with
 Keep the file names: an account's settings name the path of its picture, and
 `sterenn-login-pictures` gives the login screen the picture found there.
 
+## Pictures of the apps
+
+- Capsule of the day: 60 pictures of NASA and ESA and their thumbnails,
+  cut to the shape of a screen by `build_files/first_steps/capsule/make.py`
+  from `capsules.tsv`, which also writes their credits
+  (`/usr/share/licenses/sterenn-capsule/CREDITS`, also shown under each
+  picture).
+- The explorer's missions: the ringed planet and the comet
+  (`build_files/first_steps/res/missions/`), drawn by `missions/build.py`
+  on the night of the release wallpapers.
+- Tonight's sky: its three symbols (`build_files/first_steps/sky/*.svg`),
+  drawn by hand like Tela's symbols, 16 px. Its stars and towns come from
+  Wikidata (CC0) through `build_files/first_steps/sky/make.py`.
+- The layout cards of Control Center (`build_files/first_steps/res/layout-*.svg`,
+  dark and light): a desktop in miniature, with a panel and a dock or with
+  one bar at the bottom, drawn by hand.
+
+## Firefox theme
+
+`firefox-theme/build.py` writes the static theme Firefox wears: one theme
+for both looks, in the colors of the frosted windows, with the four-ray
+star and its circles of the release wallpapers on the tab strip, so that a
+new wallpaper needs no new version. Firefox installs only add-ons signed by
+Mozilla: `sign-firefox-theme.yml` has it signed into
+`system_files/usr/share/sterenn/firefox/sterenn-theme.xpi`, and each change
+needs a new `VERSION`.
+
 ## Licenses
 
 The project's own artwork (logo, wallpapers, icons drawn by
@@ -346,6 +376,7 @@ its pictures:
 | Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
 | The Moon in the avatars (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
 | Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
+| Capsule of the day's ESA pictures (16 of the 60, `build_files/first_steps/capsule/`) | ESA/Hubble and ESA/Webb, each source and credit in `/usr/share/licenses/sterenn-capsule/CREDITS` | CC BY 4.0 |
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
 | The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory: `images/BMNG_world.topo.bathy.200405.3.2048x1024.jpg` of [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (commit `5ffe2df`) | Public domain |
 | Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (commit `11ebb4e`); credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |
@@ -368,7 +399,9 @@ texts in `/usr/share/licenses/sterenn-os/THIRD-PARTY.txt`, written at build
 (`build_files/first_steps/licenses.py`).
 
 The LocalSend QR code of the tour (`system_files/usr/share/sterenn/localsend-qr.svg`)
-points to `https://localsend.org/download`: made with
+points to `https://localsend.org/download`, and the KDE Connect one of
+Control Center's phone page (`kdeconnect-qr.svg`) to
+`https://play.google.com/store/apps/details?id=org.kde.kdeconnect_tp`: made with
 [python-qrcode](https://github.com/lincolnloop/python-qrcode), error
 correction M, a border of 2 modules, SVG path output.
 

@@ -420,7 +420,7 @@ impl App {
             points.push(Point::new(
                 Level::Fine,
                 tr("Terminals"),
-                tr("None among the applications you allowed."),
+                tr("None among the apps you allowed."),
             ));
         }
         let filtered: Vec<&Account> = children
@@ -687,7 +687,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Commands typed there get around the rules.",
     "Block it",
     "Terminals",
-    "None among the applications you allowed.",
+    "None among the apps you allowed.",
     "Web filter",
     "Off for every child.",
     "On for {}.",

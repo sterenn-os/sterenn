@@ -68,6 +68,9 @@ ARG IMAGE_NAME="sterenn"
 ARG IMAGE_VENDOR="sterenn-os"
 ARG UBLUE_IMAGE_TAG="latest"
 ARG VERSION=""
+# "warn": package names that differ from build_files/image-diff only warn
+# (testing builds of main, 99-tests.sh)
+ARG PACKAGE_DRIFT="fail"
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
@@ -75,6 +78,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     IMAGE_NAME="${IMAGE_NAME}" IMAGE_VENDOR="${IMAGE_VENDOR}" \
     UBLUE_IMAGE_TAG="${UBLUE_IMAGE_TAG}" VERSION="${VERSION}" \
+    PACKAGE_DRIFT="${PACKAGE_DRIFT}" \
     /ctx/build_files/build.sh
 
 RUN bootc container lint

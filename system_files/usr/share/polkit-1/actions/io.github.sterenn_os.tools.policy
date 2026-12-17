@@ -24,7 +24,7 @@
     <description xml:lang="nl">Schijfruimte vrijmaken</description>
     <description xml:lang="pl">Zwolnij miejsce na dysku</description>
     <description xml:lang="pt_BR">Liberar espaço em disco</description>
-    <message>An administrator's password is required to remove what nothing uses any more</message>
+    <message>An administrator’s password is required to remove what nothing uses any more</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour supprimer ce qui ne sert plus</message>
     <message xml:lang="de">Zum Entfernen von nicht mehr Benötigtem ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para eliminar lo que ya no se usa</message>
@@ -50,7 +50,7 @@
     <description xml:lang="nl">Schijven openen bij elke opstart</description>
     <description xml:lang="pl">Otwieraj dyski przy każdym uruchomieniu</description>
     <description xml:lang="pt_BR">Abrir discos a cada inicialização</description>
-    <message>An administrator's password is required to change the disks that open at every startup</message>
+    <message>An administrator’s password is required to change the disks that open at every startup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer les disques qui s’ouvrent à chaque démarrage</message>
     <message xml:lang="de">Zum Ändern der Laufwerke, die bei jedem Start geöffnet werden, ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar los discos que se abren en cada inicio</message>
@@ -76,7 +76,7 @@
     <description xml:lang="nl">Het NVIDIA-stuurprogramma toestaan met Secure Boot</description>
     <description xml:lang="pl">Zezwól na sterownik NVIDIA przy Secure Boot</description>
     <description xml:lang="pt_BR">Permitir o driver NVIDIA com o Secure Boot</description>
-    <message>An administrator's password is required to allow the NVIDIA driver with Secure Boot</message>
+    <message>An administrator’s password is required to allow the NVIDIA driver with Secure Boot</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour autoriser le pilote NVIDIA avec Secure Boot</message>
     <message xml:lang="de">Zum Erlauben des NVIDIA-Treibers mit Secure Boot ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para permitir el controlador NVIDIA con Secure Boot</message>
@@ -102,7 +102,7 @@
     <description xml:lang="nl">Deze computer hernoemen</description>
     <description xml:lang="pl">Zmień nazwę tego komputera</description>
     <description xml:lang="pt_BR">Renomear este computador</description>
-    <message>An administrator's password is required to rename this computer</message>
+    <message>An administrator’s password is required to rename this computer</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour renommer cet ordinateur</message>
     <message xml:lang="de">Zum Umbenennen dieses Computers ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar el nombre de este ordenador</message>
@@ -128,7 +128,7 @@
     <description xml:lang="nl">Een stuurprogramma voor een tekentablet installeren of verwijderen</description>
     <description xml:lang="pl">Zainstaluj lub usuń sterownik tabletu graficznego</description>
     <description xml:lang="pt_BR">Instalar ou remover um driver de mesa digitalizadora</description>
-    <message>An administrator's password is required to install or remove OpenTabletDriver, for every account</message>
+    <message>An administrator’s password is required to install or remove OpenTabletDriver, for every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer OpenTabletDriver, pour tous les comptes</message>
     <message xml:lang="de">Zum Installieren oder Entfernen von OpenTabletDriver für alle Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar OpenTabletDriver para todas las cuentas</message>
@@ -154,7 +154,7 @@
     <description xml:lang="nl">De hulpprogramma’s voor ASUS-laptops installeren of verwijderen</description>
     <description xml:lang="pl">Zainstaluj lub usuń narzędzia laptopów ASUS</description>
     <description xml:lang="pt_BR">Instalar ou remover as ferramentas de notebooks ASUS</description>
-    <message>An administrator's password is required to install or remove ROG Control Center and its service, for every account</message>
+    <message>An administrator’s password is required to install or remove ROG Control Center and its service, for every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer ROG Control Center et son service, pour tous les comptes</message>
     <message xml:lang="de">Zum Installieren oder Entfernen von ROG Control Center und seinem Dienst für alle Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar ROG Control Center y su servicio para todas las cuentas</message>

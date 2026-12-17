@@ -1,7 +1,7 @@
 title: Apparaten
 nav: Apparaten
 head: Apparaten · Handleiding van Sterenn OS
-description: Printers en scanners, telefoons, wifi, geluid, Bluetooth, schermen, tekentabletten, de batterij, de naam van de computer en grafische kaarten van NVIDIA.
+description: Printers en scanners, telefoons, wifi, geluid, Bluetooth, schermen, tekentabletten, de batterij, de naam van de computer en videokaarten van NVIDIA.
 lead: De meeste apparaten werken zodra ze aangesloten zijn. Deze pagina laat zien waar je ze instelt.
 
 ## Printen en scannen {#printers | Printen en scannen}
@@ -63,7 +63,7 @@ Spaties en accenten worden wat een netwerk accepteert: *Léa’s laptop* wordt `
 
 **Wat erin zit**, op **Je computer**, toont waaruit de computer bestaat. Op een laptop van ASUS biedt het ook **ROG Control Center** aan, dat de ventilatoren, de verlichting van het toetsenbord en de prestaties instelt: klik op **Installeren** naast het model en typ het wachtwoord van een beheerder, klik dan op **Openen**.
 
-## Grafische kaarten van NVIDIA {#nvidia | NVIDIA}
+## Videokaarten van NVIDIA {#nvidia | NVIDIA}
 Met een kaart van NVIDIA draaien games en grafische apps beter met het eigen stuurprogramma van NVIDIA, dat met de NVIDIA-editie van Sterenn OS komt.
 
 1. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**, en klik op **Gebruiken**. De NVIDIA-editie wordt op de achtergrond gedownload. Je bestanden en apps blijven zoals ze zijn.

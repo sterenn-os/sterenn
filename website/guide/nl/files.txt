@@ -20,7 +20,7 @@ Een kopie van de bestanden van het hele gezin op een USB-schijf, vanzelf opnieuw
 
 !shot backup | Je bestanden beschermen, eenmaal ingesteld: de bestanden van het gezin zijn beschermd, dan de rijen om bestanden terug te halen, om te zien wat wordt bewaard, waar de kopieën heen gaan en het wachtwoord van de back-up. | Je bestanden beschermen, in het Bedieningspaneel.
 
-Daarna hoef je niets meer te doen. Telkens als de schijf wordt aangesloten, zelfs als niemand is aangemeld, wordt de kopie opnieuw gemaakt, en één keer per dag zolang hij aangesloten blijft. Wordt de laatste kopie oud, dan zegt de regel **Je bestanden beschermen** op **Het belangrijkste** het je. Eén keer per maand wordt een deel van de kopieën opnieuw gelezen: zijn ze beschadigd, dan krijgt een ouder een bericht, en **Een nieuwe back-up beginnen** maakt ze opnieuw.
+Daarna hoef je niets meer te doen. Telkens als de schijf wordt aangesloten of de computer ermee opstart, zelfs als niemand is aangemeld, wordt de kopie opnieuw gemaakt, en één keer per dag zolang hij aangesloten blijft. Wordt de laatste kopie oud, dan zegt de regel **Je bestanden beschermen** op **Het belangrijkste** het je. Eén keer per maand wordt een deel van de kopieën opnieuw gelezen: zijn ze beschadigd, dan krijgt een ouder een bericht, en **Een nieuwe back-up beginnen** maakt ze opnieuw.
 
 > note: **Goed om te weten.** Schrijf het wachtwoord op en bewaar het op een veilige plek. Deze computer onthoudt het, maar een andere computer heeft het nodig om de kopieën te lezen: **Wachtwoord van de back-up** toont het opnieuw.
 
@@ -33,7 +33,7 @@ Om je eigen bestanden ook te kopiëren naar een gedeelde map op je netwerk (NAS)
 2. Staat het daar niet meer? Sluit de back-upschijf aan, open **Je bestanden beschermen** in het **Bedieningspaneel** en klik op **Terughalen…**.
 3. Kies wiens bestanden en de dag van de kopie, en klik op **Openen in Bestanden**. De kopie opent zoals ze was, en er verandert niets in: kopieer terug wat je wilt en klik dan op **De kopie sluiten**.
 
-Een ouder opent de kopieën van iedereen, een andere volwassene de eigen kopieën en die van de map Familie. Onder **Anderen** vindt een ouder ook de kopieën die op een andere computer zijn gemaakt, of van iemand die niet meer wordt geback-upt: na het wisselen van computer bijvoorbeeld. Er wordt een week lang één kopie per dag bewaard, dan een maand lang één per week, dan een jaar lang één per maand. Een kopie die met de app **Back-ups** is gemaakt, komt terug via het tabblad **Herstellen**.
+Een ouder opent de kopieën van iedereen, een andere volwassene de eigen kopieën en die van de map Familie. Een kind opent geen kopie: om een bestand terug te geven, zet je het in de map Familie, waar het kind het vindt. Onder **Anderen** vindt een ouder ook de kopieën die op een andere computer zijn gemaakt, of van iemand die niet meer wordt geback-upt: na het wisselen van computer bijvoorbeeld. Er wordt een week lang één kopie per dag bewaard, dan een maand lang één per week, dan een jaar lang één per maand. Een kopie die met de app **Back-ups** is gemaakt, komt terug via het tabblad **Herstellen**.
 
 ## De prullenbak {#trash}
 Een bestand dat je verwijdert, gaat naar de **Prullenbak**, in de zijbalk van Bestanden. Om het terug te zetten, klik je er met rechts op in de prullenbak en kies je **Uit prullenbak terugzetten**.

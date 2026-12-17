@@ -45,8 +45,9 @@ pub enum Health {
     /// Not at the last try, nor for FAILING_AFTER_DAYS: since then (None:
     /// never)
     Failing(Option<Checked>),
-    /// The daily automatic update is turned off
-    Off,
+    /// The daily automatic update is turned off, and why the version
+    /// running no longer gets fixes once that is so
+    Off(Option<Ended>),
     /// They go through, but the version running no longer gets fixes
     Ended(Ended),
 }
@@ -63,7 +64,11 @@ pub enum Ended {
 impl Health {
     /// Off, failing or ended: Update's row warns
     pub fn warns(&self) -> bool {
-        matches!(self, Health::Failing(_) | Health::Off | Health::Ended(_))
+        matches!(self, Health::Failing(_) | Health::Off(_) | Health::Ended(_))
+    }
+
+    pub fn off(&self) -> bool {
+        matches!(self, Health::Off(_))
     }
 }
 
@@ -88,7 +93,7 @@ pub fn health() -> Health {
         &["show", "uupd.timer", "--property=UnitFileState,ActiveState"],
     );
     if timer.as_deref().is_some_and(timer_off) {
-        return Health::Off;
+        return Health::Off(None);
     }
     let noted = std::fs::metadata(CHECKED)
         .and_then(|meta| meta.modified())
@@ -126,32 +131,34 @@ pub fn ended(health: Health, version: &str) -> Health {
     }
 }
 
-/// Only where the page would not warn already: off and failing say more
+/// Failing says more already; turned off says it too, under its own
 fn decide_ended(health: Health, version: &str, support_end: Option<&str>, today: &str) -> Health {
-    let (Health::Checked(_) | Health::NotRecently(_) | Health::NotYet, Some(today)) =
-        (&health, day_number(today))
-    else {
-        return health;
-    };
+    let ended = || ended_since(version, support_end, today);
+    match health {
+        Health::Checked(_) | Health::NotRecently(_) | Health::NotYet => {
+            ended().map_or(health, Health::Ended)
+        }
+        Health::Off(_) => Health::Off(ended()),
+        Health::Failing(_) | Health::Ended(_) => health,
+    }
+}
+
+fn ended_since(version: &str, support_end: Option<&str>, today: &str) -> Option<Ended> {
+    let today = day_number(today)?;
     if let Some(end) = support_end
         && day_number(end).is_some_and(|end| end < today)
         && let (Some(month), Some(day)) = (end.get(5..7), end.get(8..10))
         && let (Ok(month), Ok(day)) = (month.parse(), day.parse())
     {
-        return Health::Ended(Ended::Support(month, day));
+        return Some(Ended::Support(month, day));
     }
     // 45.20261205.1: out on 2026-12-05
     let built = version.split('.').nth(1).and_then(|date| {
         let (year, rest) = date.split_at_checked(4)?;
         let (month, day) = rest.split_at_checked(2)?;
         day_number(&format!("{year}-{month}-{day}"))
-    });
-    match built {
-        Some(built) if today - built > ENDED_AFTER_DAYS => {
-            Health::Ended(Ended::Weeks((today - built) / 7))
-        }
-        _ => health,
-    }
+    })?;
+    (today - built > ENDED_AFTER_DAYS).then(|| Ended::Weeks((today - built) / 7))
 }
 
 fn decide(checked: Option<Checked>, missed: bool) -> Health {
@@ -272,10 +279,22 @@ mod tests {
         assert_eq!(ended(None, "45.20271014.1"), Health::Ended(Ended::Weeks(8)));
         // A version without a day, or a check that did not go through
         assert_eq!(ended(None, "dev-abc1234"), fine());
+        let failing = Health::Failing(None);
         assert_eq!(
-            decide_ended(Health::Off, "45.20260101", Some("2027-01-01"), "2027-12-10"),
-            Health::Off
+            decide_ended(failing.clone(), "45.20260101", None, "2027-12-10"),
+            failing
         );
+        // Turned off: still off, now saying why fixes ended
+        let off = |end, version| decide_ended(Health::Off(None), version, end, "2027-12-10");
+        assert_eq!(
+            off(Some("2027-01-01"), "45.20260101"),
+            Health::Off(Some(Ended::Support(1, 1)))
+        );
+        assert_eq!(
+            off(None, "45.20271014.1"),
+            Health::Off(Some(Ended::Weeks(8)))
+        );
+        assert_eq!(off(None, "45.20271201"), Health::Off(None));
         // Never checked, or not for a while: the version's age still tells
         for health in [Health::NotYet, Health::NotRecently(checked(30))] {
             assert_eq!(

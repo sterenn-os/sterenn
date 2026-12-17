@@ -231,17 +231,17 @@ msgstr "Het rapport openen"
 msgid "Close"
 msgstr "Sluiten"
 
-msgid "Applications"
-msgstr "Toepassingen"
+msgid "Apps"
+msgstr "Apps"
 
-msgid "Applications validated by a parent"
-msgstr "Toepassingen goedgekeurd door een ouder"
+msgid "Apps validated by a parent"
+msgstr "Apps goedgekeurd door een ouder"
 
-msgid "{} only uses the applications you ticked. Installing an application needs a parent’s password."
-msgstr "{} gebruikt alleen de toepassingen die je hebt aangevinkt. Een toepassing installeren vraagt het wachtwoord van een ouder."
+msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
+msgstr "{} gebruikt alleen de apps die je hebt aangevinkt. Een app installeren vraagt het wachtwoord van een ouder."
 
-msgid "Allowed applications"
-msgstr "Toegestane toepassingen"
+msgid "Allowed apps"
+msgstr "Toegestane apps"
 
 msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
 msgstr "{allowed} van {total}. Gedownloade programma’s en scripts worden geblokkeerd."
@@ -252,11 +252,11 @@ msgstr "Kiezen…"
 msgid "Downloaded programs (AppImages, executable files) and scripts do not run on this account."
 msgstr "Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op dit account."
 
-msgid "Applications of {}"
-msgstr "Toepassingen van {}"
+msgid "Apps of {}"
+msgstr "Apps van {}"
 
-msgid "Search for an application"
-msgstr "Een toepassing zoeken"
+msgid "Search for an app"
+msgstr "Een app zoeken"
 
 msgid "Allowed"
 msgstr "Toegestaan"
@@ -264,8 +264,8 @@ msgstr "Toegestaan"
 msgid "Blocked"
 msgstr "Geblokkeerd"
 
-msgid "Applications installed later are blocked until you tick them."
-msgstr "Later geïnstalleerde toepassingen zijn geblokkeerd tot je ze aanvinkt."
+msgid "Apps installed later are blocked until you tick them."
+msgstr "Later geïnstalleerde apps zijn geblokkeerd tot je ze aanvinkt."
 
 msgid "{} is not allowed"
 msgstr "{} is niet toegestaan"
@@ -324,8 +324,8 @@ msgstr "Bedtijd, vrijdag en zaterdag"
 msgid "Adult content, gambling and malicious sites, in every browser."
 msgstr "Inhoud voor volwassenen, gokken en kwaadaardige sites, in elke browser."
 
-msgid "Only the usual applications to start with. You tick the others afterwards."
-msgstr "Alleen de gewone toepassingen om te beginnen. De andere vink je daarna aan."
+msgid "Only the usual apps to start with. You tick the others afterwards."
+msgstr "Alleen de gewone apps om te beginnen. De andere vink je daarna aan."
 
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Alles kan daarna worden gewijzigd, op de pagina van het kind."
@@ -436,7 +436,7 @@ msgstr "Toevoegen"
 msgid "This is not the address of a website."
 msgstr "Dit is geen adres van een website."
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
+msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
 msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit en andere, websites en apps"
 
 msgid "Your sites"
@@ -481,38 +481,33 @@ msgstr "Ongedaan maken"
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} van de {total} toegestaan"
 
-msgid "One application found"
-msgstr "Eén toepassing gevonden"
+msgid "One app found"
+msgstr "Eén app gevonden"
 
-msgid "{} application found"
-msgid_plural "{} applications found"
-msgstr[0] "{} toepassing gevonden"
-msgstr[1] "{} toepassingen gevonden"
+msgid "{} app found"
+msgid_plural "{} apps found"
+msgstr[0] "{} app gevonden"
+msgstr[1] "{} apps gevonden"
 
-msgid "One application allowed"
-msgstr "Eén toepassing toegestaan"
+msgid "One app allowed"
+msgstr "Eén app toegestaan"
 
-msgid "One application blocked"
-msgstr "Eén toepassing geblokkeerd"
+msgid "One app blocked"
+msgstr "Eén app geblokkeerd"
 
-msgid "{} application allowed"
-msgid_plural "{} applications allowed"
-msgstr[0] "{} toepassing toegestaan"
-msgstr[1] "{} toepassingen toegestaan"
-
-msgid "{} application blocked"
-msgid_plural "{} applications blocked"
-msgstr[0] "{} toepassing geblokkeerd"
-msgstr[1] "{} toepassingen geblokkeerd"
+msgid "{} app blocked"
+msgid_plural "{} apps blocked"
+msgstr[0] "{} app geblokkeerd"
+msgstr[1] "{} apps geblokkeerd"
 
 msgid "Today"
 msgstr "Vandaag"
 
-msgid "Most used applications"
-msgstr "Meest gebruikte toepassingen"
+msgid "Most used apps"
+msgstr "Meest gebruikte apps"
 
-msgid "Desktop, menus and other applications"
-msgstr "Bureaublad, menu’s en andere toepassingen"
+msgid "Desktop, menus and other apps"
+msgstr "Bureaublad, menu’s en andere apps"
 
 msgid "The session closes in {}."
 msgstr "De sessie sluit over {}."
@@ -568,11 +563,11 @@ msgstr "Meer tijd"
 msgid "Remove the rules of {}?"
 msgstr "De regels van {} weghalen?"
 
-msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
-msgstr "Het account wordt een standaardaccount, zonder tijdslimiet, zonder webfilter en zonder toepassingen om goed te keuren."
+msgid "The account becomes a standard account, with no time limit, no web filter and no apps to validate."
+msgstr "Het account wordt een standaardaccount, zonder tijdslimiet, zonder webfilter en zonder apps om goed te keuren."
 
-msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
-msgstr "De regels, de schermtijd en de geschiedenis worden gewist. Het account, de bestanden en de toepassingen blijven."
+msgid "Its rules, its screen time and its history are erased. The account, its files and its apps stay."
+msgstr "De regels, de schermtijd en de geschiedenis worden gewist. Het account, de bestanden en de apps blijven."
 
 msgid "Remove the rules"
 msgstr "De regels weghalen"
@@ -584,7 +579,7 @@ msgstr "Meer acties"
 msgid "Remove the rules…"
 msgstr "De regels weghalen…"
 
-# The last section of a child's Applications tab (Family folder, Link a phone, the missions)
+# The last section of a child's Apps tab (Family folder, Link a phone, the missions)
 msgid "{}’s account"
 msgstr "Account van {}"
 
@@ -955,11 +950,11 @@ msgstr "Sites voor school voor {}"
 msgid "When screen time is up"
 msgstr "Als de schermtijd op is"
 
-msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
-msgstr "Om huiswerk af te maken: de sessie blijft open, met alleen deze toepassingen. Op bedtijd sluit ze toch."
+msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
+msgstr "Om huiswerk af te maken: de sessie blijft open, met alleen deze apps. Op bedtijd sluit ze toch."
 
-msgid "Applications always allowed"
-msgstr "Toepassingen die altijd mogen"
+msgid "Apps always allowed"
+msgstr "Apps die altijd mogen"
 
 msgid "Sites always allowed"
 msgstr "Sites die altijd mogen"
@@ -967,17 +962,17 @@ msgstr "Sites die altijd mogen"
 msgid "None: no site opens"
 msgstr "Geen: er gaat geen site open"
 
-msgid "Applications for school for {}"
-msgstr "Toepassingen voor school voor {}"
+msgid "Apps for school for {}"
+msgstr "Apps voor school voor {}"
 
 msgid "Once the screen time is used up, only these stay open, until bedtime."
 msgstr "Als de schermtijd op is, blijven alleen deze open, tot bedtijd."
 
-msgid "No application found."
-msgstr "Geen toepassing gevonden."
+msgid "No app found."
+msgstr "Geen app gevonden."
 
-msgid "Only the applications allowed to this account are listed."
-msgstr "Alleen de toepassingen die voor dit account zijn toegestaan staan in de lijst."
+msgid "Only the apps allowed to this account are listed."
+msgstr "Alleen de apps die voor dit account zijn toegestaan staan in de lijst."
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
 msgid "Standard account · this is you"
@@ -996,8 +991,8 @@ msgstr "De hele week"
 msgid "Close the session"
 msgstr "De sessie sluiten"
 
-msgid "Applications for school"
-msgstr "Toepassingen voor school"
+msgid "Apps for school"
+msgstr "Apps voor school"
 
 msgid "Only warn"
 msgstr "Alleen waarschuwen"
@@ -1198,8 +1193,8 @@ msgstr "Opdrachten die daar worden getypt, omzeilen de regels."
 msgid "Terminals"
 msgstr "Terminals"
 
-msgid "None among the applications you allowed."
-msgstr "Geen bij de toepassingen die je hebt toegestaan."
+msgid "None among the apps you allowed."
+msgstr "Geen bij de apps die je hebt toegestaan."
 
 msgid "Web filter"
 msgstr "Webfilter"
@@ -1250,8 +1245,8 @@ msgid "Open the guide"
 msgstr "De handleiding openen"
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
-msgstr "Leeftijd aangeraden door de appwinkel (Flathub), op basis van wat elke toepassing opgeeft. Ze beschrijft de inhoud, niet wat het kind ermee kan openen."
+msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
+msgstr "Leeftijd aangeraden door de appwinkel (Flathub), op basis van wat elke app opgeeft. Ze beschrijft de inhoud, niet wat het kind ermee kan openen."
 
 # A child's protection at a glance, on the home page (parental_view.rs)
 msgid "Web filter on"
@@ -1288,8 +1283,8 @@ msgstr "Meer tijd gegeven"
 msgid "No limit for the rest of the day"
 msgstr "Geen limiet voor de rest van de dag"
 
-msgid "{} more"
-msgstr "nog {}"
+msgid "More time given|{} more"
+msgstr "{} extra"
 
 msgid "Today at {}"
 msgstr "Vandaag om {}"
@@ -1318,8 +1313,8 @@ msgstr "Een ouder heeft hem geblokkeerd. Vraag het een ouder als je hem nodig he
 msgid "For parents only"
 msgstr "Alleen voor ouders"
 
-msgid "Each child’s screen time, bedtime, websites and applications."
-msgstr "De schermtijd, bedtijd, websites en toepassingen van elk kind."
+msgid "Each child’s screen time, bedtime, websites and apps."
+msgstr "De schermtijd, bedtijd, websites en apps van elk kind."
 
 # {}: the name of the computer's only administrator
 msgid "{}’s password unlocks them for a few minutes."
@@ -1397,8 +1392,8 @@ msgstr "Vraag het een ouder"
 msgid "{} asks for a site"
 msgstr "{} vraagt om een site"
 
-msgid "{} asks for an application"
-msgstr "{} vraagt om een toepassing"
+msgid "{} asks for an app"
+msgstr "{} vraagt om een app"
 
 msgid "Not among the sites allowed on this account."
 msgstr "Staat niet bij de sites die op dit account zijn toegestaan."
@@ -1446,8 +1441,8 @@ msgstr "{name} vraagt om {what}"
 msgid "Site"
 msgstr "Site"
 
-msgid "Application"
-msgstr "Toepassing"
+msgid "App"
+msgstr "App"
 
 # After a request: how many more wait after it
 msgid "then {} more request"
@@ -1471,11 +1466,11 @@ msgstr "Tot middernacht. Morgen is de site weer geblokkeerd."
 msgid "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab."
 msgstr "De site komt bij de toegestane sites van {name}. Je kunt hem weghalen op de pagina van het kind, tabblad Internet."
 
-msgid "Until midnight. Tomorrow, the application is closed to {} again."
-msgstr "Tot middernacht. Morgen is de toepassing weer dicht voor {}."
+msgid "Until midnight. Tomorrow, the app is closed to {} again."
+msgstr "Tot middernacht. Morgen is de app weer dicht voor {}."
 
-msgid "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab."
-msgstr "De toepassing komt bij de toegestane toepassingen van {name}. Je kunt ze weghalen op de pagina van het kind, tabblad Toepassingen."
+msgid "The app joins {name}’s allowed apps. You can remove it on their page, Apps tab."
+msgstr "De app komt bij de toegestane apps van {name}. Je kunt ze weghalen op de pagina van het kind, tabblad Apps."
 
 msgid "Always"
 msgstr "Altijd"

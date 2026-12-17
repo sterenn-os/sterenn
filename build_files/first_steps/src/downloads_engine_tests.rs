@@ -876,3 +876,21 @@ fn its_socket_is_the_account_s_alone() {
     assert!(super::listener().is_err());
     assert!(!other.join("elsewhere/app.sock").exists());
 }
+
+/// A list that a newer version wrote (found after "Go back") is read for what
+/// this engine knows, never written over
+#[test]
+fn a_newer_list_stays_as_it_is() {
+    let folder = folder("newer-list");
+    let state = folder.join(".state");
+    std::fs::create_dir_all(&state).unwrap();
+    let list = state.join(sterenn_core::downloads_list::LIST);
+    let text = r#"{"version":2,"next":7,"later":true,"items":[]}"#;
+    std::fs::write(&list, text).unwrap();
+    let mut engine = Engine::load(&folder, &state);
+    engine.add("https://example.org/after.iso").unwrap();
+    engine.changed();
+    engine.save().unwrap();
+    assert_eq!(std::fs::read_to_string(&list).unwrap(), text);
+    std::fs::remove_dir_all(&folder).unwrap();
+}

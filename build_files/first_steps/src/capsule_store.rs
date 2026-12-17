@@ -14,7 +14,11 @@ fn settings_path() -> PathBuf {
     config_dir().join("sterenn/capsule.json")
 }
 
+/// (a file of a newer version stays as it is: state_files)
 fn save(path: &Path, value: serde_json::Value) -> std::io::Result<()> {
+    if sterenn_apps::state_files::newer_on_disk(path, "v", 1) {
+        return Ok(());
+    }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }

@@ -758,7 +758,7 @@ impl App {
                 settings::item_row(vec![
                     two_lines(
                         tr("Block social networks"),
-                        tr("TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications").to_owned(),
+                        tr("TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps").to_owned(),
                     ),
                     toggle(rules.block_social, |r, v| r.block_social = v).into(),
                 ])

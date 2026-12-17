@@ -44,7 +44,7 @@ Other folders of `build_files` that are not a step of their own:
 | --- | --- |
 | `bluefin-just` | ujust recipes that Bluefin no longer ships and that Sterenn OS's commands run, copied from projectbluefin/common (`10-system-files.sh` imports them, and fails once upstream ships them again) |
 | `cursor_theme` | The Bibata cursors recolored (`bibata.sh`, a stage of `Containerfile.helpers`), from the sources kept in `bibata/` |
-| `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs |
+| `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs (testing builds of `main` only warn and open an issue when package names alone differ) |
 | `previous_defaults` | Former default settings that `sterenn-migrate-defaults` recognizes in an account, to bring it to the new default (its `README.md`) |
 
 ## The defaults
@@ -189,7 +189,12 @@ the same card, in a dialog over the window (`failure.rs`).
 Rules are JSON files in `/var/lib/sterenn/parental-rules/<user>.json`, the
 same whichever version of the system starts (older images kept them in
 `/etc/sterenn/parental-controls/`, moved at boot by
-`sterenn-parental-rules-move.service`); what the service keeps (screen time,
+`sterenn-parental-rules-move.service`). After "Go back", the older version
+keeps the true-or-false rules it does not know (both `sterenn-parental-helper`
+and `parental_rules.rs`). The apps' own state files (the downloads' list, the
+capsule album, the board, the missions, the sky's notebook, the apps put
+away) carry their format's version: a program that finds a newer one reads what it knows and
+does not write it again (`state_files.rs`). What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
@@ -614,7 +619,7 @@ refuse everything else.
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
 | `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder and the family board's boxes (above) |
-| `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in; every hour, copying once a day | The family backup (above) |
+| `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in or the computer starts with it; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |

@@ -61,7 +61,7 @@ msgid "Sterenn OS guide"
 msgstr "Podręcznik Sterenn OS"
 
 msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
-msgstr "Ten przewodnik zostaje w aplikacjach jako „Pierwsze kroki”, obok „Skrótów klawiszowych”."
+msgstr "Ten przewodnik zostaje w aplikacjach jako „Pierwsze kroki”, obok aplikacji „Skróty klawiszowe”."
 
 msgid "Open"
 msgstr "Otwórz"
@@ -339,7 +339,7 @@ msgstr "Otwórz Firmware"
 msgid "Take care of the battery"
 msgstr "Dbaj o baterię"
 
-msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgid "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."
 msgstr "Przerywaj ładowanie na 80 %, gdy laptop jest stale podłączony: bateria posłuży dłużej."
 
 msgid "{} thing to look at on this computer"

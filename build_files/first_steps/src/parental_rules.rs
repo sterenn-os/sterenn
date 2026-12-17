@@ -3,7 +3,7 @@
 // the app that shows and changes them (parental.rs). Both are JSON files,
 // written by root only. An account without a rules file has no limits.
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -103,7 +103,26 @@ pub struct Rules {
     /// school_apps_kept)
     pub school_apps: BTreeSet<String>,
     pub school_sites: BTreeSet<String>,
+    /// True or false values of a newer version, after going back to this
+    /// one: written back as they were (sterenn-parental-helper keeps them
+    /// too), so that the newer version finds them again
+    pub newer: Map<String, Value>,
 }
+
+/// The top-level keys of the rules file
+const KEYS: &[&str] = &[
+    "limit",
+    "bedtime",
+    "web_filter",
+    "apps",
+    "sites",
+    "family_folder",
+    "phone",
+    "board",
+    "videos",
+    "torrents",
+    "school",
+];
 
 /// What happens once the screen time is used up
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -152,6 +171,7 @@ impl Default for Rules {
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
+            newer: Map::new(),
         }
     }
 }
@@ -245,11 +265,18 @@ impl Rules {
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
+            newer: value
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(key, value)| value.is_boolean() && !KEYS.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect(),
         })
     }
 
     pub fn to_json(&self) -> String {
-        json!({
+        let mut rules = json!({
             // (weekdays and weekend for an older version: Monday's and
             // Saturday's)
             "limit": {
@@ -284,8 +311,13 @@ impl Rules {
                 "apps": self.school_apps,
                 "sites": self.school_sites,
             },
-        })
-        .to_string()
+        });
+        if let Some(rules) = rules.as_object_mut() {
+            for (key, value) in &self.newer {
+                rules.entry(key).or_insert_with(|| value.clone());
+            }
+        }
+        rules.to_string()
     }
 
     /// What happens once the screen time is used up

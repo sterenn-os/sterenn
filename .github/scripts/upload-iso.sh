@@ -37,6 +37,11 @@ if [[ -z "${AWS_ACCESS_KEY_ID:-}" || -z "${AWS_SECRET_ACCESS_KEY:-}" || -z "${R2
     echo "::notice::R2 secrets or R2_BUCKET variable not set, skipping the public upload"
     exit 0
 fi
+# The sizes folder is read after the change of directory below
+if [[ -n "${sizes}" ]]; then
+    sizes="$(realpath -m -- "${sizes}")"
+    [[ -e "${sizes}/${ISO_NAME}.size" ]] || { echo "::error::${sizes} holds no size for ${ISO_NAME}"; exit 1; }
+fi
 cd "${dir}"
 endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 

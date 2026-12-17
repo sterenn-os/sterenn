@@ -22,7 +22,7 @@
     <description xml:lang="nl">De bestanden van elk account meten</description>
     <description xml:lang="pl">Zmierz pliki wszystkich kont</description>
     <description xml:lang="pt_BR">Medir os arquivos de cada conta</description>
-    <message>An administrator's password is required to measure the files of every account</message>
+    <message>An administrator’s password is required to measure the files of every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mesurer les fichiers de chaque compte</message>
     <message xml:lang="de">Zum Messen der Dateien aller Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para medir los archivos de cada cuenta</message>
@@ -48,7 +48,7 @@
     <description xml:lang="nl">De gezinsback-up instellen</description>
     <description xml:lang="pl">Skonfiguruj rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Configurar o backup da família</description>
-    <message>An administrator's password is required to set up the family backup</message>
+    <message>An administrator’s password is required to set up the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mettre en place la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Einrichten der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para configurar la copia de seguridad de la familia</message>
@@ -74,7 +74,7 @@
     <description xml:lang="nl">Wijzigen wie in de gezinsback-up zit</description>
     <description xml:lang="pl">Zmień, kto jest w rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Mudar quem entra no backup da família</description>
-    <message>An administrator's password is required to change who is in the family backup</message>
+    <message>An administrator’s password is required to change who is in the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer qui est dans la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Ändern, wer in der Familiensicherung ist, ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar quién entra en la copia de seguridad de la familia</message>
@@ -100,7 +100,7 @@
     <description xml:lang="nl">Het wachtwoord van de gezinsback-up tonen</description>
     <description xml:lang="pl">Pokaż hasło rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Mostrar a senha do backup da família</description>
-    <message>An administrator's password is required to show the password of the family backup</message>
+    <message>An administrator’s password is required to show the password of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour afficher le mot de passe de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Anzeigen des Passworts der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para mostrar la contraseña de la copia de seguridad de la familia</message>
@@ -126,13 +126,13 @@
     <description xml:lang="nl">De gezinsback-up starten</description>
     <description xml:lang="pl">Uruchom rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Iniciar o backup da família</description>
-    <message>An administrator's password is required to start a copy of the family backup</message>
+    <message>An administrator’s password is required to start a copy of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour lancer une copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Starten einer Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para iniciar una copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per avviare una copia del backup della famiglia</message>
     <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om een kopie van de gezinsback-up te starten</message>
-    <message xml:lang="pl">Wymagane jest hasło administratora, aby uruchomić kopię w rodzinnej kopii zapasowej</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby rozpocząć kopiowanie do rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para iniciar uma cópia do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -152,7 +152,7 @@
     <description xml:lang="nl">De gezinsback-up stoppen</description>
     <description xml:lang="pl">Zatrzymaj rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Parar o backup da família</description>
-    <message>An administrator's password is required to stop the copy of the family backup</message>
+    <message>An administrator’s password is required to stop the copy of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour arrêter la copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Anhalten der Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para detener la copia de seguridad de la familia</message>
@@ -178,7 +178,7 @@
     <description xml:lang="nl">De gezinsback-up opnieuw beginnen</description>
     <description xml:lang="pl">Zacznij rodzinną kopię zapasową od nowa</description>
     <description xml:lang="pt_BR">Recomeçar o backup da família</description>
-    <message>An administrator's password is required to start the family backup again</message>
+    <message>An administrator’s password is required to start the family backup again</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour recommencer la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Neubeginn der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para empezar de nuevo la copia de seguridad de la familia</message>

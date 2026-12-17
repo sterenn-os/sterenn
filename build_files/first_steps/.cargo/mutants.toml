@@ -37,15 +37,15 @@ exclude_re = [
     'parental_web_filter\.rs:357:15: replace < with <= in read_log$',
     'family_folder\.rs:465:34: replace \| with \^',
     'family_folder\.rs:(485:32|535:\d+): replace \| with \^',
-    'family_board\.rs:199:\d+: replace \| with \^',
+    'family_board\.rs:200:\d+: replace \| with \^',
     'downloads_torrent_list\.rs:186:28: replace \| with \^',
     'parental_news\.rs:(71:52|80:\d+): replace \| with \^',
     'parental_news\.rs:106:67: replace > with >= in Watch::wait$',
-    'parental_rules\.rs:609:29: replace < with <= in Now::read$',
+    'parental_rules\.rs:641:29: replace < with <= in Now::read$',
     # The same rights set again, or nothing to drain: what the code does
     # next ends the same
     'family_folder\.rs:(203:24|480:47): replace & with [|^]',
-    'family_board\.rs:(357:43|387:28): replace & with [|^]',
+    'family_board\.rs:(358:43|388:28): replace & with [|^]',
     'parental_usage\.rs:200:31: replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a

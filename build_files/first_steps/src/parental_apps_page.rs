@@ -101,7 +101,7 @@ impl App {
             .collect()
     }
 
-    /// The "Applications" section of a child's page
+    /// The "Apps" section of a child's page
     pub(super) fn apps_section<'a>(
         &'a self,
         account: &Account,
@@ -111,9 +111,9 @@ impl App {
         let mut section = settings::section().add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
-                    tr("Applications validated by a parent"),
+                    tr("Apps validated by a parent"),
                     fill(
-                        tr("{} only uses the applications you ticked. Installing an application needs a parent’s password."),
+                        tr("{} only uses the apps you ticked. Installing an app needs a parent’s password."),
                         &account.name,
                     ),
                 ),
@@ -122,7 +122,7 @@ impl App {
                     .into(),
             ])
             .spacing(space_s),
-            tr("Applications validated by a parent"),
+            tr("Apps validated by a parent"),
             Some(Message::AppsEnabled(!rules.apps_enabled)),
         ));
         if rules.apps_enabled {
@@ -146,7 +146,7 @@ impl App {
             section = section
                 .add(
                     settings::item_row(vec![
-                        two_lines(tr("Allowed applications"), caption),
+                        two_lines(tr("Allowed apps"), caption),
                         widget::button::standard(tr("Choose…"))
                             .on_press(Message::OpenApps(account.user.clone()))
                             .into(),
@@ -186,9 +186,9 @@ impl App {
             );
         };
         let rules = account.rules.clone().unwrap_or_else(Rules::none);
-        let title = fill(tr("Applications of {}"), &account.name);
+        let title = fill(tr("Apps of {}"), &account.name);
         let mut content = widget::column::with_capacity(4).spacing(space_m).push(
-            widget::search_input(tr("Search for an application"), self.search.clone())
+            widget::search_input(tr("Search for an app"), self.search.clone())
                 .on_input(Message::Search)
                 .on_clear(Message::Search(String::new()))
                 .width(Length::Fill),
@@ -207,13 +207,10 @@ impl App {
                 .replace("{allowed}", &allowed_found.to_string())
                 .replace("{total}", &found.len().to_string())
         } else if found.len() == 1 {
-            tr("One application found").to_owned()
+            tr("One app found").to_owned()
         } else {
             let n = found.len() as u64;
-            fill(
-                tr_n("{} application found", "{} applications found", n),
-                &n.to_string(),
-            )
+            fill(tr_n("{} app found", "{} apps found", n), &n.to_string())
         };
         content = content.push(
             widget::row::with_capacity(3)
@@ -240,7 +237,7 @@ impl App {
         {
             content = content.push(
                 style::dim_caption(tr(
-                    "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open.",
+                    "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open.",
                 ))
                 .wrapping(Wrapping::Word)
                 .width(Length::Fill),
@@ -301,7 +298,7 @@ impl App {
             }
         }
         for note in [
-            "Applications installed later are blocked until you tick them.",
+            "Apps installed later are blocked until you tick them.",
             "Downloaded programs (AppImages, executable files) and scripts do not run on this account.",
         ] {
             content = content.push(
@@ -319,7 +316,7 @@ impl App {
         self.grouped = self.shown_rules().map(|rules| rules.allowed_apps);
     }
 
-    /// "Applications validated by a parent" turned on or off
+    /// "Apps validated by a parent" turned on or off
     pub(super) fn apps_enabled(&mut self, on: bool) -> Task<Message> {
         let Some(mut rules) = self.shown_rules() else {
             return Task::none();
@@ -386,22 +383,14 @@ impl App {
         }
         self.grouped = Some(rules.allowed_apps.clone());
         let text = match (on, changed) {
-            (true, 1) => tr("One application allowed").to_owned(),
-            (false, 1) => tr("One application blocked").to_owned(),
+            (true, 1) => tr("One app allowed").to_owned(),
+            (false, 1) => tr("One app blocked").to_owned(),
             (true, n) => fill(
-                tr_n(
-                    "{} application allowed",
-                    "{} applications allowed",
-                    n as u64,
-                ),
+                tr_n("{} app allowed", "{} apps allowed", n as u64),
                 &n.to_string(),
             ),
             (false, n) => fill(
-                tr_n(
-                    "{} application blocked",
-                    "{} applications blocked",
-                    n as u64,
-                ),
+                tr_n("{} app blocked", "{} apps blocked", n as u64),
                 &n.to_string(),
             ),
         };

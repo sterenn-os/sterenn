@@ -232,16 +232,16 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-msgid "Applications"
+msgid "Apps"
 msgstr ""
 
-msgid "Applications validated by a parent"
+msgid "Apps validated by a parent"
 msgstr ""
 
-msgid "{} only uses the applications you ticked. Installing an application needs a parent’s password."
+msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
 msgstr ""
 
-msgid "Allowed applications"
+msgid "Allowed apps"
 msgstr ""
 
 msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
@@ -253,10 +253,10 @@ msgstr ""
 msgid "Downloaded programs (AppImages, executable files) and scripts do not run on this account."
 msgstr ""
 
-msgid "Applications of {}"
+msgid "Apps of {}"
 msgstr ""
 
-msgid "Search for an application"
+msgid "Search for an app"
 msgstr ""
 
 msgid "Allowed"
@@ -265,7 +265,7 @@ msgstr ""
 msgid "Blocked"
 msgstr ""
 
-msgid "Applications installed later are blocked until you tick them."
+msgid "Apps installed later are blocked until you tick them."
 msgstr ""
 
 msgid "{} is not allowed"
@@ -325,7 +325,7 @@ msgstr ""
 msgid "Adult content, gambling and malicious sites, in every browser."
 msgstr ""
 
-msgid "Only the usual applications to start with. You tick the others afterwards."
+msgid "Only the usual apps to start with. You tick the others afterwards."
 msgstr ""
 
 msgid "Everything can be changed afterwards, on the child’s page."
@@ -437,7 +437,7 @@ msgstr ""
 msgid "This is not the address of a website."
 msgstr ""
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
+msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
 msgstr ""
 
 msgid "Your sites"
@@ -482,37 +482,32 @@ msgstr ""
 msgid "{allowed} allowed out of {total}"
 msgstr ""
 
-msgid "One application found"
+msgid "One app found"
 msgstr ""
 
-msgid "{} application found"
-msgid_plural "{} applications found"
+msgid "{} app found"
+msgid_plural "{} apps found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "One application allowed"
+msgid "One app allowed"
 msgstr ""
 
-msgid "One application blocked"
+msgid "One app blocked"
 msgstr ""
 
-msgid "{} application allowed"
-msgid_plural "{} applications allowed"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{} application blocked"
-msgid_plural "{} applications blocked"
+msgid "{} app blocked"
+msgid_plural "{} apps blocked"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Today"
 msgstr ""
 
-msgid "Most used applications"
+msgid "Most used apps"
 msgstr ""
 
-msgid "Desktop, menus and other applications"
+msgid "Desktop, menus and other apps"
 msgstr ""
 
 msgid "The session closes in {}."
@@ -569,10 +564,10 @@ msgstr ""
 msgid "Remove the rules of {}?"
 msgstr ""
 
-msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
+msgid "The account becomes a standard account, with no time limit, no web filter and no apps to validate."
 msgstr ""
 
-msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
+msgid "Its rules, its screen time and its history are erased. The account, its files and its apps stay."
 msgstr ""
 
 msgid "Remove the rules"
@@ -585,7 +580,7 @@ msgstr ""
 msgid "Remove the rules…"
 msgstr ""
 
-# The last section of a child's Applications tab (Family folder, Link a phone, the missions)
+# The last section of a child's Apps tab (Family folder, Link a phone, the missions)
 msgid "{}’s account"
 msgstr ""
 
@@ -956,10 +951,10 @@ msgstr ""
 msgid "When screen time is up"
 msgstr ""
 
-msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
 msgstr ""
 
-msgid "Applications always allowed"
+msgid "Apps always allowed"
 msgstr ""
 
 msgid "Sites always allowed"
@@ -968,16 +963,16 @@ msgstr ""
 msgid "None: no site opens"
 msgstr ""
 
-msgid "Applications for school for {}"
+msgid "Apps for school for {}"
 msgstr ""
 
 msgid "Once the screen time is used up, only these stay open, until bedtime."
 msgstr ""
 
-msgid "No application found."
+msgid "No app found."
 msgstr ""
 
-msgid "Only the applications allowed to this account are listed."
+msgid "Only the apps allowed to this account are listed."
 msgstr ""
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
@@ -997,7 +992,7 @@ msgstr ""
 msgid "Close the session"
 msgstr ""
 
-msgid "Applications for school"
+msgid "Apps for school"
 msgstr ""
 
 msgid "Only warn"
@@ -1199,7 +1194,7 @@ msgstr ""
 msgid "Terminals"
 msgstr ""
 
-msgid "None among the applications you allowed."
+msgid "None among the apps you allowed."
 msgstr ""
 
 msgid "Web filter"
@@ -1252,7 +1247,7 @@ msgid "Open the guide"
 msgstr ""
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
+msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
 msgstr ""
 
 # A child's protection at a glance, on the home page (parental_view.rs)
@@ -1290,7 +1285,7 @@ msgstr ""
 msgid "No limit for the rest of the day"
 msgstr ""
 
-msgid "{} more"
+msgid "More time given|{} more"
 msgstr ""
 
 msgid "Today at {}"
@@ -1320,7 +1315,7 @@ msgstr ""
 msgid "For parents only"
 msgstr ""
 
-msgid "Each child’s screen time, bedtime, websites and applications."
+msgid "Each child’s screen time, bedtime, websites and apps."
 msgstr ""
 
 # {}: the name of the computer's only administrator
@@ -1401,7 +1396,7 @@ msgstr ""
 msgid "{} asks for a site"
 msgstr ""
 
-msgid "{} asks for an application"
+msgid "{} asks for an app"
 msgstr ""
 
 msgid "Not among the sites allowed on this account."
@@ -1450,7 +1445,7 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
-msgid "Application"
+msgid "App"
 msgstr ""
 
 # After a request: how many more wait after it
@@ -1475,10 +1470,10 @@ msgstr ""
 msgid "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab."
 msgstr ""
 
-msgid "Until midnight. Tomorrow, the application is closed to {} again."
+msgid "Until midnight. Tomorrow, the app is closed to {} again."
 msgstr ""
 
-msgid "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab."
+msgid "The app joins {name}’s allowed apps. You can remove it on their page, Apps tab."
 msgstr ""
 
 msgid "Always"

@@ -20,7 +20,7 @@ Una copia de los archivos de toda la familia en un disco USB, que se rehace sola
 
 !shot backup | Proteger tus archivos una vez configurado: los archivos de la familia están protegidos, y debajo las líneas para recuperar archivos, ver lo que se copia, adónde van las copias y la contraseña de la copia. | Proteger tus archivos, en el Centro de control.
 
-Después no hay nada más que hacer. Cada vez que conectas el disco, aunque nadie haya iniciado sesión, la copia se rehace, y una vez al día mientras sigue conectado. Cuando la última copia se queda antigua, la línea **Proteger tus archivos** de **Lo esencial** te avisa. Una vez al mes, se vuelve a leer una parte de las copias: si están dañadas, se avisa a un padre o una madre, y **Empezar una copia nueva** las rehace.
+Después no hay nada más que hacer. Cada vez que conectas el disco o el ordenador arranca con él, aunque nadie haya iniciado sesión, la copia se rehace, y una vez al día mientras sigue conectado. Cuando la última copia se queda antigua, la línea **Proteger tus archivos** de **Lo esencial** te avisa. Una vez al mes, se vuelve a leer una parte de las copias: si están dañadas, se avisa a un padre o una madre, y **Empezar una copia nueva** las rehace.
 
 > note: **Conviene saberlo.** Anota la contraseña en un lugar seguro. Este ordenador la guarda, pero otro ordenador la necesita para leer las copias: **Contraseña de la copia** la vuelve a mostrar.
 
@@ -33,7 +33,7 @@ Para copiar también tus propios archivos en una carpeta compartida en tu red (N
 2. ¿Ya no está ahí? Conecta el disco de las copias, abre **Proteger tus archivos** en el **Centro de control** y haz clic en **Recuperar…**.
 3. Elige de quién son los archivos y el día de la copia, y haz clic en **Abrir en Archivos**. La copia se abre tal como estaba, y nada en ella cambia: copia lo que quieras recuperar y haz clic en **Cerrar la copia**.
 
-Un padre o una madre abre las copias de todos; otro adulto, las suyas y las de la carpeta Familia. En **Otros**, un padre o una madre encuentra también las copias hechas en otro ordenador o de alguien que ya no tiene copia: después de cambiar de ordenador, por ejemplo. Se guarda una copia al día durante una semana, después una por semana durante un mes y después una por mes durante un año. Una copia hecha con la aplicación **Copias de seguridad** se recupera desde su pestaña **Restaurar**.
+Un padre o una madre abre las copias de todos; otro adulto, las suyas y las de la carpeta Familia. Un niño no abre ninguna copia: para devolverle un archivo, ponlo en la carpeta Familia, donde lo encontrará. En **Otros**, un padre o una madre encuentra también las copias hechas en otro ordenador o de alguien que ya no tiene copia: después de cambiar de ordenador, por ejemplo. Se guarda una copia al día durante una semana, después una por semana durante un mes y después una por mes durante un año. Una copia hecha con la aplicación **Copias de seguridad** se recupera desde su pestaña **Restaurar**.
 
 ## La papelera {#trash}
 Un archivo que borras va a la **Papelera**, en la barra lateral de Archivos. Para devolverlo a su sitio, haz clic con el botón derecho en él dentro de la papelera y luego en **Restaurar de la papelera**.

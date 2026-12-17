@@ -85,9 +85,9 @@ impl App {
         // application, as Create always did then: nothing to choose
         let apps = (!self.usual_apps().is_empty()).then(|| {
             switch(
-                style::row_title(tr("Applications validated by a parent")).into(),
-                tr("Applications validated by a parent"),
-                tr("Only the usual applications to start with. You tick the others afterwards."),
+                style::row_title(tr("Apps validated by a parent")).into(),
+                tr("Apps validated by a parent"),
+                tr("Only the usual apps to start with. You tick the others afterwards."),
                 rules.apps_enabled,
                 |rules, on| rules.apps_enabled = on,
             )

@@ -887,10 +887,10 @@ msgstr "Die Einstellungen eines Kinderkontos."
 msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
 msgstr "Von einem Elternteil freigegebene Apps, mit dem vom App-Store empfohlenen Alter: andere starten nicht."
 
-msgid "Léa’s applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgid "Léa’s apps: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
 msgstr "Die Apps von Léa: Firefox, OpenTTD mit 13+ und Thunderbird erlaubt, dann die blockierten."
 
-msgid "A child’s applications, with the age the app store suggests."
+msgid "A child’s apps, with the age the app store suggests."
 msgstr "Die Apps eines Kindes, mit dem vom App-Store empfohlenen Alter."
 
 msgid "A family web filter that blocks adult websites."
@@ -1031,8 +1031,8 @@ msgstr "Updates in der Anleitung →"
 msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
 msgstr "Große Dateien kommen in mehreren Teilen gleichzeitig in Ihren Ordner „Downloads“. Ein Download, den das Netz unterbricht, geht dort weiter, wo er aufgehört hat, auch am nächsten Tag."
 
-msgid "Your web browser hands its large downloads over, and the video of a web page can be kept too."
-msgstr "Ihr Webbrowser übergibt seine großen Downloads, und auch das Video einer Webseite lässt sich behalten."
+msgid "Your web browser hands its large downloads over to it."
+msgstr "Ihr Webbrowser übergibt seine großen Downloads."
 
 msgid "Downloads in the guide →"
 msgstr "Downloads in der Anleitung →"

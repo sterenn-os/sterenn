@@ -20,7 +20,7 @@ Una copia dei file di tutta la famiglia su un disco USB, rifatta da sola ogni vo
 
 !shot backup | Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup. | Proteggi i tuoi file, nel Centro di controllo.
 
-Poi non c'è più niente da fare. Ogni volta che il disco viene collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** in **L'essenziale** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
+Poi non c'è più niente da fare. Ogni volta che il disco viene collegato o il computer si avvia con il disco collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** in **L'essenziale** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
 
 > note: **Buono a sapersi.** Annota la password in un posto sicuro. Questo computer la conserva, ma un altro computer ne ha bisogno per leggere le copie: **Password del backup** la mostra di nuovo.
 
@@ -33,7 +33,7 @@ Per copiare anche i tuoi file in una cartella condivisa sulla tua rete (NAS), su
 2. Non c'è più? Collega il disco del backup, apri **Proteggi i tuoi file** nel **Centro di controllo**, poi fai clic su **Recupera…**.
 3. Scegli di chi sono i file e il giorno della copia, poi fai clic su **Apri in File**. La copia si apre com'era, e niente cambia: copia ciò che vuoi recuperare, poi fai clic su **Chiudi la copia**.
 
-Un genitore apre le copie di tutti, un altro adulto le sue e quelle della cartella Famiglia. In **Altri**, un genitore trova anche le copie fatte su un altro computer, o di qualcuno non più nel backup: dopo un cambio di computer, per esempio. Si conserva una copia al giorno per una settimana, poi una a settimana per un mese, poi una al mese per un anno. Una copia fatta con l'app **Backup** si recupera dalla sua scheda **Ripristina**.
+Un genitore apre le copie di tutti, un altro adulto le sue e quelle della cartella Famiglia. Un figlio non apre nessuna copia: per restituirgli un file, mettilo nella cartella Famiglia, dove lo ritrova. In **Altri**, un genitore trova anche le copie fatte su un altro computer, o di qualcuno non più nel backup: dopo un cambio di computer, per esempio. Si conserva una copia al giorno per una settimana, poi una a settimana per un mese, poi una al mese per un anno. Una copia fatta con l'app **Backup** si recupera dalla sua scheda **Ripristina**.
 
 ## Il cestino {#trash}
 Un file che elimini va nel **Cestino**, nella barra laterale di File. Per rimetterlo al suo posto, fai clic con il tasto destro su di esso nel cestino, poi su **Ripristina dal cestino**.

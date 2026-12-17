@@ -44,7 +44,7 @@ pub const TEXTS: &[&str] = &[
     "Delete files that stayed in the trash for more than 30 days",
     "Like on Windows and the Mac. Newer ones can still be put back.",
     "Warn when the disk is almost full",
-    "A notification when less than 10 % is free (20 GB at most).",
+    "A notification when less than 10% is free (20 GB at most).",
     "Apps that come with Sterenn OS",
     "All of them are installed.",
     "One of them was removed. Put it back?",
@@ -576,8 +576,7 @@ impl Page {
                     state_icon("preferences-system-notifications-symbolic", false),
                     label(
                         tr("Warn when the disk is almost full"),
-                        tr("A notification when less than 10 % is free (20 GB at most).")
-                            .to_owned(),
+                        tr("A notification when less than 10% is free (20 GB at most).").to_owned(),
                     ),
                     widget::toggler(state.disk_warning)
                         .on_toggle(Message::DiskWarning)

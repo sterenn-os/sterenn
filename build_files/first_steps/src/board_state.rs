@@ -93,9 +93,13 @@ fn sent_json(sent: &[Sent]) -> String {
     serde_json::json!({"v": 1, "sent": entries}).to_string()
 }
 
-/// Writes a state file whole: a new file renamed over the old one
+/// Writes a state file whole: a new file renamed over the old one (one of
+/// a newer version stays as it is: state_files)
 fn write_state(name: &str, text: &str) -> io::Result<()> {
     let path = state_file(name);
+    if sterenn_apps::state_files::newer_on_disk(&path, "v", 1) {
+        return Ok(());
+    }
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }

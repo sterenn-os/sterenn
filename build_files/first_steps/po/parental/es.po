@@ -231,16 +231,16 @@ msgstr "Abrir el informe"
 msgid "Close"
 msgstr "Cerrar"
 
-msgid "Applications"
+msgid "Apps"
 msgstr "Aplicaciones"
 
-msgid "Applications validated by a parent"
+msgid "Apps validated by a parent"
 msgstr "Aplicaciones validadas por un padre o una madre"
 
-msgid "{} only uses the applications you ticked. Installing an application needs a parent’s password."
+msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
 msgstr "{} solo usa las aplicaciones que has marcado. Instalar una aplicación requiere la contraseña de un padre o una madre."
 
-msgid "Allowed applications"
+msgid "Allowed apps"
 msgstr "Aplicaciones permitidas"
 
 msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
@@ -252,10 +252,10 @@ msgstr "Elegir…"
 msgid "Downloaded programs (AppImages, executable files) and scripts do not run on this account."
 msgstr "Los programas descargados (AppImages, archivos ejecutables) y los scripts no se abren en esta cuenta."
 
-msgid "Applications of {}"
+msgid "Apps of {}"
 msgstr "Aplicaciones de {}"
 
-msgid "Search for an application"
+msgid "Search for an app"
 msgstr "Buscar una aplicación"
 
 msgid "Allowed"
@@ -264,7 +264,7 @@ msgstr "Permitidas"
 msgid "Blocked"
 msgstr "Bloqueadas"
 
-msgid "Applications installed later are blocked until you tick them."
+msgid "Apps installed later are blocked until you tick them."
 msgstr "Las aplicaciones que se instalen más adelante estarán bloqueadas hasta que las marques."
 
 msgid "{} is not allowed"
@@ -324,7 +324,7 @@ msgstr "Hora de dormir, viernes y sábado"
 msgid "Adult content, gambling and malicious sites, in every browser."
 msgstr "Contenido para adultos, apuestas y sitios maliciosos, en todos los navegadores."
 
-msgid "Only the usual applications to start with. You tick the others afterwards."
+msgid "Only the usual apps to start with. You tick the others afterwards."
 msgstr "Al principio, solo las aplicaciones habituales. Las demás se marcan después."
 
 msgid "Everything can be changed afterwards, on the child’s page."
@@ -436,7 +436,7 @@ msgstr "Añadir"
 msgid "This is not the address of a website."
 msgstr "Esta no es la dirección de un sitio web."
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
+msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
 msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios y aplicaciones"
 
 msgid "Your sites"
@@ -481,37 +481,32 @@ msgstr "Deshacer"
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} permitidas de {total}"
 
-msgid "One application found"
+msgid "One app found"
 msgstr "Una aplicación encontrada"
 
-msgid "{} application found"
-msgid_plural "{} applications found"
+msgid "{} app found"
+msgid_plural "{} apps found"
 msgstr[0] "{} aplicación encontrada"
 msgstr[1] "{} aplicaciones encontradas"
 
-msgid "One application allowed"
+msgid "One app allowed"
 msgstr "Una aplicación permitida"
 
-msgid "One application blocked"
+msgid "One app blocked"
 msgstr "Una aplicación bloqueada"
 
-msgid "{} application allowed"
-msgid_plural "{} applications allowed"
-msgstr[0] "{} aplicación permitida"
-msgstr[1] "{} aplicaciones permitidas"
-
-msgid "{} application blocked"
-msgid_plural "{} applications blocked"
+msgid "{} app blocked"
+msgid_plural "{} apps blocked"
 msgstr[0] "{} aplicación bloqueada"
 msgstr[1] "{} aplicaciones bloqueadas"
 
 msgid "Today"
 msgstr "Hoy"
 
-msgid "Most used applications"
+msgid "Most used apps"
 msgstr "Aplicaciones más usadas"
 
-msgid "Desktop, menus and other applications"
+msgid "Desktop, menus and other apps"
 msgstr "Escritorio, menús y otras aplicaciones"
 
 msgid "The session closes in {}."
@@ -568,10 +563,10 @@ msgstr "Más tiempo"
 msgid "Remove the rules of {}?"
 msgstr "¿Quitar las reglas de {}?"
 
-msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
+msgid "The account becomes a standard account, with no time limit, no web filter and no apps to validate."
 msgstr "La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro web y sin aplicaciones por validar."
 
-msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
+msgid "Its rules, its screen time and its history are erased. The account, its files and its apps stay."
 msgstr "Sus reglas, su tiempo de pantalla y su historial se borran. La cuenta, sus archivos y sus aplicaciones se conservan."
 
 msgid "Remove the rules"
@@ -584,7 +579,7 @@ msgstr "Más acciones"
 msgid "Remove the rules…"
 msgstr "Quitar las reglas…"
 
-# The last section of a child's Applications tab (Family folder, Link a phone, the missions)
+# The last section of a child's Apps tab (Family folder, Link a phone, the missions)
 msgid "{}’s account"
 msgstr "La cuenta de {}"
 
@@ -955,10 +950,10 @@ msgstr "Sitios para la escuela de {}"
 msgid "When screen time is up"
 msgstr "Cuando se acaba el tiempo de pantalla"
 
-msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
 msgstr "Para terminar los deberes: la sesión sigue abierta, solo con estas aplicaciones. A la hora de dormir, se cierra igualmente."
 
-msgid "Applications always allowed"
+msgid "Apps always allowed"
 msgstr "Aplicaciones siempre permitidas"
 
 msgid "Sites always allowed"
@@ -967,16 +962,16 @@ msgstr "Sitios siempre permitidos"
 msgid "None: no site opens"
 msgstr "Ninguno: no se abre ningún sitio"
 
-msgid "Applications for school for {}"
+msgid "Apps for school for {}"
 msgstr "Aplicaciones para la escuela de {}"
 
 msgid "Once the screen time is used up, only these stay open, until bedtime."
 msgstr "Cuando se acaba el tiempo de pantalla, solo estas siguen abiertas, hasta la hora de dormir."
 
-msgid "No application found."
+msgid "No app found."
 msgstr "No se encontró ninguna aplicación."
 
-msgid "Only the applications allowed to this account are listed."
+msgid "Only the apps allowed to this account are listed."
 msgstr "Solo se muestran las aplicaciones permitidas para esta cuenta."
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
@@ -996,7 +991,7 @@ msgstr "Todos los días"
 msgid "Close the session"
 msgstr "Cerrar la sesión"
 
-msgid "Applications for school"
+msgid "Apps for school"
 msgstr "Aplicaciones para la escuela"
 
 msgid "Only warn"
@@ -1198,7 +1193,7 @@ msgstr "Los comandos que se escriben ahí se saltan las reglas."
 msgid "Terminals"
 msgstr "Terminales"
 
-msgid "None among the applications you allowed."
+msgid "None among the apps you allowed."
 msgstr "Ninguno entre las aplicaciones que has permitido."
 
 msgid "Web filter"
@@ -1251,7 +1246,7 @@ msgid "Open the guide"
 msgstr "Abrir la guía"
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
+msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
 msgstr "Edad recomendada por la tienda de aplicaciones (Flathub), según lo que declara cada aplicación. Describe su contenido, no lo que permite abrir."
 
 # A child's protection at a glance, on the home page (parental_view.rs)
@@ -1289,7 +1284,7 @@ msgstr "Tiempo extra dado"
 msgid "No limit for the rest of the day"
 msgstr "Sin límite el resto del día"
 
-msgid "{} more"
+msgid "More time given|{} more"
 msgstr "{} más"
 
 msgid "Today at {}"
@@ -1319,7 +1314,7 @@ msgstr "Un padre o una madre lo ha bloqueado. Pídeselo si lo necesitas."
 msgid "For parents only"
 msgstr "Solo para padres y madres"
 
-msgid "Each child’s screen time, bedtime, websites and applications."
+msgid "Each child’s screen time, bedtime, websites and apps."
 msgstr "El tiempo de pantalla, la hora de dormir, los sitios y las aplicaciones de cada niño."
 
 # {}: the name of the computer's only administrator
@@ -1400,7 +1395,7 @@ msgstr "Pedir permiso"
 msgid "{} asks for a site"
 msgstr "{} pide un sitio web"
 
-msgid "{} asks for an application"
+msgid "{} asks for an app"
 msgstr "{} pide una aplicación"
 
 msgid "Not among the sites allowed on this account."
@@ -1449,7 +1444,7 @@ msgstr "{name} pide {what}"
 msgid "Site"
 msgstr "Sitio web"
 
-msgid "Application"
+msgid "App"
 msgstr "Aplicación"
 
 # After a request: how many more wait after it
@@ -1474,10 +1469,10 @@ msgstr "Hasta medianoche. Mañana, el sitio volverá a estar bloqueado."
 msgid "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab."
 msgstr "El sitio se añade a los sitios permitidos de {name}. Podrás quitarlo en su página, pestaña Internet."
 
-msgid "Until midnight. Tomorrow, the application is closed to {} again."
+msgid "Until midnight. Tomorrow, the app is closed to {} again."
 msgstr "Hasta medianoche. Mañana, la aplicación volverá a estar cerrada para {}."
 
-msgid "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab."
+msgid "The app joins {name}’s allowed apps. You can remove it on their page, Apps tab."
 msgstr "La aplicación se añade a las aplicaciones permitidas de {name}. Podrás quitarla en su página, pestaña Aplicaciones."
 
 msgid "Always"

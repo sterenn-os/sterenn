@@ -28,7 +28,11 @@ fn told_path() -> PathBuf {
     xdg("XDG_STATE_HOME", ".local/state").join("sterenn/sky-told")
 }
 
+/// (a file of a newer version stays as it is: state_files)
 fn save(path: &Path, text: &str) -> std::io::Result<()> {
+    if sterenn_apps::state_files::newer_on_disk(path, "v", 1) {
+        return Ok(());
+    }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }

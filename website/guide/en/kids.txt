@@ -14,8 +14,8 @@ Not everything is rules: these apps are made for you. Find them in the App Libra
 
 - **Explorer's missions**: short missions to learn the computer, such as changing your wallpaper or rescuing a file from the trash. Each one lights a star of a constellation.
 - **Tonight's sky**: what you can see in the sky this evening, the Moon, the planets and the constellations. Back from outside, **I saw it** puts it in your notebook.
-- **Capsule of the day**: a picture of space for each day you sign in, with two sentences about it. They all stay in **My album**.
-- **Family board**: a few words for someone in the family, or for everyone. A note left for you shows when you sign in.
+- **Capsule of the day**: a picture of space for each day you log in, with two sentences about it. They all stay in **My album**.
+- **Family board**: a few words for someone in the family, or for everyone. A note left for you shows when you log in.
 
 !shot missions | Explorer's missions: the Little Bear with 3 of its 7 stars lit, and its seven missions, the first three completed. | Three missions completed, three stars lit.
 
