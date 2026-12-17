@@ -2731,8 +2731,9 @@ sites_checks() {
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
         fi
         # A parent's answer to the child's request (Ask a parent): for today,
-        # the site joins the allowed ones until midnight, and "undo" takes it
-        # back. On the child's screen ("here"), only "today" is taken.
+        # the site joins the allowed ones until midnight; "undo" takes back a
+        # refusal just given, and nothing else. On the child's screen
+        # ("here"), only "today" is taken.
         answer="$(vm "/usr/libexec/sterenn-parental-daemon answer ${PARENTAL_CHILD} site example.net always here \
             >/dev/null 2>&1; echo \$?")" || answer=""
         [[ "${answer}" == 1 ]] || problem "an answer for good was taken from the child's screen (exit ${answer})"
@@ -2750,14 +2751,20 @@ sites_checks() {
                 problem "a site a parent allowed for today did not reach the child's filter"
                 vm "cat ${env}" || true
             fi
-            vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net undo" >/dev/null \
-                || problem "a parent could not take back a site allowed for today"
-            wait_for 40 "! grep -qF -- 'example.net' ${env}" \
-                || problem "a site allowed for today, then taken back, stayed in the child's filter"
+            { vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net no" >/dev/null \
+                && vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net undo" >/dev/null; } \
+                || problem "a parent could not undo a refusal"
+            answer="$(vm "/usr/libexec/sterenn-parental-helper answer ${PARENTAL_CHILD} site example.net undo \
+                >/dev/null 2>&1; echo \$?")" || answer=""
+            [[ "${answer}" == 1 ]] || problem "undo with no refusal to take back did not say so (exit ${answer})"
         else
             problem "a parent's answer for today was refused"
         fi
+        # The answers gone, the day's site leaves the filter at the daemon's
+        # next round
         vm "rm -f /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.requests" || true
+        wait_for 40 "! grep -qF -- '/example.net/' ${env}" \
+            || problem "a site allowed for today stayed in the child's filter once the answers were gone"
     fi
     # (-q: nothing refused prints nothing, not "-- No entries --")
     vm "journalctl -b -q --no-pager -g 'avc: +denied.*dnsmasq'" | tail -n 5 | sed 's/^/::warning::Parental controls: SELinux: /' || true
