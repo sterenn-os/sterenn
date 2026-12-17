@@ -341,7 +341,7 @@ msgstr "Apri Firmware"
 msgid "Take care of the battery"
 msgstr "Preservare la batteria"
 
-msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgid "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."
 msgstr "Interrompere la ricarica all’80 % quando il portatile resta collegato: la batteria dura di più."
 
 msgid "{} thing to look at on this computer"

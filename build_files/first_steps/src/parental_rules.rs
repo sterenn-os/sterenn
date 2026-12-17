@@ -3,7 +3,7 @@
 // the app that shows and changes them (parental.rs). Both are JSON files,
 // written by root only. An account without a rules file has no limits.
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -103,7 +103,26 @@ pub struct Rules {
     /// school_apps_kept)
     pub school_apps: BTreeSet<String>,
     pub school_sites: BTreeSet<String>,
+    /// True or false values of a newer version, after going back to this
+    /// one: written back as they were (sterenn-parental-helper keeps them
+    /// too), so that the newer version finds them again
+    pub newer: Map<String, Value>,
 }
+
+/// The top-level keys of the rules file
+const KEYS: &[&str] = &[
+    "limit",
+    "bedtime",
+    "web_filter",
+    "apps",
+    "sites",
+    "family_folder",
+    "phone",
+    "board",
+    "videos",
+    "torrents",
+    "school",
+];
 
 /// What happens once the screen time is used up
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -152,6 +171,7 @@ impl Default for Rules {
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
+            newer: Map::new(),
         }
     }
 }
@@ -245,11 +265,18 @@ impl Rules {
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
+            newer: value
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(key, value)| value.is_boolean() && !KEYS.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect(),
         })
     }
 
     pub fn to_json(&self) -> String {
-        json!({
+        let mut rules = json!({
             // (weekdays and weekend for an older version: Monday's and
             // Saturday's)
             "limit": {
@@ -284,8 +311,13 @@ impl Rules {
                 "apps": self.school_apps,
                 "sites": self.school_sites,
             },
-        })
-        .to_string()
+        });
+        if let Some(rules) = rules.as_object_mut() {
+            for (key, value) in &self.newer {
+                rules.entry(key).or_insert_with(|| value.clone());
+            }
+        }
+        rules.to_string()
     }
 
     /// What happens once the screen time is used up
@@ -662,327 +694,5 @@ pub fn clock(minute: u32) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn damaged_rules() {
-        // Cut or not an object: no rules (the caller keeps the last ones)
-        for text in ["", "{", "[1]", "\"x\""] {
-            assert_eq!(Rules::from_json(text), None, "{text}");
-        }
-        // Wrong types and numbers out of range: each value falls back or
-        // is capped, the others are kept
-        let rules = Rules::from_json(
-            r#"{"limit": {"enabled": true, "weekdays": 99999999999999, "weekend": -4,
-                "days": [-5, "x", null, 1.5, 30, 30, 30]},
-                "bedtime": {"enabled": "yes", "start": 5000, "end": [1]},
-                "apps": {"enabled": true, "allowed": [1, {"a": 1}, "org.ok.App"]},
-                "sites": {"blocked": ["exa mple.com", "-x.com", "ok.example", 3]},
-                "school": {"apps": "none"}}"#,
-        )
-        .unwrap();
-        let default = Rules::default();
-        assert!(rules.limit_enabled);
-        assert_eq!(rules.limits, [1440, 1440, 1440, 1440, 30, 30, 30]);
-        assert!(!rules.bedtime_enabled);
-        assert_eq!(rules.bedtime_start, 24 * 60 - 1);
-        assert_eq!(rules.bedtime_end, default.bedtime_end);
-        assert_eq!(
-            rules.allowed_apps.iter().collect::<Vec<_>>(),
-            ["org.ok.App"]
-        );
-        assert_eq!(
-            rules.blocked_sites.iter().collect::<Vec<_>>(),
-            ["ok.example"]
-        );
-        assert_eq!(rules.school_apps, default.school_apps);
-    }
-
-    #[test]
-    fn the_end_is_the_same_minute_whenever_asked() {
-        // 21:04:05 with 20 min 25 s left, then 21:04:58 with 19 min 32 s:
-        // both end at 21:24:30
-        let early = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
-        let late = Now::parse("2025-12-03 21 04 3 1764792298").unwrap();
-        assert_eq!(early.minute_in(1225), 21 * 60 + 24);
-        assert_eq!(late.minute_in(1172), 21 * 60 + 24);
-        // Past midnight
-        assert_eq!(late.minute_in(3 * 3600), 4);
-        // The time since the service counted, at most a tick
-        assert_eq!(uncounted(1764792240, &early), 5);
-        assert_eq!(uncounted(1764792240, &late), TICK_SECONDS);
-        assert_eq!(uncounted(1764792300, &late), 0);
-        // Out of range: nothing, rather than a sum that overflows
-        assert!(Now::parse("2025-12-03 4294967295 04 3 1764792245").is_none());
-        assert!(Now::parse("2025-12-03 21 60 3 1764792245").is_none());
-        assert!(Now::parse("2025-12-03 21 04 8 1764792245").is_none());
-        assert_eq!(day_number("9223372036854775807-12-31"), None);
-        assert_eq!(day_number("0-01-01"), None);
-        assert_eq!(day_number("9999-12-31"), Some(2_932_896));
-    }
-
-    #[test]
-    fn the_time_used_up_to_now() {
-        let now = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
-        let usage = Usage::from_json(r#"{"today": {"date": "2025-12-03", "seconds": 600}}"#);
-        // Written 5 s ago: 5 s more; long ago: a tick at most
-        assert_eq!(used_at(&usage, Some(1764792240), &now), 605);
-        assert_eq!(used_at(&usage, Some(1764790000), &now), 600 + TICK_SECONDS);
-        assert_eq!(used_at(&usage, None, &now), 600);
-        // Yesterday's count: nothing used today yet
-        let yesterday = Usage::from_json(r#"{"today": {"date": "2025-12-02", "seconds": 600}}"#);
-        assert_eq!(used_at(&yesterday, Some(1764792240), &now), 0);
-    }
-
-    #[test]
-    fn what_takes_the_web_filter() {
-        assert!(!Rules::none().filters_web());
-        let with = |change: fn(&mut Rules)| {
-            let mut rules = Rules::none();
-            change(&mut rules);
-            rules.filters_web()
-        };
-        assert!(with(|r| r.web_filter = true));
-        assert!(with(|r| r.only_allowed = true));
-        assert!(with(|r| r.block_social = true));
-        assert!(with(|r| {
-            r.blocked_sites.insert("example.org".to_owned());
-        }));
-        // Screen time alone does not
-        assert!(!with(|r| r.limit_enabled = true));
-    }
-
-    #[test]
-    fn account_names() {
-        for user in ["lea", "tom2", "_x", "anne-marie", "a_b", &"a".repeat(32)] {
-            assert!(valid_user(user), "{user}");
-        }
-        for user in [
-            "",
-            "Lea",
-            "2tom",
-            "-x",
-            "a b",
-            "a/b",
-            "../x",
-            "léa",
-            &"a".repeat(33),
-        ] {
-            assert!(!valid_user(user), "{user}");
-        }
-    }
-
-    #[test]
-    fn app_ids_from_the_child_are_checked() {
-        assert_eq!(
-            clean_app_id(" org.mozilla.firefox\n").as_deref(),
-            Some("org.mozilla.firefox")
-        );
-        assert_eq!(clean_app_id("steam").as_deref(), Some("steam"));
-        assert_eq!(clean_app_id(""), None);
-        assert_eq!(clean_app_id("../../etc"), None);
-        assert_eq!(clean_app_id("a b"), None);
-        assert_eq!(clean_app_id(&"x".repeat(129)), None);
-    }
-
-    #[test]
-    fn for_school() {
-        let mut rules = Rules::default();
-        rules.school_sites.insert("vikidia.org".to_owned());
-        // Every application allowed: the applications for school picked
-        let school = rules.for_school();
-        assert!(school.apps_enabled && school.only_allowed);
-        assert_eq!(school.allowed_apps, rules.school_apps);
-        assert_eq!(school.allowed_sites, rules.school_sites);
-        // Only some allowed: those of them
-        rules.apps_enabled = true;
-        rules.allowed_apps = ["org.kde.gcompris", "org.mozilla.firefox"]
-            .map(str::to_owned)
-            .into();
-        assert_eq!(
-            rules.school_apps_kept(),
-            ["org.kde.gcompris".to_owned()].into()
-        );
-        assert_eq!(rules.for_school().allowed_apps, rules.school_apps_kept());
-    }
-
-    #[test]
-    fn new_child() {
-        let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
-        let rules = Rules::new_child(usual.clone());
-        assert!(rules.apps_enabled && rules.allowed_apps == usual);
-        assert!(rules.limit_enabled && rules.bedtime_enabled && rules.web_filter);
-        assert!(!Rules::new_child(BTreeSet::new()).apps_enabled);
-    }
-
-    #[test]
-    fn new_child_from_the_rules_set() {
-        let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
-        // Left as offered: what the account got before they could be set
-        assert_eq!(
-            Rules::new_child_from(&Rules::to_start_with(), usual.clone()),
-            Rules::new_child(usual.clone())
-        );
-        let mut start = Rules::to_start_with();
-        start.limits = [60, 60, 60, 60, 60, 90, 90];
-        start.bedtime_start = 20 * 60;
-        start.bedtime_start_weekend = 21 * 60;
-        start.web_filter = false;
-        start.apps_enabled = false;
-        let rules = Rules::new_child_from(&start, usual.clone());
-        assert_eq!(rules.limits, start.limits);
-        assert_eq!(
-            (
-                rules.bedtime_start,
-                rules.bedtime_start_weekend,
-                rules.bedtime_end
-            ),
-            (20 * 60, 21 * 60, 7 * 60)
-        );
-        assert!(rules.limit_enabled && rules.bedtime_enabled);
-        assert!(!rules.web_filter);
-        // Not validated: every application, the ticks kept for later
-        assert!(!rules.apps_enabled && rules.allowed_apps == usual);
-        // Validated, but no application found: every application
-        let none = Rules::new_child_from(&Rules::to_start_with(), BTreeSet::new());
-        assert!(!none.apps_enabled);
-    }
-
-    #[test]
-    fn json() {
-        let mut rules = Rules::default();
-        rules.limits[2] = 180;
-        rules.bedtime_start_weekend = 30;
-        assert_eq!(Rules::from_json(&rules.to_json()), Some(rules.clone()));
-        // Rules from before the days: two limits and one start
-        let old = Rules::from_json(
-            r#"{"limit":{"enabled":true,"weekdays":90,"weekend":150},"bedtime":{"enabled":true,"start":1230,"end":420}}"#,
-        )
-        .expect("rules");
-        assert_eq!(old.limits, [90, 90, 90, 90, 90, 150, 150]);
-        assert_eq!(old.bedtime_start_weekend, 1230);
-        let mut apps = rules;
-        apps.apps_enabled = true;
-        apps.allowed_apps = [
-            "org.mozilla.firefox".to_owned(),
-            "com.system76.CosmicFiles".to_owned(),
-        ]
-        .into();
-        assert_eq!(Rules::from_json(&apps.to_json()), Some(apps.clone()));
-        // The three lists of sites stay apart
-        let mut sites = apps;
-        sites.blocked_sites = ["roblox.com".to_owned()].into();
-        sites.exception_sites = ["vikidia.org".to_owned()].into();
-        sites.allowed_sites = ["lumni.fr".to_owned()].into();
-        sites.block_social = true;
-        assert_eq!(Rules::from_json(&sites.to_json()), Some(sites.clone()));
-        // The Family folder: open only, and writable in rules made before it
-        let mut family = sites;
-        family.family_folder = false;
-        assert_eq!(Rules::from_json(&family.to_json()), Some(family.clone()));
-        assert!(Rules::from_json("{}").is_some_and(|rules| rules.family_folder));
-        // Linking a phone: off, and allowed in rules made before it
-        let mut phone = family.clone();
-        phone.phone = false;
-        assert_eq!(Rules::from_json(&phone.to_json()), Some(phone.clone()));
-        assert!(Rules::from_json("{}").is_some_and(|rules| rules.phone));
-        // The family board: off, and on in rules made before it
-        let mut board = phone.clone();
-        board.board = false;
-        assert_eq!(Rules::from_json(&board.to_json()), Some(board.clone()));
-        assert!(Rules::from_json("{}").is_some_and(|rules| rules.board));
-        // Videos of web pages: on, and off in rules made before them
-        let mut videos = board.clone();
-        videos.videos = true;
-        assert_eq!(Rules::from_json(&videos.to_json()), Some(videos.clone()));
-        assert!(Rules::from_json("{}").is_some_and(|rules| !rules.videos));
-        assert!(!Rules::default().videos);
-        // Torrents: the same
-        let mut torrents = videos.clone();
-        torrents.torrents = true;
-        assert_eq!(
-            Rules::from_json(&torrents.to_json()),
-            Some(torrents.clone())
-        );
-        assert!(Rules::from_json("{}").is_some_and(|rules| !rules.torrents));
-        assert!(!Rules::default().torrents);
-        // A file that is not JSON, or JSON of another shape: the default
-        // rules, never none
-        for damaged in [
-            "",
-            "{",
-            "{}",
-            "[]",
-            r#"{"limit":{},"bedtime":{}}"#,
-            r#"{"web_filter":false}"#,
-        ] {
-            assert_eq!(Rules::from_file(damaged), Rules::default(), "{damaged}");
-        }
-        let off = r#"{"limit":{"enabled":false},"bedtime":{"enabled":false},"web_filter":false}"#;
-        let off = Rules::from_file(off);
-        assert!(!off.limit_enabled && !off.bedtime_enabled && !off.web_filter);
-        assert_eq!(Rules::from_file(&family.to_json()), family);
-        // The applications and sites for school; rules from before: off,
-        // with the first applications
-        let mut school = Rules {
-            school_enabled: true,
-            ..Rules::default()
-        };
-        school.school_apps.remove("edu.mit.Scratch");
-        school.school_sites.insert("vikidia.org".to_owned());
-        assert_eq!(Rules::from_json(&school.to_json()), Some(school.clone()));
-        let old = Rules::from_json("{}").unwrap();
-        assert!(!old.school_enabled && old.school_sites.is_empty());
-        // Only a warning once the time is up; rules from before: closed
-        let mut warn = school.clone();
-        warn.set_limit_end(LimitEnd::Warn);
-        assert!(warn.warn_only && !warn.school_enabled);
-        assert_eq!(Rules::from_json(&warn.to_json()), Some(warn.clone()));
-        assert_eq!(warn.limit_end(), LimitEnd::Warn);
-        assert_eq!(old.limit_end(), LimitEnd::Close);
-        assert_eq!(school.limit_end(), LimitEnd::School);
-        assert_eq!(old.school_apps, Rules::default().school_apps);
-        let mut usage = Usage::default();
-        for day in 1..=9 {
-            let n = Now {
-                date: format!("2026-11-{day:02}"),
-                minute: 0,
-                weekday: 1,
-                unix: 0,
-            };
-            usage.roll(&n, || true);
-            usage.today.seconds = day;
-        }
-        assert_eq!(usage.history.len(), HISTORY_DAYS - 1);
-        assert_eq!(Usage::from_json(&usage.to_json()), usage);
-        assert!(valid_user("lea"));
-        assert_eq!(day_number("1970-01-01"), Some(0));
-        assert_eq!(
-            day_number("2026-03-01"),
-            day_number("2026-02-28").map(|d| d + 1)
-        );
-        assert_eq!(
-            day_number("2024-03-01"),
-            day_number("2024-02-28").map(|d| d + 2)
-        );
-        assert_eq!(day_number("2026-11-21"), Some(20_778));
-        assert_eq!(day_number("nonsense"), None);
-        assert!(!valid_user("../etc"));
-        assert!(!valid_user("Lea"));
-    }
-
-    #[test]
-    fn what_the_service_said() {
-        let now = 1_765_000_000;
-        assert_eq!(alive("1765000000 1\n", now), Some((false, true)));
-        assert_eq!(alive("1764999950 0", now), Some((false, false)));
-        // Late by more than four ticks: stuck
-        assert_eq!(alive("1764999900 1", now), Some((true, true)));
-        // Clock put back since: not late
-        assert_eq!(alive("1765000300 1", now), Some((false, true)));
-        assert_eq!(alive("", now), None);
-        assert_eq!(alive("soon 1", now), None);
-        assert_eq!(alive("-9223372036854775808 1", now), Some((true, true)));
-    }
-}
+#[path = "parental_rules_tests.rs"]
+mod tests;

@@ -57,7 +57,7 @@ It needs an x86_64 computer with 16 GB of memory or more, and Homebrew. It is ne
 <dt><code>ujust reset-cosmic-config</code></dt>
 <dd>Reset all COSMIC settings (a copy is kept).</dd>
 <dt><code>ujust toggle-battery-limit</code></dt>
-<dd>Stop charging the laptop at 80 %.</dd>
+<dd>Stop charging the laptop at 80%.</dd>
 <dt><code>ujust clean-system</code></dt>
 <dd>Remove what nothing uses any more: Flatpak runtimes, unused container images, old Homebrew downloads.</dd>
 <dt><code>ujust toggle-tpm2</code></dt>

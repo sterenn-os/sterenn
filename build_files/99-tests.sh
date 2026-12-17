@@ -762,6 +762,7 @@ test "$(firewall-offline-cmd --get-default-zone)" = public
 test -z "$(firewall-offline-cmd --zone=public --list-ports)"
 test "$(firewall-offline-cmd --zone=public --list-services | tr ' ' '\n' | sort | paste -sd ' ')" = "dhcpv6-client kdeconnect localsend mdns"
 test -s /usr/share/sterenn/localsend-qr.svg
+test -s /usr/share/sterenn/kdeconnect-qr.svg
 # No Bluefin GNOME dconf settings (the folder itself may come from Fedora)
 if compgen -G '/etc/dconf/db/distro.d/*bluefin*' >/dev/null; then
     echo "Bluefin (GNOME) dconf settings present"; exit 1

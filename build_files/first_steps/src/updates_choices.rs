@@ -21,7 +21,7 @@ impl Page {
         // Where it was put, while the change is made
         let on = match self.busy {
             Some(Busy::Automatic(on)) => on,
-            _ => status.health != Health::Off,
+            _ => !status.health.off(),
         };
         let can_flip = self.busy.is_none();
         let toggler = widget::toggler(on);

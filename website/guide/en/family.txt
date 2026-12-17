@@ -61,12 +61,12 @@ Once the computer has two accounts, **Files** shows a **Family** folder in its s
 > note: **Good to know.** The Family folder shows from the next login after the second account is added.
 
 ## Leave a note on the family board {#family-board | The family board}
-**Family board**, in the App Library, leaves a few words for one person or for the whole family. The note shows when that person signs in, stays on the board for a week, and goes away once read: its author then sees who read it.
+**Family board**, in the App Library, leaves a few words for one person or for the whole family. The note shows when that person logs in, stays on the board for a week, and goes away once read: its author then sees who read it.
 
 !shot family-board | The family board, with a note from Léa who asks if we can look at the Moon tonight. | A note from Léa on the family board.
 
 - Notes never leave the computer, and parents do not read the notes between other accounts.
-- Turn off **Open the board when I sign in** to get a notification instead.
+- Turn off **Open the board when I log in** to get a notification instead.
 - A child whose parent turned off **Family board** in Parental controls neither gets nor leaves notes.
 
 related:

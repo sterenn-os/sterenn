@@ -654,6 +654,12 @@ printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" != 0 ]] && jq -e '.videos == true' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "set bob with videos not true or false: ${output}"
+# A newer version's true or false values stay for when it comes back; other
+# unknown values do not
+printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":true,"later":false,"Bad-Key":true,"note":"x","count":3}' > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 ]] && jq -e '.later == false and .phone == true and (has("Bad-Key") or has("note") or has("count") | not)' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "set bob with a newer version's values: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
 # Only a warning once the time is up
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"warn_only":true},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob

@@ -276,6 +276,8 @@ TWINS = {
     "de": r"\bLayout\b",  # Anordnung
     "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b",  # el recorrido, la terminal
     "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
+    "nl": r"(?i)\bgrafische kaart",  # videokaart
+    "pl": r"\bkod(?:u|em)? rodzica\b",  # kod rodzicielski
     "pt-br": r"(?i)\bpen drive\b",  # pendrive
     "nl": r"\b[Kk]indaccount",  # kinderaccount
     "pl": r"\b\d+ godz\.",  # 2 h

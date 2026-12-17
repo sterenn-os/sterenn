@@ -593,7 +593,7 @@ impl<T: Tour> App<T> {
                         row_disc("battery-level-80-symbolic"),
                         two_lines(
                             text::heading(tr("Take care of the battery")).into(),
-                            tr("Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."),
+                            tr("Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."),
                         ),
                         widget::toggler(on).on_toggle(Message::Battery).into(),
                     ])

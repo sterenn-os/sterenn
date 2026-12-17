@@ -15,7 +15,6 @@ use crate::common::{
 use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outcome};
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
-use crate::updates_checked::Health;
 use crate::updates_status::{
     Channel, Deployment, Status, Summary, read_status, shown_version, stable_tags,
 };
@@ -704,7 +703,7 @@ impl Page {
             && status.new_version().is_none()
             && !status.rollback_queued
             && self.progress.is_none()
-            && status.health != Health::Off
+            && !status.health.off()
             && matches!(
                 status.booted.channel(),
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
@@ -750,7 +749,7 @@ impl Page {
         // under it stay where they are while an update goes along
         // (turned off, the channel's rhythm no longer holds: the warning
         // above says so)
-        let caption = if status.health == Health::Off {
+        let caption = if status.health.off() {
             tr("The one running now.").to_owned()
         } else {
             format!(
@@ -774,7 +773,7 @@ impl Page {
 
         // What changed, and the apps, which update on their own (uupd
         // updates them with the system: off, they stop too)
-        let apps = if status.health == Health::Off {
+        let apps = if status.health.off() {
             tr("They no longer update by themselves either: update them in COSMIC Store.")
         } else {
             tr("Apps from COSMIC Store update by themselves too.")

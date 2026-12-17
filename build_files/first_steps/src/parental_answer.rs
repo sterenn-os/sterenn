@@ -97,7 +97,7 @@ impl App {
         let mut caption = vec![
             tr(match asked.item.kind {
                 Kind::Site => "Site",
-                Kind::App => "Application",
+                Kind::App => "App",
             })
             .to_owned(),
             self.now
@@ -160,10 +160,10 @@ impl App {
             ],
             Kind::App => [
                 fill(
-                    tr("Until midnight. Tomorrow, the application is closed to {} again."),
+                    tr("Until midnight. Tomorrow, the app is closed to {} again."),
                     name,
                 ),
-                tr("The application joins {name}’s allowed applications. You can remove it on their page, Applications tab.")
+                tr("The app joins {name}’s allowed apps. You can remove it on their page, Apps tab.")
                     .replace("{name}", name),
             ],
         };
@@ -354,7 +354,7 @@ impl App {
 pub(super) const TEXTS: &[&str] = &[
     "{name} asks for {what}",
     "Site",
-    "Application",
+    "App",
     "Today at {}",
     "Yesterday at {}",
     "then {} more request",
@@ -363,8 +363,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Allow…",
     "Until midnight. Tomorrow, the site is blocked again.",
     "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab.",
-    "Until midnight. Tomorrow, the application is closed to {} again.",
-    "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab.",
+    "Until midnight. Tomorrow, the app is closed to {} again.",
+    "The app joins {name}’s allowed apps. You can remove it on their page, Apps tab.",
     "Today",
     "Always",
     "Age suggested by the app store (Flathub): {}.",

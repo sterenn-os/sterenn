@@ -78,7 +78,7 @@ pub(super) enum Message {
     ),
     OpenApps(String),
     Search(String),
-    /// "Applications validated by a parent" turned on or off
+    /// "Apps validated by a parent" turned on or off
     AppsEnabled(bool),
     /// May add and change files in the Family folder
     FamilyFolder(bool),
@@ -126,7 +126,7 @@ pub(super) enum Message {
 /// What a card's "Try again" does again
 #[derive(Clone, Debug)]
 pub(super) enum Retry {
-    Save(String, Rules),
+    Save(String, Box<Rules>),
     Create,
     Give,
     Remove(String),

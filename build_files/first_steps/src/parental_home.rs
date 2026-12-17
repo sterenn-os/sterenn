@@ -99,9 +99,8 @@ impl App {
         self.frame(
             app_icon(),
             tr("Parental controls").to_owned(),
-            first_run.then(|| {
-                tr("Each child’s screen time, bedtime, websites and applications.").to_owned()
-            }),
+            first_run
+                .then(|| tr("Each child’s screen time, bedtime, websites and apps.").to_owned()),
             content.into(),
         )
     }

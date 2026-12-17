@@ -1,5 +1,5 @@
 // Parental controls: the applications a parent can allow or block for a
-// child account ("Applications validated by a parent"), shared by the app
+// child account ("Apps validated by a parent"), shared by the app
 // (the list to tick), the agent (hides blocked apps from the child's
 // launcher) and the service (stops blocked apps and downloaded programs).
 //

@@ -3161,7 +3161,7 @@ PROBE
         echo "Google for the child: $(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 www.google.com" 2>&1 | head -n 1)"
     fi
 
-    # Applications validated by a parent: a program the child downloaded or
+    # Apps validated by a parent: a program the child downloaded or
     # copied is stopped at once
     vm "install -o ${PARENTAL_CHILD} -m 0755 /usr/bin/sleep /home/${PARENTAL_CHILD}/game \
         && runuser -u ${PARENTAL_CHILD} -- setsid -f /home/${PARENTAL_CHILD}/game 300 >/dev/null 2>&1 </dev/null" \

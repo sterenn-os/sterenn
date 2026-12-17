@@ -180,7 +180,7 @@ impl App {
         self.frame(
             app_icon(),
             tr(self.first_title()).to_owned(),
-            Some(tr("Each child’s screen time, bedtime, websites and applications.").to_owned()),
+            Some(tr("Each child’s screen time, bedtime, websites and apps.").to_owned()),
             card,
         )
     }

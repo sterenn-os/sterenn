@@ -44,10 +44,10 @@ To set the buttons of the pen and the tablet, or for a tablet that Linux does no
 It works in every account, children's included, and each account keeps its own settings. It replaces Linux's own driver: **Remove**, on the same page, gives the tablet back to it.
 
 ## Spare the battery {#battery | Battery}
-A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100 %.
+A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100%.
 
 1. Open **Control Center**, then **Spare the battery** in **Your computer**.
-2. Turn on **Battery charge limit**: charging stops at 80 %.
+2. Turn on **Battery charge limit**: charging stops at 80%.
 
 Turn it off before a trip, so that the battery charges fully, and on again once back. The change takes effect at once and stays after a restart.
 
@@ -74,7 +74,7 @@ The keyboard of the blue screen may be in QWERTY. This is asked only once: the d
 
 ::: expert
 ```
-ujust toggle-battery-limit        # stop charging at 80 %, or not
+ujust toggle-battery-limit        # stop charging at 80%, or not
 ujust enroll-secure-boot-key      # NVIDIA with Secure Boot: enroll the driver's key
 ujust update-firmware             # firmware updates
 ujust install-opentabletdriver    # OpenTabletDriver, for every account

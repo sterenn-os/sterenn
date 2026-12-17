@@ -391,7 +391,7 @@ mod tests {
             "The last check that went through was 13 days ago."
         );
         assert_eq!(
-            with(Health::Off).1.title,
+            with(Health::Off(None)).1.title,
             "Automatic updates are turned off"
         );
         // Fine or not checked yet: only the tile's own caption, if it warns

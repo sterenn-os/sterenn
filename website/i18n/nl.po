@@ -361,7 +361,7 @@ msgid "Will my computer work with it?"
 msgstr "Werkt mijn computer ermee?"
 
 msgid "Start Sterenn OS from the USB stick: the welcome checks Wi-Fi, sound, graphics card, memory and disk before you install. It needs 40 GB of free disk space, and it is comfortable with 64 GB and 8 GB of memory."
-msgstr "Start Sterenn OS vanaf de USB-stick: het welkomstscherm controleert wifi, geluid, grafische kaart, geheugen en schijf voor je installeert. Het heeft 40 GB vrije schijfruimte nodig, en werkt prettig met 64 GB en 8 GB geheugen."
+msgstr "Start Sterenn OS vanaf de USB-stick: het welkomstscherm controleert wifi, geluid, videokaart, geheugen en schijf voor je installeert. Het heeft 40 GB vrije schijfruimte nodig, en werkt prettig met 64 GB en 8 GB geheugen."
 
 msgid "Can I go back to Windows?"
 msgstr "Kan ik terug naar Windows?"
@@ -433,7 +433,7 @@ msgid "Download the right version"
 msgstr "Download de juiste versie"
 
 msgid "An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>."
-msgstr "Een NVIDIA-grafische kaart (GeForce GTX 16xx, RTX)? Neem de NVIDIA-versie, anders de gewone. Om het na te gaan, in Windows: <em>Apparaatbeheer → Beeldschermadapters</em>."
+msgstr "Een NVIDIA-videokaart (GeForce GTX 16xx, RTX)? Neem de NVIDIA-versie, anders de gewone. Om het na te gaan, in Windows: <em>Apparaatbeheer → Beeldschermadapters</em>."
 
 msgctxt "install"
 msgid "Make the USB stick"
@@ -887,11 +887,11 @@ msgstr "De instellingen van een kinderaccount."
 msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
 msgstr "Apps goedgekeurd door een ouder, met de leeftijd die de appwinkel aanraadt: de andere gaan niet open."
 
-msgid "Léa’s applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
-msgstr "De toepassingen van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, dan de geblokkeerde."
+msgid "Léa’s apps: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgstr "De apps van Léa: Firefox, OpenTTD met 13+ en Thunderbird toegestaan, en dan de geblokkeerde."
 
-msgid "A child’s applications, with the age the app store suggests."
-msgstr "De toepassingen van een kind, met de leeftijd die de appwinkel aanraadt."
+msgid "A child’s apps, with the age the app store suggests."
+msgstr "De apps van een kind, met de leeftijd die de appwinkel aanraadt."
 
 msgid "A family web filter that blocks adult websites."
 msgstr "Een webfilter voor het gezin dat websites voor volwassenen blokkeert."
@@ -1113,7 +1113,7 @@ msgid "Three more show up at the moment they help."
 msgstr "Nog drie verschijnen op het moment dat ze helpen."
 
 msgid "<strong>Welcome</strong>, on the USB stick: it checks Wi-Fi, sound, the graphics card, memory and disk before you install."
-msgstr "<strong>Welkom</strong>, op de USB-stick: het controleert wifi, geluid, de grafische kaart, geheugen en schijf voor je installeert."
+msgstr "<strong>Welkom</strong>, op de USB-stick: het controleert wifi, geluid, de videokaart, geheugen en schijf voor je installeert."
 
 msgid "<strong>Bring your things</strong>, at the end of the tour: files, photos, bookmarks and email from your old computer."
 msgstr "<strong>Je spullen meenemen</strong>, aan het eind van de rondleiding: bestanden, foto’s, bladwijzers en e-mail van je oude computer."

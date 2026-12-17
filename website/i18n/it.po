@@ -887,10 +887,10 @@ msgstr "Le impostazioni dell’account di un bambino."
 msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
 msgstr "App approvate da un genitore, con l’età consigliata dal negozio di applicazioni: le altre non si aprono."
 
-msgid "Léa’s applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgid "Léa’s apps: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
 msgstr "Le app di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate."
 
-msgid "A child’s applications, with the age the app store suggests."
+msgid "A child’s apps, with the age the app store suggests."
 msgstr "Le app di un bambino, con l’età consigliata dal negozio di app."
 
 msgid "A family web filter that blocks adult websites."

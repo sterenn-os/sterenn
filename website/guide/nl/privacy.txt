@@ -90,7 +90,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 Een beveiligingsprobleem in Sterenn OS gevonden? Meld het privé, zoals het [beveiligingsbeleid](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) uitlegt, en niet in een openbare discussie.
 
 ## Deze website {#website | Deze website}
-De site plaatst geen cookie, houdt geen bezoekstatistieken bij en laadt niets van andere sites. De pagina’s worden geleverd door GitHub Pages en de ISO-bestanden door Cloudflare: zoals elke host zien ze het internetadres van elk bezoek. Het project ziet alleen totalen: hoeveel downloads, en uit welke landen. Je browser bewaart maar twee dingen: de grafische kaart die je voor de download hebt gekozen, en een kopie van de handleiding in jouw taal, om hem offline te lezen.
+De site plaatst geen cookie, houdt geen bezoekstatistieken bij en laadt niets van andere sites. De pagina’s worden geleverd door GitHub Pages en de ISO-bestanden door Cloudflare: zoals elke host zien ze het internetadres van elk bezoek. Het project ziet alleen totalen: hoeveel downloads, en uit welke landen. Je browser bewaart maar twee dingen: de videokaart die je voor de download hebt gekozen, en een kopie van de handleiding in jouw taal, om hem offline te lezen.
 
 related:
 - [Ouderlijk toezicht: wat het niet kan tegenhouden](../parental/#limits)

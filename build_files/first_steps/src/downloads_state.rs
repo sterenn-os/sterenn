@@ -125,6 +125,7 @@ pub struct Engine {
     /// Grows with each change the window should see
     pub generation: u64,
     dirty: bool,
+    frozen: bool,
     pub events: Vec<Event>,
     /// The browsers, by Flatpak id
     pub browsers: HashMap<String, Link>,
@@ -194,6 +195,7 @@ impl Engine {
             peak: value.get("peak").and_then(Value::as_u64).unwrap_or(0),
             generation: 1,
             dirty: false,
+            frozen: sterenn_core::state_files::newer(&value, "version", 1),
             events: Vec::new(),
             browsers,
             holds: HashMap::new(),
@@ -212,9 +214,9 @@ impl Engine {
 
     /// The journal, written whole then put in place in one step, readable
     /// by the account only; and the mark that brings the engine back at
-    /// the next sign-in while something is still to come
+    /// the next sign-in while something is still to come (not over a newer list)
     pub fn save(&mut self) -> std::io::Result<()> {
-        if !self.dirty {
+        if !self.dirty || self.frozen {
             return Ok(());
         }
         std::fs::create_dir_all(&self.state_folder)?;

@@ -55,7 +55,7 @@ pub const TEXTS: &[&str] = &[
     "Read by {name} at {time}.",
     "Write a note…",
     "Write a note",
-    "It shows when the person signs in.",
+    "It shows when the person logs in.",
     "Who is it for?",
     "The whole family",
     "The note",
@@ -68,7 +68,7 @@ pub const TEXTS: &[&str] = &[
     "Write a few words first.",
     "{} already has 10 notes from you waiting. Wait until some are read.",
     "The note could not be left. Try again.",
-    "Open the board when I sign in",
+    "Open the board when I log in",
     "Off: a notification tells you about new notes.",
     "The family board is for computers with several accounts.",
     "A parent turned the family board off.",
@@ -759,7 +759,7 @@ impl Application for Board {
             Message::Quiet(quiet) => match state::set_quiet(quiet) {
                 Ok(()) => self.quiet = quiet,
                 Err(error) => self.failed(
-                    "Open the board when I sign in",
+                    "Open the board when I log in",
                     &error.to_string(),
                     Message::Quiet(quiet),
                 ),

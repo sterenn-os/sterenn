@@ -12,13 +12,7 @@ use crate::text_width::{catalogs, in_catalog, width};
 /// needs a short form in each language.
 #[test]
 fn tab_names_fit() {
-    const NAMES: [&str; 5] = [
-        "Screen time",
-        "Bedtime",
-        "Applications",
-        "Internet",
-        "History",
-    ];
+    const NAMES: [&str; 5] = ["Screen time", "Bedtime", "Apps", "Internet", "History"];
     const ROOM: f32 = 640.0 / NAMES.len() as f32 - 2.0 * 2.0 - 16.0 - 4.0;
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs("po/parental") {

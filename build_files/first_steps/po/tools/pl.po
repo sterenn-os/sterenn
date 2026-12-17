@@ -183,7 +183,7 @@ msgstr "Jak w Windows i na Macu. Nowsze można wciąż przywrócić."
 msgid "Warn when the disk is almost full"
 msgstr "Ostrzegaj, gdy dysk jest prawie pełny"
 
-msgid "A notification when less than 10 % is free (20 GB at most)."
+msgid "A notification when less than 10% is free (20 GB at most)."
 msgstr "Powiadomienie, gdy wolne jest mniej niż 10 % (najwyżej 20 GB)."
 
 msgid "The disk is almost full"
@@ -1164,7 +1164,7 @@ msgstr "Ustawienia, aplikacje i pliki"
 msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
 msgstr "Sterenn OS aktualizuje się w tle. Nowa wersja uruchamia się przy następnym starcie, bez przeszkadzania ci."
 
-msgid "Charging stops at 80 %."
+msgid "Charging stops at 80%."
 msgstr "Ładowanie kończy się na 80 %."
 
 msgid "None opens at startup yet."
@@ -1185,7 +1185,7 @@ msgstr "Brak poprzedniej wersji"
 msgid "No printer added yet."
 msgstr "Nie dodano jeszcze drukarki."
 
-msgid "Off: charges to 100 %."
+msgid "Off: charges to 100%."
 msgstr "Wyłączone: ładuje do 100 %."
 
 msgid "The open driver is in use."
@@ -2393,7 +2393,7 @@ msgstr "Odblokuj telefon i zezwól na dostęp do jego plików: jego zdjęcia poj
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "iPhone zachowuje powiadomienia dla siebie: nie mogą się tu pojawić."
 
-msgid "Connected. Battery {} %."
+msgid "Connected. Battery {}%."
 msgstr "Połączono. Bateria {} %."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
@@ -3169,7 +3169,7 @@ msgstr "Napisz liścik…"
 msgid "Write a note"
 msgstr "Napisz liścik"
 
-msgid "It shows when the person signs in."
+msgid "It shows when the person logs in."
 msgstr "Pojawi się, gdy ta osoba się zaloguje."
 
 msgid "Who is it for?"
@@ -3202,7 +3202,7 @@ msgstr "{} ma już 10 czekających liścików od ciebie. Poczekaj, aż część 
 msgid "The note could not be left. Try again."
 msgstr "Nie udało się zostawić liściku. Spróbuj ponownie."
 
-msgid "Open the board when I sign in"
+msgid "Open the board when I log in"
 msgstr "Otwieraj tablicę, gdy się loguję"
 
 msgid "Off: a notification tells you about new notes."
@@ -3232,7 +3232,7 @@ msgstr "Własne aplikacje Sterenn"
 msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
 msgstr "Niebo dziś wieczorem i Kapsuła dnia: zachowaj je albo schowaj."
 
-msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr "Wyłączona aplikacja znika z twoich aplikacji i nic już nie mówi przy logowaniu. Twój notatnik i album zostają zachowane."
 
 msgid "Tonight’s sky"
@@ -3244,7 +3244,7 @@ msgstr "Niebo nad twoim miastem i to, co można dziś zobaczyć."
 msgid "Capsule of the day"
 msgstr "Kapsuła dnia"
 
-msgid "own|A picture of space each day you sign in."
+msgid "own|A picture of space each day you log in."
 msgstr "Zdjęcie kosmosu każdego dnia, gdy się logujesz."
 
 msgid "Switch user"

@@ -140,8 +140,8 @@ impl App {
                 .title(fill(tr("Remove the rules of {}?"), &account.name))
                 .body(format!(
                     "{}\n\n{}",
-                    tr("The account becomes a standard account, with no time limit, no web filter and no applications to validate."),
-                    tr("Its rules, its screen time and its history are erased. The account, its files and its applications stay."),
+                    tr("The account becomes a standard account, with no time limit, no web filter and no apps to validate."),
+                    tr("Its rules, its screen time and its history are erased. The account, its files and its apps stay."),
                 ))
                 .primary_action(
                     widget::button::destructive(tr("Remove the rules"))

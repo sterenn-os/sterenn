@@ -243,7 +243,8 @@ _microsoft-fonts action confirm:
     # Control Center, which shows the license link)
     if [[ "{{ confirm }}" != yes ]]; then
         read -r -p "Do you accept the license and want to install them? [y/N] " answer
-        [[ "${answer}" =~ ^[YyOo] ]] || { echo "Nothing installed."; exit 0; }
+        # (yes, oui, ja, sí, sì, sim, tak)
+        [[ "${answer}" =~ ^[YyOoJjSsTt] ]] || { echo "Nothing installed."; exit 0; }
     fi
     tmp="$(mktemp -d)"
     trap 'rm -rf "${tmp}"' EXIT
@@ -834,7 +835,7 @@ toggle-flatpark mode="toggle":
     confirm() {
         [[ -t 0 ]] || return 0
         read -r -p "$1 [y/N] " answer
-        [[ "${answer}" =~ ^[YyOo] ]]
+        [[ "${answer}" =~ ^[YyOoJjSsTt] ]]
     }
     is_on() { flatpak remotes --user --columns=name | grep -qx flatpark; }
     mode="{{ mode }}"

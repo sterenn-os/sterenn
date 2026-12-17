@@ -96,7 +96,7 @@ msgstr "Instellingen…"
 msgid "Help on this app"
 msgstr "Hulp bij deze app"
 
-msgid "{date}. A picture of space each day you sign in."
+msgid "{date}. A picture of space each day you log in."
 msgstr "{date}. Een ruimtefoto op elke dag dat je je aanmeldt."
 
 msgid "{date}. Capsule {n} of {total}."
@@ -105,14 +105,14 @@ msgstr "{date}. Capsule {n} van {total}."
 msgid "{date}. Your album is complete."
 msgstr "{date}. Je album is compleet."
 
-msgid "A picture of space each day you sign in."
+msgid "A picture of space each day you log in."
 msgstr "Een ruimtefoto op elke dag dat je je aanmeldt."
 
 msgid "This is your wallpaper."
 msgstr "Dit is je schermachtergrond."
 
-msgid "{count} capsule out of {total}. A new one each day you sign in."
-msgid_plural "{count} capsules out of {total}. A new one each day you sign in."
+msgid "{count} capsule out of {total}. A new one each day you log in."
+msgid_plural "{count} capsules out of {total}. A new one each day you log in."
 msgstr[0] "{count} capsule van de {total}. Een nieuwe op elke dag dat je je aanmeldt."
 msgstr[1] "{count} capsules van de {total}. Een nieuwe op elke dag dat je je aanmeldt."
 
@@ -131,7 +131,7 @@ msgstr "Instellingen"
 msgid "Tell me when a new capsule is there"
 msgstr "Waarschuw me als er een nieuwe capsule is"
 
-msgid "One notification, the first time you sign in that day."
+msgid "One notification, the first time you log in that day."
 msgstr "Eén melding, de eerste keer dat je je die dag aanmeldt."
 
 msgid "About the pictures"

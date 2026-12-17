@@ -132,7 +132,7 @@ ujust toggle-updates
 :::
 
 ## Het NVIDIA-stuurprogramma laadt niet {#nvidia | NVIDIA}
-Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**: de pagina laat stap voor stap zien wat je moet doen. Zie [Grafische kaarten van NVIDIA](../devices/#nvidia).
+Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Je computer**: de pagina laat stap voor stap zien wat je moet doen. Zie [Videokaarten van NVIDIA](../devices/#nvidia).
 
 De gewone editie geïnstalleerd op een computer met een kaart van NVIDIA? Dezelfde pagina biedt de NVIDIA-editie aan: klik op **Gebruiken**.
 
@@ -153,7 +153,7 @@ De openbare servers van RustDesk brengen de twee computers met elkaar in contact
 
 Ben jij degene die helpt? **Iemand die je kent helpen**, onderaan dezelfde pagina, opent RustDesk: typ de ID van de ander, en dan het wachtwoord dat diegene je voorleest.
 
-Deze pagina staat niet op het account van een kind. Daar opent RustDesk alleen als een ouder het heeft aangevinkt tussen de apps van het kind. Met **Toepassingen goedgekeurd door een ouder** uit opent een kind het zoals elke andere geïnstalleerde app. RustDesk blijft geïnstalleerd voor de volgende keer: om het te verwijderen, zie [Een app verwijderen](../apps/#remove).
+Deze pagina staat niet op het account van een kind. Daar opent RustDesk alleen als een ouder het heeft aangevinkt tussen de apps van het kind. Met **Apps goedgekeurd door een ouder** uit opent een kind het zoals elke andere geïnstalleerde app. RustDesk blijft geïnstalleerd voor de volgende keer: om het te verwijderen, zie [Een app verwijderen](../apps/#remove).
 
 ::: expert
 ```

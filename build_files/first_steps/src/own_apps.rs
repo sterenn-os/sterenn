@@ -75,7 +75,10 @@ fn set_away_in(app: OwnApp, away: bool, settings: &Path, launchers: &Path) -> Re
     if let Some(dir) = settings.parent() {
         std::fs::create_dir_all(dir).map_err(|e| error(dir, e))?;
     }
-    write_whole(settings, text).map_err(|e| error(settings, e))?;
+    // (a file of a newer version stays as it is: state_files)
+    if !crate::state_files::newer_on_disk(settings, "v", 1) {
+        write_whole(settings, text).map_err(|e| error(settings, e))?;
+    }
     let launcher = launchers.join(format!("{}.desktop", app.id));
     let ours = std::fs::read_to_string(&launcher)
         .ok()

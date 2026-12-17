@@ -118,7 +118,7 @@ msgid "Updates are paused"
 msgstr "Las actualizaciones están en pausa"
 
 msgid "This system stays on this version. Resume them to get one tested update a week again."
-msgstr "Este sistema se queda en esta versión. Reanúdelas para volver a recibir una actualización probada por semana."
+msgstr "Este sistema se queda en esta versión. Reanúdalas para volver a recibir una actualización probada por semana."
 
 msgid "Resume updates"
 msgstr "Reanudar las actualizaciones"
@@ -189,7 +189,7 @@ msgstr "Como en Windows y Mac. Los más recientes se pueden seguir recuperando."
 msgid "Warn when the disk is almost full"
 msgstr "Avisar cuando el disco esté casi lleno"
 
-msgid "A notification when less than 10 % is free (20 GB at most)."
+msgid "A notification when less than 10% is free (20 GB at most)."
 msgstr "Un aviso cuando queda menos del 10 % libre (20 GB como máximo)."
 
 msgid "The disk is almost full"
@@ -1163,7 +1163,7 @@ msgstr "Ajustes, aplicaciones y archivos"
 msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
 msgstr "Sterenn OS se actualiza en segundo plano. Una nueva versión arranca en el próximo reinicio, sin interrumpirte."
 
-msgid "Charging stops at 80 %."
+msgid "Charging stops at 80%."
 msgstr "La carga se detiene al 80 %."
 
 msgid "None opens at startup yet."
@@ -1184,7 +1184,7 @@ msgstr "No hay versión anterior"
 msgid "No printer added yet."
 msgstr "Aún no hay ninguna impresora."
 
-msgid "Off: charges to 100 %."
+msgid "Off: charges to 100%."
 msgstr "Desactivado: carga al 100 %."
 
 msgid "The open driver is in use."
@@ -1297,7 +1297,7 @@ msgid "{} is in your apps."
 msgstr "{} está en tus aplicaciones."
 
 msgid "{} was removed."
-msgstr "Se ha quitado {}."
+msgstr "Se ha eliminado {}."
 
 msgid "Quick menu"
 msgstr "Menú rápido"
@@ -2401,7 +2401,7 @@ msgstr "Desbloquea el móvil y permite el acceso a sus archivos: sus fotos apare
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Un iPhone se guarda sus notificaciones: no pueden aparecer aquí."
 
-msgid "Connected. Battery {} %."
+msgid "Connected. Battery {}%."
 msgstr "Conectado. Batería al {} %."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
@@ -3182,7 +3182,7 @@ msgstr "Escribir una nota…"
 msgid "Write a note"
 msgstr "Escribir una nota"
 
-msgid "It shows when the person signs in."
+msgid "It shows when the person logs in."
 msgstr "Aparece cuando la persona inicia sesión."
 
 msgid "Who is it for?"
@@ -3214,7 +3214,7 @@ msgstr "{} ya tiene 10 notas tuyas sin leer. Espera a que lea algunas."
 msgid "The note could not be left. Try again."
 msgstr "No se pudo dejar la nota. Vuelve a intentarlo."
 
-msgid "Open the board when I sign in"
+msgid "Open the board when I log in"
 msgstr "Abrir el tablón al iniciar sesión"
 
 msgid "Off: a notification tells you about new notes."
@@ -3243,7 +3243,7 @@ msgstr "Las aplicaciones de Sterenn"
 msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
 msgstr "El cielo de esta noche y la cápsula del día: conservarlas o quitarlas."
 
-msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr "Desactivada, una aplicación sale de tus aplicaciones y no te dice nada al iniciar sesión. Tu cuaderno y tu álbum se conservan."
 
 msgid "Tonight’s sky"
@@ -3255,7 +3255,7 @@ msgstr "El cielo sobre tu ciudad, y lo que se puede ver esta noche."
 msgid "Capsule of the day"
 msgstr "La cápsula del día"
 
-msgid "own|A picture of space each day you sign in."
+msgid "own|A picture of space each day you log in."
 msgstr "Una imagen del espacio cada día que inicias sesión."
 
 msgid "Switch user"
