@@ -702,7 +702,9 @@ mod tests {
             total: Some(list::LARGE),
             ..Answer::default()
         };
-        let first = engine.taken(FIREFOX, 1, link, &answer, "a.iso", false).unwrap();
+        let first = engine
+            .taken(FIREFOX, 1, link, &answer, "a.iso", false)
+            .unwrap();
         engine.release(FIREFOX, 1);
         engine.item_mut(first).unwrap().name = "a.iso".into();
         engine.item_mut(first).unwrap().state = State::Paused;
@@ -712,7 +714,10 @@ mod tests {
         again["link"] = json!(link);
         again["size"] = json!(null);
         engine.mirror(FIREFOX, &[again]);
-        assert_eq!(engine.taken(FIREFOX, 2, link, &answer, "a(1).iso", false), Some(first));
+        assert_eq!(
+            engine.taken(FIREFOX, 2, link, &answer, "a(1).iso", false),
+            Some(first)
+        );
         assert_eq!(engine.item(first).unwrap().state, State::Waiting);
         engine.release(FIREFOX, 2);
         assert_eq!(engine.items.len(), 1);
@@ -740,11 +745,25 @@ mod tests {
             ..Answer::default()
         };
         let taken = engine
-            .taken(FIREFOX, 3, "https://example.org/b.iso", &answer, "b.iso", false)
+            .taken(
+                FIREFOX,
+                3,
+                "https://example.org/b.iso",
+                &answer,
+                "b.iso",
+                false,
+            )
             .unwrap();
         engine.holds.clear();
         let newer = engine
-            .taken(FIREFOX, 3, "https://example.org/c.iso", &answer, "c.iso", false)
+            .taken(
+                FIREFOX,
+                3,
+                "https://example.org/c.iso",
+                &answer,
+                "c.iso",
+                false,
+            )
             .unwrap();
         engine.release(FIREFOX, 3);
         assert!(!engine.holds.contains_key(&newer));
