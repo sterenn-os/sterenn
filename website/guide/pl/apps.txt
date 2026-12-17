@@ -53,7 +53,7 @@ Programy dla Windowsa (.exe) i Maca się tu nie instalują. Prawie każdy ma dar
 | Obróbka zdjęć, rysowanie | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Zainstaluj aplikacje, *Grafika i zdjęcia* |
 | Wideo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Zainstaluj aplikacje, *Wideo i streaming* |
 | Muzyka, filmy | Spotify, VLC | **Spotify, VLC**, odtwarzacz multimediów | Sklep COSMIC · odtwarzacz multimediów: {{już zainstalowany}} |
-| Rozmowy, czat | Teams, Zoom, Discord | **Te same aplikacje** | Zainstaluj aplikacje, *Poczta, czat i rozmowy wideo*, i *Gry* dla Discorda · Teams: Sklep COSMIC |
+| Rozmowy, czat | Teams, Zoom, Discord | **Te same aplikacje** | Zainstaluj aplikacje, *Poczta, czat i wideo*, i *Gry* dla Discorda · Teams: Sklep COSMIC |
 | Gry | Steam, Epic, GOG | **Steam, Heroic** | Zainstaluj aplikacje, *Gry* |
 | Pliki, archiwa .zip | Eksplorator, Finder, 7-Zip | **Pliki** | {{Już zainstalowane}} |
 | Ustawienia | Panel sterowania | **Ustawienia** | {{Już zainstalowane}} |

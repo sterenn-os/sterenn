@@ -17,6 +17,7 @@ pub use sterenn_core::{
 
 pub mod apps;
 pub mod backup_status;
+mod columns;
 pub mod devtools;
 pub mod display_size;
 pub mod edition;

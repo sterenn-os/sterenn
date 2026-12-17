@@ -102,9 +102,6 @@ msgstr "Wybierz…"
 msgid "Hide"
 msgstr "Ukryj"
 
-msgid "Stable version of {}"
-msgstr "Wersja stabilna z {}"
-
 msgid "Use this one"
 msgstr "Użyj tej"
 
@@ -1346,7 +1343,7 @@ msgid "Chrome, Edge, Brave, Vivaldi…"
 msgstr "Chrome, Edge, Brave, Vivaldi…"
 
 msgid "Email, chat and video calls"
-msgstr "Poczta, czat i rozmowy wideo"
+msgstr "Poczta, czat i wideo"
 
 msgid "Thunderbird, Signal, Telegram…"
 msgstr "Thunderbird, Signal, Telegram…"
@@ -3383,3 +3380,15 @@ msgstr "Na dysku nie ma wystarczająco miejsca."
 
 msgid "This archive could not be extracted."
 msgstr "Nie udało się rozpakować tego archiwum."
+
+msgid "Put aside for a week."
+msgstr "Odłożone na tydzień."
+
+msgid "Ask a parent for help"
+msgstr "Poproś rodzica o pomoc"
+
+msgid "They can also ask the makers of Sterenn OS."
+msgstr "Rodzice mogą też zapytać twórców Sterenn OS."
+
+msgid "Wallpaper settings"
+msgstr "Ustawienia tapety"

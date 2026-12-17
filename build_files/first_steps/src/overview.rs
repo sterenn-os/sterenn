@@ -42,7 +42,7 @@ pub use search::texts as search_texts;
 pub(crate) use search::{Found, fold, guide_url, keys_hint, plain_icon, search};
 #[cfg(test)]
 pub use status::BUTTONS as ALERT_BUTTONS;
-pub use status::{Alert, TEXTS as STATUS_TEXTS, working_card};
+pub use status::{Alert, TEXTS as STATUS_TEXTS, held_card, working_card};
 
 pub const TEXTS: &[&str] = &[
     "Up to date",
@@ -163,6 +163,9 @@ pub struct Page {
     selected: usize,
     /// The tools' warnings put aside with "Later" (overview_status.rs)
     later: std::collections::BTreeMap<String, u64>,
+    /// The warning just put aside from The essentials' card: the card stays
+    /// until the page changes, so that nothing moves under the pointer
+    held: Option<Tool>,
     /// What did not work, until the window takes it for its dialog
     failed: Option<Failed<Message>>,
 }
@@ -226,6 +229,7 @@ impl Page {
                 query: String::new(),
                 selected: 0,
                 later: status::read_later(),
+                held: None,
                 failed: None,
             },
             Task::batch([

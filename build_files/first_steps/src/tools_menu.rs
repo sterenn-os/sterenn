@@ -122,11 +122,12 @@ impl App {
         if !self.core.nav_bar_active() {
             return None;
         }
-        let menu = widget::nav_bar(&self.nav, |id| cosmic::Action::Cosmic(Action::NavBar(id)))
+        let menu = widget::segmented_button::vertical(&self.nav)
+            .on_activate(|id| cosmic::Action::Cosmic(Action::NavBar(id)))
             .on_context(|id| cosmic::Action::Cosmic(Action::NavBarContext(id)))
             .window_id_maybe(self.core.main_window_id())
             .on_surface_action(|action| cosmic::Action::Surface(action.flatten()))
-            .into_container()
+            .apply(sterenn_apps::style::side_menu)
             .width(Length::Shrink)
             .height(Length::Fill);
         let menu = if self.core.is_condensed() {
@@ -200,8 +201,10 @@ impl App {
         }
         // One suggested button on the page: the card's, else the first
         // warning's action
-        let card = self.card(elsewhere.as_deref());
-        let card_asks = card.is_some() && !working;
+        let (card, card_asks) = match self.card(elsewhere.as_deref()) {
+            Some((card, asks)) => (Some(card), asks && !working),
+            None => (None, false),
+        };
         let first_warning = tiles
             .iter()
             .find(|(_, summary)| matches!(summary, Summary::Warns(_)))
@@ -359,14 +362,22 @@ impl App {
 
     /// The card above the rows: apps being installed, wherever the person
     /// went meanwhile; on The essentials, else, the most urgent thing that
-    /// needs attention on the other pages
-    fn card(&self, elsewhere: Option<&[Alert]>) -> Option<Element<'_, Message>> {
+    /// needs attention on the other pages, or the one just put aside
+    /// (whether it asks for something: the page's suggested button)
+    fn card(&self, elsewhere: Option<&[Alert]>) -> Option<(Element<'_, Message>, bool)> {
         if let Summary::Working(caption) = self.tile(Tool::Apps) {
-            return Some(overview::working_card(Tool::Apps, caption).map(Message::Overview));
+            let card = overview::working_card(Tool::Apps, caption).map(Message::Overview);
+            return Some((card, false));
         }
-        self.overview
-            .alert_view(elsewhere?)
-            .map(|card| card.map(Message::Overview))
+        if let Some(card) = self.overview.alert_view(elsewhere?) {
+            return Some((card.map(Message::Overview), true));
+        }
+        let held = self
+            .overview
+            .held()
+            .filter(|tool| !Section::Essentials.tools().contains(tool))?;
+        let alert = self.alerts(&[(held, self.tile(held))]).into_iter().next()?;
+        Some((overview::held_card(&alert).map(Message::Overview), false))
     }
 
     /// A tool's row: its round symbol, its title over what it says (in the
@@ -434,7 +445,7 @@ impl App {
                 .row_control(more_part(tool), suggested)
                 .map(|control| control.map(Message::More)),
             Tool::Help => Some(
-                widget::button::standard(tr("Open the guide"))
+                crate::style::web_button(tr("Open the guide"))
                     .on_press(Message::Overview(overview::Message::Docs))
                     .into(),
             ),

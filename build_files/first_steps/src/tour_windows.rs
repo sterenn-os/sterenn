@@ -78,9 +78,12 @@ impl<T: Tour> App<T> {
         buttons = buttons.push(widget::button::suggested(search_label).on_press_maybe(
             (!self.leaving).then_some(Message::OpenWith("Open COSMIC Store", search)),
         ));
+        // (the whole width: the title stays at the margin whatever the
+        // length of the texts)
         let content = widget::column::with_capacity(4)
             .spacing(space_m)
             .padding([space_l, space_l, 0, space_l])
+            .width(Length::Fill)
             .push(
                 text::title3(fill(tr("“{}” does not install here"), &name))
                     .wrapping(Wrapping::Word),

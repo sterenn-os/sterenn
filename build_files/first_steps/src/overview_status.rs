@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 pub const TEXTS: &[&str] = &[
     "Later",
     "Also: {}",
+    "Put aside for a week.",
     // (the backups')
     "Your files are not protected yet",
     "The family’s documents and photos are only on this computer.",
@@ -222,6 +223,17 @@ impl Page {
     pub(super) fn put_aside(&mut self, tool: Tool) {
         self.later.insert(tool.name().to_owned(), now() + LATER);
         keep_later(&self.later);
+        self.held = Some(tool);
+    }
+
+    /// Another page shown: the card of a warning just put aside goes
+    pub fn page_left(&mut self) {
+        self.held = None;
+    }
+
+    /// The warning just put aside, whose card stays until the page changes
+    pub fn held(&self) -> Option<Tool> {
+        self.held
     }
 
     /// Whether a tool's warning is put aside (tools_menu.rs shows its row
@@ -295,6 +307,25 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
             buttons.into(),
         ),
         true,
+    )
+}
+
+/// A warning just put aside: its card stays where it was, without the
+/// warning color, its button kept and "Later" gone (as a row put aside)
+pub fn held_card<'a>(alert: &Alert) -> Element<'a, Message> {
+    let symbol = crate::common::symbol("dialog-warning-symbolic", 24).into();
+    card(
+        card_row(
+            symbol,
+            alert.title.trim_end_matches('.').to_owned(),
+            dim_caption(tr("Put aside for a week."))
+                .ellipsize(ONE_LINE)
+                .into(),
+            widget::button::standard(tr(alert.button))
+                .on_press(alert.action.clone())
+                .into(),
+        ),
+        false,
     )
 }
 
