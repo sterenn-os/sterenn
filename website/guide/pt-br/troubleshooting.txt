@@ -75,6 +75,8 @@ Um aplicativo do FlatPark dá problema? `ujust toggle-flatpark off` remove os ap
 2. Pressione [[Super]] + [[Q]] para fechar a janela dele e abra o aplicativo de novo.
 3. Nada acontece? Clique no botão de energia, na ponta direita do painel, depois em **Encerrar sessão**, e entre de novo. Seus outros aplicativos também fecham: salve seu trabalho neles antes.
 
+> note: **Um aplicativo fechou sozinho?** Quando a memória do computador acaba, ele fecha um aplicativo e um aviso diz qual. Feche os aplicativos de que você não precisa e abra-o de novo.
+
 ::: expert
 Fechar um aplicativo Flatpak que não responde mais:
 ```

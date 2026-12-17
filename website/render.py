@@ -69,6 +69,25 @@ COMMENT = re.compile(r"(?<=[ \t])# [^\n]*")
 # What a translation must keep from its English: the links, and the places
 # the build fills
 KEPT = re.compile(r'href="[^"]*"|\{\{ \w+ \}\}|\{\}')
+# Its kinds of tags too (a translation may use one more often), each one
+# closed in the order it was opened
+TAG = re.compile(r"<(/?)([a-z][a-z0-9]*)\b[^>]*>")
+VOID = {"br", "img", "wbr", "source", "input"}
+
+
+def tags(text):
+    """The kinds of tags of a text, or None when one is left open or closed
+    out of order"""
+    found, opened = [], []
+    for closing, name in TAG.findall(text):
+        found.append(closing + name)
+        if name in VOID:
+            continue
+        if not closing:
+            opened.append(name)
+        elif not opened or opened.pop() != name:
+            return None
+    return None if opened else sorted(set(found))
 
 
 class Text(str):
@@ -470,18 +489,39 @@ LOST = re.compile(r'( *)<div data-lost="en" lang="en">\n.*?\n\1</div>\n', re.S)
 
 def lost_page(langs):
     """The page for an address that has none: one for the whole site, with
-    the block of templates/404.html in every language (site.js shows the one
-    of the folder asked for). Its links start at the site's root."""
+    the header, the text of templates/404.html and the footer in every
+    language (site.js shows those of the folder asked for, English
+    otherwise). Its links start at the site's root, and its language menu
+    leads to each language's home page."""
     source = read(TEMPLATES / "404.html")
     block = LOST.search(source)
-    out = []
+    bodies = []
     for lang in langs.values():
-        text = translate(split(block[0]), lang)
-        hidden = "" if lang.folder == "en" else " hidden"
-        text = text.replace('<div data-lost="en" lang="en">',
-                            f'<div data-lost="{lang.folder}" lang="{lang.code}"{hidden}>', 1)
-        out.append(relink(text, "/", lang, None))
-    return source[:block.start()] + "".join(out) + source[block.end():]
+        text = translate(split(block[0]), lang).replace(' data-lost="en" lang="en"', "", 1)
+        text = relink(text, "/", lang, None)
+        main = f'<main id="main" class="lost">\n{text}  </main>'
+        title = LOST_TITLE.search(text)[1]
+        html = page(lang, langs, "/404/", title, "", main)
+        body = html[html.index("<body>\n") + 7:html.index('  <script src="')]
+        at = f"/{lang.prefix}404/"
+        body = URL.sub(lambda m: m[1] + absolute(m[2], at) + m[3], body)
+        if lang.folder == "en":
+            bodies.insert(0, body)
+        else:
+            bodies.append(f'  <template data-lost="{lang.folder}" lang="{lang.code}">\n{body}  </template>\n')
+    return source[:block.start()] + "".join(bodies) + source[block.end():]
+
+
+# The title of the text of 404.html
+LOST_TITLE = re.compile(r"<h1>(.*?)</h1>")
+
+
+def absolute(link, at):
+    """A link of the page at `at` (/fr/404/), from the site's root; the
+    language menu's links to a page 404/ lead to that language's home"""
+    if not link or link.startswith(("#", "/", "http:", "https:", "mailto:")):
+        return link
+    return re.sub(r"(^|/)404/", r"\1", normpath(join(at, link)) + ("/" if link.endswith("/") else ""))
 
 
 def read(path):
@@ -591,6 +631,10 @@ def main(args):
                 if msgstr and sorted(KEPT.findall(msgstr)) != sorted(KEPT.findall(english)):
                     print(f"::error file=website/i18n/{lang.path.name}::the translation of {english[:60]!r} "
                           f"has other links or places than its English: {', '.join(KEPT.findall(english))}")
+                    errors += 1
+                elif msgstr and tags(msgstr) != tags(english):
+                    print(f"::error file=website/i18n/{lang.path.name}::the translation of {english[:60]!r} "
+                          "has other tags than its English, or one left open")
                     errors += 1
             for key in sorted(lang.texts.keys() - set(msgids)):
                 print(f"::error file=website/i18n/{lang.path.name}::{key.replace(chr(4), ' | ')!r} is no longer "

@@ -30,6 +30,11 @@ pub use marks::*;
 mod choices;
 pub use choices::*;
 
+// The "?" of a window's header
+#[path = "style_help.rs"]
+mod help;
+pub use help::*;
+
 /// A symbol of the icon theme, looked up once per name and size (0: the
 /// theme's usual size). COSMIC looks a name up again each time a page is
 /// built otherwise, and a name the theme lacks (found under a shorter one,

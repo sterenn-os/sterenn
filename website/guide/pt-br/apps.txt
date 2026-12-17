@@ -34,7 +34,7 @@ WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, c
 
 !shot web-apps | Aplicativos web: quinze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Aplicativos web, na Central de controle.
 
-Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
+Os aplicativos web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
 
 ## Remover um aplicativo {#remove}
 - **Um aplicativo de Instalar aplicativos**: desmarque-o e clique em **Aplicar**.
@@ -55,7 +55,7 @@ Programas do Windows (.exe) e do Mac não se instalam aqui. Quase todos têm um 
 | Música, vídeos | Spotify, VLC | **Spotify, VLC**, um reprodutor de mídia | COSMIC Store · reprodutor de mídia: {{já instalado}} |
 | Chamadas, chat | Teams, Zoom, Discord | **Os mesmos aplicativos** | Instalar aplicativos, *E-mail, chat e chamadas*, e *Jogos* para o Discord · Teams: COSMIC Store |
 | Jogos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicativos, *Jogos* |
-| Arquivos, arquivos .zip | Explorador de Arquivos, Finder, 7-Zip | **Arquivos** | {{Já instalado}} |
+| Arquivos, arquivos compactados (.zip, .7z, .rar) | Explorador de Arquivos, Finder, 7-Zip | **Arquivos** | {{Já instalado}} |
 | Configurações | Painel de Controle | **Configurações** | {{Já instalado}} |
 | Gerenciador de tarefas | Gerenciador de Tarefas | **COSMIC Monitor** | {{Já instalado}} |
 | Atualizações | Windows Update | **Atualizações** | {{Já instalado}} |
@@ -87,12 +87,16 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 ## O céu desta noite {#tonights-sky | O céu desta noite}
 **O céu desta noite**, na biblioteca de aplicativos, mostra o que dá para ver esta noite da sua cidade: a Lua, os planetas, as estrelas brilhantes e as constelações, para cada ponto cardeal, hora a hora. Abaixo do mapa, três coisas para procurar esta noite: **Mostrar** gira o mapa para uma delas.
 
-- De volta lá de fora, **Eu vi** guarda a observação no seu caderno: **Caderno** mostra o que você viu, para cada pessoa da família.
+!shot sky | O céu desta noite: o mapa do céu para um ponto cardeal, depois três coisas para ver esta noite, cada uma com Mostrar. | Três coisas para ver esta noite.
+
+- De volta lá de fora, **Eu vi** guarda a observação no seu caderno: **Caderno** mostra o que você viu. Cada pessoa da família tem o próprio caderno.
 - A cidade vem do fuso horário do computador: mude-a em **Configurações…**. O céu é calculado no computador, e nada é enviado.
 - Numa noite especial, com estrelas cadentes ou a Lua perto de um planeta, uma notificação avisa você. Desligue **Avisar nas noites especiais** em **Configurações…** para pará-la.
 
 ## A cápsula do dia {#capsule | A cápsula do dia}
 **A cápsula do dia**, na biblioteca de aplicativos, traz uma imagem do espaço a cada dia em que você entra, com duas frases que uma criança consegue ler: a Terra vista do alto, os planetas, as nebulosas e as galáxias, os foguetes e as pessoas que voam neles. Cada uma fica em **Meu álbum**, sessenta ao todo.
+
+!shot capsule | A cápsula do dia: uma imagem do espaço, o título e duas frases sobre ela, com Usar como papel de parede e Meu álbum. | A cápsula do dia.
 
 - **Usar como papel de parede** põe a imagem na sua área de trabalho.
 - Na conta de uma criança, uma notificação avisa quando há uma nova cápsula. Ligue ou desligue **Avisar quando houver uma nova cápsula** em **Configurações…**.
@@ -104,6 +108,8 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 
 1. Copie o link do arquivo no site dele.
 2. Abra **Downloads**, clique em **Adicionar links…**, cole o link e depois clique em **Baixar**. Você pode colar vários links, um por linha.
+
+!shot downloads | Downloads: cinco arquivos que chegaram hoje, ontem e esta semana, cada um com Abrir, e os tipos de arquivo no menu lateral. | Os arquivos dos últimos dias.
 
 - Um arquivo grande chega em várias partes ao mesmo tempo, quantas o site dele permitir: muitas vezes é mais rápido. Chegam dois arquivos grandes por vez, e os outros esperam a vez deles.
 - **Baixar primeiro**, no menu de uma linha, a coloca na frente das outras.

@@ -75,6 +75,8 @@ Un'app di FlatPark dà problemi? `ujust toggle-flatpark off` rimuove le sue app 
 2. Premi [[Super]] + [[Q]] per chiudere la sua finestra, poi riapri l'app.
 3. Non succede niente? Fai clic sul pulsante di spegnimento, all'estrema destra del pannello, poi su **Disconnetti**, e accedi di nuovo. Anche le altre app si chiudono: prima salva il tuo lavoro.
 
+> note: **Un'app si è chiusa da sola?** Quando il computer esaurisce la memoria, chiude un'app e un avviso ti dice quale. Chiudi le app che non ti servono, poi riaprila.
+
 ::: expert
 Chiudere un'app Flatpak che non risponde più:
 ```

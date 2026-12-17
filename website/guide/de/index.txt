@@ -29,7 +29,7 @@ apps | Apps | Die Apps, die Sie brauchen, und Ihre Lieblingsseiten als Apps.
 family | Den Computer teilen | Ein Konto für jede Person und ein Ordner für die ganze Familie.
 - [Ein Konto für jede Person](family/#accounts)
 - [Die Person wechseln, ohne Ihre Sitzung zu schließen](family/#switch-user)
-- [Dateien im Ordner Familie teilen](family/#family-folder)
+- [Dateien im Ordner „Familie“ teilen](family/#family-folder)
 - [Ein Passwort ändern oder zurücksetzen](family/#password)
 parental | Jugendschutz | Bildschirmzeit, Schlafenszeit, Websites und Apps, für jedes Kind.
 - [Ein Kinderkonto hinzufügen](parental/#add-child)

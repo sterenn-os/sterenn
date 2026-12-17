@@ -50,8 +50,8 @@ Where things are:
   English changed only a little, the former translation is already there,
   marked `#, fuzzy`: check it, then remove that line. The lint fails until
   every text has its translation. The website follows `stable`: a change
-  goes online with the next `stable` that contains it (see
-  [docs/maintaining.md](docs/maintaining.md)). The guide's pages (`docs/`)
+  goes online with the next `stable` that contains it, or sooner through a
+  website-only deploy (see [docs/maintaining.md](docs/maintaining.md)). The guide's pages (`docs/`)
   come from their texts in `website/guide/<language>/`. A word in bold
   there is a label the apps show, or is listed in
   `tests/guide-labels-elsewhere.txt` (another program's, or a heading).
@@ -76,8 +76,9 @@ and one whose words tell history (`tests/check-comments.py`).
 
 ## Build and test locally
 
-The apps (the tours, Control Center with Updates, Parental controls and
-its service) are one Rust workspace in `build_files/first_steps`. On Fedora,
+The apps (the tours, Control Center with Updates, Parental controls,
+Tonight's sky, Capsule of the day, Downloads) and their services are one
+Rust workspace in `build_files/first_steps`. On Fedora,
 or in a Fedora toolbox on Sterenn OS:
 
 ```bash
@@ -85,7 +86,7 @@ sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-d
 cd build_files/first_steps
 cargo test --locked                                  # the unit tests
 cargo clippy --locked --all-targets -- -D warnings   # a warning fails the image build
-cargo run --locked --bin sterenn-tools               # or sterenn-tour, sterenn-parental-controls
+cargo run --locked --bin sterenn-tools               # or sterenn-tour, sterenn-parental-controls, sterenn-sky…
 cargo run --locked --bin sterenn-tools -- --check    # every text has its translations
 ```
 
@@ -116,17 +117,20 @@ still missing. In short:
   every `msgstr` (a counted text has one `msgstr[n]` per plural form), and
   add the language to `LANGUAGES` (its plural rule, its website folder,
   its typography) and to the `catalog!` macro in `src/i18n.rs`:
-  - tours, first steps and live ISO welcome: `po/sterenn-tour.pot`;
-  - Control Center (with Updates): `po/tools/sterenn-tools.pot`;
+  - Tours, first steps and live ISO welcome: `po/sterenn-tour.pot`.
+  - Control Center (with Updates): `po/tools/sterenn-tools.pot`.
   - Parental controls (the app and the login screen's message):
-    `po/parental/sterenn-parental-controls.pot`;
+    `po/parental/sterenn-parental-controls.pot`.
   - Tonight's sky: `po/sky/sterenn-sky.pot`, and the towns' names in
-    `sky/towns.txt` (`sky/make.py`);
-  - Capsule of the day: `po/capsule/sterenn-capsule.pot`;
-  - Downloads (the window and its engine): `po/downloads/sterenn-downloads.pot`.
-- The Downloads browser extension: its texts in
-  `build_files/downloads_extension/_locales/<language>/messages.json`
-  (a change there starts Mozilla's signing of the extension).
+    `sky/towns.txt` (`sky/make.py`).
+  - Capsule of the day: `po/capsule/sterenn-capsule.pot`.
+  - Downloads: `po/downloads/sterenn-downloads.pot`.
+- The Downloads browser extension: copy
+  `build_files/downloads_extension/_locales/en/messages.json` to
+  `_locales/<code>/` and translate each `message`; its store listing is in
+  `build_files/downloads_chrome/listing.json`. A push that changes the
+  extension has Mozilla sign it (`sign-downloads-extension.yml`): raise
+  the `version` of its `manifest.json` each time.
 - Folder names: the Family folder (`src/family_folder.rs` and
   `build_files/filemanager/patch.py`) and the games folder
   (`system_files/usr/libexec/sterenn-games-folder`).

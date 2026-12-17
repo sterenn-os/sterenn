@@ -1,6 +1,17 @@
 // The site root, from this script's own address (site.js sits at the root).
 const siteRoot = new URL(".", document.currentScript.src);
 
+// Page not found (404.html): its header, text and footer in the language of
+// the folder asked for (/fr/...), in place of the English ones
+const lost = document.querySelector(`template[data-lost="${location.pathname.split("/")[1].toLowerCase()}"]`);
+if (lost) {
+  const own = lost.content.cloneNode(true);
+  for (const el of [...document.body.children]) if (el !== document.currentScript) el.remove();
+  document.body.prepend(own);
+  document.documentElement.lang = lost.lang;
+  document.title = `${document.querySelector("h1").textContent} · Sterenn OS`;
+}
+
 // Graphics card choice: NVIDIA swaps the ISO links and the image name.
 // Remembered per browser; ?gpu=nvidia in the address selects it too.
 const setGpu = (gpu) => {
@@ -61,6 +72,23 @@ if (copyButtons.length) {
   copyStatus.setAttribute("role", "status");
   document.body.append(copyStatus);
 }
+// The button keeps one width, the wider of its two words: it does not move
+// under the pointer when it says "Copied" (once the font gives the words
+// their width)
+if (copyButtons.length) {
+  document.fonts.ready.then(() => {
+    // (a copy, as the first button may be in a folded part)
+    const button = copyButtons[0].cloneNode();
+    button.style.visibility = "hidden";
+    document.body.append(button);
+    const widths = [labels.copy, labels.copied].map((word) => {
+      button.textContent = word;
+      return button.getBoundingClientRect().width;
+    });
+    button.remove();
+    document.documentElement.style.setProperty("--copy-width", `${Math.ceil(Math.max(...widths))}px`);
+  });
+}
 for (const button of copyButtons) {
   button.addEventListener("click", async () => {
     const text = button.previousElementSibling.innerText;
@@ -119,15 +147,6 @@ for (const menu of menus) {
   });
 }
 
-// Page not found: the text in the language of the folder asked for (/fr/...).
-const folder = location.pathname.split("/")[1].toLowerCase();
-const lost = [...document.querySelectorAll("[data-lost]")].find((text) => text.dataset.lost === folder);
-if (lost) {
-  for (const text of document.querySelectorAll("[data-lost]")) text.hidden = text !== lost;
-  document.documentElement.lang = lost.lang;
-  document.title = `${lost.querySelector("h1").textContent} · Sterenn OS`;
-  document.querySelector(".brand").href = lost.querySelector("a").href;
-}
 
 // Documentation side menu: marks the section being read, and on phones
 // folds into a bar that names it.
@@ -193,35 +212,103 @@ if (searchButton) {
   let pagefind;
   let dialog;
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  // Pagefind marks the words found with <mark> and escapes the rest
-  // With no match, Pagefind tries shorter and shorter prefixes, down to one
-  // letter: a typo then finds the "X" of a list. Such pages are left out.
-  const close = (query, excerpt) => {
-    const longest = Math.max(...query.split(/\s+/).map((word) => word.length));
-    return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
-      .some(([, word]) => word.replace(/[^\p{L}\p{N}]/gu, "").length >= Math.min(longest, 3));
-  };
   const plain = (text) => (text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  let queryWords = [];
-  const titled = (sub) => (queryWords.some((word) => plain(sub.title).includes(word)) ? 1 : 0);
+  const words = (text) => (text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  // The little words of a question ("how do I", "mot de passe"): a page
+  // needs every word typed, so the search is made again without them, and
+  // they do not count in the titles
+  const little = new Set({
+    en: "a an the i my me we our you your it its is are am be do does did how what why where when which who can could to of in on at for with and or this that",
+    fr: "le la les l un une des de du d je j me m mon ma mes tu te t ton ta tes il elle on nous vous votre vos est sont suis ai as a avez comment pourquoi où quand que qu quoi qui ne n",
+    de: "der die das den dem des ein eine einen einem einer ich mein meine mich mir wie was warum wo wann ist sind bin habe hat kann zu und oder mit für im in am auf von",
+    es: "el la los las un una unos unas de del al y o me mi mis yo tu he ha cómo como qué que por para en con es son",
+    it: "il lo la i gli le l un una uno di del della dei da a al in con su per e o mi mio mia io ho ha come che cosa perché dove quando è",
+    nl: "de het een ik mijn me mij hoe wat waarom waar wanneer is zijn ben kan van in op met voor en of te",
+    pl: "i w z na do o jak co czy się mój moja moje mi mnie jest są to",
+    "pt-BR": "o a os as um uma de do da dos das no na em com por para e ou eu meu minha me como que onde quando é são",
+  }[document.documentElement.lang]?.split(" ") ?? []);
+  // Pagefind marks the words found with <mark> and escapes the rest.
+  // With no match, Pagefind tries shorter and shorter prefixes, down to one
+  // letter: a typo then finds the "X" of a list, "polaczenie" finds "polu".
+  // A page counts when a word it marks starts like a word asked, accents
+  // aside ("dźwięk" for "dzwiek").
+  const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const close = (query, excerpt) => {
+    const asked = words(query).filter((word) => !little.has(word));
+    const starts = (asked.length ? asked : words(query))
+      .map((word) => fold(word).slice(0, Math.max(3, Math.ceil(word.length * 0.6))));
+    return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
+      .some(([, word]) => starts.some((start) => fold(word).startsWith(start)));
+  };
+  // How well a part's title answers the question: each word of it the
+  // title holds, a whole word ("No sound" for "no sound", "websites" for
+  // "website") counting more than the start of one ("Printers" for
+  // "print") or than a part of the title from 4 letters ("Wi-Fi" for "wifi")
+  const titleMatch = (title, asked) => {
+    const own = words(title);
+    return asked.reduce((sum, word) => {
+      if (own.some((w) => w === word || (word.length >= 4 && w.startsWith(word) && w.length - word.length <= 2))) return sum + 1;
+      if (word.length >= 3 && own.some((w) => w.startsWith(word))) return sum + 0.5;
+      return sum + (word.length >= 4 && plain(title).includes(word) ? 0.5 : 0);
+    }, 0);
+  };
   const weight = (sub) => (sub.weighted_locations ?? []).reduce((sum, at) => sum + (at.balanced_score ?? at.weight ?? 0), 0);
+  // The parts of the first pages, as one list: those whose title answers
+  // the question first, whatever their page, then the best three parts of
+  // each page in Pagefind's order
+  const ranked = async (query, pages) => {
+    const asked = words(query).filter((word) => !little.has(word));
+    const titled = [];
+    const others = [];
+    for (const [page, data] of pages.entries()) {
+      const subs = (data.sub_results?.length ? data.sub_results : [data])
+        .map((sub) => ({ sub, data, page, match: titleMatch(sub.title ?? data.meta.title, asked), weight: weight(sub) }));
+      titled.push(...subs.filter((one) => one.match > 0));
+      others.push(...subs.filter((one) => one.match === 0).sort((a, b) => b.weight - a.weight).slice(0, 3));
+    }
+    titled.sort((a, b) => b.match - a.match || b.weight - a.weight || a.page - b.page);
+    return [...titled, ...others].slice(0, 18);
+  };
+  // The first pages that hold the words, then those that hold the words
+  // that matter
+  const pages = async (query, found) => {
+    const all = [];
+    const seen = new Set();
+    const add = async (results, asked) => {
+      for (const result of results.slice(0, 8)) {
+        if (seen.has(result.id)) continue;
+        const data = await result.data();
+        if (!close(asked, data.excerpt)) continue;
+        seen.add(result.id);
+        all.push(data);
+      }
+    };
+    await add(found.results, query);
+    const kept = words(query).filter((word) => !little.has(word)).join(" ");
+    if (kept && kept !== words(query).join(" ")) await add((await pagefind.search(kept)).results, kept);
+    return all;
+  };
+  // Polish: a word typed without "ł" (haslo) is tried with it (hasło), as
+  // the index folds the other letters with an accent but not this one
+  const withStroke = (query) => {
+    let all = [""];
+    for (const c of query) all = c === "l" ? all.flatMap((s) => [`${s}l`, `${s}ł`]) : all.map((s) => s + c);
+    return all.slice(1, 16);
+  };
   const results = async (query) => {
     const found = await pagefind.debouncedSearch(query, {}, 150);
     if (found === null) return null;
-    queryWords = query.split(/\s+/).map(plain).filter((word) => word.length >= 2);
-    const items = [];
-    for (const result of found.results.slice(0, 6)) {
-      const data = await result.data();
-      if (!close(query, data.excerpt)) continue;
-      // The parts of the page that answer best first: a title with the word
-      // ("Wi-Fi" for wifi), then Pagefind's weight of the words found
-      const subs = [...(data.sub_results?.length ? data.sub_results : [data])];
-      subs.sort((a, b) => titled(b) - titled(a) || weight(b) - weight(a));
-      for (const sub of subs.slice(0, 3)) {
-        items.push(`<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`);
+    let items = await ranked(query, await pages(query, found));
+    if (!items.some((one) => one.match) && document.documentElement.lang === "pl" && query.toLowerCase().includes("l")) {
+      for (const other of withStroke(query.toLowerCase())) {
+        const found = await ranked(other, await pages(other, await pagefind.search(other)));
+        if (found.length && (found.some((one) => one.match) || !items.length)) items = found;
+        if (found.some((one) => one.match)) break;
       }
     }
-    return items.length ? items.join("") : `<li class="empty">${labels.none}</li>`;
+    return items.length
+      ? items.map(({ sub, data }) => `<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`).join("")
+      : `<li class="empty">${labels.none}</li>`;
   };
   const open = async () => {
     if (!dialog) {
@@ -283,7 +370,7 @@ if (searchButton) {
   }).catch(() => {});
 }
 
-// Why: under the picture of a point, buttons to the previous and next
+// Apps: under the picture of a point, buttons to the previous and next
 // points, and where this one stands among them. Only the points that have
 // a picture count (one new to the next stable image is not there yet). The
 // points themselves need no script.
@@ -342,14 +429,24 @@ for (const label of document.querySelectorAll(".reason > label.point")) {
     if (moved) window.scrollBy({ top: moved, behavior: "instant" });
     const figure = label.nextElementSibling;
     if (!figure?.matches("figure")) return;
-    const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
-    const below = figure.getBoundingClientRect().bottom + 12 - innerHeight;
-    const room = label.getBoundingClientRect().top - header - 8;
-    if (below > 0 && room > 0) window.scrollBy({ top: Math.min(below, room) });
+    const reveal = () => {
+      const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
+      const below = figure.getBoundingClientRect().bottom + 12 - innerHeight;
+      const room = label.getBoundingClientRect().top - header - 8;
+      if (below > 0 && room > 0) window.scrollBy({ top: Math.min(below, room) });
+    };
+    // A picture shown for the first time has no height until it loads:
+    // then, unless the visitor has scrolled since
+    const picture = figure.querySelector("img");
+    if (!picture || picture.complete) return reveal();
+    const at = scrollY;
+    picture.addEventListener("load", () => {
+      if (Math.abs(scrollY - at) < 2) reveal();
+    }, { once: true });
   });
 }
 
-// Screenshots, and the pictures of the guide and of the Why page: a full
+// Screenshots, and the pictures of the guide and of the Apps page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
 const shotLinks = [...document.querySelectorAll(".stage > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
@@ -377,6 +474,8 @@ if (shotLinks.length && window.HTMLDialogElement) {
       frame.scrollLeft = whole ? (frame.scrollWidth - frame.clientWidth) / 2 : 0;
       frame.scrollTop = whole ? (frame.scrollHeight - frame.clientHeight) / 2 : 0;
     } else {
+      // The focus stays in the viewer, where the arrow keys are heard
+      if (document.activeElement === frame) (zoom.hidden ? viewer.querySelector("[data-close]") : zoom).focus();
       frame.removeAttribute("tabindex");
     }
   };
@@ -402,7 +501,7 @@ if (shotLinks.length && window.HTMLDialogElement) {
     image.src = alone(picture) ? picture.currentSrc || full : full;
     image.alt = picture.alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
-    // Without what only the page needs: the guide's Enlarge link, the Why
+    // Without what only the page needs: the guide's Enlarge link, the Apps
     // page's buttons and count, and their ids
     figcaption?.querySelectorAll(".enlarge, .turn, .count").forEach((el) => el.remove());
     figcaption?.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
@@ -450,15 +549,19 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
         if (navigator.connection?.saveData) return;
         const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
         const used = performance.getEntriesByType("resource").map((entry) => entry.name);
-        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])] });
+        // The format this browser took for the page's pictures, kept the
+        // same way (WebP when the page has none)
+        const shown = [...document.querySelectorAll("picture img")].find((img) => img.currentSrc);
+        const avif = /\.avif(\?|$)/.test(shown?.currentSrc ?? "");
+        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])], avif });
       })
       .catch(() => {});
   });
 }
 
 // Language menu: the page in the other language opens at the same place,
-// with the same points chosen on the Why page. Every language has the same
-// ids (build.sh checks it), so the place is the last one above the top of
+// with the same points chosen on the Apps page. Every language has the same
+// ids (tests/check-site-links.py checks it), so the place is the last one above the top of
 // the screen, and how far the screen has gone towards the next one.
 const placeKey = "sterenn-place";
 const contentTop = () => (document.querySelector(".site-header")?.offsetHeight ?? 0) + 1;

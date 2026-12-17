@@ -9,7 +9,7 @@
 #   locked, and says so when it could not lock it.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
-# - sterenn-report-bug leaves no name in the error of the public report.
+# - sterenn-report-bug keeps names and address tokens out of the report.
 # - upload-iso.sh (CI) counts both ISOs of a run at their new size. By lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -261,12 +261,13 @@ stub getent 'printf "%s\n" "root:x:0:0:root:/root:/bin/bash" \
     "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash" \
     "tom:x:1002:1002:Tom:/home/tom:/bin/bash"'
 run HOME=/home/marie \
-    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by MARIE; Tom's tomatoes; /root kept" \
+    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by MARIE; Tom's tomatoes; /root kept; https://jo:pw@files.example.org/r.pdf?token=SECRET#k" \
     "${T}/sterenn-report-bug" url
 report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")"
 { [[ "${status}" == 0 && "${report}" == *"/root kept"* && "${report}" == *"<user>'s tomatoes"* ]] \
-    && ! grep -qiE "lea|léa|marie|dupont|\btom\b" <<<"${report}"; } \
-    && ok || fail "report-bug keeps a name: ${report}"
+    && [[ "${report}" == *"https://files.example.org/r.pdf"* ]] \
+    && ! grep -qiE "lea|léa|marie|dupont|\btom\b|secret|pw@" <<<"${report}"; } \
+    && ok || fail "report-bug keeps a name or a token: ${report}"
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own; llmman's API answers through curl's stub:

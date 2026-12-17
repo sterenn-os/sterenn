@@ -30,6 +30,9 @@ msgstr "Inne pliki"
 msgid "Settings"
 msgstr "Ustawienia"
 
+msgid "Help on this app"
+msgstr "Pomoc do tej aplikacji"
+
 msgid "Search a file or a site"
 msgstr "Szukaj pliku lub strony"
 

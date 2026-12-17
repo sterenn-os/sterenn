@@ -1430,6 +1430,9 @@ msgstr "Empezar"
 msgid "Explorer’s missions"
 msgstr "Misiones del explorador"
 
+msgid "Help on this app"
+msgstr "Ayuda sobre esta aplicación"
+
 msgid "Continue"
 msgstr "Continuar"
 

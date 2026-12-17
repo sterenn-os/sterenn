@@ -8,7 +8,7 @@ Aplikacja **Pliki** w doku ([[Super]] + [[E]]) otwiera twój folder domowy: **Do
 
 !shot files | Pliki: miejsca, takie jak Dokumenty, Pobrane i Kosz, po lewej, a foldery twojego folderu domowego po prawej. | Pliki, w folderze domowym.
 
-- **Dyski USB i telefony** pojawiają się na pasku bocznym Plików, gdy je podłączysz. Przed odłączeniem dysku kliknij **Wysuń** obok jego nazwy.
+- **Dyski USB i telefony** pojawiają się na pasku bocznym Plików, gdy je podłączysz. Przed odłączeniem dysku kliknij **Wysuń** obok jego nazwy, a potem poczekaj na powiadomienie, że możesz go odłączyć.
 - Aby udostępnić pliki reszcie rodziny, zobacz [Folder Rodzina](../family/#family-folder).
 
 ## Chroń swoje pliki {#backup | Chroń swoje pliki}

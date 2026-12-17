@@ -8,7 +8,7 @@ lead: Your documents and photos are only on this computer until you keep a copy 
 
 !shot files | Files: places such as Documents, Downloads and Trash on the left, and the folders of your home folder on the right. | Files, on the home folder.
 
-- **USB drives and phones** show in the sidebar of Files when you plug them in. Before unplugging a drive, click **Eject** next to its name.
+- **USB drives and phones** show in the sidebar of Files when you plug them in. Before unplugging a drive, click **Eject** next to its name, then wait for the notice that says you can unplug it.
 - To share files with the rest of the family, see [The Family folder](../family/#family-folder).
 
 ## Protect your files {#backup | Protect your files}

@@ -202,7 +202,11 @@ pub fn home(app: &Missions) -> Element<'_, Message> {
             .wrapping(Wrapping::Word)
             .into(),
         ],
-        action,
+        Some(style::with_help(
+            action,
+            tr("Help on this app"),
+            Message::Help,
+        )),
     );
     style::page_frame(
         None,

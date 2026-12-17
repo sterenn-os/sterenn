@@ -36,8 +36,8 @@ msgstr "Guide"
 msgid "Language"
 msgstr "Langue"
 
-msgid "Language: {{ language }}"
-msgstr "Langue: {{ language }}"
+msgid "{{ code }}, language: {{ language }}"
+msgstr "{{ code }}, langue : {{ language }}"
 
 msgid "GitHub"
 msgstr "GitHub"
@@ -147,8 +147,8 @@ msgstr "Des mises à jour sûres en arrière-plan, un contrôle parental intégr
 msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
 msgstr "Gratuit · AMD, Intel et NVIDIA · Essai sans installation"
 
-msgid "The Sterenn OS desktop: a dark blue sky with a constellation, the panel at the top and the dock at the bottom"
-msgstr "Le bureau de Sterenn OS : un ciel bleu nuit avec une constellation, le panneau en haut et le dock en bas"
+msgid "A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom."
+msgstr "Un ciel bleu nuit avec une constellation, une fine barre en haut et une rangée d’icônes d’applications en bas."
 
 msgid "Signed images"
 msgstr "Images signées"
@@ -372,7 +372,7 @@ msgstr "L’essai depuis la clé USB ne change rien sur l’ordinateur. Vous pou
 msgid "Are my files safe?"
 msgstr "Mes fichiers sont-ils en sécurité&nbsp;?"
 
-msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family's files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
+msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family’s files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
 msgstr "L’installation à côté de Windows ne touche pas à ses fichiers, mais <a href=\"install/#backup\">sauvegardez-les</a> quand même avant. Une fois installé, le Centre de contrôle copie tout seul les fichiers de toute la famille sur un disque USB, et Sauvegardes Déjà Dup peut les enregistrer sur un compte en ligne."
 
 msgid "Do my Windows programs work?"
@@ -384,14 +384,14 @@ msgstr "Les programmes Windows (.exe) ne s’installent pas ici, mais presque to
 msgid "Do my games work?"
 msgstr "Mes jeux marchent-ils&nbsp;?"
 
-msgid "Steam and Heroic install from the tour, and most Windows games run through Steam's Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam’s Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
 msgstr "Steam et Heroic s’installent depuis la visite, et la plupart des jeux Windows tournent grâce à Proton, dans Steam. Certains jeux en ligne avec anti-triche ne marchent pas&nbsp;: vérifiez le vôtre sur <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposé aussi dans la visite, en fait tourner certains en streaming, dont Fortnite. Avec une carte NVIDIA, prenez la version NVIDIA."
 
 msgid "What if an update breaks something?"
 msgstr "Et si une mise à jour casse quelque chose&nbsp;?"
 
-msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, the Updates app goes back to the previous version in one click."
-msgstr "Chaque mise à jour est testée avant de vous arriver et ne s’applique qu’au redémarrage suivant. En cas de problème, l’application Mises à jour revient à la version précédente en un clic."
+msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, Control Center goes back to the previous version in one click."
+msgstr "Chaque mise à jour est testée avant de vous arriver et ne s’applique qu’au redémarrage suivant. En cas de problème, le Centre de contrôle revient à la version précédente en un clic."
 
 msgid "Where can I get help?"
 msgstr "Où trouver de l’aide&nbsp;?"
@@ -446,7 +446,7 @@ msgctxt "install"
 msgid "Start from the stick"
 msgstr "Démarrez sur la clé"
 
-msgid "With the stick plugged in, turn the computer on while pressing your brand's key a few times, then pick the USB stick."
+msgid "With the stick plugged in, turn the computer on while pressing your brand’s key a few times, then pick the USB stick."
 msgstr "Clé branchée, allumez l’ordinateur en appuyant plusieurs fois sur la touche de votre marque, puis choisissez la clé USB."
 
 msgid "Brand"
@@ -713,11 +713,11 @@ msgstr "Terminal"
 msgid "The Sterenn OS command line, and the system at a glance with fastfetch."
 msgstr "La ligne de commande de Sterenn OS, et le système d’un coup d’œil avec fastfetch."
 
-msgid "Screenshot: For experienced users"
-msgstr "Capture d’écran&nbsp;: Pour les initiés"
+msgid "Screenshot: Advanced"
+msgstr "Capture d’écran&nbsp;: Avancé"
 
-msgid "For experienced users"
-msgstr "Pour les initiés"
+msgid "Advanced"
+msgstr "Avancé"
 
 msgid "Advanced settings have their own page, with no command to remember."
 msgstr "Les réglages avancés ont leur page, sans commande à retenir."
@@ -794,7 +794,7 @@ msgstr "Pour les initiés →"
 msgid "Good to know"
 msgstr "À savoir"
 
-msgid "Under the hood: Fedora, the COSMIC desktop from Fedora's official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Sous le capot&nbsp;: Fedora, le bureau COSMIC des paquets officiels de Fedora, et un système atomique, les mêmes fondations que Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
@@ -806,8 +806,8 @@ msgstr "<a class=\"button primary\" href=\"../#download\">Télécharger Sterenn 
 msgid "The Sterenn OS apps · Sterenn OS"
 msgstr "Les applications de Sterenn OS · Sterenn OS"
 
-msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget and a few handy extras."
-msgstr "Les applications faites pour Sterenn OS : visite guidée, contrôle parental, Centre de contrôle, mises à jour qu’on oublie et quelques petits plus pratiques."
+msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget, downloads, apps for the family and a few handy extras."
+msgstr "Les applications faites pour Sterenn OS : visite guidée, contrôle parental, Centre de contrôle, mises à jour qu’on oublie, téléchargements, applications pour la famille et quelques petits plus pratiques."
 
 msgid "The Sterenn OS apps"
 msgstr "Les applications de Sterenn OS"
@@ -815,13 +815,16 @@ msgstr "Les applications de Sterenn OS"
 msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
 msgstr "Sterenn OS a ses propres applications, faites pour lui. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
 
+msgid "Downloads"
+msgstr "Téléchargements"
+
 msgid "The little extras"
 msgstr "Les petits plus"
 
 msgid "Looking for Firefox, office apps or games? <a href=\"../docs/apps/\">The apps that come with Sterenn OS →</a>"
 msgstr "Vous cherchez Firefox, la bureautique ou les jeux&nbsp;? <a href=\"../docs/apps/\">Les applications fournies avec Sterenn OS →</a>"
 
-msgid "At an account's first login, a few pages help you find your way around:"
+msgid "At an account’s first login, a few pages help you find your way around:"
 msgstr "À la première connexion d’un compte, quelques pages aident à prendre ses marques&nbsp;:"
 
 msgid "Coming from Windows, a Mac or another Linux? The tour adapts to you."
@@ -878,25 +881,25 @@ msgstr "Chaque enfant a son propre compte, réglé par un parent dans une seule 
 msgid "Screen time for each day, and a bedtime: no computer at night."
 msgstr "Un temps d’écran pour chaque jour, et une heure du coucher&nbsp;: pas d’ordinateur la nuit."
 
-msgid "A child account's settings."
+msgid "A child account’s settings."
 msgstr "Les réglages d’un compte enfant."
 
 msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
 msgstr "Applications validées par un parent, avec l’âge conseillé par le magasin d’applications&nbsp;: les autres ne s’ouvrent pas."
 
-msgid "Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgid "Léa’s applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
 msgstr "Les applications de Léa : Firefox, OpenTTD avec 13+ et Thunderbird autorisées, puis celles qui sont bloquées."
 
-msgid "A child's applications, with the age the app store suggests."
+msgid "A child’s applications, with the age the app store suggests."
 msgstr "Les applications d’un enfant, avec l’âge conseillé par le magasin d’applications."
 
 msgid "A family web filter that blocks adult websites."
 msgstr "Filtre web familial qui bloque les sites pour adultes."
 
-msgid "Léa's Internet tab: Block unsuitable websites is on, then Filter exceptions, Only allowed sites and Blocked sites."
-msgstr "L’onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Exceptions au filtre, Seulement les sites autorisés et Sites bloqués."
+msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
+msgstr "L’onglet Internet de Léa&nbsp;: Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Autres sites bloqués, Exceptions au filtre, Vidéos et torrents et, pour les plus jeunes, Seulement les sites autorisés."
 
-msgid "A child's Internet tab."
+msgid "A child’s Internet tab."
 msgstr "L’onglet Internet d’un enfant."
 
 msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
@@ -917,11 +920,11 @@ msgstr "Un enfant demande un site."
 msgid "When the time is up, the session closes, keeps only the apps for school, or only warns a teenager."
 msgstr "Quand le temps est écoulé, la session se ferme, garde seulement les applications pour l’école, ou prévient seulement un adolescent."
 
-msgid "Léa's Applications tab: applications validated by a parent, with Choose…, then When screen time is up and Family folder."
-msgstr "L’onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Quand le temps d’écran est écoulé et Dossier Famille."
+msgid "The time left, opened at the top of Tom’s screen: time over by 25 min, the bar in yellow, and Ask for more time."
+msgstr "Le temps restant, ouvert en haut de l’écran de Tom&nbsp;: temps dépassé de 25 min, la barre en jaune, et Demander plus de temps."
 
-msgid "A child's Applications tab."
-msgstr "L’onglet Applications d’un enfant."
+msgid "Only warn, on the child’s screen."
+msgstr "Seulement prévenir, sur l’écran de l’enfant."
 
 msgid "The week at a glance, and the most used apps."
 msgstr "La semaine d’un coup d’œil, et les applications les plus utilisées."
@@ -929,7 +932,7 @@ msgstr "La semaine d’un coup d’œil, et les applications les plus utilisées
 msgid "A family check-up: what to check so that the rules hold."
 msgstr "Un bilan de la famille&nbsp;: ce qu’il faut vérifier pour que les règles tiennent."
 
-msgid "The family check-up: the points to check first, each with its button, then what is in order and the computer's start."
+msgid "The family check-up: the points to check first, each with its button, then what is in order and the computer’s start."
 msgstr "Le bilan de la famille : les points à vérifier d’abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l’ordinateur."
 
 msgid "The family check-up."
@@ -938,7 +941,7 @@ msgstr "Le bilan de la famille."
 msgid "Children discover their rules in plain words, in a tour of their own."
 msgstr "L’enfant découvre ses règles en mots simples, dans sa propre visite."
 
-msgid "The child's own tour: their rules, in plain words."
+msgid "The child’s own tour: their rules, in plain words."
 msgstr "La visite de l’enfant&nbsp;: ses règles, en mots simples."
 
 msgid "<a href=\"../docs/parental/\">Parental controls in the guide →</a> <a href=\"../docs/parental/#limits\">What it cannot stop →</a>"
@@ -962,10 +965,10 @@ msgstr "Revenir en arrière : la version d’avant la dernière mise à jour, a
 msgid "Go back, in Control Center."
 msgstr "Revenir en arrière, dans le Centre de contrôle."
 
-msgid "A copy of the whole family's files on a USB drive, made again each time it is plugged in."
+msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Une copie des fichiers de toute la famille sur un disque USB, refaite à chaque branchement."
 
-msgid "Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
 msgstr "Protéger vos fichiers une fois en place&nbsp;: les fichiers de la famille sont protégés, puis les lignes pour retrouver des fichiers, voir ce qui est sauvegardé, où vont les copies et le mot de passe de la sauvegarde."
 
 msgid "Protect your files, in Control Center."
@@ -983,10 +986,10 @@ msgstr "Libérer de l’espace, dans le Centre de contrôle."
 msgid "Information about the computer, useful when asking for help."
 msgstr "Les informations sur l’ordinateur, utiles pour demander de l’aide."
 
-msgid "Screenshot: What's inside"
+msgid "Screenshot: What’s inside"
 msgstr "Capture d’écran&nbsp;: Ce qu’il y a dedans"
 
-msgid "What's inside, in Control Center."
+msgid "What’s inside, in Control Center."
 msgstr "Ce qu’il y a dedans, dans le Centre de contrôle."
 
 msgid "Help from someone close: a relative you call sees your screen and guides you, for the time of the call."
@@ -1025,6 +1028,57 @@ msgstr "Chaque version est testée avant sa sortie (démarrage, mise à jour dep
 msgid "Updates in the guide →"
 msgstr "Les mises à jour dans le guide →"
 
+msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
+msgstr "Les gros fichiers arrivent dans votre dossier Téléchargements en plusieurs morceaux à la fois. Un téléchargement coupé par le réseau reprend là où il s’était arrêté, même le lendemain."
+
+msgid "Your web browser hands its large downloads over, and the video of a web page can be kept too."
+msgstr "Votre navigateur web lui confie ses gros téléchargements, et la vidéo d’une page web peut être gardée aussi."
+
+msgid "Downloads in the guide →"
+msgstr "Les téléchargements dans le guide →"
+
+msgid "Downloads: five files that arrived today, yesterday and this week, each with Open, and the kinds of files in the side menu."
+msgstr "Téléchargements&nbsp;: cinq fichiers arrivés aujourd’hui, hier et cette semaine, chacun avec Ouvrir, et les sortes de fichiers dans le menu latéral."
+
+msgid "Every file that arrived, sorted by day."
+msgstr "Chaque fichier arrivé, classé par jour."
+
+msgid "Explorer’s missions: the Little Bear with 3 of its 7 stars lit, and its seven missions, the first three completed."
+msgstr "Missions de l’explorateur&nbsp;: la Petite Ourse avec 3 de ses 7 étoiles allumées, et ses sept missions, les trois premières terminées."
+
+msgid "Explorer’s missions"
+msgstr "Missions de l’explorateur"
+
+msgid "Short missions that teach a child the desktop, each one lighting a star."
+msgstr "De courtes missions qui apprennent le bureau à un enfant, chacune allumant une étoile."
+
+msgid "Tonight’s sky: the chart of the sky toward one point of the compass, then three sights to see tonight, each with Show."
+msgstr "Le ciel de ce soir&nbsp;: la carte du ciel vers un point cardinal, puis trois choses à voir ce soir, chacune avec Afficher."
+
+msgid "Tonight’s sky"
+msgstr "Le ciel de ce soir"
+
+msgid "What to see in the sky this evening from your town, hour by hour."
+msgstr "Ce qui se voit dans le ciel ce soir depuis votre ville, heure par heure."
+
+msgid "Capsule of the day: a picture of space, its title and two sentences about it, with Set as wallpaper and My album."
+msgstr "La capsule du jour&nbsp;: une image de l’espace, son titre et deux phrases sur elle, avec Mettre en fond d’écran et Mon album."
+
+msgid "Capsule of the day"
+msgstr "La capsule du jour"
+
+msgid "A picture of space for each day, in two sentences a child can read."
+msgstr "Une image de l’espace pour chaque jour, en deux phrases qu’un enfant peut lire."
+
+msgid "The family board, with a note from Léa who asks if we can look at the Moon tonight."
+msgstr "Le tableau de la famille, avec un mot de Léa qui demande si on peut regarder la Lune ce soir."
+
+msgid "Family board"
+msgstr "Tableau de la famille"
+
+msgid "A few words for one person or the whole family, shown when they sign in."
+msgstr "Quelques mots pour une personne ou toute la famille, affichés quand elle ouvre sa session."
+
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
 msgstr "Votre téléphone&nbsp;: un Pixel 8 connecté, puis les photos du téléphone, l’envoi de fichiers et ses notifications."
 
@@ -1034,8 +1088,8 @@ msgstr "Votre téléphone"
 msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "Ses photos, vos fichiers et ses notifications, par votre Wi-Fi."
 
-msgid "The quick menu: What do you want to do?, then a screenshot, the keyboard shortcuts, locking the screen and the Control Center tasks."
-msgstr "Le menu rapide&nbsp;: Que voulez-vous faire&nbsp;?, puis la capture d’écran, les raccourcis clavier, le verrouillage de l’écran et les tâches du Centre de contrôle."
+msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center."
+msgstr "Le menu rapide&nbsp;: un champ de recherche, quatre actions rapides comme Verrouiller l’écran et Autre utilisateur, quatre outils comme Installer des applications et Mettre à jour, et Ouvrir le Centre de contrôle."
 
 msgid "Quick menu"
 msgstr "Menu rapide"
@@ -1043,8 +1097,8 @@ msgstr "Menu rapide"
 msgid "What you do most, one shortcut away: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd></span>."
 msgstr "Ce que vous faites le plus, à portée de raccourci&nbsp;: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Espace</kbd></span>."
 
-msgid "Keyboard shortcuts: the desktop, windows, workspaces, apps and accessibility, each with its keys."
-msgstr "Raccourcis clavier&nbsp;: le bureau, les fenêtres, les espaces de travail, les applications et l’accessibilité, chacun avec ses touches."
+msgid "The keyboard shortcuts in groups, such as Desktop, Windows and Apps, each action with its keys."
+msgstr "Les raccourcis clavier par groupes, comme Bureau, Fenêtres et Applications, chaque action avec ses touches."
 
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
@@ -1090,6 +1144,9 @@ msgstr "Rechercher"
 
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
+
+msgid "For experienced users"
+msgstr "Pour les initiés"
 
 msgid "See also"
 msgstr "Voir aussi"

@@ -260,7 +260,11 @@ pub(crate) fn frame<'a>(
         style::icon_disc(symbol, 44),
         title,
         vec![caption(under)],
-        action,
+        Some(style::with_help(
+            action,
+            tr("Help on this app"),
+            Message::Help,
+        )),
     );
     widget::column::with_capacity(5)
         .push(widget::space::vertical().height(space_xxs))

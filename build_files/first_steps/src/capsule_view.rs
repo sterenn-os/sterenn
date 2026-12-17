@@ -17,6 +17,7 @@ pub const TEXTS: &[&str] = &[
     "{}, current choice",
     "My album",
     "Settings…",
+    "Help on this app",
     "{date}. A picture of space each day you sign in.",
     "{date}. Capsule {n} of {total}.",
     "{date}. Your album is complete.",
@@ -117,10 +118,11 @@ pub fn capsule(app: &App) -> Element<'_, Message> {
                 .push(text::body(tr(capsule.text)).wrapping(Wrapping::Word))
                 .push(style::dim_caption(capsule.credit_line()).wrapping(Wrapping::Word)),
         );
-    let actions = widget::row::with_capacity(2)
+    let actions = widget::row::with_capacity(3)
         .spacing(space_xs)
         .push(widget::button::standard(tr("My album")).on_press(Message::Page(Page::Album)))
-        .push(widget::button::standard(tr("Settings…")).on_press(Message::Settings));
+        .push(widget::button::standard(tr("Settings…")).on_press(Message::Settings))
+        .push(style::help_button(tr("Help on this app"), Message::Help));
     let header = style::page_header_with(
         style::icon_disc("camera-photo-symbolic", 44),
         tr("Capsule of the day"),

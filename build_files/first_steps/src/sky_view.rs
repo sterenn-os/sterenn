@@ -18,6 +18,7 @@ pub const TEXTS: &[&str] = &[
     "{}, current choice",
     "Notebook",
     "Settings…",
+    "Help on this app",
     "Earlier",
     "Later",
     "To see tonight",
@@ -191,10 +192,11 @@ pub fn home(app: &App) -> Element<'_, Message> {
     for sight in &app.rows {
         list = list.add(row(app, sight));
     }
-    let actions = widget::row::with_capacity(2)
+    let actions = widget::row::with_capacity(3)
         .spacing(space_xs)
         .push(widget::button::standard(tr("Notebook")).on_press(Message::Page(Page::Notebook)))
-        .push(widget::button::standard(tr("Settings…")).on_press(Message::Settings));
+        .push(widget::button::standard(tr("Settings…")).on_press(Message::Settings))
+        .push(style::help_button(tr("Help on this app"), Message::Help));
     let header = style::page_header_with(
         style::icon_disc("weather-clear-night-symbolic", 44),
         tr("Tonight’s sky"),

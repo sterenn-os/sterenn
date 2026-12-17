@@ -110,6 +110,10 @@ msgstr ""
 msgid "Settings…"
 msgstr ""
 
+# The "?" at the top of the window: its part of the guide
+msgid "Help on this app"
+msgstr ""
+
 # The hour's arrows above the chart
 msgid "Earlier"
 msgstr ""

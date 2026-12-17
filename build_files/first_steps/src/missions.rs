@@ -43,6 +43,7 @@ const EVERY: Duration = Duration::from_secs(2);
 pub const TEXTS: &[&str] = &[
     "Explorer’s missions",
     "Continue",
+    "Help on this app",
     "See it tonight",
     "{done} star out of {total}",
     "{done} stars out of {total}",
@@ -307,6 +308,8 @@ pub enum Message {
     Keys(PageKey),
     Failed(Box<Failed<Message>>),
     Card(CardMessage),
+    /// The "?": this window's part of the guide
+    Help,
 }
 
 pub struct Missions {
@@ -544,6 +547,7 @@ impl Application for Missions {
                 self.page = Page::Home;
                 self.lit = None;
             }
+            Message::Help => sterenn_apps::open_guide("docs/kids/#for-you"),
             Message::Continue => {
                 return match self.next() {
                     Some(at) => self.open(at),

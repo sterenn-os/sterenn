@@ -15,7 +15,7 @@ Open **Control Center**, then **Update**, or the **Updates** app. The page names
 
 !shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Control Center: a new version is ready.
 
-- **What's new**, **Read**: the latest changes, in a few lines.
+- **What's new**, **Read**: the release notes, in English, on GitHub.
 - **Check now** looks for a new version right away, without downloading it. When there is one, the page says **A new version is available**: **Download** gets it ready for the next restart, or the automatic update does it by itself.
 
 Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the **Update** line of **The essentials**. **Turn them back on** asks for the password of a parent or an administrator.

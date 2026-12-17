@@ -75,6 +75,8 @@ An app from FlatPark misbehaves? `ujust toggle-flatpark off` removes its apps an
 2. Press [[Super]] + [[Q]] to close its window, then open the app again.
 3. Nothing happens? Click the power button, at the far right of the panel, then **Log Out**, and log in again. Your other apps close too: save your work in them first.
 
+> note: **An app closed by itself?** When the computer runs out of memory, it closes an app and a notice says which one. Close the apps you do not need, then open it again.
+
 ::: expert
 Close a Flatpak app that does not answer any more:
 ```

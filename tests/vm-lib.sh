@@ -761,8 +761,7 @@ desktop_tour() {
     # and games lists, Change computers, Web apps
     # without its sites' logos for the screenshot comparison, then with the
     # logos that came in the usual wait, which shows they come quickly),
-    # Backups, Keyboard shortcuts, Downloads, Tonight's sky, Capsule of the
-    # day, Explorer's missions and the family board
+    # Backups, Keyboard shortcuts, Tonight's sky and Capsule of the day
     # (Sterenn OS's own apps; images before them skip them). A command may
     # start with VARIABLE=value settings.
     local entry name cmd program settings fixed stable
@@ -792,11 +791,7 @@ desktop_tour() {
         "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \
         "06-quick-menu|/usr/libexec/sterenn-tools --quick" \
         "06-shortcuts|/usr/libexec/sterenn-tour --shortcuts" \
-        "06-downloads|/usr/libexec/sterenn-downloads" \
-        "06-sky|/usr/libexec/sterenn-sky" \
-        "06-capsule|/usr/libexec/sterenn-capsule" \
-        "06-missions|/usr/libexec/sterenn-tour --missions" \
-        "06-board|/usr/libexec/sterenn-tools --board"; do
+        "06-sky|/usr/libexec/sterenn-sky" "06-capsule|/usr/libexec/sterenn-capsule"; do
         name="${entry%%|*}"
         cmd="${entry#*|}"
         settings=""
@@ -2451,6 +2446,79 @@ browser_checks() {
     return 1
 }
 
+# The Downloads window with files that arrived (the website shows it): the
+# engine stops, its list (downloads_list.rs) gets five files of the last
+# days, from public sites, and the Downloads folder empty files of their
+# size; the window shows them. Then the test user's list and folder are as
+# they were. A missing screenshot is a warning.
+downloads_shot() {
+    vm "test -x /usr/libexec/sterenn-downloads" || return 0
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/downloads-shot.py" <<'PROBE' || true
+import json, os, subprocess, sys, time
+
+state = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+                     "sterenn-downloads")
+folder = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip()
+folder = folder or os.path.expanduser("~/Downloads")
+now = int(time.time())
+files = [
+    ("https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov",
+     "Big Buck Bunny.mov", "video/quicktime", 725_106_140, 3_600),
+    ("https://www.gutenberg.org/ebooks/11.epub3.images",
+     "Alice's Adventures in Wonderland.epub", "application/epub+zip", 2_104_877, 5_400),
+    ("https://upload.wikimedia.org/wikipedia/commons/e/eb/Moonlight_Sonata.ogg",
+     "Moonlight Sonata.ogg", "audio/ogg", 9_481_552, 90_000),
+    ("https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000071/GSFC_20171208_Archive_e000071~orig.jpg",
+     "Andromeda galaxy.jpg", "image/jpeg", 14_312_005, 92_000),
+    ("https://download.kde.org/stable/gcompris/qt/src/gcompris-qt-25.1.tar.xz",
+     "gcompris-qt-25.1.tar.xz", "application/x-xz", 498_102_660, 180_000),
+]
+journal = os.path.join(state, "list.json")
+if sys.argv[1] == "show":
+    os.makedirs(folder, exist_ok=True)
+    os.makedirs(state, exist_ok=True)
+    if os.path.exists(journal):
+        os.replace(journal, journal + ".kept")
+    items = []
+    for n, (link, name, mime, size, ago) in enumerate(files, 1):
+        with open(os.path.join(folder, name), "xb") as f:
+            f.truncate(size)
+        items.append({"id": n, "link": link, "url": link, "name": name, "folder": folder,
+                      "size": size, "got": size, "state": "done", "problem": "", "mime": mime,
+                      "added": now - ago - 60, "ended": now - ago, "order": n,
+                      "resumable": True, "validator": "", "parts": []})
+    with open(journal, "w") as f:
+        json.dump({"version": 1, "next": len(items) + 1, "items": items}, f)
+else:
+    for _, name, _, _, _ in files:
+        try:
+            os.remove(os.path.join(folder, name))
+        except FileNotFoundError:
+            pass
+    if os.path.exists(journal + ".kept"):
+        os.replace(journal + ".kept", journal)
+    else:
+        os.remove(journal)
+PROBE
+    local user="runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-}"
+    vm "${user} systemctl --user stop sterenn-downloads.service" || true
+    if ! vm "${user} python3 -I ${PROBES}/downloads-shot.py show"; then
+        warn "could not give the Downloads window its files"
+        vm "${user} python3 -I ${PROBES}/downloads-shot.py clean" || true
+        return 0
+    fi
+    if demo_start /usr/libexec/sterenn-downloads; then
+        sleep 10
+        app_shown /usr/libexec/sterenn-downloads
+        screenshot "${SHOTS}/06-downloads"
+        close_app '^/usr/libexec/sterenn-downloads( |$)'
+    else
+        warn "could not open Downloads"
+    fi
+    vm "${user} systemctl --user stop sterenn-downloads.service" || true
+    vm "${user} python3 -I ${PROBES}/downloads-shot.py clean" || warn "the Downloads window's files stayed"
+}
+
 PARENTAL_CHILD=lea
 # A game Flathub rates 13+ (OARS), for the ages in the list of applications
 RATED_APP=org.openttd.OpenTTD
@@ -2857,6 +2925,29 @@ child_tour_checks() {
     fi
 }
 
+# Explorer's missions, as the child, with its first three stars lit (the
+# child's own file, missions_progress.rs), then the file as it was. A
+# missing screenshot is a warning.
+missions_shot() {
+    local file="/home/${DEMO_USER}/.local/state/sterenn/missions.json" now
+    vm "test -x /usr/libexec/sterenn-tour" || return 0
+    now="$(date +%s)"
+    printf '{"v":1,"opened":true,"done":{"polaris-1":%d,"polaris-2":%d,"polaris-3":%d},"marks":{}}' \
+            "$(( now - 90000 ))" "$(( now - 86000 ))" "$(( now - 3000 ))" \
+        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} \
+            && { test ! -e ${file} || mv ${file} ${file}.kept; } && cat > ${file}'" \
+        || warn "could not light the missions' first stars"
+    if demo_start /usr/libexec/sterenn-tour --missions; then
+        sleep 10
+        app_shown /usr/libexec/sterenn-tour
+        screenshot "${SHOTS}/09-missions"
+        close_app '^/usr/libexec/sterenn-tour --missions'
+    else
+        warn "could not open Explorer's missions"
+    fi
+    vm "runuser -u ${DEMO_USER} -- sh -c 'rm -f ${file} && { test ! -e ${file}.kept || mv ${file}.kept ${file}; }'" || true
+}
+
 # Parental controls, after the desktop tour (the test user's session is
 # open, locked by the tour's last step): a child account created with the
 # app's helper (rules, service, web filter, Family folder), screenshots of
@@ -3097,6 +3188,28 @@ PROBE
         warn "could not show the Family folder in Files"
     fi
     vm "rm -rf ${family}/Holidays ${family}/Recipes \"${family}/Shopping list.txt\"" || true
+
+    # The family board, with a note the child left for the test user: a
+    # note is a file of its author in the box of the one it is for
+    # (family_board.rs). The board shows it, then it is read
+    local note
+    note="/var/lib/sterenn/board/${DEMO_USER}/$(vm "od -An -tx1 -N16 /dev/urandom | tr -d ' \n'").note"
+    if vm "test -x /usr/libexec/sterenn-tools && test -d ${note%/*}" \
+        && vm "runuser -u ${PARENTAL_CHILD} -- sh -c 'umask 022 && cat > ${note}'" <<'NOTE'
+{"v": 1, "all": false, "text": "Can we look at the Moon tonight? Saturn is right next to it!"}
+NOTE
+    then
+        if demo_start /usr/libexec/sterenn-tools --board; then
+            sleep 10
+            app_shown /usr/libexec/sterenn-tools
+            screenshot "${SHOTS}/09-family-board"
+            close_app '^/usr/libexec/sterenn-tools --board'
+        else
+            warn "could not open the family board"
+        fi
+    else
+        warn "could not leave a note on the family board"
+    fi
 
     # The app: home, the child's page (its screen time, each day), its
     # applications and their list, its sites, its history (last week),
@@ -3371,6 +3484,7 @@ PROBE
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
     set_used 2700
     child_tour_checks
+    missions_shot
     return "${parental_failed}"
 }
 

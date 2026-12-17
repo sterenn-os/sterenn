@@ -102,6 +102,9 @@ msgstr "Notatnik"
 msgid "Settings…"
 msgstr "Ustawienia…"
 
+msgid "Help on this app"
+msgstr "Pomoc do tej aplikacji"
+
 msgid "Earlier"
 msgstr "Wcześniej"
 

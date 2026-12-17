@@ -47,8 +47,13 @@ passed go online, then the release notes and the website follow.
   it from the commit `stable` was built from and deploys it only after a
   promotion. A website change merged to `main` therefore goes online with
   the `stable` that contains it. Running `pages.yml` by hand deploys
-  `stable`'s commit again; for a change needed online sooner, promote
-  sooner (below).
+  `stable`'s commit again.
+- **A website fix sooner**, without a promotion: make a branch from
+  `stable`'s commit (its `org.opencontainers.image.revision` label) and
+  cherry-pick the merged website commits onto it, then run `pages.yml` by
+  hand with that branch as `ref`. The workflow refuses a branch that does
+  not contain `stable`'s commit or changes anything outside `website/`, so
+  a fix that needs a new screenshot waits for the promotion.
 - **The website's address** is `https://sterenn-os.org/`, the custom domain
   set in the repository's Pages settings (no CNAME file: the site is
   deployed by a workflow). The domain's DNS is on Cloudflare, with the
@@ -256,6 +261,18 @@ Each Fedora release gets fixes for about 13 months: its last day is
 December 2027). Merge the next release's pull request at least a month
 before that day. If Bluefin's `stable` has not moved by then, open the
 pull request by hand (`BASE_TAG` and `BASE_IMAGE` in the Containerfile).
+
+Each release also brings its own star, before its pull request merges:
+
+- The name is already in `build_files/release-names` (the lint refuses a
+  Fedora release without one).
+- Its wallpaper: draw it with `branding/wallpaper/release.py` (see
+  "Release wallpapers" in `branding/README.md`).
+- Its constellation for Explorer's missions: a `Constellation` with the
+  release's star and its missions in
+  `build_files/first_steps/src/missions_data.rs`, added to `ALL`, and its
+  texts in the tour's catalog in every language. Without one, children
+  keep the newest constellation there is.
 
 ## When CI fails
 

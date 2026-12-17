@@ -113,6 +113,7 @@ An .exe file
 An Android phone
 An AppImage
 An account that already exists?
+An app closed by itself?
 An app of Install apps
 An iPhone
 Another adult

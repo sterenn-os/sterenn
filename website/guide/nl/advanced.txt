@@ -68,7 +68,7 @@ Er is een x86_64-computer met 16 GB geheugen of meer nodig, en Homebrew. Op het 
 <dd>Een foutmelding openen waarin de gegevens van je systeem al zijn ingevuld.</dd>
 </dl>
 
-## Opdrachtregelprogramma’s: Homebrew {#homebrew | Homebrew}
+## Homebrew: programma’s voor de opdrachtregel {#homebrew | Homebrew}
 Opdrachtregelprogramma’s installeren in je persoonlijke map met Homebrew:
 
 ```

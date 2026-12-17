@@ -20,6 +20,9 @@ from pathlib import Path
 CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)"')
 # What a reader of the page sees change, not the header, menu or footer
 CONTENT = re.compile(r"<title>.*?</title>|<meta name=\"description\" content=\"[^\"]*\">|<main\b.*?</main>", re.S)
+# Picture addresses carry the screenshot version (?v=), which moves at every
+# stable even when the picture does not
+VERSION = re.compile(r"\?v=[^\"'\s,&]*")
 ENTRY = re.compile(r"<url>\s*<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>\s*</url>")
 
 
@@ -31,7 +34,7 @@ def fetch(url):
 
 
 def content(text):
-    return CONTENT.findall(text)
+    return [VERSION.sub("", part) for part in CONTENT.findall(text)]
 
 
 def live_page(url):

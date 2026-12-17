@@ -55,7 +55,7 @@ Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. 
 | Musik, Videos | Spotify, VLC | **Spotify, VLC**, ein Mediaplayer | COSMIC Store · Mediaplayer: {{schon installiert}} |
 | Anrufe, Chat | Teams, Zoom, Discord | **Dieselben Apps** | Apps installieren, *E-Mail, Chat und Anrufe*, und *Spiele* für Discord · Teams: COSMIC Store |
 | Spiele | Steam, Epic, GOG | **Steam, Heroic** | Apps installieren, *Spiele* |
-| Dateien, .zip-Archive | Explorer, Finder, 7-Zip | **Dateien** | {{Schon installiert}} |
+| Dateien, Archive (.zip, .7z, .rar) | Explorer, Finder, 7-Zip | **Dateien** | {{Schon installiert}} |
 | Einstellungen | Systemsteuerung | **Einstellungen** | {{Schon installiert}} |
 | Task-Manager | Task-Manager | **COSMIC Monitor** | {{Schon installiert}} |
 | Updates | Windows Update | **Updates** | {{Schon installiert}} |
@@ -87,12 +87,16 @@ Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine and
 ## Der Himmel heute Abend {#tonights-sky | Der Himmel heute Abend}
 **Der Himmel heute Abend**, in der App-Bibliothek, zeigt, was heute Abend von Ihrer Stadt aus zu sehen ist: den Mond, die Planeten, die hellen Sterne und die Sternbilder, in jede Himmelsrichtung, Stunde für Stunde. Unter der Karte stehen drei Dinge, die Sie heute Abend suchen können: **Anzeigen** dreht die Karte dorthin.
 
-- Zurück von draußen trägt **Hab ich gesehen** die Beobachtung in Ihr Heft ein: **Heft** zeigt, was Sie gesehen haben, für jede Person der Familie.
+!shot sky | Der Himmel heute Abend: die Himmelskarte in eine Himmelsrichtung, dann drei Dinge, die heute Abend zu sehen sind, jedes mit Anzeigen. | Drei Dinge, die heute Abend zu sehen sind.
+
+- Zurück von draußen trägt **Hab ich gesehen** die Beobachtung in Ihr Heft ein: **Heft** zeigt, was Sie gesehen haben. Jede Person der Familie hat ihr eigenes Heft.
 - Die Stadt ergibt sich aus der Zeitzone des Computers: Ändern Sie sie unter **Einstellungen…**. Der Himmel wird auf dem Computer berechnet, und nichts wird gesendet.
 - An einem besonderen Abend, mit Sternschnuppen oder dem Mond neben einem Planeten, kommt eine Benachrichtigung. Schalten Sie **An besonderen Abenden Bescheid geben** unter **Einstellungen…** aus, um sie abzustellen.
 
 ## Die Kapsel des Tages {#capsule | Die Kapsel des Tages}
 **Die Kapsel des Tages**, in der App-Bibliothek, bringt für jeden Tag, an dem Sie sich anmelden, ein Bild aus dem Weltall, mit zwei Sätzen, die ein Kind lesen kann: die Erde von oben, die Planeten, Nebel und Galaxien, die Raketen und die Menschen, die damit fliegen. Jedes bleibt in **Mein Album**, sechzig insgesamt.
+
+!shot capsule | Die Kapsel des Tages: ein Bild aus dem Weltall, sein Titel und zwei Sätze dazu, mit Als Hintergrundbild und Mein Album. | Die Kapsel des Tages.
 
 - **Als Hintergrundbild** legt das Bild auf Ihren Schreibtisch.
 - Auf dem Konto eines Kindes meldet eine Benachrichtigung, wenn eine neue Kapsel da ist. Schalten Sie **Bescheid geben, wenn eine neue Kapsel da ist** unter **Einstellungen…** ein oder aus.
@@ -104,6 +108,8 @@ Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine and
 
 1. Kopieren Sie den Link der Datei auf ihrer Website.
 2. Öffnen Sie **Downloads**, klicken Sie auf **Links hinzufügen…**, fügen Sie den Link ein und klicken Sie dann auf **Herunterladen**. Sie können mehrere Links einfügen, einen pro Zeile.
+
+!shot downloads | Downloads: fünf Dateien, die heute, gestern und diese Woche angekommen sind, jede mit Öffnen, und die Arten von Dateien im Seitenmenü. | Die Dateien der letzten Tage.
 
 - Eine große Datei kommt in mehreren Teilen gleichzeitig, so vielen, wie ihre Website erlaubt: oft schneller. Zwei große Dateien kommen gleichzeitig, die anderen warten, bis sie dran sind.
 - **Zuerst herunterladen**, im Menü einer Zeile, stellt sie vor die anderen.

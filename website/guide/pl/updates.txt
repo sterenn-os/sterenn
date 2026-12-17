@@ -15,7 +15,7 @@ Otwórz **Centrum sterowania**, potem **Aktualizuj**, albo aplikację **Aktualiz
 
 !shot update | Aktualizuj: nowa wersja gotowa z przyciskiem Uruchom ponownie, obecnie działająca wersja z przyciskiem Sprawdź teraz, potem Co nowego, twoje aplikacje i aktualizacje urządzeń. | Aktualizuj w Centrum sterowania: nowa wersja jest gotowa.
 
-- **Co nowego**, **Przeczytaj**: najnowsze zmiany w kilku linijkach.
+- **Co nowego**, **Przeczytaj**: informacje o wydaniu, po angielsku, na GitHubie.
 - **Sprawdź teraz** od razu szuka nowej wersji, bez jej pobierania. Gdy jest dostępna, strona mówi **Dostępna jest nowa wersja**: **Pobierz** przygotowuje ją na następne uruchomienie, albo zrobi to sama automatyczna aktualizacja.
 
 Aktualizacje nie przechodzą od kilku dni albo automatyczne aktualizacje są wyłączone? Mówi o tym pierwszy wiersz ze znakiem ostrzeżenia, a także wiersz **Aktualizuj** na stronie **Najważniejsze**. **Włącz je ponownie** prosi o hasło rodzica lub administratora.

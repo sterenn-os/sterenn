@@ -75,6 +75,8 @@ Doet een app uit FlatPark raar? `ujust toggle-flatpark off` verwijdert zijn apps
 2. Druk op [[Super]] + [[Q]] om het venster te sluiten en open de app dan opnieuw.
 3. Gebeurt er niets? Klik op de aan-uitknop, helemaal rechts in het paneel, dan op **Afmelden**, en meld je weer aan. Je andere apps sluiten ook: sla je werk daarin eerst op.
 
+> note: **Ging een app vanzelf dicht?** Als het geheugen van de computer vol is, sluit hij een app en zegt een melding welke. Sluit de apps die je niet nodig hebt en open hem daarna opnieuw.
+
 ::: expert
 Een Flatpak-app sluiten die niet meer reageert:
 ```

@@ -55,7 +55,7 @@ Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen
 | Música, vídeos | Spotify, VLC | **Spotify, VLC**, un reproductor multimedia | COSMIC Store · reproductor multimedia: {{ya instalado}} |
 | Llamadas, chat | Teams, Zoom, Discord | **Las mismas aplicaciones** | Instalar aplicaciones, *Correo, chat y llamadas*, y *Juegos* para Discord · Teams: COSMIC Store |
 | Juegos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicaciones, *Juegos* |
-| Archivos, archivos .zip | Explorador, Finder, 7-Zip | **Archivos** | {{Ya instalada}} |
+| Archivos, archivos comprimidos (.zip, .7z, .rar) | Explorador, Finder, 7-Zip | **Archivos** | {{Ya instalada}} |
 | Ajustes | Panel de control | **Configuración** | {{Ya instalada}} |
 | Administrador de tareas | Administrador de tareas | **COSMIC Monitor** | {{Ya instalada}} |
 | Actualizaciones | Windows Update | **Actualizaciones** | {{Ya instalada}} |
@@ -87,12 +87,16 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 ## El cielo de esta noche {#tonights-sky | El cielo de esta noche}
 **El cielo de esta noche**, en la biblioteca de aplicaciones, muestra lo que se ve esta noche desde tu ciudad: la Luna, los planetas, las estrellas brillantes y las constelaciones, hacia cada punto cardinal, hora a hora. Bajo el mapa, tres cosas para buscar esta noche: **Mostrar** gira el mapa hacia una de ellas.
 
-- De vuelta de fuera, **Lo he visto** guarda la observación en tu cuaderno: **Cuaderno** muestra lo que has visto, para cada persona de la familia.
+!shot sky | El cielo de esta noche: el mapa del cielo hacia un punto cardinal, y luego tres cosas para ver esta noche, cada una con Mostrar. | Tres cosas para ver esta noche.
+
+- De vuelta de fuera, **Lo he visto** guarda la observación en tu cuaderno: **Cuaderno** muestra lo que has visto. Cada persona de la familia tiene su propio cuaderno.
 - La ciudad sale de la zona horaria del equipo: cámbiala en **Configuración…**. El cielo se calcula en el equipo, y no se envía nada.
 - Una noche especial, con estrellas fugaces o la Luna junto a un planeta, una notificación te avisa. Desactiva **Avisarme las noches especiales** en **Configuración…** para quitarla.
 
 ## La cápsula del día {#capsule | La cápsula del día}
 **La cápsula del día**, en la biblioteca de aplicaciones, trae una imagen del espacio por cada día que inicias sesión, con dos frases que un niño puede leer: la Tierra vista desde arriba, los planetas, las nebulosas y las galaxias, los cohetes y las personas que vuelan en ellos. Cada una se queda en **Mi álbum**, sesenta en total.
+
+!shot capsule | La cápsula del día: una imagen del espacio, su título y dos frases sobre ella, con Poner de fondo de pantalla y Mi álbum. | La cápsula del día.
 
 - **Poner de fondo de pantalla** pone la imagen en tu escritorio.
 - En la cuenta de un niño, una notificación avisa cuando hay una cápsula nueva. Activa o desactiva **Avisarme cuando haya una cápsula nueva** en **Configuración…**.
@@ -104,6 +108,8 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 
 1. Copia el enlace del archivo en su sitio.
 2. Abre **Descargas**, haz clic en **Añadir enlaces…**, pega el enlace y luego haz clic en **Descargar**. Puedes pegar varios enlaces, uno por línea.
+
+!shot downloads | Descargas: cinco archivos que llegaron hoy, ayer y esta semana, cada uno con Abrir, y los tipos de archivos en el menú lateral. | Los archivos de los últimos días.
 
 - Un archivo grande llega en varias partes a la vez, tantas como permita su sitio: suele ser más rápido. Llegan dos archivos grandes a la vez, y los demás esperan su turno.
 - **Descargar primero**, en el menú de una línea, la pone delante de las demás.

@@ -55,7 +55,7 @@ Programy dla Windowsa (.exe) i Maca się tu nie instalują. Prawie każdy ma dar
 | Muzyka, filmy | Spotify, VLC | **Spotify, VLC**, odtwarzacz multimediów | Sklep COSMIC · odtwarzacz multimediów: {{już zainstalowany}} |
 | Rozmowy, czat | Teams, Zoom, Discord | **Te same aplikacje** | Zainstaluj aplikacje, *Poczta, czat i wideo*, i *Gry* dla Discorda · Teams: Sklep COSMIC |
 | Gry | Steam, Epic, GOG | **Steam, Heroic** | Zainstaluj aplikacje, *Gry* |
-| Pliki, archiwa .zip | Eksplorator, Finder, 7-Zip | **Pliki** | {{Już zainstalowane}} |
+| Pliki, archiwa (.zip, .7z, .rar) | Eksplorator, Finder, 7-Zip | **Pliki** | {{Już zainstalowane}} |
 | Ustawienia | Panel sterowania | **Ustawienia** | {{Już zainstalowane}} |
 | Menedżer zadań | Menedżer zadań | **COSMIC Monitor** | {{Już zainstalowany}} |
 | Aktualizacje | Windows Update | **Aktualizacje** | {{Już zainstalowane}} |
@@ -87,12 +87,16 @@ Narzędzia wiersza poleceń instaluje się przez Homebrew, a pakiety z innej dys
 ## Niebo dziś wieczorem {#tonights-sky | Niebo dziś wieczorem}
 **Niebo dziś wieczorem**, w bibliotece aplikacji, pokazuje, co widać dziś wieczorem z twojej miejscowości: Księżyc, planety, jasne gwiazdy i gwiazdozbiory, w każdą stronę świata, godzina po godzinie. Pod mapą są trzy rzeczy do wypatrzenia dziś wieczorem: **Pokaż** obraca mapę w stronę jednej z nich.
 
-- Po powrocie z zewnątrz **Zobaczone** wpisuje ją do twojego notatnika: **Notatnik** pokazuje, co kto w rodzinie już widział.
+!shot sky | Niebo dziś wieczorem: mapa nieba w jedną stronę świata, potem trzy rzeczy do zobaczenia dziś wieczorem, każda z przyciskiem Pokaż. | Trzy rzeczy do zobaczenia dziś wieczorem.
+
+- Po powrocie z zewnątrz **Zobaczone** wpisuje ją do twojego notatnika: **Notatnik** pokazuje twoje obserwacje. Każda osoba w rodzinie ma własny notatnik.
 - Miejscowość wynika ze strefy czasowej komputera: zmień ją w oknie **Ustawienia…**. Niebo jest liczone na komputerze i nic nie jest wysyłane.
 - W wyjątkowy wieczór, gdy spadają gwiazdy albo Księżyc jest blisko planety, dostajesz powiadomienie. Aby je wyłączyć, wyłącz **Powiadamiaj mnie w szczególne wieczory** w oknie **Ustawienia…**.
 
 ## Kapsuła dnia {#capsule | Kapsuła dnia}
 **Kapsuła dnia**, w bibliotece aplikacji, daje zdjęcie kosmosu na każdy dzień, w którym się logujesz, z dwoma zdaniami, które dziecko może przeczytać: Ziemia widziana z góry, planety, mgławice i galaktyki, rakiety i ludzie, którzy nimi latają. Każde zostaje w albumie **Mój album**, w sumie sześćdziesiąt.
+
+!shot capsule | Kapsuła dnia: zdjęcie kosmosu, jego tytuł i dwa zdania o nim, z przyciskami Ustaw jako tapetę i Mój album. | Kapsuła dnia.
 
 - **Ustaw jako tapetę** kładzie zdjęcie na pulpicie.
 - Na koncie dziecka powiadomienie mówi, kiedy pojawiła się nowa kapsuła. Włącz albo wyłącz **Powiadom mnie, gdy pojawi się nowa kapsuła** w oknie **Ustawienia…**.
@@ -104,6 +108,8 @@ Aplikacja **Pobrane**, w bibliotece aplikacji, pobiera do folderu Pobrane pliki 
 
 1. Skopiuj link do pliku na jego stronie.
 2. Otwórz aplikację **Pobrane**, kliknij **Dodaj linki…**, wklej link, a potem kliknij **Pobierz**. Możesz wkleić kilka linków, po jednym w wierszu.
+
+!shot downloads | Pobrane: pięć plików, które przyszły dziś, wczoraj i w tym tygodniu, każdy z przyciskiem Otwórz, i rodzaje plików w menu bocznym. | Pliki z ostatnich dni.
 
 - Duży plik pobiera się w kilku częściach naraz, tylu, na ile pozwala jego strona: często szybciej. Dwa duże pliki pobierają się naraz, a pozostałe czekają na swoją kolej.
 - Opcja **Pobierz jako pierwsze** w menu wiersza przesuwa go przed pozostałe.

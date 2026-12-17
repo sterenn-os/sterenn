@@ -8,7 +8,7 @@ lead: Je documenten en foto’s staan alleen op deze computer zolang je er geen 
 
 !shot files | Bestanden: plekken zoals Documenten, Downloads en Prullenbak links, en de mappen van je persoonlijke map rechts. | Bestanden, in de persoonlijke map.
 
-- **USB-schijven en telefoons** verschijnen in de zijbalk van Bestanden als je ze aansluit. Klik voor je een schijf loskoppelt op **Uitwerpen** naast de naam.
+- **USB-schijven en telefoons** verschijnen in de zijbalk van Bestanden als je ze aansluit. Klik voor je een schijf loskoppelt op **Uitwerpen** naast de naam en wacht op de melding dat je hem kunt loskoppelen.
 - Om bestanden te delen met de rest van het gezin, zie [De map Familie](../family/#family-folder).
 
 ## Je bestanden beschermen {#backup | Je bestanden beschermen}
