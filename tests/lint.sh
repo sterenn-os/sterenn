@@ -110,6 +110,14 @@ for package in ${build_packages}; do
         || { echo "CONTRIBUTING.md: the dnf line misses ${package} (Containerfile.helpers)"; exit 1; }
 done
 
+# The image enables a socket for each browser that Downloads knows, and
+# checks it (the apps' tests cannot: the image builds them without these)
+for id in $(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' build_files/first_steps/src/downloads_browser_list.rs); do
+    for script in build_files/50-services.sh build_files/99-tests.sh; do
+        grep -qF "${id}" "${script}" || { echo "${script}: no socket for ${id}"; exit 1; }
+    done
+done
+
 # Every unit and script of system_files/ and of the live ISO is named in
 # docs/architecture.md
 for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
@@ -153,6 +161,8 @@ signed_extension=system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi
 if [[ -f "${signed_extension}" ]]; then
     python3 -I build_files/downloads_extension/build.py --check "${signed_extension}"
 fi
+# Its Chrome Web Store listing: a reason for each permission, every language
+python3 -I build_files/downloads_chrome/build.py --lint
 
 # ujust install-dev-tools offers the same list as the tour and Tools
 tests/check-dev-tools.py

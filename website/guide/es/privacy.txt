@@ -1,6 +1,6 @@
 title: Privacidad y seguridad
 head: Privacidad y seguridad · Guía de Sterenn OS
-description: Lo que Sterenn OS envía y lo que no, a qué accede cada aplicación, cuándo llegan las correcciones de seguridad, comprobar una descarga e informar de un fallo.
+description: Lo que Sterenn OS envía y lo que no, a qué accede cada aplicación, usar una VPN, cuándo llegan las correcciones de seguridad, comprobar una descarga e informar de un fallo.
 lead: Sterenn OS no recopila nada sobre ti. Esta página enumera lo poco que contacta por su cuenta, y cómo mantiene seguro el ordenador.
 
 ## Lo que envía Sterenn OS {#sends | Lo que envía}
@@ -16,7 +16,7 @@ Ni cuenta, ni publicidad, ni rastreo. Lo que el sistema contacta por su cuenta:
 - **Firefox**: la telemetría, los estudios, el contenido patrocinado y la medición de anuncios están desactivados, y los sitios se abren por HTTPS siempre que pueden. Como hace por defecto, Firefox sigue pidiendo a Mozilla las actualizaciones de sus complementos, de sus ajustes y de sus listas de rastreadores, pide a Google sus listas de sitios peligrosos y carga una página de prueba de Mozilla para detectar una red que pide iniciar sesión. Lo que escribes en la barra de direcciones va al buscador mientras escribes, para sugerir búsquedas.
 - **uBlock Origin**, que bloquea los anuncios y los rastreadores en Firefox, viene del sitio de complementos de Mozilla la primera vez que se abre Firefox, y luego actualiza sus listas de bloqueo desde los sitios de sus autores.
 - **Thunderbird**, la aplicación de correo, envía a Mozilla datos técnicos y de uso, como hace por defecto. Para detenerlo: en los ajustes de Thunderbird, sección Privacidad & Seguridad, desmarca el envío de datos técnicos y de interacción.
-- **Descargas**: solo cuando alguien acepta guardar vídeos de páginas web, el ordenador obtiene las herramientas libres necesarias, yt-dlp y Deno, de sus proyectos en GitHub, y luego busca una versión más reciente de yt-dlp como mucho una vez al día mientras se guardan vídeos. El vídeo en sí llega de su sitio, como cualquier descarga. Para un torrent, el ordenador encuentra los demás ordenadores que lo comparten gracias a sus trackers y a otros usuarios de torrents, y se conecta a ellos: ven su dirección de Internet. No les envía nada mientras no actives **Enviar también trozos de torrent**, y no acepta ninguna conexión que venga de ellos.
+- **Descargas**: solo cuando alguien acepta guardar vídeos de páginas web, el ordenador obtiene las herramientas libres necesarias, yt-dlp y Deno, de sus proyectos en GitHub, y luego busca una versión más reciente de yt-dlp como mucho una vez al día mientras se guardan vídeos. El vídeo en sí llega de su sitio, como cualquier descarga. Para un torrent, el ordenador encuentra los demás ordenadores que lo comparten gracias a sus trackers y a otros usuarios de torrents, y se conecta a ellos: ven su dirección de Internet. No les envía nada mientras no actives **Enviar también trozos de torrent**, y no acepta ninguna conexión que venga de ellos. En Firefox y los navegadores basados en él, la extensión Gestor de descargas Sterenn pregunta una vez al día a sterenn-os.org si hay una versión más reciente: como cualquier visita a un sitio, esto muestra la dirección de internet del equipo.
 - **Aplicaciones web**: los logotipos de los sitios que ofrece esta herramienta se descargan en segundo plano, una vez para cada cuenta, desde el servicio de iconos de Google o, si este no tiene, desde el propio sitio. Para un sitio que añades, solo se pide a ese sitio su nombre y su logotipo.
 - **Las cuentas infantiles con el filtro web activado**: para bloquear sitios, los nombres de los sitios que abren se envían al filtro familiar de CleanBrowsing en lugar de al servidor DNS habitual. Cuando hay sitios bloqueados para un niño, el ordenador anota en memoria los nombres que pide su cuenta, para decirle qué sitio se bloqueó, y borra esa nota en pocos segundos: nunca se escribe en el disco.
 - **Tailscale** está instalado, pero no se une a ninguna red hasta que inicies sesión en él, y sus registros de diagnóstico nunca se envían a Tailscale.
@@ -39,6 +39,26 @@ Las aplicaciones de COSMIC Store funcionan aparte del sistema, y solo llegan a l
 - **Flatseal**, en la biblioteca de aplicaciones, muestra y cambia a qué puede acceder cada aplicación.
 - **El cortafuegos** está activado y bloquea las conexiones desde fuera que nada ha pedido, también el acceso remoto (SSH). La aplicación **Cortafuegos** cambia sus ajustes: para entrar en el ordenador por SSH en casa, pon la red de casa en su zona **home**.
 - **El propio sistema** es de solo lectura: las aplicaciones no pueden cambiarlo, y una actualización lo sustituye entero.
+
+## Usar una VPN {#vpn | VPN}
+Una VPN hace pasar el tráfico de internet del ordenador por un servidor que tú eliges: para ocultar tu dirección de internet a los sitios que visitas, o para llegar a la red de tu trabajo o de tu casa desde otro lugar. El servicio de VPN ve entonces qué sitios visitas, como antes tu proveedor de internet: elige uno en el que confíes. Sterenn OS sabe usar WireGuard y OpenVPN, los dos tipos más comunes, sin instalar nada.
+
+Si tu servicio de VPN publica su propia aplicación en Flathub, como Mozilla VPN y Surfshark, instálala desde COSMIC Store: la aplicación inicia tu sesión y elige un servidor por ti. Si no, descarga un archivo de configuración desde tu cuenta en el sitio del servicio, o desde tu router: un archivo de WireGuard (`.conf`) o de OpenVPN (`.ovpn`). Después:
+
+1. Abre **Configuración**, luego **Red e inalámbrico** y luego **VPN**. Escribir «VPN» en el menú rápido también abre esta página.
+2. Haz clic en **Añadir red** y elige el archivo. Para un archivo de WireGuard, deja el nombre que propone y haz clic en **Conectar**.
+3. Para encender o apagar la VPN, haz clic en el icono de red del panel, abre **Conexiones VPN** y haz clic en la VPN. Si necesita un nombre de usuario y una contraseña, los pide al conectarse.
+
+> note: **En la cuenta de un niño**, añadir una VPN pide la contraseña de un padre o una madre.
+
+::: expert
+Si **Configuración** rechaza un archivo de WireGuard, como los de algunos routers que llevan un nombre en su línea DNS, impórtalo desde una terminal abierta en la carpeta del archivo. El nombre del archivo sin `.conf` pasa a ser el de la VPN: 15 caracteres como máximo, letras, cifras o guiones.
+```
+nmcli connection import type wireguard file casa.conf
+nmcli connection modify casa connection.autoconnect no
+```
+La segunda línea evita que se encienda sola en cada arranque.
+:::
 
 ## Correcciones de seguridad {#fixes | Correcciones de seguridad}
 - **El sistema** recibe una actualización probada por semana, el martes. Una corrección de Fedora, incluidas las de seguridad, llega de 8 a 14 días después de que Fedora la publique, y una corrección urgente puede llegar antes.

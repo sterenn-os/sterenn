@@ -2,14 +2,15 @@
 """Downloads in Firefox, as a person meets them. Runs in the test virtual
 machine as the test user, once Firefox (Flatpak) ran once: Firefox starts
 headless on a profile of its own with the Sterenn Download Manager
-extension (the signed one its policies install, or one packed from the
-sources for the session), and downloads from a web server of the machine a
-small file (its line shows in the list: the relay reached the engine from
-Firefox's sandbox), a file cut on the way (the extension resumes it) and a
-large file (the engine takes it over: it arrives whole and once). The
-extension's button sits in the toolbar, counts the large file while the
-engine downloads it, and opens the Downloads window, one window however
-often it is pressed. Prints "all arrived", else what went wrong.
+extension (the signed one its policies install, removable as the theme and
+uBlock, or one packed from the sources for the session), and downloads from
+a web server of the machine a small file (its line shows: the relay reached
+the engine from Firefox's sandbox), a file cut on the way (the extension
+resumes it), a large file (the engine takes it over: it arrives whole and
+once) and, with "Private windows too" on, a file from a private window (it
+shows, then leaves no trace). The extension's button counts the large file
+and opens the Downloads window, once however often it is pressed. Prints
+"all arrived", else what went wrong.
 
 Usage: vm-downloads-browser.py EXTENSION.xpi|installed [FIREFOX COMMAND...]
        (installed: the policies' own; Firefox's Flatpak by default)
@@ -31,6 +32,10 @@ import time
 FIREFOX = "org.mozilla.firefox"
 HOST = "io.github.sterenn_os.downloads"
 EXTENSION = "downloads@sterenn-os.github.io"
+# Installed with it by the policies, removable as it is (uBlock comes from
+# Mozilla's site: checked when it is there)
+THEME = "theme@sterenn-os.github.io"
+UBLOCK = "uBlock0@raymondhill.net"
 # The button's id in Firefox's toolbar (its makeWidgetId)
 BUTTON = re.sub(r"[^a-z0-9_-]", "_", EXTENSION.lower()) + "-browser-action"
 # Inside it, the part that is clicked and carries the count
@@ -42,7 +47,8 @@ BLOCK = os.urandom(MIB)
 SMALL = "sterenn-browser-small.dat"
 AGAIN = "sterenn-browser-again.dat"
 LARGE = "sterenn-browser-large.iso"
-SIZES = {SMALL: MIB, AGAIN: 20 * MIB, LARGE: 150 * MIB}
+PRIVATE = "sterenn-browser-private.dat"
+SIZES = {SMALL: MIB, AGAIN: 20 * MIB, LARGE: 150 * MIB, PRIVATE: 20 * MIB}
 # The server's paths: anything else is not found
 PATHS = {"/" + name: name for name in SIZES}
 # Bytes a second on each connection: Firefox slower than the engine, so
@@ -218,6 +224,37 @@ class Marionette:
 
     def press(self):
         self.chrome("document.getElementById(arguments[0]).querySelector(arguments[1]).doCommand()", BUTTON, PRESSED)
+
+    def removable(self, addon):
+        """Whether the person may remove the add-on; None if Firefox lacks it"""
+        return self.addon(
+            "addon => addon ? Boolean(addon.permissions & AddonManager.PERM_CAN_UNINSTALL) : null", addon
+        )
+
+    def allow_private(self, addon):
+        """As a person does on the add-on's page: allowed in private windows"""
+        return self.addon(
+            """async addon => {
+                const { ExtensionPermissions } = ChromeUtils.importESModule(
+                    "resource://gre/modules/ExtensionPermissions.sys.mjs");
+                await ExtensionPermissions.add(addon.id, {
+                    permissions: ["internal:privateBrowsingAllowed"], origins: []});
+                await addon.reload();
+                return true;
+            }""",
+            addon,
+        )
+
+    def addon(self, then, addon):
+        """then(the add-on, or null), in Firefox's own code"""
+        script = """const [id, resolve] = arguments;
+            const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+            AddonManager.getAddonByID(id).then(%s).then(resolve, error => resolve(String(error)));"""
+        self.ask("Marionette:SetContext", value="chrome")
+        try:
+            return self.ask("WebDriver:ExecuteAsyncScript", script=script % then, args=[addon]).get("value")
+        finally:
+            self.ask("Marionette:SetContext", value="content")
 
     def active(self, addon):
         """Whether Firefox has the add-on, turned on"""
@@ -407,6 +444,14 @@ def check(extension, command, port, log):
                 if time.time() > deadline:
                     raise Failed("Firefox's policies did not install the extension")
                 time.sleep(2)
+            # Installed once, then the person's: removable
+            for addon in (EXTENSION, THEME, UBLOCK):
+                removable = marionette.removable(addon)
+                while removable is None and addon == THEME and time.time() < deadline + 30:
+                    time.sleep(2)
+                    removable = marionette.removable(addon)
+                if removable is not True and (removable is not None or addon != UBLOCK):
+                    raise Failed("%s: the person cannot remove it (%s)" % (addon, removable))
 
         def visit(name):
             # From the page: a navigation that ends as a download never
@@ -452,10 +497,10 @@ def check(extension, command, port, log):
         state = snapshot()
         if any(line.get("name") == LARGE and line.get("mirror") for line in state.get("items", [])):
             raise Failed("Firefox's own line of the large file stayed in the list")
-        browsers = {browser.get("id"): browser for browser in state.get("browsers", [])}
-        if not browsers.get(FIREFOX, {}).get("seen"):
-            raise Failed("the list does not say Firefox was seen: %s" % state.get("browsers"))
+        if not browsers(state).get(FIREFOX, {}).get("connected"):
+            raise Failed("Settings would not say Firefox is connected: %s" % state.get("browsers"))
         opens(marionette)
+        private_window(marionette, visit)
     finally:
         if marionette:
             try:
@@ -470,6 +515,53 @@ def check(extension, command, port, log):
             os.killpg(firefox.pid, signal.SIGKILL)
             firefox.wait()
         shutil.rmtree(profile, ignore_errors=True)
+
+
+def browsers(snapshot):
+    return {browser.get("id"): browser for browser in snapshot.get("browsers", [])}
+
+
+def private_window(marionette, visit):
+    """With "Private windows too" on and the extension allowed there: a
+    private window's download shows, marked private, then leaves no line, no
+    saved trace and no part file"""
+    ask({"do": "set", "private": True})
+    main = marionette.ask("WebDriver:GetWindowHandle").get("value")
+    try:
+        allowed = marionette.allow_private(EXTENSION)
+        if allowed is not True:
+            raise Failed("could not allow the extension in private windows: %s" % allowed)
+        watch(lambda state: browsers(state).get(FIREFOX, {}).get("private"), 60, "Allowed in private windows")
+        window = marionette.ask("WebDriver:NewWindow", type="window", private=True).get("handle")
+        marionette.ask("WebDriver:SwitchToWindow", handle=window)
+        visit(PRIVATE)
+
+        def shown(state):
+            return next((item for item in state.get("items", []) if item.get("name") == PRIVATE), None)
+
+        item = watch(shown, 60, "The private window's download did not show")
+        if item.get("private") is not True:
+            raise Failed("the private window's line is not marked private: %s" % item)
+        watch(lambda state: not shown(state), 60, "The private window's line stayed once ended")
+        marionette.ask("WebDriver:CloseWindow")
+    finally:
+        marionette.ask("WebDriver:SwitchToWindow", handle=main)
+        ask({"do": "set", "private": False})
+    problem = whole(item, SIZES[PRIVATE])
+    state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    try:
+        with open(os.path.join(state, "sterenn-downloads", "list.json")) as f:
+            if PRIVATE in f.read():
+                problem = problem or "the saved list keeps the private window's download"
+    except OSError:
+        pass
+    parts = [name for name in os.listdir(item["folder"]) if name.startswith(".sterenn-private-")]
+    try:
+        os.remove(os.path.join(item["folder"], PRIVATE))
+    except OSError:
+        pass
+    if problem or parts:
+        raise Failed(problem or "part files left: %s" % parts)
 
 
 def tidy():

@@ -1,6 +1,6 @@
 title: Privacy and security
 head: Privacy and security · Sterenn OS guide
-description: What Sterenn OS sends and does not send, what each app may access, how fast security fixes arrive, checking a download and reporting a security problem.
+description: What Sterenn OS sends and does not send, what each app may access, using a VPN, how fast security fixes arrive, checking a download and reporting a security problem.
 lead: Sterenn OS collects nothing about you. This page lists the little it contacts on its own, and how it keeps the computer safe.
 
 ## What Sterenn OS sends {#sends | What it sends}
@@ -16,7 +16,7 @@ No account, no advertising, no tracking. What the system contacts on its own:
 - **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. As it does by default, Firefox still asks Mozilla for updates of its add-ons, its settings and its lists of trackers, asks Google for its lists of dangerous sites, and loads a test page from Mozilla to notice a network that wants you to sign in. What you type in the address bar goes to the search engine as you type, to suggest searches.
 - **uBlock Origin**, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.
 - **Thunderbird**, the mail app, sends Mozilla technical and usage data, as it does by default. To stop it: in Thunderbird's settings, under Privacy & Security, untick the sending of technical and interaction data.
-- **Downloads**: only once a person agrees to save videos from web pages, the computer fetches the free tools this needs, yt-dlp and Deno, from their projects on GitHub, then looks for a newer yt-dlp at most once a day while videos are saved. The video itself comes from its own site, like any download. For a torrent, the computer finds the other computers that share it through its trackers and other torrent users, and connects to them: they see its Internet address. It sends them nothing unless you turn on **Also send torrent pieces**, and accepts no connection from them.
+- **Downloads**: only once a person agrees to save videos from web pages, the computer fetches the free tools this needs, yt-dlp and Deno, from their projects on GitHub, then looks for a newer yt-dlp at most once a day while videos are saved. The video itself comes from its own site, like any download. For a torrent, the computer finds the other computers that share it through its trackers and other torrent users, and connects to them: they see its Internet address. It sends them nothing unless you turn on **Also send torrent pieces**, and accepts no connection from them. In Firefox and the browsers based on it, the Sterenn Download Manager extension asks sterenn-os.org once a day whether it has a newer version: like any visit to a site, this shows the computer's internet address.
 - **Web apps**: the logos of the sites this tool offers are fetched in the background, once for each account, from Google's icon service, or from the site itself when that service has none. For a site you add, only that site is asked for its name and logo.
 - **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk.
 - **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
@@ -39,6 +39,26 @@ Apps from COSMIC Store run apart from the system, and only reach what they are a
 - **Flatseal**, in the App Library, shows and changes what each app may access.
 - **The firewall** is on, and blocks connections from outside that nothing asked for, remote login (SSH) included. The **Firewall** app changes its settings: to reach the computer over SSH at home, put your home network in its **home** zone.
 - **The system itself** is read-only: apps cannot change it, and an update replaces it as a whole.
+
+## Use a VPN {#vpn | VPN}
+A VPN sends the computer's internet traffic through a server of your choice: to hide your internet address from the sites you visit, or to reach the network of your workplace or of your home from elsewhere. The VPN service then sees which sites you visit, as your internet provider did before: choose one you trust. Sterenn OS handles WireGuard and OpenVPN, the two most common kinds, with nothing to install.
+
+If your VPN service publishes its own app on Flathub, as Mozilla VPN and Surfshark do, install it from COSMIC Store: the app signs you in and picks a server for you. Otherwise, download a configuration file from your account on the service's site, or from your router: a WireGuard file (`.conf`) or an OpenVPN file (`.ovpn`). Then:
+
+1. Open **Settings**, then **Network & wireless**, then **VPN**. Typing "VPN" in the quick menu opens this page too.
+2. Click **Add network** and choose the file. For a WireGuard file, keep the name it suggests and click **Connect**.
+3. To turn the VPN on or off, click the network icon of the panel, open **VPN connections** and click the VPN. If it needs a user name and a password, it asks for them when it connects.
+
+> note: **On a child's account**, adding a VPN asks for a parent's password.
+
+::: expert
+If **Settings** refuses a WireGuard file, as with some routers that put a name in its DNS line, import it from a terminal opened in the file's folder. The file's name without `.conf` becomes the VPN's name: 15 characters at most, letters, digits or dashes.
+```
+nmcli connection import type wireguard file home.conf
+nmcli connection modify home connection.autoconnect no
+```
+The second line keeps it from turning on by itself at each start.
+:::
 
 ## Security fixes {#fixes | Security fixes}
 - **The system** gets one tested update a week, on Tuesday. A Fedora fix, security fixes included, reaches it 8 to 14 days after Fedora ships it, and an urgent fix can come sooner.

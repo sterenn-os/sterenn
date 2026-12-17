@@ -379,7 +379,20 @@ top.
   is signed the same way, with the same key: when a branch changes it,
   `sign-downloads-extension.yml` sends it to Mozilla. Its signed file is
   `system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi`; raise the
-  version in its `manifest.json` with every change.
+  version in its `manifest.json` with every change. Firefox installs that
+  file once (policy); later versions reach Firefox and the browsers based on
+  it from the site: at each stable, the site publishes the file of stable's
+  commit and `extensions/updates.json`, the address the manifest's
+  `update_url` names (`website/extensions.py`). Keep that address.
+- The same extension goes to the Chrome Web Store, for the browsers based
+  on Chrome, by hand on the store's dashboard, with the developer account
+  that owns its item. `python3 build_files/downloads_chrome/build.py pack
+  OUTPUT.zip` makes the package (the keys only Firefox reads left out), and
+  `listing` prints the store's texts in every language and the privacy
+  tab's answers (`listing.json`). The item's id goes in `CHROME_ITEM`
+  (`downloads_browser_list.rs`) once the store published it: Settings then
+  shows Chrome, Brave, Chromium, Edge and Vivaldi, and the guide's Downloads
+  section names them.
 
 ### Change the signing key
 

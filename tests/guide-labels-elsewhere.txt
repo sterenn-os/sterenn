@@ -24,11 +24,14 @@ Input devices
 Input Sources
 Add input source
 Output device
+Add network
+Connect
 
 # COSMIC's panel, dock, Files and Store
 Switch User
 Lock Screen
 Log Out
+VPN connections
 Pin to app tray
 Documents
 Downloads

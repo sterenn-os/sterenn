@@ -85,10 +85,17 @@ systemctl --global enable sterenn-backup-notice.path
 systemctl --global enable sterenn-board-notice.path
 
 # Downloads: each account's engine starts when its window or a browser
-# connects, and at sign-in only when a download is still to come. Our
-# Firefox reaches it through its relay and socket (src/downloads_gate.rs).
+# connects, and at sign-in only when a download is still to come. Each
+# browser reaches it through its relay and its socket (src/downloads_gate.rs;
+# the same ids as src/downloads_browser_list.rs).
+DOWNLOADS_BROWSERS=(org.mozilla.firefox com.google.Chrome com.brave.Browser
+    org.chromium.Chromium com.microsoft.Edge com.vivaldi.Vivaldi app.zen_browser.zen
+    io.gitlab.librewolf-community net.waterfox.waterfox one.ablaze.floorp)
 systemctl --global enable sterenn-downloads.socket sterenn-downloads-resume.service \
-    sterenn-downloads-browsers.service sterenn-downloads-browser@org.mozilla.firefox.socket
+    sterenn-downloads-browsers.service
+for browser in "${DOWNLOADS_BROWSERS[@]}"; do
+    systemctl --global enable "sterenn-downloads-browser@${browser}.socket"
+done
 # Its video tool, fetched by a system service the first time someone saves
 # the video of a web page (src/downloads_tool.rs)
 systemctl enable sterenn-video-tool.socket

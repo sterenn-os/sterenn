@@ -476,6 +476,33 @@ msgstr ""
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr ""
 
+msgid "Not connected yet: it needs our extension."
+msgstr ""
+
+msgid "Connect…"
+msgstr ""
+
+msgid "In the page that opened in {}, add the extension."
+msgstr ""
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr ""
+
+msgid "Private windows too"
+msgstr ""
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr ""
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr ""
+
+msgid "{}, private window"
+msgstr ""
+
+msgid "{} could not be opened."
+msgstr ""
+
 msgid "Looking at the page…"
 msgstr ""
 

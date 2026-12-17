@@ -477,6 +477,33 @@ msgstr "Włączone (zalecane): pliki powyżej 100 MB pobierają się tutaj w kil
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Wyłączone: zostają w przeglądarce. Nadal są na tej liście."
 
+msgid "Not connected yet: it needs our extension."
+msgstr "Jeszcze nie połączono: potrzebuje naszego rozszerzenia."
+
+msgid "Connect…"
+msgstr "Połącz…"
+
+msgid "In the page that opened in {}, add the extension."
+msgstr "Na stronie otwartej w przeglądarce {} dodaj rozszerzenie."
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr "Połączono. Aby działało w oknach prywatnych, zezwól na to na stronie Rozszerzenia przeglądarki {}."
+
+msgid "Private windows too"
+msgstr "Także okna prywatne"
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr "Włączone: ich pobrane pliki też trafiają tutaj. Ich wiersz znika z listy, gdy tylko się skończą."
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr "Wyłączone: przeglądarka zajmuje się nimi sama i nic z nich tu nie trafia."
+
+msgid "{}, private window"
+msgstr "{}, okno prywatne"
+
+msgid "{} could not be opened."
+msgstr "Nie udało się otworzyć przeglądarki {}."
+
 msgid "Looking at the page…"
 msgstr "Sprawdzanie strony…"
 

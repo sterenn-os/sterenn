@@ -55,14 +55,21 @@ pub struct Tool {
     pub busy: bool,
 }
 
-/// A browser the engine heard from
+/// A browser installed, or that the engine heard from
 #[derive(Clone, Debug, Default)]
 pub struct Seen {
     pub id: String,
+    /// Settings shows it: installed, and a parent lets this account open it
+    pub shown: bool,
     /// When it last spoke (0: never)
     pub seen: u64,
     /// Its extension speaks to the engine now
     pub open: bool,
+    /// Its extension is there (downloads_connect.rs); or it went
+    pub connected: bool,
+    pub lost: bool,
+    /// Its extension may see private windows
+    pub private: bool,
 }
 
 impl Snapshot {
@@ -71,12 +78,6 @@ impl Snapshot {
         self.browsers
             .iter()
             .any(|seen| seen.id == browser && seen.open)
-    }
-
-    pub fn seen(&self, browser: &str) -> bool {
-        self.browsers
-            .iter()
-            .any(|seen| seen.id == browser && seen.seen > 0)
     }
 }
 
@@ -146,14 +147,22 @@ impl Snapshot {
                 .map(|browsers| {
                     browsers
                         .iter()
-                        .map(|browser| Seen {
-                            id: browser
-                                .get("id")
-                                .and_then(Value::as_str)
-                                .unwrap_or("")
-                                .to_owned(),
-                            seen: browser.get("seen").and_then(Value::as_u64).unwrap_or(0),
-                            open: browser.get("open").and_then(Value::as_bool) == Some(true),
+                        .map(|browser| {
+                            let flag =
+                                |key: &str| browser.get(key).and_then(Value::as_bool) == Some(true);
+                            Seen {
+                                id: browser
+                                    .get("id")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("")
+                                    .to_owned(),
+                                shown: flag("shown"),
+                                seen: browser.get("seen").and_then(Value::as_u64).unwrap_or(0),
+                                open: flag("open"),
+                                connected: flag("connected"),
+                                lost: flag("lost"),
+                                private: flag("private"),
+                            }
                         })
                         .collect()
                 })

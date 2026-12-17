@@ -46,12 +46,13 @@ programs say in their first comment when they can go.
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
 | Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
-What the Firefox policies set: uBlock Origin installed (it can be turned
-off), no telemetry, studies, sponsored content or recommendations, Global
+What the Firefox policies set: uBlock Origin, the Sterenn theme and the
+Sterenn Download Manager extension installed once (`Extensions.Install`:
+each can then be removed, and only a changed list installs them again), no
+telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
 Firefox), no Terms of Use screen at the first start (the policy accepts
-them; data sharing stays off), the Home button after Reload, the Sterenn
-theme, and extensions
+them; data sharing stays off), the Home button after Reload, and extensions
 starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
@@ -376,8 +377,8 @@ Browsers reach the engine through the Sterenn Download Manager extension
 and on Chrome): a failed download starts again by itself while the browser
 can resume it; a large file goes to the engine once the engine checked
 that the site gives it the same file in parts, then the browser drops its
-own copy; every download of the browser shows in the list, never one of a
-private window (`downloads_browsers.rs`). The extension reaches no page and
+own copy; every download of the browser shows in the list
+(`downloads_browsers.rs`). The extension reaches no page and
 sends no cookie. It speaks native messaging to `sterenn-downloads-relay`,
 which Sterenn OS puts in the browser's own folder at login with its card,
 for this extension only (`~/.var/app/<id>/data/sterenn-downloads/`,
@@ -388,15 +389,41 @@ which only that sandbox and the account reach; systemd starts the gate
 there for each connection, which names the browser from the socket's
 place, never from what it says. A browser's request gets the same checks
 as the window's. The window's lines of a browser's own downloads say so,
-and only that browser pauses, resumes or stops them; Settings shows a
-browser once the image has its extension, or once it spoke to the engine.
-Firefox installs the extension from the image by policy, signed by Mozilla
-(unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
-based on Chrome once the Chrome Web Store has it. Its button, pinned to the
-toolbar, counts the files downloading now (the gate sends the count while
-the browser listens) and opens the window: the gate starts it, and a
-window already open comes to the front instead (one window per account,
-libcosmic's single instance over D-Bus).
+and only that browser pauses, resumes or stops them.
+
+Ten Flatpak browsers are known (`downloads_browser_list.rs`, with their card
+folders): Firefox, Zen, LibreWolf, Waterfox and Floorp take the extension
+signed by Mozilla (unlisted, `sterenn-downloads.xpi`); Chrome, Brave,
+Chromium, Edge and Vivaldi take it from the Chrome Web Store, and stay
+hidden until the store's item id is set there. Zen and Floorp look for the
+cards in `~/.mozilla`, as Firefox's code does, which their Flatpak does not
+keep: an override of the account keeps it in their own folder
+(`flatpak override --user --persist=.mozilla`, no other access). Firefox
+installs it once from the image by policy, as uBlock and the theme
+(`Extensions.Install`); the person may remove all three. Settings lists each browser installed for
+the account that a parent allows, connected or not (`downloads_connect.rs`):
+connected once it said hello, until it runs 20 s without saying it, or its
+connection drops without a goodbye (the extension removed or turned off)
+and it still runs 10 s later; running browsers come from Flatpak's instance
+folders. **Connect…** asks the engine to put the relay in place and open
+the extension's page in that browser (`flatpak run` through `systemd-run`):
+the copy of the signed file for Firefox's family, the store page for
+Chrome's; the person adds it there. Firefox's family then updates it from
+the address its manifest names, `https://sterenn-os.org/extensions/`, where
+the site publishes the image's signed file at each stable
+(`website/extensions.py`).
+
+Private windows stay out unless the person turns on **Private windows
+too** and allows the extension there in the browser (protocol 2, extension
+1.2: the hello says whether it is allowed, the engine's answer whether the
+person wants them, a settings message tells a change). Their lines are
+marked private: never saved in the list's file, no notification, gone once
+done (`downloads_private.rs`); a file the engine downloads for one has a
+hidden part file, deleted at the next start if left. The extension's
+button, pinned to the toolbar, counts the files downloading now (the gate
+sends the count while the browser listens) and opens the window: the gate
+starts it, and a window already open comes to the front instead (one window
+per account, libcosmic's single instance over D-Bus).
 
 The video of a web page comes through Add links too, never from a browser
 (`downloads_video.rs`, `downloads_video_info.rs`), with yt-dlp, which the

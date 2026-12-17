@@ -156,6 +156,8 @@ struct Ready {
     parts: Vec<Part>,
     folder: std::path::PathBuf,
     name: String,
+    /// What arrived so far (Item::part_path)
+    part: std::path::PathBuf,
 }
 
 fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure> {
@@ -249,6 +251,11 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
     );
     item.state = State::Running;
     item.problem = list::Problem::None;
+    let part = if item.private {
+        item.part_path()
+    } else {
+        folder.join(format!("{}.part", item.name))
+    };
     let ready = Ready {
         url: item.url.clone(),
         validator,
@@ -265,6 +272,7 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         },
         folder,
         name: item.name.clone(),
+        part,
     };
     engine.balance();
     engine.changed();
@@ -277,7 +285,7 @@ fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
     let Some(ready) = prepare(shared, id, job)? else {
         return Ok(());
     };
-    let part_path = ready.folder.join(format!("{}.part", ready.name));
+    let part_path = ready.part.clone();
     let fresh = ready.parts.iter().all(|part| part.got == 0);
     let disk = |error: std::io::Error| Failure::Disk(error.kind());
     files::ready_folder(&ready.folder).map_err(disk)?;

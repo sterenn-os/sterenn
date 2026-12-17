@@ -18,6 +18,7 @@ use downloads_add_torrent::{TorrentFile, TorrentMessage};
 use downloads_client::{Line, Looked, Page, Snapshot, Sort, Watched};
 use serde_json::{Value, json};
 use std::path::PathBuf;
+use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Kind, State};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
@@ -33,7 +34,7 @@ mod downloads_panels;
 mod downloads_view;
 mod downloads_words;
 
-use i18n::tr;
+use i18n::{fill, tr};
 
 /// The Control Center page that frees up space
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
@@ -54,6 +55,8 @@ pub const TEXTS: &[&str] = &[
     "Address copied.",
     "The downloads could not be reached.",
     "Move to the trash",
+    // {} is a browser's name
+    "{} could not be opened.",
     // (the shared style's name of a chosen entry)
     "{}, current choice",
 ];
@@ -171,6 +174,11 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
+    /// "Private windows too"
+    Private(bool),
+    /// "Connect…" on a browser's row (its Flatpak id), and the engine's answer
+    Connect(String),
+    Connected(String, bool),
     /// "Also send torrent pieces"
     Send(bool),
     CloseDialog,
@@ -208,6 +216,8 @@ pub struct App {
     pub(crate) width: f32,
     /// The files of the torrent whose details are open (its line's number)
     pub(crate) torrent_files: Option<(u64, Vec<TorrentFile>)>,
+    /// The browsers whose "Connect…" was pressed while Settings stays open
+    pub(crate) connecting: Vec<String>,
 }
 
 fn search_id() -> widget::Id {
@@ -335,6 +345,7 @@ impl App {
 
     fn select(&mut self, page: Page) {
         self.page = page;
+        self.connecting.clear();
         self.sort = Sort::Newest;
         let entry = self
             .nav
@@ -495,6 +506,7 @@ impl Application for App {
             speed: downloads_band::Speed::default(),
             width: 1000.0,
             torrent_files: None,
+            connecting: Vec::new(),
         };
         app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
@@ -724,6 +736,24 @@ impl Application for App {
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
+            Message::Private(on) => return App::ask(json!({ "do": "set", "private": on })),
+            Message::Connect(browser) => {
+                let request = json!({ "do": "connect", "browser": browser });
+                return Task::perform(downloads_client::ask(request), move |answer| {
+                    let ok = answer.is_ok_and(|answer| answer["ok"] == true);
+                    cosmic::Action::App(Message::Connected(browser.clone(), ok))
+                });
+            }
+            Message::Connected(browser, ok) => {
+                if !ok {
+                    self.connecting.retain(|id| *id != browser);
+                    let name = browser_list::browser_name(&browser);
+                    return self.toast(&fill(tr("{} could not be opened."), name), None);
+                }
+                if !self.connecting.contains(&browser) {
+                    self.connecting.push(browser);
+                }
+            }
             Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
             Message::CloseDialog => {
                 self.close_dialog();

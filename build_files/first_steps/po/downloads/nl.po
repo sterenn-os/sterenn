@@ -477,6 +477,33 @@ msgstr "Aan (aanbevolen): bestanden boven 100 MB komen hier in meerdere delen en
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Uit: de browser houdt ze. Ze staan toch in deze lijst."
 
+msgid "Not connected yet: it needs our extension."
+msgstr "Nog niet verbonden: hij heeft onze extensie nodig."
+
+msgid "Connect…"
+msgstr "Verbinden…"
+
+msgid "In the page that opened in {}, add the extension."
+msgstr "Voeg de extensie toe op de pagina die in {} is geopend."
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr "Verbonden. Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
+
+msgid "Private windows too"
+msgstr "Ook privévensters"
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr "Aan: hun downloads komen ook hier. Hun regel verdwijnt uit de lijst zodra ze klaar zijn."
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr "Uit: de browser regelt ze alleen en er komt hier niets van."
+
+msgid "{}, private window"
+msgstr "{}, privévenster"
+
+msgid "{} could not be opened."
+msgstr "{} kon niet worden geopend."
+
 msgid "Looking at the page…"
 msgstr "De pagina bekijken…"
 

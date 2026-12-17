@@ -1,6 +1,6 @@
 title: Datenschutz und Sicherheit
 head: Datenschutz und Sicherheit · Anleitung für Sterenn OS
-description: Was Sterenn OS sendet und was nicht, worauf jede App zugreifen darf, wie schnell Sicherheitskorrekturen kommen, einen Download prüfen und eine Lücke melden.
+description: Was Sterenn OS sendet und was nicht, worauf jede App zugreifen darf, ein VPN nutzen, wie schnell Sicherheitskorrekturen kommen, einen Download prüfen und eine Lücke melden.
 lead: Sterenn OS sammelt nichts über Sie. Diese Seite listet das Wenige auf, das es von sich aus kontaktiert, und wie es den Computer schützt.
 
 ## Was Sterenn OS sendet {#sends | Was es sendet}
@@ -16,7 +16,7 @@ Kein Konto, keine Werbung, kein Tracking. Was das System von sich aus kontaktier
 - **Firefox**: Telemetrie, Studien, gesponserte Inhalte und Werbemessung sind ausgeschaltet, und Websites öffnen sich über HTTPS, wann immer es geht. Wie standardmäßig fragt Firefox weiterhin bei Mozilla nach Updates seiner Add-ons, seiner Einstellungen und seiner Tracker-Listen, bei Google nach seinen Listen gefährlicher Websites und lädt eine Testseite von Mozilla, um ein Netzwerk zu erkennen, bei dem Sie sich anmelden müssen. Was Sie in die Adressleiste tippen, geht schon beim Tippen an die Suchmaschine, um Suchen vorzuschlagen.
 - **uBlock Origin**, das in Firefox Werbung und Tracker blockiert, kommt beim ersten Start von Firefox von der Add-on-Seite von Mozilla und aktualisiert dann seine Sperrlisten von den Websites ihrer Autoren.
 - **Thunderbird**, die E-Mail-App, sendet Mozilla technische und Nutzungsdaten, wie standardmäßig vorgesehen. Zum Abschalten: in den Einstellungen von Thunderbird, Bereich Datenschutz & Sicherheit, das Senden technischer und Interaktionsdaten abwählen.
-- **Downloads**: Erst wenn jemand zustimmt, Videos aus Webseiten zu speichern, holt der Computer die dafür nötigen freien Werkzeuge, yt-dlp und Deno, von ihren Projekten auf GitHub und sucht danach höchstens einmal am Tag nach einer neueren Version von yt-dlp, solange Videos gespeichert werden. Das Video selbst kommt von seiner Website, wie jeder Download. Für einen Torrent findet der Computer die anderen Computer, die ihn teilen, über seine Tracker und andere Torrent-Nutzer und verbindet sich mit ihnen: Sie sehen seine Internetadresse. Er sendet ihnen nichts, solange Sie **Auch Torrent-Stücke senden** nicht einschalten, und nimmt keine Verbindung von ihnen an.
+- **Downloads**: Erst wenn jemand zustimmt, Videos aus Webseiten zu speichern, holt der Computer die dafür nötigen freien Werkzeuge, yt-dlp und Deno, von ihren Projekten auf GitHub und sucht danach höchstens einmal am Tag nach einer neueren Version von yt-dlp, solange Videos gespeichert werden. Das Video selbst kommt von seiner Website, wie jeder Download. Für einen Torrent findet der Computer die anderen Computer, die ihn teilen, über seine Tracker und andere Torrent-Nutzer und verbindet sich mit ihnen: Sie sehen seine Internetadresse. Er sendet ihnen nichts, solange Sie **Auch Torrent-Stücke senden** nicht einschalten, und nimmt keine Verbindung von ihnen an. In Firefox und den Browsern, die darauf beruhen, fragt die Erweiterung Sterenn Download-Manager einmal am Tag bei sterenn-os.org nach, ob es eine neuere Version gibt: Wie jeder Besuch einer Website zeigt das die Internetadresse des Computers.
 - **Web-Apps**: Die Logos der Websites, die dieses Werkzeug anbietet, werden im Hintergrund geholt, einmal für jedes Konto, vom Symboldienst von Google, oder von der Website selbst, wenn dieser Dienst keines hat. Bei einer Website, die Sie hinzufügen, wird nur diese Website nach Name und Logo gefragt.
 - **Kinderkonten mit eingeschaltetem Webfilter**: Um Websites zu sperren, werden die Namen der geöffneten Websites an den Familienfilter von CleanBrowsing statt an den üblichen DNS-Server geschickt. Wenn für ein Kind Websites gesperrt sind, notiert der Computer die von seinem Konto angefragten Namen im Arbeitsspeicher, um ihm zu sagen, welche Website gesperrt wurde, und löscht diese Notiz nach wenigen Sekunden: Sie wird nie auf die Festplatte geschrieben.
 - **Tailscale** ist installiert, tritt aber keinem Netzwerk bei, bis Sie sich dort anmelden, und seine Diagnoseprotokolle werden nie an Tailscale gesendet.
@@ -39,6 +39,26 @@ Apps aus COSMIC Store laufen getrennt vom System und erreichen nur, was ihnen er
 - **Flatseal**, in der App-Bibliothek, zeigt und ändert, worauf jede App zugreifen darf.
 - **Die Firewall** ist eingeschaltet und blockiert Verbindungen von außen, die nichts angefordert hat, auch die Fernanmeldung (SSH). Die App **Firewall** ändert ihre Einstellungen: Um den Computer zu Hause per SSH zu erreichen, legen Sie Ihr Heimnetz in ihre Zone **home**.
 - **Das System selbst** ist schreibgeschützt: Apps können es nicht ändern, und ein Update ersetzt es als Ganzes.
+
+## Ein VPN nutzen {#vpn | VPN}
+Ein VPN leitet den Internetverkehr des Computers über einen Server Ihrer Wahl: um Ihre Internetadresse vor den besuchten Seiten zu verbergen oder um von unterwegs das Netzwerk Ihrer Arbeit oder Ihres Zuhauses zu erreichen. Der VPN-Dienst sieht dann, welche Seiten Sie besuchen, wie vorher Ihr Internetanbieter: Wählen Sie einen, dem Sie vertrauen. Sterenn OS beherrscht WireGuard und OpenVPN, die beiden häufigsten Arten, ohne dass Sie etwas installieren müssen.
+
+Veröffentlicht Ihr VPN-Dienst eine eigene App auf Flathub, wie Mozilla VPN und Surfshark, installieren Sie sie aus dem COSMIC Store: Die App meldet Sie an und wählt einen Server für Sie. Andernfalls laden Sie aus Ihrem Konto auf der Seite des Dienstes oder aus Ihrem Router eine Konfigurationsdatei herunter: eine WireGuard-Datei (`.conf`) oder eine OpenVPN-Datei (`.ovpn`). Dann:
+
+1. Öffnen Sie die **Einstellungen**, dann **Netzwerk & Kabellos**, dann **VPN**. Wenn Sie „VPN“ ins Schnellmenü tippen, öffnet sich diese Seite ebenfalls.
+2. Klicken Sie auf **Netzwerk hinzufügen** und wählen Sie die Datei. Bei einer WireGuard-Datei behalten Sie den vorgeschlagenen Namen und klicken auf **Verbinden**.
+3. Um das VPN ein- oder auszuschalten, klicken Sie auf das Netzwerksymbol in der Leiste, öffnen **VPN-Verbindungen** und klicken auf das VPN. Braucht es einen Benutzernamen und ein Passwort, fragt es beim Verbinden danach.
+
+> note: **Auf dem Konto eines Kindes** fragt das Hinzufügen eines VPN nach dem Passwort eines Elternteils.
+
+::: expert
+Lehnen die **Einstellungen** eine WireGuard-Datei ab, etwa die mancher Router mit einem Namen in der DNS-Zeile, importieren Sie sie in einem Terminal, das im Ordner der Datei geöffnet ist. Der Dateiname ohne `.conf` wird zum Namen des VPN: höchstens 15 Zeichen, Buchstaben, Ziffern oder Bindestriche.
+```
+nmcli connection import type wireguard file zuhause.conf
+nmcli connection modify zuhause connection.autoconnect no
+```
+Die zweite Zeile verhindert, dass es sich bei jedem Start von selbst einschaltet.
+:::
 
 ## Sicherheitskorrekturen {#fixes | Sicherheitskorrekturen}
 - **Das System** bekommt ein getestetes Update pro Woche, am Dienstag. Eine Korrektur von Fedora, Sicherheitskorrekturen eingeschlossen, kommt 8 bis 14 Tage nach ihrem Erscheinen bei Fedora an, und eine dringende Korrektur kann früher kommen.

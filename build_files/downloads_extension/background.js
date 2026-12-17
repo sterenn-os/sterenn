@@ -3,10 +3,10 @@
 // can resume it (even without Sterenn OS). On Sterenn OS, a large file goes
 // to the Downloads app's engine once it checked that the site gives it the
 // same file in parts, and every download shows in the app's list.
-// Nothing from private windows, nothing from the pages (no content script,
-// no access to the sites), no cookies: the engine asks the site itself.
-// Its button in the toolbar shows how many files download now and opens
-// the Downloads window.
+// Private windows only when the person turned on "Private windows too" in
+// the app and allowed the extension there. Nothing from the pages (no
+// content script, no access to the sites), no cookies: the engine asks the
+// site itself. Its button counts the files downloading and opens the app.
 // The engine is reached through the native messaging host
 // io.github.sterenn_os.downloads, a relay Sterenn OS puts in the browser's
 // own folder; it answers the messages that carry a number ("n").
@@ -62,6 +62,8 @@ let tries = new Map();
  * window can open (Sterenn OS there, the app allowed on this account) */
 let running = 0;
 let usable = false;
+/** Private windows allowed, as the last hello told */
+let lastAllowed = null;
 
 const isWeb = (link) => /^https?:\/\//i.test(link ?? "");
 const linkOf = (item) => item.finalUrl || item.url || "";
@@ -102,7 +104,7 @@ function open() {
   port = opened;
   opened.onMessage.addListener(received);
   opened.onDisconnect.addListener(() => closed(opened));
-  greeting = request({ type: "hello", version: 1 }).then((answer) => {
+  greeting = greet().then((answer) => {
     hello = answer;
     usable = Boolean(answer?.window);
     button();
@@ -111,6 +113,16 @@ function open() {
   });
   return port;
 }
+
+/** Protocol 2: the version, and whether it may see private windows */
+async function greet() {
+  lastAllowed = Boolean(await api.extension.isAllowedIncognitoAccess().catch(() => false));
+  const extension = api.runtime.getManifest().version;
+  return request({ type: "hello", version: 2, extension, private: lastAllowed });
+}
+
+/** The person wants private windows' downloads too (and allowed them) */
+const privateToo = () => hello?.private === true;
 
 /** A message that has an answer: the answer, or null after ANSWER_MS */
 function request(message) {
@@ -136,7 +148,9 @@ function request(message) {
 async function engine() {
   if (!open()) return null;
   awake();
-  return greeting;
+  await greeting;
+  // As the engine said it last (its settings may have changed since)
+  return hello;
 }
 
 /** A message without an answer, once the engine said hello */
@@ -160,8 +174,18 @@ function received(message) {
     button();
     return;
   }
-  // "tick" has no number: it only keeps this background awake while
-  // files arrive
+  // The person changed them in the app's Settings, while connected
+  if (message.type === "settings") {
+    if (!hello) return;
+    hello = { ...hello, take: message.take === true, private: message.private === true };
+    if (privateToo()) sync();
+    return;
+  }
+  // While files arrive or the app's window is open: the connection stays
+  if (message.type === "tick") {
+    awake();
+    return;
+  }
   answers.get(message.n)?.(message);
 }
 
@@ -179,14 +203,32 @@ async function rest() {
     return;
   }
   const which = port;
+  // Gone on purpose: the app does not take it for a removed extension
+  bye(which);
   which?.disconnect();
   closed(which);
 }
 
+function bye(which) {
+  try {
+    which?.postMessage({ type: "bye" });
+  } catch {
+    // Already closed
+  }
+}
+
+// The browser unloads this background when it sleeps
+api.runtime.onSuspend?.addListener(() => bye(port));
+
 // What the engine hears about the browser's downloads
 
 function shown(item) {
-  return !item.incognito && !handing.has(item.id) && !handed.has(item.id) && Boolean(item.filename);
+  return (
+    (!item.incognito || privateToo()) &&
+    !handing.has(item.id) &&
+    !handed.has(item.id) &&
+    Boolean(item.filename)
+  );
 }
 
 function described(item) {
@@ -203,6 +245,7 @@ function described(item) {
     started: Date.parse(item.startTime) || 0,
     ended: Date.parse(item.endTime ?? "") || 0,
     retry: tries.has(item.id) && Boolean(item.canResume),
+    ...(item.incognito ? { private: true } : {}),
   };
 }
 
@@ -266,6 +309,7 @@ async function handOver(item) {
       name: nameOf(item.filename),
       folder: folderOf(item.filename),
       size: sizeOf(item),
+      ...(item.incognito ? { private: true } : {}),
     });
     if (!answer?.ok) return false;
     const [now] = await api.downloads.search({ id: item.id });
@@ -285,7 +329,8 @@ async function handOver(item) {
 }
 
 async function consider(item) {
-  if (item.incognito || handing.has(item.id) || handed.has(item.id)) return;
+  if (handing.has(item.id) || handed.has(item.id)) return;
+  if (item.incognito && !(await engine())?.private) return;
   if (!considered.has(item.id) && isLarge(item)) {
     considered.add(item.id);
     if (await handOver(item)) return;
@@ -315,9 +360,24 @@ api.action.onClicked.addListener(async () => {
   if ((await engine())?.window) tell({ type: "show" });
 });
 
-// Back in the browser: the count again, which may have changed meanwhile
-api.windows.onFocusChanged.addListener((id) => {
-  if (id !== api.windows.WINDOW_ID_NONE) engine();
+// Back in the browser: the count again, which may have changed meanwhile.
+// Leaving it too: the app's Settings then knows of a change made here
+// (private windows allowed, or not), which a new hello tells.
+api.windows.onFocusChanged.addListener(async (id) => {
+  if (id !== api.windows.WINDOW_ID_NONE) {
+    engine();
+    return;
+  }
+  const allowed = Boolean(await api.extension.isAllowedIncognitoAccess().catch(() => false));
+  if (lastAllowed === null || allowed === lastAllowed) return;
+  if (!port) {
+    engine();
+    return;
+  }
+  greeting = greet().then((answer) => {
+    hello = answer ?? hello;
+    return hello;
+  });
 });
 
 // The safety net: a failed download starts again after 5 s, then less and
@@ -368,7 +428,7 @@ api.downloads.onCreated.addListener((item) => {
 
 api.downloads.onChanged.addListener(async (delta) => {
   const [item] = await api.downloads.search({ id: delta.id });
-  if (!item || item.incognito) return;
+  if (!item || (item.incognito && !(await engine())?.private)) return;
   if (delta.state?.current === "interrupted" && !handed.has(item.id)) await again(item);
   if (delta.state?.current === "complete") done(item.id);
   consider(item);
@@ -391,21 +451,36 @@ async function menus() {
 }
 
 // Saying hello at once tells the Downloads app that the browser is
-// connected
+// connected: when the extension starts (installed, turned on again, or the
+// browser started), not each time its background wakes
+let starting = null;
 function started() {
-  menus();
-  engine();
+  starting ??= (async () => {
+    const { on } = await api.storage.session.get("on").catch(() => ({}));
+    if (on) return;
+    await api.storage.session.set({ on: true }).catch(() => {});
+    menus();
+    engine();
+  })();
+  return starting;
 }
 
 api.runtime.onInstalled.addListener(started);
 api.runtime.onStartup.addListener(started);
+started();
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
   const link = info.linkUrl;
   if (info.menuItemId !== MENU || !link) return;
-  if (!tab?.incognito && isWeb(link) && (await engine())) {
-    const answer = await request({ type: "take", link, menu: true });
+  const greeted = isWeb(link) ? await engine() : null;
+  const incognito = Boolean(tab?.incognito);
+  if (greeted && (!incognito || greeted.private)) {
+    const answer = await request({ type: "take", link, menu: true, ...(incognito ? { private: true } : {}) });
     if (answer?.ok) return;
   }
-  api.downloads.download({ url: link }).catch(() => {});
+  // Firefox keeps a private tab's download private when told so; Chrome
+  // knows no such option, and downloads there as its window says
+  const firefox = typeof api.runtime.getBrowserInfo === "function";
+  const options = firefox && incognito ? { url: link, incognito: true } : { url: link };
+  api.downloads.download(options).catch(() => {});
 });

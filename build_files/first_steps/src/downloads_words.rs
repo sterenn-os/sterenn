@@ -5,6 +5,7 @@
 use crate::App;
 use crate::downloads_client::{self as client, Line, When};
 use crate::downloads_menu::reaches;
+use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
 use sterenn_apps::downloads_torrent_list::step as torrent_step;
 use sterenn_apps::i18n::{fill, language, tr, tr_n};
@@ -158,7 +159,10 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
     let figures = |end: &str| {
         let mut parts = Vec::new();
         if item.mirror {
-            parts.push(fill(tr("Via {}"), list::browser_name(&item.browser)));
+            parts.push(fill(
+                tr("Via {}"),
+                browser_list::browser_name(&item.browser),
+            ));
         }
         match item.size {
             // Nothing arrived yet: the size alone says more than "0%"
@@ -214,7 +218,7 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
         State::Paused if item.mirror && !reaches(app, item) => (
             figures(&fill(
                 tr("Open {} to resume it."),
-                list::browser_name(&item.browser),
+                browser_list::browser_name(&item.browser),
             )),
             false,
         ),

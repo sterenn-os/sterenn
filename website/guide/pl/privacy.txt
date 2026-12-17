@@ -1,6 +1,6 @@
 title: Prywatność i bezpieczeństwo
 head: Prywatność i bezpieczeństwo · Podręcznik Sterenn OS
-description: Co Sterenn OS wysyła, a czego nie, do czego ma dostęp każda aplikacja, jak szybko przychodzą poprawki bezpieczeństwa, jak sprawdzić pobrany plik i zgłosić problem z bezpieczeństwem.
+description: Co Sterenn OS wysyła, a czego nie, do czego ma dostęp każda aplikacja, jak korzystać z VPN, jak szybko przychodzą poprawki bezpieczeństwa, jak sprawdzić pobrany plik i zgłosić problem z bezpieczeństwem.
 lead: Sterenn OS nic o tobie nie zbiera. Ta strona wymienia to niewiele, z czym łączy się sam, i to, jak dba o bezpieczeństwo komputera.
 
 ## Co wysyła Sterenn OS {#sends | Co wysyła}
@@ -16,7 +16,7 @@ Bez konta, bez reklam, bez śledzenia. Z czym system łączy się sam:
 - **Firefox**: telemetria, badania, treści sponsorowane i pomiar reklam są wyłączone, a strony otwierają się przez HTTPS, kiedy tylko się da. Jak domyślnie, Firefox nadal pyta Mozillę o aktualizacje dodatków, ustawień i list elementów śledzących, pyta Google o listy niebezpiecznych stron i wczytuje stronę testową Mozilli, żeby zauważyć sieć, w której trzeba się zalogować. To, co wpisujesz w pasku adresu, trafia w trakcie pisania do wyszukiwarki, żeby podpowiadać wyszukiwania.
 - **uBlock Origin**, który blokuje reklamy i elementy śledzące w Firefoksie, pobiera się ze strony dodatków Mozilli przy pierwszym otwarciu Firefoksa, a potem aktualizuje listy blokowania ze stron ich autorów.
 - **Thunderbird**, aplikacja pocztowa, wysyła Mozilli dane techniczne i dane o użyciu, jak domyślnie. Aby to zatrzymać: w ustawieniach Thunderbirda, w sekcji Prywatność i bezpieczeństwo, odznacz wysyłanie danych technicznych i danych o interakcjach.
-- Aplikacja **Pobrane**: dopiero gdy ktoś zgodzi się zapisywać filmy ze stron internetowych, komputer pobiera potrzebne do tego wolne narzędzia, yt-dlp i Deno, ze stron ich projektów w serwisie GitHub, a potem najwyżej raz dziennie sprawdza, czy jest nowsza wersja yt-dlp, dopóki zapisywane są filmy. Sam film pochodzi z jego strony, jak każde pobieranie. W przypadku torrenta komputer znajduje inne komputery, które go udostępniają, przez jego trackery i innych użytkowników torrentów, i łączy się z nimi: widzą one jego adres internetowy. Nie wysyła im niczego, dopóki nie włączysz **Wysyłaj też kawałki torrentów**, i nie przyjmuje od nich żadnych połączeń.
+- Aplikacja **Pobrane**: dopiero gdy ktoś zgodzi się zapisywać filmy ze stron internetowych, komputer pobiera potrzebne do tego wolne narzędzia, yt-dlp i Deno, ze stron ich projektów w serwisie GitHub, a potem najwyżej raz dziennie sprawdza, czy jest nowsza wersja yt-dlp, dopóki zapisywane są filmy. Sam film pochodzi z jego strony, jak każde pobieranie. W przypadku torrenta komputer znajduje inne komputery, które go udostępniają, przez jego trackery i innych użytkowników torrentów, i łączy się z nimi: widzą one jego adres internetowy. Nie wysyła im niczego, dopóki nie włączysz **Wysyłaj też kawałki torrentów**, i nie przyjmuje od nich żadnych połączeń. W przeglądarce Firefox i przeglądarkach na niej opartych rozszerzenie Menedżer pobierania Sterenn raz dziennie pyta sterenn-os.org, czy jest nowsza wersja: jak każda wizyta na stronie, ujawnia to adres internetowy komputera.
 - **Aplikacje webowe**: loga stron proponowanych przez to narzędzie są pobierane w tle, raz dla każdego konta, z usługi ikon Google albo z samej strony, gdy ta usługa ich nie ma. W przypadku strony, którą dodajesz, o nazwę i logo pytana jest tylko ta strona.
 - **Konta dzieci z włączonym filtrem stron**: aby blokować strony, nazwy otwieranych stron trafiają do filtra rodzinnego CleanBrowsing zamiast do zwykłego serwera DNS. Gdy dziecku są blokowane strony, komputer zapisuje w pamięci nazwy, o które pyta jego konto, żeby powiedzieć mu, która strona została zablokowana, i kasuje tę notatkę w ciągu kilku sekund: nigdy nie trafia ona na dysk.
 - **Tailscale** jest zainstalowany, ale nie dołącza do żadnej sieci, dopóki się w nim nie zalogujesz, a jego dzienniki diagnostyczne nigdy nie są wysyłane do Tailscale.
@@ -39,6 +39,26 @@ Aplikacje ze Sklepu COSMIC działają oddzielnie od systemu i sięgają tylko ta
 - **Flatseal**, w bibliotece aplikacji, pokazuje i zmienia, do czego ma dostęp każda aplikacja.
 - **Zapora sieciowa** jest włączona i blokuje połączenia z zewnątrz, o które nic nie prosiło, także zdalne logowanie (SSH). Aplikacja **Zapora sieciowa** zmienia jej ustawienia: aby łączyć się z komputerem w domu przez SSH, umieść swoją sieć domową w jej strefie **home**.
 - **Sam system** jest tylko do odczytu: aplikacje nie mogą go zmienić, a aktualizacja zastępuje go w całości.
+
+## Korzystanie z VPN {#vpn | VPN}
+VPN przesyła ruch internetowy komputera przez wybrany przez ciebie serwer: aby ukryć twój adres internetowy przed odwiedzanymi stronami albo aby z innego miejsca połączyć się z siecią w pracy lub w domu. Usługa VPN widzi wtedy, jakie strony odwiedzasz, tak jak wcześniej twój dostawca internetu: wybierz taką, której ufasz. Sterenn OS obsługuje WireGuard i OpenVPN, dwa najpopularniejsze rodzaje, bez instalowania czegokolwiek.
+
+Jeśli twoja usługa VPN publikuje własną aplikację na Flathubie, jak Mozilla VPN i Surfshark, zainstaluj ją ze Sklepu COSMIC: aplikacja zaloguje cię i wybierze dla ciebie serwer. Jeśli nie, pobierz plik konfiguracyjny ze swojego konta na stronie usługi albo z routera: plik WireGuard (`.conf`) lub OpenVPN (`.ovpn`). Potem:
+
+1. Otwórz aplikację **Ustawienia**, potem **Połączenia sieciowe**, potem **VPN**. Wpisanie „VPN” w szybkim menu też otwiera tę stronę.
+2. Kliknij **Dodaj sieć** i wybierz plik. W przypadku pliku WireGuard zostaw proponowaną nazwę i kliknij **Połącz**.
+3. Aby włączyć lub wyłączyć VPN, kliknij ikonę sieci na panelu, rozwiń **Połączenia VPN** i kliknij VPN. Jeśli potrzebuje nazwy użytkownika i hasła, poprosi o nie przy łączeniu.
+
+> note: **Na koncie dziecka** dodanie VPN prosi o hasło rodzica.
+
+::: expert
+Jeśli aplikacja **Ustawienia** odrzuca plik WireGuard, jak pliki niektórych routerów z nazwą w wierszu DNS, zaimportuj go w terminalu otwartym w folderze pliku. Nazwa pliku bez `.conf` staje się nazwą VPN: najwyżej 15 znaków, litery, cyfry lub łączniki.
+```
+nmcli connection import type wireguard file dom.conf
+nmcli connection modify dom connection.autoconnect no
+```
+Drugi wiersz sprawia, że VPN nie włącza się sam przy każdym uruchomieniu.
+:::
 
 ## Poprawki bezpieczeństwa {#fixes | Poprawki bezpieczeństwa}
 - **System** dostaje jedną przetestowaną aktualizację tygodniowo, we wtorek. Poprawka Fedory, także bezpieczeństwa, trafia do niego 8 do 14 dni po tym, jak Fedora ją wyda, a pilna poprawka może przyjść wcześniej.

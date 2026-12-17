@@ -10,10 +10,12 @@
 // and never runs one. Its pieces: docs/architecture.md, "Downloads".
 
 mod downloads_browsers;
+mod downloads_connect;
 mod downloads_fetch;
 mod downloads_files;
 mod downloads_gate;
 mod downloads_notify;
+mod downloads_private;
 mod downloads_sandbox;
 mod downloads_state;
 mod downloads_tool;
@@ -88,6 +90,7 @@ fn main() {
     VIDEOS_OFF.store(videos_off(), Ordering::Relaxed);
     downloads_torrent::read_permission();
     let engine = Engine::load(&list::downloads_folder(), &list::state_folder());
+    downloads_private::clean_parts(&engine.folder);
     downloads_video::tidy(&engine.items.iter().map(|item| item.id).collect::<Vec<_>>());
     let shared = Arc::new(Shared::new(engine));
     let (events, received) = std::sync::mpsc::channel();
@@ -191,6 +194,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
     let mut awake = downloads_notify::Awake::default();
     let mut saved = Instant::now();
     let mut rules = Instant::now();
+    let mut links = Instant::now();
     let mut idle: Option<Instant> = None;
     loop {
         std::thread::sleep(Duration::from_millis(500));
@@ -221,7 +225,18 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             shared.changed.notify_all();
         }
         for event in engine.events.drain(..) {
-            let _ = events.send(event);
+            if !downloads_private::hidden(&event) {
+                let _ = events.send(event);
+            }
+        }
+        engine.tidy_private();
+        // Which browsers lost their extension, while Settings may show it
+        let watched = WATCHERS.load(Ordering::Relaxed) > 0;
+        if (watched || downloads_connect::pending(&engine.browsers))
+            && links.elapsed() >= Duration::from_secs(2)
+        {
+            links = now;
+            check_links(&mut engine);
         }
         // The best speed seen without a limit: "Leave room for the others"
         // allows about half of it
@@ -255,6 +270,15 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             }
             (true, Some(_)) => {}
         }
+    }
+}
+
+fn check_links(engine: &mut Engine) {
+    let runtime = std::env::var_os("XDG_RUNTIME_DIR").map(std::path::PathBuf::from);
+    if let Some(runtime) = runtime
+        && downloads_connect::check(&mut engine.browsers, &runtime, list::now())
+    {
+        engine.changed();
     }
 }
 
@@ -401,6 +425,9 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             if let Some(take) = flag("take") {
                 engine.settings.take = take;
             }
+            if let Some(private) = flag("private") {
+                engine.settings.private = private;
+            }
             // Asked once, the first time a page's video is saved
             if flag("videos") == Some(true) {
                 engine.settings.videos = true;
@@ -429,6 +456,11 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
         "clear" => {
             shared.lock().clear();
             true
+        }
+        // "Connect…" in Settings > Browsers
+        "connect" if allowed => {
+            let browser = request.get("browser").and_then(Value::as_str).unwrap_or("");
+            downloads_connect::connect(browser)
         }
         _ => false,
     };
@@ -531,6 +563,7 @@ fn fetch_tool(shared: &Arc<Shared>, why: downloads_tool::Why) -> Value {
 /// seconds anyway, for the room on the disk
 fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
     WATCHERS.fetch_add(1, Ordering::Relaxed);
+    check_links(&mut shared.lock());
     let mut seen = 0;
     loop {
         let (snapshot, generation) = {

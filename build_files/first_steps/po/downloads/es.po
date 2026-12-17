@@ -477,6 +477,33 @@ msgstr "Activado (recomendado): los archivos de más de 100 MB llegan aquí en v
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Desactivado: el navegador se los queda. Siguen apareciendo en esta lista."
 
+msgid "Not connected yet: it needs our extension."
+msgstr "Aún no conectado: necesita nuestra extensión."
+
+msgid "Connect…"
+msgstr "Conectar…"
+
+msgid "In the page that opened in {}, add the extension."
+msgstr "En la página que se abrió en {}, añade la extensión."
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr "Conectado. Para las ventanas privadas, permítela en la página Extensiones de {}."
+
+msgid "Private windows too"
+msgstr "También las ventanas privadas"
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr "Activado: sus descargas también llegan aquí. Su línea sale de la lista en cuanto terminan."
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr "Desactivado: el navegador se encarga solo y nada de ellas llega aquí."
+
+msgid "{}, private window"
+msgstr "{}, ventana privada"
+
+msgid "{} could not be opened."
+msgstr "No se pudo abrir {}."
+
 msgid "Looking at the page…"
 msgstr "Revisando la página…"
 

@@ -477,6 +477,33 @@ msgstr "An (empfohlen): Dateien über 100 MB kommen in mehreren Teilen hierher u
 msgid "Off: the browser keeps them. They still show in this list."
 msgstr "Aus: Der Browser behält sie. Sie erscheinen trotzdem in dieser Liste."
 
+msgid "Not connected yet: it needs our extension."
+msgstr "Noch nicht verbunden: Er braucht unsere Erweiterung."
+
+msgid "Connect…"
+msgstr "Verbinden…"
+
+msgid "In the page that opened in {}, add the extension."
+msgstr "Fügen Sie auf der in {} geöffneten Seite die Erweiterung hinzu."
+
+msgid "Connected. For private windows, allow it in {}’s Extensions page."
+msgstr "Verbunden. Für private Fenster erlauben Sie sie auf der Erweiterungsseite von {}."
+
+msgid "Private windows too"
+msgstr "Auch private Fenster"
+
+msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
+msgstr "An: Deren Downloads kommen auch hierher. Jede Zeile verschwindet aus der Liste, sobald der Download fertig ist."
+
+msgid "Off: the browser handles them alone and nothing of them comes here."
+msgstr "Aus: Der Browser erledigt sie allein, und nichts davon kommt hierher."
+
+msgid "{}, private window"
+msgstr "{}, privates Fenster"
+
+msgid "{} could not be opened."
+msgstr "{} konnte nicht geöffnet werden."
+
 msgid "Looking at the page…"
 msgstr "Die Seite wird geprüft…"
 

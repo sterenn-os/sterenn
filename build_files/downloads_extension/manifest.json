@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "1.1",
+  "version": "1.2",
   "default_locale": "en",
   "homepage_url": "https://sterenn-os.org/",
   "icons": {
@@ -27,6 +27,7 @@
     "gecko": {
       "id": "downloads@sterenn-os.github.io",
       "strict_min_version": "140.0",
+      "update_url": "https://sterenn-os.org/extensions/updates.json",
       "data_collection_permissions": {
         "required": ["none"]
       }

@@ -249,24 +249,27 @@ grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
 jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
     and .policies.HttpsOnlyMode == "enabled"
-    and .policies.ShowHomeButton == true
-    and .policies.ExtensionSettings."uBlock0@raymondhill.net".installation_mode == "normal_installed"' \
+    and .policies.ShowHomeButton == true' \
     "${FIREFOX_POLICIES}" >/dev/null
-# The Sterenn theme, installed from the systemconfig extension (/app/etc/firefox
-# in the flatpak); Lint checks that it is signed and matches its source
-jq -e '.policies.ExtensionSettings."theme@sterenn-os.github.io"
-    | .installation_mode == "normal_installed"
-      and .install_url == "file:///app/etc/firefox/sterenn-theme.xpi"' \
+# uBlock Origin, the Sterenn theme and the Sterenn Download Manager extension:
+# Firefox installs the list once, then each can be removed like any add-on
+# (a changed list installs all three again, even where removed). The theme
+# and the extension come from the systemconfig extension (/app/etc/firefox
+# in the flatpak); Lint checks that they are signed and match their source.
+jq -e '.policies.Extensions.Install == [
+        "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+        "file:///app/etc/firefox/sterenn-theme.xpi",
+        "file:///app/etc/firefox/sterenn-downloads.xpi"]
+    and ([.policies.ExtensionSettings[] | select(has("installation_mode"))] == [])' \
     "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-theme.xpi
-# The Sterenn Download Manager extension, installed the same way (not in
-# private windows); Lint checks it as it checks the theme
-jq -e '.policies.ExtensionSettings."downloads@sterenn-os.github.io"
-    | .installation_mode == "normal_installed"
-      and .install_url == "file:///app/etc/firefox/sterenn-downloads.xpi"
-      and (has("private_browsing") | not)' \
-    "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-downloads.xpi
+# uBlock also works in private windows; the person allows ours there (a
+# policy would lock that switch)
+jq -e '.policies.ExtensionSettings
+    | keys == ["uBlock0@raymondhill.net"]
+      and ."uBlock0@raymondhill.net".private_browsing == true' \
+    "${FIREFOX_POLICIES}" >/dev/null
 # Extensions start their programs from the browser's own folder (the
 # Downloads relay), never through a portal Firefox might pick one day
 jq -e '.policies.Preferences."widget.use-xdg-desktop-portal.native-messaging-proxy".Value == 0' \
@@ -602,7 +605,12 @@ ldd /usr/libexec/sterenn-downloads-engine | grep 'libcurl\.so\.4' >/dev/null
 systemctl --global is-enabled sterenn-downloads.socket
 systemctl --global is-enabled sterenn-downloads-resume.service
 systemctl --global is-enabled sterenn-downloads-browsers.service
-systemctl --global is-enabled sterenn-downloads-browser@org.mozilla.firefox.socket
+# One socket per browser of src/downloads_browser_list.rs
+for browser in org.mozilla.firefox com.google.Chrome com.brave.Browser org.chromium.Chromium \
+    com.microsoft.Edge com.vivaldi.Vivaldi app.zen_browser.zen io.gitlab.librewolf-community \
+    net.waterfox.waterfox one.ablaze.floorp; do
+    systemctl --global is-enabled "sterenn-downloads-browser@${browser}.socket"
+done
 # The relay runs in a browser's Flatpak runtime: static, no library of ours
 ldd /usr/libexec/sterenn-downloads-relay 2>&1 | grep -qE 'statically linked|not a dynamic executable'
 # The videos of web pages: the service that fetches the tool, its account
