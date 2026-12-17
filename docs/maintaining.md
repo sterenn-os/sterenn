@@ -581,9 +581,11 @@ promotion (`release-notes.yml`) and the COSMIC update
 layer stays the same from one build to the next while its files do not
 change, so an update only downloads the layers that did:
 
-- `95-layers.sh` gives every directory one fixed time. A package that adds a
-  file under a shared directory (`/usr/lib/.build-id`) would otherwise change
-  that directory in most layers.
+- `95-layers.sh` gives every directory the time 0, as installed systems do.
+  A package that adds a file under a shared directory (`/usr/lib/.build-id`)
+  would otherwise change that directory in most layers. Fontconfig keeps its
+  caches for a directory at 0, while any other fixed time makes it write
+  them again.
 - The files every build writes again (its version, the package database,
   caches made by the installs) form a component of their own, in one small
   layer.

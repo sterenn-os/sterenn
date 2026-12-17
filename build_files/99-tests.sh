@@ -1622,9 +1622,9 @@ fi
 
 # Directories keep the fixed time 95-layers.sh gives them, and the files
 # every build writes again keep their own component (smaller updates)
-newer="$(find /usr /etc -xdev -type d -newermt @1 -print -quit)"
-if [[ -n "${newer}" ]]; then
-    echo "::error::${newer} is newer than the time 95-layers.sh gives directories"
+mapfile -t newer < <(find /usr /etc -xdev -type d -newermt @0)
+if (( ${#newer[@]} )); then
+    printf '::error::%s is newer than the time 95-layers.sh gives directories\n' "${newer[@]}"
     exit 1
 fi
 python3 -I -c 'import os, sys; sys.exit(os.getxattr(sys.argv[1], "user.component") != b"sterenn-rebuilt")' \
