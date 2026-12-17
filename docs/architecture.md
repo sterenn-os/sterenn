@@ -44,7 +44,7 @@ Other folders of `build_files` that are not a step of their own:
 | --- | --- |
 | `bluefin-just` | ujust recipes that Bluefin no longer ships and that Sterenn OS's commands run, copied from projectbluefin/common (`10-system-files.sh` imports them, and fails once upstream ships them again) |
 | `cursor_theme` | The Bibata cursors recolored (`bibata.sh`, a stage of `Containerfile.helpers`), from the sources kept in `bibata/` |
-| `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs |
+| `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs (testing builds of `main` only warn and open an issue when package names alone differ) |
 | `previous_defaults` | Former default settings that `sterenn-migrate-defaults` recognizes in an account, to bring it to the new default (its `README.md`) |
 
 ## The defaults

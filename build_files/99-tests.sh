@@ -1570,7 +1570,10 @@ UNITS
 # What the build changed in its base, and Bluefin's files that run or give
 # rights (build.sh, 10-system-files.sh): a change shows here and fails the
 # build until it has had a look and image-diff/<image>.txt says so. The lines
-# to write there are printed below.
+# to write there are printed below. With PACKAGE_DRIFT=warn (testing builds of
+# main), a change of package names alone only warns: the workflow lists it in
+# an issue and publishes the image. Units, rights, keys and Bluefin's files
+# still fail.
 /ctx/build_files/image-state.sh > /tmp/image-state/now
 expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
 {
@@ -1582,13 +1585,34 @@ expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
 # line: it may be missing, so the comparison leaves it out on both sides)
 grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | grep . > /tmp/image-state/expected
 sed -n 's/^? //p' /tmp/image-state/expected > /tmp/image-state/optional
-if ! diff -u <(grep -v '^? ' /tmp/image-state/expected) \
-        <(grep -vxF -f /tmp/image-state/optional /tmp/image-state/changes); then
+grep -v '^? ' /tmp/image-state/expected > /tmp/image-state/required
+grep -vxF -f /tmp/image-state/optional /tmp/image-state/changes > /tmp/image-state/found
+if ! diff -u /tmp/image-state/required /tmp/image-state/found; then
     set +x
-    echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
+    LC_ALL=C sort /tmp/image-state/required > /tmp/image-state/required.sorted
+    LC_ALL=C sort /tmp/image-state/found > /tmp/image-state/found.sorted
+    # The lines on one side only
+    drift="$(LC_ALL=C comm -3 /tmp/image-state/required.sorted /tmp/image-state/found.sorted | sed 's/^\t//')"
+    packages_only=false
+    if [[ "${PACKAGE_DRIFT:-fail}" == warn && -n "${drift}" ]] \
+            && ! grep -qvE '^[+-] package [^ ]+$' <<< "${drift}"; then
+        packages_only=true
+    fi
+    if [[ "${packages_only}" == true ]]; then
+        echo "::warning::Package names differ from ${expected#/ctx/} (diff above): the image is published, an issue lists them."
+        echo "PACKAGE-DRIFT-BEGIN"
+        LC_ALL=C comm -13 /tmp/image-state/required.sorted /tmp/image-state/found.sorted \
+            | sed 's/^/In the image, not in the list: /'
+        LC_ALL=C comm -23 /tmp/image-state/required.sorted /tmp/image-state/found.sorted \
+            | sed 's/^/In the list, not in the image: /'
+        echo "PACKAGE-DRIFT-END"
+    else
+        echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
+    fi
     echo "Once checked, this is the list to write there:"
     cat /tmp/image-state/changes
-    exit 1
+    [[ "${packages_only}" == true ]] || exit 1
+    set -x
 fi
 if [[ -n "${worse}" ]]; then
     echo "::error::More exposed than their score in 99-tests.sh:${worse}"
