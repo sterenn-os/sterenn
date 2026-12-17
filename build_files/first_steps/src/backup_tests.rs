@@ -418,6 +418,9 @@ fn requests_exit_with_what_they_did() {
     assert_eq!(command(&["password"]), 1);
     host.write(PASSWORD, "secret");
     assert_eq!(command(&["password"]), 0);
+    let mut out = Vec::new();
+    assert_eq!(password(&mut out), 0);
+    assert_eq!(out, b"secret\n");
     host.set_env("PKEXEC_UID", "1002");
     assert_eq!(command(&["dates", "paul"]), NOT_YOURS);
     assert_eq!(command(&["open", "paul", ID]), NOT_YOURS);

@@ -265,7 +265,7 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
         format!("mount --host {HERE} --tag account-lea --allow-other --no-default-permissions"),
         format!("--path-template ids/%i {}", own.join("copy").display()),
     ] {
-        assert!(run.contains(&part), "{part}\n{run}");
+        assert!(run.contains(&part), "{run}");
     }
 }
 

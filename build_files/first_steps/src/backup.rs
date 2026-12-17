@@ -59,13 +59,7 @@ fn command(args: &[&str]) -> u8 {
             left_out,
         } => backup_disk::set_up(disk, protected, family, left_out),
         Ask::Who { family, left_out } => who(family, left_out),
-        Ask::Password => match std::fs::read_to_string(host::file(PASSWORD)) {
-            Ok(password) => {
-                println!("{password}");
-                0
-            }
-            Err(_) => 1,
-        },
+        Ask::Password => password(&mut std::io::stdout()),
         Ask::Now => systemctl(&["start", "--no-block", "sterenn-backup.service"]),
         Ask::Stop => stop(),
         Ask::Renew => backup_disk::renew(caller().1),
@@ -282,6 +276,17 @@ pub(crate) fn computer() -> String {
 fn sizes(out: &mut impl std::io::Write) -> u8 {
     let _ = out.write_all(size_lines().as_bytes());
     0
+}
+
+/// The copies' password, on a line, for the window that shows it
+fn password(out: &mut impl std::io::Write) -> u8 {
+    match std::fs::read_to_string(host::file(PASSWORD)) {
+        Ok(password) => {
+            let _ = out.write_all(format!("{password}\n").as_bytes());
+            0
+        }
+        Err(_) => 1,
+    }
 }
 
 fn size_lines() -> String {

@@ -25,7 +25,7 @@ exclude_re = [
     'parental_video_tool\.rs:82:16: delete !',
     'parental_web_filter\.rs:243:16: delete !',
     'family_folder\.rs:(148:8|560:16): delete !',
-    '/backup\.rs:341:8: delete ! in write_in$',
+    '/backup\.rs:346:8: delete ! in write_in$',
     # The same result: distinct bits joined, an age in whole seconds or an
     # Instant never exactly at its limit, nothing left to read at the end
     'exec_events\.rs:45:53: replace \| with \^',
