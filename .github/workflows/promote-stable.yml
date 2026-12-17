@@ -28,6 +28,10 @@ on:
         type: boolean
         required: false
         default: false
+      highlights:
+        description: "Highlights of the release notes, written for users (Markdown, optional)"
+        required: false
+        default: ""
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
@@ -415,11 +419,14 @@ jobs:
       actions: write
       contents: write
       packages: read
+      # The "Release note" section of each merged pull request
+      pull-requests: read
     uses: ./.github/workflows/release-notes.yml
     with:
       old: ${{ needs.pick.outputs.previous }}
       new: ${{ needs.pick.outputs.digest }}
       release_tag: ${{ needs.pick.outputs.release_tag }}
+      highlights: ${{ inputs.highlights }}
 
   # What was checked before stable moved, in the run summary, and an issue
   # for a failed promotion (closed by the next one that passes)

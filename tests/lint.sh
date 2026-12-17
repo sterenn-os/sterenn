@@ -265,6 +265,9 @@ for page in website/guide/*/start.txt; do
     fi
 done
 
+# The release notes list what changes the system, and only that
+python3 -I .github/scripts/release-notes.py --check
+
 if command -v actionlint >/dev/null; then
     SHELLCHECK_OPTS="--severity=warning" actionlint
 fi
