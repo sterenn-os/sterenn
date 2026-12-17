@@ -33,9 +33,13 @@ impl App {
         // comes first; the check-up after it
         let first_run = children.is_empty();
         if !first_run {
-            content = content
-                .push(self.checkup_status())
-                .push_maybe(self.request_card());
+            // A child's request takes the place of "Everything is in order",
+            // so that the page does not grow; a point to check keeps its card
+            let request = self.request_card();
+            if request.is_none() || self.checkup_warns() {
+                content = content.push(self.checkup_status());
+            }
+            content = content.push_maybe(request);
         }
         // The children's rows are buttons as wide as the card, their light
         // following its corners: they bring their own padding
@@ -143,7 +147,7 @@ impl App {
         };
         widget::button::custom(
             settings::item_row(vec![
-                avatar(account, 40),
+                avatar(account, 56),
                 lines.into(),
                 widget::icon::from_name("go-next-symbolic").size(16).into(),
             ])
@@ -225,6 +229,7 @@ impl App {
             let allowed = match &self.apps {
                 Some(apps) => apps
                     .iter()
+                    .chain(self.own_apps_of(&account.user))
                     .filter(|app| rules.allowed_apps.contains(&app.id))
                     .count(),
                 None => rules.allowed_apps.len(),

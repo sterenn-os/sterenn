@@ -15,7 +15,7 @@ pub const TEXTS: &[&str] = &[
 
 /// The header's picture, drawn at twice its size for sharp edges on a
 /// scaled display
-const HEADER: u32 = 88;
+const HEADER: u32 = 128;
 
 #[derive(Clone, Debug)]
 pub enum Message {

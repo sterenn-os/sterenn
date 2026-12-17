@@ -1,17 +1,19 @@
 // Parental controls: what a child whose applications are validated may
 // run, and what the service stops (parental_watch.rs): the applications
 // not allowed, the downloaded programs, the scripts that are not the
-// system's and the programs of containers. A process is read from /proc;
-// for an interpreter (a shell, Python, the loader...), what counts is the
-// file its command line runs.
+// system's and the programs of containers. For the other children, only
+// the apps installed for them alone, until a parent allows them. A process
+// is read from /proc; for an interpreter (a shell, Python, the loader...),
+// what counts is the file its command line runs.
 
 use super::*;
 
-/// What a child whose applications are validated may run
+/// What a child may run
 #[derive(Debug, Default)]
 pub struct Policy {
     /// Flatpak app ids of the allowed applications (any other Flatpak is
-    /// stopped, even one installed later or for the child alone)
+    /// stopped, even one installed later or for the child alone, until a
+    /// parent allows it)
     flatpaks: BTreeSet<String>,
     /// Programs of the system of the applications not allowed (a program
     /// also started by an allowed application stays allowed)
@@ -21,6 +23,9 @@ pub struct Policy {
     names: BTreeMap<String, String>,
     /// Launcher ids, the same way (what the child can ask a parent for)
     launchers: BTreeMap<String, String>,
+    /// Only the Flatpaks are checked (a child whose applications are not
+    /// validated: the apps installed for it alone wait for a parent)
+    only_flatpaks: bool,
 }
 
 /// Why a process of a child is stopped
@@ -66,6 +71,9 @@ impl Policy {
                 }
             }
         }
+        // (an app of the child's own Flatpak installation, once a parent
+        // allowed it: the system's list does not have it)
+        policy.flatpaks.extend(allowed.iter().cloned());
         // Never the programs every session needs, even if a launcher starts them
         for essential in ESSENTIAL {
             kept.insert(PathBuf::from(essential));
@@ -74,6 +82,17 @@ impl Policy {
             .programs
             .retain(|p| !kept.contains(p) && !ESSENTIAL_DIRS.iter().any(|d| p.starts_with(d)));
         policy
+    }
+
+    /// For a child whose applications are not validated: the system's
+    /// Flatpaks (`system`) run, those installed for the child alone once a
+    /// parent allowed them (installing asks a parent, as for the system's)
+    pub fn own_only(system: &BTreeSet<String>, allowed: &BTreeSet<String>) -> Policy {
+        Policy {
+            flatpaks: system.union(allowed).cloned().collect(),
+            only_flatpaks: true,
+            ..Policy::default()
+        }
     }
 
     /// The same, and KDE Connect's programs stopped too, however they were
@@ -87,12 +106,14 @@ impl Policy {
         self
     }
 
-    /// The launcher of the application a process is of, when it has one
+    /// The launcher of the application a process is of, when it has one. A
+    /// Flatpak the system does not have (installed for the child alone):
+    /// its id, that of its main launcher.
     pub fn launcher(&self, process: &Process) -> Option<String> {
-        let key = match flatpak_of(&process.cgroup) {
-            Some(id) => id,
-            None => process.exe.as_deref()?.to_string_lossy().into_owned(),
-        };
+        if let Some(id) = flatpak_of(&process.cgroup) {
+            return Some(self.launchers.get(&id).cloned().unwrap_or(id));
+        }
+        let key = process.exe.as_deref()?.to_string_lossy().into_owned();
         self.launchers.get(&key).cloned()
     }
 
@@ -105,11 +126,15 @@ impl Policy {
         // choose, so a program of the system there is checked as any other.
         if let Some(id) = flatpak_of(&process.cgroup) {
             if !self.flatpaks.contains(&id) {
-                return Some(Stop::App(self.names.get(&id).cloned().unwrap_or(id)));
+                let name = self.names.get(&id).cloned();
+                return Some(Stop::App(name.unwrap_or_else(|| short_name(&id))));
             }
             if !process.host_root && !process.host_program {
                 return None;
             }
+        }
+        if self.only_flatpaks {
+            return None;
         }
         let exe = process.exe.as_deref()?;
         // In a folder the child can write to, or a file of its own wherever
@@ -575,6 +600,45 @@ mod tests {
         assert_eq!(policy.check(&files, &place), None);
     }
 
+    /// Applications not validated: only the apps of the child's own Flatpak
+    /// installation wait for a parent (a downloaded program runs)
+    #[test]
+    fn own_installation_waits_for_a_parent() {
+        let apps = [app("discord", Some("com.discordapp.Discord"), None)];
+        let scope = |id: &str| {
+            format!(
+                "0::/user.slice/user-1001.slice/user@1001.service/app.slice/app-flatpak-{id}-42.scope\n"
+            )
+        };
+        let session = "0::/user.slice/user-1001.slice/session-3.scope\n";
+        let system = BTreeSet::from(["com.discordapp.Discord".to_owned()]);
+        let policy = Policy::own_only(&system, &BTreeSet::new());
+        let check = |exe: &str, owner: u32, cgroup: &str| {
+            policy.check(&process(Some(exe), owner, cgroup, &[]), &place)
+        };
+        assert_eq!(
+            check("/app/bin/discord", 0, &scope("com.discordapp.Discord")),
+            None
+        );
+        assert_eq!(check("/usr/bin/cosmic-term", 0, session), None);
+        assert_eq!(check("/var/home/lea/Downloads/run", 1001, session), None);
+        let game = process(Some("/app/bin/game"), 0, &scope("com.example.Game"), &[]);
+        assert_eq!(
+            policy.check(&game, &place),
+            Some(Stop::App("Game".to_owned()))
+        );
+        // What the child asks a parent for: the Flatpak's main launcher
+        assert_eq!(policy.launcher(&game), Some("com.example.Game".to_owned()));
+        // Allowed by a parent (a request answered, or ticked)
+        let allowed = BTreeSet::from(["com.example.Game".to_owned()]);
+        for policy in [
+            Policy::own_only(&system, &allowed),
+            Policy::new(&apps, &allowed),
+        ] {
+            assert_eq!(policy.check(&game, &place), None);
+        }
+    }
+
     #[test]
     fn policy() {
         let apps = [
@@ -624,12 +688,16 @@ mod tests {
         assert_eq!(policy.launcher(&discord).as_deref(), Some("discord"));
         let term = process(Some("/usr/bin/cosmic-term"), 0, session, &[]);
         assert_eq!(policy.launcher(&term).as_deref(), Some("term"));
+        // Not in the list (installed later, or for the child alone): its id
+        // as its launcher, the id's last word as its name
         let tor = process(None, 0, &scope("org.torproject.torbrowser-launcher"), &[]);
-        assert_eq!(policy.launcher(&tor), None);
-        // Not in the list (installed later, or for the child alone)
+        assert_eq!(
+            policy.launcher(&tor).as_deref(),
+            Some("org.torproject.torbrowser-launcher")
+        );
         assert_eq!(
             check(None, 0, &scope("org.torproject.torbrowser-launcher"), &[]),
-            Some(Stop::App("org.torproject.torbrowser-launcher".to_owned()))
+            Some(Stop::App("Torbrowser-launcher".to_owned()))
         );
         // In a control group named as an allowed Flatpak's, but outside any
         // sandbox, or a program of the system: checked as any other

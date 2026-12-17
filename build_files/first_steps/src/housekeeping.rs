@@ -240,8 +240,11 @@ pub fn command_line(options: &[String]) -> Option<i32> {
 /// `sterenn-tools --housekeeping`: the timer's run
 pub fn run() -> i32 {
     crate::webapps::update_older();
-    // The popular sites' logos, ready when the Web apps page opens
-    crate::webapp_icons::cache_icons();
+    // (icons of older versions, not framed: the Web apps page fetches its
+    // logos when it opens)
+    let _ = std::fs::remove_dir_all(
+        crate::system::xdg("XDG_CACHE_HOME", ".cache").join("sterenn/web-app-icons"),
+    );
     backup::check();
     if trash_auto() {
         let deleted = purge_trash(TRASH_DAYS);

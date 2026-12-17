@@ -1357,8 +1357,6 @@ msgstr "{when} zegar komputera był ustawiony na późniejszą datę. Czas użyt
 msgid "Link a phone"
 msgstr "Połącz telefon"
 
-msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
-msgstr "{name} może połączyć telefon: jego zdjęcia, pliki i powiadomienia na tym koncie. Wyłączone: tylko przez kabel."
 
 msgid "{}, current choice"
 msgstr "{}, obecny wybór"
@@ -1625,3 +1623,12 @@ msgstr "Na dysku nie ma kopii zapasowej rodziny."
 
 msgid "The last copies did not go through."
 msgstr "Ostatnie kopie się nie udały."
+
+msgid "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable."
+msgstr "{name} może połączyć telefon: jego zdjęcia, pliki i powiadomienia na tym koncie, a telefon jako mysz i klawiatura. Wyłączone: tylko przez kabel."
+
+msgid "Bedtime has started: the session stays closed until {}."
+msgstr "Pora snu już trwa: sesja pozostaje zamknięta do {}."
+
+msgid "Installed for this child only"
+msgstr "Zainstalowana tylko dla tego dziecka"

@@ -1349,8 +1349,6 @@ msgstr "{when}, l’orologio del computer era su una data successiva. Tempo usat
 msgid "Link a phone"
 msgstr "Collegare un telefono"
 
-msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
-msgstr "{name} può collegare un telefono: le sue foto, i file e le notifiche su questo account. Disattivato: solo via cavo."
 
 msgid "{}, current choice"
 msgstr "{}, scelta attuale"
@@ -1615,3 +1613,12 @@ msgstr "Il disco non contiene copie di questo backup."
 
 msgid "The last copies did not go through."
 msgstr "Le ultime copie non sono riuscite."
+
+msgid "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable."
+msgstr "{name} può collegare un telefono: le sue foto, i file e le notifiche su questo account, e il telefono come mouse e tastiera. Disattivato: solo via cavo."
+
+msgid "Bedtime has started: the session stays closed until {}."
+msgstr "L’ora di andare a letto è iniziata: la sessione resta chiusa fino alle {}."
+
+msgid "Installed for this child only"
+msgstr "Installata solo per questo bambino"

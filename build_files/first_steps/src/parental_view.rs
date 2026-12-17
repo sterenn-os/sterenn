@@ -312,7 +312,7 @@ fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message>
             // (Control Center's symbol for Your phone)
             style::icon_disc("smartphone-symbolic", 32),
             "Link a phone",
-            "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
+            "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable.",
             rules.phone,
             Message::Phone,
         ))
@@ -839,7 +839,7 @@ impl App {
             .push(style::dim_caption(caption))
             .push_maybe(over.map(|over| over_word(format!(" · {over}"))));
         self.frame_with(
-            avatar(account, 44),
+            avatar(account, 64),
             account.name.clone(),
             vec![under.into()],
             self.header_actions(account),

@@ -1,7 +1,8 @@
 // Parental controls, in a child's session: the agent that warns before the
 // session closes (or before only the apps for school stay open, or before
-// the screen time is up with only a warning) and tells the service which
-// app is in front. In a parent's session, it tells the children's requests
+// the screen time is up with only a warning), tells the service which app
+// is in front, and takes away the Flatpak sources of the child's own. In
+// a parent's session, it tells the children's requests
 // (parental_agent_asks.rs).
 
 use super::*;
@@ -58,6 +59,8 @@ pub(super) fn agent() {
     // only once the account has rules
     let mut focus: Option<parental_focus::Focus> = None;
     let focus_file = home.join(parental_rules::FOCUS);
+    let sources = home.join(".local/share/flatpak/repo/config");
+    let mut sources_seen = None;
     loop {
         // Rules can be added or removed while the session runs; with what a
         // parent allowed today
@@ -107,6 +110,9 @@ pub(super) fn agent() {
             // ... and out of its dock (pinned, a blank icon)
             parental_dock::follow(&hidden_apps);
             hidden = Some(allowed);
+        }
+        if rules.is_some() {
+            remove_own_sources(&sources, &mut sources_seen);
         }
         rounds = rounds.wrapping_add(1);
         let limited = rules.as_ref().is_some_and(|rules| rules.limit_enabled);
@@ -185,6 +191,38 @@ pub(super) fn agent() {
             }
         }
         std::thread::sleep(std::time::Duration::from_secs(10));
+    }
+}
+
+/// The Flatpak sources of the child's own installation (COSMIC Store's
+/// sources for this account, a .flatpakref), taken away: installing asks a
+/// parent, as for the system's. Again whenever their set-up changes.
+fn remove_own_sources(config: &Path, seen: &mut Option<std::time::SystemTime>) {
+    let changed = std::fs::metadata(config)
+        .and_then(|meta| meta.modified())
+        .ok();
+    if changed.is_none() || changed == *seen {
+        return;
+    }
+    *seen = changed;
+    let Ok(output) = std::process::Command::new("flatpak")
+        .args(["remotes", "--user", "--columns=name"])
+        .output()
+    else {
+        return;
+    };
+    for name in String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+    {
+        let removed = std::process::Command::new("flatpak")
+            .args(["remote-delete", "--user", "--force", "--", name])
+            .status()
+            .is_ok_and(|status| status.success());
+        if !removed {
+            eprintln!("Could not remove the Flatpak source {name} of this account");
+        }
     }
 }
 

@@ -147,7 +147,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return self.frame(avatar(account, 44), title, caption, content.into());
+            return self.frame(avatar(account, 64), title, caption, content.into());
         }
         // Among the applications the child may use at all
         let mut section = settings::section();
@@ -193,7 +193,7 @@ impl App {
                 .width(Length::Fill),
             );
         }
-        self.frame(avatar(account, 44), title, caption, content.into())
+        self.frame(avatar(account, 64), title, caption, content.into())
     }
 
     /// What happens once the screen time is used up, chosen

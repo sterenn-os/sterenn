@@ -495,7 +495,10 @@ pub fn alive(text: &str, now_unix: i64) -> Option<(bool, bool)> {
     let mut words = text.split_whitespace();
     let at: i64 = words.next()?.parse().ok()?;
     let filter = words.next()? == "1";
-    Some((now_unix - at > 4 * TICK_SECONDS as i64, filter))
+    Some((
+        now_unix.saturating_sub(at) > 4 * TICK_SECONDS as i64,
+        filter,
+    ))
 }
 
 /// Seconds a child used today, up to now: the time since the service last
@@ -532,7 +535,7 @@ pub fn extra_path(user: &str) -> PathBuf {
 
 /// Erases everything kept about an account: its rules, the time it used
 /// and its history, the more time it was given, the sites refused to it
-/// and its requests.
+/// and its requests, the list of the apps installed for it alone.
 /// The account itself is not touched. As root.
 pub fn forget(user: &str) -> std::io::Result<()> {
     let gone = |result: std::io::Result<()>| match result {
@@ -547,6 +550,7 @@ pub fn forget(user: &str) -> std::io::Result<()> {
         crate::parental_requests::path(user),
         crate::parental_requests::blocked_path(user),
         crate::missions_progress::summary_path(user),
+        crate::parental_apps::own_flatpaks_path(user),
     ] {
         gone(std::fs::remove_file(&path))?;
     }
@@ -979,5 +983,6 @@ mod tests {
         assert_eq!(alive("1765000300 1", now), Some((false, true)));
         assert_eq!(alive("", now), None);
         assert_eq!(alive("soon 1", now), None);
+        assert_eq!(alive("-9223372036854775808 1", now), Some((true, true)));
     }
 }

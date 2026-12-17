@@ -46,8 +46,10 @@ Im Jugendschutz sehen deine Eltern:
 - Die Apps, die du am meisten benutzt hast.
 - Einen falschen Elterncode, der auf deinem Konto eingegeben wurde, und wann.
 - Wenn du nur bestimmte Websites öffnen darfst, die Websites, die du versucht hast und die nicht auf deiner Liste stehen, damit sie sie hinzufügen können.
+- Die Missionen, die du in Entdecker-Missionen geschafft hast, und wann.
+- Worum du sie gebeten hast, und ihre Antworten.
 
-Der Jugendschutz zeigt ihnen nicht, was du schreibst, deine Nachrichten, deine Fotos oder die Seiten, die du liest.
+Der Jugendschutz zeigt ihnen nicht, was du schreibst, deine Nachrichten, deine Fotos oder die Seiten, die du liest. Ein Elternteil, der sich um den Computer kümmert, kann auch die Familiensicherung öffnen, die eine Kopie deiner Dateien enthält.
 
 > note: **Stimmt etwas nicht?** Eine Nachricht, eine Website oder ein Spiel gibt dir ein schlechtes oder komisches Gefühl: Schließe es und sprich mit einem Elternteil oder einem Erwachsenen, dem du vertraust, darüber.
 

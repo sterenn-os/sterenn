@@ -419,6 +419,8 @@ fn run() {
         std::process::exit(1);
     });
     protect_usage();
+    // (the sessions' agents watch its folder from now on)
+    sterenn_core::parental_news::tell();
     let mut applied = Applied::default();
     let mut last = Instant::now();
     loop {
@@ -514,6 +516,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             no_torrents.remove(&uid);
         }
         parental_session::missions_seen(&user);
+        parental_session::own_flatpaks_seen(&user);
         // With what a parent allowed for today only
         let rules = parental_requests::Requests::load(&user).with_grants(rules, &now.date);
         let mine = sessions(&user);

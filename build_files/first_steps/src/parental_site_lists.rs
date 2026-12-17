@@ -207,7 +207,7 @@ impl App {
                 .width(Length::Fill),
         );
         self.frame(
-            avatar(account, 44),
+            avatar(account, 64),
             fill(title, &account.name),
             None,
             content.into(),

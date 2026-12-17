@@ -2,7 +2,8 @@
 // Stops what the children with that option may not run (parental_apps.rs)
 // as it starts (the kernel's exec events, exec_events.rs) and every 2 s,
 // and tells the child why. Once the time is up for a child that keeps its
-// applications for school (SCHOOL), only those.
+// applications for school (SCHOOL), only those. For the other children,
+// the apps installed for them alone, until a parent allows them.
 
 use super::*;
 use sterenn_core::parental_requests::Item;
@@ -17,7 +18,9 @@ pub(super) fn watch_apps() {
     let (events, started) = std::sync::mpsc::channel();
     std::thread::spawn(move || exec_events::forward(events));
     let mut started = Some(started);
-    let mut apps: Option<(Instant, Vec<parental_apps::App>)> = None;
+    // The applications list, and every Flatpak of the system
+    type Installed = (Instant, Vec<parental_apps::App>, BTreeSet<String>);
+    let mut apps: Option<Installed> = None;
     // The children's ids (theirs and their containers'), read again with
     // the applications: not one program started per child every 2 s
     let mut ids: (Instant, BTreeMap<String, Ids>) = (Instant::now(), BTreeMap::new());
@@ -69,22 +72,30 @@ pub(super) fn watch_apps() {
         }
         if apps
             .as_ref()
-            .is_none_or(|(read, _)| read.elapsed() > APPS_AGAIN)
+            .is_none_or(|(read, _, _)| read.elapsed() > APPS_AGAIN)
         {
-            apps = Some((Instant::now(), parental_apps::installed(&lang)));
+            apps = Some((
+                Instant::now(),
+                parental_apps::installed(&lang),
+                parental_apps::system_flatpaks(),
+            ));
         }
-        let Some((_, list)) = &apps else {
+        let Some((_, list, system)) = &apps else {
             continue;
         };
         watcher.ids = children.iter().map(|(_, ids, _, _)| ids.clone()).collect();
         watcher.children = children
             .into_iter()
             .map(|(user, ids, rules, in_school)| {
-                let policy = parental_apps::Policy::new(list, &rules.allowed_apps);
+                let policy = if rules.apps_enabled {
+                    parental_apps::Policy::new(list, &rules.allowed_apps)
+                } else {
+                    parental_apps::Policy::own_only(system, &rules.allowed_apps)
+                };
                 // (with the applications validated, KDE Connect is stopped
                 // however it starts; otherwise it only does not start,
                 // sterenn-phone-daemon)
-                let policy = if rules.phone {
+                let policy = if rules.phone || !rules.apps_enabled {
                     policy
                 } else {
                     policy.without_phone()
@@ -96,9 +107,10 @@ pub(super) fn watch_apps() {
     }
 }
 
-/// The children whose applications are checked, with the rules that apply
-/// now: never an administrator; "Only the applications validated" on, or
-/// the time up with the applications for school kept (true)
+/// The children whose applications are checked (all of them: the apps
+/// installed for a child alone wait for a parent), with the rules that
+/// apply now: never an administrator; the time up with the applications
+/// for school kept (true)
 fn watched(
     users: Vec<String>,
     admins: &BTreeSet<String>,
@@ -110,16 +122,14 @@ fn watched(
         .filter(|user| !admins.contains(user))
         .filter_map(|user| {
             let in_school = school.contains(&user);
-            let rules = load(&user)
-                .map(|rules| if in_school { rules.for_school() } else { rules })
-                .filter(|rules| rules.apps_enabled)?;
+            let rules =
+                load(&user).map(|rules| if in_school { rules.for_school() } else { rules })?;
             Some((user, rules, in_school))
         })
         .collect()
 }
 
-/// What the children whose applications are validated may run, and what
-/// they were told
+/// What the children may run, and what they were told
 #[derive(Default)]
 struct Watcher {
     /// By user id: the account's name, what it may run, and whether it is
@@ -365,8 +375,9 @@ mod tests {
             .iter()
             .map(|(user, _, s)| (user.as_str(), *s))
             .collect();
-        assert_eq!(names, [("lea", false), ("zoe", true)]);
-        assert!(found[1].1.apps_enabled && found[1].1.only_allowed);
+        assert_eq!(names, [("lea", false), ("tom", false), ("zoe", true)]);
+        assert!(!found[1].1.apps_enabled);
+        assert!(found[2].1.apps_enabled && found[2].1.only_allowed);
     }
 
     #[test]
@@ -396,13 +407,8 @@ mod tests {
                 .to_owned(),
             ..Default::default()
         };
-        let told = |user: &str, school| {
-            Some((
-                user.to_owned(),
-                Stop::App("org.example.Game".to_owned()),
-                school,
-            ))
-        };
+        let told =
+            |user: &str, school| Some((user.to_owned(), Stop::App("Game".to_owned()), school));
         // Not allowed: stopped at once, the child told once
         let mut watcher = lea(false);
         assert_eq!(
