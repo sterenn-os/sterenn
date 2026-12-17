@@ -74,15 +74,38 @@ fn caption<'a>(words: String) -> Element<'a, Message> {
     style::dim_caption(words).wrapping(Wrapping::Word).into()
 }
 
+/// "Today at 7:42. Not read yet.": the parts that say something, a full
+/// stop between them (a time not read yet leaves no lone one)
+fn sentence<const N: usize>(parts: [&str; N]) -> String {
+    let parts: Vec<&str> = parts
+        .iter()
+        .map(|part| part.trim())
+        .filter(|part| !part.is_empty())
+        .collect();
+    let mut said = String::new();
+    for (n, part) in parts.iter().enumerate() {
+        said.push_str(part);
+        if n + 1 < parts.len() {
+            if !part.ends_with(['.', '!', '?']) {
+                said.push('.');
+            }
+            said.push(' ');
+        }
+    }
+    said
+}
+
 fn received<'a>(board: &'a Board, note: &'a Note) -> Element<'a, Message> {
     let person = board.person(note.from);
     let name = person.map_or_else(String::new, |person| person.name.clone());
-    let when = board.said(note.written);
-    let when = if note.all {
-        format!("{} {when}", tr("To the whole family."))
-    } else {
-        when
-    };
+    let when = sentence([
+        if note.all {
+            tr("To the whole family.")
+        } else {
+            ""
+        },
+        &board.said(note.written),
+    ]);
     let buttons = widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xs)
         .push(widget::button::standard(tr("Reply…")).on_press(Message::Write(Some(note.from))))
@@ -152,7 +175,7 @@ fn sent<'a>(board: &'a Board, at: usize, entry: &'a Sent) -> Element<'a, Message
         .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
         .push_maybe(everyone.then(style::done_tick))
-        .push(caption(format!("{}. {state}", board.said(entry.at))));
+        .push(caption(sentence([&board.said(entry.at), &state])));
     let remove = widget::button::standard(tr("Remove…")).on_press(Message::Remove(at));
     note_row(picture, title, when.into(), &entry.text, remove.into())
 }
@@ -357,4 +380,27 @@ fn write(board: &Board) -> Element<'_, Message> {
         .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
         .push(widget::button::suggested(tr("Leave the note")).on_press(Message::Leave));
     style::above_buttons(content, buttons, 480.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sentence;
+
+    #[test]
+    fn a_full_stop_between_parts_only() {
+        assert_eq!(
+            sentence(["Today at 7:42", "Not read yet."]),
+            "Today at 7:42. Not read yet."
+        );
+        assert_eq!(sentence(["", "Not read yet."]), "Not read yet.");
+        assert_eq!(
+            sentence(["To the whole family.", "Today at 7:42"]),
+            "To the whole family. Today at 7:42"
+        );
+        assert_eq!(sentence(["", "Today at 7:42"]), "Today at 7:42");
+        assert_eq!(
+            sentence(["To the whole family.", ""]),
+            "To the whole family."
+        );
+    }
 }

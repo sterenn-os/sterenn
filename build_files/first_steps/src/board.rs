@@ -536,6 +536,8 @@ impl Board {
                 copies,
             },
         );
+        // Its time shows at once, not at the next change of the boxes
+        self.read_times(now());
         // (left on the boards, but not kept in Notes sent)
         if let Err(error) = state::save_sent(&self.sent) {
             self.failed("Leave the note", &error.to_string(), Message::SaveSent);
