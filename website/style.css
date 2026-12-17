@@ -47,6 +47,17 @@
   /* Buttons, menu links, tags: the site has no pill shapes */
   --radius-small: 8px;
   --header: 64px;
+  /* Text sizes: every text of the site takes one of these steps (the lint
+     refuses another size) */
+  --fs-xs: .8125rem;
+  --fs-sm: .875rem;
+  --fs-ui: .9375rem;
+  --fs-base: 1.03125rem;
+  --fs-lead: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.625rem;
+  --fs-title: clamp(2rem, 4.2vw, 2.5rem);
+  --fs-display: clamp(2.5rem, 5.6vw, 4.25rem);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace;
 }
@@ -62,7 +73,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16.5px/1.65 var(--font);
+  font: var(--fs-base)/1.65 var(--font);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -139,7 +150,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   letter-spacing: .005em;
   white-space: nowrap;
@@ -155,7 +166,7 @@ kbd {
   padding: 6px 12px;
   border-radius: var(--radius-small);
   color: var(--muted);
-  font-size: .94rem;
+  font-size: var(--fs-ui);
   white-space: nowrap;
   transition: color .15s, background-color .15s;
 }
@@ -186,7 +197,7 @@ kbd {
   padding: 0 8px;
   border-radius: var(--radius-small);
   color: var(--muted);
-  font-size: .85rem;
+  font-size: var(--fs-sm);
   letter-spacing: .04em;
   transition: color .15s, background-color .15s;
 }
@@ -289,7 +300,7 @@ kbd {
   background: rgb(255 255 255 / .04);
   color: var(--text);
   font-family: inherit;
-  font-size: .95rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -320,7 +331,7 @@ kbd {
   height: 34px;
   padding: 0 14px;
   border-radius: var(--radius-small);
-  font-size: .88rem;
+  font-size: var(--fs-sm);
 }
 
 .top .button.small { color: #fff; }
@@ -353,7 +364,7 @@ kbd {
 
 .hero h1 {
   margin: 0 0 24px;
-  font-size: clamp(2.5rem, 5.6vw, 4.3rem);
+  font-size: var(--fs-display);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -.036em;
@@ -364,7 +375,7 @@ kbd {
   max-width: 34em;
   margin: 0;
   color: var(--muted);
-  font-size: clamp(1.06rem, 2vw, 1.25rem);
+  font-size: clamp(var(--fs-lead), 2vw, var(--fs-xl));
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -375,7 +386,7 @@ kbd {
 .hero-note {
   margin: 18px 0 0;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
 }
 
 .actions {
@@ -445,7 +456,7 @@ picture { display: contents; }
   padding: 32px 24px 0;
   list-style: none;
   color: var(--muted);
-  font-size: .92rem;
+  font-size: var(--fs-ui);
 }
 
 .trust li { display: flex; align-items: center; gap: 8px; }
@@ -464,7 +475,7 @@ main {
 .eyebrow {
   margin: 0 0 14px;
   color: var(--accent);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -472,7 +483,7 @@ main {
 .chapter > h2 {
   max-width: 20em;
   margin: 0 0 16px;
-  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+  font-size: var(--fs-title);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -.03em;
@@ -484,7 +495,7 @@ main {
   max-width: 36em;
   margin: 0 0 48px;
   color: var(--muted);
-  font-size: 1.14rem;
+  font-size: var(--fs-lead);
   text-wrap: pretty;
 }
 
@@ -522,8 +533,8 @@ main {
   }
   .chapter > :not(.stage) { grid-column: 1; margin-right: 0; margin-left: 0; }
   .chapter > .eyebrow { grid-row: 2; }
-  .chapter > h2 { grid-row: 3; font-size: clamp(1.9rem, 3.2vw, 2.5rem); }
-  .chapter > .intro { grid-row: 4; margin-bottom: 20px; font-size: 1.08rem; }
+  .chapter > h2 { grid-row: 3; font-size: var(--fs-title); }
+  .chapter > .intro { grid-row: 4; margin-bottom: 20px; font-size: var(--fs-lead); }
   .chapter > .see { grid-row: 5; margin: 0; }
   .chapter > .stage { grid-column: 2; grid-row: 1 / -1; align-self: center; }
   .section.center + .chapter { padding-top: 72px; }
@@ -540,7 +551,7 @@ main {
 
 .minis h3 {
   margin: 0 0 8px;
-  font-size: 1.14rem;
+  font-size: var(--fs-lead);
   line-height: 1.3;
   letter-spacing: -.01em;
 }
@@ -596,7 +607,7 @@ main {
 
 .download h2 {
   margin: 0 0 4px;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 650;
   letter-spacing: -.015em;
 }
@@ -645,19 +656,19 @@ main {
 }
 
 .edition strong { display: block; font-weight: 600; }
-.edition small { display: block; color: var(--muted); font-size: .86rem; }
+.edition small { display: block; color: var(--muted); font-size: var(--fs-sm); }
 
 .edition .size {
   margin-left: auto;
   color: var(--muted);
-  font-size: .86rem;
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
 .download .note-nvidia {
   margin: 16px 0 0;
   color: var(--muted);
-  font-size: .88rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
 }
 
@@ -665,7 +676,7 @@ main {
 .download .fine {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: .82rem;
+  font-size: var(--fs-xs);
 }
 
 /* The installation guide has the same panel in its download step. A step
@@ -698,11 +709,11 @@ main {
   display: block;
   margin-bottom: 10px;
   color: var(--accent);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
-.steps3 h3 { margin: 0 0 6px; font-size: 1.14rem; }
+.steps3 h3 { margin: 0 0 6px; font-size: var(--fs-lead); }
 .steps3 p { margin: 0; color: var(--muted); }
 
 /* Switching from another bootc system: folded, for those who need it */
@@ -792,7 +803,7 @@ main {
 
 .block h2 {
   margin: 0 0 16px;
-  font-size: 1.6rem;
+  font-size: var(--fs-2xl);
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -.018em;
@@ -800,7 +811,7 @@ main {
 
 .block h3 {
   margin: 28px 0 8px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lead);
   color: var(--accent-light);
 }
 
@@ -820,7 +831,7 @@ main {
   margin: 0;
   padding: 16px 18px;
   overflow-x: auto;
-  font-size: .88rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -836,7 +847,7 @@ main {
   border-radius: 8px;
   background: var(--bg);
   color: var(--muted);
-  font: 500 .8rem var(--font);
+  font: 500 var(--fs-xs) var(--font);
   cursor: pointer;
 }
 
@@ -855,13 +866,13 @@ main {
 
 .docs h1 {
   margin: 0 0 14px;
-  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-size: var(--fs-title);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.03em;
 }
 
-.docs .block > p:first-of-type { font-size: 1.06rem; }
+.docs .block > p:first-of-type { font-size: var(--fs-base); }
 
 .commands { margin: 16px 0 0; }
 
@@ -896,7 +907,7 @@ main {
   max-height: calc(100vh - var(--header) - 48px);
   overflow-y: auto;
   padding-bottom: 24px;
-  font-size: .92rem;
+  font-size: var(--fs-ui);
   scrollbar-width: thin;
 }
 
@@ -918,14 +929,14 @@ main {
 }
 
 .search-open:hover { border-color: var(--accent); color: var(--text); }
-.search-open kbd { margin-left: auto; font-size: .75rem; }
+.search-open kbd { margin-left: auto; font-size: var(--fs-xs); }
 .search-open[hidden] { display: none; }
 
 .doc-nav .nav-title {
   margin: 0 0 6px;
   padding: 0 10px;
   color: var(--text);
-  font-size: .74rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -999,11 +1010,11 @@ main {
     border: 0;
     background: none;
     color: var(--text);
-    font: 500 .95rem var(--font);
+    font: 500 var(--fs-ui) var(--font);
     cursor: pointer;
   }
 
-  .doc-toggle small { flex: none; color: var(--muted); font-size: .82rem; }
+  .doc-toggle small { flex: none; color: var(--muted); font-size: var(--fs-xs); }
   /* A long page name takes a second line rather than being cut */
   .doc-toggle span { flex: 1; min-width: 0; text-align: left; }
 
@@ -1077,7 +1088,7 @@ main {
   border: 0;
   background: none;
   color: var(--text);
-  font: 1.05rem var(--font);
+  font: var(--fs-base) var(--font);
   outline: none;
 }
 
@@ -1087,7 +1098,7 @@ main {
   border-radius: 8px;
   background: none;
   color: var(--muted);
-  font: 500 .8rem var(--font);
+  font: 500 var(--fs-xs) var(--font);
   cursor: pointer;
 }
 
@@ -1111,7 +1122,7 @@ main {
 .search li a:focus-visible { background: rgb(79 141 255 / .14); outline: none; }
 
 .search li strong { display: block; font-weight: 600; }
-.search li span { display: block; color: var(--muted); font-size: .9rem; }
+.search li span { display: block; color: var(--muted); font-size: var(--fs-sm); }
 .search mark { background: none; color: var(--accent-light); font-weight: 600; }
 
 /* Guide pages: where you are, the steps of a task, the screenshots */
@@ -1123,7 +1134,7 @@ main {
   margin: 0 0 12px;
   padding: 0;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   list-style: none;
 }
 
@@ -1132,9 +1143,9 @@ main {
 .crumbs a:hover { color: var(--text); }
 .crumbs [aria-current] { color: var(--text); }
 
-.docs .lead { margin: 0 0 40px; color: var(--muted); font-size: 1.12rem; }
+.docs .lead { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-lead); }
 .docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
-.shots-lang { margin: 0 0 40px; color: var(--muted); font-size: .9rem; }
+.shots-lang { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-sm); }
 
 /* The words on a button or in a menu, as the screen shows them */
 .block b { color: var(--text); font-weight: 600; }
@@ -1166,7 +1177,7 @@ main {
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   color: var(--accent-light);
-  font-size: .85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -1185,7 +1196,7 @@ main {
 .shot figcaption {
   margin-top: 10px;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   text-align: center;
 }
 
@@ -1204,7 +1215,7 @@ main {
   border-top: 1px solid var(--border-soft);
 }
 
-.related h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.related h2 { margin: 0 0 8px; font-size: var(--fs-lead); }
 .related ul { margin: 0; padding-left: 1.2em; }
 
 /* The guide's previous and next pages, then what it describes */
@@ -1226,7 +1237,7 @@ main {
 }
 
 .pager a:hover, .pager a:focus-visible { border-color: var(--accent); }
-.pager small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.pager small { display: block; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }
 .pager .next { grid-column: 2; text-align: right; }
 
 /* The smallest phones: one page per line, so a long title fits */
@@ -1234,7 +1245,7 @@ main {
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager .next { grid-column: 1; }
 }
-.doc-meta { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+.doc-meta { margin-top: 24px; color: var(--muted); font-size: var(--fs-sm); }
 
 /* The guide's home: a card per topic, with its most asked tasks */
 .topics {
@@ -1251,12 +1262,12 @@ main {
   background: var(--surface);
 }
 
-.block .topic h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.block .topic h2 { margin: 0 0 4px; font-size: var(--fs-lead); }
 /* Card titles read as links: the link colour */
 .topic h2 a { color: var(--accent-light); text-decoration: none; }
 .topic h2 a:hover { color: var(--text); text-decoration: underline; }
-.topic p { margin: 0 0 10px; font-size: .95rem; }
-.topic ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
+.topic p { margin: 0 0 10px; font-size: var(--fs-ui); }
+.topic ul { margin: 0; padding-left: 1.1em; font-size: var(--fs-ui); }
 
 .doc-nav ul ul {
   margin: 2px 0 8px 12px;
@@ -1264,7 +1275,7 @@ main {
   border-left: 1px solid var(--border-soft);
 }
 
-.doc-nav ul ul a { padding-top: 3px; padding-bottom: 3px; font-size: .88rem; }
+.doc-nav ul ul a { padding-top: 3px; padding-bottom: 3px; font-size: var(--fs-sm); }
 .search .empty { padding: 16px 12px; color: var(--muted); }
 
 /* Install guide: what is needed, numbered steps, choices, boot keys, the
@@ -1283,14 +1294,14 @@ main {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--muted);
-  font-size: .9rem;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 
 .needs strong {
   display: block;
   color: var(--text);
-  font-size: 1rem;
+  font-size: var(--fs-base);
 }
 
 .block .steps {
@@ -1337,7 +1348,7 @@ main {
 
 .steps h2 {
   margin: 4px 0 6px;
-  font-size: 1.2rem;
+  font-size: var(--fs-xl);
   color: var(--accent-light);
 }
 
@@ -1356,7 +1367,7 @@ main {
 }
 
 .block .choices h3 { margin: 0 0 4px; color: var(--text); }
-.choices p { margin: 0; font-size: .95rem; }
+.choices p { margin: 0; font-size: var(--fs-ui); }
 
 .tag {
   display: inline-block;
@@ -1365,7 +1376,7 @@ main {
   border-radius: var(--radius-small);
   background: #1d47c4;
   color: #dfe8ff;
-  font-size: .75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   vertical-align: 2px;
 }
@@ -1387,7 +1398,7 @@ main {
 .keys, .table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .95rem;
+  font-size: var(--fs-ui);
 }
 
 .keys th, .keys td, .table th, .table td {
@@ -1432,7 +1443,7 @@ main {
 .mok figcaption {
   margin-top: 4px;
   color: var(--muted);
-  font-size: .85rem;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
@@ -1442,10 +1453,10 @@ main {
   margin: 0 auto 56px;
 }
 
-.page-head .lead { max-width: 36em; margin: 0; font-size: 1.12rem; }
+.page-head .lead { max-width: 36em; margin: 0; font-size: var(--fs-lead); }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
 /* Apps: where to find the other apps */
-.page-head .also { margin: 18px 0 0; color: var(--muted); font-size: .95rem; }
+.page-head .also { margin: 18px 0 0; color: var(--muted); font-size: var(--fs-ui); }
 .page-head .also a { font-weight: 500; text-decoration: none; }
 .page-head .also a:hover { text-decoration: underline; }
 
@@ -1457,7 +1468,7 @@ main {
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-  font-size: .95rem;
+  font-size: var(--fs-ui);
   font-weight: 500;
 }
 
@@ -1500,7 +1511,7 @@ main {
 .gallery-title {
   max-width: 1152px;
   margin: 0 auto 22px;
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -.018em;
@@ -1508,7 +1519,7 @@ main {
 
 .gallery figcaption { margin-top: 14px; }
 .gallery figcaption strong { color: var(--text); font-weight: 600; }
-.gallery figcaption p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.gallery figcaption p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-ui); }
 
 .card {
   position: relative;
@@ -1552,7 +1563,7 @@ main {
   .card img { inset: 14px; max-width: calc(100% - 28px); max-height: calc(100% - 28px); }
 }
 
-.fine-print { font-size: .9rem; }
+.fine-print { font-size: var(--fs-sm); }
 
 /* The page behind the viewer or the search does not scroll, and keeps its
    width (the room of its scroll bar) */
@@ -1593,7 +1604,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   border-radius: var(--radius-small);
   background: rgb(13 22 48 / .8);
   color: var(--text);
-  font: 500 1rem var(--font);
+  font: 500 var(--fs-base) var(--font);
   cursor: pointer;
 }
 
@@ -1651,7 +1662,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .reason h2,
 .know h2 {
   margin: 0 0 12px;
-  font-size: 1.75rem;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -.022em;
@@ -1766,7 +1777,7 @@ input:focus-visible + .point {
 .reason figcaption {
   margin-top: 14px;
   color: var(--muted);
-  font-size: .92rem;
+  font-size: var(--fs-ui);
   text-align: center;
 }
 
@@ -1783,7 +1794,7 @@ input:focus-visible + .point {
 .reason .count {
   display: block;
   margin-top: 2px;
-  font-size: .82rem;
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1795,7 +1806,7 @@ input:focus-visible + .point {
   border-radius: var(--radius-small);
   background: rgb(13 22 48 / .8);
   color: var(--text);
-  font: 500 1rem var(--font);
+  font: 500 var(--fs-base) var(--font);
   cursor: pointer;
   transition: border-color .15s;
 }
@@ -1877,7 +1888,7 @@ input:focus-visible + .point {
 
 .reasons h2 {
   margin: 0 0 10px;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -.015em;
@@ -1941,7 +1952,7 @@ input:focus-visible + .point {
 .phone-note { display: none; }
 
 @media (max-width: 700px) {
-  .phone-note { display: block; margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: .92rem; }
+  .phone-note { display: block; margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: var(--fs-ui); }
   /* Its long label goes on two lines rather than out of the button */
   .phone-note .button { display: none; height: auto; min-height: 44px; margin-top: 12px; padding-block: 11px; line-height: 1.3; white-space: normal; text-align: center; }
   .js .phone-note .button { display: inline-flex; }
@@ -1956,15 +1967,15 @@ input:focus-visible + .point {
 
 .lost h1 {
   margin: 0 0 14px;
-  font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  font-size: var(--fs-title);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.025em;
 }
 
-.lost p { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; }
+.lost p { margin: 0 0 28px; color: var(--muted); font-size: var(--fs-lead); }
 /* Three ways on: the download, the guide and its troubleshooting page */
-.lost .lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-size: 1rem; }
+.lost .lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-size: var(--fs-base); }
 .lost .lost-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Footer */
@@ -1974,7 +1985,7 @@ input:focus-visible + .point {
   border-top: 1px solid var(--border-soft);
   background: var(--bg-raised);
   color: var(--muted);
-  font-size: .92rem;
+  font-size: var(--fs-ui);
 }
 
 .footer-cols {
@@ -1992,7 +2003,7 @@ input:focus-visible + .point {
 .site-footer h2 {
   margin: 0 0 12px;
   color: var(--text);
-  font-size: .92rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
 }
 
@@ -2011,7 +2022,7 @@ input:focus-visible + .point {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px 40px;
-  font-size: .84rem;
+  font-size: var(--fs-xs);
 }
 
 /* Its line starts and ends with the columns above */
@@ -2062,7 +2073,7 @@ input:focus-visible + .point {
   .section { padding-top: 80px; }
   .chapter { margin-top: 72px; padding-top: 72px; }
   .section.center + .chapter { padding-top: 56px; }
-  .section > .intro, .chapter > .intro { margin-bottom: 32px; font-size: 1.04rem; }
+  .section > .intro, .chapter > .intro { margin-bottom: 32px; font-size: var(--fs-base); }
   .minis { padding-top: 72px; }
   #install { margin-top: 72px; }
   .download { padding: 20px; margin-bottom: 48px; }

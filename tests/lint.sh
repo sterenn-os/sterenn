@@ -243,6 +243,22 @@ python3 -I tests/check-site-pictures.py --list
 # Every text of the website's pages is translated in every language, and no
 # translation is left that no page uses (website/i18n/)
 python3 -I website/render.py --check
+# The website's text takes the named sizes of style.css (--fs-*), so that the
+# pages share one scale; a drawing (svg) keeps its own units
+awk '
+    /\{/ { rule = $0 }
+    {
+        line = $0
+        while (match(line, /font(-size)?: *[^;}]*/)) {
+            size = substr(line, RSTART, RLENGTH)
+            if (size ~ /[0-9.](rem|px)/ && rule !~ /svg/) {
+                print FILENAME ":" FNR ": " size ": use one of the --fs-* sizes"
+                wrong = 1
+            }
+            line = substr(line, RSTART + RLENGTH)
+        }
+    }
+    END { exit wrong }' website/style.css
 # The guide quotes our apps' buttons as they read in each language
 python3 -I tests/check-guide-labels.py
 # The guide's dock picture numbers each app pinned to the dock, and each
