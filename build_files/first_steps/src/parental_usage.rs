@@ -333,6 +333,7 @@ mod tests {
         };
         let set = || true;
         let mut usage = Usage::default();
+        usage.roll(&day("2026-11-15"), set);
         usage.roll(&day("2026-11-21"), set);
         usage.today.seconds = 3600;
         // Back over midnight (another time zone): the same day goes on
@@ -407,6 +408,7 @@ mod tests {
             (usage.today.date.as_str(), usage.today.seconds),
             ("2026-12-03", 200)
         );
+        assert_eq!(usage.today.weekday, 3);
         assert!(usage.history.iter().all(|d| d.date.as_str() < "2026-12-03"));
         // Kept for the check-up: when it was found, and the time counted
         // under the later dates, the dropped day's included
@@ -416,6 +418,55 @@ mod tests {
         });
         assert_eq!(usage.ahead, found);
         assert_eq!(Usage::from_json(&usage.to_json()).ahead, found);
+    }
+
+    #[test]
+    fn days_and_their_files() {
+        let day = |date: &str| Now {
+            date: date.into(),
+            minute: 0,
+            weekday: 4,
+            unix: 0,
+        };
+        // Time over the limit adds up too, and is written only when there is some
+        let mut first = Day {
+            over: 10,
+            ..Default::default()
+        };
+        first.merge(&Day {
+            over: 5,
+            ..Default::default()
+        });
+        assert_eq!(first.over, 15);
+        assert!(Day::default().to_value().get("over").is_none());
+        // A new day knows its weekday; a long history keeps the last week
+        let mut usage = Usage::from_json(&format!(
+            r#"{{"today": {{"date": "2026-12-30"}}, "history": [{}]}}"#,
+            vec![r#"{"date": "2026-12-01"}"#; 20].join(",")
+        ));
+        assert!(usage.roll(&day("2026-12-31"), || panic!("asked")));
+        assert_eq!(usage.today.weekday, 4);
+        assert_eq!(usage.history.len(), HISTORY_DAYS - 1);
+        assert_eq!(usage.history.last().unwrap().date, "2026-12-30");
+        // A day the history has, after the one being counted: a day ahead
+        // like any other
+        let mut usage = Usage::default();
+        usage.today.date = "2026-12-01".into();
+        usage.history.push(Day {
+            date: "2026-12-02".into(),
+            ..Default::default()
+        });
+        assert!(usage.roll(&day("2026-12-02"), || panic!("asked")));
+        for date in [
+            "2026-13-01",
+            "2026-00-01",
+            "2026-12-32",
+            "2026-12-00",
+            "0-12-01",
+            "10000-12-01",
+        ] {
+            assert_eq!(day_number(date), None, "{date}");
+        }
     }
 
     /// The date in the firmware set to the next day: the day's own time

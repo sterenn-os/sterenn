@@ -339,6 +339,9 @@ mod tests {
         assert_eq!((v.remaining, v.warn_next), (Some(30 * 60), false));
         let v = verdict(&rules, 150 * 60, &[], &now(22 * 60, 5));
         assert_eq!((v.blocked, v.over), (Some(Block::Bedtime), false));
+        // As much time left as until bedtime: bedtime comes first
+        let v = verdict(&rules, 60 * 60, &[], &now(20 * 60 + 30, 5));
+        assert_eq!((v.remaining, v.warn_next), (Some(60 * 60), false));
         // Rules from before the choice: closed
         let v = verdict(&Rules::default(), 120 * 60, &[], &now(18 * 60, 5));
         assert_eq!((v.blocked, v.over), (Some(Block::Limit), false));
@@ -490,6 +493,9 @@ mod tests {
         // ... unless the parent kept to bedtime: closed all the same
         let v = verdict(&rules, 0, &[Grant::new(n.unix - 5 * 60, 30, false)], &n);
         assert_eq!(v.blocked, Some(Block::Bedtime));
+        // ... nor once the time given has run out, to the second
+        let v = verdict(&rules, 0, &[Grant::new(n.unix - 30 * 60, 30, true)], &n);
+        assert_eq!(v.blocked, Some(Block::Bedtime));
         // Kept to bedtime, granted just before it: the session still closes
         // at the bedtime start
         let n = now(20 * 60 + 25, 5);
@@ -517,6 +523,41 @@ mod tests {
         let rules = Rules::default();
         let v = verdict(&rules, 110 * 60, &[], &now(20 * 60, 5));
         assert_eq!(v.remaining, Some(10 * 60));
+    }
+
+    #[test]
+    fn no_limit_today_without_bedtime_tonight() {
+        // No bedtime hours on Friday and Saturday nights: "No limit today",
+        // given on Friday, ends with Friday
+        let rules = Rules {
+            limit_enabled: false,
+            bedtime_start_weekend: 7 * 60,
+            ..Rules::default()
+        };
+        let to_sunday = |n: &Now| verdict(&rules, 0, &[Grant::new(n.unix, 0, true)], n).remaining;
+        assert_eq!(
+            to_sunday(&now(12 * 60, 5)),
+            Some((12 + 24 + 20) * 3600 + 30 * 60)
+        );
+        // ... and on Saturday at 20:30, a day before Sunday's bedtime
+        assert_eq!(to_sunday(&now(20 * 60 + 30, 6)), Some(24 * 3600));
+    }
+
+    #[test]
+    fn the_time_a_parent_gave() {
+        let host = crate::host::Host::new("parental-verdict-extra");
+        assert!(load_extra("lea").is_empty());
+        host.write(
+            &format!("{}/lea.extra", crate::parental_rules::STATE_DIR),
+            "100 30 bedtime 2027-03-27\nnonsense\n200 0\n",
+        );
+        assert_eq!(
+            load_extra("lea"),
+            [
+                Grant::new(100, 30, false).on(day_number("2027-03-27")),
+                Grant::new(200, 0, true)
+            ]
+        );
     }
 
     #[test]

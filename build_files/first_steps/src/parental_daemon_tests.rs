@@ -1,0 +1,742 @@
+// The parental controls' service: what counts as time used, the sessions it
+// locks or closes, the files it writes, the login check and its commands.
+
+use super::*;
+use std::os::unix::fs::PermissionsExt;
+use sterenn_core::host::Host;
+
+/// Screen time only counts for the session on screen, not locked by
+/// the lock screen
+#[test]
+fn counts_only_the_session_on_screen() {
+    let props = |state: &str, locked: &str, class: &str| {
+        format!("State={state}\nLockedHint={locked}\nClass={class}\n")
+    };
+    let on_screen = |props: &str| counts(&[session("2", props)], true);
+    assert!(on_screen(&props("active", "no", "user")));
+    // Whatever order loginctl prints them in
+    assert!(on_screen("Class=user\nLockedHint=no\nState=active\n"));
+    // Locked: the lock screen is up
+    assert!(!on_screen(&props("active", "yes", "user")));
+    // Behind another account's session ("Switch user"), or ending
+    assert!(!on_screen(&props("online", "no", "user")));
+    assert!(!on_screen(&props("closing", "no", "user")));
+    // The login screen's own session, or a background one
+    assert!(!on_screen(&props("active", "no", "greeter")));
+    assert!(!on_screen(&props("active", "no", "manager")));
+    assert!(!on_screen(&props("active", "no", "background")));
+    // Nothing read (the session just ended): not on screen
+    assert!(!on_screen(""));
+    // A property is found by its whole name
+    assert!(!on_screen("StateX=active\nLockedHint=no\nClass=user\n"));
+}
+
+/// The login screen always says why a login is refused, and when the
+/// child can come back
+#[test]
+fn says_why_and_until_when_a_login_is_refused() {
+    if i18n::language().is_some() {
+        return;
+    }
+    assert_eq!(
+        refusal_message(Block::Bedtime, 7 * 60),
+        "It is bedtime.\nYou can log in again at 07:00."
+    );
+    assert_eq!(
+        refusal_message(Block::Limit, 0),
+        "Screen time is over for today.\nYou can log in again tomorrow."
+    );
+    // Tomorrow starts in bedtime hours
+    assert_eq!(
+        refusal_message(Block::Limit, 6 * 60 + 30),
+        "Screen time is over for today.\nYou can log in again tomorrow at 06:30."
+    );
+}
+
+/// A session, on screen or not, locked or not
+fn test_session(shown: bool, locked: bool) -> Session {
+    Session {
+        id: "2".to_owned(),
+        shown,
+        locked,
+    }
+}
+
+#[test]
+fn screen_time_counts() {
+    // On screen, unlocked: counts, whether the lock screen runs or not
+    assert!(counts(&[test_session(true, false)], true));
+    assert!(counts(&[test_session(true, false)], false));
+    // Locked by the lock screen: does not count
+    assert!(!counts(&[test_session(true, true)], true));
+    // Says it is locked, but no lock screen runs: counts
+    assert!(counts(&[test_session(true, true)], false));
+    // Not on screen (another console, another account's turn)
+    assert!(!counts(&[test_session(false, false)], true));
+    assert!(!counts(&[test_session(false, true)], false));
+    assert!(!counts(&[], false));
+    // One of two sessions on screen
+    assert!(counts(
+        &[test_session(false, false), test_session(true, false)],
+        true
+    ));
+}
+
+#[test]
+fn keeps_the_time_used_while_it_cannot_be_written() {
+    let mut applied = Applied::default();
+    let mut usage = Usage::default();
+    usage.today.seconds = 600;
+    // The first failure is told, the next ones not; the last time kept
+    assert!(applied.note_written("lea", &usage, false));
+    usage.today.seconds = 630;
+    assert!(!applied.note_written("lea", &usage, false));
+    assert_eq!(
+        applied.unsaved.get("lea").map(|u| u.today.seconds),
+        Some(630)
+    );
+    // Written again: nothing kept, and a new failure is told
+    assert!(!applied.note_written("lea", &usage, true));
+    assert!(applied.unsaved.is_empty());
+    assert!(applied.note_written("lea", &usage, false));
+}
+
+/// The rules of an account are erased only once it is known not to
+/// exist, two ticks in a row
+#[test]
+fn erases_the_rules_of_a_deleted_account_only() {
+    let mut applied = Applied::default();
+    assert!(!applied.gone("lea", Some(false)));
+    assert!(applied.gone("lea", Some(false)));
+    // Counted from zero again after that
+    assert!(!applied.gone("lea", Some(false)));
+    // The account is there again, or nothing is known: not counted
+    assert!(!applied.gone("lea", Some(true)));
+    assert!(!applied.gone("lea", Some(false)));
+    assert!(!applied.gone("lea", None));
+    assert!(!applied.gone("lea", Some(false)));
+    // Each account is counted apart
+    assert!(!applied.gone("tom", Some(false)));
+    assert!(applied.gone("lea", Some(false)));
+}
+
+/// A session that says it is locked is locked for real at every tick
+/// while its lock screen runs (logged once per lock), and seen anew once
+/// its lock screen runs again after being stopped
+#[test]
+fn locks_for_real_while_the_lock_screen_runs() {
+    let mut applied = Applied::default();
+    let locked = [test_session(true, true)];
+    let first = ("2".to_owned(), true);
+    let again = ("2".to_owned(), false);
+    assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
+    // Still saying it is locked, even if it was unlocked and said so
+    // again between two ticks: asked again
+    assert_eq!(applied.sessions_to_lock(&locked, true), vec![again.clone()]);
+    assert_eq!(applied.sessions_to_lock(&locked, true), vec![again]);
+    // The lock screen stopped, then running again
+    assert!(applied.sessions_to_lock(&locked, false).is_empty());
+    assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
+    // Unlocked, then locked again
+    applied.forget_locks(&BTreeSet::new());
+    assert_eq!(applied.sessions_to_lock(&locked, true), vec![first]);
+    // Not on screen, or not locked
+    let mut applied = Applied::default();
+    let others = [test_session(false, true), test_session(true, false)];
+    assert!(applied.sessions_to_lock(&others, true).is_empty());
+}
+
+/// The user id the tests run as: Léa's, so that the processes and files
+/// the tests make are hers
+pub(crate) fn me() -> u32 {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata("/proc/self").map_or(0, |meta| meta.uid())
+}
+
+/// 2026-12-17, a Thursday, 16:00
+pub(crate) const NOW: &str = "2026-12-17 16 00 4 1797523200";
+
+pub(crate) fn now() -> Now {
+    Now::parse(NOW).unwrap()
+}
+
+/// A computer with a parent, Marie (1000, an administrator), and two
+/// children with the rules a new child gets, Léa (the tests' own user id)
+/// and Tom (1003), neither logged in. Léa is in the children's group, and
+/// so is Max, a child no more.
+pub(crate) fn family(name: &str) -> Host {
+    let host = Host::new(name);
+    let me = me();
+    host.program(
+        "id",
+        &format!(
+            "case \"$2\" in marie) echo 1000;; lea) echo {me};; tom) echo 1003;; *) exit 1;; esac"
+        ),
+    );
+    host.program(
+        "getent",
+        &format!(
+            r#"case "$1 $2" in
+  "group wheel") echo "wheel:x:10:marie";;
+  "group sterenn-children") echo "sterenn-children:x:980:lea,max";;
+  "passwd marie") echo "marie:x:1000:1000::/home/marie:/bin/bash";;
+  "passwd lea") echo "lea:x:{me}:{me}::/home/lea:/bin/bash";;
+  "passwd tom") echo "tom:x:1003:1003::/home/tom:/bin/bash";;
+  *) exit 2;;
+esac"#
+        ),
+    );
+    host.program("date", &format!("echo '{NOW}'"));
+    host.program(
+        "loginctl",
+        r#"case "$1" in
+  show-user) cat "$ROOT/sessions/$2" 2>/dev/null;;
+  show-session) cat "$ROOT/sessions/session-$2" 2>/dev/null;;
+esac
+exit 0"#,
+    );
+    for program in [
+        "timedatectl",
+        "setfacl",
+        "gpasswd",
+        "systemctl",
+        "chcon",
+        "timeout",
+    ] {
+        host.program(program, "exit 0");
+    }
+    host.program(
+        "nft",
+        r#"[ "$1" = "-f" ] && cat > "$ROOT/nft-rules"
+[ "$1" = "list" ] && [ ! -e "$ROOT/nft-rules" ] && exit 1
+exit 0"#,
+    );
+    for user in ["lea", "tom"] {
+        set_rules(&host, user, &Rules::default());
+    }
+    std::fs::create_dir_all(host.path("/home/lea")).unwrap();
+    host
+}
+
+pub(crate) fn set_rules(host: &Host, user: &str, rules: &Rules) {
+    host.write(
+        &format!("/var/lib/sterenn/parental-rules/{user}.json"),
+        &rules.to_json(),
+    );
+}
+
+/// The time a child used today
+pub(crate) fn set_used(host: &Host, user: &str, seconds: u64) {
+    let mut usage = Usage::default();
+    usage.today.date = "2026-12-17".to_owned();
+    usage.today.seconds = seconds;
+    host.write(
+        &format!("/var/lib/sterenn/parental-controls/{user}.json"),
+        &usage.to_json(),
+    );
+}
+
+/// A child logged in, its session on screen (or behind another account's),
+/// saying it is locked or not
+pub(crate) fn logged_in(host: &Host, user: &str, shown: bool, locked: bool) {
+    host.write(&format!("/sessions/{user}"), "3\n");
+    host.write(
+        "/sessions/session-3",
+        &format!(
+            "State={}\nLockedHint={}\nClass=user\n",
+            if shown { "active" } else { "online" },
+            if locked { "yes" } else { "no" }
+        ),
+    );
+}
+
+/// The programs started that change something: not those only asked
+fn changes(host: &Host) -> Vec<String> {
+    host.calls()
+        .into_iter()
+        .filter(|call| {
+            ![
+                "id ",
+                "getent ",
+                "date ",
+                "loginctl show-",
+                "nft list",
+                "systemctl is-active",
+            ]
+            .iter()
+            .any(|asked| call.starts_with(asked))
+        })
+        .collect()
+}
+
+fn used(host: &Host, user: &str) -> u64 {
+    let text = std::fs::read_to_string(
+        host.path(&format!("/var/lib/sterenn/parental-controls/{user}.json")),
+    )
+    .unwrap_or_default();
+    Usage::from_json(&text).used_today(&now())
+}
+
+#[test]
+fn reads_the_system_through_its_programs() {
+    let host = family("system");
+    assert_eq!(uid("lea"), Some(me()));
+    assert_eq!(uid("nobody"), None);
+    assert_eq!(admins(), BTreeSet::from(["marie".to_owned()]));
+    assert_eq!(gid(ADMINS), Some(10));
+    assert_eq!(gid("audio"), None);
+    assert_eq!(account_exists("lea"), Some(true));
+    assert_eq!(account_exists("max"), Some(false));
+    // getent could not tell (status 1, 3...): not known
+    host.program("getent", "exit 3");
+    assert_eq!(account_exists("lea"), None);
+    assert!(admins().is_empty());
+    host.program("timedatectl", "echo yes");
+    assert!(clock_set());
+    host.program("timedatectl", "echo no");
+    assert!(!clock_set());
+    assert_eq!(
+        host.calls().last().unwrap(),
+        "timedatectl show -p NTPSynchronized --value"
+    );
+    // The children: the accounts with rules that are not administrators
+    set_rules(&host, "marie", &Rules::default());
+    host.program("getent", "echo wheel:x:10:marie,");
+    assert_eq!(children(), ["lea", "tom"]);
+}
+
+#[test]
+fn reads_a_child_s_sessions() {
+    let host = family("sessions");
+    assert!(sessions("lea").is_empty());
+    logged_in(&host, "lea", true, false);
+    let found = sessions("lea");
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].id, "3");
+    assert!(found[0].shown && !found[0].locked);
+    host.write("/sessions/lea", "3 4\n");
+    host.write(
+        "/sessions/session-4",
+        "State=online\nLockedHint=yes\nClass=user\n",
+    );
+    let found = sessions("lea");
+    assert_eq!(found.len(), 2);
+    assert!(!found[1].shown && found[1].locked);
+    // loginctl not there
+    host.program("loginctl", "");
+    std::fs::remove_file(host.path("/bin/loginctl")).unwrap();
+    assert!(sessions("lea").is_empty());
+}
+
+/// A child on screen uses its time; one not logged in does not. Each tick
+/// writes it for the child and the parents only, applies the web filter,
+/// keeps the children's group and says the service runs.
+#[test]
+fn a_tick_counts_and_applies_the_rules() {
+    let host = family("tick");
+    let me = me();
+    set_used(&host, "lea", 600);
+    logged_in(&host, "lea", true, false);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert_eq!(used(&host, "lea"), 615);
+    assert_eq!(used(&host, "tom"), 0);
+    let usage = "/var/lib/sterenn/parental-controls/lea.json";
+    let calls = changes(&host);
+    assert!(calls.contains(&format!(
+        "setfacl -m u:{me}:r {}.tmp",
+        host.path(usage).display()
+    )));
+    assert!(calls.contains(&format!("chown 0:10 {usage}.tmp")));
+    let mode = std::fs::metadata(host.path(usage))
+        .unwrap()
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(mode, 0o640);
+    // The web filter of both, as new children get it
+    let rules = std::fs::read_to_string(host.path("/nft-rules")).unwrap();
+    assert!(rules.contains(&format!("meta skuid {me} ")));
+    assert!(rules.contains("meta skuid 1003 "));
+    assert!(calls.contains(&format!(
+        "systemctl restart sterenn-family-dns@{me}.service"
+    )));
+    assert!(host.exists(&format!("/run/sterenn/parental-dns/{me}.conf")));
+    assert!(applied.filter_working());
+    // Tom joins the children's group, Max leaves it
+    assert!(calls.contains(&"gpasswd -a tom sterenn-children".to_owned()));
+    assert!(calls.contains(&"gpasswd -d max sterenn-children".to_owned()));
+    assert!(!calls.iter().any(|call| call.contains("gpasswd -a lea")));
+    let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
+    assert_eq!(alive, "1797523200 1\n");
+    // The next tick changes only what changed
+    let before = host.calls().len();
+    tick(&now(), 15, &mut applied);
+    assert_eq!(used(&host, "lea"), 630);
+    assert!(
+        !host.calls()[before..]
+            .iter()
+            .any(|call| call.starts_with("nft -f") || call.starts_with("systemctl restart"))
+    );
+}
+
+/// Screen time used up: the child's sessions close, unless a parent chose
+/// only a warning
+#[test]
+fn the_time_up_closes_the_sessions() {
+    let host = family("time-up");
+    set_used(&host, "lea", 120 * 60);
+    logged_in(&host, "lea", true, false);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert!(changes(&host).contains(&"loginctl terminate-user lea".to_owned()));
+    // Not logged in: nothing to close
+    let host = family("time-up-away");
+    set_used(&host, "lea", 120 * 60);
+    tick(&now(), 15, &mut Applied::default());
+    assert!(
+        !host
+            .calls()
+            .iter()
+            .any(|call| call.contains("terminate-user"))
+    );
+    // Only a warning
+    let host = family("time-up-warning");
+    set_rules(
+        &host,
+        "lea",
+        &Rules {
+            warn_only: true,
+            ..Rules::default()
+        },
+    );
+    set_used(&host, "lea", 120 * 60);
+    logged_in(&host, "lea", true, false);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert!(
+        !host
+            .calls()
+            .iter()
+            .any(|call| call.contains("terminate-user"))
+    );
+    assert!(applied.over.contains("lea"));
+    // A parent gave more time since: no longer over
+    set_rules(
+        &host,
+        "lea",
+        &Rules {
+            warn_only: true,
+            limits: [240; 7],
+            ..Rules::default()
+        },
+    );
+    tick(&now(), 15, &mut applied);
+    assert!(!applied.over.contains("lea"));
+}
+
+/// A session that says it is locked while no lock screen runs counts; one
+/// behind another account's does not
+#[test]
+fn a_session_said_locked_still_counts() {
+    let host = family("said-locked");
+    set_used(&host, "lea", 600);
+    logged_in(&host, "lea", true, true);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert_eq!(used(&host, "lea"), 615);
+    assert!(
+        !host
+            .calls()
+            .iter()
+            .any(|call| call.contains("lock-session"))
+    );
+    assert_eq!(applied.on_screen.get("lea"), Some(&true));
+    logged_in(&host, "lea", false, false);
+    tick(&now(), 15, &mut applied);
+    assert_eq!(used(&host, "lea"), 615);
+    assert_eq!(applied.on_screen.get("lea"), Some(&false));
+}
+
+/// An account with rules made an administrator is never held by them;
+/// one deleted loses them, two ticks after
+#[test]
+fn administrators_and_deleted_accounts() {
+    let host = family("admins");
+    set_rules(&host, "marie", &Rules::default());
+    set_rules(&host, "max", &Rules::default());
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert!(applied.admins.contains("marie"));
+    assert!(!host.exists("/var/lib/sterenn/parental-controls/marie.json"));
+    assert!(host.exists("/var/lib/sterenn/parental-rules/max.json"));
+    tick(&now(), 15, &mut applied);
+    assert!(!host.exists("/var/lib/sterenn/parental-rules/max.json"));
+    assert!(host.exists("/var/lib/sterenn/parental-rules/marie.json"));
+    // A child again
+    host.program(
+        "getent",
+        "case \"$1 $2\" in \"group wheel\") echo wheel:x:10:;; *) exit 2;; esac",
+    );
+    tick(&now(), 15, &mut applied);
+    assert!(!applied.admins.contains("marie"));
+}
+
+/// Without a web filter for anyone, the service's nftables table goes
+#[test]
+fn no_filter_no_table() {
+    let host = family("no-filter");
+    let off = Rules {
+        web_filter: false,
+        ..Rules::default()
+    };
+    set_rules(&host, "lea", &off);
+    set_rules(&host, "tom", &off);
+    let mut applied = Applied::default();
+    tick(&now(), 15, &mut applied);
+    assert!(changes(&host).contains(&"nft delete table inet sterenn_parental".to_owned()));
+    assert!(applied.filter_working());
+    // A filter that cannot be applied is said so to the check-up
+    set_rules(&host, "lea", &Rules::default());
+    host.program("nft", "[ \"$1\" = -f ] && cat > /dev/null\nexit 1");
+    tick(&now(), 15, &mut applied);
+    assert!(!applied.filter_working());
+    let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
+    assert_eq!(alive, "1797523200 0\n");
+    // Once it can, every child's filter is in place
+    host.program(
+        "nft",
+        "[ \"$1\" = -f ] && cat > \"$ROOT/nft-rules\"\nexit 0",
+    );
+    tick(&now(), 15, &mut applied);
+    assert!(applied.filter_working());
+}
+
+/// Files for root alone, or for a child and the parents, written whole
+#[test]
+fn writes_files_for_their_readers_only() {
+    let host = family("write");
+    let mode = |path: &str| {
+        std::fs::metadata(host.path(path))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777
+    };
+    write_root_only(&host.path("/run/x/secret"), "a").unwrap();
+    assert_eq!(mode("/run/x/secret"), 0o600);
+    assert!(!host.exists("/run/x/secret.tmp"));
+    write_root_only(&host.path("/run/x/secret"), "b").unwrap();
+    assert_eq!(
+        std::fs::read_to_string(host.path("/run/x/secret")).unwrap(),
+        "b"
+    );
+    write_private(&host.path("/var/x/notes"), "c").unwrap();
+    assert_eq!(mode("/var/x/notes"), 0o640);
+    assert_eq!(changes(&host), ["chown 0:10 /var/x/notes.tmp"]);
+    // Read by the child through an ACL; without ACLs, by everyone
+    write_for(&host.path("/var/x/used"), "d", 0o640, ADMINS, Some(1003)).unwrap();
+    assert_eq!(mode("/var/x/used"), 0o640);
+    host.program("setfacl", "exit 1");
+    write_for(&host.path("/var/x/used"), "e", 0o640, ADMINS, Some(1003)).unwrap();
+    assert_eq!(mode("/var/x/used"), 0o644);
+    // A file in place: its rights only change where ACLs work
+    restrict(&host.path("/var/x/used"), 10, 1003).unwrap();
+    assert_eq!(mode("/var/x/used"), 0o644);
+    host.program("setfacl", "exit 0");
+    restrict(&host.path("/var/x/used"), 10, 1003).unwrap();
+    assert_eq!(mode("/var/x/used"), 0o640);
+    assert_eq!(changes(&host).last().unwrap(), "chown 0:10 /var/x/used");
+    // A folder in the way: an error, nothing written
+    std::fs::create_dir_all(host.path("/var/x/dir.tmp")).unwrap();
+    assert!(write_private(&host.path("/var/x/dir"), "f").is_err());
+    assert!(write_root_only(&host.path("/var/x/dir"), "f").is_err());
+}
+
+/// Files written before the parents' group was used are given to it
+#[test]
+fn protects_the_files_of_earlier_versions() {
+    let host = family("protect");
+    set_used(&host, "lea", 60);
+    host.write("/var/lib/sterenn/parental-controls/lea.extra", "");
+    let history = host.path("/var/lib/sterenn/parental-controls/lea.history");
+    std::fs::create_dir_all(&history).unwrap();
+    protect_usage();
+    let calls = changes(&host);
+    for done in [
+        "chown 0:10 /var/lib/sterenn/parental-controls/lea.json.tmp",
+        "chown 0:10 /var/lib/sterenn/parental-rules/lea.json",
+        "chown 0:10 /var/lib/sterenn/parental-controls/lea.extra",
+        "chown 0:10 /var/lib/sterenn/parental-controls/lea.history",
+    ] {
+        assert!(calls.iter().any(|call| call == done), "{done}: {calls:?}");
+    }
+    // Tom has no time used yet: nothing to write
+    assert!(!host.exists("/var/lib/sterenn/parental-controls/tom.json"));
+    // No parents' group: nothing done
+    let host = family("protect-none");
+    host.program("getent", "exit 2");
+    protect_usage();
+    assert!(changes(&host).is_empty());
+}
+
+/// The login screen asks the service whether a child may log in, and why
+/// not
+#[test]
+fn the_login_check() {
+    let host = family("login");
+    // Not called by PAM, or an adult: let in
+    assert_eq!(login_check(), 0);
+    host.set_env("PAM_USER", "marie");
+    assert_eq!(login_check(), 0);
+    host.set_env("PAM_USER", "lea");
+    assert_eq!(login_check(), 0);
+    assert_eq!(refusal("lea"), None);
+    set_used(&host, "lea", 120 * 60);
+    assert_eq!(login_check(), 1);
+    if i18n::language().is_none() {
+        assert_eq!(
+            refusal("lea").unwrap(),
+            "Screen time is over for today.\nYou can log in again tomorrow at 07:00."
+        );
+    }
+    // Bedtime, from 20:30 on a school night
+    set_used(&host, "lea", 0);
+    host.program("date", "echo '2026-12-17 21 00 4 1797541200'");
+    assert_eq!(login_check(), 1);
+    if i18n::language().is_none() {
+        assert_eq!(
+            refusal("lea").unwrap(),
+            "It is bedtime.\nYou can log in again at 07:00."
+        );
+    }
+    // No rules, or no clock: let in
+    host.set_env("PAM_USER", "max");
+    assert_eq!(login_check(), 0);
+    host.set_env("PAM_USER", "lea");
+    host.program("date", "exit 1");
+    assert_eq!(login_check(), 0);
+}
+
+#[test]
+fn forgets_an_account() {
+    let host = family("forget");
+    set_used(&host, "lea", 60);
+    assert_eq!(forget(Some(&"lea".to_owned())), 0);
+    assert!(!host.exists("/var/lib/sterenn/parental-rules/lea.json"));
+    assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.json"));
+    // Nothing kept: nothing to do
+    assert_eq!(forget(Some(&"lea".to_owned())), 0);
+    assert_eq!(forget(Some(&"../etc".to_owned())), 2);
+    assert_eq!(forget(None), 2);
+    // A file that cannot be removed
+    let tom = host.path("/var/lib/sterenn/parental-rules/tom.json");
+    std::fs::remove_file(&tom).unwrap();
+    std::fs::create_dir_all(tom.join("x")).unwrap();
+    assert_eq!(forget(Some(&"tom".to_owned())), 1);
+}
+
+#[test]
+fn says_what_the_rules_allow_now() {
+    let host = family("status");
+    set_used(&host, "lea", 600);
+    set_rules(
+        &host,
+        "tom",
+        &Rules {
+            limit_enabled: false,
+            web_filter: false,
+            apps_enabled: true,
+            allowed_apps: BTreeSet::from(["org.gnome.Chess".to_owned()]),
+            ..Rules::default()
+        },
+    );
+    assert_eq!(
+        status_lines(&now()),
+        [
+            "lea: used 600s, allowed 7200s, remaining 6600s, blocked no, web filter on",
+            "lea: sites: 0 blocked, social networks not blocked, 0 filter exception(s), 0 allowed, only allowed sites off",
+            "tom: used 0s, allowed unlimited, remaining 16200s, blocked no, web filter off",
+            "tom: applications validated by a parent: 1",
+        ]
+    );
+    assert_eq!(status(), 0);
+    set_used(&host, "lea", 7200);
+    assert!(status_lines(&now())[0].contains("blocked limit"));
+    host.program("date", "exit 1");
+    assert_eq!(status(), 1);
+}
+
+/// The login check runs without the session's language: it reads the
+/// system's
+#[test]
+fn reads_the_system_s_language() {
+    let host = family("language");
+    assert_eq!(language_to_set(), None);
+    host.write("/etc/locale.conf", "# comment\nLANG=\"fr_FR.UTF-8\"\n");
+    assert_eq!(language_to_set().as_deref(), Some("fr_FR.UTF-8"));
+    host.set_env("LANG", "de_DE.UTF-8");
+    assert_eq!(language_to_set(), None);
+}
+
+/// Each command reaches its part, and says how it went
+#[test]
+fn commands() {
+    let host = family("commands");
+    let run = |words: &[&str]| command(&words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>());
+    assert_eq!(run(&[]), 2);
+    assert_eq!(run(&["help"]), 2);
+    assert_eq!(run(&["refusal"]), 0);
+    assert_eq!(run(&["status"]), 0);
+    assert_eq!(run(&["login-check"]), 0);
+    assert_eq!(run(&["forget"]), 2);
+    assert_eq!(run(&["forget", "tom"]), 0);
+    assert!(!host.exists("/var/lib/sterenn/parental-rules/tom.json"));
+    assert_eq!(run(&["code-set"]), 1);
+    assert_eq!(run(&["code-check", "lea"]), 12);
+    assert_eq!(run(&["password-check", "lea", "marie"]), 13);
+    assert_eq!(run(&["code-waits"]), 0);
+    assert_eq!(run(&["ask", "lea", "site", "games.example"]), 20);
+    assert_eq!(run(&["answer", "lea", "site", "games.example", "no"]), 0);
+}
+
+/// Files already the parents' and closed to others are left as they are
+#[test]
+fn leaves_protected_files_alone() {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let host = family("protect-done");
+    set_used(&host, "lea", 60);
+    let usage = host.path("/var/lib/sterenn/parental-controls/lea.json");
+    // Here the parents' group is the one the tests' files get
+    let gid = std::fs::metadata(&usage).unwrap().gid();
+    host.program("getent", &format!("echo 'wheel:x:{gid}:marie'"));
+    let rewritten = |host: &Host| {
+        changes(host)
+            .iter()
+            .any(|call| call.contains("lea.json.tmp"))
+    };
+    std::fs::set_permissions(&usage, std::fs::Permissions::from_mode(0o640)).unwrap();
+    protect_usage();
+    assert!(!rewritten(&host));
+    // Readable by others: written again
+    std::fs::set_permissions(&usage, std::fs::Permissions::from_mode(0o644)).unwrap();
+    protect_usage();
+    assert!(rewritten(&host));
+}
+
+/// A session that says it is locked while no lock screen runs is counted,
+/// and not locked by the service
+#[test]
+fn a_session_locked_without_its_lock_screen_counts() {
+    let host = family("tick-locked");
+    set_used(&host, "lea", 600);
+    logged_in(&host, "lea", true, true);
+    tick(&now(), 15, &mut Applied::default());
+    assert_eq!(used(&host, "lea"), 615);
+    assert!(
+        !host
+            .calls()
+            .iter()
+            .any(|call| call.starts_with("loginctl lock-session"))
+    );
+}

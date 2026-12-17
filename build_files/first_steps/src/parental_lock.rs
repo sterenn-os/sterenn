@@ -34,7 +34,7 @@ fn frozen(cgroup: &str, events: impl FnOnce(&str) -> Option<String>) -> bool {
 /// Whether the lock screen runs in an account's sessions
 pub(super) fn locker_running(uid: u32) -> bool {
     locker_among(&parental_apps::processes(uid), |path| {
-        std::fs::read_to_string(path).ok()
+        std::fs::read_to_string(sterenn_core::host::file(path)).ok()
     })
 }
 

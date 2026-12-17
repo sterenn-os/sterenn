@@ -51,7 +51,8 @@ impl VideoTool {
     /// `closed`: the children who may not save videos, those whose rules
     /// could not be read included
     pub(super) fn apply(&mut self, closed: BTreeSet<u32>) {
-        self.apply_in(Path::new(FOLDER), closed, |args| run_quiet("setfacl", args));
+        let folder = sterenn_core::host::file(FOLDER);
+        self.apply_in(&folder, closed, |args| run_quiet("setfacl", args));
     }
 
     fn apply_in(
@@ -134,5 +135,18 @@ mod tests {
         assert!(!tool.failing);
         assert_eq!(calls.borrow()[4], "u::rwx,g::r-x,o::r-x,u:1003:---");
         std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn closes_the_system_s_folder() {
+        let host = crate::tests::family("video-tool");
+        host.program("setfacl", "exit 0");
+        let folder = host.write(&format!("{FOLDER}/tool"), "");
+        VideoTool::default().apply(BTreeSet::from([1001]));
+        let set = format!(
+            "setfacl -P --set u::rwx,g::r-x,o::r-x,u:1001:--- {}",
+            folder.parent().unwrap().display()
+        );
+        assert!(host.calls().contains(&set), "{:?}", host.calls());
     }
 }

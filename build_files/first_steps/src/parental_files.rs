@@ -129,4 +129,59 @@ mod tests {
         assert!(parse(b"").is_empty());
         assert!(parse(b"no size\n").is_empty());
     }
+
+    /// Runs handed_over as a program of its own (this test binary again):
+    /// the files handed over are the whole program's
+    #[test]
+    fn a_parent_s_password_hands_them_over() {
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "parental_files::tests::handed_over",
+                "--exact",
+                "--nocapture",
+            ])
+            .env("STERENN_TEST_GIVEN", "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}");
+    }
+
+    #[test]
+    fn handed_over() {
+        if std::env::var_os("STERENN_TEST_GIVEN").is_none() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("parental-files-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let on_disk = dir.join("lea.json");
+        std::fs::write(&on_disk, "{}").unwrap();
+        assert!(!given() && read(&on_disk).is_ok() && list(&dir) == [on_disk.clone()]);
+        let rules = PathBuf::from(format!("{CONFIG_DIR}/lea.json"));
+        let empty = PathBuf::from(format!("{CONFIG_DIR}/tom.json"));
+        let month = format!("{STATE_DIR}/lea.history/2026-12.json");
+        // (the last one empty, at the very end)
+        give(
+            format!(
+                "{} 2\n{{}}{month} 2\n[]{} 0\n",
+                rules.display(),
+                empty.display()
+            )
+            .as_bytes(),
+        );
+        assert!(given());
+        assert_eq!(read(&rules).unwrap(), "{}");
+        assert_eq!(read(&empty).unwrap(), "");
+        assert_eq!(read(&on_disk).unwrap_err().kind(), ErrorKind::NotFound);
+        assert_eq!(list(Path::new(CONFIG_DIR)), [rules.clone(), empty]);
+        assert!(list(&dir).is_empty());
+        // The rules this window saves, read again
+        update(&rules, "{\"limit\":{}}".to_owned());
+        assert_eq!(read(&rules).unwrap(), "{\"limit\":{}}");
+        // Locked again: the disk, where nothing is kept of them
+        forget();
+        update(&rules, "{}".to_owned());
+        assert!(!given() && read(&on_disk).is_ok() && list(&dir) == [on_disk]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

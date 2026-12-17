@@ -8,7 +8,7 @@
 use super::run_quiet;
 use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
-use std::path::Path;
+use sterenn_core::host;
 
 /// Downloads' engine, as its user unit starts it (sterenn-downloads.service)
 const ENGINE: &str = "/usr/libexec/sterenn-downloads-engine";
@@ -18,7 +18,7 @@ const ENGINE: &str = "/usr/libexec/sterenn-downloads-engine";
 /// while its runtime folder (RuntimeDirectory=) is there; a stop that
 /// failed is tried again at the next tick
 pub(super) fn stop(closed: &BTreeSet<u32>, children: &BTreeSet<u32>) {
-    let running = |uid: u32| Path::new(&format!("/run/sterenn-torrent/{uid}")).exists();
+    let running = |uid: u32| host::file(&format!("/run/sterenn-torrent/{uid}")).exists();
     let mut stopping = closed.clone();
     let open: Vec<u32> = children
         .difference(closed)
@@ -36,7 +36,11 @@ pub(super) fn stop(closed: &BTreeSet<u32>, children: &BTreeSet<u32>) {
 /// other modes take an argument), and the owner of its /proc folder
 fn engine_uids() -> BTreeSet<u32> {
     let mut uids = BTreeSet::new();
-    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+    for entry in std::fs::read_dir(host::file("/proc"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         let Ok(cmdline) = std::fs::read(entry.path().join("cmdline")) else {
             continue;
         };
@@ -72,35 +76,5 @@ fn stop_with(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::cell::RefCell;
-
-    #[test]
-    fn stops_the_running_ones() {
-        let calls = RefCell::new(Vec::<String>::new());
-        let works = |args: &[&str]| {
-            calls.borrow_mut().push(args.join(" "));
-            true
-        };
-        // 1001 runs, 1002 does not
-        stop_with(&BTreeSet::from([1001, 1002]), |uid| uid == 1001, works);
-        assert_eq!(
-            *calls.borrow(),
-            ["stop --no-block sterenn-torrent@1001.service"]
-        );
-        // Nobody closed: nothing stopped
-        stop_with(&BTreeSet::new(), |_| true, works);
-        assert_eq!(calls.borrow().len(), 1);
-    }
-
-    #[test]
-    fn the_engine_is_its_program_alone() {
-        assert!(is_engine(b"/usr/libexec/sterenn-downloads-engine\0"));
-        assert!(!is_engine(
-            b"/usr/libexec/sterenn-downloads-engine\0--browser\0firefox\0"
-        ));
-        assert!(!is_engine(b"/usr/libexec/sterenn-downloads\0"));
-        assert!(!is_engine(b""));
-    }
-}
+#[path = "parental_torrents_tests.rs"]
+mod tests;

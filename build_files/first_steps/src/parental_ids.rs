@@ -21,7 +21,7 @@ impl Ids {
     /// The ids of an account, as /etc/subuid gives them
     pub fn of(user: &str, uid: u32) -> Ids {
         Ids::parse(
-            &std::fs::read_to_string(SUBUID).unwrap_or_default(),
+            &std::fs::read_to_string(crate::host::file(SUBUID)).unwrap_or_default(),
             user,
             uid,
         )
