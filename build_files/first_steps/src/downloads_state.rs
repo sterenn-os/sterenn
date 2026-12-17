@@ -138,8 +138,14 @@ impl Engine {
     /// The list as the journal kept it: what was running waits for its
     /// turn, and only what is surely on the disk counts
     pub fn load(folder: &Path, state_folder: &Path) -> Engine {
-        let text = std::fs::read_to_string(state_folder.join(list::LIST)).unwrap_or_default();
+        let path = state_folder.join(list::LIST);
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
         let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+        // (a list that cannot be read is kept aside, not written over)
+        if !value.is_object() && !text.is_empty() {
+            eprintln!("{}: unreadable, kept aside", path.display());
+            let _ = std::fs::rename(&path, path.with_extension("json.unreadable"));
+        }
         let oldest = list::now().saturating_sub(list::KEPT_DAYS * 86_400);
         let mut items: Vec<Item> = value
             .get("items")

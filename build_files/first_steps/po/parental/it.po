@@ -1609,3 +1609,9 @@ msgstr "Il filtro web non può controllare questi file, che arrivano dai compute
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
 msgstr "Non disponibile con «Solo siti consentiti»: un torrent deve raggiungere i computer di altre persone."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Il disco non contiene copie di questo backup."
+
+msgid "The last copies did not go through."
+msgstr "Le ultime copie non sono riuscite."

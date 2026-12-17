@@ -1619,3 +1619,9 @@ msgstr "Filtr stron nie może sprawdzić tych plików, bo pochodzą z komputeró
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
 msgstr "Niedostępne przy „Tylko dozwolone strony”: torrent musi łączyć się z komputerami innych osób."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Na dysku nie ma kopii zapasowej rodziny."
+
+msgid "The last copies did not go through."
+msgstr "Ostatnie kopie się nie udały."

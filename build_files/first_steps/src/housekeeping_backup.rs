@@ -1,8 +1,8 @@
 // The family backup's notifications, in an administrator's session: when
-// its copies are damaged, its drive is full or almost full, or its copies
-// were deleted from it,
-// right after a copy (sterenn-backup-notice.path watches the file each
-// copy writes as it ends), and when the last copy is getting old, at
+// its copies are damaged, its drive holds none of them, is full or almost
+// full, when copies fail with the drive plugged in, or the first copy did
+// not end, right after a copy (sterenn-backup-notice.path watches the file
+// each copy writes as it ends), and when the last copy is getting old, at
 // housekeeping's runs.
 // The same one comes back after a week while nothing changed; none once
 // the backup is fine again. Not in other sessions: only a parent can
@@ -12,7 +12,7 @@ use super::{AGAIN, notify};
 use crate::i18n::{fill, tr, tr_n};
 use std::fs;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::SystemTime;
 use sterenn_apps::backup_status::{BACKUP_DAYS, Family, Problem};
 
 fn warned_file() -> PathBuf {
@@ -21,12 +21,8 @@ fn warned_file() -> PathBuf {
         .join("backup-warned")
 }
 
-/// How long the news of copies deleted from the drive is told (it stands
-/// before the others meanwhile)
-const RESTARTED_DAYS: u64 = 3;
-
 /// What to tell: its name (to tell it once), its title and its text
-fn notice(family: &Family, now: u64) -> Option<(&'static str, String, String)> {
+fn notice(family: &Family) -> Option<(&'static str, String, String)> {
     let name = &family.config.name;
     if family.state.copying {
         return None;
@@ -38,6 +34,13 @@ fn notice(family: &Family, now: u64) -> Option<(&'static str, String, String)> {
             tr("Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.").to_owned(),
         ));
     }
+    if family.state.problem == Some(Problem::Other) {
+        return Some((
+            "other",
+            fill(tr("“{}” holds no copies of this backup"), name),
+            tr("Plug in the right drive, or start a new backup on this one.").to_owned(),
+        ));
+    }
     if family.state.problem == Some(Problem::Full) {
         return Some((
             "full",
@@ -45,16 +48,26 @@ fn notice(family: &Family, now: u64) -> Option<(&'static str, String, String)> {
             fill(tr("Free up room on “{}”, or choose another drive."), name),
         ));
     }
-    if family
-        .state
-        .restarted
-        .is_some_and(|at| now.saturating_sub(at) < RESTARTED_DAYS * 86_400)
+    if family.failing() {
+        return Some((
+            "failed",
+            tr("The family backup does not work").to_owned(),
+            tr("Try Back up now in Protect your files.").to_owned(),
+        ));
+    }
+    // (a first copy cut short, the drive gone since: plugging it in again
+    // makes it)
+    if family.days().is_none()
+        && !family.plugged
+        && matches!(family.state.problem, Some(Problem::Gone | Problem::Failed))
     {
         return Some((
-            "restarted",
-            fill(tr("The backup on “{}” started again"), name),
-            tr("Its folder was deleted from the drive: the copies made before are lost.")
-                .to_owned(),
+            "first",
+            tr("The family backup has no copy yet").to_owned(),
+            fill(
+                tr("Plug in the drive “{}”: the copy starts by itself."),
+                name,
+            ),
         ));
     }
     match family.days()? {
@@ -98,13 +111,7 @@ fn should_tell(what: &str, last: Option<(String, SystemTime)>, now: SystemTime) 
 /// The notification the backup needs, if any (a parent's session only)
 pub fn check() {
     let path = warned_file();
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |now| now.as_secs());
-    let Some((what, title, body)) = Family::read()
-        .as_ref()
-        .and_then(|family| notice(family, now))
-    else {
+    let Some((what, title, body)) = Family::read().as_ref().and_then(notice) else {
         // (fine again: the next problem is told at once)
         let _ = fs::remove_file(&path);
         return;
@@ -132,9 +139,8 @@ mod tests {
     use sterenn_apps::backup_status::{Config, State};
 
     #[test]
-    fn copies_deleted_from_the_drive_are_told_for_a_few_days() {
-        let now = 1_800_000_000;
-        let family = |restarted: Option<u64>| Family {
+    fn what_the_backup_needs_is_told() {
+        let family = |problem: Option<Problem>, plugged: bool, days: Option<u64>| Family {
             config: Config {
                 disk: "1b2c-3d4e".to_owned(),
                 name: "SanDisk".to_owned(),
@@ -145,22 +151,32 @@ mod tests {
                 computer: "marie-pc_3f9a1c".to_owned(),
             },
             state: State {
-                restarted,
+                problem,
                 ..State::default()
             },
-            plugged: true,
-            last: Some((0, "18:02".to_owned())),
+            plugged,
+            last: days.map(|days| (days, "18:02".to_owned())),
         };
-        let told = |restarted| notice(&family(restarted), now).map(|(what, ..)| what);
-        assert_eq!(told(Some(now - 3600)), Some("restarted"));
-        assert_eq!(told(Some(now - 4 * 86_400)), None);
-        assert_eq!(told(None), None);
-        let mut damaged = family(None);
-        damaged.state.damaged = Some(now);
-        assert_eq!(
-            notice(&damaged, now).map(|(what, ..)| what),
-            Some("damaged")
-        );
+        let told =
+            |problem, plugged, days| notice(&family(problem, plugged, days)).map(|(what, ..)| what);
+        assert_eq!(told(None, true, Some(0)), None);
+        // A drive that holds none of the copies
+        assert_eq!(told(Some(Problem::Other), true, Some(0)), Some("other"));
+        // Copies that fail with the drive plugged in: before the first one,
+        // or two days after the last
+        assert_eq!(told(Some(Problem::Failed), true, None), Some("failed"));
+        assert_eq!(told(Some(Problem::Failed), true, Some(1)), None);
+        assert_eq!(told(Some(Problem::Failed), true, Some(2)), Some("failed"));
+        assert_eq!(told(Some(Problem::Failed), true, Some(20)), Some("failed"));
+        // A first copy cut short, the drive gone since: plug it in; one
+        // stopped on purpose: nothing
+        assert_eq!(told(Some(Problem::Gone), false, None), Some("first"));
+        assert_eq!(told(Some(Problem::Stopped), false, None), None);
+        // Getting old, the drive away
+        assert_eq!(told(None, false, Some(20)), Some("old"));
+        let mut damaged = family(None, true, Some(0));
+        damaged.state.damaged = Some(1_800_000_000);
+        assert_eq!(notice(&damaged).map(|(what, ..)| what), Some("damaged"));
     }
 
     #[test]

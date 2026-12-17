@@ -92,6 +92,14 @@ impl Family {
         self.state.damaged.is_some()
     }
 
+    /// The drive is plugged in, yet the copies do not go through: the last
+    /// try failed, with no whole copy for two days
+    pub fn failing(&self) -> bool {
+        self.plugged
+            && self.state.problem == Some(Problem::Failed)
+            && self.days().is_none_or(|days| days >= 2)
+    }
+
     /// Little room left on the drive, the last copy done all the same
     pub fn almost_full(&self) -> bool {
         self.state.problem.is_none()

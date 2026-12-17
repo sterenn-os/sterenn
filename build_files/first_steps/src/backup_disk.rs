@@ -1,12 +1,13 @@
 // The family backup's drive: mounting it where only root goes, the first
 // set-up (sterenn-backup set-up, through pkexec): the copies go in a folder
-// of their own on the drive, which is neither erased nor formatted; and a
-// new start when the copies are damaged (renew): their folder set aside.
+// of their own on the drive, which is neither erased nor formatted; the
+// check that a drive holds these copies; and a new start when the copies
+// are damaged or not there (renew): their folder set aside.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use sterenn_core::backup_files::{self, Config, PASSWORD, State};
+use sterenn_core::backup_files::{self, Config, PASSWORD, Problem, REPOSITORY, State};
 
 use crate::{NO_ROOM, NOT_PLUGGED, OTHER_PASSWORD, mark_disk, restic_with, save, write};
 
@@ -16,7 +17,8 @@ const SETTING_UP: &str = "/run/sterenn-backup/set-up";
 const NEW_PASSWORD: &str = "/var/lib/sterenn/backup/password.new-set-up";
 
 /// The drive mounted at `at` (made root's alone first); None when it could
-/// not be. A drive already mounted there is used as it is.
+/// not be. A drive already mounted there is used as it is. Its links are
+/// not followed: whoever wrote on the drive cannot point root elsewhere.
 pub(crate) fn mount(device: &Path, at: &Path) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     let parent = at.parent()?;
@@ -27,7 +29,7 @@ pub(crate) fn mount(device: &Path, at: &Path) -> Option<PathBuf> {
         return Some(at.to_path_buf());
     }
     let status = Command::new("mount")
-        .args(["-o", "nosuid,nodev,noexec"])
+        .args(["-o", "nosuid,nodev,noexec,nosymfollow"])
         .arg(device)
         .arg(at)
         .stdin(Stdio::null())
@@ -174,24 +176,28 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
         return 1;
     }
     let key = password.is_some().then_some(Path::new(NEW_PASSWORD));
-    let code = match mount(&device, Path::new(SETTING_UP)) {
+    let made = match mount(&device, Path::new(SETTING_UP)) {
         Some(at) => {
-            let code = make_folder(&at, &config, key);
+            let made = make_folder(&at, &config, key);
             unmount(Path::new(SETTING_UP));
-            code
+            made
         }
-        None => 1,
+        None => Err(1),
     };
-    let kept = code == 0
+    let kept = made.is_ok()
         && match key {
             Some(key) => std::fs::rename(key, PASSWORD).is_ok(),
             None => std::fs::remove_file(PASSWORD).is_ok() || !Path::new(PASSWORD).exists(),
         };
     let _ = std::fs::remove_file(NEW_PASSWORD);
-    if code != 0 {
-        return code;
-    }
-    if !kept || !write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644) || !mark_disk(disk)
+    let id = match made {
+        Ok(id) => id,
+        Err(code) => return code,
+    };
+    if !kept
+        || !remember(&id)
+        || !write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644)
+        || !mark_disk(disk)
     {
         return 1;
     }
@@ -201,21 +207,19 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
 }
 
 /// The copies' folder on the drive mounted at `at`: a new one when there is
-/// room for the first copy, or the one there when the password opens it
-fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> u8 {
+/// room for the first copy, or the one there when the password opens it;
+/// the copies' id
+fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String, u8> {
     let folder = at.join(backup_files::FOLDER);
-    if folder.join("config").exists() {
-        // (`cat config` reads it with the password)
-        let opened = restic_with(at, key)
-            .args(["cat", "config"])
-            .stdout(Stdio::null())
-            .status()
-            .is_ok_and(|status| status.success());
-        if opened {
-            return 0;
-        }
-        eprintln!("The drive holds copies made with another password");
-        return OTHER_PASSWORD;
+    if folder.join("config").symlink_metadata().is_ok() {
+        return match repository(at, key) {
+            Ok(id) => Ok(id),
+            Err(Problem::Other) => {
+                eprintln!("The drive holds copies made with another password");
+                Err(OTHER_PASSWORD)
+            }
+            Err(_) => Err(1),
+        };
     }
     let needed: u64 = crate::people()
         .iter()
@@ -229,19 +233,9 @@ fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> u8 {
         };
     if free(at).is_some_and(|free| free < needed) {
         println!("{needed}");
-        return NO_ROOM;
+        return Err(NO_ROOM);
     }
-    let made = restic_with(at, key)
-        .arg("init")
-        .stdout(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success());
-    if made {
-        read_me(at);
-        0
-    } else {
-        1
-    }
+    init(at, key).ok_or(1)
 }
 
 /// A new backup on the same drive, its copies being damaged: their folder
@@ -278,7 +272,8 @@ pub(crate) fn renew(uid: u32) -> u8 {
             n => at.join(format!("{} - set aside {day} ({n})", backup_files::FOLDER)),
         })
         .find(|aside| !aside.exists());
-    let set_aside = !folder.exists()
+    // (a link in its place is set aside as it is)
+    let set_aside = folder.symlink_metadata().is_err()
         || aside.is_some_and(|aside| {
             std::fs::rename(&folder, &aside).is_ok() && {
                 // (on a Linux drive, root's files: theirs to delete now)
@@ -289,9 +284,10 @@ pub(crate) fn renew(uid: u32) -> u8 {
                 true
             }
         });
-    let made = set_aside && make_copies(&at, &config);
+    let key = config.protected.then_some(Path::new(PASSWORD));
+    let made = set_aside.then(|| init(&at, key)).flatten();
     unmount(Path::new(SETTING_UP));
-    if !made {
+    if !made.is_some_and(|id| remember(&id)) {
         eprintln!("No new backup could be made on the drive");
         return 1;
     }
@@ -299,7 +295,6 @@ pub(crate) fn renew(uid: u32) -> u8 {
     state.last = None;
     state.problem = None;
     state.tried = None;
-    state.restarted = None;
     state.damaged = None;
     state.checked = None;
     state.check_part = 0;
@@ -307,28 +302,103 @@ pub(crate) fn renew(uid: u32) -> u8 {
     crate::systemctl(&["start", "--no-block", "sterenn-backup.service"])
 }
 
-/// A new folder of copies on the drive mounted at `at`, with the backup's
-/// password
-pub(crate) fn make_copies(at: &Path, config: &Config) -> bool {
-    let made = crate::restic(at, config)
+/// A new folder of copies on the drive mounted at `at`, with the password
+/// in `key` (None: none); their id
+fn init(at: &Path, key: Option<&Path>) -> Option<String> {
+    let made = restic_with(at, key)
         .arg("init")
         .stdout(Stdio::null())
         .status()
         .is_ok_and(|status| status.success());
-    if made {
-        read_me(at);
+    if !made {
+        return None;
     }
-    made
+    read_me(at);
+    repository(at, key).ok()
+}
+
+/// The id of the copies on the drive mounted at `at`, opened with the
+/// password in `key`: Other when their folder is missing, not a folder,
+/// or opens with another password
+fn repository(at: &Path, key: Option<&Path>) -> Result<String, Problem> {
+    let folder = at.join(backup_files::FOLDER);
+    let real = |path: &Path, folder: bool| {
+        path.symlink_metadata().is_ok_and(|found| {
+            if folder {
+                found.is_dir()
+            } else {
+                found.is_file()
+            }
+        })
+    };
+    if !real(&folder, true) || !real(&folder.join("config"), false) {
+        eprintln!("The drive holds no folder of copies");
+        return Err(Problem::Other);
+    }
+    let output = restic_with(at, key)
+        .args(["cat", "config", "--no-lock"])
+        .output()
+        .map_err(|_| Problem::Failed)?;
+    if !output.status.success() {
+        let said = String::from_utf8_lossy(&output.stderr);
+        eprint!("{said}");
+        // (another password: 12 since restic 0.17)
+        return Err(
+            if output.status.code() == Some(12) || said.contains("wrong password") {
+                Problem::Other
+            } else {
+                Problem::Failed
+            },
+        );
+    }
+    let config: serde_json::Value =
+        serde_json::from_slice(&output.stdout).map_err(|_| Problem::Failed)?;
+    config["id"]
+        .as_str()
+        .filter(|id| id.len() == 64 && id.chars().all(|c| c.is_ascii_hexdigit()))
+        .map(str::to_owned)
+        .ok_or(Problem::Failed)
+}
+
+/// The copies' id kept, for the next copies to check against
+fn remember(id: &str) -> bool {
+    write(REPOSITORY, id.as_bytes(), 0o600)
+}
+
+/// Whether the drive mounted at `at` holds this backup's copies: the ones
+/// made at set-up, with its password. (A backup set up before the id was
+/// kept writes it down at its next copy.)
+pub(crate) fn ours(at: &Path, config: &Config) -> Result<(), Problem> {
+    let id = repository(at, config.protected.then_some(Path::new(PASSWORD)))?;
+    match std::fs::read_to_string(REPOSITORY) {
+        Ok(known) if known.trim() == id => Ok(()),
+        Ok(_) => {
+            eprintln!("The drive holds other copies than this backup's");
+            Err(Problem::Other)
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            if remember(&id) {
+                Ok(())
+            } else {
+                Err(Problem::Failed)
+            }
+        }
+        Err(_) => Err(Problem::Failed),
+    }
 }
 
 /// The note next to the copies' folder, for whoever opens the drive
 const READ_ME: &str = "Sterenn backup - read me.txt";
 const READ_ME_TEXT: &str = include_str!("backup_read_me.txt");
 
-/// The note written, if it is not there yet
+/// The note written, if nothing is there yet (O_EXCL: never over what is
+/// there, a link included, wherever it points)
 pub(crate) fn read_me(at: &Path) {
-    let note = at.join(READ_ME);
-    if !note.exists() {
-        let _ = std::fs::write(note, READ_ME_TEXT);
-    }
+    use std::os::unix::fs::OpenOptionsExt;
+    let _ = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o644)
+        .open(at.join(READ_ME))
+        .and_then(|mut note| std::io::Write::write_all(&mut note, READ_ME_TEXT.as_bytes()));
 }
