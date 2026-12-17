@@ -143,6 +143,7 @@ const BACKGROUND: &[&str] = &[
     "mozgcp.net",
     "use-application-dns.net",
     "googleapis.com",
+    "gstatic.com",
     "gvt1.com",
     "gvt2.com",
     "flathub.org",

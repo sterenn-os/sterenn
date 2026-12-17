@@ -15,10 +15,10 @@ unsafe extern "C" {
 }
 const PR_SET_DUMPABLE: c_int = 4;
 
-/// From the password step on, the other programs of the child's session
-/// cannot read this window's memory (a debugger, /proc/<pid>/mem), and no
-/// core dump keeps it
-fn keep_private() {
+/// The other programs of the child's session cannot read this window's
+/// memory (a debugger, /proc/<pid>/mem), and no core dump keeps it: from
+/// the start in the child's windows, again at the password step
+pub(super) fn keep_private() {
     // SAFETY: PR_SET_DUMPABLE takes one integer and changes only a flag of
     // this process
     if unsafe { prctl(PR_SET_DUMPABLE, 0 as c_ulong) } != 0 {

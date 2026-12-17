@@ -245,8 +245,8 @@ impl App {
         // Your picture: the account's own picture at the top
         let picture = match self.picture.header_picture() {
             Some(handle) if tool == Tool::Picture => widget::image(handle)
-                .width(Length::Fixed(44.0))
-                .height(Length::Fixed(44.0))
+                .width(Length::Fixed(64.0))
+                .height(Length::Fixed(64.0))
                 .into(),
             _ => common::tool_icon(icon, 44),
         };

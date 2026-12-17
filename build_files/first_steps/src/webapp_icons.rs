@@ -3,12 +3,11 @@
 // letter when the site has none; framed with the margin that the system's
 // icons have (a site's logo fills its whole square), at the icon theme's
 // place (webapp_launcher.rs). The popular sites' icons are fetched once
-// into ~/.cache/sterenn/site-icons, by the daily housekeeping or when the
-// tool opens, from Google's icon service first (as the privacy page says):
-// nothing is shipped in the image.
+// into ~/.cache/sterenn/site-icons when the tool opens, from Google's icon
+// service only (as the privacy page says): nothing is shipped in the image.
 
 use crate::webapp_launcher::{ID_PREFIX, app_id, icon_paths, launcher, refresh_app_list};
-use crate::webapp_site::{absolute, attribute, download, fetch, icon_candidates};
+use crate::webapp_site::{absolute, attribute, download, icon_candidates};
 use crate::webapps::SITES;
 use std::path::{Path, PathBuf};
 
@@ -52,21 +51,8 @@ pub fn site_icons() -> Vec<Option<PathBuf>> {
     SITES.iter().map(|(_, url, _)| cached_icon(url)).collect()
 }
 
-/// Fetches the popular sites' missing icons, all at once
-pub fn cache_icons() {
-    // (icons of older versions, not framed)
-    let cache = crate::system::xdg("XDG_CACHE_HOME", ".cache");
-    let _ = std::fs::remove_dir_all(cache.join("sterenn/web-app-icons"));
-    let threads: Vec<_> = SITES
-        .iter()
-        .filter(|(_, url, _)| icon_missing(url))
-        .map(|&(_, url, _)| std::thread::spawn(move || cache_icon(url)))
-        .collect();
-    for thread in threads {
-        let _ = thread.join();
-    }
-}
-
+/// Fetches one of the popular sites' icons into the cache (the Web apps
+/// page, as it opens)
 pub fn cache_icon(url: &str) {
     let Some([png, svg, none]) = cache_paths(url) else {
         return;
@@ -79,23 +65,9 @@ pub fn cache_icon(url: &str) {
         png.with_extension("png.part"),
         svg.with_extension("svg.part"),
     ];
-    // A grid site's quick icons first, its page only when they fail
-    let quick = save_best(&quick_candidates(url), &png_part, &svg_part).is_ok_and(|found| found);
-    let page = if quick { None } else { fetch(url) };
-    let base = page
-        .as_ref()
-        .map_or_else(|| url.to_owned(), |(_, final_url)| final_url.clone());
-    let found = quick
-        || matches!(
-            site_icon(
-                &png_part,
-                &svg_part,
-                page.as_ref().map(|(html, _)| html.as_str()),
-                url,
-                &base
-            ),
-            Ok(true)
-        );
+    // Google's icon service only: the page lists these sites, it does not
+    // visit them (a site is asked once someone adds it)
+    let found = save_best(&quick_candidates(url), &png_part, &svg_part).is_ok_and(|found| found);
     let _ = std::fs::rename(&png_part, &png);
     let _ = std::fs::rename(&svg_part, &svg);
     if found {

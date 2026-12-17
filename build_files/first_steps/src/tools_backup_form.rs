@@ -630,8 +630,8 @@ impl Page {
         let mut list = settings::section();
         for person in &self.people {
             let picture: Element<'a, WhoMessage> = match &person.picture {
-                Some(handle) => widget::image(handle.clone()).width(32).height(32).into(),
-                None => common::symbol("avatar-default-symbolic", 32).into(),
+                Some(handle) => widget::image(handle.clone()).width(40).height(40).into(),
+                None => common::symbol("avatar-default-symbolic", 40).into(),
             };
             list = list.add(row(
                 picture,

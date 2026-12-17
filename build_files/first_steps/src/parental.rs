@@ -157,6 +157,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             apps: args.iter().any(|arg| arg == "--apps"),
         }
     };
+    // A parent's code or password may be typed in these two windows
+    if matches!(mode, Mode::MoreTime | Mode::Ask(_)) {
+        parental_password_view::keep_private();
+    }
     let (size, narrowest) = match mode {
         // The child's picture, the title, the amounts, bedtime, when the
         // session closes and the buttons (wide enough for the amounts in
@@ -310,6 +314,9 @@ struct App {
     apps: Option<Vec<parental_apps::App>>,
     /// Every launcher, also those not in the applications list
     launchers: Vec<parental_apps::App>,
+    /// The apps installed for one child alone, with that child (the service
+    /// lists them: parental_watch.rs)
+    own_apps: Vec<(String, parental_apps::App)>,
     /// The suggested age of the applications that declare one, by id
     ages: BTreeMap<String, u8>,
     search: String,
@@ -524,6 +531,7 @@ impl Application for App {
             shift: false,
             apps: None,
             launchers: Vec::new(),
+            own_apps: Vec::new(),
             ages: BTreeMap::new(),
             search: String::new(),
             grouped: None,
@@ -548,6 +556,8 @@ impl Application for App {
         }
         if matches!(app.mode, Mode::MoreTime | Mode::Ask(_)) {
             app.child = ChildTime::read(&user_name());
+            // (asked at bedtime: the time is for tonight, see open_more_time)
+            app.keep_bedtime = !app.child.as_ref().is_some_and(ChildTime::in_bedtime);
             app.code.exists = parental_code::has_code();
             sent = Task::batch([sent, parental_code_view::read_waits(user_name())]);
             // The code or password step at once: the VM test's screenshots
@@ -843,10 +853,8 @@ impl Application for App {
                 self.wrong = None;
             }
             Message::Commit => return self.commit(),
-            Message::AppsLoaded(apps, launchers, ages) => {
-                self.apps = Some(apps);
-                self.launchers = launchers;
-                self.ages = ages;
+            Message::AppsLoaded(apps, launchers, ages, own) => {
+                self.apps_loaded(apps, launchers, ages, own);
             }
             Message::OpenApps(user) => {
                 self.search.clear();

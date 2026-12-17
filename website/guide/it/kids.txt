@@ -46,8 +46,10 @@ In Controllo parentale, i tuoi genitori vedono:
 - Le app che hai usato di più.
 - Un codice genitori sbagliato digitato sul tuo account, e quando.
 - Se puoi aprire solo alcuni siti, quelli che hai provato ad aprire e che non sono nella tua lista, così possono aggiungerli.
+- Le missioni che hai completato in Missioni dell'esploratore, e quando.
+- Quello che hai chiesto loro, e le loro risposte.
 
-Il controllo parentale non mostra loro quello che scrivi, i tuoi messaggi, le tue foto o le pagine che leggi.
+Il controllo parentale non mostra loro quello che scrivi, i tuoi messaggi, le tue foto o le pagine che leggi. Un genitore che si occupa del computer può anche aprire il backup della famiglia, che contiene una copia dei tuoi file.
 
 > note: **Qualcosa non va?** Un messaggio, un sito o un gioco ti fa stare male o a disagio: chiudilo e parlane con un genitore o con un adulto di cui ti fidi.
 

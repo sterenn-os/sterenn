@@ -74,7 +74,10 @@ impl App {
             Kind::App => {
                 let app = self.apps.iter().flatten().find(|app| app.id == item.name);
                 (
-                    app.map_or_else(|| item.name.clone(), |app| app.name.clone()),
+                    app.map_or_else(
+                        || parental_apps::short_name(&item.name),
+                        |app| app.name.clone(),
+                    ),
                     widget::icon::from_name(
                         app.map_or("application-x-executable", |app| app.icon.as_str()),
                     )
@@ -106,8 +109,8 @@ impl App {
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
         let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 64),
-            None => widget::icon::from_name(ICON).size(64).into(),
+            Some(account) => avatar(account, 96),
+            None => widget::icon::from_name(ICON).size(96).into(),
         };
         if self.code.password.is_some() {
             return self.password_step(picture, &name);

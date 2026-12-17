@@ -2,11 +2,14 @@
 // (parental_requests.rs). In a child's session, a site or an application
 // that the service refused comes with "Ask a parent", and the parent's
 // answer is told. In a parent's session, the children's requests waiting
-// are told at login, then as they come.
+// are told at login, then as they come. Both wait for the service's news
+// (parental_news.rs) between two readings.
 
 use super::*;
 use crate::i18n::tr_n;
 use parental_requests::{Answer, Item, Kind, Requests};
+use std::time::Duration;
+use sterenn_apps::parental_news;
 
 /// A "no" is told once the parent's Undo is gone (its toast lasts a few
 /// seconds)
@@ -15,6 +18,23 @@ const NO_AFTER: u64 = 20;
 /// The notification of a refusal or an answer: the next one replaces it
 static ASKS: Slot = Slot::new((None, None));
 
+/// The longest wait for news (parental_news.rs), in case one was missed
+const LONGEST: Duration = Duration::from_secs(300);
+
+/// Waits for news of the requests, at most `longest`; for `poll` when their
+/// folder cannot be watched
+fn wait_news(watch: &mut Option<parental_news::Watch>, longest: Duration, poll: Duration) {
+    if watch.is_none() {
+        *watch = parental_news::Watch::new();
+    }
+    match watch {
+        Some(watch) => {
+            watch.wait(longest.min(LONGEST));
+        }
+        None => std::thread::sleep(poll),
+    }
+}
+
 fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -22,14 +42,15 @@ fn unix_now() -> u64 {
 }
 
 /// What a request is for, as people read it: the site, or the
-/// application's name
+/// application's name (an app the list does not have, gone meanwhile or
+/// installed for the child alone: the last word of its id)
 pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
     match item.kind {
         Kind::Site => item.name.clone(),
-        Kind::App => apps
-            .iter()
-            .find(|app| app.id == item.name)
-            .map_or_else(|| item.name.clone(), |app| app.name.clone()),
+        Kind::App => apps.iter().find(|app| app.id == item.name).map_or_else(
+            || parental_apps::short_name(&item.name),
+            |app| app.name.clone(),
+        ),
     }
 }
 
@@ -52,6 +73,7 @@ pub(super) fn child(user: &str) {
     let lang = i18n::locale();
     let mut refusals: BTreeSet<(Item, u64)> = BTreeSet::new();
     let mut answers: BTreeSet<(Item, u64)> = BTreeSet::new();
+    let mut watch = parental_news::Watch::new();
     loop {
         let now = unix_now();
         let blocked = parental_requests::load_blocked(user);
@@ -80,7 +102,19 @@ pub(super) fn child(user: &str) {
                 .iter()
                 .any(|answered| &answered.item == item && answered.unix == *unix)
         });
-        std::thread::sleep(std::time::Duration::from_secs(2));
+        // A "no" still in its Undo time is told once that time is over
+        let undo_left = requests
+            .answered
+            .iter()
+            .filter(|answered| answered.answer == Answer::No)
+            .filter_map(|answered| (answered.unix + NO_AFTER).checked_sub(now))
+            .filter(|left| *left > 0)
+            .min();
+        wait_news(
+            &mut watch,
+            undo_left.map_or(LONGEST, |left| Duration::from_secs(left + 1)),
+            Duration::from_secs(2),
+        );
     }
 }
 
@@ -160,6 +194,7 @@ fn person(user: &str) -> String {
 pub(super) fn parent() {
     let lang = i18n::locale();
     let mut told = 0;
+    let mut watch = parental_news::Watch::new();
     loop {
         let waiting = parental_requests::all_waiting(unix_now());
         let newest = waiting
@@ -196,7 +231,9 @@ pub(super) fn parent() {
                 }),
             );
         }
-        std::thread::sleep(std::time::Duration::from_secs(10));
+        // (no folder: the service never ran since the computer started, so
+        // no child asked anything yet)
+        wait_news(&mut watch, LONGEST, Duration::from_secs(60));
     }
 }
 
@@ -220,11 +257,8 @@ mod tests {
             label(&item("app", "com.discordapp.Discord"), &apps),
             "Discord"
         );
-        // Gone meanwhile: its id
-        assert_eq!(
-            label(&item("app", "org.example.Gone"), &apps),
-            "org.example.Gone"
-        );
+        // Not in the list: the last word of its id
+        assert_eq!(label(&item("app", "org.example.Gone"), &apps), "Gone");
         assert_eq!(
             label(&item("site", "scratch.mit.edu"), &apps),
             "scratch.mit.edu"

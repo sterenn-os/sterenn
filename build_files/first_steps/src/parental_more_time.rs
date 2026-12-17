@@ -52,8 +52,10 @@ impl App {
     pub(super) fn open_more_time(&mut self, user: String) {
         self.extra = 30;
         self.no_limit = false;
-        self.keep_bedtime = true;
         self.child = ChildTime::read(&user);
+        // Asked at bedtime: the time is for tonight, unless the parent keeps
+        // to bedtime
+        self.keep_bedtime = !self.child.as_ref().is_some_and(ChildTime::in_bedtime);
         self.page = Page::MoreTime(user);
     }
 
@@ -201,10 +203,19 @@ impl App {
         let bedtime = self
             .child
             .as_ref()
-            .and_then(|child| child.rules.bedtime_tonight(child.now.weekday))
-            .map(|start| {
+            .and_then(|child| {
+                let start = child.rules.bedtime_tonight(child.now.weekday)?;
+                Some((child, start))
+            })
+            .map(|(child, start)| {
                 let start = parental_rules::clock(start);
-                let caption = if self.keep_bedtime {
+                // (never a closing time already past)
+                let caption = if self.keep_bedtime && child.in_bedtime() {
+                    fill(
+                        tr("Bedtime has started: the session stays closed until {}."),
+                        &parental_rules::clock(child.rules.bedtime_end),
+                    )
+                } else if self.keep_bedtime {
                     fill(tr("The session closes at {} all the same."), &start)
                 } else {
                     fill(tr("Bedtime ({}) does not apply to this time."), &start)
@@ -259,8 +270,8 @@ impl App {
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
         let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 64),
-            None => widget::icon::from_name(ICON).size(64).into(),
+            Some(account) => avatar(account, 96),
+            None => widget::icon::from_name(ICON).size(96).into(),
         };
         if self.code.password.is_some() {
             return self.password_step(picture, &name);
@@ -321,6 +332,11 @@ impl ChildTime {
             extra: parental_rules::load_extra(user),
             now,
         })
+    }
+
+    /// It is the child's bedtime now
+    pub(super) fn in_bedtime(&self) -> bool {
+        self.rules.is_bedtime(self.now.weekday, self.now.minute)
     }
 
     fn verdict(&self, extra: &[parental_rules::Grant]) -> parental_rules::Verdict {

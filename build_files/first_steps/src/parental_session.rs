@@ -99,6 +99,48 @@ pub(super) fn missions_seen(user: &str) {
     }
 }
 
+/// The apps of a child's own Flatpak installation, kept where the parents
+/// read them (parental_apps::own_flatpaks), when they changed. Only the
+/// folder names that are app ids, in folders that are not links.
+pub(super) fn own_flatpaks_seen(user: &str) {
+    let ids = home(user)
+        .map(|home| own_flatpaks_in(&home))
+        .unwrap_or_default();
+    let path = parental_apps::own_flatpaks_path(user);
+    let kept: Option<Vec<String>> = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok());
+    if kept.as_ref() == Some(&ids) || (kept.is_none() && ids.is_empty()) {
+        return;
+    }
+    let text = serde_json::Value::from(ids).to_string();
+    if let Err(error) = write_private(&path, &text) {
+        eprintln!("{user}: could not list the apps of its own: {error}");
+    }
+}
+
+fn own_flatpaks_in(home: &Path) -> Vec<String> {
+    let mut dir = home.to_path_buf();
+    for part in [".local", "share", "flatpak", "app"] {
+        dir.push(part);
+        if !std::fs::symlink_metadata(&dir).is_ok_and(|meta| meta.is_dir()) {
+            return Vec::new();
+        }
+    }
+    let mut ids: Vec<String> = std::fs::read_dir(&dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            (parental_rules::clean_app_id(&name).as_deref() == Some(name.as_str())).then_some(name)
+        })
+        .take(200)
+        .collect();
+    ids.sort();
+    ids
+}
+
 /// O_NOFOLLOW | O_NONBLOCK (Linux's values; no libc crate here)
 fn libc_flags() -> i32 {
     const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) {
@@ -112,6 +154,24 @@ fn libc_flags() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_apps_of_a_child_s_own_installation() {
+        let home = std::env::temp_dir().join(format!("sterenn-own-{}", std::process::id()));
+        let apps = home.join(".local/share/flatpak/app");
+        for id in ["org.example.Game", "com.example.Draw", "not an id"] {
+            std::fs::create_dir_all(apps.join(id)).unwrap();
+        }
+        assert_eq!(
+            own_flatpaks_in(&home),
+            ["com.example.Draw", "org.example.Game"]
+        );
+        // A link on the way: nothing
+        std::fs::rename(home.join(".local/share"), home.join("share")).unwrap();
+        std::os::unix::fs::symlink(home.join("share"), home.join(".local/share")).unwrap();
+        assert!(own_flatpaks_in(&home).is_empty());
+        std::fs::remove_dir_all(&home).unwrap();
+    }
 
     #[test]
     fn the_agent_is_the_system_s_program() {

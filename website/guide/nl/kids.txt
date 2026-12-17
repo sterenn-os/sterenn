@@ -46,8 +46,10 @@ In Ouderlijk toezicht zien je ouders:
 - De apps die je het meest hebt gebruikt.
 - Een verkeerde oudercode die op je account is getypt, en wanneer.
 - Als je maar een paar websites mag openen: de sites die je probeerde en die niet op je lijst staan, zodat ze die kunnen toevoegen.
+- De missies die je in Ontdekkersmissies hebt gehaald, en wanneer.
+- Wat je hun hebt gevraagd, en hun antwoorden.
 
-Ouderlijk toezicht laat hun niet zien wat je schrijft, je berichten, je foto’s of de pagina’s die je leest.
+Ouderlijk toezicht laat hun niet zien wat je schrijft, je berichten, je foto’s of de pagina’s die je leest. Een ouder die de computer beheert, kan ook de back-up van het gezin openen, met een kopie van je bestanden.
 
 > note: **Klopt er iets niet?** Voel je je naar of ongemakkelijk door een bericht, een website of een game? Sluit het, en praat erover met een ouder of een volwassene die je vertrouwt.
 

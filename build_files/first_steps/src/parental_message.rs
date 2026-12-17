@@ -68,11 +68,13 @@ pub(super) enum Message {
     Edit(Field, String),
     Commit,
     /// The applications list, every launcher (names of the windows in
-    /// front), and the suggested ages
+    /// front), the suggested ages, and the apps installed for one child
+    /// alone, with that child
     AppsLoaded(
         Vec<parental_apps::App>,
         Vec<parental_apps::App>,
         BTreeMap<String, u8>,
+        Vec<(String, parental_apps::App)>,
     ),
     OpenApps(String),
     Search(String),

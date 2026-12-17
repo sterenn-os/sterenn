@@ -199,6 +199,76 @@ pub fn is_own(app_id: &str) -> bool {
         .any(|id| id.eq_ignore_ascii_case(app_id))
 }
 
+/// An app id's last word, as a name: "com.valvesoftware.Steam" is "Steam"
+pub fn short_name(id: &str) -> String {
+    let word = id.rsplit('.').next().unwrap_or(id);
+    let mut letters = word.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+/// The app ids of the system's Flatpak installation, with a launcher or not
+pub fn system_flatpaks() -> BTreeSet<String> {
+    std::fs::read_dir("/var/lib/flatpak/app")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .collect()
+}
+
+/// Where the service lists the apps of a child's own Flatpak installation
+/// (parental_watch.rs), for the parents (who cannot read the child's folder)
+pub fn own_flatpaks_path(user: &str) -> PathBuf {
+    PathBuf::from(crate::parental_rules::STATE_DIR).join(format!("{user}.own-flatpaks"))
+}
+
+/// The apps installed for one child's account alone, with that account, as
+/// the service listed them: their app id, a name made of it, a plain
+/// symbol, no description. Those the system has too are left out.
+pub fn own_flatpaks(known: &[App]) -> Vec<(String, App)> {
+    let mut own = Vec::new();
+    for path in crate::parental_files::list(Path::new(crate::parental_rules::STATE_DIR)) {
+        let Some(user) = path
+            .file_name()
+            .and_then(|name| name.to_str()?.strip_suffix(".own-flatpaks"))
+            .filter(|user| crate::parental_rules::valid_user(user))
+            .map(str::to_owned)
+        else {
+            continue;
+        };
+        let Ok(text) = crate::parental_files::read(&path) else {
+            continue;
+        };
+        let ids: Vec<String> = serde_json::from_str(&text).unwrap_or_default();
+        for id in ids {
+            if crate::parental_rules::clean_app_id(&id).as_deref() != Some(id.as_str())
+                || known
+                    .iter()
+                    .any(|app| app.flatpak.as_deref() == Some(id.as_str()))
+            {
+                continue;
+            }
+            own.push((
+                user.clone(),
+                App {
+                    name: short_name(&id),
+                    comment: String::new(),
+                    // (its symbol is in the child's folder)
+                    icon: "application-x-executable".to_owned(),
+                    flatpak: Some(id.clone()),
+                    program: None,
+                    categories: Vec::new(),
+                    id,
+                },
+            ));
+        }
+    }
+    own.sort_by(|a, b| (&a.0, &a.1.name).cmp(&(&b.0, &b.1.name)));
+    own
+}
+
 /// The launchers of these folders, by name (the first folder with an id
 /// wins): those of the applications list, or `every` one
 fn launchers_in(dirs: &[PathBuf], lang: &str, every: bool) -> Vec<App> {

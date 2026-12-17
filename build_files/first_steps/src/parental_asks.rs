@@ -11,6 +11,8 @@
 //       from sterenn-parental-extend: allowed today on the child's screen
 
 use super::*;
+use std::sync::Mutex;
+use sterenn_core::parental_news;
 use sterenn_core::parental_requests::{self, Answer, Item, Refused, Requests};
 
 /// One request or answer written at a time (two parents may answer at once)
@@ -21,12 +23,23 @@ const ANSWERED: &str = "/run/sterenn/parental-answered";
 
 /// The service's wait between two ticks, shorter after an answer
 pub(super) fn wait(tick: Duration) {
+    static WATCH: Mutex<Option<parental_news::Watch>> = Mutex::new(None);
+    let mut watch = WATCH.lock().unwrap_or_else(|e| e.into_inner());
+    if watch.is_none() {
+        *watch = parental_news::Watch::new();
+    }
     let start = Instant::now();
     while start.elapsed() < tick {
         if std::fs::remove_file(ANSWERED).is_ok() {
             return;
         }
-        std::thread::sleep(Duration::from_secs(1));
+        let left = tick.saturating_sub(start.elapsed());
+        match watch.as_mut() {
+            Some(watch) => {
+                watch.wait(left);
+            }
+            None => std::thread::sleep(left.min(Duration::from_secs(1))),
+        }
     }
 }
 
@@ -62,6 +75,7 @@ pub(super) fn note(user: &str, uid: u32, item: Item, unix: u64) -> bool {
         eprintln!("{user}: could not note what was refused: {error}");
         return false;
     }
+    parental_news::tell();
     parental_session::agent_running(uid)
 }
 
@@ -87,7 +101,10 @@ fn save(user: &str, uid: u32, requests: &Requests) -> i32 {
         ADMINS,
         Some(uid),
     ) {
-        Ok(()) => 0,
+        Ok(()) => {
+            parental_news::tell();
+            0
+        }
         Err(error) => {
             eprintln!("{user}: could not keep the request: {error}");
             1
@@ -180,6 +197,8 @@ pub(super) fn answer(args: &[String]) -> i32 {
     let saved = save(&user, uid, &requests);
     if saved == 0 && answer != Answer::No {
         let _ = std::fs::write(ANSWERED, "");
+        // (the service's wait wakes and finds it)
+        parental_news::tell();
     }
     saved
 }

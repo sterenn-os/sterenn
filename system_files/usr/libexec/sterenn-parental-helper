@@ -294,7 +294,7 @@ case "${1:-} $#" in
         trap 'rm -f "${copy}"' EXIT
         for file in "${CONFIG_DIR}"/*.json "${STATE_DIR}"/*.json "${STATE_DIR}"/*.extra \
                 "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.requests "${STATE_DIR}"/*.history/*.json \
-                "${STATE_DIR}"/code-attempts; do
+                "${STATE_DIR}"/*.own-flatpaks "${STATE_DIR}"/code-attempts; do
             # A copy: the service replaces the time used every few seconds,
             # and the size printed must be that of the bytes that follow
             [[ -f "${file}" && ! -L "${file}" ]] && cp -- "${file}" "${copy}" 2>/dev/null || continue
