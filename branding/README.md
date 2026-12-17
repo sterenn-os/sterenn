@@ -264,7 +264,8 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   important parts in translucent white. So that none looks fuller than the
   others, a symbol covers 11 to 28 % of the disk and its longer side spans
   52 to 66 % of it (but the planet of Downloads, an edge across the disk);
-  each icon's figures are in `branding/icons/build.py`.
+  `python3 branding/icons/build.py --check` measures each icon and refuses
+  one outside the rule (the lint runs it when the icons change).
 - the few symbols the icon themes lack (`sterenn-*-symbolic.svg` next to
   them, and Tonight's sky's own in `build_files/first_steps/sky/`), drawn
   like Tela's: lines 2 px wide on a 16 px grid

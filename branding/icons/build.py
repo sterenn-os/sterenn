@@ -12,6 +12,8 @@
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
 Tela; every other icon still comes from Tela.
 Usage: python3 build.py  (rewrites build_files/icon_theme/layer/)
+       python3 build.py --check  (the launchers' files match this script and
+       keep the fullness rule: needs rsvg-convert and python3 with pillow)
 """
 import math
 import os
@@ -416,10 +418,8 @@ TILING = tela_app(
 # Our launchers' icons, in the same style as the dock buttons. Their symbol
 # covers 11 to 28 % of the disk and its longer side spans 52 to 66 % of the
 # disk (but the planet of Downloads, an edge across it), so that none of the
-# group looks fuller than the others. Measured at 640 px, translucent parts
-# by their opacity: board 25.3 % and 54 %, phone 14.5 % and 65 %, Parental
-# controls 17.9 % and 62 %, sky 13.6 % and 63 %, missions 13.8 % and 62 %,
-# capsule 21.5 % and 65 %, keyboard 24.9 % and 63 %, files 26.4 % and 57 %.
+# group looks fuller than the others. `build.py --check` measures each one
+# (INK, SPAN) and refuses one outside the rule.
 def scaled(body, k, cx=32, cy=32.5):
     """A symbol drawn larger, brought down to k of its size around cx, cy"""
     return f'<g transform="translate({cx} {cy}) scale({k}) translate({-cx} {-cy})">{body}</g>'
@@ -568,6 +568,12 @@ DOWNLOADS = tela_app(
     '<path d="M21.2 26.1h21.6a1.4 1.4 0 0 1 1 2.4l-10.8 10.6a1.4 1.4 0 0 1-2 0'
     'l-10.8-10.6a1.4 1.4 0 0 1 1-2.4z" fill="#fff"/>'
 )
+
+# The fullness rule of LAUNCHERS (see above): ink and longer side, in % of
+# the disk; Downloads' planet runs across the disk
+INK = (11, 28)
+SPAN = (52, 66)
+SPAN_EXCEPT = {"sterenn-downloads"}
 
 LAUNCHERS = {
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
@@ -795,5 +801,58 @@ def main():
     (APPS / "sterenn-installer.svg").write_text(INSTALLER)
 
 
+def fullness(name, icon, size=640):
+    """The symbol's ink (white weighted by how white it is, over the disk's
+    own colour) and its longer side, in % of the disk"""
+    import subprocess
+    import tempfile
+    from PIL import Image
+
+    def render(svg_text, out):
+        path = Path(out).with_suffix(".svg")
+        path.write_text(svg_text)
+        subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", out, str(path)], check=True)
+        return Image.open(out).convert("RGB")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        full = render(icon, f"{tmp}/{name}.png")
+        defs, circle = disk("#4f8dff")
+        alone = render(svg(circle, defs), f"{tmp}/disk.png")
+    scale = size / 64
+    centre, radius = 32 * scale, 27 * scale
+    ink = inside = 0.0
+    xs, ys = [], []
+    for y in range(size):
+        for x in range(size):
+            if (x + 0.5 - centre) ** 2 + (y + 0.5 - centre) ** 2 > radius ** 2:
+                continue
+            inside += 1
+            shown, under = full.getpixel((x, y)), alone.getpixel((x, y))
+            white = sum(max(0, min(1, (a - b) / (255 - b))) for a, b in zip(shown, under) if b < 255) / 3
+            ink += white
+            if white > 0.1:
+                xs.append(x)
+                ys.append(y)
+    span = max(max(xs) - min(xs) + 1, max(ys) - min(ys) + 1) / (2 * radius) if xs else 0
+    return 100 * ink / inside, 100 * span
+
+
+def check():
+    """The launchers' files are this script's, and keep the fullness rule"""
+    errors = 0
+    for name, icon in LAUNCHERS.items():
+        path = HICOLOR_APPS / f"{name}.svg"
+        if not path.exists() or path.read_text() != icon:
+            print(f"{path.relative_to(REPO)}: not what build.py writes (run it)")
+            errors += 1
+        ink, span = fullness(name, icon)
+        fits = INK[0] <= ink <= INK[1] and (name in SPAN_EXCEPT or SPAN[0] <= span <= SPAN[1])
+        print(f"{name}: ink {ink:.1f} %, longer side {span:.0f} %" + ("" if fits else "  OUTSIDE THE RULE"))
+        errors += not fits
+    return errors == 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        sys.exit(0 if check() else 1)
     main()
