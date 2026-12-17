@@ -1606,3 +1606,9 @@ msgstr "Het webfilter kan deze bestanden niet controleren: ze komen van de compu
 
 msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
 msgstr "Niet beschikbaar met ‘Alleen toegestane sites’: een torrent moet de computers van andere mensen bereiken."
+
+msgid "The drive holds no copies of this backup."
+msgstr "De schijf bevat geen kopieën van deze back-up."
+
+msgid "The last copies did not go through."
+msgstr "De laatste kopieën zijn niet gelukt."

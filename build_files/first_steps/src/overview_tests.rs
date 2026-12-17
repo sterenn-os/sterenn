@@ -119,6 +119,14 @@ fn alert_captions_fit() {
         ),
         ("Repair puts them back in one click.", "", "Repair"),
         ("Repair puts it back in one click.", "", "Repair"),
+        ("“{}” holds no copies of this backup", "SanDisk", "Open"),
+        (
+            "Plug in the right drive, or start a new backup on this one.",
+            "",
+            "Open",
+        ),
+        ("The family backup does not work", "", "Open"),
+        ("Try Back up now in Protect your files.", "", "Open"),
     ];
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
@@ -164,6 +172,41 @@ fn facts_compare_as_the_tiles_show_them() {
     assert_ne!(facts(120_000_000_000, 1), facts(120_000_000_000, 2));
     // Almost full: the row warns
     assert_ne!(facts(51_000_000_000, 1), facts(49_000_000_000, 1));
+}
+
+/// Protect your files' row warns when the drive holds no copies of the
+/// backup, or when copies fail with the drive plugged in: the card on The
+/// essentials then says what to do
+#[test]
+fn backup_row_warns_when_copies_fail() {
+    use sterenn_apps::backup_status::{Config, State};
+    let facts = |problem, plugged| Facts {
+        backup: None,
+        family: Some(Family {
+            config: Config {
+                disk: "1b2c-3d4e".to_owned(),
+                name: "SanDisk".to_owned(),
+                capacity: 64_000_000_000,
+                left_out: Vec::new(),
+                family: true,
+                protected: true,
+                computer: "marie-pc_3f9a1c".to_owned(),
+            },
+            state: State {
+                problem,
+                ..State::default()
+            },
+            plugged,
+            last: Some((3, "18:02".to_owned())),
+        }),
+        disk: None,
+        requests: 0,
+    };
+    let warns = |facts: &Facts| matches!(backup_summary(facts), Summary::Warns(_));
+    assert!(!warns(&facts(None, true)));
+    assert!(!warns(&facts(Some(Problem::Failed), false)));
+    assert!(warns(&facts(Some(Problem::Failed), true)));
+    assert!(warns(&facts(Some(Problem::Other), false)));
 }
 
 /// Update's row says what its page says: no "Up to date" when no check

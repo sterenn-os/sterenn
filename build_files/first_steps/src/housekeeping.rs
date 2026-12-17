@@ -36,8 +36,8 @@ pub const TEXTS: &[&str] = &[
     "The disk is almost full",
     "{} left. Updates and new apps need room.",
     "Free up space",
-    "The backup on “{}” started again",
-    "Its folder was deleted from the drive: the copies made before are lost.",
+    "The family backup does not work",
+    "Try Back up now in Protect your files.",
 ];
 
 fn config(name: &str) -> PathBuf {

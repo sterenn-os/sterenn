@@ -22,7 +22,7 @@ pub const TEXTS: &[&str] = &[
     "Choose…",
     "Protection",
     "Protect with a password",
-    "Without it, anyone who finds the drive can read your files.",
+    "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies.",
     "Password",
     "Once more",
     "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer.",
@@ -522,7 +522,7 @@ impl Page {
             settings::item_row(vec![
                 common::label(
                     protect_title,
-                    tr("Without it, anyone who finds the drive can read your files.").to_owned(),
+                    tr("Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies.").to_owned(),
                 ),
                 widget::toggler(form.protected)
                     .on_toggle(Message::Protected)

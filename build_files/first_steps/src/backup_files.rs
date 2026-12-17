@@ -12,6 +12,9 @@ pub const DIR: &str = "/var/lib/sterenn/backup";
 pub const CONFIG: &str = "/var/lib/sterenn/backup/config.json";
 pub const STATE: &str = "/var/lib/sterenn/backup/state.json";
 pub const PASSWORD: &str = "/var/lib/sterenn/backup/password";
+/// The id of the copies made at set-up (restic's), root's alone: a drive
+/// with the same filesystem id but other copies, or none, gets no copy
+pub const REPOSITORY: &str = "/var/lib/sterenn/backup/repository";
 /// An empty file named after the chosen disk's filesystem id: what the
 /// udev rule looks for when a disk is plugged in (90-sterenn-backup.rules)
 pub const DISKS: &str = "/var/lib/sterenn/backup/disks";
@@ -147,6 +150,9 @@ pub enum Problem {
     /// Someone pressed Stop, or the computer went off in the middle
     Stopped,
     Failed,
+    /// The drive holds no copies of this backup: their folder is gone, or
+    /// they are other copies (a new backup starts only when a parent asks)
+    Other,
 }
 
 impl Problem {
@@ -156,6 +162,7 @@ impl Problem {
             Problem::Gone => "gone",
             Problem::Stopped => "stopped",
             Problem::Failed => "failed",
+            Problem::Other => "other",
         }
     }
 
@@ -165,6 +172,7 @@ impl Problem {
             Problem::Gone,
             Problem::Stopped,
             Problem::Failed,
+            Problem::Other,
         ]
         .into_iter()
         .find(|problem| problem.name() == name)
@@ -191,8 +199,6 @@ pub struct State {
     pub last: Option<u64>,
     /// When the last try ended, whole or not
     pub tried: Option<u64>,
-    /// When the copies' folder, deleted from the drive, was made again
-    pub restarted: Option<u64>,
     /// When a part of the copies was last read again, and which twelfth
     pub checked: Option<u64>,
     pub check_part: u32,
@@ -242,7 +248,6 @@ impl State {
             left: value["left"].as_u64(),
             last: value["last"].as_u64(),
             tried: value["tried"].as_u64(),
-            restarted: value["restarted"].as_u64(),
             checked: value["checked"].as_u64(),
             check_part: u32::try_from(number("check_part")).unwrap_or_default(),
             damaged: value["damaged"].as_u64(),
@@ -264,7 +269,6 @@ impl State {
             "left": self.left,
             "last": self.last,
             "tried": self.tried,
-            "restarted": self.restarted,
             "checked": self.checked,
             "check_part": self.check_part,
             "damaged": self.damaged,
@@ -352,7 +356,6 @@ mod tests {
             left: Some(1500),
             last: Some(1_765_000_000),
             tried: Some(1_765_000_100),
-            restarted: None,
             checked: Some(1_764_000_000),
             check_part: 4,
             damaged: None,

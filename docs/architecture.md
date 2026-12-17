@@ -501,13 +501,18 @@ assistant's models, containers, virtual machines' disks, and disks'
 images and installers in Downloads are left out (`backup_copy.rs`). When
 the drive has little room left (less than a tenth of the family's files,
 never less than 5 GB), the copies too old go before the copy; under 1 GB,
-no copy starts and the drive is said to be full. When the copies' folder
-was deleted from the drive, a new one is made and the copies start
-again. Once a month, after a copy, a twelfth of the copies is read again
+no copy starts and the drive is said to be full. A copy only goes to the
+drive that holds the copies made at set-up, known by their id (restic's,
+kept in `repository`): a drive with the same filesystem id but without
+them, or with other copies, gets none until a parent starts a new backup
+on it (`renew`). The drive is mounted without following its links
+(`nosymfollow`), and the note next to the copies is never written over
+what is there. Once a month, after a copy, a twelfth of the copies is read again
 (`restic check --read-data-subset`): all of them in a year. Damage found
 twice in a row is kept until a parent starts a new backup (`renew`: the
 old folder set aside on the drive, nothing deleted). A parent's session
-tells all three (`housekeeping_backup.rs`). A note in the site's languages sits
+tells these, and copies that fail with the drive plugged in
+(`housekeeping_backup.rs`). A note in the site's languages sits
 next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
@@ -525,7 +530,9 @@ way after the restart.
 the copy stands (`state.json`), which everyone may read: the window, the
 row of The essentials and the parental check-up show them
 (`backup_status.rs`). The password, root's alone (`password`), is never
-asked again on this computer: it opens the copies on another one.
+asked again on this computer: it opens the copies on another one. The
+service may only read the homes, mount the drive and write in its own
+folders: no network, no new privileges (`sterenn-backup.service`).
 
 A copy opened in Files is `restic mount`, as root, in a service of its own
 (`sterenn-backup-open-<uid>.service`) bound to the person's session and to

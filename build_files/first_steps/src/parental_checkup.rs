@@ -211,9 +211,13 @@ fn family_point(family: &Family) -> Point {
             );
         }
         _ if family.damaged() => tr("The backup copies are damaged.").to_owned(),
+        _ if family.state.problem == Some(Problem::Other) => {
+            tr("The drive holds no copies of this backup.").to_owned()
+        }
         _ if family.state.problem == Some(Problem::Full) => {
             tr("The backup drive is full.").to_owned()
         }
+        _ if family.failing() => tr("The last copies did not go through.").to_owned(),
         Some(days) if days <= BACKUP_DAYS && family.almost_full() => {
             tr("The backup drive is almost full.").to_owned()
         }
@@ -231,7 +235,8 @@ fn family_point(family: &Family) -> Point {
     };
     let fine = days.is_some_and(|days| days <= BACKUP_DAYS)
         && !family.damaged()
-        && family.state.problem != Some(Problem::Full)
+        && !matches!(family.state.problem, Some(Problem::Full | Problem::Other))
+        && !family.failing()
         && !family.almost_full();
     if fine {
         Point::new(Level::Fine, tr("Backup"), caption)
@@ -692,6 +697,8 @@ pub(super) const TEXTS: &[&str] = &[
     "The backup drive is full.",
     "The backup copies are damaged.",
     "The backup drive is almost full.",
+    "The drive holds no copies of this backup.",
+    "The last copies did not go through.",
     "No copy of the family’s files yet.",
     "Last copy of the family’s files: today.",
     "Last copy of the family’s files: yesterday.",
@@ -763,6 +770,41 @@ mod tests {
         // Found more than a week ago: nothing to say
         let old = usage("2026-11-29", 7800);
         assert_eq!(clock_ahead([("Léa", &old)].into_iter(), today), None);
+    }
+
+    /// The backup's point asks to open it when its drive holds no copies
+    /// of it, or when copies fail with the drive plugged in
+    #[test]
+    fn the_backup_point_asks_when_copies_fail() {
+        use sterenn_apps::backup_status::{Config, State};
+        let family = |problem, plugged| Family {
+            config: Config {
+                disk: "1b2c-3d4e".to_owned(),
+                name: "SanDisk".to_owned(),
+                capacity: 64_000_000_000,
+                left_out: Vec::new(),
+                family: true,
+                protected: true,
+                computer: "marie-pc_3f9a1c".to_owned(),
+            },
+            state: State {
+                problem,
+                ..State::default()
+            },
+            plugged,
+            last: Some((3, "18:02".to_owned())),
+        };
+        assert_eq!(family_point(&family(None, true)).level, Level::Fine);
+        // (unplugged: the copy is made again once it is back)
+        assert_eq!(
+            family_point(&family(Some(Problem::Failed), false)).level,
+            Level::Fine
+        );
+        for (problem, plugged) in [(Problem::Failed, true), (Problem::Other, false)] {
+            let point = family_point(&family(Some(problem), plugged));
+            assert_eq!(point.level, Level::Info);
+            assert!(point.action.is_some());
+        }
     }
 
     #[test]

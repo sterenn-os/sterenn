@@ -2912,8 +2912,6 @@ msgstr "Qui est sauvegardé ?"
 msgid "Whose?"
 msgstr "De qui ?"
 
-msgid "Without it, anyone who finds the drive can read your files."
-msgstr "Sans lui, quiconque trouve le disque peut lire vos fichiers."
 
 msgid "Yesterday at {}"
 msgstr "Hier à {}"
@@ -2963,11 +2961,7 @@ msgstr "Fichiers de {}, qui ne sont plus sauvegardés"
 msgid "The Family folder, no longer backed up"
 msgstr "Le dossier Famille, qui n’est plus sauvegardé"
 
-msgid "The backup on “{}” started again"
-msgstr "La sauvegarde sur « {} » a recommencé"
 
-msgid "Its folder was deleted from the drive: the copies made before are lost."
-msgstr "Son dossier a été supprimé du disque : les copies faites avant sont perdues."
 
 msgid "The copies on “{}” are damaged"
 msgstr "Les copies sur « {} » sont abîmées"
@@ -3401,3 +3395,24 @@ msgstr "Les parents peuvent aussi poser la question aux auteurs de Sterenn OS."
 
 msgid "Wallpaper settings"
 msgstr "Paramètres du fond d’écran"
+
+msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
+msgstr "Sans lui, quiconque trouve le disque, ou utilise cet ordinateur pendant qu’il est branché, peut lire les copies."
+
+msgid "“{}” holds no copies of this backup"
+msgstr "« {} » ne contient pas cette sauvegarde"
+
+msgid "Plug in the right drive, or start a new backup on this one."
+msgstr "Branchez le bon disque, ou recommencez sur celui-ci."
+
+msgid "The family backup does not work"
+msgstr "La sauvegarde de la famille ne fonctionne pas"
+
+msgid "Try Back up now in Protect your files."
+msgstr "Relancez-la avec « Sauvegarder maintenant »."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Le disque ne contient aucune copie de cette sauvegarde."
+
+msgid "The last copies did not go through."
+msgstr "Les dernières copies n’ont pas abouti."

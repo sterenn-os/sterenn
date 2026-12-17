@@ -2888,8 +2888,6 @@ msgstr "Wie wordt er geback-upt?"
 msgid "Whose?"
 msgstr "Van wie?"
 
-msgid "Without it, anyone who finds the drive can read your files."
-msgstr "Zonder wachtwoord kan iedereen die de schijf vindt je bestanden lezen."
 
 msgid "Yesterday at {}"
 msgstr "Gisteren om {}"
@@ -2939,11 +2937,7 @@ msgstr "Bestanden van {}, geen back-up meer"
 msgid "The Family folder, no longer backed up"
 msgstr "De map Familie, geen back-up meer"
 
-msgid "The backup on “{}” started again"
-msgstr "De back-up op ‘{}’ is opnieuw begonnen"
 
-msgid "Its folder was deleted from the drive: the copies made before are lost."
-msgstr "De map ervan is van de schijf verwijderd: de kopieën van daarvoor zijn verloren."
 
 msgid "The copies on “{}” are damaged"
 msgstr "De kopieën op ‘{}’ zijn beschadigd"
@@ -3371,3 +3365,24 @@ msgstr "Ouders kunnen het ook aan de makers van Sterenn OS vragen."
 
 msgid "Wallpaper settings"
 msgstr "Achtergrondinstellingen"
+
+msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
+msgstr "Zonder wachtwoord kan iedereen die de schijf vindt, of deze computer gebruikt terwijl ze is aangesloten, de kopieën lezen."
+
+msgid "“{}” holds no copies of this backup"
+msgstr "‘{}’ bevat geen kopieën van deze back-up"
+
+msgid "Plug in the right drive, or start a new backup on this one."
+msgstr "Sluit de juiste schijf aan, of begin opnieuw op deze."
+
+msgid "The family backup does not work"
+msgstr "De back-up van het gezin werkt niet"
+
+msgid "Try Back up now in Protect your files."
+msgstr "Probeer ‘Nu back-up maken’ in ‘Je bestanden beschermen’."
+
+msgid "The drive holds no copies of this backup."
+msgstr "De schijf bevat geen kopieën van deze back-up."
+
+msgid "The last copies did not go through."
+msgstr "De laatste kopieën zijn niet gelukt."

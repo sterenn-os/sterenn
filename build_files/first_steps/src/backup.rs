@@ -216,7 +216,7 @@ fn who(family: bool, left_out: &[&str]) -> u8 {
 }
 
 /// A file of the backup's folder, written whole (a reader never sees half
-/// of it), with its mode
+/// of it, and a power cut leaves the old one or the new), with its mode
 pub(crate) fn write(path: &str, contents: &[u8], mode: u32) -> bool {
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     let new = format!("{path}.new");
@@ -229,7 +229,10 @@ pub(crate) fn write(path: &str, contents: &[u8], mode: u32) -> bool {
                 .create_new(true)
                 .mode(mode)
                 .open(&new)
-                .and_then(|mut file| std::io::Write::write_all(&mut file, contents))
+                .and_then(|mut file| {
+                    std::io::Write::write_all(&mut file, contents)?;
+                    file.sync_all()
+                })
                 .is_ok()
         }
         && std::fs::rename(&new, path).is_ok();

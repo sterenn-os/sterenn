@@ -25,29 +25,34 @@ fn read(path: &Path) -> Option<serde_json::Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
-/// The days the capsules arrived, "2026-12-14", in their order
+/// The days the capsules arrived, "2026-12-14", in their order. An album
+/// that cannot be read is kept aside, not written over.
 pub fn days() -> Vec<String> {
-    read(&album_path())
-        .and_then(|value| {
-            value.get("days")?.as_array().map(|days| {
-                days.iter()
-                    .filter_map(|day| day.as_str().map(str::to_owned))
-                    .collect()
-            })
+    let path = album_path();
+    let days = read(&path).and_then(|value| {
+        value.get("days")?.as_array().map(|days| {
+            days.iter()
+                .filter_map(|day| day.as_str().map(str::to_owned))
+                .collect()
         })
-        .unwrap_or_default()
+    });
+    if days.is_none() && path.exists() {
+        let _ = std::fs::rename(&path, path.with_extension("json.unreadable"));
+    }
+    days.unwrap_or_default()
 }
 
 pub fn save_days(days: &[String]) -> std::io::Result<()> {
     save(&album_path(), serde_json::json!({ "v": 1, "days": days }))
 }
 
-/// Today's capsule, the first time today: a day later than the last one
-/// and a capsule left. Its place in the list (nothing on the same day, with
-/// the clock set back, or once the album is complete).
+/// Today's capsule, the first time today: a day of its own and a capsule
+/// left. Its place in the list (nothing twice on a day, or once the album
+/// is complete; a last day ahead of today, from a clock that was wrong,
+/// does not hold the next ones back).
 pub fn receive(days: &mut Vec<String>, today: &str, total: usize) -> Option<usize> {
-    let later = days.last().is_none_or(|last| today > last.as_str());
-    if days.len() >= total || !later || today.is_empty() {
+    let new = !days.iter().any(|day| day == today);
+    if days.len() >= total || !new || today.is_empty() {
         return None;
     }
     days.push(today.to_owned());
@@ -94,14 +99,14 @@ mod tests {
         // The first day, then nothing more that day
         assert_eq!(receive(&mut days, "2026-12-14", 3), Some(0));
         assert_eq!(receive(&mut days, "2026-12-14", 3), None);
-        // The clock set back: nothing
-        assert_eq!(receive(&mut days, "2026-12-01", 3), None);
         // Days later: the next one, not one per day missed
         assert_eq!(receive(&mut days, "2026-12-20", 3), Some(1));
-        assert_eq!(receive(&mut days, "2027-01-02", 3), Some(2));
+        // A clock that was years ahead the day before: today's all the same
+        days[1] = "2031-01-01".to_owned();
+        assert_eq!(receive(&mut days, "2026-12-21", 3), Some(2));
         // The album complete: nothing more
         assert_eq!(receive(&mut days, "2027-01-03", 3), None);
-        assert_eq!(days, ["2026-12-14", "2026-12-20", "2027-01-02"]);
+        assert_eq!(days, ["2026-12-14", "2031-01-01", "2026-12-21"]);
         // No date read: nothing
         assert_eq!(receive(&mut Vec::new(), "", 3), None);
     }

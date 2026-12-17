@@ -2912,8 +2912,6 @@ msgstr "¿De quién se hacen copias?"
 msgid "Whose?"
 msgstr "¿De quién?"
 
-msgid "Without it, anyone who finds the drive can read your files."
-msgstr "Sin ella, quien encuentre el disco puede leer tus archivos."
 
 msgid "Yesterday at {}"
 msgstr "Ayer a las {}"
@@ -2963,11 +2961,7 @@ msgstr "Archivos de {}, que ya no tienen copia"
 msgid "The Family folder, no longer backed up"
 msgstr "La carpeta Familia, que ya no tiene copia"
 
-msgid "The backup on “{}” started again"
-msgstr "Las copias en «{}» han empezado de nuevo"
 
-msgid "Its folder was deleted from the drive: the copies made before are lost."
-msgstr "Su carpeta se borró del disco: las copias anteriores se han perdido."
 
 msgid "The copies on “{}” are damaged"
 msgstr "Las copias en «{}» están dañadas"
@@ -3401,3 +3395,24 @@ msgstr "Los padres también pueden preguntar a los autores de Sterenn OS."
 
 msgid "Wallpaper settings"
 msgstr "Configuración del fondo"
+
+msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
+msgstr "Sin ella, quien encuentre el disco, o use este ordenador mientras está conectado, puede leer las copias."
+
+msgid "“{}” holds no copies of this backup"
+msgstr "«{}» no contiene las copias de la familia"
+
+msgid "Plug in the right drive, or start a new backup on this one."
+msgstr "Conecta el disco correcto, o empieza una copia nueva en este."
+
+msgid "The family backup does not work"
+msgstr "La copia de la familia no funciona"
+
+msgid "Try Back up now in Protect your files."
+msgstr "Prueba «Copiar ahora» en «Proteger tus archivos»."
+
+msgid "The drive holds no copies of this backup."
+msgstr "El disco no contiene las copias de la familia."
+
+msgid "The last copies did not go through."
+msgstr "Las últimas copias no se hicieron."

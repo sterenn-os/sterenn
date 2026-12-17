@@ -25,6 +25,10 @@ pub const TEXTS: &[&str] = &[
     "The family backup has no copy yet",
     "Plug in the drive “{}”: the copy starts by itself.",
     "The backup drive is full",
+    "“{}” holds no copies of this backup",
+    "Plug in the right drive, or start a new backup on this one.",
+    "The family backup does not work",
+    "Try Back up now in Protect your files.",
     "The copies on “{}” are damaged",
     "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.",
     "The backup drive is almost full",
@@ -126,9 +130,17 @@ fn family_alert(family: &Family) -> Option<Alert> {
             fill(tr("The copies on “{}” are damaged"), name),
             tr("Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.").to_owned(),
         ),
+        _ if family.state.problem == Some(Problem::Other) => (
+            fill(tr("“{}” holds no copies of this backup"), name),
+            tr("Plug in the right drive, or start a new backup on this one.").to_owned(),
+        ),
         _ if family.state.problem == Some(Problem::Full) => (
             tr("The backup drive is full").to_owned(),
             fill(tr("Free up room on “{}”, or choose another drive."), name),
+        ),
+        _ if family.failing() => (
+            tr("The family backup does not work").to_owned(),
+            tr("Try Back up now in Protect your files.").to_owned(),
         ),
         // (right after the set-up, the first copy runs: no alert)
         None if family.state.problem.is_some() => (
@@ -433,6 +445,15 @@ mod tests {
         assert!(family_alert(&family(None, None, false)).is_none());
         assert!(family_alert(&family(None, Some(Problem::Gone), false)).is_some());
         assert!(family_alert(&family(Some(BACKUP_DAYS + 2), None, false)).is_some());
+        // A drive without the copies; copies that fail with it plugged in
+        assert!(family_alert(&family(Some(1), Some(Problem::Other), false)).is_some());
+        let mut failing = family(Some(3), Some(Problem::Failed), false);
+        assert!(family_alert(&failing).is_none());
+        failing.plugged = true;
+        assert_eq!(
+            family_alert(&failing).map(|alert| alert.title),
+            Some(tr("The family backup does not work").to_owned())
+        );
         let full = family_alert(&family(Some(1), Some(Problem::Full), false)).expect("no alert");
         assert!(matches!(full.action, Message::Go(Tool::Backup)));
         assert!(BUTTONS.contains(&full.button));

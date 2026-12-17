@@ -14,6 +14,8 @@ pub const TEXTS: &[&str] = &[
     "The copies on “{}” are damaged",
     "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.",
     "Start a new backup",
+    "“{}” holds no copies of this backup",
+    "Plug in the right drive, or start a new backup on this one.",
     "Checking the copies",
     "Once a month, part of the copies is read again to make sure they are sound.",
     "Not set up yet.",
@@ -294,6 +296,12 @@ impl Page {
                 Standing::Warns,
                 fill(tr("The copies on “{}” are damaged"), name),
                 tr("Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.").to_owned(),
+                renew,
+            ),
+            (_, Some(Problem::Other)) => (
+                Standing::Warns,
+                fill(tr("“{}” holds no copies of this backup"), name),
+                tr("Plug in the right drive, or start a new backup on this one.").to_owned(),
                 renew,
             ),
             (_, Some(Problem::Full)) => (

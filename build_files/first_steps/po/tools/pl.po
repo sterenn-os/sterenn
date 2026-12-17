@@ -2904,8 +2904,6 @@ msgstr "Czyje pliki są kopiowane?"
 msgid "Whose?"
 msgstr "Czyje?"
 
-msgid "Without it, anyone who finds the drive can read your files."
-msgstr "Bez niego każdy, kto znajdzie dysk, może czytać twoje pliki."
 
 msgid "Yesterday at {}"
 msgstr "Wczoraj o {}"
@@ -2955,11 +2953,7 @@ msgstr "Pliki konta {}, już bez kopii zapasowej"
 msgid "The Family folder, no longer backed up"
 msgstr "Folder Rodzina, już bez kopii zapasowej"
 
-msgid "The backup on “{}” started again"
-msgstr "Kopia zapasowa na „{}” zaczęła się od nowa"
 
-msgid "Its folder was deleted from the drive: the copies made before are lost."
-msgstr "Jej folder został usunięty z dysku: wcześniejsze kopie przepadły."
 
 msgid "The copies on “{}” are damaged"
 msgstr "Kopie na „{}” są uszkodzone"
@@ -3392,3 +3386,24 @@ msgstr "Rodzice mogą też zapytać twórców Sterenn OS."
 
 msgid "Wallpaper settings"
 msgstr "Ustawienia tapety"
+
+msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
+msgstr "Bez niego każdy, kto znajdzie dysk albo użyje tego komputera, gdy dysk jest podłączony, może czytać kopie."
+
+msgid "“{}” holds no copies of this backup"
+msgstr "Na „{}” nie ma kopii zapasowej rodziny"
+
+msgid "Plug in the right drive, or start a new backup on this one."
+msgstr "Podłącz właściwy dysk albo zacznij od nowa na tym."
+
+msgid "The family backup does not work"
+msgstr "Kopia zapasowa rodziny nie działa"
+
+msgid "Try Back up now in Protect your files."
+msgstr "Spróbuj „Zrób kopię teraz” w „Chroń swoje pliki”."
+
+msgid "The drive holds no copies of this backup."
+msgstr "Na dysku nie ma kopii zapasowej rodziny."
+
+msgid "The last copies did not go through."
+msgstr "Ostatnie kopie się nie udały."

@@ -271,6 +271,16 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
         .arg(format!(
             "--property=ExecStopPost=/usr/libexec/sterenn-backup closed {uid}"
         ));
+    // (no namespace of its own: Files must see the mount)
+    for property in [
+        "NoNewPrivileges=yes",
+        "IPAddressDeny=any",
+        "RestrictAddressFamilies=AF_UNIX",
+        "RestrictRealtime=yes",
+        "LockPersonality=yes",
+    ] {
+        run.arg(format!("--property={property}"));
+    }
     for (key, value) in restic.get_envs() {
         if let Some(value) = value {
             let mut pair = key.to_os_string();

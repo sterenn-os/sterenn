@@ -1927,6 +1927,81 @@ archive_checks() {
     return "${archive_failed}"
 }
 
+# The family backup (backup.rs, Protect your files in Control Center) on a
+# USB drive, as a parent sets it up: its service makes the first copy, a
+# file deleted since is found in the copy opened as Files opens it, and a
+# drive with the same filesystem id that does not hold these copies gets
+# none. Logs the service's confinement score. Before it ends, the drive goes
+# and the backup is no longer set up. Returns 1 when something is wrong.
+backup_checks() {
+    local backup_failed=0 disk="" uuid uid id shown state i
+    local backup=/usr/libexec/sterenn-backup dir=/var/lib/sterenn/backup
+    problem() { echo "::error::Family backup: $*"; backup_failed=1; }
+    state() { vm "cat ${dir}/state.json" 2>/dev/null || echo '{}'; }
+    # The drive opened elsewhere, for what is on it: <command run in it>
+    on_drive() { vm "mp=\$(mktemp -d) && mount /dev/${disk} \${mp} && (cd \${mp} && $1); r=\$?; umount \${mp}; exit \${r}"; }
+    uid="$(vm "id -u ${DEMO_USER}")" || { problem "no test user"; return 1; }
+    vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ~/Documents && echo backup-check > ~/Documents/backup-check.txt'" \
+        || problem "could not write the test file"
+    truncate -s 4G "${WORK}/backup.raw"
+    qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"backup","file":{"driver":"file","filename":"'"${WORK}/backup.raw"'"}}}'
+    qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"backup","bus":"xhci.0","drive":"backup","removable":true}}'
+    for (( i = 0; i < 30; i++ )); do
+        disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
+        [[ -n "${disk}" ]] && break
+        sleep 1
+    done
+    [[ -n "${disk}" ]] || { problem "the drive did not show up"; return 1; }
+    vm "mkfs.exfat -L FAMILY /dev/${disk} >/dev/null && udevadm settle" \
+        || { problem "could not format the drive"; return 1; }
+    uuid="$(vm "blkid -s UUID -o value /dev/${disk}")"
+
+    # Set up as Control Center asks through pkexec, the password typed on
+    # the standard input; the first copy starts by itself
+    vm "printf sterenn-test | PKEXEC_UID=${uid} ${backup} set-up ${uuid} password family" \
+        || problem "the set-up was refused"
+    for (( i = 0; i < 300; i++ )); do
+        jq -e '.tried != null' <<< "$(state)" >/dev/null 2>&1 && break
+        sleep 3
+    done
+    state="$(state)"
+    if ! jq -e '.last != null and .problem == null' <<< "${state}" >/dev/null 2>&1; then
+        problem "the first copy did not go through: ${state}"
+        vm "journalctl -b -u sterenn-backup.service --no-pager -n 30" || true
+    fi
+    [[ "$(vm "stat -c %a ${dir}/repository" 2>/dev/null)" == 600 ]] \
+        || problem "the copies' id is not kept, root's alone"
+    on_drive "test -f 'Sterenn backup/config' && test -f 'Sterenn backup - read me.txt'" \
+        || problem "no copies or note on the drive"
+
+    # A file deleted since, found in the copy opened as Files opens it
+    vm "rm -f /home/${DEMO_USER}/Documents/backup-check.txt"
+    id="$(vm "PKEXEC_UID=${uid} ${backup} dates ${DEMO_USER}" 2>/dev/null | awk 'NR == 1 { print $2 }')"
+    if [[ -z "${id}" ]]; then
+        problem "no copy of the test user listed"
+    else
+        shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id}" 2>&1)" \
+            || problem "the copy did not open: ${shown}"
+        vm "grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
+            || problem "the deleted file is not in the opened copy (${shown})"
+        vm "PKEXEC_UID=${uid} ${backup} close" || true
+    fi
+
+    # Another drive with the same filesystem id, without these copies: none
+    # made on it, and the backup says so
+    on_drive "mv 'Sterenn backup' kept" || problem "could not take the copies away"
+    vm "systemctl start sterenn-backup.service" 2>/dev/null || true
+    state="$(state)"
+    jq -e '.problem == "other"' <<< "${state}" >/dev/null 2>&1 \
+        || problem "a drive without the copies: ${state}"
+    on_drive "test ! -e 'Sterenn backup'" || problem "copies were started on a drive without them"
+
+    log "Family backup's service: $(vm "systemd-analyze security --no-pager sterenn-backup.service" 2>/dev/null | tail -n 1)"
+    qmp '{"execute":"device_del","arguments":{"id":"backup"}}'
+    vm "rm -rf ${dir}; systemctl reset-failed sterenn-backup.service" || true
+    return "${backup_failed}"
+}
+
 # "Switch user", after the desktop tour (the test user's session is open,
 # locked by the tour's last step) and before the parental checks. With a
 # second account: the entry of the power menu and the button of the lock
