@@ -193,8 +193,9 @@ pub fn nav_bar<'a>(
         space_m,
         ..
     } = theme::spacing();
-    let menu = widget::nav_bar(nav, |id| cosmic::Action::Cosmic(Action::NavBar(id)))
-        .into_container()
+    let menu = widget::segmented_button::vertical(nav)
+        .on_activate(|id| cosmic::Action::Cosmic(Action::NavBar(id)))
+        .apply(style::side_menu)
         .width(Length::Fill)
         .height(Length::Fill);
     let mut column = widget::column::with_capacity(3).push(menu);

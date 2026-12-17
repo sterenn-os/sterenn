@@ -108,9 +108,6 @@ msgstr "Escolher…"
 msgid "Hide"
 msgstr "Ocultar"
 
-msgid "Stable version of {}"
-msgstr "Versão estável de {}"
-
 msgid "Use this one"
 msgstr "Usar esta"
 
@@ -3395,3 +3392,15 @@ msgstr "Não há espaço suficiente no disco."
 
 msgid "This archive could not be extracted."
 msgstr "Não foi possível extrair este arquivo compactado."
+
+msgid "Put aside for a week."
+msgstr "Adiado por uma semana."
+
+msgid "Ask a parent for help"
+msgstr "Pedir ajuda a um responsável"
+
+msgid "They can also ask the makers of Sterenn OS."
+msgstr "Os responsáveis também podem perguntar aos autores do Sterenn OS."
+
+msgid "Wallpaper settings"
+msgstr "Configurações do papel de parede"

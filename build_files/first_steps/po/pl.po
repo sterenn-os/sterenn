@@ -238,7 +238,7 @@ msgid "Ad blocker built in, no telemetry, secure connections."
 msgstr "Wbudowane blokowanie reklam, bez telemetrii, bezpieczne połączenia."
 
 msgid "Steam and Heroic in one click. Most Windows games run through Proton."
-msgstr "Steam i Heroic jednym kliknięciem. Większość gier z Windows działa dzięki Proton."
+msgstr "Steam i Heroic jednym kliknięciem. Gry z Windows zwykle działają w Protonie."
 
 msgid "Tiled windows"
 msgstr "Okna kafelkowe"
@@ -1036,7 +1036,7 @@ msgid "Quick menu"
 msgstr "Szybkie menu"
 
 msgid "Email, chat and video calls"
-msgstr "Poczta, czat i rozmowy wideo"
+msgstr "Poczta, czat i wideo"
 
 msgid "Thunderbird, Signal, Telegram…"
 msgstr "Thunderbird, Signal, Telegram…"

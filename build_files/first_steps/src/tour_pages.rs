@@ -783,6 +783,11 @@ pub(super) const TEXTS: &[&str] = &[
     "Escape closes this window.",
 ];
 
+// (Control Center's tests measure their texts with it too)
+#[cfg(test)]
+#[path = "text_width.rs"]
+mod text_width;
+
 #[cfg(test)]
 mod tests {
     /// The live tour's "What you get" cards fill both columns, and no more
@@ -792,6 +797,23 @@ mod tests {
         let cards = super::HIGHLIGHTS.len();
         assert_eq!(cards % 2, 0, "{cards} cards leave a hole");
         assert!(cards <= 10, "{cards} cards do not fit without scrolling");
+    }
+
+    /// Each card's caption holds on its two lines, in every language: as
+    /// long as the longest that showed whole (Spanish, 451 px at 12 px)
+    #[test]
+    fn highlight_captions_fit() {
+        use super::text_width::{catalogs, in_catalog, width};
+        let mut cut = Vec::new();
+        for (lang, catalog) in &catalogs("po") {
+            for highlight in super::HIGHLIGHTS {
+                let shown = in_catalog(catalog, highlight.caption);
+                if width(shown, 12.0) > 452.0 {
+                    cut.push(format!("{lang}: {shown}"));
+                }
+            }
+        }
+        assert!(cut.is_empty(), "cut on their card: {cut:#?}");
     }
 
     /// Where the person comes from is read back from its key, and each

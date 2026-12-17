@@ -430,6 +430,7 @@ impl App {
                 self.section = section;
                 self.select_entry();
                 self.overview.clear_search();
+                self.overview.page_left();
                 let from = std::mem::replace(&mut self.tool, section.page());
                 self.shown(from)
             }

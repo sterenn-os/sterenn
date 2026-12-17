@@ -150,11 +150,32 @@ pub struct Page {
     asking: Option<String>,
     /// What did not work, until the window takes it for its dialog
     failed: Option<Failed<Message>>,
+    /// The popular sites a child's rules keep closed, left out of the grid:
+    /// they would not open (in the order of SITES)
+    closed: Vec<bool>,
+}
+
+/// The popular sites a child's rules keep closed (none for an adult)
+fn closed_sites() -> Vec<bool> {
+    use sterenn_apps::{parental_rules::Rules, parental_sites};
+    let rules = std::env::var("USER")
+        .ok()
+        .filter(|_| crate::tools_account::child())
+        .and_then(|user| Rules::load(&user));
+    SITES
+        .iter()
+        .map(|(_, url, _)| {
+            rules.as_ref().is_some_and(|rules| {
+                host(url).is_some_and(|host| parental_sites::closed(rules, host))
+            })
+        })
+        .collect()
 }
 
 impl Page {
     pub fn new() -> Page {
         Page {
+            closed: closed_sites(),
             apps: installed(),
             address: String::new(),
             wrong_address: false,
@@ -438,6 +459,7 @@ impl Page {
         let mut tiles: Vec<Element<'_, Message>> = SITES
             .iter()
             .enumerate()
+            .filter(|(i, _)| !self.closed.get(*i).copied().unwrap_or(false))
             .map(|(i, &(name, url, caption))| {
                 let app = self.app_of(url);
                 let adding = self.adding.iter().any(|adding| adding == url);

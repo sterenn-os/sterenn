@@ -30,6 +30,8 @@ pub const TEXTS: &[&str] = &[
     "The guided tour of the first start.",
     "Talk to someone",
     "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
+    "Ask a parent for help",
+    "They can also ask the makers of Sterenn OS.",
     "Ask a question",
     "Other users and the makers of Sterenn OS answer.",
     "Report a problem",
@@ -296,6 +298,15 @@ impl Page {
             )
         });
 
+        let heading = |title: &'static str, caption: &'static str| {
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(text::heading(tr(title)))
+                .push(crate::style::dim_caption(tr(caption)))
+                .width(Length::Fill)
+                .apply(widget::container)
+                .padding([space_xxs, 0, 0, 0])
+        };
         let content = widget::column::with_capacity(6)
             .spacing(space_s)
             .align_x(Alignment::Center)
@@ -323,21 +334,24 @@ impl Page {
                             section
                         }
                     }),
-            )
-            .push(
-                widget::column::with_capacity(2)
-                    .spacing(2)
-                    .push(text::heading(tr("Talk to someone")))
-                    .push(crate::style::dim_caption(tr(
-                        "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
-                    )))
-                    .width(Length::Fill)
-                    .apply(widget::container)
-                    .padding([space_xxs, 0, 0, 0]),
-            )
+            );
+        // A child asks a parent: not an account on a public site
+        if crate::tools_account::child() {
+            return content
+                .push(heading(
+                    "Ask a parent for help",
+                    "They can also ask the makers of Sterenn OS.",
+                ))
+                .into();
+        }
+        content
+            .push(heading(
+                "Talk to someone",
+                "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
+            ))
             .push(report)
             .push(details)
-            .push_maybe(shown);
-        content.into()
+            .push_maybe(shown)
+            .into()
     }
 }

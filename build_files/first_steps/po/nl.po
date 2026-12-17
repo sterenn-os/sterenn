@@ -219,7 +219,7 @@ msgid "Control Center"
 msgstr "Bedieningspaneel"
 
 msgid "Backups, printers, changing computers… all without a terminal."
-msgstr "Back-ups, printers, overstappen naar een andere computer… allemaal zonder terminal."
+msgstr "Back-ups, printers, van computer wisselen… alles zonder terminal."
 
 msgid "Thousands of apps"
 msgstr "Duizenden apps"

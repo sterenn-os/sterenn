@@ -108,9 +108,6 @@ msgstr "Auswählen…"
 msgid "Hide"
 msgstr "Ausblenden"
 
-msgid "Stable version of {}"
-msgstr "Stabile Version vom {}"
-
 msgid "Use this one"
 msgstr "Diese verwenden"
 
@@ -3395,3 +3392,15 @@ msgstr "Auf dem Datenträger ist nicht genug Platz."
 
 msgid "This archive could not be extracted."
 msgstr "Dieses Archiv konnte nicht entpackt werden."
+
+msgid "Put aside for a week."
+msgstr "Für eine Woche zurückgestellt."
+
+msgid "Ask a parent for help"
+msgstr "Einen Elternteil um Hilfe bitten"
+
+msgid "They can also ask the makers of Sterenn OS."
+msgstr "Eltern können auch die Macher von Sterenn OS fragen."
+
+msgid "Wallpaper settings"
+msgstr "Hintergrundeinstellungen"
