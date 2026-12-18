@@ -502,7 +502,7 @@ for (const label of document.querySelectorAll(".reason > label.point")) {
 // Screenshots, and the pictures of the guide and of the Apps page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
-const shotLinks = [...document.querySelectorAll(".stage > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
+const shotLinks = [...document.querySelectorAll(".window > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
@@ -558,9 +558,9 @@ if (shotLinks.length && window.HTMLDialogElement) {
     // page's buttons and count, and their ids
     figcaption?.querySelectorAll(".enlarge, .turn, .count").forEach((el) => el.remove());
     figcaption?.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-    // ... and the chapter's title is its caption
+    // ... and a home tile's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
-    if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
+    if (!figcaption) caption.textContent = link.closest(".tile")?.querySelector("h3")?.textContent ?? "";
   };
   shotLinks.forEach((link, i) => {
     const open = (event) => {
