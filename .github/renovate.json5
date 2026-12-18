@@ -62,7 +62,7 @@
       // the Bibata cursors) is usually found and pulled within days. Wait 3
       // days before proposing it, as the build job that runs the actions
       // holds the image signing key. Only for sources with release dates
-      // (git refs and container digests have none).
+      // (git refs and container digests have none: see below).
       "description": "Releases from GitHub: wait 3 days before updating",
       "matchDatasources": ["github-tags", "github-releases"],
       "minimumReleaseAge": "3 days"
@@ -118,6 +118,17 @@
       "groupName": "titanoboa",
       "schedule": ["* 0-7 * * 1"],
       "enabled": false
+    },
+    {
+      // Supply chain, as for releases above: digests and commits have no
+      // release date to wait on (container images outside Docker Hub, git
+      // references). Their weekly pull request keeps the value it opened
+      // with and is merged from Thursday, three days later.
+      "description": "Digests and commits: merged three days after their pull request opens",
+      "matchDatasources": ["docker", "git-refs"],
+      "matchUpdateTypes": ["digest"],
+      "updateNotScheduled": false,
+      "automergeSchedule": ["* * * * 0,4-6"]
     },
     {
       // Major versions can break the build: open the pull request, a human
@@ -261,7 +272,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/(lint|pages)\\.yml$/"],
       "matchStrings": ["PLAYWRIGHT_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "playwright",
       "datasourceTemplate": "npm"

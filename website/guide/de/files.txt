@@ -12,7 +12,7 @@ lead: Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopi
 - Um Dateien mit dem Rest der Familie zu teilen, siehe [Der Ordner „Familie“](../family/#family-folder).
 
 ## Dateien schützen {#backup | Dateien schützen}
-Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, die sich bei jedem Anschließen von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
+Ein Backup der Dateien der ganzen Familie auf einem USB-Laufwerk, das sich bei jedem Anschließen von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
 
 1. Schließen Sie ein USB-Laufwerk an: eine externe Festplatte oder einen Stick, der groß genug für die Dateien aller ist. Was schon darauf ist, bleibt erhalten.
 2. Öffnen Sie das **Kontrollzentrum**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**. Das Passwort eines Elternteils wird abgefragt.

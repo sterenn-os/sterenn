@@ -9,7 +9,8 @@ name: Lint
 # change to the prompt font: the committed font must be the one its script
 # builds. So is a change to the Firefox theme: the committed file must be
 # signed by Mozilla and hold what its script builds. So is a change to the
-# avatars: each keeps its subject in the middle.
+# avatars: each keeps its subject in the middle. So is a change to the icons:
+# the launchers are their script's and keep its fullness rule.
 on:
   pull_request:
     branches:
@@ -37,6 +38,7 @@ on:
       - 'branding/prompt-font/**'
       - 'branding/firefox-theme/**'
       - 'branding/avatars/**'
+      - 'branding/icons/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -291,3 +293,40 @@ jobs:
           npm install --prefix "${RUNNER_TEMP}/node" --no-save --ignore-scripts "playwright@${PLAYWRIGHT_VERSION}"
           "${RUNNER_TEMP}/node/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="${RUNNER_TEMP}/node/node_modules" python3 branding/avatars/build.py --check
+
+  icons:
+    name: Icons
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Only when the pull request changes the icons' script or our launchers'
+      # icons; the job is skipped quickly otherwise
+      - name: Check whether the icons changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          if grep -qE '^(branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-)' <<< "${files}"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Icons unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Each launcher's symbol, drawn at 640 px: its ink and its longer side
+      # (branding/icons/build.py)
+      - name: Fullness
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          .github/scripts/apt-install.sh librsvg2-bin python3-pil
+          python3 -I branding/icons/build.py --check

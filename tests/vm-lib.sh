@@ -724,7 +724,7 @@ desktop_tour() {
     # that open at login are there. One still starting during the switch can
     # miss the way back and stay light.
     if [[ "${first_steps}" == true ]]; then
-        wait_for 60 "pgrep -u ${DEMO_USER} -f sterenn-tour\$" || true
+        wait_for 60 "pgrep -u ${DEMO_USER} -f 'sterenn-tour --first-login\$'" || true
     fi
     wait_for 30 "pgrep -u ${DEMO_USER} -f cosmic-app-library" || true
     sleep 5
@@ -1238,7 +1238,7 @@ FIRST_STEPS_PAGES=6
 
 first_steps_shots() {
     local page
-    if ! wait_for 60 "pgrep -u ${DEMO_USER} -f sterenn-tour\$"; then
+    if ! wait_for 60 "pgrep -u ${DEMO_USER} -f 'sterenn-tour --first-login\$'"; then
         desktop_problem "the first steps tour did not open at the first login"
         return 1
     fi
@@ -1248,7 +1248,7 @@ first_steps_shots() {
         monitor "sendkey alt-right"
         sleep 3
     done
-    vm "pkill -u ${DEMO_USER} -f sterenn-tour\$" || true
+    vm "pkill -u ${DEMO_USER} -f 'sterenn-tour --first-login\$'" || true
     sleep 3
     vm "test ! -e ~${DEMO_USER}/.config/sterenn/first-steps-pending" \
         || desktop_problem "the first steps tour would open again at the next login"

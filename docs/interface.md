@@ -61,7 +61,10 @@ When a rule does not fit, the rule changes here, for every app at once.
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as details the user opened on the page (Update's
   Technical details), every optional row shown at once or a child's list
-  of applications. A layout is never squeezed to avoid one.
+  of applications. A layout is never squeezed to avoid one. Each window's
+  tests lay it out at its default size in every language, its pages one
+  by one, and fail when one scrolls (`fits_check.rs`): a new page or
+  window gets its case there.
 - A window does not get narrower than its pages need in every language:
   Parental controls stops at 640 px, a third of a 1920 px screen, where a
   child's five tabs still fit. Buttons side by side in a row (the days at

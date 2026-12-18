@@ -1,39 +1,11 @@
 // Days as people say them, in the window's language ("27 November",
 // "27 novembre", "27. November"), for every app.
 
+use crate::calendar::MONTHS;
 use crate::i18n::tr;
 
-pub const TEXTS: &[&str] = &[
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-    "{month} {day}",
-    "{month} 1",
-];
-
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
+/// The texts of `day`, besides the months (calendar::MONTHS)
+pub const TEXTS: &[&str] = &["{month} {day}", "{month} 1"];
 
 /// A day of the year: "November 27" (month 1 to 12)
 pub fn day(month: u32, day: u32) -> Option<String> {

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Sign-in notices
+Name[fr]=Annonces à la connexion
+Name[de]=Hinweise bei der Anmeldung
+Name[es]=Avisos al iniciar sesión
+Name[it]=Avvisi all’accesso
+Name[nl]=Meldingen bij het aanmelden
+Name[pl]=Powiadomienia po zalogowaniu
+Name[pt_BR]=Avisos ao iniciar a sessão
+Comment=At sign-in, the family board’s notes, the explorer’s missions, tonight’s sky and the capsule of the day
+Comment[fr]=À l’ouverture de la session, les mots du tableau de la famille, les missions de l’explorateur, le ciel de ce soir et la capsule du jour
+Comment[de]=Bei der Anmeldung die Nachrichten der Familien-Pinnwand, die Entdecker-Missionen, der Himmel heute Abend und die Kapsel des Tages
+Comment[es]=Al iniciar sesión, las notas del tablón de la familia, las misiones del explorador, el cielo de esta noche y la cápsula del día
+Comment[it]=All’accesso, i messaggi della bacheca di famiglia, le missioni dell’esploratore, il cielo di stasera e la capsula del giorno
+Comment[nl]=Bij het aanmelden de briefjes van het gezinsprikbord, de ontdekkersmissies, de hemel vanavond en de capsule van de dag
+Comment[pl]=Po zalogowaniu liściki z tablicy rodzinnej, misje odkrywcy, niebo dziś wieczorem i kapsuła dnia
+Comment[pt_BR]=Ao iniciar a sessão, os recados do mural da família, as missões do explorador, o céu desta noite e a cápsula do dia
+Exec=/usr/libexec/sterenn-sign-in-notices
+Terminal=false
+NoDisplay=true

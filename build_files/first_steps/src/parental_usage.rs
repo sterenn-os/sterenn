@@ -5,6 +5,7 @@
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+pub use crate::calendar::day_number;
 use crate::parental_rules::{HISTORY_DAYS, Now, clean_app_id, usage_path};
 
 /// One day of use
@@ -244,23 +245,6 @@ impl Usage {
     }
 }
 
-/// Days since 1970-01-01 of a "2026-11-21" date
-pub fn day_number(date: &str) -> Option<i64> {
-    let mut parts = date.splitn(3, '-').map(|part| part.parse::<i64>().ok());
-    let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
-    // A year of four digits keeps the sums below from overflowing
-    if !(1..=9999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
-        return None;
-    }
-    // Howard Hinnant's days_from_civil
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(era * 146_097 + doe - 719_468)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -457,16 +441,6 @@ mod tests {
             ..Default::default()
         });
         assert!(usage.roll(&day("2026-12-02"), || panic!("asked")));
-        for date in [
-            "2026-13-01",
-            "2026-00-01",
-            "2026-12-32",
-            "2026-12-00",
-            "0-12-01",
-            "10000-12-01",
-        ] {
-            assert_eq!(day_number(date), None, "{date}");
-        }
     }
 
     /// The date in the firmware set to the next day: the day's own time

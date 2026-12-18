@@ -10,6 +10,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use sterenn_core::backup_files::{self, Config, FAMILY, OPEN, OTHERS};
+use sterenn_core::calendar;
 
 use crate::backup_disk::{mount, unmount};
 use crate::{NOT_PLUGGED, NOT_YOURS, host, restic};
@@ -101,13 +102,7 @@ fn unix_time(text: &str) -> Option<u64> {
     let number = |range: std::ops::Range<usize>| text.get(range)?.parse::<i64>().ok();
     let (year, month, day) = (number(0..4)?, number(5..7)?, number(8..10)?);
     let (hour, minute, second) = (number(11..13)?, number(14..16)?, number(17..19)?);
-    // (days from 1970-01-01, Howard Hinnant's civil calendar)
-    let y = if month <= 2 { year - 1 } else { year };
-    let era = y.div_euclid(400);
-    let of_era = y - era * 400;
-    let of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
-    let of_cycle = of_era * 365 + of_era / 4 - of_era / 100 + of_year;
-    let days = era * 146_097 + of_cycle - 719_468;
+    let days = calendar::day_number_of(year, month, day)?;
     let zone = text
         .get(19..)?
         .trim_start_matches(|c: char| c == '.' || c.is_ascii_digit());

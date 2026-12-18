@@ -1,0 +1,92 @@
+{
+  "en": [
+    ["I forgot my password", "forgot your password"],
+    ["no sound", "no sound"],
+    ["how do I print", "print"],
+    ["wifi not working", "wi-fi"],
+    ["the internet is not working", "internet"],
+    ["how do I install an app", "install an app"],
+    ["screen time for my child", "screen time"],
+    ["my child needs more time", "more time"],
+    ["printer not working", "printer"],
+    ["how do I update", "update"],
+    ["how do I make a backup", "backup|protect"]
+  ],
+  "fr": [
+    ["j'ai oublié mon mot de passe", "oublié votre mot de passe"],
+    ["pas de son", "pas de son"],
+    ["comment imprimer", "imprimer"],
+    ["le wifi ne marche pas", "wi-fi"],
+    ["internet ne marche pas", "internet"],
+    ["installer une application", "installer une application"],
+    ["temps d'écran de mon enfant", "temps d"],
+    ["faire une sauvegarde", "sauvegarde|protéger"],
+    ["l'imprimante ne marche pas", "imprimante"],
+    ["mon enfant veut plus de temps", "plus de temps"],
+    ["comment mettre à jour", "mise|mettre"]
+  ],
+  "de": [
+    ["Ich habe mein Passwort vergessen", "passwort vergessen"],
+    ["Ich höre keinen Ton", "kein ton"],
+    ["Wie drucke ich", "drucken"],
+    ["WLAN geht nicht", "wlan"],
+    ["Das Internet geht nicht", "internet"],
+    ["Wie installiere ich eine App", "app installieren"],
+    ["Bildschirmzeit für mein Kind", "bildschirmzeit"],
+    ["Wie mache ich ein Backup", "dateien schützen|sicherung"],
+    ["Der Drucker funktioniert nicht", "drucker"],
+    ["Mein Kind braucht mehr Zeit", "mehr zeit"],
+    ["Wie aktualisiere ich den Computer", "aktualisieren|update"]
+  ],
+  "es": [
+    ["olvidé mi contraseña", "contraseña"],
+    ["no tengo sonido", "sin sonido"],
+    ["cómo imprimir", "imprimir"],
+    ["el wifi no funciona", "wifi"],
+    ["internet no funciona", "internet"],
+    ["instalar una aplicación", "instalar una aplicación"],
+    ["tiempo de pantalla de mi hijo", "tiempo de pantalla"],
+    ["la impresora no funciona", "impresora"],
+    ["mi hijo quiere más tiempo", "más tiempo"]
+  ],
+  "it": [
+    ["ho dimenticato la password", "password"],
+    ["niente audio", "niente audio"],
+    ["come stampare", "stampa"],
+    ["il wi-fi non funziona", "wi-fi"],
+    ["internet non funziona", "internet"],
+    ["installare un'app", "installare"],
+    ["la stampante non funziona", "stampante"],
+    ["mio figlio vuole più tempo", "più tempo"]
+  ],
+  "nl": [
+    ["wachtwoord vergeten", "wachtwoord"],
+    ["geen geluid", "geen geluid"],
+    ["hoe print ik", "print"],
+    ["wifi werkt niet", "wifi"],
+    ["internet werkt niet", "internet"],
+    ["een app installeren", "app installeren"],
+    ["printer werkt niet", "printer"],
+    ["mijn kind wil meer tijd", "meer tijd"]
+  ],
+  "pl": [
+    ["zapomniałem hasła", "hasł"],
+    ["brak dźwięku", "dźwięk"],
+    ["jak drukować", "druk"],
+    ["wifi nie działa", "wi-fi"],
+    ["internet nie działa", "internet"],
+    ["zainstaluj aplikację", "zainstaluj"],
+    ["drukarka nie działa", "drukarka"],
+    ["dziecko chce więcej czasu", "więcej czasu"]
+  ],
+  "pt-BR": [
+    ["esqueci minha senha", "senha"],
+    ["sem som", "sem som"],
+    ["como imprimir", "imprimir"],
+    ["o wi-fi não funciona", "wi-fi"],
+    ["a internet não funciona", "internet"],
+    ["instalar um aplicativo", "instalar um aplicativo"],
+    ["a impressora não funciona", "impressora"],
+    ["meu filho quer mais tempo", "mais tempo"]
+  ]
+}

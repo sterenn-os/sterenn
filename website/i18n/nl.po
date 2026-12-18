@@ -249,8 +249,8 @@ msgstr "<a href=\"why/\">Waarom Sterenn OS? â†’</a> <a href=\"apps/\">De apps â†
 msgid "Install"
 msgstr "Installeren"
 
-msgid "Ready in about half an hour"
-msgstr "Klaar in ongeveer een halfuur"
+msgid "Ready in three steps"
+msgstr "Klaar in drie stappen"
 
 msgid "Try it from the USB stick first: nothing changes on the computer until you start the installation."
 msgstr "Probeer het eerst vanaf de USB-stick: er verandert niets op de computer tot je de installatie start."
@@ -408,8 +408,8 @@ msgstr "Sterenn OS stap voor stap installeren: USB-stick, opstartmenu, naast Win
 msgid "Install Sterenn OS, step by step"
 msgstr "Sterenn OS installeren, stap voor stap"
 
-msgid "Allow half an hour. You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
-msgstr "Reken op een halfuur. Je kunt Sterenn OS eerst uitproberen vanaf de USB-stick: er verandert niets op de computer tot je het installatieprogramma start."
+msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
+msgstr "Je kunt Sterenn OS eerst uitproberen vanaf de USB-stick: er verandert niets op de computer tot je het installatieprogramma start."
 
 msgid "<strong>8 GB USB stick</strong>it will be erased"
 msgstr "<strong>USB-stick, 8 GB</strong>wordt gewist"

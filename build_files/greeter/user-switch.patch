@@ -323,15 +323,28 @@ index 2ca3ff2..b5100f8 100644
  use crate::wayland::{self, WaylandUpdate};
  use cctk::sctk::reexports::calloop;
  use color_eyre::eyre::WrapErr;
-@@ -300,7 +303,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+@@ -300,7 +303,19 @@ pub fn main() -> Result<(), Box<dyn Error>> {
      let flags = Flags {
-         user_icons: user_datas
-             .iter_mut()
+-        user_icons: user_datas
+-            .iter_mut()
 -            .map(|d| d.icon_opt.take().map(widget::image::Handle::from_bytes))
-+            // Sterenn OS: round pictures, and COSMIC's default
-+            // one for an account without a picture
-+            .map(|d| common::account_picture(d.icon_opt.take()))
-             .collect(),
+-            .collect(),
++        // Sterenn OS: round pictures, and COSMIC's default one for an
++        // account without a picture, each read in a thread of its own (a
++        // large picture does not hold up the others)
++        user_icons: std::thread::scope(|scope| {
++            let readers: Vec<_> = user_datas
++                .iter_mut()
++                .map(|d| {
++                    let icon = d.icon_opt.take();
++                    scope.spawn(move || common::account_picture(icon))
++                })
++                .collect();
++            readers
++                .into_iter()
++                .map(|reader| reader.join().ok().flatten())
++                .collect()
++        }),
          user_datas,
          sessions,
 @@ -410,6 +415,28 @@ pub enum Message {

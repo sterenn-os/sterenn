@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# At sign-in, once the session shows notifications: the family board, the
+# explorer's missions, tonight's sky and the capsule of the day, started in
+# this order. Each decides for itself whether it has something to say (the
+# board may open its window), and none waits for another's notification to
+# be closed. The board's window never opens over the first steps tour: it
+# finds the tour's pending file or the tour (sterenn-first-steps-autostart).
+set -uo pipefail
+
+# Returns as soon as the notification service is there; past 30 seconds
+# without one, the board can still open its window
+gdbus wait --session --timeout 30 org.freedesktop.Notifications || true
+
+/usr/libexec/sterenn-tools --board-login &
+/usr/libexec/sterenn-tour --missions-login &
+/usr/libexec/sterenn-sky --notice &
+/usr/libexec/sterenn-capsule --notice &
+wait

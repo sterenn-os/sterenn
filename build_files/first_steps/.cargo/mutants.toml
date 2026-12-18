@@ -46,7 +46,7 @@ exclude_re = [
     # next ends the same
     'family_folder\.rs:(203:24|480:47): replace & with [|^]',
     'family_board\.rs:(358:43|388:28): replace & with [|^]',
-    'parental_usage\.rs:200:31: replace > with >= in Usage::roll$',
+    'parental_usage\.rs:201:31: replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
     # folder (fix() leaves it alone), a file created (scan() fixes it as
@@ -56,7 +56,7 @@ exclude_re = [
     'family_folder\.rs:187:23: replace match guard',
     'family_folder\.rs:523:33: replace match guard kind\.is_file\(\) with true',
     'family_folder\.rs:613:32: replace & with [|^] in Watcher::handle$',
-    'parental_usage\.rs:216:53: replace - with / in Usage::clock_went_back$',
+    'parental_usage\.rs:217:53: replace - with / in Usage::clock_went_back$',
     'parental_code\.rs:164:30: replace \+ with \* in wrong_since$',
     'parental_verdict\.rs:264:50: replace < with <= in next_bedtime$',
     'missions_progress\.rs:49:42: replace == with != in figure_of$',

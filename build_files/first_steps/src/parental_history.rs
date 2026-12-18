@@ -7,7 +7,8 @@
 use super::*;
 use crate::i18n::tr_n;
 use parental_rules::{Day, day_number};
-use sterenn_apps::parental_days::{self, date_of, weekday_of};
+use sterenn_apps::calendar::{date_of, weekday_of};
+use sterenn_apps::parental_days;
 
 /// What a bar shows: an hour, or a day
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -132,21 +133,7 @@ fn pretty_id(id: &str) -> String {
 
 /// "January" ... "December" (1 to 12), translated
 fn month_name(month: u32) -> &'static str {
-    const MONTHS: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
-    MONTHS
+    sterenn_apps::calendar::MONTHS
         .get(month.saturating_sub(1) as usize)
         .map_or("", |name| tr(name))
 }
@@ -773,18 +760,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Oct",
     "Nov",
     "Dec",
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
 ];
 
 #[cfg(test)]

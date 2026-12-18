@@ -10,7 +10,7 @@
 // speaking to the engine and sorting its list: downloads_client.rs.
 
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::iced::{Event, Limits, Subscription, event, keyboard, window};
 use cosmic::widget::{self, text_editor, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use downloads_add::{Adding, VideoAdd, VideoMessage};
@@ -65,13 +65,16 @@ pub const TEXTS: &[&str] = &[
     "{}, current choice",
 ];
 
+/// The window's default size (docs/interface.md)
+const SIZE: (f32, f32) = (1000.0, 760.0);
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::DOWNLOADS);
     if std::env::args().skip(1).any(|arg| arg == "--check") {
         std::process::exit(if checked() { 0 } else { 1 });
     }
     let settings = Settings::default()
-        .size(cosmic::iced::Size::new(1000.0, 760.0))
+        .size(cosmic::iced::Size::new(SIZE.0, SIZE.1))
         .size_limits(Limits::NONE.min_width(640.0).min_height(480.0));
     // Started again (the browser's button, a notification's Open, a
     // torrent clicked in the browser): the window already open comes to
@@ -94,6 +97,7 @@ fn checked() -> bool {
         failure::TEXTS,
         units::TEXTS,
         sterenn_apps::days::TEXTS,
+        &sterenn_apps::calendar::MONTHS,
     ]
     .concat();
     i18n::check(&i18n::DOWNLOADS, &texts)
@@ -654,9 +658,10 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Ctrl + F searches, Ctrl + V adds the links copied
-        // Back as in a web browser: Alt + Left, the mouse's back button
+        // Ctrl + F searches, Ctrl + V adds the links copied; back as in a web
+        // browser
         let keys = event::listen_with(|event, status, _| match event {
+            _ if page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Character(key),
                 modifiers,
@@ -666,12 +671,6 @@ impl Application for App {
                 "v" => Some(Message::Paste),
                 _ => None,
             },
-            Event::Keyboard(keyboard::Event::KeyPressed {
-                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
-                modifiers,
-                ..
-            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             _ => None,
         });
         Subscription::batch([
@@ -936,4 +935,27 @@ pub(crate) fn space(app: &App) -> Option<(u64, u64, u64)> {
         })
         .sum();
     (snapshot.total > 0).then_some((snapshot.free, snapshot.total, taken))
+}
+
+#[cfg(test)]
+mod fits_check;
+
+#[cfg(test)]
+mod fits_tests {
+    use super::*;
+
+    /// At the default size, in every language, on a new account: each page
+    /// of the menu
+    #[test]
+    fn no_page_scrolls() {
+        fits_check::each_language("fits_tests::no_page_scrolls", || {
+            i18n::init(&i18n::DOWNLOADS);
+            let flags = Flags {
+                open: None,
+                links: Vec::new(),
+            };
+            let (mut app, _) = App::init(Core::default(), flags);
+            fits_check::menu_pages(&mut app, SIZE.0, SIZE.1)
+        });
+    }
 }

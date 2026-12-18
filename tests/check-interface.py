@@ -138,9 +138,9 @@ for path in sorted(SRC.glob("*.rs")):
     if window and "applet::" not in source:
         if "fn on_escape" not in source:
             fail(path, source, window.start(), "Escape: closes a dialog, then goes back")
-        if name not in ONE_PAGE and not (
-            "Button::Back" in source and "ArrowLeft" in source
-        ):
+        # (page_keys::is_back, or keys of its own such as the tour's pages)
+        back = "page_keys::is_back(" in source or ("Button::Back" in source and "ArrowLeft" in source)
+        if name not in ONE_PAGE and not back:
             fail(path, source, window.start(), "Alt + Left and the mouse's back button go back")
     # Space presses the focused button, in the page, its dialog and a menu
     # at the side (the panel's own button opens its popup on a press)
