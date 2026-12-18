@@ -181,6 +181,26 @@ impl Page {
         Some(button.into())
     }
 
+    /// The command of row_control's button, on hover (Restart has none)
+    pub fn row_command(&self) -> Option<&'static str> {
+        let status = self.status.as_ref()?.as_ref().ok()?;
+        if self.busy.is_some() || self.progress.is_some() || status.rollback_queued {
+            return None;
+        }
+        if status.staged.is_some() {
+            None
+        } else if status.new_version().is_some() {
+            Job::Download.terminal()
+        } else if matches!(
+            status.booted.channel(),
+            Some(Channel::Stable | Channel::Testing | Channel::Dev)
+        ) {
+            Job::Check.terminal()
+        } else {
+            None
+        }
+    }
+
     /// What Update's row says while the check or the download runs, and
     /// how far the download is (None: neither runs)
     pub fn working(&self) -> Option<String> {
