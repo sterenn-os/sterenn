@@ -1032,6 +1032,12 @@ msgstr "NVIDIA-stuurprogramma"
 msgid "Not set up yet."
 msgstr "Nog niet ingesteld."
 
+msgid "The backup’s settings could not be read."
+msgstr "De instellingen van de back-up konden niet worden gelezen."
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr "Stel de back-up opnieuw in met dezelfde schijf en hetzelfde wachtwoord: de kopieën erop blijven bewaard."
+
 msgid "The best known, by need"
 msgstr "De bekendste, per behoefte"
 

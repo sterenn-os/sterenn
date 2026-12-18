@@ -1041,6 +1041,12 @@ msgstr "NVIDIA-Treiber"
 msgid "Not set up yet."
 msgstr "Noch nicht eingerichtet."
 
+msgid "The backup’s settings could not be read."
+msgstr "Die Einstellungen der Sicherung konnten nicht gelesen werden."
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr "Richten Sie sie mit demselben Laufwerk und Passwort neu ein: Die Kopien darauf bleiben erhalten."
+
 msgid "The best known, by need"
 msgstr "Die bekanntesten, nach Zweck"
 
