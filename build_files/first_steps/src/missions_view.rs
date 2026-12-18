@@ -262,21 +262,10 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
     let done = app.is_done(at);
     let mut steps = settings::section().title(tr("Your turn"));
     for (n, step) in mission.steps.iter().enumerate() {
-        let words = step_words(step);
-        let lines: Element<'_, Message> = if app.hint && mission.hint.0 == n {
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(text::body(words).wrapping(Wrapping::Word))
-                .push(style::dim_caption(tr(mission.hint.1)).wrapping(Wrapping::Word))
-                .width(Length::Fill)
-                .into()
-        } else {
-            text::body(words)
-                .wrapping(Wrapping::Word)
-                .width(Length::Fill)
-                .into()
-        };
-        let mut items = vec![number(n + 1), lines];
+        let words = text::body(step_words(step))
+            .wrapping(Wrapping::Word)
+            .width(Length::Fill);
+        let mut items = vec![number(n + 1), words.into()];
         if let Some((label, place)) = step.button {
             // (the page's one suggested button: where to start)
             let button = if done {
@@ -309,18 +298,17 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
             two_lines(tr("The star is waiting"), tr(mission.waiting).to_owned()),
         ])
     };
+    // The hint in its own row, the last one: nothing above it moves
     let mut hint = vec![
         style::symbol("dialog-question-symbolic", 24).into(),
         two_lines(
             tr("Need a hint?"),
-            if app.hint {
-                fill(
-                    tr("The hint is under step {}."),
-                    &(mission.hint.0 + 1).to_string(),
-                )
+            tr(if app.hint {
+                mission.hint
             } else {
-                tr("One more sentence to help you.").to_owned()
-            },
+                "One more sentence to help you."
+            })
+            .to_owned(),
         ),
     ];
     if !app.hint {
