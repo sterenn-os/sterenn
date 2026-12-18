@@ -80,6 +80,9 @@ VERB_KINDS = {"add": "added", "fix": "fixed", "remove": "removed", "deprecate": 
 APPEARANCE = re.compile(
     r"^(Avatars?|Account pictures?|Wallpapers?|Icons?|Logos?|Picture pickers?|UI harmony|"
     r"(Shared )?(app )?look|Style|Fonts?|Colou?rs?|Layout|Animations?)\b|\btheme\b", re.I)
+# Areas about the website ("Image and site: ..."): a version's notes describe
+# the system, never the site
+SITE_AREA = re.compile(r"\b(web ?site|site)\b", re.I)
 # The README's versions block, committed by the release itself
 README_BOT = "github-actions[bot]"
 # Dependency updates: one line under the packages when they change the image
@@ -264,7 +267,7 @@ def classify(commits, pulls=None):
             continue
         for line in lines:
             item = entry(line, ref)
-            if not APPEARANCE.search(item[1]):
+            if not APPEARANCE.search(item[1]) and not SITE_AREA.search(item[1]):
                 changes.append(item)
     return changes, components
 
@@ -333,6 +336,8 @@ def check():
         ("6" * 40, "dev", "Store: shown first (#12)", "build_files/store/x.py"),
         ("7" * 40, "dev", "Wallpapers: a finer finish (#13)", "build_files/wallpapers/x.svg"),
         ("8" * 40, "dev", "Firefox theme 2.0: new colours (#14)", "system_files/usr/x.xpi"),
+        ("9" * 39 + "7", "dev", "Image and site: smaller updates (#17)", "build_files/x.sh website/a.css"),
+        ("9" * 39 + "6", "dev", "Sites: an allow list (#18)", "build_files/x.rs website/a.css"),
     ]
     pulls = {
         3: (writer, "## What\n\nText.\n\n## Release note\n"
@@ -342,20 +347,21 @@ def check():
         12: ("read", "## Release note\n- Anything at all"),
         13: (writer, "## Release note\n- Added: Wallpapers: a new one"),
         2: (writer, "## Release note\n- Added: Printing: a new driver"),
+        18: (writer, "## Release note\n- Website: wider pages\n- Sites: an allow list"),
     }
     changes, components = classify(commits, pulls)
     got = {kind: [(a, t, r) for k, a, t, r in changes if k == kind] for kind in ("added", "changed", "fixed")}
     got["components"] = [t for *_, t, _ in components]
     want = {
         "added": [("Printing", "a new driver", "#2"), ("Files", "add .rar archives", "#15")],
-        "changed": [("Store", "shown first", "#12"), ("Login screen", "a row of 4", "#1"),
-                    ("Login screen", "bigger pictures", "#9")],
+        "changed": [("Sites", "an allow list", "#18"), ("Store", "shown first", "#12"),
+                    ("Login screen", "a row of 4", "#1"), ("Login screen", "bigger pictures", "#9")],
         "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
                   ("Updates", "fix the progress row", "#16")],
         "components": ["uupd v1.5.10"],
     }
     lines = grouped([c for c in changes if c[0] == "changed"])
-    if got != want or lines[0] != "- **Login screen**" or len(lines) != 4:
+    if got != want or lines[0] != "- **Login screen**" or len(lines) != 5:
         sys.exit(f"release-notes.py --check: expected {want}, got {got}, lines {lines}")
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
             or release_note("No section") is not None):

@@ -102,7 +102,8 @@ build or the tests is not listed; the Full Changelog link covers it.
   Build, Lint, Chore or Refactor. Changes to the look alone (avatars,
   wallpapers, icons, themes, sizes, spacing) are not listed either: their
   pull request says `none`, and the areas Avatars, Wallpapers, Icons, UI
-  harmony and those naming a theme are left out. Renovate's updates of the
+  harmony and those naming a theme are left out, as are the areas naming the
+  website ("Image and site: ..."). Renovate's updates of the
   image are named under the packages. `.github/scripts/release-notes.py` holds the rules;
   `--check` tests them (lint).
 - **Sections**: the kinds of change of
