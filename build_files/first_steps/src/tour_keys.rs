@@ -93,10 +93,10 @@ pub(super) fn key_combo<'a>(keys: &[&'a str]) -> Element<'a, Message> {
             || matches!(*key, "↑" | "↓" | "→" | "…")
             || previous == Some("…");
         if previous.is_some() && !grouped {
-            row = row.push(text::caption("+"));
+            row = row.push(crate::style::between_keys("+"));
         }
         row = row.push(if *key == "…" {
-            text::caption("…").into()
+            crate::style::between_keys("…").into()
         } else {
             crate::style::keycap(key)
         });

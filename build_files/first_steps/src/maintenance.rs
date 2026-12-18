@@ -492,8 +492,11 @@ impl Page {
                     // Almost full: said as on The essentials, which sent here
                     .push(if share >= 0.9 {
                         crate::overview::warning(
-                            text::caption(fill(tr("Almost full: {} free."), &size(info.free)))
-                                .into(),
+                            crate::style::caption(fill(
+                                tr("Almost full: {} free."),
+                                &size(info.free),
+                            ))
+                            .into(),
                         )
                     } else {
                         dim_caption(fill(tr("{} free"), &size(info.free))).into()

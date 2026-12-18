@@ -611,7 +611,7 @@ msgid "Windows key → the Super key"
 msgstr "Windows-Taste → die Super-Taste"
 
 msgid "It opens the launcher, like the Start menu: type the name of an app"
-msgstr "Sie öffnet den Starter, wie das Startmenü: Geben Sie den Namen einer App ein"
+msgstr "Sie öffnet den Starter, wie das Startmenü: App-Namen eingeben"
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr "Microsoft Store → COSMIC Store"
@@ -922,8 +922,8 @@ msgstr "Mit Ihrem Telefon synchronisiert"
 msgid "Graphics and photos"
 msgstr "Grafik und Fotos"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Ihre Grafik-Apps sind bereit."
@@ -967,8 +967,8 @@ msgstr "Windows-Spiele"
 msgid "School and science"
 msgstr "Schule und Wissenschaft"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Ihre Lern-Apps sind bereit."
@@ -1317,7 +1317,7 @@ msgid "Private messaging"
 msgstr "Private Nachrichten"
 
 msgid "Messages, groups, channels"
-msgstr "Nachrichten, Gruppen, Kanäle"
+msgstr "Chats, Gruppen, Kanäle"
 
 msgid "Group chats"
 msgstr "Gruppenchats"
@@ -1365,7 +1365,7 @@ msgid "Develop RAW photos"
 msgstr "RAW-Fotos entwickeln"
 
 msgid "Sort and view your photos"
-msgstr "Fotos sortieren und ansehen"
+msgstr "Fotos ordnen und ansehen"
 
 msgid "3D and animation"
 msgstr "3D und Animation"
@@ -1373,7 +1373,7 @@ msgstr "3D und Animation"
 msgid "Page layout, flyers"
 msgstr "Seitenlayout, Flyer"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Aufnahme und Streaming"
 
 msgid "Video editing"
@@ -1392,10 +1392,10 @@ msgid "The big game store"
 msgstr "Der große Spiele-Shop"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Spiele von Epic, GOG, Amazon"
+msgstr "Epic-, GOG-, Amazon-Spiele"
 
 msgid "All your games in one place"
-msgstr "Alle Ihre Spiele an einem Ort"
+msgstr "Alle Spiele an einem Ort"
 
 msgid "Play without a gaming PC"
 msgstr "Spielen ohne Gaming-PC"
@@ -1415,7 +1415,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatten beim Spielen"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Lernspiele, 2 bis 10 Jahre"
 
 msgid "Drawing for little ones"

@@ -58,7 +58,7 @@ pub const SITES: &[(&str, &str, &str)] = &[
     (
         "Microsoft 365",
         "https://www.office.com/",
-        "Word and Excel online",
+        "Word, Excel online",
     ),
     (
         "Google Docs",
@@ -75,7 +75,7 @@ pub const TEXTS: &[&str] = &[
     "Films and series",
     "Videos",
     "Music",
-    "Word and Excel online",
+    "Word, Excel online",
     "Texts and tables",
     "Posters and cards",
     "Your photos",

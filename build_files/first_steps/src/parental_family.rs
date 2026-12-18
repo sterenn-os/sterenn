@@ -99,7 +99,7 @@ impl App {
                         .align_y(Alignment::Center),
                     |row, (i, key)| {
                         let row = if i > 0 {
-                            row.push(text::caption("+"))
+                            row.push(style::between_keys("+"))
                         } else {
                             row
                         };

@@ -40,6 +40,8 @@ EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "
          "capsule.rs", "downloads.rs", "downloads_engine.rs", "downloads_relay.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)
 MARKS = {"style_marks.rs"}
+# The keys' boxes and the marks keep the toolkit's 12 px text
+KEYS_AND_MARKS = {"style.rs"} | MARKS
 # The tick: the marks, the chosen tab (style.rs), and Updates' row to keep
 # a version, an action rather than a state
 TICK_OK = MARKS | {"style.rs", "updates_rollback.rs"}
@@ -97,6 +99,11 @@ for path in sorted(SRC.glob("*.rs")):
     if name != "style.rs" and name not in CENTERED and name not in FIGURES:
         for match in re.finditer(r"\btext::title3\(", source):
             fail(path, source, match.start(), "a page's title goes through style::page_header")
+    # One size of small text in every window (style::caption, 13 px); the
+    # toolkit's 12 px only in the keys' boxes and the marks
+    if name not in KEYS_AND_MARKS:
+        for match in re.finditer(r"\btext::caption(?:_heading)?\(", source):
+            fail(path, source, match.start(), "small text is style::caption, style::dim_caption or style::caption_heading")
     if name != "style.rs":
         for match in re.finditer(r"\bwidget::text_input\(", source):
             fail(path, source, match.start(), "a text field is style::text_field, 32 px high")

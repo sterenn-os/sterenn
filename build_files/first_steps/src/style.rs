@@ -69,9 +69,31 @@ pub fn dim_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, co
     text::heading(title).class(theme::Text::Custom(dimmed))
 }
 
+/// The size of small text (captions, notes, counters, a chart's labels)
+/// and its line height: one step under the 14 px of body text. At 13 px
+/// its small letters are 7 px high on a screen at 100 %; the toolkit's
+/// 12 px caption gives them 6, too few to read sharply.
+pub const CAPTION: f32 = 13.0;
+const CAPTION_LINE: f32 = 18.0;
+
+/// Small text, at the text's color: a note or a label that must stand out
+pub fn caption<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
+    text::text(words)
+        .size(CAPTION)
+        .line_height(cosmic::iced::widget::text::LineHeight::Absolute(
+            CAPTION_LINE.into(),
+        ))
+}
+
+/// Small text in semibold: the title of a small group, or the value picked
+/// among small labels
+pub fn caption_heading<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
+    caption(words).font(cosmic::font::semibold())
+}
+
 /// A row's caption, dimmed under its title
 pub fn dim_caption<'a>(caption: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
-    text::caption(caption).class(theme::Text::Custom(dimmed))
+    self::caption(caption).class(theme::Text::Custom(dimmed))
 }
 
 /// A row with a box, and under it, in the warning color, why what was
@@ -88,7 +110,7 @@ pub fn with_field_error<'a, M: 'a>(
         .spacing(theme::spacing().space_s)
         .push(row)
         .push(
-            text::caption(error)
+            caption(error)
                 .class(theme::Text::Custom(|theme| {
                     cosmic::iced::widget::text::Style {
                         color: Some(theme.cosmic().warning_color().into()),
@@ -106,9 +128,11 @@ pub fn dim_text<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cos
     text::body(words).class(theme::Text::Custom(dimmed))
 }
 
+/// Dimmed text: the text's color at 80 %, which keeps the thin strokes of
+/// small text dark enough to read on rows and tiles
 fn dimmed(theme: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
     let mut color = theme.cosmic().on_bg_color();
-    color.alpha = 0.72;
+    color.alpha = 0.8;
     cosmic::iced::widget::text::Style {
         color: Some(color.into()),
         ..Default::default()
@@ -128,7 +152,8 @@ pub fn image_name(path: &std::path::Path) -> String {
 }
 
 /// A keyboard key: its name in a small rounded box (the tour's tips, the
-/// shortcuts sheet, the quick menu)
+/// shortcuts sheet, the quick menu). Its text keeps the toolkit's 12 px:
+/// the box frames it, and the labels next to the keys keep their room.
 pub fn keycap<'a, M: 'a>(name: &'a str) -> cosmic::Element<'a, M> {
     use cosmic::Apply;
     text::caption(name)
@@ -151,6 +176,12 @@ pub fn keycap<'a, M: 'a>(name: &'a str) -> cosmic::Element<'a, M> {
             }
         }))
         .into()
+}
+
+/// The sign between two keys pressed together ("+") or that do the same
+/// ("/"), at the size of the keys' names
+pub fn between_keys<'a>(sign: &'a str) -> widget::Text<'a, cosmic::Theme> {
+    text::caption(sign)
 }
 
 /// The top of a page, as in COSMIC Settings: its picture (an icon in the

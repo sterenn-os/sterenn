@@ -186,7 +186,7 @@ impl App {
         content = content.push(section);
         if rules.apps_enabled {
             content = content.push(
-                text::caption(tr("Only the apps allowed to this account are listed."))
+                style::caption(tr("Only the apps allowed to this account are listed."))
                     .align_x(Alignment::Center)
                     .width(Length::Fill),
             );

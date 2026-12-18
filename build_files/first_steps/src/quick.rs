@@ -20,7 +20,7 @@ use cosmic::cosmic_theme;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::keyboard::{self, Key, key::Named};
 use cosmic::iced::{Alignment, Event, Length, Subscription, event, window};
-use cosmic::widget::{self, text};
+use cosmic::widget;
 use cosmic::{Application, ApplicationExt, Apply, Element, executor, theme};
 
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
@@ -406,7 +406,7 @@ fn key_combo<'a>(keys: &'static str) -> Element<'a, Message> {
         .align_y(Alignment::Center);
     for (i, key) in keys.split(" + ").enumerate() {
         if i > 0 {
-            row = row.push(text::caption("+"));
+            row = row.push(crate::style::between_keys("+"));
         }
         row = row.push(crate::style::keycap(key_name(key)));
     }

@@ -13,7 +13,6 @@ impl<T: Tour> App<T> {
             space_s,
             space_m,
             space_l,
-            space_xl,
             ..
         } = theme::spacing();
         let page = &self.pages[self.page_i];
@@ -174,7 +173,9 @@ impl<T: Tour> App<T> {
             .height(Length::Fill);
 
         let page_view = widget::column::with_capacity(11)
-            .push(widget::space::vertical().height(space_xl))
+            // (as much room above the title as under it: the page's text
+            // keeps the height it needs in every language)
+            .push(widget::space::vertical().height(space_l))
             .push(title)
             .push(widget::space::vertical().height(space_l))
             .push(content)

@@ -202,7 +202,7 @@ impl App {
             content = content.push(section);
         }
         content = content.push(
-            text::caption(note)
+            style::caption(note)
                 .align_x(Alignment::Center)
                 .width(Length::Fill),
         );

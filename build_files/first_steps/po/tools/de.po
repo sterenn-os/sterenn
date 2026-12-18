@@ -628,11 +628,11 @@ msgstr "Zeichnen und Bearbeiten"
 msgid "For children"
 msgstr "Für Kinder"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Graphics and photos"
 msgstr "Grafik und Fotos"
@@ -1280,8 +1280,8 @@ msgstr "Web-Apps"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Word and Excel online"
-msgstr "Word und Excel online"
+msgid "Word, Excel online"
+msgstr "Word, Excel online"
 
 msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Ihre Lieblingsseiten in einem eigenen Fenster, mit ihrem Symbol in Ihren Apps und im Dock."
@@ -1513,7 +1513,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Einmal erlauben, dann beim Neustart dem blauen Bildschirm folgen."
+msgstr "Einmal erlauben, beim Neustart dem blauen Bildschirm folgen."
 
 msgid "A disk did not open at startup"
 msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"
@@ -2524,7 +2524,7 @@ msgid "Private messaging"
 msgstr "Private Nachrichten"
 
 msgid "Messages, groups, channels"
-msgstr "Nachrichten, Gruppen, Kanäle"
+msgstr "Chats, Gruppen, Kanäle"
 
 msgid "Group chats"
 msgstr "Gruppenchats"
@@ -2572,7 +2572,7 @@ msgid "Develop RAW photos"
 msgstr "RAW-Fotos entwickeln"
 
 msgid "Sort and view your photos"
-msgstr "Fotos sortieren und ansehen"
+msgstr "Fotos ordnen und ansehen"
 
 msgid "3D and animation"
 msgstr "3D und Animation"
@@ -2580,7 +2580,7 @@ msgstr "3D und Animation"
 msgid "Page layout, flyers"
 msgstr "Seitenlayout, Flyer"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Aufnahme und Streaming"
 
 msgid "Video editing"
@@ -2599,10 +2599,10 @@ msgid "The big game store"
 msgstr "Der große Spiele-Shop"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Spiele von Epic, GOG, Amazon"
+msgstr "Epic-, GOG-, Amazon-Spiele"
 
 msgid "All your games in one place"
-msgstr "Alle Ihre Spiele an einem Ort"
+msgstr "Alle Spiele an einem Ort"
 
 msgid "Play without a gaming PC"
 msgstr "Spielen ohne Gaming-PC"
@@ -2622,7 +2622,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatten beim Spielen"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Lernspiele, 2 bis 10 Jahre"
 
 msgid "Drawing for little ones"

@@ -71,7 +71,7 @@ fn time_errors_fit() {
     for (lang, catalog) in &catalogs("po/parental") {
         for text in ["For example 45 or 1:20.", "For example 20:45."] {
             let shown = in_catalog(catalog, text);
-            let px = width(shown, 12.0);
+            let px = width(shown, sterenn_apps::style::CAPTION);
             if px > STEPPER_WIDTH {
                 too_long.push(format!(
                     "{lang}: {shown} ({px:.0} px of {STEPPER_WIDTH:.0})"

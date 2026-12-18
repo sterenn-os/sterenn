@@ -628,11 +628,11 @@ msgstr "Disegno e ritocco"
 msgid "For children"
 msgstr "Per i bambini"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Graphics and photos"
 msgstr "Grafica e foto"
@@ -1280,7 +1280,7 @@ msgstr "App web"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Word and Excel online"
+msgid "Word, Excel online"
 msgstr "Word ed Excel online"
 
 msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
@@ -2572,7 +2572,7 @@ msgid "Develop RAW photos"
 msgstr "Sviluppare foto RAW"
 
 msgid "Sort and view your photos"
-msgstr "Ordinare e vedere le tue foto"
+msgstr "Ordinare e vedere le foto"
 
 msgid "3D and animation"
 msgstr "3D e animazione"
@@ -2580,7 +2580,7 @@ msgstr "3D e animazione"
 msgid "Page layout, flyers"
 msgstr "Impaginazione, volantini"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Registrazione e dirette"
 
 msgid "Video editing"
@@ -2593,7 +2593,7 @@ msgid "Convert videos"
 msgstr "Convertire video"
 
 msgid "Record and edit sound"
-msgstr "Registrare e modificare audio"
+msgstr "Registrare e montare audio"
 
 msgid "The big game store"
 msgstr "Il grande negozio di giochi"
@@ -2622,7 +2622,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatta mentre giochi"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Giochi educativi, 2-10 anni"
 
 msgid "Drawing for little ones"

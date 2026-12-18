@@ -76,7 +76,7 @@ fn row_titles_fit() {
 }
 
 /// Every caption a row can show fits on its one line beside the buttons
-/// shown with it, in every language (12 px text). Captions with a value
+/// shown with it, in every language (caption size). Captions with a value
 /// get a long example of it. A new caption goes in this list.
 #[test]
 fn row_captions_fit() {
@@ -155,7 +155,7 @@ fn row_captions_fit() {
         for (text, value, labels) in &captions {
             let shown = fill(in_catalog(catalog, text), value);
             let room = ROW_TEXT - controls(catalog, labels);
-            let px = width(&shown, 12.0);
+            let px = width(&shown, sterenn_apps::style::CAPTION);
             if px > room {
                 too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
             }
@@ -240,9 +240,10 @@ fn every_tool_has_its_way_up() {
 }
 
 /// Install apps' tiles: what each says under its title before anything is
-/// installed fits on its one line in every language (12 px), so that the
+/// installed fits on its one line in every language (caption size), so that the
 /// ellipsis only cuts a long list of apps (apps::any_tile: two tiles a line,
-/// each its padding, its 24 px symbol and its 16 px arrow)
+/// each its padding, its 24 px symbol, its 16 px arrow and the spaces
+/// before them)
 #[test]
 fn tile_captions_fit() {
     let cosmic::cosmic_theme::Spacing {
@@ -252,7 +253,8 @@ fn tile_captions_fit() {
         ..
     } = cosmic::theme::spacing();
     let tile = (PAGE_WIDTH - f32::from(space_xs)) / 2.0;
-    let room = tile - 2.0 * f32::from(space_m) - 24.0 - 16.0 - 2.0 * f32::from(space_s);
+    let room =
+        tile - 2.0 * f32::from(space_m) - 24.0 - 16.0 - f32::from(space_s) - f32::from(space_xs);
     let captions = crate::apps::CATEGORIES
         .iter()
         .map(|category| category.caption)
@@ -261,7 +263,7 @@ fn tile_captions_fit() {
     for (lang, catalog) in &catalogs() {
         for caption in captions.clone() {
             let text = in_catalog(catalog, caption);
-            let px = width(text, 12.0);
+            let px = width(text, sterenn_apps::style::CAPTION);
             if px > room {
                 too_long.push(format!("{lang}: {text} ({px:.0} px of {room:.0})"));
             }

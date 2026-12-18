@@ -164,9 +164,9 @@ impl Page {
                 .align_x(Alignment::Center)
                 .push(button)
                 .push(if picked {
-                    text::caption(name).font(cosmic::font::semibold())
+                    style::caption_heading(name)
                 } else {
-                    text::caption(name)
+                    style::caption(name)
                 })
                 .width(Length::Fixed(72.0))
                 .into()

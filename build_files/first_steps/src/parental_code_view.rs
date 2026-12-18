@@ -138,7 +138,7 @@ async fn check(args: Vec<String>, code: String) -> Check {
 /// What was typed and cannot be taken, under the digits: in the warning
 /// color, as under a field (style::with_field_error)
 pub(super) fn error_caption<'a>(caption: String) -> Element<'a, Message> {
-    text::caption(caption)
+    style::caption(caption)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
                 color: Some(theme.cosmic().warning_color().into()),

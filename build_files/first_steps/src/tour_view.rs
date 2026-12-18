@@ -279,7 +279,7 @@ impl<T: Tour> App<T> {
                     .push(widget::icon::from_name(icon).size(32))
                     .push(text::heading(name))
                     .push(
-                        text::caption(tr(caption))
+                        style::caption(tr(caption))
                             .align_x(Alignment::Center)
                             .wrapping(Wrapping::Word),
                     )
@@ -870,7 +870,7 @@ impl<T: Tour> App<T> {
             .spacing(space_s)
             .align_y(Alignment::Center)
             .push(
-                text::caption(tr(
+                style::caption(tr(
                     "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”.",
                 ))
                 .wrapping(Wrapping::Word)

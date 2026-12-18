@@ -448,7 +448,7 @@ impl Page {
                     .spacing(space_s)
                     .align_y(Alignment::Center)
                     .push(
-                        text::caption(changes.join(" "))
+                        crate::style::caption(changes.join(" "))
                             .wrapping(cosmic::iced::core::text::Wrapping::Word)
                             .width(Length::Fill),
                     )

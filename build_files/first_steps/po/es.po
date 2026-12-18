@@ -922,8 +922,8 @@ msgstr "Sincronizadas con tu teléfono"
 msgid "Graphics and photos"
 msgstr "Gráficos y fotos"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Tus aplicaciones de gráficos están listas."
@@ -967,8 +967,8 @@ msgstr "Juegos de Windows"
 msgid "School and science"
 msgstr "Escuela y ciencia"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Tus aplicaciones escolares están listas."
@@ -1296,7 +1296,7 @@ msgid "Get the photos"
 msgstr "Recuperar las fotos"
 
 msgid "Text, spreadsheets, slides"
-msgstr "Texto, cálculo, presentaciones"
+msgstr "Texto, cálculo, diapositivas"
 
 msgid "Looks like Microsoft Office"
 msgstr "Parecido a Microsoft Office"
@@ -1305,7 +1305,7 @@ msgid "Merge and sort PDF pages"
 msgstr "Unir y ordenar PDF"
 
 msgid "Email, calendar, contacts"
-msgstr "Correo, calendario, contactos"
+msgstr "Correo, agenda, contactos"
 
 msgid "For Outlook and Exchange"
 msgstr "Para Outlook y Exchange"
@@ -1373,7 +1373,7 @@ msgstr "3D y animación"
 msgid "Page layout, flyers"
 msgstr "Maquetación, folletos"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Grabar o emitir la pantalla"
 
 msgid "Video editing"
@@ -1392,7 +1392,7 @@ msgid "The big game store"
 msgstr "La gran tienda de juegos"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Juegos de Epic, GOG, Amazon"
+msgstr "Juegos Epic, GOG, Amazon"
 
 msgid "All your games in one place"
 msgstr "Todos tus juegos juntos"
@@ -1404,7 +1404,7 @@ msgid "Windows games and apps"
 msgstr "Juegos y apps de Windows"
 
 msgid "For more Windows games"
-msgstr "Para más juegos de Windows"
+msgstr "Más juegos de Windows"
 
 msgid "Games from old consoles"
 msgstr "Juegos de consolas antiguas"
@@ -1415,8 +1415,8 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatea mientras juegas"
 
-msgid "Learning games, ages 2 to 10"
-msgstr "Juegos educativos, 2-10 años"
+msgid "Learning games, ages 2–10"
+msgstr "Juegos didácticos, 2-10 años"
 
 msgid "Drawing for little ones"
 msgstr "Dibujo para los peques"

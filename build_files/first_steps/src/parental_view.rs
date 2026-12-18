@@ -366,7 +366,7 @@ fn missions_row<'a>(account: &Account) -> Element<'a, Message> {
 
 /// A warning in a row: the caption in the theme's warning color
 pub(super) fn warning_caption<'a>(caption: String) -> Element<'a, Message> {
-    text::caption(caption)
+    style::caption(caption)
         .wrapping(Wrapping::Word)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
@@ -399,7 +399,7 @@ pub(super) fn pill<'a>(label: &'static str, accent: bool) -> Element<'a, Message
 
 /// ... or a suggested age, "12+"
 pub(super) fn pill_text<'a>(label: String, accent: bool) -> Element<'a, Message> {
-    text::caption(label)
+    style::caption(label)
         .apply(widget::container)
         .padding([1, 8])
         .class(theme::Container::custom(move |theme| {
@@ -445,7 +445,7 @@ const ERROR_ROOM: f32 = 2.0 + 17.0;
 /// read, in the warning color, as wide as the field and its buttons (the
 /// tests check that it fits); the same room without it
 fn error_room<'a>(wrong: Option<String>) -> Element<'a, Message> {
-    text::caption(wrong.unwrap_or_default())
+    style::caption(wrong.unwrap_or_default())
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
                 color: Some(theme.cosmic().warning_color().into()),
@@ -523,7 +523,7 @@ pub(super) fn titled<'a>(
 
 /// Time past the limit, as wide as its text (`style::over_color`)
 pub(super) fn over_word<'a>(caption: String) -> Element<'a, Message> {
-    text::caption(caption)
+    style::caption(caption)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
                 color: Some(style::over_color(theme).into()),

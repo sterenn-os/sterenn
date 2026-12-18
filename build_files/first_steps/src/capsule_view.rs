@@ -176,7 +176,7 @@ pub fn album(app: &App) -> Element<'_, Message> {
                         .height(TILE.1),
                 )
                 .push(
-                    text::caption(tr(capsule.title))
+                    style::caption(tr(capsule.title))
                         .wrapping(Wrapping::Word)
                         .center()
                         .width(Length::Fill)

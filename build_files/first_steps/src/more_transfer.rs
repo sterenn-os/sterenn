@@ -437,7 +437,7 @@ impl Page {
                             widget::column::with_capacity(2)
                                 .spacing(2)
                                 .push(text::heading(title.clone()))
-                                .push(text::caption(caption).wrapping(Wrapping::Word))
+                                .push(crate::style::caption(caption).wrapping(Wrapping::Word))
                                 .width(Length::Fill)
                                 .into(),
                         ])
@@ -493,7 +493,8 @@ impl Page {
                     .spacing(space_xxs)
                     .push(section);
                 for note in notes {
-                    column = column.push(text::caption(note.clone()).wrapping(Wrapping::Word));
+                    column =
+                        column.push(crate::style::caption(note.clone()).wrapping(Wrapping::Word));
                 }
                 widget::dialog()
                     .title(tr("Restored"))

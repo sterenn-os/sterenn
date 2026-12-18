@@ -628,11 +628,11 @@ msgstr "Dibujo y edición"
 msgid "For children"
 msgstr "Para niños"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Graphics and photos"
 msgstr "Gráficos y fotos"
@@ -1280,7 +1280,7 @@ msgstr "Apps web"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Word and Excel online"
+msgid "Word, Excel online"
 msgstr "Word y Excel en línea"
 
 msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
@@ -2503,7 +2503,7 @@ msgid "A parent turned it off for this account. Photos can still come by cable."
 msgstr "Un padre o una madre lo desactivó para esta cuenta. Las fotos aún pueden pasar por cable."
 
 msgid "Text, spreadsheets, slides"
-msgstr "Texto, cálculo, presentaciones"
+msgstr "Texto, cálculo, diapositivas"
 
 msgid "Looks like Microsoft Office"
 msgstr "Parecido a Microsoft Office"
@@ -2512,7 +2512,7 @@ msgid "Merge and sort PDF pages"
 msgstr "Unir y ordenar PDF"
 
 msgid "Email, calendar, contacts"
-msgstr "Correo, calendario, contactos"
+msgstr "Correo, agenda, contactos"
 
 msgid "For Outlook and Exchange"
 msgstr "Para Outlook y Exchange"
@@ -2580,7 +2580,7 @@ msgstr "3D y animación"
 msgid "Page layout, flyers"
 msgstr "Maquetación, folletos"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Grabar o emitir la pantalla"
 
 msgid "Video editing"
@@ -2599,7 +2599,7 @@ msgid "The big game store"
 msgstr "La gran tienda de juegos"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Juegos de Epic, GOG, Amazon"
+msgstr "Juegos Epic, GOG, Amazon"
 
 msgid "All your games in one place"
 msgstr "Todos tus juegos juntos"
@@ -2611,7 +2611,7 @@ msgid "Windows games and apps"
 msgstr "Juegos y apps de Windows"
 
 msgid "For more Windows games"
-msgstr "Para más juegos de Windows"
+msgstr "Más juegos de Windows"
 
 msgid "Games from old consoles"
 msgstr "Juegos de consolas antiguas"
@@ -2622,8 +2622,8 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatea mientras juegas"
 
-msgid "Learning games, ages 2 to 10"
-msgstr "Juegos educativos, 2-10 años"
+msgid "Learning games, ages 2–10"
+msgstr "Juegos didácticos, 2-10 años"
 
 msgid "Drawing for little ones"
 msgstr "Dibujo para los peques"

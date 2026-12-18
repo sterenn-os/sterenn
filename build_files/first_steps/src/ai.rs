@@ -689,7 +689,7 @@ impl Ai {
             .align_y(Alignment::Center)
             .push(crate::common::symbol("starred-symbolic", 14))
             .push(
-                text::caption(match machine.card_gb {
+                crate::style::caption(match machine.card_gb {
                     Some(card) => fill(
                         &fill(
                             tr("Recommended for this computer’s memory ({} GB) and graphics card ({} GB)."),
@@ -735,7 +735,7 @@ impl Ai {
                 widget::row::with_capacity(2)
                     .spacing(space_s)
                     .align_y(Alignment::Center)
-                    .push(text::caption(what).width(Length::Fill))
+                    .push(crate::style::caption(what).width(Length::Fill))
                     .push(
                         widget::button::suggested(tr("Install"))
                             .on_press_maybe(install.map(|_| Message::Install)),
