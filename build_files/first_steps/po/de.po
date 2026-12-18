@@ -1483,9 +1483,6 @@ msgstr "Ein Satz mehr, der dir hilft."
 msgid "Show me"
 msgstr "Zeig es mir"
 
-msgid "The hint is under step {}."
-msgstr "Der Tipp steht unter Schritt {}."
-
 msgid "A star lights up"
 msgstr "Ein Stern leuchtet auf"
 

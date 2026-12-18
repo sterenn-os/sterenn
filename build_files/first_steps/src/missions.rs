@@ -56,7 +56,6 @@ pub const TEXTS: &[&str] = &[
     "Need a hint?",
     "One more sentence to help you.",
     "Show me",
-    "The hint is under step {}.",
     "A star lights up",
     "Mission completed. {} now shines on your sky map.",
     "Close",

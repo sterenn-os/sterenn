@@ -1479,9 +1479,6 @@ msgstr "Jeszcze jedno zdanie, które ci pomoże."
 msgid "Show me"
 msgstr "Pokaż mi"
 
-msgid "The hint is under step {}."
-msgstr "Podpowiedź jest pod krokiem {}."
-
 msgid "A star lights up"
 msgstr "Zapala się gwiazda"
 
