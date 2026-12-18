@@ -39,6 +39,9 @@ msgstr "Sprache"
 msgid "{{ code }}, language: {{ language }}"
 msgstr "{{ code }}, Sprache: {{ language }}"
 
+msgid "Night mode"
+msgstr "Nachtmodus"
+
 msgid "GitHub"
 msgstr "GitHub"
 
