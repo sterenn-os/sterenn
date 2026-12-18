@@ -396,17 +396,29 @@ msgstr "Sterenn OS Schritt für Schritt installieren"
 msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
 msgstr "Sie können Sterenn OS zuerst vom USB-Stick ausprobieren: Am Computer ändert sich nichts, bis Sie die Installation starten."
 
-msgid "<strong>8 GB USB stick</strong>it will be erased"
-msgstr "<strong>USB-Stick, 8 GB</strong>wird gelöscht"
+msgid "8 GB"
+msgstr "8 GB"
 
-msgid "<strong>40 GB of disk</strong>64 GB recommended"
-msgstr "<strong>40 GB Speicherplatz</strong>64 GB empfohlen"
+msgid "<strong>USB stick</strong>it will be erased"
+msgstr "<strong>USB-Stick</strong>wird gelöscht"
 
-msgid "<strong>4 GB of memory</strong>8 GB recommended"
-msgstr "<strong>4 GB Arbeitsspeicher</strong>8 GB empfohlen"
+msgid "40 GB"
+msgstr "40 GB"
 
-msgid "<strong>64-bit PC</strong>Intel or AMD"
-msgstr "<strong>64-Bit-PC</strong>Intel oder AMD"
+msgid "<strong>Disk space</strong>64 GB recommended"
+msgstr "<strong>Speicherplatz</strong>64 GB empfohlen"
+
+msgid "4 GB"
+msgstr "4 GB"
+
+msgid "<strong>Memory</strong>8 GB recommended"
+msgstr "<strong>Arbeitsspeicher</strong>8 GB empfohlen"
+
+msgid "64-bit"
+msgstr "64 Bit"
+
+msgid "<strong>PC</strong>Intel or AMD"
+msgstr "<strong>PC</strong>Intel oder AMD"
 
 msgid "Back up your files"
 msgstr "Sichern Sie Ihre Dateien"
@@ -1156,6 +1168,9 @@ msgstr "Ein Problem auf dieser Seite melden"
 
 msgid "in English"
 msgstr "auf Englisch"
+
+msgid "On this page"
+msgstr "Auf dieser Seite"
 
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "Die Bilder zeigen Sterenn OS auf Englisch. Der Text nennt die Schaltflächen so, wie Sie sie auf Deutsch sehen."

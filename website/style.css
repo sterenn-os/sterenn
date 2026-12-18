@@ -88,9 +88,14 @@
   --window-shadow: 0 0 0 1px light-dark(rgb(10 20 48 / .08), rgb(255 255 255 / .08)),
     0 2px 6px light-dark(rgb(10 20 48 / .1), rgb(0 0 0 / .2)),
     0 18px 44px light-dark(rgb(10 20 48 / .2), rgb(0 0 0 / .45));
-  /* Square corners, barely rounded: the site has no pill shapes */
-  --radius: 4px;
+  /* Corners: soft on buttons and fields, rounder on panels, frames and
+     tiles; the site has no pill shapes */
+  --radius: 8px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --header: 64px;
+  /* The width of the page, its side margins included: wider on big screens */
+  --page: 1280px;
   /* Text sizes: every text of the site takes one of these steps (the lint
      refuses another size) */
   --fs-xs: .8125rem;
@@ -106,6 +111,12 @@
   /* Titles: the letters of the logo's name */
   --display: "Manrope", var(--font);
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace;
+  /* Lines of reading text: about 75 characters */
+  --measure: 640px;
+}
+
+@media (min-width: 1681px) {
+  :root { --page: 1440px; }
 }
 
 /* The reader's choice in the top bar (site.js), over the system's */
@@ -196,7 +207,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 28px;
-  max-width: 1200px;
+  max-width: var(--page);
   height: var(--header);
   margin: 0 auto;
   padding: 0 24px;
@@ -400,7 +411,7 @@ kbd {
   .top .button.small::after { content: ""; position: absolute; inset: -6px -4px; }
 }
 
-/* Buttons: flat, square corners */
+/* Buttons: flat, soft corners */
 
 .button {
   display: inline-flex;
@@ -485,10 +496,10 @@ kbd {
 .page-head .also a::after,
 .reason .after a::after { content: "\a0›"; }
 
-/* The page: one column of 1200 px, parts on a grid of 12 */
+/* The page: one column as wide as the frame, parts on a grid of 12 */
 
 main {
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 24px 24px;
   /* The home page's first screen is as wide as the window (100cqi: the
@@ -534,7 +545,8 @@ main {
   margin: 0 0 24px;
   font-size: var(--fs-display);
   line-height: 1.04;
-  letter-spacing: -.03em;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
 
 
@@ -594,13 +606,20 @@ svg.sky .names text {
   text-transform: uppercase;
 }
 
+/* The release's star, by name, in the titles' font */
+svg.sky .names .lead {
+  fill: var(--text);
+  font: 600 19px var(--display);
+  letter-spacing: .16em;
+}
+
 /* The whole desktop */
 .hero-shot { grid-column: 1 / -1; }
 
 .desktop {
   display: block;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 70px rgb(2 5 14 / .4);
 }
 
@@ -622,18 +641,24 @@ picture { display: contents; }
 }
 
 .trust li {
-  padding-top: 14px;
-  border-top: 1px solid var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
   line-height: 1.4;
 }
 
-/* Home: parts, each under a hairline, its title on the left */
-
-.section {
-  margin-top: 112px;
-  padding-top: 28px;
-  border-top: 1px solid var(--rule);
+.trust li::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--button) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
+
+/* Home: parts set apart by space alone, the title of most on the left */
+
+.section { margin-top: 160px; }
 
 .section > h2,
 .split > .side > h2 {
@@ -643,8 +668,7 @@ picture { display: contents; }
   letter-spacing: -.025em;
 }
 
-.section .intro,
-.chapter .intro {
+.section .intro {
   max-width: 36em;
   margin: 0;
   color: var(--muted);
@@ -669,82 +693,166 @@ picture { display: contents; }
   .split > .body { container-type: inline-size; }
 }
 
-/* One feature per row: its text, and its app window on a pale frame */
-.chapter {
+/* The features: a centred title over big tiles, each an app window on
+   one of the wallpapers that come with the system (build.sh makes their
+   files), the window rising from the tile's bottom edge. Night in both
+   modes, as the desktop is. */
+.features-head {
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.features-head h2 {
+  margin: 0 0 16px;
+  font-size: var(--fs-display);
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.section .features-head .intro { max-width: none; font-size: var(--fs-xl); line-height: 1.5; text-wrap: balance; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 56px;
-  padding-top: 28px;
-  border-top: 1px solid var(--rule);
 }
 
-.chapter h2 {
+.tile {
+  color-scheme: dark;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 56px 48px 0;
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+  background: var(--night);
+  color: var(--text);
+  text-align: center;
+}
+
+.tile.wide { grid-column: 1 / -1; }
+.tile .side { position: relative; max-width: 40rem; margin: 0 auto; padding-bottom: 40px; }
+
+/* The night darkens the top of the wallpaper, where the text is, so that
+   the text reads on every part of it */
+.tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 440px;
+  background: linear-gradient(rgb(8 16 40 / .7), rgb(8 16 40 / .5) 260px, rgb(8 16 40 / 0));
+  pointer-events: none;
+}
+
+/* The wallpaper, on a layer 64px taller than the panel at the top and the
+   bottom, room for it to move slower than the page (motion, below) */
+.tile::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -64px 0;
+  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat;
+  pointer-events: none;
+}
+
+.tile h3 {
   margin: 0 0 12px;
+  color: #fff;
   font-size: var(--fs-2xl);
-  line-height: 1.2;
-  letter-spacing: -.02em;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  text-wrap: balance;
 }
 
-.chapter .intro { font-size: var(--fs-base); }
-.chapter .see { margin: 16px 0 0; }
+.tile.wide h3 { font-size: var(--fs-title); letter-spacing: -.03em; }
+/* Centred text: lines of even length */
+.tile p { margin: 0 auto; color: rgb(238 245 255 / .9); text-wrap: balance; }
+.tile.wide p { font-size: var(--fs-lead); }
+.tile .see { margin-top: 16px; }
+.tile .see a { color: #fff; }
 
-@media (min-width: 900px) {
-  .chapter {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    column-gap: 48px;
-    align-items: start;
-  }
+/* Each tile's wallpaper, at the size the screen needs, framed so the text
+   stays on its calm part */
+.sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
+.sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
+.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; }
+.sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-1920.avif") type("image/avif"), url("img/wallpapers/ringed-planet-1920.webp") type("image/webp")); --sky-at: center 40%; }
+
+@media (max-width: 899px) {
+  .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-960.avif") type("image/avif"), url("img/wallpapers/aurora-960.webp") type("image/webp")); }
+  .sky-comet { --sky: image-set(url("img/wallpapers/comet-960.avif") type("image/avif"), url("img/wallpapers/comet-960.webp") type("image/webp")); }
+  .sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-960.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-960.webp") type("image/webp")); --sky-size: auto 200%; }
+  .sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-960.avif") type("image/avif"), url("img/wallpapers/ringed-planet-960.webp") type("image/webp")); }
 }
 
-/* An app window alone, at its real size, on a pale frame */
-.stage {
+/* The window, cut by the tile's bottom edge: the frame keeps one height
+   whatever the window, with room on the sides for its shadow */
+.window {
   position: relative;
   display: flex;
   justify-content: center;
-  padding: 48px;
-  border-radius: var(--radius);
-  background: var(--bg-alt);
+  height: clamp(220px, 24vw, 340px);
+  /* On the panel's bottom edge, also when the other panel of the row
+     makes it taller: the two windows then line up */
+  margin: auto -48px 0;
+  padding: 0 48px;
+  overflow: hidden;
 }
 
-.stage .win {
+.wide .window { height: clamp(260px, 30vw, 440px); }
+
+/* The window opens the whole screen in the viewer */
+.window .shot-link { display: block; width: 100%; height: 100%; border-radius: 12px 12px 0 0; cursor: zoom-in; }
+.wide .window .shot-link { width: min(100%, 760px); }
+
+.window .shot-link .win {
   display: block;
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
-  box-shadow: var(--window-shadow);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 30px 80px rgb(0 0 0 / .45);
 }
 
 /* Two windows: the second one in front, lower right */
-.stage.duo { padding-bottom: 64px; }
-.stage.duo .shot-link { margin-right: 22%; }
+.window.duo .shot-link { width: min(64%, 640px); margin-right: 12%; }
 
-/* The window opens the whole screen in the viewer */
-.stage .shot-link { display: block; max-width: 100%; border-radius: 10px; cursor: zoom-in; }
-/* Every picture that opens the viewer says so the same way */
-.gallery figure > a, .reason figure > a { cursor: zoom-in; }
-
-.stage .win-over {
+.window .win-over {
   position: absolute;
-  right: 10%;
-  bottom: 28px;
-  width: 30%;
+  bottom: 40px;
+  left: calc(50% + 120px);
+  width: 300px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 18px 50px rgb(0 0 0 / .45);
 }
 
 /* Smaller features: a title and a sentence, in three columns */
-.minis {
+.extras {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 48px;
+  margin-top: 80px;
 }
 
-.minis h3 {
-  margin: 0 0 8px;
+.extras h3 {
+  margin: 0 0 10px;
   font-size: var(--fs-xl);
   line-height: 1.3;
   letter-spacing: -.015em;
 }
 
-.minis p { margin: 0; color: var(--muted); }
-.minis code { color: var(--text); }
+.extras p { margin: 0; color: var(--muted); text-wrap: pretty; }
+.extras code { color: var(--text); }
+
+/* Every picture that opens the viewer says so the same way */
+.gallery figure > a, .reason figure > a { cursor: zoom-in; }
 
 .more {
   display: flex;
@@ -753,11 +861,13 @@ picture { display: contents; }
   margin: 40px 0 0;
 }
 
+.extras + .more { justify-content: center; margin-top: 56px; }
+
 /* Download panel: the two editions side by side, one button */
 .download {
   margin: 0 0 56px;
   padding: 32px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-alt);
 }
 
@@ -843,11 +953,11 @@ picture { display: contents; }
 .steps .edition > span:not(.size) { flex: 1; }
 .steps .edition .size { flex-basis: 100%; margin-left: 30px; }
 
-/* Home: installation in three steps, each under a line, its number first */
+/* Home: installation in three steps, each on a pale tile, its number first */
 .steps3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -855,8 +965,9 @@ picture { display: contents; }
 }
 
 .steps3 li {
-  padding-top: 16px;
-  border-top: 1px solid var(--text);
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
   counter-increment: step;
 }
 
@@ -944,7 +1055,7 @@ picture { display: contents; }
 
 .faq details > p { max-width: 68ch; margin: 0; padding: 0 0 22px; color: var(--muted); }
 
-/* Content pages: a column of reading, on the left edge of the page */
+/* Content pages: a column of reading */
 
 .block {
   max-width: 760px;
@@ -1035,19 +1146,73 @@ picture { display: contents; }
   color: var(--muted);
 }
 
-/* Documentation and troubleshooting: a side menu of the sections, which
-   follows the reading; on phones it folds into a bar */
+/* Documentation and troubleshooting: the menu of the guide on the header's
+   left edge, the text in the middle, and on wide screens the sections of
+   the page on the right. The menu lists them below that width, and on
+   phones it folds into a bar. The section being read is marked as one
+   scrolls */
 
 .doc-layout {
   display: grid;
-  /* 620 px keeps guide lines under 80 characters (text of 17 px) */
-  grid-template-columns: 250px minmax(0, 620px);
-  /* The side menu on the header's left edge */
-  justify-content: start;
+  grid-template-columns: 250px minmax(0, 1fr);
   gap: 56px;
 }
 
-.doc-layout .block { margin-right: 0; margin-left: 0; }
+.doc-layout .block { max-width: var(--measure); }
+
+/* A page without a list of its sections (the guide's home) takes that room
+   too: the topics of the guide's home spread over it */
+.doc-layout:not(:has(.doc-toc)) .doc-body { grid-column: 2 / -1; }
+.doc-layout .block:has(> .topics) { max-width: none; }
+.block:has(> .topics) > :not(.topics) { max-width: var(--measure); }
+
+.doc-toc { display: none; }
+
+@media (min-width: 1280px) {
+  .doc-layout { grid-template-columns: 250px minmax(0, 1fr) 208px; }
+  .doc-nav ul ul { display: none; }
+
+  .doc-toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--header) + 24px);
+    align-self: start;
+    max-height: calc(100vh - var(--header) - 48px);
+    overflow-y: auto;
+    padding-bottom: 24px;
+    font-size: var(--fs-sm);
+    scrollbar-width: thin;
+  }
+}
+
+.doc-toc .nav-title {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--rule);
+}
+
+.doc-toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.doc-toc a:hover { color: var(--text); }
+.doc-toc a[aria-current] { border-left-color: var(--link); color: var(--text); font-weight: 500; }
 
 .doc-side {
   position: sticky;
@@ -1113,6 +1278,7 @@ picture { display: contents; }
 
 @media (max-width: 960px) {
   .doc-layout { display: block; }
+  .doc-layout .block { max-width: 760px; }
 
   .doc-side {
     position: sticky;
@@ -1337,6 +1503,7 @@ picture { display: contents; }
   color: var(--muted);
   font-size: var(--fs-sm);
   text-align: center;
+  text-wrap: balance;
 }
 
 .shot img.opens { cursor: zoom-in; }
@@ -1418,25 +1585,44 @@ picture { display: contents; }
 /* Install guide: what is needed, numbered steps, choices, boot keys, the
    NVIDIA key screen */
 
+/* What the computer needs: each figure large, what it is under it, then
+   the detail, beside a line of the button's blue */
 .needs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 24px;
-  margin: 28px 0 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 32px;
+  margin: 40px 0 0;
 }
 
 .needs div {
-  padding-top: 12px;
-  border-top: 1px solid var(--text);
+  padding-left: 20px;
+  border-left: 2px solid var(--button);
   color: var(--muted);
   font-size: var(--fs-sm);
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.needs .value {
+  display: block;
+  color: var(--text);
+  font: 600 var(--fs-2xl)/1.1 var(--display);
+  letter-spacing: -.02em;
+  white-space: nowrap;
 }
 
 .needs strong {
   display: block;
+  margin-top: 6px;
   color: var(--text);
-  font-size: var(--fs-base);
+  font-size: var(--fs-ui);
+}
+
+@media (max-width: 960px) {
+  .needs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 360px) {
+  .needs { grid-template-columns: minmax(0, 1fr); }
 }
 
 .block .steps {
@@ -1467,6 +1653,24 @@ picture { display: contents; }
 .steps h2 {
   margin: 0 0 8px;
   font-size: var(--fs-xl);
+}
+
+/* The install page as wide as the others: from tablets up, each step is a
+   row, its number and title on the left, what to do on the right */
+.install .block { max-width: none; }
+.install .block > h1 + p { max-width: var(--measure); }
+
+@media (min-width: 900px) {
+  .block .steps > li {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 48px;
+    padding: 28px 0 36px;
+  }
+  .steps > li::before { top: 25px; }
+  .steps h2 { margin: 0; padding-left: 56px; }
+  .step-body > :first-child { margin-top: 0; }
+  .step-body > p { max-width: var(--measure); }
 }
 
 .choices {
@@ -1565,7 +1769,6 @@ picture { display: contents; }
 /* Why, Apps and Screenshots: the title on the grid of the page, on the
    left */
 .page-head {
-  max-width: 1152px;
   margin: 0 auto 64px;
   padding-top: 24px;
 }
@@ -1575,7 +1778,8 @@ picture { display: contents; }
   margin: 0 0 20px;
   font-size: var(--fs-display);
   line-height: 1.04;
-  letter-spacing: -.03em;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
 
 .page-head .lead { max-width: 36em; margin: 0; font-size: var(--fs-xl); line-height: 1.5; }
@@ -1610,7 +1814,7 @@ picture { display: contents; }
   .jump a,
   .page-head .also a,
   .reason .after a,
-  .chapter .see a,
+  .see a,
   .more a,
   .topic h2 a { display: inline-flex; align-items: center; min-height: 44px; }
   .more { row-gap: 0; }
@@ -1629,7 +1833,6 @@ picture { display: contents; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px 32px;
-  max-width: 1152px;
   margin: 0 auto 96px;
 }
 
@@ -1637,7 +1840,6 @@ picture { display: contents; }
 
 /* One heading per group of screenshots, under a hairline */
 .gallery-title {
-  max-width: 1152px;
   margin: 0 auto 28px;
   padding-top: 24px;
   border-top: 1px solid var(--rule);
@@ -1655,7 +1857,7 @@ picture { display: contents; }
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-alt);
   transition: box-shadow .15s;
 }
@@ -1764,6 +1966,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 16px 16px 24px;
   color: var(--muted);
   text-align: center;
+  text-wrap: balance;
 }
 
 .lightbox .caption p { margin: 2px 0 0; }
@@ -1778,7 +1981,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   grid-template-rows: repeat(var(--rows, 1), auto) 1fr;
   column-gap: 56px;
   align-items: start;
-  max-width: 1152px;
   margin: 0 auto;
   padding: 32px 0 96px;
   border-top: 1px solid var(--rule);
@@ -1869,7 +2071,7 @@ input:focus-visible + .point {
   position: relative;
   display: block;
   aspect-ratio: 13 / 10;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-alt);
 }
 
@@ -1890,6 +2092,7 @@ input:focus-visible + .point {
   color: var(--muted);
   font-size: var(--fs-ui);
   text-align: center;
+  text-wrap: balance;
 }
 
 /* With the script: the previous and next points on each side of the
@@ -1982,13 +2185,12 @@ input:focus-visible + .point {
 /* Keys pressed together stay on one line */
 .combo { white-space: nowrap; }
 
-/* Why Sterenn OS: the reasons side by side, each under a line: a title, a
-   sentence and the link to its app */
+/* Why Sterenn OS: the reasons side by side, each a pale tile: a title,
+   a sentence and the link to its app */
 .reasons {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 64px 48px;
-  max-width: 1152px;
+  gap: 20px;
   margin: 0 auto;
   padding: 0 0 96px;
 }
@@ -1997,8 +2199,10 @@ input:focus-visible + .point {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: 20px;
-  border-top: 1px solid var(--text);
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+  transition: transform .2s, box-shadow .2s;
 }
 
 .reasons h2 {
@@ -2018,20 +2222,20 @@ input:focus-visible + .point {
 .reasons .go:focus-visible::before { outline: 2px solid var(--focus); outline-offset: 4px; }
 
 @media (hover: hover) {
+  .reasons article:hover { transform: translateY(-2px); box-shadow: 0 16px 40px light-dark(rgb(10 20 48 / .12), rgb(0 0 0 / .35)); }
   .reasons article:hover .go { text-decoration: underline; }
   .reasons article:hover h2 { color: var(--link); }
 }
 
 @media (max-width: 880px) {
-  .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+  .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
 
 @media (max-width: 600px) {
-  .reasons { grid-template-columns: 1fr; gap: 40px; padding-bottom: 64px; }
+  .reasons { grid-template-columns: 1fr; gap: 12px; padding-bottom: 64px; }
 }
 
 .know {
-  max-width: 1152px;
   margin: 0 auto;
   padding: 28px 0 0;
   border-top: 1px solid var(--rule);
@@ -2098,7 +2302,7 @@ input:focus-visible + .point {
   display: grid;
   grid-template-columns: 2fr repeat(3, 1fr);
   gap: 32px;
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 64px 24px 40px;
 }
@@ -2124,7 +2328,7 @@ input:focus-visible + .point {
 }
 
 .legal {
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 24px 40px;
   font-size: var(--fs-xs);
@@ -2163,16 +2367,24 @@ input:focus-visible + .point {
   .split > .side + .body { margin-top: 32px; }
   .split > h2 + .intro,
   .split > h2 + .faq { margin-top: 8px; }
-  .chapter .stage { margin-top: 28px; }
+  /* One tile a row, the window whole at the bottom */
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile { padding: 40px 32px 0; }
+  .tile.wide h3 { font-size: var(--fs-2xl); }
+  .tile.wide p { font-size: var(--fs-base); }
+  .tile .side { padding-bottom: 32px; }
+  .window,
+  .wide .window { height: auto; margin: auto -32px 0; padding: 0 24px; }
+  .window.duo .shot-link { width: 100%; margin-right: 0; }
+  .window .win-over { display: none; }
+  .section { margin-top: 112px; }
 }
 
 @media (max-width: 880px) {
-  .minis, .steps3 { grid-template-columns: 1fr; gap: 32px; }
+  .extras,
+  .steps3 { grid-template-columns: 1fr; gap: 12px; }
+  .extras { gap: 32px; margin-top: 56px; }
   .editions { grid-template-columns: 1fr; }
-  /* Phones and tablets: one window, the width of the page */
-  .stage.duo { padding-bottom: 48px; }
-  .stage.duo .shot-link { margin-right: 0; }
-  .stage .win-over { display: none; }
   .footer-cols { grid-template-columns: repeat(3, 1fr); }
   .footer-cols > div:first-child { grid-column: 1 / -1; }
 }
@@ -2182,14 +2394,15 @@ input:focus-visible + .point {
   .hero { padding-top: 48px; }
   .hero .actions { margin-top: 28px; }
   .hero-text { padding-bottom: 40px; }
-  .desktop { border-radius: 6px; }
+  .desktop { border-radius: 12px; }
   .trust { gap: 16px; margin-top: 40px; font-size: var(--fs-ui); }
-  .stage { padding: 20px; }
-  .stage.duo { padding-bottom: 20px; }
-  .stage .win { border-radius: 8px; }
-  .section { margin-top: 80px; }
+  .tiles { gap: 12px; margin-top: 40px; }
+  .tile { padding: 32px 20px 0; border-radius: var(--radius-lg); }
+  .tile .side { padding-bottom: 28px; }
+  .window,
+  .wide .window { margin: auto -20px 0; padding: 0 16px; }
+  .section { margin-top: 96px; }
   .split > .intro { font-size: var(--fs-lead); }
-  .chapter { margin-top: 48px; }
   .download { padding: 20px; margin-bottom: 48px; }
   .download .button { width: 100%; }
   /* In a step, the two choices are the frame */
@@ -2205,6 +2418,73 @@ input:focus-visible + .point {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
+}
+
+/* Motion, unless the system asks for less: a page fades into the next one
+   under the top bar, and on the home page the release's constellation
+   draws itself, star after star (sky.py numbers them) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes trace {
+  to { stroke-dashoffset: 0; }
+}
+
+/* The desktop under the sky opens like a screen as the page scrolls: from
+   tilted back and dim to flat, over the first 60 % of the window */
+@keyframes open-screen {
+  from { transform: rotateX(24deg) scale(.9); filter: brightness(.65); }
+}
+
+/* The wallpaper of a feature panel moves slower than the page while the
+   panel crosses the window, for depth */
+@keyframes drift {
+  from { translate: 0 -40px; }
+  to { translate: 0 40px; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .tile { view-timeline: --panel; }
+    .tile::after {
+      animation: drift linear both;
+      animation-timeline: --panel;
+    }
+    .hero-shot { perspective: 1600px; }
+    .desktop {
+      transform-origin: 50% 100%;
+      animation: open-screen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+/* The night switch: the new colors open in a circle from the button
+   (site.js), instead of the fade between pages */
+.theme-change::view-transition-old(root),
+.theme-change::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  svg.sky .orbits,
+  svg.sky .rays { animation: appear 1.6s ease-out both; }
+  svg.sky .spark { animation: appear .8s .2s ease-out both; }
+  svg.sky .stars circle { animation: appear .5s calc(.5s + var(--i) * .35s) ease-out both; }
+  svg.sky .figure path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: trace .45s calc(.6s + var(--i) * .35s) ease-in-out forwards;
+  }
+  svg.sky .names { animation: appear 1.2s calc(.8s + var(--lines) * .35s) ease-out both; }
 }
 
 /* A stronger contrast asked for in the system's settings: darker secondary
@@ -2224,9 +2504,15 @@ input:focus-visible + .point {
      to the theme's colors, without the star chart drawn for the night */
   .hero { border-image: none; }
   .sky { display: none; }
+  /* Same for the wallpapers behind the features: the text keeps the
+     theme's colors on a plain panel */
+  .tile::after { display: none; }
+  .tile,
+  .reasons article { border: 1px solid CanvasText; }
   .edition:has(input:checked),
   .reason input:checked + .point,
   .doc-nav a[aria-current],
+  .doc-toc a[aria-current],
   .top details li a:focus-visible,
   .search li a:focus-visible,
   .search input:focus-visible {
@@ -2262,6 +2548,7 @@ input:focus-visible + .point {
   .site-footer,
   .skip,
   .doc-side,
+  .doc-toc,
   .search,
   .search-open,
   .lightbox,
@@ -2279,5 +2566,5 @@ input:focus-visible + .point {
 
   .code pre { overflow: visible; white-space: pre-wrap; }
   h1, h2, h3, summary { break-after: avoid; }
-  pre, img, figure, tr, li { break-inside: avoid; }
+  pre, img, figure, tr, li, .tile, .reasons article { break-inside: avoid; }
 }

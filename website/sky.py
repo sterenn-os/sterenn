@@ -20,6 +20,8 @@ MARGIN = 40
 GAP = 9
 # A name's letters (style.css: 15px capitals, spaced .14em): width, height
 LETTER, CAPS = 12.5, 11
+# The release star's name stands out (style.css: 19px, the titles' font)
+LEAD_LETTER, LEAD_CAPS = 16, 14
 # Where a name goes from its star, the first one with room: above right,
 # below right, above left, below left, then level with it
 PLACES = [(12, -10, "start"), (12, 20, "start"), (-12, -10, "end"), (-12, 20, "end"),
@@ -88,14 +90,17 @@ def names(stars, at, sizes):
     for i, ((name, *_), (x, y)) in enumerate(zip(stars, at)):
         if not name[0].isupper():
             continue
-        width = len(name) * LETTER
+        letter, caps = (LEAD_LETTER, LEAD_CAPS) if i == 0 else (LETTER, CAPS)
+        width = len(name) * letter
         fits = []
         for dx, dy, anchor in PLACES:
             left = x + dx if anchor == "start" else x + dx - width
-            box = (left, y + dy - CAPS, left + width, y + dy)
+            box = (left, y + dy - caps, left + width, y + dy)
             if 0 <= box[0] and box[2] <= WIDTH and 0 <= box[1] and box[3] <= HEIGHT:
                 fits.append((box, dx, dy, anchor))
-                if not any(overlaps(box, other) for j, other in enumerate(taken) if j != i):
+                # A little air around the letters too
+                air = (box[0] - 3, box[1] - 3, box[2] + 3, box[3] + 3)
+                if not any(overlaps(air, other) for j, other in enumerate(taken) if j != i):
                     break
         else:
             fits = fits[:1] or [(None, *PLACES[0])]
@@ -103,7 +108,8 @@ def names(stars, at, sizes):
         if box:
             taken.append(box)
         end = "" if anchor == "start" else ' text-anchor="end"'
-        out.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}"{end}>{name}</text>')
+        lead = ' class="lead"' if i == 0 else ""
+        out.append(f'<text{lead} x="{x + dx:.1f}" y="{y + dy:.1f}"{end}>{name}</text>')
     return out
 
 
@@ -121,7 +127,14 @@ def chart(release):
     # Brighter stars are bigger
     sizes = [max(2.2, 5.6 - 0.8 * star[3]) for star in stars]
 
-    out = [f'<svg class="sky" viewBox="0 0 {WIDTH} {HEIGHT}" aria-hidden="true" focusable="false">', defs(x0, y0),
+    # The order in which the lines reach the stars: the page draws the
+    # figure in that order (style.css)
+    order = {0: 0}
+    for a, b in lines:
+        for star in (a, b):
+            order.setdefault(star, len(order))
+
+    out = [f'<svg class="sky" viewBox="0 0 {WIDTH} {HEIGHT}" style="--lines: {len(lines)}" aria-hidden="true" focusable="false">', defs(x0, y0),
            '<g mask="url(#sky-mh)"><g mask="url(#sky-mv)"><g mask="url(#sky-mr)"><g class="orbits">']
     out += [f'<circle cx="{x0:g}" cy="{y0:g}" r="{r}"/>' for r in range(90, 541, 90)]
     out.append('</g><g class="rays">')
@@ -129,13 +142,14 @@ def chart(release):
         dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         out.append(f'<path d="M{x0 + 40 * dx:.1f} {y0 + 40 * dy:.1f}L{x0 + 560 * dx:.1f} {y0 + 560 * dy:.1f}"/>')
     out.append('</g></g></g></g><g class="figure">')
-    for a, b in lines:
+    for i, (a, b) in enumerate(lines):
         (x1, y1), (x2, y2) = at[a], at[b]
         length = math.hypot(x2 - x1, y2 - y1)
         dx, dy = (x2 - x1) / length * GAP, (y2 - y1) / length * GAP
-        out.append(f'<path d="M{x1 + dx:.1f} {y1 + dy:.1f}L{x2 - dx:.1f} {y2 - dy:.1f}"/>')
+        out.append(f'<path d="M{x1 + dx:.1f} {y1 + dy:.1f}L{x2 - dx:.1f} {y2 - dy:.1f}" pathLength="1" style="--i: {i}"/>')
     out.append('</g><g class="stars">')
-    out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>' for (x, y), r in zip(at, sizes)]
+    out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" style="--i: {order.get(n, len(lines))}"/>'
+            for n, ((x, y), r) in enumerate(zip(at, sizes))]
     out += ['</g><g class="names">', *names(stars, at, sizes)]
     # The release's star: four thin rays
     out.append(f'</g><path class="spark" d="M{x0 - 26:.1f} {y0:.1f}H{x0 + 26:.1f}M{x0:.1f} {y0 - 26:.1f}V{y0 + 26:.1f}"/></svg>')

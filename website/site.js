@@ -158,7 +158,7 @@ if (themeSwitches.length) {
   const show = () => {
     for (const button of themeSwitches) button.setAttribute("aria-pressed", String(dark()));
   };
-  const pick = () => {
+  const change = () => {
     const theme = dark() ? "light" : "dark";
     const system = theme === (systemDark.matches ? "dark" : "light");
     if (system) delete root.dataset.theme;
@@ -171,19 +171,60 @@ if (themeSwitches.length) {
     }
     show();
   };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const pick = (event) => {
+    if (!document.startViewTransition || still.matches) return change();
+    // The new colors open in a circle from the button, wide enough to
+    // reach the farthest corner of the window
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // The colors change once, with the transition or without it when the
+    // browser refuses it or does not start it soon (a page in a frame)
+    let changed = false;
+    const once = () => {
+      if (!changed) {
+        changed = true;
+        change();
+      }
+    };
+    let transition;
+    try {
+      root.classList.add("theme-change");
+      transition = document.startViewTransition(once);
+    } catch {
+      root.classList.remove("theme-change");
+      return once();
+    }
+    setTimeout(() => {
+      if (changed) return;
+      transition.skipTransition();
+      once();
+    }, 300);
+    transition.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    }, () => {});
+    transition.finished.finally(() => root.classList.remove("theme-change"));
+  };
   for (const button of themeSwitches) button.addEventListener("click", pick);
   systemDark.addEventListener("change", show);
   show();
 }
 
 
-// Documentation side menu: marks the section being read, and on phones
-// folds into a bar that names it.
+// Documentation side menu: marks the section being read, there and in the
+// list of the page's sections on wide screens, and on phones folds into a
+// bar that names it.
 const docSide = document.querySelector(".doc-side");
 if (docSide) {
   const toggle = docSide.querySelector(".doc-toggle");
   const current = toggle.querySelector("span");
   const links = [...docSide.querySelectorAll('.doc-nav a[href^="#"]')];
+  const marked = [...links, ...document.querySelectorAll('.doc-toc a[href^="#"]')];
   const targets = links.map((link) => document.getElementById(link.hash.slice(1))).filter(Boolean);
   const setOpen = (open) => {
     docSide.classList.toggle("open", open);
@@ -203,7 +244,7 @@ if (docSide) {
     for (const target of targets) {
       if (target.getBoundingClientRect().top <= line) active = target;
     }
-    for (const link of links) {
+    for (const link of marked) {
       if (link.hash === `#${active?.id}`) {
         link.setAttribute("aria-current", "location");
         current.textContent = link.textContent;
@@ -500,7 +541,7 @@ for (const label of document.querySelectorAll(".reason > label.point")) {
 // Screenshots, and the pictures of the guide and of the Apps page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
-const shotLinks = [...document.querySelectorAll(".stage > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
+const shotLinks = [...document.querySelectorAll(".window > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
@@ -556,9 +597,9 @@ if (shotLinks.length && window.HTMLDialogElement) {
     // page's buttons and count, and their ids
     figcaption?.querySelectorAll(".enlarge, .turn, .count").forEach((el) => el.remove());
     figcaption?.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-    // ... and the chapter's title is its caption
+    // ... and a home tile's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
-    if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
+    if (!figcaption) caption.textContent = link.closest(".tile")?.querySelector("h3")?.textContent ?? "";
   };
   shotLinks.forEach((link, i) => {
     const open = (event) => {
