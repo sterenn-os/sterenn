@@ -27,7 +27,9 @@ A text's msgid is the English, its spaces reduced to one. The same English
 translated two ways gets a context: data-msgctxt="menu" on an element gives
 it to the texts inside (the attribute does not reach the page). Links are
 written as from the English page; every language gets them in its own
-folder, and pictures, fonts and scripts are shared by all.
+folder, and pictures, fonts and scripts are shared by all. In a page,
+{{ release }} and {{ fedora }} are the release the image is built for
+(Polaris, 45) and {{ sky }} its star chart (sky.py).
 """
 import difflib
 import functools
@@ -472,15 +474,15 @@ def page(lang, langs, at, title, description, main):
     blocks["search"] = "\n  ".join(search)
     blocks["languages"] = "\n            ".join(item for _, item in sorted(menu))
     out = fill(layout, blocks, "templates/layout.html")
-    # Letters only in the font's other file (Polish ą, ł...): it loads first too
+    # Letters only in the fonts' other files (Polish ą, ł...): they load first too
     if LATIN_EXT.search(title + main):
-        out = re.sub(r'( *)(<link rel="preload" href="[^"]*)inter-latin\.woff2(".*\n)',
-                     r"\1\2inter-latin.woff2\3\1\2inter-latin-ext.woff2\3", out, count=1)
+        out = re.sub(r'( *)(<link rel="preload" href="[^"]*)(inter|manrope)-latin\.woff2(".*\n)',
+                     r"\1\2\3-latin.woff2\4\1\2\3-latin-ext.woff2\4", out)
     return out
 
 
-# The letters of fonts/inter-latin-ext.woff2 (style.css), less those of
-# inter-latin.woff2
+# The letters of the fonts' latin-ext files (style.css), less those of their
+# latin files
 LATIN_EXT = re.compile("[\u0100-\u0130\u0132-\u0151\u0154-\u024f]")
 
 
@@ -541,13 +543,22 @@ def guide():
     return build
 
 
+@functools.cache
+def release_slots():
+    """What a page template may hold of the release"""
+    sys.path.insert(0, str(HERE))
+    import sky
+    name = guide().release()
+    return {"release": name, "fedora": guide().fedora(), "sky": sky.chart(name)}
+
+
 def render(langs):
     """Every page: {path in the site: HTML}"""
     out = {}
     for lang in langs.values():
         for name, at in PAGES.items():
             where = f"website/templates/{name}.html"
-            text = translate(template(name), lang)
+            text = fill(translate(template(name), lang), release_slots(), where)
             title, description, main = page_parts(text, where)
             main = relink(main, at, lang, f"/{lang.prefix}{at.lstrip('/')}")
             out[f"{lang.prefix}{at.lstrip('/')}index.html"] = page(lang, langs, at, title, description, main)

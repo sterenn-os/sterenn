@@ -138,6 +138,9 @@ msgstr "Sterenn OS · Un Linux simple et sûr, pour toute la famille"
 msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built on the Universal Blue base and inspired by Bluefin."
 msgstr "Sterenn OS : un Linux simple et sûr pour toute la famille. Image indépendante avec le bureau COSMIC, construite sur la base Universal Blue, inspirée de Bluefin."
 
+msgid "Release notes"
+msgstr "Notes de version"
+
 msgid "Simple, safe Linux <span class=\"soft\">for the whole family</span>"
 msgstr "Un Linux simple et&nbsp;sûr, <span class=\"soft\">pour toute la famille</span>"
 
@@ -162,17 +165,11 @@ msgstr "Chaque version testée avant sa sortie"
 msgid "Free and open source"
 msgstr "Libre et gratuit"
 
-msgid "Made for everyone"
-msgstr "Pensé pour tous"
-
 msgid "Everything you need, without a terminal"
 msgstr "Tout ce qu’il faut, sans terminal"
 
 msgid "Fedora, the COSMIC desktop from the official packages and an atomic system, plus tools made for families and for people new to Linux."
 msgstr "Fedora, le bureau COSMIC des paquets officiels et un système atomique, avec en plus des outils pensés pour la famille et pour qui découvre Linux."
-
-msgid "Parental controls"
-msgstr "Contrôle parental"
 
 msgid "Built-in parental controls"
 msgstr "Un contrôle parental intégré"
@@ -180,17 +177,14 @@ msgstr "Un contrôle parental intégré"
 msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
 msgstr "Temps d’écran, heure du coucher, filtre web familial, et du temps en plus ou un site bloqué quand un parent accepte."
 
-msgid "See how it works →"
-msgstr "Voir comment ça marche →"
+msgid "See how it works"
+msgstr "Voir comment ça marche"
 
 msgid "Screenshot: Parental controls"
 msgstr "Capture d’écran&nbsp;: Contrôle parental"
 
 msgid "Screenshot: Time left"
 msgstr "Capture d’écran&nbsp;: Temps restant"
-
-msgid "Welcome tour"
-msgstr "Visite guidée"
 
 msgid "A guided tour at first login"
 msgstr "Une visite guidée à la première connexion"
@@ -201,9 +195,6 @@ msgstr "Vous venez de Windows ou d’un Mac&nbsp;? La visite s’adapte à vous&
 msgid "Screenshot: Tour, welcome"
 msgstr "Capture d’écran&nbsp;: Visite, bienvenue"
 
-msgid "Updates"
-msgstr "Mises à jour"
-
 msgid "Safe updates"
 msgstr "Des mises à jour sûres"
 
@@ -212,9 +203,6 @@ msgstr "Téléchargées en arrière-plan, appliquées au démarrage suivant. En 
 
 msgid "Screenshot: Updates"
 msgstr "Capture d’écran&nbsp;: Mises à jour"
-
-msgid "Control Center"
-msgstr "Centre de contrôle"
 
 msgid "System tools for everyone"
 msgstr "Des outils système pour tous"
@@ -243,17 +231,17 @@ msgstr "La base Universal Blue"
 msgid "<code>ujust</code> commands and Homebrew, for those who want to go further."
 msgstr "Les commandes <code>ujust</code> et Homebrew, pour qui veut aller plus loin."
 
-msgid "<a href=\"why/\">Why Sterenn OS? →</a> <a href=\"apps/\">The apps →</a> <a href=\"screenshots/\">All screenshots →</a>"
-msgstr "<a href=\"why/\">Pourquoi Sterenn OS&nbsp;? →</a> <a href=\"apps/\">Les applications →</a> <a href=\"screenshots/\">Toutes les captures →</a>"
-
-msgid "Install"
-msgstr "Installation"
+msgid "<a href=\"why/\">Why Sterenn OS?</a> <a href=\"apps/\">The apps</a> <a href=\"screenshots/\">All screenshots</a>"
+msgstr "<a href=\"why/\">Pourquoi Sterenn OS&nbsp;?</a> <a href=\"apps/\">Les applications</a> <a href=\"screenshots/\">Toutes les captures</a>"
 
 msgid "Ready in three steps"
 msgstr "Prêt en trois étapes"
 
 msgid "Try it from the USB stick first: nothing changes on the computer until you start the installation."
 msgstr "Essayez d’abord depuis la clé USB&nbsp;: rien ne change sur l’ordinateur tant que vous ne lancez pas l’installation."
+
+msgid "Step-by-step guide"
+msgstr "Le guide pas à pas"
 
 msgid "Download Sterenn OS"
 msgstr "Télécharger Sterenn OS"
@@ -335,12 +323,6 @@ msgstr "Copier"
 
 msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week; switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
 msgstr "Après le redémarrage, Sterenn OS active de lui-même la vérification de la signature de ses mises à jour. <code>stable</code> avance une fois par semaine&nbsp;; passez à <code>testing</code> pour recevoir chaque build quotidien, ou à <code>dev</code> pour chaque changement dès sa fusion."
-
-msgid "Step-by-step guide →"
-msgstr "Le guide pas à pas →"
-
-msgid "Questions"
-msgstr "Questions"
 
 msgid "Before you switch"
 msgstr "Avant de changer"
@@ -593,6 +575,9 @@ msgstr "Écran de connexion"
 msgid "Each person in the family has their own account and picture."
 msgstr "Chaque membre de la famille a son compte et son image."
 
+msgid "Parental controls"
+msgstr "Contrôle parental"
+
 msgid "Choose how long and when your children can use this computer."
 msgstr "Choisissez combien de temps et quand vos enfants peuvent utiliser cet ordinateur."
 
@@ -683,6 +668,12 @@ msgstr "Apparence"
 msgid "The Sterenn theme, or another one in a click: wallpaper, colours and style together."
 msgstr "Le thème Sterenn, ou un autre en un clic&nbsp;: fond d’écran, couleurs et style ensemble."
 
+msgid "Control Center"
+msgstr "Centre de contrôle"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
 msgid "The Updates page, with a new version ready for the next restart."
 msgstr "La page Mises à jour, avec une nouvelle version prête pour le prochain redémarrage."
 
@@ -743,8 +734,8 @@ msgstr "Facile dès la première connexion"
 msgid "A tour adapts to where you come from, Windows, a Mac or another Linux, and sets up the look and the apps you need."
 msgstr "Une visite s’adapte à ce que vous utilisiez avant, Windows, un Mac ou un autre Linux, et met en place l’apparence et les applications dont vous avez besoin."
 
-msgid "The welcome tour →"
-msgstr "La visite guidée →"
+msgid "The welcome tour"
+msgstr "La visite guidée"
 
 msgid "Made for families"
 msgstr "Pensé pour les familles"
@@ -752,17 +743,11 @@ msgstr "Pensé pour les familles"
 msgid "Each child has their own account, with screen time, a bedtime, approved apps and a web filter. They ask for more time, a parent agrees."
 msgstr "Chaque enfant a son propre compte, avec un temps d’écran, une heure du coucher, des applications validées et un filtre web. Il demande plus de temps, un parent accepte."
 
-msgid "Parental controls →"
-msgstr "Contrôle parental →"
-
 msgid "No terminal needed"
 msgstr "Pas besoin de terminal"
 
 msgid "Updates, backups, disk space, repairs and help from someone close: Control Center does it in a click."
 msgstr "Mises à jour, sauvegardes, espace disque, réparations et aide d’un proche&nbsp;: le Centre de contrôle s’en charge en un clic."
-
-msgid "Control Center →"
-msgstr "Centre de contrôle →"
 
 msgid "Updates you can forget"
 msgstr "Des mises à jour qu’on oublie"
@@ -770,17 +755,14 @@ msgstr "Des mises à jour qu’on oublie"
 msgid "They download in the background and apply at the next restart. Each version is tested and signed, and the previous one stays a click away."
 msgstr "Elles se téléchargent en arrière-plan et s’appliquent au redémarrage suivant. Chaque version est testée et signée, et la précédente reste à un clic."
 
-msgid "Updates →"
-msgstr "Mises à jour →"
-
 msgid "Ready to use"
 msgstr "Prêt à l’emploi"
 
 msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
 msgstr "Firefox, Thunderbird et les applications du quotidien, les codecs, l’impression et la numérisation, et une version NVIDIA avec son pilote."
 
-msgid "The apps that come with it →"
-msgstr "Les applications fournies →"
+msgid "The apps that come with it"
+msgstr "Les applications fournies"
 
 msgid "A real Linux, for the curious"
 msgstr "Un vrai Linux, pour les curieux"
@@ -788,8 +770,8 @@ msgstr "Un vrai Linux, pour les curieux"
 msgid "The terminal is there all the same, with <code>ujust</code> commands, Homebrew and containers."
 msgstr "Le terminal est là quand même, avec les commandes <code>ujust</code>, Homebrew et les conteneurs."
 
-msgid "For experienced users →"
-msgstr "Pour les initiés →"
+msgid "For experienced users"
+msgstr "Pour les initiés"
 
 msgid "Good to know"
 msgstr "À savoir"
@@ -815,14 +797,17 @@ msgstr "Les applications de Sterenn OS"
 msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
 msgstr "Sterenn OS a ses propres applications, faites pour lui. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
 
+msgid "Welcome tour"
+msgstr "Visite guidée"
+
 msgid "Downloads"
 msgstr "Téléchargements"
 
 msgid "The little extras"
 msgstr "Les petits plus"
 
-msgid "Looking for Firefox, office apps or games? <a href=\"../docs/apps/\">The apps that come with Sterenn OS →</a>"
-msgstr "Vous cherchez Firefox, la bureautique ou les jeux&nbsp;? <a href=\"../docs/apps/\">Les applications fournies avec Sterenn OS →</a>"
+msgid "Looking for Firefox, office apps or games? <a href=\"../docs/apps/\">The apps that come with Sterenn OS</a>"
+msgstr "Vous cherchez Firefox, la bureautique ou les jeux&nbsp;? <a href=\"../docs/apps/\">Les applications fournies avec Sterenn OS</a>"
 
 msgid "At an account’s first login, a few pages help you find your way around:"
 msgstr "À la première connexion d’un compte, quelques pages aident à prendre ses marques&nbsp;:"
@@ -872,8 +857,8 @@ msgstr "Ce qui est fait, et ce qui reste pour plus tard."
 msgid "Open it again at any time with the First steps app."
 msgstr "Elle se relance à tout moment avec l’application Premiers pas."
 
-msgid "The tour in the guide →"
-msgstr "La visite dans le guide →"
+msgid "The tour in the guide"
+msgstr "La visite dans le guide"
 
 msgid "Each child has their own account, set up by a parent in a single app."
 msgstr "Chaque enfant a son propre compte, réglé par un parent dans une seule application."
@@ -944,8 +929,8 @@ msgstr "L’enfant découvre ses règles en mots simples, dans sa propre visite.
 msgid "The child’s own tour: their rules, in plain words."
 msgstr "La visite de l’enfant&nbsp;: ses règles, en mots simples."
 
-msgid "<a href=\"../docs/parental/\">Parental controls in the guide →</a> <a href=\"../docs/parental/#limits\">What it cannot stop →</a>"
-msgstr "<a href=\"../docs/parental/\">Le contrôle parental dans le guide →</a> <a href=\"../docs/parental/#limits\">Ce qu’il ne peut pas empêcher →</a>"
+msgid "<a href=\"../docs/parental/\">Parental controls in the guide</a> <a href=\"../docs/parental/#limits\">What it cannot stop</a>"
+msgstr "<a href=\"../docs/parental/\">Le contrôle parental dans le guide</a> <a href=\"../docs/parental/#limits\">Ce qu’il ne peut pas empêcher</a>"
 
 msgid "The Control Center app brings together what would take a command elsewhere:"
 msgstr "L’application Centre de contrôle réunit ce qui demanderait ailleurs une commande&nbsp;:"
@@ -1016,8 +1001,8 @@ msgstr "Capture d’écran&nbsp;: Réparer"
 msgid "Repair, in Control Center."
 msgstr "Réparer, dans le Centre de contrôle."
 
-msgid "Control Center in the guide →"
-msgstr "Le Centre de contrôle dans le guide →"
+msgid "Control Center in the guide"
+msgstr "Le Centre de contrôle dans le guide"
 
 msgid "Updates download in the background and apply at the next restart: the system is never half updated."
 msgstr "Les mises à jour se téléchargent en arrière-plan et s’appliquent au redémarrage suivant&nbsp;: le système n’est jamais à moitié mis à jour."
@@ -1025,8 +1010,8 @@ msgstr "Les mises à jour se téléchargent en arrière-plan et s’appliquent a
 msgid "Each version is tested before release (startup, update from the previous version, rollback), then signed. If something goes wrong, just start the previous version."
 msgstr "Chaque version est testée avant sa sortie (démarrage, mise à jour depuis la version précédente, retour en arrière), puis signée. En cas de souci, il suffit de redémarrer sur la version précédente."
 
-msgid "Updates in the guide →"
-msgstr "Les mises à jour dans le guide →"
+msgid "Updates in the guide"
+msgstr "Les mises à jour dans le guide"
 
 msgid "Large files arrive in your Downloads folder in several parts at once. A download cut by the network resumes where it stopped, even the next day."
 msgstr "Les gros fichiers arrivent dans votre dossier Téléchargements en plusieurs morceaux à la fois. Un téléchargement coupé par le réseau reprend là où il s’était arrêté, même le lendemain."
@@ -1034,8 +1019,8 @@ msgstr "Les gros fichiers arrivent dans votre dossier Téléchargements en plusi
 msgid "Your web browser hands its large downloads over to it."
 msgstr "Votre navigateur web lui confie ses gros téléchargements."
 
-msgid "Downloads in the guide →"
-msgstr "Les téléchargements dans le guide →"
+msgid "Downloads in the guide"
+msgstr "Les téléchargements dans le guide"
 
 msgid "Downloads: five files that arrived today, yesterday and this week, each with Open, and the kinds of files in the side menu."
 msgstr "Téléchargements&nbsp;: cinq fichiers arrivés aujourd’hui, hier et cette semaine, chacun avec Ouvrir, et les sortes de fichiers dans le menu latéral."
@@ -1144,9 +1129,6 @@ msgstr "Rechercher"
 
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
-
-msgid "For experienced users"
-msgstr "Pour les initiés"
 
 msgid "See also"
 msgstr "Voir aussi"
