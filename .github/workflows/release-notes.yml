@@ -194,6 +194,11 @@ jobs:
             # The dated stable tags of both images are kept (clean-images.yml)
             NEW="${REWRITE}"
             OLD="${previous:-${PREVIOUS_IMAGE}}"
+          elif [[ -n "${RELEASE_TAG}" && -n "${previous}" ]] \
+            && gh api "repos/${REPO}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            # Promoted again the same day: these notes replace that release's,
+            # so they start from the release before it, not from its image
+            OLD="${previous}"
           fi
 
           new_ref="$(ref_of "${NEW}")"
