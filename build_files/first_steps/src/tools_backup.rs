@@ -122,6 +122,8 @@ pub enum Asked {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Read {
     family: Option<Family>,
+    /// Set up once, its settings unreadable
+    lost: bool,
     /// A copy this account opened in Files: whose, from when
     open: Option<(String, u64)>,
     /// The day of the open copy, as people say it
@@ -169,6 +171,8 @@ enum View {
 pub struct Page {
     /// None: not set up (or not read yet, `read`)
     family: Option<Family>,
+    /// Set up once, its settings unreadable: to set up again
+    lost: bool,
     read: bool,
     open: Option<(String, u64)>,
     open_day: String,
@@ -197,6 +201,7 @@ impl Page {
     pub fn new() -> Self {
         Page {
             family: None,
+            lost: false,
             read: false,
             open: None,
             open_day: String::new(),
@@ -329,6 +334,7 @@ impl Page {
             Message::Read(read) => {
                 self.read = true;
                 self.family = read.family;
+                self.lost = read.lost;
                 self.open = read.open;
                 self.open_day = read.open_day;
                 // (a copy that ended, stopped or closed: the buttons again)
@@ -773,6 +779,7 @@ fn read() -> Read {
         .and_then(|then| crate::when::day(then.month, then.mday))
         .unwrap_or_default();
     Read {
+        lost: family.is_none() && Config::lost(),
         family,
         open,
         open_day,

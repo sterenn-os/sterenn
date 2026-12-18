@@ -1041,6 +1041,12 @@ msgstr "Pilote NVIDIA"
 msgid "Not set up yet."
 msgstr "Pas encore en place."
 
+msgid "The backup’s settings could not be read."
+msgstr "Les réglages de la sauvegarde n’ont pas pu être lus."
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr "Remettez-la en place avec le même disque et le même mot de passe : les copies qui s’y trouvent sont gardées."
+
 msgid "The best known, by need"
 msgstr "Les plus connues, par usage"
 

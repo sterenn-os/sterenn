@@ -1041,6 +1041,12 @@ msgstr "Sterownik NVIDIA"
 msgid "Not set up yet."
 msgstr "Jeszcze nieskonfigurowane."
 
+msgid "The backup’s settings could not be read."
+msgstr "Nie udało się odczytać ustawień kopii zapasowej."
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr "Skonfiguruj ją ponownie z tym samym dyskiem i hasłem: kopie, które już są na nim, zostaną zachowane."
+
 msgid "The best known, by need"
 msgstr "Najbardziej znane, według potrzeb"
 

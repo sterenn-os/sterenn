@@ -1041,6 +1041,12 @@ msgstr ""
 msgid "Not set up yet."
 msgstr ""
 
+msgid "The backup’s settings could not be read."
+msgstr ""
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr ""
+
 msgid "The best known, by need"
 msgstr ""
 

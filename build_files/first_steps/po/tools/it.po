@@ -1041,6 +1041,12 @@ msgstr "Driver NVIDIA"
 msgid "Not set up yet."
 msgstr "Non ancora configurato."
 
+msgid "The backup’s settings could not be read."
+msgstr "Non è stato possibile leggere le impostazioni del backup."
+
+msgid "Set it up again with the same drive and password: the copies already on it are kept."
+msgstr "Configuralo di nuovo con lo stesso disco e la stessa password: le copie già presenti restano."
+
 msgid "The best known, by need"
 msgstr "Le più note, per uso"
 

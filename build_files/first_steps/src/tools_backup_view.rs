@@ -19,6 +19,8 @@ pub const TEXTS: &[&str] = &[
     "Checking the copies",
     "Once a month, part of the copies is read again to make sure they are sound.",
     "Not set up yet.",
+    "The backup’s settings could not be read.",
+    "Set it up again with the same drive and password: the copies already on it are kept.",
     "The family’s documents and photos are only on this computer.",
     "Back up the whole family",
     "Every account and the Family folder, on a USB drive.",
@@ -200,10 +202,20 @@ impl Page {
     }
 
     /// Not set up: Set up, suggested unless the Backups app already copies
-    /// this account's files
+    /// this account's files and the backup was never set up
     fn not_set_up(&self) -> Element<'_, Message> {
-        let elsewhere = matches!(self.deja_dup, Some(Backup::Last(_)));
-        let (standing, title, caption) = if elsewhere {
+        let elsewhere = !self.lost && matches!(self.deja_dup, Some(Backup::Last(_)));
+        let (standing, title, caption) = if self.lost {
+            (
+                Standing::Warns,
+                tr("The backup’s settings could not be read.")
+                    .trim_end_matches('.')
+                    .to_owned(),
+                tr(
+                    "Set it up again with the same drive and password: the copies already on it are kept.",
+                ),
+            )
+        } else if elsewhere {
             (
                 Standing::Plain("system-users-symbolic"),
                 tr("Back up the whole family").to_owned(),
