@@ -1,7 +1,8 @@
 #!/usr/bin/bash
 # Starts "All checks" (all-checks.yml) on a branch and waits for its result.
 # A branch pushed with the workflow token starts no workflow by itself, and
-# the rule on main lets a commit in only once that check passed on it.
+# the rule on main lets a commit in only once that check passed on it (the
+# run sets the commit status the rule counts).
 #
 # Usage: all-checks-run.sh <branch> <commit>
 # Needs GH_TOKEN (actions: write) and GH_REPO.

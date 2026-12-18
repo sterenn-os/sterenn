@@ -6,7 +6,9 @@ name: All checks
 # - On every pull request to main.
 # - Started by check-cosmic-version.yml and release-notes.yml on the branch
 #   they push with the workflow token, which starts no workflow by itself
-#   (.github/scripts/all-checks-run.sh).
+#   (.github/scripts/all-checks-run.sh). The rule does not count the check of
+#   a run started this way, so the run also sets a commit status of the same
+#   name, which it does count.
 on:
   pull_request:
     branches:
@@ -29,6 +31,7 @@ jobs:
     timeout-minutes: 355
     permissions:
       actions: read
+      statuses: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,3 +44,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: .github/scripts/all-checks.sh "${SHA}"
+
+      - name: Set the status the rule counts
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: gh api -X POST "repos/${GH_REPO}/statuses/${SHA}" -f state=success -f context="All checks" > /dev/null
