@@ -54,17 +54,17 @@
 
 /* By day the site is printed paper: dark text on white, the windows of the
    screenshots dark on it. At night (the system's dark mode, or the switch
-   in the top bar) it is night blue. The top bar, the home page's first
-   screen, the footer and the viewer are the deeper night of the logo and
-   the wallpapers in both. Each color is light-dark(day, night). */
+   in the top bar) it is a light night blue. The top bar, the home page's
+   first screen, the footer and the viewer are a deeper night blue in both.
+   Each color is light-dark(day, night). */
 :root {
   color-scheme: light dark;
-  --night: #050a1a;
-  --bg: light-dark(#fff, #0d1733);
+  --night: #0d1733;
+  --bg: light-dark(#fff, #132044);
   /* Bands and the frames of the screenshots */
-  --bg-alt: light-dark(#f2f4f8, #142145);
+  --bg-alt: light-dark(#f2f4f8, #1b2a55);
   /* Menus, dialogs, fields */
-  --surface: light-dark(#fff, #17264d);
+  --surface: light-dark(#fff, #1f305e);
   --text: light-dark(#0a1430, #eef5ff);
   --muted: light-dark(#4a5672, #a9bbdc);
   /* Hairlines between parts; the edge of a field or a choice */
@@ -78,7 +78,7 @@
   /* The main buttons: the logo's blue, dark enough for white text */
   --button: #2a62f0;
   --button-hover: #1f5ad8;
-  --code-bg: light-dark(#f2f4f8, #0a1330);
+  --code-bg: light-dark(#f2f4f8, #0f1a3a);
   --note-bg: light-dark(#f0f5ff, rgb(127 224 255 / .05));
   --note-edge: light-dark(#2a62f0, #8fc4ff);
   --warn-bg: light-dark(#fff6e8, rgb(255 181 71 / .06));
