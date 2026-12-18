@@ -193,7 +193,8 @@ def release_note(body):
     if not found:
         return None
     section = body[found.end():]
-    following = re.search(r"^#{1,3}\s", section, re.M)
+    # The section ends at the next heading or at a rule (a signature after it)
+    following = re.search(r"^(#{1,3}\s|(-{3,}|\*{3,}|_{3,})[ \t]*$)", section, re.M)
     if following:
         section = section[:following.start()]
     section = re.sub(r"<!--.*?-->", "", section, flags=re.S)
@@ -360,6 +361,8 @@ def check():
     if (release_note("## Release notes\n<!-- one line -->\n") is not None
             or release_note("No section") is not None):
         sys.exit("release-notes.py --check: an empty or missing section must give the title")
+    if release_note("## Release note\n\nnone\n\n---\n_Signed_\n") != []:
+        sys.exit("release-notes.py --check: a rule must end the section")
     if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
         sys.exit("release-notes.py --check: a ^really version must show what is shipped")
     print("release-notes.py: sorting rules OK")

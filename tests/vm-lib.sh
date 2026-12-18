@@ -1378,7 +1378,7 @@ firefox_shot() {
         -exec cat {} +" 2>/dev/null)" || addons=""
     if [[ -z "${addons}" ]]; then
         desktop_problem "Firefox wrote no extensions.json: the Sterenn theme could not be checked"
-    elif ! jq -se 'any(.[].addons[]; .id == "theme@sterenn-os.github.io" and .active)' \
+    elif ! jq -se 'any(.[].addons[]; .id == "firefox-theme@sterenn-os.github.io" and .active)' \
             <<<"${addons}" >/dev/null 2>&1; then
         desktop_problem "Firefox did not turn on the Sterenn theme"
     fi

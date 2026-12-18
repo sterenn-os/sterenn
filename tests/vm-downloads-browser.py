@@ -34,7 +34,7 @@ HOST = "io.github.sterenn_os.downloads"
 EXTENSION = "downloads@sterenn-os.github.io"
 # Installed with it by the policies, removable as it is (uBlock comes from
 # Mozilla's site: checked when it is there)
-THEME = "theme@sterenn-os.github.io"
+THEME = "firefox-theme@sterenn-os.github.io"
 UBLOCK = "uBlock0@raymondhill.net"
 # The button's id in Firefox's toolbar (its makeWidgetId)
 BUTTON = re.sub(r"[^a-z0-9_-]", "_", EXTENSION.lower()) + "-browser-action"

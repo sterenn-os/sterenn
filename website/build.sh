@@ -328,10 +328,12 @@ Canonical: ${site}.well-known/security.txt
 Policy: https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md
 EOF
 
-# The Downloads extension's newer versions for Firefox and the browsers
-# based on it, which ask this site once a day (website/extensions.py)
+# Newer versions of the Downloads extension and the theme for Firefox and
+# the browsers based on it, which ask this site once a day
+# (website/extensions.py)
 python3 -I "${root}/website/extensions.py" \
-  "${root}/system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi" "${out}/extensions" "${site}"
+  "${root}/system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi" \
+  "${root}/system_files/usr/share/sterenn/firefox/sterenn-theme.xpi" "${out}/extensions" "${site}"
 
 # Stop GitHub Pages from running Jekyll on the files
 touch "${out}/.nojekyll"
