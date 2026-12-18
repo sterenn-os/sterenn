@@ -721,7 +721,8 @@ picture { display: contents; }
   overflow: hidden;
   padding: 56px 48px 0;
   border-radius: var(--radius-xl);
-  background: var(--night) var(--sky, none) center / cover no-repeat;
+  isolation: isolate;
+  background: var(--night);
   color: var(--text);
   text-align: center;
 }
@@ -734,9 +735,21 @@ picture { display: contents; }
 .tile::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0 0 auto;
   height: 440px;
   background: linear-gradient(rgb(8 16 40 / .7), rgb(8 16 40 / .5) 260px, rgb(8 16 40 / 0));
+  pointer-events: none;
+}
+
+/* The wallpaper, on a layer 64px taller than the panel at the top and the
+   bottom, room for it to move slower than the page (motion, below) */
+.tile::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -64px 0;
+  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat;
   pointer-events: none;
 }
 
@@ -757,15 +770,15 @@ picture { display: contents; }
 
 /* Each tile's wallpaper, at the size the screen needs, framed so the text
    stays on its calm part */
-.sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); background-position: center 30%; }
-.sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); background-size: auto 130%; background-position: 30% 100%; }
-.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); background-size: auto 160%; background-position: 62% 0; }
-.sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-1920.avif") type("image/avif"), url("img/wallpapers/ringed-planet-1920.webp") type("image/webp")); background-position: center 40%; }
+.sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
+.sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
+.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; }
+.sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-1920.avif") type("image/avif"), url("img/wallpapers/ringed-planet-1920.webp") type("image/webp")); --sky-at: center 40%; }
 
 @media (max-width: 899px) {
   .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-960.avif") type("image/avif"), url("img/wallpapers/aurora-960.webp") type("image/webp")); }
   .sky-comet { --sky: image-set(url("img/wallpapers/comet-960.avif") type("image/avif"), url("img/wallpapers/comet-960.webp") type("image/webp")); }
-  .sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-960.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-960.webp") type("image/webp")); background-size: auto 200%; }
+  .sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-960.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-960.webp") type("image/webp")); --sky-size: auto 200%; }
   .sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-960.avif") type("image/avif"), url("img/wallpapers/ringed-planet-960.webp") type("image/webp")); }
 }
 
@@ -2395,8 +2408,20 @@ input:focus-visible + .point {
   from { transform: rotateX(24deg) scale(.9); filter: brightness(.65); }
 }
 
+/* The wallpaper of a feature panel moves slower than the page while the
+   panel crosses the window, for depth */
+@keyframes drift {
+  from { translate: 0 -40px; }
+  to { translate: 0 40px; }
+}
+
 @supports (animation-timeline: scroll()) {
   @media screen and (prefers-reduced-motion: no-preference) {
+    .tile { view-timeline: --panel; }
+    .tile::after {
+      animation: drift linear both;
+      animation-timeline: --panel;
+    }
     .hero-shot { perspective: 1600px; }
     .desktop {
       transform-origin: 50% 100%;
@@ -2447,7 +2472,7 @@ input:focus-visible + .point {
   .sky { display: none; }
   /* Same for the wallpapers behind the features: the text keeps the
      theme's colors on a plain panel */
-  .tile { background-image: none; }
+  .tile::after { display: none; }
   .tile,
   .reasons article { border: 1px solid CanvasText; }
   .edition:has(input:checked),
