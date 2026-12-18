@@ -1369,10 +1369,13 @@ main {
 .block .choices h3 { margin: 0 0 4px; color: var(--text); }
 .choices p { margin: 0; font-size: var(--fs-ui); }
 
+/* (lowercase words sit a pixel under the middle of their line: the room
+   below lifts them to the middle of the tag) */
 .tag {
   display: inline-block;
   margin-left: 4px;
-  padding: 0 8px;
+  padding: 0 8px 2px;
+  line-height: 1.5;
   border-radius: var(--radius-small);
   background: #1d47c4;
   color: #dfe8ff;
