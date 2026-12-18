@@ -136,13 +136,10 @@ impl<T: Tour> App<T> {
                     .push(
                         widget::column::with_capacity(2)
                             .spacing(2)
-                            .push(
-                                crate::style::caption(tr(
-                                    "Super is the key with the Windows logo on most keyboards.",
-                                ))
-                                .wrapping(Wrapping::Word),
-                            )
-                            .push(crate::style::caption(tr("Escape closes this window.")))
+                            .push(with_keys(tr(
+                                "Super is the key with the Windows logo on most keyboards.",
+                            )))
+                            .push(with_keys(tr("Escape closes this window.")))
                             .width(Length::Fill),
                     )
                     .push(

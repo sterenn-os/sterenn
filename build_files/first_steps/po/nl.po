@@ -527,7 +527,7 @@ msgid "Search"
 msgstr "Zoeken"
 
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "De knop ernaast, of de Super-toets (die met het Windows-logo): typ de naam van een app en dan Enter."
+msgstr "De knop ernaast, of de toets Super (die met het Windows-logo): typ de naam van een app en dan Enter."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "Het Sterenn OS-pictogram, als eerste in het dock: updates, back-ups, printers en hulp."
@@ -602,7 +602,7 @@ msgid "You are ready"
 msgstr "Je bent klaar"
 
 msgid "Windows key → the Super key"
-msgstr "Windows-toets → de Super-toets"
+msgstr "Windows-toets → de toets Super"
 
 msgid "It opens the launcher, like the Start menu: type the name of an app"
 msgstr "Hij opent de starter, zoals het Startmenu: typ de naam van een app"
@@ -668,7 +668,7 @@ msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
 msgstr "Kopiëren, plakken, opslaan: Ctrl + C, Ctrl + V, Ctrl + S"
 
 msgid "Spotlight → the Super key"
-msgstr "Spotlight → de Super-toets"
+msgstr "Spotlight → de toets Super"
 
 msgid "Super opens the launcher: type the name of an app"
 msgstr "Super opent de starter: typ de naam van een app"

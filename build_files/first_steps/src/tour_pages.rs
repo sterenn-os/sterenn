@@ -866,7 +866,7 @@ pub(super) fn all_texts() -> Vec<&'static str> {
 // (Control Center's tests measure their texts with it too)
 #[cfg(test)]
 #[path = "text_width.rs"]
-mod text_width;
+pub(super) mod text_width;
 
 #[cfg(test)]
 mod tests {

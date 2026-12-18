@@ -437,7 +437,7 @@ msgid "Open the launcher"
 msgstr "Den Starter öffnen"
 
 msgid "Press Super, type the name of an app, then Enter."
-msgstr "Super drücken, den Namen einer App tippen, dann die Eingabetaste."
+msgstr "Super drücken, den Namen einer App tippen, dann Eingabe."
 
 msgid "See all your apps"
 msgstr "Alle Ihre Apps sehen"
@@ -533,7 +533,7 @@ msgid "Search"
 msgstr "Suchen"
 
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "Die Schaltfläche daneben oder die Super-Taste (die mit dem Windows-Logo): den Namen einer App tippen, dann die Eingabetaste."
+msgstr "Die Schaltfläche daneben oder die Taste Super (die mit dem Windows-Logo): den Namen einer App tippen, dann Eingabe."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "Das Symbol von Sterenn OS, das erste im Dock: Updates, Sicherungen, Drucker und Hilfe."
@@ -608,7 +608,7 @@ msgid "You are ready"
 msgstr "Sie sind startklar"
 
 msgid "Windows key → the Super key"
-msgstr "Windows-Taste → die Super-Taste"
+msgstr "Windows-Taste → die Taste Super"
 
 msgid "It opens the launcher, like the Start menu: type the name of an app"
 msgstr "Sie öffnet den Starter, wie das Startmenü: App-Namen eingeben"
@@ -674,7 +674,7 @@ msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
 msgstr "Kopieren, Einfügen, Speichern: Strg + C, Strg + V, Strg + S"
 
 msgid "Spotlight → the Super key"
-msgstr "Spotlight → die Super-Taste"
+msgstr "Spotlight → die Taste Super"
 
 msgid "Super opens the launcher: type the name of an app"
 msgstr "Super öffnet den Starter: Geben Sie den Namen einer App ein"

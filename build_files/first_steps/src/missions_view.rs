@@ -299,17 +299,19 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
         ])
     };
     // The hint in its own row, the last one: nothing above it moves
+    // (a key named in the hint is drawn as a key)
     let mut hint = vec![
         style::symbol("dialog-question-symbolic", 24).into(),
-        two_lines(
-            tr("Need a hint?"),
-            tr(if app.hint {
+        widget::column::with_capacity(2)
+            .spacing(2)
+            .push(style::row_title(tr("Need a hint?")))
+            .push(crate::tour_keys::with_keys(tr(if app.hint {
                 mission.hint
             } else {
                 "One more sentence to help you."
-            })
-            .to_owned(),
-        ),
+            })))
+            .width(Length::Fill)
+            .into(),
     ];
     if !app.hint {
         hint.push(
