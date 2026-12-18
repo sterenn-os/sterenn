@@ -31,6 +31,7 @@ on:
       - 'branding/logo/**'
       - 'branding/wallpaper/sterenn-logo-scene.jpg'
       # Read by the build too
+      - 'system_files/usr/share/backgrounds/sterenn/*.jpg'
       - 'system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg'
       - 'system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi'
       - 'tests/vm-lib.sh'

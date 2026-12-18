@@ -121,7 +121,14 @@ def chart(release):
     # Brighter stars are bigger
     sizes = [max(2.2, 5.6 - 0.8 * star[3]) for star in stars]
 
-    out = [f'<svg class="sky" viewBox="0 0 {WIDTH} {HEIGHT}" aria-hidden="true" focusable="false">', defs(x0, y0),
+    # The order in which the lines reach the stars: the page draws the
+    # figure in that order (style.css)
+    order = {0: 0}
+    for a, b in lines:
+        for star in (a, b):
+            order.setdefault(star, len(order))
+
+    out = [f'<svg class="sky" viewBox="0 0 {WIDTH} {HEIGHT}" style="--lines: {len(lines)}" aria-hidden="true" focusable="false">', defs(x0, y0),
            '<g mask="url(#sky-mh)"><g mask="url(#sky-mv)"><g mask="url(#sky-mr)"><g class="orbits">']
     out += [f'<circle cx="{x0:g}" cy="{y0:g}" r="{r}"/>' for r in range(90, 541, 90)]
     out.append('</g><g class="rays">')
@@ -129,13 +136,14 @@ def chart(release):
         dx, dy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         out.append(f'<path d="M{x0 + 40 * dx:.1f} {y0 + 40 * dy:.1f}L{x0 + 560 * dx:.1f} {y0 + 560 * dy:.1f}"/>')
     out.append('</g></g></g></g><g class="figure">')
-    for a, b in lines:
+    for i, (a, b) in enumerate(lines):
         (x1, y1), (x2, y2) = at[a], at[b]
         length = math.hypot(x2 - x1, y2 - y1)
         dx, dy = (x2 - x1) / length * GAP, (y2 - y1) / length * GAP
-        out.append(f'<path d="M{x1 + dx:.1f} {y1 + dy:.1f}L{x2 - dx:.1f} {y2 - dy:.1f}"/>')
+        out.append(f'<path d="M{x1 + dx:.1f} {y1 + dy:.1f}L{x2 - dx:.1f} {y2 - dy:.1f}" pathLength="1" style="--i: {i}"/>')
     out.append('</g><g class="stars">')
-    out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>' for (x, y), r in zip(at, sizes)]
+    out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" style="--i: {order.get(n, len(lines))}"/>'
+            for n, ((x, y), r) in enumerate(zip(at, sizes))]
     out += ['</g><g class="names">', *names(stars, at, sizes)]
     # The release's star: four thin rays
     out.append(f'</g><path class="spark" d="M{x0 - 26:.1f} {y0:.1f}H{x0 + 26:.1f}M{x0:.1f} {y0 - 26:.1f}V{y0 + 26:.1f}"/></svg>')
