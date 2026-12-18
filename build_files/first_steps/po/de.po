@@ -458,7 +458,7 @@ msgid "Take a screenshot"
 msgstr "Bildschirmfoto aufnehmen"
 
 msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Umschalt + S oder die Druck-Taste"
+msgstr "Super + Umschalt + S oder die Taste Druck"
 
 msgid "Desktop"
 msgstr "Desktop"
@@ -659,7 +659,7 @@ msgid "Screenshot → Super + Shift + S"
 msgstr "Screenshot → Super + Umschalt + S"
 
 msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Oder die Druck-Taste: der ganze Bildschirm, ein Fenster oder ein Bereich"
+msgstr "Oder die Taste Druck: der ganze Bildschirm, ein Fenster oder ein Bereich"
 
 msgid "Closing an app → the cross of its window"
 msgstr "Eine App schließen → das Kreuz ihres Fensters"

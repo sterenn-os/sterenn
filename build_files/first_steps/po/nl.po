@@ -455,7 +455,7 @@ msgid "Take a screenshot"
 msgstr "Een schermafbeelding maken"
 
 msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Shift + S, of de Print Screen-toets"
+msgstr "Super + Shift + S, of de toets Print Screen"
 
 msgid "Desktop"
 msgstr "Bureaublad"
@@ -653,7 +653,7 @@ msgid "Screenshot → Super + Shift + S"
 msgstr "Schermafbeelding → Super + Shift + S"
 
 msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Of de Print Screen-toets: het hele scherm, een venster of een gebied"
+msgstr "Of de toets Print Screen: het hele scherm, een venster of een gebied"
 
 msgid "Closing an app → the cross of its window"
 msgstr "Een app sluiten → het kruisje van het venster"

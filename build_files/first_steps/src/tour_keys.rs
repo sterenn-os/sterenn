@@ -10,6 +10,24 @@ pub(super) const KEY_NAMES: &[&str] = &[
     "Escape", "Échap", "Enter", "Print", "F1", "←", "↑", "↓", "→",
 ];
 
+/// Keys named alone in a sentence ("or the Print Screen key"), drawn as a
+/// key all the same: the screenshot key, as each language's keyboards
+/// name it
+const ALONE: &[&str] = &["Print Screen", "Impr. écran", "Impr Pant", "Druck", "Stamp"];
+
+/// A key of `ALONE` at the start of these words: the key, how many words
+/// it takes, and what follows it in its last word (punctuation)
+fn alone<'s>(words: &[&'s str]) -> Option<(&'static str, usize, &'s str)> {
+    ALONE.iter().find_map(|key| {
+        let names: Vec<&str> = key.split(' ').collect();
+        let last = words.get(names.len() - 1)?;
+        let trimmed = last.trim_end_matches(PUNCTUATION);
+        let matches = words[..names.len() - 1] == names[..names.len() - 1]
+            && trimmed == names[names.len() - 1];
+        matches.then(|| (*key, names.len(), &last[trimmed.len()..]))
+    })
+}
+
 pub(super) fn is_key(word: &str) -> bool {
     KEY_NAMES.contains(&word) || (word.chars().count() == 1 && !matches!(word, "+" | "/" | "…"))
 }
@@ -42,6 +60,14 @@ pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
                 .get(i + 2)
                 .is_some_and(|next| is_key(&next[..strip(next)]));
         if !starts {
+            if let Some((key, taken, rest)) = alone(&words[i..]) {
+                pieces.push(Piece::Keys(vec![key]));
+                if !rest.is_empty() {
+                    pieces.push(Piece::Word(rest));
+                }
+                i += taken;
+                continue;
+            }
             pieces.push(Piece::Word(words[i]));
             i += 1;
             continue;
@@ -269,5 +295,34 @@ mod tests {
             pieces("Press Super, type"),
             vec![Word("Press"), Word("Super,"), Word("type")]
         );
+        // The screenshot key, alone
+        assert_eq!(
+            pieces("Super + Shift + S, or the Print Screen key"),
+            vec![
+                Keys(vec!["Super", "Shift", "S"]),
+                Word(","),
+                Word("or"),
+                Word("the"),
+                Keys(vec!["Print Screen"]),
+                Word("key")
+            ]
+        );
+        assert_eq!(
+            pieces("Ou la touche Impr. écran\u{a0}: tout l’écran"),
+            vec![
+                Word("Ou"),
+                Word("la"),
+                Word("touche"),
+                Keys(vec!["Impr. écran"]),
+                Word("\u{a0}:"),
+                Word("tout"),
+                Word("l’écran")
+            ]
+        );
+        assert_eq!(
+            pieces("die Taste Druck."),
+            vec![Word("die"), Word("Taste"), Keys(vec!["Druck"]), Word(".")]
+        );
+        assert_eq!(pieces("Print"), vec![Word("Print")]);
     }
 }
