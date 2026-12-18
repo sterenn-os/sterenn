@@ -769,6 +769,9 @@ pub fn status_card<'a, M: 'static>(
         .into()
 }
 
+/// The width of the layout cards, the tour's wallpapers' (both apps)
+pub const LAYOUT_CARD: u16 = 92;
+
 /// The desktop's two layouts drawn small, to pick one (the tour's and
 /// Tools' "Layout"), as COSMIC Settings shows its choices of style: a card
 /// for each, the chosen one outlined and ticked, its name under it. The

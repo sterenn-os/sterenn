@@ -498,9 +498,7 @@ impl Page {
         state: &State,
         picture: Option<widget::image::Handle>,
     ) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs, space_s, ..
-        } = theme::spacing();
+        let cosmic_theme::Spacing { space_s, .. } = theme::spacing();
         // Its own page, one level down (tools_picture.rs). The picture is
         // wider than the other rows' symbols: centered on them, its text in
         // line with theirs.
@@ -526,29 +524,20 @@ impl Page {
                 .into(),
         ])
         .spacing(spacing);
-        // The two layouts drawn small under the row's text, centered in the row
-        let layout = widget::column::with_capacity(2)
-            .push(
-                settings::item_row(vec![
-                    state_icon("panel-bottom-symbolic", false),
-                    label(
-                        tr("Layout"),
-                        tr("Panel and dock: like the Mac. One bar at the bottom: like Windows.")
-                            .to_owned(),
-                    ),
-                ])
-                .spacing(space_s),
-            )
-            .push(
-                widget::container(crate::style::layout_cards(
-                    state.bottom_bar,
-                    Message::Layout,
-                    200,
-                ))
-                .center_x(Length::Fill)
-                // (under the cards' names, about the room above the title)
-                .padding([space_xxs, space_s, space_xxs, space_s]),
-            );
+        // The two layouts drawn small at the end of the row, as in the tour
+        let layout = settings::item_row(vec![
+            state_icon("panel-bottom-symbolic", false),
+            label(
+                tr("Layout"),
+                tr("Panel and dock: like the Mac. One bar at the bottom: like Windows.").to_owned(),
+            ),
+            crate::style::layout_cards(
+                state.bottom_bar,
+                Message::Layout,
+                crate::style::LAYOUT_CARD,
+            ),
+        ])
+        .spacing(space_s);
         // Normal or Large (display_size.rs); on screens too small for
         // Large, the scale in Settings
         let display = match state.display {

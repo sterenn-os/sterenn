@@ -365,7 +365,7 @@ impl<T: Tour> App<T> {
                 text::heading(tr("Layout")).into(),
                 tr("Panel and dock: like the Mac. One bar at the bottom: like Windows."),
             ),
-            style::layout_cards(self.bottom_bar, Message::Layout, 92),
+            style::layout_cards(self.bottom_bar, Message::Layout, style::LAYOUT_CARD),
         ])
         .spacing(space_s);
         let mut column = widget::column::with_capacity(5).spacing(space_s).push(
