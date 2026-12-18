@@ -32,14 +32,17 @@ impl App {
         // No child yet: a sentence says what the app is for, and adding one
         // comes first; the check-up after it
         let first_run = children.is_empty();
+        // One place at the top, always as high: a child's request first,
+        // else the check-up. Its points to check wait in the header then.
+        let mut checkup_button = None;
         if !first_run {
-            // A child's request takes the place of "Everything is in order",
-            // so that the page does not grow; a point to check keeps its card
-            let request = self.request_card();
-            if request.is_none() || self.checkup_warns() {
-                content = content.push(self.checkup_status());
+            match self.request_card() {
+                Some(request) => {
+                    content = content.push(request);
+                    checkup_button = self.checkup_button();
+                }
+                None => content = content.push(self.checkup_status()),
             }
-            content = content.push_maybe(request);
         }
         // The children's rows are buttons as wide as the card, their light
         // following its corners: they bring their own padding
@@ -96,11 +99,16 @@ impl App {
             }
             content = content.push(section);
         }
-        self.frame(
+        let under = first_run.then(|| {
+            style::dim_caption(tr("Each child’s screen time, bedtime, websites and apps."))
+                .wrapping(Wrapping::Word)
+                .into()
+        });
+        self.frame_with(
             app_icon(),
             tr("Parental controls").to_owned(),
-            first_run
-                .then(|| tr("Each child’s screen time, bedtime, websites and apps.").to_owned()),
+            under.into_iter().collect(),
+            checkup_button,
             content.into(),
         )
     }
