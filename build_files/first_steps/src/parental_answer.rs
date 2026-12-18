@@ -73,7 +73,7 @@ impl App {
         parental_agent_asks::label(item, self.apps.as_deref().unwrap_or(&self.launchers))
     }
 
-    /// The card of the oldest request, under the check-up
+    /// The card of the oldest request, in the check-up's place
     pub(super) fn request_card(&self) -> Option<Element<'_, Message>> {
         let waiting = self.waiting();
         let (account, asked) = waiting.first()?;
@@ -114,7 +114,7 @@ impl App {
         }
         let free = !self.answering.busy;
         let message = |message: AnswerMessage| free.then_some(Message::Answer(message));
-        // Under the check-up's card: the picture centered on its symbol, the
+        // In the check-up's place: the picture centered on its symbol, the
         // text in line with its text
         let (picture, out) = style::on_symbols(avatar(account, 32), 32);
         Some(style::status_card(
