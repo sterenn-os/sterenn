@@ -809,7 +809,8 @@ grep -q "source" "${licenses}/sterenn-os/README"
 # Each program built here is named there and in THIRD-PARTY.txt; the relay,
 # static, with glibc's licence
 for program in /usr/libexec/sterenn-* /usr/lib64/security/pam_sterenn_parental.so; do
-    # A link (sterenn-updates, sterenn-session-watch) is another name of Tools
+    # A link (each app, sterenn-updates, sterenn-session-watch) is another
+    # name of the apps' program
     [[ -f "${program}" && ! -L "${program}" && "$(head -c 4 "${program}")" == $'\x7fELF' ]] || continue
     grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/README"
     grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/THIRD-PARTY.txt"
@@ -954,6 +955,15 @@ for locale in ["fr_FR", "fr_CH", "de_DE", "de_CH", "es_ES", "it_IT", "nl_NL", "n
                 raise SystemExit(f"{domain}: {text!r} is not translated for {locale}")
 PY
 grep -qx 'Name\[fr\]=Sauvegardes Déjà Dup' /usr/share/applications/org.gnome.DejaDup.desktop
+
+# The six apps with a window: one program, each app a link to it
+# (10-system-files.sh)
+test -x /usr/libexec/sterenn-apps
+for app in sterenn-tour sterenn-tools sterenn-parental-controls sterenn-sky sterenn-capsule \
+    sterenn-downloads; do
+    test "$(readlink "/usr/libexec/${app}")" = sterenn-apps \
+        || { echo "/usr/libexec/${app} is not a link to sterenn-apps" >&2; exit 1; }
+done
 
 # First steps tour: opened once for new accounts, at the first login;
 # it runs and every text has its French translation
@@ -1292,9 +1302,8 @@ for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-comp /usr/bin/cosmic-store \
 done
 # Ours too, by their release profile (build_files/first_steps/Cargo.toml):
 # without it they are about 39 MB bigger
-for bin in /usr/libexec/sterenn-tour /usr/libexec/sterenn-tools /usr/libexec/sterenn-parental-controls \
-    /usr/libexec/sterenn-parental-daemon /usr/libexec/sterenn-family-folder \
-    /usr/lib64/security/pam_sterenn_parental.so; do
+for bin in /usr/libexec/sterenn-apps /usr/libexec/sterenn-parental-daemon \
+    /usr/libexec/sterenn-family-folder /usr/lib64/security/pam_sterenn_parental.so; do
     if readelf -S --wide "${bin}" | grep -qE ' \.(symtab|debug_info) '; then
         echo "${bin} is not stripped"; exit 1
     fi

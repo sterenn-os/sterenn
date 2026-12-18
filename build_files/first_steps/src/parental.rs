@@ -100,7 +100,8 @@ const DEFAULT_FACE: &str = "pop-robot.png";
 /// Warnings before the session closes, in seconds
 const WARNINGS: [u64; 3] = [600, 300, 60];
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// The app, run as sterenn-parental-controls (multicall.rs starts it)
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::PARENTAL);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {

@@ -1,9 +1,9 @@
 // What the windows of Sterenn OS's apps share (crate sterenn_apps): the tours
 // (main.rs), Control Center (tools.rs), Parental controls (parental.rs),
 // Tonight's sky (sky.rs), Capsule of the day (capsule.rs) and Downloads
-// (downloads.rs). Compiled once for the six programs, each of which uses
-// its part: the error card, the look, what is read from and written to the
-// system, the lists of apps and developer tools.
+// (downloads.rs). Compiled once into the apps' program (multicall.rs), each
+// app using its part: the error card, the look, what is read from and
+// written to the system, the lists of apps and developer tools.
 //
 // What needs no window comes from sterenn_core (core.rs) and is handed on
 // here, so that a module is reached the same way from everywhere:
@@ -39,11 +39,26 @@ pub mod toggle;
 pub mod web_apps;
 mod whole_pixels;
 
+/// The apps' folder in the repository (build_files/first_steps), for the
+/// tests that read its files and those of the rest of the repository
+pub const WORKSPACE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+
 /// Ends the app once its window is closed, without libcosmic's own exit:
 /// its Wayland thread can destroy a window's rounded corners after the
 /// display connection is gone, a crash in libwayland as the app closes.
 pub fn quit() -> ! {
     std::process::exit(0)
+}
+
+/// Another window of this app, started by `program` (this program's own
+/// file): under the name this one was started with, which tells the apps'
+/// program which app to run (multicall.rs)
+pub fn this_app(mut program: std::process::Command) -> std::process::Command {
+    use std::os::unix::process::CommandExt;
+    if let Some(name) = std::env::args_os().next() {
+        program.arg0(name);
+    }
+    program
 }
 
 /// A page of the guide in the session language ("docs/apps/#capsule"), from

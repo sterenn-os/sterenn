@@ -329,6 +329,13 @@ cp -a "${STAGE}/." /
 # Only Sterenn OS's avatars in the profile picture folder
 rm -rf /usr/share/pixmaps/faces
 cp -a /ctx/system_files/sterenn/. /
+# The six apps with a window are one program (built in
+# Containerfile.helpers): each app is a link to it, whose name tells the
+# program which app to run (build_files/first_steps/src/multicall.rs)
+for app in sterenn-tour sterenn-tools sterenn-parental-controls sterenn-sky sterenn-capsule \
+    sterenn-downloads; do
+    ln -sf sterenn-apps "/usr/libexec/${app}"
+done
 # The wallpaper of the Sterenn Dark and Sterenn Light constellations (theme
 # bundles written by build_files/theme): our per-theme default
 for mode in Dark Light; do

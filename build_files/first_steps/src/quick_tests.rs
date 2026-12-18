@@ -184,7 +184,7 @@ fn actions_are_found_in_every_language() {
 /// Control Center's search
 #[test]
 fn the_guides_examples_find_something() {
-    let guide = concat!(env!("CARGO_MANIFEST_DIR"), "/../../website/guide");
+    let guide = format!("{}/../../website/guide", sterenn_apps::WORKSPACE);
     // Each language's quotes around an example (a Dutch ’ is also an
     // apostrophe: only what an opening quote starts is an example)
     let guides = [

@@ -21,6 +21,9 @@ use std::process::{Command, Stdio};
 const CLEAN: &str = "/usr/libexec/sterenn-clean";
 const DISK_USAGE: &str = "org.gnome.baobab";
 const FIRMWARE: &str = "org.gnome.Firmware";
+/// What Clean up and the device updates do, in a terminal
+const CLEAN_COMMAND: &str = "ujust clean-system";
+const FIRMWARE_COMMAND: &str = "ujust update-firmware";
 
 pub const TEXTS: &[&str] = &[
     "Disk space",
@@ -382,6 +385,11 @@ impl Page {
         Some(button.on_press(Message::Open(FIRMWARE)).into())
     }
 
+    /// The command of firmware_control's button, on hover
+    pub fn firmware_command(&self) -> Option<&'static str> {
+        self.has_firmware().then_some(FIRMWARE_COMMAND)
+    }
+
     /// How many of the apps that come with Sterenn OS were removed
     pub fn missing(&self) -> usize {
         self.state.as_ref().map_or(0, |state| state.missing.len())
@@ -403,6 +411,11 @@ impl Page {
                 .on_press_maybe(self.busy.is_none().then_some(Message::CleanUp))
                 .into(),
         ))
+    }
+
+    /// The command of clean_control's button, on hover
+    pub fn clean_command(&self) -> Option<&'static str> {
+        (!self.cleaning()).then_some(CLEAN_COMMAND)
     }
 
     /// Whether Clean up runs (Free up space's row says it)
@@ -521,7 +534,7 @@ impl Page {
                 clean,
             ])
             .spacing(space_s),
-            "ujust clean-system",
+            CLEAN_COMMAND,
         ));
 
         // Trash
@@ -667,7 +680,7 @@ impl Page {
                         .into(),
                 ])
                 .spacing(space_s),
-                "ujust update-firmware",
+                FIRMWARE_COMMAND,
             ));
         }
         system.into()

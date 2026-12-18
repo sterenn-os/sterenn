@@ -55,6 +55,7 @@ pub const TEXTS: &[&str] = &[
     "{} device has an update.",
     "{} devices have an update.",
     "Not set up yet.",
+    "The backup’s settings could not be read.",
     "Last backup today.",
     "Last backup yesterday.",
     "Last backup {} day ago.",
@@ -91,6 +92,8 @@ pub struct Facts {
     backup: Option<Backup>,
     /// The family backup (None: not set up)
     family: Option<Family>,
+    /// Set up once, its settings unreadable: to set up again
+    lost: bool,
     disk: Option<Disk>,
     /// The children's requests waiting for a parent (Parental controls'
     /// files, which only parents read)
@@ -109,6 +112,7 @@ impl PartialEq for Facts {
         };
         self.backup == other.backup
             && self.family == other.family
+            && self.lost == other.lost
             && disk(self) == disk(other)
             && self.requests == other.requests
     }
@@ -211,9 +215,12 @@ fn read_facts() -> Facts {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |now| now.as_secs());
+    let family = Family::read();
+    let lost = family.is_none() && sterenn_apps::backup_status::Config::lost();
     Facts {
         backup: backup(),
-        family: Family::read(),
+        family,
+        lost,
         disk: maintenance::disk(),
         requests: sterenn_apps::parental_requests::all_waiting(now).len(),
     }
@@ -509,6 +516,9 @@ fn backup_summary(facts: &Facts) -> Summary {
             Some(days) => days,
             None => return Summary::Warns(tr("No copy yet.").to_owned()),
         },
+        (None, _) if facts.lost => {
+            return Summary::Warns(tr("The backup’s settings could not be read.").to_owned());
+        }
         (None, Some(Backup::Last(days))) => *days,
         (None, _) => return Summary::Warns(tr("Not set up yet.").to_owned()),
     };

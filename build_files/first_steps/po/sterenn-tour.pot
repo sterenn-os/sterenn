@@ -1484,9 +1484,6 @@ msgstr ""
 msgid "Show me"
 msgstr ""
 
-msgid "The hint is under step {}."
-msgstr ""
-
 msgid "A star lights up"
 msgstr ""
 

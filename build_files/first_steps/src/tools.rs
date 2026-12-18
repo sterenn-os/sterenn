@@ -114,7 +114,8 @@ fn switch_user_failed() -> i32 {
     1
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// The app, run as sterenn-tools (multicall.rs starts it)
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::TOOLS);
     let args: Vec<String> = std::env::args().collect();
     let options = &args[1..];

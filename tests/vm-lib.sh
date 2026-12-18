@@ -59,6 +59,7 @@ vm_install() {
 #   VM_CDROM: an ISO in the CD drive
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
 #   VM_EXTRA_ARGS: array of more QEMU arguments
+#   VM_TIME_ZONE: the system's time zone (default: the image's, UTC)
 vm_start() {
     local f ovmf_code="" ovmf_vars=""
     # Debian/Ubuntu (CI runners), then Fedora
@@ -81,8 +82,13 @@ vm_start() {
     # the tests' own lets QEMU's gateway (the host) in, written at boot by
     # systemd-tmpfiles from a credential
     local zone='<?xml version="1.0" encoding="utf-8"?><zone><short>Tests</short><source address="10.0.2.2"/><service name="ssh"/></zone>'
+    local tmpfiles
+    tmpfiles="$(printf 'f /etc/firewalld/zones/sterenn-tests.xml 0644 root root - %s' "${zone}")"
+    if [[ -n "${VM_TIME_ZONE:-}" ]]; then
+        tmpfiles+=$'\n'"L+ /etc/localtime - - - - ../usr/share/zoneinfo/${VM_TIME_ZONE}"
+    fi
     extra+=(-smbios "type=11,value=io.systemd.credential.binary:tmpfiles.extra=$(
-        printf 'f /etc/firewalld/zones/sterenn-tests.xml 0644 root root - %s\n' "${zone}" | base64 -w0)")
+        printf '%s\n' "${tmpfiles}" | base64 -w0)")
 
     log "Booting the virtual machine"
     # smm=on and a secure flash: the firmware keeps the Secure Boot keys
@@ -103,6 +109,25 @@ vm_start() {
         -qmp unix:"${WORK}/qmp.sock",server,nowait \
         -pidfile "${WORK}/qemu.pid" -daemonize \
         "${extra[@]}"
+}
+
+# A time zone where it is 16:00 now (else 15:00 or 17:00): a city for each
+# hour from UTC-10 to UTC+13, in winter and in summer alike, Europe first
+afternoon_time_zone() {
+    local hour zone
+    for hour in 16 15 17; do
+        for zone in Europe/Paris Europe/London Atlantic/Reykjavik Europe/Athens Europe/Istanbul \
+                Asia/Dubai Asia/Karachi Asia/Dhaka Asia/Bangkok Asia/Singapore Asia/Tokyo \
+                Australia/Brisbane Australia/Sydney Pacific/Fiji Pacific/Auckland Pacific/Honolulu \
+                America/Anchorage America/Los_Angeles America/Denver America/Chicago \
+                America/New_York America/Caracas America/Sao_Paulo America/Noronha Atlantic/Cape_Verde; do
+            if [[ "$(TZ="${zone}" date +%H)" == "${hour}" ]]; then
+                echo "${zone}"
+                return
+            fi
+        done
+    done
+    echo UTC
 }
 
 # Checks that the system started with Secure Boot on, and that no kernel
@@ -585,12 +610,27 @@ app_shown() {
     fi
 }
 
+# Gives an account one of the system's pictures, as a family would choose
+# it: each person keeps theirs in every screenshot. The login screen shows
+# it once sterenn-login-pictures has copied it.
+# Usage: account_picture <user> <name of a picture in /usr/share/pixmaps/faces>
+account_picture() {
+    local face="/usr/share/pixmaps/faces/$2.png"
+    vm "busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts \
+            org.freedesktop.Accounts FindUserByName s $1 >/dev/null \
+        && busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts/User\$(id -u $1) \
+            org.freedesktop.Accounts.User SetIconFile s ${face}" \
+        && wait_for 15 "cmp -s ${face} /var/lib/AccountsService/icons/$1" \
+        || echo "::warning::Could not give $1 its picture"
+}
+
 # Creates the test user if needed and shows it on the login screen (the
 # login screen reads the accounts when it starts)
 demo_user() {
     if ! vm "id ${DEMO_USER}" >/dev/null 2>&1; then
         vm "useradd -m -c Alex ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd" \
             || { warn "could not create the test user"; return 1; }
+        account_picture "${DEMO_USER}" astronaut
     fi
     # The computer's name, shown in the terminal screenshot: Sterenn OS's
     # default, "sterenn" (DEFAULT_HOSTNAME in os-release, which
@@ -2115,6 +2155,7 @@ switch_user_steps() {
     locked_hint yes || problem "the lock screen did not set the session's LockedHint"
     vm "useradd -m -c Tom ${SWITCH_USER} && echo ${SWITCH_USER}:${SWITCH_PASSWORD} | chpasswd" \
         || { problem "could not add a second account"; return 1; }
+    account_picture "${SWITCH_USER}" telescope
     vm "loginctl unlock-session ${session}" || true
     locked_hint no || problem "the session's LockedHint stays on once it is unlocked"
 
@@ -3439,6 +3480,7 @@ NOTE
     # the agent of its session warns. From here on it is Tom, the family's
     # second child (the screenshots show one family: Alex, Léa and Tom)
     vm "usermod -c Tom ${DEMO_USER}" || warn "could not rename the test user Tom"
+    account_picture "${DEMO_USER}" telescope
     # The time zone: a child's session asks a parent (polkit's answer for a
     # program of the graphical session, the panel). An adult's gets "yes",
     # or the session user's own password where polkit does not count the
@@ -3706,15 +3748,11 @@ parental_time_up_checks() {
     # Each account gets its own picture, as a family would choose them
     local extra family_users=(alex nina) more_users=(ana ben chloe david)
     local -A pictures=([alex]=astronaut [nina]=moon [ana]=alien [ben]=satellite
-        [chloe]=comet [david]=rover ["${DEMO_USER}"]=telescope)
+        [chloe]=comet [david]=rover)
     account_pictures() {
         local user
         for user in "$@"; do
-            vm "busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts \
-                    org.freedesktop.Accounts FindUserByName s ${user} >/dev/null \
-                && busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts/User\$(id -u ${user}) \
-                    org.freedesktop.Accounts.User SetIconFile s /usr/share/pixmaps/faces/${pictures[${user}]}.png" \
-                || echo "::warning::Parental controls: could not give ${user} its picture"
+            account_picture "${user}" "${pictures[${user}]}"
         done
     }
     # Two more accounts: a family of four, one row of avatars on the login
@@ -3722,7 +3760,7 @@ parental_time_up_checks() {
     for extra in "${family_users[@]}"; do
         vm "useradd -m -c '${extra^}' ${extra}" || problem "could not add the account ${extra}"
     done
-    account_pictures "${family_users[@]}" "${DEMO_USER}"
+    account_pictures "${family_users[@]}"
     # Time up: the service closes the session, the login screen refuses it
     set_used 1600
     if wait_for 60 "! pgrep -u ${DEMO_USER} -x cosmic-panel"; then

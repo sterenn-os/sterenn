@@ -99,6 +99,16 @@ impl Config {
         Config::parse(&std::fs::read_to_string(crate::host::file(CONFIG)).ok()?)
     }
 
+    /// Set up once, its settings now unreadable: their file damaged, or
+    /// gone while the drive's marker stays. Set up again on the same
+    /// drive, the copies on it go on.
+    pub fn lost() -> bool {
+        Config::load().is_none()
+            && (crate::host::file(CONFIG).exists()
+                || std::fs::read_dir(crate::host::file(DISKS))
+                    .is_ok_and(|mut disks| disks.next().is_some()))
+    }
+
     pub fn parse(text: &str) -> Option<Config> {
         let value: Value = serde_json::from_str(text).ok()?;
         let disk = value["disk"].as_str().filter(|id| valid_disk(id))?;
@@ -342,6 +352,22 @@ mod tests {
         assert!(config.includes("lea") && !config.includes("tom"));
         // (a disk id that is not one: nothing chosen)
         assert_eq!(Config::parse(r#"{"disk": "../sda"}"#), None);
+    }
+
+    /// Never set up: nothing lost. Set up, then its file damaged, or gone
+    /// with the drive's marker left: to set up again
+    #[test]
+    fn settings_that_cannot_be_read_are_lost() {
+        let host = crate::host::Host::new("backup-settings-lost");
+        assert!(!Config::lost());
+        host.write(&format!("{DISKS}/1b2c-3d4e"), "");
+        assert!(Config::lost());
+        host.write(CONFIG, r#"{"disk": "1b2c-3d4e"}"#);
+        assert!(!Config::lost());
+        host.write(CONFIG, "{\"disk\": \"1b2c");
+        assert!(Config::lost());
+        std::fs::remove_dir_all(crate::host::file(DISKS)).unwrap();
+        assert!(Config::lost());
     }
 
     #[test]

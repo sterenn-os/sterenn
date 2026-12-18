@@ -392,15 +392,30 @@ impl App {
                     .on_press(Message::Overview(overview::Message::Later(tool))),
             );
         }
-        page_row(
-            symbol_of(tool, 32, warns),
-            title,
-            caption,
-            said,
-            Some(controls.into()),
-            matches!(summary, Summary::Working(_)),
-            Message::Open(Some(tool)),
+        // (its command on hover, as on the tool's page)
+        crate::tools_details::with_command(
+            page_row(
+                symbol_of(tool, 32, warns),
+                title,
+                caption,
+                said,
+                Some(controls.into()),
+                matches!(summary, Summary::Working(_)),
+                Message::Open(Some(tool)),
+            ),
+            self.row_command(tool),
         )
+    }
+
+    /// The command that does what the row's own action does, as
+    /// row_control picks it
+    fn row_command(&self, tool: Tool) -> Option<&'static str> {
+        match tool {
+            Tool::Update if self.devices_warn() => self.maintenance.firmware_command(),
+            Tool::Update => self.updates.row_command(),
+            Tool::Space => self.maintenance.clean_command(),
+            _ => None,
+        }
     }
 
     /// A tool's own action on its row, as on its page, in the accent color

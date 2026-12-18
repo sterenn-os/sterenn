@@ -1,9 +1,12 @@
 [package]
-name = "sterenn-tour"
+name = "sterenn-apps"
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+# Only the program below: src/ holds the sources of every package
+autolib = false
+autobins = false
 
 # Same libcosmic and features as COSMIC's first-run assistant
 # (cosmic-initial-setup), so the tours look exactly like it. Cargo.lock is
@@ -13,66 +16,51 @@ publish = false
 # applet: "applet" below, src/parental_panel.rs);
 # check-cosmic-version.yml refreshes it with each COSMIC version.
 
-# Packages whose sources are all in src/: this one (the apps with a window
-# and what they share), core/ (what needs no window, built without
+# Packages whose sources are all in src/: this one (the program of the
+# apps with a window), apps/ (each of those apps, a library of its own),
+# shared/ (what they share), core/ (what needs no window, built without
 # libcosmic), downloads/ (the downloads' engine), relay/ (what a browser
 # starts to reach it) and pam/ (the login screen's check).
 # docs/architecture.md has the details.
 [workspace]
-members = ["core", "downloads", "pam", "relay"]
-default-members = [".", "core", "downloads", "pam", "relay"]
+members = [
+    "apps/capsule",
+    "apps/downloads",
+    "apps/parental",
+    "apps/sky",
+    "apps/tools",
+    "apps/tour",
+    "core",
+    "downloads",
+    "pam",
+    "relay",
+    "shared",
+]
+default-members = [
+    ".",
+    "apps/capsule",
+    "apps/downloads",
+    "apps/parental",
+    "apps/sky",
+    "apps/tools",
+    "apps/tour",
+    "core",
+    "downloads",
+    "pam",
+    "relay",
+    "shared",
+]
 
-# The rules of every package, wherever cargo and clippy run. Clippy's
-# own warnings fail the image build (Containerfile.helpers).
-[workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "deny"
-
-[workspace.lints.clippy]
-# Every unsafe block says why it is sound, in a SAFETY comment
-undocumented_unsafe_blocks = "deny"
-dbg_macro = "deny"
-todo = "deny"
-
-[lints]
-workspace = true
-
-[lib]
-name = "sterenn_apps"
-path = "src/lib.rs"
-
-[[bin]]
-name = "sterenn-tour"
-path = "src/main.rs"
-
-[[bin]]
-name = "sterenn-tools"
-path = "src/tools.rs"
-
-# Parental controls: the app (window, warnings in a child's session)
-[[bin]]
-name = "sterenn-parental-controls"
-path = "src/parental.rs"
-
-# Tonight's sky: the stars over the family's town, and a notebook of what
-# each person has seen (sky/ holds its data)
-[[bin]]
-name = "sterenn-sky"
-path = "src/sky.rs"
-
-# Capsule of the day: a picture of space each day a person signs in, and
-# the album of those received (capsule/ holds the list)
-[[bin]]
-name = "sterenn-capsule"
-path = "src/capsule.rs"
-
-# Downloads: the window of the account's downloads (its engine, without a
-# window, is downloads/)
-[[bin]]
-name = "sterenn-downloads"
-path = "src/downloads.rs"
-
-[dependencies]
+# The crates of the apps with a window, one version for all of them
+[workspace.dependencies]
+sterenn-apps-shared = { path = "shared" }
 sterenn-core = { path = "core" }
+sterenn-capsule = { path = "apps/capsule" }
+sterenn-downloads = { path = "apps/downloads" }
+sterenn-parental-controls = { path = "apps/parental" }
+sterenn-sky = { path = "apps/sky" }
+sterenn-tools = { path = "apps/tools" }
+sterenn-tour = { path = "apps/tour" }
 # Account pictures cut as rounded squares (style.rs), and the icons of web
 # apps (webapps.rs: sites' PNG and ICO icons); already in the tree through
 # libcosmic
@@ -97,25 +85,51 @@ zbus = { version = "6", default-features = false, features = ["tokio"] }
 # freedesktop.org says (downloads_client.rs)
 md-5 = { version = "0.11", default-features = false }
 
-# The tests' stand-in for the system (sterenn-core's host.rs)
-[dev-dependencies]
-sterenn-core = { path = "core", features = ["stand-in"] }
-
 # libcosmic's own copy, named by whole_pixels.rs (what screen readers read)
-[dependencies.iced_accessibility]
+[workspace.dependencies.iced_accessibility]
 git = "https://github.com/pop-os/libcosmic.git"
 
 # "applet" and "applet-token": the time left in a child's panel, a COSMIC
 # panel applet (src/parental_panel.rs); the other apps are not changed by it.
 # "single-instance": Downloads opens one window, brought to the front when
 # started again (src/downloads.rs); only the apps that ask for it
-[dependencies.libcosmic]
+[workspace.dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic.git"
 default-features = false
 features = ["a11y", "applet", "applet-token", "dbus-config", "single-instance", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
 
+# The rules of every package, wherever cargo and clippy run. Clippy's
+# own warnings fail the image build (Containerfile.helpers).
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+# Every unsafe block says why it is sound, in a SAFETY comment
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+todo = "deny"
+
+[lints]
+workspace = true
+
+# The six apps with a window are one program: they share most of their
+# code (libcosmic, the look, the translations), which it carries once. Each
+# app keeps its name, a link to the program in /usr/libexec
+# (src/multicall.rs)
+[[bin]]
+name = "sterenn-apps"
+path = "src/multicall.rs"
+
+[dependencies]
+sterenn-capsule.workspace = true
+sterenn-downloads.workspace = true
+sterenn-parental-controls.workspace = true
+sterenn-sky.workspace = true
+sterenn-tools.workspace = true
+sterenn-tour.workspace = true
+
 [profile.release]
 lto = "thin"
-# Without their symbol tables, the six programs are a quarter smaller in the
+# Without their symbol tables, the programs are a quarter smaller in the
 # image (a panic still says where it happened)
 strip = "symbols"

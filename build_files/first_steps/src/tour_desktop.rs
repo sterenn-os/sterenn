@@ -313,7 +313,7 @@ mod tests {
     /// Sterenn OS's dock
     #[test]
     fn tools_first_in_the_dock() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        let path = std::path::Path::new(sterenn_apps::WORKSPACE)
             .join("../../system_files/usr/share")
             .join(super::FAVORITES);
         let text = std::fs::read_to_string(&path)

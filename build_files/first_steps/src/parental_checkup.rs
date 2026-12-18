@@ -452,14 +452,40 @@ impl App {
         finish(points, facts, self)
     }
 
+    /// While a request takes the top of the home page: its points to
+    /// check, at the end of the header (None: nothing to check)
+    pub(super) fn checkup_button(&self) -> Option<Element<'_, Message>> {
+        let count = self
+            .points()
+            .iter()
+            .filter(|point| point.level == Level::Warn)
+            .count();
+        if count == 0 {
+            return None;
+        }
+        let said = fill(
+            tr_n("{} point to check", "{} points to check", count as u64),
+            &count.to_string(),
+        );
+        Some(
+            widget::button::custom(
+                widget::row::with_capacity(2)
+                    .spacing(theme::spacing().space_xxs)
+                    .align_y(Alignment::Center)
+                    .push(status_icon(Level::Warn, 16))
+                    .push(text::body(said)),
+            )
+            .class(theme::Button::Standard)
+            .padding([0, theme::spacing().space_s])
+            .height(32)
+            .on_press(Message::Checkup(CheckupMessage::Open))
+            .into(),
+        )
+    }
+
     /// The top of the home page, as Tools' status: the points to check in
     /// a card, else a line that all is in order (nothing before the facts
     /// are read). Always as high: the rows under it do not move.
-    /// A point of the check-up asks for the parent's attention
-    pub(super) fn checkup_warns(&self) -> bool {
-        self.points().iter().any(|point| point.level == Level::Warn)
-    }
-
     pub(super) fn checkup_status(&self) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xs, space_s, ..

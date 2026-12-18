@@ -17,6 +17,8 @@ pub const TEXTS: &[&str] = &[
     "Put aside for a week.",
     // (the backups')
     "Your files are not protected yet",
+    "The backup’s settings could not be read.",
+    "Set it up again with the same drive and password: the copies already on it are kept.",
     "The family’s documents and photos are only on this computer.",
     "Your last backup is {} day old",
     "Your last backup is {} days old",
@@ -187,6 +189,16 @@ impl Page {
         match tool {
             Tool::Backup => match (&facts.family, &facts.backup) {
                 (Some(family), _) => family_alert(family),
+                (None, _) if facts.lost => Some(Alert {
+                    tool,
+                    title: tr("The backup’s settings could not be read.")
+                        .trim_end_matches('.')
+                        .to_owned(),
+                    caption: tr("Set it up again with the same drive and password: the copies already on it are kept.")
+                        .to_owned(),
+                    button: "Set up",
+                    action: Message::Backups,
+                }),
                 // The Backups app's copy of this account (its row on
                 // Protect your files opens the app)
                 (None, Some(Backup::Last(days))) if *days > BACKUP_DAYS => Some(Alert {
@@ -382,6 +394,7 @@ mod tests {
         page.facts = Some(Facts {
             backup: Some(Backup::Never),
             family: None,
+            lost: false,
             disk: Some(Disk {
                 total: 100,
                 used: 95,
@@ -397,6 +410,7 @@ mod tests {
         page.facts = Some(Facts {
             backup: Some(Backup::Last(BACKUP_DAYS)),
             family: None,
+            lost: false,
             disk: Some(Disk {
                 total: 100,
                 used: 50,
@@ -406,6 +420,14 @@ mod tests {
         });
         assert!(page.own_alert(Tool::Backup).is_none());
         assert!(page.own_alert(Tool::Space).is_none());
+        // (its settings unreadable: set up again, whatever the Backups app did)
+        if let Some(facts) = page.facts.as_mut() {
+            facts.lost = true;
+        }
+        let lost = page
+            .own_alert(Tool::Backup)
+            .expect("no alert for lost settings");
+        assert!(matches!(lost.action, Message::Backups) && lost.button == "Set up");
 
         // (the map put_aside fills, without its file)
         page.later

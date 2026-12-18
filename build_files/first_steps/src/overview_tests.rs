@@ -179,6 +179,7 @@ fn facts_compare_as_the_tiles_show_them() {
     let facts = |free: u64, backup: u64| Facts {
         backup: Some(Backup::Last(backup)),
         family: None,
+        lost: false,
         disk: Some(Disk {
             total: 500_000_000_000,
             used: 500_000_000_000 - free,
@@ -218,6 +219,7 @@ fn backup_row_warns_when_copies_fail() {
             plugged,
             last: Some((3, "18:02".to_owned())),
         }),
+        lost: false,
         disk: None,
         requests: 0,
     };
@@ -226,6 +228,16 @@ fn backup_row_warns_when_copies_fail() {
     assert!(!warns(&facts(Some(Problem::Failed), false)));
     assert!(warns(&facts(Some(Problem::Failed), true)));
     assert!(warns(&facts(Some(Problem::Other), false)));
+    // Its settings unreadable: set up again, even with the Backups app's
+    // own copy of this account
+    let lost = Facts {
+        backup: Some(Backup::Last(1)),
+        family: None,
+        lost: true,
+        disk: None,
+        requests: 0,
+    };
+    assert!(warns(&lost));
 }
 
 /// Update's row says what its page says: no "Up to date" when no check

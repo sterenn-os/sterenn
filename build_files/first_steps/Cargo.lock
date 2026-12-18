@@ -4792,11 +4792,59 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
+name = "sterenn-apps"
+version = "0.1.0"
+dependencies = [
+ "sterenn-capsule",
+ "sterenn-downloads",
+ "sterenn-parental-controls",
+ "sterenn-sky",
+ "sterenn-tools",
+ "sterenn-tour",
+]
+
+[[package]]
+name = "sterenn-apps-shared"
+version = "0.1.0"
+dependencies = [
+ "iced_accessibility",
+ "image",
+ "libcosmic",
+ "ron",
+ "serde_json",
+ "sterenn-core",
+ "tokio",
+]
+
+[[package]]
+name = "sterenn-capsule"
+version = "0.1.0"
+dependencies = [
+ "libcosmic",
+ "serde_json",
+ "sterenn-apps-shared",
+ "sterenn-core",
+ "tokio",
+]
+
+[[package]]
 name = "sterenn-core"
 version = "0.1.0"
 dependencies = [
  "serde_json",
  "sterenn-core",
+]
+
+[[package]]
+name = "sterenn-downloads"
+version = "0.1.0"
+dependencies = [
+ "libcosmic",
+ "md-5",
+ "serde_json",
+ "sterenn-apps-shared",
+ "sterenn-core",
+ "tokio",
 ]
 
 [[package]]
@@ -4819,22 +4867,57 @@ name = "sterenn-pam-parental"
 version = "0.1.0"
 
 [[package]]
-name = "sterenn-tour"
+name = "sterenn-parental-controls"
+version = "0.1.0"
+dependencies = [
+ "libcosmic",
+ "ron",
+ "roxmltree 0.21.2",
+ "serde_json",
+ "sterenn-apps-shared",
+ "sterenn-core",
+ "tokio",
+]
+
+[[package]]
+name = "sterenn-sky"
+version = "0.1.0"
+dependencies = [
+ "libcosmic",
+ "serde",
+ "serde_json",
+ "sterenn-apps-shared",
+ "sterenn-core",
+ "tokio",
+]
+
+[[package]]
+name = "sterenn-tools"
 version = "0.1.0"
 dependencies = [
  "futures-util",
- "iced_accessibility",
  "image",
  "libcosmic",
- "md-5",
  "ron",
- "roxmltree 0.21.2",
  "rustix 1.1.6",
  "serde",
  "serde_json",
+ "sterenn-apps-shared",
  "sterenn-core",
  "tokio",
  "zbus 6.5.0",
+]
+
+[[package]]
+name = "sterenn-tour"
+version = "0.1.0"
+dependencies = [
+ "libcosmic",
+ "ron",
+ "serde_json",
+ "sterenn-apps-shared",
+ "sterenn-core",
+ "tokio",
 ]
 
 [[package]]

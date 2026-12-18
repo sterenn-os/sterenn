@@ -1476,9 +1476,6 @@ msgstr "Nog een zin om je te helpen."
 msgid "Show me"
 msgstr "Laat zien"
 
-msgid "The hint is under step {}."
-msgstr "De tip staat onder stap {}."
-
 msgid "A star lights up"
 msgstr "Een ster gaat aan"
 

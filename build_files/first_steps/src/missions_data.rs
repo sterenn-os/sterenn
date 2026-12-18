@@ -45,8 +45,8 @@ pub struct Mission {
     pub steps: &'static [Step],
     /// What lights the star
     pub waiting: &'static str,
-    /// One more sentence, under one of the steps (its number, from 0)
-    pub hint: (usize, &'static str),
+    /// One more sentence, in the row that offers it
+    pub hint: &'static str,
     pub check: Check,
     /// The application the mission takes place in
     pub app: Option<&'static str>,
@@ -136,7 +136,7 @@ pub const POLARIS: Constellation = Constellation {
             symbol: "avatar-default-symbolic",
             steps: &[OPEN_FIRST_STEPS, step("Click the picture you like.", &[])],
             waiting: "It lights up by itself as soon as your picture changes.",
-            hint: (1, "The pictures are at the top of the first page."),
+            hint: "The pictures are at the top of the first page.",
             check: Check::Picture,
             app: None,
         },
@@ -145,10 +145,7 @@ pub const POLARIS: Constellation = Constellation {
             symbol: "preferences-desktop-wallpaper-symbolic",
             steps: &[OPEN_FIRST_STEPS, step("Click the wallpaper you like.", &[])],
             waiting: "It lights up by itself as soon as your wallpaper changes.",
-            hint: (
-                1,
-                "The wallpapers are under the pictures, on the first page.",
-            ),
+            hint: "The wallpapers are under the pictures, on the first page.",
             check: Check::Wallpaper,
             app: None,
         },
@@ -163,7 +160,7 @@ pub const POLARIS: Constellation = Constellation {
                 step("In the bar that shows, press “Capture”.", &[]),
             ],
             waiting: "It lights up by itself as soon as the picture is in your Pictures.",
-            hint: (0, SUPER),
+            hint: SUPER,
             check: Check::Screenshot,
             app: None,
         },
@@ -176,7 +173,7 @@ pub const POLARIS: Constellation = Constellation {
                 step("Press F2, type Saturn, then press Enter.", &["F2", "Enter"]),
             ],
             waiting: "It lights up by itself as soon as the file is called Saturn.",
-            hint: (2, "You can also right-click the file and choose “Rename…”."),
+            hint: "You can also right-click the file and choose “Rename…”.",
             check: Check::Rename,
             app: Some(FILES),
         },
@@ -192,10 +189,7 @@ pub const POLARIS: Constellation = Constellation {
                 step("Drag the planet’s picture onto the Planets folder.", &[]),
             ],
             waiting: "It lights up by itself as soon as the planet is in a folder.",
-            hint: (
-                2,
-                "Keep the mouse button pressed on the picture, move it onto the folder, then let go.",
-            ),
+            hint: "Keep the mouse button pressed on the picture, move it onto the folder, then let go.",
             check: Check::Folder,
             app: Some(FILES),
         },
@@ -211,10 +205,7 @@ pub const POLARIS: Constellation = Constellation {
                 ),
             ],
             waiting: "It lights up by itself as soon as the comet is back in its folder.",
-            hint: (
-                2,
-                "The Trash keeps what you delete until someone empties it.",
-            ),
+            hint: "The Trash keeps what you delete until someone empties it.",
             check: Check::Trash,
             app: Some(FILES),
         },
@@ -226,10 +217,7 @@ pub const POLARIS: Constellation = Constellation {
                 step("Type your password, then press Enter, to come back.", &[]),
             ],
             waiting: "It lights up by itself when you come back.",
-            hint: (
-                1,
-                "Nothing closes: your windows wait for you behind the lock.",
-            ),
+            hint: "Nothing closes: your windows wait for you behind the lock.",
             check: Check::Lock,
             app: None,
         },
@@ -299,7 +287,7 @@ pub fn texts() -> Vec<&'static str> {
                 .copied(),
         );
         for mission in constellation.missions {
-            texts.extend([mission.reason, mission.waiting, mission.hint.1]);
+            texts.extend([mission.reason, mission.waiting, mission.hint]);
             for step in mission.steps {
                 texts.push(step.words);
                 texts.extend(step.button.map(|(label, _)| label));
@@ -326,7 +314,6 @@ mod tests {
                 assert!(*a < count && *b < count);
             }
             for mission in constellation.missions {
-                assert!(mission.hint.0 < mission.steps.len());
                 // The first step is where to start: at most one button
                 assert!(
                     mission

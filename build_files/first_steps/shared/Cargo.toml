@@ -1,0 +1,28 @@
+[package]
+name = "sterenn-apps-shared"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# What the apps with a window share: the look, the failure card, what is
+# read from the system (docs/architecture.md)
+[lib]
+name = "sterenn_apps"
+path = "../src/lib.rs"
+
+[dependencies]
+sterenn-core.workspace = true
+image.workspace = true
+ron.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+libcosmic.workspace = true
+iced_accessibility.workspace = true
+
+# The tests' stand-in for the system (sterenn-core's host.rs)
+[dev-dependencies]
+sterenn-core = { workspace = true, features = ["stand-in"] }
+
+[lints]
+workspace = true

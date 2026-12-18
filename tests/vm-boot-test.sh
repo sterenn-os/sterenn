@@ -43,6 +43,11 @@ VM_EXTRA_ARGS=(-drive file="${WORK}/data.raw",format=raw,if=virtio
     -device virtio-tablet-pci
     -audiodev none,id=sound -device ich9-intel-hda -device hda-output,audiodev=sound
     -device qemu-xhci,id=xhci)
+# The website's screenshots show a family's afternoon, whatever the hour the
+# test runs at: the time zone of a city where it is about 16:00 (Tonight's
+# sky takes its town from it)
+VM_TIME_ZONE="$(afternoon_time_zone)"
+log "Time zone: ${VM_TIME_ZONE}, $(TZ="${VM_TIME_ZONE}" date '+%A %H:%M') there"
 vm_start
 vm_wait_ssh
 
