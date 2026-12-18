@@ -158,7 +158,7 @@ if (themeSwitches.length) {
   const show = () => {
     for (const button of themeSwitches) button.setAttribute("aria-pressed", String(dark()));
   };
-  const pick = () => {
+  const change = () => {
     const theme = dark() ? "light" : "dark";
     const system = theme === (systemDark.matches ? "dark" : "light");
     if (system) delete root.dataset.theme;
@@ -170,6 +170,25 @@ if (themeSwitches.length) {
       // Storage refused (private window): the choice lasts for this page
     }
     show();
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const pick = (event) => {
+    if (!document.startViewTransition || still.matches) return change();
+    // The new colors open in a circle from the button, wide enough to
+    // reach the farthest corner of the window
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("theme-change");
+    const transition = document.startViewTransition(change);
+    transition.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    }, () => {});
+    transition.finished.finally(() => root.classList.remove("theme-change"));
   };
   for (const button of themeSwitches) button.addEventListener("click", pick);
   systemDark.addEventListener("change", show);

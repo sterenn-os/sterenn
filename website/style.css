@@ -2389,6 +2389,32 @@ input:focus-visible + .point {
   to { stroke-dashoffset: 0; }
 }
 
+/* The desktop under the sky opens like a screen as the page scrolls: from
+   tilted back and dim to flat, over the first 60 % of the window */
+@keyframes open-screen {
+  from { transform: rotateX(24deg) scale(.9); filter: brightness(.65); }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .hero-shot { perspective: 1600px; }
+    .desktop {
+      transform-origin: 50% 100%;
+      animation: open-screen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+/* The night switch: the new colors open in a circle from the button
+   (site.js), instead of the fade between pages */
+.theme-change::view-transition-old(root),
+.theme-change::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   svg.sky .orbits,
   svg.sky .rays { animation: appear 1.6s ease-out both; }
