@@ -627,11 +627,11 @@ msgstr "Rysowanie i edycja"
 msgid "For children"
 msgstr "Dla dzieci"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Graphics and photos"
 msgstr "Grafika i zdjęcia"
@@ -1279,7 +1279,7 @@ msgstr "Aplikacje web"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Word and Excel online"
+msgid "Word, Excel online"
 msgstr "Word i Excel online"
 
 msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
@@ -2497,7 +2497,7 @@ msgid "Text, spreadsheets, slides"
 msgstr "Tekst, arkusze, prezentacje"
 
 msgid "Looks like Microsoft Office"
-msgstr "Podobny do Microsoft Office"
+msgstr "Jak Microsoft Office"
 
 msgid "Merge and sort PDF pages"
 msgstr "Łącz i porządkuj strony PDF"
@@ -2542,7 +2542,7 @@ msgid "Chrome without Google"
 msgstr "Chrome bez Google"
 
 msgid "On every device, free"
-msgstr "Na każdym urządzeniu, gratis"
+msgstr "Na każdym sprzęcie, gratis"
 
 msgid "Simple and clear"
 msgstr "Prosty i przejrzysty"
@@ -2563,7 +2563,7 @@ msgid "Develop RAW photos"
 msgstr "Wywoływanie zdjęć RAW"
 
 msgid "Sort and view your photos"
-msgstr "Przeglądaj i porządkuj zdjęcia"
+msgstr "Porządkuj i oglądaj zdjęcia"
 
 msgid "3D and animation"
 msgstr "3D i animacja"
@@ -2571,8 +2571,8 @@ msgstr "3D i animacja"
 msgid "Page layout, flyers"
 msgstr "Skład, ulotki"
 
-msgid "Record or stream your screen"
-msgstr "Nagrywaj lub transmituj ekran"
+msgid "Screen recording, streaming"
+msgstr "Nagrywaj i streamuj ekran"
 
 msgid "Video editing"
 msgstr "Montaż wideo"
@@ -2584,7 +2584,7 @@ msgid "Convert videos"
 msgstr "Konwersja filmów"
 
 msgid "Record and edit sound"
-msgstr "Nagrywanie i edycja dźwięku"
+msgstr "Nagrywaj i edytuj dźwięk"
 
 msgid "The big game store"
 msgstr "Wielki sklep z grami"
@@ -2613,8 +2613,8 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Rozmawiaj podczas gry"
 
-msgid "Learning games, ages 2 to 10"
-msgstr "Gry edukacyjne, od 2 do 10 lat"
+msgid "Learning games, ages 2–10"
+msgstr "Gry edukacyjne, 2-10 lat"
 
 msgid "Drawing for little ones"
 msgstr "Rysowanie dla maluchów"

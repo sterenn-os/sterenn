@@ -922,8 +922,8 @@ msgstr "Sincronizzate con il telefono"
 msgid "Graphics and photos"
 msgstr "Grafica e foto"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Le tue app di grafica sono pronte."
@@ -967,8 +967,8 @@ msgstr "Giochi Windows"
 msgid "School and science"
 msgstr "Scuola e scienze"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Le tue app per la scuola sono pronte."
@@ -1365,7 +1365,7 @@ msgid "Develop RAW photos"
 msgstr "Sviluppare foto RAW"
 
 msgid "Sort and view your photos"
-msgstr "Ordinare e vedere le tue foto"
+msgstr "Ordinare e vedere le foto"
 
 msgid "3D and animation"
 msgstr "3D e animazione"
@@ -1373,7 +1373,7 @@ msgstr "3D e animazione"
 msgid "Page layout, flyers"
 msgstr "Impaginazione, volantini"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Registrazione e dirette"
 
 msgid "Video editing"
@@ -1386,7 +1386,7 @@ msgid "Convert videos"
 msgstr "Convertire video"
 
 msgid "Record and edit sound"
-msgstr "Registrare e modificare audio"
+msgstr "Registrare e montare audio"
 
 msgid "The big game store"
 msgstr "Il grande negozio di giochi"
@@ -1415,7 +1415,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatta mentre giochi"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Giochi educativi, 2-10 anni"
 
 msgid "Drawing for little ones"

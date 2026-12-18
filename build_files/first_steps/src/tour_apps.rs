@@ -236,7 +236,7 @@ impl<T: Tour> App<T> {
             widget::column::with_capacity(2)
                 .spacing(6)
                 .align_x(Alignment::Center)
-                .push(text::caption(title).wrapping(Wrapping::None))
+                .push(crate::style::caption(title).wrapping(Wrapping::None))
                 .push(widget::determinate_linear(progress).width(Length::Fixed(FOOTER_BAR)))
                 .apply(widget::container)
                 .center_x(Length::Fill)

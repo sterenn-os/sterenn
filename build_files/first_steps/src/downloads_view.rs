@@ -174,7 +174,7 @@ pub(crate) fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
 
 /// Said in the warning color: the line needs the person
 pub(crate) fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
-    text::caption(words.into())
+    style::caption(words.into())
         .wrapping(Wrapping::Word)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {

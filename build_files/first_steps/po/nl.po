@@ -455,7 +455,7 @@ msgid "Take a screenshot"
 msgstr "Een schermafbeelding maken"
 
 msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Shift + S, of de Print Screen-toets"
+msgstr "Super + Shift + S, of de toets Print Screen"
 
 msgid "Desktop"
 msgstr "Bureaublad"
@@ -527,7 +527,7 @@ msgid "Search"
 msgstr "Zoeken"
 
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "De knop ernaast, of de Super-toets (die met het Windows-logo): typ de naam van een app en dan Enter."
+msgstr "De knop ernaast, of de toets Super (die met het Windows-logo): typ de naam van een app en dan Enter."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "Het Sterenn OS-pictogram, als eerste in het dock: updates, back-ups, printers en hulp."
@@ -602,7 +602,7 @@ msgid "You are ready"
 msgstr "Je bent klaar"
 
 msgid "Windows key → the Super key"
-msgstr "Windows-toets → de Super-toets"
+msgstr "Windows-toets → de toets Super"
 
 msgid "It opens the launcher, like the Start menu: type the name of an app"
 msgstr "Hij opent de starter, zoals het Startmenu: typ de naam van een app"
@@ -653,7 +653,7 @@ msgid "Screenshot → Super + Shift + S"
 msgstr "Schermafbeelding → Super + Shift + S"
 
 msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Of de Print Screen-toets: het hele scherm, een venster of een gebied"
+msgstr "Of de toets Print Screen: het hele scherm, een venster of een gebied"
 
 msgid "Closing an app → the cross of its window"
 msgstr "Een app sluiten → het kruisje van het venster"
@@ -668,7 +668,7 @@ msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
 msgstr "Kopiëren, plakken, opslaan: Ctrl + C, Ctrl + V, Ctrl + S"
 
 msgid "Spotlight → the Super key"
-msgstr "Spotlight → de Super-toets"
+msgstr "Spotlight → de toets Super"
 
 msgid "Super opens the launcher: type the name of an app"
 msgstr "Super opent de starter: typ de naam van een app"
@@ -916,8 +916,8 @@ msgstr "Gesynchroniseerd met je telefoon"
 msgid "Graphics and photos"
 msgstr "Grafisch en foto"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Je grafische apps zijn klaar."
@@ -961,8 +961,8 @@ msgstr "Windows-games"
 msgid "School and science"
 msgstr "School en wetenschap"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Je school-apps zijn klaar."
@@ -1328,7 +1328,7 @@ msgid "Microsoft’s browser"
 msgstr "De browser van Microsoft"
 
 msgid "Blocks ads and trackers"
-msgstr "Blokkeert reclame en trackers"
+msgstr "Zonder reclame en trackers"
 
 msgid "Many settings to adjust"
 msgstr "Alles naar je hand te zetten"
@@ -1358,7 +1358,7 @@ msgid "Develop RAW photos"
 msgstr "RAW-foto’s ontwikkelen"
 
 msgid "Sort and view your photos"
-msgstr "Je foto’s ordenen en bekijken"
+msgstr "Foto’s ordenen en bekijken"
 
 msgid "3D and animation"
 msgstr "3D en animatie"
@@ -1366,8 +1366,8 @@ msgstr "3D en animatie"
 msgid "Page layout, flyers"
 msgstr "Opmaak, flyers"
 
-msgid "Record or stream your screen"
-msgstr "Scherm opnemen of streamen"
+msgid "Screen recording, streaming"
+msgstr "Schermopname, streaming"
 
 msgid "Video editing"
 msgstr "Video’s monteren"
@@ -1379,13 +1379,13 @@ msgid "Convert videos"
 msgstr "Video’s omzetten"
 
 msgid "Record and edit sound"
-msgstr "Geluid opnemen en bewerken"
+msgstr "Geluid opnemen, bewerken"
 
 msgid "The big game store"
 msgstr "De grote gamewinkel"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Epic-, GOG- en Amazon-games"
+msgstr "Epic-, GOG-, Amazon-games"
 
 msgid "All your games in one place"
 msgstr "Al je games op één plek"
@@ -1408,7 +1408,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatten tijdens het spelen"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Leerspelletjes, 2 tot 10 jaar"
 
 msgid "Drawing for little ones"
@@ -1424,7 +1424,7 @@ msgid "Periodic table"
 msgstr "Periodiek systeem"
 
 msgid "Flashcards to memorize"
-msgstr "Flitskaarten om te onthouden"
+msgstr "Flitskaarten om te leren"
 
 msgid "Your missions"
 msgstr "Je missies"

@@ -330,9 +330,9 @@ impl App {
             .count();
         match here + elsewhere {
             0 => dim_caption(tr("All is well: nothing to do for now.")).into(),
-            1 => warning(text::caption(tr("One thing needs your attention.")).into()),
+            1 => warning(crate::style::caption(tr("One thing needs your attention.")).into()),
             count => warning(
-                text::caption(fill(
+                crate::style::caption(fill(
                     tr_n(
                         "{} thing needs your attention.",
                         "{} things need your attention.",
@@ -374,7 +374,11 @@ impl App {
         let warns = matches!(summary, Summary::Warns(_));
         let said = said(tool, summary);
         let caption: Element<'_, Message> = match summary {
-            Summary::Warns(_) => warning(text::caption(said.clone()).ellipsize(ONE_LINE).into()),
+            Summary::Warns(_) => warning(
+                crate::style::caption(said.clone())
+                    .ellipsize(ONE_LINE)
+                    .into(),
+            ),
             // (a line kept, so that the title stays where it is)
             Summary::Pending => dim_caption(" ").into(),
             _ => dim_caption(said.clone()).ellipsize(ONE_LINE).into(),

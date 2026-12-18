@@ -922,8 +922,8 @@ msgstr "Synchronisés avec votre téléphone"
 msgid "Graphics and photos"
 msgstr "Graphisme et photo"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Vos applications de graphisme sont prêtes."
@@ -967,8 +967,8 @@ msgstr "Jeux Windows"
 msgid "School and science"
 msgstr "École et sciences"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Vos applications pour l’école sont prêtes."
@@ -1296,7 +1296,7 @@ msgid "Get the photos"
 msgstr "Récupérer les photos"
 
 msgid "Text, spreadsheets, slides"
-msgstr "Texte, tableur, présentations"
+msgstr "Texte, tableur, diaporamas"
 
 msgid "Looks like Microsoft Office"
 msgstr "Proche de Microsoft Office"
@@ -1344,7 +1344,7 @@ msgid "Chrome without Google"
 msgstr "Chrome sans Google"
 
 msgid "On every device, free"
-msgstr "Sur tous vos appareils, gratuit"
+msgstr "Tous vos appareils, gratuit"
 
 msgid "Simple and clear"
 msgstr "Simple et clair"
@@ -1362,7 +1362,7 @@ msgid "Digital painting"
 msgstr "Peinture numérique"
 
 msgid "Develop RAW photos"
-msgstr "Développer des photos RAW"
+msgstr "Développement photo RAW"
 
 msgid "Sort and view your photos"
 msgstr "Trier et voir vos photos"
@@ -1373,7 +1373,7 @@ msgstr "3D et animation"
 msgid "Page layout, flyers"
 msgstr "Mise en page, prospectus"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Filmer ou diffuser l’écran"
 
 msgid "Video editing"
@@ -1415,7 +1415,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Discuter en jouant"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Jeux éducatifs, 2 à 10 ans"
 
 msgid "Drawing for little ones"

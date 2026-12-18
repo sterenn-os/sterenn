@@ -615,7 +615,7 @@ impl<J: Clone> Card<J> {
             column = column.push(
                 widget::column::with_capacity(2)
                     .spacing(space.space_xs)
-                    .push(text::caption(said(REPORT_NOTE)).wrapping(Wrapping::Word))
+                    .push(crate::style::caption(said(REPORT_NOTE)).wrapping(Wrapping::Word))
                     .push(
                         widget::row::with_capacity(3)
                             .spacing(space.space_xs)

@@ -65,7 +65,7 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
         .spacing(3)
         .align_y(cosmic::iced::Alignment::Center)
         .push(style::keycap("Ctrl"))
-        .push(text::caption("+"))
+        .push(style::between_keys("+"))
         .push(style::keycap("V"));
     let mut section = settings::section()
         .title(tr("How files get here"))

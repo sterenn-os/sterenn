@@ -380,6 +380,26 @@ Few sizes, so that the windows of the product line up:
   every language of `po/LINGUAS`.
 - Sentences are short and end with a period. List items start with a
   capital letter, and never end with ";".
+- Text takes one of these styles, never a size of its own. The typeface
+  is the desktop's interface font (Open Sans by default).
+
+  | Style | For | Size / line | Weight | Color |
+  | --- | --- | --- | --- | --- |
+  | `text::title2` | A tour's page title | 29 / 43 px | Semibold | Text |
+  | `text::title3` | A page header's title (`style::page_header`) | 24 / 36 px | Bold | Text |
+  | `style::row_title` | A row's, a tile's, a section's title | 14 / 21 px | Bold | Text |
+  | `text::body` | Sentences, fields, buttons, menus | 14 / 21 px | Regular | Text |
+  | `style::dim_title`, `style::dim_text` | A title or words that cannot be picked | 14 / 21 px | Bold, regular | Text at 80 % |
+  | `style::dim_caption` | A row's caption, a note, a counter, a chart's labels | 13 / 18 px | Regular | Text at 80 % |
+  | `style::caption` | Small text that must stand out (in a state's color, a picked label) | 13 / 18 px | Regular | Text or a state's color |
+  | `style::caption_heading` | A small group's title, the picked one of small labels | 13 / 18 px | Semibold | Text |
+  | `style::keycap`, `style::between_keys` | A key's name in its box, "+" and "/" between keys | 12 / 17 px | Regular | Text |
+  | `text::monotext` | A command to copy | 14 / 20 px | Monospace | Text |
+
+  Small text is 13 px: at 12 px its small letters are 6 px high on a
+  screen at 100 %, too few to be sharp. Dimmed text keeps 80 % of the
+  text color, so that its thin strokes stay dark enough on rows and
+  tiles. Technical logs (monospace, 12 px) are the only smaller text.
 - Colors come from the COSMIC theme, in dark and in light; the accent stays
   the theme's. Two exceptions: the white symbol on an accent disc, as the
   dock draws its buttons, and the pictures the apps draw themselves (a web
@@ -416,6 +436,8 @@ Few sizes, so that the windows of the product line up:
 - A window whose page, dialog or side menu Space does not reach
   (`space_key::like_enter`).
 - A color written in the code rather than taken from the theme.
+- Small text other than `style::caption`, `style::dim_caption` and
+  `style::caption_heading` (the keys' boxes and the marks apart).
 - A title size other than the tour's and the page header's (the figure at
   the foot of a menu is a page header's), and a page title outside
   `style::page_header_with` (centered windows apart).

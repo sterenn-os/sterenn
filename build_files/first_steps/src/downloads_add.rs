@@ -560,7 +560,7 @@ pub(crate) fn caption<'a>(words: String) -> Element<'a, Message> {
 }
 
 pub(crate) fn warning<'a>(words: String) -> Element<'a, Message> {
-    widget::text::caption(words)
+    style::caption(words)
         .wrapping(Wrapping::Word)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {

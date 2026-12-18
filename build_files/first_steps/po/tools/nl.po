@@ -622,11 +622,11 @@ msgstr "Tekenen en bewerken"
 msgid "For children"
 msgstr "Voor kinderen"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Graphics and photos"
 msgstr "Grafisch en foto"
@@ -1269,7 +1269,7 @@ msgstr "Webapps"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Word and Excel online"
+msgid "Word, Excel online"
 msgstr "Word en Excel online"
 
 msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
@@ -2518,7 +2518,7 @@ msgid "Microsoft’s browser"
 msgstr "De browser van Microsoft"
 
 msgid "Blocks ads and trackers"
-msgstr "Blokkeert reclame en trackers"
+msgstr "Zonder reclame en trackers"
 
 msgid "Many settings to adjust"
 msgstr "Alles naar je hand te zetten"
@@ -2548,7 +2548,7 @@ msgid "Develop RAW photos"
 msgstr "RAW-foto’s ontwikkelen"
 
 msgid "Sort and view your photos"
-msgstr "Je foto’s ordenen en bekijken"
+msgstr "Foto’s ordenen en bekijken"
 
 msgid "3D and animation"
 msgstr "3D en animatie"
@@ -2556,8 +2556,8 @@ msgstr "3D en animatie"
 msgid "Page layout, flyers"
 msgstr "Opmaak, flyers"
 
-msgid "Record or stream your screen"
-msgstr "Scherm opnemen of streamen"
+msgid "Screen recording, streaming"
+msgstr "Schermopname, streaming"
 
 msgid "Video editing"
 msgstr "Video’s monteren"
@@ -2569,13 +2569,13 @@ msgid "Convert videos"
 msgstr "Video’s omzetten"
 
 msgid "Record and edit sound"
-msgstr "Geluid opnemen en bewerken"
+msgstr "Geluid opnemen, bewerken"
 
 msgid "The big game store"
 msgstr "De grote gamewinkel"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Epic-, GOG- en Amazon-games"
+msgstr "Epic-, GOG-, Amazon-games"
 
 msgid "All your games in one place"
 msgstr "Al je games op één plek"
@@ -2598,7 +2598,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatten tijdens het spelen"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Leerspelletjes, 2 tot 10 jaar"
 
 msgid "Drawing for little ones"
@@ -2614,7 +2614,7 @@ msgid "Periodic table"
 msgstr "Periodiek systeem"
 
 msgid "Flashcards to memorize"
-msgstr "Flitskaarten om te onthouden"
+msgstr "Flitskaarten om te leren"
 
 msgid "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in."
 msgstr "Een kopie van de bestanden van het hele gezin op een usb-schijf, vanzelf opnieuw gemaakt elke keer dat ze wordt aangesloten."

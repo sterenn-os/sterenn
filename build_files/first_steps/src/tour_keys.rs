@@ -10,6 +10,42 @@ pub(super) const KEY_NAMES: &[&str] = &[
     "Escape", "Échap", "Enter", "Print", "F1", "←", "↑", "↓", "→",
 ];
 
+/// Keys named alone in a sentence ("Press Super", "or the Print Screen
+/// key"), drawn as keys all the same, as each language names them. Not
+/// the names that are also words ("Espace", "Delete"): the tests list
+/// the texts where these are found.
+pub(super) const ALONE: &[&str] = &[
+    "Super",
+    "Ctrl",
+    "Strg",
+    "Enter",
+    "Entrée",
+    "Eingabe",
+    "Intro",
+    "Invio",
+    "Escape",
+    "Esc",
+    "Échap",
+    "Print Screen",
+    "Impr. écran",
+    "Impr Pant",
+    "Druck",
+    "Stamp",
+];
+
+/// A key of `ALONE` at the start of these words: the key, how many words
+/// it takes, and what follows it in its last word (punctuation)
+fn alone<'s>(words: &[&'s str]) -> Option<(&'static str, usize, &'s str)> {
+    ALONE.iter().find_map(|key| {
+        let names: Vec<&str> = key.split(' ').collect();
+        let last = words.get(names.len() - 1)?;
+        let trimmed = last.trim_end_matches(PUNCTUATION);
+        let matches = words[..names.len() - 1] == names[..names.len() - 1]
+            && trimmed == names[names.len() - 1];
+        matches.then(|| (*key, names.len(), &last[trimmed.len()..]))
+    })
+}
+
 pub(super) fn is_key(word: &str) -> bool {
     KEY_NAMES.contains(&word) || (word.chars().count() == 1 && !matches!(word, "+" | "/" | "…"))
 }
@@ -42,6 +78,14 @@ pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
                 .get(i + 2)
                 .is_some_and(|next| is_key(&next[..strip(next)]));
         if !starts {
+            if let Some((key, taken, rest)) = alone(&words[i..]) {
+                pieces.push(Piece::Keys(vec![key]));
+                if !rest.is_empty() {
+                    pieces.push(Piece::Word(rest));
+                }
+                i += taken;
+                continue;
+            }
             pieces.push(Piece::Word(words[i]));
             i += 1;
             continue;
@@ -82,7 +126,7 @@ pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
 }
 
 /// A combination of keys: "Super + A" as two keys joined by "+"
-pub(super) fn key_combo<'a>(keys: &[&'a str]) -> Element<'a, Message> {
+pub(super) fn key_combo<'a, M: 'a>(keys: &[&'a str]) -> Element<'a, M> {
     let mut row = widget::row::with_capacity(keys.len() * 2)
         .spacing(3)
         .align_y(Alignment::Center);
@@ -93,10 +137,10 @@ pub(super) fn key_combo<'a>(keys: &[&'a str]) -> Element<'a, Message> {
             || matches!(*key, "↑" | "↓" | "→" | "…")
             || previous == Some("…");
         if previous.is_some() && !grouped {
-            row = row.push(text::caption("+"));
+            row = row.push(crate::style::between_keys("+"));
         }
         row = row.push(if *key == "…" {
-            text::caption("…").into()
+            crate::style::between_keys("…").into()
         } else {
             crate::style::keycap(key)
         });
@@ -107,10 +151,10 @@ pub(super) fn key_combo<'a>(keys: &[&'a str]) -> Element<'a, Message> {
 
 /// The pieces of a line as widgets: words drawn by `word`, keys as keys,
 /// and the punctuation right after a key against it
-fn drawn<'a>(
+fn drawn<'a, M: 'a>(
     line: &'a str,
-    word: impl Fn(&'a str) -> Element<'a, Message>,
-) -> Vec<Element<'a, Message>> {
+    word: impl Fn(&'a str) -> Element<'a, M>,
+) -> Vec<Element<'a, M>> {
     let mut out = Vec::new();
     let mut pieces = pieces(line).into_iter().peekable();
     while let Some(piece) = pieces.next() {
@@ -163,7 +207,7 @@ pub(super) fn title_line<'a>(title: &'a str) -> Element<'a, Message> {
 
 /// A caption where key combinations show as keys; each line of the text is
 /// a line on screen, and long lines wrap between words
-pub(super) fn with_keys<'a>(caption: &'a str) -> Element<'a, Message> {
+pub(crate) fn with_keys<'a, M: Clone + 'static>(caption: &'a str) -> Element<'a, M> {
     keys_aligned(caption, Alignment::Start)
 }
 
@@ -172,7 +216,7 @@ pub(super) fn with_keys_centered<'a>(caption: &'a str) -> Element<'a, Message> {
     keys_aligned(caption, Alignment::Center)
 }
 
-fn keys_aligned<'a>(caption: &'a str, align: Alignment) -> Element<'a, Message> {
+fn keys_aligned<'a, M: Clone + 'static>(caption: &'a str, align: Alignment) -> Element<'a, M> {
     if !caption
         .lines()
         .any(|line| pieces(line).iter().any(|p| matches!(p, Piece::Keys(_))))
@@ -267,7 +311,82 @@ mod tests {
         );
         assert_eq!(
             pieces("Press Super, type"),
-            vec![Word("Press"), Word("Super,"), Word("type")]
+            vec![Word("Press"), Keys(vec!["Super"]), Word(","), Word("type")]
         );
+        // The screenshot key, alone
+        assert_eq!(
+            pieces("Super + Shift + S, or the Print Screen key"),
+            vec![
+                Keys(vec!["Super", "Shift", "S"]),
+                Word(","),
+                Word("or"),
+                Word("the"),
+                Keys(vec!["Print Screen"]),
+                Word("key")
+            ]
+        );
+        assert_eq!(
+            pieces("Ou la touche Impr. écran\u{a0}: tout l’écran"),
+            vec![
+                Word("Ou"),
+                Word("la"),
+                Word("touche"),
+                Keys(vec!["Impr. écran"]),
+                Word("\u{a0}:"),
+                Word("tout"),
+                Word("l’écran")
+            ]
+        );
+        assert_eq!(
+            pieces("die Taste Druck."),
+            vec![Word("die"), Word("Taste"), Keys(vec!["Druck"]), Word(".")]
+        );
+        assert_eq!(pieces("Print"), vec![Word("Print")]);
+    }
+
+    /// A key named alone is drawn as a key, so its name must not be a word
+    /// of the texts too ("Super!", "unter Druck"): the texts where one is
+    /// found, in English or in a translation, are these
+    #[test]
+    fn keys_alone_only_where_named() {
+        const NAMED: &[&str] = &[
+            "Super is the key with the Windows logo on most keyboards.",
+            "Press Super, type the name of an app, then Enter.",
+            "Super + Shift + S, or the Print Screen key",
+            "Or the Print Screen key: the whole screen, a window or an area",
+            "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter.",
+            "Windows key → the Super key",
+            "Spotlight → the Super key",
+            "Super opens the launcher: type the name of an app",
+            "Command key → Ctrl, most of the time",
+            "Escape closes this window.",
+            // Missions: the steps and the keys' labels
+            "Press Super, Shift and S together.",
+            "Press Super and Escape together.",
+            "Press F2, type Saturn, then press Enter.",
+            "Type your password, then press Enter, to come back.",
+            "Ctrl",
+            "Escape",
+            "Enter",
+        ];
+        let alone = |text: &str| {
+            text.lines().any(|line| {
+                pieces(line)
+                    .iter()
+                    .any(|piece| matches!(piece, Piece::Keys(keys) if keys.len() == 1))
+            })
+        };
+        let mut found = Vec::new();
+        for (lang, catalog) in &crate::tour_pages::text_width::catalogs("po") {
+            for (id, translation) in catalog {
+                let english = crate::i18n::without_context(id);
+                for text in [english, translation.as_str()] {
+                    if alone(text) && !NAMED.contains(&english) {
+                        found.push(format!("{lang}: {text}"));
+                    }
+                }
+            }
+        }
+        assert!(found.is_empty(), "drawn as keys: {found:#?}");
     }
 }

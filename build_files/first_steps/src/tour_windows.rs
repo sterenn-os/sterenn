@@ -89,7 +89,7 @@ impl<T: Tour> App<T> {
                     .wrapping(Wrapping::Word),
             )
             .push(text::body(tr(explanation)).wrapping(Wrapping::Word))
-            .push(text::caption(tr(hint)).wrapping(Wrapping::Word))
+            .push(style::caption(tr(hint)).wrapping(Wrapping::Word))
             // The site's table of Windows and Mac programs and their
             // equivalents (a link: the buttons row is full)
             .push_maybe((kind == Package::Windows).then(|| {

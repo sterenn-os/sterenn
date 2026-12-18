@@ -922,7 +922,7 @@ msgstr ""
 msgid "Graphics and photos"
 msgstr ""
 
-msgid "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
 msgstr ""
 
 msgid "Your graphics apps are ready."
@@ -967,7 +967,7 @@ msgstr ""
 msgid "School and science"
 msgstr ""
 
-msgid "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
 msgstr ""
 
 msgid "Your school apps are ready."
@@ -1373,7 +1373,7 @@ msgstr ""
 msgid "Page layout, flyers"
 msgstr ""
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr ""
 
 msgid "Video editing"
@@ -1415,7 +1415,7 @@ msgstr ""
 msgid "Chat while you play"
 msgstr ""
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr ""
 
 msgid "Drawing for little ones"

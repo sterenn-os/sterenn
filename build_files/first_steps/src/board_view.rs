@@ -378,7 +378,7 @@ fn write(board: &Board) -> Element<'_, Message> {
                 Message::To(*to),
             ),
         };
-        let name = text::caption(name.clone()).center();
+        let name = style::caption(name.clone()).center();
         widget::column::with_capacity(2)
             .spacing(space_xxs)
             .align_x(Alignment::Center)

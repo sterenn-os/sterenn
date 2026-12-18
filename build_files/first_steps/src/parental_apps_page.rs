@@ -302,7 +302,7 @@ impl App {
             "Downloaded programs (AppImages, executable files) and scripts do not run on this account.",
         ] {
             content = content.push(
-                text::caption(tr(note))
+                style::caption(tr(note))
                     .align_x(Alignment::Center)
                     .width(Length::Fill),
             );

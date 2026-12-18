@@ -437,7 +437,7 @@ msgid "Open the launcher"
 msgstr "Den Starter öffnen"
 
 msgid "Press Super, type the name of an app, then Enter."
-msgstr "Super drücken, den Namen einer App tippen, dann die Eingabetaste."
+msgstr "Super drücken, den Namen einer App tippen, dann Eingabe."
 
 msgid "See all your apps"
 msgstr "Alle Ihre Apps sehen"
@@ -458,7 +458,7 @@ msgid "Take a screenshot"
 msgstr "Bildschirmfoto aufnehmen"
 
 msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Umschalt + S oder die Druck-Taste"
+msgstr "Super + Umschalt + S oder die Taste Druck"
 
 msgid "Desktop"
 msgstr "Desktop"
@@ -533,7 +533,7 @@ msgid "Search"
 msgstr "Suchen"
 
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "Die Schaltfläche daneben oder die Super-Taste (die mit dem Windows-Logo): den Namen einer App tippen, dann die Eingabetaste."
+msgstr "Die Schaltfläche daneben oder die Taste Super (die mit dem Windows-Logo): den Namen einer App tippen, dann Eingabe."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "Das Symbol von Sterenn OS, das erste im Dock: Updates, Sicherungen, Drucker und Hilfe."
@@ -608,10 +608,10 @@ msgid "You are ready"
 msgstr "Sie sind startklar"
 
 msgid "Windows key → the Super key"
-msgstr "Windows-Taste → die Super-Taste"
+msgstr "Windows-Taste → die Taste Super"
 
 msgid "It opens the launcher, like the Start menu: type the name of an app"
-msgstr "Sie öffnet den Starter, wie das Startmenü: Geben Sie den Namen einer App ein"
+msgstr "Sie öffnet den Starter, wie das Startmenü: App-Namen eingeben"
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr "Microsoft Store → COSMIC Store"
@@ -659,7 +659,7 @@ msgid "Screenshot → Super + Shift + S"
 msgstr "Screenshot → Super + Umschalt + S"
 
 msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Oder die Druck-Taste: der ganze Bildschirm, ein Fenster oder ein Bereich"
+msgstr "Oder die Taste Druck: der ganze Bildschirm, ein Fenster oder ein Bereich"
 
 msgid "Closing an app → the cross of its window"
 msgstr "Eine App schließen → das Kreuz ihres Fensters"
@@ -674,7 +674,7 @@ msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
 msgstr "Kopieren, Einfügen, Speichern: Strg + C, Strg + V, Strg + S"
 
 msgid "Spotlight → the Super key"
-msgstr "Spotlight → die Super-Taste"
+msgstr "Spotlight → die Taste Super"
 
 msgid "Super opens the launcher: type the name of an app"
 msgstr "Super öffnet den Starter: Geben Sie den Namen einer App ein"
@@ -922,8 +922,8 @@ msgstr "Mit Ihrem Telefon synchronisiert"
 msgid "Graphics and photos"
 msgstr "Grafik und Fotos"
 
-msgid "GIMP, Inkscape, Krita, darktable…"
-msgstr "GIMP, Inkscape, Krita, darktable…"
+msgid "GIMP, Inkscape, Krita…"
+msgstr "GIMP, Inkscape, Krita…"
 
 msgid "Your graphics apps are ready."
 msgstr "Ihre Grafik-Apps sind bereit."
@@ -967,8 +967,8 @@ msgstr "Windows-Spiele"
 msgid "School and science"
 msgstr "Schule und Wissenschaft"
 
-msgid "GCompris, Stellarium, GeoGebra…"
-msgstr "GCompris, Stellarium, GeoGebra…"
+msgid "GCompris, GeoGebra, Anki…"
+msgstr "GCompris, GeoGebra, Anki…"
 
 msgid "Your school apps are ready."
 msgstr "Ihre Lern-Apps sind bereit."
@@ -1317,7 +1317,7 @@ msgid "Private messaging"
 msgstr "Private Nachrichten"
 
 msgid "Messages, groups, channels"
-msgstr "Nachrichten, Gruppen, Kanäle"
+msgstr "Chats, Gruppen, Kanäle"
 
 msgid "Group chats"
 msgstr "Gruppenchats"
@@ -1365,7 +1365,7 @@ msgid "Develop RAW photos"
 msgstr "RAW-Fotos entwickeln"
 
 msgid "Sort and view your photos"
-msgstr "Fotos sortieren und ansehen"
+msgstr "Fotos ordnen und ansehen"
 
 msgid "3D and animation"
 msgstr "3D und Animation"
@@ -1373,7 +1373,7 @@ msgstr "3D und Animation"
 msgid "Page layout, flyers"
 msgstr "Seitenlayout, Flyer"
 
-msgid "Record or stream your screen"
+msgid "Screen recording, streaming"
 msgstr "Aufnahme und Streaming"
 
 msgid "Video editing"
@@ -1392,10 +1392,10 @@ msgid "The big game store"
 msgstr "Der große Spiele-Shop"
 
 msgid "Epic, GOG, Amazon games"
-msgstr "Spiele von Epic, GOG, Amazon"
+msgstr "Epic-, GOG-, Amazon-Spiele"
 
 msgid "All your games in one place"
-msgstr "Alle Ihre Spiele an einem Ort"
+msgstr "Alle Spiele an einem Ort"
 
 msgid "Play without a gaming PC"
 msgstr "Spielen ohne Gaming-PC"
@@ -1415,7 +1415,7 @@ msgstr "Minecraft (Java Edition)"
 msgid "Chat while you play"
 msgstr "Chatten beim Spielen"
 
-msgid "Learning games, ages 2 to 10"
+msgid "Learning games, ages 2–10"
 msgstr "Lernspiele, 2 bis 10 Jahre"
 
 msgid "Drawing for little ones"

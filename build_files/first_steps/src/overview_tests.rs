@@ -10,7 +10,7 @@ use crate::text_width::{in_catalog, width};
 /// the same texts) fit on one line in every language: the 640 px page
 /// leaves 536 px beside the groups' names, for two columns 12 px apart;
 /// in a column, the checkbox and the spaces around it take 25 px before
-/// the words (12 px). Measured on the pages drawn.
+/// the words (caption size). Measured on the pages drawn.
 #[test]
 fn app_words_fit() {
     const ROOM: f32 = (536.0 - crate::apps::HEADING - 12.0) / 2.0 - 25.0;
@@ -18,7 +18,7 @@ fn app_words_fit() {
     for (lang, catalog) in &catalogs() {
         for (name, words) in crate::apps::WHAT {
             let shown = in_catalog(catalog, words);
-            let px = width(shown, 12.0);
+            let px = width(shown, sterenn_apps::style::CAPTION);
             if px > ROOM {
                 too_long.push(format!("{lang}: {name}: {shown} ({px:.0} px)"));
             }
@@ -34,7 +34,7 @@ fn app_words_fit() {
 /// Every web app's name and caption fit on their one line in every
 /// language: a tile is a third of the 640 px page, 12 px between tiles,
 /// less its padding, its icon with the mark on its corner (38 px) and
-/// 12 px after it: 131 px for the name (14 px, semibold) and the 12 px
+/// 12 px after it: 131 px for the name (14 px, semibold) and the
 /// caption
 #[test]
 fn web_app_texts_fit() {
@@ -47,7 +47,7 @@ fn web_app_texts_fit() {
                 too_long.push(format!("{lang}: {name} ({px:.0} px)"));
             }
             let shown = in_catalog(catalog, caption);
-            let px = width(shown, 12.0);
+            let px = width(shown, sterenn_apps::style::CAPTION);
             if px > ROOM {
                 too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
             }
@@ -89,7 +89,7 @@ fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
 
 /// A warning of the card on The essentials fits on its lines beside the
 /// card's two buttons, in every language: its title (14 px, semibold) and
-/// its caption (12 px). The card is as wide as the page, 640 px; its
+/// its caption (caption size). The card is as wide as the page, 640 px; its
 /// padding, border, symbol and spaces take 76 px, a button its label
 /// (14 px text) and 32 px, and 8 px between them. Only the tools of the other pages
 /// warn there (their own rows say the others). A new warning goes in this
@@ -155,7 +155,7 @@ fn alert_captions_fit() {
             let room = 640.0 - 76.0 - button(label) - 8.0 - button("Later");
             // (a title, its first letter in capitals, or a caption)
             let px = if shown.ends_with('.') {
-                width(&shown, 12.0)
+                width(&shown, sterenn_apps::style::CAPTION)
             } else {
                 width(&shown, 14.0) * 1.05
             };

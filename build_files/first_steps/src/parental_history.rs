@@ -279,9 +279,9 @@ fn over_caption<'a>(caption: String, bold: bool) -> Element<'a, Message> {
         ..Default::default()
     };
     if bold {
-        text::caption_heading(caption)
+        style::caption_heading(caption)
     } else {
-        text::caption(caption)
+        style::caption(caption)
     }
     .wrapping(Wrapping::None)
     .class(theme::Text::Custom(style))
@@ -421,9 +421,9 @@ impl App {
                     over_caption(duration(slot.seconds), true)
                 } else {
                     if slot.today {
-                        text::caption_heading(duration(slot.seconds))
+                        style::caption_heading(duration(slot.seconds))
                     } else {
-                        text::caption(duration(slot.seconds))
+                        style::caption(duration(slot.seconds))
                     }
                     .wrapping(Wrapping::None)
                     .into()
@@ -471,9 +471,9 @@ impl App {
             labels = labels.push(
                 widget::container(
                     if slot.today {
-                        text::caption_heading(slot.label.clone())
+                        style::caption_heading(slot.label.clone())
                     } else {
-                        text::caption(slot.label.clone())
+                        style::caption(slot.label.clone())
                     }
                     .wrapping(Wrapping::None),
                 )

@@ -234,7 +234,7 @@ impl Page {
             } else if disk.status == Status::ByHand {
                 widget::space::horizontal().width(0).into()
             } else {
-                text::caption(tr("Not offered")).into()
+                crate::style::caption(tr("Not offered")).into()
             };
             let row = settings::item_row(vec![
                 state_icon(icon, disk.problem()),

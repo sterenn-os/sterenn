@@ -148,7 +148,7 @@ pub const CATEGORIES: &[Category] = &[
     },
     Category {
         title: "Graphics and photos",
-        caption: "GIMP, Inkscape, Krita, darktable…",
+        caption: "GIMP, Inkscape, Krita…",
         icon: "applications-graphics-symbolic",
         groups: &[
             (
@@ -236,7 +236,7 @@ pub const CATEGORIES: &[Category] = &[
     },
     Category {
         title: "School and science",
-        caption: "GCompris, Stellarium, GeoGebra…",
+        caption: "GCompris, GeoGebra, Anki…",
         icon: "applications-science-symbolic",
         groups: &[
             (
@@ -315,7 +315,7 @@ pub const WHAT: &[(&str, &str)] = &[
     ("Shotwell", "Sort and view your photos"),
     ("Blender", "3D and animation"),
     ("Scribus", "Page layout, flyers"),
-    ("OBS Studio", "Record or stream your screen"),
+    ("OBS Studio", "Screen recording, streaming"),
     ("Kdenlive", "Video editing"),
     ("Shotcut", "Simple video editing"),
     ("HandBrake", "Convert videos"),
@@ -329,7 +329,7 @@ pub const WHAT: &[(&str, &str)] = &[
     ("RetroArch", "Games from old consoles"),
     ("Prism Launcher", "Minecraft (Java Edition)"),
     ("Discord", "Chat while you play"),
-    ("GCompris", "Learning games, ages 2 to 10"),
+    ("GCompris", "Learning games, ages 2–10"),
     ("Tux Paint", "Drawing for little ones"),
     ("Stellarium", "Explore the night sky"),
     ("GeoGebra", "Geometry and functions"),
@@ -519,6 +519,7 @@ fn any_tile<'a, M: Clone + 'static>(
 ) -> Element<'a, M> {
     let cosmic::cosmic_theme::Spacing {
         space_xxs,
+        space_xs,
         space_s,
         space_m,
         ..
@@ -541,16 +542,24 @@ fn any_tile<'a, M: Clone + 'static>(
         .push(text::heading(tr(title)))
         .push(under)
         .width(Length::Fill);
-    widget::row::with_capacity(3)
+    let end: Element<'a, M> = if working {
+        widget::progress_bar::indeterminate_circular()
+            .size(16.0)
+            .into()
+    } else {
+        crate::style::symbol("go-next-symbolic", 16).into()
+    };
+    // (12 px before the chevron, as in the lists' rows)
+    let text_and_end = widget::row::with_capacity(2)
+        .spacing(space_xs)
+        .align_y(Alignment::Center)
+        .push(lines)
+        .push(end);
+    widget::row::with_capacity(2)
         .spacing(space_s)
         .align_y(Alignment::Center)
         .push(crate::style::symbol(icon, 24))
-        .push(lines)
-        .push(if working {
-            Element::from(widget::progress_bar::indeterminate_circular().size(16.0))
-        } else {
-            crate::style::symbol("go-next-symbolic", 16).into()
-        })
+        .push(text_and_end)
         // Aligned with the icons and buttons of the settings rows
         .padding([0, space_m])
         .height(Length::Fill)
@@ -707,7 +716,7 @@ pub fn notes<'a, M: 'static>(notes: &[&str]) -> Element<'a, M> {
                 .apply(widget::container)
                 .padding([3, 0, 0, 0]),
         )
-        .push(text::caption(text).wrapping(Wrapping::Word))
+        .push(crate::style::caption(text).wrapping(Wrapping::Word))
         .width(Length::Fill)
         .into()
 }

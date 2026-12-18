@@ -136,13 +136,10 @@ impl<T: Tour> App<T> {
                     .push(
                         widget::column::with_capacity(2)
                             .spacing(2)
-                            .push(
-                                text::caption(tr(
-                                    "Super is the key with the Windows logo on most keyboards.",
-                                ))
-                                .wrapping(Wrapping::Word),
-                            )
-                            .push(text::caption(tr("Escape closes this window.")))
+                            .push(with_keys(tr(
+                                "Super is the key with the Windows logo on most keyboards.",
+                            )))
+                            .push(with_keys(tr("Escape closes this window.")))
                             .width(Length::Fill),
                     )
                     .push(
@@ -167,7 +164,7 @@ fn shortcut_keys(keys: &'static str) -> Element<'static, Message> {
         .align_y(Alignment::Center);
     for (i, combination) in keys.split(" / ").enumerate() {
         if i > 0 {
-            row = row.push(text::caption("/"));
+            row = row.push(crate::style::between_keys("/"));
         }
         let names: Vec<&'static str> = combination
             .split(' ')
