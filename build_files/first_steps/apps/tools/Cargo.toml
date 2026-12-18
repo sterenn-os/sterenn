@@ -1,0 +1,32 @@
+[package]
+name = "sterenn-tools"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# Control Center, which the apps' program starts when run as sterenn-tools
+# (src/multicall.rs)
+[lib]
+path = "../../src/tools.rs"
+# (its comments hold no examples to run)
+doctest = false
+
+[dependencies]
+sterenn-apps-shared.workspace = true
+libcosmic.workspace = true
+futures-util.workspace = true
+image.workspace = true
+ron.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+zbus.workspace = true
+
+# The tests' stand-in for the system (sterenn-core's host.rs)
+[dev-dependencies]
+sterenn-core = { workspace = true, features = ["stand-in"] }
+
+[lints]
+workspace = true

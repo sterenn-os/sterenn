@@ -49,7 +49,8 @@ pub const TEXTS: &[&str] = &[
     "Undo",
 ];
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// The app, run as sterenn-capsule (multicall.rs starts it)
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::CAPSULE);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {

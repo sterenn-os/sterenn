@@ -41,12 +41,14 @@ COPY --from=theme-build /out /
 # Sterenn OS's tours: "First steps" on installed systems and the live ISO's
 # welcome tour, built with libcosmic like COSMIC's first-run assistant
 # (see build_files/first_steps/src/main.rs), and the Control Center (with
-# its Updates page), Parental controls, Tonight's sky and Capsule of the
-# day apps, which look the same (src/tools.rs, src/parental.rs, src/sky.rs,
-# src/capsule.rs; with the parental controls service,
-# src/parental_daemon.rs, the Family folder's, src/family_folder.rs, and
-# the login screen's check, src/pam_parental.rs: three packages built
-# together, see build_files/first_steps/Cargo.toml)
+# its Updates page), Parental controls, Tonight's sky, Capsule of the day
+# and Downloads apps, which look the same (src/tools.rs, src/parental.rs,
+# src/sky.rs, src/capsule.rs, src/downloads.rs): one program,
+# sterenn-apps, each app a link to it (src/multicall.rs). With the
+# parental controls service, src/parental_daemon.rs, the Family folder's,
+# src/family_folder.rs, the downloads' engine, src/downloads_engine.rs,
+# and the login screen's check, src/pam_parental.rs: packages built
+# together, see build_files/first_steps/Cargo.toml
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
 COPY build_files/first_steps /tour
 # COSMIC files that Tools changes or takes back (the app list's folders,
@@ -87,12 +89,12 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && cd /tour && find . -type f -exec touch {} + \
     && cargo test --release --locked \
     && cargo build --release --locked \
-    && /cargo/target/release/sterenn-tour --check \
-    && /cargo/target/release/sterenn-tools --check \
-    && /cargo/target/release/sterenn-parental-controls --check \
-    && /cargo/target/release/sterenn-sky --check \
-    && /cargo/target/release/sterenn-capsule --check \
-    && /cargo/target/release/sterenn-downloads --check \
+    && /cargo/target/release/sterenn-apps sterenn-tour --check \
+    && /cargo/target/release/sterenn-apps sterenn-tools --check \
+    && /cargo/target/release/sterenn-apps sterenn-parental-controls --check \
+    && /cargo/target/release/sterenn-apps sterenn-sky --check \
+    && /cargo/target/release/sterenn-apps sterenn-capsule --check \
+    && /cargo/target/release/sterenn-apps sterenn-downloads --check \
     && cargo clippy --release --locked --all-targets -- -D warnings \
     && target="$(rustc -vV | sed -n 's/^host: //p')" \
     && RUSTFLAGS="-C target-feature=+crt-static" \
@@ -100,13 +102,8 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && relay="/cargo/target/${target}/release/sterenn-downloads-relay" \
     && if readelf -l "${relay}" | grep -q INTERP; then echo "the relay is not static"; exit 1; fi \
     && python3 /tour/licenses.py /out/THIRD-PARTY.txt \
-    && install -D -m 0755 /cargo/target/release/sterenn-tour /out/sterenn-tour \
-    && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
-    && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
+    && install -D -m 0755 /cargo/target/release/sterenn-apps /out/sterenn-apps \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
-    && install -D -m 0755 /cargo/target/release/sterenn-sky /out/sterenn-sky \
-    && install -D -m 0755 /cargo/target/release/sterenn-capsule /out/sterenn-capsule \
-    && install -D -m 0755 /cargo/target/release/sterenn-downloads /out/sterenn-downloads \
     && install -D -m 0755 /cargo/target/release/sterenn-downloads-engine /out/sterenn-downloads-engine \
     && install -D -m 0755 "${relay}" /out/sterenn-downloads-relay \
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \

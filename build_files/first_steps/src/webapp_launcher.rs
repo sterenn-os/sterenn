@@ -315,7 +315,7 @@ mod tests {
     /// writes them: a COSMIC that changes their format fails here
     #[test]
     fn reads_the_system_favorites() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        let path = Path::new(sterenn_apps::WORKSPACE)
             .join("../../system_files/usr/share")
             .join(FAVORITES);
         let text = std::fs::read_to_string(&path)

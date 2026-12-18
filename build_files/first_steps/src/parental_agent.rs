@@ -334,7 +334,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     let replace = id.map(|id| id.to_string());
     // (made here: the thread below starts them)
     let mut notify_send = host::program("notify-send");
-    let mut window = host::program("/proc/self/exe");
+    let mut window = sterenn_apps::this_app(host::program("/proc/self/exe"));
     let mut installed = host::program("/usr/libexec/sterenn-parental-controls");
     std::thread::spawn(move || {
         use std::io::BufRead;

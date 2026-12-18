@@ -29,9 +29,9 @@ exclude_re = [
     # The same result: distinct bits joined, an age in whole seconds or an
     # Instant never exactly at its limit, nothing left to read at the end
     'exec_events\.rs:45:53: replace \| with \^',
-    'parental_session\.rs:151:16: replace \| with \^',
+    'parental_session\.rs:154:16: replace \| with \^',
     'parental_asks\.rs:\d+:\d+: replace < with <= in wait_with$',
-    'parental_session\.rs:58:13: replace > with >= in focused_app$',
+    'parental_session\.rs:61:13: replace > with >= in focused_app$',
     'parental_watch\.rs:(71:33|100:55): replace > with >= in Watching::turn$',
     'parental_watch\.rs:\d+:\d+: replace < with <= in Watcher::(scan|decide)$',
     'parental_web_filter\.rs:357:15: replace < with <= in read_log$',

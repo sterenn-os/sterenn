@@ -32,19 +32,30 @@ fn the_agent_is_the_system_s_program() {
         host_root: true,
         host_program: host,
     };
-    assert!(agent_among(&[process(AGENT, &[AGENT, "--agent"], true)]));
-    // The window, a copy of it, or the same path in a sandbox
+    let parental = "/usr/libexec/sterenn-parental-controls";
+    assert!(agent_among(&[process(AGENT, &[parental, "--agent"], true)]));
+    // The window, another app of the program, a copy of it, or the same
+    // path in a sandbox
     assert!(!agent_among(&[process(
         AGENT,
-        &[AGENT, "--more-time"],
+        &[parental, "--more-time"],
+        true
+    )]));
+    assert!(!agent_among(&[process(
+        AGENT,
+        &["/usr/libexec/sterenn-tools", "--agent"],
         true
     )]));
     assert!(!agent_among(&[process(
         "/home/lea/agent",
-        &["x", "--agent"],
+        &[parental, "--agent"],
         true
     )]));
-    assert!(!agent_among(&[process(AGENT, &[AGENT, "--agent"], false)]));
+    assert!(!agent_among(&[process(
+        AGENT,
+        &[parental, "--agent"],
+        false
+    )]));
     assert!(!agent_among(&[]));
 }
 

@@ -76,11 +76,18 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 
 | Package | Builds | Role |
 | --- | --- | --- |
-| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`, library `sterenn_apps` (`lib.rs`) | The apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
+| root (`sterenn-apps`) | `sterenn-apps` (`multicall.rs`) | The apps with a window, one program: they share most of their code (libcosmic, the look, the translations), which it carries once. Each app is a link to it in `/usr/libexec` (`sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`), and the name it is started under says which app runs. `sterenn-apps APP [OPTION...]` runs an app by its name |
+| `apps/tour/`, `apps/tools/`, `apps/parental/`, `apps/sky/`, `apps/capsule/`, `apps/downloads/` | One library each: `sterenn_tour` (`main.rs`), `sterenn_tools` (`tools.rs`), `sterenn_parental_controls` (`parental.rs`), `sterenn_sky` (`sky.rs`), `sterenn_capsule` (`capsule.rs`), `sterenn_downloads` (`downloads.rs`) | Each app with a window, its modules and its unit tests; the program runs its `main` |
+| `shared/` | library `sterenn_apps` (`lib.rs`) | What the apps share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
+
+A process of an app keeps the app's name: its command line and process
+name are the link's, and only its executable (`/proc/<pid>/exe`) is
+`sterenn-apps`. The parental controls service recognises a child's agent
+by both (`parental_session.rs`).
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
 so they look like it; `check-cosmic-version.yml` moves that pin with each

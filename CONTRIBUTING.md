@@ -90,10 +90,10 @@ or in a Fedora toolbox on Sterenn OS:
 ```bash
 sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel libxcrypt-devel libcurl-devel glibc-static python3
 cd build_files/first_steps
-cargo test --locked                                  # the unit tests
-cargo clippy --locked --all-targets -- -D warnings   # a warning fails the image build
-cargo run --locked --bin sterenn-tools               # or sterenn-tour, sterenn-parental-controls, sterenn-sky…
-cargo run --locked --bin sterenn-tools -- --check    # every text has its translations
+cargo test --locked                                              # the unit tests
+cargo clippy --locked --all-targets -- -D warnings               # a warning fails the image build
+cargo run --locked --bin sterenn-apps -- sterenn-tools           # or sterenn-tour, sterenn-sky…
+cargo run --locked --bin sterenn-apps -- sterenn-tools --check   # every text has its translations
 ```
 
 From the root of the repository:

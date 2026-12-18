@@ -95,7 +95,8 @@ enum Mode {
     Belongings,
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// The app, run as sterenn-tour (multicall.rs starts it)
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::TOUR);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {

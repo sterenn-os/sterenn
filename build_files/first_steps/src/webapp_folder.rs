@@ -303,7 +303,7 @@ mod tests {
     /// The system's folders (system_files) read with the App Library's
     /// types: a COSMIC that changes their format fails here
     fn system_groups() -> String {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        let path = Path::new(sterenn_apps::WORKSPACE)
             .join("../../system_files/usr/share")
             .join(GROUPS);
         std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
@@ -501,7 +501,7 @@ mod tests {
     fn every_launcher_shows_in_our_folder_only() {
         let folders = groups(&system_groups()).unwrap();
         let dir =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../system_files/usr/share/applications");
+            Path::new(sterenn_apps::WORKSPACE).join("../../system_files/usr/share/applications");
         let entries =
             std::fs::read_dir(&dir).unwrap_or_else(|error| panic!("{}: {error}", dir.display()));
         let mut checked = 0;

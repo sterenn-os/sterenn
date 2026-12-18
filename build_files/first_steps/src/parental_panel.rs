@@ -613,7 +613,7 @@ fn destroy(popup: window::Id) -> Task<PanelMessage> {
     cosmic::surface::surface_task(cosmic::surface::action::destroy_popup(popup))
 }
 
-/// This program, to open its "more time" window
+/// This program's file (the apps' program), to open its "more time" window
 fn self_path() -> String {
     std::env::current_exe()
         .ok()
@@ -624,7 +624,7 @@ fn self_path() -> String {
 /// The "more time" window, in front with the panel's token; without the
 /// panel's own connection, which is the applet's
 fn more_time_window(token: Option<String>) {
-    let mut command = std::process::Command::new(self_path());
+    let mut command = sterenn_apps::this_app(std::process::Command::new(self_path()));
     command
         .arg("--more-time")
         .env_remove("WAYLAND_SOCKET")

@@ -68,7 +68,8 @@ pub const TEXTS: &[&str] = &[
 /// The window's default size (docs/interface.md)
 const SIZE: (f32, f32) = (1000.0, 760.0);
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// The app, run as sterenn-downloads (multicall.rs starts it)
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::DOWNLOADS);
     if std::env::args().skip(1).any(|arg| arg == "--check") {
         std::process::exit(if checked() { 0 } else { 1 });

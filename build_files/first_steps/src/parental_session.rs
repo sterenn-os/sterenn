@@ -6,8 +6,9 @@
 use super::*;
 
 /// The agent of a child's session (parental_agent.rs): the system's
-/// program, with --agent
-const AGENT: &str = "/usr/libexec/sterenn-parental-controls";
+/// program of the apps, run as Parental controls with --agent
+const AGENT: &str = "/usr/libexec/sterenn-apps";
+const AGENT_NAME: &str = "sterenn-parental-controls";
 
 /// Whether a child's session has its agent. A program of the child could
 /// pass for it: the child would then only miss its own messages.
@@ -17,8 +18,10 @@ pub(super) fn agent_running(uid: u32) -> bool {
 
 fn agent_among(processes: &[parental_apps::Process]) -> bool {
     processes.iter().any(|process| {
+        let name = process.args.first().map_or("", String::as_str);
         process.exe.as_deref() == Some(Path::new(AGENT))
             && process.host_program
+            && name.ends_with(AGENT_NAME)
             && process.args.iter().skip(1).any(|arg| arg == "--agent")
     })
 }

@@ -167,7 +167,7 @@ pub(crate) fn width(text: &str, size: f32) -> f32 {
 /// English, then each language of a program's catalogs (po/tools,
 /// po/parental): its texts and their translations
 pub(crate) fn catalogs(folder: &str) -> Vec<(String, Vec<(String, String)>)> {
-    let po = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
+    let po = std::path::Path::new(sterenn_apps::WORKSPACE).join(folder);
     let mut catalogs = vec![("en".to_owned(), Vec::new())];
     for entry in std::fs::read_dir(&po).unwrap() {
         let path = entry.unwrap().path();

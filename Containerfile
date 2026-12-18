@@ -35,13 +35,8 @@ COPY system_files /system_files/sterenn
 # machine that builds
 COPY --chown=0:0 --from=helpers /theme/cosmic /system_files/sterenn/usr/share/cosmic
 COPY --chown=0:0 --from=helpers /theme/previous /previous_defaults/theme
-COPY --chown=0:0 --from=helpers /tour/sterenn-tour /system_files/sterenn/usr/libexec/sterenn-tour
-COPY --chown=0:0 --from=helpers /tour/sterenn-tools /system_files/sterenn/usr/libexec/sterenn-tools
-COPY --chown=0:0 --from=helpers /tour/sterenn-parental-controls /system_files/sterenn/usr/libexec/sterenn-parental-controls
+COPY --chown=0:0 --from=helpers /tour/sterenn-apps /system_files/sterenn/usr/libexec/sterenn-apps
 COPY --chown=0:0 --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
-COPY --chown=0:0 --from=helpers /tour/sterenn-sky /system_files/sterenn/usr/libexec/sterenn-sky
-COPY --chown=0:0 --from=helpers /tour/sterenn-capsule /system_files/sterenn/usr/libexec/sterenn-capsule
-COPY --chown=0:0 --from=helpers /tour/sterenn-downloads /system_files/sterenn/usr/libexec/sterenn-downloads
 COPY --chown=0:0 --from=helpers /tour/sterenn-downloads-engine /system_files/sterenn/usr/libexec/sterenn-downloads-engine
 COPY --chown=0:0 --from=helpers /tour/sterenn-downloads-relay /system_files/sterenn/usr/libexec/sterenn-downloads-relay
 COPY --chown=0:0 --from=helpers /tour/sterenn-family-folder /system_files/sterenn/usr/libexec/sterenn-family-folder
