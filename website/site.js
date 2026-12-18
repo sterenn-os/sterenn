@@ -177,13 +177,15 @@ if (themeSwitches.length) {
 }
 
 
-// Documentation side menu: marks the section being read, and on phones
-// folds into a bar that names it.
+// Documentation side menu: marks the section being read, there and in the
+// list of the page's sections on wide screens, and on phones folds into a
+// bar that names it.
 const docSide = document.querySelector(".doc-side");
 if (docSide) {
   const toggle = docSide.querySelector(".doc-toggle");
   const current = toggle.querySelector("span");
   const links = [...docSide.querySelectorAll('.doc-nav a[href^="#"]')];
+  const marked = [...links, ...document.querySelectorAll('.doc-toc a[href^="#"]')];
   const targets = links.map((link) => document.getElementById(link.hash.slice(1))).filter(Boolean);
   const setOpen = (open) => {
     docSide.classList.toggle("open", open);
@@ -203,7 +205,7 @@ if (docSide) {
     for (const target of targets) {
       if (target.getBoundingClientRect().top <= line) active = target;
     }
-    for (const link of links) {
+    for (const link of marked) {
       if (link.hash === `#${active?.id}`) {
         link.setAttribute("aria-current", "location");
         current.textContent = link.textContent;

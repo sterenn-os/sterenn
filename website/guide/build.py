@@ -41,7 +41,7 @@ for row in (HERE / "images.txt").read_text().splitlines():
     if found and found[2] == found[4]:
         SMALLER.setdefault(found[1], [int(found[3])]).insert(0, int(found[2]))
 # The width a picture of the guide takes on the page (style.css)
-SHOT_SIZES = "(max-width: 560px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), (max-width: 960px) 760px, 620px"
+SHOT_SIZES = "(max-width: 560px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), (max-width: 960px) 760px, 640px"
 # English, French, Italian and Dutch get typographic apostrophes
 TYPOGRAPHIC = {"en", "fr", "it", "nl"}
 # The words of the page frame, in English (website/i18n/ translates them)
@@ -50,7 +50,7 @@ TEXTS = dict(
     expert="For experienced users", related="See also", copy="Copy",
     enlarge="Enlarge the image", previous="Previous", next="Next",
     pager="Previous and next pages", describes="This guide describes Sterenn OS {}.",
-    report="Report a problem with this page", english="in English",
+    report="Report a problem with this page", english="in English", toc="On this page",
     # Only in the other languages: the pictures stay in English
     shots="The pictures show Sterenn OS in English. The text gives the names "
           "of the buttons as you see them in your language.")
@@ -368,6 +368,20 @@ def nav(lang, pages, current):
     return "\n".join(out)
 
 
+def toc(lang, page):
+    """The sections of the page, beside its text on wide screens (the side
+    nav lists them below that width)"""
+    if len(page.sections) < 2:
+        return ""
+    out = ['    <nav class="doc-toc" aria-labelledby="doc-toc-title">',
+           f'      <p id="doc-toc-title" class="nav-title">{WORDS[lang]["toc"]}</p>',
+           "      <ul>"]
+    out += [f'        <li><a href="#{ident}">{inline(short, lang)}</a></li>'
+            for ident, _title, short in page.sections]
+    out += ["      </ul>", "    </nav>"]
+    return "\n".join(out)
+
+
 def pager(lang, pages, current):
     """The bottom of a page: the previous and the next pages of the guide, the
     release it describes and a link to report a problem with the page"""
@@ -429,7 +443,8 @@ def build(lang):
                 bodies[name],
                 pager(folder, pages, name),
                 "    </div>",
+                toc(folder, page),
                 "  </main>"]
         at = "/docs/" + ("" if name == "index" else f"{name}/")
-        built.append((at, title, desc, "\n".join(main)))
+        built.append((at, title, desc, "\n".join(part for part in main if part)))
     return built

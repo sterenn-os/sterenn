@@ -91,6 +91,8 @@
   /* Square corners, barely rounded: the site has no pill shapes */
   --radius: 4px;
   --header: 64px;
+  /* The width of the page, its side margins included: wider on big screens */
+  --page: 1280px;
   /* Text sizes: every text of the site takes one of these steps (the lint
      refuses another size) */
   --fs-xs: .8125rem;
@@ -106,6 +108,12 @@
   /* Titles: the letters of the logo's name */
   --display: "Manrope", var(--font);
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace;
+  /* Lines of reading text: about 75 characters */
+  --measure: 640px;
+}
+
+@media (min-width: 1681px) {
+  :root { --page: 1440px; }
 }
 
 /* The reader's choice in the top bar (site.js), over the system's */
@@ -196,7 +204,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 28px;
-  max-width: 1200px;
+  max-width: var(--page);
   height: var(--header);
   margin: 0 auto;
   padding: 0 24px;
@@ -485,10 +493,10 @@ kbd {
 .page-head .also a::after,
 .reason .after a::after { content: "\a0›"; }
 
-/* The page: one column of 1200 px, parts on a grid of 12 */
+/* The page: one column as wide as the frame, parts on a grid of 12 */
 
 main {
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 24px 24px;
   /* The home page's first screen is as wide as the window (100cqi: the
@@ -944,7 +952,7 @@ picture { display: contents; }
 
 .faq details > p { max-width: 68ch; margin: 0; padding: 0 0 22px; color: var(--muted); }
 
-/* Content pages: a column of reading, on the left edge of the page */
+/* Content pages: a column of reading */
 
 .block {
   max-width: 760px;
@@ -1035,19 +1043,73 @@ picture { display: contents; }
   color: var(--muted);
 }
 
-/* Documentation and troubleshooting: a side menu of the sections, which
-   follows the reading; on phones it folds into a bar */
+/* Documentation and troubleshooting: the menu of the guide on the header's
+   left edge, the text in the middle, and on wide screens the sections of
+   the page on the right. The menu lists them below that width, and on
+   phones it folds into a bar. The section being read is marked as one
+   scrolls */
 
 .doc-layout {
   display: grid;
-  /* 620 px keeps guide lines under 80 characters (text of 17 px) */
-  grid-template-columns: 250px minmax(0, 620px);
-  /* The side menu on the header's left edge */
-  justify-content: start;
+  grid-template-columns: 250px minmax(0, 1fr);
   gap: 56px;
 }
 
-.doc-layout .block { margin-right: 0; margin-left: 0; }
+.doc-layout .block { max-width: var(--measure); }
+
+/* A page without a list of its sections (the guide's home) takes that room
+   too: the topics of the guide's home spread over it */
+.doc-layout:not(:has(.doc-toc)) .doc-body { grid-column: 2 / -1; }
+.doc-layout .block:has(> .topics) { max-width: none; }
+.block:has(> .topics) > :not(.topics) { max-width: var(--measure); }
+
+.doc-toc { display: none; }
+
+@media (min-width: 1280px) {
+  .doc-layout { grid-template-columns: 250px minmax(0, 1fr) 208px; }
+  .doc-nav ul ul { display: none; }
+
+  .doc-toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--header) + 24px);
+    align-self: start;
+    max-height: calc(100vh - var(--header) - 48px);
+    overflow-y: auto;
+    padding-bottom: 24px;
+    font-size: var(--fs-sm);
+    scrollbar-width: thin;
+  }
+}
+
+.doc-toc .nav-title {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.doc-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--rule);
+}
+
+.doc-toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.doc-toc a:hover { color: var(--text); }
+.doc-toc a[aria-current] { border-left-color: var(--link); color: var(--text); font-weight: 500; }
 
 .doc-side {
   position: sticky;
@@ -1113,6 +1175,7 @@ picture { display: contents; }
 
 @media (max-width: 960px) {
   .doc-layout { display: block; }
+  .doc-layout .block { max-width: 760px; }
 
   .doc-side {
     position: sticky;
@@ -1469,6 +1532,24 @@ picture { display: contents; }
   font-size: var(--fs-xl);
 }
 
+/* The install page as wide as the others: from tablets up, each step is a
+   row, its number and title on the left, what to do on the right */
+.install .block { max-width: none; }
+.install .block > h1 + p { max-width: var(--measure); }
+
+@media (min-width: 900px) {
+  .block .steps > li {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 48px;
+    padding: 28px 0 36px;
+  }
+  .steps > li::before { top: 25px; }
+  .steps h2 { margin: 0; padding-left: 56px; }
+  .step-body > :first-child { margin-top: 0; }
+  .step-body > p { max-width: var(--measure); }
+}
+
 .choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1565,7 +1646,6 @@ picture { display: contents; }
 /* Why, Apps and Screenshots: the title on the grid of the page, on the
    left */
 .page-head {
-  max-width: 1152px;
   margin: 0 auto 64px;
   padding-top: 24px;
 }
@@ -1629,7 +1709,6 @@ picture { display: contents; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px 32px;
-  max-width: 1152px;
   margin: 0 auto 96px;
 }
 
@@ -1637,7 +1716,6 @@ picture { display: contents; }
 
 /* One heading per group of screenshots, under a hairline */
 .gallery-title {
-  max-width: 1152px;
   margin: 0 auto 28px;
   padding-top: 24px;
   border-top: 1px solid var(--rule);
@@ -1778,7 +1856,6 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   grid-template-rows: repeat(var(--rows, 1), auto) 1fr;
   column-gap: 56px;
   align-items: start;
-  max-width: 1152px;
   margin: 0 auto;
   padding: 32px 0 96px;
   border-top: 1px solid var(--rule);
@@ -1988,7 +2065,6 @@ input:focus-visible + .point {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 64px 48px;
-  max-width: 1152px;
   margin: 0 auto;
   padding: 0 0 96px;
 }
@@ -2031,7 +2107,6 @@ input:focus-visible + .point {
 }
 
 .know {
-  max-width: 1152px;
   margin: 0 auto;
   padding: 28px 0 0;
   border-top: 1px solid var(--rule);
@@ -2098,7 +2173,7 @@ input:focus-visible + .point {
   display: grid;
   grid-template-columns: 2fr repeat(3, 1fr);
   gap: 32px;
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 64px 24px 40px;
 }
@@ -2124,7 +2199,7 @@ input:focus-visible + .point {
 }
 
 .legal {
-  max-width: 1200px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 0 24px 40px;
   font-size: var(--fs-xs);
@@ -2227,6 +2302,7 @@ input:focus-visible + .point {
   .edition:has(input:checked),
   .reason input:checked + .point,
   .doc-nav a[aria-current],
+  .doc-toc a[aria-current],
   .top details li a:focus-visible,
   .search li a:focus-visible,
   .search input:focus-visible {
@@ -2262,6 +2338,7 @@ input:focus-visible + .point {
   .site-footer,
   .skip,
   .doc-side,
+  .doc-toc,
   .search,
   .search-open,
   .lightbox,

@@ -1157,5 +1157,8 @@ msgstr "Ein Problem auf dieser Seite melden"
 msgid "in English"
 msgstr "auf Englisch"
 
+msgid "On this page"
+msgstr "Auf dieser Seite"
+
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "Die Bilder zeigen Sterenn OS auf Englisch. Der Text nennt die Schaltflächen so, wie Sie sie auf Deutsch sehen."
