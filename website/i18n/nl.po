@@ -396,17 +396,29 @@ msgstr "Sterenn OS installeren, stap voor stap"
 msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
 msgstr "Je kunt Sterenn OS eerst uitproberen vanaf de USB-stick: er verandert niets op de computer tot je het installatieprogramma start."
 
-msgid "<strong>8 GB USB stick</strong>it will be erased"
-msgstr "<strong>USB-stick, 8 GB</strong>wordt gewist"
+msgid "8 GB"
+msgstr "8 GB"
 
-msgid "<strong>40 GB of disk</strong>64 GB recommended"
-msgstr "<strong>40 GB schijfruimte</strong>64 GB aanbevolen"
+msgid "<strong>USB stick</strong>it will be erased"
+msgstr "<strong>USB-stick</strong>wordt gewist"
 
-msgid "<strong>4 GB of memory</strong>8 GB recommended"
-msgstr "<strong>4 GB geheugen</strong>8 GB aanbevolen"
+msgid "40 GB"
+msgstr "40 GB"
 
-msgid "<strong>64-bit PC</strong>Intel or AMD"
-msgstr "<strong>64-bits pc</strong>Intel of AMD"
+msgid "<strong>Disk space</strong>64 GB recommended"
+msgstr "<strong>Schijfruimte</strong>64 GB aanbevolen"
+
+msgid "4 GB"
+msgstr "4 GB"
+
+msgid "<strong>Memory</strong>8 GB recommended"
+msgstr "<strong>Geheugen</strong>8 GB aanbevolen"
+
+msgid "64-bit"
+msgstr "64 bit"
+
+msgid "<strong>PC</strong>Intel or AMD"
+msgstr "<strong>Pc</strong>Intel of AMD"
 
 msgid "Back up your files"
 msgstr "Maak een back-up van je bestanden"

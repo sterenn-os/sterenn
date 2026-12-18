@@ -396,17 +396,29 @@ msgstr "Instalar Sterenn OS paso a paso"
 msgid "You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
 msgstr "Puedes probar Sterenn OS primero desde la memoria USB: nada cambia en el ordenador hasta que empieces la instalación."
 
-msgid "<strong>8 GB USB stick</strong>it will be erased"
-msgstr "<strong>Memoria USB de 8 GB</strong>se borrará"
+msgid "8 GB"
+msgstr "8 GB"
 
-msgid "<strong>40 GB of disk</strong>64 GB recommended"
-msgstr "<strong>40 GB de disco</strong>64 GB recomendados"
+msgid "<strong>USB stick</strong>it will be erased"
+msgstr "<strong>Memoria USB</strong>se borrará"
 
-msgid "<strong>4 GB of memory</strong>8 GB recommended"
-msgstr "<strong>4 GB de memoria</strong>8 GB recomendados"
+msgid "40 GB"
+msgstr "40 GB"
 
-msgid "<strong>64-bit PC</strong>Intel or AMD"
-msgstr "<strong>PC de 64 bits</strong>Intel o AMD"
+msgid "<strong>Disk space</strong>64 GB recommended"
+msgstr "<strong>Espacio en disco</strong>64 GB recomendados"
+
+msgid "4 GB"
+msgstr "4 GB"
+
+msgid "<strong>Memory</strong>8 GB recommended"
+msgstr "<strong>Memoria RAM</strong>8 GB recomendados"
+
+msgid "64-bit"
+msgstr "64 bits"
+
+msgid "<strong>PC</strong>Intel or AMD"
+msgstr "<strong>PC</strong>Intel o AMD"
 
 msgid "Back up your files"
 msgstr "Haz una copia de tus archivos"
