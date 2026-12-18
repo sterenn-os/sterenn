@@ -185,10 +185,13 @@ changes to COSMIC no longer fitting the new code:
     its ring, exactly where the picture is with one account, the others 64,
     all standing on one line; it grows or shrinks in 0.3 s. Names are 14 px,
     the chosen one's in semibold, the others dimmed a little. The row keeps
-    its width: the spaces between the pictures give the room. The pictures
-    near the pointer grow (16 px right under it, 10 between the arrows; not
-    the chosen one), following it, the one right under it with a faint
-    ring. The password field stays where it is with
+    its width, with even spaces between the pictures (28 px, 12 between the
+    arrows). The pictures near the pointer grow where they stand, nothing
+    else moves (16 px right under it, 4 between the arrows; not the chosen
+    one), following it, the one right under it with a faint ring. Picture
+    sizes go by 4 px, which the software renderer draws on whole pixels:
+    each picture stays sharp and centered in its ring. The password field
+    stays where it is with
     one account and on the lock screen. Every picture is a disc, as in the
     tour and Parental controls, its selection ring centered on it, and an
     account without one gets COSMIC's default picture. The row is in
