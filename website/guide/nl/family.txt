@@ -61,7 +61,7 @@ Zodra de computer twee accounts heeft, toont **Bestanden** een map **Familie** i
 > note: **Goed om te weten.** De map Familie verschijnt vanaf de volgende aanmelding nadat het tweede account is toegevoegd.
 
 ## Een briefje achterlaten op het gezinsprikbord {#family-board | Het gezinsprikbord}
-**Gezinsprikbord**, in de appbibliotheek, laat een paar woorden achter voor één persoon of voor het hele gezin. Het briefje verschijnt als die persoon zich aanmeldt, blijft een week op het prikbord en verdwijnt zodra het gelezen is: de schrijver ziet dan wie het heeft gelezen.
+**Gezinsprikbord**, in de appbibliotheek, laat een paar woorden achter voor één persoon of voor het hele gezin. Het briefje verschijnt als die persoon zich aanmeldt, blijft een week op het prikbord en verdwijnt zodra het gelezen is. De schrijver ziet of het ontvangen en daarna gelezen is, en door wie.
 
 !shot family-board | Het gezinsprikbord, met een briefje van Léa die vraagt of we vanavond naar de maan kunnen kijken. | Een briefje van Léa op het gezinsprikbord.
 

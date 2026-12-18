@@ -142,6 +142,44 @@ pub fn done_tick<'a, M: 'a>() -> Element<'a, M> {
         .into()
 }
 
+/// How far a message got with the people it was for (the family board's
+/// notes sent)
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Delivery {
+    /// Left for them: not shown to them yet
+    Sent,
+    /// Shown to them (a notification, the window), not read yet
+    Received,
+    Read,
+}
+
+/// Before the caption that says how far a message got: one tick, sent; two,
+/// received, both dimmed like the caption; two in the theme's green, read
+pub fn delivery_tick<'a, M: 'a>(delivery: Delivery) -> Element<'a, M> {
+    let name = match delivery {
+        Delivery::Sent => "object-select-symbolic",
+        Delivery::Received | Delivery::Read => "sterenn-received-symbolic",
+    };
+    symbol(name, 16)
+        .apply(widget::container)
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let color = if delivery == Delivery::Read {
+                cosmic.success_color()
+            } else {
+                // (the dimmed caption's color: style.rs)
+                let mut color = cosmic.on_bg_color();
+                color.alpha = 0.72;
+                color
+            };
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(color.into()),
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
 /// A thing to add or already there, as a tile of a grid (Web apps, the
 /// browsers of Downloads): its icon with its mark, its name and one line
 /// under it. A tile already there looks picked.

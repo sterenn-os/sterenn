@@ -613,6 +613,8 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
                 moment(app, item.ended, true),
                 client::source(item),
             ]);
+            // A file from no site (made by the page itself) has no source
+            about.retain(|part| !part.is_empty());
             about.join(" · ")
         };
         let lines = widget::column::with_capacity(2)

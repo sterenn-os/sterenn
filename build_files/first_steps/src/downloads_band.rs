@@ -11,7 +11,6 @@ use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
-use std::time::Instant;
 use sterenn_apps::downloads_list::{State, step};
 use sterenn_apps::i18n::{fill, tr};
 use sterenn_apps::{style, units};
@@ -24,10 +23,6 @@ pub const TEXTS: &[&str] = &[
     // Only with "Also send torrent pieces": {} is a speed ("25 kB/s")
     "Sending to others: {}",
 ];
-
-/// How long the band's speed takes to follow a change, in seconds: the
-/// figure is large, it must not jump at each update
-const SMOOTHING: f64 = 2.0;
 
 /// The downloads under way, together
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -148,34 +143,6 @@ impl Overall {
     }
 }
 
-/// The band's speed, eased: it follows the lines' speeds over a couple of
-/// seconds
-#[derive(Debug, Default)]
-pub(crate) struct Speed {
-    shown: f64,
-    at: Option<Instant>,
-}
-
-impl Speed {
-    /// The lines' speed now, from the engine's list
-    pub fn follow(&mut self, speed: u64, now: Instant) {
-        let speed = speed as f64;
-        match self.at {
-            // From nothing, or the first time: at once
-            Some(at) if self.shown > 0.0 && speed > 0.0 => {
-                let seconds = now.saturating_duration_since(at).as_secs_f64();
-                self.shown += (speed - self.shown) * (1.0 - (-seconds / SMOOTHING).exp());
-            }
-            _ => self.shown = speed,
-        }
-        self.at = Some(now);
-    }
-
-    pub fn now(&self) -> u64 {
-        self.shown.round() as u64
-    }
-}
-
 /// The band, while something is under way
 pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
     let overall = Overall::of(app.lines());
@@ -188,7 +155,9 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
         space_m,
         ..
     } = theme::spacing();
-    let speed = app.speed.now();
+    // The lines' speeds added, as they show them (each is already the
+    // engine's average over a few seconds)
+    let speed = overall.speed;
     let words = |words: String| {
         style::dim_caption(words)
             .wrapping(Wrapping::Word)
@@ -254,7 +223,6 @@ pub(crate) fn summary(lines: &[&Line]) -> String {
 mod tests {
     use super::*;
     use std::path::Path;
-    use std::time::Duration;
     use sterenn_apps::downloads_list::Item;
     use sterenn_apps::i18n::language;
 
@@ -323,22 +291,5 @@ mod tests {
             let one = Overall::of(&[line(State::Running, 400, Some(1_000), 100)]);
             assert_eq!(one.progress(), "40% · 400 B of 1.0 kB");
         }
-    }
-
-    #[test]
-    fn the_speed_eases() {
-        let start = Instant::now();
-        let mut speed = Speed::default();
-        speed.follow(1_000, start);
-        assert_eq!(speed.now(), 1_000);
-        // Doubled for a moment: it moves part of the way
-        speed.follow(2_000, start + Duration::from_millis(500));
-        assert!((1_100..1_500).contains(&speed.now()), "{}", speed.now());
-        // Long after, it is there
-        speed.follow(2_000, start + Duration::from_secs(20));
-        assert!(speed.now() > 1_990, "{}", speed.now());
-        // Nothing arrives: at once
-        speed.follow(0, start + Duration::from_secs(21));
-        assert_eq!(speed.now(), 0);
     }
 }

@@ -61,7 +61,7 @@ Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste ei
 > note: **Gut zu wissen.** Der Ordner „Familie“ erscheint ab der nächsten Anmeldung, nachdem das zweite Konto hinzugefügt wurde.
 
 ## Eine Nachricht an der Familien-Pinnwand hinterlassen {#family-board | Die Familien-Pinnwand}
-**Familien-Pinnwand**, in der App-Bibliothek, hinterlässt ein paar Worte für eine Person oder für die ganze Familie. Die Nachricht erscheint, wenn sich diese Person anmeldet, bleibt eine Woche an der Pinnwand und verschwindet, sobald sie gelesen ist: Wer sie geschrieben hat, sieht dann, wer sie gelesen hat.
+**Familien-Pinnwand**, in der App-Bibliothek, hinterlässt ein paar Worte für eine Person oder für die ganze Familie. Die Nachricht erscheint, wenn sich diese Person anmeldet, bleibt eine Woche an der Pinnwand und verschwindet, sobald sie gelesen ist. Wer sie geschrieben hat, sieht, ob sie zugestellt und dann gelesen wurde, und von wem.
 
 !shot family-board | Die Familien-Pinnwand, mit einer Nachricht von Léa, die fragt, ob wir heute Abend den Mond anschauen. | Eine Nachricht von Léa an der Familien-Pinnwand.
 

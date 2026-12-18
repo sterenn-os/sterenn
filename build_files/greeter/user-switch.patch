@@ -1096,10 +1096,10 @@ index 2ca3ff2..b5100f8 100644
  
 diff --git a/src/greeter/accounts.rs b/src/greeter/accounts.rs
 new file mode 100644
-index 0000000..d7dbc9c
+index 0000000..c44ffb4
 --- /dev/null
 +++ b/src/greeter/accounts.rs
-@@ -0,0 +1,596 @@
+@@ -0,0 +1,593 @@
 +// Sterenn OS: the row of accounts of the login screen. With 2 accounts or
 +// more, their pictures to pick one in a click: 4 at a time with arrows to the
 +// others, the chosen one bigger, those near the pointer growing, a mark on
@@ -1121,19 +1121,24 @@ index 0000000..d7dbc9c
 +pub(super) const AVATAR_ZOOM_TIME: Duration = Duration::from_millis(300);
 +
 +/// the space between two avatars, smaller beside the arrows (from
-+/// 5 accounts), where the row is full. The row keeps its width: an avatar
-+/// that grows takes the room from the spaces, down to a ring's room
-+pub(super) const AVATAR_GAP: f32 = 24.0;
++/// 5 accounts), where the row is full. The row keeps its width: when the
++/// selected account changes, the spaces stay even
++pub(super) const AVATAR_GAP: f32 = 28.0;
 +pub(super) const AVATAR_GAP_ARROWS: f32 = 12.0;
-+pub(super) const AVATAR_GAP_LEAST: f32 = 8.0;
 +
-+/// the avatars near the pointer grow: by this much right under
-+/// it, less further, not at all AVATAR_WAVE_REACH avatars away. The wave
-+/// comes and goes with the pointer, fast then slow
++/// the avatars near the pointer grow where they stand, nothing moves:
++/// by this much right under it (less beside the arrows, where the spaces
++/// are narrow), less further, not at all AVATAR_WAVE_REACH avatars away.
++/// The wave comes and goes with the pointer, fast then slow
 +pub(super) const AVATAR_WAVE: f32 = 16.0;
-+pub(super) const AVATAR_WAVE_ARROWS: f32 = 10.0;
++pub(super) const AVATAR_WAVE_ARROWS: f32 = 4.0;
 +pub(super) const AVATAR_WAVE_REACH: f32 = 1.375;
 +pub(super) const AVATAR_WAVE_TIME: Duration = Duration::from_millis(55);
++
++/// avatar sizes go by this step: the renderer first scales a picture
++/// to a multiple of 4 px, so at these sizes it draws it as it is, on whole
++/// pixels, sharp and centered in its ring
++const AVATAR_STEP: f32 = 4.0;
 +
 +/// an arrow of the row of accounts on a screen, to give it the
 +/// keyboard focus
@@ -1348,7 +1353,7 @@ index 0000000..d7dbc9c
 +            .collect();
 +        let rest_gap = (width - avatars.iter().map(|avatar| avatar.2).sum::<f32>()) / accounts;
 +        // The wave: how near the pointer each avatar not selected is,
-+        // from where it stands without the wave
++        // from its middle
 +        let strength = self.account_wave(now);
 +        let pointer = self
 +            .account_pointer
@@ -1369,14 +1374,6 @@ index 0000000..d7dbc9c
 +                })
 +            })
 +            .collect();
-+        let grown = wave * near.iter().sum::<f32>();
-+        let spare = accounts * (rest_gap - AVATAR_GAP_LEAST);
-+        let wave = if grown > spare {
-+            wave * spare / grown
-+        } else {
-+            wave
-+        };
-+        let gap = rest_gap - wave * near.iter().sum::<f32>() / accounts;
 +        let mut user_row = widget::row::with_capacity(shown.len());
 +        {
 +            for (((name, full_name), &(size, selected, room)), &near) in
@@ -1389,8 +1386,11 @@ index 0000000..d7dbc9c
 +                    .position(|d| &d.name == name)
 +                    .and_then(|i| self.flags.user_icons.get(i))
 +                    .and_then(|icon| icon.clone());
-+                let grow = wave * near;
-+                let size = size + grow;
++                // By steps, and never wider than its slot with its ring's
++                // room (a wider one would be squeezed)
++                let slot = room + rest_gap;
++                let size = (((size + wave * near) / AVATAR_STEP).round() * AVATAR_STEP)
++                    .min(((slot - 8.0) / AVATAR_STEP).floor() * AVATAR_STEP);
 +                let picture: Element<_> = match icon {
 +                    Some(handle) => widget::image(handle)
 +                        .width(Length::Fixed(size))
@@ -1452,13 +1452,10 @@ index 0000000..d7dbc9c
 +                    pressed: Box::new(|_, _| widget::button::Style::new()),
 +                };
 +                // The selected account's name in semibold, the others
-+                // dimmed a little. A name keeps 8 px from the next
-+                // one, measured without the wave so that it does not
-+                // shorten and grow back as the pointer goes by
-+                let slot = room + grow + gap;
++                // dimmed a little. A name keeps 8 px from the next one
 +                let caption = widget::text::body(full_name.as_str())
 +                    .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
-+                    .width(Length::Fixed((room + rest_gap - 8.0).min(slot)))
++                    .width(Length::Fixed(slot - 8.0))
 +                    .center();
 +                let caption = if chosen {
 +                    caption.font(cosmic::font::semibold())
