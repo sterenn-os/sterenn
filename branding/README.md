@@ -355,12 +355,14 @@ Keep the file names: an account's settings name the path of its picture, and
 ## Firefox theme
 
 `firefox-theme/build.py` writes the static theme Firefox wears: one theme
-for both looks, in the colors of the frosted windows, with the four-ray
-star and its circles of the release wallpapers on the tab strip, so that a
-new wallpaper needs no new version. Firefox installs only add-ons signed by
-Mozilla: `sign-firefox-theme.yml` has it signed into
+for both looks, in the colors of the frosted windows, with a fox's head
+drawn as a silver wireframe, lit by the four-ray star of the release
+wallpapers that it looks up at from a deep sky, so that a new wallpaper
+needs no new version. Firefox installs only add-ons signed by Mozilla:
+`sign-firefox-theme.yml` has it signed into
 `system_files/usr/share/sterenn/firefox/sterenn-theme.xpi`, and each change
-needs a new `VERSION`.
+needs a new `VERSION`. Firefox installs that file once (policy); later
+versions reach it from the site (`website/extensions.py`).
 
 ## Licenses
 

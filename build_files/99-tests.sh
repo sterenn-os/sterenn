@@ -258,10 +258,13 @@ jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
 # (a changed list installs all three again, even where removed). The theme
 # and the extension come from the systemconfig extension (/app/etc/firefox
 # in the flatpak); Lint checks that they are signed and match their source.
+# The theme's first id is removed; a changed Uninstall list also runs the
+# Install list again, once.
 jq -e '.policies.Extensions.Install == [
         "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
         "file:///app/etc/firefox/sterenn-theme.xpi",
         "file:///app/etc/firefox/sterenn-downloads.xpi"]
+    and .policies.Extensions.Uninstall == ["theme@sterenn-os.github.io"]
     and ([.policies.ExtensionSettings[] | select(has("installation_mode"))] == [])' \
     "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-theme.xpi

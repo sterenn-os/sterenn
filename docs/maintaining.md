@@ -481,7 +481,8 @@ top.
   gives the two commands). Only that account can sign new versions of the
   theme's id. When Mozilla takes longer than a run waits (40 minutes), run
   the workflow again on the branch: it fetches the version once approved
-  (`web-ext/signed.mjs`) instead of sending it again.
+  (`web-ext/signed.mjs`) instead of sending it again. Later versions reach
+  Firefox from the site, as the extension's do (below).
 - The Sterenn Download Manager extension (`build_files/downloads_extension`)
   is signed the same way, with the same key: when a branch changes it,
   `sign-downloads-extension.yml` sends it to Mozilla. Its signed file is
