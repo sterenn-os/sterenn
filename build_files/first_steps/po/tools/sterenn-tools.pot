@@ -3165,13 +3165,34 @@ msgstr ""
 msgid "For the whole family"
 msgstr ""
 
-msgid "Not read yet."
+msgid "Sent today at {}"
+msgstr ""
+
+msgid "Sent yesterday at {}"
+msgstr ""
+
+msgid "Sent {date} at {time}"
+msgstr ""
+
+msgid "Not received yet."
+msgstr ""
+
+msgid "Received, not read yet."
+msgstr ""
+
+msgid "Read at {}."
+msgstr ""
+
+msgid "Read."
 msgstr ""
 
 msgid "Read by {}."
 msgstr ""
 
-msgid "Read by {name} at {time}."
+msgid "Received by {}."
+msgstr ""
+
+msgid "Not received yet by {}."
 msgstr ""
 
 msgid "Write a note…"

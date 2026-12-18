@@ -728,7 +728,8 @@ PLACES_SYMBOLIC = {
 # tour: the time left as the panel's disc shows it, in the ring of a clock
 # face; more time, a plus in the same ring; the protected internet, a
 # shield with a tick. Update's automatic updates: two arrows that follow
-# each other round (Tela's view-refresh is Repair's).
+# each other round (Tela's view-refresh is Repair's). A note received on
+# the family board: two ticks (one is the theme's object-select).
 RING = "M8 0a8 8 0 1 0 0 16a8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12a6 6 0 0 1 0-12z"
 SHIELD = ("M8 .4l6.6 2.3v5.5c0 3.6-2.7 6.2-6.6 7.7c-3.9-1.5-6.6-4.1-6.6-7.7V2.7z"
           "M8 2.5L3.4 4.1v4.1c0 2.5 1.8 4.4 4.6 5.6c2.8-1.2 4.6-3.1 4.6-5.6V4.1z")
@@ -739,6 +740,11 @@ RULES_SYMBOLIC = {
     "sterenn-automatic-updates-symbolic":
     "M1.15 6.54A7 7 0 0 1 11.29 1.82L12.23 0.05L14.35 4.58L9.41 5.35L10.35 3.59A5 5 0 0 0 3.11 6.96z"
     "M14.85 9.46A7 7 0 0 1 4.71 14.18L3.77 15.95L1.65 11.42L6.59 10.65L5.65 12.41A5 5 0 0 0 12.89 9.04z",
+    "sterenn-received-symbolic":
+    "M3.87 12.57L4.41 12.55L4.87 12.24L6.13 10.73L6.13 10.86L6.39 11.31L7.39 12.31L7.86 12.57L8.39 12.56"
+    "L8.84 12.27L15.14 5.37L15.38 4.91L15.35 4.4L15.07 3.96L14.61 3.72L14.1 3.75L13.66 4.03L8.07 10.15"
+    "L7.81 9.89L7.36 9.63L7.06 9.63L10.67 5.34L10.88 4.87L10.84 4.36L10.54 3.93L10.07 3.72L9.56 3.76"
+    "L9.13 4.06L4.04 10.12L1.91 7.99L1.46 7.73L0.94 7.73L0.49 7.99L0.23 8.44L0.23 8.96L0.49 9.41L3.39 12.31z",
 }
 
 

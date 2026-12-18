@@ -252,8 +252,11 @@ whether it went to the whole family (one copy per box); its author is the
 file's owner, never a field. The box's owner reads it with `O_NOFOLLOW`
 and deletes, without a word, what is not a plain note of someone who has
 a box, and what is older than a week (its change time, which the author
-cannot set). Read deletes the note and drops `<id>.read` in its author's
-box. An author keeps at most 10 notes waiting for one person.
+cannot set). When a notification announces the note, or the window shows
+it, the box's owner drops `<id>.seen` in its author's box; Read deletes
+the note and drops `<id>.read` there. The author's board says Sent,
+Received or Read from them. An author keeps at most 10 notes waiting for
+one person.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -261,7 +264,7 @@ box. An author keeps at most 10 notes waiting for one person.
 | `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
 | `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
 
-The account keeps what it sent and who read it
+The account keeps what it sent, and when each copy was shown and read
 (`~/.local/state/sterenn/board-sent.json`) and the notes already told
 (`board-announced` next to it, `board_state.rs`).
 

@@ -6,9 +6,10 @@
 // its file, never something written in it.
 //
 // A box holds notes, <32 hex>.note (JSON {"v": 1, "all": bool, "text"},
-// 0644), and receipts, <32 hex>.read (the note of that id, left by the
-// box's owner, was read by the receipt's owner). Whoever reads a box
-// checks every file before trusting it, and deletes what does not belong.
+// 0644), and receipts: <32 hex>.seen (the note of that id, left by the
+// box's owner, was shown to the receipt's owner) and <32 hex>.read (they
+// read it). Whoever reads a box checks every file before trusting it, and
+// deletes what does not belong.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions, Permissions};
@@ -39,7 +40,10 @@ const O_NOCTTY: i32 = 0o400;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Note,
+    /// A note was read
     Receipt,
+    /// A note was shown: a notification, the window
+    Seen,
 }
 
 impl Kind {
@@ -47,6 +51,7 @@ impl Kind {
         match self {
             Kind::Note => "note",
             Kind::Receipt => "read",
+            Kind::Seen => "seen",
         }
     }
 }
@@ -65,12 +70,14 @@ pub struct Note {
     pub written: i64,
 }
 
-/// A note one left was read
+/// A note one left was shown to someone, or read
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Receipt {
     pub id: String,
     pub reader: u32,
     pub at: i64,
+    /// Read (else only shown)
+    pub read: bool,
 }
 
 /// What one's box holds, once checked
@@ -113,6 +120,7 @@ fn parse_name(name: &str) -> Option<(String, Kind)> {
     let kind = match extension {
         "note" => Kind::Note,
         "read" => Kind::Receipt,
+        "seen" => Kind::Seen,
         _ => return None,
     };
     let hex = id.len() == 32
@@ -226,10 +234,11 @@ fn check(
                 written,
             }))
         }
-        Kind::Receipt => Some(Found::Receipt(Receipt {
+        Kind::Receipt | Kind::Seen => Some(Found::Receipt(Receipt {
             id,
             reader: from,
             at: written,
+            read: kind == Kind::Receipt,
         })),
     }
 }
@@ -278,10 +287,23 @@ pub fn drop_note(dir: &Path, owner: u32, all: bool, text: &str) -> io::Result<St
 
 /// Tells a note's author, in their box, that it was read
 pub fn drop_receipt(dir: &Path, owner: u32, id: &str) -> io::Result<()> {
-    if parse_name(&format!("{id}.read")).is_none() {
+    drop_mark(dir, owner, id, Kind::Receipt)
+}
+
+/// Tells a note's author, in their box, that it was shown (a notification,
+/// the window). Told already is fine.
+pub fn drop_seen(dir: &Path, owner: u32, id: &str) -> io::Result<()> {
+    match drop_mark(dir, owner, id, Kind::Seen) {
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        told => told,
+    }
+}
+
+fn drop_mark(dir: &Path, owner: u32, id: &str, kind: Kind) -> io::Result<()> {
+    if parse_name(&format!("{id}.{}", kind.extension())).is_none() {
         return Err(io::Error::other("not a note's id"));
     }
-    drop_file(dir, owner, id, Kind::Receipt, "")
+    drop_file(dir, owner, id, kind, "")
 }
 
 /// Takes a note or a receipt out of a box: the box's owner, or the one who
@@ -456,6 +478,10 @@ mod tests {
             parse_name(&format!("{id}.read")),
             Some((id.into(), Kind::Receipt))
         );
+        assert_eq!(
+            parse_name(&format!("{id}.seen")),
+            Some((id.into(), Kind::Seen))
+        );
         assert_eq!(parse_name(&format!("{id}.txt")), None);
         assert_eq!(parse_name(&format!("{}.note", id.to_uppercase())), None);
         assert_eq!(parse_name("../x.note"), None);
@@ -488,18 +514,31 @@ mod tests {
         // both, so "me" is someone else here
         let authors = BTreeSet::from([uid]);
         let id = drop_note(&dir, uid, true, " Sunday lunch is at Grandma’s. ").unwrap();
+        drop_seen(&dir, uid, &id).unwrap();
+        // (shown again: told already)
+        drop_seen(&dir, uid, &id).unwrap();
         drop_receipt(&dir, uid, &id).unwrap();
-        let found = read(&dir, uid + 1, &authors, now()).unwrap();
+        let mut found = read(&dir, uid + 1, &authors, now()).unwrap();
+        found.receipts.sort_by_key(|receipt| receipt.read);
         assert_eq!(found.notes.len(), 1);
         assert_eq!(found.notes[0].text, "Sunday lunch is at Grandma’s.");
         assert!(found.notes[0].all);
         assert_eq!(
             found.receipts,
-            vec![Receipt {
-                id: id.clone(),
-                reader: uid,
-                at: found.receipts[0].at
-            }]
+            vec![
+                Receipt {
+                    id: id.clone(),
+                    reader: uid,
+                    at: found.receipts[0].at,
+                    read: false,
+                },
+                Receipt {
+                    id: id.clone(),
+                    reader: uid,
+                    at: found.receipts[1].at,
+                    read: true,
+                }
+            ]
         );
         assert_eq!(
             fs::metadata(dir.join(format!("{id}.note"))).unwrap().mode() & 0o777,

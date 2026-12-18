@@ -50,9 +50,16 @@ pub const TEXTS: &[&str] = &[
     "To the whole family.",
     "For {}",
     "For the whole family",
-    "Not read yet.",
+    "Sent today at {}",
+    "Sent yesterday at {}",
+    "Sent {date} at {time}",
+    "Not received yet.",
+    "Received, not read yet.",
+    "Read at {}.",
+    "Read.",
     "Read by {}.",
-    "Read by {name} at {time}.",
+    "Received by {}.",
+    "Not received yet by {}.",
     "Write a note…",
     "Write a note",
     "It shows when the person logs in.",
@@ -175,14 +182,35 @@ fn notice() {
         let mut announced = state::announced();
         let present: BTreeSet<String> = notes.iter().map(|note| note.id.clone()).collect();
         announced.retain(|id| present.contains(id));
-        let fresh = notes.iter().any(|note| !announced.contains(&note.id));
+        let fresh: Vec<&Note> = notes
+            .iter()
+            .filter(|note| !announced.contains(&note.id))
+            .collect();
         state::save_announced(&present);
-        if !fresh {
+        if fresh.is_empty() {
             return;
         }
+        let (login, uid) = me();
+        tell_shown(&fresh, &boxes(&login, uid).1);
         if notify(&notice_text(&notes)) {
             open_window();
             return;
+        }
+    }
+}
+
+/// Tells the authors of notes just announced or shown in the window that
+/// they were: their board says "Received" (`others`: the boxes, by login
+/// and user id)
+fn tell_shown(notes: &[&Note], others: &[(String, u32)]) {
+    for note in notes {
+        let Some((user, uid)) = others.iter().find(|(_, uid)| *uid == note.from) else {
+            continue;
+        };
+        if let Some(dir) = family_board::box_of(user)
+            && let Err(error) = family_board::drop_seen(&dir, *uid, &note.id)
+        {
+            eprintln!("Family board: the author could not be told: {error}");
         }
     }
 }
@@ -417,6 +445,17 @@ impl Board {
         self.notes = contents.map(|contents| contents.notes).unwrap_or_default();
         let shown: BTreeSet<String> = self.notes.iter().map(|note| note.id.clone()).collect();
         if shown != self.shown {
+            let fresh: Vec<&Note> = self
+                .notes
+                .iter()
+                .filter(|note| !self.shown.contains(&note.id))
+                .collect();
+            let others: Vec<(String, u32)> = self
+                .people
+                .iter()
+                .map(|person| (person.user.clone(), person.uid))
+                .collect();
+            tell_shown(&fresh, &others);
             state::save_announced(&shown);
             self.shown = shown;
         }
@@ -493,6 +532,7 @@ impl Board {
                         user: person.user.clone(),
                         uid: person.uid,
                         id,
+                        seen: None,
                         read: None,
                     }),
                     Err(error) => {
@@ -801,8 +841,9 @@ mod fits_tests {
     use crate::fits_check;
 
     /// At the default size, in every language, for a family of four: three
-    /// notes received, or one received and one sent, read by one of two;
-    /// then a note being written. More notes may scroll.
+    /// notes received, or one received and one sent, read by one of three
+    /// and shown to another; then a note being written. More notes may
+    /// scroll.
     #[test]
     fn no_page_scrolls() {
         fits_check::each_language("board::fits_tests::no_page_scrolls", || {
@@ -833,11 +874,13 @@ mod fits_tests {
                 all: true,
                 text: long.clone(),
                 at: 1_765_000_000,
-                copies: (1001..1003)
+                // (one read, one received, one not yet: the longest words)
+                copies: (1001..1004)
                     .map(|uid| state::Copy {
                         user: format!("user{uid}"),
                         uid,
                         id: format!("sent-{uid}"),
+                        seen: (uid < 1003).then_some(1_765_000_050),
                         read: (uid == 1001).then_some(1_765_000_100),
                     })
                     .collect(),

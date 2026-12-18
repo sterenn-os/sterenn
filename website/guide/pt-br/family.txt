@@ -61,7 +61,7 @@ Assim que o computador tem duas contas, o **Arquivos** mostra uma pasta **Famíl
 > note: **Bom saber.** A pasta Família aparece a partir do login seguinte à criação da segunda conta.
 
 ## Deixar um recado no mural da família {#family-board | O mural da família}
-**Mural da família**, na biblioteca de aplicativos, deixa algumas palavras para uma pessoa ou para toda a família. O recado aparece quando essa pessoa inicia a sessão, fica uma semana no mural e some depois de lido: quem o escreveu vê então quem o leu.
+**Mural da família**, na biblioteca de aplicativos, deixa algumas palavras para uma pessoa ou para toda a família. O recado aparece quando essa pessoa inicia a sessão, fica uma semana no mural e some depois de lido. Quem o escreveu vê se foi recebido, depois lido, e por quem.
 
 !shot family-board | O mural da família, com um recado de Léa perguntando se podemos olhar a Lua esta noite. | Um recado de Léa no mural da família.
 

@@ -1,5 +1,5 @@
 // Control Center: what the family board keeps in the account (board.rs):
-// the notes it left and who read them, the notes already announced,
+// the notes it left and who was shown or read them, the notes already announced,
 // whether the board opens at sign-in, and whether its window is open.
 // The boxes themselves: family_board.rs.
 
@@ -16,6 +16,8 @@ pub struct Copy {
     pub user: String,
     pub uid: u32,
     pub id: String,
+    /// When their session showed it (seconds since 1970)
+    pub seen: Option<i64>,
     /// When it was read (seconds since 1970)
     pub read: Option<i64>,
 }
@@ -58,6 +60,7 @@ fn parse_sent(text: &str) -> Vec<Sent> {
                         user: copy["user"].as_str()?.to_owned(),
                         uid: u32::try_from(copy["uid"].as_u64()?).ok()?,
                         id: copy["id"].as_str()?.to_owned(),
+                        seen: copy["seen"].as_i64(),
                         read: copy["read"].as_i64(),
                     })
                 })
@@ -81,7 +84,8 @@ fn sent_json(sent: &[Sent]) -> String {
                 .iter()
                 .map(|copy| {
                     serde_json::json!({
-                        "user": copy.user, "uid": copy.uid, "id": copy.id, "read": copy.read,
+                        "user": copy.user, "uid": copy.uid, "id": copy.id, "seen": copy.seen,
+                        "read": copy.read,
                     })
                 })
                 .collect();
@@ -112,8 +116,8 @@ pub fn save_sent(sent: &[Sent]) -> io::Result<()> {
     write_state("board-sent.json", &sent_json(sent))
 }
 
-/// The receipts found in this account's box: who read which note, then
-/// the receipts taken out. Whether something changed.
+/// The receipts found in this account's box: who was shown or read which
+/// note, then the receipts taken out. Whether something changed.
 pub fn apply_receipts(sent: &mut [Sent], receipts: &[Receipt], my_box: &Path) -> bool {
     let mut changed = false;
     for receipt in receipts {
@@ -121,13 +125,23 @@ pub fn apply_receipts(sent: &mut [Sent], receipts: &[Receipt], my_box: &Path) ->
             .iter_mut()
             .flat_map(|entry| entry.copies.iter_mut())
             .find(|copy| copy.id == receipt.id && copy.uid == receipt.reader);
-        if let Some(copy) = copy
-            && copy.read.is_none()
-        {
-            copy.read = Some(receipt.at);
-            changed = true;
+        if let Some(copy) = copy {
+            let moment = if receipt.read {
+                &mut copy.read
+            } else {
+                &mut copy.seen
+            };
+            if moment.is_none() {
+                *moment = Some(receipt.at);
+                changed = true;
+            }
         }
-        let _ = family_board::remove(my_box, &receipt.id, Kind::Receipt);
+        let kind = if receipt.read {
+            Kind::Receipt
+        } else {
+            Kind::Seen
+        };
+        let _ = family_board::remove(my_box, &receipt.id, kind);
     }
     changed
 }
@@ -243,6 +257,7 @@ mod tests {
             user: format!("user{uid}"),
             uid,
             id: id.to_owned(),
+            seen: None,
             read,
         }
     }
@@ -281,23 +296,26 @@ mod tests {
         }];
         let dir = std::env::temp_dir().join(format!("sterenn-board-state-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        // Read by 1001; a receipt from someone else for "b" changes nothing
+        // Read by 1001, shown to 1002; a receipt from someone else for "b"
+        // changes nothing
+        let receipt = |id: &str, reader, at, read| Receipt {
+            id: id.into(),
+            reader,
+            at,
+            read,
+        };
         let receipts = [
-            Receipt {
-                id: "a".into(),
-                reader: 1001,
-                at: 2_000,
-            },
-            Receipt {
-                id: "b".into(),
-                reader: 1005,
-                at: 2_000,
-            },
+            receipt("a", 1001, 2_000, true),
+            receipt("b", 1002, 1_500, false),
+            receipt("b", 1005, 2_000, true),
         ];
         assert!(apply_receipts(&mut sent, &receipts, &dir));
         assert_eq!(sent[0].copies[0].read, Some(2_000));
+        assert_eq!(sent[0].copies[1].seen, Some(1_500));
         assert_eq!(sent[0].copies[1].read, None);
-        assert!(!apply_receipts(&mut sent, &receipts[..1], &dir));
+        assert!(!apply_receipts(&mut sent, &receipts[..2], &dir));
+        // Kept and read back with what it holds
+        assert_eq!(parse_sent(&sent_json(&sent)), sent);
         assert!(!expire(&mut sent, 1_000 + KEPT));
         assert!(expire(&mut sent, 1_001 + KEPT));
         assert!(sent.is_empty());
