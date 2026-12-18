@@ -20,6 +20,8 @@ MARGIN = 40
 GAP = 9
 # A name's letters (style.css: 15px capitals, spaced .14em): width, height
 LETTER, CAPS = 12.5, 11
+# The release star's name stands out (style.css: 19px, the titles' font)
+LEAD_LETTER, LEAD_CAPS = 16, 14
 # Where a name goes from its star, the first one with room: above right,
 # below right, above left, below left, then level with it
 PLACES = [(12, -10, "start"), (12, 20, "start"), (-12, -10, "end"), (-12, 20, "end"),
@@ -88,14 +90,17 @@ def names(stars, at, sizes):
     for i, ((name, *_), (x, y)) in enumerate(zip(stars, at)):
         if not name[0].isupper():
             continue
-        width = len(name) * LETTER
+        letter, caps = (LEAD_LETTER, LEAD_CAPS) if i == 0 else (LETTER, CAPS)
+        width = len(name) * letter
         fits = []
         for dx, dy, anchor in PLACES:
             left = x + dx if anchor == "start" else x + dx - width
-            box = (left, y + dy - CAPS, left + width, y + dy)
+            box = (left, y + dy - caps, left + width, y + dy)
             if 0 <= box[0] and box[2] <= WIDTH and 0 <= box[1] and box[3] <= HEIGHT:
                 fits.append((box, dx, dy, anchor))
-                if not any(overlaps(box, other) for j, other in enumerate(taken) if j != i):
+                # A little air around the letters too
+                air = (box[0] - 3, box[1] - 3, box[2] + 3, box[3] + 3)
+                if not any(overlaps(air, other) for j, other in enumerate(taken) if j != i):
                     break
         else:
             fits = fits[:1] or [(None, *PLACES[0])]
@@ -103,7 +108,8 @@ def names(stars, at, sizes):
         if box:
             taken.append(box)
         end = "" if anchor == "start" else ' text-anchor="end"'
-        out.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}"{end}>{name}</text>')
+        lead = ' class="lead"' if i == 0 else ""
+        out.append(f'<text{lead} x="{x + dx:.1f}" y="{y + dy:.1f}"{end}>{name}</text>')
     return out
 
 

@@ -180,8 +180,28 @@ if (themeSwitches.length) {
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add("theme-change");
-    const transition = document.startViewTransition(change);
+    // The colors change once, with the transition or without it when the
+    // browser refuses it or does not start it soon (a page in a frame)
+    let changed = false;
+    const once = () => {
+      if (!changed) {
+        changed = true;
+        change();
+      }
+    };
+    let transition;
+    try {
+      root.classList.add("theme-change");
+      transition = document.startViewTransition(once);
+    } catch {
+      root.classList.remove("theme-change");
+      return once();
+    }
+    setTimeout(() => {
+      if (changed) return;
+      transition.skipTransition();
+      once();
+    }, 300);
     transition.ready.then(() => {
       root.animate(
         { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
