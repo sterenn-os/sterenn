@@ -484,7 +484,10 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     if item.state == State::Done {
         facts = facts.add(fact("Arrived", arrived(app, item.ended)));
     }
-    facts = facts.add(fact("From", client::source(item)));
+    let source = client::source(item);
+    if !source.is_empty() {
+        facts = facts.add(fact("From", source));
+    }
     if !item.browser.is_empty() {
         let name = browser_list::browser_name(&item.browser);
         let started = if item.private {

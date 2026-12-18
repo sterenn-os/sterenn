@@ -61,7 +61,7 @@ Gdy komputer ma dwa konta, aplikacja **Pliki** pokazuje na pasku bocznym folder 
 > note: **Dobrze wiedzieć.** Folder Rodzina pojawia się od następnego logowania po dodaniu drugiego konta.
 
 ## Zostaw liścik na tablicy rodzinnej {#family-board | Tablica rodzinna}
-**Tablica rodzinna** w bibliotece aplikacji pozwala zostawić kilka słów jednej osobie albo całej rodzinie. Liścik pojawia się, gdy ta osoba się zaloguje, zostaje na tablicy przez tydzień i znika po przeczytaniu: autor widzi wtedy, kto go przeczytał.
+**Tablica rodzinna** w bibliotece aplikacji pozwala zostawić kilka słów jednej osobie albo całej rodzinie. Liścik pojawia się, gdy ta osoba się zaloguje, zostaje na tablicy przez tydzień i znika po przeczytaniu. Autor widzi, czy został dostarczony, potem przeczytany, i przez kogo.
 
 !shot family-board | Tablica rodzinna z liścikiem od Léi, która pyta, czy możemy dziś wieczorem popatrzeć na Księżyc. | Liścik od Léi na tablicy rodzinnej.
 

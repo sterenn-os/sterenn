@@ -61,7 +61,7 @@ En cuanto el ordenador tiene dos cuentas, **Archivos** muestra una carpeta **Fam
 > note: **Conviene saberlo.** La carpeta Familia aparece a partir del siguiente inicio de sesión después de añadir la segunda cuenta.
 
 ## Dejar una nota en el tablón de la familia {#family-board | El tablón de la familia}
-**Tablón de la familia**, en la biblioteca de aplicaciones, deja unas palabras para una persona o para toda la familia. La nota aparece cuando esa persona inicia sesión, se queda una semana en el tablón y desaparece una vez leída: quien la escribió ve entonces quién la leyó.
+**Tablón de la familia**, en la biblioteca de aplicaciones, deja unas palabras para una persona o para toda la familia. La nota aparece cuando esa persona inicia sesión, se queda una semana en el tablón y desaparece una vez leída. Quien la escribió ve si se recibió, luego si se leyó, y quién.
 
 !shot family-board | El tablón de la familia, con una nota de Léa que pregunta si podemos mirar la Luna esta noche. | Una nota de Léa en el tablón de la familia.
 

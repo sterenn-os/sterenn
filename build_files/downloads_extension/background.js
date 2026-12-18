@@ -23,6 +23,9 @@ const ANSWER_MS = 5000;
 const QUIET_MS = 30_000;
 /** How often the progress is told while the browser downloads */
 const PROGRESS_MS = 1000;
+/** A new download's size: looked for this often, this long */
+const SOON_MS = 100;
+const SIZE_MS = 5000;
 /** No Sterenn OS on the other side: the next try waits this long */
 const ABSENT_MS = 60_000;
 /** The button's count: white, the number in the logo's dark blue */
@@ -276,12 +279,20 @@ function follow() {
 }
 
 /** The window asked something of a download the browser receives */
-function act(message) {
+async function act(message) {
   const id = Number(message.id);
   const acts = { pause: "pause", resume: "resume", cancel: "cancel" };
   const name = acts[message.act];
   if (!name || !Number.isInteger(id)) return;
-  api.downloads[name](id).catch(() => {});
+  try {
+    await api.downloads[name](id);
+  } catch {
+    // Not done: the window learns how it stands now, or that the browser
+    // no longer has it (its line goes)
+    const [item] = await api.downloads.search({ id });
+    if (!item) tell({ type: "erased", ids: [id] });
+    else if (shown(item)) tell({ type: "mirror", items: [described(item)] });
+  }
 }
 
 // Large files: to the engine, when it can do better
@@ -424,7 +435,20 @@ api.alarms.onAlarm.addListener((alarm) => {
 
 api.downloads.onCreated.addListener((item) => {
   consider(item);
+  if (!sizeOf(item)) sized(item.id);
 });
+
+/** Firefox learns a new download's size a moment after telling it: a
+ * large file then goes to the engine at once, before the next progress */
+function sized(id, waited = 0) {
+  setTimeout(async () => {
+    if (considered.has(id) || handing.has(id) || handed.has(id)) return;
+    const [item] = await api.downloads.search({ id });
+    if (item?.state !== "in_progress") return;
+    if (sizeOf(item)) consider(item);
+    else if (waited < SIZE_MS) sized(id, waited + SOON_MS);
+  }, SOON_MS);
+}
 
 api.downloads.onChanged.addListener(async (delta) => {
   const [item] = await api.downloads.search({ id: delta.id });

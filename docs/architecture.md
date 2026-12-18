@@ -252,8 +252,11 @@ whether it went to the whole family (one copy per box); its author is the
 file's owner, never a field. The box's owner reads it with `O_NOFOLLOW`
 and deletes, without a word, what is not a plain note of someone who has
 a box, and what is older than a week (its change time, which the author
-cannot set). Read deletes the note and drops `<id>.read` in its author's
-box. An author keeps at most 10 notes waiting for one person.
+cannot set). When a notification announces the note, or the window shows
+it, the box's owner drops `<id>.seen` in its author's box; Read deletes
+the note and drops `<id>.read` there. The author's board says Sent,
+Received or Read from them. An author keeps at most 10 notes waiting for
+one person.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -261,7 +264,7 @@ box. An author keeps at most 10 notes waiting for one person.
 | `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
 | `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
 
-The account keeps what it sent and who read it
+The account keeps what it sent, and when each copy was shown and read
 (`~/.local/state/sterenn/board-sent.json`) and the notes already told
 (`board-announced` next to it, `board_state.rs`).
 
@@ -392,10 +395,11 @@ opens a downloaded file itself.
 Browsers reach the engine through the Sterenn Download Manager extension
 (`build_files/downloads_extension`, one for the browsers based on Firefox
 and on Chrome): a failed download starts again by itself while the browser
-can resume it; a large file goes to the engine once the engine checked
-that the site gives it the same file in parts, then the browser drops its
-own copy; every download of the browser shows in the list
-(`downloads_browsers.rs`). The extension reaches no page and
+can resume it; a large file goes to the engine as soon as the browser
+knows its size and the engine checked that the site gives it the same file
+in parts, then the browser drops its own copy (a file the engine already
+has on its way goes on there, once); every download of the browser shows
+in the list (`downloads_browsers.rs`). The extension reaches no page and
 sends no cookie. It speaks native messaging to `sterenn-downloads-relay`,
 which Sterenn OS puts in the browser's own folder at login with its card,
 for this extension only (`~/.var/app/<id>/data/sterenn-downloads/`,
@@ -406,7 +410,10 @@ which only that sandbox and the account reach; systemd starts the gate
 there for each connection, which names the browser from the socket's
 place, never from what it says. A browser's request gets the same checks
 as the window's. The window's lines of a browser's own downloads say so,
-and only that browser pauses, resumes or stops them.
+and only that browser pauses, resumes or stops them; a line the browser no
+longer has goes when the window asks it something (extension 1.3). The
+browser numbers its downloads from 1 again when it restarts: a number
+belongs to the newest line that has it.
 
 Ten Flatpak browsers are known (`downloads_browser_list.rs`, with their card
 folders): Firefox, Zen, LibreWolf, Waterfox and Floorp take the extension

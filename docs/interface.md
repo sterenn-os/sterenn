@@ -161,6 +161,10 @@ Few sizes, so that the windows of the product line up:
   discs, a row done keeps its disc, with the green mark on its edge
   (the tour's last page). On a line of words (a tile's apps already
   there), a small green tick goes before the names (`style::done_tick`).
+- How far a message got goes before its caption (`style::delivery_tick`):
+  one tick, sent; two, received; both dimmed like the caption; two in
+  green, read. The caption says it in words, with the names when the
+  people it was for are not at the same point (the family board).
 - A tile says what it holds on one line under its title, cut with an
   ellipsis; the whole sentence goes to screen readers. The tile keeps its
   height however many apps there are (`apps::Says`).
@@ -418,7 +422,7 @@ Few sizes, so that the windows of the product line up:
 - A switch, a tick box or a radio button outside `style::switch_row`.
 - A mark or a tick made in place: a layer over an icon outside
   `style::marked` and `style::warned`, a "done" tick other than
-  `style::done_icon` and `style::done_tick`.
+  `style::done_icon`, `style::done_tick` and `style::delivery_tick`.
 - A link other than `style::web_link` and `style::up_link`, a text button
   other than a dialog's third action, and tabs without `style::tabs`.
 - A text field other than `style::text_field` (the password and search

@@ -26,7 +26,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_browser_list as browsers;
-use sterenn_core::downloads_list::{self as list, Item, State};
+use sterenn_core::downloads_list::{self as list, Item, NO_KEY, State};
 
 /// A browser's message, at most
 const MOST_LINE: u64 = 256 * 1024;
@@ -375,8 +375,11 @@ impl Engine {
     ) -> Option<u64> {
         let newest = self.items.iter().map(|item| item.id).max().unwrap_or(0);
         let id = self.add(link)?;
+        // Already held for another of the browser's downloads (the link
+        // clicked twice): that one lets go of it
+        let held = self.holds.contains_key(&id);
         let item = self.item_mut(id)?;
-        if item.name.is_empty() && item.got == 0 {
+        if item.name.is_empty() && item.got == 0 && !held {
             item.private = private && id > newest;
             item.browser = browser.to_owned();
             item.key = key;
@@ -384,27 +387,42 @@ impl Engine {
             item.resumable = true;
             self.wanted.insert(id, name.to_owned());
             self.holds.insert(id, Instant::now());
+        } else if item.state == State::Paused {
+            // The same file, asked for again: it goes on
+            self.command("resume", id);
         }
         self.changed();
         Some(id)
     }
 
+    /// The line held for a file the browser handed over. Only a held one:
+    /// the browser numbers its downloads from 1 again after a restart.
     fn handed(&self, browser: &str, key: u64) -> Option<u64> {
         self.items
             .iter()
-            .find(|item| !item.mirror && item.browser == browser && item.key == key)
+            .find(|item| {
+                !item.mirror
+                    && item.browser == browser
+                    && item.key == key
+                    && self.holds.contains_key(&item.id)
+            })
             .map(|item| item.id)
     }
 
     /// The browser cancelled its own download: the engine's goes on, and
-    /// the browser's line for it, if it told about it before, goes
+    /// the browser's line for it, if it told about it before, goes (also
+    /// when the engine already had that file on its way)
     pub fn release(&mut self, browser: &str, key: u64) {
         if let Some(id) = self.handed(browser, key) {
             self.holds.remove(&id);
-            self.items
-                .retain(|item| !(item.mirror && item.browser == browser && item.key == key));
-            self.changed();
         }
+        self.items.retain(|item| {
+            !(item.mirror
+                && item.browser == browser
+                && item.key == key
+                && item.state.is_unfinished())
+        });
+        self.changed();
     }
 
     /// The browser finished first: the engine's line goes
@@ -484,6 +502,13 @@ impl Engine {
         let got = number("got").unwrap_or(0);
         let now = Instant::now();
         let sample = self.samples.get(&self.items[at].id).copied();
+        // The number is this download's now: a line that had it is from
+        // before the browser restarted, and the browser no longer knows it
+        for (n, other) in self.items.iter_mut().enumerate() {
+            if n != at && other.mirror && other.browser == browser && other.key == key {
+                other.key = NO_KEY;
+            }
+        }
         let item = &mut self.items[at];
         item.key = key;
         item.name = name;
@@ -541,6 +566,9 @@ impl Engine {
             _ => return false,
         };
         let key = item.key;
+        if key == NO_KEY {
+            return false;
+        }
         let Some(link) = self
             .browsers
             .get_mut(&item.browser)
@@ -589,8 +617,10 @@ mod tests {
         other["started"] = json!(1_700_000_500_000u64);
         engine.mirror(FIREFOX, &[other]);
         assert_eq!(engine.items.len(), 2);
+        // The number is the new download's: the earlier one stays listed
         engine.erased(FIREFOX, &[3]);
-        assert!(engine.items.is_empty());
+        assert_eq!(engine.items.len(), 1);
+        assert_eq!(engine.items[0].state, State::Done);
     }
 
     #[test]
@@ -662,6 +692,83 @@ mod tests {
         );
         assert_eq!(state_of("interrupted", false, "USER_CANCELED", true), None);
         assert_eq!(state_of("nonsense", false, "", false), None);
+    }
+
+    #[test]
+    fn a_file_on_its_way_asked_again() {
+        let mut engine = engine();
+        let link = "https://example.org/a.iso";
+        let answer = Answer {
+            total: Some(list::LARGE),
+            ..Answer::default()
+        };
+        let first = engine
+            .taken(FIREFOX, 1, link, &answer, "a.iso", false)
+            .unwrap();
+        engine.release(FIREFOX, 1);
+        engine.item_mut(first).unwrap().name = "a.iso".into();
+        engine.item_mut(first).unwrap().state = State::Paused;
+        // Clicked again in the browser while the engine has it: the same
+        // line goes on, and the browser's line for it goes with its copy
+        let mut again = told(2, "in_progress", 0);
+        again["link"] = json!(link);
+        again["size"] = json!(null);
+        engine.mirror(FIREFOX, &[again]);
+        assert_eq!(
+            engine.taken(FIREFOX, 2, link, &answer, "a(1).iso", false),
+            Some(first)
+        );
+        assert_eq!(engine.item(first).unwrap().state, State::Waiting);
+        engine.release(FIREFOX, 2);
+        assert_eq!(engine.items.len(), 1);
+        assert!(!engine.items[0].mirror);
+    }
+
+    #[test]
+    fn a_number_the_browser_gives_again() {
+        let mut engine = engine();
+        // Yesterday's download 3, and today's (the browser restarted)
+        engine.mirror(FIREFOX, &[told(3, "complete", 1000)]);
+        let old = engine.items[0].id;
+        let mut today = told(3, "in_progress", 10);
+        today["started"] = json!(1_700_100_000_000u64);
+        engine.mirror(FIREFOX, &[today]);
+        assert_eq!(engine.item(old).unwrap().key, NO_KEY);
+        // The window cannot reach yesterday's through today's number
+        engine.item_mut(old).unwrap().state = State::Paused;
+        engine.browsers.entry(FIREFOX.into()).or_default().sessions = 1;
+        assert!(!engine.command("stop", old));
+        assert!(engine.browsers[FIREFOX].acts.is_empty());
+        // An older line the engine took with that number is left alone
+        let answer = Answer {
+            total: Some(list::LARGE),
+            ..Answer::default()
+        };
+        let taken = engine
+            .taken(
+                FIREFOX,
+                3,
+                "https://example.org/b.iso",
+                &answer,
+                "b.iso",
+                false,
+            )
+            .unwrap();
+        engine.holds.clear();
+        let newer = engine
+            .taken(
+                FIREFOX,
+                3,
+                "https://example.org/c.iso",
+                &answer,
+                "c.iso",
+                false,
+            )
+            .unwrap();
+        engine.release(FIREFOX, 3);
+        assert!(!engine.holds.contains_key(&newer));
+        engine.untake(FIREFOX, 3);
+        assert!(engine.item(taken).is_some() && engine.item(newer).is_some());
     }
 
     const FIREFOX: &str = "org.mozilla.firefox";

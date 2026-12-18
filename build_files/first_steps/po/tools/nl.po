@@ -3137,14 +3137,35 @@ msgstr "Voor {}"
 msgid "For the whole family"
 msgstr "Voor het hele gezin"
 
-msgid "Not read yet."
-msgstr "Nog niet gelezen."
+msgid "Sent today at {}"
+msgstr "Vandaag om {} verstuurd"
+
+msgid "Sent yesterday at {}"
+msgstr "Gisteren om {} verstuurd"
+
+msgid "Sent {date} at {time}"
+msgstr "Op {date} om {time} verstuurd"
+
+msgid "Not received yet."
+msgstr "Nog niet ontvangen."
+
+msgid "Received, not read yet."
+msgstr "Ontvangen, nog niet gelezen."
+
+msgid "Read at {}."
+msgstr "Om {} gelezen."
+
+msgid "Read."
+msgstr "Gelezen."
 
 msgid "Read by {}."
 msgstr "Gelezen door {}."
 
-msgid "Read by {name} at {time}."
-msgstr "Gelezen door {name} om {time}."
+msgid "Received by {}."
+msgstr "Ontvangen door {}."
+
+msgid "Not received yet by {}."
+msgstr "Nog niet ontvangen door {}."
 
 msgid "Write a note…"
 msgstr "Een briefje schrijven…"
