@@ -62,12 +62,16 @@ SEARCH_ICON = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="tru
 WORDS = {}
 
 
+def fedora():
+    """The Fedora release the image is built on (the Containerfile's BASE_TAG)"""
+    return re.search(r'^ARG BASE_TAG="(\d+)"$', (ROOT / "Containerfile").read_text(), re.M)[1]
+
+
 def release():
     """The name of the release the image is built for (Polaris): the Fedora
     release of the Containerfile, in build_files/release-names"""
-    fedora = re.search(r'^ARG BASE_TAG="(\d+)"$', (ROOT / "Containerfile").read_text(), re.M)[1]
     names = (ROOT / "build_files/release-names").read_text().splitlines()
-    return next(line.split()[1] for line in names if line.split()[:1] == [fedora])
+    return next(line.split()[1] for line in names if line.split()[:1] == [fedora()])
 
 
 def typographic(text, lang):

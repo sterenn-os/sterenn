@@ -406,6 +406,8 @@ Control Center's phone page (`kdeconnect-qr.svg`) to
 [python-qrcode](https://github.com/lincolnloop/python-qrcode), error
 correction M, a border of 2 modules, SVG path output.
 
-The website uses the [Inter](https://rsms.me/inter/) font
-(`website/fonts/`, not in the image), under the SIL Open Font License 1.1,
-whose text `OFL.txt` is published with it.
+The website uses the [Inter](https://rsms.me/inter/) font for its text and
+[Manrope](https://github.com/sharanda/manrope) SemiBold for its titles
+(`website/fonts/`, not in the image), both under the SIL Open Font License
+1.1, whose texts `OFL.txt` (Inter) and `OFL-Manrope.txt` are published with
+them.

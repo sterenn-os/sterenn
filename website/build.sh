@@ -264,8 +264,8 @@ for icon in sterenn-welcome sterenn-parental-controls sterenn-tools sterenn-upda
   cp "${root}/system_files/usr/share/icons/hicolor/scalable/apps/${icon}.svg" "${out}/img/apps/"
 done
 
-# The site's icon on a phone's home screen: the logo on the site's background
-convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#050a1a' \
+# The site's icon on a phone's home screen: the logo on the top bar's blue
+convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#0d1733' \
   -gravity center -extent 180x180 -alpha remove -alpha off -strip "${out}/img/apple-touch-icon.png"
 
 # The site's own font (Inter, SIL Open Font License)

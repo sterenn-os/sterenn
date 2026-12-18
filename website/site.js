@@ -147,6 +147,35 @@ for (const menu of menus) {
   });
 }
 
+// Night switch: the system's mode until the visitor picks the other one,
+// kept for the next visits. Picking the system's mode again forgets it.
+// One in the top bar, one in the site menu for phones.
+const themeSwitches = document.querySelectorAll(".top .theme");
+if (themeSwitches.length) {
+  const root = document.documentElement;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const dark = () => (root.dataset.theme ?? (systemDark.matches ? "dark" : "light")) === "dark";
+  const show = () => {
+    for (const button of themeSwitches) button.setAttribute("aria-pressed", String(dark()));
+  };
+  const pick = () => {
+    const theme = dark() ? "light" : "dark";
+    const system = theme === (systemDark.matches ? "dark" : "light");
+    if (system) delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    try {
+      if (system) localStorage.removeItem("theme");
+      else localStorage.setItem("theme", theme);
+    } catch {
+      // Storage refused (private window): the choice lasts for this page
+    }
+    show();
+  };
+  for (const button of themeSwitches) button.addEventListener("click", pick);
+  systemDark.addEventListener("change", show);
+  show();
+}
+
 
 // Documentation side menu: marks the section being read, and on phones
 // folds into a bar that names it.
