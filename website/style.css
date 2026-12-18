@@ -62,7 +62,7 @@
   --night: #0d1733;
   --bg: light-dark(#fff, #132044);
   /* Bands and the frames of the screenshots */
-  --bg-alt: light-dark(#f2f4f8, #1b2a55);
+  --bg-alt: light-dark(#f2f4f8, #0f1a3a);
   /* Menus, dialogs, fields */
   --surface: light-dark(#fff, #1f305e);
   --text: light-dark(#0a1430, #eef5ff);
