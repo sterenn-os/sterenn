@@ -2,18 +2,21 @@
 // (parental_requests.rs). In a child's session, a site or an application
 // that the service refused comes with "Ask a parent", and the parent's
 // answer is told. In a parent's session, the children's requests waiting
-// are told at login, then as they come. Both wait for the service's news
-// (parental_news.rs) between two readings.
+// are told at login, then as they come, those of the linked computers
+// too. Both wait for the service's news (parental_news.rs) between two
+// readings; the linked computers' lists are read again every 20 s.
 
 use super::*;
 use crate::i18n::tr_n;
-use parental_requests::{Answer, Item, Kind, Requests};
+use parental_requests::{Answer, Item, Kind, Requests, Time};
 use std::time::Duration;
 use sterenn_apps::parental_news;
 
 /// A "no" is told once the parent's Undo is gone (its toast lasts a few
 /// seconds)
-const NO_AFTER: u64 = 20;
+pub(super) const NO_AFTER: u64 = 20;
+/// How often a parent's session reads the linked computers' requests
+const LINKED_EVERY: Duration = Duration::from_secs(20);
 
 /// The notification of a refusal or an answer: the next one replaces it
 static ASKS: Slot = Slot::new((None, None));
@@ -41,9 +44,9 @@ fn unix_now() -> u64 {
         .map_or(0, |now| now.as_secs())
 }
 
-/// What a request is for, as people read it: the site, or the
-/// application's name (an app the list does not have, gone meanwhile or
-/// installed for the child alone: the last word of its id)
+/// What a request is for, as people read it: the site, the application's
+/// name (an app the list does not have, gone meanwhile or installed for
+/// the child alone: the last word of its id), or the time ("30 min more")
 pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
     match item.kind {
         Kind::Site => item.name.clone(),
@@ -51,6 +54,17 @@ pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
             || parental_apps::short_name(&item.name),
             |app| app.name.clone(),
         ),
+        Kind::Time => match item.as_time() {
+            Some(Time::Minutes(minutes, late)) => fill(
+                tr(if late {
+                    "{} more, past bedtime"
+                } else {
+                    "{} more"
+                }),
+                &duration(u64::from(minutes) * 60),
+            ),
+            _ => tr("a day without a limit").to_owned(),
+        },
     }
 }
 
@@ -94,7 +108,8 @@ pub(super) fn child(user: &str) {
                 continue;
             }
             answers.insert(key);
-            tell_answer(&answered.item, answered.answer, &lang);
+            let by = answered.who.as_ref().map(|who| who.by.as_str());
+            tell_answer(&answered.item, answered.answer, by, &lang);
         }
         answers.retain(|(item, unix)| {
             requests
@@ -125,7 +140,8 @@ fn tell_refused(item: &Item, lang: &str) {
             fill(tr("The site {} is not allowed"), &item.name),
             tr("This account only opens the sites a parent allowed."),
         ),
-        Kind::App => (
+        // (more time is asked for in the More time window)
+        Kind::App | Kind::Time => (
             fill(tr("{} is not allowed"), &label(item, &apps(lang))),
             tr("A parent must allow it first."),
         ),
@@ -146,9 +162,20 @@ fn tell_refused(item: &Item, lang: &str) {
     );
 }
 
-fn tell_answer(item: &Item, answer: Answer, lang: &str) {
+/// A parent's answer; `by` names the parent who answered from a linked
+/// computer
+fn tell_answer(item: &Item, answer: Answer, by: Option<&str>, lang: &str) {
     let what = label(item, &apps(lang));
     let (title, body) = match answer {
+        Answer::Today if item.kind == Kind::Time => (
+            match by {
+                Some(by) => tr("{name} gave you {what}")
+                    .replace("{name}", by)
+                    .replace("{what}", &what),
+                None => fill(tr("A parent gave you {}"), &what),
+            },
+            tr("For today only."),
+        ),
         Answer::Today => (
             fill(tr("You can open {} today"), &what),
             tr("A parent allowed it until midnight."),
@@ -190,38 +217,80 @@ fn person(user: &str) -> String {
     }
 }
 
+/// A request waiting, as the parent's notification names it: the child,
+/// what for, when, and the linked computer it was made on
+struct Told {
+    name: String,
+    item: Item,
+    unix: u64,
+    computer: Option<String>,
+}
+
+/// The requests waiting for an answer here: this computer's children's,
+/// and those of the linked computers
+fn all_told() -> Vec<Told> {
+    let Some(now) = Now::read() else {
+        return Vec::new();
+    };
+    let mut told: Vec<Told> = parental_requests::all_waiting(unix_now(), &now.date)
+        .into_iter()
+        .map(|(user, asked)| Told {
+            name: person(&user),
+            item: asked.item,
+            unix: asked.unix,
+            computer: None,
+        })
+        .collect();
+    let linked = parental_linked::Linked::read();
+    told.extend(linked.waiting(&now.date).into_iter().map(|waiting| Told {
+        name: waiting.child.name.clone(),
+        item: waiting.asked.item.clone(),
+        unix: waiting.asked.unix,
+        computer: Some(waiting.computer.to_owned()),
+    }));
+    told
+}
+
 /// In a parent's session: the requests waiting at login, then each new one
 pub(super) fn parent() {
     let lang = i18n::locale();
     let mut told = 0;
     let mut watch = parental_news::Watch::new();
     loop {
-        let waiting = parental_requests::all_waiting(unix_now());
-        let newest = waiting
-            .iter()
-            .map(|(_, asked)| asked.unix)
-            .max()
-            .unwrap_or(0);
+        let waiting = all_told();
+        let newest = waiting.iter().map(|told| told.unix).max().unwrap_or(0);
         if newest > told {
             told = newest;
-            let title = match waiting.as_slice() {
-                [(user, asked)] => tr("{name} asks for {what}")
-                    .replace("{name}", &person(user))
-                    .replace("{what}", &label(&asked.item, &apps(&lang))),
-                _ => fill(
-                    tr_n(
-                        "{} request from your children",
-                        "{} requests from your children",
-                        waiting.len() as u64,
+            let (title, body) = match waiting.as_slice() {
+                [one] => (
+                    tr("{name} asks for {what}")
+                        .replace("{name}", &one.name)
+                        .replace("{what}", &label(&one.item, &apps(&lang))),
+                    match &one.computer {
+                        Some(computer) => fill(
+                            tr("On “{}”. It waits for your answer in Parental controls."),
+                            computer,
+                        ),
+                        None => tr("They wait for your answer in Parental controls.").to_owned(),
+                    },
+                ),
+                _ => (
+                    fill(
+                        tr_n(
+                            "{} request from your children",
+                            "{} requests from your children",
+                            waiting.len() as u64,
+                        ),
+                        &waiting.len().to_string(),
                     ),
-                    &waiting.len().to_string(),
+                    tr("They wait for your answer in Parental controls.").to_owned(),
                 ),
             };
             show(
                 &ASKS,
                 Shown {
                     title,
-                    body: tr("They wait for your answer in Parental controls.").to_owned(),
+                    body,
                     urgent: false,
                     stays: false,
                 },
@@ -232,8 +301,17 @@ pub(super) fn parent() {
             );
         }
         // (no folder: the service never ran since the computer started, so
-        // no child asked anything yet)
-        wait_news(&mut watch, LONGEST, Duration::from_secs(60));
+        // no child asked anything yet); linked: their lists come on their own
+        let linked = !sterenn_apps::parental_links::load_peers().is_empty();
+        wait_news(
+            &mut watch,
+            if linked { LINKED_EVERY } else { LONGEST },
+            if linked {
+                LINKED_EVERY
+            } else {
+                Duration::from_secs(60)
+            },
+        );
     }
 }
 
@@ -271,7 +349,7 @@ mod tests {
             ),
             "{calls:?}"
         );
-        tell_answer(&site, Answer::Today, "en");
+        tell_answer(&site, Answer::Today, None, "en");
         let calls = told(4);
         assert!(
             calls[3].ends_with(

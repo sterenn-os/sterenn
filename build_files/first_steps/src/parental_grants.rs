@@ -120,7 +120,10 @@ impl App {
             .answered
             .iter()
             .rev()
-            .filter(|answered| answered.answer == parental_requests::Answer::Today)
+            .filter(|answered| {
+                answered.answer == parental_requests::Answer::Today
+                    && answered.item.kind != parental_requests::Kind::Time
+            })
             .filter_map(|answered| {
                 let day = parental_rules::day_number(&answered.day)?;
                 if !(first..=last).contains(&day) || day < today - 1 {
@@ -139,6 +142,8 @@ impl App {
                 );
                 let how = tr(if answered.here {
                     "Typed on the child’s screen"
+                } else if answered.who.is_some() {
+                    "From a linked computer"
                 } else {
                     "From a parent’s account"
                 });

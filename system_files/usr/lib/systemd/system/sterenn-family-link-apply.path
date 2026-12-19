@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the answers a linked computer sent
+
+[Path]
+# The link service writes each answer there (the only path of this unit)
+DirectoryNotEmpty=/var/lib/sterenn/family-link/inbox
+Unit=sterenn-family-link-apply.service
+
+[Install]
+WantedBy=multi-user.target

@@ -65,7 +65,23 @@ SHARED_EXCEPTIONS = {
     # (infinitive), like every other entry there
     ("Lock the screen", "it"): {"tour"},
     ("Take a screenshot", "it"): {"tour"},
+    # A star not seen yet (Tonight's sky), a linked computer (Parental
+    # controls): a different gender
+    ("Not seen yet", "pl"): {"parental"},
 }
+# Parental controls links two computers of the home, Tools links a phone:
+# two words in some languages
+for _text, _langs in {
+    "Link": ["de", "fr", "pt_BR"],
+    "Link…": ["de", "fr", "pt_BR"],
+    "Unlink": ["pt_BR"],
+    "Unlink…": ["pt_BR"],
+    "Unlink “{}”?": ["pt_BR"],
+    # More screen time, not more of a list
+    "{} more": ["nl", "pl", "pt_BR"],
+}.items():
+    for _lang in _langs:
+        SHARED_EXCEPTIONS[(_text, _lang)] = {"parental"}
 # Tonight's sky and Capsule of the day say du / tu, the other windows Sie /
 # vous: the failure card's texts that speak to the person (failure.rs)
 for _text in [

@@ -21,6 +21,7 @@ mod exec_events;
 mod parental_asks;
 mod parental_code_check;
 mod parental_lock;
+mod parental_outbox;
 mod parental_session;
 mod parental_torrents;
 mod parental_turn;
@@ -36,6 +37,7 @@ use sterenn_core::i18n::{self, tr};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
+use sterenn_core::parental_links;
 use sterenn_core::parental_requests;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
@@ -664,6 +666,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.video_tool.apply(no_videos);
     parental_torrents::stop(&no_torrents, &child_uids);
     sync_group(&children);
+    parental_outbox::tick();
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }

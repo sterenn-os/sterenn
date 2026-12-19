@@ -120,6 +120,9 @@ Tras 3 códigos o contraseñas incorrectos, hay que esperar antes de volver a in
 
 ¿Olvidaste el código o prefieres otro? Haz clic en **Modificar…** junto a **Código parental** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
 
+### Cuando no hay nadie
+En la ventana **Más tiempo para**, el niño también puede enviar la solicitud: **Pedir**, junto a **¿No hay padres cerca?**, envía el tiempo elegido. Espera arriba en **Control parental** hasta medianoche, como un sitio pedido (consulta [Cuando un niño pide](#ask)). Allí, **Dar…** abre las mismas opciones, a partir del tiempo pedido.
+
 ## Cuando un niño pide un sitio web o una aplicación {#ask | Una solicitud}
 Cuando el ordenador rechaza un sitio que no está en los **Sitios permitidos**, o una aplicación que no marcaste, su mensaje trae **Pedir permiso**. El niño hace clic: la solicitud se envía, sin contraseña.
 
@@ -133,6 +136,20 @@ Cuando el ordenador rechaza un sitio que no está en los **Sitios permitidos**, 
 El niño recibe tu respuesta. **Deshacer**, justo después de **Rechazar**, vuelve a poner la solicitud en espera. Esperan como mucho diez solicitudes por niño, y un sitio rechazado no se puede volver a pedir el mismo día. Lo permitido hasta medianoche aparece en la pestaña **Historial**, en **Permitido hasta medianoche**.
 
 > note: **Conviene saberlo.** Solo se puede pedir lo que el ordenador acaba de rechazar: no un sitio bloqueado por el filtro web o por **Otros sitios bloqueados**, ni una aplicación por instalar.
+
+## Responder desde otro ordenador {#linked | Ordenadores vinculados}
+¿Los niños tienen su propio ordenador y tú estás en otro? Vincula los dos: las solicitudes de los niños también aparecen en el tuyo, y respondes desde allí. Los dos ordenadores necesitan Sterenn OS y la misma red, en casa.
+
+1. En uno de los dos, en **Control parental**, haz clic en **Vincular…** bajo el nombre de los padres, junto a **Responder desde otro ordenador** (**Solicitudes de otro ordenador** en un ordenador sin niños), y escribe tu contraseña. El ordenador muestra un código de 6 cifras.
+2. En el otro, haz lo mismo: encuentra el primer ordenador y pide el código. Escríbelo y haz clic en **Vincular**.
+
+El código sirve una vez, durante 10 minutos. Un código incorrecto no vincula nada: vuelve a empezar en los dos ordenadores.
+
+Después, las solicitudes de cada niño aparecen en los dos ordenadores, con el nombre del ordenador del que vienen. Cada padre o madre responde con su propia contraseña, y el código parental solo sirve en la pantalla del niño. Las reglas y el tiempo de uso se quedan en el ordenador del niño, que aplica la respuesta en cuanto está encendido: si está apagado, la recibe al arrancar.
+
+Para ver los ordenadores vinculados, haz clic en **Gestionar…** junto a **Ordenador vinculado**. **Desvincular…** olvida uno al momento, aunque esté apagado.
+
+> note: **Conviene saberlo.** Los ordenadores solo hablan dentro de la red de casa, cifrados, y nada pasa por internet. Un ordenador vinculado solo recibe los nombres y las imágenes de los niños, su tiempo de uso del día y sus solicitudes: ni su historial ni sus otras reglas.
 
 ## Ver el tiempo usado {#history | Tiempo usado}
 La pestaña **Historial** guarda un año de tiempo de pantalla.

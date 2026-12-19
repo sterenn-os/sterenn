@@ -50,8 +50,11 @@ mod parental_grants;
 mod parental_history;
 mod parental_home;
 mod parental_kids;
+mod parental_link;
+mod parental_linked;
 mod parental_message;
 mod parental_more_time;
+mod parental_pages;
 mod parental_panel;
 mod parental_password_view;
 mod parental_remove;
@@ -74,9 +77,9 @@ use parental_fields::*;
 use parental_kids::*;
 use parental_message::{Message, Retry};
 use parental_more_time::*;
+use parental_pages::*;
 use parental_rules::{LimitEnd, Now, Rules, Usage};
 use parental_site_lists::refused_sites;
-use parental_texts::TEXTS;
 use parental_view::*;
 use style::Tabs;
 
@@ -105,26 +108,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::PARENTAL);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {
-        let mut texts: Vec<&str> = [
-            TEXTS,
-            parental_history::TEXTS,
-            &sterenn_apps::calendar::MONTHS,
-            parental_panel::TEXTS,
-            parental_code_view::TEXTS,
-            parental_password_view::TEXTS,
-            parental_checkup::TEXTS,
-            parental_ask::TEXTS,
-            parental_answer::TEXTS,
-            failure::TEXTS,
-            units::TEXTS,
-        ]
-        .concat();
-        // The titles of a child's explorer's missions and its stars lit
-        // (its page)
-        for figure in sterenn_apps::missions_progress::CONSTELLATIONS {
-            texts.extend(figure.missions.iter().map(|(_, title)| *title));
-            texts.extend(figure.lit);
-        }
+        let texts = parental_texts::all();
         let checked = i18n::check(&i18n::PARENTAL, &texts);
         std::process::exit(if checked { 0 } else { 1 });
     }
@@ -183,83 +167,6 @@ fn user_name() -> String {
 // ---------------------------------------------------------------------------
 // The windows
 // ---------------------------------------------------------------------------
-
-#[derive(Clone, Debug)]
-enum Mode {
-    /// The parent's window, maybe on a tab of a child's page, its list of
-    /// applications or adding a child; or "Who uses this computer?" (the
-    /// family page first)
-    Parent {
-        user: Option<String>,
-        tab: Option<Tab>,
-        family: bool,
-        add: bool,
-        checkup: bool,
-        apps: bool,
-    },
-    /// The "more time" window, in a child's session
-    MoreTime,
-    /// The child's "Ask a parent" window, for a site or an application
-    Ask(parental_requests::Item),
-}
-
-#[derive(Clone, Debug, PartialEq)]
-enum Page {
-    Home,
-    /// "Who uses this computer?": the adults and the children
-    Family,
-    Child(String),
-    /// The applications a child may use
-    Apps(String),
-    /// The applications that stay once the screen time is used up
-    SchoolApps(String),
-    /// A child's list of sites: blocked, exceptions or allowed
-    Sites(String, SiteList),
-    Add,
-    /// The family check-up (parental_checkup.rs)
-    Checkup,
-    /// More time for a child, given from the parent's account
-    MoreTime(String),
-}
-
-/// A child's lists of sites
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SiteList {
-    Blocked,
-    /// Sites that open even if the family filter blocks them
-    Exceptions,
-    /// The only sites that open, with "Only allowed sites"
-    Allowed,
-    /// The only sites that open once the screen time is used up, with
-    /// "Keep the applications for school"
-    School,
-}
-
-/// The tabs of a child's page
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Tab {
-    /// Screen time, and what happens once it is up
-    Time,
-    Bedtime,
-    /// The applications, and the Family folder
-    Apps,
-    Internet,
-    /// The screen time of a day, a week or a month (parental_history.rs)
-    History,
-}
-
-impl Tab {
-    /// From its name on the command line
-    fn named(name: &str) -> Option<Tab> {
-        match name {
-            "bedtime" => Some(Tab::Bedtime),
-            "apps" => Some(Tab::Apps),
-            "internet" => Some(Tab::Internet),
-            "history" => Some(Tab::History),
-            _ => None,
-        }
-    }
-}
 
 struct App {
     core: Core,
@@ -346,6 +253,9 @@ struct App {
     sent: parental_ask::Delivery,
     /// The parent answering a child's request
     answering: parental_answer::Answering,
+    /// The computers linked to this one, and linking another
+    linked: parental_linked::Linked,
+    linking: parental_link::Linking,
 }
 
 impl App {
@@ -361,6 +271,7 @@ impl App {
             .or_else(|| self.downloads_dialog())
             .or_else(|| self.code_dialog())
             .or_else(|| self.answer_dialog())
+            .or_else(|| self.link_dialog())
     }
 
     fn toast(&mut self, message: &'static str) -> Task<Message> {
@@ -437,6 +348,7 @@ impl App {
             self.downloads = false;
             self.kids_open = false;
             let _ = self.answer_update(AnswerMessage::Close);
+            let _ = self.link_update(parental_link::LinkMessage::Close);
             return self.code_update(CodeMessage::Close);
         }
         self.editing = None;
@@ -545,6 +457,8 @@ impl Application for App {
             facts: None,
             sent: parental_ask::Delivery::default(),
             answering: parental_answer::Answering::default(),
+            linked: parental_linked::Linked::default(),
+            linking: parental_link::Linking::default(),
         };
         let mut sent = Task::none();
         if let Mode::Ask(item) = &app.mode {
@@ -591,8 +505,9 @@ impl Application for App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Accounts(accounts) => {
+            Message::Accounts(accounts, linked) => {
                 self.accounts = accounts;
+                self.linked = *linked;
                 self.accounts_read = true;
                 self.now = Now::read();
                 self.code.exists = parental_code::has_code();
@@ -670,7 +585,10 @@ impl Application for App {
                 .then(|| widget::text_input::focus(field_id()));
                 if sterenn_apps::parental_files::given()
                     || (self.accounts_read
-                        && matches!(self.page, Page::Home | Page::Family | Page::Checkup))
+                        && matches!(
+                            self.page,
+                            Page::Home | Page::Family | Page::Checkup | Page::Links
+                        ))
                 {
                     return Task::batch([self.refresh(), typing.unwrap_or_else(Task::none)]);
                 }
@@ -758,15 +676,15 @@ impl Application for App {
             Message::Extra(minutes) => {
                 self.extra = minutes;
                 self.no_limit = false;
-                self.child = ChildTime::read(&self.more_time_user());
+                self.read_child_again();
             }
             Message::KeepBedtime(on) => {
                 self.keep_bedtime = on;
-                self.child = ChildTime::read(&self.more_time_user());
+                self.read_child_again();
             }
             Message::NoLimit => {
                 self.no_limit = true;
-                self.child = ChildTime::read(&self.more_time_user());
+                self.read_child_again();
             }
             Message::Give => {
                 // In the child's session: the parental code, or a parent's
@@ -821,8 +739,10 @@ impl Application for App {
                                 let toast = self.toast("Installing the apps for children…");
                                 return Task::batch([toast, install_kids_apps(ids)]);
                             }
-                            Retry::Answer(user, item, word) => {
-                                return self.answer_again(user, item, word);
+                            Retry::Answer(target, word) => return self.give_answer(*target, word),
+                            Retry::Unlink(id) => {
+                                let _ = self.link_update(parental_link::LinkMessage::Unlink(id));
+                                return self.link_update(parental_link::LinkMessage::UnlinkNow);
                             }
                         }
                     }
@@ -916,8 +836,14 @@ impl Application for App {
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
             Message::Close => return self.more_time_close(),
-            Message::Sent(sent) => self.sent = sent,
+            Message::Sent(sent) => {
+                self.sent = sent;
+                // Its state at once: the requests, the linked computers
+                return self.link_update(parental_link::LinkMessage::Tick);
+            }
             Message::Answer(message) => return self.answer_update(message),
+            Message::Link(message) => return self.link_update(message),
+            Message::AskTime => return self.ask_time(),
             Message::Enter => return self.enter(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
@@ -937,6 +863,7 @@ impl Application for App {
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
             (Mode::Parent { .. }, Page::Checkup) => self.checkup(),
+            (Mode::Parent { .. }, Page::Links) => self.links_page(),
             // Its dialog over the child's page (App::dialog)
             (Mode::Parent { .. }, Page::MoreTime(user)) => self.child(user),
         };
@@ -972,7 +899,7 @@ impl Application for App {
             _ => None,
         });
         let page = sterenn_apps::page_keys::keys().map(Message::Page);
-        cosmic::iced::Subscription::batch([keys, page, self.menu_keys()])
+        cosmic::iced::Subscription::batch([keys, page, self.menu_keys(), self.link_subscription()])
     }
 
     fn on_escape(&mut self) -> Task<Message> {

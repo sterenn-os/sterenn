@@ -83,6 +83,8 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
+| `keys/` | `sterenn-family-keys` | The linked computers' keys, as root: linking with a code, signing and checking answers. `sterenn_core` and the curve25519, Ed25519 and SHA-2 crates alone (the lint refuses another) |
+| `link/` | `sterenn-family-link` | The linked computers' link service, as an account of its own: Avahi over D-Bus (zbus), TLS 1.3 (rustls on AWS-LC) |
 
 A process of an app keeps the app's name: its command line and process
 name are the link's, and only its executable (`/proc/<pid>/exe`) is
@@ -180,7 +182,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, hides the applications not allowed from its launcher and its dock (`parental_dock.rs`), tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
-| `sterenn-parental-controls --ask site\|app NAME` | The child, from the notification of what was refused | Sends the request to the parents; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
+| `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
@@ -188,8 +190,8 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
 | `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
-| `sterenn-parental-daemon ask USER site\|app NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most (`parental_requests.rs`, `parental_asks.rs`) |
-| `sterenn-parental-daemon answer USER site\|app NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer; what is allowed today is added to the child's rules until midnight |
+| `sterenn-parental-daemon ask USER site\|app\|time NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most, or for more time (one at a time, until midnight) (`parental_requests.rs`, `parental_asks.rs`) |
+| `sterenn-parental-daemon answer USER site\|app\|time NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer; what is allowed today is added to the child's rules until midnight, time is given at once. With `from LINK REQUEST BY`, from `sterenn-family-keys`: a linked computer's answer, for that request alone |
 | `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Noted with the codes, with tries and a wait of its own: wrong codes never keep a parent from typing their password (`parental_code_check.rs`) |
 | `sterenn-parental-daemon code-waits` | root, from `sterenn-parental-extend-code --waits` | When a code, and a password, can be typed again after too many wrong ones, for the child's "More time" window to say so as it opens |
 
@@ -214,6 +216,44 @@ and a parent's password unlocks it (`parental_access.rs`).
 memory (`parental_files.rs`) until it closes, or until it comes back in front
 once polkit no longer remembers the password.
 
+### Linked computers (`family_keys.rs`, `family_link.rs`)
+
+A parent can answer the children's requests from another Sterenn OS
+computer of the home, on the same network: the two computers are linked
+once, with a 6-digit code shown on one and typed on the other. The rules
+and every decision stay on the child's computer.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-family-keys link` | root, from `sterenn-parental-helper link` | Links two computers: the first one shows a code for 10 minutes, the second finds it on the network and the parent types the code. Both run CPace (`family_cpace.rs`) on that code, one try per code, and keep each other's keys (`family_pairing.rs`) |
+| `sterenn-family-keys unlink ID` | root, from the helper | Forgets a linked computer at once, even if it is off |
+| `sterenn-family-keys answer LINK REQUEST USER KIND NAME ANSWER BY` | root, from `sterenn-parental-helper answer-remote` | Signs a parent's answer to a linked computer's request with this computer's answer key (Ed25519, root's alone), for the link service to deliver; a refusal waits for the window's Undo (`family_answers.rs`) |
+| `sterenn-family-keys undo REQUEST` | root, from the helper | Takes back an answer not delivered yet |
+| `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent, for a request that still waits; then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
+| `sterenn-family-link` | `sterenn-link` (`sterenn-family-link.service`) | Announces this computer on the network (Avahi), finds the linked ones, and carries the lists and the answers over TLS 1.3, each side's key checked against the one kept at linking (`family_link_tls.rs`). It holds no key that grants anything: it can delay or drop a message, not make one |
+
+In the parent's window, a row under the parental code links a computer,
+then opens "Linked computers" to unlink one (`parental_link.rs`). The
+requests of the linked computers' children come on the same card as this
+computer's, with the computer's name, and an answer goes through
+`sterenn-parental-helper answer-remote` (`parental_answer.rs`,
+`parental_linked.rs`). In a child's "More time" window, "Ask" sends a
+request for time when no parent is there.
+
+Files, in `/var/lib/sterenn/family-link/` (`parental_links.rs`): `id`
+(this computer's link id), `answer.key` (root's alone), `links/` (each
+linked computer's keys, root's alone), `peers.json` (their names and link
+keys), `outbox.json` (the children and their requests, written by the
+parental service for the linked computers, `parental_outbox.rs`),
+`remote/` (the lists the linked computers sent, readable by the
+administrators), `send/` and `inbox/` (the answers on their way),
+`answered.json` (the answers given here) and `service/` (the link
+service's own key and what it saw of each computer, `status.json`, which
+every account reads: a child's window says whether its request reached
+the other computer). The
+firewall's `sterenn-family-link` service (port 48621/TCP) is opened with
+the first linked computer and closed with the last, as the link service
+is turned on and off.
 
 ### The Family folder (`family_folder.rs`)
 
@@ -605,7 +645,7 @@ administrator's password. Each script accepts only the changes it lists
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
-| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, the files shown on an account that is not a parent's |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, linking or unlinking another computer and answering its requests, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
 | `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight. `--waits`: when a code, and a password, can be typed again |
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
@@ -622,6 +662,8 @@ refuse everything else.
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
+| `sterenn-family-link.service` | Always, once a computer is linked; while a code shows | The link between the linked computers (above) |
+| `sterenn-family-link-apply.path`, `.service` | When a linked computer's answer arrives | Checks and gives it (`sterenn-family-keys apply`, above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
 | `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
 | `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
