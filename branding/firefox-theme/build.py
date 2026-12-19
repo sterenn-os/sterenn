@@ -4,8 +4,8 @@
 One theme holds both looks; Firefox picks "dark_theme" while COSMIC is dark.
 Its colors are those of the frosted Sterenn windows. A silver wireframe fox,
 lit by the four-ray star of the release wallpapers, looks up at it from a
-deep sky, its head as tall as the tab strip and the address bar row
-together: nothing tied to one release. The address field and the tabs stay opaque over the drawing.
+deep sky, its head over the tab strip and the address bar row: nothing
+tied to one release. The address field and the tabs stay opaque.
 
 Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
 this output signed into system_files/usr/share/sterenn/firefox/
@@ -25,7 +25,7 @@ import sys
 import zipfile
 
 ID = "firefox-theme@sterenn-os.github.io"
-VERSION = "1.1"
+VERSION = "1.2"
 UPDATES = "https://sterenn-os.org/extensions/updates.json"
 
 DARK = {
@@ -165,13 +165,13 @@ FOX_LINES = (
 FOX_EYE = ((47.4, 18.7), (53, 16.7), (59.3, 18.4), (54.1, 20.8))
 FOX_NOSE, FOX_EAR_TIP = (6.3, 19.6), (91.9, -31.7)
 # Its size and place: the head over the tab strip and the address bar
-# row, between the address field and the buttons, its nape 160 px from the
+# row, between the address field and the buttons, its nape 165 px from the
 # right, the neck fading out at the bottom. The star it looks at, up to the
 # left, lights it
-FOX_SCALE = .85
-FOX_LEFT = WIDTH - 160 - 115 * FOX_SCALE
+FOX_SCALE = .72
+FOX_LEFT = WIDTH - 165 - 115 * FOX_SCALE
 FOX_TOP = 2 - min(y for _, y in FOX_RING) * FOX_SCALE
-STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 106.5), 10)
+STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 98), 10)
 STARLIGHT = (-.55, -.6, .58)
 
 
@@ -443,7 +443,7 @@ def backlight(dark):
     return (f'<radialGradient id="back"><stop offset="0" stop-color="{color}" stop-opacity="{alpha}"/>'
             f'<stop offset=".45" stop-color="{color}" stop-opacity="{alpha * .4:.3f}"/>'
             f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>',
-            f'<ellipse cx="{left + (right - left) * .45:.1f}" cy="30" rx="169" ry="69" fill="url(#back)"/>\n')
+            f'<ellipse cx="{left + (right - left) * .45:.1f}" cy="27" rx="153" ry="61" fill="url(#back)"/>\n')
 
 
 def stars(dark, keep):
@@ -501,7 +501,7 @@ def stars(dark, keep):
 def drawing(dark):
     """Clouds, the light behind the fox, the stars, the star and the fox."""
     left, _, right = fox_box()
-    keep = [((left + right) / 2, 30, 110.6), (*STAR, 26)]
+    keep = [((left + right) / 2, 30, 96.8), (*STAR, 26)]
     cloud_defs, clouds = nebula(dark)
     back_defs, back = backlight(dark)
     sky_defs, sky_stars = stars(dark, keep)
