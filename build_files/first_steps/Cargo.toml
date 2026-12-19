@@ -20,7 +20,8 @@ autobins = false
 # apps with a window), apps/ (each of those apps, a library of its own),
 # shared/ (what they share), core/ (what needs no window, built without
 # libcosmic), downloads/ (the downloads' engine), relay/ (what a browser
-# starts to reach it) and pam/ (the login screen's check).
+# starts to reach it), pam/ (the login screen's check), and keys/ and link/
+# (the linked computers' keys, as root, and their link service).
 # docs/architecture.md has the details.
 [workspace]
 members = [
@@ -32,6 +33,8 @@ members = [
     "apps/tour",
     "core",
     "downloads",
+    "keys",
+    "link",
     "pam",
     "relay",
     "shared",
@@ -46,6 +49,8 @@ default-members = [
     "apps/tour",
     "core",
     "downloads",
+    "keys",
+    "link",
     "pam",
     "relay",
     "shared",

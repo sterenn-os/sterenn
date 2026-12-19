@@ -5,7 +5,8 @@ use super::*;
 
 #[derive(Clone, Debug)]
 pub(super) enum Message {
-    Accounts(Vec<Account>),
+    /// The accounts, and the computers linked to this one
+    Accounts(Vec<Account>, Box<parental_linked::Linked>),
     Open(String),
     /// A tab of the child's page
     Tab(segmented_button::Entity),
@@ -121,6 +122,10 @@ pub(super) enum Message {
     Sent(parental_ask::Delivery),
     /// A parent answering a child's request
     Answer(AnswerMessage),
+    /// Linking this computer to another (parental_link.rs)
+    Link(parental_link::LinkMessage),
+    /// "Ask" in the child's More time window: the request goes to a parent
+    AskTime,
 }
 
 /// What a card's "Try again" does again
@@ -135,6 +140,8 @@ pub(super) enum Retry {
     /// Choosing the parental code (typed again)
     Code,
     Unlock,
-    /// An answer to a child's request: the child, the item, the answer
-    Answer(String, parental_requests::Item, &'static str),
+    /// An answer to a child's request, and the answer's word
+    Answer(Box<parental_answer::Target>, &'static str),
+    /// Unlinking a computer (its link id)
+    Unlink(String),
 }

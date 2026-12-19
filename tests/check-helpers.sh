@@ -54,6 +54,19 @@ stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
 if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi
 [[ "$1" != code-waits ]] || echo "0 1700000000"'
+# The linked computers' keys: link ends as $LINK_STATUS says, unlink
+# prints the computers left ($LEFT)
+stub sterenn-family-keys '[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
+[[ "$1" != unlink ]] || echo "${LEFT:-0}"'
+# The firewall, running, with a second zone for the Wi-Fi; an account's
+# full name from GECOS_<name>
+stub firewall-cmd 'case "$*" in
+    --get-default-zone) echo public ;;
+    --get-active-zones) printf "public (default)\n  interfaces: eth0\nhome\n  interfaces: wlan0\ndrop\n  sources: 10.0.0.9\n" ;;
+    --get-zones) echo "block drop home public trusted" ;;
+esac'
+stub getent 'var="GECOS_$2"; [[ "$1" == passwd && -n "${!var:-}" ]] || exit 2
+echo "$2:x:1000:1000:${!var}:/home/$2:/bin/bash"'
 # The accounts useradd made are known to id (below)
 stub useradd 'echo "${@: -1}" >> "${T}/created"'
 stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
@@ -145,6 +158,8 @@ copy sterenn-updates-helper \
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
+    -e "s|^LINK_DIR=/var/lib/sterenn/family-link$|LINK_DIR=${T}/link|" \
+    -e "s|^KEYS=/usr/libexec/sterenn-family-keys$|KEYS=${STUBS}/sterenn-family-keys|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
@@ -248,6 +263,21 @@ refused sterenn-parental-helper answer bob site "x.org;id" today
 refused sterenn-parental-helper answer bob app ../x today
 refused sterenn-parental-helper answer Bob site scratch.mit.edu today
 refused sterenn-parental-helper answer bob site scratch.mit.edu today here
+refused sterenn-parental-helper answer bob time 30 always
+refused sterenn-parental-helper answer bob time 30-early today
+refused sterenn-parental-helper answer bob time "30;id" today
+refused sterenn-parental-helper allow bob time 30
+refused sterenn-parental-helper allow bob site "x.org;id"
+refused sterenn-parental-helper link now
+refused sterenn-parental-helper unlink
+refused sterenn-parental-helper unlink ../../etc
+refused sterenn-parental-helper unlink 0123456789ABCDEF
+refused sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob time 30 always
+refused sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob site x.org maybe
+refused sterenn-parental-helper answer-remote 0123456789abcdef ../x bob site x.org today
+refused sterenn-parental-helper answer-remote ../x 1111222233334444 bob site x.org today
+refused sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 Bob site x.org today
+refused sterenn-parental-helper answer-remote-undo x
 refused sterenn-parental-ask
 refused sterenn-parental-ask bob site
 refused sterenn-parental-ask bob web scratch.mit.edu
@@ -809,6 +839,60 @@ for user in admin lea; do
     run sterenn-parental-helper answer "${user}" site scratch.mit.edu always
     { [[ "${status}" == 1 ]] && ! grep -q "parental-daemon" "${LOG}"; } && ok || fail "answer for ${user}: ${output}"
 done
+# More time for today, the time chosen
+run sterenn-parental-helper answer bob time 60-late today
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob time 60-late today"; } \
+    && ok || fail "answer time: ${output}"
+# A linked computer's answer for good: the site joins the rules, once
+run sterenn-parental-helper allow bob site scratch.mit.edu
+run sterenn-parental-helper allow bob site scratch.mit.edu
+{ [[ "${status}" == 0 ]] && ! grep -q "parental-daemon" "${LOG}" \
+    && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"]' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "allow: ${output} $(cat "${T}/rules/bob.json")"
+cp "${T}/bob.before" "${T}/rules/bob.json"
+
+# Linking: the service and its port for the code, both kept once linked;
+# both gone again when linking fails with no computer linked
+mkdir -p "${T}/link"
+run sterenn-parental-helper link
+{ [[ "${status}" == 0 ]] && logged "systemctl start sterenn-family-link.service" \
+    && logged "sterenn-family-keys link" \
+    && logged "systemctl enable --now sterenn-family-link.service sterenn-family-link-apply.path" \
+    && logged "firewall-cmd --quiet --permanent --zone=home --add-service=sterenn-family-link" \
+    && logged "firewall-cmd --quiet --permanent --zone=public --add-service=sterenn-family-link" \
+    && ! grep -q -- "--zone=drop" "${LOG}"; } \
+    && ok || fail "link: ${output} $(tr '\n' ';' < "${LOG}")"
+LINK_STATUS=3 run sterenn-parental-helper link
+{ [[ "${status}" == 3 ]] && logged "systemctl stop sterenn-family-link.service" \
+    && grep -q -- "--remove-service=sterenn-family-link" "${LOG}" \
+    && ! grep -q -- "--permanent" "${LOG}"; } && ok || fail "link, wrong code: ${output}"
+# With a computer still linked, a failed run leaves the service on
+printf '{"v":1,"peers":[{"id":"0123456789abcdef"}]}\n' > "${T}/link/peers.json"
+LINK_STATUS=4 run sterenn-parental-helper link
+{ [[ "${status}" == 4 ]] && ! grep -q "systemctl stop" "${LOG}"; } && ok || fail "link, expired: ${output}"
+LEFT=1 run sterenn-parental-helper unlink 0123456789abcdef
+{ [[ "${status}" == 0 ]] && logged "sterenn-family-keys unlink 0123456789abcdef" \
+    && ! grep -q "systemctl" "${LOG}"; } && ok || fail "unlink, one left: ${output}"
+run sterenn-parental-helper unlink 0123456789abcdef
+{ [[ "${status}" == 0 ]] \
+    && logged "systemctl disable --now sterenn-family-link.service sterenn-family-link-apply.path" \
+    && logged "firewall-cmd --quiet --permanent --zone=block --remove-service=sterenn-family-link" \
+    && logged "firewall-cmd --quiet --permanent --zone=trusted --remove-service=sterenn-family-link"; } \
+    && ok || fail "unlink, none left: ${output} $(tr '\n' ';' < "${LOG}")"
+# Answering a linked computer's request: signed with the parent's first name
+NAME_1000=marie GECOS_marie="Marie Martin,,," PKEXEC_UID=1000 \
+    run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob time 30 today
+{ [[ "${status}" == 0 ]] \
+    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob time 30 today Marie"; } \
+    && ok || fail "answer-remote: ${output}"
+NAME_1000=marie PKEXEC_UID=1000 \
+    run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob site x.org no
+{ [[ "${status}" == 0 ]] \
+    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob site x.org no marie"; } \
+    && ok || fail "answer-remote without a full name: ${output}"
+run sterenn-parental-helper answer-remote-undo 1111222233334444
+{ [[ "${status}" == 0 ]] && logged "sterenn-family-keys undo 1111222233334444"; } \
+    && ok || fail "answer-remote-undo: ${output}"
 
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"

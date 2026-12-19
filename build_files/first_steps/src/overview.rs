@@ -222,7 +222,9 @@ fn read_facts() -> Facts {
         family,
         lost,
         disk: maintenance::disk(),
-        requests: sterenn_apps::parental_requests::all_waiting(now).len(),
+        requests: sterenn_apps::parental_rules::Now::read().map_or(0, |today| {
+            sterenn_apps::parental_requests::all_waiting(now, &today.date).len()
+        }) + sterenn_apps::parental_links::count_waiting(),
     }
 }
 

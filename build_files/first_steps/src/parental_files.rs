@@ -89,7 +89,7 @@ fn parse(mut output: &[u8]) -> BTreeMap<PathBuf, String> {
             break;
         }
         let path = PathBuf::from(path);
-        let ours = [CONFIG_DIR, STATE_DIR]
+        let ours = [CONFIG_DIR, STATE_DIR, crate::parental_links::DIR]
             .iter()
             .any(|dir| path.starts_with(dir))
             && !path.components().any(|part| part.as_os_str() == "..");
@@ -109,15 +109,20 @@ mod tests {
     fn reads_what_the_helper_printed() {
         let rules = format!("{CONFIG_DIR}/lea.json");
         let month = format!("{STATE_DIR}/lea.history/2026-12.json");
+        let remote = format!(
+            "{}/remote/0123456789abcdef.json",
+            crate::parental_links::DIR
+        );
         let output = format!(
-            "{rules} 12\n{{\"a\": \"é\"}}\n{month} 3\n[]\n/etc/shadow 4\nroot{CONFIG_DIR}/../x 2\nhi"
+            "{rules} 12\n{{\"a\": \"é\"}}\n{month} 3\n[]\n/etc/shadow 4\nroot{CONFIG_DIR}/../x 2\nhi{remote} 2\n{{}}"
         );
         let files = parse(output.as_bytes());
         // A size in bytes: "é" is two
         assert_eq!(files[Path::new(&rules)], "{\"a\": \"é\"}\n");
         assert_eq!(files[Path::new(&month)], "[]\n");
+        assert_eq!(files[Path::new(&remote)], "{}");
         // Nothing outside the parental controls' folders
-        assert_eq!(files.len(), 2);
+        assert_eq!(files.len(), 3);
     }
 
     #[test]

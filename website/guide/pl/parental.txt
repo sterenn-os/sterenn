@@ -120,6 +120,9 @@ Po 3 błędnych kodach lub hasłach następna próba musi poczekać, za każdym 
 
 Kod zapomniany albo chcesz inny? Kliknij **Zmień…** obok pozycji **Kod rodzicielski** i dwa razy wpisz nowy. **Usuń kod** wraca do samego hasła.
 
+### Gdy nie ma rodzica
+W oknie **Więcej czasu** dziecko może też wysłać prośbę: **Poproś**, obok **Nie ma tu rodzica?**, wysyła wybrany czas. Czeka na górze aplikacji **Kontrola rodzicielska** do północy, jak prośba o stronę (zobacz [Dziecko prosi](#ask)). Tam **Daj…** otwiera te same wybory, od czasu, o który prosiło dziecko.
+
 ## Gdy dziecko prosi o stronę lub aplikację {#ask | Dziecko prosi}
 Gdy komputer odmawia strony spoza **Dozwolone strony** albo aplikacji, której nie zaznaczono, jego komunikat ma przycisk **Poproś rodzica**. Dziecko go klika: prośba zostaje wysłana, bez hasła.
 
@@ -133,6 +136,20 @@ Gdy komputer odmawia strony spoza **Dozwolone strony** albo aplikacji, której n
 Dziecko dowiaduje się o twojej odpowiedzi. **Cofnij**, tuż po **Odrzuć**, przywraca prośbę. Na każde dziecko czeka najwyżej dziesięć próśb, a o odrzuconą stronę nie można poprosić ponownie tego samego dnia. To, na co zezwolono do północy, widać na karcie **Historia**, pod **Dozwolone do północy**.
 
 > note: **Warto wiedzieć.** Poprosić można tylko o to, czego komputer przed chwilą odmówił: nie o stronę zablokowaną przez filtr stron albo przez **Inne zablokowane strony** ani nie o aplikację do zainstalowania.
+
+## Odpowiadaj z innego komputera {#linked | Połączone komputery}
+Dzieci mają własny komputer, a ty siedzisz przy innym? Połącz je: prośby dzieci pojawiają się też na twoim i odpowiadasz stamtąd. Oba komputery potrzebują Sterenn OS i tej samej sieci, w domu.
+
+1. Na jednym z nich, w aplikacji **Kontrola rodzicielska**, kliknij **Połącz…** pod imionami rodziców, obok **Odpowiadaj z innego komputera** (**Prośby z innego komputera** na komputerze bez dzieci), i wpisz hasło. Komputer pokazuje 6-cyfrowy kod.
+2. Na drugim zrób to samo: znajduje pierwszy komputer i prosi o kod. Wpisz go i kliknij **Połącz**.
+
+Kod działa raz, przez 10 minut. Zły kod niczego nie łączy: zacznij od nowa na obu komputerach.
+
+Potem prośby każdego dziecka pojawiają się na obu komputerach, z nazwą komputera, z którego przychodzą. Każdy rodzic odpowiada własnym hasłem, a kod rodzicielski działa tylko na ekranie dziecka. Zasady i czas ekranowy zostają na komputerze dziecka, który stosuje odpowiedź, gdy tylko jest włączony: wyłączony dostaje ją przy starcie.
+
+Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony.
+
+> note: **Warto wiedzieć.** Komputery rozmawiają tylko w domowej sieci, w sposób zaszyfrowany, i nic nie przechodzi przez internet. Połączony komputer dostaje tylko imiona i obrazki dzieci, ich czas ekranowy z danego dnia i ich prośby: ani historii, ani innych zasad.
 
 ## Zobacz spędzony czas {#history | Spędzony czas}
 Karta **Historia** przechowuje rok czasu ekranowego.

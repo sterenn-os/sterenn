@@ -42,6 +42,8 @@ COPY --chown=0:0 --from=helpers /tour/sterenn-downloads-relay /system_files/ster
 COPY --chown=0:0 --from=helpers /tour/sterenn-family-folder /system_files/sterenn/usr/libexec/sterenn-family-folder
 COPY --chown=0:0 --from=helpers /tour/sterenn-backup /system_files/sterenn/usr/libexec/sterenn-backup
 COPY --chown=0:0 --from=helpers /tour/sterenn-torrent-gate /system_files/sterenn/usr/libexec/sterenn-torrent-gate
+COPY --chown=0:0 --from=helpers /tour/sterenn-family-keys /system_files/sterenn/usr/libexec/sterenn-family-keys
+COPY --chown=0:0 --from=helpers /tour/sterenn-family-link /system_files/sterenn/usr/libexec/sterenn-family-link
 COPY --chown=0:0 --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so
 COPY --chown=0:0 --from=helpers /tour/THIRD-PARTY.txt /system_files/sterenn/usr/share/licenses/sterenn-os/THIRD-PARTY.txt
 COPY LICENSE /system_files/sterenn/usr/share/licenses/sterenn-os/LICENSE

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Sterenn OS linked computers</short>
+  <description>Parental controls of two Sterenn OS computers of the same home, linked with a code: the children's requests and the parents' answers. Opened with the first linked computer, closed with the last.</description>
+  <port protocol="tcp" port="48621"/>
+</service>

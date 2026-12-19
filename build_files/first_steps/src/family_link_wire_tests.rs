@@ -1,0 +1,124 @@
+// What two link services say to each other: the frames, what is kept of
+// what the other computer sent, and what is due for it.
+
+use super::*;
+use sterenn_core::host::Host;
+
+const ME: &str = "aaaaaaaaaaaaaaaa";
+const PEER: &str = "bbbbbbbbbbbbbbbb";
+
+fn host(name: &str) -> Host {
+    let host = Host::new(name);
+    for dir in ["remote", "inbox", "send"] {
+        std::fs::create_dir_all(host.path(&format!("/var/lib/sterenn/family-link/{dir}"))).unwrap();
+    }
+    host
+}
+
+fn list(id: &str) -> List {
+    List {
+        id: id.into(),
+        name: "Office".into(),
+        children: Vec::new(),
+    }
+}
+
+#[test]
+fn a_frame_goes_through_and_a_huge_one_is_refused() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let (mut a, mut b) = tokio::io::duplex(4096);
+        let message = json!({"t": "hello", "name": "Léa’s laptop"});
+        write_frame(&mut a, &message).await.unwrap();
+        assert_eq!(read_frame(&mut b).await.unwrap(), message);
+        a.write_u32(u32::try_from(LARGEST).unwrap() + 1)
+            .await
+            .unwrap();
+        assert!(read_frame(&mut b).await.is_err());
+        let (mut a, mut b) = tokio::io::duplex(64);
+        a.write_u32(3).await.unwrap();
+        a.write_all(b"{{{").await.unwrap();
+        assert!(read_frame(&mut b).await.is_err());
+    });
+}
+
+#[test]
+fn only_the_computer_s_own_list_and_answers_are_kept() {
+    let host = host("wire-keep");
+    // A list that says it is another computer's
+    let other =
+        json!({"t": "list", "list": serde_json::from_str::<Value>(&list(ME).to_json()).unwrap()});
+    assert_eq!(keep(PEER, &other), None);
+    assert!(!host.exists(&format!("/var/lib/sterenn/family-link/remote/{PEER}.json")));
+    let own =
+        json!({"t": "list", "list": serde_json::from_str::<Value>(&list(PEER).to_json()).unwrap()});
+    assert_eq!(keep(PEER, &own), Some(json!({"t": "got-list"})));
+    assert!(host.exists(&format!("/var/lib/sterenn/family-link/remote/{PEER}.json")));
+    // An answer under a name that is no message id
+    let answer =
+        |msg: &str| json!({"t": "answer", "msg": msg, "signed": {"body": "{}", "sig": "00"}});
+    assert_eq!(keep(PEER, &answer("../../x")), None);
+    assert_eq!(
+        keep(PEER, &answer("0123456789abcdef")),
+        Some(json!({"t": "ack", "msg": "0123456789abcdef"}))
+    );
+    let kept: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            host.path("/var/lib/sterenn/family-link/inbox/0123456789abcdef.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(kept["peer"], PEER);
+    assert_eq!(keep(PEER, &json!({"t": "other"})), None);
+}
+
+#[test]
+fn what_is_due_for_a_computer() {
+    let host = host("wire-due");
+    // No list written by the service (no children): an empty one
+    let out = outgoing(ME, PEER, 1000);
+    let empty = List::from_json(&out.list).unwrap();
+    assert_eq!((empty.id.as_str(), empty.children.len()), (ME, 0));
+    assert_eq!(out.hash, fnv(out.list.as_bytes()));
+    // Another computer's list is never sent as this one's
+    host.write(
+        "/var/lib/sterenn/family-link/outbox.json",
+        &list(PEER).to_json(),
+    );
+    assert_eq!(
+        List::from_json(&outgoing(ME, PEER, 1000).list).unwrap().id,
+        ME
+    );
+    host.write(
+        "/var/lib/sterenn/family-link/outbox.json",
+        &list(ME).to_json(),
+    );
+    assert_eq!(
+        List::from_json(&outgoing(ME, PEER, 1000).list)
+            .unwrap()
+            .name,
+        "Office"
+    );
+    // The answers for this computer whose time came, in order
+    let send = |name: &str, msg: &str, after: u64| {
+        host.write(
+            &format!("/var/lib/sterenn/family-link/send/{name}.json"),
+            &json!({"msg": msg, "after": after, "signed": {"sig": msg}}).to_string(),
+        );
+    };
+    send(&format!("{PEER}-2"), "2222222222222222", 900);
+    send(&format!("{PEER}-1"), "1111111111111111", 0);
+    send(&format!("{PEER}-3"), "3333333333333333", 1015);
+    send("cccccccccccccccc-4", "4444444444444444", 0);
+    send(&format!("{PEER}-5"), "not an id", 0);
+    let due: Vec<String> = outgoing(ME, PEER, 1000)
+        .answers
+        .into_iter()
+        .map(|(msg, _, _)| msg)
+        .collect();
+    assert_eq!(due, ["1111111111111111", "2222222222222222"]);
+    assert_eq!(outgoing(ME, PEER, 1015).answers.len(), 3);
+}

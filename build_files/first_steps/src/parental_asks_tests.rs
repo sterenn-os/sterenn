@@ -154,3 +154,87 @@ fn one_request_at_a_time() {
     assert_eq!(mode & 0o777, 0o600);
     drop(lock);
 }
+
+fn time_rules(host: &sterenn_core::host::Host, user: &str) {
+    let rules = Rules {
+        limit_enabled: true,
+        ..Rules::default()
+    };
+    crate::tests::set_rules(host, user, &rules);
+}
+
+/// More time is asked for with a limit or a bedtime; a parent's answer gives
+/// the time chosen, written as sterenn-parental-extend writes it
+#[test]
+fn asks_for_more_time() {
+    let host = family("asks-time");
+    let rules = Rules {
+        limit_enabled: false,
+        bedtime_enabled: false,
+        ..Rules::default()
+    };
+    crate::tests::set_rules(&host, "lea", &rules);
+    assert_eq!(ask(&args(&["lea", "time", "30"])), 20);
+    time_rules(&host, "lea");
+    assert_eq!(ask(&args(&["lea", "time", "30"])), 0);
+    assert_eq!(ask(&args(&["lea", "time", "31-early"])), 2);
+    let waiting = Requests::load("lea").waiting;
+    assert_eq!(waiting.len(), 1);
+    assert_eq!(waiting[0].item.name, "30");
+    // Never for good; another amount than asked is given
+    assert_eq!(answer(&args(&["lea", "time", "30", "always"])), 1);
+    assert_eq!(answer(&args(&["lea", "time", "60-late", "today"])), 0);
+    let extra = "/var/lib/sterenn/parental-controls/lea.extra";
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert!(grants.contains(" 60 late "));
+    assert_eq!(grants.lines().count(), 1);
+    assert!(Requests::load("lea").waiting.is_empty());
+    assert!(host.exists("/run/sterenn/parental-answered"));
+    // Given on the child's screen with nothing waiting: nothing to note
+    let before = Requests::load("lea");
+    assert_eq!(answer(&args(&["lea", "time", "15", "today", "here"])), 0);
+    assert_eq!(Requests::load("lea"), before);
+    // Waiting, then given on the child's screen: answered, not given twice
+    assert_eq!(ask(&args(&["lea", "time", "15"])), 0);
+    assert_eq!(answer(&args(&["lea", "time", "15", "today", "here"])), 0);
+    assert!(Requests::load("lea").waiting.is_empty());
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert_eq!(grants.lines().count(), 1);
+}
+
+/// A linked computer's answer applies to the request it names, once
+#[test]
+fn a_linked_computer_answers_by_the_request_s_id() {
+    let host = family("asks-remote");
+    time_rules(&host, "lea");
+    assert_eq!(ask(&args(&["lea", "time", "30"])), 0);
+    let id = Requests::load("lea").waiting[0].id.clone();
+    let from = |name: &str, word: &str, id: &str| {
+        answer(&args(&[
+            "lea",
+            "time",
+            name,
+            word,
+            "from",
+            "0123456789abcdef",
+            id,
+            "Marie",
+        ]))
+    };
+    assert_eq!(from("30", "today", "0000000000000000"), 23);
+    assert_eq!(from("30", "today", "not-an-id"), 2);
+    assert_eq!(from("30", "always", &id), 1);
+    assert_eq!(from("30", "undo", &id), 1);
+    assert_eq!(from("30", "today", &id), 0);
+    let requests = Requests::load("lea");
+    let who = requests.answered[0].who.clone().unwrap();
+    assert_eq!(
+        (who.by.as_str(), who.from.as_str()),
+        ("Marie", "0123456789abcdef")
+    );
+    let extra = "/var/lib/sterenn/parental-controls/lea.extra";
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert!(grants.contains(" 30 bedtime "));
+    // Sent again: it no longer waits
+    assert_eq!(from("30", "today", &id), 23);
+}

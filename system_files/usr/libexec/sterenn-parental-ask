@@ -1,17 +1,20 @@
 #!/usr/bin/bash
-# A child asks a parent for a site or an application it was just refused
-# (pkexec, polkit action io.github.sterenn_os.parental.ask, no password):
-# only for its own account, and the service takes only what it refused
-# lately (build_files/first_steps/src/parental_asks.rs).
+# A child asks a parent for a site or an application it was just refused,
+# or for more time (pkexec, polkit action io.github.sterenn_os.parental.ask,
+# no password): only for its own account, and the service takes only what
+# it refused lately, or time with a limit or a bedtime
+# (build_files/first_steps/src/parental_asks.rs).
 #
 #   sterenn-parental-ask <user> site|app <name>
+#   sterenn-parental-ask <user> time 5-240[-late] | day
 #
-# Exit status: 0 sent (or waiting already), 20 not refused lately, 21 too
-# many requests waiting, 22 a parent said no today.
+# Exit status: 0 sent (or waiting already), 20 not refused lately (no limit
+# to ask more time of), 21 too many requests waiting, 22 a parent said no
+# today.
 set -euo pipefail
 
-if [[ $# -ne 3 || ! "$2" =~ ^(site|app)$ ]]; then
-    echo "Usage: ${0##*/} <user> site|app <name>" >&2
+if [[ $# -ne 3 || ! "$2" =~ ^(site|app|time)$ ]]; then
+    echo "Usage: ${0##*/} <user> site|app|time <name>" >&2
     exit 2
 fi
 if [[ -z "${PKEXEC_UID:-}" || "$(id -nu "${PKEXEC_UID}" 2>/dev/null)" != "$1" ]]; then

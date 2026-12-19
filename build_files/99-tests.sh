@@ -1169,6 +1169,25 @@ for name in ("extend-code", "ask"):
     assert defaults == {"allow_any": "no", "allow_inactive": "no", "allow_active": "yes"}, (name, defaults)
 PY
 systemctl is-enabled sterenn-parental-controls.service sterenn-parental-rules-move.service
+# Linked computers: the keys (root) and the link service (its own account),
+# off with their port closed until a parent links a computer
+for program in sterenn-family-keys sterenn-family-link; do
+    test -x "/usr/libexec/${program}"
+    if ldd "/usr/libexec/${program}" | grep 'not found'; then
+        echo "${program}: missing libraries"; exit 1
+    fi
+done
+for unit in sterenn-family-link.service sterenn-family-link-apply.path; do
+    if systemctl is-enabled --quiet "${unit}" 2>/dev/null; then
+        echo "${unit} is on before a computer is linked"; exit 1
+    fi
+done
+grep -qx 'u sterenn-link - "Sterenn OS link between computers" /var/lib/sterenn/family-link/service /usr/sbin/nologin' \
+    /usr/lib/sysusers.d/sterenn-family-link.conf
+firewall-offline-cmd --info-service=sterenn-family-link | grep -qE '^ +ports: 48621/tcp$'
+if /usr/libexec/sterenn-family-keys answer 2>/dev/null; then
+    echo "sterenn-family-keys signed an answer without its arguments"; exit 1
+fi
 command -v dnsmasq nft setfacl notify-send >/dev/null
 # Each child's web filter: "Only allowed sites" needs dnsmasq's nftset option
 dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; exit 1; }

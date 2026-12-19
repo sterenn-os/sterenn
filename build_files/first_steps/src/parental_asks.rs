@@ -1,19 +1,20 @@
 // Parental controls' service: a child asks a parent for a site or an
-// application it was just refused (parental_requests.rs). The service notes
-// what it refused; the child's agent tells the child, with a button to ask.
+// application it was just refused, or for more time (parental_requests.rs).
 //
-//   sterenn-parental-daemon ask <user> site|app <name>
-//       from sterenn-parental-ask (the child, no password), only for what
-//       was refused lately. Exit 20: not refused lately, 21: too many
-//       requests waiting, 22: a parent said no today
-//   sterenn-parental-daemon answer <user> site|app <name> today|always|no|undo [here]
-//       from sterenn-parental-helper (a parent's password), or with "here"
-//       from sterenn-parental-extend: allowed today on the child's screen
+//   ask <user> site|app|time <name>    from sterenn-parental-ask (no
+//       password): only what was refused lately, or time with a limit or a
+//       bedtime. Exit 20: cannot be asked for, 21: too many waiting, 22: a
+//       parent said no today
+//   answer <user> <kind> <name> today|always|no|undo [here]    from the
+//       helpers; "here": allowed today on the child's screen
+//   answer <user> <kind> <name> today|always|no from <link> <request> <by>
+//       from sterenn-family-keys once it checked the signature: that
+//       request alone, while it waits. Exit 23: it no longer waits
 
 use super::*;
 use std::sync::Mutex;
 use sterenn_core::parental_news;
-use sterenn_core::parental_requests::{self, Answer, Item, Refused, Requests};
+use sterenn_core::parental_requests::{self, Answer, Item, Kind, Refused, Requests, Who};
 
 /// One request or answer written at a time (two parents may answer at once)
 const LOCK: &str = "/run/sterenn/parental-requests.lock";
@@ -122,74 +123,158 @@ fn askable(user: &str, item: &Item, unix: u64) -> bool {
     parental_requests::askable(&parental_requests::load_blocked(user), item, unix)
 }
 
+/// More time can be asked for with a screen time limit or a bedtime
+fn time_rules(user: &str) -> bool {
+    Rules::load(user).is_some_and(|rules| rules.limit_enabled || rules.bedtime_enabled)
+}
+
 pub(super) fn ask(args: &[String]) -> i32 {
     let Some((user, uid, item, now)) = read(args) else {
-        eprintln!("Usage: sterenn-parental-daemon ask <user> site|app <name>");
+        eprintln!("Usage: sterenn-parental-daemon ask <user> site|app|time <name>");
         return 2;
     };
     let _lock = locked();
     let unix = u64::try_from(now.unix).unwrap_or(0);
-    if !askable(&user, &item, unix) {
+    let can_ask = match item.kind {
+        Kind::Time => time_rules(&user),
+        _ => askable(&user, &item, unix),
+    };
+    if !can_ask {
         eprintln!(
-            "{user}: {} {} was not refused lately",
+            "{user}: {} {} cannot be asked for now",
             item.kind.name(),
             item.name
         );
         return 20;
     }
     let mut requests = Requests::load(&user);
-    requests.trim(unix);
+    requests.trim(unix, &now.date);
     match requests.ask(item.clone(), unix, &now.date) {
         Ok(new) => {
             if new {
                 println!("{user} asks for {} {}", item.kind.name(), item.name);
             }
-            save(&user, uid, &requests)
+            let saved = save(&user, uid, &requests);
+            parental_outbox::write_now();
+            saved
         }
         Err(Refused::Full) => 21,
         Err(Refused::NoToday) => 22,
     }
 }
 
+/// "from <link id> <request id> <by>": a linked computer's answer
+fn remote(args: &[String]) -> Option<(String, Who)> {
+    let from = args.get(1).filter(|id| parental_links::valid_id(id))?;
+    let id = args.get(2).filter(|id| parental_requests::valid_id(id))?;
+    let by = parental_requests::clean_name(args.get(3)?)?;
+    (args.first()? == "from" && args.len() == 4).then(|| {
+        (
+            id.clone(),
+            Who {
+                by,
+                from: from.clone(),
+            },
+        )
+    })
+}
+
+/// More time given in answer: added to the account's grants as
+/// sterenn-parental-extend adds them (the last two days kept)
+fn give_time(user: &str, uid: u32, item: &Item, now: &Now) -> bool {
+    let Some(time) = item.as_time() else {
+        return false;
+    };
+    let path = parental_rules::extra_path(user);
+    let old = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut text: String = old
+        .lines()
+        .filter(|line| {
+            line.split_whitespace()
+                .next()
+                .and_then(|at| at.parse::<i64>().ok())
+                .is_some_and(|at| at >= now.unix - 2 * 86_400 && at <= now.unix)
+        })
+        .map(|line| format!("{line}\n"))
+        .collect();
+    text.push_str(&format!("{} {} {}\n", now.unix, time.grant(), now.date));
+    write_for(&path, &text, 0o640, ADMINS, Some(uid))
+        .map_err(|error| eprintln!("{user}: could not give the time: {error}"))
+        .is_ok()
+}
+
 pub(super) fn answer(args: &[String]) -> i32 {
     let usage = || {
         eprintln!(
-            "Usage: sterenn-parental-daemon answer <user> site|app <name> today|always|no|undo [here]"
+            "Usage: sterenn-parental-daemon answer <user> site|app|time <name> today|always|no|undo [here | from <link id> <request id> <by>]"
         );
         2
     };
     let Some((user, uid, item, now)) = read(args) else {
         return usage();
     };
-    let here = match args.get(4).map(String::as_str) {
-        None => false,
-        Some("here") => true,
+    let (here, from) = match args.get(4).map(String::as_str) {
+        None => (false, None),
+        Some("here") if args.len() == 5 => (true, None),
+        Some("from") => match remote(&args[4..]) {
+            Some(from) => (false, Some(from)),
+            None => return usage(),
+        },
         Some(_) => return usage(),
     };
     let word = args.get(3).map_or("", String::as_str);
     let _lock = locked();
     let unix = u64::try_from(now.unix).unwrap_or(0);
     let mut requests = Requests::load(&user);
-    requests.trim(unix);
+    requests.trim(unix, &now.date);
     if word == "undo" {
-        if here || !requests.take_back(&item, &now.date) {
+        if here || from.is_some() || !requests.take_back(&item, &now.date) {
             return 1;
         }
-        return save(&user, uid, &requests);
+        let saved = save(&user, uid, &requests);
+        parental_outbox::write_now();
+        return saved;
     }
     let Some(answer) = Answer::parse(word) else {
         return usage();
     };
-    // On the child's screen: only today, and only what it was refused
-    if here && (answer != Answer::Today || !askable(&user, &item, unix)) {
+    // On the child's screen: only today, and only what it was refused; time
+    // is never given for good
+    let refused = match item.kind {
+        Kind::Time => answer == Answer::Always || (here && answer != Answer::Today),
+        _ => here && (answer != Answer::Today || !askable(&user, &item, unix)),
+    };
+    if refused {
         eprintln!(
-            "{user}: {} {} cannot be allowed here",
+            "{user}: {} {} cannot be allowed this way",
             item.kind.name(),
             item.name
         );
         return 1;
     }
-    requests.answer(item.clone(), answer, here, unix, &now.date);
+    match from {
+        Some((id, who)) => {
+            let by = who.by.clone();
+            if !requests.answer_from(&id, item.clone(), answer, who, unix, &now.date) {
+                eprintln!("{user}: request {id} no longer waits");
+                return 23;
+            }
+            println!("{user}: answered from a linked computer by {by}");
+        }
+        // Time given on the child's screen (sterenn-parental-extend wrote
+        // it): the request that waited, if any, is answered
+        None if here && item.kind == Kind::Time => {
+            if !requests
+                .waiting
+                .iter()
+                .any(|asked| asked.item.kind == Kind::Time)
+            {
+                return 0;
+            }
+            requests.answer(item.clone(), answer, here, unix, &now.date);
+        }
+        None => requests.answer(item.clone(), answer, here, unix, &now.date),
+    }
     println!(
         "{user}: {} {} {}",
         item.kind.name(),
@@ -200,7 +285,16 @@ pub(super) fn answer(args: &[String]) -> i32 {
             Answer::No => "refused",
         }
     );
+    // The time first: the child is told once both are written
+    if item.kind == Kind::Time
+        && answer == Answer::Today
+        && !here
+        && !give_time(&user, uid, &item, &now)
+    {
+        return 1;
+    }
     let saved = save(&user, uid, &requests);
+    parental_outbox::write_now();
     if saved == 0 && answer != Answer::No {
         let _ = std::fs::write(host::file(ANSWERED), "");
         // (the service's wait wakes and finds it)

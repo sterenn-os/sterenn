@@ -1617,3 +1617,209 @@ msgstr "L’ora di andare a letto è iniziata: la sessione resta chiusa fino all
 
 msgid "Installed for this child only"
 msgstr "Installata solo per questo bambino"
+
+msgid "“{}”"
+msgstr "«{}»"
+
+msgid "{}’s requests come here"
+msgstr "Le richieste di {} arrivano qui"
+
+msgid "The requests also show there"
+msgstr "Le richieste compaiono anche lì"
+
+msgid "Its children’s requests come here"
+msgstr "Le richieste dei suoi bambini arrivano qui"
+
+msgid "Requests from another computer"
+msgstr "Richieste da un altro computer"
+
+msgid "Link a child’s computer to answer their requests here."
+msgstr "Collega il computer di un bambino per rispondere qui alle sue richieste."
+
+msgid "Link…"
+msgstr "Collega…"
+
+msgid "Answer from another computer"
+msgstr "Rispondi da un altro computer"
+
+msgid "The children’s requests also show on the linked computer."
+msgstr "Le richieste dei bambini compaiono anche sul computer collegato."
+
+msgid "Linked computer: {}"
+msgstr "Computer collegato: {}"
+
+msgid "Manage…"
+msgstr "Gestisci…"
+
+msgid "Linked computers"
+msgstr "Computer collegati"
+
+msgid "Unlink…"
+msgstr "Scollega…"
+
+msgid "Link another computer"
+msgstr "Collega un altro computer"
+
+msgid "A Sterenn OS computer at home, on the same network"
+msgstr "Un computer Sterenn OS di casa, sulla stessa rete"
+
+msgid "The requests of their children come here."
+msgstr "Le richieste dei loro bambini arrivano qui."
+
+msgid "The limits and rules stay on each child’s computer."
+msgstr "I limiti e le regole restano sul computer di ogni bambino."
+
+msgid "{}’s requests also show on these computers."
+msgstr "Le richieste di {} compaiono anche su questi computer."
+
+msgid "A parent answers there with their password. The limits and rules stay on this computer."
+msgstr "Un genitore risponde da lì con la sua password. I limiti e le regole restano su questo computer."
+
+msgid "Start again"
+msgstr "Ricomincia"
+
+msgid "Link a computer"
+msgstr "Collega un computer"
+
+msgid "Looking for a computer showing a code…"
+msgstr "Ricerca di un computer che mostra un codice…"
+
+msgid "On the other computer, open Parental controls, choose Link… and type this code:"
+msgstr "Sull’altro computer, apri Controllo parentale, scegli Collega… e digita questo codice:"
+
+msgid "Waiting for the other computer…"
+msgstr "In attesa dell’altro computer…"
+
+msgid "The code works once, for 10 minutes."
+msgstr "Il codice vale una volta, per 10 minuti."
+
+msgid "Link"
+msgstr "Collega"
+
+msgid "“{}” is waiting to be linked. Type the code shown on its screen."
+msgstr "«{}» aspetta di essere collegato. Digita il codice mostrato sul suo schermo."
+
+msgid "Both computers must be on the same network."
+msgstr "I due computer devono essere sulla stessa rete."
+
+msgid "That is not the right code. Start again on both computers."
+msgstr "Non è il codice giusto. Ricomincia su entrambi i computer."
+
+msgid "The code is no longer valid. Start again on both computers."
+msgstr "Il codice non è più valido. Ricomincia su entrambi i computer."
+
+msgid "The computers could not be linked. Check that both are on the same network, then start again."
+msgstr "Non è stato possibile collegare i computer. Controlla che siano sulla stessa rete, poi ricomincia."
+
+msgid "The requests of the children of “{}” will show here."
+msgstr "Le richieste dei bambini di «{}» compariranno qui."
+
+msgid "{names}’s requests will also show on “{computer}”. A parent answers there with their password."
+msgstr "Le richieste di {names} compariranno anche su «{computer}». Un genitore risponde da lì con la sua password."
+
+msgid "“{}” and this computer are linked."
+msgstr "«{}» e questo computer sono collegati."
+
+msgid "Computers linked"
+msgstr "Computer collegati"
+
+msgid "Shown on the screen of “{}”"
+msgstr "Mostrato sullo schermo di «{}»"
+
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
+msgstr "Le richieste dei suoi bambini non arriveranno più qui. Questo computer lo dimentica subito, anche se è spento."
+
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
+msgstr "Non si potrà più rispondere da lì alle richieste di {}. Questo computer lo dimentica subito, anche se è spento."
+
+msgid "Unlink"
+msgstr "Scollega"
+
+msgid "Unlink “{}”?"
+msgstr "Scollegare «{}»?"
+
+msgid "“{}” is no longer linked."
+msgstr "«{}» non è più collegato."
+
+msgid "Not seen yet"
+msgstr "Non ancora visto"
+
+msgid "Seen just now"
+msgstr "Visto proprio ora"
+
+msgid "Seen today at {}"
+msgstr "Visto oggi alle {}"
+
+msgid "Seen yesterday at {}"
+msgstr "Visto ieri alle {}"
+
+msgid "Seen {} day ago"
+msgid_plural "Seen {} days ago"
+msgstr[0] "Visto {} giorno fa"
+msgstr[1] "Visto {} giorni fa"
+
+msgid "Not seen for more than a week"
+msgstr "Non visto da più di una settimana"
+
+msgid "{} asks for more time"
+msgstr "{} chiede più tempo"
+
+msgid "No parent here?"
+msgstr "Nessun genitore qui?"
+
+msgid "Send the request to {}."
+msgstr "Invia la richiesta a {}."
+
+msgid "Ask"
+msgstr "Chiedi"
+
+msgid "It shows on {}. A parent can answer there."
+msgstr "Compare su {}. Un genitore può rispondere da lì."
+
+msgid "Request waiting"
+msgstr "Richiesta in attesa"
+
+msgid "{} is off or away. The request goes as soon as it is back."
+msgstr "{} è spento o fuori casa. La richiesta partirà appena torna."
+
+msgid "Is a parent here? They can give this time with the parental code or their password."
+msgstr "C’è un genitore? Può dare questo tempo con il codice genitori o la sua password."
+
+msgid "Is a parent here? They can give this time with their password."
+msgstr "C’è un genitore? Può dare questo tempo con la sua password."
+
+msgid "Give…"
+msgstr "Dai…"
+
+msgid "The site joins {name}’s allowed sites. A parent can remove it on “{computer}”."
+msgstr "Il sito si aggiunge ai siti consentiti di {name}. Un genitore può toglierlo da «{computer}»."
+
+msgid "The app joins {name}’s allowed apps. A parent can remove it on “{computer}”."
+msgstr "L’app si aggiunge alle app consentite di {name}. Un genitore può toglierla da «{computer}»."
+
+msgid "On “{}”."
+msgstr "Su «{}»."
+
+msgid "a day without a limit"
+msgstr "un giorno senza limiti"
+
+msgid "{} more"
+msgstr "{} in più"
+
+msgid "{} more, past bedtime"
+msgstr "{} in più, oltre l’ora di andare a letto"
+
+msgid "{name} gave you {what}"
+msgstr "{name} ti ha dato {what}"
+
+msgid "A parent gave you {}"
+msgstr "Un genitore ti ha dato {}"
+
+msgid "For today only."
+msgstr "Solo per oggi."
+
+msgid "On “{}”. It waits for your answer in Parental controls."
+msgstr "Su «{}». Aspetta la tua risposta nel Controllo parentale."
+
+msgid "Past bedtime"
+msgstr "Oltre l’ora di andare a letto"

@@ -120,6 +120,9 @@ Na 3 verkeerde codes of wachtwoorden moet de volgende poging wachten, elke keer 
 
 De code vergeten, of een andere willen? Klik op **Wijzigen…** naast **Oudercode** en typ twee keer een nieuwe. **De code verwijderen** gaat terug naar alleen het wachtwoord.
 
+### Als er geen ouder is
+In het venster **Meer tijd voor** kan het kind het verzoek ook versturen: **Vragen**, naast **Geen ouder in de buurt?**, stuurt de gekozen tijd. Het wacht tot middernacht bovenaan in **Ouderlijk toezicht**, net als een gevraagde site (zie [Als een kind vraagt](#ask)). Daar opent **Geven…** dezelfde keuzes, vanaf de gevraagde tijd.
+
 ## Als een kind om een site of een app vraagt {#ask | Een kind vraagt}
 Weigert de computer een site die niet bij de **Toegestane sites** staat, of een app die je niet hebt aangevinkt, dan komt het bericht met **Vraag het een ouder**. Het kind klikt erop: het verzoek wordt verstuurd, zonder wachtwoord.
 
@@ -133,6 +136,20 @@ Weigert de computer een site die niet bij de **Toegestane sites** staat, of een 
 Het kind krijgt je antwoord te horen. **Ongedaan maken**, net na **Weigeren**, zet het verzoek terug. Per kind wachten er hooguit tien verzoeken, en om een geweigerde site kan dezelfde dag niet opnieuw worden gevraagd. Wat tot middernacht is toegestaan, staat op het tabblad **Geschiedenis**, onder **Toegestaan tot middernacht**.
 
 > note: **Goed om te weten.** Alleen wat de computer net heeft geweigerd, kan worden gevraagd: geen site die door het webfilter of door **Andere geblokkeerde sites** is geblokkeerd, en geen app om te installeren.
+
+## Antwoorden vanaf een andere computer {#linked | Gekoppelde computers}
+De kinderen hebben hun eigen computer, en jij zit aan een andere? Koppel ze: de verzoeken van de kinderen verschijnen ook op de jouwe, en je antwoordt vanaf daar. Beide computers hebben Sterenn OS en hetzelfde netwerk nodig, thuis.
+
+1. Klik op een van de twee, in **Ouderlijk toezicht**, op **Koppelen…** onder de namen van de ouders, naast **Antwoorden vanaf een andere computer** (**Verzoeken van een andere computer** op een computer zonder kinderen), en typ je wachtwoord. De computer toont een code van 6 cijfers.
+2. Doe op de andere hetzelfde: die vindt de eerste computer en vraagt om de code. Typ hem en klik op **Koppelen**.
+
+De code werkt één keer, 10 minuten lang. Een verkeerde code koppelt niets: begin op beide computers opnieuw.
+
+Daarna verschijnen de verzoeken van elk kind op beide computers, met de naam van de computer waar ze vandaan komen. Elke ouder antwoordt met het eigen wachtwoord, en de oudercode werkt alleen op het scherm van het kind. De regels en de schermtijd blijven op de computer van het kind, die het antwoord toepast zodra hij aan staat: staat hij uit, dan krijgt hij het bij het opstarten.
+
+Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat.
+
+> note: **Goed om te weten.** De computers praten alleen binnen het thuisnetwerk met elkaar, versleuteld, en niets gaat via internet. Een gekoppelde computer krijgt alleen de namen en afbeeldingen van de kinderen, hun schermtijd van de dag en hun verzoeken: niet hun geschiedenis, en niet hun andere regels.
 
 ## De bestede tijd bekijken {#history | Bestede tijd}
 Het tabblad **Geschiedenis** bewaart een jaar schermtijd.

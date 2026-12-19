@@ -34,10 +34,10 @@ mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
 # What runs as root (the parental service, the Family folder, the family
-# backup, the torrent gate, the login check) is built from core/ and pam/
-# alone: a new crate there is code that
+# backup, the torrent gate, the login check, the linked computers' keys) is
+# built from core/, pam/ and keys/ alone: a new crate there is code that
 # runs as root, so it is reviewed and added to this list first
-for package in core:serde_json pam:; do
+for package in core:serde_json pam: "keys:serde_json sterenn-core curve25519-dalek ed25519-dalek sha2"; do
     manifest="build_files/first_steps/${package%%:*}/Cargo.toml"
     allowed=" ${package#*:} "
     for crate in $(awk '/^\[/ {

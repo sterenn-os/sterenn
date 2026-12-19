@@ -120,6 +120,9 @@ Dopo 3 codici o password errati bisogna aspettare prima di riprovare, ogni volta
 
 Hai dimenticato il codice o ne vuoi un altro? Fai clic su **Modifica…** accanto a **Codice genitori** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 
+### Quando non c'è nessun genitore
+Nella finestra **Più tempo per**, il bambino può anche inviare la richiesta: **Chiedi**, accanto a **Nessun genitore qui?**, invia il tempo scelto. Aspetta in alto in **Controllo parentale** fino a mezzanotte, come un sito richiesto (vedi [Quando un bambino chiede](#ask)). Lì, **Dai…** apre le stesse scelte, a partire dal tempo richiesto.
+
 ## Quando un bambino chiede un sito o un'app {#ask | Una richiesta}
 Quando il computer rifiuta un sito che non è tra i **Siti consentiti**, o un'app che non hai spuntato, il suo messaggio propone **Chiedi a un genitore**. Il bambino ci fa clic: la richiesta parte, senza password.
 
@@ -133,6 +136,20 @@ Quando il computer rifiuta un sito che non è tra i **Siti consentiti**, o un'ap
 Il bambino viene avvisato della tua risposta. **Annulla**, subito dopo **Rifiuta**, rimette la richiesta in attesa. Aspettano al massimo dieci richieste per bambino, e un sito rifiutato non si può richiedere di nuovo lo stesso giorno. Quello che è stato consentito fino a mezzanotte compare nella scheda **Cronologia**, sotto **Consentito fino a mezzanotte**.
 
 > note: **Buono a sapersi.** Si può chiedere solo quello che il computer ha appena rifiutato: non un sito bloccato dal filtro web o da **Altri siti bloccati**, né un'app da installare.
+
+## Rispondere da un altro computer {#linked | Computer collegati}
+I bambini hanno il loro computer, e tu sei su un altro? Collega i due: le richieste dei bambini compaiono anche sul tuo, e rispondi da lì. I due computer devono avere Sterenn OS ed essere sulla stessa rete, a casa.
+
+1. Su uno dei due, in **Controllo parentale**, fai clic su **Collega…** sotto il nome dei genitori, accanto a **Rispondi da un altro computer** (**Richieste da un altro computer** su un computer senza bambini), e digita la tua password. Il computer mostra un codice di 6 cifre.
+2. Sull'altro, fai lo stesso: trova il primo computer e chiede il codice. Digitalo, poi fai clic su **Collega**.
+
+Il codice vale una volta, per 10 minuti. Un codice sbagliato non collega nulla: ricomincia su entrambi i computer.
+
+Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo d'uso restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio.
+
+Per vedere i computer collegati, fai clic su **Gestisci…** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento.
+
+> note: **Buono a sapersi.** I computer si parlano solo dentro la rete di casa, in modo cifrato, e niente passa da internet. Un computer collegato riceve solo i nomi e le immagini dei bambini, il loro tempo d'uso del giorno e le loro richieste: né la cronologia, né le altre regole.
 
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
