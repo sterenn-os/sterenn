@@ -34,15 +34,17 @@ impl App {
         let first_run = children.is_empty();
         // One place at the top, always as high: a child's request first,
         // else the check-up. Its points to check wait in the header then.
+        // (A computer without children shows those of a linked computer.)
         let mut checkup_button = None;
-        if !first_run {
-            match self.request_card() {
-                Some(request) => {
-                    content = content.push(request);
+        match self.request_card() {
+            Some(request) => {
+                content = content.push(request);
+                if !first_run {
                     checkup_button = self.checkup_button();
                 }
-                None => content = content.push(self.checkup_status()),
             }
+            None if !first_run => content = content.push(self.checkup_status()),
+            None => {}
         }
         // The children's rows are buttons as wide as the card, their light
         // following its corners: they bring their own padding
@@ -176,7 +178,7 @@ impl App {
 
     /// The parents (the administrators), named in the title, and their
     /// parental code: it gives more time in a child's session without
-    /// their password
+    /// their password; then the computers linked to this one
     fn parents_section(&self) -> Element<'_, Message> {
         let parents: Vec<String> = self
             .accounts
@@ -211,6 +213,7 @@ impl App {
                 ])
                 .spacing(theme::spacing().space_s),
             )
+            .add(self.linked_row())
             .into()
     }
 

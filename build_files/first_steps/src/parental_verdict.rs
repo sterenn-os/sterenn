@@ -63,11 +63,12 @@ impl Grant {
 
 /// More time granted by a parent (sterenn-parental-extend)
 pub fn load_extra(user: &str) -> Vec<Grant> {
-    crate::parental_files::read(&extra_path(user))
-        .unwrap_or_default()
-        .lines()
-        .filter_map(Grant::parse)
-        .collect()
+    parse_extra(&crate::parental_files::read(&extra_path(user)).unwrap_or_default())
+}
+
+/// The grants of a grants file's text
+pub fn parse_extra(text: &str) -> Vec<Grant> {
+    text.lines().filter_map(Grant::parse).collect()
 }
 
 /// Why an account cannot use the computer now

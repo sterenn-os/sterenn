@@ -1,6 +1,33 @@
 // Parental controls: every text of the app, for the translation check
 // (`sterenn-parental-controls --check`, run when the image is built).
 
+use super::*;
+
+/// Every text of the app's modules, and the titles of a child's explorer's
+/// missions and its stars lit (its page)
+pub(super) fn all() -> Vec<&'static str> {
+    let mut texts: Vec<&str> = [
+        TEXTS,
+        parental_history::TEXTS,
+        &sterenn_apps::calendar::MONTHS,
+        parental_panel::TEXTS,
+        parental_code_view::TEXTS,
+        parental_password_view::TEXTS,
+        parental_checkup::TEXTS,
+        parental_ask::TEXTS,
+        parental_answer::TEXTS,
+        parental_link::TEXTS,
+        failure::TEXTS,
+        units::TEXTS,
+    ]
+    .concat();
+    for figure in sterenn_apps::missions_progress::CONSTELLATIONS {
+        texts.extend(figure.missions.iter().map(|(_, title)| *title));
+        texts.extend(figure.lit);
+    }
+    texts
+}
+
 /// Every text, for the translation check
 pub(super) const TEXTS: &[&str] = &[
     "Parental controls",

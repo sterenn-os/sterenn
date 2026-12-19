@@ -37,7 +37,8 @@ FIGURES = {"downloads_band.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window), the service and the downloads' relay
 EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
-         "capsule.rs", "downloads.rs", "downloads_engine.rs", "downloads_relay.rs"}
+         "capsule.rs", "downloads.rs", "downloads_engine.rs", "downloads_relay.rs",
+         "family_keys.rs", "family_link.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)
 MARKS = {"style_marks.rs"}
 # The keys' boxes and the marks keep the toolkit's 12 px text

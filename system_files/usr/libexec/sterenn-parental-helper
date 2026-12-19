@@ -8,6 +8,9 @@ set -euo pipefail
 
 CONFIG_DIR=/var/lib/sterenn/parental-rules
 STATE_DIR=/var/lib/sterenn/parental-controls
+# The linked computers (build_files/first_steps/src/parental_links.rs)
+LINK_DIR=/var/lib/sterenn/family-link
+KEYS=/usr/libexec/sterenn-family-keys
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
@@ -16,7 +19,9 @@ KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.t
 usage() {
     echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \
         "| remove <user> | install-apps <app id>... | set-code | remove-code" \
-        "| answer <user> site|app <name> today|always|no|undo | read" >&2
+        "| answer <user> site|app|time <name> today|always|no|undo | allow <user> site|app <name>" \
+        "| link | unlink <id> | answer-remote <link id> <request id> <user> site|app|time <name> today|always|no" \
+        "| answer-remote-undo <request id> | read" >&2
     exit 2
 }
 
@@ -24,7 +29,10 @@ if [[ "${1:-}" == --help ]]; then
     cat <<EOF
 Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
        | remove <user> | install-apps <app id>... | set-code | remove-code
-       | answer <user> site|app <name> today|always|no|undo | read
+       | answer <user> site|app|time <name> today|always|no|undo
+       | allow <user> site|app <name> | link | unlink <id>
+       | answer-remote <link id> <request id> <user> site|app|time <name> today|always|no
+       | answer-remote-undo <request id> | read
   set <user>    the rules of a child account, as JSON on the standard input
                 (build_files/first_steps/src/parental_rules.rs)
   add-child <user> <full name> [<picture>]
@@ -46,11 +54,25 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
                 (sterenn-parental-extend-code)
   remove-code   no parental code any more: more time needs a parent's
                 password again
-  answer <user> site|app <name> today|always|no|undo
+  answer <user> site|app|time <name> today|always|no|undo
                 a parent's answer to a child's request: allowed until
                 midnight, allowed for good (added to the child's rules), or
-                refused for the day; undo takes a refusal back
-                (build_files/first_steps/src/parental_asks.rs)
+                refused for the day; undo takes a refusal back. For time
+                (5 to 240 minutes, "-late" past bedtime, or "day"), today
+                gives that time (build_files/first_steps/src/parental_asks.rs)
+  allow <user> site|app <name>
+                adds a site or an application to a child's allowed ones
+                (also for an answer from a linked computer)
+  link          links this computer with another one at home, with a code
+                (sterenn-family-keys link: the window talks with it on the
+                standard input and output); the link service and its port
+                stay on once a computer is linked
+  unlink <id>   forgets a linked computer; with none left, the link service
+                and its port are turned off
+  answer-remote <link id> <request id> <user> site|app|time <name> today|always|no
+                answers a linked computer's request, signed for it
+  answer-remote-undo <request id>
+                takes back an answer to a linked computer not sent yet
   read          the files the parent's window shows, for the window of an
                 adult who is not an administrator, once a parent typed their
                 password: for each, "<path> <size in bytes>" on a line, then
@@ -76,6 +98,65 @@ check_child() {
         echo "$1 is an administrator: rules would not hold." >&2
         exit 1
     fi
+}
+
+# The link service and the firewall's service for it, on or off
+# (build_files/first_steps/src/family_link.rs): opened in the default zone
+# and in those of the networks the computer is on (not in "block" or
+# "drop"), closed in every zone
+LINK_UNITS=(sterenn-family-link.service sterenn-family-link-apply.path)
+link_port() {
+    local how="$1" zone zones
+    if ! firewall-cmd --state >/dev/null 2>&1; then
+        if [[ "${2:-}" == permanent ]]; then
+            firewall-offline-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null || true
+        fi
+        return 0
+    fi
+    if [[ "${how}" == add ]]; then
+        zones="$({ firewall-cmd --get-default-zone; firewall-cmd --get-active-zones \
+            | awk '!/^[[:space:]]/ { print $1 }'; } 2>/dev/null | sort -u | grep -vx -e block -e drop)" \
+            || true
+    else
+        zones="$(firewall-cmd --get-zones 2>/dev/null)"
+    fi
+    for zone in ${zones}; do
+        firewall-cmd --quiet --zone="${zone}" "--${how}-service=sterenn-family-link" 2>/dev/null || true
+        if [[ "${2:-}" == permanent ]]; then
+            firewall-cmd --quiet --permanent --zone="${zone}" "--${how}-service=sterenn-family-link" \
+                2>/dev/null || true
+        fi
+    done
+}
+linked_count() {
+    local peers="${LINK_DIR}/peers.json"
+    if [[ -f "${peers}" ]]; then
+        jq '.peers | length' "${peers}" 2>/dev/null || echo 0
+    else
+        echo 0
+    fi
+}
+
+# Adds a site or an application to a child's allowed ones
+allow() {
+    local list=sites
+    check_child "$1"
+    [[ "$2" == app ]] && list=apps
+    rules="$(jq -c --arg list "${list}" --arg name "$3" \
+        '.[$list].allowed = ((.[$list].allowed // []) + [$name] | unique)' "${CONFIG_DIR}/$1.json")" \
+        || { echo "The rules of $1 could not be read." >&2; exit 1; }
+    rules="$(read_rules "${rules}")" || exit 1
+    write_rules "$1" "${rules}"
+}
+
+# What a request names: a site, an application, or more time
+valid_item() {
+    case "$1" in
+        site) [[ "$2" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$ ]] ;;
+        app) [[ "$2" =~ ^[A-Za-z0-9._-]{1,128}$ ]] ;;
+        time) [[ "$2" =~ ^([1-9][0-9]{0,2}(-late)?|day)$ ]] ;;
+        *) false ;;
+    esac
 }
 
 # Prints the rules read from JSON (the first argument), each value checked
@@ -272,26 +353,64 @@ case "${1:-} $#" in
     "answer 5")
         valid_user "$2" || usage
         [[ "$5" =~ ^(today|always|no|undo)$ ]] || usage
-        case "$3" in
-            site) [[ "$4" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$ ]] || usage ;;
-            app) [[ "$4" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || usage ;;
-            *) usage ;;
-        esac
+        valid_item "$3" "$4" || usage
+        [[ "$3" == time && "$5" == always ]] && usage
         if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
             echo "$2 has no rules." >&2
             exit 1
         fi
         if [[ "$5" == always ]]; then
-            check_child "$2"
-            list=sites
-            [[ "$3" == app ]] && list=apps
-            rules="$(jq -c --arg list "${list}" --arg name "$4" \
-                '.[$list].allowed = ((.[$list].allowed // []) + [$name])' "${CONFIG_DIR}/$2.json")" \
-                || { echo "The rules of $2 could not be read." >&2; exit 1; }
-            rules="$(read_rules "${rules}")" || exit 1
-            write_rules "$2" "${rules}"
+            allow "$2" "$3" "$4"
         fi
         exec /usr/libexec/sterenn-parental-daemon answer "$2" "$3" "$4" "$5"
+        ;;
+    "allow 4")
+        valid_user "$2" || usage
+        [[ "$3" =~ ^(site|app)$ ]] && valid_item "$3" "$4" || usage
+        if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
+            echo "$2 has no rules." >&2
+            exit 1
+        fi
+        allow "$2" "$3" "$4"
+        ;;
+    "link 1")
+        # Started for the code, and its port open for 10 minutes at most
+        # (runtime only): both stay once linked, both go when nothing is
+        systemctl start sterenn-family-link.service
+        link_port add
+        status=0
+        "${KEYS}" link || status=$?
+        if (( status == 0 )); then
+            systemctl enable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
+            link_port add permanent
+        elif (( $(linked_count) == 0 )); then
+            systemctl stop sterenn-family-link.service || true
+            link_port remove
+        fi
+        exit "${status}"
+        ;;
+    "unlink 2")
+        [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage
+        left="$("${KEYS}" unlink "$2")"
+        if [[ "${left}" == 0 ]]; then
+            systemctl disable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
+            link_port remove permanent
+        fi
+        ;;
+    "answer-remote 7")
+        [[ "$2" =~ ^[0-9a-f]{16}$ && "$3" =~ ^[0-9a-f]{16}$ ]] || usage
+        valid_user "$4" && valid_item "$5" "$6" || usage
+        [[ "$7" =~ ^(today|always|no)$ ]] || usage
+        [[ "$5" == time && "$7" == always ]] && usage
+        # The parent's first name, as the child is told it
+        parent="$(id -nu "${PKEXEC_UID:-0}" 2>/dev/null || echo root)"
+        by="$(getent passwd "${parent}" | cut -d: -f5 | cut -d, -f1)" || by=""
+        by="${by%% *}"
+        exec "${KEYS}" answer "$2" "$3" "$4" "$5" "$6" "$7" "${by:-${parent}}"
+        ;;
+    "answer-remote-undo 2")
+        [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage
+        exec "${KEYS}" undo "$2"
         ;;
     "read 1")
         shopt -s nullglob
@@ -299,7 +418,9 @@ case "${1:-} $#" in
         trap 'rm -f "${copy}"' EXIT
         for file in "${CONFIG_DIR}"/*.json "${STATE_DIR}"/*.json "${STATE_DIR}"/*.extra \
                 "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.requests "${STATE_DIR}"/*.history/*.json \
-                "${STATE_DIR}"/*.own-flatpaks "${STATE_DIR}"/code-attempts; do
+                "${STATE_DIR}"/*.own-flatpaks "${STATE_DIR}"/code-attempts \
+                "${LINK_DIR}"/peers.json "${LINK_DIR}"/service/status.json \
+                "${LINK_DIR}"/answered.json "${LINK_DIR}"/remote/*.json; do
             # A copy: the service replaces the time used every few seconds,
             # and the size printed must be that of the bytes that follow
             [[ -f "${file}" && ! -L "${file}" ]] && cp -- "${file}" "${copy}" 2>/dev/null || continue

@@ -120,6 +120,9 @@ Nach 3 falschen Codes oder Passwörtern folgt eine Wartezeit vor dem nächsten V
 
 Code vergessen oder lieber einen anderen? Klicken Sie neben **Elterncode** auf **Ändern…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
 
+### Wenn kein Elternteil da ist
+Im Fenster **Mehr Zeit für** kann das Kind die Anfrage auch senden: **Fragen**, neben **Kein Elternteil da?**, sendet die gewählte Zeit. Sie wartet bis Mitternacht oben in **Jugendschutz**, wie eine erbetene Website (siehe [Wenn ein Kind bittet](#ask)). Dort öffnet **Gewähren…** dieselbe Auswahl, ab der erbetenen Zeit.
+
 ## Wenn ein Kind um eine Website oder eine App bittet {#ask | Eine Anfrage}
 Wenn der Computer eine Website ablehnt, die nicht unter den **Erlaubte Websites** steht, oder eine App, die Sie nicht angehakt haben, kommt seine Meldung mit **Einen Elternteil fragen**. Das Kind klickt darauf: Die Anfrage geht ab, ohne Passwort.
 
@@ -133,6 +136,20 @@ Wenn der Computer eine Website ablehnt, die nicht unter den **Erlaubte Websites*
 Das Kind erfährt Ihre Antwort. **Rückgängig**, gleich nach **Ablehnen**, stellt die Anfrage wieder zurück. Höchstens zehn Anfragen warten pro Kind, und eine abgelehnte Website kann am selben Tag nicht noch einmal erbeten werden. Was bis Mitternacht erlaubt wurde, steht im Reiter **Verlauf** unter **Bis Mitternacht erlaubt**.
 
 > note: **Gut zu wissen.** Nur was der Computer gerade abgelehnt hat, kann erbeten werden: keine Website, die der Webfilter oder **Weitere gesperrte Websites** sperren, und keine App, die erst installiert werden muss.
+
+## Von einem anderen Computer antworten {#linked | Verknüpfte Computer}
+Die Kinder haben ihren eigenen Computer, und Sie sitzen an einem anderen? Verknüpfen Sie beide: Die Anfragen der Kinder erscheinen auch auf Ihrem, und Sie antworten von dort. Beide Computer brauchen Sterenn OS und dasselbe Netzwerk, zu Hause.
+
+1. Klicken Sie auf einem der beiden in **Jugendschutz** unter den Namen der Eltern auf **Verknüpfen…**, neben **Von einem anderen Computer antworten** (**Anfragen von einem anderen Computer** auf einem Computer ohne Kinder), und geben Sie Ihr Passwort ein. Der Computer zeigt einen 6-stelligen Code.
+2. Machen Sie auf dem anderen dasselbe: Er findet den ersten Computer und fragt nach dem Code. Geben Sie ihn ein und klicken Sie auf **Verknüpfen**.
+
+Der Code gilt einmal, 10 Minuten lang. Ein falscher Code verknüpft nichts: Beginnen Sie auf beiden Computern neu.
+
+Danach erscheinen die Anfragen jedes Kindes auf beiden Computern, mit dem Namen des Computers, von dem sie kommen. Jedes Elternteil antwortet mit dem eigenen Passwort, und der Elterncode gilt nur auf dem Bildschirm des Kindes. Regeln und Bildschirmzeit bleiben auf dem Computer des Kindes, der die Antwort anwendet, sobald er eingeschaltet ist: Ist er aus, bekommt er sie beim Start.
+
+Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist.
+
+> note: **Gut zu wissen.** Die Computer sprechen nur innerhalb des Heimnetzwerks miteinander, verschlüsselt, und nichts geht über das Internet. Ein verknüpfter Computer bekommt nur die Namen und Bilder der Kinder, ihre Bildschirmzeit des Tages und ihre Anfragen: weder ihren Verlauf noch ihre anderen Regeln.
 
 ## Die genutzte Zeit sehen {#history | Genutzte Zeit}
 Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.

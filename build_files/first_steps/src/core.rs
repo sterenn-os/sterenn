@@ -25,6 +25,7 @@ pub mod parental_code;
 pub mod parental_days;
 pub mod parental_files;
 pub mod parental_ids;
+pub mod parental_links;
 pub mod parental_news;
 pub mod parental_requests;
 pub mod parental_rules;
