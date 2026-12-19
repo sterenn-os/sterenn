@@ -12,7 +12,8 @@
 pub use sterenn_core::{
     calendar, downloads_browser_list, downloads_list, downloads_torrent_list, family_board, host,
     i18n, missions_progress, network, parental_apps, parental_code, parental_days, parental_files,
-    parental_news, parental_requests, parental_rules, parental_sites, process, state_files, units,
+    parental_links, parental_news, parental_requests, parental_rules, parental_sites, process,
+    state_files, units,
 };
 
 pub mod apps;

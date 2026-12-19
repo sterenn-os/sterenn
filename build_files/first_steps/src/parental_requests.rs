@@ -1,14 +1,16 @@
 // Parental controls: what a child asks a parent for, a site or an
-// application it was just refused, and the parents' answers. Shared by the
-// service, which keeps them (sterenn-parental-daemon ask, answer), the
-// child's window and agent, and the parent's window.
+// application it was just refused, or more screen time, and the parents'
+// answers. Shared by the service, which keeps them (sterenn-parental-daemon
+// ask, answer), the child's window and agent, the parent's window, and the
+// linked computers (family_link.rs), which name the requests by their ids.
 //
 // Two files per child in the service's folder, written by root only:
 // <user>.blocked, what the service refused lately that can be asked for (a
 // request names one of them, nothing else), and <user>.requests, the
 // requests waiting and the answers of the last two days. A site or an
 // application allowed "today" is in the second one: the service adds it to
-// the child's rules until midnight (with_grants).
+// the child's rules until midnight (with_grants). A request for more time
+// waits until midnight at most, one per child.
 
 use std::path::PathBuf;
 
@@ -34,6 +36,8 @@ pub enum Kind {
     Site,
     /// An application installed but not allowed on the account
     App,
+    /// More screen time today (Time)
+    Time,
 }
 
 impl Kind {
@@ -41,28 +45,78 @@ impl Kind {
         match self {
             Kind::Site => "site",
             Kind::App => "app",
+            Kind::Time => "time",
         }
     }
 }
 
-/// A site ("scratch.mit.edu") or an application (its launcher id)
+/// A site ("scratch.mit.edu"), an application (its launcher id), or more
+/// time: "30" (minutes, bedtime kept), "30-late" (past bedtime too), "day"
+/// (no limit for the rest of the day)
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Item {
     pub kind: Kind,
     pub name: String,
 }
 
+/// More time, as a time item names it
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Time {
+    /// Minutes (5 to 240), and whether they may go past bedtime
+    Minutes(u32, bool),
+    /// No limit for the rest of the day
+    Day,
+}
+
+impl Time {
+    pub fn parse(name: &str) -> Option<Time> {
+        if name == "day" {
+            return Some(Time::Day);
+        }
+        let (minutes, late) = match name.strip_suffix("-late") {
+            Some(minutes) => (minutes, true),
+            None => (name, false),
+        };
+        let digits = !minutes.starts_with('0') && minutes.bytes().all(|b| b.is_ascii_digit());
+        let minutes: u32 = minutes.parse().ok().filter(|_| digits)?;
+        (5..=240)
+            .contains(&minutes)
+            .then_some(Time::Minutes(minutes, late))
+    }
+
+    pub fn name(self) -> String {
+        match self {
+            Time::Day => "day".to_owned(),
+            Time::Minutes(minutes, false) => minutes.to_string(),
+            Time::Minutes(minutes, true) => format!("{minutes}-late"),
+        }
+    }
+
+    /// What sterenn-parental-extend gets after the account
+    pub fn extend_args(self) -> Vec<String> {
+        match self {
+            Time::Day => vec!["day".to_owned()],
+            Time::Minutes(minutes, late) => vec![
+                minutes.to_string(),
+                if late { "late" } else { "bedtime" }.to_owned(),
+            ],
+        }
+    }
+}
+
 impl Item {
-    /// Only a site's name as the lists keep it, or a launcher id
+    /// Only a site's name as the lists keep it, a launcher id, or more time
     pub fn new(kind: &str, name: &str) -> Option<Item> {
         let kind = match kind {
             "site" => Kind::Site,
             "app" => Kind::App,
+            "time" => Kind::Time,
             _ => return None,
         };
         let clean = match kind {
             Kind::Site => parental_sites::site(name),
             Kind::App => clean_app_id(name),
+            Kind::Time => Time::parse(name).map(Time::name),
         };
         (clean.as_deref() == Some(name)).then(|| Item {
             kind,
@@ -70,9 +124,32 @@ impl Item {
         })
     }
 
+    pub fn time(time: Time) -> Item {
+        Item {
+            kind: Kind::Time,
+            name: time.name(),
+        }
+    }
+
+    /// The time asked for or given (None: a site or an application)
+    pub fn as_time(&self) -> Option<Time> {
+        (self.kind == Kind::Time)
+            .then(|| Time::parse(&self.name))
+            .flatten()
+    }
+
     /// The command line's words for it: "site", "scratch.mit.edu"
     pub fn args(&self) -> [String; 2] {
         [self.kind.name().to_owned(), self.name.clone()]
+    }
+
+    /// The same request: the same site or application, or any time (a
+    /// child has one request for time at most)
+    pub fn same_request(&self, other: &Item) -> bool {
+        match self.kind {
+            Kind::Time => other.kind == Kind::Time,
+            _ => self == other,
+        }
     }
 
     fn from_json(value: &Value) -> Option<Item> {
@@ -114,6 +191,19 @@ impl Answer {
 pub struct Asked {
     pub item: Item,
     pub unix: u64,
+    /// Random, given when asked: a linked computer's answer names it
+    pub id: String,
+    /// The day it was asked on (a request for time ends at midnight)
+    pub day: String,
+}
+
+/// Who answered, from a linked computer
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Who {
+    /// The parent's first name, as that computer gives it
+    pub by: String,
+    /// That computer's link id
+    pub from: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -129,6 +219,10 @@ pub struct Answered {
     /// When it was asked (None: allowed without a request); an answer
     /// taken back puts the request back as it was
     pub asked: Option<u64>,
+    /// The request's id (None: allowed without a request)
+    pub id: Option<String>,
+    /// Given from a linked computer
+    pub who: Option<Who>,
 }
 
 /// Why a request was not sent
@@ -138,6 +232,56 @@ pub enum Refused {
     Full,
     /// A parent said no today
     NoToday,
+}
+
+/// A new request's id: 8 random bytes, in hex
+pub fn new_id() -> String {
+    use std::io::Read;
+    let mut bytes = [0u8; 8];
+    let read = std::fs::File::open("/dev/urandom").and_then(|mut file| file.read_exact(&mut bytes));
+    if read.is_err() {
+        // (never seen: the clock and the process make an id that differs
+        // from the child's other requests, all it has to do then)
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |time| time.as_nanos());
+        bytes = ((nanos as u64) ^ (u64::from(std::process::id()) << 40)).to_le_bytes();
+    }
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// A request's id: 16 hex digits
+pub fn valid_id(id: &str) -> bool {
+    id.len() == 16 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The id of a request kept before requests had one: the same each time
+/// it is read
+fn old_id(item: &Item, unix: u64) -> String {
+    // FNV-1a, 64 bits
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in format!("{}/{}/{unix}", item.kind.name(), item.name).bytes() {
+        hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{hash:016x}")
+}
+
+/// A short name, as a linked computer may send it: no control character,
+/// 64 characters at most
+pub fn clean_name(name: &str) -> Option<String> {
+    let name = name.trim();
+    (!name.is_empty() && name.chars().count() <= 64 && !name.chars().any(char::is_control))
+        .then(|| name.to_owned())
+}
+
+fn who_from_json(value: &Value) -> Option<Who> {
+    Some(Who {
+        by: clean_name(value["by"].as_str()?)?,
+        from: value["from"]
+            .as_str()
+            .filter(|id| crate::parental_links::valid_id(id))?
+            .to_owned(),
+    })
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -171,9 +315,14 @@ impl Requests {
             waiting: list("waiting")
                 .iter()
                 .filter_map(|entry| {
+                    let item = Item::from_json(entry)?;
+                    let unix = unix(entry, "unix")?;
+                    let id = entry["id"].as_str().filter(|id| valid_id(id));
                     Some(Asked {
-                        item: Item::from_json(entry)?,
-                        unix: unix(entry, "unix")?,
+                        id: id.map_or_else(|| old_id(&item, unix), str::to_owned),
+                        day: entry["day"].as_str().unwrap_or_default().to_owned(),
+                        item,
+                        unix,
                     })
                 })
                 .collect(),
@@ -187,6 +336,11 @@ impl Requests {
                         day: entry["day"].as_str()?.to_owned(),
                         here: entry["here"].as_bool().unwrap_or(false),
                         asked: unix(entry, "asked"),
+                        id: entry["id"]
+                            .as_str()
+                            .filter(|id| valid_id(id))
+                            .map(str::to_owned),
+                        who: who_from_json(entry),
                     })
                 })
                 .collect(),
@@ -199,6 +353,8 @@ impl Requests {
             "waiting": self.waiting.iter().map(|asked| {
                 let mut entry = item(&asked.item);
                 entry["unix"] = json!(asked.unix);
+                entry["id"] = json!(asked.id);
+                entry["day"] = json!(asked.day);
                 entry
             }).collect::<Vec<_>>(),
             "answered": self.answered.iter().map(|answered| {
@@ -210,6 +366,13 @@ impl Requests {
                 if let Some(asked) = answered.asked {
                     entry["asked"] = json!(asked);
                 }
+                if let Some(id) = &answered.id {
+                    entry["id"] = json!(id);
+                }
+                if let Some(who) = &answered.who {
+                    entry["by"] = json!(who.by);
+                    entry["from"] = json!(who.from);
+                }
                 entry
             }).collect::<Vec<_>>(),
         })
@@ -217,22 +380,29 @@ impl Requests {
     }
 
     /// Forgets the requests and answers that are too old, and those dated
-    /// after now (made while the clock was ahead)
-    pub fn trim(&mut self, unix: u64) {
-        self.waiting
-            .retain(|asked| asked.unix <= unix && asked.unix + WAITING_FOR > unix);
+    /// after now (made while the clock was ahead); a request for time ends
+    /// at midnight
+    pub fn trim(&mut self, unix: u64, today: &str) {
+        self.waiting.retain(|asked| {
+            asked.unix <= unix
+                && asked.unix + WAITING_FOR > unix
+                && (asked.item.kind != Kind::Time || asked.day == today)
+        });
         self.answered
             .retain(|answered| answered.unix <= unix && answered.unix + ANSWERS_FOR > unix);
     }
 
     fn said_no_today(&self, item: &Item, today: &str) -> bool {
         self.answered.iter().any(|answered| {
-            answered.answer == Answer::No && answered.day == today && &answered.item == item
+            answered.answer == Answer::No
+                && answered.day == today
+                && answered.item.same_request(item)
         })
     }
 
     /// A child's request: Ok(true) when it is new, Ok(false) when it was
-    /// waiting already (the first time is kept)
+    /// waiting already (the first time is kept). Another amount of time
+    /// replaces the one asked for before.
     pub fn ask(&mut self, item: Item, unix: u64, today: &str) -> Result<bool, Refused> {
         if self.said_no_today(&item, today) {
             return Err(Refused::NoToday);
@@ -240,46 +410,94 @@ impl Requests {
         if self.waiting.iter().any(|asked| asked.item == item) {
             return Ok(false);
         }
-        if self.waiting.len() >= MAX_WAITING {
+        let before = self.waiting.len();
+        self.waiting.retain(|asked| !asked.item.same_request(&item));
+        if before == self.waiting.len() && self.waiting.len() >= MAX_WAITING {
             return Err(Refused::Full);
         }
-        self.waiting.push(Asked { item, unix });
+        self.waiting.push(Asked {
+            item,
+            unix,
+            id: new_id(),
+            day: today.to_owned(),
+        });
         Ok(true)
     }
 
-    /// A parent's answer: the request, if any, is no longer waiting
+    /// A parent's answer: the request, if any, is no longer waiting (for
+    /// time, the amount given may differ from the one asked for)
     pub fn answer(&mut self, item: Item, answer: Answer, here: bool, unix: u64, today: &str) {
         let asked = self
             .waiting
             .iter()
-            .find(|asked| asked.item == item)
-            .map(|asked| asked.unix);
-        self.waiting.retain(|asked| asked.item != item);
+            .find(|asked| asked.item.same_request(&item))
+            .cloned();
+        self.waiting.retain(|asked| !asked.item.same_request(&item));
         self.answered.push(Answered {
             item,
             answer,
             unix,
             day: today.to_owned(),
             here,
-            asked,
+            asked: asked.as_ref().map(|asked| asked.unix),
+            id: asked.map(|asked| asked.id),
+            who: None,
         });
+    }
+
+    /// The request with this id, if it still waits
+    pub fn waiting_with(&self, id: &str) -> Option<&Asked> {
+        self.waiting.iter().find(|asked| asked.id == id)
+    }
+
+    /// A linked computer's answer to the request with this id: false when
+    /// that request no longer waits, or the answer is for something else
+    pub fn answer_from(
+        &mut self,
+        id: &str,
+        item: Item,
+        answer: Answer,
+        who: Who,
+        unix: u64,
+        today: &str,
+    ) -> bool {
+        let Some(asked) = self.waiting_with(id) else {
+            return false;
+        };
+        if !asked.item.same_request(&item) || (item.kind == Kind::Time && answer == Answer::Always)
+        {
+            return false;
+        }
+        self.answer(item, answer, false, unix, today);
+        if let Some(answered) = self.answered.last_mut() {
+            answered.who = Some(who);
+        }
+        true
     }
 
     /// "Undo" just after a parent said no: the request waits again, as it
     /// was. False when there is nothing to take back.
     pub fn take_back(&mut self, item: &Item, today: &str) -> bool {
         let Some(index) = self.answered.iter().rposition(|answered| {
-            &answered.item == item && answered.answer == Answer::No && answered.day == today
+            answered.item.same_request(item)
+                && answered.answer == Answer::No
+                && answered.day == today
+                && answered.who.is_none()
         }) else {
             return false;
         };
         let answered = self.answered.remove(index);
         if let Some(unix) = answered.asked
-            && !self.waiting.iter().any(|asked| &asked.item == item)
+            && !self
+                .waiting
+                .iter()
+                .any(|asked| asked.item.same_request(item))
         {
             self.waiting.push(Asked {
+                id: answered.id.unwrap_or_else(|| old_id(&answered.item, unix)),
                 item: answered.item,
                 unix,
+                day: answered.day,
             });
             self.waiting.sort_by_key(|asked| asked.unix);
         }
@@ -302,6 +520,8 @@ impl Requests {
             match item.kind {
                 Kind::Site => rules.allowed_sites.insert(item.name.clone()),
                 Kind::App => rules.allowed_apps.insert(item.name.clone()),
+                // (the time given went to the account's grants)
+                Kind::Time => false,
             };
         }
         rules
@@ -324,7 +544,7 @@ pub fn with_grants_now(user: &str, rules: Rules) -> Rules {
 
 /// Every child's requests waiting, each with its account, the oldest first
 /// (a parent's group reads the service's files)
-pub fn all_waiting(unix: u64) -> Vec<(String, Asked)> {
+pub fn all_waiting(unix: u64, today: &str) -> Vec<(String, Asked)> {
     let Ok(files) = std::fs::read_dir(crate::parental_rules::state_dir()) else {
         return Vec::new();
     };
@@ -337,7 +557,7 @@ pub fn all_waiting(unix: u64) -> Vec<(String, Asked)> {
         })
         .flat_map(|user| {
             let mut requests = Requests::load(&user);
-            requests.trim(unix);
+            requests.trim(unix, today);
             requests
                 .waiting
                 .into_iter()
@@ -535,7 +755,7 @@ mod tests {
             "2026-12-05",
         );
         requests.answer(site("b.org"), Answer::Today, false, NOON - 3600, DAY);
-        requests.trim(NOON);
+        requests.trim(NOON, DAY);
         let names: Vec<&str> = requests
             .waiting
             .iter()
@@ -579,7 +799,7 @@ mod tests {
         for (name, age) in [("two.org", ANSWERS_FOR), ("day.org", 86_400 + 43_200)] {
             requests.answer(site(name), Answer::No, false, NOON - age, "2026-12-07");
         }
-        requests.trim(NOON);
+        requests.trim(NOON, DAY);
         assert_eq!(requests.waiting.len(), 1);
         assert_eq!(requests.waiting[0].item, site("six.org"));
         assert_eq!(requests.answered.len(), 1);
@@ -602,9 +822,149 @@ mod tests {
     }
 
     #[test]
+    fn more_time_is_asked_once_and_ends_at_midnight() {
+        for name in ["5", "30", "30-late", "240", "day"] {
+            assert!(Item::new("time", name).is_some(), "{name}");
+        }
+        for name in [
+            "0", "4", "241", "030", "30-early", "late", "-late", "day-late", "",
+        ] {
+            assert!(Item::new("time", name).is_none(), "{name}");
+        }
+        let time = |name: &str| Item::new("time", name).unwrap();
+        assert_eq!(time("30-late").as_time(), Some(Time::Minutes(30, true)));
+        assert_eq!(Time::Minutes(30, true).extend_args(), ["30", "late"]);
+        assert_eq!(Time::Day.extend_args(), ["day"]);
+        let mut requests = Requests::default();
+        assert_eq!(requests.ask(time("30"), NOON, DAY), Ok(true));
+        let first = requests.waiting[0].id.clone();
+        assert_eq!(requests.ask(time("30"), NOON + 5, DAY), Ok(false));
+        // Another amount takes its place, under a new id
+        assert_eq!(requests.ask(time("60"), NOON + 10, DAY), Ok(true));
+        assert_eq!(requests.waiting.len(), 1);
+        assert_eq!(requests.waiting[0].item, time("60"));
+        assert_ne!(requests.waiting[0].id, first);
+        // A full list still takes the new amount
+        for n in 1..MAX_WAITING {
+            requests
+                .ask(site(&format!("site{n}.org")), NOON, DAY)
+                .unwrap();
+        }
+        assert_eq!(requests.ask(time("15"), NOON + 20, DAY), Ok(true));
+        assert_eq!(requests.waiting.len(), MAX_WAITING);
+        // The parent gives another amount: the request is answered
+        requests.answer(time("120"), Answer::Today, false, NOON + 30, DAY);
+        assert!(
+            requests
+                .waiting
+                .iter()
+                .all(|asked| asked.item.kind != Kind::Time)
+        );
+        let answered = requests.answered.last().unwrap();
+        assert_eq!(answered.item, time("120"));
+        assert_eq!(answered.asked, Some(NOON + 20));
+        // Time given is not an allowed site or application
+        assert_eq!(requests.with_grants(Rules::none(), DAY), Rules::none());
+        // Refused: no more time asked for today, whatever the amount
+        requests.ask(time("15"), NOON + 40, DAY).unwrap();
+        requests.answer(time("15"), Answer::No, false, NOON + 50, DAY);
+        assert_eq!(
+            requests.ask(time("5"), NOON + 60, DAY),
+            Err(Refused::NoToday)
+        );
+        // Asked yesterday: gone at midnight, unlike a site
+        let mut requests = Requests::default();
+        requests.ask(time("30"), NOON, "2026-12-07").unwrap();
+        requests.ask(site("a.org"), NOON, "2026-12-07").unwrap();
+        requests.trim(NOON + 3600, DAY);
+        assert_eq!(requests.waiting.len(), 1);
+        assert_eq!(requests.waiting[0].item, site("a.org"));
+    }
+
+    #[test]
+    fn a_linked_computer_answers_one_request_by_its_id() {
+        let mut requests = Requests::default();
+        requests.ask(site("scratch.mit.edu"), NOON, DAY).unwrap();
+        requests
+            .ask(Item::new("time", "30").unwrap(), NOON, DAY)
+            .unwrap();
+        let ids: Vec<String> = requests.waiting.iter().map(|a| a.id.clone()).collect();
+        assert!(ids.iter().all(|id| valid_id(id)));
+        assert_ne!(ids[0], ids[1]);
+        let who = || Who {
+            by: "Marie".into(),
+            from: "0123456789abcdef".into(),
+        };
+        // Another id, or another item under this id: nothing
+        let unknown = "0000000000000000";
+        assert!(!requests.answer_from(
+            unknown,
+            site("scratch.mit.edu"),
+            Answer::Today,
+            who(),
+            NOON,
+            DAY
+        ));
+        assert!(!requests.answer_from(
+            &ids[0],
+            site("roblox.com"),
+            Answer::Today,
+            who(),
+            NOON,
+            DAY
+        ));
+        assert!(!requests.answer_from(
+            &ids[1],
+            site("scratch.mit.edu"),
+            Answer::Today,
+            who(),
+            NOON,
+            DAY
+        ));
+        // Time is never given for good
+        let time = Item::new("time", "60").unwrap();
+        assert!(!requests.answer_from(&ids[1], time.clone(), Answer::Always, who(), NOON, DAY));
+        assert!(requests.answer_from(&ids[1], time, Answer::Today, who(), NOON + 60, DAY));
+        assert!(requests.answer_from(
+            &ids[0],
+            site("scratch.mit.edu"),
+            Answer::No,
+            who(),
+            NOON + 60,
+            DAY
+        ));
+        assert!(requests.waiting.is_empty());
+        // Once: the same answer again finds nothing waiting
+        assert!(!requests.answer_from(
+            &ids[0],
+            site("scratch.mit.edu"),
+            Answer::Today,
+            who(),
+            NOON,
+            DAY
+        ));
+        assert_eq!(requests.answered[1].who, Some(who()));
+        assert_eq!(requests.answered[1].id.as_deref(), Some(ids[0].as_str()));
+        // A refusal from there is not taken back here
+        assert!(!requests.take_back(&site("scratch.mit.edu"), DAY));
+        let read = Requests::from_json(&requests.to_json()).unwrap();
+        assert_eq!(read, requests);
+    }
+
+    #[test]
+    fn requests_kept_before_ids_get_the_same_one_each_time() {
+        let text = r#"{"waiting":[{"kind":"site","name":"a.org","unix":5},{"kind":"site","name":"b.org","unix":5}]}"#;
+        let first = Requests::from_json(text).unwrap();
+        let again = Requests::from_json(text).unwrap();
+        assert_eq!(first.waiting[0].id, again.waiting[0].id);
+        assert_ne!(first.waiting[0].id, first.waiting[1].id);
+        assert!(valid_id(&first.waiting[0].id));
+    }
+
+    #[test]
     fn every_child_s_requests() {
         let _host = crate::host::Host::new("parental-requests-all");
-        assert!(all_waiting(NOON).is_empty());
+        assert!(all_waiting(NOON, DAY).is_empty());
         std::fs::create_dir_all(crate::parental_rules::state_dir()).unwrap();
         for (user, name, unix) in [
             ("lea", "b.org", NOON - 60),
@@ -620,7 +980,7 @@ mod tests {
             "{}",
         )
         .unwrap();
-        let waiting: Vec<(String, String)> = all_waiting(NOON)
+        let waiting: Vec<(String, String)> = all_waiting(NOON, DAY)
             .into_iter()
             .map(|(user, asked)| (user, asked.item.name))
             .collect();

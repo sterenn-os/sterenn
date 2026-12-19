@@ -58,6 +58,14 @@ if ! setfacl -m "u:${user}:r" "${file}.tmp" 2>/dev/null; then
     logger -t sterenn-parental-extend -p warning "No ACL on the time given to ${user}: every account reads it" || true
 fi
 mv -f "${file}.tmp" "${file}"
+# A request for more time that waited is answered by this time
+# (build_files/first_steps/src/parental_asks.rs)
+asked=day
+if [[ "$2" != day ]]; then
+    asked="$2"
+    [[ "${3:-bedtime}" == late ]] && asked="$2-late"
+fi
+/usr/libexec/sterenn-parental-daemon answer "${user}" time "${asked}" today here >/dev/null 2>&1 || true
 if [[ "$2" == day ]]; then
     echo "${user}: no limit today."
 else

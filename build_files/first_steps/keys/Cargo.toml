@@ -1,0 +1,28 @@
+# The keys of the linked computers, as root (sterenn-family-keys): linking
+# two computers with a code, signing this computer's answers and checking
+# those another computer sends. Its sources are with the others, in ../src.
+[package]
+name = "sterenn-family-keys"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "sterenn-family-keys"
+path = "../src/family_keys.rs"
+
+[dependencies]
+sterenn-core.workspace = true
+serde_json.workspace = true
+# CPace on ristretto255 (family_cpace.rs) and the answers' Ed25519
+# signatures; sha2 is already in the tree
+curve25519-dalek = "5"
+ed25519-dalek = "3"
+sha2 = "0.11"
+
+[dev-dependencies]
+sterenn-core = { workspace = true, features = ["stand-in"] }
+
+[lints]
+workspace = true
