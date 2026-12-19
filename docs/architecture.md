@@ -232,6 +232,14 @@ and every decision stay on the child's computer.
 | `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent, for a request that still waits; then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
 | `sterenn-family-link` | `sterenn-link` (`sterenn-family-link.service`) | Announces this computer on the network (Avahi), finds the linked ones, and carries the lists and the answers over TLS 1.3, each side's key checked against the one kept at linking (`family_link_tls.rs`). It holds no key that grants anything: it can delay or drop a message, not make one |
 
+In the parent's window, a row under the parental code links a computer,
+then opens "Linked computers" to unlink one (`parental_link.rs`). The
+requests of the linked computers' children come on the same card as this
+computer's, with the computer's name, and an answer goes through
+`sterenn-parental-helper answer-remote` (`parental_answer.rs`,
+`parental_linked.rs`). In a child's "More time" window, "Ask" sends a
+request for time when no parent is there.
+
 Files, in `/var/lib/sterenn/family-link/` (`parental_links.rs`): `id`
 (this computer's link id), `answer.key` (root's alone), `links/` (each
 linked computer's keys, root's alone), `peers.json` (their names and link
@@ -240,7 +248,9 @@ parental service for the linked computers, `parental_outbox.rs`),
 `remote/` (the lists the linked computers sent, readable by the
 administrators), `send/` and `inbox/` (the answers on their way),
 `answered.json` (the answers given here) and `service/` (the link
-service's own key and what it saw of each computer, `status.json`). The
+service's own key and what it saw of each computer, `status.json`, which
+every account reads: a child's window says whether its request reached
+the other computer). The
 firewall's `sterenn-family-link` service (port 48621/TCP) is opened with
 the first linked computer and closed with the last, as the link service
 is turned on and off.

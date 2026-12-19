@@ -120,6 +120,9 @@ Après 3 codes ou mots de passe erronés, il faut attendre avant de réessayer, 
 
 Code oublié, ou envie d'en changer ? Cliquez sur **Modifier…** à côté de **Code parental** et tapez deux fois un nouveau code. **Retirer le code** revient au mot de passe seul.
 
+### Quand aucun parent n'est là
+Dans la fenêtre **Plus de temps pour**, l'enfant peut aussi envoyer la demande : **Demander**, à côté de **Pas de parent ici ?**, envoie la durée choisie. Elle attend en haut de **Contrôle parental** jusqu'à minuit, comme un site demandé (voir [Quand un enfant demande](#ask)). Là, **Donner…** ouvre les mêmes choix, à partir de la durée demandée.
+
 ## Quand un enfant demande un site ou une application {#ask | Une demande}
 Quand l'ordinateur refuse un site qui n'est pas dans les **Sites autorisés**, ou une application que vous n'avez pas cochée, son message propose **Demander à un parent**. L'enfant clique dessus : la demande part, sans mot de passe.
 
@@ -133,6 +136,20 @@ Quand l'ordinateur refuse un site qui n'est pas dans les **Sites autorisés**, o
 L'enfant est prévenu de votre réponse. **Annuler**, juste après **Refuser**, remet la demande en attente. Dix demandes au plus attendent pour chaque enfant, et un site refusé ne peut pas être redemandé le même jour. Ce qui a été autorisé jusqu'à minuit apparaît dans l'onglet **Historique**, sous **Autorisé jusqu’à minuit**.
 
 > note: **Bon à savoir.** Seul ce que l'ordinateur vient de refuser peut être demandé : pas un site bloqué par le filtre web ou par **Autres sites bloqués**, ni une application à installer.
+
+## Répondre d'un autre ordinateur {#linked | Ordinateurs liés}
+Les enfants ont leur propre ordinateur, et vous êtes sur un autre ? Liez les deux : les demandes des enfants s'affichent aussi sur le vôtre, et vous y répondez de là. Les deux ordinateurs doivent avoir Sterenn OS et être sur le même réseau, à la maison.
+
+1. Sur l'un des deux, dans **Contrôle parental**, cliquez sur **Lier…** sous les noms des parents, à côté de **Répondre d'un autre ordinateur** (**Demandes d'un autre ordinateur** sur un ordinateur sans enfant), et tapez votre mot de passe. L'ordinateur affiche un code de 6 chiffres.
+2. Sur l'autre, faites de même : il trouve le premier ordinateur et demande le code. Tapez-le, puis cliquez sur **Lier**.
+
+Le code ne sert qu'une fois, pendant 10 minutes. Un mauvais code ne lie rien : recommencez sur les deux ordinateurs.
+
+Ensuite, les demandes de chaque enfant s'affichent sur les deux ordinateurs, avec le nom de l'ordinateur d'où elles viennent. Chaque parent répond avec son propre mot de passe, et le code parental ne sert que sur l'écran de l'enfant. Les règles et le temps d'écran restent sur l'ordinateur de l'enfant, qui applique la réponse dès qu'il est allumé : s'il est éteint, il la reçoit à son démarrage.
+
+Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint.
+
+> note: **Bon à savoir.** Les ordinateurs ne se parlent qu'à l'intérieur du réseau de la maison, de façon chiffrée, et rien ne passe par internet. Un ordinateur lié ne reçoit que les prénoms et les images des enfants, leur temps d'écran du jour et leurs demandes : ni leur historique, ni leurs autres règles.
 
 ## Voir le temps passé {#history | Temps passé}
 L'onglet **Historique** garde un an de temps d'écran.
