@@ -71,6 +71,7 @@ where
         .iter()
         .map(|(id, _, path)| (id.clone(), path.clone()))
         .collect();
+    let mut refused = false;
     let exchanged = match wire::exchange(stream, &me, peer, out).await {
         Ok(exchanged) => {
             for id in &exchanged.acked {
@@ -82,6 +83,7 @@ where
         }
         Err(error) => {
             eprintln!("Exchange with {peer}: {error}");
+            refused = crate::family_link_tls::refused_by_peer(&error);
             None
         }
     };
@@ -90,7 +92,7 @@ where
         exchanged,
         hash,
         address,
-        refused: false,
+        refused,
         own: false,
     }
 }

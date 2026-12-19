@@ -196,6 +196,13 @@ impl App {
         } else {
             tr("Its children’s requests come here").to_owned()
         };
+        // What the link service learned of it comes first
+        if computer.refused {
+            return tr("Unlinked on that computer. Unlink it here too.").to_owned();
+        }
+        if computer.newer {
+            return tr("This computer needs an update to stay linked.").to_owned();
+        }
         match &self.now {
             Some(now) => format!("{what} · {}", seen_words(computer.seen, now)),
             None => what,
@@ -720,6 +727,8 @@ pub(super) const TEXTS: &[&str] = &[
     "“{}” is no longer linked.",
     // When a linked computer was last seen (parental_linked.rs)
     "Not seen yet",
+    "Unlinked on that computer. Unlink it here too.",
+    "This computer needs an update to stay linked.",
     "Seen just now",
     "Seen today at {}",
     "Seen yesterday at {}",

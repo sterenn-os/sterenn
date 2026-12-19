@@ -1824,3 +1824,9 @@ msgstr ""
 
 msgid "Past bedtime"
 msgstr ""
+
+msgid "Unlinked on that computer. Unlink it here too."
+msgstr ""
+
+msgid "This computer needs an update to stay linked."
+msgstr ""

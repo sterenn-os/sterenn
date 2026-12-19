@@ -1823,3 +1823,9 @@ msgstr "Auf „{}“. Sie wartet im Jugendschutz auf Ihre Antwort."
 
 msgid "Past bedtime"
 msgstr "Nach der Schlafenszeit"
+
+msgid "Unlinked on that computer. Unlink it here too."
+msgstr "Auf dem anderen Computer getrennt. Trennen Sie ihn auch hier."
+
+msgid "This computer needs an update to stay linked."
+msgstr "Dieser Computer braucht ein Update, um verknüpft zu bleiben."

@@ -26,17 +26,20 @@ fn a_key_not_kept_is_refused_during_the_handshake() {
             let tcp = TcpStream::connect(address).await.unwrap();
             let connector = stranger.connector(Some(b_key.clone())).unwrap();
             let stream = connector.connect(server_name(), tcp).await;
-            // (TLS 1.3: the client may finish first, then learn it was refused)
+            // (TLS 1.3: the client may finish first, then learn it was
+            // refused, which says the other computer no longer knows it)
             match stream {
-                Ok(mut stream) => crate::family_link_wire::read_frame(&mut stream)
-                    .await
-                    .is_ok(),
-                Err(_) => false,
+                Ok(mut stream) => match crate::family_link_wire::read_frame(&mut stream).await {
+                    Ok(_) => (true, false),
+                    Err(error) => (false, refused_by_peer(&error)),
+                },
+                Err(error) => (false, refused_by_peer(&error)),
             }
         };
-        let (accepted, talked) = tokio::join!(server, client);
+        let (accepted, (talked, refused)) = tokio::join!(server, client);
         assert!(!accepted);
         assert!(!talked);
+        assert!(refused);
 
         // While a code shows, an unknown key finishes the handshake
         b_tls

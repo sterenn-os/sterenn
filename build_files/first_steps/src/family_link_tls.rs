@@ -272,6 +272,22 @@ impl Tls {
     }
 }
 
+/// The other computer refused this one's key: it no longer knows it
+/// (unlinked there). With TLS 1.3 the client learns it only after its
+/// handshake, from the first read
+pub fn refused_by_peer(error: &std::io::Error) -> bool {
+    use rustls::AlertDescription::{BadCertificate, UnknownCA};
+    error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<rustls::Error>())
+        .is_some_and(|error| {
+            matches!(
+                error,
+                rustls::Error::AlertReceived(UnknownCA | BadCertificate)
+            )
+        })
+}
+
 /// The name a client gives the server: none of its business, the keys say
 /// who is who
 pub fn server_name() -> ServerName<'static> {

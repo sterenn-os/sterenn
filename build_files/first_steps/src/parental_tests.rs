@@ -126,6 +126,9 @@ fn no_page_scrolls() {
                 name: (*name).to_owned(),
                 seen: None,
                 delivered: None,
+                // (the longest caption: unlinked on the other computer)
+                refused: n == 1,
+                newer: false,
             })
             .collect();
         fits_check::look(&mut wrong, &app, SIZE, "Linked computers");

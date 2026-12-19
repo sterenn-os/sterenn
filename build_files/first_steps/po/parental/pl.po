@@ -1833,3 +1833,9 @@ msgstr "Na komputerze „{}”. Czeka na twoją odpowiedź w Kontroli rodziciels
 
 msgid "Past bedtime"
 msgstr "Po porze snu"
+
+msgid "Unlinked on that computer. Unlink it here too."
+msgstr "Rozłączony na tamtym komputerze. Rozłącz go też tutaj."
+
+msgid "This computer needs an update to stay linked."
+msgstr "Ten komputer wymaga aktualizacji, aby pozostać połączonym."

@@ -1820,3 +1820,9 @@ msgstr "Op ‘{}’. Het wacht op je antwoord in Ouderlijk toezicht."
 
 msgid "Past bedtime"
 msgstr "Na bedtijd"
+
+msgid "Unlinked on that computer. Unlink it here too."
+msgstr "Ontkoppeld op die computer. Ontkoppel hem hier ook."
+
+msgid "This computer needs an update to stay linked."
+msgstr "Deze computer heeft een update nodig om gekoppeld te blijven."

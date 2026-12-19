@@ -1823,3 +1823,9 @@ msgstr "Sur « {} ». Elle attend votre réponse dans le Contrôle parental."
 
 msgid "Past bedtime"
 msgstr "Après l’heure du coucher"
+
+msgid "Unlinked on that computer. Unlink it here too."
+msgstr "Délié sur cet ordinateur-là. Déliez-le ici aussi."
+
+msgid "This computer needs an update to stay linked."
+msgstr "Cet ordinateur doit être mis à jour pour rester lié."

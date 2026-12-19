@@ -146,46 +146,51 @@ fn is_link_local(address: &Ipv6Addr) -> bool {
 
 /// The names announced for this type, as Avahi finds them in `wait`
 pub async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String> {
+    let mut names = Vec::new();
+    // The browsers' signals are asked for before this browser exists, so
+    // none is missed (Avahi 0.8 has no ServiceBrowserPrepare); its own are
+    // picked out by its path
+    let Ok(rule) = MatchRule::builder()
+        .msg_type(Type::Signal)
+        .interface(BROWSER)
+        .build()
+    else {
+        return names;
+    };
+    let Ok(mut signals) = MessageStream::for_match_rule(rule, bus, None).await else {
+        return names;
+    };
     let Ok(reply) = bus
         .call_method(
             Some(AVAHI),
             "/",
             Some(SERVER),
-            "ServiceBrowserPrepare",
+            "ServiceBrowserNew",
             &(ANY, ANY, kind, "local", 0u32),
         )
         .await
     else {
-        return Vec::new();
+        return names;
     };
     let Ok(browser) = reply.body().deserialize::<OwnedObjectPath>() else {
-        return Vec::new();
+        return names;
     };
-    let mut names = Vec::new();
-    let rule = MatchRule::builder()
-        .msg_type(Type::Signal)
-        .interface(BROWSER)
-        .path(browser.as_str())
-        .build();
-    if let Ok(rule) = rule
-        && let Ok(mut signals) = MessageStream::for_match_rule(rule, bus, None).await
-        && bus
-            .call_method(Some(AVAHI), browser.as_str(), Some(BROWSER), "Start", &())
-            .await
-            .is_ok()
-    {
-        let deadline = tokio::time::Instant::now() + wait;
-        while let Ok(Some(Ok(message))) = tokio::time::timeout_at(deadline, signals.next()).await {
-            let member = message.header().member().map(|m| m.as_str().to_owned());
-            if member.as_deref() == Some("ItemNew")
-                && let Ok((_, _, name, _, _, _)) =
-                    message
-                        .body()
-                        .deserialize::<(i32, i32, String, String, String, u32)>()
-                && !names.contains(&name)
-            {
-                names.push(name);
-            }
+    let deadline = tokio::time::Instant::now() + wait;
+    while let Ok(Some(Ok(message))) = tokio::time::timeout_at(deadline, signals.next()).await {
+        let header = message.header();
+        let ours = header
+            .path()
+            .is_some_and(|path| path.as_str() == browser.as_str());
+        if ours
+            && header
+                .member()
+                .is_some_and(|member| member.as_str() == "ItemNew")
+            && let Ok((_, _, name, _, _, _)) = message
+                .body()
+                .deserialize::<(i32, i32, String, String, String, u32)>()
+            && !names.contains(&name)
+        {
+            names.push(name);
         }
     }
     let _ = bus

@@ -16,6 +16,10 @@ pub(super) struct Computer {
     /// list (seconds since 1970)
     pub(super) seen: Option<u64>,
     pub(super) delivered: Option<u64>,
+    /// It no longer knows this computer (unlinked there), or speaks a
+    /// newer version of the link
+    pub(super) refused: bool,
+    pub(super) newer: bool,
 }
 
 /// What the windows know of the linked computers
@@ -74,6 +78,8 @@ impl Linked {
                     id: peer.id,
                     seen: seen.seen,
                     delivered: seen.delivered,
+                    refused: seen.refused,
+                    newer: seen.newer,
                 }
             })
             .collect();
