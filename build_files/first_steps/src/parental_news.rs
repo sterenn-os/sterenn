@@ -112,17 +112,27 @@ impl Watch {
 mod tests {
     use super::*;
 
+    /// The watch falls quiet. A file closed while another test starts a
+    /// program is closed for good only once that program has started, so
+    /// its event can come a little late: one or two wakes, never more
+    fn falls_quiet(watch: &mut Watch) {
+        let mut wakes = 0;
+        while watch.wait(Duration::from_millis(100)) {
+            wakes += 1;
+            assert!(wakes < 5, "the events were not read");
+        }
+    }
+
     #[test]
     fn a_change_wakes_the_watch() {
         let dir = std::env::temp_dir().join(format!("parental-news-{}", std::process::id()));
         assert!(Watch::on(&dir).is_none());
         tell_in(&dir);
         let mut watch = Watch::on(&dir).expect("no watch");
-        assert!(!watch.wait(Duration::from_millis(20)));
+        falls_quiet(&mut watch);
         tell_in(&dir);
         assert!(watch.wait(Duration::from_secs(5)));
-        // (the events were read: nothing left)
-        assert!(!watch.wait(Duration::from_millis(20)));
+        falls_quiet(&mut watch);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -136,9 +146,10 @@ mod tests {
         // (a file is no folder to watch)
         assert!(Watch::on(&dir.join(CHANGED)).is_none());
         let mut watch = Watch::on(&dir).expect("no watch");
+        falls_quiet(&mut watch);
         let woken = |watch: &mut Watch, what: &str| {
             assert!(watch.wait(Duration::from_secs(5)), "{what}");
-            assert!(!watch.wait(Duration::from_millis(10)), "{what}");
+            falls_quiet(watch);
         };
         // Written (opened and closed, nothing else), moved in, made, its rights
         drop(
