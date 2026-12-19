@@ -392,6 +392,14 @@ msgstr ""
 msgid "Your files arrived"
 msgstr ""
 
+msgid "Downloads takes care of it, even if you close the browser."
+msgstr ""
+
+msgid "Downloads is taking care of {} file"
+msgid_plural "Downloads is taking care of {} files"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "notification|Open"
 msgstr ""
 
@@ -463,6 +471,45 @@ msgid "Started in"
 msgstr ""
 
 msgid "Browsers"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "What Downloads tells you, and when."
+msgstr ""
+
+msgid "When to tell you"
+msgstr ""
+
+msgid "Start and arrival"
+msgstr ""
+
+msgid "Arrival only"
+msgstr ""
+
+msgid "Only when needed"
+msgstr ""
+
+msgid "When Downloads takes a file from the browser, then when it has arrived."
+msgstr ""
+
+msgid "When a file has arrived. A click opens it."
+msgstr ""
+
+msgid "Only when a download needs you."
+msgstr ""
+
+msgid "No bursts"
+msgstr ""
+
+msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
+msgstr ""
+
+msgid "Always told"
+msgstr ""
+
+msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
 msgstr ""
 
 msgid "Connected"

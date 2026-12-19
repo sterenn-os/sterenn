@@ -17,7 +17,7 @@ use sterenn_apps::i18n::{fill, tr};
 use sterenn_apps::{style, units};
 
 /// A row that explains: its symbol, what, how
-fn explains<'a>(
+pub(crate) fn explains<'a>(
     icon: &'static str,
     title: &'static str,
     about: &'static str,

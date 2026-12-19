@@ -36,7 +36,7 @@ impl Engine {
 /// An event about a private line: nothing is shown of it
 pub fn hidden(event: &Event) -> bool {
     match event {
-        Event::Arrived(item) | Event::NeedsYou(item) => item.private,
+        Event::Started(item) | Event::Arrived(item) | Event::NeedsYou(item) => item.private,
     }
 }
 

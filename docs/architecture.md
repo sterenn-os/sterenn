@@ -506,7 +506,7 @@ a child's torrent service whenever it runs without that right
 | --- | --- | --- |
 | `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Browsers, Settings |
 | `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
-| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when they arrived or need the person (notifications), keeps the computer awake while it works; ends once nothing is left and nobody watches |
+| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when a browser's file is taken, when they arrived or need the person (notifications, as the person chose), keeps the computer awake while it works; ends once nothing is left and nobody watches |
 | `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |

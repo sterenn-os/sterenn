@@ -601,6 +601,7 @@ pub enum Page {
     All,
     Kind(Kind),
     Browsers,
+    Notifications,
     Settings,
 }
 
@@ -648,7 +649,7 @@ pub fn arrived<'a>(lines: &'a [Line], page: Page, words: &str, sort: Sort) -> Ve
 
 fn on_page(line: &Line, page: Page) -> bool {
     match page {
-        Page::All | Page::Browsers | Page::Settings => true,
+        Page::All | Page::Browsers | Page::Notifications | Page::Settings => true,
         Page::Kind(kind) => line.item.kind() == kind,
     }
 }

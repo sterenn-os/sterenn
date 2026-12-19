@@ -31,6 +31,7 @@ mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
 mod downloads_menu;
+mod downloads_notices;
 mod downloads_panels;
 mod downloads_trash;
 mod downloads_view;
@@ -94,6 +95,7 @@ fn checked() -> bool {
         downloads_dialogs::TEXTS,
         downloads_add::TEXTS,
         downloads_add_torrent::TEXTS,
+        downloads_notices::TEXTS,
         list::ENGINE_TEXTS,
         failure::TEXTS,
         units::TEXTS,
@@ -188,6 +190,7 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
+    Notices(list::Notices),
     /// "Private windows too"
     Private(bool),
     /// "Connect…" on a browser's row (its Flatpak id), and the engine's answer
@@ -436,6 +439,12 @@ fn menu() -> widget::nav_bar::Model {
             false,
         ),
         (Page::Browsers, "Browsers", "web-browser-symbolic", true),
+        (
+            Page::Notifications,
+            "Notifications",
+            "notification-symbolic",
+            false,
+        ),
         (
             Page::Settings,
             "Settings",
@@ -819,6 +828,9 @@ impl App {
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
+            Message::Notices(notices) => {
+                return App::ask(json!({ "do": "set", "notices": notices.word() }));
+            }
             Message::Private(on) => return App::ask(json!({ "do": "set", "private": on })),
             Message::Connect(browser) => {
                 let request = json!({ "do": "connect", "browser": browser });

@@ -393,6 +393,15 @@ msgstr "Pobrano do folderu Pobrane."
 msgid "Your files arrived"
 msgstr "Twoje pliki zostały pobrane"
 
+msgid "Downloads takes care of it, even if you close the browser."
+msgstr "Aplikacja Pobrane się tym zajmie, nawet jeśli zamkniesz przeglądarkę."
+
+msgid "Downloads is taking care of {} file"
+msgid_plural "Downloads is taking care of {} files"
+msgstr[0] "Aplikacja Pobrane zajmuje się {} plikiem"
+msgstr[1] "Aplikacja Pobrane zajmuje się {} plikami"
+msgstr[2] "Aplikacja Pobrane zajmuje się {} plikami"
+
 msgid "notification|Open"
 msgstr "Otwórz"
 
@@ -464,6 +473,45 @@ msgstr "Rozpoczęto w"
 
 msgid "Browsers"
 msgstr "Przeglądarki"
+
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+msgid "What Downloads tells you, and when."
+msgstr "O czym i kiedy informuje cię aplikacja Pobrane."
+
+msgid "When to tell you"
+msgstr "Kiedy cię powiadamiać"
+
+msgid "Start and arrival"
+msgstr "Początek i koniec"
+
+msgid "Arrival only"
+msgstr "Tylko koniec"
+
+msgid "Only when needed"
+msgstr "Tylko w razie potrzeby"
+
+msgid "When Downloads takes a file from the browser, then when it has arrived."
+msgstr "Gdy aplikacja Pobrane przejmuje plik od przeglądarki, a potem gdy zostanie pobrany."
+
+msgid "When a file has arrived. A click opens it."
+msgstr "Gdy plik zostanie pobrany. Kliknięcie go otwiera."
+
+msgid "Only when a download needs you."
+msgstr "Tylko gdy pobieranie wymaga twojej uwagi."
+
+msgid "No bursts"
+msgstr "Bez zalewu powiadomień"
+
+msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
+msgstr "Kilka plików naraz daje jedno powiadomienie, aktualizowane na miejscu. Powiadomienie o pobraniu pliku zastępuje to o jego początku."
+
+msgid "Always told"
+msgstr "Zawsze zgłaszane"
+
+msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
+msgstr "Wygasły link lub pełny dysk: aplikacja Pobrane powie ci o tym bez względu na wybór tutaj."
 
 msgid "Connected"
 msgstr "Połączono"

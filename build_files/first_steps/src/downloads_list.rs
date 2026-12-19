@@ -20,6 +20,9 @@ pub const ENGINE_TEXTS: &[&str] = &[
     "Downloads",
     "Arrived in your Downloads folder.",
     "Your files arrived",
+    "Downloads takes care of it, even if you close the browser.",
+    "Downloads is taking care of {} file",
+    "Downloads is taking care of {} files",
     "notification|Open",
     "notification|Show in folder",
     "notification|Show",
@@ -511,6 +514,36 @@ pub struct Settings {
     /// sound was asked: offered first the next time
     pub quality: usize,
     pub sound: bool,
+    /// When the engine tells about a file (what needs the person, always)
+    pub notices: Notices,
+}
+
+/// "When to tell you": when a browser's file is taken and when it arrived,
+/// only when it arrived, or only when a download needs the person
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Notices {
+    #[default]
+    Start,
+    Arrival,
+    Needed,
+}
+
+impl Notices {
+    pub const ALL: [Notices; 3] = [Notices::Start, Notices::Arrival, Notices::Needed];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            Notices::Start => "start",
+            Notices::Arrival => "arrival",
+            Notices::Needed => "needed",
+        }
+    }
+
+    pub fn from_word(word: &str) -> Option<Notices> {
+        Notices::ALL
+            .into_iter()
+            .find(|notices| notices.word() == word)
+    }
 }
 
 impl Default for Settings {
@@ -526,6 +559,7 @@ impl Default for Settings {
             // Full HD
             quality: 1,
             sound: false,
+            notices: Notices::Start,
         }
     }
 }
@@ -542,6 +576,7 @@ impl Settings {
             "private": self.private,
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
+            "notices": self.notices.word(),
         })
     }
 
@@ -565,6 +600,11 @@ impl Settings {
             private: flag("private", default.private),
             quality,
             sound: flag("sound", default.sound),
+            notices: value
+                .get("notices")
+                .and_then(Value::as_str)
+                .and_then(Notices::from_word)
+                .unwrap_or(default.notices),
         }
     }
 }

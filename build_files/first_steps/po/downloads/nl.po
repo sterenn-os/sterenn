@@ -393,6 +393,14 @@ msgstr "Binnengekomen in je map Downloads."
 msgid "Your files arrived"
 msgstr "Je bestanden zijn binnen"
 
+msgid "Downloads takes care of it, even if you close the browser."
+msgstr "Downloads regelt het, ook als je de browser sluit."
+
+msgid "Downloads is taking care of {} file"
+msgid_plural "Downloads is taking care of {} files"
+msgstr[0] "Downloads regelt {} bestand"
+msgstr[1] "Downloads regelt {} bestanden"
+
 msgid "notification|Open"
 msgstr "Openen"
 
@@ -464,6 +472,45 @@ msgstr "Gestart in"
 
 msgid "Browsers"
 msgstr "Browsers"
+
+msgid "Notifications"
+msgstr "Meldingen"
+
+msgid "What Downloads tells you, and when."
+msgstr "Wat Downloads je vertelt, en wanneer."
+
+msgid "When to tell you"
+msgstr "Wanneer je een melding krijgt"
+
+msgid "Start and arrival"
+msgstr "Begin en aankomst"
+
+msgid "Arrival only"
+msgstr "Alleen aankomst"
+
+msgid "Only when needed"
+msgstr "Alleen als het nodig is"
+
+msgid "When Downloads takes a file from the browser, then when it has arrived."
+msgstr "Als Downloads een bestand van de browser overneemt, en daarna als het binnen is."
+
+msgid "When a file has arrived. A click opens it."
+msgstr "Als een bestand binnen is. Een klik opent het."
+
+msgid "Only when a download needs you."
+msgstr "Alleen als een download je nodig heeft."
+
+msgid "No bursts"
+msgstr "Geen stortvloed"
+
+msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
+msgstr "Meerdere bestanden tegelijk geven één melding, die wordt bijgewerkt. De aankomst van een bestand komt in de plaats van het begin."
+
+msgid "Always told"
+msgstr "Altijd gemeld"
+
+msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
+msgstr "Een verlopen link of een volle schijf: Downloads meldt het, wat je hier ook kiest."
 
 msgid "Connected"
 msgstr "Verbonden"

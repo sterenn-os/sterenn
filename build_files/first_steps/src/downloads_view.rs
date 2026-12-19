@@ -324,6 +324,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
     }
     match app.page {
         Page::Browsers => panels::browsers_page(app),
+        Page::Notifications => crate::downloads_notices::page(app),
         Page::Settings => panels::settings_page(app),
         Page::All => list_page(app, Page::All),
         Page::Kind(kind) => list_page(app, Page::Kind(kind)),
@@ -332,7 +333,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
 
 fn page_title(page: Page) -> (&'static str, &'static str) {
     match page {
-        Page::All | Page::Browsers | Page::Settings => {
+        Page::All | Page::Browsers | Page::Notifications | Page::Settings => {
             ("All downloads", "folder-download-symbolic")
         }
         Page::Kind(Kind::Video) => ("Videos", "video-x-generic-symbolic"),

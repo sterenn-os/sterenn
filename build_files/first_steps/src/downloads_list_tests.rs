@@ -142,7 +142,11 @@ fn settings_default() {
     settings.videos = true;
     settings.torrents = true;
     settings.send = true;
+    settings.notices = Notices::Needed;
     assert_eq!(Settings::from_json(&settings.to_json()), settings);
+    assert_eq!(Settings::default().notices, Notices::Start);
+    let unknown = Settings::from_json(&json!({"notices": "often"}));
+    assert_eq!(unknown.notices, Notices::Start);
     assert!(!Settings::default().send && !Settings::default().torrents);
     assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
 }

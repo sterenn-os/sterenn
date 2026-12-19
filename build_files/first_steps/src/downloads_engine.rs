@@ -221,8 +221,9 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             engine.generation += 1;
             shared.changed.notify_all();
         }
+        let notices = engine.settings.notices;
         for event in engine.events.drain(..) {
-            if !downloads_private::hidden(&event) {
+            if !downloads_private::hidden(&event) && downloads_notify::wanted(notices, &event) {
                 let _ = events.send(event);
             }
         }
@@ -454,6 +455,10 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             }
             if let Some(private) = flag("private") {
                 engine.settings.private = private;
+            }
+            let notices = request.get("notices").and_then(Value::as_str);
+            if let Some(notices) = notices.and_then(list::Notices::from_word) {
+                engine.settings.notices = notices;
             }
             // Asked once, the first time a page's video is saved
             if flag("videos") == Some(true) {

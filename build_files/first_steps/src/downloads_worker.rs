@@ -209,6 +209,9 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
             item.name = name;
         }
     }
+    if engine.starting.remove(&id) {
+        engine.tell_started(id);
+    }
     let large_running = engine
         .items
         .iter()

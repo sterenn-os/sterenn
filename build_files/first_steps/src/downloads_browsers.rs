@@ -14,7 +14,7 @@
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;
 use crate::downloads_notify;
-use crate::downloads_state::{DELETE, Engine};
+use crate::downloads_state::{DELETE, Engine, Event};
 use crate::downloads_worker::Shared;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
@@ -300,6 +300,9 @@ fn take(
             // A line already on its way keeps its own
             item.private = private && id > newest;
         }
+        if id > newest {
+            engine.starting.insert(id);
+        }
         return Ok(id);
     }
     let size = message
@@ -415,6 +418,7 @@ impl Engine {
     pub fn release(&mut self, browser: &str, key: u64) {
         if let Some(id) = self.handed(browser, key) {
             self.holds.remove(&id);
+            self.tell_started(id);
         }
         self.items.retain(|item| {
             !(item.mirror
@@ -423,6 +427,21 @@ impl Engine {
                 && item.state.is_unfinished())
         });
         self.changed();
+    }
+
+    /// "Downloads takes care of it": told once the browser let go of the
+    /// file, or once the line has a name (the browser's menu)
+    pub fn tell_started(&mut self, id: u64) {
+        let Some(item) = self.item(id).filter(|item| item.state.is_unfinished()) else {
+            return;
+        };
+        let mut item = item.clone();
+        if item.name.is_empty() {
+            item.name = self.wanted.get(&id).cloned().unwrap_or_default();
+        }
+        if !item.name.is_empty() {
+            self.events.push(Event::Started(item));
+        }
     }
 
     /// The browser finished first: the engine's line goes
@@ -706,6 +725,18 @@ mod tests {
             .taken(FIREFOX, 1, link, &answer, "a.iso", false)
             .unwrap();
         engine.release(FIREFOX, 1);
+        // Told once the browser let go of its copy, by the name it gave
+        let started = |engine: &Engine| {
+            engine
+                .events
+                .iter()
+                .filter_map(|event| match event {
+                    Event::Started(item) => Some((item.id, item.name.clone())),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(started(&engine), [(first, "a.iso".to_owned())]);
         engine.item_mut(first).unwrap().name = "a.iso".into();
         engine.item_mut(first).unwrap().state = State::Paused;
         // Clicked again in the browser while the engine has it: the same
@@ -722,6 +753,32 @@ mod tests {
         engine.release(FIREFOX, 2);
         assert_eq!(engine.items.len(), 1);
         assert!(!engine.items[0].mirror);
+        // Already told
+        assert_eq!(started(&engine).len(), 1);
+    }
+
+    #[test]
+    fn told_when_the_browser_is_slow_to_let_go() {
+        let mut engine = engine();
+        let answer = Answer {
+            total: Some(list::LARGE),
+            ..Answer::default()
+        };
+        let link = "https://example.org/d.iso";
+        let id = engine
+            .taken(FIREFOX, 4, link, &answer, "d.iso", false)
+            .unwrap();
+        engine.wake(Instant::now());
+        assert!(engine.events.is_empty());
+        let long_ago = Instant::now().checked_sub(Duration::from_secs(15));
+        engine.holds.insert(id, long_ago.unwrap());
+        engine.wake(Instant::now());
+        assert!(matches!(engine.events.as_slice(), [Event::Started(item)] if item.name == "d.iso"));
+        // Ended meanwhile: nothing to tell
+        engine.events.clear();
+        engine.item_mut(id).unwrap().state = State::Done;
+        engine.tell_started(id);
+        assert!(engine.events.is_empty());
     }
 
     #[test]

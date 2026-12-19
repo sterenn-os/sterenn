@@ -393,6 +393,14 @@ msgstr "Arrivato nella cartella Scaricati."
 msgid "Your files arrived"
 msgstr "I tuoi file sono arrivati"
 
+msgid "Downloads takes care of it, even if you close the browser."
+msgstr "Download se ne occupa, anche se chiudi il browser."
+
+msgid "Downloads is taking care of {} file"
+msgid_plural "Downloads is taking care of {} files"
+msgstr[0] "Download si occupa di {} file"
+msgstr[1] "Download si occupa di {} file"
+
 msgid "notification|Open"
 msgstr "Apri"
 
@@ -464,6 +472,45 @@ msgstr "Avviato in"
 
 msgid "Browsers"
 msgstr "Browser"
+
+msgid "Notifications"
+msgstr "Notifiche"
+
+msgid "What Downloads tells you, and when."
+msgstr "Cosa ti dice Download, e quando."
+
+msgid "When to tell you"
+msgstr "Quando avvisarti"
+
+msgid "Start and arrival"
+msgstr "Inizio e arrivo"
+
+msgid "Arrival only"
+msgstr "Solo l’arrivo"
+
+msgid "Only when needed"
+msgstr "Solo se serve"
+
+msgid "When Downloads takes a file from the browser, then when it has arrived."
+msgstr "Quando Download prende un file dal browser, poi quando è arrivato."
+
+msgid "When a file has arrived. A click opens it."
+msgstr "Quando un file è arrivato. Un clic lo apre."
+
+msgid "Only when a download needs you."
+msgstr "Solo quando un download ha bisogno di te."
+
+msgid "No bursts"
+msgstr "Niente raffiche"
+
+msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
+msgstr "Più file insieme danno una sola notifica, aggiornata sul posto. L’arrivo di un file prende il posto del suo inizio."
+
+msgid "Always told"
+msgstr "Sempre segnalato"
+
+msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
+msgstr "Un link scaduto o un disco pieno: Download te lo dice, qualunque cosa tu scelga qui."
 
 msgid "Connected"
 msgstr "Connesso"
