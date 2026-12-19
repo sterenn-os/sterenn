@@ -551,7 +551,6 @@ main {
 
 
 .lead {
-  max-width: 34em;
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-lead);
@@ -1158,11 +1157,13 @@ picture { display: contents; }
    left edge, the text in the middle, and on wide screens the sections of
    the page on the right. The menu lists them below that width, and on
    phones it folds into a bar. The section being read is marked as one
-   scrolls */
+   scrolls. The text keeps its reading width, and the room left goes
+   between the columns, not beside the text */
 
 .doc-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 250px minmax(0, var(--measure));
+  justify-content: space-between;
   gap: 56px;
 }
 
@@ -1170,14 +1171,17 @@ picture { display: contents; }
 
 /* A page without a list of its sections (the guide's home) takes that room
    too: the topics of the guide's home spread over it */
+.doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr); }
 .doc-layout:not(:has(.doc-toc)) .doc-body { grid-column: 2 / -1; }
+.doc-layout:not(:has(.doc-toc)) .doc-body > p.block { max-width: none; }
 .doc-layout .block:has(> .topics) { max-width: none; }
 .block:has(> .topics) > :not(.topics) { max-width: var(--measure); }
 
 .doc-toc { display: none; }
 
 @media (min-width: 1280px) {
-  .doc-layout { grid-template-columns: 250px minmax(0, 1fr) 208px; }
+  .doc-layout { grid-template-columns: 250px minmax(0, var(--measure)) 208px; }
+  .doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr) 208px; }
   .doc-nav ul ul { display: none; }
 
   .doc-toc {
@@ -1457,7 +1461,7 @@ picture { display: contents; }
 .crumbs a:hover { color: var(--text); }
 .crumbs [aria-current] { color: var(--text); }
 
-.docs .lead { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-lead); }
+.docs .lead { max-width: none; margin: 0 0 40px; color: var(--muted); font-size: var(--fs-lead); }
 .docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
 .shots-lang { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-sm); }
 
@@ -1666,7 +1670,6 @@ picture { display: contents; }
 /* The install page as wide as the others: from tablets up, each step is a
    row, its number and title on the left, what to do on the right */
 .install .block { max-width: none; }
-.install .block > h1 + p { max-width: var(--measure); }
 
 @media (min-width: 900px) {
   .block .steps > li {
@@ -1678,7 +1681,6 @@ picture { display: contents; }
   .steps > li::before { top: 25px; }
   .steps h2 { margin: 0; padding-left: 56px; }
   .step-body > :first-child { margin-top: 0; }
-  .step-body > p { max-width: var(--measure); }
 }
 
 .choices {
@@ -1790,7 +1792,7 @@ picture { display: contents; }
   text-wrap: balance;
 }
 
-.page-head .lead { max-width: 36em; margin: 0; font-size: var(--fs-xl); line-height: 1.5; }
+.page-head .lead { max-width: none; margin: 0; font-size: var(--fs-xl); line-height: 1.5; }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
 /* Apps: where to find the other apps */
 .page-head .also { margin: 20px 0 0; color: var(--muted); font-size: var(--fs-ui); }
@@ -2261,7 +2263,7 @@ input:focus-visible + .point {
   .know.closing > * { grid-column: 1 / -1; }
 }
 
-.know p { max-width: 44em; margin: 0; color: var(--muted); }
+.know p { margin: 0; color: var(--muted); }
 .know p + p { margin-top: 16px; }
 .know .actions-inline { margin-top: 28px; }
 /* The page's last words and its buttons, apart from what comes before */
