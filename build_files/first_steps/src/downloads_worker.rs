@@ -83,7 +83,7 @@ impl Shared {
     }
 }
 
-/// "Leave room for the others": all the downloads together receive no
+/// "Don’t slow down the internet": all the downloads together receive no
 /// more than `rate` bytes a second (0: as fast as they can)
 #[derive(Default)]
 pub struct Limiter {

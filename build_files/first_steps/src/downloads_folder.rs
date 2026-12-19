@@ -20,7 +20,7 @@ pub const TEXTS: &[&str] = &[
     "Where files go",
     "Folder",
     "Change…",
-    "Ask where to save each file",
+    "Always ask where to save files",
     "Save to: {}",
     "Choose a folder in your personal folder or on one of your disks.",
     "Not found right now: files go to Downloads until it is back.",
@@ -80,7 +80,7 @@ fn place_of(app: &App) -> Place {
         .unwrap_or_default()
 }
 
-/// "Ask where to save each file" is on
+/// "Always ask where to save files" is on
 pub fn asks(app: &App) -> bool {
     app.snapshot
         .as_ref()
@@ -165,7 +165,7 @@ pub fn section(app: &App) -> Element<'_, Message> {
         .title(tr("Where files go"))
         .add(row)
         .add(switch(
-            "Ask where to save each file",
+            "Always ask where to save files",
             asks(app),
             None,
             |on| Message::Folder(FolderMessage::Ask(on)),

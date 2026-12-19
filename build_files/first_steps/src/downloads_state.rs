@@ -834,7 +834,7 @@ impl Engine {
                 .any(|item| item.state.is_coming() && !item.mirror)
     }
 
-    /// The speed "Leave room for the others" allows all files together
+    /// The speed "Don’t slow down the internet" allows all files together
     pub fn rate(&self) -> u64 {
         if self.settings.room && self.peak > 0 {
             (self.peak / 2).max(50_000)

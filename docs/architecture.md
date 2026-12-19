@@ -489,7 +489,7 @@ the address its manifest names, `https://sterenn-os.org/extensions/`, where
 the site publishes the image's signed file at each stable
 (`website/extensions.py`).
 
-Private windows stay out unless the person turns on **Private windows
+Private windows stay out unless the person turns on **Private browsing
 too** and allows the extension there in the browser (protocol 2, extension
 1.2: the hello says whether it is allowed, the engine's answer whether the
 person wants them, a settings message tells a change). Their lines are
@@ -540,7 +540,7 @@ service's settings every few seconds, stops what it did not ask for, and
 moves the checked files into Downloads. Nothing is sent to others by
 default: the session's upload limit is zero, and a line that sends anyway
 stops. "Also send torrent pieces" (Settings, never on a child's account)
-sends at 100 kB/s (25 with Leave room) while a torrent downloads, never
+sends at 100 kB/s (25 with “Don’t slow down the internet”) while a torrent downloads, never
 after. A child downloads torrents only once a parent allowed them (the
 Videos and torrents dialog of the Internet tab) and Downloads, never with
 Only allowed sites (`Rules::torrents_allowed`); the parental service stops

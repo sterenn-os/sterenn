@@ -267,14 +267,14 @@ msgstr "Vitesse"
 msgid "{}/s"
 msgstr "{}/s"
 
-msgid "Leave room for the others"
-msgstr "Laisser de la place aux autres"
+msgid "Don’t slow down the internet"
+msgstr "Ne pas ralentir Internet"
 
 msgid "Calls and games stay smooth while files arrive."
 msgstr "Les appels et les jeux restent fluides pendant les téléchargements."
 
 msgid "Keep the computer awake"
-msgstr "Garder l’ordinateur éveillé"
+msgstr "Empêcher la mise en veille"
 
 msgid "While a file is downloading."
 msgstr "Pendant un téléchargement."
@@ -288,8 +288,8 @@ msgstr "La liste"
 msgid "Finished downloads"
 msgstr "Téléchargements terminés"
 
-msgid "A line leaves the list after 3 months. Its file stays."
-msgstr "Une ligne quitte la liste au bout de 3 mois. Son fichier reste."
+msgid "Removed from the list after 3 months. The files stay."
+msgstr "Retirés de la liste après 3 mois. Les fichiers restent."
 
 msgid "Clear the list…"
 msgstr "Vider la liste…"
@@ -479,8 +479,8 @@ msgstr "Où vont les fichiers"
 msgid "Change…"
 msgstr "Modifier…"
 
-msgid "Ask where to save each file"
-msgstr "Demander où enregistrer chaque fichier"
+msgid "Always ask where to save files"
+msgstr "Toujours demander où enregistrer les fichiers"
 
 msgid "Save to: {}"
 msgstr "Enregistrer dans : {}"
@@ -506,17 +506,14 @@ msgstr "« {name} » est déjà dans {folder}."
 msgid "The finished downloads leave the list. The files stay where they are."
 msgstr "Les téléchargements terminés quittent la liste. Les fichiers restent où ils sont."
 
-msgid "What Downloads tells you, and when."
-msgstr "Ce que Téléchargements vous dit, et quand."
+msgid "When Downloads lets you know."
+msgstr "Quand Téléchargements vous prévient."
 
-msgid "When to tell you"
-msgstr "Quand vous prévenir"
+msgid "When a download starts"
+msgstr "Quand un téléchargement commence"
 
-msgid "When a browser hands over a file"
-msgstr "Quand un navigateur confie un fichier"
-
-msgid "When a file arrives"
-msgstr "Quand un fichier arrive"
+msgid "When a download finishes"
+msgstr "Quand un téléchargement est terminé"
 
 msgid "Connected"
 msgstr "Connecté"
@@ -524,11 +521,11 @@ msgstr "Connecté"
 msgid "Open it once"
 msgstr "À ouvrir une fois"
 
-msgid "Take over large downloads"
-msgstr "Prendre en charge les gros téléchargements"
+msgid "Download large files here"
+msgstr "Télécharger ici les gros fichiers"
 
-msgid "Files over 100 MB come here and resume after a cut."
-msgstr "Au-delà de 100 Mo, les fichiers arrivent ici et reprennent après une coupure."
+msgid "Over 100 MB. They resume after a cut."
+msgstr "Au-delà de 100 Mo. Ils reprennent après une coupure."
 
 msgid "Not connected"
 msgstr "Non connecté"
@@ -542,11 +539,11 @@ msgstr "Dans la page ouverte dans {}, ajoutez l’extension."
 msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr "Pour les fenêtres privées, autorisez l’extension dans la page Extensions de {}."
 
-msgid "Private windows too"
-msgstr "Aussi les fenêtres privées"
+msgid "Private browsing too"
+msgstr "Aussi la navigation privée"
 
-msgid "Their lines leave the list once finished."
-msgstr "Leurs lignes quittent la liste une fois terminées."
+msgid "Nothing of it stays in the list."
+msgstr "Rien n’en reste dans la liste."
 
 msgid "{}, private window"
 msgstr "{}, fenêtre privée"
@@ -648,7 +645,7 @@ msgid "Version of {}"
 msgstr "Version du {}"
 
 msgid "Fetched when you save your first video ({})."
-msgstr "Récupéré avec la première vidéo enregistrée ({})."
+msgstr "Installé quand vous enregistrez une première vidéo ({})."
 
 msgid "Updating the video tool: {} of {}"
 msgstr "Mise à jour de l’outil vidéo : {} sur {}"
@@ -660,7 +657,7 @@ msgid "Check now"
 msgstr "Vérifier maintenant"
 
 msgid "Get it now"
-msgstr "Le récupérer maintenant"
+msgstr "L’installer maintenant"
 
 msgid "Length"
 msgstr "Durée"

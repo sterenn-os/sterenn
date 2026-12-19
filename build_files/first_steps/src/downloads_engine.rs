@@ -242,7 +242,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             links = now;
             check_links(&mut engine);
         }
-        // The best speed seen without a limit: "Leave room for the others"
+        // The best speed seen without a limit: "Don’t slow down the internet"
         // allows about half of it
         if !engine.settings.room {
             let total: u64 = engine.items.iter().map(|item| item.speed).sum();
@@ -661,7 +661,7 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
 }
 
 /// The newest line's number, before a request adds some
-/// "Ask where to save each file": the folder Add links picked
+/// "Always ask where to save files": the folder Add links picked
 fn picked(request: &Value) -> Option<&str> {
     request.get("folder").and_then(Value::as_str)
 }

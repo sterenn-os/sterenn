@@ -267,8 +267,8 @@ msgstr "Velocidade"
 msgid "{}/s"
 msgstr "{}/s"
 
-msgid "Leave room for the others"
-msgstr "Deixar espaço para os outros"
+msgid "Don’t slow down the internet"
+msgstr "Não deixar a internet lenta"
 
 msgid "Calls and games stay smooth while files arrive."
 msgstr "Chamadas e jogos continuam fluidos enquanto os arquivos chegam."
@@ -288,8 +288,8 @@ msgstr "A lista"
 msgid "Finished downloads"
 msgstr "Downloads concluídos"
 
-msgid "A line leaves the list after 3 months. Its file stays."
-msgstr "Uma linha sai da lista após 3 meses. O arquivo fica."
+msgid "Removed from the list after 3 months. The files stay."
+msgstr "Saem da lista após 3 meses. Os arquivos ficam."
 
 msgid "Clear the list…"
 msgstr "Limpar a lista…"
@@ -479,8 +479,8 @@ msgstr "Para onde vão os arquivos"
 msgid "Change…"
 msgstr "Alterar…"
 
-msgid "Ask where to save each file"
-msgstr "Perguntar onde salvar cada arquivo"
+msgid "Always ask where to save files"
+msgstr "Sempre perguntar onde salvar os arquivos"
 
 msgid "Save to: {}"
 msgstr "Salvar em: {}"
@@ -506,17 +506,14 @@ msgstr "“{name}” já está em {folder}."
 msgid "The finished downloads leave the list. The files stay where they are."
 msgstr "Os downloads concluídos saem da lista. Os arquivos ficam onde estão."
 
-msgid "What Downloads tells you, and when."
-msgstr "O que o Downloads avisa, e quando."
+msgid "When Downloads lets you know."
+msgstr "Quando o Downloads avisa você."
 
-msgid "When to tell you"
-msgstr "Quando avisar você"
+msgid "When a download starts"
+msgstr "Quando um download começa"
 
-msgid "When a browser hands over a file"
-msgstr "Quando um navegador entrega um arquivo"
-
-msgid "When a file arrives"
-msgstr "Quando um arquivo chega"
+msgid "When a download finishes"
+msgstr "Quando um download termina"
 
 msgid "Connected"
 msgstr "Conectado"
@@ -524,11 +521,11 @@ msgstr "Conectado"
 msgid "Open it once"
 msgstr "Abra-o uma vez"
 
-msgid "Take over large downloads"
-msgstr "Assumir os downloads grandes"
+msgid "Download large files here"
+msgstr "Baixar aqui os arquivos grandes"
 
-msgid "Files over 100 MB come here and resume after a cut."
-msgstr "Arquivos acima de 100 MB chegam aqui e continuam após uma queda."
+msgid "Over 100 MB. They resume after a cut."
+msgstr "Acima de 100 MB. Continuam após uma queda."
 
 msgid "Not connected"
 msgstr "Não conectado"
@@ -542,11 +539,11 @@ msgstr "Na página que abriu no {}, adicione a extensão."
 msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr "Para as janelas privadas, permita a extensão na página Extensões de {}."
 
-msgid "Private windows too"
-msgstr "Também as janelas privadas"
+msgid "Private browsing too"
+msgstr "Também a navegação privada"
 
-msgid "Their lines leave the list once finished."
-msgstr "As linhas delas saem da lista ao terminar."
+msgid "Nothing of it stays in the list."
+msgstr "Nada fica na lista."
 
 msgid "{}, private window"
 msgstr "{}, janela privada"

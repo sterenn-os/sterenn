@@ -266,7 +266,7 @@ msgstr ""
 msgid "{}/s"
 msgstr ""
 
-msgid "Leave room for the others"
+msgid "Don’t slow down the internet"
 msgstr ""
 
 msgid "Calls and games stay smooth while files arrive."
@@ -287,7 +287,7 @@ msgstr ""
 msgid "Finished downloads"
 msgstr ""
 
-msgid "A line leaves the list after 3 months. Its file stays."
+msgid "Removed from the list after 3 months. The files stay."
 msgstr ""
 
 msgid "Clear the list…"
@@ -479,7 +479,7 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-msgid "Ask where to save each file"
+msgid "Always ask where to save files"
 msgstr ""
 
 msgid "Save to: {}"
@@ -506,16 +506,13 @@ msgstr ""
 msgid "The finished downloads leave the list. The files stay where they are."
 msgstr ""
 
-msgid "What Downloads tells you, and when."
+msgid "When Downloads lets you know."
 msgstr ""
 
-msgid "When to tell you"
+msgid "When a download starts"
 msgstr ""
 
-msgid "When a browser hands over a file"
-msgstr ""
-
-msgid "When a file arrives"
+msgid "When a download finishes"
 msgstr ""
 
 msgid "Connected"
@@ -524,10 +521,10 @@ msgstr ""
 msgid "Open it once"
 msgstr ""
 
-msgid "Take over large downloads"
+msgid "Download large files here"
 msgstr ""
 
-msgid "Files over 100 MB come here and resume after a cut."
+msgid "Over 100 MB. They resume after a cut."
 msgstr ""
 
 msgid "Not connected"
@@ -542,10 +539,10 @@ msgstr ""
 msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr ""
 
-msgid "Private windows too"
+msgid "Private browsing too"
 msgstr ""
 
-msgid "Their lines leave the list once finished."
+msgid "Nothing of it stays in the list."
 msgstr ""
 
 msgid "{}, private window"

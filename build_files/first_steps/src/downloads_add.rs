@@ -95,7 +95,7 @@ pub struct Adding {
     labels: Vec<String>,
     /// The torrents among the links (downloads_add_torrent.rs)
     pub torrent: Torrents,
-    /// "Ask where to save each file": the folder picked here, and whether
+    /// "Always ask where to save files": the folder picked here, and whether
     /// the last one picked was refused (downloads_folder.rs)
     pub folder: Option<PathBuf>,
     pub folder_refused: bool,

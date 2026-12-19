@@ -498,11 +498,11 @@ pub const QUALITIES: &[&str] = &["best", "1080", "720", "480", "sound"];
 /// The engine's settings, kept with the list
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
-    /// "Leave room for the others": about half of the speed measured
+    /// "Don’t slow down the internet": about half of the speed measured
     pub room: bool,
     /// "Keep the computer awake" while a file arrives
     pub awake: bool,
-    /// "Take over large downloads" from the browsers
+    /// "Download large files here" from the browsers
     pub take: bool,
     /// The person said yes to saving the videos of web pages (asked once)
     pub videos: bool,
@@ -510,7 +510,7 @@ pub struct Settings {
     /// torrent pieces" (never on a child's account)
     pub torrents: bool,
     pub send: bool,
-    /// "Private windows too": their downloads come here, and leave no trace
+    /// "Private browsing too": their downloads come here, and leave no trace
     pub private: bool,
     /// The last height picked for a video (QUALITIES), and whether only its
     /// sound was asked: offered first the next time
@@ -520,7 +520,7 @@ pub struct Settings {
     /// arrives (what needs the person is always told)
     pub tell_start: bool,
     pub tell_arrival: bool,
-    /// "Ask where to save each file": Add links shows the folder, and a
+    /// "Always ask where to save files": Add links shows the folder, and a
     /// browser's menu opens Add links
     pub ask: bool,
 }

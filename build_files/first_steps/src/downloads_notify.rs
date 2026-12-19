@@ -332,7 +332,7 @@ pub(crate) fn open_window() {
     open_window_with_links(&[]);
 }
 
-/// The window with a link in Add links: "Ask where to save each file"
+/// The window with a link in Add links: "Always ask where to save files"
 pub(crate) fn open_window_with(link: &str) {
     open_window_with_links(&[link]);
 }

@@ -143,7 +143,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
     let how = settings::section()
         .title(tr("How files are handled"))
         .add(switch(
-            "Leave room for the others",
+            "Don’t slow down the internet",
             settings.room,
             Some("Calls and games stay smooth while files arrive."),
             Message::Room,
@@ -164,7 +164,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
                 .spacing(2)
                 .push(style::row_title(tr("Finished downloads")))
                 .push(caption(tr(
-                    "A line leaves the list after 3 months. Its file stays.",
+                    "Removed from the list after 3 months. The files stay.",
                 )))
                 .width(Length::Fill)
                 .into(),
@@ -323,15 +323,15 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
             settings::section()
                 .title(tr("Their downloads"))
                 .add(switch(
-                    "Take over large downloads",
+                    "Download large files here",
                     settings.take,
-                    Some("Files over 100 MB come here and resume after a cut."),
+                    Some("Over 100 MB. They resume after a cut."),
                     Message::Take,
                 ))
                 .add(switch(
-                    "Private windows too",
+                    "Private browsing too",
                     settings.private,
-                    Some("Their lines leave the list once finished."),
+                    Some("Nothing of it stays in the list."),
                     Message::Private,
                 ))
                 .add_maybe((!closed.is_empty()).then(|| {

@@ -291,7 +291,7 @@ fn take(
         return Err("link");
     }
     if message.get("menu").and_then(Value::as_bool) == Some(true) {
-        // "Ask where to save each file": Add links opens with the link (a
+        // "Always ask where to save files": Add links opens with the link (a
         // private window's file goes to the Downloads folder unasked)
         if !private && shared.lock().settings.ask {
             downloads_notify::open_window_with(link);

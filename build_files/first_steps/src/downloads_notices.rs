@@ -11,10 +11,9 @@ use sterenn_apps::i18n::tr;
 
 pub const TEXTS: &[&str] = &[
     "Notifications",
-    "What Downloads tells you, and when.",
-    "When to tell you",
-    "When a browser hands over a file",
-    "When a file arrives",
+    "When Downloads lets you know.",
+    "When a download starts",
+    "When a download finishes",
 ];
 
 pub fn page(app: &App) -> Element<'_, Message> {
@@ -24,15 +23,14 @@ pub fn page(app: &App) -> Element<'_, Message> {
         .map(|snapshot| snapshot.settings)
         .unwrap_or_default();
     let section = settings::section()
-        .title(tr("When to tell you"))
         .add(switch(
-            "When a browser hands over a file",
+            "When a download starts",
             settings.tell_start,
             None,
             Message::TellStart,
         ))
         .add(switch(
-            "When a file arrives",
+            "When a download finishes",
             settings.tell_arrival,
             None,
             Message::TellArrival,
@@ -40,7 +38,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
     frame(
         "notification-symbolic",
         tr("Notifications").to_owned(),
-        tr("What Downloads tells you, and when.").to_owned(),
+        tr("When Downloads lets you know.").to_owned(),
         None,
         section.into(),
     )

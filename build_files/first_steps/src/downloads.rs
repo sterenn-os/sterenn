@@ -196,7 +196,7 @@ pub enum Message {
     TellStart(bool),
     TellArrival(bool),
     Folder(downloads_folder::FolderMessage),
-    /// "Private windows too"
+    /// "Private browsing too"
     Private(bool),
     /// "Connect…" on a browser's row (its Flatpak id), and the engine's answer
     Connect(String),

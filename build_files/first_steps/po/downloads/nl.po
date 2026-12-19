@@ -267,8 +267,8 @@ msgstr "Snelheid"
 msgid "{}/s"
 msgstr "{}/s"
 
-msgid "Leave room for the others"
-msgstr "Ruimte laten voor de anderen"
+msgid "Don’t slow down the internet"
+msgstr "Internet niet vertragen"
 
 msgid "Calls and games stay smooth while files arrive."
 msgstr "Gesprekken en spellen blijven soepel terwijl er bestanden binnenkomen."
@@ -288,8 +288,8 @@ msgstr "De lijst"
 msgid "Finished downloads"
 msgstr "Voltooide downloads"
 
-msgid "A line leaves the list after 3 months. Its file stays."
-msgstr "Een regel verdwijnt na 3 maanden uit de lijst. Het bestand blijft."
+msgid "Removed from the list after 3 months. The files stay."
+msgstr "Na 3 maanden uit de lijst gehaald. De bestanden blijven."
 
 msgid "Clear the list…"
 msgstr "Lijst wissen…"
@@ -479,8 +479,8 @@ msgstr "Waar bestanden terechtkomen"
 msgid "Change…"
 msgstr "Wijzigen…"
 
-msgid "Ask where to save each file"
-msgstr "Vragen waar elk bestand moet komen"
+msgid "Always ask where to save files"
+msgstr "Altijd vragen waar bestanden moeten komen"
 
 msgid "Save to: {}"
 msgstr "Opslaan in: {}"
@@ -506,17 +506,14 @@ msgstr "‘{name}’ staat al in {folder}."
 msgid "The finished downloads leave the list. The files stay where they are."
 msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven waar ze zijn."
 
-msgid "What Downloads tells you, and when."
-msgstr "Wat Downloads je vertelt, en wanneer."
+msgid "When Downloads lets you know."
+msgstr "Wanneer Downloads je iets laat weten."
 
-msgid "When to tell you"
-msgstr "Wanneer je een melding krijgt"
+msgid "When a download starts"
+msgstr "Als een download begint"
 
-msgid "When a browser hands over a file"
-msgstr "Als een browser een bestand overdraagt"
-
-msgid "When a file arrives"
-msgstr "Als een bestand binnen is"
+msgid "When a download finishes"
+msgstr "Als een download klaar is"
 
 msgid "Connected"
 msgstr "Verbonden"
@@ -524,11 +521,11 @@ msgstr "Verbonden"
 msgid "Open it once"
 msgstr "Eén keer openen"
 
-msgid "Take over large downloads"
-msgstr "Grote downloads overnemen"
+msgid "Download large files here"
+msgstr "Grote bestanden hier downloaden"
 
-msgid "Files over 100 MB come here and resume after a cut."
-msgstr "Bestanden boven 100 MB komen hier en gaan verder na een onderbreking."
+msgid "Over 100 MB. They resume after a cut."
+msgstr "Boven 100 MB. Ze gaan verder na een onderbreking."
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -542,11 +539,11 @@ msgstr "Voeg de extensie toe op de pagina die in {} is geopend."
 msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr "Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
 
-msgid "Private windows too"
-msgstr "Ook privévensters"
+msgid "Private browsing too"
+msgstr "Ook privénavigatie"
 
-msgid "Their lines leave the list once finished."
-msgstr "Hun regels verdwijnen uit de lijst zodra ze klaar zijn."
+msgid "Nothing of it stays in the list."
+msgstr "Er blijft niets van in de lijst."
 
 msgid "{}, private window"
 msgstr "{}, privévenster"
