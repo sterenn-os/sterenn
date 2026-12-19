@@ -142,7 +142,10 @@ fn settings_default() {
     settings.videos = true;
     settings.torrents = true;
     settings.send = true;
+    settings.tell_start = false;
+    settings.ask = true;
     assert_eq!(Settings::from_json(&settings.to_json()), settings);
+    assert!(Settings::default().tell_start && Settings::default().tell_arrival);
     assert!(!Settings::default().send && !Settings::default().torrents);
     assert_eq!(Settings::from_json(&json!({"quality": "sound"})).quality, 1);
 }

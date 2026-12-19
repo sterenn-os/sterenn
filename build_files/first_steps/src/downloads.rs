@@ -27,10 +27,13 @@ use sterenn_apps::{i18n, process, units};
 
 mod downloads_add;
 mod downloads_add_torrent;
+mod downloads_add_video;
 mod downloads_band;
 mod downloads_client;
 mod downloads_dialogs;
+mod downloads_folder;
 mod downloads_menu;
+mod downloads_notices;
 mod downloads_panels;
 mod downloads_trash;
 mod downloads_view;
@@ -94,6 +97,8 @@ fn checked() -> bool {
         downloads_dialogs::TEXTS,
         downloads_add::TEXTS,
         downloads_add_torrent::TEXTS,
+        downloads_notices::TEXTS,
+        downloads_folder::TEXTS,
         list::ENGINE_TEXTS,
         failure::TEXTS,
         units::TEXTS,
@@ -188,7 +193,10 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
-    /// "Private windows too"
+    TellStart(bool),
+    TellArrival(bool),
+    Folder(downloads_folder::FolderMessage),
+    /// "Private browsing too"
     Private(bool),
     /// "Connect…" on a browser's row (its Flatpak id), and the engine's answer
     Connect(String),
@@ -234,6 +242,10 @@ pub struct App {
     pub(crate) torrent_files: Option<(u64, Vec<TorrentFile>)>,
     /// The browsers whose "Connect…" was pressed while Browsers stays open
     pub(crate) connecting: Vec<String>,
+    /// Settings' Change… was given a folder that may not take the files;
+    /// the folder Add links sends its files to, until they are added
+    pub(crate) folder_refused: bool,
+    pub(crate) add_folder: Option<String>,
 }
 
 fn search_id() -> widget::Id {
@@ -337,9 +349,10 @@ impl App {
         Task::none()
     }
 
-    /// Torrents from the browser or Files: in Add links, after the links
-    /// already typed there
-    fn open_torrents(&mut self, links: &[String]) -> Task<Message> {
+    /// Torrents from the browser or Files, and a browser's link when Add
+    /// links asks where to save it: in Add links, after the links already
+    /// typed there
+    fn open_links(&mut self, links: &[String]) -> Task<Message> {
         if links.is_empty() {
             return Task::none();
         }
@@ -437,6 +450,12 @@ fn menu() -> widget::nav_bar::Model {
         ),
         (Page::Browsers, "Browsers", "web-browser-symbolic", true),
         (
+            Page::Notifications,
+            "Notifications",
+            "notification-symbolic",
+            false,
+        ),
+        (
             Page::Settings,
             "Settings",
             "preferences-system-symbolic",
@@ -469,7 +488,7 @@ impl Flags {
         let links: Vec<String> = std::env::args()
             .skip(1)
             .map(|arg| downloads_client::torrent_link(&arg))
-            .filter(|link| downloads_client::is_torrent(link))
+            .filter(|link| downloads_client::is_torrent(link) || list::is_web_link(link))
             .take(MOST_OPENED)
             .collect();
         Flags {
@@ -531,6 +550,8 @@ impl Application for App {
             width: 1000.0,
             torrent_files: None,
             connecting: Vec::new(),
+            folder_refused: false,
+            add_folder: None,
         };
         app.set_header_title(tr("Downloads").to_owned());
         let title = match app.core.main_window_id() {
@@ -587,10 +608,10 @@ impl Application for App {
         let links: Vec<String> = links
             .iter()
             .map(|link| downloads_client::torrent_link(link))
-            .filter(|link| downloads_client::is_torrent(link))
+            .filter(|link| downloads_client::is_torrent(link) || list::is_web_link(link))
             .take(MOST_OPENED)
             .collect();
-        let open = self.open_torrents(&links);
+        let open = self.open_links(&links);
         let Some(id) = self.core.main_window_id() else {
             return open;
         };
@@ -819,6 +840,11 @@ impl App {
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
+            Message::Folder(message) => return downloads_folder::update(self, message),
+            Message::TellStart(on) => return App::ask(json!({ "do": "set", "tell_start": on })),
+            Message::TellArrival(on) => {
+                return App::ask(json!({ "do": "set", "tell_arrival": on }));
+            }
             Message::Private(on) => return App::ask(json!({ "do": "set", "private": on })),
             Message::Connect(browser) => {
                 let request = json!({ "do": "connect", "browser": browser });

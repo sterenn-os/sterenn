@@ -8,10 +8,10 @@ use crate::downloads_client::{self as client, Looked, Page, Video};
 use crate::downloads_words::{best_name, length, problem_words, quality_name};
 use crate::{App, Dialog, Message};
 use cosmic::app::Task;
-use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
+use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text_editor};
-use cosmic::{Apply, Element, theme};
+use cosmic::{Element, theme};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -95,6 +95,10 @@ pub struct Adding {
     labels: Vec<String>,
     /// The torrents among the links (downloads_add_torrent.rs)
     pub torrent: Torrents,
+    /// "Always ask where to save files": the folder picked here, and whether
+    /// the last one picked was refused (downloads_folder.rs)
+    pub folder: Option<PathBuf>,
+    pub folder_refused: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -135,6 +139,8 @@ impl Adding {
             offered: Vec::new(),
             labels: Vec::new(),
             torrent: Torrents::default(),
+            folder: None,
+            folder_refused: false,
         }
     }
 
@@ -519,6 +525,7 @@ fn download(app: &mut App) -> Task<Message> {
         })
         .collect();
     let torrents = adding.torrent.requests();
+    app.add_folder = crate::downloads_folder::add_folder(app, adding.folder.as_deref());
     if files.iter().any(|look| look.duplicate.is_some())
         || videos.iter().any(|video| video.duplicate.is_some())
     {
@@ -546,12 +553,20 @@ fn add(
     // Back to the list, where the new lines show
     app.query.clear();
     app.select(Page::All);
+    // Where they go, when Add links asked
+    let folder = app.add_folder.take();
+    let placed = |mut request: Value| {
+        if let (Some(folder), Some(request)) = (&folder, request.as_object_mut()) {
+            request.insert("folder".into(), json!(folder));
+        }
+        App::ask(request)
+    };
     let mut asks = Vec::with_capacity(videos.len() + 1);
     if !files.is_empty() {
-        asks.push(App::ask(json!({ "do": "add", "links": files })));
+        asks.push(placed(json!({ "do": "add", "links": files })));
     }
-    asks.extend(videos.into_iter().map(|video| App::ask(video.request)));
-    asks.extend(torrents.into_iter().map(App::ask));
+    asks.extend(videos.into_iter().map(|video| placed(video.request)));
+    asks.extend(torrents.into_iter().map(placed));
     Task::batch(asks)
 }
 
@@ -588,83 +603,6 @@ fn icon_or_tick<'a>(icon: &'static str) -> Element<'a, Message> {
     } else {
         widget::icon::from_name(icon).size(16).into()
     }
-}
-
-/// The tool's size, as the question and Settings say it ("46 MB")
-pub fn tool_size() -> String {
-    format!("{} {}", VIDEO_TOOL_SIZE / 1_000_000, tr("MB"))
-}
-
-/// "Save videos from web pages?", asked once
-pub fn question<'a>() -> Element<'a, Message> {
-    let body = format!(
-        "{}\n\n{}",
-        fill(
-            tr(
-                "Downloads can save the video of a web page, to watch it later without a connection. For that it uses a free tool, yt-dlp, fetched from its project the first time ({})."
-            ),
-            &tool_size()
-        ),
-        tr("Some sites forbid saving their videos. Only save videos you have the right to keep.")
-    );
-    widget::dialog()
-        .title(tr("Save videos from web pages?"))
-        .body(body)
-        .primary_action(
-            widget::button::suggested(tr("Continue"))
-                .on_press(Message::Video(VideoMessage::Answer(true))),
-        )
-        .secondary_action(
-            widget::button::standard(tr("Not now"))
-                .on_press(Message::Video(VideoMessage::Answer(false))),
-        )
-        .into()
-}
-
-/// What a page holds: its picture, its title, where it is from
-fn preview<'a>(video: &Video) -> Element<'a, Message> {
-    let picture: Element<'a, Message> = match &video.picture {
-        Some(path) => widget::image(widget::image::Handle::from_path(path))
-            .content_fit(cosmic::iced::ContentFit::Cover)
-            .width(128)
-            .height(72)
-            .into(),
-        None => widget::icon::from_name("video-x-generic")
-            .size(48)
-            .apply(widget::container)
-            .center_x(128)
-            .center_y(72)
-            .into(),
-    };
-    let list_title = video
-        .list
-        .as_ref()
-        .map(|list| list.title.clone())
-        .filter(|title| !title.is_empty());
-    let title = match &list_title {
-        Some(list_title) if video.list_only => list_title.clone(),
-        _ => video.title.clone(),
-    };
-    let mut about = vec![video.site.clone()];
-    if !video.list_only {
-        about.extend(video.duration.map(length));
-        about.extend(list_title.map(|title| fill(tr("In the list “{}”"), &title)));
-    }
-    widget::row::with_capacity(2)
-        .spacing(theme::spacing().space_s)
-        .align_y(Alignment::Center)
-        .push(picture)
-        .push(
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(
-                    style::row_title(title)
-                        .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(2))),
-                )
-                .push(caption(about.join(" · ")))
-                .width(Length::Fill),
-        )
-        .into()
 }
 
 /// Picture and sound or sound only, then how sharp the picture (its
@@ -855,7 +793,7 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
     }
     if !busy && adding.looked.is_some() {
         for video in found.iter().take(SHOWN_VIDEOS) {
-            control = control.push(preview(video));
+            control = control.push(crate::downloads_add_video::preview(video));
         }
         if found.len() > SHOWN_VIDEOS {
             let more = found.len() - SHOWN_VIDEOS;
@@ -942,11 +880,9 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
         && !adding.torrent.holds_back();
     widget::dialog()
         .title(tr("Add links"))
-        .body(tr(
-            "Paste one or more addresses, one per line. Files arrive in your Downloads folder.",
-        ))
+        .body(crate::downloads_folder::add_body(app))
         .control(
-            widget::column::with_capacity(2)
+            widget::column::with_capacity(3)
                 .spacing(space_xs)
                 .push(field)
                 // (room kept for a file's line and a warning: the dialog
@@ -955,7 +891,12 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
                     widget::row::with_capacity(2)
                         .push(widget::Space::new().height(RESULTS))
                         .push(control.width(Length::Fill)),
-                ),
+                )
+                .push_maybe(crate::downloads_folder::add_row(
+                    app,
+                    adding.folder.as_deref(),
+                    adding.folder_refused,
+                )),
         )
         .primary_action(
             widget::button::suggested(tr("Download"))

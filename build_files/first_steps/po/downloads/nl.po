@@ -267,23 +267,17 @@ msgstr "Snelheid"
 msgid "{}/s"
 msgstr "{}/s"
 
-msgid "Leave room for the others"
-msgstr "Ruimte laten voor de anderen"
+msgid "Don’t slow down the internet"
+msgstr "Internet niet vertragen"
 
-msgid "On: downloads use about half of the connection, so calls and games stay smooth."
-msgstr "Aan: downloads gebruiken ongeveer de helft van de verbinding, zodat gesprekken en spellen soepel blijven."
-
-msgid "Off: downloads use all of it."
-msgstr "Uit: downloads gebruiken de hele verbinding."
+msgid "Calls and games stay smooth while files arrive."
+msgstr "Gesprekken en spellen blijven soepel terwijl er bestanden binnenkomen."
 
 msgid "Keep the computer awake"
 msgstr "Computer wakker houden"
 
-msgid "On (recommended): it does not go to sleep while a file is downloading."
-msgstr "Aan (aanbevolen): hij gaat niet in slaapstand zolang er een bestand wordt gedownload."
-
-msgid "Off: it may go to sleep. Downloads resume when it wakes."
-msgstr "Uit: hij kan in slaapstand gaan. Downloads gaan verder als hij wakker wordt."
+msgid "While a file is downloading."
+msgstr "Zolang er een bestand wordt gedownload."
 
 msgid "How files are handled"
 msgstr "Hoe bestanden worden behandeld"
@@ -294,14 +288,14 @@ msgstr "De lijst"
 msgid "Finished downloads"
 msgstr "Voltooide downloads"
 
-msgid "A line leaves the list by itself after 3 months. The files stay where they are."
-msgstr "Een regel verdwijnt na 3 maanden vanzelf uit de lijst. De bestanden blijven waar ze zijn."
+msgid "Removed from the list after 3 months. The files stay."
+msgstr "Na 3 maanden uit de lijst gehaald. De bestanden blijven."
 
 msgid "Clear the list…"
 msgstr "Lijst wissen…"
 
-msgid "How downloads are handled. Nothing technical to set."
-msgstr "Hoe downloads worden behandeld. Niets technisch in te stellen."
+msgid "How downloads are handled."
+msgstr "Hoe downloads worden behandeld."
 
 msgid "How files get here"
 msgstr "Hoe bestanden hier komen"
@@ -381,9 +375,6 @@ msgstr "Stoppen en verwijderen"
 msgid "Clear the list?"
 msgstr "De lijst wissen?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven in je map Downloads."
-
 msgid "Clear the list"
 msgstr "Lijst wissen"
 
@@ -392,6 +383,14 @@ msgstr "Binnengekomen in je map Downloads."
 
 msgid "Your files arrived"
 msgstr "Je bestanden zijn binnen"
+
+msgid "Downloads takes care of it, even if you close the browser."
+msgstr "Downloads regelt het, ook als je de browser sluit."
+
+msgid "Downloads is taking care of {} file"
+msgid_plural "Downloads is taking care of {} files"
+msgstr[0] "Downloads regelt {} bestand"
+msgstr[1] "Downloads regelt {} bestanden"
 
 msgid "notification|Open"
 msgstr "Openen"
@@ -465,20 +464,68 @@ msgstr "Gestart in"
 msgid "Browsers"
 msgstr "Browsers"
 
+msgid "Notifications"
+msgstr "Meldingen"
+
+msgid "Arrived in {}."
+msgstr "Binnengekomen in {}."
+
+msgid "Personal folder"
+msgstr "Persoonlijke map"
+
+msgid "Where files go"
+msgstr "Waar bestanden terechtkomen"
+
+msgid "Change…"
+msgstr "Wijzigen…"
+
+msgid "Always ask where to save files"
+msgstr "Altijd vragen waar bestanden moeten komen"
+
+msgid "Save to: {}"
+msgstr "Opslaan in: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Kies een map in je persoonlijke map of op een van je schijven."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "Nu niet te vinden: de bestanden gaan intussen naar Downloads."
+
+msgid "Choose where downloads go"
+msgstr "Kies waar downloads terechtkomen"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Plak een of meer adressen, één per regel."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Plak een of meer adressen, één per regel. De bestanden komen in {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "‘{name}’ staat al in {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven waar ze zijn."
+
+msgid "When Downloads lets you know."
+msgstr "Wanneer Downloads je iets laat weten."
+
+msgid "When a download starts"
+msgstr "Als een download begint"
+
+msgid "When a download finishes"
+msgstr "Als een download klaar is"
+
 msgid "Connected"
 msgstr "Verbonden"
 
 msgid "Open it once"
 msgstr "Eén keer openen"
 
-msgid "Take over large downloads"
-msgstr "Grote downloads overnemen"
+msgid "Download large files here"
+msgstr "Grote bestanden hier downloaden"
 
-msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
-msgstr "Aan (aanbevolen): bestanden boven 100 MB komen hier in meerdere delen en gaan verder na een onderbreking."
-
-msgid "Off: the browser keeps them. They still show in this list."
-msgstr "Uit: de browser houdt ze. Ze staan toch in deze lijst."
+msgid "Over 100 MB. They resume after a cut."
+msgstr "Boven 100 MB. Ze gaan verder na een onderbreking."
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -492,14 +539,11 @@ msgstr "Voeg de extensie toe op de pagina die in {} is geopend."
 msgid "For private windows, allow the extension in the Extensions page of {}."
 msgstr "Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
 
-msgid "Private windows too"
-msgstr "Ook privévensters"
+msgid "Private browsing too"
+msgstr "Ook privénavigatie"
 
-msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
-msgstr "Aan: hun downloads komen ook hier. Hun regel verdwijnt uit de lijst zodra ze klaar zijn."
-
-msgid "Off: the browser handles them alone and nothing of them comes here."
-msgstr "Uit: de browser regelt ze alleen en er komt hier niets van."
+msgid "Nothing of it stays in the list."
+msgstr "Er blijft niets van in de lijst."
 
 msgid "{}, private window"
 msgstr "{}, privévenster"
@@ -600,14 +644,8 @@ msgstr "Videotool (yt-dlp)"
 msgid "Version of {}"
 msgstr "Versie van {}"
 
-msgid "It updates by itself when you save a video: sites change often."
-msgstr "Het werkt zichzelf bij als je een video opslaat: sites veranderen vaak."
-
-msgid "Not on this computer yet."
-msgstr "Nog niet op deze computer."
-
-msgid "Downloads fetches it the first time you save a video ({})."
-msgstr "Downloads haalt het op de eerste keer dat je een video opslaat ({})."
+msgid "Fetched when you save your first video ({})."
+msgstr "Wordt opgehaald bij je eerste opgeslagen video ({})."
 
 msgid "Updating the video tool: {} of {}"
 msgstr "Videotool bijwerken: {} van {}"
@@ -702,17 +740,14 @@ msgstr "Geen ruimte meer"
 msgid "Download torrents?"
 msgstr "Torrents downloaden?"
 
-msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
-msgstr "Een torrent komt in stukjes van de computers van andere mensen, en elk stukje wordt gecontroleerd."
+msgid "A torrent arrives in pieces from other people’s computers. They see your internet address."
+msgstr "Een torrent komt in stukjes van de computers van andere mensen. Ze zien je internetadres."
 
-msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
-msgstr "Je computer stuurt hun geen enkel stukje. Ze zien wel je internetadres zolang de torrent wordt gedownload."
+msgid "Your computer also sends them pieces while it downloads."
+msgstr "Je computer stuurt hun ook stukjes zolang hij downloadt."
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
-msgstr "Zolang de torrent wordt gedownload, stuurt je computer hun ook stukjes ervan. Ze zien je internetadres."
-
-msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
-msgstr "Download alleen wat je op deze manier mag krijgen. Een beschermde film, muziek of game downloaden is in de meeste landen illegaal."
+msgid "Only download what you have the right to."
+msgstr "Download alleen wat je mag hebben."
 
 msgid "Everything: {} file"
 msgid_plural "Everything: {} files"
@@ -768,11 +803,8 @@ msgstr "Video’s en torrents"
 msgid "Also send torrent pieces"
 msgstr "Ook stukjes van torrents sturen"
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
-msgstr "Aan: zolang een torrent wordt gedownload, stuurt je computer ook stukjes ervan naar andere mensen op internet, nooit daarna."
-
-msgid "Off (recommended): it sends nothing."
-msgstr "Uit (aanbevolen): hij stuurt niets."
+msgid "Only while a torrent downloads."
+msgstr "Alleen zolang een torrent wordt gedownload."
 
 msgid "Sending to others: {}"
 msgstr "Naar anderen: {}"
@@ -860,8 +892,8 @@ msgstr "1 {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Plak een adres om te zien wat het bevat."
 
-msgid "Connect a browser: what it downloads shows in this list too."
-msgstr "Verbind een browser: wat hij downloadt, staat ook in deze lijst."
+msgid "Connect a browser to see its downloads here."
+msgstr "Verbind een browser om zijn downloads hier te zien."
 
 msgid "Their downloads"
 msgstr "Hun downloads"

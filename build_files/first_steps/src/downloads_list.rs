@@ -19,7 +19,12 @@ pub const KEPT_DAYS: u64 = 90;
 pub const ENGINE_TEXTS: &[&str] = &[
     "Downloads",
     "Arrived in your Downloads folder.",
+    "Arrived in {}.",
+    "Personal folder",
     "Your files arrived",
+    "Downloads takes care of it, even if you close the browser.",
+    "Downloads is taking care of {} file",
+    "Downloads is taking care of {} files",
     "notification|Open",
     "notification|Show in folder",
     "notification|Show",
@@ -493,11 +498,11 @@ pub const QUALITIES: &[&str] = &["best", "1080", "720", "480", "sound"];
 /// The engine's settings, kept with the list
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
-    /// "Leave room for the others": about half of the speed measured
+    /// "Don’t slow down the internet": about half of the speed measured
     pub room: bool,
     /// "Keep the computer awake" while a file arrives
     pub awake: bool,
-    /// "Take over large downloads" from the browsers
+    /// "Download large files here" from the browsers
     pub take: bool,
     /// The person said yes to saving the videos of web pages (asked once)
     pub videos: bool,
@@ -505,12 +510,19 @@ pub struct Settings {
     /// torrent pieces" (never on a child's account)
     pub torrents: bool,
     pub send: bool,
-    /// "Private windows too": their downloads come here, and leave no trace
+    /// "Private browsing too": their downloads come here, and leave no trace
     pub private: bool,
     /// The last height picked for a video (QUALITIES), and whether only its
     /// sound was asked: offered first the next time
     pub quality: usize,
     pub sound: bool,
+    /// Notifications when a browser hands a file over and when a file
+    /// arrives (what needs the person is always told)
+    pub tell_start: bool,
+    pub tell_arrival: bool,
+    /// "Always ask where to save files": Add links shows the folder, and a
+    /// browser's menu opens Add links
+    pub ask: bool,
 }
 
 impl Default for Settings {
@@ -526,6 +538,9 @@ impl Default for Settings {
             // Full HD
             quality: 1,
             sound: false,
+            tell_start: true,
+            tell_arrival: true,
+            ask: false,
         }
     }
 }
@@ -542,6 +557,9 @@ impl Settings {
             "private": self.private,
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
+            "tell_start": self.tell_start,
+            "tell_arrival": self.tell_arrival,
+            "ask": self.ask,
         })
     }
 
@@ -565,6 +583,9 @@ impl Settings {
             private: flag("private", default.private),
             quality,
             sound: flag("sound", default.sound),
+            tell_start: flag("tell_start", default.tell_start),
+            tell_arrival: flag("tell_arrival", default.tell_arrival),
+            ask: flag("ask", default.ask),
         }
     }
 }

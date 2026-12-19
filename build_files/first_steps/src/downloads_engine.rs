@@ -6,8 +6,9 @@
 // Nothing listens on the network: the window speaks to it through a socket
 // in the account's own runtime folder, one JSON line a request, and the
 // engine checks that the other side is the same account. It writes only in
-// the Downloads folder and its state folder, never makes a file runnable
-// and never runs one. Its pieces: docs/architecture.md, "Downloads".
+// the Downloads folder, a folder of the person's own they chose for their
+// files (downloads_place.rs) and its state folder, never makes a file
+// runnable and never runs one. Its pieces: docs/architecture.md, "Downloads".
 
 mod downloads_browsers;
 mod downloads_connect;
@@ -25,6 +26,7 @@ mod downloads_torrent_keep;
 mod downloads_torrent_rpc;
 mod downloads_video;
 mod downloads_video_info;
+mod downloads_where;
 mod downloads_worker;
 
 use downloads_state::{Engine, Event};
@@ -88,6 +90,10 @@ fn main() {
     downloads_torrent::read_permission();
     let engine = Engine::load(&list::downloads_folder(), &list::state_folder());
     downloads_private::clean_parts(&engine.folder);
+    // (and in the folder chosen in Settings, where they may also be)
+    if engine.target() != engine.folder {
+        downloads_private::clean_parts(&engine.target());
+    }
     downloads_video::tidy(&engine.items.iter().map(|item| item.id).collect::<Vec<_>>());
     let shared = Arc::new(Shared::new(engine));
     let (events, received) = std::sync::mpsc::channel();
@@ -221,8 +227,9 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             engine.generation += 1;
             shared.changed.notify_all();
         }
+        let settings = engine.settings;
         for event in engine.events.drain(..) {
-            if !downloads_private::hidden(&event) {
+            if !downloads_private::hidden(&event) && downloads_notify::wanted(&settings, &event) {
                 let _ = events.send(event);
             }
         }
@@ -235,7 +242,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
             links = now;
             check_links(&mut engine);
         }
-        // The best speed seen without a limit: "Leave room for the others"
+        // The best speed seen without a limit: "Don’t slow down the internet"
         // allows about half of it
         if !engine.settings.room {
             let total: u64 = engine.items.iter().map(|item| item.speed).sum();
@@ -385,7 +392,15 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             let flag = |key: &str| request.get(key).and_then(Value::as_bool) == Some(true);
             let link = text("link");
             let ids = if link.len() <= MOST_LINK {
-                downloads_video::add(shared, link, flag("whole"), text("quality"), flag("sound"))
+                shared.lock().adding_to(picked(request), |engine| {
+                    downloads_video::add(
+                        engine,
+                        link,
+                        flag("whole"),
+                        text("quality"),
+                        flag("sound"),
+                    )
+                })
             } else {
                 Vec::new()
             };
@@ -409,7 +424,9 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
                     .filter_map(|at| u32::try_from(at).ok())
                     .collect()
             });
-            let ids = downloads_torrent::add(shared, hash, chosen);
+            let ids = shared.lock().adding_to(picked(request), |engine| {
+                downloads_torrent::add(engine, hash, chosen)
+            });
             shared.changed.notify_all();
             return json!({ "ok": !ids.is_empty(), "ids": ids });
         }
@@ -423,12 +440,12 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             u32::try_from(at).is_ok_and(|at| downloads_torrent_keep::choose(shared, id, at, chosen))
         }
         "add" if allowed => {
-            let mut engine = shared.lock();
-            let ids: Vec<u64> = links(request)
-                .iter()
-                .filter_map(|link| engine.add(link))
-                .collect();
-            drop(engine);
+            let ids: Vec<u64> = shared.lock().adding_to(picked(request), |engine| {
+                links(request)
+                    .iter()
+                    .filter_map(|link| engine.add(link))
+                    .collect()
+            });
             shared.changed.notify_all();
             return json!({ "ok": !ids.is_empty(), "ids": ids });
         }
@@ -454,6 +471,21 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             }
             if let Some(private) = flag("private") {
                 engine.settings.private = private;
+            }
+            if let Some(ask) = flag("ask") {
+                engine.settings.ask = ask;
+            }
+            if let Some(folder) = request.get("folder").and_then(Value::as_str)
+                && !engine.choose(folder)
+            {
+                engine.changed();
+                return json!({ "ok": false, "why": "folder" });
+            }
+            if let Some(tell) = flag("tell_start") {
+                engine.settings.tell_start = tell;
+            }
+            if let Some(tell) = flag("tell_arrival") {
+                engine.settings.tell_arrival = tell;
             }
             // Asked once, the first time a page's video is saved
             if flag("videos") == Some(true) {
@@ -626,6 +658,12 @@ fn watch(shared: &Arc<Shared>, mut stream: UnixStream) {
         std::thread::sleep(Duration::from_millis(400));
     }
     WATCHERS.fetch_sub(1, Ordering::Relaxed);
+}
+
+/// The newest line's number, before a request adds some
+/// "Always ask where to save files": the folder Add links picked
+fn picked(request: &Value) -> Option<&str> {
+    request.get("folder").and_then(Value::as_str)
 }
 
 #[cfg(test)]

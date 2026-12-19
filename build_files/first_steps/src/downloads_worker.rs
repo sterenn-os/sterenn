@@ -83,7 +83,7 @@ impl Shared {
     }
 }
 
-/// "Leave room for the others": all the downloads together receive no
+/// "Don’t slow down the internet": all the downloads together receive no
 /// more than `rate` bytes a second (0: as fast as they can)
 #[derive(Default)]
 pub struct Limiter {
@@ -183,7 +183,7 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         String::new()
     };
     let mut engine = shared.lock();
-    let folder = engine.folder.clone();
+    let folder = engine.folder_of(id)?;
     let named = engine.item(id).is_some_and(|item| !item.name.is_empty());
     if !named {
         let wanted = engine.wanted.remove(&id);
@@ -208,6 +208,9 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         if let Some(item) = engine.item_mut(id) {
             item.name = name;
         }
+    }
+    if engine.starting.remove(&id) {
+        engine.tell_started(id);
     }
     let large_running = engine
         .items

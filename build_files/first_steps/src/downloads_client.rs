@@ -31,6 +31,8 @@ pub struct Snapshot {
     /// does not offer it)
     pub torrents_off: bool,
     pub child: bool,
+    /// The Downloads folder and the one chosen in Settings
+    pub place: crate::downloads_folder::Place,
 }
 
 /// The video tool (yt-dlp), shared by the accounts of the computer
@@ -144,6 +146,9 @@ impl Snapshot {
         let tool_text = |key: &str| tool.get(key).and_then(Value::as_str).unwrap_or("");
         Snapshot {
             lines,
+            place: crate::downloads_folder::Place::from_json(
+                value.get("place").unwrap_or(&Value::Null),
+            ),
             settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
             free: number("free"),
             total: number("total"),
@@ -601,6 +606,7 @@ pub enum Page {
     All,
     Kind(Kind),
     Browsers,
+    Notifications,
     Settings,
 }
 
@@ -648,7 +654,7 @@ pub fn arrived<'a>(lines: &'a [Line], page: Page, words: &str, sort: Sort) -> Ve
 
 fn on_page(line: &Line, page: Page) -> bool {
     match page {
-        Page::All | Page::Browsers | Page::Settings => true,
+        Page::All | Page::Browsers | Page::Notifications | Page::Settings => true,
         Page::Kind(kind) => line.item.kind() == kind,
     }
 }

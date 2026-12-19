@@ -8,7 +8,7 @@ use crate::downloads_files as files;
 use crate::downloads_torrent as torrent;
 use crate::downloads_video as video;
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -87,6 +87,8 @@ impl Job {
 /// What a notification tells
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
+    /// A browser handed the file over: it is the engine's now
+    Started(Item),
     Arrived(Item),
     NeedsYou(Item),
 }
@@ -110,7 +112,12 @@ struct Retry {
 pub struct Engine {
     pub items: Vec<Item>,
     pub settings: Settings,
+    /// The Downloads folder, and the folder the person chose for new
+    /// files, if any (downloads_where.rs)
     pub folder: PathBuf,
+    pub chosen: Option<PathBuf>,
+    /// The folder Add links picked, while it adds its lines
+    pub picked: Option<PathBuf>,
     state_folder: PathBuf,
     next: u64,
     pub jobs: HashMap<u64, Arc<Job>>,
@@ -133,6 +140,8 @@ pub struct Engine {
     pub holds: HashMap<u64, Instant>,
     /// The name a browser had given the file it handed over
     pub wanted: HashMap<u64, String>,
+    /// Lines a browser's menu handed over, told once they have a name
+    pub starting: HashSet<u64>,
     /// A browser's line: its bytes when last told, for its speed
     pub samples: HashMap<u64, (Instant, u64)>,
     pub video: video::Memory,
@@ -185,6 +194,12 @@ impl Engine {
             items,
             settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
             folder: folder.to_owned(),
+            chosen: value
+                .get("folder")
+                .and_then(Value::as_str)
+                .filter(|chosen| !chosen.is_empty())
+                .map(PathBuf::from),
+            picked: None,
             state_folder: state_folder.to_owned(),
             next,
             jobs: HashMap::new(),
@@ -200,6 +215,7 @@ impl Engine {
             browsers,
             holds: HashMap::new(),
             wanted: HashMap::new(),
+            starting: HashSet::new(),
             samples: HashMap::new(),
             video: video::Memory::default(),
             torrent: torrent::Memory::default(),
@@ -233,6 +249,7 @@ impl Engine {
             "next": self.next,
             "peak": self.peak,
             "settings": self.settings.to_json(),
+            "folder": self.chosen.as_ref().map(|chosen| chosen.to_string_lossy()),
             "items": items,
         });
         if let Some(journal) = journal.as_object_mut() {
@@ -308,7 +325,7 @@ impl Engine {
             return Some(item.id);
         }
         let id = self.next_id();
-        let mut item = Item::new(id, link, &self.folder, list::now());
+        let mut item = Item::new(id, link, &self.target(), list::now());
         if let Some(looked) = self
             .looked
             .get(link)
@@ -462,7 +479,16 @@ impl Engine {
     pub fn wake(&mut self, now: Instant) {
         let mut woken = false;
         // A browser that took long to let go of its file: the line goes on
-        self.holds.retain(|_, since| since.elapsed() < HOLD);
+        let late: Vec<u64> = self
+            .holds
+            .iter()
+            .filter(|(_, since)| since.elapsed() >= HOLD)
+            .map(|(id, _)| *id)
+            .collect();
+        for id in late {
+            self.holds.remove(&id);
+            self.tell_started(id);
+        }
         for item in self.items.iter_mut().filter(|item| !item.mirror) {
             let due = self
                 .retries
@@ -741,7 +767,7 @@ impl Engine {
         if let Some(item) = by_link {
             return Some(item.path());
         }
-        let path = files::inside(&self.folder, name)?;
+        let path = files::inside(&self.target(), name)?;
         let meta = path.symlink_metadata().ok()?;
         (meta.is_file() && Some(meta.len()) == size && size.is_some()).then_some(path)
     }
@@ -783,7 +809,7 @@ impl Engine {
     /// What the window shows
     pub fn snapshot(&self, allowed: bool) -> Value {
         let items: Vec<Value> = self.items.iter().map(|item| item.to_json(false)).collect();
-        let (free, total) = files::space(&self.folder).unwrap_or((0, 0));
+        let (free, total) = files::space(&self.target()).unwrap_or((0, 0));
         let home = std::env::var_os("HOME")
             .map(std::path::PathBuf::from)
             .unwrap_or_default();
@@ -795,6 +821,7 @@ impl Engine {
             "total": total,
             "allowed": allowed,
             "browsers": browsers,
+            "place": self.place(),
         })
     }
 
@@ -807,7 +834,7 @@ impl Engine {
                 .any(|item| item.state.is_coming() && !item.mirror)
     }
 
-    /// The speed "Leave room for the others" allows all files together
+    /// The speed "Don’t slow down the internet" allows all files together
     pub fn rate(&self) -> u64 {
         if self.settings.room && self.peak > 0 {
             (self.peak / 2).max(50_000)
@@ -841,160 +868,5 @@ fn backoff(tries: u32) -> Duration {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn engine() -> Engine {
-        let folder = std::env::temp_dir().join(format!("sterenn-dl-state-{}", std::process::id()));
-        Engine::load(&folder, &folder.join("state"))
-    }
-
-    fn line(engine: &mut Engine, size: u64) -> u64 {
-        let id = engine
-            .add(&format!("https://example.org/{}.iso", engine.next))
-            .unwrap();
-        let item = engine.item_mut(id).unwrap();
-        item.size = Some(size);
-        item.resumable = true;
-        id
-    }
-
-    #[test]
-    fn two_large_files_at_a_time() {
-        let mut engine = engine();
-        let a = line(&mut engine, 4_000_000_000);
-        let b = line(&mut engine, 4_000_000_000);
-        let c = line(&mut engine, 4_000_000_000);
-        let small = line(&mut engine, 5_000_000);
-        let plan = engine.plan(Instant::now(), true);
-        // The third large file waits; the small one goes beside
-        assert_eq!(plan, vec![a, b, small]);
-        for id in &plan {
-            engine.jobs.insert(*id, Arc::new(Job::new()));
-        }
-        for id in [a, b] {
-            engine.jobs[&id].multi.store(true, Ordering::Relaxed);
-        }
-        engine.balance();
-        // Twelve, less the small file's and the one kept for a new download
-        assert_eq!(engine.jobs[&a].most(), 5);
-        while engine.grant(a, PARTS) {}
-        while engine.grant(b, PARTS) {}
-        assert!(!engine.grant(small, PARTS), "a small file comes whole");
-        assert_eq!((engine.jobs[&a].active(), engine.jobs[&b].active()), (5, 5));
-        assert_eq!(engine.used(), 11);
-        // A new small file takes the connection kept aside
-        let other = line(&mut engine, 5_000_000);
-        assert_eq!(engine.plan(Instant::now(), true), vec![other]);
-        engine.ended(b, Err(Failure::Stopped), PAUSE);
-        assert_eq!(engine.item(b).unwrap().state, State::Paused);
-        assert_eq!(engine.plan(Instant::now(), true), vec![c, other]);
-        // Alone, a large file may have eight, never more
-        engine.jobs.remove(&small);
-        engine.balance();
-        assert_eq!(engine.jobs[&a].most(), 8);
-        // A site that refused a fourth connection gets three at most
-        engine.site_refused("example.org", 3);
-        engine.site_refused("example.org", 5);
-        assert_eq!(engine.site_most("example.org"), 3);
-        engine.site_forget("example.org");
-        assert_eq!(engine.site_most("example.org"), PARTS);
-        // "Download first" on a waiting line
-        assert!(engine.command("first", other));
-        assert_eq!(engine.plan(Instant::now(), true)[0], other);
-        // Not allowed by a parent: nothing starts
-        assert_eq!(engine.plan(Instant::now(), false), Vec::<u64>::new());
-    }
-
-    #[test]
-    fn what_a_failure_gives() {
-        let mut engine = engine();
-        let id = line(&mut engine, 1_000);
-        engine.ended(id, Err(Failure::Offline), GO);
-        assert_eq!(engine.item(id).unwrap().state, State::Offline);
-        // It waits its turn again only after a moment
-        assert!(engine.plan(Instant::now(), true).is_empty());
-        engine.wake(Instant::now() + Duration::from_secs(3));
-        assert_eq!(engine.item(id).unwrap().state, State::Waiting);
-        engine.item_mut(id).unwrap().got = 500;
-        engine.ended(id, Err(Failure::Missing), GO);
-        assert_eq!(engine.item(id).unwrap().state, State::Expired);
-        assert!(matches!(engine.events.last(), Some(Event::NeedsYou(_))));
-        let other = line(&mut engine, 1_000);
-        engine.ended(other, Err(Failure::Insecure), GO);
-        assert_eq!(engine.item(other).unwrap().problem, Problem::Insecure);
-        // A new link to the same file takes the expired line's place
-        engine.item_mut(id).unwrap().name = "a.iso".into();
-        let new = line(&mut engine, 1_000);
-        assert_eq!(engine.expired_twin(new, "a.iso", Some(1_000)), Some(id));
-        engine.adopt(new, id);
-        assert!(engine.item(new).is_none());
-        assert_eq!(engine.item(id).unwrap().state, State::Waiting);
-    }
-
-    #[test]
-    fn remove_then_undo() {
-        let mut engine = engine();
-        let id = line(&mut engine, 10);
-        assert!(!engine.command("forget", id), "not while it is coming");
-        engine.item_mut(id).unwrap().state = State::Done;
-        assert!(engine.command("forget", id));
-        assert!(engine.item(id).is_none());
-        assert!(engine.command("restore", id));
-        assert!(engine.item(id).is_some());
-        assert!(engine.add("file:///etc/passwd").is_none());
-        // The same link again while it is coming: still one line
-        let coming = line(&mut engine, 10);
-        let link = engine.item(coming).unwrap().link.clone();
-        let count = engine.items.len();
-        assert_eq!(engine.add(&link), Some(coming));
-        assert_eq!(engine.items.len(), count);
-    }
-
-    #[test]
-    fn the_engine_sleeps_until_the_next_try() {
-        let mut engine = engine();
-        let now = Instant::now();
-        assert_eq!(engine.next_try(now), None);
-        let id = line(&mut engine, 1_000);
-        assert_eq!(engine.next_try(now), None, "a new line starts at once");
-        engine.ended(id, Err(Failure::Offline), GO);
-        let next = engine.next_try(Instant::now()).unwrap();
-        assert!(next > Duration::ZERO && next <= Duration::from_secs(2));
-        engine.item_mut(id).unwrap().state = State::Full;
-        assert!(engine.next_try(Instant::now()).unwrap() <= FULL_LOOK);
-    }
-
-    #[test]
-    fn tries_spread_out() {
-        assert_eq!(backoff(1), Duration::from_secs(2));
-        assert_eq!(backoff(40), Duration::from_secs(120));
-    }
-
-    #[test]
-    fn journal() {
-        let folder =
-            std::env::temp_dir().join(format!("sterenn-dl-journal-{}", std::process::id()));
-        let state = folder.join("state");
-        let mut engine = Engine::load(&folder, &state);
-        let id = line(&mut engine, 10);
-        engine.item_mut(id).unwrap().state = State::Running;
-        engine.settings.room = true;
-        engine.save().unwrap();
-        assert!(state.join(list::UNFINISHED).exists());
-        let mode = std::fs::metadata(state.join(list::LIST))
-            .unwrap()
-            .permissions()
-            .mode();
-        assert_eq!(mode & 0o777, 0o600);
-        let back = Engine::load(&folder, &state);
-        assert_eq!(back.item(id).unwrap().state, State::Waiting);
-        assert!(back.settings.room);
-        let mut back = back;
-        back.item_mut(id).unwrap().state = State::Done;
-        back.changed();
-        back.save().unwrap();
-        assert!(!state.join(list::UNFINISHED).exists());
-        std::fs::remove_dir_all(&folder).unwrap();
-    }
-}
+#[path = "downloads_state_tests.rs"]
+mod tests;

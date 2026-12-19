@@ -420,8 +420,13 @@ speaks over a socket of the account's runtime folder
 (`$XDG_RUNTIME_DIR/sterenn-downloads/app.sock`, 0600, and it checks the
 peer's account), one JSON message a line. It fetches with the system's
 libcurl, only http and https, never from https to http, only into the
-Downloads folder (`downloads_files.rs`: names cleaned, never over a file,
-`name.part` while it comes), and never runs or opens what it fetched.
+Downloads folder or a folder the person chose in Settings or in Add links
+(`downloads_files.rs`: names cleaned, never over a file, `name.part` while
+it comes), and never runs or opens what it fetched. A chosen folder must
+be one of the person's own, in their home folder (not a hidden one) or on
+one of their disks, that they may write in (`downloads_place.rs`, checked
+by the window and again by the engine); while it is missing, new files go
+to the Downloads folder (`downloads_where.rs`).
 Large files (100 MB and more) come in parts when the site proves the
 file stays the same (a strong ETag or a date, `If-Range`): two connections
 first, one more every few seconds while the speed rises by a tenth, fewer
@@ -484,7 +489,7 @@ the address its manifest names, `https://sterenn-os.org/extensions/`, where
 the site publishes the image's signed file at each stable
 (`website/extensions.py`).
 
-Private windows stay out unless the person turns on **Private windows
+Private windows stay out unless the person turns on **Private browsing
 too** and allows the extension there in the browser (protocol 2, extension
 1.2: the hello says whether it is allowed, the engine's answer whether the
 person wants them, a settings message tells a change). Their lines are
@@ -535,7 +540,7 @@ service's settings every few seconds, stops what it did not ask for, and
 moves the checked files into Downloads. Nothing is sent to others by
 default: the session's upload limit is zero, and a line that sends anyway
 stops. "Also send torrent pieces" (Settings, never on a child's account)
-sends at 100 kB/s (25 with Leave room) while a torrent downloads, never
+sends at 100 kB/s (25 with “Don’t slow down the internet”) while a torrent downloads, never
 after. A child downloads torrents only once a parent allowed them (the
 Videos and torrents dialog of the Internet tab) and Downloads, never with
 Only allowed sites (`Rules::torrents_allowed`); the parental service stops
@@ -546,7 +551,7 @@ a child's torrent service whenever it runs without that right
 | --- | --- | --- |
 | `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Browsers, Settings |
 | `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
-| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when they arrived or need the person (notifications), keeps the computer awake while it works; ends once nothing is left and nobody watches |
+| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when a browser's file is taken, when they arrived or need the person (notifications, as the person chose), keeps the computer awake while it works; ends once nothing is left and nobody watches |
 | `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |

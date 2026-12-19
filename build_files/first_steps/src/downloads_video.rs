@@ -336,7 +336,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
 
 /// "Download" on videos in Add links: one line for the video, or one for
 /// each of its list, in the height asked
-pub fn add(shared: &Shared, link: &str, whole: bool, quality: &str, sound: bool) -> Vec<u64> {
+pub fn add(engine: &mut Engine, link: &str, whole: bool, quality: &str, sound: bool) -> Vec<u64> {
     let quality = if sound {
         "sound"
     } else if QUALITIES.contains(&quality) && quality != "sound" {
@@ -345,7 +345,6 @@ pub fn add(shared: &Shared, link: &str, whole: bool, quality: &str, sound: bool)
         "1080"
     };
     let at = QUALITIES.iter().position(|q| *q == quality).unwrap_or(1);
-    let mut engine = shared.lock();
     if !sound {
         engine.settings.quality = at;
     }
@@ -441,7 +440,7 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
     }
     let (link, quality, downloads, name, named, size) = {
         let mut engine = shared.lock();
-        let downloads = engine.folder.clone();
+        let downloads = engine.folder_of(id)?;
         let item = engine.item(id).ok_or(Failure::Stopped)?;
         let video = item.video.clone().unwrap_or_default();
         let (link, size, named) = (item.link.clone(), item.size, !item.name.is_empty());

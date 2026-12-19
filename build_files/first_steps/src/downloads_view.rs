@@ -75,15 +75,13 @@ pub const TEXTS: &[&str] = &[
     "No",
     "Speed",
     "{}/s",
-    "Leave room for the others",
-    "On: downloads use about half of the connection, so calls and games stay smooth.",
-    "Off: downloads use all of it.",
+    "Don’t slow down the internet",
+    "Calls and games stay smooth while files arrive.",
     "Keep the computer awake",
-    "On (recommended): it does not go to sleep while a file is downloading.",
-    "Off: it may go to sleep. Downloads resume when it wakes.",
+    "While a file is downloading.",
     "How files are handled",
     "Browsers",
-    "Connect a browser: what it downloads shows in this list too.",
+    "Connect a browser to see its downloads here.",
     "None of the browsers that work with Downloads is installed.",
     "Their downloads",
     "Connected",
@@ -97,18 +95,16 @@ pub const TEXTS: &[&str] = &[
     "In the page that opened in {}, add the extension.",
     // {} is one or more browsers' names, "Zen, Floorp"
     "For private windows, allow the extension in the Extensions page of {}.",
-    "Private windows too",
-    "On: their downloads come here too. Their line leaves the list as soon as they end.",
-    "Off: the browser handles them alone and nothing of them comes here.",
+    "Private browsing too",
+    "Nothing of it stays in the list.",
     "{}, private window",
-    "Take over large downloads",
-    "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
-    "Off: the browser keeps them. They still show in this list.",
+    "Download large files here",
+    "Over 100 MB. They resume after a cut.",
     "The list",
     "Finished downloads",
-    "A line leaves the list by itself after 3 months. The files stay where they are.",
+    "Removed from the list after 3 months. The files stay.",
     "Clear the list…",
-    "How downloads are handled. Nothing technical to set.",
+    "How downloads are handled.",
     "How files get here",
     "A link from elsewhere",
     "Use Add links…, paste one, or drop one on this window.",
@@ -127,10 +123,8 @@ pub const TEXTS: &[&str] = &[
     "Video tool (yt-dlp)",
     // {} is a date: the day of the video tool's version
     "Version of {}",
-    "It updates by itself when you save a video: sites change often.",
-    "Not on this computer yet.",
     // {} is the tool's size ("46 MB")
-    "Downloads fetches it the first time you save a video ({}).",
+    "Fetched when you save your first video ({}).",
     "Updating the video tool: {} of {}",
     "Checking…",
     "The last check failed. It tries again by itself.",
@@ -144,8 +138,7 @@ pub const TEXTS: &[&str] = &[
     "Sent to others",
     "Videos and torrents",
     "Also send torrent pieces",
-    "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards.",
-    "Off (recommended): it sends nothing.",
+    "Only while a torrent downloads.",
 ];
 
 /// The width of a page's content, as in Control Center
@@ -324,6 +317,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
     }
     match app.page {
         Page::Browsers => panels::browsers_page(app),
+        Page::Notifications => crate::downloads_notices::page(app),
         Page::Settings => panels::settings_page(app),
         Page::All => list_page(app, Page::All),
         Page::Kind(kind) => list_page(app, Page::Kind(kind)),
@@ -332,7 +326,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
 
 fn page_title(page: Page) -> (&'static str, &'static str) {
     match page {
-        Page::All | Page::Browsers | Page::Settings => {
+        Page::All | Page::Browsers | Page::Notifications | Page::Settings => {
             ("All downloads", "folder-download-symbolic")
         }
         Page::Kind(Kind::Video) => ("Videos", "video-x-generic-symbolic"),
