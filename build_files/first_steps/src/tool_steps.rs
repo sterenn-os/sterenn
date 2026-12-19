@@ -16,15 +16,15 @@ pub type Steps = &'static [(&'static str, &'static str)];
 pub const BACKUP: Steps = &[
     (
         "Plug in a USB drive",
-        "An external drive or a large enough key. What it holds stays where it is.",
+        "An external drive or a large key. Nothing on it is erased.",
     ),
     (
         "Choose who is backed up",
-        "The whole family at first: each account, and the Family folder.",
+        "Every account and the Family folder, at first.",
     ),
     (
         "That’s all",
-        "The copy is made again by itself each time the drive is plugged in, even with no one logged in.",
+        "The copy is made again each time it is plugged in.",
     ),
 ];
 
@@ -35,7 +35,7 @@ pub const PRINT: Steps = &[
     ),
     (
         "Print from any app",
-        "It shows up by itself in the print window: most printers need no driver.",
+        "It shows up by itself in the print window.",
     ),
     (
         "Not there?",
@@ -77,7 +77,7 @@ pub const FONTS: Steps = &[
 pub const NVIDIA_SWITCH: Steps = &[
     (
         "Click “Use it”",
-        "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are.",
+        "It downloads in the background. Your files and apps stay.",
     ),
     (
         "Restart when it is ready",
@@ -122,7 +122,7 @@ pub const NVIDIA_IN_USE: Steps = &[
 pub const TABLET: Steps = &[
     (
         "Plug it in and draw",
-        "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP.",
+        "Pressing harder draws a thicker line.",
     ),
     (
         "Several screens?",
@@ -130,7 +130,7 @@ pub const TABLET: Steps = &[
     ),
     (
         "Buttons to set, or a tablet Linux does not know?",
-        "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it.",
+        "Install OpenTabletDriver, for every account.",
     ),
 ];
 
@@ -138,7 +138,7 @@ pub const TABLET: Steps = &[
 pub const TABLET_DRIVER: Steps = &[
     (
         "Open OpenTabletDriver",
-        "Choose the part of the tablet you draw on, the screen it covers, and what each button does.",
+        "The area you draw on, the screen and each button.",
     ),
     ("Click “Save”", "Each account keeps its own settings."),
     (

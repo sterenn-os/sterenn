@@ -179,14 +179,15 @@ pub use crate::style::{
 };
 
 /// A row's text: a first line (usually its title, `row_title`), and a
-/// dimmed caption under it
+/// dimmed caption under it, none when it is empty (the title says it all)
 pub fn two_lines<'a, M: 'static>(first: Element<'a, M>, caption: String) -> Element<'a, M> {
-    widget::column::with_capacity(2)
-        .spacing(2)
-        .push(first)
-        .push(dim_caption(caption).wrapping(Wrapping::Word))
-        .width(Length::Fill)
-        .into()
+    let lines = widget::column::with_capacity(2).spacing(2).push(first);
+    let lines = if caption.is_empty() {
+        lines
+    } else {
+        lines.push(dim_caption(caption).wrapping(Wrapping::Word))
+    };
+    lines.width(Length::Fill).into()
 }
 
 /// A row with its title and caption only (no first-line widget)

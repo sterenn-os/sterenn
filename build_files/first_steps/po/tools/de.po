@@ -10,8 +10,8 @@ msgid "Updates"
 msgstr "Updates"
 
 
-msgid "Weekly updates, tested before they come out"
-msgstr "Wöchentliche Updates, vor der Veröffentlichung getestet"
+msgid "One tested update a week"
+msgstr "Ein getestetes Update pro Woche"
 
 msgid "The one running now."
 msgstr "Die, die Sie gerade verwenden."
@@ -50,27 +50,23 @@ msgstr "Zu dieser zurück"
 msgid "Back to {} at the next restart"
 msgstr "Zurück zu {} beim nächsten Neustart"
 
-msgid "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one."
-msgstr "Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Seitdem geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die Version, die Sie verlassen, wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter."
+msgid "Your files stay. Updates start again with the next version."
+msgstr "Ihre Dateien bleiben. Die Updates gehen mit der nächsten Version weiter."
 
 msgid "Version {} is set aside"
 msgstr "Version {} wird übersprungen"
 
-msgid "You went back from it, so it will not be installed again. Updates start again with the next version."
-msgstr "Sie sind von ihr zurückgekehrt, daher wird sie nicht wieder installiert. Die Updates gehen mit der nächsten Version weiter."
+msgid "You went back from it: it will not be installed again."
+msgstr "Sie sind von ihr zurückgekehrt: Sie wird nicht wieder installiert."
 
 msgid "Get new features early"
 msgstr "Neuerungen früher erhalten"
 
-msgid ""
-"Off (recommended): one tested update a week.\n"
-"On: an update every day, sooner but less tested."
-msgstr ""
-"Aus (empfohlen): ein getestetes Update pro Woche.\n"
-"An: jeden Tag ein Update, früher, aber weniger getestet."
+msgid "An update every day, sooner but less tested."
+msgstr "Jeden Tag ein Update, früher, aber weniger getestet."
 
-msgid "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week."
-msgstr "Sie folgen dem dev-Kanal, im Terminal gewählt. Schalten Sie dies aus, um zu einem getesteten Update pro Woche zurückzukehren."
+msgid "The dev channel, chosen in a terminal."
+msgstr "Der dev-Kanal, im Terminal gewählt."
 
 msgid "Downloading the new version… This can take a few minutes."
 msgstr "Die neue Version wird heruntergeladen… Das kann einige Minuten dauern."
@@ -99,8 +95,8 @@ msgstr "Neuigkeiten"
 msgid "An older version"
 msgstr "Eine ältere Version"
 
-msgid "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them."
-msgstr "Die stabile Version einer vergangenen Woche wählen. Das System bleibt dann dabei, ohne Updates, bis Sie sie fortsetzen."
+msgid "A past week’s version, without updates."
+msgstr "Die Version einer vergangenen Woche, ohne Updates."
 
 msgid "Choose…"
 msgstr "Auswählen…"
@@ -117,8 +113,8 @@ msgstr "Keine ältere Version gefunden."
 msgid "Updates are paused"
 msgstr "Updates sind pausiert"
 
-msgid "This system stays on this version. Resume them to get one tested update a week again."
-msgstr "Dieses System bleibt bei dieser Version. Setzen Sie sie fort, um wieder ein getestetes Update pro Woche zu erhalten."
+msgid "This system stays on this version, without updates."
+msgstr "Dieses System bleibt bei dieser Version, ohne Updates."
 
 msgid "Resume updates"
 msgstr "Updates fortsetzen"
@@ -141,8 +137,8 @@ msgstr "Anzeigen, was Platz belegt"
 msgid "Free up space"
 msgstr "Speicherplatz freigeben"
 
-msgid "Removes what nothing uses any more: what removed apps left behind, and old downloads."
-msgstr "Entfernt, was nicht mehr gebraucht wird: Reste entfernter Apps und alte Downloads."
+msgid "Leftovers of removed apps and old downloads."
+msgstr "Reste entfernter Apps und alte Downloads."
 
 msgid "Clean up"
 msgstr "Aufräumen"
@@ -183,14 +179,14 @@ msgstr "Automatisch"
 msgid "Delete files that stayed in the trash for more than 30 days"
 msgstr "Dateien löschen, die länger als 30 Tage im Papierkorb liegen"
 
-msgid "Like on Windows and the Mac. Newer ones can still be put back."
-msgstr "Wie bei Windows und Mac. Neuere lassen sich weiterhin wiederherstellen."
+msgid "Newer ones can still be put back."
+msgstr "Neuere lassen sich weiterhin wiederherstellen."
 
 msgid "Warn when the disk is almost full"
 msgstr "Warnen, wenn der Speicher fast voll ist"
 
-msgid "A notification when less than 10% is free (20 GB at most)."
-msgstr "Eine Benachrichtigung, wenn weniger als 10 % frei sind (höchstens 20 GB)."
+msgid "When less than 10% is free."
+msgstr "Wenn weniger als 10 % frei sind."
 
 msgid "The disk is almost full"
 msgstr "Der Speicher ist fast voll"
@@ -229,8 +225,8 @@ msgstr "Die Apps sind wieder da."
 msgid "Device updates"
 msgstr "Geräte-Updates"
 
-msgid "New versions of the BIOS, SSD, dock… from their makers."
-msgstr "Neue Versionen von BIOS, SSD, Dock… von ihren Herstellern."
+msgid "From their makers: BIOS, SSD, dock…"
+msgstr "Von ihren Herstellern: BIOS, SSD, Dock…"
 
 msgid "Open"
 msgstr "Öffnen"
@@ -280,11 +276,11 @@ msgstr "Alle Desktop-Einstellungen"
 msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
 msgstr "Arial, Times New Roman, Verdana… für Dokumente aus Windows."
 
-msgid "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay."
-msgstr "Zurück zu den Farben, dem dunklen Design, den Symbolen, Schriften und dem Hintergrund von Sterenn OS. Leiste, Dock, Tastatur und Tastenkürzel bleiben."
+msgid "Colors, theme, icons, fonts and wallpaper."
+msgstr "Farben, Design, Symbole, Schriften und Hintergrund."
 
-msgid "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept."
-msgstr "Zurück zu den Vorgaben von Sterenn OS, für jede Einstellung. Eine Kopie der aktuellen bleibt erhalten."
+msgid "Every setting back to its default. A copy is kept."
+msgstr "Jede Einstellung auf ihre Vorgabe. Eine Kopie bleibt erhalten."
 
 msgid "Battery charge limit"
 msgstr "Ladegrenze des Akkus"
@@ -384,9 +380,6 @@ msgstr "Installiert. Starten Sie offene Apps neu, um sie zu sehen."
 msgid "Panel and dock always visible"
 msgstr "Leiste und Dock immer sichtbar"
 
-msgid "Off: they hide when a window covers them."
-msgstr "Aus: Sie verschwinden, wenn ein Fenster sie verdeckt."
-
 msgid "Open {}"
 msgstr "{} öffnen"
 
@@ -395,9 +388,6 @@ msgstr "Dokumentenscanner"
 
 msgid "Layout"
 msgstr "Anordnung"
-
-msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
-msgstr "Leiste und Dock: wie beim Mac. Eine Leiste unten: wie bei Windows."
 
 msgid "Panel and dock"
 msgstr "Leiste und Dock"
@@ -435,8 +425,8 @@ msgstr "Entfernen"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
-msgstr "In die eigenen Einstellungen des Computers neu starten: Startreihenfolge, Virtualisierung, Secure Boot…"
+msgid "Boot order, virtualization, Secure Boot…"
+msgstr "Startreihenfolge, Virtualisierung, Secure Boot…"
 
 msgid "Restart now"
 msgstr "Jetzt neu starten"
@@ -465,8 +455,8 @@ msgstr "Das Aussehen von Sterenn OS"
 msgid "Use it"
 msgstr "Verwenden"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
-msgstr "Die NVIDIA-Ausgabe von Sterenn OS mit NVIDIAs eigenem Treiber verwenden, für Spiele und Grafik-Apps."
+msgid "NVIDIA’s own driver, for games and graphics apps."
+msgstr "NVIDIAs eigener Treiber, für Spiele und Grafik-Apps."
 
 msgid "Virtual machines"
 msgstr "Virtuelle Maschinen"
@@ -477,8 +467,8 @@ msgstr "Läuft…"
 msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Sie verwenden die NVIDIA-Ausgabe mit NVIDIAs eigenem Treiber."
 
-msgid "virt-manager, to run Windows or another Linux in a window."
-msgstr "virt-manager, für Windows oder ein anderes Linux in einem Fenster."
+msgid "virt-manager: Windows or Linux in a window."
+msgstr "virt-manager: Windows oder Linux in einem Fenster."
 
 msgid "Apply"
 msgstr "Anwenden"
@@ -718,8 +708,8 @@ msgstr "Ihre Lern-Apps sind bereit."
 msgid "Your video apps are ready."
 msgstr "Ihre Video-Apps sind bereit."
 
-msgid "A selection, not a store: for each need, the best-known apps."
-msgstr "Eine Auswahl, kein App-Store: für jeden Zweck die bekanntesten Apps."
+msgid "The best-known apps, for each need."
+msgstr "Die bekanntesten Apps für jeden Zweck."
 
 msgid "Another app?"
 msgstr "Eine andere App?"
@@ -742,26 +732,26 @@ msgstr "Scannen"
 msgid "Change computers"
 msgstr "Computer wechseln"
 
-msgid "Take your settings, your apps and your files to another Sterenn OS computer."
-msgstr "Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Sterenn-OS-Computer mit."
+msgid "Take your settings, apps and files to another computer."
+msgstr "Nehmen Sie Einstellungen, Apps und Dateien auf einen anderen Computer mit."
 
 msgid "Save my settings"
 msgstr "Meine Einstellungen speichern"
 
-msgid "Look, keyboard, shortcuts and the list of your apps, in a file in Documents. Copy it to a USB drive to take it along."
-msgstr "Aussehen, Tastatur, Tastenkürzel und die Liste Ihrer Apps in einer Datei im Ordner Dokumente. Kopieren Sie sie auf einen USB-Stick, um sie mitzunehmen."
+msgid "Look, shortcuts and apps, in a file in Documents."
+msgstr "Aussehen, Kürzel und Apps, in einer Datei im Ordner Dokumente."
 
 msgid "Restore my settings"
 msgstr "Meine Einstellungen übernehmen"
 
-msgid "On the new computer, choose the file saved on the old one, then tick what you want back."
-msgstr "Wählen Sie auf dem neuen Computer die auf dem alten gespeicherte Datei und haken Sie an, was Sie übernehmen möchten."
+msgid "On the new computer, open that file."
+msgstr "Öffnen Sie diese Datei auf dem neuen Computer."
 
 msgid "My files"
 msgstr "Meine Dateien"
 
-msgid "Documents and photos are not in the settings file: copy them to a USB drive, or send them over Wi-Fi with LocalSend, open on both computers."
-msgstr "Dokumente und Fotos sind nicht in der Einstellungsdatei: Kopieren Sie sie auf einen USB-Stick oder senden Sie sie per WLAN mit LocalSend, auf beiden Computern geöffnet."
+msgid "On a USB drive, or over Wi-Fi with LocalSend."
+msgstr "Auf einem USB-Stick oder per WLAN mit LocalSend."
 
 msgid "Open LocalSend"
 msgstr "LocalSend öffnen"
@@ -896,14 +886,11 @@ msgstr "{} wird bei jedem Start geöffnet."
 msgid "{} open at every startup."
 msgstr "{} werden bei jedem Start geöffnet."
 
-msgid "None opens at startup yet: choose the ones Files and Steam should always find."
-msgstr "Noch keines wird beim Start geöffnet: Wählen Sie die aus, die Dateien und Steam immer finden sollen."
+msgid "Disks to open at every startup."
+msgstr "Laufwerke, die bei jedem Start geöffnet werden."
 
-msgid "Turn on the ones you want open at every startup, without clicking them in Files."
-msgstr "Schalten Sie die ein, die bei jedem Start geöffnet sein sollen, ohne sie in Dateien anzuklicken."
-
-msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
-msgstr "Sie werden bei jedem Start geöffnet, schon vor der Anmeldung, und immer am selben Ort: Dateien, Steam und Ihre Apps finden sie. USB-Sticks sind nicht betroffen."
+msgid "They open at every startup, always at the same place."
+msgstr "Sie werden bei jedem Start geöffnet, immer am selben Ort."
 
 msgid "{} disk"
 msgstr "{}-Laufwerk"
@@ -935,8 +922,8 @@ msgstr "FAT-Format"
 msgid "Good for a Steam library."
 msgstr "Gut für eine Steam-Bibliothek."
 
-msgid "For Steam games, prefer a disk in Linux format."
-msgstr "Für Steam-Spiele besser ein Laufwerk im Linux-Format verwenden."
+msgid "Not for a Steam library."
+msgstr "Nicht für eine Steam-Bibliothek."
 
 msgid "In Files and in {}."
 msgstr "In Dateien und unter {}."
@@ -1053,8 +1040,8 @@ msgstr "Die bekanntesten, nach Zweck"
 msgid "Print and scan"
 msgstr "Drucken und Scannen"
 
-msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
-msgstr "Drucker im Netzwerk oder per USB angeschlossen erscheinen von selbst. Fügen Sie hier einen hinzu oder richten Sie ihn ein."
+msgid "Most printers show up by themselves."
+msgstr "Die meisten Drucker erscheinen von selbst."
 
 msgid "Processor, memory, storage"
 msgstr "Prozessor, Arbeitsspeicher, Speicher"
@@ -1062,17 +1049,17 @@ msgstr "Prozessor, Arbeitsspeicher, Speicher"
 msgid "Protect your files"
 msgstr "Dateien schützen"
 
-msgid "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings."
-msgstr "Fehlendes zurückholen: die Apps von Sterenn OS, das Aussehen von Sterenn OS, Ihre Desktop-Einstellungen."
+msgid "Put back what is missing."
+msgstr "Fehlendes zurückholen."
 
-msgid "Remove what nothing uses any more. Your files stay as they are."
-msgstr "Entfernen, was nicht mehr gebraucht wird. Ihre Dateien bleiben, wie sie sind."
+msgid "Remove what nothing uses any more. Your files stay."
+msgstr "Entfernen, was nicht mehr gebraucht wird. Ihre Dateien bleiben."
 
 msgid "Repair"
 msgstr "Reparieren"
 
-msgid "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are."
-msgstr "Probleme seit dem letzten Update? Kehren Sie zur vorherigen Version zurück. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind."
+msgid "Back to the previous version. Your files stay."
+msgstr "Zurück zur vorherigen Version. Ihre Dateien bleiben."
 
 msgid "Spare the battery"
 msgstr "Akku schonen"
@@ -1092,11 +1079,11 @@ msgstr "System, Apps und Geräte"
 msgid "Your picture, theme and layout"
 msgstr "Ihr Bild, Design und Anordnung"
 
-msgid "Something wrong since an update? Back to the previous version"
-msgstr "Probleme seit einem Update? Zurück zur vorherigen Version"
+msgid "Back to the previous version"
+msgstr "Zurück zur vorherigen Version"
 
-msgid "Something wrong since an update? Back to the version of {}"
-msgstr "Probleme seit einem Update? Zurück zur Version vom {}"
+msgid "Back to the version of {}"
+msgstr "Zurück zur Version vom {}"
 
 msgid "Up to date, version {}"
 msgstr "Aktuell, Version {}"
@@ -1104,8 +1091,8 @@ msgstr "Aktuell, Version {}"
 msgid "Update"
 msgstr "Aktualisieren"
 
-msgid "Nothing here is needed day to day. Useful when you know what you are doing."
-msgstr "Nichts hiervon wird im Alltag gebraucht. Nützlich, wenn Sie wissen, was Sie tun."
+msgid "Nothing here is needed day to day."
+msgstr "Nichts hiervon wird im Alltag gebraucht."
 
 msgid "Version {}"
 msgstr "Version {}"
@@ -1125,8 +1112,8 @@ msgstr "Ihr Computer"
 msgid "The essentials"
 msgstr "Das Wichtigste"
 
-msgid "The machine itself: its name, what it is made of, and how to move to another one."
-msgstr "Das Gerät selbst: sein Name, was drinsteckt und wie Sie zu einem anderen wechseln."
+msgid "Its name, what it is made of, and changing computers."
+msgstr "Sein Name, was drinsteckt, und der Wechsel des Computers."
 
 msgid "Devices"
 msgstr "Geräte"
@@ -1160,14 +1147,14 @@ msgstr "Maus und Tastatur"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Geschwindigkeit, Touchpad, Tastaturbelegung"
 
-msgid "Go back to the previous version, repair what is missing, or ask for help."
-msgstr "Zur vorherigen Version zurück, Fehlendes reparieren oder um Hilfe bitten."
+msgid "Go back, repair, or ask for help."
+msgstr "Zurückgehen, reparieren oder um Hilfe bitten."
 
 msgid "Settings, apps and files"
 msgstr "Einstellungen, Apps, Dateien"
 
-msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
-msgstr "Sterenn OS aktualisiert sich im Hintergrund. Eine neue Version startet beim nächsten Neustart, ohne Sie zu unterbrechen."
+msgid "Updates come by themselves and apply at the next restart."
+msgstr "Updates kommen von selbst und gelten nach dem nächsten Neustart."
 
 msgid "Charging stops at 80%."
 msgstr "Das Laden stoppt bei 80 %."
@@ -1245,9 +1232,6 @@ msgstr "Nachrichten"
 msgid "Music"
 msgstr "Musik"
 
-msgid "Otherwise its icon shows in the dock while it is open."
-msgstr "Sonst erscheint ihr Symbol im Dock, solange sie geöffnet ist."
-
 
 msgid "Posters and cards"
 msgstr "Plakate und Karten"
@@ -1261,8 +1245,8 @@ msgstr "{} entfernen"
 msgid "You will have to sign in again if you add it back."
 msgstr "Wenn Sie sie wieder hinzufügen, müssen Sie sich erneut anmelden."
 
-msgid "They open in Firefox, with its protection against ads and the parental controls."
-msgstr "Sie öffnen sich in Firefox, mit seinem Werbeschutz und dem Jugendschutz."
+msgid "They open in Firefox, with its ad blocker."
+msgstr "Sie öffnen sich in Firefox, mit seinem Werbeblocker."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Diese Adresse scheint nicht zu stimmen. Geben Sie sie wie in der Adressleiste ein, zum Beispiel bahn.de."
@@ -1283,8 +1267,8 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word, Excel online"
 msgstr "Word, Excel online"
 
-msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
-msgstr "Ihre Lieblingsseiten in einem eigenen Fenster, mit ihrem Symbol in Ihren Apps und im Dock."
+msgid "Your favorite sites, in their own window."
+msgstr "Ihre Lieblingsseiten in einem eigenen Fenster."
 
 
 msgid "Your photos"
@@ -1783,8 +1767,8 @@ msgstr "Per USB angeschlossen oder im selben WLAN wie dieser Computer."
 msgid "Print from any app"
 msgstr "Drucken Sie aus jeder App"
 
-msgid "It shows up by itself in the print window: most printers need no driver."
-msgstr "Er erscheint von selbst im Druckfenster: Die meisten Drucker brauchen keinen Treiber."
+msgid "It shows up by itself in the print window."
+msgstr "Er erscheint von selbst im Druckfenster."
 
 msgid "Not there?"
 msgstr "Nicht da?"
@@ -1831,8 +1815,8 @@ msgstr "Nach dem Neustart sehen sie die neuen Schriften."
 msgid "Click “Use it”"
 msgstr "Klicken Sie auf „Verwenden“"
 
-msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
-msgstr "Sterenn OS lädt seine NVIDIA-Edition im Hintergrund herunter. Ihre Dateien und Apps bleiben, wie sie sind."
+msgid "It downloads in the background. Your files and apps stay."
+msgstr "Sie wird im Hintergrund geladen. Ihre Dateien und Apps bleiben."
 
 msgid "Restart when it is ready"
 msgstr "Starten Sie neu, wenn sie bereit ist"
@@ -1936,14 +1920,14 @@ msgstr "Die geführte Tour vom ersten Start."
 msgid "Talk to someone"
 msgstr "Mit jemandem sprechen"
 
-msgid "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address."
-msgstr "Auf GitHub, der Website, auf der Sterenn OS entsteht. Ein kostenloses Konto genügt: eine E-Mail-Adresse."
+msgid "On GitHub, with a free account."
+msgstr "Auf GitHub, mit einem kostenlosen Konto."
 
 msgid "Other users and the makers of Sterenn OS answer."
 msgstr "Andere Nutzer und die Macher von Sterenn OS antworten."
 
-msgid "Prepares a report with the details of this computer, without personal data."
-msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten."
+msgid "With this computer’s details, no personal data."
+msgstr "Mit den Angaben dieses Computers, ohne persönliche Daten."
 
 msgid "Open Files"
 msgstr "Dateien öffnen"
@@ -1969,8 +1953,8 @@ msgstr "Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administ
 msgid "Show technical details"
 msgstr "Technische Details anzeigen"
 
-msgid "The ujust commands on hover, the exact versions and the update log."
-msgstr "ujust-Befehle unter dem Mauszeiger, genaue Versionen und das Update-Protokoll."
+msgid "Commands, exact versions and the update log."
+msgstr "Befehle, genaue Versionen und das Update-Protokoll."
 
 msgid "Exact version"
 msgstr "Genaue Version"
@@ -1996,8 +1980,8 @@ msgstr "Kinderkonto"
 msgid "Display"
 msgstr "Anzeige"
 
-msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Groß: Text, Mauszeiger und Fenster werden auf einmal größer."
+msgid "The size of text, pointer and windows."
+msgstr "Die Größe von Text, Mauszeiger und Fenstern."
 
 msgid "Normal"
 msgstr "Normal"
@@ -2008,14 +1992,14 @@ msgstr "Groß"
 msgid "Screen scale"
 msgstr "Bildschirmskalierung"
 
-msgid "Text and windows too small or too big? Change the scale of the screen."
-msgstr "Text und Fenster zu klein oder zu groß? Ändern Sie die Skalierung des Bildschirms."
+msgid "Text and windows too small or too big?"
+msgstr "Text und Fenster zu klein oder zu groß?"
 
 msgid "Display settings"
 msgstr "Anzeigeeinstellungen"
 
-msgid "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop."
-msgstr "Ihr Bild, das Hintergrundbild, dunkel oder hell, die Größe der Anzeige und die Anordnung des Desktops."
+msgid "Your picture, the wallpaper, the theme and the layout."
+msgstr "Ihr Bild, das Hintergrundbild, das Design und die Anordnung."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "Design, Thema, dunkel, hell, Layout, Leiste, Dock, Taskleiste, Hintergrundbild, Hintergrund, Farben, Aussehen, Textgröße, größer, vergrößern, zu klein"
@@ -2117,8 +2101,8 @@ msgstr "Das System ist aktuell. Die Version vom {} wird weiter übersprungen."
 msgid "You are up to date. Version {} stays set aside."
 msgstr "Das System ist aktuell. Version {} wird weiter übersprungen."
 
-msgid "On the login and lock screens. One click changes it."
-msgstr "Auf dem Anmelde- und dem Sperrbildschirm. Ein Klick genügt, um es zu ändern."
+msgid "On the login and lock screens."
+msgstr "Auf dem Anmelde- und dem Sperrbildschirm."
 
 msgid "On the login screen"
 msgstr "Auf dem Anmeldebildschirm"
@@ -2138,8 +2122,8 @@ msgstr "Bild, Avatar, Profilbild, Benutzerbild, Anmeldebildschirm, Sperrbildschi
 msgid "Drawing tablet"
 msgstr "Grafiktablett"
 
-msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
-msgstr "Für Zeichen-Apps wie Krita: der Stift, sein Druck und die Tasten des Tabletts."
+msgid "The pen and the buttons of a drawing tablet."
+msgstr "Der Stift und die Tasten eines Grafiktabletts."
 
 msgid "The pen and its buttons"
 msgstr "Der Stift und seine Tasten"
@@ -2150,8 +2134,8 @@ msgstr "Grafiktablett, Zeichentablett, Stifttablett, Stift, Eingabestift, Zeichn
 msgid "Plug it in and draw"
 msgstr "Schließen Sie es an und zeichnen Sie"
 
-msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
-msgstr "Der Stift bewegt den Zeiger, und stärkerer Druck zeichnet in Krita oder GIMP eine dickere Linie."
+msgid "Pressing harder draws a thicker line."
+msgstr "Stärkerer Druck zeichnet eine dickere Linie."
 
 msgid "Several screens?"
 msgstr "Mehrere Bildschirme?"
@@ -2162,14 +2146,14 @@ msgstr "„Einstellungen“ wählt unter Eingabegeräte den Bildschirm, den der 
 msgid "Buttons to set, or a tablet Linux does not know?"
 msgstr "Tasten einstellen, oder ein Tablett, das Linux nicht kennt?"
 
-msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
-msgstr "Installieren Sie OpenTabletDriver. Er funktioniert in jedem Konto und ersetzt den Linux-eigenen Treiber, bis Sie ihn entfernen."
+msgid "Install OpenTabletDriver, for every account."
+msgstr "OpenTabletDriver installieren, für jedes Konto."
 
 msgid "Open OpenTabletDriver"
 msgstr "Öffnen Sie OpenTabletDriver"
 
-msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
-msgstr "Wählen Sie den Bereich des Tabletts, auf dem Sie zeichnen, den Bildschirm, den es abdeckt, und was jede Taste tut."
+msgid "The area you draw on, the screen and each button."
+msgstr "Der Zeichenbereich, der Bildschirm und jede Taste."
 
 msgid "Click “Save”"
 msgstr "Klicken Sie auf „Save“"
@@ -2231,8 +2215,8 @@ msgstr "Apps werden installiert und entfernt…"
 msgid "AI assistant"
 msgstr "KI-Assistent"
 
-msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
-msgstr "Eine lokale KI fragen, was nicht stimmt. Eingaben bleiben hier."
+msgid "An AI on this computer. Nothing you type leaves it."
+msgstr "Eine KI auf diesem Computer. Eingaben bleiben hier."
 
 msgid "Set up…"
 msgstr "Einrichten…"
@@ -2240,8 +2224,8 @@ msgstr "Einrichten…"
 msgid "Ready, with {}. Nothing you type leaves this computer."
 msgstr "Bereit, mit {}. Eingaben bleiben hier."
 
-msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
-msgstr "Er sieht, wie es diesem Computer geht, und ändert nichts. Seine Antworten können falsch sein."
+msgid "It changes nothing. Its answers can be wrong."
+msgstr "Er ändert nichts. Seine Antworten können falsch sein."
 
 msgid "Choose its model"
 msgstr "Sein Modell wählen"
@@ -2401,8 +2385,8 @@ msgstr "Mit Kabel"
 msgid "Unlock the iPhone and press Trust: its photos show in Files."
 msgstr "Entsperren Sie das iPhone und tippen Sie auf Vertrauen: Seine Fotos erscheinen in Dateien."
 
-msgid "Unlock the phone and allow access to its files: its photos show in Files."
-msgstr "Entsperren Sie das Handy und erlauben Sie den Zugriff auf seine Dateien: Seine Fotos erscheinen in Dateien."
+msgid "Unlock it and allow access."
+msgstr "Entsperren Sie es und erlauben Sie den Zugriff."
 
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Ein iPhone behält seine Benachrichtigungen für sich: Sie können hier nicht erscheinen."
@@ -2488,8 +2472,8 @@ msgstr "Es sieht diesen Computer nicht mehr. Sie können es später wieder verbi
 msgid "Unlink"
 msgstr "Trennen"
 
-msgid "Its photos, your files and its notifications, over your Wi-Fi."
-msgstr "Seine Fotos, Ihre Dateien und seine Benachrichtigungen, über Ihr WLAN."
+msgid "Photos, files and notifications, over Wi-Fi."
+msgstr "Fotos, Dateien und Benachrichtigungen, über WLAN."
 
 # Your phone (tools_phone.rs), more
 
@@ -2640,14 +2624,14 @@ msgstr "Periodensystem"
 msgid "Flashcards to memorize"
 msgstr "Karteikarten zum Lernen"
 
-msgid "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in."
-msgstr "Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, die sich bei jedem Anschließen von selbst erneuert."
+msgid "A copy of the family’s files on a USB drive."
+msgstr "Eine Kopie der Dateien der Familie auf einem USB-Laufwerk."
 
 msgid "A lost or deleted file, as it was on a past day."
 msgstr "Eine verlorene oder gelöschte Datei, so wie sie an einem früheren Tag war."
 
-msgid "An external drive or a large enough key. What it holds stays where it is."
-msgstr "Eine externe Festplatte oder ein ausreichend großer Stick. Was schon darauf ist, bleibt erhalten."
+msgid "An external drive or a large key. Nothing on it is erased."
+msgstr "Eine externe Festplatte oder ein großer Stick. Nichts darauf wird gelöscht."
 
 msgid "Back up now"
 msgstr "Jetzt sichern"
@@ -2747,8 +2731,8 @@ msgstr "Ältere Kopien"
 msgid "On the network or online"
 msgstr "Im Netzwerk oder online"
 
-msgid "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer."
-msgstr "Auf diesem Computer wird es nicht mehr abgefragt. Notieren Sie es an einem sicheren Ort: Damit holen Sie Ihre Dateien auf einem anderen Computer zurück."
+msgid "Write it down safely: you need it to get your files back."
+msgstr "Notieren Sie es sicher: Sie brauchen es, um Ihre Dateien zurückzuholen."
 
 msgid "Once more"
 msgstr "Noch einmal"
@@ -2843,11 +2827,11 @@ msgstr "Die Kopien sind darauf."
 msgid "The copies could not be read."
 msgstr "Die Kopien konnten nicht gelesen werden."
 
-msgid "One copy a day is kept for a week, one a week for a month, one a month for a year."
-msgstr "Eine Kopie pro Tag bleibt eine Woche, eine pro Woche einen Monat, eine pro Monat ein Jahr."
+msgid "Copies of the last days, weeks and months."
+msgstr "Kopien der letzten Tage, Wochen und Monate."
 
-msgid "The copy is made again by itself each time the drive is plugged in, even with no one logged in."
-msgstr "Die Kopie erneuert sich bei jedem Anschließen des Laufwerks von selbst, auch wenn niemand angemeldet ist."
+msgid "The copy is made again each time it is plugged in."
+msgstr "Die Kopie erneuert sich bei jedem Anschließen."
 
 msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
 msgstr "Die Dokumente, Fotos, Einstellungen und Spielstände jedes Kontos. Nicht die Spiele selbst, nicht der Ordner „Spiele“ und nicht der Papierkorb."
@@ -2864,8 +2848,8 @@ msgstr "Das Laufwerk wurde getrennt."
 msgid "The family backup has no copy yet"
 msgstr "Die Familiensicherung hat noch keine Kopie"
 
-msgid "The family’s documents and photos are only on this computer."
-msgstr "Die Dokumente und Fotos der Familie sind nur auf diesem Computer."
+msgid "The family’s files are only on this computer."
+msgstr "Die Dateien der Familie sind nur auf diesem Computer."
 
 msgid "The family’s files are protected"
 msgstr "Die Dateien der Familie sind geschützt"
@@ -2879,8 +2863,8 @@ msgstr "Die beiden Passwörter stimmen nicht überein."
 msgid "The whole family"
 msgstr "Die ganze Familie"
 
-msgid "The whole family at first: each account, and the Family folder."
-msgstr "Zunächst die ganze Familie: jedes Konto und der Ordner „Familie“."
+msgid "Every account and the Family folder, at first."
+msgstr "Zunächst jedes Konto und der Ordner „Familie“."
 
 msgid "This drive already holds a family backup with another password."
 msgstr "Auf diesem Laufwerk liegt schon eine Familiensicherung mit einem anderen Passwort."
@@ -2925,8 +2909,8 @@ msgstr "Von wem?"
 msgid "Yesterday at {}"
 msgstr "Gestern um {}"
 
-msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
-msgstr "Ihre Dateien, wie sie an einem früheren Tag waren. Nichts wird verändert: Sie kopieren, was Sie zurückhaben möchten."
+msgid "Your files as they were on a past day."
+msgstr "Ihre Dateien, wie sie an einem früheren Tag waren."
 
 msgid "about {} h left"
 msgstr "noch etwa {} Std."
@@ -2987,8 +2971,8 @@ msgstr "Die Kopien der Sicherung sind beschädigt."
 msgid "Checking the copies"
 msgstr "Die Kopien werden geprüft"
 
-msgid "Once a month, part of the copies is read again to make sure they are sound."
-msgstr "Einmal im Monat wird ein Teil der Kopien erneut gelesen, um sicherzugehen, dass sie intakt sind."
+msgid "Part of the copies is checked once a month."
+msgstr "Ein Teil der Kopien wird jeden Monat geprüft."
 
 msgid "Its format cannot hold the copies. To use it, format it in Disks: this erases what it holds."
 msgstr "Sein Format kann die Kopien nicht aufnehmen. Um es zu nutzen, formatieren Sie es in „Laufwerke“: Das löscht, was darauf ist."
@@ -3009,15 +2993,11 @@ msgstr "Antworten"
 msgid "Automatic updates"
 msgstr "Automatische Updates"
 
-msgid ""
-"On (recommended): security fixes arrive by themselves.\n"
-"Off: nothing arrives until you check yourself."
-msgstr ""
-"An (empfohlen): Sicherheitskorrekturen kommen von selbst.\n"
-"Aus: Nichts kommt, bis Sie selbst nachsehen."
+msgid "Recommended: security fixes arrive by themselves."
+msgstr "Empfohlen: Sicherheitskorrekturen kommen von selbst."
 
-msgid "They no longer update by themselves either: update them in COSMIC Store."
-msgstr "Auch sie aktualisieren sich nicht mehr von selbst: Das geht in COSMIC Store."
+msgid "Update them yourself in COSMIC Store."
+msgstr "Aktualisieren Sie sie selbst in COSMIC Store."
 
 msgid "Download it when you want. It starts at the next restart."
 msgstr "Laden Sie sie herunter, wann Sie möchten. Sie startet beim nächsten Neustart."
@@ -3029,8 +3009,8 @@ msgstr "Automatische Updates ausgeschaltet"
 msgid "Get help from someone close"
 msgstr "Hilfe von Vertrauten holen"
 
-msgid "Someone you trust sees your screen from afar and guides you, for the time of a call."
-msgstr "Eine Vertrauensperson sieht Ihren Bildschirm aus der Ferne und leitet Sie an, solange Sie telefonieren."
+msgid "Someone you trust sees your screen and guides you."
+msgstr "Eine Vertrauensperson sieht Ihren Bildschirm und leitet Sie an."
 
 msgid "Someone you trust sees your screen and guides you"
 msgstr "Eine Vertrauensperson sieht Ihren Bildschirm und leitet Sie an"
@@ -3244,9 +3224,6 @@ msgstr "Die Nachricht konnte nicht hinterlassen werden. Bitte noch einmal versuc
 msgid "Open the board when I log in"
 msgstr "Pinnwand bei der Anmeldung öffnen"
 
-msgid "Off: a notification tells you about new notes."
-msgstr "Aus: Eine Benachrichtigung meldet neue Nachrichten."
-
 msgid "The family board is for computers with several accounts."
 msgstr "Die Familien-Pinnwand ist für Computer mit mehreren Konten."
 
@@ -3267,8 +3244,8 @@ msgstr[1] "{} neue Nachrichten, von {}."
 msgid "Sterenn’s own apps"
 msgstr "Die Apps von Sterenn"
 
-msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
-msgstr "Himmel heute Abend, Kapsel des Tages: behalten oder ausblenden."
+msgid "Tonight’s sky and Capsule of the day."
+msgstr "Himmel heute Abend und Kapsel des Tages."
 
 msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr "Ausgeschaltet verschwindet eine App aus Ihren Apps und meldet sich bei der Anmeldung nicht mehr. Ihr Heft und Ihr Album bleiben erhalten."
@@ -3426,8 +3403,8 @@ msgstr "Eltern können auch die Macher von Sterenn OS fragen."
 msgid "Wallpaper settings"
 msgstr "Hintergrundeinstellungen"
 
-msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
-msgstr "Ohne Passwort kann jeder die Kopien lesen, der das Laufwerk findet oder diesen Computer benutzt, während es angeschlossen ist."
+msgid "Recommended: no one else can read the copies."
+msgstr "Empfohlen: Niemand sonst kann die Kopien lesen."
 
 msgid "“{}” holds no copies of this backup"
 msgstr "„{}“ enthält keine Kopien dieser Sicherung"

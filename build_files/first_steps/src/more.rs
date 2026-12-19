@@ -115,7 +115,7 @@ pub const TEXTS: &[&str] = &[
     "Battery charge limit",
     "The battery lasts longer when the laptop stays plugged in.",
     "NVIDIA graphics card",
-    "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps.",
+    "NVIDIA’s own driver, for games and graphics apps.",
     "You use the NVIDIA edition, with NVIDIA’s own driver.",
     "Use it",
     "The NVIDIA edition is downloaded now and starts at the next restart. With Secure Boot on, a blue screen asks for the password sterennos once.",
@@ -132,7 +132,7 @@ pub const TEXTS: &[&str] = &[
     "Development tools",
     "Code editors, languages and containers, in Install apps.",
     "Firmware settings (BIOS/UEFI)",
-    "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
+    "Boot order, virtualization, Secure Boot…",
     "Restart",
     "The computer restarts now. Save your work first.",
     "Restart now",
@@ -148,18 +148,18 @@ pub const TEXTS: &[&str] = &[
     "Accept and install",
     "Tools",
     "Virtual machines",
-    "virt-manager, to run Windows or another Linux in a window.",
+    "virt-manager: Windows or Linux in a window.",
     "FlatPark",
     "More apps in COSMIC Store, from outside Flathub. Less checked.",
     "Tick the ones you want, untick the ones to remove.",
     "Apply",
     // Appearance
     "Display",
-    "Large: the text, the pointer and the windows get bigger at once.",
+    "The size of text, pointer and windows.",
     "Normal",
     "Large",
     "Screen scale",
-    "Text and windows too small or too big? Change the scale of the screen.",
+    "Text and windows too small or too big?",
     "Display settings",
     "Theme",
     "For every app and the desktop.",
@@ -171,12 +171,10 @@ pub const TEXTS: &[&str] = &[
     "Normal display",
     "Undo",
     "Layout",
-    "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
     "Panel and dock",
     "Bar at the bottom",
     "{}, current choice",
     "Panel and dock always visible",
-    "Off: they hide when a window covers them.",
     "The panel and dock hide when a window covers them.",
     "Open {}",
     "Document Scanner",
@@ -186,10 +184,10 @@ pub const TEXTS: &[&str] = &[
     "Wallpaper settings",
     "Open",
     "The Sterenn OS look",
-    "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
+    "Colors, theme, icons, fonts and wallpaper.",
     "Restore",
     "All desktop settings",
-    "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
+    "Every setting back to its default. A copy is kept.",
     "Reset",
     "Every desktop setting goes back to the defaults. A copy is kept in your settings folder.",
     "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones.",
@@ -757,7 +755,15 @@ impl Page {
     ) -> Element<'a, Message> {
         settings::item_row(vec![
             state_icon(icon, false),
-            label(tr(title), tr(caption).to_owned()),
+            // (no caption: the title says it all)
+            label(
+                tr(title),
+                if caption.is_empty() {
+                    String::new()
+                } else {
+                    tr(caption).to_owned()
+                },
+            ),
             control,
         ])
         .spacing(theme::spacing().space_s)

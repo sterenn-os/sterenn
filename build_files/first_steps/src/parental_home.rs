@@ -52,23 +52,25 @@ impl App {
         for (n, account) in children.into_iter().enumerate() {
             list = list.add(self.child_row(account, n == 0));
         }
-        let list = list.list_item_padding([theme::spacing().space_xxs, space_m]).add(
-            settings::item_row(vec![
-                two_lines(
-                    tr("Add a child account"),
-                    tr(if first_run {
-                        "Each child has an account, with their own files and limits ready from the start."
-                    } else {
-                        "With their own files, and limits ready from the start"
-                    })
-                    .to_owned(),
-                ),
-                widget::button::suggested(tr("Add…"))
-                    .on_press(Message::ShowAdd)
-                    .into(),
-            ])
-            .spacing(space_s),
-        );
+        let list = list
+            .list_item_padding([theme::spacing().space_xxs, space_m])
+            .add(
+                settings::item_row(vec![
+                    two_lines(
+                        tr("Add a child account"),
+                        tr(if first_run {
+                            "Each child gets an account with their own limits."
+                        } else {
+                            "With their own files, and limits ready from the start"
+                        })
+                        .to_owned(),
+                    ),
+                    widget::button::suggested(tr("Add…"))
+                        .on_press(Message::ShowAdd)
+                        .into(),
+                ])
+                .spacing(space_s),
+            );
         content = content.push(settings::section::with_column(list).title(tr("Child accounts")));
         if first_run {
             content = content.push(self.checkup_status());
@@ -194,14 +196,11 @@ impl App {
         }
         let (caption, button) = if self.code.exists {
             (
-                "Chosen. It gives more time on a child’s account, without your password.",
+                "Chosen. It gives more time without your password.",
                 "Change…",
             )
         } else {
-            (
-                "To give more time on a child’s account without typing your password there.",
-                "Choose…",
-            )
+            ("To give more time without your password.", "Choose…")
         };
         section
             .add(

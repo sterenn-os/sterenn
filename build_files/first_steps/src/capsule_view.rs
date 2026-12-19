@@ -30,7 +30,7 @@ pub const TEXTS: &[&str] = &[
     "Earlier capsules",
     "Settings",
     "Tell me when a new capsule is there",
-    "One notification, the first time you log in that day.",
+    "One notification a day.",
     "About the pictures",
     "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen.",
     "ESA’s pictures are shared under the Creative Commons Attribution 4.0 license (CC BY 4.0). NASA and ESA have no part in Sterenn OS.",
@@ -251,10 +251,7 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
             widget::column::with_capacity(2)
                 .spacing(2)
                 .push(style::row_title(title))
-                .push(
-                    style::dim_caption(tr("One notification, the first time you log in that day."))
-                        .wrapping(Wrapping::Word),
-                )
+                .push(style::dim_caption(tr("One notification a day.")).wrapping(Wrapping::Word))
                 .width(Length::Fill)
                 .into(),
             widget::toggler(app.tell).on_toggle(Message::Tell).into(),

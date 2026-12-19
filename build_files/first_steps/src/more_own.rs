@@ -14,7 +14,7 @@ use cosmic::{Element, theme};
 
 pub const TEXTS: &[&str] = &[
     "Sterenn’s own apps",
-    "Tonight’s sky and Capsule of the day: keep them or put them away.",
+    "Tonight’s sky and Capsule of the day.",
     "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept.",
     "Tonight’s sky",
     "The sky above your town, and what to see tonight.",

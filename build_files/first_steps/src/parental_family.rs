@@ -31,9 +31,11 @@ impl App {
                             .width(Length::Fill),
                     )
                     .push(
-                        text::body(tr("One account per person: everyone finds their own files, wallpaper and settings."))
-                            .center()
-                            .width(Length::Fill),
+                        text::body(tr(
+                            "One account per person, with their own files and settings.",
+                        ))
+                        .center()
+                        .width(Length::Fill),
                     ),
             );
         // Until the accounts are read: the title only, so that the rows

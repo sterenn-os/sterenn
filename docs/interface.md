@@ -114,6 +114,14 @@ Few sizes, so that the windows of the product line up:
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right. A row that only reminds (shortcuts to know)
   has no button: a button opens or tries what the row is about.
+- A caption says only what the title does not, in one short line: about
+  60 characters at most in English, and one line in every language at the
+  window's default size. A row whose title says it all has none
+  (`common::two_lines` with an empty caption). A page header's caption is
+  one short line too, or none.
+- A state, a warning or an error is still said on its row, briefly. What
+  explains more (why, how, what else changes) goes in the guide, behind
+  the page's help button, not under the option.
 - A row that opens a page is a button as wide as its card, lit within
   the card's corners (`style::card_row`).
 - A tool that keeps another app open for a while (Get help from someone
@@ -178,14 +186,16 @@ Few sizes, so that the windows of the product line up:
   the keyboard, and the focus ring shows on the picked one too. Where
   choosing is all there is to do (More time), Enter presses the suggested
   button when no button or field takes it.
-- A caption that changes with the choice goes under the choices, as high
+- Choices whose names say it all have no caption. Otherwise one short
+  line says what the picked one does: it goes under the choices, as high
   as its longest version (`style::one_of`), so that the choices never move
   when another one is picked.
 - A switch, a tick box or a radio button sits in `style::switch_row`: the
   whole row takes the click, Tab, Enter and Space.
-- A switch that turns a protection off (the automatic updates) says on
-  its caption which position is recommended and what the other one gives
-  up, on two lines ("On (recommended): …" / "Off: …"). Turned off, the
+- A switch's caption never describes both positions ("On: …" / "Off: …").
+  A switch that turns a protection off (the automatic updates) says which
+  position is recommended in its one line ("Recommended: security fixes
+  arrive by themselves."). Turned off, the
   page says so in its first row, with the button that turns it back on,
   and The essentials recalls it a week later (as after Later).
 - In a list of apps to install, nothing is ticked in advance: a ticked box

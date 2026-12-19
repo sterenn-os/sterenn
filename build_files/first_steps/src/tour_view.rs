@@ -322,7 +322,7 @@ impl<T: Tour> App<T> {
                 row_disc("video-display-symbolic"),
                 two_lines(
                     text::heading(tr("Display")).into(),
-                    tr("Large: the text, the pointer and the windows get bigger at once."),
+                    tr("The size of text, pointer and windows."),
                 ),
                 style::choice([tr("Normal"), tr("Large")], large, Message::Display),
             ]),
@@ -330,7 +330,7 @@ impl<T: Tour> App<T> {
                 row_disc("video-display-symbolic"),
                 two_lines(
                     text::heading(tr("Screen scale")).into(),
-                    tr("Text and windows too small or too big? Change the scale of the screen."),
+                    tr("Text and windows too small or too big?"),
                 ),
                 action_button(
                     "Display settings",
@@ -361,10 +361,7 @@ impl<T: Tour> App<T> {
         // Panel and dock (Sterenn OS's own) or one bar at the bottom, drawn
         // small: cards the size of the wallpapers below
         let dock = settings::item_row(vec![
-            two_lines(
-                text::heading(tr("Layout")).into(),
-                tr("Panel and dock: like the Mac. One bar at the bottom: like Windows."),
-            ),
+            text::heading(tr("Layout")).width(Length::Fill).into(),
             style::layout_cards(self.bottom_bar, Message::Layout, style::LAYOUT_CARD),
         ])
         .spacing(space_s);
@@ -593,7 +590,7 @@ impl<T: Tour> App<T> {
                         row_disc("battery-level-80-symbolic"),
                         two_lines(
                             text::heading(tr("Take care of the battery")).into(),
-                            tr("Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."),
+                            tr("Stop charging at 80%: the battery lasts longer."),
                         ),
                         widget::toggler(on).on_toggle(Message::Battery).into(),
                     ])
@@ -763,7 +760,7 @@ impl<T: Tour> App<T> {
             (Install::Done, _) => done.push(tr("Your apps are installed.").to_owned()),
             _ => {}
         }
-        done.push(tr("Updates happen in the background and apply at the next restart.").to_owned());
+        done.push(tr("Updates apply at the next restart.").to_owned());
         // (the symbol of Control Center's Update, as the rows under it)
         let done = settings::item_row(vec![
             done_disc("software-update-available-symbolic"),
@@ -815,7 +812,7 @@ impl<T: Tour> App<T> {
                 row_disc("preferences-system-parental-controls-symbolic"),
                 two_lines(
                     text::heading(tr("Who uses this computer?")).into(),
-                    tr("An account for each person. For the children: screen time, allowed sites and apps."),
+                    tr("An account for each person, with limits for children."),
                 ),
                 action_button(
                     "Set up",
@@ -843,7 +840,7 @@ impl<T: Tour> App<T> {
             row_disc("security-high-symbolic"),
             two_lines(
                 text::heading(tr("Protect your files")).into(),
-                tr("An automatic copy of your files, on a USB drive, your network or online."),
+                tr("An automatic copy of your files."),
             ),
             widget::button::standard(tr("Set up"))
                 .on_press_maybe(in_path("deja-dup").then_some(Message::Run(
@@ -870,12 +867,10 @@ impl<T: Tour> App<T> {
             .spacing(space_s)
             .align_y(Alignment::Center)
             .push(
-                style::caption(tr(
-                    "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”.",
-                ))
-                .wrapping(Wrapping::Word)
-                // (the link keeps its words on one line, the sentence wraps)
-                .width(Length::Fill),
+                style::caption(tr("This tour stays in your apps as “First steps”."))
+                    .wrapping(Wrapping::Word)
+                    // (the link keeps its words on one line, the sentence wraps)
+                    .width(Length::Fill),
             )
             .push(style::web_link(
                 tr("Sterenn OS guide"),

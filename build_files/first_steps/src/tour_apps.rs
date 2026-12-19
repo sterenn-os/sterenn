@@ -275,9 +275,7 @@ impl<T: Tour> App<T> {
             notes.push(tr("Ticked and gray: already installed."));
         }
         if n == DEVELOPMENT && !brew {
-            notes.push(tr(
-                "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes.",
-            ));
+            notes.push(tr("The developer tools can be chosen in a few minutes."));
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }

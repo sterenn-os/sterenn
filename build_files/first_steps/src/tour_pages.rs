@@ -613,9 +613,7 @@ pub(super) fn pages(
                 }),
                 ..Page::new(
                     "Welcome to Sterenn OS",
-                    Some(
-                        "Your system is installed and ready. Where do you come from? The tour adapts to you.",
-                    ),
+                    Some("Where do you come from? The tour adapts to you."),
                     Body::Origin,
                 )
             };
@@ -642,9 +640,7 @@ pub(super) fn pages(
                 note: Some("Thousands of other apps are in COSMIC Store."),
                 ..Page::new(
                     "Your apps",
-                    Some(
-                        "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK.",
-                    ),
+                    Some("Tick the apps you want, all free."),
                     Body::Profiles,
                 )
             };
@@ -708,7 +704,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Wallpaper",
     "Your picture",
     "Layout",
-    "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
     "Panel and dock",
     "Bar at the bottom",
     "{}, current choice",
@@ -716,7 +711,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Install and continue",
     "Installing: {} of {}",
     "Ticked and gray: already installed.",
-    "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes.",
+    "The developer tools can be chosen in a few minutes.",
     // What the computer needs (last page)
     "No internet connection",
     "Apps and updates need it.",
@@ -730,7 +725,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Firmware updates are available",
     "Open Firmware",
     "Take care of the battery",
-    "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer.",
+    "Stop charging at 80%: the battery lasts longer.",
     // (the row that names them when there are several)
     "{} thing to look at on this computer",
     "{} things to look at on this computer",
@@ -739,10 +734,10 @@ pub(super) const TEXTS: &[&str] = &[
     "Battery",
     "Show",
     "Screen scale",
-    "Text and windows too small or too big? Change the scale of the screen.",
+    "Text and windows too small or too big?",
     "Display settings",
     "Display",
-    "Large: the text, the pointer and the windows get bigger at once.",
+    "The size of text, pointer and windows.",
     "Normal",
     "Large",
     // Try
@@ -754,17 +749,17 @@ pub(super) const TEXTS: &[&str] = &[
     "Your look is set.",
     "Your apps are installing: {} of {}.",
     "Your apps are installed.",
-    "Updates happen in the background and apply at the next restart.",
+    "Updates apply at the next restart.",
     "Who uses this computer?",
-    "An account for each person. For the children: screen time, allowed sites and apps.",
+    "An account for each person, with limits for children.",
     "Set up",
     "Bring your things",
     "Files, photos from a phone, bookmarks and email from before",
     "Show me how",
     "Protect your files",
-    "An automatic copy of your files, on a USB drive, your network or online.",
+    "An automatic copy of your files.",
     "Sterenn OS guide",
-    "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”.",
+    "This tour stays in your apps as “First steps”.",
     // Files that do not install here
     "“{}” does not install here",
     "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative.",

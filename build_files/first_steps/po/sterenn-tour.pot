@@ -48,7 +48,7 @@ msgstr ""
 msgid "Protect your files"
 msgstr ""
 
-msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgid "An automatic copy of your files."
 msgstr ""
 
 msgid "Tile your windows"
@@ -63,7 +63,7 @@ msgstr ""
 msgid "Sterenn OS guide"
 msgstr ""
 
-msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
+msgid "This tour stays in your apps as “First steps”."
 msgstr ""
 
 msgid "Open"
@@ -287,9 +287,6 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
-msgstr ""
-
 msgid "Panel and dock"
 msgstr ""
 
@@ -341,7 +338,7 @@ msgstr ""
 msgid "Take care of the battery"
 msgstr ""
 
-msgid "Stop charging at 80% when the laptop stays plugged in: the battery lasts longer."
+msgid "Stop charging at 80%: the battery lasts longer."
 msgstr ""
 
 msgid "{} thing to look at on this computer"
@@ -364,7 +361,7 @@ msgstr ""
 msgid "Screen scale"
 msgstr ""
 
-msgid "Text and windows too small or too big? Change the scale of the screen."
+msgid "Text and windows too small or too big?"
 msgstr ""
 
 msgid "Display settings"
@@ -508,7 +505,7 @@ msgstr ""
 msgid "Zoom in and out"
 msgstr ""
 
-msgid "Your system is installed and ready. Where do you come from? The tour adapts to you."
+msgid "Where do you come from? The tour adapts to you."
 msgstr ""
 
 msgid "Make it yours"
@@ -517,7 +514,7 @@ msgstr ""
 msgid "Your desktop"
 msgstr ""
 
-msgid "Where your apps and settings are. Each button does the real thing."
+msgid "Where your apps and settings are. Try each button."
 msgstr ""
 
 msgid "All your apps"
@@ -712,7 +709,7 @@ msgstr ""
 msgid "Other tools"
 msgstr ""
 
-msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
+msgid "The developer tools can be chosen in a few minutes."
 msgstr ""
 
 msgid "Videos and streaming"
@@ -835,10 +832,10 @@ msgstr ""
 msgid "Your apps are installed."
 msgstr ""
 
-msgid "Updates happen in the background and apply at the next restart."
+msgid "Updates apply at the next restart."
 msgstr ""
 
-msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgid "An account for each person, with limits for children."
 msgstr ""
 
 msgid "Set up"
@@ -991,7 +988,7 @@ msgstr ""
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr ""
 
-msgid "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK."
+msgid "Tick the apps you want, all free."
 msgstr ""
 
 msgid "These keyboard shortcuts"
@@ -1242,7 +1239,7 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
-msgid "Large: the text, the pointer and the windows get bigger at once."
+msgid "The size of text, pointer and windows."
 msgstr ""
 
 msgid "Normal"

@@ -314,7 +314,7 @@ fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message>
             // The folder itself, as COSMIC Files shows it
             widget::icon::from_name("folder-family").size(32).into(),
             "Family folder",
-            "{name} can add and change files there. Off: {name} can only open them.",
+            "{name} can add and change files there.",
             rules.family_folder,
             Message::FamilyFolder,
         ))
@@ -322,7 +322,7 @@ fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message>
             // (Control Center's symbol for Your phone)
             style::icon_disc("smartphone-symbolic", 32),
             "Link a phone",
-            "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable.",
+            "{name} can link a phone over Wi-Fi.",
             rules.phone,
             Message::Phone,
         ))
@@ -330,7 +330,7 @@ fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message>
             // (the family board's own symbol, in its header)
             style::icon_disc("chat-symbolic", 32),
             "Family board",
-            "{name} can leave and read notes on the family board. Off: no notes to or from {name}.",
+            "{name} can leave and read notes.",
             rules.board,
             Message::Board,
         ))
@@ -614,7 +614,7 @@ impl App {
             settings::item_row(vec![
                 two_lines(
                     tr("Limit screen time"),
-                    tr("Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end.").to_owned(),
+                    tr("Warnings 10, 5 and 1 minute before the end.").to_owned(),
                 ),
                 toggle(rules.limit_enabled, |r, v| r.limit_enabled = v).into(),
             ])
@@ -689,8 +689,7 @@ impl App {
             settings::item_row(vec![
                 two_lines(
                     tr("No computer at night"),
-                    tr("The session closes and logging in is refused during these hours.")
-                        .to_owned(),
+                    tr("The session closes during these hours.").to_owned(),
                 ),
                 toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
             ])
@@ -737,63 +736,64 @@ impl App {
                 .on_press(Message::OpenSites(account.user.clone(), list))
                 .into()
         };
-        let internet = settings::section().add(style::switch_row(
-            settings::item_row(vec![
-                widget::column::with_capacity(2)
-                    .spacing(2)
-                    .push(
-                        widget::row::with_capacity(2)
-                            .spacing(space_s)
-                            .align_y(Alignment::Center)
-                            .push(style::row_title(tr("Block unsuitable websites")))
-                            .push(pill("Recommended", true)),
-                    )
-                    .push(
-                        style::dim_caption(tr("Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."))
-                            .wrapping(Wrapping::Word),
-                    )
-                    .width(Length::Fill)
-                    .into(),
-                toggle(rules.web_filter, |r, v| r.web_filter = v).into(),
-            ])
-            .spacing(space_s),
-            tr("Block unsuitable websites"),
-            flip(rules.web_filter, |r, v| r.web_filter = v),
-        ))
-        // The social networks, the sites the parent blocked and the
-        // filter's exceptions: only while everything else opens (with "Only
-        // allowed sites", the list decides)
-        .add_maybe((!rules.only_allowed).then(|| {
-            style::switch_row(
+        let internet = settings::section()
+            .add(style::switch_row(
                 settings::item_row(vec![
-                    two_lines(
-                        tr("Block social networks"),
-                        tr("TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps").to_owned(),
-                    ),
-                    toggle(rules.block_social, |r, v| r.block_social = v).into(),
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(
+                            widget::row::with_capacity(2)
+                                .spacing(space_s)
+                                .align_y(Alignment::Center)
+                                .push(style::row_title(tr("Block unsuitable websites")))
+                                .push(pill("Recommended", true)),
+                        )
+                        .push(
+                            style::dim_caption(tr("Adult content, gambling and malicious sites."))
+                                .wrapping(Wrapping::Word),
+                        )
+                        .width(Length::Fill)
+                        .into(),
+                    toggle(rules.web_filter, |r, v| r.web_filter = v).into(),
                 ])
                 .spacing(space_s),
-                tr("Block social networks"),
-                flip(rules.block_social, |r, v| r.block_social = v),
-            )
-        }))
-        .add_maybe((!rules.only_allowed).then(|| {
-            settings::item_row(vec![
-                two_lines(tr("Other blocked sites"), blocked_caption(&rules)),
-                modify(SiteList::Blocked),
-            ])
-            .spacing(space_s)
-        }))
-        .add_maybe((rules.web_filter && !rules.only_allowed).then(|| {
-            settings::item_row(vec![
-                two_lines(tr("Filter exceptions"), exceptions_caption(&rules)),
-                modify(SiteList::Exceptions),
-            ])
-            .spacing(space_s)
-        }))
-        // What Downloads may do besides files: the videos of web pages and
-        // torrents, off until a parent allows them (parental_downloads.rs)
-        .add(self.downloads_row(account, &rules));
+                tr("Block unsuitable websites"),
+                flip(rules.web_filter, |r, v| r.web_filter = v),
+            ))
+            // The social networks, the sites the parent blocked and the
+            // filter's exceptions: only while everything else opens (with "Only
+            // allowed sites", the list decides)
+            .add_maybe((!rules.only_allowed).then(|| {
+                style::switch_row(
+                    settings::item_row(vec![
+                        two_lines(
+                            tr("Block social networks"),
+                            tr("TikTok, Instagram, Snapchat, Discord…").to_owned(),
+                        ),
+                        toggle(rules.block_social, |r, v| r.block_social = v).into(),
+                    ])
+                    .spacing(space_s),
+                    tr("Block social networks"),
+                    flip(rules.block_social, |r, v| r.block_social = v),
+                )
+            }))
+            .add_maybe((!rules.only_allowed).then(|| {
+                settings::item_row(vec![
+                    two_lines(tr("Other blocked sites"), blocked_caption(&rules)),
+                    modify(SiteList::Blocked),
+                ])
+                .spacing(space_s)
+            }))
+            .add_maybe((rules.web_filter && !rules.only_allowed).then(|| {
+                settings::item_row(vec![
+                    two_lines(tr("Filter exceptions"), exceptions_caption(&rules)),
+                    modify(SiteList::Exceptions),
+                ])
+                .spacing(space_s)
+            }))
+            // What Downloads may do besides files: the videos of web pages and
+            // torrents, off until a parent allows them (parental_downloads.rs)
+            .add(self.downloads_row(account, &rules));
         // Only the sites of a list, with the list under it
         let youngest = settings::section()
             .title(tr("For the youngest"))
@@ -801,10 +801,7 @@ impl App {
                 settings::item_row(vec![
                     two_lines(
                         tr("Only allowed sites"),
-                        fill(
-                            tr("{} only opens the sites of your list. Online games, video calls and VPNs do not work."),
-                            &account.name,
-                        ),
+                        tr("Online games and video calls do not work.").to_owned(),
                     ),
                     toggle(rules.only_allowed, |r, v| r.only_allowed = v).into(),
                 ])

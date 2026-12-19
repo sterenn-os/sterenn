@@ -131,8 +131,8 @@ msgstr "Instellingen"
 msgid "Tell me when a new capsule is there"
 msgstr "Waarschuw me als er een nieuwe capsule is"
 
-msgid "One notification, the first time you log in that day."
-msgstr "Eén melding, de eerste keer dat je je die dag aanmeldt."
+msgid "One notification a day."
+msgstr "Eén melding per dag."
 
 msgid "About the pictures"
 msgstr "Over de afbeeldingen"

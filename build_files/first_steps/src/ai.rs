@@ -75,11 +75,11 @@ pub const MODELS: &[Model] = &[
 
 pub const TEXTS: &[&str] = &[
     "AI assistant",
-    "Ask an AI on this computer what goes wrong. Nothing you type leaves it.",
+    "An AI on this computer. Nothing you type leaves it.",
     "Set up…",
     "Change…",
     "Ready, with {}. Nothing you type leaves this computer.",
-    "It sees how this computer is doing and changes nothing. Its answers can be wrong.",
+    "It changes nothing. Its answers can be wrong.",
     "Choose its model",
     "{} to download, for {} GB of memory. By {}.",
     "Needs {} GB of memory: this computer has {} GB.",
@@ -514,10 +514,7 @@ impl Ai {
                     }
                     (_, Some((title, _))) => format!("{title}…"),
                     (Status::Failed { .. }, _) => format!("{}.", tr("The setup did not finish")),
-                    _ => tr(
-                        "Ask an AI on this computer what goes wrong. Nothing you type leaves it.",
-                    )
-                    .to_owned(),
+                    _ => tr("An AI on this computer. Nothing you type leaves it.").to_owned(),
                 },
                 vec![
                     widget::button::standard(tr("Set up…"))

@@ -112,10 +112,7 @@ impl App {
             settings::item_row(vec![
                 two_lines(
                     tr("Apps validated by a parent"),
-                    fill(
-                        tr("{} only uses the apps you ticked. Installing an app needs a parent’s password."),
-                        &account.name,
-                    ),
+                    fill(tr("{} only uses the apps you ticked."), &account.name),
                 ),
                 widget::toggler(rules.apps_enabled)
                     .on_toggle(Message::AppsEnabled)
@@ -130,7 +127,7 @@ impl App {
             let caption = match &self.apps {
                 Some(apps) => {
                     let apps: Vec<_> = apps.iter().chain(self.own_apps_of(&account.user)).collect();
-                    tr("{allowed} of {total}. Downloaded programs and scripts are blocked.")
+                    tr("{allowed} of {total}.")
                         .replace(
                             "{allowed}",
                             &apps
@@ -236,11 +233,9 @@ impl App {
             .any(|age| *age >= parental_ages::SHOWN_FROM)
         {
             content = content.push(
-                style::dim_caption(tr(
-                    "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open.",
-                ))
-                .wrapping(Wrapping::Word)
-                .width(Length::Fill),
+                style::dim_caption(tr("Age suggested by the app store (Flathub)."))
+                    .wrapping(Wrapping::Word)
+                    .width(Length::Fill),
             );
         }
         // Grouped as when the list opened: a row ticked or unticked stays

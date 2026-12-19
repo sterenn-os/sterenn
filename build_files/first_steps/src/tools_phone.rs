@@ -32,7 +32,7 @@ pub const TEXTS: &[&str] = &[
     "On the iPhone, pick the photos, then this computer: they arrive in Downloads. It works the other way too.",
     "With a cable",
     "Unlock the iPhone and press Trust: its photos show in Files.",
-    "Unlock the phone and allow access to its files: its photos show in Files.",
+    "Unlock it and allow access.",
     "Open Files",
     "An iPhone keeps its notifications to itself: they cannot show here.",
     "Connected. Battery {}%.",
@@ -518,9 +518,7 @@ impl Page {
         let mut page = widget::column::with_capacity(4).spacing(space_s).push(kind);
         match self.kind {
             None => {
-                page = page.push(cable_row(
-                    "Unlock the phone and allow access to its files: its photos show in Files.",
-                ));
+                page = page.push(cable_row("Unlock it and allow access."));
             }
             Some(Kind::Android) => {
                 let computer = self
@@ -759,7 +757,7 @@ fn off_view<'a>() -> Element<'a, Message> {
             ),
         )
         .push(cable_row(
-            "Unlock the phone and allow access to its files: its photos show in Files.",
+            "Unlock it and allow access.",
         ))
         .into()
 }

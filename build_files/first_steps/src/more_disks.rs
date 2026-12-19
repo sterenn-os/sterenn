@@ -278,7 +278,7 @@ impl Page {
             .push(section)
             .push(
                 crate::style::dim_caption(tr(
-                    "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned.",
+                    "They open at every startup, always at the same place.",
                 ))
                 .wrapping(Wrapping::Word)
                 .width(Length::Fill),

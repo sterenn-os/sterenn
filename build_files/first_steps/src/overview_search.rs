@@ -30,7 +30,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Automatic updates", "", Tool::Update),
     (
         "Device updates",
-        "New versions of the BIOS, SSD, dock… from their makers.",
+        "From their makers: BIOS, SSD, dock…",
         Tool::Update,
     ),
     ("Get new features early", "", Tool::Advanced),
@@ -51,12 +51,12 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("NVIDIA graphics card", "", Tool::Nvidia),
     (
         "Firmware settings (BIOS/UEFI)",
-        "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
+        "Boot order, virtualization, Secure Boot…",
         Tool::Advanced,
     ),
     (
         "Virtual machines",
-        "virt-manager, to run Windows or another Linux in a window.",
+        "virt-manager: Windows or Linux in a window.",
         Tool::Advanced,
     ),
     (
@@ -65,11 +65,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         Tool::Advanced,
     ),
     ("Theme", "For every app and the desktop.", Tool::Look),
-    (
-        "Layout",
-        "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
-        Tool::Look,
-    ),
+    ("Layout", "", Tool::Look),
     ("Panel and dock always visible", "", Tool::Look),
     ("The Sterenn OS look", "", Tool::Repair),
     ("All desktop settings", "COSMIC", Tool::Repair),

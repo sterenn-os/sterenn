@@ -60,11 +60,11 @@ pub const TEXTS: &[&str] = &[
     "Back in the evening sky later this month.",
     "Not in the evening sky from {}.",
     "Settings",
-    "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent.",
+    "The place stays on this computer: nothing is sent.",
     "A town",
     "No town of that name in the list.",
     "Tell me on special evenings",
-    "A notification for shooting stars or the Moon next to a planet.",
+    "Shooting stars, the Moon next to a planet…",
 ];
 
 /// The town's field, which Settings… gives the keyboard to
@@ -512,7 +512,7 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
         settings::item_row(vec![
             two_lines(
                 title,
-                tr("A notification for shooting stars or the Moon next to a planet.").to_owned(),
+                tr("Shooting stars, the Moon next to a planet…").to_owned(),
             ),
             widget::toggler(app.settings.special)
                 .on_toggle(Message::Special)
@@ -535,9 +535,7 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
         .push(settings::section().add(special));
     widget::dialog()
         .title(tr("Settings"))
-        .body(tr(
-            "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent.",
-        ))
+        .body(tr("The place stays on this computer: nothing is sent."))
         .control(control)
         .primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         .into()

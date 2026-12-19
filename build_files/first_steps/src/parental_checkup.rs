@@ -594,7 +594,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Info,
                 tr("No backup of the family’s files"),
-                tr("A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."),
+                tr("A copy on a USB drive keeps them safe."),
             )
             .action("Set up", open),
         ),
@@ -645,7 +645,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
         Point::new(
             Level::Info,
             tr("Computer start"),
-            tr("A password for the startup settings (BIOS), no starting from USB: for you to set."),
+            tr("Set a BIOS password and block starting from USB."),
         )
         .action(
             "Open the guide",
@@ -720,7 +720,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The web filter does not run for {}",
     "Restart the computer. If it lasts, report the problem.",
     "No backup of the family’s files",
-    "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up.",
+    "A copy on a USB drive keeps them safe.",
     "Set up",
     "Open",
     "Backup",
@@ -744,7 +744,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Date moved forward",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "Computer start",
-    "A password for the startup settings (BIOS), no starting from USB: for you to set.",
+    "Set a BIOS password and block starting from USB.",
     "Open the guide",
     "{first} and {last}",
 ];

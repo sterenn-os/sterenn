@@ -74,7 +74,7 @@ impl App {
             .map(|(_, name, _)| *name)
             .collect();
         let caption = if names.is_empty() {
-            tr("None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account.").to_owned()
+            tr("None chosen yet: Scratch, GCompris, Tux Paint…").to_owned()
         } else if self.name.trim().is_empty() {
             fill(tr("Installed and allowed: {}."), &names.join(", "))
         } else {
@@ -118,7 +118,7 @@ impl App {
         widget::dialog()
             .title(tr("Apps for children"))
             .body(tr(
-                "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child.",
+                "The apps you tick are installed and allowed for the child.",
             ))
             .control(list)
             .primary_action(

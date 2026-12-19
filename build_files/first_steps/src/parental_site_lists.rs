@@ -102,9 +102,7 @@ impl App {
                 tr("Sites blocked for {}"),
                 tr("Add a site, for example games.com"),
                 &rules.blocked_sites,
-                tr(
-                    "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com.",
-                ),
+                tr("youtube.com also blocks m.youtube.com."),
             ),
             SiteList::Exceptions => (
                 tr("Filter exceptions for {}"),
@@ -116,15 +114,13 @@ impl App {
                 tr("Sites allowed for {}"),
                 tr("Add a site, for example vikidia.org"),
                 &rules.allowed_sites,
-                tr("Only these sites open, with what they need to show their pages."),
+                tr("Only these sites open."),
             ),
             SiteList::School => (
                 tr("Sites for school for {}"),
                 tr("Add a site, for example vikidia.org"),
                 &rules.school_sites,
-                tr(
-                    "Once the screen time is used up, only these sites open, with what they need to show their pages.",
-                ),
+                tr("Only these sites open once screen time is used up."),
             ),
         };
         let mut adding = widget::column::with_capacity(2).spacing(space_s).push(

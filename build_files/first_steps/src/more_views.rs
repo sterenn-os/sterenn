@@ -226,7 +226,7 @@ impl Page {
                 self.row(
                     "preferences-system-symbolic",
                     "Firmware settings (BIOS/UEFI)",
-                    "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
+                    "Boot order, virtualization, Secure Boot…",
                     self.button(Job::Firmware, "Restart", false),
                 ),
                 Job::Firmware.terminal(),
@@ -246,7 +246,7 @@ impl Page {
                 self.row(
                     "computer-symbolic",
                     "Virtual machines",
-                    "virt-manager, to run Windows or another Linux in a window.",
+                    "virt-manager: Windows or Linux in a window.",
                     self.install(state.vms, Job::Vms),
                 ),
                 Job::Vms(!state.vms).terminal(),
@@ -349,8 +349,7 @@ impl Page {
                         .into(),
                     label(
                         tr("Sterenn’s own apps"),
-                        tr("Tonight’s sky and Capsule of the day: keep them or put them away.")
-                            .to_owned(),
+                        tr("Tonight’s sky and Capsule of the day.").to_owned(),
                     ),
                     widget::button::standard(tr("Choose…"))
                         .on_press(Message::Own(super::OwnMessage::Open))
@@ -527,10 +526,7 @@ impl Page {
         // The two layouts drawn small at the end of the row, as in the tour
         let layout = settings::item_row(vec![
             state_icon("panel-bottom-symbolic", false),
-            label(
-                tr("Layout"),
-                tr("Panel and dock: like the Mac. One bar at the bottom: like Windows.").to_owned(),
-            ),
+            label(tr("Layout"), String::new()),
             crate::style::layout_cards(
                 state.bottom_bar,
                 Message::Layout,
@@ -544,13 +540,13 @@ impl Page {
             Some(large) => self.row(
                 "video-display-symbolic",
                 "Display",
-                "Large: the text, the pointer and the windows get bigger at once.",
+                "The size of text, pointer and windows.",
                 crate::style::choice([tr("Normal"), tr("Large")], large, Message::Display),
             ),
             None => self.row(
                 "video-display-symbolic",
                 "Screen scale",
-                "Text and windows too small or too big? Change the scale of the screen.",
+                "Text and windows too small or too big?",
                 widget::button::standard(tr("Display settings"))
                     .on_press(Message::OpenSettings("displays"))
                     .into(),
@@ -577,7 +573,7 @@ impl Page {
                 self.row(
                     "dark-mode-symbolic",
                     "Theme",
-                    "For every app and the desktop.",
+                    "",
                     crate::style::choices_owned(
                         vec![tr("Dark").to_owned(), tr("Light").to_owned()],
                         usize::from(!state.dark),
@@ -595,7 +591,7 @@ impl Page {
                 self.row(
                     "view-pin-symbolic",
                     "Panel and dock always visible",
-                    "Off: they hide when a window covers them.",
+                    "",
                     widget::toggler(state.bars_visible)
                         .on_toggle(Message::BarsVisible)
                         .into(),
@@ -614,7 +610,7 @@ impl Page {
                 self.row(
                     "edit-undo-symbolic",
                     "The Sterenn OS look",
-                    "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
+                    "Colors, theme, icons, fonts and wallpaper.",
                     self.button(Job::ResetTheme, "Restore", false),
                 ),
                 Job::ResetTheme.terminal(),
@@ -623,7 +619,7 @@ impl Page {
                 self.row(
                     "document-revert-symbolic",
                     "All desktop settings",
-                    "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
+                    "Every setting back to its default. A copy is kept.",
                     self.button(Job::ResetConfig, "Reset", false),
                 ),
                 Job::ResetConfig.terminal(),

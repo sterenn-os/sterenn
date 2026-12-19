@@ -12,7 +12,7 @@ pub const TEXTS: &[&str] = &[
     "Everything is chosen for you: check, then start the first copy.",
     "Where the copies go",
     "Plug in a USB drive",
-    "An external drive or a large enough key. What it holds stays where it is.",
+    "An external drive or a large key. Nothing on it is erased.",
     "Plugged in by USB",
     "{} free of {}",
     "What it holds stays where it is.",
@@ -22,10 +22,10 @@ pub const TEXTS: &[&str] = &[
     "Choose…",
     "Protection",
     "Protect with a password",
-    "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies.",
+    "Recommended: no one else can read the copies.",
     "Password",
     "Once more",
-    "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer.",
+    "Write it down safely: you need it to get your files back.",
     "The backup keeps its password.",
     "Start the first copy",
     "Getting the drive ready…",
@@ -430,7 +430,7 @@ impl Page {
                         drive_icon(),
                         common::label(
                             tr("Plug in a USB drive"),
-                            tr("An external drive or a large enough key. What it holds stays where it is.")
+                            tr("An external drive or a large key. Nothing on it is erased.")
                                 .to_owned(),
                         ),
                         crate::overview::spinner(),
@@ -522,7 +522,7 @@ impl Page {
             settings::item_row(vec![
                 common::label(
                     protect_title,
-                    tr("Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies.").to_owned(),
+                    tr("Recommended: no one else can read the copies.").to_owned(),
                 ),
                 widget::toggler(form.protected)
                     .on_toggle(Message::Protected)
@@ -551,7 +551,7 @@ impl Page {
         }
         let note = match (form.protected, form.keeps) {
             (true, false) => Some(tr(
-                "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer.",
+                "Write it down safely: you need it to get your files back.",
             )),
             (true, true) => Some(tr("The backup keeps its password.")),
             _ => None,

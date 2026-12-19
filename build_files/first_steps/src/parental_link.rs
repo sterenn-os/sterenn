@@ -291,9 +291,7 @@ impl App {
                     tr("{}’s requests also show on these computers."),
                     &names(&ours),
                 ),
-                tr(
-                    "A parent answers there with their password. The limits and rules stay on this computer.",
-                ),
+                tr("A parent answers there with their password."),
             )
         };
         let content = widget::column::with_capacity(3)
@@ -699,7 +697,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The requests of their children come here.",
     "The limits and rules stay on each child’s computer.",
     "{}’s requests also show on these computers.",
-    "A parent answers there with their password. The limits and rules stay on this computer.",
+    "A parent answers there with their password.",
     "Cancel",
     "Start again",
     "Link a computer",

@@ -9,8 +9,8 @@ msgstr ""
 msgid "Updates"
 msgstr "Updates"
 
-msgid "Weekly updates, tested before they come out"
-msgstr "Wekelijkse updates, getest voor ze uitkomen"
+msgid "One tested update a week"
+msgstr "Eén geteste update per week"
 
 msgid "The one running now."
 msgstr "Die je nu gebruikt."
@@ -48,23 +48,23 @@ msgstr "Ernaar teruggaan"
 msgid "Back to {} at the next restart"
 msgstr "Terug naar {} bij de volgende herstart"
 
-msgid "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one."
-msgstr "Je bestanden en je eigen instellingen blijven zoals ze zijn. Accounts, wachtwoorden en wifinetwerken die sindsdien zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je verlaat wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende."
+msgid "Your files stay. Updates start again with the next version."
+msgstr "Je bestanden blijven. De updates gaan verder met de volgende versie."
 
 msgid "Version {} is set aside"
 msgstr "Versie {} is opzijgezet"
 
-msgid "You went back from it, so it will not be installed again. Updates start again with the next version."
-msgstr "Je bent ervan teruggegaan, dus ze wordt niet opnieuw geïnstalleerd. De updates gaan verder met de volgende versie."
+msgid "You went back from it: it will not be installed again."
+msgstr "Je bent ervan teruggegaan: ze wordt niet opnieuw geïnstalleerd."
 
 msgid "Get new features early"
 msgstr "Nieuwe functies eerder krijgen"
 
-msgid "Off (recommended): one tested update a week.\nOn: an update every day, sooner but less tested."
-msgstr "Uit (aanbevolen): één geteste update per week.\nAan: elke dag een update, sneller maar minder getest."
+msgid "An update every day, sooner but less tested."
+msgstr "Elke dag een update, sneller maar minder getest."
 
-msgid "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week."
-msgstr "Je volgt het dev-kanaal, gekozen in een terminal. Zet dit uit om terug te gaan naar één geteste update per week."
+msgid "The dev channel, chosen in a terminal."
+msgstr "Het dev-kanaal, gekozen in een terminal."
 
 msgid "Downloading the new version… This can take a few minutes."
 msgstr "De nieuwe versie downloaden… Dit kan een paar minuten duren."
@@ -93,8 +93,8 @@ msgstr "Wat is er nieuw"
 msgid "An older version"
 msgstr "Een oudere versie"
 
-msgid "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them."
-msgstr "Kies de stabiele versie van een eerdere week. Het systeem blijft daar dan op, zonder updates, tot je ze hervat."
+msgid "A past week’s version, without updates."
+msgstr "De versie van een eerdere week, zonder updates."
 
 msgid "Choose…"
 msgstr "Kiezen…"
@@ -111,8 +111,8 @@ msgstr "Geen oudere versie gevonden."
 msgid "Updates are paused"
 msgstr "Updates zijn gepauzeerd"
 
-msgid "This system stays on this version. Resume them to get one tested update a week again."
-msgstr "Dit systeem blijft op deze versie. Hervat ze om weer één geteste update per week te krijgen."
+msgid "This system stays on this version, without updates."
+msgstr "Dit systeem blijft op deze versie, zonder updates."
 
 msgid "Resume updates"
 msgstr "Updates hervatten"
@@ -135,8 +135,8 @@ msgstr "Bekijken wat ruimte inneemt"
 msgid "Free up space"
 msgstr "Ruimte vrijmaken"
 
-msgid "Removes what nothing uses any more: what removed apps left behind, and old downloads."
-msgstr "Verwijdert wat niets meer gebruikt: wat verwijderde apps achterlieten, en oude downloads."
+msgid "Leftovers of removed apps and old downloads."
+msgstr "Resten van verwijderde apps en oude downloads."
 
 msgid "Clean up"
 msgstr "Opruimen"
@@ -177,14 +177,14 @@ msgstr "Automatisch"
 msgid "Delete files that stayed in the trash for more than 30 days"
 msgstr "Bestanden verwijderen die langer dan 30 dagen in de prullenbak liggen"
 
-msgid "Like on Windows and the Mac. Newer ones can still be put back."
-msgstr "Zoals op Windows en de Mac. Recentere kun je nog terugzetten."
+msgid "Newer ones can still be put back."
+msgstr "Recentere kun je nog terugzetten."
 
 msgid "Warn when the disk is almost full"
 msgstr "Waarschuwen als de schijf bijna vol is"
 
-msgid "A notification when less than 10% is free (20 GB at most)."
-msgstr "Een melding als minder dan 10 % vrij is (hoogstens 20 GB)."
+msgid "When less than 10% is free."
+msgstr "Als minder dan 10 % vrij is."
 
 msgid "The disk is almost full"
 msgstr "De schijf is bijna vol"
@@ -223,8 +223,8 @@ msgstr "De apps zijn terug."
 msgid "Device updates"
 msgstr "Apparaatupdates"
 
-msgid "New versions of the BIOS, SSD, dock… from their makers."
-msgstr "Nieuwe versies van het BIOS, de SSD, het dock… van hun makers."
+msgid "From their makers: BIOS, SSD, dock…"
+msgstr "Van hun makers: BIOS, SSD, dock…"
 
 msgid "Open"
 msgstr "Openen"
@@ -274,11 +274,11 @@ msgstr "Alle bureaubladinstellingen"
 msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
 msgstr "Arial, Times New Roman, Verdana… voor documenten gemaakt op Windows."
 
-msgid "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay."
-msgstr "Terug naar de kleuren, het donkere thema, de pictogrammen, de lettertypen en de schermachtergrond van Sterenn OS. Paneel, dock, toetsenbord en sneltoetsen blijven."
+msgid "Colors, theme, icons, fonts and wallpaper."
+msgstr "Kleuren, thema, pictogrammen, lettertypen en achtergrond."
 
-msgid "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept."
-msgstr "Terug naar de standaardinstellingen van Sterenn OS, voor elke instelling. Een kopie van de huidige wordt bewaard."
+msgid "Every setting back to its default. A copy is kept."
+msgstr "Elke instelling terug naar standaard. Er wordt een kopie bewaard."
 
 msgid "Battery charge limit"
 msgstr "Laadlimiet van de batterij"
@@ -378,9 +378,6 @@ msgstr "Geïnstalleerd. Herstart open apps om ze te zien."
 msgid "Panel and dock always visible"
 msgstr "Paneel en dock altijd zichtbaar"
 
-msgid "Off: they hide when a window covers them."
-msgstr "Uit: ze verdwijnen als een venster ze bedekt."
-
 msgid "Open {}"
 msgstr "{} openen"
 
@@ -389,9 +386,6 @@ msgstr "Documentscanner"
 
 msgid "Layout"
 msgstr "Indeling"
-
-msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
-msgstr "Paneel en dock: zoals op de Mac. Eén balk onderaan: zoals op Windows."
 
 msgid "Panel and dock"
 msgstr "Paneel en dock"
@@ -429,8 +423,8 @@ msgstr "Verwijderen"
 msgid "Reset"
 msgstr "Resetten"
 
-msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
-msgstr "Herstarten in de eigen instellingen van de computer: opstartvolgorde, virtualisatie, Secure Boot…"
+msgid "Boot order, virtualization, Secure Boot…"
+msgstr "Opstartvolgorde, virtualisatie, Secure Boot…"
 
 msgid "Restart now"
 msgstr "Nu herstarten"
@@ -459,8 +453,8 @@ msgstr "Het uiterlijk van Sterenn OS"
 msgid "Use it"
 msgstr "Gebruiken"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
-msgstr "De NVIDIA-editie van Sterenn OS gebruiken, met het eigen stuurprogramma van NVIDIA, voor games en grafische apps."
+msgid "NVIDIA’s own driver, for games and graphics apps."
+msgstr "Het eigen stuurprogramma van NVIDIA, voor games en grafische apps."
 
 msgid "Virtual machines"
 msgstr "Virtuele machines"
@@ -471,8 +465,8 @@ msgstr "Bezig…"
 msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Je gebruikt de NVIDIA-editie, met het eigen stuurprogramma van NVIDIA."
 
-msgid "virt-manager, to run Windows or another Linux in a window."
-msgstr "virt-manager, om Windows of een andere Linux in een venster te draaien."
+msgid "virt-manager: Windows or Linux in a window."
+msgstr "virt-manager: Windows of Linux in een venster."
 
 msgid "Apply"
 msgstr "Toepassen"
@@ -712,8 +706,8 @@ msgstr "Je school-apps zijn klaar."
 msgid "Your video apps are ready."
 msgstr "Je video-apps zijn klaar."
 
-msgid "A selection, not a store: for each need, the best-known apps."
-msgstr "Een selectie, geen winkel: voor elke behoefte de bekendste apps."
+msgid "The best-known apps, for each need."
+msgstr "De bekendste apps, voor elke behoefte."
 
 msgid "Another app?"
 msgstr "Een andere app?"
@@ -736,26 +730,26 @@ msgstr "Scannen"
 msgid "Change computers"
 msgstr "Van computer wisselen"
 
-msgid "Take your settings, your apps and your files to another Sterenn OS computer."
-msgstr "Neem je instellingen, je apps en je bestanden mee naar een andere Sterenn OS-computer."
+msgid "Take your settings, apps and files to another computer."
+msgstr "Neem je instellingen, apps en bestanden mee naar een andere computer."
 
 msgid "Save my settings"
 msgstr "Mijn instellingen opslaan"
 
-msgid "Look, keyboard, shortcuts and the list of your apps, in a file in Documents. Copy it to a USB drive to take it along."
-msgstr "Uiterlijk, toetsenbord, sneltoetsen en de lijst van je apps, in een bestand in Documenten. Kopieer het naar een usb-stick om het mee te nemen."
+msgid "Look, shortcuts and apps, in a file in Documents."
+msgstr "Uiterlijk, sneltoetsen en apps, in een bestand in Documenten."
 
 msgid "Restore my settings"
 msgstr "Mijn instellingen terugzetten"
 
-msgid "On the new computer, choose the file saved on the old one, then tick what you want back."
-msgstr "Kies op de nieuwe computer het bestand dat op de oude is opgeslagen en vink dan aan wat je terug wilt."
+msgid "On the new computer, open that file."
+msgstr "Open dat bestand op de nieuwe computer."
 
 msgid "My files"
 msgstr "Mijn bestanden"
 
-msgid "Documents and photos are not in the settings file: copy them to a USB drive, or send them over Wi-Fi with LocalSend, open on both computers."
-msgstr "Documenten en foto’s zitten niet in het instellingenbestand: kopieer ze naar een usb-stick, of stuur ze via wifi met LocalSend, open op beide computers."
+msgid "On a USB drive, or over Wi-Fi with LocalSend."
+msgstr "Op een usb-stick, of via wifi met LocalSend."
 
 msgid "Open LocalSend"
 msgstr "LocalSend openen"
@@ -888,14 +882,11 @@ msgstr "{} gaat open bij elke start."
 msgid "{} open at every startup."
 msgstr "{} gaan open bij elke start."
 
-msgid "None opens at startup yet: choose the ones Files and Steam should always find."
-msgstr "Er gaat er nog geen open bij het opstarten: kies de schijven die Bestanden en Steam altijd moeten vinden."
+msgid "Disks to open at every startup."
+msgstr "Schijven die bij elke start opengaan."
 
-msgid "Turn on the ones you want open at every startup, without clicking them in Files."
-msgstr "Zet aan wat je bij elke start open wilt hebben, zonder erop te klikken in Bestanden."
-
-msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
-msgstr "Ze gaan open bij elke start, zelfs voor je je aanmeldt, en altijd op dezelfde plek: Bestanden, Steam en je apps vinden ze. Usb-sticks horen hier niet bij."
+msgid "They open at every startup, always at the same place."
+msgstr "Ze gaan open bij elke start, altijd op dezelfde plek."
 
 msgid "{} disk"
 msgstr "Schijf van {}"
@@ -927,8 +918,8 @@ msgstr "FAT-formaat"
 msgid "Good for a Steam library."
 msgstr "Goed voor een Steam-bibliotheek."
 
-msgid "For Steam games, prefer a disk in Linux format."
-msgstr "Neem voor Steam-games liever een schijf in Linux-formaat."
+msgid "Not for a Steam library."
+msgstr "Niet voor een Steam-bibliotheek."
 
 msgid "In Files and in {}."
 msgstr "In Bestanden en in {}."
@@ -1044,8 +1035,8 @@ msgstr "De bekendste, per behoefte"
 msgid "Print and scan"
 msgstr "Afdrukken en scannen"
 
-msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
-msgstr "Printers op het netwerk of via usb aangesloten verschijnen vanzelf. Voeg er hier een toe of stel ze in."
+msgid "Most printers show up by themselves."
+msgstr "De meeste printers verschijnen vanzelf."
 
 msgid "Processor, memory, storage"
 msgstr "Processor, geheugen, opslag"
@@ -1053,17 +1044,17 @@ msgstr "Processor, geheugen, opslag"
 msgid "Protect your files"
 msgstr "Je bestanden beschermen"
 
-msgid "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings."
-msgstr "Zet terug wat ontbreekt: de apps die bij Sterenn OS horen, het uiterlijk van Sterenn OS, je bureaubladinstellingen."
+msgid "Put back what is missing."
+msgstr "Zet terug wat ontbreekt."
 
-msgid "Remove what nothing uses any more. Your files stay as they are."
-msgstr "Verwijder wat niets meer gebruikt. Je bestanden blijven zoals ze zijn."
+msgid "Remove what nothing uses any more. Your files stay."
+msgstr "Verwijder wat niets meer gebruikt. Je bestanden blijven."
 
 msgid "Repair"
 msgstr "Herstellen"
 
-msgid "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are."
-msgstr "Iets mis sinds de laatste update? Ga terug naar de vorige versie. Je bestanden en je eigen instellingen blijven zoals ze zijn."
+msgid "Back to the previous version. Your files stay."
+msgstr "Terug naar de vorige versie. Je bestanden blijven."
 
 msgid "Spare the battery"
 msgstr "Spaar de batterij"
@@ -1083,11 +1074,11 @@ msgstr "Systeem, apps en apparaten"
 msgid "Your picture, theme and layout"
 msgstr "Je afbeelding, thema en indeling"
 
-msgid "Something wrong since an update? Back to the previous version"
-msgstr "Iets mis sinds een update? Terug naar de vorige versie"
+msgid "Back to the previous version"
+msgstr "Terug naar de vorige versie"
 
-msgid "Something wrong since an update? Back to the version of {}"
-msgstr "Iets mis sinds een update? Terug naar de versie van {}"
+msgid "Back to the version of {}"
+msgstr "Terug naar de versie van {}"
 
 msgid "Up to date, version {}"
 msgstr "Up-to-date, versie {}"
@@ -1095,8 +1086,8 @@ msgstr "Up-to-date, versie {}"
 msgid "Update"
 msgstr "Bijwerken"
 
-msgid "Nothing here is needed day to day. Useful when you know what you are doing."
-msgstr "Niets hier is nodig voor elke dag. Handig als je weet wat je doet."
+msgid "Nothing here is needed day to day."
+msgstr "Niets hier is nodig voor elke dag."
 
 msgid "Version {}"
 msgstr "Versie {}"
@@ -1116,8 +1107,8 @@ msgstr "Je computer"
 msgid "The essentials"
 msgstr "Het belangrijkste"
 
-msgid "The machine itself: its name, what it is made of, and how to move to another one."
-msgstr "De machine zelf: de naam, wat erin zit en hoe je overstapt op een andere computer."
+msgid "Its name, what it is made of, and changing computers."
+msgstr "De naam, wat erin zit en overstappen op een andere computer."
 
 msgid "Devices"
 msgstr "Apparaten"
@@ -1151,14 +1142,14 @@ msgstr "Muis en toetsenbord"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Snelheid, touchpad, toetsenbordindeling"
 
-msgid "Go back to the previous version, repair what is missing, or ask for help."
-msgstr "Ga terug naar de vorige versie, herstel wat ontbreekt, of vraag om hulp."
+msgid "Go back, repair, or ask for help."
+msgstr "Teruggaan, herstellen of om hulp vragen."
 
 msgid "Settings, apps and files"
 msgstr "Instellingen, apps en bestanden"
 
-msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
-msgstr "Sterenn OS werkt zichzelf bij op de achtergrond. Een nieuwe versie start bij de volgende herstart, zonder je te storen."
+msgid "Updates come by themselves and apply at the next restart."
+msgstr "Updates komen vanzelf en gelden na de volgende herstart."
 
 msgid "Charging stops at 80%."
 msgstr "Het laden stopt bij 80 %."
@@ -1235,9 +1226,6 @@ msgstr "Berichten"
 msgid "Music"
 msgstr "Muziek"
 
-msgid "Otherwise its icon shows in the dock while it is open."
-msgstr "Anders verschijnt het pictogram in het dock zolang de app open is."
-
 msgid "Posters and cards"
 msgstr "Posters en kaarten"
 
@@ -1250,8 +1238,8 @@ msgstr "{} verwijderen"
 msgid "You will have to sign in again if you add it back."
 msgstr "Je moet je opnieuw aanmelden als je hem weer toevoegt."
 
-msgid "They open in Firefox, with its protection against ads and the parental controls."
-msgstr "Ze openen in Firefox, met de bescherming tegen advertenties en het ouderlijk toezicht."
+msgid "They open in Firefox, with its ad blocker."
+msgstr "Ze openen in Firefox, met de advertentieblokker."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Dit adres lijkt niet te kloppen. Typ het zoals in de adresbalk, bijvoorbeeld wikipedia.org."
@@ -1272,8 +1260,8 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word, Excel online"
 msgstr "Word en Excel online"
 
-msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
-msgstr "Je favoriete sites in een eigen venster, met hun pictogram bij je apps en in het dock."
+msgid "Your favorite sites, in their own window."
+msgstr "Je favoriete sites, in een eigen venster."
 
 msgid "Your photos"
 msgstr "Je foto’s"
@@ -1762,8 +1750,8 @@ msgstr "Via usb aangesloten, of op hetzelfde wifinetwerk als deze computer."
 msgid "Print from any app"
 msgstr "Druk af vanuit elke app"
 
-msgid "It shows up by itself in the print window: most printers need no driver."
-msgstr "Hij verschijnt vanzelf in het afdrukvenster: de meeste printers hebben geen stuurprogramma nodig."
+msgid "It shows up by itself in the print window."
+msgstr "Hij verschijnt vanzelf in het afdrukvenster."
 
 msgid "Not there?"
 msgstr "Staat hij er niet?"
@@ -1810,8 +1798,8 @@ msgstr "Ze zien de nieuwe lettertypen zodra ze opnieuw gestart zijn."
 msgid "Click “Use it”"
 msgstr "Klik op ‘Gebruiken’"
 
-msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
-msgstr "Sterenn OS downloadt de NVIDIA-editie op de achtergrond. Je bestanden en apps blijven zoals ze zijn."
+msgid "It downloads in the background. Your files and apps stay."
+msgstr "Ze wordt op de achtergrond gedownload. Je bestanden en apps blijven."
 
 msgid "Restart when it is ready"
 msgstr "Herstart als ze klaar is"
@@ -1915,14 +1903,14 @@ msgstr "De rondleiding van de eerste start."
 msgid "Talk to someone"
 msgstr "Met iemand praten"
 
-msgid "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address."
-msgstr "Op GitHub, de site waar Sterenn OS wordt gemaakt. Een gratis account volstaat: een e-mailadres."
+msgid "On GitHub, with a free account."
+msgstr "Op GitHub, met een gratis account."
 
 msgid "Other users and the makers of Sterenn OS answer."
 msgstr "Andere gebruikers en de makers van Sterenn OS antwoorden."
 
-msgid "Prepares a report with the details of this computer, without personal data."
-msgstr "Maakt een rapport met de details van deze computer, zonder persoonlijke gegevens."
+msgid "With this computer’s details, no personal data."
+msgstr "Met de details van deze computer, zonder persoonlijke gegevens."
 
 msgid "Open Files"
 msgstr "Bestanden openen"
@@ -1948,8 +1936,8 @@ msgstr "Een hangslot toont wat om het wachtwoord van een ouder of een beheerder 
 msgid "Show technical details"
 msgstr "Technische details tonen"
 
-msgid "The ujust commands on hover, the exact versions and the update log."
-msgstr "De ujust-opdrachten bij aanwijzen, de exacte versies en het updatelogboek."
+msgid "Commands, exact versions and the update log."
+msgstr "Opdrachten, exacte versies en het updatelogboek."
 
 msgid "Exact version"
 msgstr "Exacte versie"
@@ -1975,8 +1963,8 @@ msgstr "Kinderaccount"
 msgid "Display"
 msgstr "Weergave"
 
-msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Groot: de tekst, de aanwijzer en de vensters worden in één keer groter."
+msgid "The size of text, pointer and windows."
+msgstr "De grootte van tekst, aanwijzer en vensters."
 
 msgid "Normal"
 msgstr "Normaal"
@@ -1987,14 +1975,14 @@ msgstr "Groot"
 msgid "Screen scale"
 msgstr "Schermschaal"
 
-msgid "Text and windows too small or too big? Change the scale of the screen."
-msgstr "Tekst en vensters te klein of te groot? Verander de schaal van het scherm."
+msgid "Text and windows too small or too big?"
+msgstr "Tekst en vensters te klein of te groot?"
 
 msgid "Display settings"
 msgstr "Scherminstellingen"
 
-msgid "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop."
-msgstr "Je afbeelding, de schermachtergrond, donker of licht, de grootte van de weergave en de indeling van het bureaublad."
+msgid "Your picture, the wallpaper, the theme and the layout."
+msgstr "Je afbeelding, de achtergrond, het thema en de indeling."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "thema, donker, licht, indeling, paneel, dock, taakbalk, schermachtergrond, achtergrond, kleuren, uiterlijk, tekstgrootte, groter, te klein"
@@ -2095,8 +2083,8 @@ msgstr "Je bent up-to-date. De versie van {} blijft opzijgezet."
 msgid "You are up to date. Version {} stays set aside."
 msgstr "Je bent up-to-date. Versie {} blijft opzijgezet."
 
-msgid "On the login and lock screens. One click changes it."
-msgstr "Op het aanmeld- en vergrendelscherm. Eén klik verandert hem."
+msgid "On the login and lock screens."
+msgstr "Op het aanmeld- en vergrendelscherm."
 
 msgid "On the login screen"
 msgstr "Op het aanmeldscherm"
@@ -2116,8 +2104,8 @@ msgstr "afbeelding, avatar, profielfoto, gebruikersafbeelding, aanmeldscherm, ve
 msgid "Drawing tablet"
 msgstr "Tekentablet"
 
-msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
-msgstr "Voor tekenapps zoals Krita: de pen, de druk ervan en de knoppen van de tablet."
+msgid "The pen and the buttons of a drawing tablet."
+msgstr "De pen en de knoppen van een tekentablet."
 
 msgid "The pen and its buttons"
 msgstr "De pen en de knoppen"
@@ -2128,8 +2116,8 @@ msgstr "tekentablet, grafisch tablet, pentablet, pen, stylus, tekenen, Wacom, Hu
 msgid "Plug it in and draw"
 msgstr "Sluit hem aan en teken"
 
-msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
-msgstr "De pen beweegt de aanwijzer, en harder drukken tekent een dikkere lijn in Krita of GIMP."
+msgid "Pressing harder draws a thicker line."
+msgstr "Harder drukken tekent een dikkere lijn."
 
 msgid "Several screens?"
 msgstr "Meerdere schermen?"
@@ -2140,14 +2128,14 @@ msgstr "‘Instellingen’ kiest het scherm dat de pen bestrijkt, onder Invoerap
 msgid "Buttons to set, or a tablet Linux does not know?"
 msgstr "Knoppen om in te stellen, of een tablet die Linux niet kent?"
 
-msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
-msgstr "Installeer OpenTabletDriver. Het werkt in elk account en vervangt het eigen stuurprogramma van Linux tot je het verwijdert."
+msgid "Install OpenTabletDriver, for every account."
+msgstr "Installeer OpenTabletDriver, voor elk account."
 
 msgid "Open OpenTabletDriver"
 msgstr "Open OpenTabletDriver"
 
-msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
-msgstr "Kies het deel van de tablet waarop je tekent, het scherm dat hij bestrijkt en wat elke knop doet."
+msgid "The area you draw on, the screen and each button."
+msgstr "Het tekengebied, het scherm en elke knop."
 
 msgid "Click “Save”"
 msgstr "Klik op ‘Save’"
@@ -2209,8 +2197,8 @@ msgstr "Apps installeren en verwijderen…"
 msgid "AI assistant"
 msgstr "AI-assistent"
 
-msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
-msgstr "Vraag een AI op deze computer wat er misgaat. Niets wat je typt verlaat hem."
+msgid "An AI on this computer. Nothing you type leaves it."
+msgstr "Een AI op deze computer. Niets wat je typt verlaat hem."
 
 msgid "Set up…"
 msgstr "Instellen…"
@@ -2218,8 +2206,8 @@ msgstr "Instellen…"
 msgid "Ready, with {}. Nothing you type leaves this computer."
 msgstr "Klaar, met {}. Niets wat je typt verlaat deze computer."
 
-msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
-msgstr "Hij ziet hoe het met deze computer gaat en verandert niets. Zijn antwoorden kunnen fout zijn."
+msgid "It changes nothing. Its answers can be wrong."
+msgstr "Hij verandert niets. Zijn antwoorden kunnen fout zijn."
 
 msgid "Choose its model"
 msgstr "Het model kiezen"
@@ -2378,8 +2366,8 @@ msgstr "Met een kabel"
 msgid "Unlock the iPhone and press Trust: its photos show in Files."
 msgstr "Ontgrendel de iPhone en druk op Vertrouw: de foto’s verschijnen in Bestanden."
 
-msgid "Unlock the phone and allow access to its files: its photos show in Files."
-msgstr "Ontgrendel de telefoon en geef toegang tot de bestanden: de foto’s verschijnen in Bestanden."
+msgid "Unlock it and allow access."
+msgstr "Ontgrendel hem en geef toegang."
 
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Een iPhone houdt zijn meldingen voor zichzelf: ze kunnen hier niet verschijnen."
@@ -2465,8 +2453,8 @@ msgstr "Hij ziet deze computer dan niet meer. Je kunt hem later opnieuw koppelen
 msgid "Unlink"
 msgstr "Ontkoppelen"
 
-msgid "Its photos, your files and its notifications, over your Wi-Fi."
-msgstr "De foto’s ervan, je bestanden en de meldingen ervan, via je wifi."
+msgid "Photos, files and notifications, over Wi-Fi."
+msgstr "Foto’s, bestanden en meldingen, via wifi."
 
 # Your phone (tools_phone.rs), more
 msgid "Choose the files to send"
@@ -2616,14 +2604,14 @@ msgstr "Periodiek systeem"
 msgid "Flashcards to memorize"
 msgstr "Flitskaarten om te leren"
 
-msgid "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in."
-msgstr "Een kopie van de bestanden van het hele gezin op een usb-schijf, vanzelf opnieuw gemaakt elke keer dat ze wordt aangesloten."
+msgid "A copy of the family’s files on a USB drive."
+msgstr "Een kopie van de bestanden van het gezin op een usb-schijf."
 
 msgid "A lost or deleted file, as it was on a past day."
 msgstr "Een verloren of verwijderd bestand, zoals het was op een eerdere dag."
 
-msgid "An external drive or a large enough key. What it holds stays where it is."
-msgstr "Een externe schijf of een stick die groot genoeg is. Wat erop staat, blijft waar het is."
+msgid "An external drive or a large key. Nothing on it is erased."
+msgstr "Een externe schijf of een grote stick. Er wordt niets gewist."
 
 msgid "Back up now"
 msgstr "Nu back-up maken"
@@ -2723,8 +2711,8 @@ msgstr "Oudere kopieën"
 msgid "On the network or online"
 msgstr "Op het netwerk of online"
 
-msgid "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer."
-msgstr "Op deze computer wordt het niet meer gevraagd. Noteer het op een veilige plek: het is nodig om je bestanden terug te halen op een andere computer."
+msgid "Write it down safely: you need it to get your files back."
+msgstr "Noteer het op een veilige plek: je hebt het nodig om je bestanden terug te halen."
 
 msgid "Once more"
 msgstr "Nog een keer"
@@ -2819,11 +2807,11 @@ msgstr "De kopieën staan erop."
 msgid "The copies could not be read."
 msgstr "De kopieën konden niet worden gelezen."
 
-msgid "One copy a day is kept for a week, one a week for a month, one a month for a year."
-msgstr "Eén kopie per dag wordt een week bewaard, één per week een maand, één per maand een jaar."
+msgid "Copies of the last days, weeks and months."
+msgstr "Kopieën van de laatste dagen, weken en maanden."
 
-msgid "The copy is made again by itself each time the drive is plugged in, even with no one logged in."
-msgstr "De kopie wordt vanzelf opnieuw gemaakt elke keer dat de schijf wordt aangesloten, zelfs als niemand is aangemeld."
+msgid "The copy is made again each time it is plugged in."
+msgstr "De kopie wordt opnieuw gemaakt elke keer dat ze wordt aangesloten."
 
 msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
 msgstr "De documenten, foto’s, instellingen en opgeslagen spellen van elk account. Niet de games zelf, de map Spellen of de prullenbak."
@@ -2840,8 +2828,8 @@ msgstr "De schijf is losgekoppeld."
 msgid "The family backup has no copy yet"
 msgstr "De gezinsback-up heeft nog geen kopie"
 
-msgid "The family’s documents and photos are only on this computer."
-msgstr "De documenten en foto’s van het gezin staan alleen op deze computer."
+msgid "The family’s files are only on this computer."
+msgstr "De bestanden van het gezin staan alleen op deze computer."
 
 msgid "The family’s files are protected"
 msgstr "De bestanden van het gezin zijn beschermd"
@@ -2855,8 +2843,8 @@ msgstr "De twee wachtwoorden zijn niet hetzelfde."
 msgid "The whole family"
 msgstr "Het hele gezin"
 
-msgid "The whole family at first: each account, and the Family folder."
-msgstr "Eerst het hele gezin: elk account, en de map Familie."
+msgid "Every account and the Family folder, at first."
+msgstr "Eerst elk account en de map Familie."
 
 msgid "This drive already holds a family backup with another password."
 msgstr "Op deze schijf staat al een gezinsback-up met een ander wachtwoord."
@@ -2901,8 +2889,8 @@ msgstr "Van wie?"
 msgid "Yesterday at {}"
 msgstr "Gisteren om {}"
 
-msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
-msgstr "Je bestanden zoals ze waren op een eerdere dag. Er verandert niets: je kopieert wat je terug wilt."
+msgid "Your files as they were on a past day."
+msgstr "Je bestanden zoals ze waren op een eerdere dag."
 
 msgid "about {} h left"
 msgstr "nog ongeveer {} u"
@@ -2963,8 +2951,8 @@ msgstr "De kopieën van de back-up zijn beschadigd."
 msgid "Checking the copies"
 msgstr "De kopieën controleren"
 
-msgid "Once a month, part of the copies is read again to make sure they are sound."
-msgstr "Eén keer per maand wordt een deel van de kopieën opnieuw gelezen om zeker te zijn dat ze in orde zijn."
+msgid "Part of the copies is checked once a month."
+msgstr "Een deel van de kopieën wordt elke maand gecontroleerd."
 
 msgid "Its format cannot hold the copies. To use it, format it in Disks: this erases what it holds."
 msgstr "Het formaat ervan kan de kopieën niet bevatten. Om de schijf te gebruiken, formatteer je ze in Schijven: dit wist wat erop staat."
@@ -2984,11 +2972,11 @@ msgstr "Antwoorden"
 msgid "Automatic updates"
 msgstr "Automatische updates"
 
-msgid "On (recommended): security fixes arrive by themselves.\nOff: nothing arrives until you check yourself."
-msgstr "Aan (aanbevolen): beveiligingsupdates komen vanzelf.\nUit: er komt niets tot je zelf controleert."
+msgid "Recommended: security fixes arrive by themselves."
+msgstr "Aanbevolen: beveiligingsupdates komen vanzelf."
 
-msgid "They no longer update by themselves either: update them in COSMIC Store."
-msgstr "Ze werken zichzelf ook niet meer bij: werk ze bij in COSMIC Store."
+msgid "Update them yourself in COSMIC Store."
+msgstr "Werk ze zelf bij in COSMIC Store."
 
 msgid "Download it when you want. It starts at the next restart."
 msgstr "Download ze wanneer je wilt. Ze start bij de volgende herstart."
@@ -2999,8 +2987,8 @@ msgstr "Automatische updates staan uit"
 msgid "Get help from someone close"
 msgstr "Hulp krijgen van iemand die je kent"
 
-msgid "Someone you trust sees your screen from afar and guides you, for the time of a call."
-msgstr "Iemand die je vertrouwt ziet je scherm van op afstand en begeleidt je, zolang een gesprek duurt."
+msgid "Someone you trust sees your screen and guides you."
+msgstr "Iemand die je vertrouwt ziet je scherm en begeleidt je."
 
 msgid "Someone you trust sees your screen and guides you"
 msgstr "Iemand die je vertrouwt ziet je scherm en begeleidt je"
@@ -3214,9 +3202,6 @@ msgstr "Het briefje kon niet worden achtergelaten. Probeer het opnieuw."
 msgid "Open the board when I log in"
 msgstr "Het prikbord openen als ik me aanmeld"
 
-msgid "Off: a notification tells you about new notes."
-msgstr "Uit: een melding vertelt je over nieuwe briefjes."
-
 msgid "The family board is for computers with several accounts."
 msgstr "Het gezinsprikbord is voor computers met meerdere accounts."
 
@@ -3237,8 +3222,8 @@ msgstr[1] "{} nieuwe briefjes, van {}."
 msgid "Sterenn’s own apps"
 msgstr "De eigen apps van Sterenn"
 
-msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
-msgstr "De hemel vanavond en Capsule van de dag: houd ze of berg ze op."
+msgid "Tonight’s sky and Capsule of the day."
+msgstr "De hemel vanavond en Capsule van de dag."
 
 msgid "Switched off, an app leaves your apps and tells you nothing when you log in. Your notebook and your album are kept."
 msgstr "Uitgezet verdwijnt een app uit je apps en zegt ze niets meer bij het aanmelden. Je notitieboek en je album blijven bewaard."
@@ -3396,8 +3381,8 @@ msgstr "Ouders kunnen het ook aan de makers van Sterenn OS vragen."
 msgid "Wallpaper settings"
 msgstr "Achtergrondinstellingen"
 
-msgid "Without it, anyone who finds the drive, or uses this computer while it is plugged in, can read the copies."
-msgstr "Zonder wachtwoord kan iedereen die de schijf vindt, of deze computer gebruikt terwijl ze is aangesloten, de kopieën lezen."
+msgid "Recommended: no one else can read the copies."
+msgstr "Aanbevolen: niemand anders kan de kopieën lezen."
 
 msgid "“{}” holds no copies of this backup"
 msgstr "‘{}’ bevat geen kopieën van deze back-up"

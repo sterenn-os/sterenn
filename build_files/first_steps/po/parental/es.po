@@ -40,8 +40,8 @@ msgid "Add a child account"
 msgstr "Añadir una cuenta infantil"
 
 # Under "Add a child account" on the first page: before any child, then once there is one
-msgid "Each child has an account, with their own files and limits ready from the start."
-msgstr "Cada niño tiene su cuenta, con sus archivos y límites listos desde el principio."
+msgid "Each child gets an account with their own limits."
+msgstr "Cada niño tiene una cuenta con sus límites."
 
 msgid "With their own files, and limits ready from the start"
 msgstr "Con sus propios archivos y límites listos desde el principio"
@@ -69,8 +69,8 @@ msgstr "Por ejemplo, 45 o 1:20."
 msgid "For example 20:45."
 msgstr "Por ejemplo, 20:45."
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
-msgstr "Solo cuenta el tiempo frente a la pantalla. Avisos 10, 5 y 1 minuto antes del final."
+msgid "Warnings 10, 5 and 1 minute before the end."
+msgstr "Avisos 10, 5 y 1 minuto antes del final."
 
 msgid "Monday to Friday"
 msgstr "De lunes a viernes"
@@ -84,8 +84,8 @@ msgstr "Noche"
 msgid "No computer at night"
 msgstr "Sin ordenador por la noche"
 
-msgid "The session closes and logging in is refused during these hours."
-msgstr "La sesión se cierra y no se puede iniciar sesión durante estas horas."
+msgid "The session closes during these hours."
+msgstr "La sesión se cierra durante estas horas."
 
 msgid "Internet"
 msgstr "Internet"
@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Bloquear sitios web inapropiados"
 
-msgid "Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."
-msgstr "Contenido para adultos, apuestas y sitios maliciosos, en todos los navegadores. Se fuerza la búsqueda segura. Usa el filtro familiar de CleanBrowsing."
+msgid "Adult content, gambling and malicious sites."
+msgstr "Contenido para adultos, apuestas y sitios maliciosos."
 
 msgid "This week"
 msgstr "Esta semana"
@@ -237,14 +237,14 @@ msgstr "Aplicaciones"
 msgid "Apps validated by a parent"
 msgstr "Aplicaciones validadas por un padre o una madre"
 
-msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
-msgstr "{} solo usa las aplicaciones que has marcado. Instalar una aplicación requiere la contraseña de un padre o una madre."
+msgid "{} only uses the apps you ticked."
+msgstr "{} solo usa las aplicaciones que has marcado."
 
 msgid "Allowed apps"
 msgstr "Aplicaciones permitidas"
 
-msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
-msgstr "{allowed} de {total}. Los programas descargados y los scripts están bloqueados."
+msgid "{allowed} of {total}."
+msgstr "{allowed} de {total}."
 
 msgid "Choose…"
 msgstr "Elegir…"
@@ -321,11 +321,8 @@ msgstr "De domingo a jueves, hasta las {} de la mañana siguiente"
 msgid "Bedtime, Friday and Saturday"
 msgstr "Hora de dormir, viernes y sábado"
 
-msgid "Adult content, gambling and malicious sites, in every browser."
-msgstr "Contenido para adultos, apuestas y sitios maliciosos, en todos los navegadores."
-
-msgid "Only the usual apps to start with. You tick the others afterwards."
-msgstr "Al principio, solo las aplicaciones habituales. Las demás se marcan después."
+msgid "Only the usual apps to start with."
+msgstr "Al principio, solo las aplicaciones habituales."
 
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Todo se puede cambiar después, en la página del niño."
@@ -362,11 +359,11 @@ msgid "Allowed sites"
 msgstr "Sitios permitidos"
 
 # Under a list of allowed sites: what they need is the fonts and libraries many sites load from elsewhere
-msgid "Only these sites open, with what they need to show their pages."
-msgstr "Solo se abren estos sitios, con lo que necesitan para mostrar sus páginas."
+msgid "Only these sites open."
+msgstr "Solo se abren estos sitios."
 
-msgid "Once the screen time is used up, only these sites open, with what they need to show their pages."
-msgstr "Cuando se acaba el tiempo de pantalla, solo se abren estos sitios, con lo que necesitan para mostrar sus páginas."
+msgid "Only these sites open once screen time is used up."
+msgstr "Solo se abren estos sitios cuando se acaba el tiempo de pantalla."
 
 msgid "No app"
 msgstr "Ninguna aplicación"
@@ -401,8 +398,8 @@ msgstr "{list} y {count} más"
 msgid "For the youngest"
 msgstr "Para los más pequeños"
 
-msgid "{} only opens the sites of your list. Online games, video calls and VPNs do not work."
-msgstr "{} solo abre los sitios de tu lista. Los juegos en línea, las videollamadas y las VPN no funcionan."
+msgid "Online games and video calls do not work."
+msgstr "Los juegos en línea y las videollamadas no funcionan."
 
 msgid "None. For a site the filter blocks by mistake."
 msgstr "Ninguna. Para un sitio que el filtro bloquea por error."
@@ -436,8 +433,8 @@ msgstr "Añadir"
 msgid "This is not the address of a website."
 msgstr "Esta no es la dirección de un sitio web."
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
-msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios y aplicaciones"
+msgid "TikTok, Instagram, Snapchat, Discord…"
+msgstr "TikTok, Instagram, Snapchat, Discord…"
 
 msgid "Your sites"
 msgstr "Tus sitios"
@@ -457,8 +454,8 @@ msgstr "Bloqueados hace poco"
 msgid "Allow"
 msgstr "Permitir"
 
-msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
-msgstr "Un sitio se bloquea con todas sus direcciones: youtube.com también bloquea m.youtube.com."
+msgid "youtube.com also blocks m.youtube.com."
+msgstr "youtube.com también bloquea m.youtube.com."
 
 msgid "These sites open even if the filter blocks them."
 msgstr "Estos sitios se abren aunque el filtro los bloquee."
@@ -760,8 +757,8 @@ msgstr "dic"
 msgid "Family folder"
 msgstr "Carpeta Familia"
 
-msgid "{name} can add and change files there. Off: {name} can only open them."
-msgstr "{name} puede dejar y cambiar archivos en ella. Desactivado: {name} solo puede abrirlos."
+msgid "{name} can add and change files there."
+msgstr "{name} puede dejar y cambiar archivos en ella."
 
 # A screen time for each day, and a later bedtime on Friday and Saturday
 msgid "Monday"
@@ -810,8 +807,8 @@ msgstr "Hasta la mañana, a las"
 msgid "Who uses this computer?"
 msgstr "¿Quién usa este ordenador?"
 
-msgid "One account per person: everyone finds their own files, wallpaper and settings."
-msgstr "Una cuenta por persona: cada uno encuentra sus archivos, su fondo de pantalla y sus ajustes."
+msgid "One account per person, with their own files and settings."
+msgstr "Una cuenta por persona, con sus archivos y sus ajustes."
 
 msgid "Administrator · this is you"
 msgstr "Administrador · eres tú"
@@ -868,11 +865,11 @@ msgstr "Instaladas y permitidas para {name}: {apps}."
 msgid "Installed and allowed: {}."
 msgstr "Instaladas y permitidas: {}."
 
-msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
-msgstr "Ninguna elegida. Scratch, GCompris, Tux Paint y otras pueden instalarse con la cuenta."
+msgid "None chosen yet: Scratch, GCompris, Tux Paint…"
+msgstr "Ninguna elegida aún: Scratch, GCompris, Tux Paint…"
 
-msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
-msgstr "Aplicaciones libres de la tienda de aplicaciones (Flathub). Las que marques se instalan con la cuenta y se permiten para el niño."
+msgid "The apps you tick are installed and allowed for the child."
+msgstr "Las aplicaciones que marques se instalan y se permiten para el niño."
 
 msgid "Done"
 msgstr "Hecho"
@@ -950,8 +947,8 @@ msgstr "Sitios para la escuela de {}"
 msgid "When screen time is up"
 msgstr "Cuando se acaba el tiempo de pantalla"
 
-msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
-msgstr "Para terminar los deberes: la sesión sigue abierta, solo con estas aplicaciones. A la hora de dormir, se cierra igualmente."
+msgid "Only the apps for school stay open, until bedtime."
+msgstr "Solo las aplicaciones para el colegio siguen abiertas, hasta la hora de dormir."
 
 msgid "Apps always allowed"
 msgstr "Aplicaciones siempre permitidas"
@@ -965,8 +962,8 @@ msgstr "Ninguno: no se abre ningún sitio"
 msgid "Apps for school for {}"
 msgstr "Aplicaciones para la escuela de {}"
 
-msgid "Once the screen time is used up, only these stay open, until bedtime."
-msgstr "Cuando se acaba el tiempo de pantalla, solo estas siguen abiertas, hasta la hora de dormir."
+msgid "They stay open once screen time is used up."
+msgstr "Siguen abiertas cuando se acaba el tiempo de pantalla."
 
 msgid "No app found."
 msgstr "No se encontró ninguna aplicación."
@@ -1000,8 +997,8 @@ msgstr "Solo avisar"
 msgid "The session closes. A parent can give more time."
 msgstr "La sesión se cierra. Un padre o una madre puede dar más tiempo."
 
-msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
-msgstr "La sesión sigue abierta con solo un aviso, y el tiempo de más aparece en el historial. A la hora de dormir, se cierra igualmente."
+msgid "Only a warning. The extra time shows in the history."
+msgstr "Solo un aviso. El tiempo de más aparece en el historial."
 
 # Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
 msgid "Your session stays open. The extra time is noted in the history."
@@ -1042,17 +1039,17 @@ msgid "Parents: {}"
 msgstr "Padres y madres: {}"
 
 # The "Parental code" row of the first page, once a code is chosen, then before
-msgid "Chosen. It gives more time on a child’s account, without your password."
-msgstr "Elegido. Da más tiempo en la cuenta de un niño, sin tu contraseña."
+msgid "Chosen. It gives more time without your password."
+msgstr "Elegido. Da más tiempo sin tu contraseña."
 
-msgid "To give more time on a child’s account without typing your password there."
-msgstr "Para dar más tiempo en la cuenta de un niño sin escribir allí tu contraseña."
+msgid "To give more time without your password."
+msgstr "Para dar más tiempo sin tu contraseña."
 
 msgid "Choose a parental code"
 msgstr "Elegir un código parental"
 
-msgid "It only gives more time to a child. To change a rule, your password is still asked."
-msgstr "Solo sirve para dar más tiempo a un niño. Para cambiar una regla, se sigue pidiendo tu contraseña."
+msgid "It only gives more time to a child."
+msgstr "Solo sirve para dar más tiempo a un niño."
 
 msgid "A code is chosen. It only gives more time to a child."
 msgstr "Hay un código elegido. Solo sirve para dar más tiempo a un niño."
@@ -1072,8 +1069,8 @@ msgstr "Otra vez"
 msgid "The two codes are not the same."
 msgstr "Los dos códigos no son iguales."
 
-msgid "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait."
-msgstr "Evita el código de tu teléfono y las fechas de nacimiento. Tras 3 códigos incorrectos, hay que esperar para volver a intentarlo."
+msgid "Avoid your phone’s code and birth dates."
+msgstr "Evita el código de tu teléfono y las fechas de nacimiento."
 
 msgid "Save"
 msgstr "Guardar"
@@ -1239,15 +1236,15 @@ msgstr "{count} hoy, el último a las {time}, en la sesión de {name}."
 msgid "Computer start"
 msgstr "Arranque del ordenador"
 
-msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
-msgstr "Una contraseña para los ajustes de arranque (BIOS), sin arranque desde USB: lo ajustas tú."
+msgid "Set a BIOS password and block starting from USB."
+msgstr "Pon una contraseña de BIOS y bloquea el arranque desde USB."
 
 msgid "Open the guide"
 msgstr "Abrir la guía"
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
-msgstr "Edad recomendada por la tienda de aplicaciones (Flathub), según lo que declara cada aplicación. Describe su contenido, no lo que permite abrir."
+msgid "Age suggested by the app store (Flathub)."
+msgstr "Edad recomendada por la tienda de aplicaciones (Flathub)."
 
 # A child's protection at a glance, on the home page (parental_view.rs)
 msgid "Web filter on"
@@ -1351,8 +1348,8 @@ msgstr "{}, opción actual"
 msgid "No backup of the family’s files"
 msgstr "Ninguna copia de los archivos de la familia"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
-msgstr "Una copia en un disco USB los conserva si el ordenador se estropea. El Centro de control la configura."
+msgid "A copy on a USB drive keeps them safe."
+msgstr "Una copia en un disco USB los pone a salvo."
 
 msgid "Open"
 msgstr "Abrir"
@@ -1534,8 +1531,8 @@ msgstr "Permitido hasta medianoche"
 msgid "Family board"
 msgstr "Tablón de la familia"
 
-msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
-msgstr "{name} puede dejar y leer notas en el tablón de la familia. Desactivado: ninguna nota para {name} ni de su parte."
+msgid "{name} can leave and read notes."
+msgstr "{name} puede dejar y leer notas."
 
 msgid "Save videos from web pages"
 msgstr "Guardar vídeos de páginas web"
@@ -1588,20 +1585,20 @@ msgstr "{name} puede descargar torrents con Descargas, no vídeos."
 msgid "{name} can save videos and torrents with Downloads."
 msgstr "{name} puede guardar vídeos y torrents con Descargas."
 
-msgid "What {name} can do with Downloads, besides downloading files."
-msgstr "Lo que {name} puede hacer con Descargas, además de descargar archivos."
+msgid "What {name} can do with Downloads."
+msgstr "Lo que {name} puede hacer con Descargas."
 
-msgid "From the sites that open on this account. Off: only watch them in the browser."
-msgstr "De los sitios que se abren en esta cuenta. Desactivado: solo verlos en el navegador."
+msgid "From the sites that open on this account."
+msgstr "De los sitios que se abren en esta cuenta."
 
 msgid "Download torrents"
 msgstr "Descargar torrents"
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
-msgstr "El filtro web no puede comprobar estos archivos, que vienen de los ordenadores de otras personas. Este ordenador no les envía nada. Si se descarga algo ilegal, se contacta al titular de la conexión a Internet."
+msgid "Not checked by the filter. You answer for what is downloaded."
+msgstr "El filtro no los comprueba. Respondes de lo que se descarga."
 
-msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
-msgstr "No disponible con «Solo sitios permitidos»: un torrent tiene que llegar a los ordenadores de otras personas."
+msgid "Not available with Only allowed sites."
+msgstr "No disponible con «Solo sitios permitidos»."
 
 msgid "The drive holds no copies of this backup."
 msgstr "El disco no contiene las copias de la familia."
@@ -1609,8 +1606,8 @@ msgstr "El disco no contiene las copias de la familia."
 msgid "The last copies did not go through."
 msgstr "Las últimas copias no se hicieron."
 
-msgid "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable."
-msgstr "{name} puede vincular un móvil: sus fotos, archivos y notificaciones en esta cuenta, y el móvil como ratón y teclado. Desactivado: solo por cable."
+msgid "{name} can link a phone over Wi-Fi."
+msgstr "{name} puede vincular un móvil por Wi-Fi."
 
 msgid "Bedtime has started: the session stays closed until {}."
 msgstr "La hora de dormir ha empezado: la sesión sigue cerrada hasta las {}."
@@ -1672,8 +1669,8 @@ msgstr "Los límites y las reglas se quedan en el ordenador de cada niño."
 msgid "{}’s requests also show on these computers."
 msgstr "Las solicitudes de {} también aparecen en estos ordenadores."
 
-msgid "A parent answers there with their password. The limits and rules stay on this computer."
-msgstr "Un padre o una madre responde allí con su contraseña. Los límites y las reglas se quedan en este ordenador."
+msgid "A parent answers there with their password."
+msgstr "Un padre o una madre responde allí con su contraseña."
 
 msgid "Start again"
 msgstr "Volver a empezar"
