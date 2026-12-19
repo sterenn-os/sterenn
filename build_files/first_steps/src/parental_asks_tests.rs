@@ -156,8 +156,10 @@ fn one_request_at_a_time() {
 }
 
 fn time_rules(host: &sterenn_core::host::Host, user: &str) {
-    let mut rules = Rules::default();
-    rules.limit_enabled = true;
+    let rules = Rules {
+        limit_enabled: true,
+        ..Rules::default()
+    };
     crate::tests::set_rules(host, user, &rules);
 }
 
@@ -166,9 +168,11 @@ fn time_rules(host: &sterenn_core::host::Host, user: &str) {
 #[test]
 fn asks_for_more_time() {
     let host = family("asks-time");
-    let mut rules = Rules::default();
-    rules.limit_enabled = false;
-    rules.bedtime_enabled = false;
+    let rules = Rules {
+        limit_enabled: false,
+        bedtime_enabled: false,
+        ..Rules::default()
+    };
     crate::tests::set_rules(&host, "lea", &rules);
     assert_eq!(ask(&args(&["lea", "time", "30"])), 20);
     time_rules(&host, "lea");

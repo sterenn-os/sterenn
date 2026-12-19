@@ -15,7 +15,8 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 
-use crate::parental_requests::{Requests, clean_name};
+use crate::parental_files::read;
+use crate::parental_requests::{Asked, Kind, Requests, clean_name};
 use crate::parental_rules::{Now, Rules};
 use crate::parental_verdict::Grant;
 
@@ -71,7 +72,7 @@ pub struct Peer {
 }
 
 pub fn load_peers() -> Vec<Peer> {
-    std::fs::read_to_string(path("peers.json"))
+    read(&path("peers.json"))
         .ok()
         .map(|text| peers_from_json(&text))
         .unwrap_or_default()
@@ -127,7 +128,7 @@ pub fn status_path() -> PathBuf {
 }
 
 pub fn load_status() -> BTreeMap<String, Seen> {
-    std::fs::read_to_string(status_path())
+    read(&status_path())
         .ok()
         .map(|text| status_from_json(&text))
         .unwrap_or_default()
@@ -336,8 +337,7 @@ pub fn load_remote() -> Vec<List> {
     peers
         .iter()
         .filter_map(|peer| {
-            let text =
-                std::fs::read_to_string(path("remote").join(format!("{}.json", peer.id))).ok()?;
+            let text = read(&path("remote").join(format!("{}.json", peer.id))).ok()?;
             let mut list = List::from_json(&text)?;
             list.id = peer.id.clone();
             Some(list)
@@ -358,7 +358,7 @@ pub struct Given {
 }
 
 pub fn load_given() -> Vec<Given> {
-    std::fs::read_to_string(path("answered.json"))
+    read(&path("answered.json"))
         .ok()
         .map(|text| given_from_json(&text))
         .unwrap_or_default()
@@ -401,6 +401,57 @@ pub fn given_json(given: &[Given]) -> String {
             .collect(),
     )
     .to_string()
+}
+
+/// A request waiting on a linked computer, with its child and that
+/// computer
+#[derive(Clone, Copy, Debug)]
+pub struct Remote<'a> {
+    pub list: &'a List,
+    pub child: &'a Child,
+    pub asked: &'a Asked,
+}
+
+/// The linked computers' requests still waiting, the oldest first: not
+/// those answered here, nor a request for time from another day than this
+/// one (it ended at midnight)
+pub fn waiting<'a>(lists: &'a [List], given: &[Given], today: &str) -> Vec<Remote<'a>> {
+    let mut waiting: Vec<Remote<'a>> = lists
+        .iter()
+        .flat_map(|list| {
+            list.children.iter().flat_map(move |child| {
+                child
+                    .requests
+                    .waiting
+                    .iter()
+                    .map(move |asked| Remote { list, child, asked })
+            })
+        })
+        .filter(|remote| {
+            !given
+                .iter()
+                .any(|given| given.id == remote.asked.id && given.peer == remote.list.id)
+        })
+        .filter(|remote| {
+            remote.asked.item.kind != Kind::Time
+                || (remote.asked.day == today && remote.child.now.date == today)
+        })
+        .collect();
+    waiting.sort_by_key(|remote| remote.asked.unix);
+    waiting
+}
+
+/// How many of the linked computers' requests wait for an answer here
+/// (Control Center, the parents' notifications)
+pub fn count_waiting() -> usize {
+    let Some(now) = Now::read() else {
+        return 0;
+    };
+    let lists = load_remote();
+    if lists.is_empty() {
+        return 0;
+    }
+    waiting(&lists, &load_given(), &now.date).len()
 }
 
 #[cfg(test)]
@@ -508,5 +559,76 @@ mod tests {
         }];
         assert_eq!(given_from_json(&given_json(&given)), given);
         assert!(peers_from_json(r#"{"peers":[{"id":"x","name":"a","link_key":"00"}]}"#).is_empty());
+    }
+
+    /// Léa's laptop, with a site asked yesterday and more time asked today
+    fn laptop(date: &str) -> List {
+        let mut requests = Requests::default();
+        requests
+            .ask(
+                Item::new("site", "scratch.mit.edu").unwrap(),
+                1_797_600_000,
+                "2026-12-18",
+            )
+            .unwrap();
+        requests
+            .ask(Item::new("time", "30").unwrap(), 1_797_704_700, date)
+            .unwrap();
+        List {
+            id: "0123456789abcdef".into(),
+            name: "Léa’s laptop".into(),
+            children: vec![Child {
+                user: "lea".into(),
+                name: "Léa".into(),
+                picture: None,
+                rules: Rules::none(),
+                used: 0,
+                extra: Vec::new(),
+                now: Now {
+                    date: date.into(),
+                    ..now()
+                },
+                requests,
+            }],
+        }
+    }
+
+    #[test]
+    fn the_requests_of_the_linked_computers_wait_until_answered_here() {
+        let lists = [laptop("2026-12-19")];
+        let names = |waiting: &[Remote]| -> Vec<String> {
+            waiting.iter().map(|r| r.asked.item.name.clone()).collect()
+        };
+        let waiting = waiting(&lists, &[], "2026-12-19");
+        assert_eq!(names(&waiting), ["scratch.mit.edu", "30"]);
+        assert_eq!(waiting[1].list.name, "Léa’s laptop");
+        let given = Given {
+            id: waiting[0].asked.id.clone(),
+            peer: "0123456789abcdef".into(),
+            user: "lea".into(),
+            answer: "no".into(),
+            by: "Marie".into(),
+            unix: 1,
+        };
+        assert_eq!(
+            names(&super::waiting(
+                &lists,
+                std::slice::from_ref(&given),
+                "2026-12-19"
+            )),
+            ["30"]
+        );
+        // The same id from another computer is another request
+        let other = Given {
+            peer: "1111111111111111".into(),
+            ..given
+        };
+        assert_eq!(super::waiting(&lists, &[other], "2026-12-19").len(), 2);
+        // A list from yesterday: its time request ended at midnight
+        let old = [laptop("2026-12-18")];
+        assert_eq!(
+            names(&super::waiting(&old, &[], "2026-12-19")),
+            ["scratch.mit.edu"]
+        );
     }
 }

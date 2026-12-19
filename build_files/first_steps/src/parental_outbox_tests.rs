@@ -25,8 +25,10 @@ fn link(host: &sterenn_core::host::Host) {
 #[test]
 fn the_list_for_the_linked_computers() {
     let host = family("outbox");
-    let mut rules = Rules::default();
-    rules.limit_enabled = true;
+    let rules = Rules {
+        limit_enabled: true,
+        ..Rules::default()
+    };
     set_rules(&host, "lea", &rules);
     let mut requests = Requests::default();
     requests

@@ -216,13 +216,18 @@ fn unhex32(text: &str) -> Option<[u8; 32]> {
 
 /// Writes status.json when it changed
 fn write_status(status: &BTreeMap<String, Seen>, written: &mut String) {
+    use std::os::unix::fs::PermissionsExt;
     let text = parental_links::status_json(status);
     if text == *written {
         return;
     }
     let path = parental_links::status_path();
     let tmp = path.with_extension("tmp");
-    if std::fs::write(&tmp, &text).is_ok() && std::fs::rename(&tmp, &path).is_ok() {
+    // Read by the parents' windows, and by a child's, which says whether
+    // its request reached the other computer
+    let readable = std::fs::write(&tmp, &text)
+        .and_then(|()| std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644)));
+    if readable.is_ok() && std::fs::rename(&tmp, &path).is_ok() {
         *written = text;
     }
 }

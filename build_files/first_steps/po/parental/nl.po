@@ -1614,3 +1614,206 @@ msgstr "Bedtijd is begonnen: de sessie blijft dicht tot {}."
 
 msgid "Installed for this child only"
 msgstr "Alleen voor dit kind geïnstalleerd"
+
+msgid "“{}”"
+msgstr "‘{}’"
+
+msgid "{}’s requests come here"
+msgstr "De verzoeken van {} komen hier binnen"
+
+msgid "The requests also show there"
+msgstr "De verzoeken verschijnen daar ook"
+
+msgid "Its children’s requests come here"
+msgstr "De verzoeken van de kinderen daar komen hier binnen"
+
+msgid "Requests from another computer"
+msgstr "Verzoeken van een andere computer"
+
+msgid "Link a child’s computer to answer their requests here."
+msgstr "Koppel de computer van een kind om hier op zijn verzoeken te antwoorden."
+
+msgid "Link…"
+msgstr "Koppelen…"
+
+msgid "Answer from another computer"
+msgstr "Antwoorden vanaf een andere computer"
+
+msgid "The children’s requests also show on the linked computer."
+msgstr "De verzoeken van de kinderen verschijnen ook op de gekoppelde computer."
+
+msgid "Linked computer: {}"
+msgstr "Gekoppelde computer: {}"
+
+msgid "Manage…"
+msgstr "Beheren…"
+
+msgid "Linked computers"
+msgstr "Gekoppelde computers"
+
+msgid "Unlink…"
+msgstr "Ontkoppelen…"
+
+msgid "Link another computer"
+msgstr "Nog een computer koppelen"
+
+msgid "A Sterenn OS computer at home, on the same network"
+msgstr "Een Sterenn OS-computer thuis, op hetzelfde netwerk"
+
+msgid "The requests of their children come here."
+msgstr "De verzoeken van de kinderen daar komen hier binnen."
+
+msgid "The limits and rules stay on each child’s computer."
+msgstr "De limieten en regels blijven op de computer van elk kind."
+
+msgid "{}’s requests also show on these computers."
+msgstr "De verzoeken van {} verschijnen ook op deze computers."
+
+msgid "A parent answers there with their password. The limits and rules stay on this computer."
+msgstr "Een ouder antwoordt daar met het eigen wachtwoord. De limieten en regels blijven op deze computer."
+
+msgid "Start again"
+msgstr "Opnieuw beginnen"
+
+msgid "Link a computer"
+msgstr "Een computer koppelen"
+
+msgid "Looking for a computer showing a code…"
+msgstr "Zoeken naar een computer die een code toont…"
+
+msgid "On the other computer, open Parental controls, choose Link… and type this code:"
+msgstr "Open op de andere computer Ouderlijk toezicht, kies Koppelen… en typ deze code:"
+
+msgid "Waiting for the other computer…"
+msgstr "Wachten op de andere computer…"
+
+msgid "The code works once, for 10 minutes."
+msgstr "De code werkt één keer, 10 minuten lang."
+
+msgid "Link"
+msgstr "Koppelen"
+
+msgid "“{}” is waiting to be linked. Type the code shown on its screen."
+msgstr "‘{}’ wacht om gekoppeld te worden. Typ de code die op het scherm staat."
+
+msgid "Both computers must be on the same network."
+msgstr "Beide computers moeten op hetzelfde netwerk zitten."
+
+msgid "That is not the right code. Start again on both computers."
+msgstr "Dat is niet de juiste code. Begin op beide computers opnieuw."
+
+msgid "The code is no longer valid. Start again on both computers."
+msgstr "De code is niet meer geldig. Begin op beide computers opnieuw."
+
+msgid "The computers could not be linked. Check that both are on the same network, then start again."
+msgstr "De computers konden niet gekoppeld worden. Controleer of ze op hetzelfde netwerk zitten en begin opnieuw."
+
+msgid "The requests of the children of “{}” will show here."
+msgstr "De verzoeken van de kinderen op ‘{}’ verschijnen hier."
+
+msgid "{names}’s requests will also show on “{computer}”. A parent answers there with their password."
+msgstr "De verzoeken van {names} verschijnen ook op ‘{computer}’. Een ouder antwoordt daar met het eigen wachtwoord."
+
+msgid "“{}” and this computer are linked."
+msgstr "‘{}’ en deze computer zijn gekoppeld."
+
+msgid "Computers linked"
+msgstr "Computers gekoppeld"
+
+msgid "Shown on the screen of “{}”"
+msgstr "Te zien op het scherm van ‘{}’"
+
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
+msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als hij uit staat."
+
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
+msgstr "Op de verzoeken van {} kan daar niet meer geantwoord worden. Deze computer vergeet hem meteen, ook als hij uit staat."
+
+msgid "Unlink"
+msgstr "Ontkoppelen"
+
+msgid "Unlink “{}”?"
+msgstr "‘{}’ ontkoppelen?"
+
+msgid "“{}” is no longer linked."
+msgstr "‘{}’ is niet meer gekoppeld."
+
+msgid "Not seen yet"
+msgstr "Nog niet gezien"
+
+msgid "Seen just now"
+msgstr "Zojuist gezien"
+
+msgid "Seen today at {}"
+msgstr "Vandaag om {} gezien"
+
+msgid "Seen yesterday at {}"
+msgstr "Gisteren om {} gezien"
+
+msgid "Seen {} day ago"
+msgid_plural "Seen {} days ago"
+msgstr[0] "{} dag geleden gezien"
+msgstr[1] "{} dagen geleden gezien"
+
+msgid "Not seen for more than a week"
+msgstr "Al meer dan een week niet gezien"
+
+msgid "{} asks for more time"
+msgstr "{} vraagt om meer tijd"
+
+msgid "No parent here?"
+msgstr "Geen ouder in de buurt?"
+
+msgid "Send the request to {}."
+msgstr "Het verzoek naar {} sturen."
+
+msgid "Ask"
+msgstr "Vragen"
+
+msgid "It shows on {}. A parent can answer there."
+msgstr "Het verschijnt op {}. Een ouder kan daar antwoorden."
+
+msgid "Request waiting"
+msgstr "Verzoek wacht"
+
+msgid "{} is off or away. The request goes as soon as it is back."
+msgstr "{} staat uit of is niet thuis. Het verzoek gaat zodra hij terug is."
+
+msgid "Is a parent here? They can give this time with the parental code or their password."
+msgstr "Is er een ouder in de buurt? Die kan deze tijd geven met de oudercode of het eigen wachtwoord."
+
+msgid "Is a parent here? They can give this time with their password."
+msgstr "Is er een ouder in de buurt? Die kan deze tijd geven met het eigen wachtwoord."
+
+msgid "Give…"
+msgstr "Geven…"
+
+msgid "The site joins {name}’s allowed sites. A parent can remove it on “{computer}”."
+msgstr "De site komt bij de toegestane sites van {name}. Een ouder kan hem weghalen op ‘{computer}’."
+
+msgid "The app joins {name}’s allowed apps. A parent can remove it on “{computer}”."
+msgstr "De app komt bij de toegestane apps van {name}. Een ouder kan hem weghalen op ‘{computer}’."
+
+msgid "On “{}”."
+msgstr "Op ‘{}’."
+
+msgid "a day without a limit"
+msgstr "een dag zonder limiet"
+
+msgid "{} more"
+msgstr "{} extra"
+
+msgid "{} more, past bedtime"
+msgstr "{} extra, na bedtijd"
+
+msgid "{name} gave you {what}"
+msgstr "{name} heeft je {what} gegeven"
+
+msgid "A parent gave you {}"
+msgstr "Een ouder heeft je {} gegeven"
+
+msgid "For today only."
+msgstr "Alleen voor vandaag."
+
+msgid "On “{}”. It waits for your answer in Parental controls."
+msgstr "Op ‘{}’. Het wacht op je antwoord in Ouderlijk toezicht."

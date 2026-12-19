@@ -13,10 +13,16 @@ impl App {
     /// the amount, or no limit today
     pub(super) fn extend_args(&self) -> Vec<String> {
         let mut args = vec![self.more_time_user()];
-        // Or what a child asked for, allowed until midnight
+        // Or what a child asked for, allowed until midnight, or the time
+        // it asked for
         if let Mode::Ask(item) = &self.mode {
-            args.push("allow".to_owned());
-            args.extend(item.args());
+            match item.as_time() {
+                Some(time) => args.extend(time.extend_args()),
+                None => {
+                    args.push("allow".to_owned());
+                    args.extend(item.args());
+                }
+            }
             return args;
         }
         if self.no_limit {
@@ -80,8 +86,8 @@ impl App {
 
     /// The title of a card saying the child's window could not give it
     pub(super) fn give_title(&self) -> &'static str {
-        tr(match self.mode {
-            Mode::Ask(_) => "Ask a parent",
+        tr(match &self.mode {
+            Mode::Ask(item) if item.kind != parental_requests::Kind::Time => "Ask a parent",
             _ => "Ask for more time",
         })
     }
@@ -160,20 +166,33 @@ impl App {
         if self.busy {
             return widget::progress_bar::indeterminate_circular().into();
         }
-        let label = if self.no_limit {
+        widget::button::suggested(self.give_label())
+            .on_press(Message::Give)
+            .into()
+    }
+
+    /// "Give 30 min", or "Remove the limit"
+    pub(super) fn give_label(&self) -> String {
+        if self.no_limit {
             tr("Remove the limit").to_owned()
         } else {
             fill(tr("Give {}"), &duration(u64::from(self.extra) * 60))
-        };
-        widget::button::suggested(label)
-            .on_press(Message::Give)
-            .into()
+        }
+    }
+
+    /// The child's time read again once a choice changed; not in the
+    /// dialog of a request, which keeps the time it opened with (a linked
+    /// computer's child is not on this one)
+    pub(super) fn read_child_again(&mut self) {
+        if !self.answering_time() {
+            self.child = ChildTime::read(&self.more_time_user());
+        }
     }
 
     /// The amounts, bedtime, the time the session will close and how it is
     /// confirmed; and the time now, said apart (the window's caption, the
     /// dialog's body)
-    fn more_time_choices(&self) -> (Element<'_, Message>, Option<String>) {
+    pub(super) fn more_time_choices(&self) -> (Element<'_, Message>, Option<String>) {
         let space_s = theme::spacing().space_s;
         let on = !self.no_limit && !self.busy;
         // The amounts, and no limit for the day: one choice, each as wide
@@ -241,7 +260,7 @@ impl App {
             .as_ref()
             .map(|child| child.texts(self.no_limit, self.extra, self.keep_bedtime))
             .unwrap_or_default();
-        let confirm = if matches!(self.page, Page::MoreTime(_)) {
+        let confirm = if matches!(self.mode, Mode::Parent { .. }) {
             tr("You confirm with your password.")
         } else if self.code.exists {
             tr("A parent confirms with the parental code or their password.")
@@ -280,7 +299,7 @@ impl App {
             return self.code_step(picture, &name);
         }
         let (choices, status) = self.more_time_choices();
-        let column = widget::column::with_capacity(3)
+        let column = widget::column::with_capacity(4)
             .spacing(space_s)
             .padding([0, space_m])
             .align_x(Alignment::Center)
@@ -298,7 +317,9 @@ impl App {
                             .map(|status| style::dim_caption(status).center().width(Length::Fill)),
                     ),
             )
-            .push(choices);
+            .push(choices)
+            // No parent there: the request goes to them
+            .push(self.ask_time_row());
         let buttons = widget::row::with_capacity(3)
             .spacing(space_s)
             .padding([space_s, space_m, space_m, space_m])
@@ -322,6 +343,16 @@ pub(super) struct ChildTime {
 }
 
 impl ChildTime {
+    /// A linked computer's child, as its list says
+    pub(super) fn of(child: &sterenn_apps::parental_links::Child) -> ChildTime {
+        ChildTime {
+            rules: child.rules.clone(),
+            used: child.used,
+            extra: child.extra.clone(),
+            now: child.now.clone(),
+        }
+    }
+
     pub(super) fn read(user: &str) -> Option<ChildTime> {
         let rules = Rules::load(user)?;
         let now = Now::read()?;

@@ -98,8 +98,8 @@ fn parent(family: bool, add: bool, checkup: bool) -> Mode {
 }
 
 /// At the default size, in every language, on a computer with no child
-/// yet: the home page, who uses the computer, adding a child and the
-/// check-up; a child's More time and Ask a parent windows
+/// yet: the home page, who uses the computer, adding a child, the check-up
+/// and the linked computers; a child's More time and Ask a parent windows
 #[test]
 fn no_page_scrolls() {
     fits_check::each_language("tests::no_page_scrolls", || {
@@ -116,7 +116,24 @@ fn no_page_scrolls() {
             let (app, _) = App::init(Core::default(), mode);
             fits_check::look(&mut wrong, &app, size, what);
         }
-        for (kind, name) in [("site", "example.com"), ("app", "org.example.App")] {
+        let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+        app.page = Page::Links;
+        app.linked.computers = ["Office", "Paul’s laptop"]
+            .iter()
+            .enumerate()
+            .map(|(n, name)| parental_linked::Computer {
+                id: format!("{n:016x}"),
+                name: (*name).to_owned(),
+                seen: None,
+                delivered: None,
+            })
+            .collect();
+        fits_check::look(&mut wrong, &app, SIZE, "Linked computers");
+        for (kind, name) in [
+            ("site", "example.com"),
+            ("app", "org.example.App"),
+            ("time", "30"),
+        ] {
             let item = parental_requests::Item::new(kind, name).expect("a request");
             let (app, _) = App::init(Core::default(), Mode::Ask(item));
             fits_check::look(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));

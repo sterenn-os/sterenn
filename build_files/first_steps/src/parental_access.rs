@@ -22,15 +22,18 @@ pub(super) enum AccessMessage {
     Remembered(bool),
 }
 
-/// The accounts, read in the background
+/// The accounts, and the computers linked to this one, read in the
+/// background
 pub(super) fn load() -> Task<Message> {
     Task::perform(
         async {
-            tokio::task::spawn_blocking(accounts)
-                .await
-                .unwrap_or_default()
+            tokio::task::spawn_blocking(|| {
+                (accounts(), parental_linked::Linked::read_with_pictures())
+            })
+            .await
+            .unwrap_or_default()
         },
-        |accounts| cosmic::Action::App(Message::Accounts(accounts)),
+        |(accounts, linked)| cosmic::Action::App(Message::Accounts(accounts, Box::new(linked))),
     )
 }
 
@@ -130,7 +133,10 @@ impl App {
             // Read again on the pages that list the accounts, as for a
             // parent
             AccessMessage::Remembered(true) => {
-                if matches!(self.page, Page::Home | Page::Family | Page::Checkup) {
+                if matches!(
+                    self.page,
+                    Page::Home | Page::Family | Page::Checkup | Page::Links
+                ) {
                     return hand_over();
                 }
             }
@@ -138,6 +144,8 @@ impl App {
             AccessMessage::Remembered(false) => {
                 parental_files::forget();
                 self.accounts.clear();
+                self.linked = parental_linked::Linked::default();
+                self.linking.close();
                 self.accounts_read = false;
                 self.card = None;
                 self.removing = None;
