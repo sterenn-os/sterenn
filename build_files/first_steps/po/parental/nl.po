@@ -1817,3 +1817,6 @@ msgstr "Alleen voor vandaag."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Op ‘{}’. Het wacht op je antwoord in Ouderlijk toezicht."
+
+msgid "Past bedtime"
+msgstr "Na bedtijd"

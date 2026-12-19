@@ -162,6 +162,10 @@ fn read(user: Option<String>) -> Task<Message> {
     )
 }
 
+fn code_id() -> widget::Id {
+    widget::Id::new("link-code")
+}
+
 /// "“Office”", or "“Office” and “Paul’s laptop”"
 pub(super) fn quoted(computers: &[&Computer]) -> String {
     let quoted: Vec<String> = computers
@@ -433,8 +437,9 @@ impl App {
 
     /// The code's row: its field, and the computer that shows it
     fn code_row(&self, name: &str, wrong: bool, done: bool) -> Element<'_, Message> {
-        let mut field =
-            style::text_field("", self.linking.typed.as_str()).width(Length::Fixed(140.0));
+        let mut field = style::text_field("", self.linking.typed.as_str())
+            .id(code_id())
+            .width(Length::Fixed(140.0));
         if !done {
             field = field
                 .on_input(|typed| Message::Link(LinkMessage::Code(typed)))
@@ -618,7 +623,12 @@ impl App {
                     "failed" => Step::Failed,
                     _ => return Task::none(),
                 };
+                // The code is typed at once, without a click on the field
+                let typing = matches!(step, Step::Type(_));
                 self.linking.step = Some(step);
+                if typing {
+                    return widget::text_input::focus(code_id());
+                }
             }
             RunEvent::Ended(status) => {
                 self.linking.running = false;

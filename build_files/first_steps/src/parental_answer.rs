@@ -162,13 +162,19 @@ impl App {
         let item = &pending.target.item;
         let space_s = theme::spacing().space_s;
         let space_xs = theme::spacing().space_xs;
+        // The line stays short: bedtime is said under it
+        let late = matches!(item.as_time(), Some(Time::Minutes(_, true)));
+        let short = match item.as_time() {
+            Some(Time::Minutes(minutes, true)) => Item::time(Time::Minutes(minutes, false)),
+            _ => item.clone(),
+        };
         let mut title = widget::row::with_capacity(2)
             .spacing(space_xs)
             .align_y(Alignment::Center)
             .push(style::row_title(
                 tr("{name} asks for {what}")
                     .replace("{name}", &pending.target.name)
-                    .replace("{what}", &self.item_label(item)),
+                    .replace("{what}", &self.item_label(&short)),
             ));
         if let Some(age) = self.age_of(item) {
             title = title.push(pill_text(format!("{age}+"), false));
@@ -177,6 +183,7 @@ impl App {
             tr(match item.kind {
                 Kind::Site => "Site",
                 Kind::App => "App",
+                Kind::Time if late => "Past bedtime",
                 Kind::Time => "Screen time",
             })
             .to_owned(),
@@ -584,6 +591,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Site",
     "App",
     "Screen time",
+    "Past bedtime",
     "Give…",
     "The site joins {name}’s allowed sites. A parent can remove it on “{computer}”.",
     "The app joins {name}’s allowed apps. A parent can remove it on “{computer}”.",

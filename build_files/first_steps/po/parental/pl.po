@@ -1830,3 +1830,6 @@ msgstr "Tylko na dziś."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Na komputerze „{}”. Czeka na twoją odpowiedź w Kontroli rodzicielskiej."
+
+msgid "Past bedtime"
+msgstr "Po porze snu"

@@ -1820,3 +1820,6 @@ msgstr "Pour aujourd’hui seulement."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Sur « {} ». Elle attend votre réponse dans le Contrôle parental."
+
+msgid "Past bedtime"
+msgstr "Après l’heure du coucher"

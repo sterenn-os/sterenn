@@ -1821,3 +1821,6 @@ msgstr ""
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr ""
+
+msgid "Past bedtime"
+msgstr ""
