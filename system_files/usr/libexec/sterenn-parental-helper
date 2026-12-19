@@ -8,6 +8,9 @@ set -euo pipefail
 
 CONFIG_DIR=/var/lib/sterenn/parental-rules
 STATE_DIR=/var/lib/sterenn/parental-controls
+# The linked computers (build_files/first_steps/src/parental_links.rs)
+LINK_DIR=/var/lib/sterenn/family-link
+KEYS=/usr/libexec/sterenn-family-keys
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
@@ -98,21 +101,35 @@ check_child() {
 }
 
 # The link service and the firewall's service for it, on or off
-# (build_files/first_steps/src/family_link.rs)
+# (build_files/first_steps/src/family_link.rs): opened in the default zone
+# and in those of the networks the computer is on (not in "block" or
+# "drop"), closed in every zone
 LINK_UNITS=(sterenn-family-link.service sterenn-family-link-apply.path)
 link_port() {
-    local how="$1"
-    if firewall-cmd --state >/dev/null 2>&1; then
-        firewall-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null || true
+    local how="$1" zone zones
+    if ! firewall-cmd --state >/dev/null 2>&1; then
         if [[ "${2:-}" == permanent ]]; then
-            firewall-cmd --quiet --permanent "--${how}-service=sterenn-family-link" 2>/dev/null || true
+            firewall-offline-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null || true
         fi
-    elif [[ "${2:-}" == permanent ]]; then
-        firewall-offline-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null || true
+        return 0
     fi
+    if [[ "${how}" == add ]]; then
+        zones="$({ firewall-cmd --get-default-zone; firewall-cmd --get-active-zones \
+            | awk '!/^[[:space:]]/ { print $1 }'; } 2>/dev/null | sort -u | grep -vx -e block -e drop)" \
+            || true
+    else
+        zones="$(firewall-cmd --get-zones 2>/dev/null)"
+    fi
+    for zone in ${zones}; do
+        firewall-cmd --quiet --zone="${zone}" "--${how}-service=sterenn-family-link" 2>/dev/null || true
+        if [[ "${2:-}" == permanent ]]; then
+            firewall-cmd --quiet --permanent --zone="${zone}" "--${how}-service=sterenn-family-link" \
+                2>/dev/null || true
+        fi
+    done
 }
 linked_count() {
-    local peers=/var/lib/sterenn/family-link/peers.json
+    local peers="${LINK_DIR}/peers.json"
     if [[ -f "${peers}" ]]; then
         jq '.peers | length' "${peers}" 2>/dev/null || echo 0
     else
@@ -362,7 +379,7 @@ case "${1:-} $#" in
         systemctl start sterenn-family-link.service
         link_port add
         status=0
-        /usr/libexec/sterenn-family-keys link || status=$?
+        "${KEYS}" link || status=$?
         if (( status == 0 )); then
             systemctl enable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
             link_port add permanent
@@ -374,7 +391,7 @@ case "${1:-} $#" in
         ;;
     "unlink 2")
         [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage
-        left="$(/usr/libexec/sterenn-family-keys unlink "$2")"
+        left="$("${KEYS}" unlink "$2")"
         if [[ "${left}" == 0 ]]; then
             systemctl disable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
             link_port remove permanent
@@ -384,15 +401,16 @@ case "${1:-} $#" in
         [[ "$2" =~ ^[0-9a-f]{16}$ && "$3" =~ ^[0-9a-f]{16}$ ]] || usage
         valid_user "$4" && valid_item "$5" "$6" || usage
         [[ "$7" =~ ^(today|always|no)$ ]] || usage
+        [[ "$5" == time && "$7" == always ]] && usage
         # The parent's first name, as the child is told it
         parent="$(id -nu "${PKEXEC_UID:-0}" 2>/dev/null || echo root)"
-        by="$(getent passwd "${parent}" | cut -d: -f5 | cut -d, -f1)"
+        by="$(getent passwd "${parent}" | cut -d: -f5 | cut -d, -f1)" || by=""
         by="${by%% *}"
-        exec /usr/libexec/sterenn-family-keys answer "$2" "$3" "$4" "$5" "$6" "$7" "${by:-${parent}}"
+        exec "${KEYS}" answer "$2" "$3" "$4" "$5" "$6" "$7" "${by:-${parent}}"
         ;;
     "answer-remote-undo 2")
         [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage
-        exec /usr/libexec/sterenn-family-keys undo "$2"
+        exec "${KEYS}" undo "$2"
         ;;
     "read 1")
         shopt -s nullglob

@@ -1,17 +1,14 @@
-// What two link services say to each other (family_link.rs), once TLS
-// proved who is who: JSON messages, each after its length (4 bytes, big
-// endian). On each connection both sides send, at once and in any order:
+// What two link services say to each other, once TLS proved who is who:
+// JSON messages, each after its length (4 bytes, big endian). On each
+// connection both sides send at once, in any order:
 //
 //   {"t": "hello", "v": 1, "id": <link id>, "name": <computer's name>}
-//   {"t": "list", "list": {...}}       its children and their requests
-//   {"t": "answer", "msg": <id>, "signed": {...}}   each answer due
+//   {"t": "list", "list": {...}}, {"t": "answer", "msg": <id>, "signed": {...}}
 //   {"t": "end"}
 //
-// and confirm what they got: {"t": "got-list"}, {"t": "ack", "msg": <id>}.
-// Each side closes once it has the other's "end" and its own confirmations.
-// A list replaces the one kept for that computer (remote/); an answer goes
-// to the inbox, where root checks it (family_answers.rs). A newer version
-// says a higher "v": an older computer keeps to what it knows.
+// and confirm what they got ({"t": "got-list"}, {"t": "ack", "msg": <id>}),
+// then close. A list replaces the one kept for that computer (remote/); an
+// answer goes to the inbox, where root checks it (family_answers.rs).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -261,3 +258,7 @@ where
     written?;
     Ok(done)
 }
+
+#[cfg(test)]
+#[path = "family_link_wire_tests.rs"]
+mod tests;

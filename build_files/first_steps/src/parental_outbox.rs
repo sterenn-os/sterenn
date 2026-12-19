@@ -108,3 +108,7 @@ fn face(user: &str) -> Option<String> {
         .find(|file| std::fs::read(file.path()).is_ok_and(|face| face == picture))
         .map(|file| file.file_name().to_string_lossy().into_owned())
 }
+
+#[cfg(test)]
+#[path = "parental_outbox_tests.rs"]
+mod tests;

@@ -196,15 +196,15 @@ pub(super) fn undo(id: &str) -> i32 {
 
 /// A received answer, checked: its words, the request's id, who and which
 /// computer
-pub(super) struct Checked {
+struct Checked {
     words: Words,
-    pub(super) id: String,
-    pub(super) by: String,
+    id: String,
+    by: String,
     from: String,
 }
 
 /// The checks of a received answer, in order; Err says why it is dropped
-pub(super) fn check(text: &str, me: &str, now: u64) -> Result<Checked, &'static str> {
+fn check(text: &str, me: &str, now: u64) -> Result<Checked, &'static str> {
     let file: Value = serde_json::from_str(text).map_err(|_| "not JSON")?;
     let body = file["signed"]["body"].as_str().ok_or("no body")?;
     let signature = file["signed"]["sig"]
@@ -338,10 +338,6 @@ fn run(checked: &Checked) {
     }
 }
 
-/// For the tests: an answer as `sign` writes it, signed by this key
 #[cfg(test)]
-pub(super) fn signed(key: &SigningKey, body: &Value, peer: &str) -> String {
-    let body = body.to_string();
-    let signature = key.sign(&[SIGNED, body.as_bytes()].concat());
-    json!({"peer": peer, "signed": {"body": body, "sig": hex(&signature.to_bytes())}}).to_string()
-}
+#[path = "family_answers_tests.rs"]
+mod tests;

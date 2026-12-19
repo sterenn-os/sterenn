@@ -1,17 +1,14 @@
-// The link service's control socket (family_link.rs), for root only:
-// linking two computers (family_pairing.rs). A JSON message a line:
+// The link service's control socket, for root only: linking two computers
+// (family_pairing.rs). A JSON message a line:
 //
-//   {"op": "find"}  ->  {"op": "found", "list": [{"session", "name"}]}
+//   {"op": "find"} -> {"op": "found", "list": [{"session", "name"}]}
 //       the computers showing a code now (_sterenn-pair._tcp)
-//   {"op": "join", "session": <hex>}  ->  {"op": "peer"} | {"error": ...}
-//       connects to the one showing that code
-//   {"op": "show", "name": <name>, "session": <hex>}  ->  {"op": "peer"}
-//       announces this computer for the code showing here, and lets one
-//       unknown computer connect for it
+//   {"op": "join", "session": <hex>} -> {"op": "peer"} | {"error": ...}
+//   {"op": "show", "name": <name>, "session": <hex>} -> {"op": "peer"}
+//       announces the code showing here; one unknown computer may connect
 //
-// Then the run's messages: {"data": <hex>} lines, relayed to the other
-// computer ({"t": "data"} messages) and back. Closing the socket ends the
-// run, and the announcement.
+// Then the run's messages, {"data": <hex>} lines, relayed to the other
+// computer and back. Closing the socket ends the run and the announcement.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -120,6 +117,14 @@ async fn handle(shared: &Shared, stream: UnixStream) -> std::io::Result<()> {
     Ok(())
 }
 
+/// The run's id, in a TXT record "s=<hex>"
+fn session_in(txt: &[Vec<u8>]) -> Option<String> {
+    txt.iter()
+        .find_map(|record| record.strip_prefix(b"s="))
+        .and_then(|id| std::str::from_utf8(id).ok())
+        .and_then(|id| session(&json!(id)))
+}
+
 /// The computers showing a code, each with its run's id
 async fn find(shared: &Shared, found: &mut BTreeMap<String, SocketAddr>) -> Vec<Value> {
     let Some(bus) = &shared.bus else {
@@ -130,13 +135,7 @@ async fn find(shared: &Shared, found: &mut BTreeMap<String, SocketAddr>) -> Vec<
         let Some(service) = avahi::resolve(bus, &name, PAIR_TYPE).await else {
             continue;
         };
-        let id = service
-            .txt
-            .iter()
-            .find_map(|record| record.strip_prefix(b"s="))
-            .and_then(|id| std::str::from_utf8(id).ok())
-            .and_then(|id| session(&json!(id)));
-        if let Some(id) = id {
+        if let Some(id) = session_in(&service.txt) {
             found.insert(id.clone(), service.address);
             list.push(json!({"session": id, "name": name}));
         }
@@ -248,4 +247,27 @@ async fn relay(
     reading.abort();
     let _ = to_peer.shutdown().await;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_run_s_id_is_32_hex_digits() {
+        let id = "0123456789abcdef0123456789abcdef";
+        assert_eq!(session(&json!(id)).as_deref(), Some(id));
+        assert_eq!(session(&json!(&id[1..])), None);
+        assert_eq!(session(&json!(id.replace('0', "g"))), None);
+        assert_eq!(session(&json!(7)), None);
+        let txt = |records: &[&str]| -> Vec<Vec<u8>> {
+            records.iter().map(|r| r.as_bytes().to_vec()).collect()
+        };
+        assert_eq!(
+            session_in(&txt(&["v=1", &format!("s={id}")])).as_deref(),
+            Some(id)
+        );
+        assert_eq!(session_in(&txt(&["v=1"])), None);
+        assert_eq!(session_in(&txt(&["s=../x"])), None);
+    }
 }

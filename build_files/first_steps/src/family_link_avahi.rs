@@ -121,9 +121,15 @@ pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> 
         Vec<Vec<u8>>,
         u32,
     ) = reply.body().deserialize().ok()?;
-    let ip: IpAddr = address.parse().ok()?;
-    let address = match ip {
-        // A link-local address needs its interface
+    Some(Found {
+        address: socket_address(&address, port, interface)?,
+        txt,
+    })
+}
+
+/// Where to connect: a link-local address needs its interface
+fn socket_address(address: &str, port: u16, interface: i32) -> Option<SocketAddr> {
+    Some(match address.parse().ok()? {
         IpAddr::V6(v6) if is_link_local(&v6) => SocketAddr::V6(SocketAddrV6::new(
             v6,
             port,
@@ -131,8 +137,7 @@ pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> 
             u32::try_from(interface).ok()?,
         )),
         ip => SocketAddr::new(ip, port),
-    };
-    Some(Found { address, txt })
+    })
 }
 
 fn is_link_local(address: &Ipv6Addr) -> bool {
@@ -187,4 +192,21 @@ pub async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String>
         .call_method(Some(AVAHI), browser.as_str(), Some(BROWSER), "Free", &())
         .await;
     names
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_link_local_address_keeps_its_interface() {
+        let at = |address: &str, interface: i32| {
+            socket_address(address, 48621, interface).map(|address| address.to_string())
+        };
+        assert_eq!(at("192.168.1.20", 2).as_deref(), Some("192.168.1.20:48621"));
+        assert_eq!(at("fe80::1", 3).as_deref(), Some("[fe80::1%3]:48621"));
+        assert_eq!(at("fd00::1", 3).as_deref(), Some("[fd00::1]:48621"));
+        assert_eq!(at("fe80::1", -1), None);
+        assert_eq!(at("office.local", 2), None);
+    }
 }

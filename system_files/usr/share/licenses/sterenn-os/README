@@ -8,8 +8,9 @@ Its programs sterenn-apps (the apps sterenn-tour, sterenn-tools,
 sterenn-parental-controls, sterenn-sky, sterenn-capsule and
 sterenn-downloads, which are links to it), sterenn-parental-daemon,
 sterenn-family-folder, sterenn-backup, sterenn-downloads-engine,
-sterenn-downloads-relay, sterenn-torrent-gate (in /usr/libexec) and
-pam_sterenn_parental.so (in /usr/lib64/security) are built from the source
+sterenn-downloads-relay, sterenn-torrent-gate, sterenn-family-keys,
+sterenn-family-link (in /usr/libexec) and pam_sterenn_parental.so (in
+/usr/lib64/security) are built from the source
 in that repository, at the commit the image's
 org.opencontainers.image.revision label names. They include the Rust
 crates listed in THIRD-PARTY.txt, with their licence texts. Two of these

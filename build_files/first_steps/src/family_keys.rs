@@ -1,22 +1,15 @@
 // The keys of the linked computers, as root (sterenn-family-keys), started
-// by sterenn-parental-helper after an administrator's password, and by
-// sterenn-family-link-apply.service:
+// by sterenn-parental-helper and sterenn-family-link-apply.service:
 //
-//   link            links this computer with another one, with a code
-//                   (family_pairing.rs): talks with the window on its
-//                   standard input and output
+//   link            links this computer with another one, with a code,
+//                   talking with the window on stdin and stdout
 //   unlink <id>     forgets a linked computer at once; prints how many stay
-//   answer <link id> <request id> <user> site|app|time <name> today|always|no <by>
-//                   signs an answer to another computer's request, for the
-//                   link service to deliver (a refusal leaves after the
-//                   15 s of the window's Undo)
-//   undo <request id>
-//                   takes back an answer not delivered yet
+//   answer <link id> <request id> <user> <kind> <name> <answer> <by>
+//                   signs an answer to another computer's request
+//   undo <request id>   takes back an answer not delivered yet
 //   apply           checks and applies the answers received
-//                   (family_answers.rs)
 //
-// The answer key never leaves this computer, readable by root only; each
-// linked computer's keys are in links/ (parental_links.rs).
+// The answer key never leaves this computer, readable by root only.
 
 mod family_answers;
 mod family_cpace;

@@ -1,23 +1,14 @@
 // Parental controls on linked computers: what the programs on both sides
-// share. A child's computer and a parent's computer at home, linked once
-// with a code (family_keys.rs), show the requests of each other's children:
-// the link service (family_link.rs) carries the lists of children and the
-// signed answers between them, and root applies an answer only once its
-// signature is checked.
+// share. Two computers of the home, linked once with a code
+// (family_keys.rs), show the requests of each other's children: the link
+// service (family_link.rs) carries the lists and the signed answers, and
+// root applies an answer once its signature is checked.
 //
-// In /var/lib/sterenn/family-link:
-//   id             this computer's link id (root, 0644)
-//   answer.key     the key that signs this computer's answers (root, 0600)
-//   links/<id>     each linked computer: name, link key, answer key (root)
-//   peers.json     the linked computers the link service talks to (0644)
-//   outbox.json    this computer's children and their requests, written by
-//                  the parental service (group sterenn-link, 0640)
-//   answered.json  the answers given here to another computer's requests
-//                  (group wheel, 0640)
-//   send/          the signed answers to deliver (root:sterenn-link, 0770)
-//   inbox/         the answers received, checked and applied by root
-//   remote/        the lists received, read by administrators' windows
-//   service/       the link service's key and what it saw of each computer
+// Files in /var/lib/sterenn/family-link: id, answer.key and links/ (root's),
+// peers.json, outbox.json (the parental service's list, for the link
+// service), answered.json, send/ and inbox/ (the answers on their way),
+// remote/ (the lists received, for the parents) and service/ (the link
+// service's own). docs/architecture.md, "Linked computers", has the rights.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

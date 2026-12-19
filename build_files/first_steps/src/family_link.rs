@@ -1,17 +1,14 @@
 // The link service of the linked computers (sterenn-family-link.service),
-// run as its own account, sterenn-link, without privileges and in a strict
-// sandbox, and only on a computer linked to another one (or showing a code
-// to link). It announces this computer on the home network (Avahi), finds
-// the computers it is linked to, and carries between them, over TLS 1.3
-// with the keys both showed when they were linked (family_link_tls.rs):
-// each computer's list of children and requests, and the answers root
-// signed (family_link_wire.rs). It holds no key that grants anything: it
-// can delay or drop a message, root checks whatever it hands over
-// (family_answers.rs).
+// as its own account, sterenn-link, without privileges, on a computer
+// linked to another one (or showing a code to link). It announces this
+// computer on the home network (Avahi), finds the computers it is linked
+// to, and carries between them, over TLS 1.3 with the keys both showed
+// when they were linked (family_link_tls.rs), each one's list of children
+// and requests and the answers root signed (family_link_wire.rs). It holds
+// no key that grants anything: root checks whatever it hands over.
 //
-// Its files are in /var/lib/sterenn/family-link (parental_links.rs): it
-// reads peers.json, outbox.json and send/, writes inbox/, remote/ and
-// service/ (its key, and status.json, what it saw of each computer).
+// It reads peers.json, outbox.json and send/, writes inbox/, remote/ and
+// service/ (its key, and status.json) in /var/lib/sterenn/family-link.
 
 mod family_link_avahi;
 mod family_link_control;

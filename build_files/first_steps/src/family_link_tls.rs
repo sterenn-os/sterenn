@@ -277,3 +277,7 @@ impl Tls {
 pub fn server_name() -> ServerName<'static> {
     ServerName::try_from("sterenn-family-link").expect("a name")
 }
+
+#[cfg(test)]
+#[path = "family_link_tls_tests.rs"]
+mod tests;

@@ -1,21 +1,15 @@
 // Parental controls' service: a child asks a parent for a site or an
 // application it was just refused, or for more time (parental_requests.rs).
-// The service notes what it refused; the child's agent tells the child, with
-// a button to ask.
 //
-//   sterenn-parental-daemon ask <user> site|app|time <name>
-//       from sterenn-parental-ask (the child, no password), only for what
-//       was refused lately, or for time with a limit or a bedtime. Exit 20:
-//       not refused lately (no limit), 21: too many requests waiting, 22: a
+//   ask <user> site|app|time <name>    from sterenn-parental-ask (no
+//       password): only what was refused lately, or time with a limit or a
+//       bedtime. Exit 20: cannot be asked for, 21: too many waiting, 22: a
 //       parent said no today
-//   sterenn-parental-daemon answer <user> site|app|time <name> today|always|no|undo [here]
-//       from sterenn-parental-helper (a parent's password), or with "here"
-//       from sterenn-parental-extend: allowed today on the child's screen.
-//       For time, today gives the time named, which may differ from the
-//       time asked for.
-//   sterenn-parental-daemon answer <user> <kind> <name> today|always|no from <link id> <request id> <by>
-//       from sterenn-family-keys, once it checked the answer's signature:
-//       only for that request, while it waits. Exit 23: it no longer waits
+//   answer <user> <kind> <name> today|always|no|undo [here]    from the
+//       helpers; "here": allowed today on the child's screen
+//   answer <user> <kind> <name> today|always|no from <link> <request> <by>
+//       from sterenn-family-keys once it checked the signature: that
+//       request alone, while it waits. Exit 23: it no longer waits
 
 use super::*;
 use std::sync::Mutex;
@@ -185,19 +179,29 @@ fn remote(args: &[String]) -> Option<(String, Who)> {
     })
 }
 
-/// More time given in answer: written to the account's grants as
-/// sterenn-parental-extend writes them
-fn give_time(user: &str, item: &Item) -> bool {
+/// More time given in answer: added to the account's grants as
+/// sterenn-parental-extend adds them (the last two days kept)
+fn give_time(user: &str, uid: u32, item: &Item, now: &Now) -> bool {
     let Some(time) = item.as_time() else {
         return false;
     };
-    let mut args = vec![user.to_owned()];
-    args.extend(time.extend_args());
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    run_quiet(EXTEND, &args)
+    let path = parental_rules::extra_path(user);
+    let old = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut text: String = old
+        .lines()
+        .filter(|line| {
+            line.split_whitespace()
+                .next()
+                .and_then(|at| at.parse::<i64>().ok())
+                .is_some_and(|at| at >= now.unix - 2 * 86_400 && at <= now.unix)
+        })
+        .map(|line| format!("{line}\n"))
+        .collect();
+    text.push_str(&format!("{} {} {}\n", now.unix, time.grant(), now.date));
+    write_for(&path, &text, 0o640, ADMINS, Some(uid))
+        .map_err(|error| eprintln!("{user}: could not give the time: {error}"))
+        .is_ok()
 }
-
-const EXTEND: &str = "/usr/libexec/sterenn-parental-extend";
 
 pub(super) fn answer(args: &[String]) -> i32 {
     let usage = || {
@@ -282,8 +286,11 @@ pub(super) fn answer(args: &[String]) -> i32 {
         }
     );
     // The time first: the child is told once both are written
-    if item.kind == Kind::Time && answer == Answer::Today && !here && !give_time(&user, &item) {
-        eprintln!("{user}: could not give the time");
+    if item.kind == Kind::Time
+        && answer == Answer::Today
+        && !here
+        && !give_time(&user, uid, &item, &now)
+    {
         return 1;
     }
     let saved = save(&user, uid, &requests);

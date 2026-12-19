@@ -154,7 +154,59 @@ async fn sync_with(shared: Arc<Shared>, peer: Peer, last: Option<SocketAddr>) ->
     }
 }
 
+/// What an exchange says of a computer: when it was seen, what it got; a
+/// computer that could not be reached is tried again later
+fn note(state: &mut State, seen: &mut Seen, report: Report, now: Instant, unix: u64) {
+    if report.own {
+        state.busy = false;
+    }
+    match report.exchanged {
+        Some(exchanged) => {
+            state.last = Some(now);
+            state.failures = 0;
+            state.next_try = None;
+            if report.address.is_some() {
+                state.address = report.address;
+            }
+            seen.seen = Some(unix);
+            seen.refused = false;
+            seen.newer = exchanged.newer;
+            if exchanged.name.is_some() {
+                seen.name = exchanged.name;
+            }
+            if exchanged.delivered {
+                state.delivered = Some(report.hash);
+                seen.delivered = Some(unix);
+            }
+        }
+        None if report.own => {
+            state.failures += 1;
+            state.next_try = Some(now + wait_after(state.failures));
+            seen.refused = report.refused;
+        }
+        None => {}
+    }
+}
+
+/// 20 s after a first failure, then 40 s, 80 s, then every 2 minutes
+fn wait_after(failures: u32) -> Duration {
+    Duration::from_secs((10u64 << failures.min(4)).min(LONGEST_WAIT))
+}
+
+/// Whether a computer has something due: an answer, this computer's list
+/// as it is now, or a word after a minute
+fn due(state: &State, out: &wire::Outgoing, now: Instant) -> bool {
+    !out.answers.is_empty()
+        || state.delivered != Some(out.hash)
+        || state
+            .last
+            .is_none_or(|last| now.duration_since(last) > KEEP_IN_TOUCH)
+}
+
 fn unhex32(text: &str) -> Option<[u8; 32]> {
+    if text.len() != 64 {
+        return None;
+    }
     let mut bytes = [0u8; 32];
     for (i, byte) in bytes.iter_mut().enumerate() {
         *byte = u8::from_str_radix(text.get(2 * i..2 * i + 2)?, 16).ok()?;
@@ -197,36 +249,7 @@ pub async fn run(shared: Arc<Shared>, mut reports: UnboundedReceiver<Report>) {
         for report in news {
             let state = states.entry(report.peer.clone()).or_default();
             let seen = status.entry(report.peer.clone()).or_default();
-            if report.own {
-                state.busy = false;
-            }
-            match report.exchanged {
-                Some(exchanged) => {
-                    state.last = Some(now);
-                    state.failures = 0;
-                    state.next_try = None;
-                    if report.address.is_some() {
-                        state.address = report.address;
-                    }
-                    seen.seen = Some(unix_now());
-                    seen.refused = false;
-                    seen.newer = exchanged.newer;
-                    if exchanged.name.is_some() {
-                        seen.name = exchanged.name;
-                    }
-                    if exchanged.delivered {
-                        state.delivered = Some(report.hash);
-                        seen.delivered = Some(unix_now());
-                    }
-                }
-                None if report.own => {
-                    state.failures += 1;
-                    let wait = (10u64 << state.failures.min(4)).min(LONGEST_WAIT);
-                    state.next_try = Some(now + Duration::from_secs(wait));
-                    seen.refused = report.refused;
-                }
-                None => {}
-            }
+            note(state, seen, report, now, unix_now());
         }
 
         // The linked computers, read again when root changed them
@@ -278,13 +301,7 @@ pub async fn run(shared: Arc<Shared>, mut reports: UnboundedReceiver<Report>) {
             if state.busy || state.next_try.is_some_and(|at| at > now) {
                 continue;
             }
-            let out = wire::outgoing(&me, &peer.id, unix_now());
-            let due = !out.answers.is_empty()
-                || state.delivered != Some(out.hash)
-                || state
-                    .last
-                    .is_none_or(|last| now.duration_since(last) > KEEP_IN_TOUCH);
-            if !due {
+            if !due(state, &wire::outgoing(&me, &peer.id, unix_now()), now) {
                 continue;
             }
             state.busy = true;
@@ -297,3 +314,7 @@ pub async fn run(shared: Arc<Shared>, mut reports: UnboundedReceiver<Report>) {
         write_status(&status, &mut written);
     }
 }
+
+#[cfg(test)]
+#[path = "family_link_sync_tests.rs"]
+mod tests;

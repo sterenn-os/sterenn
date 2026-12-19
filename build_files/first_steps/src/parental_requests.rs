@@ -1,16 +1,14 @@
-// Parental controls: what a child asks a parent for, a site or an
-// application it was just refused, or more screen time, and the parents'
+// Parental controls: what a child asks a parent for (a site or an
+// application it was just refused, or more screen time) and the parents'
 // answers. Shared by the service, which keeps them (sterenn-parental-daemon
-// ask, answer), the child's window and agent, the parent's window, and the
-// linked computers (family_link.rs), which name the requests by their ids.
+// ask, answer), the child's and the parent's windows, and the linked
+// computers, which name the requests by their ids.
 //
-// Two files per child in the service's folder, written by root only:
-// <user>.blocked, what the service refused lately that can be asked for (a
-// request names one of them, nothing else), and <user>.requests, the
-// requests waiting and the answers of the last two days. A site or an
-// application allowed "today" is in the second one: the service adds it to
-// the child's rules until midnight (with_grants). A request for more time
-// waits until midnight at most, one per child.
+// Two files per child, written by root only: <user>.blocked, what the
+// service refused lately (a request names one of them, nothing else), and
+// <user>.requests, the requests waiting and the answers of the last two
+// days. What is allowed "today" is added to the rules until midnight
+// (with_grants); a request for more time waits until midnight at most.
 
 use std::path::PathBuf;
 
@@ -93,13 +91,14 @@ impl Time {
     }
 
     /// What sterenn-parental-extend gets after the account
-    pub fn extend_args(self) -> Vec<String> {
+    /// As a line of `<user>.extra` has it after the time it was given:
+    /// "30 bedtime", "30 late", or "0" for the rest of the day
+    pub fn grant(self) -> String {
         match self {
-            Time::Day => vec!["day".to_owned()],
-            Time::Minutes(minutes, late) => vec![
-                minutes.to_string(),
-                if late { "late" } else { "bedtime" }.to_owned(),
-            ],
+            Time::Day => "0".to_owned(),
+            Time::Minutes(minutes, late) => {
+                format!("{minutes} {}", if late { "late" } else { "bedtime" })
+            }
         }
     }
 }

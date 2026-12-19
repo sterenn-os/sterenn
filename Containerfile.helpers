@@ -47,8 +47,9 @@ COPY --from=theme-build /out /
 # sterenn-apps, each app a link to it (src/multicall.rs). With the
 # parental controls service, src/parental_daemon.rs, the Family folder's,
 # src/family_folder.rs, the downloads' engine, src/downloads_engine.rs,
-# and the login screen's check, src/pam_parental.rs: packages built
-# together, see build_files/first_steps/Cargo.toml
+# the login screen's check, src/pam_parental.rs, and the linked computers'
+# keys and link service, src/family_keys.rs and src/family_link.rs:
+# packages built together, see build_files/first_steps/Cargo.toml
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
 COPY build_files/first_steps /tour
 # COSMIC files that Tools changes or takes back (the app list's folders,
@@ -109,6 +110,8 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
     && install -D -m 0755 /cargo/target/release/sterenn-backup /out/sterenn-backup \
     && install -D -m 0755 /cargo/target/release/sterenn-torrent-gate /out/sterenn-torrent-gate \
+    && install -D -m 0755 /cargo/target/release/sterenn-family-keys /out/sterenn-family-keys \
+    && install -D -m 0755 /cargo/target/release/sterenn-family-link /out/sterenn-family-link \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so
 FROM scratch AS tour
 COPY --from=tour-build /out /

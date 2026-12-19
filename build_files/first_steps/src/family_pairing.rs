@@ -1,19 +1,14 @@
 // Linking two computers with a code (sterenn-family-keys link), as root.
 // The first computer where a parent chooses Link… shows a 6-digit code for
-// 10 minutes; on the second, the parent types it. Both run CPace with that
-// code (family_cpace.rs): each says who it is (its link id, name, link key
-// and answer key) and both get the same key only with the same code and
-// the same words; the tags that follow prove it. One try per code: a wrong
-// code ends the run on both screens.
+// 10 minutes; on the second, the parent types it. Both run CPace on that
+// code (family_cpace.rs), each saying who it is (link id, name, link key,
+// answer key): only the same code gives the same key, which the tags that
+// follow prove. One try per code. The link service relays the messages.
 //
-// The link service (family_link.rs) does the network: root talks to it on
-// its control socket, a JSON message a line, and it relays the run's
-// messages ({"data": hex}) to the other computer's service and back.
-//
-// With the window (through sterenn-parental-helper and pkexec), a line
-// each way: it prints "found <name>" and reads the code typed, or prints
-// "code <digits>"; then "linked <name>", "wrong", "expired" or "failed".
-// The window closing its end (end of the standard input) cancels.
+// With the window (through sterenn-parental-helper and pkexec), a line each
+// way: it prints "found <name>" and reads the code typed, or prints "code
+// <digits>"; then "linked <name>", "wrong", "expired" or "failed". The
+// window closing its end (end of the standard input) cancels.
 
 use super::*;
 use crate::family_cpace::Party;
@@ -169,7 +164,7 @@ fn about_me(me: &str, key: &SigningKey) -> Option<String> {
 }
 
 /// The other computer, as it said it in the run
-pub(super) fn about_them(words: &str, me: &str) -> Option<Link> {
+fn about_them(words: &str, me: &str) -> Option<Link> {
     let value: Value = serde_json::from_str(words).ok()?;
     let text = |key: &str| value[key].as_str().map(str::to_owned);
     let answer_key = text("answer_key").filter(|key| parental_links::valid_key(key))?;
@@ -195,7 +190,7 @@ fn bytes(value: &Value) -> Option<Vec<u8>> {
 }
 
 /// A 6-digit code, each as likely
-pub(super) fn new_code() -> String {
+fn new_code() -> String {
     loop {
         let value = u32::from_le_bytes(random::<4>());
         // (no value of the last, incomplete million)
@@ -438,3 +433,7 @@ fn show_code(
     }
     show(control, window, &code, &sid, me, about)
 }
+
+#[cfg(test)]
+#[path = "family_pairing_tests.rs"]
+mod tests;

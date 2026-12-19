@@ -166,7 +166,6 @@ fn time_rules(host: &sterenn_core::host::Host, user: &str) {
 #[test]
 fn asks_for_more_time() {
     let host = family("asks-time");
-    host.program("sterenn-parental-extend", "exit 0");
     let mut rules = Rules::default();
     rules.limit_enabled = false;
     rules.bedtime_enabled = false;
@@ -181,10 +180,10 @@ fn asks_for_more_time() {
     // Never for good; another amount than asked is given
     assert_eq!(answer(&args(&["lea", "time", "30", "always"])), 1);
     assert_eq!(answer(&args(&["lea", "time", "60-late", "today"])), 0);
-    assert!(
-        host.calls()
-            .contains(&"sterenn-parental-extend lea 60 late".to_owned())
-    );
+    let extra = "/var/lib/sterenn/parental-controls/lea.extra";
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert!(grants.contains(" 60 late "));
+    assert_eq!(grants.lines().count(), 1);
     assert!(Requests::load("lea").waiting.is_empty());
     assert!(host.exists("/run/sterenn/parental-answered"));
     // Given on the child's screen with nothing waiting: nothing to note
@@ -195,19 +194,14 @@ fn asks_for_more_time() {
     assert_eq!(ask(&args(&["lea", "time", "15"])), 0);
     assert_eq!(answer(&args(&["lea", "time", "15", "today", "here"])), 0);
     assert!(Requests::load("lea").waiting.is_empty());
-    let given = host
-        .calls()
-        .iter()
-        .filter(|call| call.starts_with("sterenn-parental-extend"))
-        .count();
-    assert_eq!(given, 1);
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert_eq!(grants.lines().count(), 1);
 }
 
 /// A linked computer's answer applies to the request it names, once
 #[test]
 fn a_linked_computer_answers_by_the_request_s_id() {
     let host = family("asks-remote");
-    host.program("sterenn-parental-extend", "exit 0");
     time_rules(&host, "lea");
     assert_eq!(ask(&args(&["lea", "time", "30"])), 0);
     let id = Requests::load("lea").waiting[0].id.clone();
@@ -234,50 +228,9 @@ fn a_linked_computer_answers_by_the_request_s_id() {
         (who.by.as_str(), who.from.as_str()),
         ("Marie", "0123456789abcdef")
     );
-    assert!(
-        host.calls()
-            .contains(&"sterenn-parental-extend lea 30 bedtime".to_owned())
-    );
+    let extra = "/var/lib/sterenn/parental-controls/lea.extra";
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert!(grants.contains(" 30 bedtime "));
     // Sent again: it no longer waits
     assert_eq!(from("30", "today", &id), 23);
-}
-
-/// Once linked, the children and their requests are written for the
-/// other computer at each request; never before
-#[test]
-fn the_list_for_the_linked_computers() {
-    let host = family("asks-outbox");
-    time_rules(&host, "lea");
-    let outbox = "/var/lib/sterenn/family-link/outbox.json";
-    assert_eq!(ask(&args(&["lea", "time", "30"])), 0);
-    assert!(!host.exists(outbox));
-    host.write("/var/lib/sterenn/family-link/id", "fedcba9876543210\n");
-    host.write(
-        "/var/lib/sterenn/family-link/peers.json",
-        &sterenn_core::parental_links::peers_json(&[sterenn_core::parental_links::Peer {
-            id: "0123456789abcdef".into(),
-            name: "Office".into(),
-            link_key: "ab".repeat(32),
-        }]),
-    );
-    host.write("/proc/sys/kernel/hostname", "leas-laptop\n");
-    host.write("/var/lib/AccountsService/icons/lea", "rocket");
-    host.write("/usr/share/pixmaps/faces/rocket.png", "rocket");
-    host.write("/usr/share/pixmaps/faces/comet.png", "comet!");
-    assert_eq!(ask(&args(&["lea", "time", "60"])), 0);
-    let text = std::fs::read_to_string(host.path(outbox)).unwrap();
-    let list = sterenn_core::parental_links::List::from_json(&text).unwrap();
-    assert_eq!(list.name, "leas-laptop");
-    let lea = list
-        .children
-        .iter()
-        .find(|child| child.user == "lea")
-        .unwrap();
-    assert_eq!(lea.picture.as_deref(), Some("rocket.png"));
-    assert_eq!(lea.requests.waiting[0].item.name, "60");
-    assert!(host.calls().iter().any(|call| call.contains("outbox.json")));
-    // Unlinked: gone
-    host.write("/var/lib/sterenn/family-link/peers.json", "{}");
-    assert_eq!(ask(&args(&["lea", "time", "15"])), 0);
-    assert!(!host.exists(outbox));
 }
