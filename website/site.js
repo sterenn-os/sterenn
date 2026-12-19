@@ -175,11 +175,13 @@ if (themeSwitches.length) {
   const pick = (event) => {
     if (!document.startViewTransition || still.matches) return change();
     // The new colors open in a circle from the button, wide enough to
-    // reach the farthest corner of the window
+    // reach the farthest corner of the window with its soft edge (style.css)
     const box = event.currentTarget.getBoundingClientRect();
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 120;
+    root.style.setProperty("--reveal-x", `${x}px`);
+    root.style.setProperty("--reveal-y", `${y}px`);
     // The colors change once, with the transition or without it when the
     // browser refuses it or does not start it soon (a page in a frame)
     let changed = false;
@@ -204,11 +206,15 @@ if (themeSwitches.length) {
     }, 300);
     transition.ready.then(() => {
       root.animate(
-        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 600, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+        { "--reveal": ["0px", `${radius}px`] },
+        { duration: 900, easing: "cubic-bezier(.25, .45, .3, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" },
       );
     }, () => {});
-    transition.finished.finally(() => root.classList.remove("theme-change"));
+    transition.finished.finally(() => {
+      root.classList.remove("theme-change");
+      root.style.removeProperty("--reveal-x");
+      root.style.removeProperty("--reveal-y");
+    });
   };
   for (const button of themeSwitches) button.addEventListener("click", pick);
   systemDark.addEventListener("change", show);

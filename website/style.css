@@ -629,15 +629,22 @@ svg.sky .names .lead {
    the wrapper were not there */
 picture { display: contents; }
 
-/* What one can count on, under the desktop */
+/* What one can count on, under the desktop: one centred line, two
+   centred lines of two where one does not fit (every language fits one
+   from 1200 px) */
 .trust {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 48px;
   margin: 56px 0 0;
   padding: 0;
   list-style: none;
   font-weight: 600;
+}
+
+@media (max-width: 1199px) {
+  .trust { display: grid; grid-template-columns: repeat(2, auto); }
 }
 
 .trust li {
@@ -756,7 +763,7 @@ picture { display: contents; }
   position: absolute;
   z-index: -2;
   inset: -64px 0;
-  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat;
+  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat var(--sky-fill, transparent);
   pointer-events: none;
 }
 
@@ -777,10 +784,11 @@ picture { display: contents; }
 .tile .see a { color: #fff; }
 
 /* Each tile's wallpaper, at the size the screen needs, framed so the text
-   stays on its calm part */
+   stays on its calm part. The eclipse does not reach the top of its layer:
+   the colour of its top edge fills the gap the movement would show */
 .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
 .sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
-.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; }
+.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; --sky-fill: #003a78; }
 .sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-1920.avif") type("image/avif"), url("img/wallpapers/ringed-planet-1920.webp") type("image/webp")); --sky-at: center 40%; }
 
 @media (max-width: 899px) {
@@ -2363,7 +2371,6 @@ input:focus-visible + .point {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 64px; }
   .sky { display: none; }
   .hero-text { padding-bottom: 56px; }
-  .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split > .side + .body { margin-top: 32px; }
   .split > h2 + .intro,
   .split > h2 + .faq { margin-top: 8px; }
@@ -2395,7 +2402,8 @@ input:focus-visible + .point {
   .hero .actions { margin-top: 28px; }
   .hero-text { padding-bottom: 40px; }
   .desktop { border-radius: 12px; }
-  .trust { gap: 16px; margin-top: 40px; font-size: var(--fs-ui); }
+  /* One under the other, from the left edge */
+  .trust { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 40px; font-size: var(--fs-ui); }
   .tiles { gap: 12px; margin-top: 40px; }
   .tile { padding: 32px 20px 0; border-radius: var(--radius-lg); }
   .tile .side { padding-bottom: 28px; }
@@ -2436,12 +2444,6 @@ input:focus-visible + .point {
   to { stroke-dashoffset: 0; }
 }
 
-/* The desktop under the sky opens like a screen as the page scrolls: from
-   tilted back and dim to flat, over the first 60 % of the window */
-@keyframes open-screen {
-  from { transform: rotateX(24deg) scale(.9); filter: brightness(.65); }
-}
-
 /* The wallpaper of a feature panel moves slower than the page while the
    panel crosses the window, for depth */
 @keyframes drift {
@@ -2449,29 +2451,33 @@ input:focus-visible + .point {
   to { translate: 0 40px; }
 }
 
-@supports (animation-timeline: scroll()) {
+@supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .tile { view-timeline: --panel; }
     .tile::after {
       animation: drift linear both;
       animation-timeline: --panel;
     }
-    .hero-shot { perspective: 1600px; }
-    .desktop {
-      transform-origin: 50% 100%;
-      animation: open-screen linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 60vh;
-    }
   }
 }
 
 /* The night switch: the new colors open in a circle from the button
-   (site.js), instead of the fade between pages */
+   (site.js), instead of the fade between pages. The circle's edge fades
+   over 120px, and site.js grows --reveal, its outer radius */
+@property --reveal {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .theme-change::view-transition-old(root),
 .theme-change::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+.theme-change::view-transition-new(root) {
+  mask: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #000 calc(var(--reveal) - 120px), transparent var(--reveal));
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
