@@ -551,7 +551,6 @@ main {
 
 
 .lead {
-  max-width: 34em;
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-lead);
@@ -629,15 +628,22 @@ svg.sky .names .lead {
    the wrapper were not there */
 picture { display: contents; }
 
-/* What one can count on, under the desktop */
+/* What one can count on, under the desktop: one centred line, two
+   centred lines of two where one does not fit (every language fits one
+   from 1200 px) */
 .trust {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 48px;
   margin: 56px 0 0;
   padding: 0;
   list-style: none;
   font-weight: 600;
+}
+
+@media (max-width: 1199px) {
+  .trust { display: grid; grid-template-columns: repeat(2, auto); }
 }
 
 .trust li {
@@ -756,7 +762,7 @@ picture { display: contents; }
   position: absolute;
   z-index: -2;
   inset: -64px 0;
-  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat;
+  background: var(--sky, none) var(--sky-at, center) / var(--sky-size, cover) no-repeat var(--sky-fill, transparent);
   pointer-events: none;
 }
 
@@ -777,10 +783,11 @@ picture { display: contents; }
 .tile .see a { color: #fff; }
 
 /* Each tile's wallpaper, at the size the screen needs, framed so the text
-   stays on its calm part */
+   stays on its calm part. The eclipse does not reach the top of its layer:
+   the colour of its top edge fills the gap the movement would show */
 .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
 .sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
-.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; }
+.sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; --sky-fill: #003a78; }
 .sky-ringed-planet { --sky: image-set(url("img/wallpapers/ringed-planet-1920.avif") type("image/avif"), url("img/wallpapers/ringed-planet-1920.webp") type("image/webp")); --sky-at: center 40%; }
 
 @media (max-width: 899px) {
@@ -1150,11 +1157,13 @@ picture { display: contents; }
    left edge, the text in the middle, and on wide screens the sections of
    the page on the right. The menu lists them below that width, and on
    phones it folds into a bar. The section being read is marked as one
-   scrolls */
+   scrolls. The text keeps its reading width, and the room left goes
+   between the columns, not beside the text */
 
 .doc-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 250px minmax(0, var(--measure));
+  justify-content: space-between;
   gap: 56px;
 }
 
@@ -1162,14 +1171,17 @@ picture { display: contents; }
 
 /* A page without a list of its sections (the guide's home) takes that room
    too: the topics of the guide's home spread over it */
+.doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr); }
 .doc-layout:not(:has(.doc-toc)) .doc-body { grid-column: 2 / -1; }
+.doc-layout:not(:has(.doc-toc)) .doc-body > p.block { max-width: none; }
 .doc-layout .block:has(> .topics) { max-width: none; }
 .block:has(> .topics) > :not(.topics) { max-width: var(--measure); }
 
 .doc-toc { display: none; }
 
 @media (min-width: 1280px) {
-  .doc-layout { grid-template-columns: 250px minmax(0, 1fr) 208px; }
+  .doc-layout { grid-template-columns: 250px minmax(0, var(--measure)) 208px; }
+  .doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr) 208px; }
   .doc-nav ul ul { display: none; }
 
   .doc-toc {
@@ -1449,7 +1461,7 @@ picture { display: contents; }
 .crumbs a:hover { color: var(--text); }
 .crumbs [aria-current] { color: var(--text); }
 
-.docs .lead { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-lead); }
+.docs .lead { max-width: none; margin: 0 0 40px; color: var(--muted); font-size: var(--fs-lead); }
 .docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
 .shots-lang { margin: 0 0 40px; color: var(--muted); font-size: var(--fs-sm); }
 
@@ -1658,7 +1670,6 @@ picture { display: contents; }
 /* The install page as wide as the others: from tablets up, each step is a
    row, its number and title on the left, what to do on the right */
 .install .block { max-width: none; }
-.install .block > h1 + p { max-width: var(--measure); }
 
 @media (min-width: 900px) {
   .block .steps > li {
@@ -1670,7 +1681,6 @@ picture { display: contents; }
   .steps > li::before { top: 25px; }
   .steps h2 { margin: 0; padding-left: 56px; }
   .step-body > :first-child { margin-top: 0; }
-  .step-body > p { max-width: var(--measure); }
 }
 
 .choices {
@@ -1782,7 +1792,7 @@ picture { display: contents; }
   text-wrap: balance;
 }
 
-.page-head .lead { max-width: 36em; margin: 0; font-size: var(--fs-xl); line-height: 1.5; }
+.page-head .lead { max-width: none; margin: 0; font-size: var(--fs-xl); line-height: 1.5; }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
 /* Apps: where to find the other apps */
 .page-head .also { margin: 20px 0 0; color: var(--muted); font-size: var(--fs-ui); }
@@ -2253,7 +2263,7 @@ input:focus-visible + .point {
   .know.closing > * { grid-column: 1 / -1; }
 }
 
-.know p { max-width: 44em; margin: 0; color: var(--muted); }
+.know p { margin: 0; color: var(--muted); }
 .know p + p { margin-top: 16px; }
 .know .actions-inline { margin-top: 28px; }
 /* The page's last words and its buttons, apart from what comes before */
@@ -2363,7 +2373,6 @@ input:focus-visible + .point {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 64px; }
   .sky { display: none; }
   .hero-text { padding-bottom: 56px; }
-  .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split > .side + .body { margin-top: 32px; }
   .split > h2 + .intro,
   .split > h2 + .faq { margin-top: 8px; }
@@ -2395,7 +2404,8 @@ input:focus-visible + .point {
   .hero .actions { margin-top: 28px; }
   .hero-text { padding-bottom: 40px; }
   .desktop { border-radius: 12px; }
-  .trust { gap: 16px; margin-top: 40px; font-size: var(--fs-ui); }
+  /* One under the other, from the left edge */
+  .trust { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 40px; font-size: var(--fs-ui); }
   .tiles { gap: 12px; margin-top: 40px; }
   .tile { padding: 32px 20px 0; border-radius: var(--radius-lg); }
   .tile .side { padding-bottom: 28px; }
@@ -2436,12 +2446,6 @@ input:focus-visible + .point {
   to { stroke-dashoffset: 0; }
 }
 
-/* The desktop under the sky opens like a screen as the page scrolls: from
-   tilted back and dim to flat, over the first 60 % of the window */
-@keyframes open-screen {
-  from { transform: rotateX(24deg) scale(.9); filter: brightness(.65); }
-}
-
 /* The wallpaper of a feature panel moves slower than the page while the
    panel crosses the window, for depth */
 @keyframes drift {
@@ -2449,29 +2453,33 @@ input:focus-visible + .point {
   to { translate: 0 40px; }
 }
 
-@supports (animation-timeline: scroll()) {
+@supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     .tile { view-timeline: --panel; }
     .tile::after {
       animation: drift linear both;
       animation-timeline: --panel;
     }
-    .hero-shot { perspective: 1600px; }
-    .desktop {
-      transform-origin: 50% 100%;
-      animation: open-screen linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 60vh;
-    }
   }
 }
 
 /* The night switch: the new colors open in a circle from the button
-   (site.js), instead of the fade between pages */
+   (site.js), instead of the fade between pages. The circle's edge fades
+   over 120px, and site.js grows --reveal, its outer radius */
+@property --reveal {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .theme-change::view-transition-old(root),
 .theme-change::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+.theme-change::view-transition-new(root) {
+  mask: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #000 calc(var(--reveal) - 120px), transparent var(--reveal));
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
