@@ -78,13 +78,13 @@ def found(phrase, text, close=CLOSE):
     return not want
 
 
-def ocr(path, mode="3"):
+def ocr(path, mode="3", scale=2):
     """The text of a screenshot: grey, light on dark turned dark on light, and
-    twice as large, which tesseract reads far better at 14 px. Mode 3 reads
-    the screen as a page; mode 11 finds the scattered labels it can miss."""
+    larger, which tesseract reads far better at 14 px. Mode 3 reads the
+    screen as a page; mode 11 finds the scattered labels it can miss."""
     from PIL import Image, ImageOps
     image = Image.open(path).convert("L")
-    image = ImageOps.invert(image).resize((image.width * 2, image.height * 2), Image.LANCZOS)
+    image = ImageOps.invert(image).resize((image.width * scale, image.height * scale), Image.LANCZOS)
     with tempfile.TemporaryDirectory() as folder:
         png = Path(folder) / f"{path.stem}.png"
         image.save(png)
@@ -120,10 +120,15 @@ def main():
         texts = dict(zip(paths, pool.map(ocr, paths.values())))
         unread = [n for n in texts if any(not found(p, words(texts[n])) for p in shows[n][0])]
         again = dict(zip(unread, pool.map(lambda n: ocr(paths[n], "11"), unread)))
+        # A small label, such as an app's age, is read best larger still
+        unread = [n for n in unread if any(not found(p, words(texts[n])) and not found(p, words(again[n]))
+                                           for p in shows[n][0])]
+        larger = dict(zip(unread, pool.map(lambda n: ocr(paths[n], "11", 3), unread)))
     for name, text in sorted(texts.items()):
         read = words(text)
         show, hide = shows[name]
-        missing = [p for p in show if not found(p, read) and not found(p, words(again.get(name, "")))]
+        missing = [p for p in show
+                   if not any(found(p, words(t)) for t in (text, again.get(name, ""), larger.get(name, "")))]
         shown = [p for p in hide if found(p, read, close=1)]
         if TEST_VERSION.search(text):
             shown.append(TEST_VERSION.search(text).group(0) + "… (a test build's version)")
