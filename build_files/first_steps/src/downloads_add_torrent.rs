@@ -23,10 +23,9 @@ use sterenn_apps::{style, units};
 
 pub const TEXTS: &[&str] = &[
     "Download torrents?",
-    "A torrent arrives in pieces from other people’s computers, and every piece is checked.",
-    "Your computer sends them no piece. They still see your internet address while the torrent downloads.",
-    "While the torrent downloads, your computer also sends them pieces of it. They see your internet address.",
-    "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries.",
+    "A torrent arrives in pieces from other people’s computers. They see your internet address.",
+    "Your computer also sends them pieces while it downloads.",
+    "Only download what you have the right to.",
     // The choice of a torrent's files: all of them, or some
     "Everything: {} file",
     "Everything: {} files",
@@ -303,25 +302,18 @@ pub fn question<'a>(app: &App) -> Element<'a, Message> {
         .snapshot
         .as_ref()
         .is_some_and(|snapshot| snapshot.settings.send && !snapshot.child);
-    let sending = if sends {
-        tr(
-            "While the torrent downloads, your computer also sends them pieces of it. They see your internet address.",
-        )
-    } else {
-        tr(
-            "Your computer sends them no piece. They still see your internet address while the torrent downloads.",
-        )
-    };
-    let body = format!(
-        "{}\n\n{}\n\n{}",
-        tr(
-            "A torrent arrives in pieces from other people’s computers, and every piece is checked."
-        ),
-        sending,
-        tr(
-            "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
-        ),
-    );
+    let mut body = tr(
+        "A torrent arrives in pieces from other people’s computers. They see your internet address.",
+    )
+    .to_owned();
+    if sends {
+        body.push(' ');
+        body.push_str(tr(
+            "Your computer also sends them pieces while it downloads.",
+        ));
+    }
+    body.push_str("\n\n");
+    body.push_str(tr("Only download what you have the right to."));
     widget::dialog()
         .title(tr("Download torrents?"))
         .body(body)

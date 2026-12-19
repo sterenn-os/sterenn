@@ -269,19 +269,13 @@ msgstr ""
 msgid "Leave room for the others"
 msgstr ""
 
-msgid "On: downloads use about half of the connection, so calls and games stay smooth."
-msgstr ""
-
-msgid "Off: downloads use all of it."
+msgid "Calls and games stay smooth while files arrive."
 msgstr ""
 
 msgid "Keep the computer awake"
 msgstr ""
 
-msgid "On (recommended): it does not go to sleep while a file is downloading."
-msgstr ""
-
-msgid "Off: it may go to sleep. Downloads resume when it wakes."
+msgid "While a file is downloading."
 msgstr ""
 
 msgid "How files are handled"
@@ -293,13 +287,13 @@ msgstr ""
 msgid "Finished downloads"
 msgstr ""
 
-msgid "A line leaves the list by itself after 3 months. The files stay where they are."
+msgid "A line leaves the list after 3 months. Its file stays."
 msgstr ""
 
 msgid "Clear the list…"
 msgstr ""
 
-msgid "How downloads are handled. Nothing technical to set."
+msgid "How downloads are handled."
 msgstr ""
 
 msgid "How files get here"
@@ -485,16 +479,7 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-msgid "Files from a browser stay in the browser’s own folder."
-msgstr ""
-
 msgid "Ask where to save each file"
-msgstr ""
-
-msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
-msgstr ""
-
-msgid "Off: everything goes to the folder above."
 msgstr ""
 
 msgid "Save to: {}"
@@ -536,25 +521,13 @@ msgstr ""
 msgid "Only when needed"
 msgstr ""
 
-msgid "When Downloads takes a file from the browser, then when it has arrived."
+msgid "When a browser hands over a file, and when it arrives."
 msgstr ""
 
-msgid "When a file has arrived. A click opens it."
+msgid "When a file arrives."
 msgstr ""
 
-msgid "Only when a download needs you."
-msgstr ""
-
-msgid "No bursts"
-msgstr ""
-
-msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
-msgstr ""
-
-msgid "Always told"
-msgstr ""
-
-msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
+msgid "Only for an expired link or a full disk."
 msgstr ""
 
 msgid "Connected"
@@ -566,10 +539,7 @@ msgstr ""
 msgid "Take over large downloads"
 msgstr ""
 
-msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
-msgstr ""
-
-msgid "Off: the browser keeps them. They still show in this list."
+msgid "Files over 100 MB come here and resume after a cut."
 msgstr ""
 
 msgid "Not connected"
@@ -587,10 +557,7 @@ msgstr ""
 msgid "Private windows too"
 msgstr ""
 
-msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
-msgstr ""
-
-msgid "Off: the browser handles them alone and nothing of them comes here."
+msgid "Their lines leave the list once finished."
 msgstr ""
 
 msgid "{}, private window"
@@ -692,13 +659,7 @@ msgstr ""
 msgid "Version of {}"
 msgstr ""
 
-msgid "It updates by itself when you save a video: sites change often."
-msgstr ""
-
-msgid "Not on this computer yet."
-msgstr ""
-
-msgid "Downloads fetches it the first time you save a video ({})."
+msgid "Fetched when you save your first video ({})."
 msgstr ""
 
 msgid "Updating the video tool: {} of {}"
@@ -794,16 +755,13 @@ msgstr ""
 msgid "Download torrents?"
 msgstr ""
 
-msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
+msgid "A torrent arrives in pieces from other people’s computers. They see your internet address."
 msgstr ""
 
-msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
+msgid "Your computer also sends them pieces while it downloads."
 msgstr ""
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
-msgstr ""
-
-msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
+msgid "Only download what you have the right to."
 msgstr ""
 
 msgid "Everything: {} file"
@@ -860,10 +818,7 @@ msgstr ""
 msgid "Also send torrent pieces"
 msgstr ""
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
-msgstr ""
-
-msgid "Off (recommended): it sends nothing."
+msgid "Only while a torrent downloads."
 msgstr ""
 
 msgid "Sending to others: {}"
@@ -952,7 +907,7 @@ msgstr ""
 msgid "Paste an address to see what it holds."
 msgstr ""
 
-msgid "Connect a browser: what it downloads shows in this list too."
+msgid "Connect a browser to see its downloads here."
 msgstr ""
 
 msgid "Their downloads"

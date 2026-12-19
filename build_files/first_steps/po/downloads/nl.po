@@ -270,20 +270,14 @@ msgstr "{}/s"
 msgid "Leave room for the others"
 msgstr "Ruimte laten voor de anderen"
 
-msgid "On: downloads use about half of the connection, so calls and games stay smooth."
-msgstr "Aan: downloads gebruiken ongeveer de helft van de verbinding, zodat gesprekken en spellen soepel blijven."
-
-msgid "Off: downloads use all of it."
-msgstr "Uit: downloads gebruiken de hele verbinding."
+msgid "Calls and games stay smooth while files arrive."
+msgstr "Gesprekken en spellen blijven soepel terwijl er bestanden binnenkomen."
 
 msgid "Keep the computer awake"
 msgstr "Computer wakker houden"
 
-msgid "On (recommended): it does not go to sleep while a file is downloading."
-msgstr "Aan (aanbevolen): hij gaat niet in slaapstand zolang er een bestand wordt gedownload."
-
-msgid "Off: it may go to sleep. Downloads resume when it wakes."
-msgstr "Uit: hij kan in slaapstand gaan. Downloads gaan verder als hij wakker wordt."
+msgid "While a file is downloading."
+msgstr "Zolang er een bestand wordt gedownload."
 
 msgid "How files are handled"
 msgstr "Hoe bestanden worden behandeld"
@@ -294,14 +288,14 @@ msgstr "De lijst"
 msgid "Finished downloads"
 msgstr "Voltooide downloads"
 
-msgid "A line leaves the list by itself after 3 months. The files stay where they are."
-msgstr "Een regel verdwijnt na 3 maanden vanzelf uit de lijst. De bestanden blijven waar ze zijn."
+msgid "A line leaves the list after 3 months. Its file stays."
+msgstr "Een regel verdwijnt na 3 maanden uit de lijst. Het bestand blijft."
 
 msgid "Clear the list…"
 msgstr "Lijst wissen…"
 
-msgid "How downloads are handled. Nothing technical to set."
-msgstr "Hoe downloads worden behandeld. Niets technisch in te stellen."
+msgid "How downloads are handled."
+msgstr "Hoe downloads worden behandeld."
 
 msgid "How files get here"
 msgstr "Hoe bestanden hier komen"
@@ -485,17 +479,8 @@ msgstr "Waar bestanden terechtkomen"
 msgid "Change…"
 msgstr "Wijzigen…"
 
-msgid "Files from a browser stay in the browser’s own folder."
-msgstr "Bestanden uit een browser blijven in de map van die browser."
-
 msgid "Ask where to save each file"
 msgstr "Vragen waar elk bestand moet komen"
-
-msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
-msgstr "Aan: met ‘Links toevoegen’ kies je de map, ook bij ‘Downloaden met Sterenn’."
-
-msgid "Off: everything goes to the folder above."
-msgstr "Uit: alles gaat naar de map hierboven."
 
 msgid "Save to: {}"
 msgstr "Opslaan in: {}"
@@ -536,26 +521,14 @@ msgstr "Alleen aankomst"
 msgid "Only when needed"
 msgstr "Alleen als het nodig is"
 
-msgid "When Downloads takes a file from the browser, then when it has arrived."
-msgstr "Als Downloads een bestand van de browser overneemt, en daarna als het binnen is."
+msgid "When a browser hands over a file, and when it arrives."
+msgstr "Als een browser een bestand overdraagt, en als het binnen is."
 
-msgid "When a file has arrived. A click opens it."
-msgstr "Als een bestand binnen is. Een klik opent het."
+msgid "When a file arrives."
+msgstr "Als een bestand binnen is."
 
-msgid "Only when a download needs you."
-msgstr "Alleen als een download je nodig heeft."
-
-msgid "No bursts"
-msgstr "Geen stortvloed"
-
-msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
-msgstr "Meerdere bestanden tegelijk geven één melding, die wordt bijgewerkt. De aankomst van een bestand komt in de plaats van het begin."
-
-msgid "Always told"
-msgstr "Altijd gemeld"
-
-msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
-msgstr "Een verlopen link of een volle schijf: Downloads meldt het, wat je hier ook kiest."
+msgid "Only for an expired link or a full disk."
+msgstr "Alleen bij een verlopen link of een volle schijf."
 
 msgid "Connected"
 msgstr "Verbonden"
@@ -566,11 +539,8 @@ msgstr "Eén keer openen"
 msgid "Take over large downloads"
 msgstr "Grote downloads overnemen"
 
-msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
-msgstr "Aan (aanbevolen): bestanden boven 100 MB komen hier in meerdere delen en gaan verder na een onderbreking."
-
-msgid "Off: the browser keeps them. They still show in this list."
-msgstr "Uit: de browser houdt ze. Ze staan toch in deze lijst."
+msgid "Files over 100 MB come here and resume after a cut."
+msgstr "Bestanden boven 100 MB komen hier en gaan verder na een onderbreking."
 
 msgid "Not connected"
 msgstr "Niet verbonden"
@@ -587,11 +557,8 @@ msgstr "Voor privévensters: sta de extensie toe op de pagina Extensies van {}."
 msgid "Private windows too"
 msgstr "Ook privévensters"
 
-msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
-msgstr "Aan: hun downloads komen ook hier. Hun regel verdwijnt uit de lijst zodra ze klaar zijn."
-
-msgid "Off: the browser handles them alone and nothing of them comes here."
-msgstr "Uit: de browser regelt ze alleen en er komt hier niets van."
+msgid "Their lines leave the list once finished."
+msgstr "Hun regels verdwijnen uit de lijst zodra ze klaar zijn."
 
 msgid "{}, private window"
 msgstr "{}, privévenster"
@@ -692,14 +659,8 @@ msgstr "Videotool (yt-dlp)"
 msgid "Version of {}"
 msgstr "Versie van {}"
 
-msgid "It updates by itself when you save a video: sites change often."
-msgstr "Het werkt zichzelf bij als je een video opslaat: sites veranderen vaak."
-
-msgid "Not on this computer yet."
-msgstr "Nog niet op deze computer."
-
-msgid "Downloads fetches it the first time you save a video ({})."
-msgstr "Downloads haalt het op de eerste keer dat je een video opslaat ({})."
+msgid "Fetched when you save your first video ({})."
+msgstr "Wordt opgehaald bij je eerste opgeslagen video ({})."
 
 msgid "Updating the video tool: {} of {}"
 msgstr "Videotool bijwerken: {} van {}"
@@ -794,17 +755,14 @@ msgstr "Geen ruimte meer"
 msgid "Download torrents?"
 msgstr "Torrents downloaden?"
 
-msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
-msgstr "Een torrent komt in stukjes van de computers van andere mensen, en elk stukje wordt gecontroleerd."
+msgid "A torrent arrives in pieces from other people’s computers. They see your internet address."
+msgstr "Een torrent komt in stukjes van de computers van andere mensen. Ze zien je internetadres."
 
-msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
-msgstr "Je computer stuurt hun geen enkel stukje. Ze zien wel je internetadres zolang de torrent wordt gedownload."
+msgid "Your computer also sends them pieces while it downloads."
+msgstr "Je computer stuurt hun ook stukjes zolang hij downloadt."
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
-msgstr "Zolang de torrent wordt gedownload, stuurt je computer hun ook stukjes ervan. Ze zien je internetadres."
-
-msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
-msgstr "Download alleen wat je op deze manier mag krijgen. Een beschermde film, muziek of game downloaden is in de meeste landen illegaal."
+msgid "Only download what you have the right to."
+msgstr "Download alleen wat je mag hebben."
 
 msgid "Everything: {} file"
 msgid_plural "Everything: {} files"
@@ -860,11 +818,8 @@ msgstr "Video’s en torrents"
 msgid "Also send torrent pieces"
 msgstr "Ook stukjes van torrents sturen"
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
-msgstr "Aan: zolang een torrent wordt gedownload, stuurt je computer ook stukjes ervan naar andere mensen op internet, nooit daarna."
-
-msgid "Off (recommended): it sends nothing."
-msgstr "Uit (aanbevolen): hij stuurt niets."
+msgid "Only while a torrent downloads."
+msgstr "Alleen zolang een torrent wordt gedownload."
 
 msgid "Sending to others: {}"
 msgstr "Naar anderen: {}"
@@ -952,8 +907,8 @@ msgstr "1 {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Plak een adres om te zien wat het bevat."
 
-msgid "Connect a browser: what it downloads shows in this list too."
-msgstr "Verbind een browser: wat hij downloadt, staat ook in deze lijst."
+msgid "Connect a browser to see its downloads here."
+msgstr "Verbind een browser om zijn downloads hier te zien."
 
 msgid "Their downloads"
 msgstr "Hun downloads"

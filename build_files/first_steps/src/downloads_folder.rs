@@ -20,10 +20,7 @@ pub const TEXTS: &[&str] = &[
     "Where files go",
     "Folder",
     "Change…",
-    "Files from a browser stay in the browser’s own folder.",
     "Ask where to save each file",
-    "On: Add links lets you pick the folder, also for “Download with Sterenn”.",
-    "Off: everything goes to the folder above.",
     "Save to: {}",
     "Choose a folder in your personal folder or on one of your disks.",
     "Not found right now: files go to Downloads until it is back.",
@@ -157,9 +154,6 @@ pub fn section(app: &App) -> Element<'_, Message> {
             "Not found right now: files go to Downloads until it is back.",
         )));
     }
-    lines = lines.push(caption(
-        tr("Files from a browser stay in the browser’s own folder.").to_owned(),
-    ));
     let row = settings::item_row(vec![
         lines.width(Length::Fill).into(),
         widget::button::standard(tr("Change…"))
@@ -173,8 +167,7 @@ pub fn section(app: &App) -> Element<'_, Message> {
         .add(switch(
             "Ask where to save each file",
             asks(app),
-            "On: Add links lets you pick the folder, also for “Download with Sterenn”.",
-            "Off: everything goes to the folder above.",
+            None,
             |on| Message::Folder(FolderMessage::Ask(on)),
         ))
         .into()

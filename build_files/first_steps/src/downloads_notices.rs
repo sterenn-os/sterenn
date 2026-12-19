@@ -1,7 +1,6 @@
 //! The Notifications page: when Downloads tells about a file. What needs
 //! the person is told whatever they pick (downloads_notify.rs).
 
-use crate::downloads_panels::explains;
 use crate::downloads_view::{caption, frame};
 use crate::{App, Message};
 use cosmic::iced::Length;
@@ -18,23 +17,22 @@ pub const TEXTS: &[&str] = &[
     "Start and arrival",
     "Arrival only",
     "Only when needed",
-    "When Downloads takes a file from the browser, then when it has arrived.",
-    "When a file has arrived. A click opens it.",
-    "Only when a download needs you.",
-    "No bursts",
-    "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start.",
-    "Always told",
-    "An expired link or a full disk: Downloads tells you whatever you pick here.",
+    "When a browser hands over a file, and when it arrives.",
+    "When a file arrives.",
+    "Only for an expired link or a full disk.",
 ];
 
 /// Each choice: its name, then what it tells
 const CHOICES: [(&str, &str); 3] = [
     (
         "Start and arrival",
-        "When Downloads takes a file from the browser, then when it has arrived.",
+        "When a browser hands over a file, and when it arrives.",
     ),
-    ("Arrival only", "When a file has arrived. A click opens it."),
-    ("Only when needed", "Only when a download needs you."),
+    ("Arrival only", "When a file arrives."),
+    (
+        "Only when needed",
+        "Only for an expired link or a full disk.",
+    ),
 ];
 
 pub fn page(app: &App) -> Element<'_, Message> {
@@ -62,18 +60,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
             picked,
         ))
         .width(Length::Fill);
-    let section = settings::section()
-        .add(settings::item_row(vec![choose.into()]))
-        .add(explains(
-            "view-paged-symbolic",
-            "No bursts",
-            "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start.",
-        ))
-        .add(explains(
-            "dialog-warning-symbolic",
-            "Always told",
-            "An expired link or a full disk: Downloads tells you whatever you pick here.",
-        ));
+    let section = settings::section().add(settings::item_row(vec![choose.into()]));
     frame(
         "notification-symbolic",
         tr("Notifications").to_owned(),

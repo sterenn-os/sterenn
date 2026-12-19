@@ -270,20 +270,14 @@ msgstr "{}/s"
 msgid "Leave room for the others"
 msgstr "Platz für die anderen lassen"
 
-msgid "On: downloads use about half of the connection, so calls and games stay smooth."
-msgstr "An: Downloads nutzen etwa die Hälfte der Verbindung, damit Anrufe und Spiele flüssig bleiben."
-
-msgid "Off: downloads use all of it."
-msgstr "Aus: Downloads nutzen sie ganz."
+msgid "Calls and games stay smooth while files arrive."
+msgstr "Anrufe und Spiele bleiben flüssig, während Dateien ankommen."
 
 msgid "Keep the computer awake"
 msgstr "Computer wach halten"
 
-msgid "On (recommended): it does not go to sleep while a file is downloading."
-msgstr "An (empfohlen): Er geht nicht in den Ruhezustand, solange eine Datei geladen wird."
-
-msgid "Off: it may go to sleep. Downloads resume when it wakes."
-msgstr "Aus: Er kann in den Ruhezustand gehen. Downloads gehen beim Aufwachen weiter."
+msgid "While a file is downloading."
+msgstr "Solange eine Datei geladen wird."
 
 msgid "How files are handled"
 msgstr "Wie Dateien behandelt werden"
@@ -294,14 +288,14 @@ msgstr "Die Liste"
 msgid "Finished downloads"
 msgstr "Fertige Downloads"
 
-msgid "A line leaves the list by itself after 3 months. The files stay where they are."
-msgstr "Eine Zeile verlässt die Liste nach 3 Monaten von selbst. Die Dateien bleiben, wo sie sind."
+msgid "A line leaves the list after 3 months. Its file stays."
+msgstr "Eine Zeile verlässt die Liste nach 3 Monaten. Ihre Datei bleibt."
 
 msgid "Clear the list…"
 msgstr "Liste leeren…"
 
-msgid "How downloads are handled. Nothing technical to set."
-msgstr "Wie Downloads behandelt werden. Nichts Technisches einzustellen."
+msgid "How downloads are handled."
+msgstr "Wie Downloads behandelt werden."
 
 msgid "How files get here"
 msgstr "Wie Dateien hierherkommen"
@@ -485,17 +479,8 @@ msgstr "Wohin die Dateien kommen"
 msgid "Change…"
 msgstr "Ändern…"
 
-msgid "Files from a browser stay in the browser’s own folder."
-msgstr "Dateien aus einem Browser bleiben im Ordner dieses Browsers."
-
 msgid "Ask where to save each file"
 msgstr "Bei jeder Datei fragen, wo sie gespeichert wird"
-
-msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
-msgstr "An: „Links hinzufügen“ lässt Sie den Ordner wählen, auch bei „Mit Sterenn herunterladen“."
-
-msgid "Off: everything goes to the folder above."
-msgstr "Aus: Alles kommt in den Ordner oben."
 
 msgid "Save to: {}"
 msgstr "Speichern in: {}"
@@ -536,26 +521,14 @@ msgstr "Nur Ankunft"
 msgid "Only when needed"
 msgstr "Nur wenn nötig"
 
-msgid "When Downloads takes a file from the browser, then when it has arrived."
-msgstr "Wenn Downloads eine Datei vom Browser übernimmt, dann wenn sie angekommen ist."
+msgid "When a browser hands over a file, and when it arrives."
+msgstr "Wenn ein Browser eine Datei übergibt, und wenn sie ankommt."
 
-msgid "When a file has arrived. A click opens it."
-msgstr "Wenn eine Datei angekommen ist. Ein Klick öffnet sie."
+msgid "When a file arrives."
+msgstr "Wenn eine Datei ankommt."
 
-msgid "Only when a download needs you."
-msgstr "Nur wenn ein Download Sie braucht."
-
-msgid "No bursts"
-msgstr "Keine Flut"
-
-msgid "Several files at once give one notification, updated in place. A file’s arrival takes the place of its start."
-msgstr "Mehrere Dateien auf einmal ergeben eine einzige Benachrichtigung, die sich aktualisiert. Die Ankunft einer Datei ersetzt ihren Beginn."
-
-msgid "Always told"
-msgstr "Immer gemeldet"
-
-msgid "An expired link or a full disk: Downloads tells you whatever you pick here."
-msgstr "Ein abgelaufener Link oder eine volle Festplatte: Downloads sagt es Ihnen, egal was Sie hier wählen."
+msgid "Only for an expired link or a full disk."
+msgstr "Nur bei einem abgelaufenen Link oder einer vollen Festplatte."
 
 msgid "Connected"
 msgstr "Verbunden"
@@ -566,11 +539,8 @@ msgstr "Einmal öffnen"
 msgid "Take over large downloads"
 msgstr "Große Downloads übernehmen"
 
-msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
-msgstr "An (empfohlen): Dateien über 100 MB kommen in mehreren Teilen hierher und gehen nach einer Unterbrechung weiter."
-
-msgid "Off: the browser keeps them. They still show in this list."
-msgstr "Aus: Der Browser behält sie. Sie erscheinen trotzdem in dieser Liste."
+msgid "Files over 100 MB come here and resume after a cut."
+msgstr "Dateien über 100 MB kommen hierher und gehen nach einer Unterbrechung weiter."
 
 msgid "Not connected"
 msgstr "Nicht verbunden"
@@ -587,11 +557,8 @@ msgstr "Für private Fenster erlauben Sie die Erweiterung auf der Erweiterungsse
 msgid "Private windows too"
 msgstr "Auch private Fenster"
 
-msgid "On: their downloads come here too. Their line leaves the list as soon as they end."
-msgstr "An: Deren Downloads kommen auch hierher. Jede Zeile verschwindet aus der Liste, sobald der Download fertig ist."
-
-msgid "Off: the browser handles them alone and nothing of them comes here."
-msgstr "Aus: Der Browser erledigt sie allein, und nichts davon kommt hierher."
+msgid "Their lines leave the list once finished."
+msgstr "Ihre Zeilen verlassen die Liste, sobald sie fertig sind."
 
 msgid "{}, private window"
 msgstr "{}, privates Fenster"
@@ -692,14 +659,8 @@ msgstr "Videowerkzeug (yt-dlp)"
 msgid "Version of {}"
 msgstr "Version vom {}"
 
-msgid "It updates by itself when you save a video: sites change often."
-msgstr "Es aktualisiert sich von selbst, wenn Sie ein Video speichern: Websites ändern sich oft."
-
-msgid "Not on this computer yet."
-msgstr "Noch nicht auf diesem Computer."
-
-msgid "Downloads fetches it the first time you save a video ({})."
-msgstr "Downloads holt es, wenn Sie zum ersten Mal ein Video speichern ({})."
+msgid "Fetched when you save your first video ({})."
+msgstr "Wird mit dem ersten gespeicherten Video geholt ({})."
 
 msgid "Updating the video tool: {} of {}"
 msgstr "Videowerkzeug wird aktualisiert: {} von {}"
@@ -794,17 +755,14 @@ msgstr "Kein Platz mehr"
 msgid "Download torrents?"
 msgstr "Torrents herunterladen?"
 
-msgid "A torrent arrives in pieces from other people’s computers, and every piece is checked."
-msgstr "Ein Torrent kommt in Stücken von den Computern anderer Menschen, und jedes Stück wird geprüft."
+msgid "A torrent arrives in pieces from other people’s computers. They see your internet address."
+msgstr "Ein Torrent kommt in Stücken von den Computern anderer Menschen. Diese sehen Ihre Internetadresse."
 
-msgid "Your computer sends them no piece. They still see your internet address while the torrent downloads."
-msgstr "Ihr Computer sendet ihnen kein Stück. Diese Personen sehen trotzdem Ihre Internetadresse, solange der Torrent geladen wird."
+msgid "Your computer also sends them pieces while it downloads."
+msgstr "Ihr Computer sendet ihnen während des Downloads auch Stücke."
 
-msgid "While the torrent downloads, your computer also sends them pieces of it. They see your internet address."
-msgstr "Solange der Torrent geladen wird, sendet Ihr Computer ihnen auch Stücke davon. Diese Personen sehen Ihre Internetadresse."
-
-msgid "Only download what you are allowed to get this way. Downloading a protected film, music or game is illegal in most countries."
-msgstr "Laden Sie nur herunter, was Sie auf diesem Weg bekommen dürfen. Einen geschützten Film, Musik oder ein geschütztes Spiel herunterzuladen ist in den meisten Ländern verboten."
+msgid "Only download what you have the right to."
+msgstr "Laden Sie nur herunter, was Sie haben dürfen."
 
 msgid "Everything: {} file"
 msgid_plural "Everything: {} files"
@@ -860,11 +818,8 @@ msgstr "Videos und Torrents"
 msgid "Also send torrent pieces"
 msgstr "Auch Torrent-Stücke senden"
 
-msgid "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards."
-msgstr "An: Solange ein Torrent geladen wird, sendet Ihr Computer auch Stücke davon an andere Menschen im Internet, nie danach."
-
-msgid "Off (recommended): it sends nothing."
-msgstr "Aus (empfohlen): Er sendet nichts."
+msgid "Only while a torrent downloads."
+msgstr "Nur solange ein Torrent geladen wird."
 
 msgid "Sending to others: {}"
 msgstr "An andere: {}"
@@ -952,8 +907,8 @@ msgstr "1. {month}"
 msgid "Paste an address to see what it holds."
 msgstr "Fügen Sie eine Adresse ein, um zu sehen, was sie enthält."
 
-msgid "Connect a browser: what it downloads shows in this list too."
-msgstr "Verbinden Sie einen Browser: Was er herunterlädt, erscheint auch in dieser Liste."
+msgid "Connect a browser to see its downloads here."
+msgstr "Verbinden Sie einen Browser, um seine Downloads hier zu sehen."
 
 msgid "Their downloads"
 msgstr "Downloads der Browser"

@@ -115,17 +115,15 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
 pub(crate) fn switch<'a>(
     title: &'static str,
     on: bool,
-    first: &'static str,
-    second: &'static str,
+    about: Option<&'static str>,
     flip: fn(bool) -> Message,
 ) -> Element<'a, Message> {
     style::switch_row(
         settings::item_row(vec![
-            widget::column::with_capacity(3)
+            widget::column::with_capacity(2)
                 .spacing(2)
                 .push(style::row_title(tr(title)))
-                .push(caption(tr(first)))
-                .push(caption(tr(second)))
+                .push_maybe(about.map(|about| caption(tr(about))))
                 .width(Length::Fill)
                 .into(),
             widget::toggler(on).on_toggle(flip).into(),
@@ -147,15 +145,13 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         .add(switch(
             "Leave room for the others",
             settings.room,
-            "On: downloads use about half of the connection, so calls and games stay smooth.",
-            "Off: downloads use all of it.",
+            Some("Calls and games stay smooth while files arrive."),
             Message::Room,
         ))
         .add(switch(
             "Keep the computer awake",
             settings.awake,
-            "On (recommended): it does not go to sleep while a file is downloading.",
-            "Off: it may go to sleep. Downloads resume when it wakes.",
+            Some("While a file is downloading."),
             Message::Awake,
         ));
     let finished = app
@@ -168,7 +164,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
                 .spacing(2)
                 .push(style::row_title(tr("Finished downloads")))
                 .push(caption(tr(
-                    "A line leaves the list by itself after 3 months. The files stay where they are.",
+                    "A line leaves the list after 3 months. Its file stays.",
                 )))
                 .width(Length::Fill)
                 .into(),
@@ -187,7 +183,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
     frame(
         "preferences-system-symbolic",
         tr("Settings").to_owned(),
-        tr("How downloads are handled. Nothing technical to set.").to_owned(),
+        tr("How downloads are handled.").to_owned(),
         None,
         content.into(),
     )
@@ -202,8 +198,7 @@ fn videos_and_torrents<'a>(app: &App, send: bool) -> Option<Element<'a, Message>
         switch(
             "Also send torrent pieces",
             send,
-            "On: while a torrent downloads, your computer also sends pieces of it to other people on the internet, never afterwards.",
-            "Off (recommended): it sends nothing.",
+            Some("Only while a torrent downloads."),
             Message::Send,
         )
     });
@@ -273,16 +268,12 @@ fn video_tool<'a>(app: &App) -> Option<Element<'a, Message>> {
         if tool.checked > 0 {
             about.push(checked(app, tool.checked));
         }
-        lines = lines.push(caption(about.join(" · "))).push(caption(tr(
-            "It updates by itself when you save a video: sites change often.",
-        )));
+        lines = lines.push(caption(about.join(" · ")));
     } else {
-        lines = lines
-            .push(caption(tr("Not on this computer yet.")))
-            .push(caption(fill(
-                tr("Downloads fetches it the first time you save a video ({})."),
-                &tool_size(),
-            )));
+        lines = lines.push(caption(fill(
+            tr("Fetched when you save your first video ({})."),
+            &tool_size(),
+        )));
     }
     if tool.failed && !busy {
         lines = lines.push(warning_caption(if tool.here {
@@ -334,15 +325,13 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
                 .add(switch(
                     "Take over large downloads",
                     settings.take,
-                    "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
-                    "Off: the browser keeps them. They still show in this list.",
+                    Some("Files over 100 MB come here and resume after a cut."),
                     Message::Take,
                 ))
                 .add(switch(
                     "Private windows too",
                     settings.private,
-                    "On: their downloads come here too. Their line leaves the list as soon as they end.",
-                    "Off: the browser handles them alone and nothing of them comes here.",
+                    Some("Their lines leave the list once finished."),
                     Message::Private,
                 ))
                 .add_maybe((!closed.is_empty()).then(|| {
@@ -360,7 +349,7 @@ pub fn browsers_page(app: &App) -> Element<'_, Message> {
     frame(
         "web-browser-symbolic",
         tr("Browsers").to_owned(),
-        tr("Connect a browser: what it downloads shows in this list too.").to_owned(),
+        tr("Connect a browser to see its downloads here.").to_owned(),
         None,
         content.into(),
     )
