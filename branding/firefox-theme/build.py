@@ -4,8 +4,8 @@
 One theme holds both looks; Firefox picks "dark_theme" while COSMIC is dark.
 Its colors are those of the frosted Sterenn windows. A silver wireframe fox,
 lit by the four-ray star of the release wallpapers, looks up at it from a
-deep sky, its chest fading behind the address bar row: nothing tied to one
-release. The address field and the tabs stay opaque over the drawing.
+deep sky, its head as tall as the tab strip and the address bar row
+together: nothing tied to one release. The address field and the tabs stay opaque over the drawing.
 
 Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
 this output signed into system_files/usr/share/sterenn/firefox/
@@ -25,7 +25,7 @@ import sys
 import zipfile
 
 ID = "firefox-theme@sterenn-os.github.io"
-VERSION = "1.0"
+VERSION = "1.1"
 UPDATES = "https://sterenn-os.org/extensions/updates.json"
 
 DARK = {
@@ -39,8 +39,8 @@ DARK = {
     "tab_text": "#ffffff",
     "tab_line": "rgba(127, 224, 255, 0.55)",
     "tab_loading": "#7fe0ff",
-    # About #183170 over the frame: the fox's legs show through
-    "toolbar": "rgba(29, 55, 122, 0.45)",
+    # About #152e6b over the frame: the fox shows through
+    "toolbar": "rgba(29, 55, 122, 0.15)",
     "toolbar_text": "#eef3ff",
     "bookmark_text": "#eef3ff",
     "icons": "#eef3ff",
@@ -79,8 +79,8 @@ LIGHT = {
     "tab_text": "#0b1530",
     "tab_line": "rgba(29, 71, 196, 0.35)",
     "tab_loading": "#1d47c4",
-    # About #d7dfee over the frame: the fox's legs show through
-    "toolbar": "rgba(236, 241, 250, 0.45)",
+    # About #ccd5e7 over the frame: the fox shows through
+    "toolbar": "rgba(236, 241, 250, 0.15)",
     "toolbar_text": "#16213b",
     "bookmark_text": "#16213b",
     "icons": "#16213b",
@@ -164,12 +164,14 @@ FOX_LINES = (
 )
 FOX_EYE = ((47.4, 18.7), (53, 16.7), (59.3, 18.4), (54.1, 20.8))
 FOX_NOSE, FOX_EAR_TIP = (6.3, 19.6), (91.9, -31.7)
-# Its size and place: the head in the tab strip, before "List all tabs";
-# the chest fading out behind the address bar row, between the field and
-# the buttons. The star it looks at, up to the left, lights it
-FOX_SCALE, FOX_LEFT = .48, WIDTH - 250
+# Its size and place: the head over the tab strip and the address bar
+# row, between the address field and the buttons, its nape 160 px from the
+# right, the neck fading out at the bottom. The star it looks at, up to the
+# left, lights it
+FOX_SCALE = .85
+FOX_LEFT = WIDTH - 160 - 115 * FOX_SCALE
 FOX_TOP = 2 - min(y for _, y in FOX_RING) * FOX_SCALE
-STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 80), 10)
+STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 106.5), 10)
 STARLIGHT = (-.55, -.6, .58)
 
 
@@ -279,12 +281,11 @@ def fox(dark):
             f'<feGaussianBlur stdDeviation="{2.2 * px:.2f}"/></filter>'
             f'<filter id="close" x="-15%" y="-30%" width="130%" height="160%">'
             f'<feGaussianBlur stdDeviation="{.8 * px:.2f}"/></filter>'
-            # The chest fades out behind the address bar row
+            # The neck fades out at the bottom of the address bar row
             '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">'
-            '<stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff"/>'
-            '<stop offset=".7" stop-color="#fff" stop-opacity=".6"/>'
-            '<stop offset=".84" stop-color="#fff" stop-opacity=".18"/>'
-            '<stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            '<stop offset="0" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/>'
+            '<stop offset=".82" stop-color="#fff" stop-opacity=".5"/>'
+            '<stop offset=".88" stop-color="#fff" stop-opacity="0"/></linearGradient>'
             f'<mask id="fading" maskUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{HEIGHT}">'
             f'<rect x="0" y="0" width="{WIDTH}" height="100" fill="url(#fade)"/></mask>')
     light = lighting(points)
@@ -344,7 +345,7 @@ def fox(dark):
                 t = drift.random()
                 d = 1.5 + 34 * drift.random() ** 2.6
                 x, y = x1 + (x2 - x1) * t + nx * d + d * .3, y1 + (y2 - y1) * t + ny * d - d * .55
-                if x > 146:
+                if FOX_LEFT + x * FOX_SCALE > WIDTH - 170:
                     continue
                 fade = 1 - d / 38
                 body += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{(.18 + .32 * fade * drift.random()) * px:.2f}" '
@@ -442,7 +443,7 @@ def backlight(dark):
     return (f'<radialGradient id="back"><stop offset="0" stop-color="{color}" stop-opacity="{alpha}"/>'
             f'<stop offset=".45" stop-color="{color}" stop-opacity="{alpha * .4:.3f}"/>'
             f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>',
-            f'<ellipse cx="{left + (right - left) * .45:.1f}" cy="20" rx="120" ry="46" fill="url(#back)"/>\n')
+            f'<ellipse cx="{left + (right - left) * .45:.1f}" cy="30" rx="169" ry="69" fill="url(#back)"/>\n')
 
 
 def stars(dark, keep):
@@ -500,7 +501,7 @@ def stars(dark, keep):
 def drawing(dark):
     """Clouds, the light behind the fox, the stars, the star and the fox."""
     left, _, right = fox_box()
-    keep = [((left + right) / 2, 30, 70), (*STAR, 26)]
+    keep = [((left + right) / 2, 30, 110.6), (*STAR, 26)]
     cloud_defs, clouds = nebula(dark)
     back_defs, back = backlight(dark)
     sky_defs, sky_stars = stars(dark, keep)
