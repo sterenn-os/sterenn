@@ -512,23 +512,11 @@ msgstr "Wat Downloads je vertelt, en wanneer."
 msgid "When to tell you"
 msgstr "Wanneer je een melding krijgt"
 
-msgid "Start and arrival"
-msgstr "Begin en aankomst"
+msgid "When a browser hands over a file"
+msgstr "Als een browser een bestand overdraagt"
 
-msgid "Arrival only"
-msgstr "Alleen aankomst"
-
-msgid "Only when needed"
-msgstr "Alleen als het nodig is"
-
-msgid "When a browser hands over a file, and when it arrives."
-msgstr "Als een browser een bestand overdraagt, en als het binnen is."
-
-msgid "When a file arrives."
-msgstr "Als een bestand binnen is."
-
-msgid "Only for an expired link or a full disk."
-msgstr "Alleen bij een verlopen link of een volle schijf."
+msgid "When a file arrives"
+msgstr "Als een bestand binnen is"
 
 msgid "Connected"
 msgstr "Verbonden"

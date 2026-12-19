@@ -512,23 +512,11 @@ msgstr "Lo que Descargas te dice, y cuándo."
 msgid "When to tell you"
 msgstr "Cuándo avisarte"
 
-msgid "Start and arrival"
-msgstr "Inicio y llegada"
+msgid "When a browser hands over a file"
+msgstr "Cuando un navegador entrega un archivo"
 
-msgid "Arrival only"
-msgstr "Solo la llegada"
-
-msgid "Only when needed"
-msgstr "Solo si hace falta"
-
-msgid "When a browser hands over a file, and when it arrives."
-msgstr "Cuando un navegador entrega un archivo, y cuando llega."
-
-msgid "When a file arrives."
-msgstr "Cuando llega un archivo."
-
-msgid "Only for an expired link or a full disk."
-msgstr "Solo por un enlace caducado o un disco lleno."
+msgid "When a file arrives"
+msgstr "Cuando llega un archivo"
 
 msgid "Connected"
 msgstr "Conectado"

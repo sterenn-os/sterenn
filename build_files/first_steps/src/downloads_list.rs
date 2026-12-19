@@ -516,39 +516,13 @@ pub struct Settings {
     /// sound was asked: offered first the next time
     pub quality: usize,
     pub sound: bool,
-    /// When the engine tells about a file (what needs the person, always)
-    pub notices: Notices,
+    /// Notifications when a browser hands a file over and when a file
+    /// arrives (what needs the person is always told)
+    pub tell_start: bool,
+    pub tell_arrival: bool,
     /// "Ask where to save each file": Add links shows the folder, and a
     /// browser's menu opens Add links
     pub ask: bool,
-}
-
-/// "When to tell you": when a browser's file is taken and when it arrived,
-/// only when it arrived, or only when a download needs the person
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Notices {
-    #[default]
-    Start,
-    Arrival,
-    Needed,
-}
-
-impl Notices {
-    pub const ALL: [Notices; 3] = [Notices::Start, Notices::Arrival, Notices::Needed];
-
-    pub fn word(self) -> &'static str {
-        match self {
-            Notices::Start => "start",
-            Notices::Arrival => "arrival",
-            Notices::Needed => "needed",
-        }
-    }
-
-    pub fn from_word(word: &str) -> Option<Notices> {
-        Notices::ALL
-            .into_iter()
-            .find(|notices| notices.word() == word)
-    }
 }
 
 impl Default for Settings {
@@ -564,7 +538,8 @@ impl Default for Settings {
             // Full HD
             quality: 1,
             sound: false,
-            notices: Notices::Start,
+            tell_start: true,
+            tell_arrival: true,
             ask: false,
         }
     }
@@ -582,7 +557,8 @@ impl Settings {
             "private": self.private,
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
-            "notices": self.notices.word(),
+            "tell_start": self.tell_start,
+            "tell_arrival": self.tell_arrival,
             "ask": self.ask,
         })
     }
@@ -607,11 +583,8 @@ impl Settings {
             private: flag("private", default.private),
             quality,
             sound: flag("sound", default.sound),
-            notices: value
-                .get("notices")
-                .and_then(Value::as_str)
-                .and_then(Notices::from_word)
-                .unwrap_or(default.notices),
+            tell_start: flag("tell_start", default.tell_start),
+            tell_arrival: flag("tell_arrival", default.tell_arrival),
             ask: flag("ask", default.ask),
         }
     }

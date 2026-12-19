@@ -513,23 +513,11 @@ msgstr "O czym i kiedy informuje cię aplikacja Pobrane."
 msgid "When to tell you"
 msgstr "Kiedy cię powiadamiać"
 
-msgid "Start and arrival"
-msgstr "Początek i koniec"
+msgid "When a browser hands over a file"
+msgstr "Gdy przeglądarka przekaże plik"
 
-msgid "Arrival only"
-msgstr "Tylko koniec"
-
-msgid "Only when needed"
-msgstr "Tylko w razie potrzeby"
-
-msgid "When a browser hands over a file, and when it arrives."
-msgstr "Gdy przeglądarka przekaże plik i gdy zostanie pobrany."
-
-msgid "When a file arrives."
-msgstr "Gdy plik zostanie pobrany."
-
-msgid "Only for an expired link or a full disk."
-msgstr "Tylko przy wygasłym linku lub pełnym dysku."
+msgid "When a file arrives"
+msgstr "Gdy plik zostanie pobrany"
 
 msgid "Connected"
 msgstr "Połączono"

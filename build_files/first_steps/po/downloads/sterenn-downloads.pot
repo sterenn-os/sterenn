@@ -512,22 +512,10 @@ msgstr ""
 msgid "When to tell you"
 msgstr ""
 
-msgid "Start and arrival"
+msgid "When a browser hands over a file"
 msgstr ""
 
-msgid "Arrival only"
-msgstr ""
-
-msgid "Only when needed"
-msgstr ""
-
-msgid "When a browser hands over a file, and when it arrives."
-msgstr ""
-
-msgid "When a file arrives."
-msgstr ""
-
-msgid "Only for an expired link or a full disk."
+msgid "When a file arrives"
 msgstr ""
 
 msgid "Connected"

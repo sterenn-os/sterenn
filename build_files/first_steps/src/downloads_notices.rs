@@ -1,66 +1,42 @@
-//! The Notifications page: when Downloads tells about a file. What needs
-//! the person is told whatever they pick (downloads_notify.rs).
+//! The Notifications page: whether Downloads tells when a browser hands a
+//! file over and when a file arrives. What needs the person is told
+//! whatever they pick (downloads_notify.rs).
 
-use crate::downloads_view::{caption, frame};
+use crate::downloads_panels::switch;
+use crate::downloads_view::frame;
 use crate::{App, Message};
-use cosmic::iced::Length;
-use cosmic::widget::{self, settings};
-use cosmic::{Element, theme};
-use sterenn_apps::downloads_list::Notices;
+use cosmic::Element;
+use cosmic::widget::settings;
 use sterenn_apps::i18n::tr;
-use sterenn_apps::style;
 
 pub const TEXTS: &[&str] = &[
     "Notifications",
     "What Downloads tells you, and when.",
     "When to tell you",
-    "Start and arrival",
-    "Arrival only",
-    "Only when needed",
-    "When a browser hands over a file, and when it arrives.",
-    "When a file arrives.",
-    "Only for an expired link or a full disk.",
-];
-
-/// Each choice: its name, then what it tells
-const CHOICES: [(&str, &str); 3] = [
-    (
-        "Start and arrival",
-        "When a browser hands over a file, and when it arrives.",
-    ),
-    ("Arrival only", "When a file arrives."),
-    (
-        "Only when needed",
-        "Only for an expired link or a full disk.",
-    ),
+    "When a browser hands over a file",
+    "When a file arrives",
 ];
 
 pub fn page(app: &App) -> Element<'_, Message> {
-    let notices = app
+    let settings = app
         .snapshot
         .as_ref()
-        .map(|snapshot| snapshot.settings.notices)
+        .map(|snapshot| snapshot.settings)
         .unwrap_or_default();
-    let picked = Notices::ALL
-        .iter()
-        .position(|each| *each == notices)
-        .unwrap_or(0);
-    let names = CHOICES.map(|(name, _)| tr(name));
-    let choose = widget::column::with_capacity(3)
-        .spacing(theme::spacing().space_xs)
-        .push(style::row_title(tr("When to tell you")))
-        .push(style::choices(&names, picked, |at| {
-            Message::Notices(Notices::ALL[at])
-        }))
-        .push(style::one_of(
-            CHOICES
-                .iter()
-                .map(|(_, about)| caption(tr(about)))
-                .collect(),
-            picked,
+    let section = settings::section()
+        .title(tr("When to tell you"))
+        .add(switch(
+            "When a browser hands over a file",
+            settings.tell_start,
+            None,
+            Message::TellStart,
         ))
-        .width(Length::Fill);
-    let section = settings::section().add(settings::item_row(vec![choose.into()]));
+        .add(switch(
+            "When a file arrives",
+            settings.tell_arrival,
+            None,
+            Message::TellArrival,
+        ));
     frame(
         "notification-symbolic",
         tr("Notifications").to_owned(),

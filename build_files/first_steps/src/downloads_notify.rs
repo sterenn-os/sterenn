@@ -13,7 +13,7 @@ use std::process::{Child, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
-use sterenn_core::downloads_list::{self as list, Item, Notices, State};
+use sterenn_core::downloads_list::{self as list, Item, Settings, State};
 use sterenn_core::downloads_place as place;
 use sterenn_core::host;
 use sterenn_core::i18n::{fill, tr, tr_n};
@@ -37,11 +37,11 @@ struct Showing {
 type Shown = Arc<Mutex<HashMap<u64, Showing>>>;
 
 /// Whether the person wants this event told (what needs them, always)
-pub fn wanted(notices: Notices, event: &Event) -> bool {
+pub fn wanted(settings: &Settings, event: &Event) -> bool {
     match event {
         Event::NeedsYou(_) => true,
-        Event::Arrived(_) => notices != Notices::Needed,
-        Event::Started(_) => notices == Notices::Start,
+        Event::Arrived(_) => settings.tell_arrival,
+        Event::Started(_) => settings.tell_start,
     }
 }
 
@@ -570,15 +570,20 @@ mod tests {
         let started = Event::Started(item(1, "a.iso", State::Running));
         let arrived = Event::Arrived(item(1, "a.iso", State::Done));
         let expired = Event::NeedsYou(item(1, "a.iso", State::Expired));
-        let told = |notices| {
+        let told = |tell_start, tell_arrival| {
+            let settings = Settings {
+                tell_start,
+                tell_arrival,
+                ..Settings::default()
+            };
             [&started, &arrived, &expired]
-                .map(|event| wanted(notices, event))
+                .map(|event| wanted(&settings, event))
                 .to_vec()
         };
-        assert_eq!(told(Notices::Start), [true, true, true]);
-        assert_eq!(told(Notices::Arrival), [false, true, true]);
-        assert_eq!(told(Notices::Needed), [false, false, true]);
-        assert_eq!(Notices::default(), Notices::Start);
+        assert_eq!(told(true, true), [true, true, true]);
+        assert_eq!(told(true, false), [true, false, true]);
+        assert_eq!(told(false, true), [false, true, true]);
+        assert_eq!(told(false, false), [false, false, true]);
     }
 
     #[test]

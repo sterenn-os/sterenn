@@ -193,7 +193,8 @@ pub enum Message {
     Room(bool),
     Awake(bool),
     Take(bool),
-    Notices(list::Notices),
+    TellStart(bool),
+    TellArrival(bool),
     Folder(downloads_folder::FolderMessage),
     /// "Private windows too"
     Private(bool),
@@ -840,8 +841,9 @@ impl App {
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
             Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
             Message::Folder(message) => return downloads_folder::update(self, message),
-            Message::Notices(notices) => {
-                return App::ask(json!({ "do": "set", "notices": notices.word() }));
+            Message::TellStart(on) => return App::ask(json!({ "do": "set", "tell_start": on })),
+            Message::TellArrival(on) => {
+                return App::ask(json!({ "do": "set", "tell_arrival": on }));
             }
             Message::Private(on) => return App::ask(json!({ "do": "set", "private": on })),
             Message::Connect(browser) => {
