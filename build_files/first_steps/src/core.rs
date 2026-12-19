@@ -12,6 +12,7 @@ pub mod backup_files;
 pub mod calendar;
 pub mod downloads_browser_list;
 pub mod downloads_list;
+pub mod downloads_place;
 pub mod downloads_torrent_gate;
 pub mod downloads_torrent_list;
 pub mod family_board;

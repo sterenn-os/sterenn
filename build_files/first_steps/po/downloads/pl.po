@@ -381,9 +381,6 @@ msgstr "Zatrzymaj i usuń"
 msgid "Clear the list?"
 msgstr "Wyczyścić listę?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "Zakończone pobierania znikną z listy. Pliki zostaną w folderze Pobrane."
-
 msgid "Clear the list"
 msgstr "Wyczyść listę"
 
@@ -476,6 +473,54 @@ msgstr "Przeglądarki"
 
 msgid "Notifications"
 msgstr "Powiadomienia"
+
+msgid "Arrived in {}."
+msgstr "Pobrano do folderu {}."
+
+msgid "Personal folder"
+msgstr "Folder osobisty"
+
+msgid "Where files go"
+msgstr "Gdzie trafiają pliki"
+
+msgid "Change…"
+msgstr "Zmień…"
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr "Pliki z przeglądarki zostają w jej własnym folderze."
+
+msgid "Ask where to save each file"
+msgstr "Pytaj, gdzie zapisać każdy plik"
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr "Włączone: „Dodaj linki” pozwala wybrać folder, także przy „Pobierz przez Sterenn”."
+
+msgid "Off: everything goes to the folder above."
+msgstr "Wyłączone: wszystko trafia do folderu powyżej."
+
+msgid "Save to: {}"
+msgstr "Zapisz w: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Wybierz folder w swoim folderze osobistym lub na jednym ze swoich dysków."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "Teraz niedostępny: pliki trafiają tymczasem do folderu Pobrane."
+
+msgid "Choose where downloads go"
+msgstr "Wybierz, gdzie trafiają pobrane pliki"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Wklej jeden lub więcej adresów, po jednym w wierszu."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Wklej jeden lub więcej adresów, po jednym w wierszu. Pliki trafią do folderu {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "„{name}” jest już w folderze {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "Zakończone pobierania znikną z listy. Pliki zostają tam, gdzie są."
 
 msgid "What Downloads tells you, and when."
 msgstr "O czym i kiedy informuje cię aplikacja Pobrane."

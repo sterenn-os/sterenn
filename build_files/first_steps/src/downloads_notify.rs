@@ -14,6 +14,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, Item, Notices, State};
+use sterenn_core::downloads_place as place;
 use sterenn_core::host;
 use sterenn_core::i18n::{fill, tr, tr_n};
 use sterenn_core::units;
@@ -170,11 +171,19 @@ fn tell_arrived(shown: &Shown, slot: Option<u64>, arrived: &[Item]) {
             actions.push(("open", tr("notification|Open")));
         }
         actions.push(("folder", tr("notification|Show in folder")));
+        let body = if item.folder == list::downloads_folder() {
+            tr("Arrived in your Downloads folder.").to_owned()
+        } else {
+            fill(
+                tr("Arrived in {}."),
+                &place::name(&item.folder, tr("Personal folder")),
+            )
+        };
         notify(
             shown,
             Some(slot.unwrap_or(item.id)),
             &item.name,
-            tr("Arrived in your Downloads folder."),
+            &body,
             &actions,
             move |action| match action {
                 "open" => list::open_file(&path),
@@ -320,9 +329,19 @@ fn replacing(shown: &Shown, id: u64) -> Option<u32> {
 /// The window, as a unit of its own so that it stays once the engine ends
 /// (one already open comes to the front instead)
 pub(crate) fn open_window() {
+    open_window_with_links(&[]);
+}
+
+/// The window with a link in Add links: "Ask where to save each file"
+pub(crate) fn open_window_with(link: &str) {
+    open_window_with_links(&[link]);
+}
+
+fn open_window_with_links(links: &[&str]) {
     // The browser's gate speaks on its standard output: nothing else there
     let started = host::program("systemd-run")
         .args(["--user", "--quiet", "--collect", "--", WINDOW])
+        .args(links)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .status();
@@ -330,6 +349,7 @@ pub(crate) fn open_window() {
         return;
     }
     match host::program(WINDOW)
+        .args(links)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .spawn()
@@ -388,7 +408,6 @@ impl Drop for Awake {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::Path;
 
     /// The host's calls once `count` have come
     fn calls_soon(host: &host::Host, count: usize) -> Vec<String> {
@@ -402,7 +421,7 @@ mod tests {
     }
 
     fn item(id: u64, name: &str, state: State) -> Item {
-        let mut item = Item::new(id, "https://example.org/x", Path::new("/nowhere"), 0);
+        let mut item = Item::new(id, "https://example.org/x", &list::downloads_folder(), 0);
         item.name = name.into();
         item.state = state;
         item

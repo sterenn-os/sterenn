@@ -291,6 +291,12 @@ fn take(
         return Err("link");
     }
     if message.get("menu").and_then(Value::as_bool) == Some(true) {
+        // "Ask where to save each file": Add links opens with the link (a
+        // private window's file goes to the Downloads folder unasked)
+        if !private && shared.lock().settings.ask {
+            downloads_notify::open_window_with(link);
+            return Ok(0);
+        }
         // "Download with Sterenn": a link, as if added in the window
         let mut engine = shared.lock();
         let newest = engine.items.iter().map(|item| item.id).max().unwrap_or(0);
@@ -314,16 +320,22 @@ fn take(
     if list::is_program(&name) {
         return Err("program");
     }
-    let (folder, on) = {
+    let (folders, on) = {
         let engine = shared.lock();
-        (engine.folder.clone(), engine.settings.take)
+        (
+            [engine.folder.clone(), engine.target()],
+            engine.settings.take,
+        )
     };
     if !on {
         return Err("off");
     }
-    if !same_folder(Path::new(text("folder")), &folder) {
+    // The file stays where the browser would have put it: the Downloads
+    // folder, or the one chosen in Settings
+    let given = Path::new(text("folder"));
+    let Some(folder) = folders.iter().find(|folder| same_folder(given, folder)) else {
         return Err("folder");
-    }
+    };
     let answer = fetch::probe_within(link, Some(LOOK)).map_err(|_| "site")?;
     let same = answer.code == 206
         && answer.from == Some(0)
@@ -333,10 +345,16 @@ fn take(
         return Err("site");
     }
     let key = message.get("id").and_then(Value::as_u64).unwrap_or(0);
-    shared
-        .lock()
+    let mut engine = shared.lock();
+    let id = engine
         .taken(browser, key, link, &answer, &name, private)
-        .ok_or("full")
+        .ok_or("full")?;
+    if engine.holds.contains_key(&id)
+        && let Some(item) = engine.item_mut(id).filter(|item| item.got == 0)
+    {
+        item.folder.clone_from(folder);
+    }
+    Ok(id)
 }
 
 /// The browser's folder is the Downloads folder (a path may go through a

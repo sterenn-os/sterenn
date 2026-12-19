@@ -380,8 +380,13 @@ speaks over a socket of the account's runtime folder
 (`$XDG_RUNTIME_DIR/sterenn-downloads/app.sock`, 0600, and it checks the
 peer's account), one JSON message a line. It fetches with the system's
 libcurl, only http and https, never from https to http, only into the
-Downloads folder (`downloads_files.rs`: names cleaned, never over a file,
-`name.part` while it comes), and never runs or opens what it fetched.
+Downloads folder or a folder the person chose in Settings or in Add links
+(`downloads_files.rs`: names cleaned, never over a file, `name.part` while
+it comes), and never runs or opens what it fetched. A chosen folder must
+be one of the person's own, in their home folder (not a hidden one) or on
+one of their disks, that they may write in (`downloads_place.rs`, checked
+by the window and again by the engine); while it is missing, new files go
+to the Downloads folder (`downloads_where.rs`).
 Large files (100 MB and more) come in parts when the site proves the
 file stays the same (a strong ETag or a date, `If-Range`): two connections
 first, one more every few seconds while the speed rises by a tenth, fewer

@@ -183,7 +183,7 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         String::new()
     };
     let mut engine = shared.lock();
-    let folder = engine.folder.clone();
+    let folder = engine.folder_of(id)?;
     let named = engine.item(id).is_some_and(|item| !item.name.is_empty());
     if !named {
         let wanted = engine.wanted.remove(&id);

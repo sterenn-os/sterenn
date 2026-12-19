@@ -381,9 +381,6 @@ msgstr "Interrompi ed elimina"
 msgid "Clear the list?"
 msgstr "Svuotare l’elenco?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "I download completati lasciano l’elenco. I file restano nella cartella Scaricati."
-
 msgid "Clear the list"
 msgstr "Svuota l’elenco"
 
@@ -475,6 +472,54 @@ msgstr "Browser"
 
 msgid "Notifications"
 msgstr "Notifiche"
+
+msgid "Arrived in {}."
+msgstr "Arrivato in {}."
+
+msgid "Personal folder"
+msgstr "Cartella personale"
+
+msgid "Where files go"
+msgstr "Dove vanno i file"
+
+msgid "Change…"
+msgstr "Modifica…"
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr "I file di un browser restano nella cartella di quel browser."
+
+msgid "Ask where to save each file"
+msgstr "Chiedi dove salvare ogni file"
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr "Attivo: «Aggiungi link» ti fa scegliere la cartella, anche per «Scarica con Sterenn»."
+
+msgid "Off: everything goes to the folder above."
+msgstr "Disattivo: tutto va nella cartella qui sopra."
+
+msgid "Save to: {}"
+msgstr "Salva in: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Scegli una cartella della tua cartella personale o di uno dei tuoi dischi."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "Non trovata al momento: i file vanno in Scaricati nel frattempo."
+
+msgid "Choose where downloads go"
+msgstr "Scegli dove vanno i download"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Incolla uno o più indirizzi, uno per riga."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Incolla uno o più indirizzi, uno per riga. I file arrivano in {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "«{name}» è già in {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "I download finiti lasciano l’elenco. I file restano dove sono."
 
 msgid "What Downloads tells you, and when."
 msgstr "Cosa ti dice Download, e quando."

@@ -1,8 +1,8 @@
 //! The Downloads window's quieter panels: Settings, a file's Details and
 //! the explanation shown before the first download
 
-use crate::downloads_add::tool_size;
 use crate::downloads_add_torrent;
+use crate::downloads_add_video::tool_size;
 use crate::downloads_client::{self as client, Line};
 use crate::downloads_view::{caption, frame, item_name, warning_caption};
 use crate::downloads_words::{arrived, checked, length, quality_name, version_spoken};
@@ -112,7 +112,7 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
 }
 
 /// A switch with what happens on and off
-fn switch<'a>(
+pub(crate) fn switch<'a>(
     title: &'static str,
     on: bool,
     first: &'static str,
@@ -178,8 +178,9 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         ])
         .spacing(theme::spacing().space_s),
     );
-    let content = widget::column::with_capacity(3)
+    let content = widget::column::with_capacity(4)
         .spacing(theme::spacing().space_m)
+        .push(crate::downloads_folder::section(app))
         .push(how)
         .push_maybe(videos_and_torrents(app, settings.send))
         .push(list);

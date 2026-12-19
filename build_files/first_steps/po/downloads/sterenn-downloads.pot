@@ -380,9 +380,6 @@ msgstr ""
 msgid "Clear the list?"
 msgstr ""
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr ""
-
 msgid "Clear the list"
 msgstr ""
 
@@ -474,6 +471,54 @@ msgid "Browsers"
 msgstr ""
 
 msgid "Notifications"
+msgstr ""
+
+msgid "Arrived in {}."
+msgstr ""
+
+msgid "Personal folder"
+msgstr ""
+
+msgid "Where files go"
+msgstr ""
+
+msgid "Change…"
+msgstr ""
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr ""
+
+msgid "Ask where to save each file"
+msgstr ""
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr ""
+
+msgid "Off: everything goes to the folder above."
+msgstr ""
+
+msgid "Save to: {}"
+msgstr ""
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr ""
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr ""
+
+msgid "Choose where downloads go"
+msgstr ""
+
+msgid "Paste one or more addresses, one per line."
+msgstr ""
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr ""
+
+msgid "“{name}” is already in {folder}."
+msgstr ""
+
+msgid "The finished downloads leave the list. The files stay where they are."
 msgstr ""
 
 msgid "What Downloads tells you, and when."

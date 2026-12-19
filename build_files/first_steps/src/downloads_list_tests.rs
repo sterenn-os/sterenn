@@ -143,6 +143,7 @@ fn settings_default() {
     settings.torrents = true;
     settings.send = true;
     settings.notices = Notices::Needed;
+    settings.ask = true;
     assert_eq!(Settings::from_json(&settings.to_json()), settings);
     assert_eq!(Settings::default().notices, Notices::Start);
     let unknown = Settings::from_json(&json!({"notices": "often"}));

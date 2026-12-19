@@ -381,9 +381,6 @@ msgstr "Abbrechen und löschen"
 msgid "Clear the list?"
 msgstr "Liste leeren?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "Die fertigen Downloads verlassen die Liste. Die Dateien bleiben in Ihrem Ordner „Downloads“."
-
 msgid "Clear the list"
 msgstr "Liste leeren"
 
@@ -475,6 +472,54 @@ msgstr "Browser"
 
 msgid "Notifications"
 msgstr "Benachrichtigungen"
+
+msgid "Arrived in {}."
+msgstr "Angekommen in {}."
+
+msgid "Personal folder"
+msgstr "Persönlicher Ordner"
+
+msgid "Where files go"
+msgstr "Wohin die Dateien kommen"
+
+msgid "Change…"
+msgstr "Ändern…"
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr "Dateien aus einem Browser bleiben im Ordner dieses Browsers."
+
+msgid "Ask where to save each file"
+msgstr "Bei jeder Datei fragen, wo sie gespeichert wird"
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr "An: „Links hinzufügen“ lässt Sie den Ordner wählen, auch bei „Mit Sterenn herunterladen“."
+
+msgid "Off: everything goes to the folder above."
+msgstr "Aus: Alles kommt in den Ordner oben."
+
+msgid "Save to: {}"
+msgstr "Speichern in: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Wählen Sie einen Ordner in Ihrem persönlichen Ordner oder auf einem Ihrer Laufwerke."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "Gerade nicht auffindbar: Die Dateien kommen so lange in „Downloads“."
+
+msgid "Choose where downloads go"
+msgstr "Wählen, wohin Downloads kommen"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Fügen Sie eine oder mehrere Adressen ein, eine pro Zeile."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Fügen Sie eine oder mehrere Adressen ein, eine pro Zeile. Die Dateien landen in {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "„{name}“ ist schon in {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "Die fertigen Downloads verlassen die Liste. Die Dateien bleiben, wo sie sind."
 
 msgid "What Downloads tells you, and when."
 msgstr "Was Downloads Ihnen sagt, und wann."

@@ -31,6 +31,8 @@ pub struct Snapshot {
     /// does not offer it)
     pub torrents_off: bool,
     pub child: bool,
+    /// The Downloads folder and the one chosen in Settings
+    pub place: crate::downloads_folder::Place,
 }
 
 /// The video tool (yt-dlp), shared by the accounts of the computer
@@ -144,6 +146,9 @@ impl Snapshot {
         let tool_text = |key: &str| tool.get(key).and_then(Value::as_str).unwrap_or("");
         Snapshot {
             lines,
+            place: crate::downloads_folder::Place::from_json(
+                value.get("place").unwrap_or(&Value::Null),
+            ),
             settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
             free: number("free"),
             total: number("total"),

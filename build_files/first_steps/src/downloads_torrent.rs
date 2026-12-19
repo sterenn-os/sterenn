@@ -454,8 +454,7 @@ fn keep_metainfo(hash: &str, torrent: &Value) {
 /// "Download" in the window, after a look: one line for the torrent, with
 /// every file or those chosen. The same torrent on its way is brought
 /// forward instead.
-pub fn add(shared: &Shared, hash: &str, chosen: Option<Vec<u32>>) -> Vec<u64> {
-    let mut engine = shared.lock();
+pub fn add(engine: &mut Engine, hash: &str, chosen: Option<Vec<u32>>) -> Vec<u64> {
     if !engine.settings.torrents || permission() == Permission::Off {
         return Vec::new();
     }
@@ -468,7 +467,7 @@ pub fn add(shared: &Shared, hash: &str, chosen: Option<Vec<u32>>) -> Vec<u64> {
         .map(|item| (item.id, item.state))
     {
         if state == State::Failed {
-            again(&mut engine, id);
+            again(engine, id);
         }
         engine.command("first", id);
         return vec![id];
@@ -498,7 +497,7 @@ pub fn add(shared: &Shared, hash: &str, chosen: Option<Vec<u32>>) -> Vec<u64> {
     } else {
         looked.link.clone()
     };
-    let folder = engine.folder.clone();
+    let folder = engine.target();
     let mut item = Item::new(id, &link, &folder, list::now());
     item.name = looked.name.clone();
     item.size = (count > 0).then_some(size);
@@ -601,14 +600,15 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
         return Err(Failure::Problem(Problem::Off));
     }
     let (hash, link, downloads, count, left) = {
-        let engine = shared.lock();
+        let mut engine = shared.lock();
+        let downloads = engine.folder_of(id)?;
         let item = engine.item(id).ok_or(Failure::Stopped)?;
         let torrent = item.torrent.as_ref().ok_or(Failure::Stopped)?;
         let left = item.size.unwrap_or(0).saturating_sub(item.got);
         (
             torrent.hash.clone(),
             item.link.clone(),
-            engine.folder.clone(),
+            downloads,
             torrent.files,
             left,
         )

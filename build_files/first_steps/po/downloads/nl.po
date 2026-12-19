@@ -381,9 +381,6 @@ msgstr "Stoppen en verwijderen"
 msgid "Clear the list?"
 msgstr "De lijst wissen?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven in je map Downloads."
-
 msgid "Clear the list"
 msgstr "Lijst wissen"
 
@@ -475,6 +472,54 @@ msgstr "Browsers"
 
 msgid "Notifications"
 msgstr "Meldingen"
+
+msgid "Arrived in {}."
+msgstr "Binnengekomen in {}."
+
+msgid "Personal folder"
+msgstr "Persoonlijke map"
+
+msgid "Where files go"
+msgstr "Waar bestanden terechtkomen"
+
+msgid "Change…"
+msgstr "Wijzigen…"
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr "Bestanden uit een browser blijven in de map van die browser."
+
+msgid "Ask where to save each file"
+msgstr "Vragen waar elk bestand moet komen"
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr "Aan: met ‘Links toevoegen’ kies je de map, ook bij ‘Downloaden met Sterenn’."
+
+msgid "Off: everything goes to the folder above."
+msgstr "Uit: alles gaat naar de map hierboven."
+
+msgid "Save to: {}"
+msgstr "Opslaan in: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Kies een map in je persoonlijke map of op een van je schijven."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "Nu niet te vinden: de bestanden gaan intussen naar Downloads."
+
+msgid "Choose where downloads go"
+msgstr "Kies waar downloads terechtkomen"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Plak een of meer adressen, één per regel."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Plak een of meer adressen, één per regel. De bestanden komen in {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "‘{name}’ staat al in {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven waar ze zijn."
 
 msgid "What Downloads tells you, and when."
 msgstr "Wat Downloads je vertelt, en wanneer."

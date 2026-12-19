@@ -381,9 +381,6 @@ msgstr "Detener y eliminar"
 msgid "Clear the list?"
 msgstr "¿Vaciar la lista?"
 
-msgid "The finished downloads leave the list. The files stay in your Downloads folder."
-msgstr "Las descargas terminadas salen de la lista. Los archivos se quedan en tu carpeta Descargas."
-
 msgid "Clear the list"
 msgstr "Vaciar la lista"
 
@@ -475,6 +472,54 @@ msgstr "Navegadores"
 
 msgid "Notifications"
 msgstr "Notificaciones"
+
+msgid "Arrived in {}."
+msgstr "Llegó a {}."
+
+msgid "Personal folder"
+msgstr "Carpeta personal"
+
+msgid "Where files go"
+msgstr "Dónde van los archivos"
+
+msgid "Change…"
+msgstr "Modificar…"
+
+msgid "Files from a browser stay in the browser’s own folder."
+msgstr "Los archivos de un navegador se quedan en la carpeta de ese navegador."
+
+msgid "Ask where to save each file"
+msgstr "Preguntar dónde guardar cada archivo"
+
+msgid "On: Add links lets you pick the folder, also for “Download with Sterenn”."
+msgstr "Activado: «Añadir enlaces» te deja elegir la carpeta, también con «Descargar con Sterenn»."
+
+msgid "Off: everything goes to the folder above."
+msgstr "Desactivado: todo va a la carpeta de arriba."
+
+msgid "Save to: {}"
+msgstr "Guardar en: {}"
+
+msgid "Choose a folder in your personal folder or on one of your disks."
+msgstr "Elige una carpeta de tu carpeta personal o de uno de tus discos."
+
+msgid "Not found right now: files go to Downloads until it is back."
+msgstr "No se encuentra ahora mismo: los archivos van a Descargas mientras tanto."
+
+msgid "Choose where downloads go"
+msgstr "Elegir dónde van las descargas"
+
+msgid "Paste one or more addresses, one per line."
+msgstr "Pega una o varias direcciones, una por línea."
+
+msgid "Paste one or more addresses, one per line. Files arrive in {}."
+msgstr "Pega una o varias direcciones, una por línea. Los archivos llegan a {}."
+
+msgid "“{name}” is already in {folder}."
+msgstr "«{name}» ya está en {folder}."
+
+msgid "The finished downloads leave the list. The files stay where they are."
+msgstr "Las descargas terminadas salen de la lista. Los archivos se quedan donde están."
 
 msgid "What Downloads tells you, and when."
 msgstr "Lo que Descargas te dice, y cuándo."

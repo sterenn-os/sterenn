@@ -112,7 +112,12 @@ struct Retry {
 pub struct Engine {
     pub items: Vec<Item>,
     pub settings: Settings,
+    /// The Downloads folder, and the folder the person chose for new
+    /// files, if any (downloads_where.rs)
     pub folder: PathBuf,
+    pub chosen: Option<PathBuf>,
+    /// The folder Add links picked, while it adds its lines
+    pub picked: Option<PathBuf>,
     state_folder: PathBuf,
     next: u64,
     pub jobs: HashMap<u64, Arc<Job>>,
@@ -189,6 +194,12 @@ impl Engine {
             items,
             settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
             folder: folder.to_owned(),
+            chosen: value
+                .get("folder")
+                .and_then(Value::as_str)
+                .filter(|chosen| !chosen.is_empty())
+                .map(PathBuf::from),
+            picked: None,
             state_folder: state_folder.to_owned(),
             next,
             jobs: HashMap::new(),
@@ -238,6 +249,7 @@ impl Engine {
             "next": self.next,
             "peak": self.peak,
             "settings": self.settings.to_json(),
+            "folder": self.chosen.as_ref().map(|chosen| chosen.to_string_lossy()),
             "items": items,
         });
         if let Some(journal) = journal.as_object_mut() {
@@ -313,7 +325,7 @@ impl Engine {
             return Some(item.id);
         }
         let id = self.next_id();
-        let mut item = Item::new(id, link, &self.folder, list::now());
+        let mut item = Item::new(id, link, &self.target(), list::now());
         if let Some(looked) = self
             .looked
             .get(link)
@@ -755,7 +767,7 @@ impl Engine {
         if let Some(item) = by_link {
             return Some(item.path());
         }
-        let path = files::inside(&self.folder, name)?;
+        let path = files::inside(&self.target(), name)?;
         let meta = path.symlink_metadata().ok()?;
         (meta.is_file() && Some(meta.len()) == size && size.is_some()).then_some(path)
     }
@@ -797,7 +809,7 @@ impl Engine {
     /// What the window shows
     pub fn snapshot(&self, allowed: bool) -> Value {
         let items: Vec<Value> = self.items.iter().map(|item| item.to_json(false)).collect();
-        let (free, total) = files::space(&self.folder).unwrap_or((0, 0));
+        let (free, total) = files::space(&self.target()).unwrap_or((0, 0));
         let home = std::env::var_os("HOME")
             .map(std::path::PathBuf::from)
             .unwrap_or_default();
@@ -809,6 +821,7 @@ impl Engine {
             "total": total,
             "allowed": allowed,
             "browsers": browsers,
+            "place": self.place(),
         })
     }
 

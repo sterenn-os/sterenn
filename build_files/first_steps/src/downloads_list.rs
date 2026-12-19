@@ -19,6 +19,8 @@ pub const KEPT_DAYS: u64 = 90;
 pub const ENGINE_TEXTS: &[&str] = &[
     "Downloads",
     "Arrived in your Downloads folder.",
+    "Arrived in {}.",
+    "Personal folder",
     "Your files arrived",
     "Downloads takes care of it, even if you close the browser.",
     "Downloads is taking care of {} file",
@@ -516,6 +518,9 @@ pub struct Settings {
     pub sound: bool,
     /// When the engine tells about a file (what needs the person, always)
     pub notices: Notices,
+    /// "Ask where to save each file": Add links shows the folder, and a
+    /// browser's menu opens Add links
+    pub ask: bool,
 }
 
 /// "When to tell you": when a browser's file is taken and when it arrived,
@@ -560,6 +565,7 @@ impl Default for Settings {
             quality: 1,
             sound: false,
             notices: Notices::Start,
+            ask: false,
         }
     }
 }
@@ -577,6 +583,7 @@ impl Settings {
             "quality": QUALITIES.get(self.quality).copied().unwrap_or("1080"),
             "sound": self.sound,
             "notices": self.notices.word(),
+            "ask": self.ask,
         })
     }
 
@@ -605,6 +612,7 @@ impl Settings {
                 .and_then(Value::as_str)
                 .and_then(Notices::from_word)
                 .unwrap_or(default.notices),
+            ask: flag("ask", default.ask),
         }
     }
 }
