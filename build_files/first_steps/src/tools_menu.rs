@@ -55,6 +55,9 @@ pub(super) const SETTINGS_PAGES: [(&str, &str, &str, &str); 4] = [
 
 /// The menu's pages' own texts
 pub(super) const TEXTS: &[&str] = &[
+    LIVE_COMPUTER,
+    LIVE_APPS,
+    LIVE_LOOK,
     "All is well: nothing to do for now.",
     "One thing needs your attention.",
     "{} thing needs your attention.",
@@ -77,13 +80,13 @@ pub(super) const TEXTS: &[&str] = &[
 pub(super) struct SettingsEntry;
 
 /// The menu: an entry for each theme, then apart Advanced and Settings.
-/// Only the entries this account gets (a child's has no Advanced,
-/// tools_account.rs).
+/// Only the entries this account gets (a child's has no Advanced, the
+/// trial session only what works before installing: tools_account.rs).
 pub(super) fn menu() -> nav_bar::Model {
     let mut model = nav_bar::Model::default();
     let sections = SECTIONS
         .into_iter()
-        .filter(|section| section.page().is_none_or(tools_account::offered));
+        .filter(|section| tools_account::section_offered(*section));
     let mut apart = false;
     for section in sections {
         apart = section == Section::Advanced;
@@ -102,6 +105,12 @@ pub(super) fn menu() -> nav_bar::Model {
         .divider_above(!apart);
     model
 }
+
+/// The first lines that change in the trial session: Your computer's,
+/// Install apps' and Make it yours'
+pub(super) const LIVE_COMPUTER: &str = "What it is made of.";
+pub(super) const LIVE_APPS: &str = "Apps you add now stay until the computer turns off.";
+pub(super) const LIVE_LOOK: &str = "The wallpaper, the theme and the layout.";
 
 /// COSMIC Settings' symbol, a gear (Advanced has a terminal)
 pub(super) const SETTINGS_ICON: &str = "preferences-system-symbolic";
@@ -185,9 +194,13 @@ impl App {
             let shown = elsewhere.as_deref().filter(|_| !working);
             self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, <[Alert]>::len))
         } else {
-            dim_caption(tr(section.lead()))
-                .wrapping(Wrapping::Word)
-                .into()
+            // (the trial session's computer has no name to change, nor
+            // anything to move to another one)
+            let lead = match section {
+                Section::Computer if sterenn_apps::live::session() => LIVE_COMPUTER,
+                _ => section.lead(),
+            };
+            dim_caption(tr(lead)).wrapping(Wrapping::Word).into()
         }];
         // The padlock's line, where a row shows one: Clean up, Install
         // OpenTabletDriver (common::admin_only)
@@ -225,7 +238,7 @@ impl App {
             .push(widget::space::vertical().height(space_m));
         // The computer's name first, in a block of its own that never moves:
         // the card comes under it
-        if section == Section::Computer {
+        if section == Section::Computer && !sterenn_apps::live::session() {
             body = body
                 .push(list_box(vec![self.name_block()]))
                 .push(widget::space::vertical().height(space_s));

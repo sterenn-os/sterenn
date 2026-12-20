@@ -487,9 +487,11 @@ fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
         lead: "",
         names: String::new(),
     });
+    // (the trial session's computer has no name to change)
+    let name = (!sterenn_apps::live::session()).then_some(name);
     tools
         .chain(settings)
-        .chain(std::iter::once(name))
+        .chain(name)
         .chain(apps)
         .chain(cosmic)
         .collect()

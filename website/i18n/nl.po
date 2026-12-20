@@ -488,8 +488,8 @@ msgstr "Werkt het niet? Vanuit Windows: <em>Instellingen → Systeem → Systeem
 msgid "Try it, then install"
 msgstr "Probeer het, en installeer dan"
 
-msgid "The Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong> on the desktop."
-msgstr "Het bureaublad van Sterenn OS start vanaf de stick. Controleer de wifi, het geluid en het scherm. Is alles in orde, open dan <strong>Install Sterenn OS</strong> op het bureaublad."
+msgid "Choose your language and keyboard first, then the Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong>, the first icon of the dock."
+msgstr "Kies eerst je taal en toetsenbord, daarna start het bureaublad van Sterenn OS vanaf de stick. Controleer de wifi, het geluid en het scherm. Is alles in orde, open dan <strong>Sterenn OS installeren</strong>, het eerste pictogram in het dock."
 
 msgid "Choose where to install"
 msgstr "Kies waar je installeert"

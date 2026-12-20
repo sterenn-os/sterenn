@@ -488,8 +488,8 @@ msgstr "Não funcionou? No Windows: <em>Configurações → Sistema → Recupera
 msgid "Try it, then install"
 msgstr "Experimente e depois instale"
 
-msgid "The Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong> on the desktop."
-msgstr "A área de trabalho do Sterenn OS inicia pelo pendrive. Teste o Wi-Fi, o som e a tela. Se estiver tudo certo, abra <strong>Install Sterenn OS</strong> na área de trabalho."
+msgid "Choose your language and keyboard first, then the Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong>, the first icon of the dock."
+msgstr "Primeiro escolha seu idioma e seu teclado, depois a área de trabalho do Sterenn OS inicia pelo pendrive. Teste o Wi-Fi, o som e a tela. Se estiver tudo certo, abra <strong>Instalar o Sterenn OS</strong>, o primeiro ícone do dock."
 
 msgid "Choose where to install"
 msgstr "Escolha onde instalar"

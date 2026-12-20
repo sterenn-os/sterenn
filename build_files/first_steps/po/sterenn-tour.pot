@@ -72,7 +72,145 @@ msgstr ""
 msgid "Get started"
 msgstr ""
 
-msgid "A desktop for the whole family that stays out of your way and keeps itself up to date."
+msgid "Try it freely: nothing changes on this computer until you install it."
+msgstr ""
+
+msgid "Language and keyboard"
+msgstr ""
+
+msgid "Keyboard: {}"
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "You can install it at any time: Install Sterenn OS is the first icon of the dock."
+msgstr ""
+
+msgid "Things to try"
+msgstr ""
+
+msgid "Everything works already. Try what you like."
+msgstr ""
+
+msgid "Install an app"
+msgstr ""
+
+msgid "Games, GeForce NOW, office… in one click."
+msgstr ""
+
+msgid "WhatsApp, Netflix, Gmail in their own window."
+msgstr ""
+
+msgid "Theme, wallpaper, layout of the desktop."
+msgstr ""
+
+msgid "Super + F1 shows them all."
+msgstr ""
+
+msgid "Trial session: what you add here is gone when the computer turns off."
+msgstr ""
+
+msgid "The installer copies Sterenn OS to your disk, in about ten minutes."
+msgstr ""
+
+msgid "This computer is ready"
+msgstr ""
+
+msgid "Wi-Fi, sound, graphics, memory and disk checked."
+msgstr ""
+
+msgid "In your language"
+msgstr ""
+
+msgid "The installer keeps the language and keyboard you chose."
+msgstr ""
+
+msgid "Once installed"
+msgstr ""
+
+msgid "Automatic updates, parental controls, backups."
+msgstr ""
+
+msgid "Choose your language"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Type here to try your keyboard"
+msgstr ""
+
+msgid "Search for a language"
+msgstr ""
+
+msgid "Search for a keyboard"
+msgstr ""
+
+msgid "Restart the trial session in this language?"
+msgstr ""
+
+msgid "Open windows close. Apps you added stay."
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
+msgid "German (Switzerland)"
+msgstr ""
+
+msgid "German (Austria)"
+msgstr ""
+
+msgid "English (US)"
+msgstr ""
+
+msgid "English (UK)"
+msgstr ""
+
+msgid "English (US, international)"
+msgstr ""
+
+msgid "Spanish"
+msgstr ""
+
+msgid "Spanish (Latin America)"
+msgstr ""
+
+msgid "French (AZERTY)"
+msgstr ""
+
+msgid "French (Belgium)"
+msgstr ""
+
+msgid "French (Switzerland)"
+msgstr ""
+
+msgid "French (Canada)"
+msgstr ""
+
+msgid "French (BÉPO)"
+msgstr ""
+
+msgid "Italian"
+msgstr ""
+
+msgid "Belgian"
+msgstr ""
+
+msgid "Polish"
+msgstr ""
+
+msgid "Portuguese (Brazil)"
+msgstr ""
+
+msgid "Portuguese (Portugal)"
+msgstr ""
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
 msgstr ""
 
 msgid "Is this computer ready?"
@@ -197,49 +335,7 @@ msgstr ""
 msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
 msgstr ""
 
-msgid "What you get"
-msgstr ""
-
-msgid "Automatic updates"
-msgstr ""
-
-msgid "Applied at the next restart. Going back takes one click."
-msgstr ""
-
-msgid "Parental controls"
-msgstr ""
-
-msgid "Screen time, bedtime, a family web filter and the apps you allow."
-msgstr ""
-
-msgid "A guided tour"
-msgstr ""
-
-msgid "Theme, everyday apps and your bearings from Windows or Mac."
-msgstr ""
-
 msgid "Control Center"
-msgstr ""
-
-msgid "Backups, printers, changing computers… all without a terminal."
-msgstr ""
-
-msgid "Thousands of apps"
-msgstr ""
-
-msgid "Firefox, Thunderbird and more are installed. COSMIC Store has the rest."
-msgstr ""
-
-msgid "WhatsApp, Netflix, Gmail… in their own window, like an app."
-msgstr ""
-
-msgid "Firefox protects your privacy"
-msgstr ""
-
-msgid "Ad blocker built in, no telemetry, secure connections."
-msgstr ""
-
-msgid "Steam and Heroic in one click. Most Windows games run through Proton."
 msgstr ""
 
 msgid "Tiled windows"
@@ -248,22 +344,10 @@ msgstr ""
 msgid "Super + Y puts them side by side."
 msgstr ""
 
-msgid "For Linux users"
-msgstr ""
-
-msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
-msgstr ""
-
 msgid "Ready to install?"
 msgstr ""
 
-msgid "The installer copies Sterenn OS to your disk. After that, it updates itself in the background."
-msgstr ""
-
 msgid "Install Sterenn OS"
-msgstr ""
-
-msgid "Keep trying"
 msgstr ""
 
 msgid "Installing your apps: {} of {}"
@@ -1680,4 +1764,3 @@ msgstr ""
 
 msgid "Type your password, then press Enter, to come back."
 msgstr ""
-

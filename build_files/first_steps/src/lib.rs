@@ -27,6 +27,7 @@ pub mod failure;
 pub mod flatpaks;
 pub mod hardware;
 pub mod layout;
+pub mod live;
 pub mod menu_keys;
 mod one_of;
 pub mod own_apps;

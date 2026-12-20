@@ -3438,3 +3438,21 @@ msgstr "Remover este recado?"
 
 msgid "It is taken off the board of everyone it was for, read or not."
 msgstr "Ele sai do mural de todos para quem era, lido ou não."
+
+msgid "Trial session"
+msgstr "Sessão de teste"
+
+msgid "nothing is kept when the computer turns off"
+msgstr "nada fica guardado quando o computador desliga"
+
+msgid "What it is made of."
+msgstr "Do que ele é feito."
+
+msgid "Apps you add now stay until the computer turns off."
+msgstr "Os aplicativos adicionados agora ficam até o computador desligar."
+
+msgid "The wallpaper, the theme and the layout."
+msgstr "O papel de parede, o tema e a disposição."
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr "Não há memória suficiente para experimentar este aplicativo aqui. Instale o Sterenn OS para usá-lo."

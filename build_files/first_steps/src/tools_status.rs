@@ -33,6 +33,10 @@ pub const TEXTS: &[&str] = &[
 impl App {
     /// What a tool's row says: the parts of the pages that know
     pub(super) fn summary(&self, tool: Tool) -> Summary {
+        // (a child's Parental controls, the trial session's updates...)
+        if !tools_account::offered(tool) {
+            return Summary::Hidden;
+        }
         match tool {
             // (what Check now and Download do, said where they were pressed)
             Tool::Update => match self.updates.working() {
@@ -69,13 +73,11 @@ impl App {
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
-            // (never on a child's account)
-            Tool::RemoteHelp if !tools_account::offered(tool) => Summary::Hidden,
             Tool::RemoteHelp => self.remote.summary(),
             // For every adult, when the app is there (tools_account::offered);
             // a parent sees the children's requests waiting
             Tool::Parental => {
-                if !tools_account::offered(tool) || !std::path::Path::new(PARENTAL).is_file() {
+                if !std::path::Path::new(PARENTAL).is_file() {
                     return Summary::Hidden;
                 }
                 match self.overview.requests() {

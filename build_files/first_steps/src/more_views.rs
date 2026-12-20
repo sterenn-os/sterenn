@@ -67,7 +67,7 @@ impl Page {
             .version
             .as_deref()
             .map_or_else(|| tr("Unknown").to_owned(), crate::when::version_full);
-        settings::section()
+        let inside = settings::section()
             .add(self.model_row(state, model))
             .add(info_row(
                 "power-profile-performance-symbolic",
@@ -78,8 +78,14 @@ impl Page {
                 "applications-graphics-symbolic",
                 "Graphics card",
                 graphics,
-            ))
-            .add(info_row("drive-harddisk-symbolic", "Storage", storage))
+            ));
+        // (In the trial session the files are in memory, not on the disk)
+        let inside = if sterenn_apps::live::session() {
+            inside
+        } else {
+            inside.add(info_row("drive-harddisk-symbolic", "Storage", storage))
+        };
+        inside
             .add(
                 settings::item_row(vec![
                     state_icon("sterenn-logo-symbolic", false),
@@ -338,8 +344,9 @@ impl Page {
                 .spacing(space_s),
                 Job::Fonts(!state.fonts).terminal(),
             ));
-        // Sterenn's own apps (a child's are the parents' to choose)
-        let store = if crate::tools_account::child() {
+        // Sterenn's own apps (a child's are the parents' to choose; the
+        // trial session's Install apps has the lists only)
+        let store = if crate::tools_account::child() || sterenn_apps::live::session() {
             store
         } else {
             store.add(
@@ -552,8 +559,13 @@ impl Page {
                     .into(),
             ),
         };
-        let mut look = settings::section()
-            .add(picture)
+        // (the trial session has no account picture to choose)
+        let look = if sterenn_apps::live::session() {
+            settings::section()
+        } else {
+            settings::section().add(picture)
+        };
+        let mut look = look
             // (what a child wants to change first: Settings' own page, with
             // the Sterenn OS wallpapers and a photo of one's own)
             .add(

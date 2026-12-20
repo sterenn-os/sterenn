@@ -3437,3 +3437,21 @@ msgstr "Usunąć ten liścik?"
 
 msgid "It is taken off the board of everyone it was for, read or not."
 msgstr "Zniknie z tablicy każdej osoby, do której był, przeczytany czy nie."
+
+msgid "Trial session"
+msgstr "Sesja próbna"
+
+msgid "nothing is kept when the computer turns off"
+msgstr "nic nie zostanie zachowane po wyłączeniu komputera"
+
+msgid "What it is made of."
+msgstr "Z czego się składa."
+
+msgid "Apps you add now stay until the computer turns off."
+msgstr "Dodane teraz aplikacje zostaną do wyłączenia komputera."
+
+msgid "The wallpaper, the theme and the layout."
+msgstr "Tapeta, motyw i układ."
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr "Za mało pamięci, aby wypróbować tu tę aplikację. Zainstaluj Sterenn OS, aby z niej korzystać."

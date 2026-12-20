@@ -3440,3 +3440,21 @@ msgstr ""
 
 msgid "It is taken off the board of everyone it was for, read or not."
 msgstr ""
+
+msgid "Trial session"
+msgstr ""
+
+msgid "nothing is kept when the computer turns off"
+msgstr ""
+
+msgid "What it is made of."
+msgstr ""
+
+msgid "Apps you add now stay until the computer turns off."
+msgstr ""
+
+msgid "The wallpaper, the theme and the layout."
+msgstr ""
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr ""

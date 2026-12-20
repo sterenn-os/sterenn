@@ -25,15 +25,6 @@ pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
 /// middle, so that the texts of all rows start at the same place
 const ROW_START: u16 = 40;
 
-/// A row's symbolic icon
-pub(super) fn row_icon<'a>(name: &'static str) -> Element<'a, Message> {
-    widget::icon::from_name(name)
-        .size(20)
-        .apply(widget::container)
-        .center_x(ROW_START)
-        .into()
-}
-
 /// A state symbol in front of a row: done (the green tick of all apps,
 /// style::done_icon) or to look at
 pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
@@ -108,42 +99,6 @@ pub(super) fn test_sound() -> Option<&'static [&'static str]> {
         .find(|command| in_path(command[0]) && Path::new(command[1]).is_file())
 }
 
-/// The live tour's highlights: cards in two columns, each with its color
-/// icon, title and caption. They only show (no button, no arrow), all the
-/// same height so that the columns line up.
-pub(super) fn highlights_view<'a>(highlights: &'a [Highlight]) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xs, space_s, ..
-    } = theme::spacing();
-    let cards = highlights
-        .iter()
-        .map(|highlight| {
-            widget::row::with_capacity(2)
-                .spacing(space_s)
-                .align_y(Alignment::Center)
-                .push(widget::icon::from_name(highlight.icon).size(32))
-                .push(
-                    widget::column::with_capacity(2)
-                        .spacing(2)
-                        .push(text::heading(tr(highlight.title)))
-                        .push(with_keys(tr(highlight.caption)))
-                        .width(Length::Fill),
-                )
-                .apply(widget::container)
-                .padding([space_xs, space_s])
-                .center_y(Length::Fixed(HIGHLIGHT_HEIGHT))
-                .width(Length::Fill)
-                .class(theme::Container::List)
-                .into()
-        })
-        .collect();
-    apps::grid(cards)
-}
-
-/// A highlight card's height: its title and two lines of caption (or one
-/// line of keys and one of words), in every language
-const HIGHLIGHT_HEIGHT: f32 = 80.0;
-
 pub(super) fn heading<'a>(label: &'static str) -> Element<'a, Message> {
     text::heading(tr(label)).width(Length::Fill).into()
 }
@@ -151,24 +106,7 @@ pub(super) fn heading<'a>(label: &'static str) -> Element<'a, Message> {
 impl<T: Tour> App<T> {
     pub(super) fn body<'a>(&'a self, body: &'a Body, space_s: u16) -> Element<'a, Message> {
         let rows: Vec<Element<'a, Message>> = match body {
-            Body::Welcome => {
-                let illustration: Element<'a, Message> = match &self.welcome {
-                    // HERO is 600 x 220 (the logo is square: it keeps its ratio)
-                    Some(handle) => widget::svg(handle.clone()).width(600).height(220).into(),
-                    None => widget::icon::from_name("computer-symbolic")
-                        .size(128)
-                        .into(),
-                };
-                return widget::column::with_capacity(2)
-                    .spacing(theme::spacing().space_m)
-                    .push(
-                        widget::container(illustration)
-                            .padding([space_s, 0])
-                            .center_x(Length::Fill),
-                    )
-                    .push(settings::section().add(accessibility_row(space_s)))
-                    .into();
-            }
+            Body::Welcome => return self.live_welcome_view(space_s),
             Body::Origin => return self.origin_view(space_s),
             Body::Look => return self.look_view(space_s),
             Body::Desktop => return self.desktop_view(space_s),
@@ -234,7 +172,7 @@ impl<T: Tour> App<T> {
             Body::Ready => return self.ready_view(space_s),
             Body::Readiness => return self.readiness_view(space_s),
             Body::Install => return self.install_view(space_s),
-            Body::Highlights(highlights) => return highlights_view(highlights),
+            Body::LiveTry => return self.live_try_view(space_s),
             Body::ChildLook => return self.child_look_view(space_s),
             Body::ChildRules => return self.child_rules_view(space_s),
             Body::ChildApps => return self.child_apps_view(space_s),
@@ -314,32 +252,6 @@ impl<T: Tour> App<T> {
                 .spacing(space_s),
             )
         });
-        // Display: Normal or Large, everything bigger at once
-        // (display_size.rs); on screens too small for it, the scale in
-        // Settings (the screen's symbol, as in Control Center)
-        let scale = match self.display {
-            Some(large) => settings::item_row(vec![
-                row_disc("video-display-symbolic"),
-                two_lines(
-                    text::heading(tr("Display")).into(),
-                    tr("The size of text, pointer and windows."),
-                ),
-                style::choice([tr("Normal"), tr("Large")], large, Message::Display),
-            ]),
-            None => settings::item_row(vec![
-                row_disc("video-display-symbolic"),
-                two_lines(
-                    text::heading(tr("Screen scale")).into(),
-                    tr("Text and windows too small or too big?"),
-                ),
-                action_button(
-                    "Display settings",
-                    "Display settings",
-                    &Action::Launch(&["cosmic-settings", "displays"]),
-                ),
-            ]),
-        }
-        .spacing(space_s);
         // (The progress of the first-boot apps is in the bottom bar: see
         // App::footer_progress)
         widget::column::with_capacity(3)
@@ -348,7 +260,7 @@ impl<T: Tour> App<T> {
             .push_maybe(level)
             .push(
                 settings::section()
-                    .add(scale)
+                    .add(self.display_row(space_s))
                     .add(accessibility_row(space_s)),
             )
             .into()
@@ -669,76 +581,6 @@ impl<T: Tour> App<T> {
             .spacing(space_s)
             .push(section(rows))
             .push(footer)
-            .into()
-    }
-
-    /// Live session's last page: what to look at before installing (the
-    /// checks that are not all right), and the install guide
-    pub(super) fn install_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
-        let issues: Vec<&readiness::Check> = self
-            .readiness
-            .iter()
-            .flatten()
-            .filter(|check| check.status >= readiness::Status::Warn)
-            .collect();
-        let mut rows = Vec::new();
-        if let Some(worst) = issues.iter().map(|check| check.status).max() {
-            let title = if issues.len() == 1 {
-                tr("One thing to look at before installing").to_owned()
-            } else {
-                fill(
-                    tr_n(
-                        "{} thing to look at before installing",
-                        "{} things to look at before installing",
-                        issues.len() as u64,
-                    ),
-                    &issues.len().to_string(),
-                )
-            };
-            let titles: Vec<&str> = issues.iter().map(|check| tr(check.title)).collect();
-            rows.push(
-                settings::item_row(vec![
-                    status_icon(worst),
-                    widget::column::with_capacity(2)
-                        .spacing(2)
-                        .push(text::heading(title))
-                        .push(dim_caption(titles.join(", ")).wrapping(Wrapping::Word))
-                        .width(Length::Fill)
-                        .into(),
-                    widget::button::standard(tr("Review"))
-                        .on_press(Message::PageOpen(1))
-                        .into(),
-                ])
-                .spacing(space_s)
-                .into(),
-            );
-        }
-        rows.push(
-            settings::item_row(vec![
-                row_icon("help-browser-symbolic"),
-                two_lines(
-                    text::heading(tr("Installation guide")).into(),
-                    tr("Keep Windows next to it, choose where to install, the NVIDIA key."),
-                ),
-                widget::button::standard(tr("Open"))
-                    .trailing_icon(widget::button::link::icon())
-                    .on_press(Message::Run(
-                        "Installation guide",
-                        Action::OpenUri(install_url("")),
-                    ))
-                    .into(),
-            ])
-            .spacing(space_s)
-            .into(),
-        );
-        widget::column::with_capacity(2)
-            .spacing(space_s)
-            .push(
-                widget::container(widget::icon::from_name("sterenn-installer").size(128))
-                    .padding([space_s, 0])
-                    .center_x(Length::Fill),
-            )
-            .push(section(rows))
             .into()
     }
 

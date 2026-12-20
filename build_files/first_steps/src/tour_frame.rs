@@ -20,11 +20,6 @@ impl<T: Tour> App<T> {
 
         // Buttons, as in cosmic-initial-setup: one on the left, Back and the
         // suggested action on the right
-        let close_label = if self.mode == Mode::Live {
-            "Keep trying"
-        } else {
-            "Close"
-        };
         // In the first steps tour, a clearly visible "Later" button on every
         // page but the last (where "Get started" closes it): the tour stays
         // in the app library
@@ -35,7 +30,7 @@ impl<T: Tour> App<T> {
                 Element::from(widget::button::standard(tr("Later")).on_press(Message::Later))
             }
         } else {
-            Element::from(widget::button::standard(tr(close_label)).on_press(Message::Exit))
+            Element::from(widget::button::standard(tr("Close")).on_press(Message::Exit))
         };
         // Between them, what installs (where the pages started it)
         let mut button_row = widget::row::with_capacity(4)

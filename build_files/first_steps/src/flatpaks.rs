@@ -5,9 +5,15 @@
 // otherwise, and its filter lets only that app come from it.
 
 use crate::apps::GEFORCE_NOW_APP;
-use crate::failure::{self, Outcome};
+use crate::failure::{self, Failure, Outcome};
+use crate::i18n::tr;
+use crate::live;
 use std::collections::BTreeSet;
 use std::process::Stdio;
+
+/// What the trial session says when an app would not fit in its memory
+pub const TEXTS: &[&str] = &[NO_ROOM];
+const NO_ROOM: &str = "Not enough memory to try this app here. Install Sterenn OS to use it.";
 
 /// A publisher's own Flatpak repository
 pub struct Repo {
@@ -115,6 +121,15 @@ async fn run(steps: Steps) -> Outcome {
     let mut result = Ok(());
     for step in steps {
         for args in step {
+            // In the trial session, apps install into memory: one that would
+            // leave too little of it breaks the session
+            if args[0] == "install"
+                && live::session()
+                && let Err(failure) = room_for(&args).await
+            {
+                result = Err(failure);
+                break;
+            }
             match failure::run("flatpak", args, None).await {
                 Some(Ok(())) => {}
                 Some(Err(failure)) => {
@@ -126,6 +141,75 @@ async fn run(steps: Steps) -> Outcome {
         }
     }
     Some(result)
+}
+
+/// Whether `flatpak install`'s apps (its arguments: the remote, then the
+/// apps) leave live::ROOM_MARGIN of the trial session's memory free, with
+/// the runtimes they need that are not there yet
+async fn room_for(args: &[String]) -> Result<(), Failure> {
+    let Some((remote, apps)) = args.get(4).zip(args.get(5..)) else {
+        return Ok(());
+    };
+    let mut needed = 0;
+    let mut runtimes = BTreeSet::new();
+    for app in apps {
+        let (size, runtime) = remote_info(remote, app).await;
+        needed += size.unwrap_or_default();
+        runtimes.extend(runtime);
+    }
+    for runtime in runtimes {
+        let installed = tokio::process::Command::new("flatpak")
+            .args(["info", "--system", &runtime])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .await
+            .is_ok_and(|status| status.success());
+        if !installed {
+            // (runtimes come from Flathub, also for a publisher's own app)
+            needed += remote_info("flathub", &runtime).await.0.unwrap_or_default();
+        }
+    }
+    let room = tokio::task::spawn_blocking(live::room).await.ok().flatten();
+    match room {
+        Some(room) if needed + live::ROOM_MARGIN > room => {
+            eprintln!("Not installed: {needed} bytes needed, {room} bytes left");
+            Err(failure::known(tr(NO_ROOM).to_owned()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// An app's or a runtime's installed size and the runtime it needs, from
+/// its remote (nothing when the remote does not answer)
+async fn remote_info(remote: &str, reference: &str) -> (Option<u64>, Option<String>) {
+    let output = tokio::process::Command::new("flatpak")
+        .args(["remote-info", "--system", remote, reference])
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .await;
+    match output {
+        Ok(output) if output.status.success() => {
+            parse_remote_info(&String::from_utf8_lossy(&output.stdout))
+        }
+        _ => (None, None),
+    }
+}
+
+/// The "Installed:" and "Runtime:" lines of `flatpak remote-info`
+fn parse_remote_info(info: &str) -> (Option<u64>, Option<String>) {
+    let field = |name: &str| {
+        info.lines()
+            .find_map(|line| line.trim().strip_prefix(name))
+            .map(str::trim)
+    };
+    (
+        field("Installed:").and_then(live::parse_size),
+        field("Runtime:").map(str::to_owned),
+    )
 }
 
 /// The names of the system's Flatpak remotes
@@ -221,6 +305,21 @@ mod tests {
         // A Flathub app alone: Flathub stays
         let steps = uninstall_steps(&owned(&["net.lutris.Lutris"]), &remotes);
         assert_eq!(steps[0].len(), 1);
+    }
+
+    #[test]
+    fn remote_info_gives_the_size_and_the_runtime() {
+        let info = "GeForce NOW - Play your PC games\n\n          ID: com.nvidia.geforcenow\n         Ref: app/com.nvidia.geforcenow/x86_64/master\n    Download: 52.1 MB\n   Installed: 140.7 MB\n     Runtime: org.freedesktop.Platform/x86_64/24.08\n         Sdk: org.freedesktop.Sdk/x86_64/24.08\n";
+        assert_eq!(
+            parse_remote_info(info),
+            (
+                Some(140_700_000),
+                Some("org.freedesktop.Platform/x86_64/24.08".to_owned())
+            )
+        );
+        // A runtime needs none
+        let runtime = "          ID: org.freedesktop.Platform\n   Installed: 621.3 MB\n";
+        assert_eq!(parse_remote_info(runtime), (Some(621_300_000), None));
     }
 
     #[test]

@@ -3416,3 +3416,21 @@ msgstr "Dit briefje verwijderen?"
 
 msgid "It is taken off the board of everyone it was for, read or not."
 msgstr "Het verdwijnt van het prikbord van iedereen voor wie het was, gelezen of niet."
+
+msgid "Trial session"
+msgstr "Proefsessie"
+
+msgid "nothing is kept when the computer turns off"
+msgstr "niets blijft bewaard als de computer uitgaat"
+
+msgid "What it is made of."
+msgstr "Waaruit hij bestaat."
+
+msgid "Apps you add now stay until the computer turns off."
+msgstr "Apps die je nu toevoegt, blijven tot de computer uitgaat."
+
+msgid "The wallpaper, the theme and the layout."
+msgstr "De achtergrond, het thema en de indeling."
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr "Niet genoeg geheugen om deze app hier te proberen. Installeer Sterenn OS om hem te gebruiken."
