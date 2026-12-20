@@ -67,7 +67,7 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
         echo "::error file=website/build.sh::no app window found in screenshot ${name} (box: ${box})"
         exit 1
       fi
-      webp "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
+      webp_window "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
         +repage "${out}/img/screenshots/${name}-win.webp"
     fi
     if [[ " ${pop_shots} " == *" ${name} "* ]]; then
@@ -75,7 +75,7 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
         echo "::error file=website/build.sh::no time left popup found in screenshot ${name}"
         exit 1
       fi
-      webp "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
+      CORNER_RADIUS=16 webp_window "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
     fi
     shots+=" ${name}"
   done
@@ -108,6 +108,8 @@ done
 # next stable on.
 guide_list="${root}/website/guide/images.txt"
 guide_names=" $(awk '!/^#/ && NF { printf "%s ", $1 }' "${guide_list}")"
+# The windows among them: cut along their round corners, styled as such
+guide_windows="$(awk '!/^#/ && NF && $3 == "window" { printf "%s ", $1 }' "${guide_list}")"
 guide_errors=0
 while read -r image shot cut; do
   [[ -z "${image}" || "${image}" == \#* ]] && continue
@@ -238,10 +240,15 @@ for page in "${all_pages[@]}"; do
     sed -i -E "s#(<img( [a-z-]+=\"[^\"]*\")* src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
   # Each of these pictures comes in AVIF too (crop.sh): offered first, the
-  # browsers that read it take it, the others the WebP
-  perl -0pi -e '
+  # browsers that read it take it, the others the WebP. A window gets the
+  # class win (style.css)
+  WINDOWS="${guide_windows}" perl -0pi -e '
+    my %window = map { $_ => 1 } split " ", $ENV{WINDOWS};
     s{<img\b[^>]*>}{
       my $img = $&;
+      if ($img =~ m{\ssrc="[^"]*img/guide/([a-z0-9-]+)\.webp} && $window{$1}) {
+        $img =~ s{\sclass="}{ class="win } or $img =~ s{^<img}{<img class="win"};
+      }
       if ($img =~ m{\ssrc="([^"]*img/(?:guide|screenshots)/[a-z0-9-]+\.webp[^"]*)"}) {
         my $src = $1;
         my $set = $img =~ m{\ssrcset="([^"]*)"} ? $1 : $src;
