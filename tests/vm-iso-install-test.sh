@@ -96,8 +96,28 @@ live_sb="$(vm 'mokutil --sb-state' 2>&1 || true)"
 echo "Live session: ${live_sb}"
 grep -q 'SecureBoot enabled' <<< "${live_sb}" || error "The live ISO did not start with Secure Boot on (${live_sb})"
 
-# The live desktop, as it opens for a person trying Sterenn OS
+# The language screen comes before the live desktop
+# (iso_files/live/sterenn-live-start.sh). French is picked with the keyboard
+# alone, as a person who reads no English would: the list's first row
+# (Deutsch), then three rows down. The screen's first guess, from the
+# country, comes within five seconds of its start.
 mkdir -p "${OUT}/${SHOTS}"
+language_screen=""
+if wait_for 300 "pgrep -f '^/usr/libexec/sterenn-tour --live-start' || pgrep -x cosmic-panel" \
+    && vm "pgrep -f '^/usr/libexec/sterenn-tour --live-start'" >/dev/null 2>&1; then
+    language_screen=1
+    sleep 15
+    screenshot "${SHOTS}/00-language-screen"
+    for _ in $(seq 10); do monitor "sendkey up"; sleep 0.2; done
+    for _ in 1 2 3; do monitor "sendkey down"; sleep 0.2; done
+    sleep 2
+    screenshot "${SHOTS}/00-language-screen-french"
+    monitor "sendkey ret"
+else
+    echo "::notice::The ISO has no language screen yet"
+fi
+
+# The live desktop, as it opens for a person trying Sterenn OS
 if wait_for 300 'pgrep -x cosmic-panel'; then
     sleep 30
 else
@@ -110,6 +130,33 @@ live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel 
     | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
 [[ "${live_desktop}" == COSMIC ]] \
     || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
+# The language and keyboard chosen on the screen: the desktop, systemd's
+# environment (the installer's language), the system's settings and the
+# installer's keyboard (its %pre, configure_live_iso.sh)
+if [[ -n "${language_screen}" ]]; then
+    live_lang="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ" \
+        | sed -n 's/^LANG=//p' || true)"
+    echo "Language of the live desktop: ${live_lang}"
+    [[ "${live_lang}" == fr_*.UTF-8 ]] \
+        || error "Live session: the desktop's LANG is '${live_lang}', not the French chosen on the language screen"
+    user_env="$(vm 'runuser -u liveuser -- env XDG_RUNTIME_DIR=/run/user/$(id -u liveuser) systemctl --user show-environment' || true)"
+    grep -qx "LANG=${live_lang}" <<< "${user_env}" \
+        || error "Live session: systemd's user environment does not have LANG=${live_lang}, the installer would start in English"
+    grep -q '^LANGUAGE=' <<< "${user_env}" \
+        && error "Live session: systemd's user environment has a LANGUAGE that outweighs LANG"
+    vm 'localectl status' || true
+    system_layout="$(vm "localectl status | sed -n 's/^ *X11 Layout: //p'" || true)"
+    cosmic_layout="$(vm "sed -n 's/.*layout: \"\\([^\"]*\\)\".*/\\1/p' ~liveuser/.config/cosmic/com.system76.CosmicComp/v1/xkb_config" || true)"
+    echo "Keyboard of the live session: ${cosmic_layout:-none} (COSMIC), ${system_layout:-none} (system)"
+    [[ -n "${system_layout}" && "${cosmic_layout}" == "${system_layout}" ]] \
+        || error "Live session: COSMIC's keyboard (${cosmic_layout:-none}) is not the system's (${system_layout:-none})"
+    installer_keyboard="$(vm /usr/libexec/sterenn-live-keyboard || true)"
+    echo "The installer's keyboard: ${installer_keyboard}"
+    [[ "${installer_keyboard}" == "keyboard --xlayouts='${system_layout}"* ]] \
+        || error "Live session: the installer is not given the keyboard chosen (${installer_keyboard:-nothing})"
+fi
+# Room for apps tried in the live session: the system's overlay and memory
+vm "df -h --output=target,size,avail / /run; grep MemAvailable /proc/meminfo" || true
 # The terminal's welcome banner, as the live session's first terminal prints it
 live_banner="$(banner_check liveuser)"
 echo "${live_banner}"
