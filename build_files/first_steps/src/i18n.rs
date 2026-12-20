@@ -16,6 +16,9 @@ pub struct Language {
     /// regional variant, also used for the other variants of its language
     /// when they have no file of their own)
     pub code: &'static str,
+    /// Its name in its own words, as the live session's language list
+    /// shows it
+    pub name: &'static str,
     /// Its folder on the website
     pub site: &'static str,
     /// The form a count takes among a counted text's translations
@@ -37,6 +40,7 @@ pub struct Language {
 pub const LANGUAGES: &[Language] = &[
     Language {
         code: "de",
+        name: "Deutsch",
         site: "de/",
         plural: one_other,
         forms: 2,
@@ -46,6 +50,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "es",
+        name: "Español",
         site: "es/",
         plural: one_other,
         forms: 2,
@@ -55,6 +60,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "fr",
+        name: "Français",
         site: "fr/",
         plural: zero_one_other,
         forms: 2,
@@ -64,6 +70,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "it",
+        name: "Italiano",
         site: "it/",
         plural: one_other,
         forms: 2,
@@ -73,6 +80,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "nl",
+        name: "Nederlands",
         site: "nl/",
         plural: one_other,
         forms: 2,
@@ -82,6 +90,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "pl",
+        name: "Polski",
         site: "pl/",
         plural: polish,
         forms: 3,
@@ -91,6 +100,7 @@ pub const LANGUAGES: &[Language] = &[
     },
     Language {
         code: "pt_BR",
+        name: "Português",
         site: "pt-br/",
         // (0 estrelas: zero takes the plural, as its translations always
         // had it)
@@ -419,6 +429,33 @@ pub fn tr(text: &'static str) -> &'static str {
     let english = without_context(text);
     translations()
         .and_then(|entries| entries.iter().find(|entry| entry.id == text))
+        .and_then(|entry| entry.forms.first())
+        .filter(|translated| !translated.is_empty())
+        .map_or(english, String::as_str)
+}
+
+/// A text of the program's catalog in the language given ("fr", "en"),
+/// whatever the session's: for a screen that shows its texts in the
+/// language being chosen. English for a language without a translation.
+pub fn tr_in(code: &str, text: &'static str) -> &'static str {
+    static ALL: OnceLock<Vec<Vec<Entry>>> = OnceLock::new();
+    let english = without_context(text);
+    let Some(catalog) = CATALOG.get() else {
+        return english;
+    };
+    let Some(index) = catalog.languages.iter().position(|(c, _)| *c == code) else {
+        return english;
+    };
+    let all = ALL.get_or_init(|| {
+        catalog
+            .languages
+            .iter()
+            .map(|(_, po)| entries(po))
+            .collect()
+    });
+    all[index]
+        .iter()
+        .find(|entry| entry.id == text)
         .and_then(|entry| entry.forms.first())
         .filter(|translated| !translated.is_empty())
         .map_or(english, String::as_str)

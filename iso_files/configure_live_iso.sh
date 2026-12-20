@@ -46,17 +46,24 @@ for unit in podman-auto-update.timer ublue-user-setup.service; do
 done
 
 # livesys logs the live user in with greetd's initial_session, whose command
-# it sets to cosmic-session. The login screen starts sessions with
-# start-cosmic instead, which sets XDG_CURRENT_DESKTOP=COSMIC (COSMIC's
-# portals, terminal and file manager follow from it) and hands the session's
-# environment to systemd and D-Bus activation: the live session starts the
-# same way.
+# it sets to cosmic-session. sterenn-live-start (iso_files/live) shows the
+# language screen first, then starts the desktop with start-cosmic, as the
+# login screen does: it sets XDG_CURRENT_DESKTOP=COSMIC (COSMIC's portals,
+# terminal and file manager follow from it) and hands the session's
+# environment to systemd and D-Bus activation. The workflow copies
+# iso_files/live into the titanoboa checkout, mounted at /app.
 LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
-sed -i 's/^command = "cosmic-session"$/command = "start-cosmic"/' "${LIVESYS_COSMIC}"
-grep -qx 'command = "start-cosmic"' "${LIVESYS_COSMIC}"
+sed -i 's|^command = "cosmic-session"$|command = "/usr/libexec/sterenn-live-start"|' "${LIVESYS_COSMIC}"
+grep -qx 'command = "/usr/libexec/sterenn-live-start"' "${LIVESYS_COSMIC}"
+install -D -m 0755 /app/sterenn-live/sterenn-live-start.sh /usr/libexec/sterenn-live-start
+# Changing the language later restarts the trial session in it; the live
+# user, who has no password, does that and sets the language, the keyboard
+# and apps without a password prompt (live session only)
+install -D -m 0755 /app/sterenn-live/sterenn-live-restart.sh /usr/libexec/sterenn-live-restart
+install -D -m 0644 /app/sterenn-live/50-sterenn-live.rules /etc/polkit-1/rules.d/50-sterenn-live.rules
 
-# The clock's time zone, from the network (iso_files/live). The workflow
-# copies that folder into the titanoboa checkout, mounted at /app.
+# The clock's time zone, from the network, and the country for the language
+# screen's first guess
 install -D -m 0755 /app/sterenn-live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone
 install -D -m 0644 /app/sterenn-live/sterenn-live-timezone.service \
     /usr/lib/systemd/system/sterenn-live-timezone.service
@@ -157,10 +164,25 @@ echo "Sterenn OS release $VERSION_ID" >/etc/system-release
 sed -i 's/ANACONDA_PRODUCTVERSION=.*/ANACONDA_PRODUCTVERSION=""/' /usr/{,s}bin/liveinst || true
 
 # Installer shortcut: on the live user's desktop and first in the COSMIC dock,
-# not started automatically. Its name is the one the guide and the welcome's
-# button give, in every language of the session (Anaconda's translations go).
+# not started automatically. Its name is the one the guide and the tour give,
+# in the tour's languages (Anaconda's own translations go).
 sed -i -e 's/^Name=.*/Name=Install Sterenn OS/' -e '/^Name\[/d' \
     /usr/share/applications/liveinst.desktop
+# Listed backwards: each goes right below Name=
+installer_names=(
+    "pt_BR=Instalar o Sterenn OS"
+    "pl=Zainstaluj Sterenn OS"
+    "nl=Sterenn OS installeren"
+    "it=Installa Sterenn OS"
+    "fr=Installer Sterenn OS"
+    "es=Instalar Sterenn OS"
+    "de=Sterenn OS installieren"
+)
+for entry in "${installer_names[@]}"; do
+    sed -i "/^Name=Install Sterenn OS\$/a Name[${entry%%=*}]=${entry#*=}" \
+        /usr/share/applications/liveinst.desktop
+done
+grep -qx 'Name\[fr\]=Installer Sterenn OS' /usr/share/applications/liveinst.desktop
 # Sterenn OS icon (branding/icons/build.py) instead of Anaconda's
 install -D -m 0644 /app/sterenn-welcome/sterenn-installer.svg \
     /usr/share/icons/hicolor/scalable/apps/sterenn-installer.svg
@@ -168,9 +190,10 @@ sed -i 's/^Icon=.*/Icon=sterenn-installer/' /usr/share/applications/liveinst.des
 grep -qx 'Icon=sterenn-installer' /usr/share/applications/liveinst.desktop
 mkdir -p /etc/skel/Desktop
 install -m 0755 /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
+# The installed system's dock, with the installer first
 dock=()
-for app in liveinst org.mozilla.firefox com.system76.CosmicFiles \
-    com.system76.CosmicTerm com.system76.CosmicSettings; do
+for app in liveinst io.github.sterenn_os.Tools org.mozilla.firefox com.system76.CosmicFiles \
+    com.system76.CosmicTerm com.system76.CosmicEdit com.system76.CosmicStore; do
     for dir in /usr/share/applications /var/lib/flatpak/exports/share/applications; do
         if [[ -f "${dir}/${app}.desktop" ]]; then
             dock+=("\"${app}\"")
@@ -182,6 +205,7 @@ mkdir -p /usr/share/cosmic/com.system76.CosmicAppList/v1
 (IFS=,; echo "[${dock[*]}]") >"${DOCK}"
 cat "${DOCK}"
 grep -q '"org.mozilla.firefox"' "${DOCK}"
+grep -q '"io.github.sterenn_os.Tools"' "${DOCK}"
 
 # Install the image embedded in the ISO (no download needed), then point the
 # deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
@@ -196,6 +220,12 @@ if [[ "${IMAGE_FLAVOR}" == nvidia* ]]; then
     echo '%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks' \
         >> /usr/share/anaconda/interactive-defaults.ks
 fi
+
+# The installer starts with the keyboard chosen on the language screen: it
+# reads a live session's layout from GNOME's settings only, so a %pre writes
+# it as a kickstart line (sterenn-live-keyboard). Its language comes with
+# the live user's environment (sterenn-live-start).
+install -D -m 0755 /app/sterenn-live/sterenn-live-keyboard.sh /usr/libexec/sterenn-live-keyboard
 
 # The installer starts on the live session's time zone: the one
 # sterenn-live-timezone found (above) or one chosen in COSMIC Settings. Still
@@ -220,6 +250,11 @@ case "${zone}" in
 esac
 %end
 %include /tmp/sterenn-installer-timezone.ks
+%pre
+/usr/libexec/sterenn-live-keyboard > /tmp/sterenn-installer-keyboard.ks 2>/dev/null \
+    || : > /tmp/sterenn-installer-keyboard.ks
+%end
+%include /tmp/sterenn-installer-keyboard.ks
 %post --nochroot
 adjtime="${ANA_INSTALL_PATH:-/mnt/sysroot}/etc/adjtime"
 if [ -f "${adjtime}" ] && grep -qx LOCAL "${adjtime}" \
@@ -292,8 +327,9 @@ EOF
 
 ### Welcome tour
 
-# A short tour that opens with the live session: what Sterenn OS is, trying
-# it live, highlights, and a button for the installer. It is the image's
+# A short tour that opens with the live session: the language and the
+# display, whether the computer is ready, things to try, and a button for the
+# installer. It is the image's
 # libcosmic tour (/usr/libexec/sterenn-tour --live), like the installed
 # system's first steps, so both look like COSMIC's own first-run assistant.
 # The workflow copies iso_files/welcome into the titanoboa checkout, mounted
@@ -315,7 +351,8 @@ gtk-update-icon-cache --force /usr/share/icons/hicolor || :
 rm -f /etc/xdg/autostart/io.github.sterenn_os.FirstSteps.desktop \
     /usr/share/applications/io.github.sterenn_os.FirstSteps.desktop
 rm -rf /etc/skel/.config/sterenn/first-steps-pending
-# Nothing to update, roll back or clean up in a live session: no Sterenn OS
-# Tools, nor its Updates launcher
-rm -f /usr/share/applications/io.github.sterenn_os.Updates.desktop \
-    /usr/share/applications/io.github.sterenn_os.Tools.desktop
+# Nothing to update in a live session: no Updates launcher. Control Center
+# stays, with only what works before installing (it knows the live session
+# from the kernel's command line).
+rm -f /usr/share/applications/io.github.sterenn_os.Updates.desktop
+test -f /usr/share/applications/io.github.sterenn_os.Tools.desktop

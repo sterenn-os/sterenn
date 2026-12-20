@@ -21,7 +21,7 @@ WIZARDS = {"tour_frame.rs", "parental_add_rules.rs", "parental_code_view.rs",
 # sky's arrows, which change the period or the hour shown, not the page
 CHEVRON = {"style.rs", "parental_history.rs", "sky_view.rs", "capsule_view.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
-ONE_PAGE = {"quick.rs": "the quick menu"}
+ONE_PAGE = {"quick.rs": "the quick menu", "live_start.rs": "the live session's language screen"}
 COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b|\bColor \{\s*r:")
 # The white symbol on the accent discs, as the dock draws its buttons
 COLOR_OK = {"style.rs"}
