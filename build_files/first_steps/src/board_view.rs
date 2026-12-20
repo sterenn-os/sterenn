@@ -316,10 +316,7 @@ fn home(board: &Board) -> Element<'_, Message> {
         let title = tr("Open the board when I log in");
         let switch = style::switch_row(
             settings::item_row(vec![
-                two_lines(
-                    style::row_title(title).into(),
-                    tr("Off: a notification tells you about new notes.").to_owned(),
-                ),
+                two_lines(style::row_title(title).into(), String::new()),
                 widget::toggler(on)
                     .on_toggle(|on| Message::Quiet(!on))
                     .into(),

@@ -35,7 +35,7 @@ impl Page {
                 state_icon("sterenn-automatic-updates-symbolic", false),
                 two_lines(
                     row_title(tr("Automatic updates")).into(),
-                    tr("On (recommended): security fixes arrive by themselves.\nOff: nothing arrives until you check yourself.").to_owned(),
+                    tr("Recommended: security fixes arrive by themselves.").to_owned(),
                 ),
                 crate::common::admin_only(toggler.into()),
             ])
@@ -62,13 +62,9 @@ impl Page {
         }
         // (while it switches, the download's row comes under it)
         let caption = if channel == Channel::Dev {
-            tr(
-                "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week.",
-            )
+            tr("The dev channel, chosen in a terminal.")
         } else {
-            tr(
-                "Off (recommended): one tested update a week.\nOn: an update every day, sooner but less tested.",
-            )
+            tr("An update every day, sooner but less tested.")
         };
         // Where it was put, while the change is made
         let on = match self.busy {
@@ -149,11 +145,15 @@ impl Page {
                 state_icon("document-open-recent-symbolic", false),
                 two_lines(
                     row_title(tr("An older version")).into(),
-                    tr("Choose the stable version of a past week. The system then stays on it, without updates, until you resume them.").to_owned(),
+                    tr("A past week’s version, without updates.").to_owned(),
                 ),
-                widget::button::standard(tr(if self.older.is_some() { "Hide" } else { "Choose…" }))
-                    .on_press_maybe(available.then_some(Message::ShowOlder))
-                    .into(),
+                widget::button::standard(tr(if self.older.is_some() {
+                    "Hide"
+                } else {
+                    "Choose…"
+                }))
+                .on_press_maybe(available.then_some(Message::ShowOlder))
+                .into(),
             ])
             .spacing(space_s)
             .into(),

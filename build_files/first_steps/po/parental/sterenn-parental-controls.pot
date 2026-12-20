@@ -41,7 +41,7 @@ msgid "Add a child account"
 msgstr ""
 
 # Under "Add a child account" on the first page: before any child, then once there is one
-msgid "Each child has an account, with their own files and limits ready from the start."
+msgid "Each child gets an account with their own limits."
 msgstr ""
 
 msgid "With their own files, and limits ready from the start"
@@ -70,7 +70,7 @@ msgstr ""
 msgid "For example 20:45."
 msgstr ""
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
+msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr ""
 
 msgid "Monday to Friday"
@@ -85,7 +85,7 @@ msgstr ""
 msgid "No computer at night"
 msgstr ""
 
-msgid "The session closes and logging in is refused during these hours."
+msgid "The session closes during these hours."
 msgstr ""
 
 msgid "Internet"
@@ -94,7 +94,7 @@ msgstr ""
 msgid "Block unsuitable websites"
 msgstr ""
 
-msgid "Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."
+msgid "Adult content, gambling and malicious sites."
 msgstr ""
 
 msgid "This week"
@@ -238,13 +238,13 @@ msgstr ""
 msgid "Apps validated by a parent"
 msgstr ""
 
-msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
+msgid "{} only uses the apps you ticked."
 msgstr ""
 
 msgid "Allowed apps"
 msgstr ""
 
-msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
+msgid "{allowed} of {total}."
 msgstr ""
 
 msgid "Choose…"
@@ -322,10 +322,7 @@ msgstr ""
 msgid "Bedtime, Friday and Saturday"
 msgstr ""
 
-msgid "Adult content, gambling and malicious sites, in every browser."
-msgstr ""
-
-msgid "Only the usual apps to start with. You tick the others afterwards."
+msgid "Only the usual apps to start with."
 msgstr ""
 
 msgid "Everything can be changed afterwards, on the child’s page."
@@ -363,10 +360,10 @@ msgid "Allowed sites"
 msgstr ""
 
 # Under a list of allowed sites: what they need is the fonts and libraries many sites load from elsewhere
-msgid "Only these sites open, with what they need to show their pages."
+msgid "Only these sites open."
 msgstr ""
 
-msgid "Once the screen time is used up, only these sites open, with what they need to show their pages."
+msgid "Only these sites open once screen time is used up."
 msgstr ""
 
 msgid "No app"
@@ -402,7 +399,7 @@ msgstr ""
 msgid "For the youngest"
 msgstr ""
 
-msgid "{} only opens the sites of your list. Online games, video calls and VPNs do not work."
+msgid "Online games and video calls do not work."
 msgstr ""
 
 msgid "None. For a site the filter blocks by mistake."
@@ -437,7 +434,7 @@ msgstr ""
 msgid "This is not the address of a website."
 msgstr ""
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
+msgid "TikTok, Instagram, Snapchat, Discord…"
 msgstr ""
 
 msgid "Your sites"
@@ -458,7 +455,7 @@ msgstr ""
 msgid "Allow"
 msgstr ""
 
-msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
+msgid "youtube.com also blocks m.youtube.com."
 msgstr ""
 
 msgid "These sites open even if the filter blocks them."
@@ -761,7 +758,7 @@ msgstr ""
 msgid "Family folder"
 msgstr ""
 
-msgid "{name} can add and change files there. Off: {name} can only open them."
+msgid "{name} can add and change files there."
 msgstr ""
 
 # A screen time for each day, and a later bedtime on Friday and Saturday
@@ -811,7 +808,7 @@ msgstr ""
 msgid "Who uses this computer?"
 msgstr ""
 
-msgid "One account per person: everyone finds their own files, wallpaper and settings."
+msgid "One account per person, with their own files and settings."
 msgstr ""
 
 msgid "Administrator · this is you"
@@ -869,10 +866,10 @@ msgstr ""
 msgid "Installed and allowed: {}."
 msgstr ""
 
-msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
+msgid "None chosen yet: Scratch, GCompris, Tux Paint…"
 msgstr ""
 
-msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
+msgid "The apps you tick are installed and allowed for the child."
 msgstr ""
 
 msgid "Done"
@@ -951,7 +948,7 @@ msgstr ""
 msgid "When screen time is up"
 msgstr ""
 
-msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
+msgid "Only the apps for school stay open, until bedtime."
 msgstr ""
 
 msgid "Apps always allowed"
@@ -966,7 +963,7 @@ msgstr ""
 msgid "Apps for school for {}"
 msgstr ""
 
-msgid "Once the screen time is used up, only these stay open, until bedtime."
+msgid "They stay open once screen time is used up."
 msgstr ""
 
 msgid "No app found."
@@ -1001,7 +998,7 @@ msgstr ""
 msgid "The session closes. A parent can give more time."
 msgstr ""
 
-msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+msgid "Only a warning. The extra time shows in the history."
 msgstr ""
 
 # Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
@@ -1043,16 +1040,16 @@ msgid "Parents: {}"
 msgstr ""
 
 # The "Parental code" row of the first page, once a code is chosen, then before
-msgid "Chosen. It gives more time on a child’s account, without your password."
+msgid "Chosen. It gives more time without your password."
 msgstr ""
 
-msgid "To give more time on a child’s account without typing your password there."
+msgid "To give more time without your password."
 msgstr ""
 
 msgid "Choose a parental code"
 msgstr ""
 
-msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgid "It only gives more time to a child."
 msgstr ""
 
 msgid "A code is chosen. It only gives more time to a child."
@@ -1073,7 +1070,7 @@ msgstr ""
 msgid "The two codes are not the same."
 msgstr ""
 
-msgid "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait."
+msgid "Avoid your phone’s code and birth dates."
 msgstr ""
 
 msgid "Save"
@@ -1240,14 +1237,14 @@ msgstr ""
 msgid "Computer start"
 msgstr ""
 
-msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
+msgid "Set a BIOS password and block starting from USB."
 msgstr ""
 
 msgid "Open the guide"
 msgstr ""
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
+msgid "Age suggested by the app store (Flathub)."
 msgstr ""
 
 # A child's protection at a glance, on the home page (parental_view.rs)
@@ -1352,7 +1349,7 @@ msgstr ""
 msgid "No backup of the family’s files"
 msgstr ""
 
-msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
+msgid "A copy on a USB drive keeps them safe."
 msgstr ""
 
 msgid "Open"
@@ -1535,7 +1532,7 @@ msgstr ""
 msgid "Family board"
 msgstr ""
 
-msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
+msgid "{name} can leave and read notes."
 msgstr ""
 
 msgid "Save videos from web pages"
@@ -1589,19 +1586,19 @@ msgstr ""
 msgid "{name} can save videos and torrents with Downloads."
 msgstr ""
 
-msgid "What {name} can do with Downloads, besides downloading files."
+msgid "What {name} can do with Downloads."
 msgstr ""
 
-msgid "From the sites that open on this account. Off: only watch them in the browser."
+msgid "From the sites that open on this account."
 msgstr ""
 
 msgid "Download torrents"
 msgstr ""
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
+msgid "Not checked by the filter. You answer for what is downloaded."
 msgstr ""
 
-msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
+msgid "Not available with Only allowed sites."
 msgstr ""
 
 msgid "The drive holds no copies of this backup."
@@ -1610,7 +1607,7 @@ msgstr ""
 msgid "The last copies did not go through."
 msgstr ""
 
-msgid "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable."
+msgid "{name} can link a phone over Wi-Fi."
 msgstr ""
 
 msgid "Bedtime has started: the session stays closed until {}."
@@ -1673,7 +1670,7 @@ msgstr ""
 msgid "{}’s requests also show on these computers."
 msgstr ""
 
-msgid "A parent answers there with their password. The limits and rules stay on this computer."
+msgid "A parent answers there with their password."
 msgstr ""
 
 msgid "Start again"

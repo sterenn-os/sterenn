@@ -132,8 +132,8 @@ msgstr "Einstellungen"
 msgid "Tell me when a new capsule is there"
 msgstr "Bescheid geben, wenn eine neue Kapsel da ist"
 
-msgid "One notification, the first time you log in that day."
-msgstr "Eine Benachrichtigung, wenn du dich an diesem Tag zum ersten Mal anmeldest."
+msgid "One notification a day."
+msgstr "Eine Benachrichtigung pro Tag."
 
 msgid "About the pictures"
 msgstr "Über die Bilder"

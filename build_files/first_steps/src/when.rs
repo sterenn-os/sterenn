@@ -4,10 +4,7 @@
 
 use crate::i18n::{fill, tr};
 
-pub const TEXTS: &[&str] = &[
-    "Version of {}",
-    "Something wrong since an update? Back to the version of {}",
-];
+pub const TEXTS: &[&str] = &["Version of {}", "Back to the version of {}"];
 
 pub use sterenn_apps::days::day;
 
@@ -47,10 +44,7 @@ pub fn version(version: &str) -> String {
 /// to (None: a version without a date)
 pub fn back_to(version: &str) -> Option<String> {
     let day = version_day(version)?;
-    Some(fill(
-        tr("Something wrong since an update? Back to the version of {}"),
-        &day,
-    ))
+    Some(fill(tr("Back to the version of {}"), &day))
 }
 
 /// "Version of November 27 (F45.20261127.1)", or "Version F45.1"

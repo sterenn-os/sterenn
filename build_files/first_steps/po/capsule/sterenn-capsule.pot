@@ -132,7 +132,7 @@ msgstr ""
 msgid "Tell me when a new capsule is there"
 msgstr ""
 
-msgid "One notification, the first time you log in that day."
+msgid "One notification a day."
 msgstr ""
 
 msgid "About the pictures"

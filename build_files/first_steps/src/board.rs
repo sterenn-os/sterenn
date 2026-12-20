@@ -76,7 +76,6 @@ pub const TEXTS: &[&str] = &[
     "{} already has 10 notes from you waiting. Wait until some are read.",
     "The note could not be left. Try again.",
     "Open the board when I log in",
-    "Off: a notification tells you about new notes.",
     "The family board is for computers with several accounts.",
     "A parent turned the family board off.",
     "The family board is not ready yet. It will be after the computer restarts.",

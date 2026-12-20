@@ -19,7 +19,7 @@ pub const TEXTS: &[&str] = &[
     "Your files are not protected yet",
     "The backup’s settings could not be read.",
     "Set it up again with the same drive and password: the copies already on it are kept.",
-    "The family’s documents and photos are only on this computer.",
+    "The family’s files are only on this computer.",
     "Your last backup is {} day old",
     "Your last backup is {} days old",
     "Plug in the drive your copies go to.",
@@ -219,7 +219,7 @@ impl Page {
                 (None, _) => Some(Alert {
                     tool,
                     title: tr("Your files are not protected yet").to_owned(),
-                    caption: tr("The family’s documents and photos are only on this computer.")
+                    caption: tr("The family’s files are only on this computer.")
                         .to_owned(),
                     button: "Set up",
                     action: Message::Backups,

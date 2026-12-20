@@ -228,8 +228,8 @@ msgstr "Niet aan de avondhemel vanuit {}."
 msgid "Settings"
 msgstr "Instellingen"
 
-msgid "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent."
-msgstr "De hemel wordt berekend voor een stad, gevonden via de tijdzone van de computer. De plaats blijft op deze computer: er wordt niets verstuurd."
+msgid "The place stays on this computer: nothing is sent."
+msgstr "De plaats blijft op deze computer: er wordt niets verstuurd."
 
 msgid "A town"
 msgstr "Een stad"
@@ -240,8 +240,8 @@ msgstr "Geen stad met die naam in de lijst."
 msgid "Tell me on special evenings"
 msgstr "Waarschuw me op bijzondere avonden"
 
-msgid "A notification for shooting stars or the Moon next to a planet."
-msgstr "Een melding bij vallende sterren of als de maan naast een planeet staat."
+msgid "Shooting stars, the Moon next to a planet…"
+msgstr "Vallende sterren, de maan naast een planeet…"
 
 msgid "North"
 msgstr "Noorden"

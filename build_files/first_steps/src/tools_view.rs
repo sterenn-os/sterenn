@@ -193,7 +193,7 @@ impl App {
             }
             None if tool == Tool::Help && self.help.ai.is_open() => {
                 (title, icon) = ("AI assistant", "chat-symbolic");
-                lead = "It sees how this computer is doing and changes nothing. Its answers can be wrong.";
+                lead = "It changes nothing. Its answers can be wrong.";
                 Some(style::up_link(
                     tr(tool.texts().0),
                     Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),

@@ -40,8 +40,8 @@ msgid "Add a child account"
 msgstr "Een kinderaccount toevoegen"
 
 # Under "Add a child account" on the first page: before any child, then once there is one
-msgid "Each child has an account, with their own files and limits ready from the start."
-msgstr "Elk kind heeft een account, met eigen bestanden en limieten die meteen klaar zijn."
+msgid "Each child gets an account with their own limits."
+msgstr "Elk kind krijgt een account met eigen limieten."
 
 msgid "With their own files, and limits ready from the start"
 msgstr "Met eigen bestanden, en limieten die meteen klaar zijn"
@@ -69,8 +69,8 @@ msgstr "Bijvoorbeeld 45 of 1:20."
 msgid "For example 20:45."
 msgstr "Bijvoorbeeld 20:45."
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
-msgstr "Alleen de tijd voor het scherm telt. Waarschuwingen 10, 5 en 1 minuut voor het einde."
+msgid "Warnings 10, 5 and 1 minute before the end."
+msgstr "Waarschuwingen 10, 5 en 1 minuut voor het einde."
 
 msgid "Monday to Friday"
 msgstr "Maandag tot vrijdag"
@@ -84,8 +84,8 @@ msgstr "Bedtijd"
 msgid "No computer at night"
 msgstr "Geen computer ’s nachts"
 
-msgid "The session closes and logging in is refused during these hours."
-msgstr "De sessie sluit en aanmelden wordt geweigerd tijdens deze uren."
+msgid "The session closes during these hours."
+msgstr "De sessie sluit tijdens deze uren."
 
 msgid "Internet"
 msgstr "Internet"
@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Ongeschikte websites blokkeren"
 
-msgid "Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."
-msgstr "Inhoud voor volwassenen, gokken en kwaadaardige sites, in elke browser. Veilig zoeken is verplicht. Gebruikt het gezinsfilter van CleanBrowsing."
+msgid "Adult content, gambling and malicious sites."
+msgstr "Inhoud voor volwassenen, gokken en kwaadaardige sites."
 
 msgid "This week"
 msgstr "Deze week"
@@ -237,14 +237,14 @@ msgstr "Apps"
 msgid "Apps validated by a parent"
 msgstr "Apps goedgekeurd door een ouder"
 
-msgid "{} only uses the apps you ticked. Installing an app needs a parent’s password."
-msgstr "{} gebruikt alleen de apps die je hebt aangevinkt. Een app installeren vraagt het wachtwoord van een ouder."
+msgid "{} only uses the apps you ticked."
+msgstr "{} gebruikt alleen de apps die je hebt aangevinkt."
 
 msgid "Allowed apps"
 msgstr "Toegestane apps"
 
-msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
-msgstr "{allowed} van {total}. Gedownloade programma’s en scripts worden geblokkeerd."
+msgid "{allowed} of {total}."
+msgstr "{allowed} van {total}."
 
 msgid "Choose…"
 msgstr "Kiezen…"
@@ -321,11 +321,8 @@ msgstr "Zondag tot donderdag, tot {} de volgende ochtend"
 msgid "Bedtime, Friday and Saturday"
 msgstr "Bedtijd, vrijdag en zaterdag"
 
-msgid "Adult content, gambling and malicious sites, in every browser."
-msgstr "Inhoud voor volwassenen, gokken en kwaadaardige sites, in elke browser."
-
-msgid "Only the usual apps to start with. You tick the others afterwards."
-msgstr "Alleen de gewone apps om te beginnen. De andere vink je daarna aan."
+msgid "Only the usual apps to start with."
+msgstr "Alleen de gewone apps om te beginnen."
 
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Alles kan daarna worden gewijzigd, op de pagina van het kind."
@@ -362,11 +359,11 @@ msgid "Allowed sites"
 msgstr "Toegestane sites"
 
 # Under a list of allowed sites: what they need is the fonts and libraries many sites load from elsewhere
-msgid "Only these sites open, with what they need to show their pages."
-msgstr "Alleen deze sites gaan open, met wat ze nodig hebben om hun pagina’s te tonen."
+msgid "Only these sites open."
+msgstr "Alleen deze sites gaan open."
 
-msgid "Once the screen time is used up, only these sites open, with what they need to show their pages."
-msgstr "Als de schermtijd op is, gaan alleen deze sites open, met wat ze nodig hebben om hun pagina’s te tonen."
+msgid "Only these sites open once screen time is used up."
+msgstr "Alleen deze sites gaan open als de schermtijd op is."
 
 msgid "No app"
 msgstr "Geen app"
@@ -401,8 +398,8 @@ msgstr "{list} en nog {count}"
 msgid "For the youngest"
 msgstr "Voor de jongsten"
 
-msgid "{} only opens the sites of your list. Online games, video calls and VPNs do not work."
-msgstr "{} opent alleen de sites van je lijst. Online games, videobellen en vpn’s werken niet."
+msgid "Online games and video calls do not work."
+msgstr "Online games en videobellen werken niet."
 
 msgid "None. For a site the filter blocks by mistake."
 msgstr "Geen. Voor een site die het filter per vergissing blokkeert."
@@ -436,8 +433,8 @@ msgstr "Toevoegen"
 msgid "This is not the address of a website."
 msgstr "Dit is geen adres van een website."
 
-msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps"
-msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit en andere, websites en apps"
+msgid "TikTok, Instagram, Snapchat, Discord…"
+msgstr "TikTok, Instagram, Snapchat, Discord…"
 
 msgid "Your sites"
 msgstr "Je sites"
@@ -457,8 +454,8 @@ msgstr "Onlangs geblokkeerd"
 msgid "Allow"
 msgstr "Toestaan"
 
-msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
-msgstr "Een site wordt geblokkeerd met al zijn adressen: youtube.com blokkeert ook m.youtube.com."
+msgid "youtube.com also blocks m.youtube.com."
+msgstr "youtube.com blokkeert ook m.youtube.com."
 
 msgid "These sites open even if the filter blocks them."
 msgstr "Deze sites gaan open, ook als het filter ze blokkeert."
@@ -760,8 +757,8 @@ msgstr "dec"
 msgid "Family folder"
 msgstr "Map Familie"
 
-msgid "{name} can add and change files there. Off: {name} can only open them."
-msgstr "{name} kan er bestanden toevoegen en wijzigen. Uit: {name} kan ze alleen openen."
+msgid "{name} can add and change files there."
+msgstr "{name} kan er bestanden toevoegen en wijzigen."
 
 # A screen time for each day, and a later bedtime on Friday and Saturday
 msgid "Monday"
@@ -810,8 +807,8 @@ msgstr "Tot de ochtend, om"
 msgid "Who uses this computer?"
 msgstr "Wie gebruikt deze computer?"
 
-msgid "One account per person: everyone finds their own files, wallpaper and settings."
-msgstr "Eén account per persoon: iedereen vindt zijn eigen bestanden, schermachtergrond en instellingen terug."
+msgid "One account per person, with their own files and settings."
+msgstr "Eén account per persoon, met eigen bestanden en instellingen."
 
 msgid "Administrator · this is you"
 msgstr "Beheerder · dat ben jij"
@@ -868,11 +865,11 @@ msgstr "Geïnstalleerd en toegestaan voor {name}: {apps}."
 msgid "Installed and allowed: {}."
 msgstr "Geïnstalleerd en toegestaan: {}."
 
-msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
-msgstr "Geen gekozen. Scratch, GCompris, Tux Paint en andere kunnen met het account worden geïnstalleerd."
+msgid "None chosen yet: Scratch, GCompris, Tux Paint…"
+msgstr "Nog geen gekozen: Scratch, GCompris, Tux Paint…"
 
-msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
-msgstr "Gratis apps uit de appwinkel (Flathub). Wat je aanvinkt, wordt met het account geïnstalleerd en voor het kind toegestaan."
+msgid "The apps you tick are installed and allowed for the child."
+msgstr "De apps die je aanvinkt, worden geïnstalleerd en toegestaan voor het kind."
 
 msgid "Done"
 msgstr "Klaar"
@@ -950,8 +947,8 @@ msgstr "Sites voor school voor {}"
 msgid "When screen time is up"
 msgstr "Als de schermtijd op is"
 
-msgid "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
-msgstr "Om huiswerk af te maken: de sessie blijft open, met alleen deze apps. Op bedtijd sluit ze toch."
+msgid "Only the apps for school stay open, until bedtime."
+msgstr "Alleen de apps voor school blijven open, tot bedtijd."
 
 msgid "Apps always allowed"
 msgstr "Apps die altijd mogen"
@@ -965,8 +962,8 @@ msgstr "Geen: er gaat geen site open"
 msgid "Apps for school for {}"
 msgstr "Apps voor school voor {}"
 
-msgid "Once the screen time is used up, only these stay open, until bedtime."
-msgstr "Als de schermtijd op is, blijven alleen deze open, tot bedtijd."
+msgid "They stay open once screen time is used up."
+msgstr "Ze blijven open als de schermtijd op is."
 
 msgid "No app found."
 msgstr "Geen app gevonden."
@@ -1000,8 +997,8 @@ msgstr "Alleen waarschuwen"
 msgid "The session closes. A parent can give more time."
 msgstr "De sessie sluit. Een ouder kan meer tijd geven."
 
-msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
-msgstr "De sessie blijft open met alleen een waarschuwing, en de tijd boven de limiet staat in de geschiedenis. Op bedtijd sluit ze toch."
+msgid "Only a warning. The extra time shows in the history."
+msgstr "Alleen een waarschuwing. De extra tijd staat in de geschiedenis."
 
 # Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
 msgid "Your session stays open. The extra time is noted in the history."
@@ -1042,17 +1039,17 @@ msgid "Parents: {}"
 msgstr "Ouders: {}"
 
 # The "Parental code" row of the first page, once a code is chosen, then before
-msgid "Chosen. It gives more time on a child’s account, without your password."
-msgstr "Gekozen. Hiermee geef je meer tijd op het account van een kind, zonder je wachtwoord."
+msgid "Chosen. It gives more time without your password."
+msgstr "Gekozen. Hiermee geef je meer tijd zonder je wachtwoord."
 
-msgid "To give more time on a child’s account without typing your password there."
-msgstr "Om meer tijd te geven op het account van een kind zonder daar je wachtwoord te typen."
+msgid "To give more time without your password."
+msgstr "Om meer tijd te geven zonder je wachtwoord."
 
 msgid "Choose a parental code"
 msgstr "Een oudercode kiezen"
 
-msgid "It only gives more time to a child. To change a rule, your password is still asked."
-msgstr "Hij geeft alleen meer tijd aan een kind. Om een regel te wijzigen wordt je wachtwoord nog altijd gevraagd."
+msgid "It only gives more time to a child."
+msgstr "Hij geeft alleen meer tijd aan een kind."
 
 msgid "A code is chosen. It only gives more time to a child."
 msgstr "Er is een code gekozen. Hij geeft alleen meer tijd aan een kind."
@@ -1072,8 +1069,8 @@ msgstr "Nog een keer"
 msgid "The two codes are not the same."
 msgstr "De twee codes zijn niet hetzelfde."
 
-msgid "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait."
-msgstr "Vermijd de code van je telefoon en geboortedata. Na 3 foute codes moet de volgende poging wachten."
+msgid "Avoid your phone’s code and birth dates."
+msgstr "Vermijd de code van je telefoon en geboortedata."
 
 msgid "Save"
 msgstr "Opslaan"
@@ -1238,15 +1235,15 @@ msgstr "{count} vandaag, de laatste om {time}, in de sessie van {name}."
 msgid "Computer start"
 msgstr "Opstarten van de computer"
 
-msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
-msgstr "Een wachtwoord voor de opstartinstellingen (BIOS), niet opstarten vanaf usb: zelf in te stellen."
+msgid "Set a BIOS password and block starting from USB."
+msgstr "Stel een BIOS-wachtwoord in en blokkeer opstarten via usb."
 
 msgid "Open the guide"
 msgstr "De handleiding openen"
 
 # Above the list of applications, once one shows a suggested age (12+)
-msgid "Age suggested by the app store (Flathub), from what each app declares. It describes its content, not what it lets the child open."
-msgstr "Leeftijd aangeraden door de appwinkel (Flathub), op basis van wat elke app opgeeft. Ze beschrijft de inhoud, niet wat het kind ermee kan openen."
+msgid "Age suggested by the app store (Flathub)."
+msgstr "Leeftijd aangeraden door de appwinkel (Flathub)."
 
 # A child's protection at a glance, on the home page (parental_view.rs)
 msgid "Web filter on"
@@ -1349,8 +1346,8 @@ msgstr "{}, huidige keuze"
 msgid "No backup of the family’s files"
 msgstr "Geen back-up van de bestanden van het gezin"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
-msgstr "Een kopie op een usb-schijf bewaart ze als de computer stukgaat. Bedieningspaneel stelt het in."
+msgid "A copy on a USB drive keeps them safe."
+msgstr "Een kopie op een usb-schijf houdt ze veilig."
 
 msgid "Open"
 msgstr "Openen"
@@ -1531,8 +1528,8 @@ msgstr "Toegestaan tot middernacht"
 msgid "Family board"
 msgstr "Gezinsprikbord"
 
-msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
-msgstr "{name} kan briefjes achterlaten en lezen op het gezinsprikbord. Uit: geen briefjes van of voor {name}."
+msgid "{name} can leave and read notes."
+msgstr "{name} kan briefjes achterlaten en lezen."
 
 msgid "Save videos from web pages"
 msgstr "Video’s van webpagina’s opslaan"
@@ -1585,20 +1582,20 @@ msgstr "{name} kan torrents downloaden met Downloads, geen video’s."
 msgid "{name} can save videos and torrents with Downloads."
 msgstr "{name} kan video’s en torrents opslaan met Downloads."
 
-msgid "What {name} can do with Downloads, besides downloading files."
-msgstr "Wat {name} met Downloads kan doen, naast bestanden downloaden."
+msgid "What {name} can do with Downloads."
+msgstr "Wat {name} met Downloads kan doen."
 
-msgid "From the sites that open on this account. Off: only watch them in the browser."
-msgstr "Van de sites die op dit account opengaan. Uit: alleen bekijken in de browser."
+msgid "From the sites that open on this account."
+msgstr "Van de sites die op dit account opengaan."
 
 msgid "Download torrents"
 msgstr "Torrents downloaden"
 
-msgid "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted."
-msgstr "Het webfilter kan deze bestanden niet controleren: ze komen van de computers van andere mensen. Deze computer stuurt hun niets. Wordt er iets illegaals gedownload, dan wordt de houder van het internetabonnement aangesproken."
+msgid "Not checked by the filter. You answer for what is downloaded."
+msgstr "Niet gecontroleerd door het filter. Jij bent verantwoordelijk voor wat er wordt gedownload."
 
-msgid "Not available with Only allowed sites: a torrent has to reach other people’s computers."
-msgstr "Niet beschikbaar met ‘Alleen toegestane sites’: een torrent moet de computers van andere mensen bereiken."
+msgid "Not available with Only allowed sites."
+msgstr "Niet beschikbaar met ‘Alleen toegestane sites’."
 
 msgid "The drive holds no copies of this backup."
 msgstr "De schijf bevat geen kopieën van deze back-up."
@@ -1606,8 +1603,8 @@ msgstr "De schijf bevat geen kopieën van deze back-up."
 msgid "The last copies did not go through."
 msgstr "De laatste kopieën zijn niet gelukt."
 
-msgid "{name} can link a phone: its photos, files and notifications on this account, and the phone as mouse and keyboard. Off: only by cable."
-msgstr "{name} kan een telefoon koppelen: de foto’s, bestanden en meldingen ervan op dit account, en de telefoon als muis en toetsenbord. Uit: alleen via een kabel."
+msgid "{name} can link a phone over Wi-Fi."
+msgstr "{name} kan een telefoon koppelen via wifi."
 
 msgid "Bedtime has started: the session stays closed until {}."
 msgstr "Bedtijd is begonnen: de sessie blijft dicht tot {}."
@@ -1669,8 +1666,8 @@ msgstr "De limieten en regels blijven op de computer van elk kind."
 msgid "{}’s requests also show on these computers."
 msgstr "De verzoeken van {} verschijnen ook op deze computers."
 
-msgid "A parent answers there with their password. The limits and rules stay on this computer."
-msgstr "Een ouder antwoordt daar met het eigen wachtwoord. De limieten en regels blijven op deze computer."
+msgid "A parent answers there with their password."
+msgstr "Een ouder antwoordt daar met het eigen wachtwoord."
 
 msgid "Start again"
 msgstr "Opnieuw beginnen"

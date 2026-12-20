@@ -31,7 +31,7 @@ pub const TEXTS: &[&str] = &[
     "{} free",
     "See what takes space",
     "Free up space",
-    "Removes what nothing uses any more: what removed apps left behind, and old downloads.",
+    "Leftovers of removed apps and old downloads.",
     "Clean up",
     "Cleaning up…",
     "{} freed",
@@ -45,9 +45,9 @@ pub const TEXTS: &[&str] = &[
     "Emptying…",
     "Automatically",
     "Delete files that stayed in the trash for more than 30 days",
-    "Like on Windows and the Mac. Newer ones can still be put back.",
+    "Newer ones can still be put back.",
     "Warn when the disk is almost full",
-    "A notification when less than 10% is free (20 GB at most).",
+    "When less than 10% is free.",
     "Apps that come with Sterenn OS",
     "All of them are installed.",
     "One of them was removed. Put it back?",
@@ -57,7 +57,7 @@ pub const TEXTS: &[&str] = &[
     "Installing…",
     "The apps are back.",
     "Device updates",
-    "New versions of the BIOS, SSD, dock… from their makers.",
+    "From their makers: BIOS, SSD, dock…",
     "Open",
     "Clean up the system",
 ];
@@ -532,7 +532,7 @@ impl Page {
                 state_icon("tool-brush-symbolic", false),
                 label(
                     tr("Clean up the system"),
-                    tr("Removes what nothing uses any more: what removed apps left behind, and old downloads.").to_owned(),
+                    tr("Leftovers of removed apps and old downloads.").to_owned(),
                 ),
                 clean,
             ])
@@ -576,8 +576,7 @@ impl Page {
                     state_icon("appointment-soon-symbolic", false),
                     label(
                         tr("Delete files that stayed in the trash for more than 30 days"),
-                        tr("Like on Windows and the Mac. Newer ones can still be put back.")
-                            .to_owned(),
+                        tr("Newer ones can still be put back.").to_owned(),
                     ),
                     widget::toggler(state.trash_auto)
                         .on_toggle(Message::TrashAuto)
@@ -592,7 +591,7 @@ impl Page {
                     state_icon("preferences-system-notifications-symbolic", false),
                     label(
                         tr("Warn when the disk is almost full"),
-                        tr("A notification when less than 10% is free (20 GB at most).").to_owned(),
+                        tr("When less than 10% is free.").to_owned(),
                     ),
                     widget::toggler(state.disk_warning)
                         .on_toggle(Message::DiskWarning)
@@ -676,7 +675,7 @@ impl Page {
                     state_icon("application-x-firmware-symbolic", false),
                     two_lines(
                         row_title(tr("Device updates")).into(),
-                        tr("New versions of the BIOS, SSD, dock… from their makers.").to_owned(),
+                        tr("From their makers: BIOS, SSD, dock…").to_owned(),
                     ),
                     widget::button::standard(tr("Open"))
                         .on_press(Message::Open(FIRMWARE))

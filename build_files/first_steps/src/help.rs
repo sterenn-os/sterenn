@@ -29,13 +29,13 @@ pub const TEXTS: &[&str] = &[
     "First steps again",
     "The guided tour of the first start.",
     "Talk to someone",
-    "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
+    "On GitHub, with a free account.",
     "Ask a parent for help",
     "They can also ask the makers of Sterenn OS.",
     "Ask a question",
     "Other users and the makers of Sterenn OS answer.",
     "Report a problem",
-    "Prepares a report with the details of this computer, without personal data.",
+    "With this computer’s details, no personal data.",
     "Report",
     "What the report holds:",
     "Copy",
@@ -258,7 +258,7 @@ impl Page {
                 row(
                     "mail-message-new-symbolic",
                     tr("Report a problem"),
-                    "Prepares a report with the details of this computer, without personal data.",
+                    "With this computer’s details, no personal data.",
                     crate::style::web_button(tr("Report"))
                         .on_press(Message::Report)
                         .into(),
@@ -347,7 +347,7 @@ impl Page {
         content
             .push(heading(
                 "Talk to someone",
-                "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
+                "On GitHub, with a free account.",
             ))
             .push(report)
             .push(details)

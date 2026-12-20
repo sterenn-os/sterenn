@@ -56,7 +56,7 @@ pub const TEXTS: &[&str] = &[
     "Updates",
     "The one running now.",
     "A new version is ready",
-    "Weekly updates, tested before they come out",
+    "One tested update a week",
     "Daily updates, sooner but less tested",
     "dev channel: every change, for testers",
     "This system stays on this version: it does not update by itself.",
@@ -67,16 +67,16 @@ pub const TEXTS: &[&str] = &[
     "Restart",
     "Go back to it",
     "Back to {} at the next restart",
-    "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one.",
+    "Your files stay. Updates start again with the next version.",
     "Version {} is set aside",
     "Back to the version of {} at the next restart",
     "The version of {} is set aside",
     "The one before the last update.",
     "Accounts, passwords and Wi-Fi networks changed since then go back to how they were.",
-    "You went back from it, so it will not be installed again. Updates start again with the next version.",
+    "You went back from it: it will not be installed again.",
     "Get new features early",
-    "Off (recommended): one tested update a week.\nOn: an update every day, sooner but less tested.",
-    "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week.",
+    "An update every day, sooner but less tested.",
+    "The dev channel, chosen in a terminal.",
     "Downloading the new version… This can take a few minutes.",
     "Read the system version",
     "Apps from COSMIC Store update by themselves too.",
@@ -89,13 +89,13 @@ pub const TEXTS: &[&str] = &[
     "Read",
     "Your apps",
     "An older version",
-    "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them.",
+    "A past week’s version, without updates.",
     "Choose…",
     "Hide",
     "Use this one",
     "No older version found.",
     "Updates are paused",
-    "This system stays on this version. Resume them to get one tested update a week again.",
+    "This system stays on this version, without updates.",
     "Resume updates",
     "No previous version",
     "This computer has only ever run this version.",
@@ -111,8 +111,8 @@ pub const TEXTS: &[&str] = &[
     "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
     "Keep it",
     "Automatic updates",
-    "On (recommended): security fixes arrive by themselves.\nOff: nothing arrives until you check yourself.",
-    "They no longer update by themselves either: update them in COSMIC Store.",
+    "Recommended: security fixes arrive by themselves.",
+    "Update them yourself in COSMIC Store.",
 ];
 
 /// The status read again when a tool that shows it is opened, once it is
@@ -677,7 +677,7 @@ impl Page {
         let mut section = settings::section();
 
         let channel_text = match status.booted.channel() {
-            Some(Channel::Stable) => tr("Weekly updates, tested before they come out"),
+            Some(Channel::Stable) => tr("One tested update a week"),
             Some(Channel::Testing) => tr("Daily updates, sooner but less tested"),
             Some(Channel::Dev) => tr("dev channel: every change, for testers"),
             Some(Channel::Pinned) | None => {
@@ -774,7 +774,7 @@ impl Page {
         // What changed, and the apps, which update on their own (uupd
         // updates them with the system: off, they stop too)
         let apps = if status.health.off() {
-            tr("They no longer update by themselves either: update them in COSMIC Store.")
+            tr("Update them yourself in COSMIC Store.")
         } else {
             tr("Apps from COSMIC Store update by themselves too.")
         };
@@ -881,7 +881,7 @@ impl Page {
                 state_icon("media-playback-pause-symbolic", false),
                 two_lines(
                     row_title(tr("Updates are paused")).into(),
-                    tr("This system stays on this version. Resume them to get one tested update a week again.").to_owned(),
+                    tr("This system stays on this version, without updates.").to_owned(),
                 ),
                 button,
             ])

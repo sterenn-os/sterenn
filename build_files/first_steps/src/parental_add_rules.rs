@@ -77,7 +77,7 @@ impl App {
                 .push(pill("Recommended", true))
                 .into(),
             tr("Block unsuitable websites"),
-            tr("Adult content, gambling and malicious sites, in every browser."),
+            tr("Adult content, gambling and malicious sites."),
             rules.web_filter,
             |rules, on| rules.web_filter = on,
         );
@@ -87,7 +87,7 @@ impl App {
             switch(
                 style::row_title(tr("Apps validated by a parent")).into(),
                 tr("Apps validated by a parent"),
-                tr("Only the usual apps to start with. You tick the others afterwards."),
+                tr("Only the usual apps to start with."),
                 rules.apps_enabled,
                 |rules, on| rules.apps_enabled = on,
             )

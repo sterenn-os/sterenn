@@ -195,7 +195,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                     6,
                     open(
                         tr("One device has an update.").to_owned(),
-                        "New versions of the BIOS, SSD, dock… from their makers.",
+                        "From their makers: BIOS, SSD, dock…",
                     ),
                 )),
                 Some(devices) if devices > 1 => Some((
@@ -209,7 +209,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                             ),
                             &devices.to_string(),
                         ),
-                        "New versions of the BIOS, SSD, dock… from their makers.",
+                        "From their makers: BIOS, SSD, dock…",
                     ),
                 )),
                 _ => None,

@@ -120,11 +120,7 @@ fn row_captions_fit() {
         ("None opens at startup yet.", "", &[]),
         ("Its driver waits for your OK.", "", &["Later"]),
         ("The open driver is in use.", "", &[]),
-        (
-            "Something wrong since an update? Back to the version of {}",
-            "28 de fevereiro",
-            &[],
-        ),
+        ("Back to the version of {}", "28 de fevereiro", &[]),
         ("The guided tour of the first start.", "", &[]),
         ("1 app removed. Put it back?", "", &["Later"]),
         ("{} apps removed. Put them back?", "12", &["Later"]),

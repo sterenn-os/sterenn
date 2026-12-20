@@ -389,12 +389,10 @@ impl App {
         let note: Element<'_, Message> = if different {
             error_caption(tr("The two codes are not the same.").to_owned())
         } else {
-            style::dim_caption(tr(
-                "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait.",
-            ))
-            .center()
-            .width(Length::Fill)
-            .into()
+            style::dim_caption(tr("Avoid your phone’s code and birth dates."))
+                .center()
+                .width(Length::Fill)
+                .into()
         };
         let ready = parental_code::valid(first) && first == second && !self.busy;
         let mut dialog = widget::dialog()
@@ -406,7 +404,7 @@ impl App {
             .body(if self.code.exists {
                 tr("A code is chosen. It only gives more time to a child.")
             } else {
-                tr("It only gives more time to a child. To change a rule, your password is still asked.")
+                tr("It only gives more time to a child.")
             })
             .control(
                 widget::column::with_capacity(2)
@@ -537,14 +535,14 @@ pub(super) fn now_unix() -> i64 {
 pub(super) const TEXTS: &[&str] = &[
     "Parental code",
     "Choose a parental code",
-    "It only gives more time to a child. To change a rule, your password is still asked.",
+    "It only gives more time to a child.",
     "A code is chosen. It only gives more time to a child.",
     "Code",
     "New code",
     "4 to 6 digits",
     "Once more",
     "The two codes are not the same.",
-    "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait.",
+    "Avoid your phone’s code and birth dates.",
     "Save",
     "Remove the code",
     "Parental code saved",

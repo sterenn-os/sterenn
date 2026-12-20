@@ -36,10 +36,10 @@ pub const TEXTS: &[&str] = &[
     "No other disk in this computer.",
     "{} opens at every startup.",
     "{} open at every startup.",
-    "None opens at startup yet: choose the ones Files and Steam should always find.",
+    "None opens at startup yet.",
     "Choose…",
-    "Turn on the ones you want open at every startup, without clicking them in Files.",
-    "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned.",
+    "Disks to open at every startup.",
+    "They open at every startup, always at the same place.",
     "{} disk",
     "{} GB",
     "{} TB",
@@ -50,7 +50,7 @@ pub const TEXTS: &[&str] = &[
     "Windows and Mac format (exFAT)",
     "FAT format",
     "Good for a Steam library.",
-    "For Steam games, prefer a disk in Linux format.",
+    "Not for a Steam library.",
     "In Files and in {}.",
     "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup.",
     "Not opened at this startup: the disk was not found, or it has an error.",
@@ -138,7 +138,7 @@ impl Disk {
             }
             Status::Off if linux => tr("Good for a Steam library.").to_owned(),
             Status::Off if self.fstype == "ntfs" => {
-                tr("For Steam games, prefer a disk in Linux format.").to_owned()
+                tr("Not for a Steam library.").to_owned()
             }
             Status::Off => String::new(),
         };
@@ -386,8 +386,7 @@ pub fn summary(disks: &[Disk]) -> String {
         .collect();
     match on.len() {
         _ if disks.is_empty() => tr("No other disk in this computer.").to_owned(),
-        0 => tr("None opens at startup yet: choose the ones Files and Steam should always find.")
-            .to_owned(),
+        0 => tr("None opens at startup yet.").to_owned(),
         1 => fill(tr("{} opens at every startup."), on[0]),
         _ => fill(tr("{} open at every startup."), &on.join(", ")),
     }

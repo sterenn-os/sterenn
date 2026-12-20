@@ -228,8 +228,8 @@ msgstr "Não aparece no céu da noite em {}."
 msgid "Settings"
 msgstr "Configurações"
 
-msgid "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent."
-msgstr "O céu é calculado para uma cidade, encontrada pelo fuso horário do computador. O lugar fica neste computador: nada é enviado."
+msgid "The place stays on this computer: nothing is sent."
+msgstr "O lugar fica neste computador: nada é enviado."
 
 msgid "A town"
 msgstr "Uma cidade"
@@ -240,8 +240,8 @@ msgstr "Nenhuma cidade com esse nome na lista."
 msgid "Tell me on special evenings"
 msgstr "Avisar nas noites especiais"
 
-msgid "A notification for shooting stars or the Moon next to a planet."
-msgstr "Uma notificação para estrelas cadentes ou para a Lua perto de um planeta."
+msgid "Shooting stars, the Moon next to a planet…"
+msgstr "Estrelas cadentes, a Lua perto de um planeta…"
 
 msgid "North"
 msgstr "Norte"

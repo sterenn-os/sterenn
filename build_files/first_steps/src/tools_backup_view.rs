@@ -17,11 +17,11 @@ pub const TEXTS: &[&str] = &[
     "“{}” holds no copies of this backup",
     "Plug in the right drive, or start a new backup on this one.",
     "Checking the copies",
-    "Once a month, part of the copies is read again to make sure they are sound.",
+    "Part of the copies is checked once a month.",
     "Not set up yet.",
     "The backup’s settings could not be read.",
     "Set it up again with the same drive and password: the copies already on it are kept.",
-    "The family’s documents and photos are only on this computer.",
+    "The family’s files are only on this computer.",
     "Back up the whole family",
     "Every account and the Family folder, on a USB drive.",
     "Set up",
@@ -113,10 +113,7 @@ impl Page {
         match self.view {
             View::Status => None,
             View::SetUp(_) => Some(Page::form_heading()),
-            View::Restore(_) => Some((
-                "Get files back",
-                "Your files as they were on a past day. Nothing is changed: you copy what you want back.",
-            )),
+            View::Restore(_) => Some(("Get files back", "Your files as they were on a past day.")),
         }
     }
 
@@ -225,7 +222,7 @@ impl Page {
             (
                 Standing::Warns,
                 tr("Not set up yet.").trim_end_matches('.').to_owned(),
-                tr("The family’s documents and photos are only on this computer."),
+                tr("The family’s files are only on this computer."),
             )
         };
         let button = if elsewhere {
@@ -463,8 +460,7 @@ impl Page {
                         .into(),
                     common::status_text(
                         tr("Checking the copies").to_owned(),
-                        tr("Once a month, part of the copies is read again to make sure they are sound.")
-                            .to_owned(),
+                        tr("Part of the copies is checked once a month.").to_owned(),
                     ),
                     stop,
                 ])

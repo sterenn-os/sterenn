@@ -73,8 +73,8 @@ const SECTION_TEXTS: &[&str] = &[
     "Your computer",
     "When something is wrong",
     "What you plug in or connect to this computer.",
-    "The machine itself: its name, what it is made of, and how to move to another one.",
-    "Go back to the previous version, repair what is missing, or ask for help.",
+    "Its name, what it is made of, and changing computers.",
+    "Go back, repair, or ask for help.",
 ];
 
 impl Section {
@@ -138,12 +138,8 @@ impl Section {
     pub fn lead(self) -> &'static str {
         match self {
             Section::Devices => "What you plug in or connect to this computer.",
-            Section::Computer => {
-                "The machine itself: its name, what it is made of, and how to move to another one."
-            }
-            Section::Trouble => {
-                "Go back to the previous version, repair what is missing, or ask for help."
-            }
+            Section::Computer => "Its name, what it is made of, and changing computers.",
+            Section::Trouble => "Go back, repair, or ask for help.",
             _ => "",
         }
     }
@@ -224,49 +220,49 @@ impl Tool {
         match self {
             Tool::Update => (
                 "Update",
-                "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you.",
+                "Updates come by themselves and apply at the next restart.",
                 "System, apps and devices",
             ),
             // A selection, not a store: COSMIC Store has the others (its
             // row under the tiles)
             Tool::Apps => (
                 "Install apps",
-                "A selection, not a store: for each need, the best-known apps.",
+                "The best-known apps, for each need.",
                 "The best known, by need",
             ),
             Tool::WebApps => (
                 "Web apps",
-                "Your favorite sites in their own window, with their icon in your apps and the dock.",
+                "Your favorite sites, in their own window.",
                 "WhatsApp, Netflix, Gmail…",
             ),
             Tool::Space => (
                 "Free up space",
-                "Remove what nothing uses any more. Your files stay as they are.",
+                "Remove what nothing uses any more. Your files stay.",
                 "Disk space and the trash",
             ),
             Tool::Backup => (
                 "Protect your files",
-                "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in.",
+                "A copy of the family’s files on a USB drive.",
                 "A copy of your files",
             ),
             Tool::Print => (
                 "Print and scan",
-                "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here.",
+                "Most printers show up by themselves.",
                 "Printers and scanners",
             ),
             Tool::Tablet => (
                 "Drawing tablet",
-                "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons.",
+                "The pen and the buttons of a drawing tablet.",
                 "The pen and its buttons",
             ),
             Tool::Transfer => (
                 "Change computers",
-                "Take your settings, your apps and your files to another Sterenn OS computer.",
+                "Take your settings, apps and files to another computer.",
                 "Settings, apps and files",
             ),
             Tool::Phone => (
                 "Your phone",
-                "Its photos, your files and its notifications, over your Wi-Fi.",
+                "Photos, files and notifications, over Wi-Fi.",
                 "Photos, files, notifications",
             ),
             Tool::Inside => (
@@ -281,24 +277,24 @@ impl Tool {
             ),
             Tool::Disks => (
                 "Other disks",
-                "Turn on the ones you want open at every startup, without clicking them in Files.",
+                "Disks to open at every startup.",
                 "Disks open at startup",
             ),
             Tool::Look => (
                 "Make it yours",
-                "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop.",
+                "Your picture, the wallpaper, the theme and the layout.",
                 "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption
             // is Make it yours' row's (more_views.rs).
             Tool::Picture => (
                 "Your picture",
-                "On the login and lock screens. One click changes it.",
+                "On the login and lock screens.",
                 "On the login screen",
             ),
             Tool::Nvidia => (
                 "NVIDIA driver",
-                "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps.",
+                "NVIDIA’s own driver, for games and graphics apps.",
                 "The graphics card’s driver",
             ),
             Tool::Fonts => (
@@ -313,12 +309,12 @@ impl Tool {
             ),
             Tool::Rollback => (
                 "Go back",
-                "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are.",
-                "Something wrong since an update? Back to the previous version",
+                "Back to the previous version. Your files stay.",
+                "Back to the previous version",
             ),
             Tool::Repair => (
                 "Repair",
-                "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings.",
+                "Put back what is missing.",
                 "An app that came with Sterenn OS or its look is gone?",
             ),
             Tool::Help => (
@@ -328,12 +324,12 @@ impl Tool {
             ),
             Tool::RemoteHelp => (
                 "Get help from someone close",
-                "Someone you trust sees your screen from afar and guides you, for the time of a call.",
+                "Someone you trust sees your screen and guides you.",
                 "Someone you trust sees your screen and guides you",
             ),
             Tool::Advanced => (
                 "Advanced",
-                "Nothing here is needed day to day. Useful when you know what you are doing.",
+                "Nothing here is needed day to day.",
                 "Channel, versions, firmware, virtual machines",
             ),
         }

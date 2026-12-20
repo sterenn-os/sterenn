@@ -11,7 +11,7 @@ use cosmic::widget::settings;
 
 pub const TEXTS: &[&str] = &[
     "Get files back",
-    "Your files as they were on a past day. Nothing is changed: you copy what you want back.",
+    "Your files as they were on a past day.",
     "Whose?",
     "From when?",
     "Reading the copies…",
@@ -22,7 +22,7 @@ pub const TEXTS: &[&str] = &[
     "Older copies",
     "{} more",
     "Show",
-    "One copy a day is kept for a week, one a week for a month, one a month for a year.",
+    "Copies of the last days, weeks and months.",
     "Open in Files",
     "Opening the copy…",
     "Choose a date.",
@@ -251,10 +251,8 @@ impl Page {
             .spacing(space_xxs)
             .push(dates)
             .push(
-                dim_caption(tr(
-                    "One copy a day is kept for a week, one a week for a month, one a month for a year.",
-                ))
-                .wrapping(Wrapping::Word),
+                dim_caption(tr("Copies of the last days, weeks and months."))
+                    .wrapping(Wrapping::Word),
             );
         let body: Element<'a, Message> = widget::column::with_capacity(2)
             .spacing(space_s)

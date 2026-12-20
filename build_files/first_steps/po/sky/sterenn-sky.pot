@@ -240,7 +240,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-msgid "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent."
+msgid "The place stays on this computer: nothing is sent."
 msgstr ""
 
 msgid "A town"
@@ -252,7 +252,7 @@ msgstr ""
 msgid "Tell me on special evenings"
 msgstr ""
 
-msgid "A notification for shooting stars or the Moon next to a planet."
+msgid "Shooting stars, the Moon next to a planet…"
 msgstr ""
 
 msgid "North"

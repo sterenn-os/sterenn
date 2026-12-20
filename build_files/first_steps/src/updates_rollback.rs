@@ -102,7 +102,8 @@ impl Page {
                     state_icon("system-reboot-symbolic", false),
                     two_lines(
                         row_title(back_to(&previous.version)).into(),
-                        tr("Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
+                        tr("Your files stay. Updates start again with the next version.")
+                            .to_owned(),
                     ),
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_xs)
@@ -164,7 +165,7 @@ impl Page {
                     state_icon("media-playback-pause-symbolic", false),
                     two_lines(
                         row_title(set_aside(held)).into(),
-                        tr("You went back from it, so it will not be installed again. Updates start again with the next version.").to_owned(),
+                        tr("You went back from it: it will not be installed again.").to_owned(),
                     ),
                 ])
                 .spacing(space_s),

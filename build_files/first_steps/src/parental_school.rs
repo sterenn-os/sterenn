@@ -20,12 +20,8 @@ pub(super) const LIMIT_ENDS: [(LimitEnd, &str); 3] = [
 fn limit_end_caption(end: LimitEnd) -> &'static str {
     match end {
         LimitEnd::Close => "The session closes. A parent can give more time.",
-        LimitEnd::School => {
-            "To finish homework: the session stays open, with these apps only. At bedtime, it closes all the same."
-        }
-        LimitEnd::Warn => {
-            "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
-        }
+        LimitEnd::School => "Only the apps for school stay open, until bedtime.",
+        LimitEnd::Warn => "Only a warning. The extra time shows in the history.",
     }
 }
 
@@ -137,9 +133,7 @@ impl App {
         };
         let rules = account.rules.clone().unwrap_or_else(Rules::none);
         let title = fill(tr("Apps for school for {}"), &account.name);
-        let caption = Some(
-            tr("Once the screen time is used up, only these stay open, until bedtime.").to_owned(),
-        );
+        let caption = Some(tr("They stay open once screen time is used up.").to_owned());
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(
             widget::search_input(tr("Search for an app"), self.search.clone())
                 .on_input(Message::Search)

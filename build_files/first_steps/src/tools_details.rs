@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const TEXTS: &[&str] = &[
     "Show technical details",
-    "The ujust commands on hover, the exact versions and the update log.",
+    "Commands, exact versions and the update log.",
     "In a terminal:",
 ];
 
@@ -89,8 +89,7 @@ impl App {
             common::state_icon("view-reveal-symbolic", false),
             common::label(
                 tr("Show technical details"),
-                tr("The ujust commands on hover, the exact versions and the update log.")
-                    .to_owned(),
+                tr("Commands, exact versions and the update log.").to_owned(),
             ),
             widget::toggler(self.details)
                 .on_toggle(Message::Details)

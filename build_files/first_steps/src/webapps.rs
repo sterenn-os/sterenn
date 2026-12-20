@@ -87,9 +87,8 @@ pub const TEXTS: &[&str] = &[
     "For example wikipedia.org",
     "Add",
     "Also add to the dock",
-    "Otherwise its icon shows in the dock while it is open.",
     "Remove",
-    "They open in Firefox, with its protection against ads and the parental controls.",
+    "They open in Firefox, with its ad blocker.",
     "{} is in your apps.",
     "Open",
     "Remove {}?",
@@ -540,10 +539,7 @@ impl Page {
         .spacing(space_s);
         let dock = crate::common::switch_row(
             settings::item_row(vec![
-                label(
-                    tr("Also add to the dock"),
-                    tr("Otherwise its icon shows in the dock while it is open.").to_owned(),
-                ),
+                label(tr("Also add to the dock"), String::new()),
                 widget::toggler(self.dock).on_toggle(Message::Dock).into(),
             ])
             .spacing(space_s),
@@ -565,7 +561,7 @@ impl Page {
             )
             .push(
                 dim_caption(tr(
-                    "They open in Firefox, with its protection against ads and the parental controls.",
+                    "They open in Firefox, with its ad blocker.",
                 ))
                 .wrapping(Wrapping::Word),
             )

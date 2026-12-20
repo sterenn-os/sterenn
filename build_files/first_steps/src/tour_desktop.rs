@@ -8,8 +8,7 @@ use cosmic::iced::widget::Stack;
 use cosmic::iced::{Background, Border, Color, ContentFit};
 
 pub(super) const TITLE: &str = "Your desktop";
-pub(super) const DESCRIPTION: &str =
-    "Where your apps and settings are. Each button does the real thing.";
+pub(super) const DESCRIPTION: &str = "Where your apps and settings are. Try each button.";
 
 /// Something to find on the desktop: its icon as the panel or the dock
 /// shows it, its title, where it is with the panel and the dock, then with

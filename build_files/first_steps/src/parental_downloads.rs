@@ -72,18 +72,14 @@ impl App {
                 )
             };
         let torrent_words = if rules.only_allowed {
-            tr(
-                "Not available with Only allowed sites: a torrent has to reach other people’s computers.",
-            )
+            tr("Not available with Only allowed sites.")
         } else {
-            tr(
-                "The website filter cannot check these files, which come from other people’s computers. This computer sends them nothing. If something illegal is downloaded, the holder of the internet subscription is the one contacted.",
-            )
+            tr("Not checked by the filter. You answer for what is downloaded.")
         };
         let switches = settings::section()
             .add(row(
                 "Save videos from web pages",
-                tr("From the sites that open on this account. Off: only watch them in the browser.").to_owned(),
+                tr("From the sites that open on this account.").to_owned(),
                 rules.videos,
                 Some(|rules, on| rules.videos = on),
             ))
@@ -96,10 +92,7 @@ impl App {
         Some(
             widget::dialog()
                 .title(tr("Videos and torrents"))
-                .body(
-                    tr("What {name} can do with Downloads, besides downloading files.")
-                        .replace("{name}", &account.name),
-                )
+                .body(tr("What {name} can do with Downloads.").replace("{name}", &account.name))
                 .control(switches)
                 .primary_action(
                     widget::button::suggested(tr("Done")).on_press(Message::Downloads(false)),
