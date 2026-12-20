@@ -69,8 +69,146 @@ msgstr "Otwórz"
 msgid "Get started"
 msgstr "Zaczynamy"
 
-msgid "A desktop for the whole family that stays out of your way and keeps itself up to date."
-msgstr "Pulpit dla całej rodziny, który nie przeszkadza i sam się aktualizuje."
+msgid "Try it freely: nothing changes on this computer until you install it."
+msgstr "Wypróbuj śmiało: nic się nie zmieni na tym komputerze, dopóki go nie zainstalujesz."
+
+msgid "Language and keyboard"
+msgstr "Język i klawiatura"
+
+msgid "Keyboard: {}"
+msgstr "Klawiatura: {}"
+
+msgid "Change"
+msgstr "Zmień"
+
+msgid "You can install it at any time: Install Sterenn OS is the first icon of the dock."
+msgstr "Możesz go zainstalować w każdej chwili: Zainstaluj Sterenn OS to pierwsza ikona w doku."
+
+msgid "Things to try"
+msgstr "Do wypróbowania"
+
+msgid "Everything works already. Try what you like."
+msgstr "Wszystko już działa. Wypróbuj, co chcesz."
+
+msgid "Install an app"
+msgstr "Zainstaluj aplikację"
+
+msgid "Games, GeForce NOW, office… in one click."
+msgstr "Gry, GeForce NOW, aplikacje biurowe… jednym kliknięciem."
+
+msgid "WhatsApp, Netflix, Gmail in their own window."
+msgstr "WhatsApp, Netflix, Gmail we własnym oknie."
+
+msgid "Theme, wallpaper, layout of the desktop."
+msgstr "Motyw, tapeta, układ pulpitu."
+
+msgid "Super + F1 shows them all."
+msgstr "Super + F1 pokazuje je wszystkie."
+
+msgid "Trial session: what you add here is gone when the computer turns off."
+msgstr "Sesja próbna: to, co tu dodasz, zniknie po wyłączeniu komputera."
+
+msgid "The installer copies Sterenn OS to your disk, in about ten minutes."
+msgstr "Instalator kopiuje Sterenn OS na dysk w około dziesięć minut."
+
+msgid "This computer is ready"
+msgstr "Ten komputer jest gotowy"
+
+msgid "Wi-Fi, sound, graphics, memory and disk checked."
+msgstr "Sprawdzono Wi-Fi, dźwięk, grafikę, pamięć i dysk."
+
+msgid "In your language"
+msgstr "W twoim języku"
+
+msgid "The installer keeps the language and keyboard you chose."
+msgstr "Instalator zachowa wybrany język i klawiaturę."
+
+msgid "Once installed"
+msgstr "Po instalacji"
+
+msgid "Automatic updates, parental controls, backups."
+msgstr "Automatyczne aktualizacje, kontrola rodzicielska, kopie zapasowe."
+
+msgid "Choose your language"
+msgstr "Wybierz język"
+
+msgid "Keyboard"
+msgstr "Klawiatura"
+
+msgid "Type here to try your keyboard"
+msgstr "Pisz tutaj, aby sprawdzić klawiaturę"
+
+msgid "Search for a language"
+msgstr "Szukaj języka"
+
+msgid "Search for a keyboard"
+msgstr "Szukaj klawiatury"
+
+msgid "Restart the trial session in this language?"
+msgstr "Uruchomić ponownie sesję próbną w tym języku?"
+
+msgid "Open windows close. Apps you added stay."
+msgstr "Otwarte okna zostaną zamknięte. Dodane aplikacje zostaną."
+
+msgid "Restart"
+msgstr "Uruchom ponownie"
+
+msgid "German"
+msgstr "Niemiecki"
+
+msgid "German (Switzerland)"
+msgstr "Niemiecki (Szwajcaria)"
+
+msgid "German (Austria)"
+msgstr "Niemiecki (Austria)"
+
+msgid "English (US)"
+msgstr "Angielski (USA)"
+
+msgid "English (UK)"
+msgstr "Angielski (Wielka Brytania)"
+
+msgid "English (US, international)"
+msgstr "Angielski (USA, międzynarodowy)"
+
+msgid "Spanish"
+msgstr "Hiszpański"
+
+msgid "Spanish (Latin America)"
+msgstr "Hiszpański (Ameryka Łacińska)"
+
+msgid "French (AZERTY)"
+msgstr "Francuski (AZERTY)"
+
+msgid "French (Belgium)"
+msgstr "Francuski (Belgia)"
+
+msgid "French (Switzerland)"
+msgstr "Francuski (Szwajcaria)"
+
+msgid "French (Canada)"
+msgstr "Francuski (Kanada)"
+
+msgid "French (BÉPO)"
+msgstr "Francuski (BÉPO)"
+
+msgid "Italian"
+msgstr "Włoski"
+
+msgid "Belgian"
+msgstr "Belgijski"
+
+msgid "Polish"
+msgstr "Polski"
+
+msgid "Portuguese (Brazil)"
+msgstr "Portugalski (Brazylia)"
+
+msgid "Portuguese (Portugal)"
+msgstr "Portugalski (Portugalia)"
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr "Za mało pamięci, aby wypróbować tu tę aplikację. Zainstaluj Sterenn OS, aby z niej korzystać."
 
 msgid "Is this computer ready?"
 msgstr "Czy ten komputer jest gotowy?"
@@ -195,50 +333,8 @@ msgstr "Instrukcja instalacji"
 msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
 msgstr "Zachowanie Windows obok, wybór miejsca instalacji, klucz NVIDIA."
 
-msgid "What you get"
-msgstr "Co otrzymujesz"
-
-msgid "Automatic updates"
-msgstr "Automatyczne aktualizacje"
-
-msgid "Applied at the next restart. Going back takes one click."
-msgstr "Wprowadzane przy następnym uruchomieniu. Powrót to jedno kliknięcie."
-
-msgid "Parental controls"
-msgstr "Kontrola rodzicielska"
-
-msgid "Screen time, bedtime, a family web filter and the apps you allow."
-msgstr "Czas ekranowy, pora snu, rodzinny filtr stron i aplikacje, na które pozwalasz."
-
-msgid "A guided tour"
-msgstr "Przewodnik"
-
-msgid "Theme, everyday apps and your bearings from Windows or Mac."
-msgstr "Motyw, aplikacje na co dzień i znajome miejsca z Windows lub Maca."
-
 msgid "Control Center"
 msgstr "Centrum sterowania"
-
-msgid "Backups, printers, changing computers… all without a terminal."
-msgstr "Kopie zapasowe, drukarki, zmiana komputera… wszystko bez terminala."
-
-msgid "Thousands of apps"
-msgstr "Tysiące aplikacji"
-
-msgid "Firefox, Thunderbird and more are installed. COSMIC Store has the rest."
-msgstr "Firefox, Thunderbird i inne są zainstalowane. Resztę ma Sklep COSMIC."
-
-msgid "WhatsApp, Netflix, Gmail… in their own window, like an app."
-msgstr "WhatsApp, Netflix, Gmail… we własnym oknie, jak aplikacja."
-
-msgid "Firefox protects your privacy"
-msgstr "Firefox chroni twoją prywatność"
-
-msgid "Ad blocker built in, no telemetry, secure connections."
-msgstr "Wbudowane blokowanie reklam, bez telemetrii, bezpieczne połączenia."
-
-msgid "Steam and Heroic in one click. Most Windows games run through Proton."
-msgstr "Steam i Heroic jednym kliknięciem. Gry z Windows zwykle działają w Protonie."
 
 msgid "Tiled windows"
 msgstr "Okna kafelkowe"
@@ -246,23 +342,11 @@ msgstr "Okna kafelkowe"
 msgid "Super + Y puts them side by side."
 msgstr "Super + Y ustawia je obok siebie."
 
-msgid "For Linux users"
-msgstr "Dla użytkowników Linuksa"
-
-msgid "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust."
-msgstr "Fedora Atomic i COSMIC. Homebrew, Distrobox i ujust."
-
 msgid "Ready to install?"
 msgstr "Gotowe do instalacji?"
 
-msgid "The installer copies Sterenn OS to your disk. After that, it updates itself in the background."
-msgstr "Instalator kopiuje Sterenn OS na dysk. Potem system aktualizuje się sam w tle."
-
 msgid "Install Sterenn OS"
 msgstr "Zainstaluj Sterenn OS"
-
-msgid "Keep trying"
-msgstr "Testuj dalej"
 
 msgid "Installing your apps: {} of {}"
 msgstr "Instalowanie aplikacji: {} z {}"

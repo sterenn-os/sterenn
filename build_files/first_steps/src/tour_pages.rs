@@ -178,82 +178,10 @@ pub(super) fn row_button(
     }
 }
 
-/// A card of the live tour's "What you get" page: a color icon of the
-/// Sterenn OS icon theme, a title and a caption (key combinations show as
-/// keys)
-pub(super) struct Highlight {
-    pub(super) icon: &'static str,
-    pub(super) title: &'static str,
-    pub(super) caption: &'static str,
-}
-
-const fn highlight(icon: &'static str, title: &'static str, caption: &'static str) -> Highlight {
-    Highlight {
-        icon,
-        title,
-        caption,
-    }
-}
-
-/// What Sterenn OS offers, two by two: the family first, then the apps,
-/// the everyday comfort and those who know Linux
-pub(super) const HIGHLIGHTS: &[Highlight] = &[
-    highlight(
-        "sterenn-update",
-        "Automatic updates",
-        "Applied at the next restart. Going back takes one click.",
-    ),
-    highlight(
-        "sterenn-parental-controls",
-        "Parental controls",
-        "Screen time, bedtime, a family web filter and the apps you allow.",
-    ),
-    highlight(
-        "sterenn-welcome",
-        "A guided tour",
-        "Theme, everyday apps and your bearings from Windows or Mac.",
-    ),
-    highlight(
-        "sterenn-tools",
-        "Control Center",
-        "Backups, printers, changing computers… all without a terminal.",
-    ),
-    highlight(
-        "com.system76.CosmicStore",
-        "Thousands of apps",
-        "Firefox, Thunderbird and more are installed. COSMIC Store has the rest.",
-    ),
-    highlight(
-        "webapp-manager",
-        "Web apps",
-        "WhatsApp, Netflix, Gmail… in their own window, like an app.",
-    ),
-    highlight(
-        "org.mozilla.firefox",
-        "Firefox protects your privacy",
-        "Ad blocker built in, no telemetry, secure connections.",
-    ),
-    highlight(
-        "steam",
-        "Games",
-        "Steam and Heroic in one click. Most Windows games run through Proton.",
-    ),
-    highlight(
-        "cs-tiling",
-        "Tiled windows",
-        "Super + Y puts them side by side.",
-    ),
-    highlight(
-        "org.gnome.Terminal",
-        "For Linux users",
-        "Fedora Atomic and COSMIC. Homebrew, Distrobox and ujust.",
-    ),
-];
-
 /// What a page shows under its description
 pub(super) enum Body {
-    /// The welcome illustration (HERO, or the logo when it is missing),
-    /// with the accessibility row under it (live tour)
+    /// Live tour: the welcome illustration (HERO, or the logo when it is
+    /// missing), the language and keyboard, the display and accessibility
     Welcome,
     /// Where the person comes from, the accessibility row and the progress
     /// of the first-boot apps (first steps tour)
@@ -272,14 +200,14 @@ pub(super) enum Body {
     Try,
     /// What was done, what the computer needs, backups and help
     Ready,
-    /// What Sterenn OS offers, as cards with a color icon (live tour)
-    Highlights(&'static [Highlight]),
+    /// Live tour: things to try in the trial session (tour_live.rs)
+    LiveTry,
     /// Title and subtitle rows, some with a button
     Rows(Vec<Row>),
     /// Live session: what this computer has, checked (readiness.rs)
     Readiness,
-    /// Live session's last page: the checks to look at before installing,
-    /// and the install guide
+    /// Live session's last page: whether the computer is ready, what the
+    /// installer keeps, and the install guide (tour_live.rs)
     Install,
     /// A child's tour (tour_child.rs): its picture and its wallpaper
     ChildLook,
@@ -647,13 +575,16 @@ pub(super) fn pages(
             vec![welcome, look, desktop, apps, bearings(origin), ready]
         }
         Mode::Live => vec![
-            Page::new(
-                "Welcome to Sterenn OS",
-                Some(
-                    "A desktop for the whole family that stays out of your way and keeps itself up to date.",
+            Page {
+                note: Some(
+                    "You can install it at any time: Install Sterenn OS is the first icon of the dock.",
                 ),
-                Body::Welcome,
-            ),
+                ..Page::new(
+                    "Welcome to Sterenn OS",
+                    Some("Try it freely: nothing changes on this computer until you install it."),
+                    Body::Welcome,
+                )
+            },
             Page::new(
                 "Is this computer ready?",
                 Some(
@@ -661,12 +592,17 @@ pub(super) fn pages(
                 ),
                 Body::Readiness,
             ),
-            Page::new("What you get", None, Body::Highlights(HIGHLIGHTS)),
+            Page {
+                note: Some("Trial session: what you add here is gone when the computer turns off."),
+                ..Page::new(
+                    "Things to try",
+                    Some("Everything works already. Try what you like."),
+                    Body::LiveTry,
+                )
+            },
             Page::new(
                 "Ready to install?",
-                Some(
-                    "The installer copies Sterenn OS to your disk. After that, it updates itself in the background.",
-                ),
+                Some("The installer copies Sterenn OS to your disk, in about ten minutes."),
                 Body::Install,
             ),
         ],
@@ -687,7 +623,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Open",
     "Get started",
     "Install Sterenn OS",
-    "Keep trying",
     "Accessibility",
     ACCESSIBILITY,
     "Settings",
@@ -782,8 +717,12 @@ pub(super) const TEXTS: &[&str] = &[
 pub(super) fn all_texts() -> Vec<&'static str> {
     let mut texts: Vec<&'static str> = TEXTS.to_vec();
     texts.extend(failure::TEXTS);
+    texts.extend(flatpaks::TEXTS);
     texts.extend(units::TEXTS);
     texts.extend(readiness::TEXTS);
+    texts.extend(tour_live::texts());
+    texts.extend(live_start::TEXTS);
+    texts.extend(live_locale::texts());
     texts.extend(tour_child::TEXTS);
     texts.extend(tour_child::app_captions());
     texts.extend(missions::texts());
@@ -838,11 +777,6 @@ pub(super) fn all_texts() -> Vec<&'static str> {
             texts.extend(page.note);
             texts.extend(page.button_after.map(|(label, _)| label));
             match page.body {
-                Body::Highlights(highlights) => {
-                    for highlight in highlights {
-                        texts.extend([highlight.title, highlight.caption]);
-                    }
-                }
                 Body::Rows(rows) | Body::Essentials(rows) => {
                     for row in rows {
                         texts.extend([row.title, row.caption]);
@@ -865,32 +799,6 @@ pub(super) mod text_width;
 
 #[cfg(test)]
 mod tests {
-    /// The live tour's "What you get" cards fill both columns, and no more
-    /// rows than the window holds without scrolling (five)
-    #[test]
-    fn highlights_fill_two_columns() {
-        let cards = super::HIGHLIGHTS.len();
-        assert_eq!(cards % 2, 0, "{cards} cards leave a hole");
-        assert!(cards <= 10, "{cards} cards do not fit without scrolling");
-    }
-
-    /// Each card's caption holds on its two lines, in every language: as
-    /// long as the longest that showed whole (Spanish, 451 px at 12 px)
-    #[test]
-    fn highlight_captions_fit() {
-        use super::text_width::{catalogs, in_catalog, width};
-        let mut cut = Vec::new();
-        for (lang, catalog) in &catalogs("po") {
-            for highlight in super::HIGHLIGHTS {
-                let shown = in_catalog(catalog, highlight.caption);
-                if width(shown, 12.0) > 452.0 {
-                    cut.push(format!("{lang}: {shown}"));
-                }
-            }
-        }
-        assert!(cut.is_empty(), "cut on their card: {cut:#?}");
-    }
-
     /// Where the person comes from is read back from its key, and each
     /// gets a comparison with what they know: a phone too
     #[test]

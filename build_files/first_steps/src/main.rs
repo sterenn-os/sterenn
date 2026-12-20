@@ -1,9 +1,11 @@
 // Sterenn OS tours, built with libcosmic to look like COSMIC's own first-run
 // assistant (cosmic-initial-setup, whose App::view the layout follows).
-//
+
 //   sterenn-tour               "First steps", opened once at the first login
 //                              of a new account (a child has its own pages)
 //   sterenn-tour --live        the live ISO's welcome, with its installer button
+//   sterenn-tour --live-start  the live ISO's language screen, before the
+//                              desktop (--window: opened from the welcome)
 //   sterenn-tour --open FILE   what a downloaded .exe, .msi, .deb or .rpm
 //                              opens: why it does not install, and a search
 //   sterenn-tour --shortcuts   the "Keyboard shortcuts" app
@@ -30,6 +32,8 @@ use sterenn_apps::{
 
 #[cfg(test)]
 mod fits_check;
+mod live_locale;
+mod live_start;
 mod missions;
 mod readiness;
 mod shortcuts;
@@ -38,6 +42,7 @@ mod tour_child;
 mod tour_desktop;
 mod tour_frame;
 mod tour_keys;
+mod tour_live;
 mod tour_pages;
 mod tour_view;
 mod tour_windows;
@@ -116,6 +121,18 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         .size_limits(Limits::NONE.max_width(TOUR_SIZE.0).max_height(TOUR_SIZE.1));
     match args.first().map(String::as_str) {
         Some("--live") => cosmic::app::run::<App<LiveTour>>(tour, Mode::Live)?,
+        Some("--live-start") => {
+            let window = args.iter().any(|arg| arg == "--window");
+            let (width, height) = live_start::WINDOW_SIZE;
+            let settings = if window {
+                Settings::default()
+                    .size(cosmic::iced::Size::new(width, height))
+                    .resizable(None)
+            } else {
+                Settings::default()
+            };
+            cosmic::app::run::<live_start::LanguageScreen>(settings, window)?;
+        }
         Some("--open") => {
             let file = PathBuf::from(args.get(1).ok_or("--open needs a file")?);
             let settings = Settings::default()
@@ -215,6 +232,10 @@ enum Message {
     Computer(Computer),
     /// The live session's hardware checks
     Readiness(Vec<readiness::Check>),
+    /// The live welcome's Change: the language screen in a window, then
+    /// what it changed
+    ChangeLanguage,
+    LanguageChanged,
     /// Copy the checks as text, to ask for help on a forum
     CopyReport,
     SwitchNvidia,
@@ -318,6 +339,8 @@ struct App<T: Tour> {
     /// The welcome page's Display: Large (true) or Normal, None when the
     /// screens are too small for Large (display_size.rs)
     display: Option<bool>,
+    /// Live session: its language and keyboard
+    language: live_locale::Current,
 }
 
 impl<T: Tour> App<T> {
@@ -516,6 +539,11 @@ impl<T: Tour> Application for App<T> {
             tried: BTreeSet::new(),
             tiling: system::tiling(),
             display: None,
+            language: if mode == Mode::Live {
+                live_locale::current()
+            } else {
+                live_locale::Current::default()
+            },
         };
         let title = match &mode {
             Mode::Live => tr("Welcome to Sterenn OS").to_owned(),
@@ -758,6 +786,8 @@ impl<T: Tour> Application for App<T> {
             Message::Readiness(checks) => {
                 self.readiness = Some(checks);
             }
+            Message::ChangeLanguage => return self.change_language(),
+            Message::LanguageChanged => self.language = live_locale::current(),
             Message::CopyReport => {
                 if let Some(checks) = &self.readiness {
                     let report = readiness::report(checks, &readiness::os_version());
