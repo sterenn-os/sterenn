@@ -3438,3 +3438,21 @@ msgstr "Rimuovere questo messaggio?"
 
 msgid "It is taken off the board of everyone it was for, read or not."
 msgstr "Viene tolto dalla bacheca di tutti quelli a cui era destinato, letto o no."
+
+msgid "Trial session"
+msgstr "Sessione di prova"
+
+msgid "nothing is kept when the computer turns off"
+msgstr "nulla viene conservato allo spegnimento del computer"
+
+msgid "What it is made of."
+msgstr "Di cosa è fatto."
+
+msgid "Apps you add now stay until the computer turns off."
+msgstr "Le app aggiunte ora restano fino allo spegnimento del computer."
+
+msgid "The wallpaper, the theme and the layout."
+msgstr "Lo sfondo, il tema e la disposizione."
+
+msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
+msgstr "Memoria insufficiente per provare questa app qui. Installa Sterenn OS per usarla."

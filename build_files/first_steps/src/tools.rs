@@ -139,6 +139,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             ai::TEXTS,
             housekeeping::TEXTS,
             failure::TEXTS,
+            flatpaks::TEXTS,
             overview::TEXTS,
             overview::STATUS_TEXTS,
             tools_status::TEXTS,
@@ -759,9 +760,11 @@ impl Application for App {
 
     fn init(core: Core, start: tools_start::Start) -> (Self, Task<Message>) {
         // A child's window opens on Make it yours: the other pages are
-        // mostly the parents' (and Advanced is not there)
+        // mostly the parents' (and Advanced is not there). The trial
+        // session's on Install apps: The essentials is not there.
         let first = match start.tool {
             Some(tool) if tools_account::offered(tool) => Some(tool),
+            _ if sterenn_apps::live::session() => Some(Tool::Apps),
             _ if tools_account::child() => Some(Tool::Look),
             _ => None,
         };

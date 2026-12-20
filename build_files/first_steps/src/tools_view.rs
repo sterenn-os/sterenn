@@ -178,6 +178,15 @@ impl App {
         let list = (tool == Tool::Apps)
             .then(|| self.more.open_list())
             .flatten();
+        // The trial session: what it adds stays until the computer turns
+        // off, and it has no picture to choose
+        if sterenn_apps::live::session() {
+            lead = match tool {
+                Tool::Apps => tools_menu::LIVE_APPS,
+                Tool::Look => tools_menu::LIVE_LOOK,
+                _ => lead,
+            };
+        }
         // The way up: a kind of apps to Install apps, the AI assistant to
         // Get help, a tool to the page it is under (none for a tool the
         // menu opens itself)

@@ -19,7 +19,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
+| `iso_files/` | What only the live ISO has: its language screen and session start, welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 
@@ -101,7 +101,8 @@ sizes, the way back, the errors, the texts.
 | Command | Window |
 | --- | --- |
 | `sterenn-tour` | "First steps", opened once at a new account's first login. A child's account gets three pages of its own: its picture, its rules, its apps (`tour_child.rs`) |
-| `sterenn-tour --live` | The live ISO's welcome, with the button that starts the installer |
+| `sterenn-tour --live` | The live ISO's welcome: the language and the display, whether the computer is ready, things to try, the button that starts the installer (`tour_live.rs`) |
+| `sterenn-tour --live-start` | The live ISO's language screen, the only window of a compositor of its own before the desktop starts: the language, the keyboard, accessibility (`live_start.rs`, `live_locale.rs`). With `--window`, the same in a window, from the welcome's Change |
 | `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
 | `sterenn-tour --shortcuts` | The "Keyboard shortcuts" app |
 | `sterenn-tour --belongings` | "Bring your things" from the old computer |
@@ -119,7 +120,12 @@ tool's page itself. The search is in the header bar
 says what needs attention on the other pages (`overview_status.rs`,
 `tools_status.rs`), as the menu has no badges. The tools are drawn by
 `tools_view.rs`; their code and state live in a few pages, and a tool may
-show parts of several.
+show parts of several. In the live ISO's trial session (`rd.live.image` on
+the kernel's command line, `live.rs`), the window opens on Install apps and
+keeps only what works before installing: Install apps, Make it yours,
+Devices and Your computer (`tools_account.rs`). An app installed there goes
+into memory: it is refused when it would leave less than 1 GB free
+(`flatpaks.rs`).
 
 | Menu | Tools | Page |
 | --- | --- | --- |
@@ -714,6 +720,10 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
+| `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen; the desktop in the system's language when the screen fails |
+| `sterenn-live-restart` (`iso_files/live/`) | The language screen opened from the welcome, through pkexec | Ends the trial session and runs greetd's first session again, in the new language |
+| `sterenn-live-keyboard` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | The keyboard chosen in the live session, as a kickstart line, for the installer |
+| `50-sterenn-live.rules` (`iso_files/live/`, polkit) | The live session | The live user sets the language and keyboard, restarts the session and installs apps without a password prompt |
 
 The lint (`tests/lint.sh`) fails when one of `system_files/`'s units or
 scripts is in none of these tables.
