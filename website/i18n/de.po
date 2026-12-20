@@ -488,8 +488,8 @@ msgstr "Klappt nicht? Unter Windows: <em>Einstellungen → System → Wiederhers
 msgid "Try it, then install"
 msgstr "Ausprobieren, dann installieren"
 
-msgid "The Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong> on the desktop."
-msgstr "Der Sterenn-OS-Desktop startet vom Stick. Prüfen Sie WLAN, Ton und Bildschirm. Wenn alles passt, öffnen Sie <strong>Install Sterenn OS</strong> auf dem Desktop."
+msgid "Choose your language and keyboard first, then the Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong>, the first icon of the dock."
+msgstr "Wählen Sie zuerst Ihre Sprache und Tastatur, dann startet der Sterenn-OS-Desktop vom Stick. Prüfen Sie WLAN, Ton und Bildschirm. Wenn alles passt, öffnen Sie <strong>Sterenn OS installieren</strong>, das erste Symbol im Dock."
 
 msgid "Choose where to install"
 msgstr "Wählen Sie, wohin installiert wird"
