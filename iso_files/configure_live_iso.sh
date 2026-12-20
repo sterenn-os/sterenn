@@ -45,6 +45,17 @@ for unit in podman-auto-update.timer ublue-user-setup.service; do
     systemctl --global disable "$unit" || true
 done
 
+# The ISO of a pull request, or one built by hand, takes a published image,
+# which can be older than these scripts. An image whose tour has no language
+# screen starts the desktop at once and leaves Control Center out, as it did.
+if grep -qaF -- '--live-start' /usr/libexec/sterenn-tour; then
+    live_start=/usr/libexec/sterenn-live-start
+else
+    echo "::warning::This image's tour has no language screen: the live session starts without it"
+    live_start=start-cosmic
+    rm -f /usr/share/applications/io.github.sterenn_os.Tools.desktop
+fi
+
 # livesys logs the live user in with greetd's initial_session, whose command
 # it sets to cosmic-session. sterenn-live-start (iso_files/live) shows the
 # language screen first, then starts the desktop with start-cosmic, as the
@@ -53,8 +64,8 @@ done
 # environment to systemd and D-Bus activation. The workflow copies
 # iso_files/live into the titanoboa checkout, mounted at /app.
 LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
-sed -i 's|^command = "cosmic-session"$|command = "/usr/libexec/sterenn-live-start"|' "${LIVESYS_COSMIC}"
-grep -qx 'command = "/usr/libexec/sterenn-live-start"' "${LIVESYS_COSMIC}"
+sed -i "s|^command = \"cosmic-session\"\$|command = \"${live_start}\"|" "${LIVESYS_COSMIC}"
+grep -qx "command = \"${live_start}\"" "${LIVESYS_COSMIC}"
 install -D -m 0755 /app/sterenn-live/sterenn-live-start.sh /usr/libexec/sterenn-live-start
 # Changing the language later restarts the trial session in it; the live
 # user, who has no password, does that and sets the language, the keyboard
@@ -190,7 +201,7 @@ sed -i 's/^Icon=.*/Icon=sterenn-installer/' /usr/share/applications/liveinst.des
 grep -qx 'Icon=sterenn-installer' /usr/share/applications/liveinst.desktop
 mkdir -p /etc/skel/Desktop
 install -m 0755 /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
-# The installed system's dock, with the installer first
+# The live session's dock, with the installer first
 dock=()
 for app in liveinst io.github.sterenn_os.Tools org.mozilla.firefox com.system76.CosmicFiles \
     com.system76.CosmicTerm com.system76.CosmicEdit com.system76.CosmicStore; do
@@ -205,7 +216,9 @@ mkdir -p /usr/share/cosmic/com.system76.CosmicAppList/v1
 (IFS=,; echo "[${dock[*]}]") >"${DOCK}"
 cat "${DOCK}"
 grep -q '"org.mozilla.firefox"' "${DOCK}"
-grep -q '"io.github.sterenn_os.Tools"' "${DOCK}"
+if [[ "${live_start}" != start-cosmic ]]; then
+    grep -q '"io.github.sterenn_os.Tools"' "${DOCK}"
+fi
 
 # Install the image embedded in the ISO (no download needed), then point the
 # deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
@@ -329,9 +342,9 @@ EOF
 
 # A short tour that opens with the live session: the language and the
 # display, whether the computer is ready, things to try, and a button for the
-# installer. It is the image's
-# libcosmic tour (/usr/libexec/sterenn-tour --live), like the installed
-# system's first steps, so both look like COSMIC's own first-run assistant.
+# installer. It is the image's libcosmic tour (/usr/libexec/sterenn-tour
+# --live), like the installed system's first steps, so both look like
+# COSMIC's own first-run assistant.
 # The workflow copies iso_files/welcome into the titanoboa checkout, mounted
 # at /app: its launcher and icons.
 test -x /usr/libexec/sterenn-tour
@@ -355,4 +368,3 @@ rm -rf /etc/skel/.config/sterenn/first-steps-pending
 # stays, with only what works before installing (it knows the live session
 # from the kernel's command line).
 rm -f /usr/share/applications/io.github.sterenn_os.Updates.desktop
-test -f /usr/share/applications/io.github.sterenn_os.Tools.desktop
