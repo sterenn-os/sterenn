@@ -398,7 +398,7 @@ msgstr ""
 msgid "NVIDIA graphics card"
 msgstr ""
 
-msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
 msgstr ""
 
 msgid "Switch"
