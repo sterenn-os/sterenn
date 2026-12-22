@@ -1,0 +1,40 @@
+name: Sign-off
+# Every commit of a pull request is signed off, the Developer Certificate
+# of Origin (CONTRIBUTING.md, tests/check-sign-off.py). "All checks" waits
+# for this run, so a commit without it cannot be merged.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  sign-off:
+    name: Sign-off
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The pull request's commits, without their files
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: tests
+
+      - name: Check every commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 -I tests/check-sign-off.py "${BASE}..${HEAD}" "${AUTHOR}"

@@ -129,6 +129,12 @@ build or the tests is not listed; the Full Changelog link covers it.
   summary starts with "add" or "remove"; under Changed otherwise. In each
   section it is grouped with the others of its area (the words before the
   first colon).
+- **Security** is always there once there is a previous version: the
+  Sterenn OS changes marked "Security:", then the Fedora security
+  advisories this version brings, each with its severity, its packages and
+  a link to its Bodhi page. Those are the ones dnf lists as missing in the
+  previous image and no longer in the new one. A version without any says
+  so.
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
@@ -345,6 +351,7 @@ step. The usual causes:
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once; if it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
+| "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 
 Never skip or disable a test to get green. If the same failure happens again
@@ -444,7 +451,8 @@ outside this repository:
   account Bing Webmaster Tools signs in with.
 - The image signing key (see below). Keep a spare copy offline: without it,
   a new maintainer cannot publish updates that installed systems accept.
-- The Mozilla account that signs the Firefox theme.
+- The Mozilla account that signs the Firefox theme and the Downloads
+  extension.
 
 When the maintainer is away, the images keep moving on their own: `testing`
 every day, `stable` every Tuesday once its tests pass, and Renovate's small

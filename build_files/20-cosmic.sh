@@ -181,8 +181,8 @@ if grep -rlF /usr/share/backgrounds/cosmic/ /usr/share/cosmic /etc 2>/dev/null; 
 fi
 
 # COSMIC's own theme bundles ("constellations": COSMIC, Dunes, Mirror Grove,
-# Still Peaks, Universe in four colors, each dark and light), shown next to
-# Sterenn Dark and Sterenn Light in Settings > Appearance. System76 ships them in
+# Still Peaks and Universe, each dark and light), shown next to Sterenn Dark
+# and Sterenn Light in Settings > Appearance. System76 ships them in
 # cosmic-theme-bundles, which Fedora doesn't package: taken from upstream at a
 # pinned commit. Their wallpapers (Git LFS, checked against the LFS pointers)
 # go with COSMIC's in system76, their icon themes (Universe) in
@@ -202,6 +202,18 @@ rm -f /tmp/cosmic-theme-bundles.tar.gz
 # Their licence files, if the repository has any
 find "${bundles_src}" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print \
     -exec install -Dpm 0644 -t /usr/share/licenses/cosmic-theme-bundles {} +
+# Universe only in blue: its green, orange and red bundles are the same
+# wallpaper and icons in other colors. They are left out with their
+# wallpapers and icon themes (accounts that used them move to the blue ones,
+# sterenn-migrate-defaults). rm without -f, so that a rename upstream stops
+# the build.
+for color in green orange red; do
+    for mode in dark light; do
+        rm -r "${bundles_src}/resources/default_schema/com.system76.CosmicThemeBundle.universe-${color}-${mode}".*
+        rm "${bundles_src}/resources/backgrounds/seth-universe-${color}-${mode}.png"
+    done
+    rm -r "${bundles_src}/resources/icons/Universe - ${color^}"
+done
 bundle_wallpapers=()
 bundles_media="https://media.githubusercontent.com/media/${bundles_base#https://github.com/}/${THEME_BUNDLES_COMMIT}"
 while IFS= read -r -d '' image; do

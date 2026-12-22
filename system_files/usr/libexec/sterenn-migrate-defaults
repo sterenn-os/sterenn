@@ -42,6 +42,20 @@ REPLACED_WALLPAPERS=(
     "/usr/share/backgrounds/sterenn/sterenn-arcs.jpg /usr/share/backgrounds/sterenn/sterenn-supernova.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-waves.jpg /usr/share/backgrounds/sterenn/sterenn-aurora.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-milky-way.jpg /usr/share/backgrounds/sterenn/sterenn-solar-eclipse.jpg"
+    "/usr/share/backgrounds/system76/seth-universe-green-dark.png /usr/share/backgrounds/system76/seth-universe-blue-dark.png"
+    "/usr/share/backgrounds/system76/seth-universe-green-light.png /usr/share/backgrounds/system76/seth-universe-blue-light.png"
+    "/usr/share/backgrounds/system76/seth-universe-orange-dark.png /usr/share/backgrounds/system76/seth-universe-blue-dark.png"
+    "/usr/share/backgrounds/system76/seth-universe-orange-light.png /usr/share/backgrounds/system76/seth-universe-blue-light.png"
+    "/usr/share/backgrounds/system76/seth-universe-red-dark.png /usr/share/backgrounds/system76/seth-universe-blue-dark.png"
+    "/usr/share/backgrounds/system76/seth-universe-red-light.png /usr/share/backgrounds/system76/seth-universe-blue-light.png"
+)
+# Icon themes taken out of the image, each followed by the one that took its
+# place ("old|new", as the names have spaces). An account whose theme names a
+# missing icon theme loses most of its icons, so it moves to the replacement.
+REPLACED_ICON_THEMES=(
+    "Universe - Green|Universe - Blue"
+    "Universe - Orange|Universe - Blue"
+    "Universe - Red|Universe - Blue"
 )
 
 # Apps the image moved in the dock, each with its place there (counted from
@@ -101,9 +115,10 @@ group_of() {
 }
 
 # Moves the account off the wallpapers of REPLACED_WALLPAPERS, in the
-# wallpaper settings and in cosmic-bg's state (the login screen reads the
-# wallpaper there). Runs at every boot: a setting restored from an old backup
-# is caught too.
+# wallpaper settings, in the themes COSMIC Settings keeps for the account
+# (picked again later, they set their wallpaper) and in cosmic-bg's state
+# (the login screen reads the wallpaper there). Runs at every boot: a setting
+# restored from an old backup is caught too.
 replace_wallpapers() {
     local config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
     local state="${XDG_STATE_HOME:-${HOME}/.local/state}/cosmic"
@@ -113,6 +128,7 @@ replace_wallpapers() {
         [[ -e "${pair%% *}" ]] || gone+=(-e "\"${pair%% *}\"")
     done
     for file in "${config}"/com.system76.CosmicBackground*/v*/* \
+        "${config}"/com.system76.CosmicThemeBundle.*.Background/v*/* \
         "${state}"/com.system76.CosmicBackground*/v*/*; do
         [[ -f "${file}" && ! -L "${file}" ]] && files+=("${file}")
     done
@@ -125,6 +141,37 @@ replace_wallpapers() {
             new="${pair##* }"
             [[ ! -e "${old}" ]] && grep -qF "\"${old}\"" "${file}" || continue
             echo "Wallpaper ${old##*/} is gone, using ${new##*/}: ${file#"${HOME}"/}"
+            sed -i "s|\"${old}\"|\"${new}\"|g" "${file}"
+        done
+    done
+}
+
+# Moves the account off the icon themes of REPLACED_ICON_THEMES, in its dark
+# and light themes, the themes COSMIC Settings keeps for it and the toolkit
+# settings of older COSMIC releases. COSMIC passes the theme's icon theme on
+# to GTK apps at login. An icon theme the user installed under that name is
+# left alone. Runs at every boot, like replace_wallpapers.
+replace_icon_themes() {
+    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
+    local own="${XDG_DATA_HOME:-${HOME}/.local/share}/icons"
+    local file pair old new
+    local -a gone=() files=()
+    for pair in "${REPLACED_ICON_THEMES[@]}"; do
+        old="${pair%%|*}"
+        [[ -e "/usr/share/icons/${old}" || -e "${own}/${old}" ]] || gone+=(-e "\"${old}\"")
+    done
+    for file in "${config}"/com.system76.CosmicTheme*/v*/* "${config}"/com.system76.CosmicTk/v*/*; do
+        [[ -f "${file}" && ! -L "${file}" ]] && files+=("${file}")
+    done
+    ((${#gone[@]} && ${#files[@]})) || return 0
+    mapfile -t files < <(grep -lF "${gone[@]}" -- "${files[@]}")
+    for file in "${files[@]}"; do
+        for pair in "${REPLACED_ICON_THEMES[@]}"; do
+            old="${pair%%|*}"
+            new="${pair##*|}"
+            [[ ! -e "/usr/share/icons/${old}" && ! -e "${own}/${old}" ]] \
+                && grep -qF "\"${old}\"" "${file}" || continue
+            echo "Icon theme ${old} is gone, using ${new}: ${file#"${HOME}"/}"
             sed -i "s|\"${old}\"|\"${new}\"|g" "${file}"
         done
     done
@@ -291,6 +338,8 @@ Usage: $0 [OPTION]
   --manifest             prints the list of the image's defaults (image build)
   --replaced-wallpapers  prints "old new" for each wallpaper taken out of the
                          image (image build test)
+  --replaced-icon-themes prints "old|new" for each icon theme taken out of
+                         the image (image build test)
   --hash-tree DIR        prints "hash path" for each file of DIR, to add a
                          release's defaults to previous-defaults.list
 EOF
@@ -304,8 +353,12 @@ EOF
 --replaced-wallpapers)
     printf '%s\n' "${REPLACED_WALLPAPERS[@]}"
     ;;
+--replaced-icon-themes)
+    printf '%s\n' "${REPLACED_ICON_THEMES[@]}"
+    ;;
 --user)
     replace_wallpapers
+    replace_icon_themes
     move_favorites
     migrate_user
     ;;
@@ -323,7 +376,7 @@ EOF
     done < <(getent passwd)
     ;;
 *)
-    echo "Usage: $0 [--user | --manifest | --hash-tree DIR | --replaced-wallpapers]" >&2
+    echo "Usage: $0 [--user | --manifest | --hash-tree DIR | --replaced-wallpapers | --replaced-icon-themes]" >&2
     exit 1
     ;;
 esac

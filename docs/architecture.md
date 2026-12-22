@@ -47,6 +47,59 @@ Other folders of `build_files` that are not a step of their own:
 | `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs (testing builds of `main` only warn and open an issue when package names alone differ) |
 | `previous_defaults` | Former default settings that `sterenn-migrate-defaults` recognizes in an account, to bring it to the new default (its `README.md`) |
 
+## Dependencies
+
+How a dependency is chosen:
+
+- A program the image needs comes from Fedora's packages first. Only what
+  Fedora lacks comes from elsewhere: the Universal Blue base
+  (`ghcr.io/ublue-os/base-main`, with the codecs and NVIDIA's driver from
+  negativo17), files reused from Bluefin (`ghcr.io/projectbluefin/common`),
+  Homebrew (`ghcr.io/ublue-os/brew`), and the repository of a program's own
+  project, turned off again once the build is done (`90-cleanup.sh`).
+- A program taken from a project's releases is built or downloaded at a
+  fixed version or commit, checked against the checksum or signature the
+  project publishes where it has one.
+- A Rust crate is added only for what the standard library and the crates
+  already used cannot do. Some parts accept only the crates of their list
+  (`core/`, `pam/` and `keys/`, above, checked by the lint).
+  `deny.toml` (cargo deny) accepts only crates from crates.io and from the
+  git repositories it lists, under licenses that fit Apache-2.0, and none
+  with a known vulnerability.
+- npm packages are only the tools that sign the browser add-ons and check
+  the website's pages (web-ext, Playwright), never part of the image.
+- The apps people install come from Flathub, the store's source, and from
+  Homebrew for command-line tools. They update on their own, outside the
+  image.
+
+How it is obtained:
+
+- Container images by tag (the Universal Blue base and Fedora's images, so
+  that each build takes their latest updates) or by digest (Bluefin's
+  files, Homebrew, the Rust image of the theme tool, the rechunker), in the
+  `Containerfile`, `Containerfile.helpers` and the `Justfile`.
+- Crates from each `Cargo.lock`, built with `--locked`. npm packages from
+  each `package-lock.json`, with `npm ci`. GitHub Actions by commit SHA.
+- Fedora's packages with dnf from Fedora's repositories during the build.
+
+How it is tracked:
+
+- Each image carries a signed SBOM (SPDX) of every package it holds.
+  `build_files/image-diff/` lists what each image adds to its base, one line
+  each with its reason, and the build fails when the image differs.
+- Renovate (`.github/renovate.json5`) opens pull requests for the image
+  tags and digests, the Actions, and the versions written in the build
+  scripts. Most small updates merge on their own once every check passes,
+  majors wait for a maintainer.
+- `check-cosmic-version.yml` follows Fedora's and COSMIC's versions every
+  day, the daily `testing` build takes Fedora's updates, and
+  `fedora-fixes.yml` lists the Fedora security fixes that `stable` and
+  `testing` lack.
+- cargo deny checks the crates on every pull request that changes them, and
+  every week with npm audit for the npm packages (`check-app-sources.yml`),
+  which also checks that the apps installed on request still exist on
+  Flathub and Homebrew.
+
 ## The defaults
 
 | What | Where | Notes |
@@ -665,6 +718,24 @@ administrator's password. Each script accepts only the changes it lists
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.
 
+## External interfaces
+
+What a person, a program or another computer can use in a release (the
+images and their live ISOs). Each is described in full in the section
+named.
+
+| Interface | What it takes and gives | Described in |
+| --- | --- | --- |
+| The images | `ghcr.io/sterenn-os/sterenn` and `ghcr.io/sterenn-os/sterenn-nvidia`, with the tags `stable`, `testing`, `dev` and `stable-YYYYMMDD`. The label `org.opencontainers.image.version` gives the version. Each image is signed with the key of `cosign.pub`, with its signed SBOM in the registry and its build provenance in GitHub's attestations. `bootc switch`, `bootc upgrade` and `bootc rollback` move a system between them | "Publishing", below, and the guide's [Check a download](https://sterenn-os.org/docs/privacy/#verify) |
+| The live ISOs | `https://download.sterenn-os.org/`, each with its SHA-256 checksum and the checksum's signature | "Live ISOs" in [maintaining.md](maintaining.md) |
+| `ujust` commands | The recipes of `system_files/usr/share/ublue-os/just/60-custom.just`. `ujust` lists them, and each `install-…` has its `remove-…` | The guide's [ujust commands](https://sterenn-os.org/docs/advanced/#ujust) |
+| The apps | `sterenn-apps APP [OPTION...]` and its links in `/usr/libexec` | "The apps", above |
+| Root helpers | The programs of "Changes that need root", through `pkexec`, each with its polkit action (`io.github.sterenn_os.*`). Each takes only the changes its `--help` lists | "Changes that need root", above |
+| Linked computers | mDNS services `_sterenn-pair._tcp` (while a code is shown) and `_sterenn-link._tcp`, and TCP port 48621 (firewalld service `sterenn-family-link`), in TLS 1.3 with the keys kept at linking | "Linked computers", above |
+| The browser extension | Native messaging between the Sterenn Download Manager extension and `sterenn-downloads-relay`, which the browser's Flatpak runs and which reaches the engine through `$XDG_RUNTIME_DIR/app/<id>/sterenn-downloads.sock` | "Downloads", above |
+| Links and files | `magnet:` links and `.torrent` files open in Downloads (`x-scheme-handler/magnet`, `application/x-bittorrent`) | "Downloads", above |
+| System sockets | `/run/sterenn-torrent-gate.sock` and `/run/sterenn-video-tool.sock`, for the downloads engine: the gate learns from the kernel who asks | "Downloads", above |
+
 ## What runs on its own
 
 | Unit | When | What |
@@ -752,6 +823,7 @@ is in none of the tables above.
 | `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form: "Area: summary" in the imperative mood, at most 72 characters with " (#number)" |
+| `tests/check-sign-off.py` | Every pull request ("Sign-off", `sign-off.yml`), its examples in `just lint` | Each commit is signed off (`Signed-off-by:`, the Developer Certificate of Origin) by its author or by the pull request's author |
 | `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed: the one check the rule on `main` asks for |
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |

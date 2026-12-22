@@ -85,6 +85,21 @@ A script's options go in its `--help`, the overall picture in
 `docs/architecture.md`. The lint refuses a comment of more than 12 lines,
 and one whose words tell history (`tests/check-comments.py`).
 
+## Sign your work
+
+Every commit carries a `Signed-off-by:` line. With it you certify the
+[Developer Certificate of Origin](DCO): you wrote the change, or have the
+right to submit it, under the project's licence (Apache-2.0).
+`git commit -s` adds the line with your name and the address you commit
+with, your GitHub noreply address. Commits you send but did not write,
+such as those of a coding assistant, carry your own sign-off: it says you
+reviewed them and may submit them.
+
+A check of every pull request refuses a commit without the line, or signed
+off by neither its author nor the person who opened the pull request
+(`tests/check-sign-off.py`). To sign the commits already made, run
+`git rebase --signoff origin/main`, then push with `--force-with-lease`.
+
 ## Build and test locally
 
 The apps (the tours, Control Center with Updates, Parental controls,

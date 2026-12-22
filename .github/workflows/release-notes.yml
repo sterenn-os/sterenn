@@ -162,11 +162,23 @@ jobs:
             echo "${evr}"
           }
 
-          # One image at a time to keep the disk usage down
+          # One image at a time to keep the disk usage down. Also lists the
+          # Fedora security advisories the image lacks (as fedora-fixes.yml
+          # does, dnf's metadata downloaded once for both images): the notes
+          # name those the new image brings. No list if dnf fails.
           packages_of() {
             .github/scripts/retry.sh podman pull -q "$1" >/dev/null
             podman run --rm --pull=never --entrypoint rpm "$1" \
               -qa --qf '%{NAME}\t%{EVR}\t%{SOURCERPM}\n' | sort > "$2"
+            mkdir -p "${RUNNER_TEMP}/dnf-cache"
+            if ! podman run --rm --pull=never -v "${RUNNER_TEMP}/dnf-cache:/var/cache/libdnf5:Z" "$1" \
+                   dnf5 -q advisory list --security --json --repo=fedora --repo=updates \
+                   > "$3" 2> "$3.log" || ! jq -e 'type == "array"' "$3" >/dev/null; then
+              cat "$3.log" >&2 || true
+              echo "::warning::Fedora's security advisories not listed for $1"
+              rm -f "$3"
+            fi
+            rm -f "$3.log"
             podman rmi -f "$1" >/dev/null
             echo "$(wc -l < "$2") packages in $1"
           }
@@ -202,7 +214,7 @@ jobs:
           fi
 
           new_ref="$(ref_of "${NEW}")"
-          packages_of "${new_ref}" "${out}/new.tsv"
+          packages_of "${new_ref}" "${out}/new.tsv" "${out}/new-advisories.json"
           new_commit="$(commit_of "${new_ref}")"
           new_sha=""
           if [[ -n "${new_commit}" ]]; then
@@ -230,8 +242,10 @@ jobs:
           fi
           if [[ -n "${OLD}" ]]; then
             old_ref="$(ref_of "${OLD}")"
-            packages_of "${old_ref}" "${out}/old.tsv"
-            args+=(--old "${out}/old.tsv")
+            packages_of "${old_ref}" "${out}/old.tsv" "${out}/old-advisories.json"
+            args+=(--old "${out}/old.tsv"
+                   --advisories-old "${out}/old-advisories.json"
+                   --advisories-new "${out}/new-advisories.json")
             old_commit="$(commit_of "${old_ref}")"
             if [[ -n "${old_commit}" && -n "${new_commit}" ]]; then
               : > "${out}/commits.tsv"
@@ -373,7 +387,7 @@ jobs:
             echo "README versions already up to date"
             exit 0
           fi
-          git commit -q -m "${title}" README.md
+          git commit -q -s -m "${title}" README.md
           sha="$(git rev-parse HEAD)"
           .github/scripts/retry.sh git push -q -f origin "HEAD:refs/heads/${head}"
 
@@ -396,5 +410,6 @@ jobs:
           .github/scripts/all-checks-run.sh "${head}" "${sha}"
           # Only the commit that passed
           gh pr merge "${pr}" --squash --delete-branch --match-head-commit "${sha}" \
-            --subject "${title} (#${pr})" --body ""
+            --subject "${title} (#${pr})" \
+            --body "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           echo "README updated: ${GITHUB_SERVER_URL}/${GH_REPO}/pull/${pr}" >> "${GITHUB_STEP_SUMMARY}"

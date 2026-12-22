@@ -11,6 +11,10 @@
   "automergeType": "pr",
   "platformAutomerge": false,
 
+  // Every commit is signed off (CONTRIBUTING.md, Sign your work), with the
+  // identity the app commits as
+  "commitTrailers": ["Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>"],
+
   "packageRules": [
     {
       // Container images are followed by tag, not pinned by digest (except

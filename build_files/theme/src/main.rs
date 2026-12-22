@@ -21,6 +21,17 @@ const ACCENT_DARK_3A9DFF: Srgb<u8> = Srgb::new(0x3a, 0x9d, 0xff);
 /// enough to stay readable on light surfaces.
 const ACCENT_LIGHT: Srgb<u8> = Srgb::new(0x1d, 0x47, 0xc4);
 
+/// Links and other accent-colored text of the dark theme: the accent made
+/// lighter, same hue. On the frosted glass over the default wallpaper the
+/// accent itself falls to about 4.2:1, this color is about 6.3:1. Buttons,
+/// switches, selections and focus rings keep the accent.
+///
+/// The builder has no such setting, only the computed theme: COSMIC Settings
+/// rebuilds that theme when an account changes its appearance, which brings
+/// the links back to the accent, and picking the "Sterenn Dark" constellation
+/// again restores them.
+const ACCENT_TEXT_DARK: Srgb<u8> = Srgb::new(0x8a, 0xb4, 0xff);
+
 /// Window background, dark theme: night blue at the lightness of COSMIC's
 /// default dark gray (oklch 0.225 0.03, hue of the accent).
 const BG_DARK: Srgb<u8> = Srgb::new(0x14, 0x1c, 0x2a);
@@ -113,6 +124,17 @@ fn sterenn(
     ]
 }
 
+/// The computed theme of a Sterenn OS builder, with the dark theme's link
+/// color
+fn computed(builder: &ThemeBuilder) -> Theme {
+    let mut theme = builder.clone().build();
+    if theme.is_dark {
+        let text: Srgb = ACCENT_TEXT_DARK.into_format();
+        theme.accent_text = Some(Srgba::new(text.red, text.green, text.blue, 1.0));
+    }
+    theme
+}
+
 /// The icon theme, part of the theme since COSMIC 1.12 (libcosmic 4c853eb;
 /// COSMIC 1.11 read it from com.system76.CosmicTk, still shipped in
 /// system_files for older accounts).
@@ -149,7 +171,7 @@ fn bundles(dark: &ThemeBuilder, light: &ThemeBuilder) {
             cosmic_config::Config::new(&format!("{id}.{part}"), version).expect("bundle config")
         };
         config("Theme", Theme::VERSION)
-            .set("base", builder.clone().build())
+            .set("base", computed(builder))
             .expect("write bundle theme");
         config("Builder", ThemeBuilder::VERSION)
             .set("base", builder)
@@ -166,17 +188,21 @@ fn bundles(dark: &ThemeBuilder, light: &ThemeBuilder) {
 
 /// Writes a dark and a light theme (builder and computed theme).
 fn write(dark: ThemeBuilder, light: ThemeBuilder) {
+    let themes = [dark.clone().build(), light.clone().build()];
+    write_themes(&dark, &light, themes);
+}
+
+fn write_themes(dark: &ThemeBuilder, light: &ThemeBuilder, [dark_theme, light_theme]: [Theme; 2]) {
     dark.write_entry(&ThemeBuilder::dark_config().expect("dark builder config"))
         .expect("write dark builder");
-    dark.build()
+    dark_theme
         .write_entry(&Theme::dark_config().expect("dark theme config"))
         .expect("write dark theme");
 
     light
         .write_entry(&ThemeBuilder::light_config().expect("light builder config"))
         .expect("write light builder");
-    light
-        .build()
+    light_theme
         .write_entry(&Theme::light_config().expect("light theme config"))
         .expect("write light theme");
 }
@@ -199,7 +225,7 @@ fn main() {
                 GLASS_OPACITY_LIGHT,
             );
             let (dark, light) = (named(dark, NAME_DARK), named(light, NAME_LIGHT));
-            write(dark.clone(), light.clone());
+            write_themes(&dark, &light, [computed(&dark), computed(&light)]);
             bundles(&dark, &light);
         }
         Some("accent-3a9dff") => write_pair(sterenn(
@@ -263,8 +289,8 @@ mod tests {
             GLASS_OPACITY_LIGHT,
         );
         [
-            named(dark, NAME_DARK).build(),
-            named(light, NAME_LIGHT).build(),
+            computed(&named(dark, NAME_DARK)),
+            computed(&named(light, NAME_LIGHT)),
         ]
     }
 
@@ -291,6 +317,16 @@ mod tests {
         );
         assert_eq!(rgb(dark.accent_color()), ACCENT_DARK);
         assert_eq!(rgb(light.accent_color()), ACCENT_LIGHT);
+        // Only the dark theme's links are lighter, the light theme keeps
+        // what COSMIC derives
+        assert_eq!(rgb(dark.accent_text_color()), ACCENT_TEXT_DARK);
+        let [_, light_builder] = sterenn(
+            ACCENT_DARK,
+            THICKNESS,
+            GLASS_OPACITY_DARK,
+            GLASS_OPACITY_LIGHT,
+        );
+        assert_eq!(light.accent_text, light_builder.build().accent_text);
         for theme in [&dark, &light] {
             assert_eq!(theme.icon_theme, ICON_THEME);
             assert_eq!(theme.frosted, THICKNESS);
