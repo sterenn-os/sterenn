@@ -381,7 +381,7 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 ## Test coverage
 
-Unit tests run at least 75 % of the lines of the apps' windowless code,
+Unit tests run at least 80 % of the lines of the apps' windowless code,
 and 90 % of the code the root programs are built from
 (`build_files/first_steps/core`: the parental service, the family folder,
 the family backup and the torrent gate, with the shared library). In that

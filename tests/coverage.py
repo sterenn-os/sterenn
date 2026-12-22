@@ -2,7 +2,7 @@
 """Line coverage of the apps by their unit tests, from the summary of
 `cargo llvm-cov --json` on standard input, against two floors:
 
-- the windowless code, 75 %: a module is windowless when it names nothing
+- the windowless code, 80 %: a module is windowless when it names nothing
   of the toolkit (cosmic::, iced::, Element<, widget::);
 - the code the root programs are built from (core/: the shared library and
   the programs it builds), 90 %.
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-WINDOWLESS = 75.0
+WINDOWLESS = 80.0
 ROOT = 90.0
 WINDOW = re.compile(r"\b(cosmic|iced)::|\bElement<|\bwidget::")
 CORE = Path(__file__).resolve().parent.parent / "build_files/first_steps/core"

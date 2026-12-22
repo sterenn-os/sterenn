@@ -1,6 +1,6 @@
 name: Test measures
 # How well the unit tests check the apps' code. Every week: the share of the
-# lines they run (cargo llvm-cov, tests/coverage.py), at least 75 % of the
+# lines they run (cargo llvm-cov, tests/coverage.py), at least 80 % of the
 # code without a window and 90 % of the code the root programs are built
 # from (build_files/first_steps/core), and the share of small changes to
 # that code (mutants, cargo mutants, tests/mutants.py) that a test notices,
