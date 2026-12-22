@@ -5,9 +5,11 @@
 // (TXT "s=<hex>"), for the computer where the code is typed.
 
 use std::net::{IpAddr, Ipv6Addr, SocketAddr, SocketAddrV6};
+use std::pin::pin;
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use futures_util::future::select;
 use zbus::message::Type;
 use zbus::{Connection, MatchRule, MessageStream, OwnedObjectPath};
 
@@ -17,6 +19,8 @@ const ENTRY_GROUP: &str = "org.freedesktop.Avahi.EntryGroup";
 const BROWSER: &str = "org.freedesktop.Avahi.ServiceBrowser";
 /// Any network interface, any protocol (IPv4 or IPv6)
 const ANY: i32 = -1;
+const IPV4: i32 = 0;
+const IPV6: i32 = 1;
 
 pub const LINK_TYPE: &str = "_sterenn-link._tcp";
 pub const PAIR_TYPE: &str = "_sterenn-pair._tcp";
@@ -91,9 +95,36 @@ pub struct Found {
     pub txt: Vec<Vec<u8>>,
 }
 
-/// Where the service of this name is now (Avahi gives up after a few
-/// seconds when nobody answers)
+/// Avahi's answer: the interface, the address, the port, the TXT records
+type Answer = (i32, String, u16, Vec<Vec<u8>>);
+
+/// Where the service of this name is now, on the home network (Avahi gives
+/// up after a few seconds when nobody answers)
 pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> {
+    at_home(|over, wanted| ask(bus, name, kind, over, wanted)).await
+}
+
+/// The first address that the service may connect to. `ask`: over which
+/// protocol, and for which kind of address. IPv4 and IPv6 apart, as Avahi
+/// gives one address, and tells an IPv4 one over IPv4 only.
+async fn at_home<F>(ask: impl Fn(i32, i32) -> F) -> Option<Found>
+where
+    F: Future<Output = Option<Answer>>,
+{
+    let find = async |protocol| {
+        let (interface, address, port, txt) = ask(protocol, protocol).await?;
+        let address = socket_address(&address, port, interface)?;
+        is_home(address.ip()).then_some(Found { address, txt })
+    };
+    let ipv4 = pin!(find(IPV4));
+    let ipv6 = pin!(find(IPV6));
+    match select(ipv4, ipv6).await.factor_first() {
+        (Some(found), _) => Some(found),
+        (None, other) => other.await,
+    }
+}
+
+async fn ask(bus: &Connection, name: &str, kind: &str, over: i32, wanted: i32) -> Option<Answer> {
     let reply = tokio::time::timeout(
         Duration::from_secs(8),
         bus.call_method(
@@ -101,7 +132,7 @@ pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> 
             "/",
             Some(SERVER),
             "ResolveService",
-            &(ANY, ANY, name, kind, "local", ANY, 0u32),
+            &(ANY, over, name, kind, "local", wanted, 0u32),
         ),
     )
     .await
@@ -121,10 +152,16 @@ pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> 
         Vec<Vec<u8>>,
         u32,
     ) = reply.body().deserialize().ok()?;
-    Some(Found {
-        address: socket_address(&address, port, interface)?,
-        txt,
-    })
+    Some((interface, address, port, txt))
+}
+
+/// The other computers' addresses that sterenn-family-link.service lets
+/// this service connect to (IPAddressAllow=)
+fn is_home(address: IpAddr) -> bool {
+    match address {
+        IpAddr::V4(v4) => v4.is_private() || v4.is_link_local(),
+        IpAddr::V6(v6) => v6.is_unique_local() || is_link_local(&v6),
+    }
 }
 
 /// Where to connect: a link-local address needs its interface
@@ -202,6 +239,77 @@ pub async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Avahi's answer on a network with a computer that has these addresses
+    /// ("": none of that kind). Asked over any protocol, it goes by the
+    /// first reply, the one over IPv6.
+    fn avahi(ipv4: &str, ipv6: &str, over: i32, wanted: i32) -> Option<Answer> {
+        let first = if ipv6.is_empty() { IPV4 } else { IPV6 };
+        let over = if over == ANY { first } else { over };
+        let wanted = if wanted == ANY { over } else { wanted };
+        let address = match (over, wanted) {
+            (IPV4, IPV4) => ipv4,
+            (_, IPV6) => ipv6,
+            _ => "",
+        };
+        (!address.is_empty()).then(|| (2, address.to_owned(), 48621, vec![b"s=01".to_vec()]))
+    }
+
+    #[tokio::test]
+    async fn an_address_on_the_home_network() {
+        for (ipv4, ipv6, expected) in [
+            ("192.168.1.20", "", Some("192.168.1.20:48621")),
+            ("192.168.1.20", "2001:db8::20", Some("192.168.1.20:48621")),
+            ("", "fe80::1", Some("[fe80::1%2]:48621")),
+            ("", "fd00::1", Some("[fd00::1]:48621")),
+            // None on the home network, nobody there
+            ("203.0.113.20", "2001:db8::20", None),
+            ("", "", None),
+        ] {
+            let found =
+                at_home(|over, wanted| std::future::ready(avahi(ipv4, ipv6, over, wanted))).await;
+            let address = found.as_ref().map(|found| found.address.to_string());
+            assert_eq!(address.as_deref(), expected, "{ipv4:?} {ipv6:?}");
+            assert!(found.is_none_or(|found| found.txt == [b"s=01"]));
+        }
+    }
+
+    /// is_home() says what the service's unit allows
+    #[test]
+    fn the_unit_s_addresses() {
+        let unit = include_str!(
+            "../../../system_files/usr/lib/systemd/system/sterenn-family-link.service"
+        );
+        assert!(unit.contains("\nIPAddressDeny=any\n"));
+        assert!(unit.contains(
+            "\nIPAddressAllow=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7\n"
+        ));
+        let home = |address: &str| is_home(address.parse().unwrap());
+        for address in [
+            "10.0.0.2",
+            "172.16.0.2",
+            "172.31.255.2",
+            "192.168.1.2",
+            "169.254.3.4",
+            "fe80::1",
+            "fc00::1",
+            "fd12:3456::1",
+        ] {
+            assert!(home(address), "{address}");
+        }
+        for address in [
+            "9.9.9.9",
+            "100.64.0.2",
+            "172.32.0.2",
+            "192.169.1.2",
+            "2001:db8::1",
+            "2a02:1::1",
+            "fec0::1",
+            "::ffff:9.9.9.9",
+        ] {
+            assert!(!home(address), "{address}");
+        }
+    }
 
     #[test]
     fn a_link_local_address_keeps_its_interface() {
