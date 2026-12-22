@@ -147,7 +147,8 @@ wallpaper in Settings point to its path, and cosmic-bg shows no wallpaper at
 all when that file is gone. To take a wallpaper out, add it with the one
 that replaces it to `REPLACED_WALLPAPERS` in
 `system_files/usr/libexec/sterenn-migrate-defaults`, which moves those
-accounts to the replacement at boot.
+accounts to the replacement at boot. An icon theme taken out goes to
+`REPLACED_ICON_THEMES` in the same way.
 
 The first steps tour shows the wallpapers as small thumbnails (224x126 JPEGs
 in `system_files/usr/share/sterenn/wallpapers/`, same file names; 448x252 for

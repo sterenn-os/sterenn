@@ -115,23 +115,50 @@ migrate
 kept "${DOCK}" '["org.mozilla.firefox", "org.gnome.Calculator"]'
 
 # A wallpaper taken out of the image: the account moves to its replacement,
-# in the settings of both themes and in cosmic-bg's state; another wallpaper
-# is left alone
+# in the settings of both themes, in a theme COSMIC Settings keeps for it and
+# in cosmic-bg's state. Another wallpaper is left alone.
 read -r OLD_WP NEW_WP < <("${SCRIPT}" --replaced-wallpapers | head -n 1)
 [[ -n "${NEW_WP}" && ! -e "${OLD_WP}" ]] || fail "no replaced wallpaper to test"
 WP=com.system76.CosmicBackground/v1/all
 WP_DARK=com.system76.CosmicBackground.Dark/v1/all
 WP_OUTPUT=com.system76.CosmicBackground/v1/output.Virtual-1
+WP_KEPT=com.system76.CosmicThemeBundle.custom-dark.Background/v1/base
 WP_STATE="${HOME}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers"
 account "${WP}" "(output: \"all\", source: Path(\"${OLD_WP}\"))"
 account "${WP_DARK}" "(output: \"all\", source: Path(\"${OLD_WP}\"))"
 account "${WP_OUTPUT}" '(output: "Virtual-1", source: Path("/home/me/Pictures/cat.jpg"))'
+account "${WP_KEPT}" "(output: \"all\", source: Path(\"${OLD_WP}\"))"
 put "${WP_STATE}" "[(\"Virtual-1\", Path(\"${OLD_WP}\"))]"
 migrate
 kept "${WP}" "(output: \"all\", source: Path(\"${NEW_WP}\"))"
 kept "${WP_DARK}" "(output: \"all\", source: Path(\"${NEW_WP}\"))"
 kept "${WP_OUTPUT}" '(output: "Virtual-1", source: Path("/home/me/Pictures/cat.jpg"))'
+kept "${WP_KEPT}" "(output: \"all\", source: Path(\"${NEW_WP}\"))"
 [[ "$(cat "${WP_STATE}")" == "[(\"Virtual-1\", Path(\"${NEW_WP}\"))]" ]] || fail "wallpaper state not moved"
+
+# An icon theme taken out of the image: the account's theme, its builder and
+# a theme COSMIC Settings keeps for it move to the replacement. Another icon
+# theme is left alone, and so is one the user installed under that name.
+IFS='|' read -r OLD_IT NEW_IT < <("${SCRIPT}" --replaced-icon-themes | head -n 1)
+[[ -n "${NEW_IT}" && ! -e "/usr/share/icons/${OLD_IT}" ]] || fail "no replaced icon theme to test"
+IT_DARK=com.system76.CosmicTheme.Dark/v2/icon_theme
+IT_BUILDER=com.system76.CosmicTheme.Dark.Builder/v2/icon_theme
+IT_KEPT=com.system76.CosmicThemeBundle.universe-green-dark.Theme/v2/base
+IT_LIGHT=com.system76.CosmicTheme.Light/v2/icon_theme
+account "${IT_DARK}" "\"${OLD_IT}\""
+account "${IT_BUILDER}" "\"${OLD_IT}\""
+account "${IT_KEPT}" "(name: \"Universe Green Dark\", icon_theme: \"${OLD_IT}\")"
+account "${IT_LIGHT}" '"Papirus"'
+migrate
+kept "${IT_DARK}" "\"${NEW_IT}\""
+kept "${IT_BUILDER}" "\"${NEW_IT}\""
+kept "${IT_KEPT}" "(name: \"Universe Green Dark\", icon_theme: \"${NEW_IT}\")"
+kept "${IT_LIGHT}" '"Papirus"'
+mkdir -p "${HOME}/.local/share/icons/${OLD_IT}"
+account "${IT_DARK}" "\"${OLD_IT}\""
+migrate
+kept "${IT_DARK}" "\"${OLD_IT}\""
+rm -r "${HOME}/.local/share/icons/${OLD_IT}"
 
 # An app the image moved in the dock (MOVED_FAVORITES): in a dock of the
 # user's own where it was pinned at the end, it moves to the image's place,
