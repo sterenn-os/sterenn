@@ -11,7 +11,6 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 [Why Sterenn OS](https://sterenn-os.org/why/)
 
 [![Build](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml?query=branch%3Amain)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn/badge)](https://scorecard.dev/viewer/?uri=github.com/sterenn-os/sterenn)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-4f8dff)](LICENSE)
 
 ## Versions

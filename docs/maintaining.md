@@ -18,7 +18,7 @@ together, [architecture.md](architecture.md).
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from: a notice when one no longer applies |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
-| Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
+| Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |

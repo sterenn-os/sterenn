@@ -1,14 +1,16 @@
 name: Scorecard
 # OpenSSF Scorecard: rates the repository's supply chain practices (pinned
 # dependencies, token rights, branch rules, signed releases...). The results
-# go to the Security tab (code scanning) and to api.scorecard.dev, which
-# feeds the README badge. Runs on each push to main and once a week, so the
-# checks based on activity stay current. A failure opens a "CI failure"
-# issue.
+# go to the Security tab (code scanning), which only people with write
+# access see, and to a five-day artifact. Runs on each push to main and once
+# a week, so the checks based on activity stay current. A failure opens a
+# "CI failure" issue.
 #
-# The Scorecard API only accepts results from a job that runs nothing but
-# its approved actions, with no env or defaults, on an Ubuntu runner label
-# it knows: the analysis job gets no other step, and no run step.
+# publish_results: true would also publish them to api.scorecard.dev, for a
+# README badge; it needs id-token: write on the analysis job. The Scorecard
+# API only accepts results from a job that runs nothing but its approved
+# actions, with no env or defaults, on an Ubuntu runner label it knows: the
+# analysis job gets no other step, and no run step.
 on:
   push:
     branches:
@@ -35,7 +37,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       security-events: write  # upload the results to code scanning
-      id-token: write  # sign the results published to api.scorecard.dev
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -47,8 +48,7 @@ jobs:
         with:
           results_file: results.sarif
           results_format: sarif
-          publish_results: true
-          fail_on_publish_error: true
+          publish_results: false
 
       - name: Keep the results
         if: always()
