@@ -11,7 +11,7 @@ built, tested and published by CI from this repository.
 - Questions and ideas: [Discussions](https://github.com/sterenn-os/sterenn/discussions).
 - Security problems: privately, see [SECURITY.md](SECURITY.md).
 
-Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); how
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). How
 decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Changes
@@ -23,7 +23,7 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    on screen or needs the whole system. Code that reads what another person
    or computer wrote also gets a fuzz target (`tests/fuzz`).
 3. CI builds the image, installs it in a virtual machine, boots it and checks
-   the desktop (screenshots in the run summary); shell scripts, Python
+   the desktop (screenshots in the run summary). Shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
@@ -34,7 +34,7 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    Say what the change does, plainly, without comparing Sterenn OS with
    other systems. A check of every pull request holds the title to this
    (`tests/check-pr-title.py`). When the title cannot say what changes for
-   people, a "Release note" section in the description does; for a change
+   people, a "Release note" section in the description does. For a change
    to the look alone, it says `none`
    ([docs/maintaining.md](docs/maintaining.md#release-notes)).
 
@@ -47,17 +47,17 @@ refuses email addresses, home folders, phone numbers and picture metadata
 Where things are:
 
 - `Containerfile`, `build_files/`: the image build, one numbered script per
-  step; `build_files/99-tests.sh` checks the result.
+  step. `build_files/99-tests.sh` checks the result.
 - `system_files/`: files copied as they are into the image.
 - `tests/`: the virtual machine tests run by CI, and the fuzz targets
   (`tests/fuzz`).
 - `website/`: the website. Each page is a template in English
   (`website/templates/`, the frame of every page in `layout.html`), and
   each language has one translation file (`website/i18n/<language>.po`,
-  each msgid the English text); `website/render.py` writes every page in
+  each msgid the English text). `website/render.py` writes every page in
   every language, at the same addresses. After changing a text of a
   template, run `python3 website/render.py --update`: it adds the new text
-  to every `.po` and drops the old one. Translate it there; when the
+  to every `.po` and drops the old one. Translate it there. When the
   English changed only a little, the former translation is already there,
   marked `#, fuzzy`: check it, then remove that line. The lint fails until
   every text has its translation. The website follows `stable`: a change
@@ -70,7 +70,7 @@ Where things are:
   ImageMagick and avifenc, from `libavif-tools`) and
   `python3 -m http.server -d /tmp/site`. The screenshots are stable's:
   `website/fetch-screenshots.sh DIR` (needs `gh`), then build with
-  `SCREENSHOTS_DIR=DIR`; a build without them leaves their places out.
+  `SCREENSHOTS_DIR=DIR`. A build without them leaves their places out.
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
 
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
@@ -79,7 +79,7 @@ page or dialog follows [docs/interface.md](docs/interface.md), the rules
 every window of Sterenn OS shares, from its mockup on.
 
 Comments are written for the next person who reads the file. A header says
-in a few lines what the file is for; a comment says why the code is the way
+in a few lines what the file is for. A comment says why the code is the way
 it is, not what it does, and describes it as it is now (history is in git).
 A script's options go in its `--help`, the overall picture in
 `docs/architecture.md`. The lint refuses a comment of more than 12 lines,
@@ -152,7 +152,7 @@ still missing. In short:
   - Downloads: `po/downloads/sterenn-downloads.pot`.
 - The Downloads browser extension: copy
   `build_files/downloads_extension/_locales/en/messages.json` to
-  `_locales/<code>/` and translate each `message`; its store listing is in
+  `_locales/<code>/` and translate each `message`. Its store listing is in
   `build_files/downloads_chrome/listing.json`. A push that changes the
   extension has Mozilla sign it (`sign-downloads-extension.yml`): raise
   the `version` of its `manifest.json` each time.
@@ -173,7 +173,7 @@ still missing. In short:
   buttons and pages as COSMIC's translation does.
 - Packaged apps whose own translation lags behind (Déjà Dup, Input
   Remapper): add the language to `LANGUAGES` in
-  `build_files/app_translations/apply.py`; the image build then lists the
+  `build_files/app_translations/apply.py`. The image build then lists the
   texts to translate in `build_files/app_translations/<app>/<language>.po`.
 - The note on a backup drive: a part for the language in
   `src/backup_read_me.txt`.
@@ -183,14 +183,14 @@ still missing. In short:
   menu, the `hreflang` links and the sitemap follow. For the guide,
   translate `website/guide/en/` into `website/guide/<language>/`.
 - The documentation in the session language: the apps' "?" buttons follow
-  `LANGUAGES`; add the language's website folder to the `case` of
+  `LANGUAGES`. Add the language's website folder to the `case` of
   `system_files/usr/bin/sterenn-docs` (the Documentation launcher) and of
   `system_files/usr/bin/sterenn-tips`, and a line for it in the `docs`
   checks of `tests/check-scripts.sh`.
 - The live ISO's Flatpak languages in `iso_files/configure_live_iso.sh`, and
   the image tests' locale loops in `build_files/99-tests.sh`.
 
-A translation that is too long for its place is shortened; the layout
+A translation that is too long for its place is shortened, the layout
 stays. The apps' tests measure the tightest places (tabs, chips, captions)
 in every language.
 

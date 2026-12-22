@@ -63,7 +63,7 @@ sudo systemctl reboot
 
 Secure Boot: the standard image works with it as is (Fedora's signed kernel).
 Only the NVIDIA image needs its driver's key enrolled once: on the first reboot,
-a blue screen (MOK manager) shows up; choose *Enroll MOK*, then *Continue*, and
+a blue screen (MOK manager) shows up. Choose *Enroll MOK*, then *Continue*, and
 type the password `sterennos` (QWERTY keyboard layout).
 
 Updates and going back, developer tools and the image signature are in the

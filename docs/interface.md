@@ -12,7 +12,7 @@ A new app, page or dialog follows them from its first version:
 2. It uses the shared pieces of `style.rs`, `failure.rs` and `common.rs`
    rather than a look of its own.
 3. `tests/check-interface.py` (in the lint) checks what a program can
-   check; the rest is checked in review, on the screenshots of the
+   check. The rest is checked in review, on the screenshots of the
    virtual machine test.
 
 When a rule does not fit, the rule changes here, for every app at once.
@@ -20,7 +20,7 @@ When a rule does not fit, the rule changes here, for every app at once.
 ## The window
 
 - The header bar of Control Center, Parental controls and the shortcuts
-  sheet shows the app's name; Tools also shows, on the left, the account it
+  sheet shows the app's name. Tools also shows, on the left, the account it
   runs in. The tours, their small windows and More time show their title in
   the page instead. The quick menu, a launcher, shows only its search field,
   whose words ask the question. It opens with the keyboard in that field:
@@ -28,7 +28,7 @@ When a rule does not fit, the rule changes here, for every app at once.
   nothing is typed. Typed while the field does not have the keyboard,
   words still go to the search. It searches as Control Center does
   (the same results, the same "Search … in the guide" row last), after
-  its own actions; at its foot, the same hint as Control Center's results
+  its own actions. At its foot, the same hint as Control Center's results
   says which keys choose and open. Before anything is typed it shows
   eight rows at most, so that it never scrolls: the actions first
   (screenshot, lock, switch user, power off), then Control Center's tools.
@@ -40,7 +40,7 @@ When a rule does not fit, the rule changes here, for every app at once.
   narrow. An entry opens its tools themselves: the rows of a page of
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on The essentials,
-  what to keep an eye on (each says when it needs you); Your computer is
+  what to keep an eye on (each says when it needs you). Your computer is
   the machine itself, Devices what is plugged in or connected to it. A new
   tool goes where people would look for it, never on a page of its own
   for want of a place. Its search field is in the header bar, and its
@@ -97,14 +97,14 @@ Few sizes, so that the windows of the product line up:
 - The top of a page is `style::page_header_with`: a picture 44 px wide
   (a symbol on an accent disc in the style of the dock's buttons,
   `style::icon_disc`, or a person's picture), the title, then a dimmed
-  caption, on the left; a button at its right (help, More time…) is
+  caption, on the left. A button at its right (help, More time…) is
   lined up with the title. However many lines the caption has, the
   picture, the title and the button stay in the same place.
 - That button is the page's everyday action, and the only one there. A
   setting done once (the parental code) is a row of the page. An action
   seldom done that ends something (removing a child's rules) goes in a ⋯
   menu beside it ("More actions", as a download's in the Downloads
-  window), so that no tab grows for it; it asks before it acts.
+  window), so that no tab grows for it. It asks before it acts.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - A tour's last page fits whatever state the computer is in: what is done
@@ -138,8 +138,8 @@ Few sizes, so that the windows of the product line up:
 - A tool in a page of tools is a 56 px row in COSMIC's list box
   (`tools_menu.rs`): a 32 px symbol, its name and its state on one line
   each, the tool's own action (Check now, Set up, Clean up…), then the
-  chevron of its page. The whole row opens the tool; the action does the
-  one thing people come for without opening it. A state that warns is in
+  chevron of its page. The whole row opens the tool, and the action does
+  the one thing people come for without opening it. A state that warns is in
   the warning color, with Later beside the action to put it aside: a quiet
   button (`style::quiet_button`), so that the row keeps one filled button.
   Only the first warning's action is suggested, and none when the card at
@@ -160,7 +160,7 @@ Few sizes, so that the windows of the product line up:
   a quiet grey "+" for what can be added, a spinner on the same grey while
   it is added, a green tick for what is already there (added, installed,
   tried), "!" in the warning color for what needs a look. Green says
-  "already there" and "all right"; the accent color stays for what one
+  "already there" and "all right". The accent color stays for what one
   picks (tick boxes, tabs, a picked tile). A state never replaces the
   symbol of a row: the mark is added to it. The color is never the only
   sign: the symbol changes, and the caption says it too.
@@ -170,16 +170,16 @@ Few sizes, so that the windows of the product line up:
   (the tour's last page). On a line of words (a tile's apps already
   there), a small green tick goes before the names (`style::done_tick`).
 - How far a message got goes before its caption (`style::delivery_tick`):
-  one tick, sent; two, received; both dimmed like the caption; two in
-  green, read. The caption says it in words, with the names when the
+  one tick for sent, two for received, both dimmed like the caption, and two
+  in green for read. The caption says it in words, with the names when the
   people it was for are not at the same point (the family board).
 - A tile says what it holds on one line under its title, cut with an
-  ellipsis; the whole sentence goes to screen readers. The tile keeps its
+  ellipsis. The whole sentence goes to screen readers. The tile keeps its
   height however many apps there are (`apps::Says`).
 - Things to add or already there, whatever their number, are tiles with
   their mark, three a line (`style::mark_tile` in `style::tile_grid`): the
   sites of Web apps, the browsers of Downloads. Pressing a tile to add
-  adds it; what to do next is one line under the grid, its room kept.
+  adds it. What to do next is one line under the grid, its room kept.
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
@@ -221,7 +221,7 @@ Few sizes, so that the windows of the product line up:
   keyboard is on shows three times bigger (`style::PICTURE_SHOWN`, 144 px)
   over the page, just above the rows and in line with it (below them when
   the window has no room above). It follows the pointer at once until the
-  pointer leaves the rows. The page does not move or scroll for it; it
+  pointer leaves the rows. The page does not move or scroll for it. It
   takes no click and screen readers do not read it (`picture_preview.rs`).
   A person to pick has none: the name says who it is.
 - Pictures or cards to pick under a row's text (the layouts, a new
@@ -231,8 +231,8 @@ Few sizes, so that the windows of the product line up:
   rows under it do not move. Under it, the children's requests show one
   card, the oldest request with its two answers: the next one takes its
   place once it is answered, so that the page never grows a list of them
-  (it would scroll at the window's default size). In Tools, a tool's warning is on its row;
-  only what needs attention on another page of the menu shows in a card
+  (it would scroll at the window's default size). In Tools, a tool's warning is on its row.
+  Only what needs attention on another page of the menu shows in a card
   at the top of The essentials.
 - The row that says where things stand at the top of a page (Update,
   Protect your files, Get help from someone close, the AI assistant) is
@@ -258,7 +258,7 @@ Few sizes, so that the windows of the product line up:
 - In a list of accounts, "Administrator" goes under the person's name. The
   pictures of the login and lock screens carry no such mark. There, the
   accounts to pick are 64 px and the chosen one, above the password field,
-  96 px; under the field, the room for a message of three lines is kept,
+  96 px. Under the field, the room for a message of three lines is kept,
   so that the panel keeps its size (`build_files/greeter/user-switch.patch`).
 - Keyboard shortcuts are keycaps (`style::keycap`).
 - A command appears only with technical details shown, and only on the
@@ -299,7 +299,7 @@ Few sizes, so that the windows of the product line up:
   size. The link above a title is a 32 px target too.
 - One suggested (accent) button per screen, for its main action. It can
   sit on a row or a card when that row is the screen's main action (Add…,
-  Set up, Download); every other action on rows, tiles and cards is a
+  Set up, Download). Every other action on rows, tiles and cards is a
   standard (grey) button. Close is a standard button. Later, which only
   puts a warning aside, is `style::quiet_button`: as big as a standard
   button, its words in the text color, no ground until the mouse is over
@@ -308,7 +308,7 @@ Few sizes, so that the windows of the product line up:
   the name, the password).
 - Accent-colored words are not readable enough on the translucent
   window (3.5:1), on rows, tiles and cards. So what is pressed is a
-  button; a link is only for a page on the web where no button fits
+  button. A link is only for a page on the web where no button fits
   (`style::web_link`: its words in the text color, the mark of an outside
   link in the accent color), and for the way up (`style::up_link`).
   Beside a sentence, a link keeps its words on one line: the sentence
@@ -316,9 +316,9 @@ Few sizes, so that the windows of the product line up:
   action.
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
-  (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say
+  (`style::tabs`). Its check mark (`style::Tabs`) and lighter ground say
   which one it is. Each tab is rounded, so that the keyboard's ring
-  around one is too. They change what is shown; a setting to pick is
+  around one is too. They change what is shown. A setting to pick is
   `style::choices`, filled with the accent color.
 - Enter and Space press the button, the tab or the row that has the
   keyboard focus, in every window. COSMIC's widgets only know Enter, so
@@ -389,7 +389,7 @@ Few sizes, so that the windows of the product line up:
 - Every text goes through `tr("…")`, in English, and is translated into
   every language of `po/LINGUAS`.
 - Sentences are short and end with a period. List items start with a
-  capital letter, and never end with ";".
+  capital letter. No text uses a semicolon.
 - Text takes one of these styles, never a size of its own. The typeface
   is the desktop's interface font (Open Sans by default).
 
@@ -410,10 +410,10 @@ Few sizes, so that the windows of the product line up:
   screen at 100 %, too few to be sharp. Dimmed text keeps 80 % of the
   text color, so that its thin strokes stay dark enough on rows and
   tiles. Technical logs (monospace, 12 px) are the only smaller text.
-- Colors come from the COSMIC theme, in dark and in light; the accent stays
-  the theme's. Two exceptions: the white symbol on an accent disc, as the
+- Colors come from the COSMIC theme, in dark and in light, and the accent
+  stays the theme's. Two exceptions: the white symbol on an accent disc, as the
   dock draws its buttons, and the pictures the apps draw themselves (a web
-  app's icon). Symbols come from the icon theme; `style::symbol` keeps
+  app's icon). Symbols come from the icon theme. `style::symbol` keeps
   those shown often.
 - The warning color is for what asks for something to be done (a point
   of a check-up, a wrong entry). Time past a limit that only warns is
@@ -470,4 +470,4 @@ Few sizes, so that the windows of the product line up:
   shows a toast (with Undo).
 
 The last three have a short list of windows that do not follow them yet
-(`NOT_YET`); it only gets shorter.
+(`NOT_YET`). It only gets shorter.
