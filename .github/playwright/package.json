@@ -1,0 +1,8 @@
+{
+  "name": "sterenn-page-checks",
+  "private": true,
+  "description": "Playwright for the checks that draw pages in Chromium (lint.yml, pages.yml): installed with npm ci from package-lock.json",
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

@@ -1,0 +1,100 @@
+name: Fuzzing
+# Feeds random input to the code that reads what another person or
+# computer wrote (tests/fuzz, cargo fuzz): the lists linked computers send,
+# the parental controls' files and filter log, the links given to
+# Downloads. A panic, a hang or a broken check fails the run and keeps the
+# input that caused it as an artifact (tests/fuzz/README.md tells how to
+# replay it). A minute per target on pull requests that change those
+# sources, a quarter of an hour each on Sundays; a failure there opens a
+# "CI failure" issue.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build_files/first_steps/core/**'
+      - 'build_files/first_steps/src/**'
+      - 'tests/fuzz/**'
+      - '.github/workflows/fuzz.yml'
+  schedule:
+    - cron: '37 3 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: never
+  # Updated by Renovate (see .github/renovate.json5)
+  CARGO_FUZZ_VERSION: "0.13.2"
+
+jobs:
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [link_list, parental_files, filter_log, download_links]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: cargo-fuzz
+        run: cargo install --locked "cargo-fuzz@${CARGO_FUZZ_VERSION}"
+
+      # Safe Rust: no sanitizer needed, so the stable compiler does; overflow
+      # checks and debug assertions stay on
+      - name: Fuzz
+        working-directory: tests/fuzz
+        env:
+          TARGET: ${{ matrix.target }}
+          SECONDS_EACH: ${{ github.event_name == 'pull_request' && 60 || 900 }}
+        run: |
+          cargo fetch --locked
+          mkdir -p "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/found"
+          cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions "${TARGET}" \
+            "${RUNNER_TEMP}/corpus" "seeds/${TARGET}" -- \
+            -max_total_time="${SECONDS_EACH}" -max_len=16384 -timeout=10 \
+            -artifact_prefix="${RUNNER_TEMP}/found/" -print_final_stats=1
+
+      - name: Keep the input that failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-${{ matrix.target }}
+          path: ${{ runner.temp }}/found
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    name: Report the result
+    needs: fuzz
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.fuzz.result }}

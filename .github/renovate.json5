@@ -82,7 +82,7 @@
     {
       // Renovate's own config validator in .github/workflows/lint.yml: new
       // releases come several times a day, so once a week with the actions
-      "description": "Renovate (config validator in the Lint workflow) and Playwright (avatar check), once a week",
+      "description": "Renovate (config validator in the Lint workflow) and Playwright (.github/playwright, the page checks), once a week",
       "matchDatasources": ["npm"],
       "matchPackageNames": ["renovate", "playwright"],
       "groupName": "GitHub Actions",
@@ -92,6 +92,12 @@
     {
       "description": "just (the version the workflows install), once a week",
       "matchPackageNames": ["casey/just"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      "description": "cargo-fuzz (the version the Fuzzing workflow installs), once a week",
+      "matchPackageNames": ["cargo-fuzz"],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-7 * * 1"]
     },
@@ -177,6 +183,7 @@
   // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
   // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
+  // cargo-fuzz at a pinned release in .github/workflows/fuzz.yml,
   // Deno at a pinned release in build_files/first_steps/src/downloads_tool.rs
   "customManagers": [
     {
@@ -272,10 +279,10 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/(lint|pages)\\.yml$/"],
-      "matchStrings": ["PLAYWRIGHT_VERSION: \"(?<currentValue>[^\"]+)\""],
-      "depNameTemplate": "playwright",
-      "datasourceTemplate": "npm"
+      "managerFilePatterns": ["/^\\.github/workflows/fuzz\\.yml$/"],
+      "matchStrings": ["CARGO_FUZZ_VERSION: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "cargo-fuzz",
+      "datasourceTemplate": "crate"
     },
     {
       "customType": "regex",
