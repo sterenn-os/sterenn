@@ -95,3 +95,132 @@ fn what_the_other_computer_says_of_itself_is_checked() {
         assert!(code.bytes().all(|b| b.is_ascii_digit()));
     }
 }
+
+/// A computer where a parent chose Link…: root's run on a thread with its
+/// own host (its name, its link service's key), the window's lines coming
+/// from `window`. Gives its link service's control socket.
+fn computer(
+    name: &'static str,
+    window: std::sync::mpsc::Receiver<Option<String>>,
+) -> (std::path::PathBuf, std::thread::JoinHandle<End>) {
+    let (socket, place) = std::sync::mpsc::channel();
+    let run = std::thread::spawn(move || {
+        let host = sterenn_core::host::Host::new(&format!("{name}-run"));
+        host.write(
+            "/etc/machine-info",
+            &format!("PRETTY_HOSTNAME=\"{name}\"\n"),
+        );
+        host.write(
+            &format!("{}/service/link.pub", parental_links::DIR),
+            &"ab".repeat(32),
+        );
+        socket.send(host.path(CONTROL)).unwrap();
+        run(&window)
+    });
+    (place.recv().unwrap(), run)
+}
+
+/// The link services of both computers: the first finds nobody and shows
+/// a code, the second finds it and joins, then each run's messages go to
+/// the other. `told` hears "shown" once the code shows and "joined" once
+/// the second asked to join. Gives the requests the services had.
+fn link_services(
+    showing: std::path::PathBuf,
+    joining: std::sync::mpsc::Receiver<std::path::PathBuf>,
+    told: Sender<&'static str>,
+) -> std::thread::JoinHandle<Vec<String>> {
+    use std::io::{BufRead, BufReader};
+    std::thread::spawn(move || {
+        let listen = |path: &std::path::Path| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::os::unix::net::UnixListener::bind(path).unwrap()
+        };
+        let next = |lines: &mut std::io::Lines<BufReader<UnixStream>>| -> Value {
+            serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap()
+        };
+        let mut requests = Vec::new();
+        let (mut first, _) = listen(&showing).accept().unwrap();
+        let mut first_lines = BufReader::new(first.try_clone().unwrap()).lines();
+        requests.push(next(&mut first_lines)["op"].to_string());
+        writeln!(first, "{}", json!({"op": "found", "list": []})).unwrap();
+        let show = next(&mut first_lines);
+        requests.push(show["op"].to_string());
+        told.send("shown").unwrap();
+        let Ok(joining) = joining.recv() else {
+            return requests;
+        };
+        let (mut second, _) = listen(&joining).accept().unwrap();
+        let mut second_lines = BufReader::new(second.try_clone().unwrap()).lines();
+        requests.push(next(&mut second_lines)["op"].to_string());
+        let found = json!({"session": show["session"], "name": show["name"]});
+        writeln!(second, "{}", json!({"op": "found", "list": [found]})).unwrap();
+        let join = next(&mut second_lines);
+        told.send("joined").unwrap();
+        requests.push(join["op"].to_string());
+        assert_eq!(join["session"], show["session"]);
+        writeln!(second, "{}", json!({"op": "peer"})).unwrap();
+        writeln!(first, "{}", json!({"op": "peer"})).unwrap();
+        let mut to_second = second.try_clone().unwrap();
+        let forward = std::thread::spawn(move || {
+            for line in first_lines.map_while(Result::ok) {
+                let _ = writeln!(to_second, "{line}");
+            }
+        });
+        for line in second_lines.map_while(Result::ok) {
+            let _ = writeln!(first, "{line}");
+        }
+        forward.join().unwrap();
+        requests
+    })
+}
+
+#[test]
+fn two_computers_meet_through_their_link_services() {
+    let (_office_window, office_lines) = std::sync::mpsc::channel();
+    let (laptop_window, laptop_lines) = std::sync::mpsc::channel();
+    let (office_socket, office) = computer("pair-run-office", office_lines);
+    let (joining, laptop_socket) = std::sync::mpsc::channel();
+    let (told, hear) = std::sync::mpsc::channel();
+    let services = link_services(office_socket, laptop_socket, told);
+    assert_eq!(hear.recv(), Ok("shown"));
+    let (socket, laptop) = computer("pair-run-laptop", laptop_lines);
+    joining.send(socket).unwrap();
+    // The laptop finds the office showing its code, and a code is typed
+    // there (not the one shown, which only the office's window sees). The
+    // window types once the run found the office: typed again until the
+    // run took it.
+    let typing = std::thread::spawn(move || {
+        while hear.recv_timeout(Duration::from_millis(20)) == Err(RecvTimeoutError::Timeout) {
+            let _ = laptop_window.send(Some("12 34 56".into()));
+        }
+        laptop_window
+    });
+    let (office, laptop) = (office.join().unwrap(), laptop.join().unwrap());
+    drop(typing.join().unwrap());
+    // (one chance in a million that it was the code shown)
+    assert!(
+        matches!(
+            (&office, &laptop),
+            (End::Wrong, End::Wrong) | (End::Linked(_), End::Linked(_))
+        ),
+        "{office:?} {laptop:?}"
+    );
+    assert_eq!(
+        services.join().unwrap(),
+        ["\"find\"", "\"show\"", "\"find\"", "\"join\""]
+    );
+}
+
+#[test]
+fn closing_the_window_while_the_code_shows_cancels() {
+    let (window, lines) = std::sync::mpsc::channel();
+    let (socket, office) = computer("pair-run-cancel", lines);
+    let (nobody_else, nobody) = std::sync::mpsc::channel();
+    let (told, hear) = std::sync::mpsc::channel();
+    let services = link_services(socket, nobody, told);
+    assert_eq!(hear.recv(), Ok("shown"));
+    drop(window);
+    assert_eq!(office.join().unwrap(), End::Cancelled);
+    drop(nobody_else);
+    assert_eq!(services.join().unwrap(), ["\"find\"", "\"show\""]);
+}
