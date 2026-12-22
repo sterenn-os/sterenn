@@ -33,7 +33,9 @@ same version. Before it moves, for each image:
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
   automatic update (uupd) download the new image, reboots, checks the
-  desktop and rolls back.
+  desktop and rolls back. Three children's parental rules (web filter, apps
+  validated by a parent, screen time, bedtime) must still apply after the
+  update and after going back.
 - Its live ISO is built from the new image, installed in a virtual machine
   with the installer and started.
 
