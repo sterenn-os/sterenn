@@ -506,6 +506,9 @@ top.
   publish what those built (the sign job of `build-image.yml`, the publish
   jobs of `build-live-iso.yml` and `promote-stable.yml`) take that
   environment.
+- GitHub's secret scanning and push protection are on (repository
+  settings, "Advanced Security"): a push holding a known kind of secret is
+  refused.
 - `PERSONAL_TERMS`, an optional repository secret: private words that the
   personal info check also looks for (a name, a town), one per line. Only
   where a word is found shows in the log, never the word.
