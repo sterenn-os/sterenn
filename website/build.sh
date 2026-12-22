@@ -219,6 +219,13 @@ for page in "${all_pages[@]}"; do
         -e "s|@ISO_NVIDIA_URL@|${runs}|g" -e "s|@ISO_URL@|${runs}|g" \
       "${src}/${page}" > "${out}/${page}"
   fi
+  # The version in the home pages' structured data (render.py): the stable
+  # image's, as people see it, or none without the screenshots
+  if [[ -n "${SHOTS_VERSION:-}" ]]; then
+    sed -i "s|\"@VERSION@\"|\"F${SHOTS_VERSION}\"|" "${out}/${page}"
+  else
+    sed -i 's|"softwareVersion":"@VERSION@",||' "${out}/${page}"
+  fi
   SHOTS="${shots}" perl -0pi -e '
     my %have = map { $_ => 1 } split " ", $ENV{SHOTS};
     s{^[ \t]*<!-- (?:shot:([\w-]+)|(shots-info|no-shots)) -->.*?<!-- /(?:shot|shots-info|no-shots) -->\n}
@@ -258,6 +265,21 @@ for page in "${all_pages[@]}"; do
       } else { $img }
     }ge;' "${out}/${page}"
 done
+# The structured data of the home pages, once filled in: valid JSON, with
+# nothing left to fill
+python3 -I -c '
+import json, re, sys
+for path in sys.argv[1:]:
+    with open(path, encoding="utf-8") as page:
+        blocks = re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>", page.read(), re.S)
+    for block in blocks:
+        try:
+            json.loads(block)
+        except ValueError as error:
+            sys.exit(f"::error file=website/render.py::{path}: structured data is not valid JSON: {error}")
+        if re.search(r"@[A-Z_]+@", block):
+            sys.exit(f"::error file=website/build.sh::{path}: structured data with a value left to fill in")
+' "${all_pages[@]/#/${out}/}"
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
 # The page for an address that has none: one for the whole site, kept out of
 # the sitemap

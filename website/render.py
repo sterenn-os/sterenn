@@ -36,6 +36,7 @@ import functools
 import json
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from posixpath import join, normpath, relpath
@@ -466,11 +467,8 @@ def page(lang, langs, at, title, description, main):
     # language as Bing reads it first (before lang)
     search = [f'<link rel="alternate" hreflang="{code}" href="{url}">' for code, url in alternates]
     search.append(f'<meta http-equiv="content-language" content="{lang.code}">')
-    if page_at == "/":
-        # The name search results give the site (Google reads it on the root page only)
-        search.append('<script type="application/ld+json">'
-                      + json.dumps({"@context": "https://schema.org", "@type": "WebSite",
-                                    "name": "Sterenn OS", "url": SITE_URL}) + "</script>")
+    if at == "/":
+        search.append(structured_data(langs, slots["url"], description))
     blocks["search"] = "\n  ".join(search)
     blocks["languages"] = "\n            ".join(item for _, item in sorted(menu))
     out = fill(layout, blocks, "templates/layout.html")
@@ -479,6 +477,38 @@ def page(lang, langs, at, title, description, main):
         out = re.sub(r'( *)(<link rel="preload" href="[^"]*)(inter|manrope)-latin\.woff2(".*\n)',
                      r"\1\2\3-latin.woff2\4\1\2\3-latin-ext.woff2\4", out)
     return out
+
+
+def structured_data(langs, url, description):
+    """What search engines read of the project, on each language's home page:
+    the site (the name search results give it, read on the root page) and
+    the system. build.sh fills in the version and the ISOs' addresses."""
+    languages = sorted(lang.code for lang in langs.values())
+    graph = [
+        {"@type": "WebSite", "@id": SITE_URL + "#website", "name": "Sterenn OS",
+         "url": SITE_URL, "inLanguage": languages, "about": {"@id": SITE_URL + "#software"}},
+        {"@type": "SoftwareApplication", "@id": SITE_URL + "#software", "name": "Sterenn OS",
+         "softwareVersion": "@VERSION@", "description": unescape(description), "url": url,
+         "applicationCategory": "OperatingSystem", "operatingSystem": "Linux",
+         "processorRequirements": "x86-64", "inLanguage": languages,
+         "downloadUrl": ["@ISO_URL@", "@ISO_NVIDIA_URL@"],
+         "screenshot": SITE_URL + "img/screenshots/first-steps-1.webp",
+         "releaseNotes": "https://github.com/sterenn-os/sterenn/releases",
+         "license": "https://www.apache.org/licenses/LICENSE-2.0",
+         "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+         "isBasedOn": [
+             {"@type": "SoftwareApplication", "name": "Fedora Atomic",
+              "url": "https://fedoraproject.org/atomic-desktops/"},
+             {"@type": "SoftwareApplication", "name": "Universal Blue",
+              "url": "https://universal-blue.org/"}],
+         "sameAs": "https://github.com/sterenn-os/sterenn"},
+    ]
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph},
+                      ensure_ascii=False, separators=(",", ":"))
+    # Nothing in it can end the script element
+    data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return f'<script type="application/ld+json">{data}</script>'
 
 
 # The letters of the fonts' latin-ext files (style.css), less those of their
