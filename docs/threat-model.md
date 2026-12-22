@@ -1,0 +1,107 @@
+# Threat model
+
+What Sterenn OS protects, from whom, and how far. It is the basis for a
+security review and for deciding what a change must not weaken. Each
+threat has a status:
+
+- **Tested**: a test named in the row checks it on every image build,
+  pull request or promotion ([architecture.md](architecture.md), "Tests").
+  The row holds as long as that test passes.
+- **Documented**: the behaviour is described in the code and the guide, but
+  no test checks it from end to end.
+- **Out of scope**: not defended against. Where it matters to families,
+  the guide says so ("What parental controls cannot stop").
+
+## Who uses the computer
+
+| Role | Account | Can |
+| --- | --- | --- |
+| Parent | Administrator, with a password | Everything on the computer: install and remove, set each child's rules, answer requests, change the system |
+| Other adult | Standard or administrator account, no rules | Their own files and sessions. With an administrator account, what a parent can |
+| Child | Standard account with rules (`/var/lib/sterenn/parental-rules/`) | Their own files and the apps their rules allow, within their screen time and outside bedtime. They can ask a parent for more |
+| Maintainer | Merges to `main` on GitHub | Changes what every installed system runs at its next update. The signing key is only reachable from `main` (GitHub environment `release`) |
+
+The parent's password is the boundary: whoever knows it is a parent.
+
+## What is protected
+
+| Data | Where | Who can read it | Kept |
+| --- | --- | --- | --- |
+| Each person's files | Their home folder (mode 700) | That person | Until they delete them |
+| A child's rules | `/var/lib/sterenn/parental-rules/<user>.json` (640, root and `wheel`, an ACL for the child) | The parents and that child | Until the account stops being a child or is deleted (`sterenn-parental-daemon forget`) |
+| A child's screen time today | `/var/lib/sterenn/parental-controls/<user>.json` | The parents and that child | The day |
+| A child's history (time per day and per app, sites refused) | `/var/lib/sterenn/parental-controls/<user>.history/`, one file a month | The parents | A year of days |
+| A child's requests and the answers | `/var/lib/sterenn/parental-controls/` | The parents and that child | Ten requests at most, for what was refused lately. What an answer allows lasts until midnight |
+| The parental code | `code.hash` (yescrypt), with the codes typed (`code-attempts`) | root, the parents for the attempts | Until a parent changes it |
+| Names a child's account asks for while sites are blocked for them | Memory of `sterenn-parental-daemon` | root | Seconds, never written to the disk |
+| Keys of the linked computers | `/var/lib/sterenn/family-link/` | root | Until unlinked |
+| The family backup | A USB drive a parent chose, restic copies encrypted with a password | Whoever has that password. Each person opens their own copies | One a day for a week, one a week for a month, one a month for a year |
+| What the computer runs | The signed image (`cosign.pub`, `/etc/containers/policy.json`) | Everyone | Until the next update |
+
+## What is decided on the computer, and what by others
+
+- **On the computer**: screen time, bedtime, the apps a child may run and
+  the answers to requests. They work without the internet, and the clock
+  and the time zone need a parent's password.
+- **CleanBrowsing**: with the web filter on, the names of the sites a
+  child's account opens go to its family filter, which decides what is
+  blocked. Sterenn OS decides only the exceptions a parent added.
+- **Linked computers**: a parent can answer from another Sterenn OS
+  computer of the home. The rules and every decision stay on the child's
+  computer, which checks each answer's signature.
+- **Updates**: the image comes from GitHub's registry, built by this
+  repository's workflows. Fedora's packages, COSMIC and Flatpak apps come
+  from their projects. The guide's "What Sterenn OS sends" lists every
+  service the system contacts.
+
+## Threats
+
+### Children's rules
+
+| Threat | What answers it | Status |
+| --- | --- | --- |
+| A child changes their own rules | The rules belong to root. Only `sterenn-parental-helper` changes them, after an administrator's password (polkit). On a child's account, the parents' window opens locked | Tested: boot test (`parental_checks`), `tests/check-helpers.sh` |
+| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`) | Tested: boot test (`parental_time_up_checks`), update test |
+| "Only warn" closes a session anyway | With `warn_only`, the session stays open and the time over is counted for the parents | Tested: boot test (`time_over_checks`) |
+| An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know | Tested: update test, after the update and after going back |
+| A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Documented: clock behind (`parental_daemon.rs`) |
+| A child moves the date forward in the firmware settings while offline | Each new date counts as a new day. Once online, the family check-up shows it | Out of scope (guide: set a firmware password) |
+| A child goes around the web filter with another DNS server, encrypted DNS or a VPN | Per-child nftables rules refuse them. When the filter does not answer, only the exceptions open | Tested: boot test (`parental_checks`) |
+| An app hides its traffic as web browsing (Tor Browser, a VPN extension) | "Only allowed sites" stops both. "Apps validated by a parent" stops Tor Browser, not an extension | Out of scope beyond that (guide) |
+| A child runs a program they downloaded, copied or wrote | With "Apps validated by a parent", the service stops it as it starts | Tested: boot test (`parental_checks`) |
+| A child reads another child's screen time | Each child's file is readable by that child and the parents only | Tested: boot test (`parental_checks`) |
+| A child guesses the parental code | Stored as a yescrypt hash. Wrong codes lead to a wait that grows, and never block a parent's password | Tested: unit tests (`parental_code.rs`, `parental_code_check.rs`) |
+| Someone on the home network forges a parent's answer | Computers are linked with a one-time code (CPace). Answers are signed (Ed25519) and checked on the child's computer, and the link service holds no key that grants anything | Tested: unit tests (`family_cpace.rs`, `family_answers.rs`, `family_pairing.rs`, `family_link_tls.rs`) |
+| Someone starts the computer from a USB stick | Another system ignores the rules | Out of scope (guide: firmware password, no USB start) |
+
+### The system
+
+| Threat | What answers it | Status |
+| --- | --- | --- |
+| A tampered update | Installed systems accept only images signed with `cosign.pub`. A system installed without the check gets it turned on (`sterenn-signed-updates`) | Tested: boot test |
+| A tampered or substituted live ISO | Its checksum is signed with the same key, and GitHub keeps its build provenance. The guide gives the commands | Documented (guide, "Check a download") |
+| An app gains root | Apps never run as root. A few helpers, each behind its own polkit action, accept only the changes they list | Tested: `tests/check-helpers.sh`, and `build_files/99-tests.sh` fails on any new setuid program, polkit or D-Bus rule |
+| A service listens on the network | The firewall is on, and only known services listen | Tested: boot test (network exposure) |
+| A lost or stolen computer | The installer can encrypt the disk | Tested: ISO install test (encrypted install) |
+| A Fedora security fix reaches users late | Each image build installs the Fedora security fixes its base image lacks, except the kernel's. `testing` is built every day and `stable` moves every week. A daily check (`fedora-fixes.yml`) opens an issue when a fix waits too long | Documented (SECURITY.md) |
+| A flaw in a package Sterenn OS ships unchanged | Fixed by its project, then shipped by the daily build | Out of scope (reported upstream, SECURITY.md) |
+| Someone who knows a parent's password | They are a parent | Out of scope |
+
+### The build and the release
+
+| Threat | What answers it | Status |
+| --- | --- | --- |
+| A pull request or a build step publishes or signs an image | Only `main` reaches the signing key and the R2 keys (environment `release`), and only in the jobs that sign or publish, where no build or test step runs. Pull requests build and test only | Documented (maintaining.md, "Signing and secrets") |
+| A change reaches `main` untested | The rule on `main` requires "All checks", which waits for every workflow of the commit | Documented (maintaining.md, "The rule on main") |
+| A compromised action or a workflow with too many rights | Actions are pinned by commit and updated by Renovate. Every workflow starts with no rights. actionlint and zizmor check them | Tested: lint on every pull request, weekly zizmor run |
+| A secret committed by mistake | GitHub's secret scanning and push protection | Documented (maintaining.md, "Signing and secrets") |
+| An image not built by this repository's workflows reaches `stable` | `promote-stable.yml` moves `stable` only to images signed with `cosign.pub`. It also checks each image's build provenance (workflow, branch, commit) and warns when it is missing or does not match | Tested: `promote-stable.yml` checks both images' signatures at each promotion |
+| A cached build stage is altered by another workflow run on `main` | `main`'s image builds use a cached helper stage only when `build-helpers.yml` attested its digest under its cache key, and build any other one again | Tested: each image build of `main` (`.github/actions/helper-stage`) |
+| A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer | Tested: update test, ISO install test |
+
+## Changing this document
+
+A change that touches a row (the rules' files, a helper, the filter, the
+signing, the release) says in its pull request whether the row still
+holds, and updates it. A new protection comes with its row, and its test
+when it can have one.

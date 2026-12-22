@@ -42,6 +42,9 @@ CI, and the advisory is published once installed systems can update.
 
 ## Scope
 
+What Sterenn OS defends against, from whom, and what it does not:
+[docs/threat-model.md](docs/threat-model.md).
+
 In scope: what this repository adds to the image (the Containerfile, build
 scripts, services and configuration under `system_files/`), its apps and
 their services (`build_files/first_steps`: Control Center, Parental controls
