@@ -61,8 +61,8 @@ for mode in Dark Light; do
     grep -qx "\"com.system76.CosmicThemeBundle.sterenn-${mode,,}\"" "${bundle}.Package/v1/package_id"
 done
 # COSMIC's own constellations (cosmic-theme-bundles, see 20-cosmic.sh) next to
-# ours, each with its wallpaper
-test "$(find /usr/share/cosmic -maxdepth 1 -name 'com.system76.CosmicThemeBundle.*.Theme' | wc -l)" -ge 18
+# ours, each with its wallpaper. Universe only in blue.
+test "$(find /usr/share/cosmic -maxdepth 1 -name 'com.system76.CosmicThemeBundle.*.Theme' | wc -l)" -ge 12
 for slug in cosmic dunes mirror-grove still-peaks universe-blue; do
     for mode in dark light; do
         background="/usr/share/cosmic/com.system76.CosmicThemeBundle.${slug}-${mode}.Background/v1/base"
@@ -70,6 +70,15 @@ for slug in cosmic dunes mirror-grove still-peaks universe-blue; do
     done
 done
 test -s "/usr/share/icons/Universe - Blue/index.theme"
+for color in green orange red; do
+    test -z "$(find /usr/share/cosmic -maxdepth 1 -name "com.system76.CosmicThemeBundle.universe-${color}-*")"
+done
+# Icon themes taken out of the image are gone, and the ones that replace them
+# for the accounts that used them are there (sterenn-migrate-defaults)
+while IFS='|' read -r old new; do
+    test ! -e "/usr/share/icons/${old}"
+    test -s "/usr/share/icons/${new}/index.theme"
+done < <(/usr/libexec/sterenn-migrate-defaults --replaced-icon-themes)
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-logo.svg
 # fastfetch: Sterenn OS logo and config instead of Bluefin's, a valid
 # config, keys in the accent color, and Nerd Font symbols for its icons

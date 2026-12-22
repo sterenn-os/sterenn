@@ -31,6 +31,8 @@ Each exported setting is reviewed, never copied as is:
   identical to the default themes. COSMIC's own constellations (upstream
   `cosmic-theme-bundles`, which Fedora doesn't package) are installed next to
   them by `build_files/20-cosmic.sh` and are only offered, never the default.
+  Universe comes only in blue: its other colors repeat the same wallpaper and
+  icons.
 - **Icons, cursor, wallpaper**: stay the Sterenn OS ones. Since COSMIC 1.12
   the icon theme is part of the theme (`build_files/theme`); `CosmicTk` still
   holds it for older accounts. The wallpaper is in `CosmicBackground*`.
