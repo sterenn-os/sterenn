@@ -441,8 +441,9 @@ jobs:
       actions: write
       contents: write
       packages: read
-      # The "Release note" section of each merged pull request
-      pull-requests: read
+      # The "Release note" section of each merged pull request, and the
+      # README's own pull request
+      pull-requests: write
     uses: ./.github/workflows/release-notes.yml
     with:
       old: ${{ needs.pick.outputs.previous }}

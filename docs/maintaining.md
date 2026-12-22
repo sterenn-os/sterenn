@@ -588,17 +588,20 @@ the new images until `cosign.pub` is copied to their
 
 ## The rule on main
 
-`main` takes a commit only once "All checks" (`all-checks.yml`) passed on
-it. That check waits for every other workflow run of the commit, so it is
-the only one the rule names: the others run only when their files change,
-and a check the rule names but that does not run keeps a pull request
-waiting forever.
+`main` takes a change only through a pull request, and only once "All
+checks" (`all-checks.yml`) passed on its last commit. No one can push to it
+directly, force a push or delete it, maintainers included. "All checks"
+waits for every other workflow run of the commit, so it is the only check
+the rule names: the others run only when their files change, and a check
+the rule names but that does not run keeps a pull request waiting forever.
 
-A push made with the workflow token starts no workflow. The workflows that
-bring a commit to `main` that way start "All checks" on their own branch
-first (`.github/scripts/all-checks-run.sh`): the README versions after a
-promotion (`release-notes.yml`) and the COSMIC update
-(`check-cosmic-version.yml`). A new one does the same.
+A branch or pull request made with the workflow token starts no workflow.
+The workflows that open one start "All checks" on its branch
+(`.github/scripts/all-checks-run.sh`), then merge it at the commit that
+passed: the README versions after a promotion (`release-notes.yml`) and the
+COSMIC update (`check-cosmic-version.yml`). A new one does the same. They
+need "Allow GitHub Actions to create and approve pull requests" in the
+repository's Actions settings.
 
 ## Pull requests that wait for a person
 
