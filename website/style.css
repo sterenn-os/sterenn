@@ -1788,8 +1788,8 @@ picture { display: contents; }
   line-height: 1.35;
 }
 
-/* Why, Apps and Screenshots: the title on the grid of the page, on the
-   left */
+/* Why, Apps, Screenshots and Install: the title on the grid of the page,
+   on the left */
 .page-head {
   margin: 0 auto 64px;
   padding-top: 24px;
