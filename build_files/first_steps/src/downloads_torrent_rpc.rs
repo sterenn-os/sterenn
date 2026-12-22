@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_torrent_gate as gate;
+use sterenn_core::host;
 
 /// An answer, at most (the files of 10,000 files fit well within)
 const MOST_ANSWER: usize = 32 * 1024 * 1024;
@@ -35,13 +36,14 @@ pub enum Error {
 }
 
 /// The account's folders in the service: its socket, and where the
-/// torrents arrive before the engine moves them
+/// torrents arrive before the engine moves them (the test's own folders in
+/// unit tests, sterenn-core's host.rs)
 pub fn socket() -> PathBuf {
-    PathBuf::from(format!("/run/sterenn-torrent/{}/rpc.sock", crate::uid()))
+    host::file(&format!("/run/sterenn-torrent/{}/rpc.sock", crate::uid()))
 }
 
 pub fn holding() -> PathBuf {
-    PathBuf::from(format!("/var/lib/sterenn-torrent/{}/files", crate::uid()))
+    host::file(&format!("/var/lib/sterenn-torrent/{}/files", crate::uid()))
 }
 
 /// The service answers
@@ -79,7 +81,7 @@ pub fn stop() {
 
 /// One word to the gate, its answer
 fn ask_gate(what: &str) -> Result<(), Error> {
-    let mut stream = UnixStream::connect(gate::SOCKET).map_err(|_| Error::Down)?;
+    let mut stream = UnixStream::connect(host::file(gate::SOCKET)).map_err(|_| Error::Down)?;
     let _ = stream.set_read_timeout(Some(Duration::from_secs(150)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
     writeln!(stream, "{what}").map_err(|_| Error::Down)?;

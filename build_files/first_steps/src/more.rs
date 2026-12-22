@@ -23,7 +23,7 @@ use cosmic::widget::{self, settings, text};
 use cosmic::{Element, cosmic_theme, theme};
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 #[path = "more_transfer.rs"]
 mod transfer_view;

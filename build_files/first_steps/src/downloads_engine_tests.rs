@@ -825,6 +825,68 @@ fn answers_the_window() {
     std::fs::remove_dir_all(&folder).unwrap();
 }
 
+/// Torrents through the window's requests, against a stand-in for the
+/// account's torrent service
+#[test]
+fn the_window_s_torrents() {
+    use crate::downloads_torrent::tests::{FILM, film_added, one_at_a_time, set_permission};
+    use crate::downloads_video::Permission;
+    use serde_json::json;
+    let _one = one_at_a_time();
+    let host = sterenn_core::host::Host::new("engine-torrents");
+    let (_service, shared, id) = film_added(&host, None);
+    let shared = Arc::new(shared);
+    let answer =
+        |what: &str, request: serde_json::Value| super::answer(&shared, what, &request, true);
+    // The files of its line, one of them left out
+    assert_eq!(answer("torrent_files", json!({"id": id}))["count"], 2);
+    let choose = json!({"id": id, "file": 1, "chosen": false});
+    assert_eq!(answer("torrent_choose", choose.clone())["ok"], true);
+    assert_eq!(
+        answer("torrent_choose", json!({"id": id, "file": -1}))["ok"],
+        false
+    );
+    assert_eq!(
+        super::answer(&shared, "torrent_choose", &choose, false)["ok"],
+        false
+    );
+    // Downloaded again: its line, not a second one
+    assert_eq!(
+        answer("add_torrent", json!({"hash": FILM, "files": [0, 1]})),
+        json!({"ok": true, "ids": [id]})
+    );
+    assert_eq!(
+        answer("add_torrent", json!({"hash": "0".repeat(40)})),
+        json!({"ok": false, "ids": []})
+    );
+    // Asked once before the first torrent, never where a parent said no
+    shared.lock().settings.torrents = false;
+    assert_eq!(
+        answer("torrent", json!({"links": []})),
+        json!({"ok": false, "ask": true})
+    );
+    let set = json!({"torrents": true, "send": true});
+    assert_eq!(answer("set", set.clone())["ok"], true);
+    assert!(shared.lock().settings.torrents && shared.lock().settings.send);
+    assert_eq!(
+        answer(
+            "torrent",
+            json!({"links": [], "files": ["relative.torrent"]})
+        ),
+        json!({"ok": true, "torrents": []})
+    );
+    // A child's account never sends
+    set_permission(Permission::Child);
+    answer("set", set);
+    assert!(!shared.lock().settings.send);
+    set_permission(Permission::Off);
+    assert_eq!(
+        answer("torrent", json!({"links": []})),
+        json!({"ok": false, "off": true})
+    );
+    set_permission(Permission::Adult);
+}
+
 #[test]
 fn the_window_s_view_of_the_list() {
     let folder = folder("view");

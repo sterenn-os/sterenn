@@ -412,36 +412,5 @@ pub fn version_day(version: &str) -> Option<i64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn versions() {
-        assert_eq!(version_day("2026.12.14.235905"), Some(20_801));
-        assert_eq!(version_day("1970.01.01"), Some(0));
-        assert_eq!(version_day("2024.02.29"), Some(19_782));
-        assert_eq!(version_day("nightly"), None);
-        assert_eq!(version_day("2026.13.01"), None);
-        if language().is_none() {
-            assert_eq!(
-                version_spoken("2026.12.14.235905").as_deref(),
-                Some("December 14")
-            );
-        }
-    }
-
-    #[test]
-    fn dates() {
-        if language().is_none() {
-            // 2026-12-14
-            assert_eq!(date(20_801), "12/14/2026");
-            assert_eq!(date(0), "1/1/1970");
-            assert_eq!(time_left(61), "about 2 min left");
-            assert_eq!(percent(0.999), "99%");
-            assert_eq!(length(3_150), "53 min");
-            assert_eq!(length(3_900), "1 h 05 min");
-            assert_eq!(length(7_200), "2 h");
-            assert_eq!(best_name(2160), "Best available (4K)");
-        }
-    }
-}
+#[path = "downloads_words_tests.rs"]
+mod tests;

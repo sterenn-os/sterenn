@@ -918,54 +918,5 @@ pub fn again(engine: &mut Engine, id: u64) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn base64_as_the_service_reads_it() {
-        assert_eq!(base64(b""), "");
-        assert_eq!(base64(b"f"), "Zg==");
-        assert_eq!(base64(b"fo"), "Zm8=");
-        assert_eq!(base64(b"foo"), "Zm9v");
-        assert_eq!(base64(b"foobar"), "Zm9vYmFy");
-        assert_eq!(base64(&[0xff, 0xfe, 0x00]), "//4A");
-    }
-
-    #[test]
-    fn a_file_gets_a_magnet_link() {
-        let hash = "c9e15763f722f23e98a29decdfae341b98d53056";
-        let link = magnet_for(hash, "Big Buck Bunny");
-        assert_eq!(
-            link,
-            format!("magnet:?xt=urn:btih:{hash}&dn=Big%20Buck%20Bunny")
-        );
-        assert_eq!(torrent_list::magnet_hash(&link).as_deref(), Some(hash));
-        assert_eq!(torrent_list::magnet_name(&link), "Big Buck Bunny");
-        let v2 = "ab".repeat(32);
-        assert_eq!(torrent_list::magnet_hash(&magnet_for(&v2, "x")), Some(v2));
-    }
-
-    #[test]
-    fn what_the_window_lists() {
-        assert_eq!(inner("Film/sub/a.srt"), "sub/a.srt");
-        assert_eq!(inner("linux.iso"), "linux.iso");
-        assert!(!is_folder(&[("linux.iso".into(), 1)]));
-        assert!(is_folder(&[("Film/a.mkv".into(), 1)]));
-        assert!(readable(&[
-            ("Film/a.mkv".into(), 1),
-            ("Film/b.srt".into(), 2)
-        ]));
-        assert!(!readable(&[("../a".into(), 1)]));
-        let torrent = json!({
-            "files": [{"name": "F/a", "length": 5, "bytes_completed": 5}, {"name": "F/b", "length": 3, "bytes_completed": 0}],
-            "file_stats": [{"wanted": true}, {"wanted": false}],
-        });
-        assert_eq!(
-            files_of(&torrent),
-            vec![
-                ("F/a".into(), 5, true, true),
-                ("F/b".into(), 3, false, false)
-            ]
-        );
-    }
-}
+#[path = "downloads_torrent_tests.rs"]
+pub(crate) mod tests;

@@ -11,9 +11,10 @@
 // offered only when the screens stay big enough for the windows (the tour's
 // is 720 high, plus the panel): at least 1024 x 800 points.
 
+use crate::host;
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 /// One step of COSMIC Settings' scales
 const STEP: f64 = 0.25;
@@ -92,12 +93,10 @@ pub fn command_line(args: &[String]) -> Option<i32> {
 }
 
 fn state_path() -> Option<PathBuf> {
-    let dir = std::env::var_os("XDG_STATE_HOME")
+    let dir = host::env("XDG_STATE_HOME")
         .map(PathBuf::from)
         .filter(|dir| dir.is_absolute())
-        .or_else(|| {
-            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state"))
-        })?;
+        .or_else(|| host::env("HOME").map(|home| PathBuf::from(home).join(".local/state")))?;
     Some(dir.join("sterenn/display-large"))
 }
 
@@ -111,7 +110,7 @@ fn large() -> Option<f64> {
 }
 
 fn read() -> Option<Screens> {
-    let output = Command::new("cosmic-randr")
+    let output = host::program("cosmic-randr")
         .args(["list", "--kdl"])
         .output()
         .ok()?;
@@ -226,7 +225,7 @@ fn scaled(kdl: &str, factor: f64) -> String {
 }
 
 fn apply(screens: &Screens, factor: f64) -> Result<(), String> {
-    let mut child = Command::new("cosmic-randr")
+    let mut child = host::program("cosmic-randr")
         .arg("kdl")
         .stdin(Stdio::piped())
         .stderr(Stdio::piped())
@@ -340,6 +339,61 @@ output "HDMI-A-1" enabled=#false {
         assert_eq!(factor(&screens(&laptop)), None);
         // Nothing turned on: nothing to make larger
         assert_eq!(factor(&screens("")), None);
+    }
+
+    /// cosmic-randr: lists the host's screens.kdl, and applies a listing
+    /// (kept in applied.kdl too)
+    const RANDR: &str = r#"case "$1" in
+  list) cat "$ROOT/screens.kdl" ;;
+  kdl) cat > "$ROOT/applied.kdl" && cp "$ROOT/applied.kdl" "$ROOT/screens.kdl" ;;
+esac"#;
+
+    #[test]
+    fn large_then_normal_again() {
+        let host = host::Host::new("display");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        host.write("/screens.kdl", KDL);
+        host.program("cosmic-randr", RANDR);
+        let applied = || parse(&std::fs::read_to_string(host.path("/applied.kdl")).unwrap());
+        let kept = "/home/lea/.local/state/sterenn/display-large";
+        assert_eq!(state(), Some(false));
+        set(true).unwrap();
+        assert_eq!(applied()[0].scale, 1.25);
+        assert_eq!(std::fs::read_to_string(host.path(kept)).unwrap(), "1.25\n");
+        assert_eq!(state(), Some(true));
+        // On already: nothing to do
+        let calls = host.calls().len();
+        assert_eq!(command_line(&["--display".into(), "large".into()]), Some(0));
+        assert_eq!(host.calls().len(), calls);
+        // Normal undoes what Large did
+        set(false).unwrap();
+        assert_eq!(applied(), parse(KDL));
+        assert!(!host.exists(kept));
+        assert_eq!(state(), Some(false));
+        // Screens too small for it
+        let small = KDL.replace(
+            "mode 1920 1080 60008 current",
+            "mode 1366 768 60008 current",
+        );
+        host.write("/screens.kdl", &small);
+        assert_eq!(state(), None);
+        assert_eq!(set(true), Err("the screens are too small".into()));
+        // Refused by cosmic-randr: nothing kept
+        host.write("/screens.kdl", KDL);
+        host.program(
+            "cosmic-randr",
+            r#"[ "$1" = list ] && exec cat "$ROOT/screens.kdl"
+echo 'No such output' >&2; exit 1"#,
+        );
+        assert_eq!(set(true), Err("cosmic-randr kdl: No such output".into()));
+        assert!(!host.exists(kept));
+        // Not a COSMIC session
+        host.program("cosmic-randr", "exit 1");
+        assert_eq!(state(), None);
+        assert_eq!(set(true), Err("cosmic-randr list: no screens".into()));
+        assert_eq!(command_line(&["--display".into(), "large".into()]), Some(1));
+        assert_eq!(command_line(&["--display".into(), "huge".into()]), Some(1));
+        assert_eq!(command_line(&["--other".into()]), None);
     }
 
     #[test]

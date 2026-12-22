@@ -5,6 +5,7 @@
 // pages to show the right rows from the start.
 
 use super::*;
+use sterenn_apps::host;
 
 /// What the rows show: read in the background, again after each change
 #[derive(Clone, Debug, Default)]
@@ -153,7 +154,7 @@ fn parse_printers(lpstat: &str) -> Vec<Printer> {
 }
 
 fn printers() -> Vec<Printer> {
-    Command::new("lpstat")
+    host::program("lpstat")
         .args(["-l", "-p", "-d"])
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
@@ -172,7 +173,7 @@ pub enum DriverKey {
 }
 
 fn output(program: &str, args: &[&str]) -> String {
-    Command::new(program)
+    host::program(program)
         .args(args)
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -185,7 +186,7 @@ fn output(program: &str, args: &[&str]) -> String {
 /// enrolled (mokutil reads the firmware's lists, no root needed)
 fn driver_key() -> Option<DriverKey> {
     const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
-    if !Path::new(KEY).exists()
+    if !host::file(KEY).exists()
         || !output("mokutil", &["--sb-state"]).contains("SecureBoot enabled")
     {
         return None;
@@ -194,7 +195,7 @@ fn driver_key() -> Option<DriverKey> {
         return None;
     }
     // Queued for the next restart: listed among the keys to enroll
-    let queued = Command::new("mokutil")
+    let queued = host::program("mokutil")
         .args(["--list-new"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -285,6 +286,74 @@ pub fn read_state() -> State {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sterenn_apps::host::Host;
+
+    /// The NVIDIA driver's key: asked for only with Secure Boot on and the
+    /// key not enrolled yet, and said to be on its way once queued
+    #[test]
+    fn nvidia_driver_key() {
+        const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
+        let host = Host::new("driver-key");
+        // (what the firmware's lists say, from the host's folder)
+        host.program(
+            "mokutil",
+            r#"case "$1" in
+  --sb-state) cat "$ROOT/secure-boot" ;;
+  --test-key) cat "$ROOT/key" ;;
+  --list-new) test -e "$ROOT/queued" ;;
+esac"#,
+        );
+        assert_eq!(driver_key(), None);
+        assert!(host.calls().is_empty(), "{:?}", host.calls());
+        host.write(KEY, "");
+        host.write("/secure-boot", "SecureBoot disabled\n");
+        assert_eq!(driver_key(), None);
+        host.write("/secure-boot", "SecureBoot enabled\n");
+        host.write("/key", &format!("{KEY} is already enrolled\n"));
+        assert_eq!(driver_key(), None);
+        host.write("/key", &format!("{KEY} is not enrolled\n"));
+        assert_eq!(driver_key(), Some(DriverKey::Missing));
+        host.write("/queued", "");
+        assert_eq!(driver_key(), Some(DriverKey::Queued));
+        let calls = host.calls();
+        assert_eq!(
+            calls[..3],
+            [
+                "mokutil --sb-state",
+                "mokutil --sb-state",
+                &format!("mokutil --test-key {KEY}"),
+            ]
+        );
+        assert_eq!(calls.last().unwrap(), "mokutil --list-new");
+        // Without mokutil, nothing is asked
+        std::fs::remove_file(host.path("/bin/mokutil")).unwrap();
+        assert_eq!(driver_key(), None);
+    }
+
+    /// The printers as CUPS lists them, in English whatever the language
+    #[test]
+    fn printers_from_cups() {
+        let host = Host::new("printers");
+        host.write(
+            "/lpstat",
+            "printer Office is idle.  enabled since Wed 25 Nov 2026\n\
+            \tDescription: Brother HL-L2350DW\n\
+            system default destination: Office\n",
+        );
+        host.program(
+            "lpstat",
+            r#"[ "$LC_ALL" = C ] && [ "$*" = "-l -p -d" ] && cat "$ROOT/lpstat""#,
+        );
+        assert_eq!(
+            super::printers(),
+            [Printer {
+                name: "Brother HL-L2350DW".into(),
+                default: true
+            }]
+        );
+        std::fs::remove_file(host.path("/bin/lpstat")).unwrap();
+        assert!(super::printers().is_empty());
+    }
 
     /// The battery tile from sysfs: the computer's battery with a charge
     /// threshold, not a mouse's, not one without

@@ -677,7 +677,7 @@ lint:
     tests/check-personal-info.py
 
 # Lines of the apps covered by their unit tests, and the modules under their
-# floor: 75 % of the windowless code, 90 % of the root programs' code
+# floor: 80 % of the windowless code, 90 % of the root programs' code
 # (needs cargo-llvm-cov; the weekly measure, test-measures.yml, runs it too)
 coverage:
     cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --summary-only \
