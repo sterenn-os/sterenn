@@ -1361,6 +1361,11 @@ for theme in Dark Light; do
         grep -qx '"sterenn"' "/usr/share/cosmic/com.system76.CosmicTheme.${dir}/v2/icon_theme"
     done
 done
+# Lighter links in the dark theme, also in its constellation (only the
+# computed theme holds them)
+grep -qx 'Some("#8AB4FFFF")' /usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/accent_text
+grep -q '^    accent_text: Some("#8AB4FFFF"),$' \
+    /usr/share/cosmic/com.system76.CosmicThemeBundle.sterenn-dark.Theme/v2/base
 
 # Icon theme: Tela circle dark (+ COSMIC symbolic icons it lacks), default for COSMIC and GTK
 test -s /usr/share/icons/Tela-circle-4f8dff-dark/index.theme
