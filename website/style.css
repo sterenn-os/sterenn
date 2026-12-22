@@ -545,7 +545,7 @@ main {
 .release strong { color: var(--text); font-weight: 600; }
 
 .hero h1 {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   font-size: var(--fs-display);
   line-height: 1.04;
   letter-spacing: -.035em;
@@ -561,6 +561,7 @@ main {
   text-wrap: pretty;
 }
 
+.hero .lead { font-size: var(--fs-xl); line-height: 1.5; }
 .hero .actions { margin-top: 36px; }
 
 .hero-note {
@@ -1141,8 +1142,6 @@ picture { display: contents; }
   letter-spacing: -.025em;
 }
 
-.docs .block > p:first-of-type { font-size: var(--fs-base); }
-
 .commands { margin: 16px 0 0; }
 
 .commands dt {
@@ -1172,9 +1171,8 @@ picture { display: contents; }
 
 .doc-layout .block { max-width: var(--measure); }
 
-/* A page without a list of its sections (the guide's home) takes that room
-   too: the topics of the guide's home spread over it */
-.doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr); }
+/* A page without a list of its sections (the guide's home) starts at the
+   same place and takes that room too: its topics spread over it */
 .doc-layout:not(:has(.doc-toc)) .doc-body { grid-column: 2 / -1; }
 .doc-layout:not(:has(.doc-toc)) .doc-body > p.block { max-width: none; }
 .doc-layout .block:has(> .topics) { max-width: none; }
@@ -1184,7 +1182,6 @@ picture { display: contents; }
 
 @media (min-width: 1280px) {
   .doc-layout { grid-template-columns: 250px minmax(0, var(--measure)) 208px; }
-  .doc-layout:not(:has(.doc-toc)) { grid-template-columns: 250px minmax(0, 1fr) 208px; }
   .doc-nav ul ul { display: none; }
 
   .doc-toc {
@@ -1336,6 +1333,7 @@ picture { display: contents; }
     justify-content: space-between;
     gap: 12px;
     width: 100%;
+    min-height: 44px;
     padding: 12px 24px;
     border: 0;
     background: none;
@@ -1575,19 +1573,19 @@ picture { display: contents; }
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager .next { grid-column: 1; }
 }
-.doc-meta { margin-top: 24px; color: var(--muted); font-size: var(--fs-sm); }
+.doc-meta { margin: 24px 0 0; color: var(--muted); font-size: var(--fs-sm); }
 
 /* The guide's home: a topic per part, with its most asked tasks */
 .topics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 32px;
-  margin-top: 8px;
+  margin-top: 40px;
 }
 
 .topic {
   padding-top: 16px;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--rule);
 }
 
 .block .topic h2 { margin: 0 0 4px; font-size: var(--fs-lead); }
@@ -1676,12 +1674,13 @@ picture { display: contents; }
 
 .steps h2 {
   margin: 0 0 8px;
+  color: var(--text);
   font-size: var(--fs-xl);
 }
 
 /* The install page as wide as the others: from tablets up, each step is a
    row, its number and title on the left, what to do on the right */
-.install .block { max-width: none; }
+.install .block { max-width: none; margin-bottom: 0; }
 
 @media (min-width: 900px) {
   .block .steps > li {
@@ -2424,6 +2423,10 @@ input:focus-visible + .point {
   .window,
   .wide .window { margin: auto -20px 0; padding: 0 16px; }
   .section { margin-top: 96px; }
+  /* One size for the introductions of every page, the guide's included */
+  .hero .lead,
+  .page-head .lead,
+  .section .features-head .intro,
   .split > .intro { font-size: var(--fs-lead); }
   .download { padding: 20px; margin-bottom: 48px; }
   .download .button { width: 100%; }
@@ -2433,6 +2436,7 @@ input:focus-visible + .point {
   .block .steps > li { padding-left: 48px; }
   .footer-cols { grid-template-columns: 1fr 1fr; padding-top: 48px; }
   .docs { padding-top: 40px; }
+  .lost { padding-right: 16px; padding-left: 16px; }
   .doc-side { margin-top: -40px; }
   .page-head { margin-bottom: 48px; padding-top: 8px; }
 }
