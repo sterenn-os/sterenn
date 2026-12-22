@@ -199,11 +199,14 @@ if "flutter.just" not in text:
 path.write_text(text)
 PY
 
-# Bluefin-only ujust recipes: `bazaar-preview`, and `bluefin-cli`, which
-# `ujust install-cli-tools` replaces.
+# Bluefin-only ujust recipes: `bazaar-preview`; `bluefin-cli`, which
+# `ujust install-cli-tools` replaces; the Secure Boot ones that run the
+# helpers of Bluefin's Dakota and Utah editions, which this image does not
+# have; and `confirm` and `verify`, which post on Bluefin's GitHub issues.
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/system.just" \
-    bazaar-preview bluefin-cli
+    bazaar-preview bluefin-cli secure-boot-status check-anticheat \
+    reseal-tpm-unlock confirm verify
 # Every listed ujust command reads verb-object, like Sterenn OS's own in
 # 60-custom.just (install-, remove-, toggle-, reset-, check-, show-...).
 # Bluefin's names that do not are renamed, regrouped (Apps installs things,

@@ -396,8 +396,8 @@ msgstr "Ustawienia sieci"
 msgid "NVIDIA graphics card"
 msgstr "Karta graficzna NVIDIA"
 
-msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
-msgstr "Edycja NVIDIA ma swój sterownik: około 4 GB do pobrania, działa od następnego uruchomienia."
+msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
+msgstr "Edycja NVIDIA ma swój sterownik: około 2 GB do pobrania, działa od następnego uruchomienia."
 
 msgid "Switch"
 msgstr "Przejdź"

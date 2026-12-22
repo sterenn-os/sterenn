@@ -652,7 +652,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Apps and updates need it.",
     "Network settings",
     "NVIDIA graphics card",
-    "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart.",
+    "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart.",
     "Switch",
     "Downloading the NVIDIA edition… This can take a while.",
     "The NVIDIA edition starts at the next restart.",
