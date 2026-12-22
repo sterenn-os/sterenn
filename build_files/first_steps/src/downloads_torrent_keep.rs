@@ -306,6 +306,91 @@ pub fn hold(limits: rpc::Limits) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::downloads_torrent::tests::{FILM, Service, film_added, one_at_a_time};
+    use sterenn_core::host::Host;
+
+    #[test]
+    fn a_torrent_s_files_ticked_while_it_downloads() {
+        let _one = one_at_a_time();
+        let host = Host::new("keep-files");
+        let (service, shared, id) = film_added(&host, None);
+        assert_eq!(
+            files(&shared, id),
+            json!({ "ok": true, "count": 2, "files": [
+                { "name": "film.mkv", "size": 700, "chosen": true, "arrived": true },
+                { "name": "film.srt", "size": 3, "chosen": true, "arrived": true },
+            ]})
+        );
+        // The subtitles left out: the service and the line follow
+        assert!(choose(&shared, id, 1, false));
+        assert_eq!(
+            service.last("torrent_set"),
+            json!({ "ids": [FILM], "files_unwanted": [1] })
+        );
+        assert_eq!(files(&shared, id)["files"][1]["chosen"], false);
+        {
+            let engine = shared.lock();
+            let item = engine.item(id).unwrap();
+            assert_eq!(item.size, Some(700));
+            assert_eq!(item.torrent.as_ref().unwrap().chosen, 1);
+        }
+        // The last file stays, and there is no third one
+        assert!(!choose(&shared, id, 0, false));
+        assert!(!choose(&shared, id, 2, true));
+        assert!(choose(&shared, id, 1, true));
+        assert_eq!(shared.lock().item(id).unwrap().size, Some(703));
+        // No such line, or one that arrived
+        assert_eq!(files(&shared, id + 1), json!({ "ok": false }));
+        shared.lock().item_mut(id).unwrap().state = State::Done;
+        assert_eq!(files(&shared, id), json!({ "ok": false }));
+        assert!(!choose(&shared, id, 1, false));
+    }
+
+    #[test]
+    fn the_service_is_held_to_the_engine_s_settings() {
+        let _one = one_at_a_time();
+        let _host = Host::new("keep-hold");
+        let service = Service::start();
+        let quiet = rpc::Limits {
+            send: 0,
+            receive: 0,
+        };
+        // Not as the engine wants: set
+        hold(quiet);
+        assert_eq!(service.methods(), ["session_get", "session_set"]);
+        assert_eq!(service.lock().session["speed_limit_up"], 0);
+        assert_eq!(service.lock().session["port_forwarding_enabled"], false);
+        // As it wants: only looked at
+        hold(quiet);
+        assert_eq!(service.methods().len(), 3);
+        // Moved by someone else, or sending turned on: set again
+        service.lock().session["lpd_enabled"] = json!(true);
+        hold(quiet);
+        assert_eq!(service.lock().session["lpd_enabled"], false);
+        hold(rpc::Limits {
+            send: 100,
+            receive: 0,
+        });
+        assert_eq!(service.lock().session["speed_limit_up"], 100);
+        assert_eq!(service.methods().len(), 7);
+    }
+
+    #[test]
+    fn what_is_left_on_the_disk() {
+        let host = Host::new("keep-disk");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        let other = "08ada5a7a6183aae1e09d831df6748d566095a10";
+        std::fs::create_dir_all(rpc::holding().join(FILM)).unwrap();
+        std::fs::create_dir_all(rpc::holding().join("lost+found")).unwrap();
+        let kept = list::state_folder().join("torrents");
+        std::fs::create_dir_all(&kept).unwrap();
+        std::fs::write(kept.join(format!("{other}.torrent")), "").unwrap();
+        std::fs::write(kept.join(format!("{other}.json")), "").unwrap();
+        assert_eq!(
+            left_on_disk(),
+            HashSet::from([FILM.to_owned(), other.to_owned()])
+        );
+    }
 
     #[test]
     fn a_box_ticked_or_cleared() {
