@@ -2,8 +2,7 @@
 # Publishes the release notes of a stable image as a GitHub Release (what
 # changed in Sterenn OS itself and the package changes since the previous
 # stable image, no file attached), then updates the "Versions" block of
-# README.md with a commit on the default branch, once "All checks" passed on
-# it.
+# README.md through a pull request, merged once "All checks" passed on it.
 #
 # - Called by promote-stable.yml each time `stable` moves.
 # - On a pull request that changes it: only a preview in the run summary (the
@@ -71,8 +70,9 @@ jobs:
       actions: write
       contents: write
       packages: read
-      # The "Release note" section of each merged pull request
-      pull-requests: read
+      # The "Release note" section of each merged pull request, and the
+      # README's own pull request
+      pull-requests: write
 
     steps:
       - name: Checkout
@@ -348,11 +348,10 @@ jobs:
           fi
           echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}" >> "${GITHUB_STEP_SUMMARY}"
 
-      # A commit with the default token starts no workflow (and build.yml
-      # ignores README.md anyway): it goes first to a branch of its own, where
-      # "All checks" is started, since the rule on the default branch lets a
-      # commit in only once that check passed. Retried if the branch moved
-      # meanwhile.
+      # Through a pull request, as every change to the default branch. One
+      # made with the workflow token starts no workflow (and build.yml
+      # ignores README.md anyway), so "All checks" is started on its branch,
+      # then it is merged at the commit that passed.
       - name: Update the README
         if: github.event_name != 'pull_request' && inputs.rewrite == ''
         env:
@@ -363,26 +362,39 @@ jobs:
         run: |
           set -euo pipefail
           block="${RUNNER_TEMP}/notes/versions.md"
-          checked="readme-versions"
+          head="readme-versions"
+          title="README: Update versions for ${RELEASE_TAG:-stable}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            .github/scripts/retry.sh git fetch -q --depth 1 origin "${BRANCH}"
-            git checkout -q -f --detach FETCH_HEAD
-            python3 -I .github/scripts/readme-versions.py "${block}" README.md "$(cat "${RUNNER_TEMP}/notes/version")"
-            if git diff --quiet README.md; then
-              echo "README versions already up to date"
-              exit 0
-            fi
-            git commit -q -m "Update README versions for ${RELEASE_TAG:-stable}" README.md
-            .github/scripts/retry.sh git push -q -f origin "HEAD:refs/heads/${checked}"
-            .github/scripts/all-checks-run.sh "${checked}" "$(git rev-parse HEAD)"
-            if git push -q origin "HEAD:refs/heads/${BRANCH}"; then
-              git push -q origin --delete "${checked}" || true
-              echo "README updated: $(git rev-parse HEAD)" >> "${GITHUB_STEP_SUMMARY}"
-              exit 0
-            fi
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push the README update"
-          exit 1
+          .github/scripts/retry.sh git fetch -q --depth 1 origin "${BRANCH}"
+          git checkout -q -f --detach FETCH_HEAD
+          python3 -I .github/scripts/readme-versions.py "${block}" README.md "$(cat "${RUNNER_TEMP}/notes/version")"
+          if git diff --quiet README.md; then
+            echo "README versions already up to date"
+            exit 0
+          fi
+          git commit -q -m "${title}" README.md
+          sha="$(git rev-parse HEAD)"
+          .github/scripts/retry.sh git push -q -f origin "HEAD:refs/heads/${head}"
+
+          # A pull request left open by a failed run takes the new commit
+          pr="$(gh pr list --head "${head}" --state open --json number --jq '.[0].number // empty')"
+          if [[ -z "${pr}" ]]; then
+            run_url="${GITHUB_SERVER_URL}/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}"
+            printf '%s\n' \
+              "The versions block of README.md, from the ${RELEASE_TAG:-stable} image." \
+              "" \
+              "Opened by the [Release notes](${run_url}) workflow, which merges it once \"All checks\" passed." \
+              "" \
+              "## Release note" \
+              "none" > "${RUNNER_TEMP}/readme-pr.md"
+            gh pr create --base "${BRANCH}" --head "${head}" --title "${title}" \
+              --body-file "${RUNNER_TEMP}/readme-pr.md"
+            pr="$(gh pr list --head "${head}" --state open --json number --jq '.[0].number')"
+          fi
+
+          .github/scripts/all-checks-run.sh "${head}" "${sha}"
+          # Only the commit that passed
+          gh pr merge "${pr}" --squash --delete-branch --match-head-commit "${sha}" \
+            --subject "${title} (#${pr})" --body ""
+          echo "README updated: ${GITHUB_SERVER_URL}/${GH_REPO}/pull/${pr}" >> "${GITHUB_STEP_SUMMARY}"

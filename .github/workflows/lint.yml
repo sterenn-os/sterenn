@@ -22,6 +22,9 @@ on:
       - 'build_files/**.rs'
       - 'build_files/**/Cargo.toml'
       - 'build_files/**/Cargo.lock'
+      # The Downloads extension's sources: the signed copy in system_files
+      # must hold them (tests/lint.sh)
+      - 'build_files/downloads_extension/**'
       - 'deny.toml'
       - 'build_files/first_steps/po/**'
       - 'build_files/app_translations/**'

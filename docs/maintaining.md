@@ -19,7 +19,7 @@ together, [architecture.md](architecture.md).
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from: a notice when one no longer applies |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
-| Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab |
+| Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target; a minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
@@ -588,17 +588,20 @@ the new images until `cosign.pub` is copied to their
 
 ## The rule on main
 
-`main` takes a commit only once "All checks" (`all-checks.yml`) passed on
-it. That check waits for every other workflow run of the commit, so it is
-the only one the rule names: the others run only when their files change,
-and a check the rule names but that does not run keeps a pull request
-waiting forever.
+`main` takes a change only through a pull request, and only once "All
+checks" (`all-checks.yml`) passed on its last commit. No one can push to it
+directly, force a push or delete it, maintainers included. "All checks"
+waits for every other workflow run of the commit, so it is the only check
+the rule names: the others run only when their files change, and a check
+the rule names but that does not run keeps a pull request waiting forever.
 
-A push made with the workflow token starts no workflow. The workflows that
-bring a commit to `main` that way start "All checks" on their own branch
-first (`.github/scripts/all-checks-run.sh`): the README versions after a
-promotion (`release-notes.yml`) and the COSMIC update
-(`check-cosmic-version.yml`). A new one does the same.
+A branch or pull request made with the workflow token starts no workflow.
+The workflows that open one start "All checks" on its branch
+(`.github/scripts/all-checks-run.sh`), then merge it at the commit that
+passed: the README versions after a promotion (`release-notes.yml`) and the
+COSMIC update (`check-cosmic-version.yml`). A new one does the same. They
+need "Allow GitHub Actions to create and approve pull requests" in the
+repository's Actions settings.
 
 ## Pull requests that wait for a person
 

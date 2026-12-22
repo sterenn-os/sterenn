@@ -85,6 +85,8 @@ APPEARANCE = re.compile(
 SITE_AREA = re.compile(r"\b(web ?site|site)\b", re.I)
 # The README's versions block, committed by the release itself
 README_BOT = "github-actions[bot]"
+# The subjects its commits have
+README_SUBJECTS = ("README: Update versions", "Update README versions")
 # Dependency updates: one line under the packages when they change the image
 UPDATE_BOT = "renovate[bot]"
 # A pull request's "Release note" section, read only when its author can
@@ -249,7 +251,7 @@ def classify(commits, pulls=None):
         ref = f"#{number[1]}" if number else sha[:7]
         if number:
             subject = subject[:number.start()]
-        if author == README_BOT or subject.startswith("Update README versions"):
+        if author == README_BOT or subject.startswith(README_SUBJECTS):
             continue
         if files and all(SITE_PATHS.match(f) for f in files):
             continue
@@ -332,6 +334,7 @@ def check():
         ("1" * 40, "dev", "Image check after a Fedora update (#2)", "build_files/image-diff/a.txt"),
         ("2" * 40, "dev", "Login screen: a row of 4 (#1)", "build_files/greeter/y.rs"),
         ("3" * 40, "github-actions[bot]", "Update README versions for stable-1", "README.md"),
+        ("3" * 39 + "1", "dev", "README: Update versions for stable-2 (#19)", "README.md"),
         ("4" * 40, "dev", "Theme sources only (#10)", "branding/firefox-theme/x.json"),
         ("5" * 40, "dev", "Project organization: lint (#11)", "build_files/x.sh"),
         ("6" * 40, "dev", "Store: shown first (#12)", "build_files/store/x.py"),
