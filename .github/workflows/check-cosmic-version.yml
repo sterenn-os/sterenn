@@ -246,7 +246,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "${title}" \
+          git commit -s -am "${title}" \
             -m "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to libcosmic ${rev} (cosmic-settings ${tag} Cargo.lock)."
           git push origin "${branch}"
 
@@ -362,7 +362,9 @@ jobs:
           # Only the commit that was built
           gh pr merge "${PR}" --squash --delete-branch --match-head-commit "${SHA}" \
             --subject "${TITLE} (#${PR})" \
-            --body "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to the libcosmic revision of this release. Image build from the branch passed: ${run_url}"
+            --body "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to the libcosmic revision of this release. Image build from the branch passed: ${run_url}
+
+          Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 
           # The merge was made with the workflow token: start the build on
           # main (dev, as a merge would)

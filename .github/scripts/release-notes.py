@@ -7,14 +7,16 @@ Sterenn OS between the two builds and the package changes
 website, the docs, the build and the tests stay out: the link to every
 change covers them. A line is the "Release note" section of its pull
 request when it has one (docs/maintaining.md), its title otherwise.
-It also writes the "Versions" block of README.md (main components of the
-new image) to the file given with --versions-block.
+"Security" adds the Fedora advisories the new image brings, from dnf's
+lists of both (docs/maintaining.md). It also writes README.md's
+"Versions" block, the main components of the new image (--versions-block).
 
 Usage: release-notes.py --new new.tsv [--old old.tsv] --title TITLE
        [--image REF] [--commits commits.tsv] [--pulls pulls.jsonl]
        [--compare-url URL] [--previous-release TAG] [--site URL]
        [--repository URL] [--nvidia EVR] [--nvidia-old EVR]
        [--highlights FILE] [--keep-highlights FILE]
+       [--advisories-old FILE --advisories-new FILE]
        [--versions-block FILE --version VERSION]
        release-notes.py --check   (the sorting rules on sample commits)
 
@@ -28,7 +30,9 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from collections import defaultdict
+from pathlib import Path
 from urllib.parse import quote
 
 # Main components: badges at the top of the notes and in README.md
@@ -100,6 +104,9 @@ HIGHLIGHTS = ("<!-- highlights:start -->", "<!-- highlights:end -->")
 # GitHub release bodies are limited to 125000 characters
 MAX_LENGTH = 120000
 STATUS = {"added": "✨", "updated": "🔄", "removed": "❌"}
+# Fedora's advisories, the most severe first, each with its Bodhi page
+SEVERITIES = ("critical", "important", "moderate", "low")
+BODHI = "https://bodhi.fedoraproject.org/updates/"
 
 
 def read_packages(path):
@@ -316,6 +323,57 @@ def highlights_of(path):
     return text[start + len(HIGHLIGHTS[0]):end].strip() if 0 <= start < end else ""
 
 
+def read_advisories(path):
+    """{advisory: (severity, {package names})} from dnf's JSON list, None
+    if it cannot be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            entries = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(entries, list):
+        return None
+    found = {}
+    for entry in entries:
+        if entry.get("type", "security") != "security" or not entry.get("name"):
+            continue
+        severity, packages = found.setdefault(
+            entry["name"], ((entry.get("severity") or "none").lower(), set()))
+        packages.add(entry.get("nevra", "").rsplit("-", 2)[0])
+    return found
+
+
+def fixed_advisories(old, new):
+    """Markdown lines: the advisories missing before and not now."""
+    fixed = [(name, severity, packages) for name, (severity, packages) in old.items()
+             if name not in new]
+    rank = {severity: n for n, severity in enumerate(SEVERITIES)}
+    fixed.sort(key=lambda a: (rank.get(a[1], len(SEVERITIES)), a[0]))
+    return [f"- [{name}]({BODHI}{quote(name)})"
+            + (f" ({severity.capitalize()})" if severity in rank else "") + ": "
+            + ", ".join(sorted(p for p in packages if p)) for name, severity, packages in fixed]
+
+
+def security_section(entries, old_path, new_path):
+    """The "Security" section: Sterenn's own changes, then Fedora's fixes.
+    Empty when there is nothing to say and no lists to compare."""
+    lines = grouped(entries)
+    fedora = []
+    if old_path and new_path:
+        old, new = read_advisories(old_path), read_advisories(new_path)
+        if old is None or new is None:
+            fedora = ["Fedora's security advisories could not be listed for this version: "
+                      "the package changes below include every update."]
+        elif fixed := fixed_advisories(old, new):
+            fedora = ["Fedora security updates in this version:", ""] + fixed
+        elif not lines:
+            fedora = ["No security update in this version."]
+    if lines and fedora:
+        lines.append("")
+    lines += fedora
+    return ["## Security", ""] + lines + [""] if lines else []
+
+
 def check():
     """The sorting rules on sample commits: exits with an error if one is
     listed where it does not belong (tests/lint.sh)."""
@@ -374,7 +432,53 @@ def check():
         sys.exit("release-notes.py --check: a rule must end the section")
     if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
         sys.exit("release-notes.py --check: a ^really version must show what is shipped")
+    check_security()
     print("release-notes.py: sorting rules OK")
+
+
+def check_security():
+    """The "Security" section on sample dnf lists."""
+    old = [
+        {"name": "FEDORA-2026-b", "type": "security", "severity": "Moderate",
+         "nevra": "curl-0:8.17.0-2.fc45.x86_64"},
+        {"name": "FEDORA-2026-b", "type": "security", "severity": "Moderate",
+         "nevra": "libcurl-0:8.17.0-2.fc45.x86_64"},
+        {"name": "FEDORA-2026-a", "type": "security", "severity": "Important",
+         "nevra": "dbus-1:1.16.2-1.fc45.x86_64"},
+        {"name": "FEDORA-2026-c", "type": "security", "severity": "Low",
+         "nevra": "vim-2:9.1.1-1.fc45.x86_64"},
+        {"name": "FEDORA-2026-d", "type": "bugfix", "severity": "None",
+         "nevra": "mesa-0:25.3.1-1.fc45.x86_64"},
+        {"name": "FEDORA-2026-e", "type": "security", "severity": "None",
+         "nevra": "expat-0:2.7.3-1.fc45.x86_64"},
+    ]
+    new = [old[4]]
+    with tempfile.TemporaryDirectory() as folder:
+        paths = {}
+        for name, entries in (("old", old), ("new", new), ("same", old)):
+            paths[name] = Path(folder, f"{name}.json")
+            paths[name].write_text(json.dumps(entries), encoding="utf-8")
+        paths["bad"] = Path(folder, "bad.json")
+        paths["bad"].write_text("dnf failed", encoding="utf-8")
+        got = security_section([], paths["old"], paths["new"])
+        want = ["## Security", "", "Fedora security updates in this version:", "",
+                f"- [FEDORA-2026-a]({BODHI}FEDORA-2026-a) (Important): dbus",
+                f"- [FEDORA-2026-b]({BODHI}FEDORA-2026-b) (Moderate): curl, libcurl",
+                f"- [FEDORA-2026-c]({BODHI}FEDORA-2026-c) (Low): vim",
+                f"- [FEDORA-2026-e]({BODHI}FEDORA-2026-e): expat", ""]
+        if got != want:
+            sys.exit(f"release-notes.py --check: expected {want}, got {got}")
+        ours = [("security", "Family link", "TLS 1.3 only", "#20")]
+        got = security_section(ours, paths["old"], paths["new"])
+        if got[2:4] != ["- **Family link:** TLS 1.3 only (#20)", ""] or got[4] != want[2]:
+            sys.exit(f"release-notes.py --check: Sterenn's changes come first, got {got}")
+        if security_section([], paths["same"], paths["old"]) != [
+                "## Security", "", "No security update in this version.", ""]:
+            sys.exit("release-notes.py --check: no fix must say so")
+        if "could not be listed" not in security_section([], paths["bad"], paths["new"])[2]:
+            sys.exit("release-notes.py --check: an unreadable list must say so")
+        if security_section([], None, None) != []:
+            sys.exit("release-notes.py --check: no list, no section")
 
 
 def main():
@@ -396,6 +500,10 @@ def main():
     parser.add_argument("--keep-highlights", help="Published release text with highlights to keep")
     parser.add_argument("--nvidia", help="EVR of the NVIDIA driver in the NVIDIA image")
     parser.add_argument("--nvidia-old", help="EVR of the NVIDIA driver before")
+    parser.add_argument("--advisories-old",
+                        help="dnf's JSON list of the security advisories the previous image lacks")
+    parser.add_argument("--advisories-new",
+                        help="The same list for the new image, with the same metadata")
     parser.add_argument("--versions-block", help="Write the README versions block here")
     parser.add_argument("--version",
                         help="Sterenn OS version as shown (F45.20261130.1), for the versions block")
@@ -445,12 +553,14 @@ def main():
     pulls = read_pulls(args.pulls) if args.pulls else {}
     changes, components = classify(commits, pulls)
 
-    for kind, heading in KINDS.items():
-        entries = [change for change in changes if change[0] == kind]
-        if entries:
-            out += [f"## {heading}", ""] + grouped(entries) + [""]
     if args.commits and not changes:
         out += ["No change to Sterenn OS itself in this version: only the package updates below.", ""]
+    for kind, heading in KINDS.items():
+        entries = [change for change in changes if change[0] == kind]
+        if kind == "security":
+            out += security_section(entries, args.advisories_old, args.advisories_new)
+        elif entries:
+            out += [f"## {heading}", ""] + grouped(entries) + [""]
 
     out += ["## Main packages", ""]
     out += main_table(old, new, args.nvidia_old, args.nvidia) + [""]
