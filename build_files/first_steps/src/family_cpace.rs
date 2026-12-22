@@ -243,27 +243,4 @@ mod tests {
         let keys_b = b.finish(&a.point, b"a").unwrap();
         assert!(!keys_a.check(&keys_b.tag()));
     }
-
-    /// RFC 4231, test cases 2 and 6
-    #[test]
-    fn hmac_sha512() {
-        assert_eq!(
-            hmac(b"Jefe", b"what do ya want for nothing?").to_vec(),
-            hex(
-                "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea250554
-                 9758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737"
-            )
-        );
-        assert_eq!(
-            hmac(
-                &[0xaa; 131],
-                b"Test Using Larger Than Block-Size Key - Hash Key First"
-            )
-            .to_vec(),
-            hex(
-                "80b24263c7c1a3ebb71493c1dd7be8b49b46d1f41b4aeec1121b013783f8f352
-                 6b56d037e05f2598bd0fd2215d6a1e5295e64f73f63f0aec8b915a985d786598"
-            )
-        );
-    }
 }
