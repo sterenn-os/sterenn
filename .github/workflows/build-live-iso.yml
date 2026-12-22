@@ -213,6 +213,32 @@ jobs:
           mkdir -p output
           mv "${titanoboa_dir}/output.iso" "output/${name}.iso"
           echo "name=${name}" >> "${GITHUB_OUTPUT}"
+          echo "\`${name}.iso\` holds \`${image_ref%:*}@${digest}\`" >> "${GITHUB_STEP_SUMMARY}"
+
+      # The ISO's checksum, for the attest job (runs from the default branch)
+      - name: Checksum for the provenance
+        if: >-
+          steps.image.outputs.published == 'true' && github.event_name != 'pull_request' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          ISO_NAME: ${{ steps.build.outputs.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p iso-checksum
+          (cd output && sha256sum "${ISO_NAME}.iso") > "iso-checksum/${ISO_NAME}.sha256"
+          cat "iso-checksum/${ISO_NAME}.sha256"
+
+      - name: Upload the checksum
+        if: >-
+          steps.image.outputs.published == 'true' && github.event_name != 'pull_request' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iso-checksum-${{ steps.build.outputs.name }}
+          path: iso-checksum/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
       # Also uploaded on pull requests, so that the ISO can be tested before
       # merging. Kept a week: published ISOs are on R2 (about 4 GB each)
@@ -253,6 +279,47 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # Provenance of the ISOs built from the default branch (by hand, or for
+  # promote-stable.yml, which publishes them): the workflow, commit and run
+  # that built them, signed with a short-lived Sigstore certificate and kept
+  # by GitHub. In a job of its own, so that no build step ever holds the
+  # token that signs it. Check an ISO with
+  #   gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
+  #     --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+  attest:
+    name: Attest the ISOs
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      attestations: write
+      id-token: write
+    steps:
+      # None when no image is published yet (see the build job)
+      - name: Download the checksums
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-checksum-*
+          path: iso-checksum
+          merge-multiple: true
+
+      - name: List the ISOs
+        id: list
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(iso-checksum/*.sha256)
+          (( ${#files[@]} > 0 )) || { echo "No ISO to attest"; exit 0; }
+          cat "${files[@]}" | tee checksums.txt
+          echo "found=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Attest the build provenance
+        if: steps.list.outputs.found == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: checksums.txt
+
   # Installs the ISO in a virtual machine, as a person would from a USB stick,
   # boots the installed system and checks it (tests/vm-iso-install-test.sh).
   # The public download is only replaced by an ISO that passed.
@@ -263,11 +330,6 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: read
-      issues: write  # R2 size alerts
-    # The signing key and the R2 keys live in the "release" environment,
-    # which only the main branch may use (see build.yml). Only runs by hand
-    # publish from here.
-    environment: ${{ (github.event_name != 'pull_request' && !inputs.image_tag && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'release' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -318,23 +380,6 @@ jobs:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
-      # What the upload after the test needs (runs by hand on main), fetched
-      # before the test's two hours rather than after them
-      - name: Install Cosign
-        if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request' && !inputs.image_tag
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-        with:
-          # be careful when upgrading major versions
-          cosign-release: 'v3.1.6'
-
-      - name: Download the sizes of the run's ISOs
-        if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request' && !inputs.image_tag
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: iso-size-*
-          path: iso-sizes
-          merge-multiple: true
-
       - name: Install test
         id: install-test
         if: steps.image.outputs.published == 'true'
@@ -361,12 +406,98 @@ jobs:
           name: iso-install-test-${{ env.IMAGE_NAME }}
           title: ${{ env.IMAGE_NAME }} live ISO install
 
-      # Public download for the website (.github/scripts/upload-iso.sh), only
-      # after a passed install test. Not for pull requests, nor for
-      # promote-stable.yml, which publishes the ISOs once stable has moved.
-      # (Its tools are downloaded before the test, above.)
+      # For the publish job (runs by hand on the default branch)
+      - name: Note the passed install test
+        if: >-
+          steps.install-test.outcome == 'success' && github.event_name != 'pull_request' && !inputs.image_tag &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          mkdir -p "${RUNNER_TEMP}/tested"
+          echo "${ISO_NAME}" > "${RUNNER_TEMP}/tested/${ISO_NAME}"
+
+      - name: Upload the passed install test
+        if: >-
+          steps.install-test.outcome == 'success' && github.event_name != 'pull_request' && !inputs.image_tag &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iso-tested-${{ env.ISO_NAME }}
+          path: ${{ runner.temp }}/tested/${{ env.ISO_NAME }}
+          retention-days: 7
+          if-no-files-found: error
+
+  # Public download for the website (.github/scripts/upload-iso.sh): each
+  # ISO that passed its install test. Runs by hand on the default branch
+  # only: pull requests do not publish, and promote-stable.yml publishes its
+  # ISOs itself once stable has moved. In a job of its own: the signing key
+  # and the R2 keys (the "release" environment, default branch only) are out
+  # of reach of the build and test steps.
+  publish:
+    name: Publish the live ISO${{ matrix.image_suffix && format(' ({0})', matrix.image_suffix) || '' }}
+    needs: [images, install_test]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && !inputs.image_tag &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        image_suffix: ${{ fromJSON(needs.images.outputs.suffixes) }}
+    permissions:
+      contents: read
+      issues: write  # R2 size alerts
+    env:
+      ISO_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}-live-amd64
+    steps:
+      # Nothing when the install test of this ISO did not pass
+      - name: Look for the passed install test
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-tested-${{ env.ISO_NAME }}
+          path: ${{ runner.temp }}/tested
+          merge-multiple: true
+
+      - name: Check the install test passed
+        id: tested
+        run: |
+          if [[ -f "${RUNNER_TEMP}/tested/${ISO_NAME}" ]]; then
+            echo "passed=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "No passed install test for ${ISO_NAME}: not published"
+          fi
+
+      - name: Checkout
+        if: steps.tested.outputs.passed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install Cosign
+        if: steps.tested.outputs.passed == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.6'
+
+      - name: Download the ISO
+        if: steps.tested.outputs.passed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.ISO_NAME }}-iso
+          path: output
+
+      - name: Download the sizes of the run's ISOs
+        if: steps.tested.outputs.passed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-size-*
+          path: iso-sizes
+          merge-multiple: true
+
       - name: Upload ISO to Cloudflare R2
-        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
+        if: steps.tested.outputs.passed == 'true'
         env:
           # The checksum file is signed with the image key (cosign.pub)
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -386,7 +517,7 @@ jobs:
   # own run)
   report:
     name: Report the result
-    needs: [images, build, install_test]
+    needs: [images, build, install_test, publish]
     if: always() && github.event_name != 'pull_request' && !inputs.image_tag
     runs-on: ubuntu-26.04
     timeout-minutes: 10

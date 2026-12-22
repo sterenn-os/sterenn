@@ -223,6 +223,8 @@ helpers-keys:
     for stage in $(just helper-stages); do
         {
             echo "stage ${stage}, fedora ${base_tag}"
+            # How the digest that build-helpers.yml attests is made
+            files .github/scripts/stage-tar.sh
             awk -v build="AS ${stage}-build" -v copy="COPY --from=${stage}-build /out /" \
                 'index($0, build) { on = 1 } on { print } on && $0 == copy { exit }' \
                 Containerfile.helpers
