@@ -162,10 +162,9 @@ jobs:
             echo "${evr}"
           }
 
-          # One image at a time to keep the disk usage down. Also lists the
-          # Fedora security advisories the image lacks (as fedora-fixes.yml
-          # does, dnf's metadata downloaded once for both images): the notes
-          # name those the new image brings. No list if dnf fails.
+          # One image at a time to keep the disk usage down. dnf's metadata is
+          # shared, so that both lists of missing advisories can be compared.
+          # The notes do without them if dnf fails.
           packages_of() {
             .github/scripts/retry.sh podman pull -q "$1" >/dev/null
             podman run --rm --pull=never --entrypoint rpm "$1" \

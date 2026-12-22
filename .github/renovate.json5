@@ -11,8 +11,7 @@
   "automergeType": "pr",
   "platformAutomerge": false,
 
-  // Every commit is signed off (CONTRIBUTING.md, Sign your work), with the
-  // identity the app commits as
+  // The sign-off every commit needs (CONTRIBUTING.md, "Sign your work")
   "commitTrailers": ["Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>"],
 
   "packageRules": [
