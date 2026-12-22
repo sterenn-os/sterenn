@@ -10,6 +10,8 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 [Guide](https://sterenn-os.org/docs/) ·
 [Why Sterenn OS](https://sterenn-os.org/why/)
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn/badge)](https://scorecard.dev/viewer/?uri=github.com/sterenn-os/sterenn)
+
 ## Versions
 
 <!-- versions:start (written by release-notes.yml on each stable release) -->
