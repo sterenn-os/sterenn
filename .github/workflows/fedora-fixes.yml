@@ -4,8 +4,8 @@ name: Fedora security fixes
 # the Fedora security advisories whose fixed packages are newer than the
 # image's (.github/scripts/fedora-fixes.py). A fix that needs a person (stable
 # lacks it for long, or testing has an important one) keeps the issue
-# "Security fixes waiting for stable" open; docs/maintaining.md says what to
-# do. Pull requests that change this check run it without the issue.
+# "Security fixes waiting for stable" open, and docs/maintaining.md says what
+# to do. Pull requests that change this check run it without the issue.
 on:
   schedule:
     # Every day at 09:47 UTC, after the daily image build (not on the hour,

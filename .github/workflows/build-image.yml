@@ -31,6 +31,12 @@ on:
         description: The keys of the helper stages (build.yml's helpers job)
         type: string
         required: true
+    secrets:
+      # Has a value only in the sign job, the one job here in the "release"
+      # environment
+      SIGNING_SECRET:
+        description: The cosign key that signs the images
+        required: true
     outputs:
       version_taken:
         description: '"true" when another build of main published this version first'
@@ -46,7 +52,7 @@ jobs:
   build:
     name: Build and push
     runs-on: ubuntu-26.04
-    # About 60 to 75 minutes; a stuck run would hold up the main builds queued
+    # About 60 to 75 minutes. A stuck run would hold up the main builds queued
     # behind it
     timeout-minutes: 150
 
@@ -139,7 +145,7 @@ jobs:
         id: syft
 
       # base-main, brew and projectbluefin/common must carry their publishers'
-      # signatures; the build then uses the verified base-main digest
+      # signatures. The build then uses the verified base-main digest
       - name: Verify the source images
         run: |
           set -euo pipefail
@@ -201,7 +207,7 @@ jobs:
 
       # This actually builds the container image. Testing builds of main
       # publish even when package names alone differ from
-      # build_files/image-diff (99-tests.sh); the log keeps them for the
+      # build_files/image-diff (99-tests.sh), and the log keeps them for the
       # report job's issue. Other builds stop.
       - name: Build Image
         id: build-image
@@ -445,8 +451,8 @@ jobs:
       # Only the default branch publishes: pull requests and other branches
       # (e.g. the COSMIC update branches) build and test the image only.
       # Signed before it is published: the image is first pushed under its
-      # own tag only (testing: 44.YYYYMMDD[.N], dev: dev-<commit>; nothing
-      # follows them), signed by digest (sign job), and only then, by
+      # own tag only (testing: 44.YYYYMMDD[.N], dev: dev-<commit>, which
+      # nothing follows), signed by digest (sign job), and only then, by
       # build.yml's publish job, tagged with the tags installed systems
       # follow (testing, latest, dev). No unsigned channel tag, even for a
       # moment.
@@ -528,10 +534,11 @@ jobs:
   # Signs the pushed image with the release key, attests its provenance and
   # hands it over to build.yml's publish job, then attaches the SBOM. The
   # key (SIGNING_SECRET) lives in the "release" environment, which only the
-  # default branch may use, and only this job takes it; the token that
-  # signs the provenance (id-token) is only here too. No build step runs
-  # here. Runs even when a step of the build job after the push failed: the
-  # image was tested before it was pushed.
+  # default branch may use. build.yml passes it by name, and only a job in
+  # that environment gets its value: this one. The token that signs the
+  # provenance (id-token) is only here too. No build step runs here. Runs
+  # even when a step of the build job after the push failed: the image was
+  # tested before it was pushed.
   sign:
     name: Sign and attest
     needs: build

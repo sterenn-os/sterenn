@@ -489,13 +489,13 @@ top.
   of its own, so no build step holds the token that signs it. An image
   reaches a channel tag only once attested. `promote-stable.yml` checks the
   provenance of both images and warns when it is missing or does not
-  match; the signature remains what installed systems require. The guide
+  match. The signature remains what installed systems require. The guide
   gives users the `gh attestation verify` commands ("Check a download").
 - The helper stages come from the Actions cache, which any workflow run on
   `main` can write to. `build-helpers.yml` attests each stage it builds and
   saves there (its digest and cache key), and `main`'s image builds use a
   cached stage only when that attestation checks out
-  (`.github/actions/helper-stage`); any other stage is built again in the
+  (`.github/actions/helper-stage`). Any other stage is built again in the
   image build, with a warning. They do not restore the compiled Rust
   dependencies either (restored by prefix, for pull requests only), so a
   COSMIC program built for `main` takes a few minutes more.
