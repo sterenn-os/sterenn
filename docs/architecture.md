@@ -756,7 +756,7 @@ is in none of the tables above.
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
-| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back |
+| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back; children's rules must still apply after each step |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing

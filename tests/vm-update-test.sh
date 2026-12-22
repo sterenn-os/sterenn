@@ -2,10 +2,10 @@
 # Update test: installs a published image (the current `stable`), boots it,
 # logs a user in, then updates it to another published image as an
 # installed system does (its automatic update, signature checked). Checks
-# that the updated system starts cleanly, keeps the user's files and /etc,
-# and shows the login screen and desktop, and that its own updater can
-# download the next version. Then goes back as Go back does: the old image
-# boots again and the update does not bring the version back.
+# that the updated system starts cleanly, keeps the user's files, /etc and
+# the children's rules, shows the login screen and desktop, and can download
+# the next version. Then goes back as Go back does: the old image boots,
+# still applies those rules, and the update does not bring the version back.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   Both images are registry references, e.g.
@@ -35,6 +35,60 @@ vm_reboot() {
         sleep 10
     done
     log "The virtual machine is back"
+}
+
+# The children of step 2b: Léa with the web filter and apps validated by a
+# parent, Tom past his hour of screen time today, Paul at bedtime.
+# Usage: children_rules_hold <when> [warning]
+#   Returns 1 if a check failed: errors, or warnings with "warning"
+children_rules_hold() {
+    local when="$1" level="${2:-error}" failed=0 status child rights uid probe today
+    problem() { echo "::${level}::Parental controls ${when}: $*"; failed=1; }
+    wait_for 60 'systemctl is-active sterenn-parental-controls.service' \
+        || problem "sterenn-parental-controls.service is not running"
+    # One line per child (status_lines in parental_daemon.rs)
+    status="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || problem "its status failed"
+    echo "Parental controls ${when}: $(tr '\n' ';' <<<"${status}")"
+    grep -q '^lea: .*blocked no, web filter on$' <<<"${status}" \
+        || problem "Léa's rules are not read as set (web filter on, nothing blocked)"
+    grep -q '^paul: .*blocked bedtime' <<<"${status}" || problem "Paul is not at bedtime"
+    grep -q '^tom: .*allowed 3600s' <<<"${status}" || problem "Tom's hour a day was not kept"
+    # The time used counts from midnight: past it, Tom starts a new day
+    today="$(vm 'date +%F')" || today=""
+    if [[ "${today}" == "${TOM_DAY}" ]]; then
+        grep -qE '^tom: used 37[0-9]{2}s, .*blocked limit' <<<"${status}" \
+            || problem "Tom's screen time used today was not kept"
+        vm 'env -i PAM_USER=tom /usr/libexec/sterenn-parental-daemon login-check' >/dev/null 2>&1 \
+            && problem "the login check lets Tom in after his time was up"
+    fi
+    vm 'env -i PAM_USER=paul /usr/libexec/sterenn-parental-daemon login-check' >/dev/null 2>&1 \
+        && problem "the login check lets Paul in at bedtime"
+    vm 'env -i PAM_USER=lea /usr/libexec/sterenn-parental-daemon login-check' >/dev/null 2>&1 \
+        || problem "the login check refuses Léa, who has time left"
+    for child in lea tom paul; do
+        rights="$(vm "stat -c '%a %U %G' /var/lib/sterenn/parental-rules/${child}.json")" || rights="no file"
+        [[ "${rights}" == "640 root wheel" ]] \
+            || problem "${child}'s rules file is not root's, for the parents and that child to read (${rights})"
+    done
+    # Léa's web filter: her DNS queries reach the filter, which answers this
+    # name itself (Firefox's DNS-over-HTTPS canary)
+    uid="$(vm 'id -u lea')" || uid=""
+    wait_for 60 'nft list table inet sterenn_parental' || problem "no nftables rules for the web filter"
+    wait_for 60 "systemctl is-active sterenn-family-dns@${uid}.service" \
+        || problem "Léa's filter (sterenn-family-dns@${uid}.service) is not running"
+    probe="$(vm "runuser -u lea -- python3 ${PROBES}/resolve.py use-application-dns.net" 2>&1)" || true
+    [[ "${probe}" == noname ]] || problem "Léa's DNS queries do not reach the family filter (${probe})"
+    # Apps validated by a parent: a program Léa downloaded is stopped at once
+    vm "install -o lea -m 0755 /usr/bin/sleep /home/lea/game \
+        && runuser -u lea -- setsid -f /home/lea/game 300 >/dev/null 2>&1 </dev/null" \
+        || problem "could not start a program as Léa"
+    sleep 6
+    if vm "pgrep -u lea -x game" >/dev/null; then
+        problem "a program Léa downloaded still runs"
+        vm "pkill -u lea -x game" || true
+    fi
+    vm "rm -f /home/lea/game" || true
+    return "${failed}"
 }
 
 to_digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${TO}")"
@@ -87,6 +141,43 @@ fi
 vm "id ${DEMO_USER}" >/dev/null || fail "Could not create the test user"
 vm "runuser -u ${DEMO_USER} -- sh -c 'echo kept > ~${DEMO_USER}/update-test'"
 demo_journal before-update
+
+# 2b. Three children and their rules (children_rules_hold), made after the
+# test user's login so that the login screen still offers that account
+# first. Paul's bedtime runs from half an hour ago to four hours from now,
+# past the end of the test.
+log "Adding three children with their rules"
+minute="$(vm 'echo $(( 10#$(date +%H) * 60 + 10#$(date +%M) ))')"
+bedtime_start=$(( (minute + 1410) % 1440 ))
+bedtime_end=$(( (minute + 240) % 1440 ))
+no_limit='"limit":{"enabled":false,"weekdays":120,"weekend":120}'
+no_bedtime='"bedtime":{"enabled":false,"start":1230,"end":420}'
+declare -A child_rules=(
+    [lea]="{${no_limit},${no_bedtime},\"web_filter\":true,\"apps\":{\"enabled\":true,\"allowed\":[\"org.mozilla.firefox\"]}}"
+    [tom]="{\"limit\":{\"enabled\":true,\"weekdays\":60,\"weekend\":60},${no_bedtime},\"web_filter\":false}"
+    [paul]="{${no_limit},\"bedtime\":{\"enabled\":true,\"start\":${bedtime_start},\"start_weekend\":${bedtime_start},\"end\":${bedtime_end}},\"web_filter\":false}"
+)
+for child in lea tom paul; do
+    vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${child_rules[${child}]}' \
+            | /usr/libexec/sterenn-parental-helper add-child ${child} ${child^}" \
+        || fail "sterenn-parental-helper could not add the child ${child}"
+done
+# Tom has used an hour and 100 seconds today
+TOM_DAY="$(vm 'date +%F')"
+vm "echo '{\"today\":{\"date\":\"${TOM_DAY}\",\"weekday\":'\$(date +%u)',\"seconds\":3700}}' \
+    > /var/lib/sterenn/parental-controls/tom.json" || fail "Could not write Tom's screen time"
+# A Python script of the system, which Léa may run (not one of her own)
+vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/resolve.py" <<'PROBE'
+import socket
+import sys
+try:
+    socket.getaddrinfo(sys.argv[1], 443)
+    print("resolved")
+except socket.gaierror as error:
+    print("noname" if error.errno == socket.EAI_NONAME else error)
+PROBE
+# Problems of the old image are already known: warnings only
+children_rules_hold "before the update" warning || true
 
 # 3. The update, then a reboot into it
 log "Updating to ${TO}"
@@ -166,6 +257,7 @@ if vm 'test -e /usr/lib/systemd/system/sterenn-parental-rules-move.service'; the
     vm "grep -qx kept /var/lib/sterenn/parental-rules/update-test && test ! -e /etc/sterenn/parental-controls" \
         || { echo "::error::The parental rules were not moved to /var/lib/sterenn/parental-rules"; errors=1; }
 fi
+children_rules_hold "after the update" || errors=1
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the update"; errors=1; }
 sleep 20
@@ -241,6 +333,8 @@ vm_reboot
 CHECK_LEVEL=warning vm_check_system after-rollback || true
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the rollback"; errors=1; }
+# The image gone back to reads the rules and times the update left
+children_rules_hold "after going back" || errors=1
 # While the channel still serves the version left, the automatic update does
 # not bring it back: sterenn-bootc as uupd runs it, a check and then an
 # upgrade if the check finds one. The channel is ${TO} since the update.
