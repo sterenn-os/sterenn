@@ -15,6 +15,7 @@ mkdir -p /tmp/image-state
 /ctx/build_files/image-state.sh > /tmp/image-state/base
 
 for step in \
+    05-fedora-fixes.sh \
     10-system-files.sh \
     20-cosmic.sh \
     23-greeter.sh \

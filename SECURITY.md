@@ -8,7 +8,9 @@ Older tags are not updated: `sudo bootc upgrade` (or the automatic updates)
 moves an installed system to the current image.
 
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
-security fixes included, and `stable` moves every Tuesday to a build that has
+security fixes included, even those the Universal Blue base image does not
+have yet (except the kernel's, which come with it), and `stable` moves every
+Tuesday to a build that has
 spent a week on `testing`, so a Fedora fix usually reaches `stable` 8 to 14
 days after Fedora ships it. A failed build or promotion makes it later: a
 weekly check opens an issue when `stable` is more than 15 days old. An
