@@ -10,6 +10,9 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 [Guide](https://sterenn-os.org/docs/) ·
 [Why Sterenn OS](https://sterenn-os.org/why/)
 
+[![Build](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml?query=branch%3Amain)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-4f8dff)](LICENSE)
+
 ## Versions
 
 <!-- versions:start (written by release-notes.yml on each stable release) -->
