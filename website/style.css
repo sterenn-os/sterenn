@@ -2477,7 +2477,9 @@ input:focus-visible + .point {
 
 /* The night switch: the new colors open in a circle from the button
    (site.js), instead of the fade between pages. The circle's edge fades
-   over 120px, and site.js grows --reveal, its outer radius */
+   over 120px, and site.js grows --reveal, its outer radius. The top bar,
+   night in both modes, stays part of the page's picture during the switch
+   instead of being drawn on its own above it */
 @property --reveal {
   syntax: "<length>";
   inherits: false;
@@ -2493,6 +2495,8 @@ input:focus-visible + .point {
 .theme-change::view-transition-new(root) {
   mask: radial-gradient(circle at var(--reveal-x) var(--reveal-y), #000 calc(var(--reveal) - 120px), transparent var(--reveal));
 }
+
+.theme-change .site-header { view-transition-name: none; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   svg.sky .orbits,
