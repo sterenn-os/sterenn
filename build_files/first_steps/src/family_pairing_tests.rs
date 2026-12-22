@@ -6,8 +6,10 @@ use crate::tests::{ME, OFFICE};
 use std::sync::mpsc::Sender;
 
 /// One side of a run, on its own computer (a thread with its own host):
-/// what it says of itself, and how the run ended there
+/// what it says of itself, and how the run ended there. `run` keeps the
+/// hosts of tests running at the same time apart.
 fn side(
+    run: &str,
     name: &str,
     id: &'static str,
     other: &'static str,
@@ -16,8 +18,9 @@ fn side(
     shows: bool,
 ) -> std::thread::JoinHandle<(End, bool)> {
     let name = name.to_owned();
+    let host_name = format!("{name}-{run}");
     std::thread::spawn(move || {
-        let host = sterenn_core::host::Host::new(&name);
+        let host = sterenn_core::host::Host::new(&host_name);
         stream
             .set_read_timeout(Some(Duration::from_millis(250)))
             .unwrap();
@@ -48,8 +51,8 @@ fn side(
 /// (in place of the two link services)
 fn run_both(shown: &'static str, typed: &'static str) -> ((End, bool), (End, bool)) {
     let (a, b) = UnixStream::pair().unwrap();
-    let showing = side("pair-office", OFFICE, ME, shown, a, true);
-    let typing = side("pair-laptop", ME, OFFICE, typed, b, false);
+    let showing = side(typed, "pair-office", OFFICE, ME, shown, a, true);
+    let typing = side(typed, "pair-laptop", ME, OFFICE, typed, b, false);
     (showing.join().unwrap(), typing.join().unwrap())
 }
 
