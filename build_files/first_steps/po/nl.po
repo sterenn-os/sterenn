@@ -395,8 +395,8 @@ msgstr "Netwerkinstellingen"
 msgid "NVIDIA graphics card"
 msgstr "NVIDIA-videokaart"
 
-msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
-msgstr "De NVIDIA-editie heeft het stuurprogramma: ongeveer 4 GB om te downloaden, actief vanaf de volgende herstart."
+msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
+msgstr "De NVIDIA-editie heeft het stuurprogramma: ongeveer 2 GB om te downloaden, actief vanaf de volgende herstart."
 
 msgid "Switch"
 msgstr "Overstappen"

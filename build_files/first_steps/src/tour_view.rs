@@ -459,7 +459,7 @@ impl<T: Tour> App<T> {
                         tr(if switching {
                             "Downloading the NVIDIA edition… This can take a while."
                         } else {
-                            "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+                            "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
                         })
                         .to_owned(),
                         // (Get started is the page's suggested button)

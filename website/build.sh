@@ -67,7 +67,7 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
         echo "::error file=website/build.sh::no app window found in screenshot ${name} (box: ${box})"
         exit 1
       fi
-      webp "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
+      webp_window "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
         +repage "${out}/img/screenshots/${name}-win.webp"
     fi
     if [[ " ${pop_shots} " == *" ${name} "* ]]; then
@@ -75,7 +75,7 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
         echo "::error file=website/build.sh::no time left popup found in screenshot ${name}"
         exit 1
       fi
-      webp "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
+      CORNER_RADIUS=16 webp_window "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
     fi
     shots+=" ${name}"
   done
@@ -108,6 +108,8 @@ done
 # next stable on.
 guide_list="${root}/website/guide/images.txt"
 guide_names=" $(awk '!/^#/ && NF { printf "%s ", $1 }' "${guide_list}")"
+# The windows among them: cut along their round corners, styled as such
+guide_windows="$(awk '!/^#/ && NF && $3 == "window" { printf "%s ", $1 }' "${guide_list}")"
 guide_errors=0
 while read -r image shot cut; do
   [[ -z "${image}" || "${image}" == \#* ]] && continue
@@ -217,6 +219,13 @@ for page in "${all_pages[@]}"; do
         -e "s|@ISO_NVIDIA_URL@|${runs}|g" -e "s|@ISO_URL@|${runs}|g" \
       "${src}/${page}" > "${out}/${page}"
   fi
+  # The version in the home pages' structured data (render.py): the stable
+  # image's, as people see it, or none without the screenshots
+  if [[ -n "${SHOTS_VERSION:-}" ]]; then
+    sed -i "s|\"@VERSION@\"|\"F${SHOTS_VERSION}\"|" "${out}/${page}"
+  else
+    sed -i 's|"softwareVersion":"@VERSION@",||' "${out}/${page}"
+  fi
   SHOTS="${shots}" perl -0pi -e '
     my %have = map { $_ => 1 } split " ", $ENV{SHOTS};
     s{^[ \t]*<!-- (?:shot:([\w-]+)|(shots-info|no-shots)) -->.*?<!-- /(?:shot|shots-info|no-shots) -->\n}
@@ -238,10 +247,15 @@ for page in "${all_pages[@]}"; do
     sed -i -E "s#(<img( [a-z-]+=\"[^\"]*\")* src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
   # Each of these pictures comes in AVIF too (crop.sh): offered first, the
-  # browsers that read it take it, the others the WebP
-  perl -0pi -e '
+  # browsers that read it take it, the others the WebP. A window gets the
+  # class win (style.css)
+  WINDOWS="${guide_windows}" perl -0pi -e '
+    my %window = map { $_ => 1 } split " ", $ENV{WINDOWS};
     s{<img\b[^>]*>}{
       my $img = $&;
+      if ($img =~ m{\ssrc="[^"]*img/guide/([a-z0-9-]+)\.webp} && $window{$1}) {
+        $img =~ s{\sclass="}{ class="win } or $img =~ s{^<img}{<img class="win"};
+      }
       if ($img =~ m{\ssrc="([^"]*img/(?:guide|screenshots)/[a-z0-9-]+\.webp[^"]*)"}) {
         my $src = $1;
         my $set = $img =~ m{\ssrcset="([^"]*)"} ? $1 : $src;
@@ -251,6 +265,21 @@ for page in "${all_pages[@]}"; do
       } else { $img }
     }ge;' "${out}/${page}"
 done
+# The structured data of the home pages, once filled in: valid JSON, with
+# nothing left to fill
+python3 -I -c '
+import json, re, sys
+for path in sys.argv[1:]:
+    with open(path, encoding="utf-8") as page:
+        blocks = re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>", page.read(), re.S)
+    for block in blocks:
+        try:
+            json.loads(block)
+        except ValueError as error:
+            sys.exit(f"::error file=website/render.py::{path}: structured data is not valid JSON: {error}")
+        if re.search(r"@[A-Z_]+@", block):
+            sys.exit(f"::error file=website/build.sh::{path}: structured data with a value left to fill in")
+' "${all_pages[@]/#/${out}/}"
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
 # The page for an address that has none: one for the whole site, kept out of
 # the sitemap

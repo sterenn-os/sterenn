@@ -398,8 +398,8 @@ msgstr "Configurações de rede"
 msgid "NVIDIA graphics card"
 msgstr "Placa de vídeo NVIDIA"
 
-msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
-msgstr "A edição NVIDIA tem o driver dela: cerca de 4 GB para baixar, ativa a partir da próxima reinicialização."
+msgid "The NVIDIA edition has its driver: about 2 GB to download, active from the next restart."
+msgstr "A edição NVIDIA tem o driver dela: cerca de 2 GB para baixar, ativa a partir da próxima reinicialização."
 
 msgid "Switch"
 msgstr "Trocar"

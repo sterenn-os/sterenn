@@ -49,7 +49,8 @@ part_box() {
       END { if (n) printf "%dx%d+%d+%d\n", X1 - X0, Y1 - Y0, X0, Y0 }'
 }
 
-# Box (WxH+X+Y) of the time left popup, which opens centered under the panel's only red spot
+# Box (WxH+X+Y) of the time left popup, which opens centered under the panel's
+# only red spot: its 1 px border included
 time_left_box() {
   local applet x left box
   applet="$(convert "$1" -crop 960x26+480+12 +repage \
@@ -64,7 +65,18 @@ time_left_box() {
   # (a window further down is not the popup)
   [[ "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
   (( BASH_REMATCH[1] >= 200 && BASH_REMATCH[2] >= 120 && BASH_REMATCH[4] <= 16 )) || return 1
-  echo "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+$(( left + BASH_REMATCH[3] ))+$(( 46 + BASH_REMATCH[4] ))"
+  # That is its inside, give or take a pixel or two: its border is lighter
+  # (red channel) than the desktop and than the inside, in long lines
+  local m=4 bx by bw bh
+  bx=$(( left + BASH_REMATCH[3] - m )) by=$(( 46 + BASH_REMATCH[4] - m ))
+  bw=$(( BASH_REMATCH[1] + 2 * m )) bh=$(( BASH_REMATCH[2] + 2 * m ))
+  (( by < 46 )) && by=46
+  box="$(convert "$1" -crop "${bw}x${bh}+${bx}+${by}" +repage -channel R -separate +channel -threshold 14% \
+    \( -clone 0 -morphology Open rectangle:1x100 \) \( -clone 0 -morphology Open rectangle:100x1 \) \
+    -delete 0 -evaluate-sequence max -format '%@' info: 2>/dev/null)"
+  [[ "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
+  (( BASH_REMATCH[1] >= bw - 2 * m && BASH_REMATCH[2] >= bh - 2 * m )) || return 1
+  echo "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+$(( bx + BASH_REMATCH[3] ))+$(( by + BASH_REMATCH[4] ))"
 }
 
 # Usage: webp <convert arguments...> <out.webp>
@@ -83,10 +95,43 @@ webp() {
   return "${status}"
 }
 
+# Usage: webp_window <convert arguments...> <out.webp>
+#   A window cut along its border (window_box), as webp() writes it, with
+#   the desktop outside its round corners made transparent: the page shows
+#   there, and the border stays whole at any size. The 3 px light blue
+#   outline of the active window rounds its corners 15 px out; another
+#   window's own border, 12 px; CORNER_RADIUS: another radius (a popup's).
+#   The pixels on the curve take the border's color: the desktop blended
+#   into them would darken it.
+webp_window() {
+  local out="${*: -1}" png mask w h border active status=0
+  png="$(mktemp --suffix=.png)"
+  mask="$(mktemp --suffix=.png)"
+  if convert "${@:1:$#-1}" -define png:compression-level=1 "${png}" \
+      && read -r w h border active < <(convert "${png}" \
+        -format '%w %h %[pixel:p{w/2,0}] %[fx:p{w/2,0}.b > 0.88]\n' info:); then
+    local r=12
+    (( active )) && r=15
+    r="${CORNER_RADIUS:-${r}}"
+    # Drawn four times larger, then scaled down: a smooth curve
+    convert -size "$(( 4 * w ))x$(( 4 * h ))" xc:black -fill white \
+      -draw "roundrectangle -0.5,-0.5 $(( 4 * w - 1 )).5,$(( 4 * h - 1 )).5 $(( 4 * r )),$(( 4 * r ))" \
+      -scale "${w}x${h}!" "${mask}" \
+      && webp \( -size "${w}x${h}" "xc:${border}" \) "${png}" \( "${mask}" -threshold 99% \) -composite \
+        "${mask}" -alpha off -compose CopyOpacity -composite "${out}" \
+      || status=1
+  else
+    status=1
+  fi
+  rm -f "${png}" "${mask}"
+  return "${status}"
+}
+
 # Usage: cut_window <screenshot> <out.webp>
-#   The app window along its border. Its empty bottom is left out: the
-#   window ends 40 px below the last line of text, and its own bottom edge
-#   (border and round corners) is blended in there.
+#   The app window along its border, round corners included (webp_window).
+#   Its empty bottom is left out: the window ends 40 px below the last line
+#   of text, and its own bottom edge (border and round corners) is blended
+#   in there.
 cut_window() {
   local box w h x y
   box="$(window_box "$1")"
@@ -106,9 +151,9 @@ cut_window() {
   keep=$(( last + 40 ))
   local status=0
   if (( keep + edge >= h )); then
-    webp "${window}" "$2" || status=1
+    webp_window "${window}" "$2" || status=1
   else
-    webp "${window}" -crop "${w}x${keep}+0+0" +repage \
+    webp_window "${window}" -crop "${w}x${keep}+0+0" +repage \
       \( "${window}" -crop "${w}x${edge}+0+$(( h - edge ))" +repage \
          \( -size "${w}x${edge}" gradient:black-white \) -alpha off -compose CopyOpacity -composite \) \
       -gravity south -compose over -composite "$2" || status=1
