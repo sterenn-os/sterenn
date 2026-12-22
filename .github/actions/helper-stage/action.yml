@@ -8,7 +8,7 @@ description: >-
   A stage built here is noted with its digest in $RUNNER_TEMP/helper-digests,
   which build-helpers.yml attests on the default branch. With verify, a
   cached stage is used only when that attestation checks out (anything that
-  runs on the default branch can write to the cache); otherwise it is built
+  runs on the default branch can write to the cache). Otherwise it is built
   here, and not saved.
 inputs:
   stage:
@@ -51,7 +51,7 @@ inputs:
     description: >-
       'true' for the image builds of the default branch: a cached stage is
       used only if build-helpers.yml attested it on that branch, under this
-      key; a stage built here is not saved. Needs attestations: read.
+      key. A stage built here is not saved. Needs attestations: read.
     required: false
     default: 'false'
 runs:

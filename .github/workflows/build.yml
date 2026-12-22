@@ -285,6 +285,10 @@ jobs:
       channel: ${{ needs.version.outputs.channel }}
       full: ${{ needs.version.outputs.full }}
       helpers_keys: ${{ needs.helpers.outputs.keys }}
+    # By name, never inherit: the key only, and only build-image.yml's job in
+    # the "release" environment gets its value
+    secrets:
+      SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
 
   # The tags installed systems follow (testing, latest, the date; dev) move
   # only when every image of the build was tested, pushed and signed: the

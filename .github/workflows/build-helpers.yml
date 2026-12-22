@@ -29,7 +29,7 @@ jobs:
   build:
     name: Build the missing stages
     runs-on: ubuntu-26.04
-    # A COSMIC program takes up to half an hour; all of them at once (a new
+    # A COSMIC program takes up to half an hour, all of them at once (a new
     # Fedora build of COSMIC) about two hours
     timeout-minutes: 240
     permissions:
@@ -78,7 +78,7 @@ jobs:
         if: steps.keys.outputs.file != ''
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
 
-      # Built and saved one after the other; the stages the cache has are
+      # Built and saved one after the other. The stages the cache has are
       # not downloaded
       - name: Helper stages
         if: steps.keys.outputs.file != ''
