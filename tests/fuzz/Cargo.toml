@@ -1,0 +1,48 @@
+# Fuzz targets for the code that reads what another person or computer
+# wrote (cargo fuzz, .github/workflows/fuzz.yml). Not part of the apps'
+# workspace: nothing here goes into the image.
+[package]
+name = "sterenn-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+sterenn-core = { path = "../../build_files/first_steps/core" }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "link_list"
+path = "fuzz_targets/link_list.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parental_files"
+path = "fuzz_targets/parental_files.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "filter_log"
+path = "fuzz_targets/filter_log.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "download_links"
+path = "fuzz_targets/download_links.rs"
+test = false
+doc = false
+bench = false

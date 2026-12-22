@@ -18,10 +18,14 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 
 1. Open a pull request against `main`. Everything in the repository is in
    English: code, comments, docs and commit messages.
-2. CI builds the image, installs it in a virtual machine, boots it and checks
+2. A new feature or a bug fix comes with its tests: unit tests for its code,
+   and a check in the virtual machine tests (`tests/vm-*.sh`) for what shows
+   on screen or needs the whole system. Code that reads what another person
+   or computer wrote also gets a fuzz target (`tests/fuzz`).
+3. CI builds the image, installs it in a virtual machine, boots it and checks
    the desktop (screenshots in the run summary); shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
-3. Pull requests are squash-merged: the title becomes the commit's subject
+4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
    notes, which people who use Sterenn OS read. Write it as
    "Area: summary", the summary in the imperative mood and saying what
@@ -45,7 +49,8 @@ Where things are:
 - `Containerfile`, `build_files/`: the image build, one numbered script per
   step; `build_files/99-tests.sh` checks the result.
 - `system_files/`: files copied as they are into the image.
-- `tests/`: the virtual machine tests run by CI.
+- `tests/`: the virtual machine tests run by CI, and the fuzz targets
+  (`tests/fuzz`).
 - `website/`: the website. Each page is a template in English
   (`website/templates/`, the frame of every page in `layout.html`), and
   each language has one translation file (`website/i18n/<language>.po`,

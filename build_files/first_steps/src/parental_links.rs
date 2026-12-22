@@ -299,6 +299,8 @@ fn child_from_json(value: &Value) -> Option<Child> {
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
+        // One grant a line: a line break would let more than 64 in
+        .filter(|line| !line.contains('\n'))
         .take(64)
         .collect();
     let mut requests = Requests::from_json(&requests.to_string()).unwrap_or_default();
@@ -527,6 +529,17 @@ mod tests {
         assert_eq!(list.children[0].user, "lea");
         assert_eq!(list.children[0].picture, None);
         assert!(List::from_json(r#"{"id":"../x","name":"a","children":[]}"#).is_none());
+    }
+
+    #[test]
+    fn the_time_given_comes_one_grant_a_line() {
+        let list = r#"{"id":"0123456789abcdef","name":"Office","children":[
+            {"user":"lea","name":"Léa","used":1,"extra":["990 10 late\n991 10 late","992 5 bedtime"],
+             "now":{"date":"2026-12-19","minute":1,"weekday":1,"unix":1}}
+        ]}"#;
+        let list = List::from_json(list).unwrap();
+        let only = crate::parental_verdict::parse_extra("992 5 bedtime");
+        assert_eq!(list.children[0].extra, only);
     }
 
     #[test]

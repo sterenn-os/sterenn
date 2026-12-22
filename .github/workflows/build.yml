@@ -68,6 +68,9 @@ on:
       - 'tests/check-pr-title.py'
       - '.github/workflows/share-screenshots.yml'
       - '.github/workflows/scorecard.yml'
+      - '.github/workflows/fuzz.yml'
+      - 'tests/fuzz/**'
+      - '.github/playwright/**'
       - '.github/workflows/sign-firefox-theme.yml'
   schedule:
     # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):

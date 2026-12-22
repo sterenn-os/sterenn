@@ -1,0 +1,39 @@
+# Fuzz targets
+
+Random input for the code that reads what another person or computer
+wrote. Each target checks that reading never panics or hangs, and checks
+what must hold whatever the input:
+
+| Target | What it reads | Also checks |
+| --- | --- | --- |
+| `link_list` | A list of children from a linked computer | A list read here reads the same once written again |
+| `parental_files` | Rules, a child's requests, time used and given, the focus file | Rules, requests and time used are written back as read |
+| `filter_log` | A child's filter log, the sites a parent types | A site belongs to its own base site |
+| `download_links` | Links given to Downloads, the engine's list | |
+
+`.github/workflows/fuzz.yml` runs each target for a minute on pull
+requests that change `build_files/first_steps`, and for a quarter of an
+hour on Sundays. `seeds/` holds a few real inputs to start from.
+
+## Running a target
+
+```sh
+cargo install --locked cargo-fuzz
+cd tests/fuzz
+cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions link_list seeds/link_list
+```
+
+The stable compiler is enough: the code is safe Rust, so the targets need
+no sanitizer. Stop with Ctrl+C.
+
+## Replaying a failure
+
+A failed run keeps the input as the artifact `fuzz-<target>`. Download it,
+then:
+
+```sh
+cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions link_list path/to/crash-…
+```
+
+Once fixed, add the input to `seeds/<target>/` so that it is tried on
+every run.

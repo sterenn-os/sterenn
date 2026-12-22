@@ -19,6 +19,7 @@ serde_json.workspace = true
 # signatures; sha2 is already in the tree
 curve25519-dalek = "5"
 ed25519-dalek = "3"
+hmac = "0.13"
 sha2 = "0.11"
 
 [dev-dependencies]

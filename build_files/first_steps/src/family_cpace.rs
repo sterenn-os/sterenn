@@ -6,6 +6,7 @@
 use curve25519_dalek::ristretto::{CompressedRistretto, RistrettoPoint};
 use curve25519_dalek::scalar::Scalar;
 use curve25519_dalek::traits::Identity;
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::{Digest, Sha512};
 
 const DSI: &[u8] = b"CPaceRistretto255";
@@ -136,34 +137,24 @@ impl Keys {
 
     /// Whether the other side's tag is right (compared in constant time)
     pub fn check(&self, tag: &[u8]) -> bool {
-        let expected = hmac(&self.mac_key, &self.other);
-        tag.len() == expected.len()
-            && expected
-                .iter()
-                .zip(tag)
-                .fold(0u8, |diff, (a, b)| diff | (a ^ b))
-                == 0
+        hmac_over(&self.mac_key, &self.other)
+            .verify_slice(tag)
+            .is_ok()
     }
+}
+
+/// HMAC-SHA512 of a message, ready to give or check its tag
+fn hmac_over(key: &[u8], message: &[u8]) -> Hmac<Sha512> {
+    // HMAC takes keys of any length: a longer one is hashed first
+    let mut mac = <Hmac<Sha512> as KeyInit>::new_from_slice(key)
+        .unwrap_or_else(|_| unreachable!("HMAC takes keys of any length"));
+    mac.update(message);
+    mac
 }
 
 /// HMAC-SHA512 (RFC 2104)
 pub fn hmac(key: &[u8], message: &[u8]) -> [u8; 64] {
-    let mut block = [0u8; BLOCK];
-    if key.len() > BLOCK {
-        block[..64].copy_from_slice(&Sha512::digest(key));
-    } else {
-        block[..key.len()].copy_from_slice(key);
-    }
-    let pad = |byte: u8| block.iter().map(|b| b ^ byte).collect::<Vec<u8>>();
-    let inner = Sha512::new()
-        .chain_update(pad(0x36))
-        .chain_update(message)
-        .finalize();
-    Sha512::new()
-        .chain_update(pad(0x5c))
-        .chain_update(inner)
-        .finalize()
-        .into()
+    hmac_over(key, message).finalize().into_bytes().into()
 }
 
 #[cfg(test)]
@@ -251,28 +242,5 @@ mod tests {
         let keys_a = a.finish(&b.point, b"changed").unwrap();
         let keys_b = b.finish(&a.point, b"a").unwrap();
         assert!(!keys_a.check(&keys_b.tag()));
-    }
-
-    /// RFC 4231, test cases 2 and 6
-    #[test]
-    fn hmac_sha512() {
-        assert_eq!(
-            hmac(b"Jefe", b"what do ya want for nothing?").to_vec(),
-            hex(
-                "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea250554
-                 9758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737"
-            )
-        );
-        assert_eq!(
-            hmac(
-                &[0xaa; 131],
-                b"Test Using Larger Than Block-Size Key - Hash Key First"
-            )
-            .to_vec(),
-            hex(
-                "80b24263c7c1a3ebb71493c1dd7be8b49b46d1f41b4aeec1121b013783f8f352
-                 6b56d037e05f2598bd0fd2215d6a1e5295e64f73f63f0aec8b915a985d786598"
-            )
-        );
     }
 }
