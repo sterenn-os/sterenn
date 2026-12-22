@@ -695,7 +695,7 @@ bluefin /etc/skel/.local/share/flatpak/overrides/com.visualstudio.code a5ee93b14
 bluefin /etc/sudoers.d/001-bootc 2711c6f43f8d
 bluefin /etc/xdg/mimeapps.list 2dcadfb60ea3
 bluefin /usr/bin/brew-preinstall 22638cadaab7
-bluefin /usr/bin/ublue-bling 3226ec5c6c7e
+bluefin /usr/bin/ublue-bling 14544bbacab3
 bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
 bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
 bluefin /usr/bin/ublue-firstboot-date b559f342cfac # writes the install date once the clock is set (no network)
@@ -734,7 +734,9 @@ bluefin /usr/lib/systemd/system/uupd.service 758980d2e6b3 # the daily update (uu
 bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585 # the daily update only on mains power (Bluefin's setting)
 bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65 # the daily update
 bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset 7edb0fd62dae
+bluefin /usr/lib/systemd/user-preset/02-ublue-gtk3-theme-sync.preset 7fc23997b82d # older GTK3 apps follow the light or dark style
 bluefin /usr/lib/systemd/user/brew-preinstall.service 0b21387b37fb
+bluefin /usr/lib/systemd/user/ublue-gtk3-theme-sync.service b5c20f6cd2d7 # older GTK3 apps follow the light or dark style
 bluefin /usr/lib/systemd/user/ublue-user-setup.service 94125ee7ad3d
 bluefin /usr/lib/tmpfiles.d/firefox-flatpak.conf 3a9e99dbefb3
 bluefin /usr/lib/tmpfiles.d/nvidia-suspend.conf 15acb2332837
@@ -784,17 +786,18 @@ bluefin /usr/libexec/brew-preinstall b25228042a5f
 bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
 bluefin /usr/libexec/ublue-booted-image a2a256648cf9 # reads the running image's name (bootc)
 bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9 # writes the running image's name for unprivileged readers (no network)
-bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
+bluefin /usr/libexec/ublue-gtk3-theme-sync 22e64193526e # older GTK3 apps follow the light or dark style (only while gtk-theme is adw-gtk3)
+bluefin /usr/libexec/ublue-image-repo 64fd38b7f4a1
 bluefin /usr/libexec/ublue-luks-tpm2-autounlock d5d9143dd3b9
 bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793 # Universal Blue's first-login hooks (ublue-user-setup)
 bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423 # Universal Blue's first-login hooks, without a password prompt
 bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec # smart cards and security keys (pcsc-lite)
-bluefin /usr/share/polkit-1/rules.d/uupd.rules 6e799298c44c # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
+bluefin /usr/share/polkit-1/rules.d/uupd.rules 2508afbd0cee # uupd's own rule: its two update units start without a password for whoever is at the computer, or an admin (Download in Updates runs uupd-manual.service)
 bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
 bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
 bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67
 bluefin /usr/share/ublue-os/bling/env.sh a3183df68507
-bluefin /usr/share/ublue-os/fastfetch.jsonc 1c90b9280aa8
+bluefin /usr/share/ublue-os/fastfetch.jsonc 536dc95f7adf
 bluefin /usr/share/ublue-os/goose/config.yaml 0e786ac52d4a
 bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile 4e72bb9b7fb9
 bluefin /usr/share/ublue-os/homebrew/cli.Brewfile 71102191157e
@@ -814,7 +817,7 @@ bluefin /usr/share/ublue-os/just/apps.just 480e0b946928
 bluefin /usr/share/ublue-os/just/default.just edc3d7f54039
 bluefin /usr/share/ublue-os/just/flutter.just b8f78f025400
 bluefin /usr/share/ublue-os/just/shared.just dd8468a341a2
-bluefin /usr/share/ublue-os/just/system.just 28cd148d3406
+bluefin /usr/share/ublue-os/just/system.just 125521073de3
 bluefin /usr/share/ublue-os/just/ujust-flags ab2cd7d8d243
 bluefin /usr/share/ublue-os/just/update.just 9755df791033
 bluefin /usr/share/ublue-os/oem/ASUS/logo 8310a590208f
