@@ -4,8 +4,8 @@ description: >-
   recolored themes), each one restored from the Actions cache into
   <dir>/<stage> while its own inputs do not change (`just helpers-keys`),
   built and saved otherwise (helper-stage). Used by the image build
-  (build.yml) and by helpers-cache.yml, which fills main's cache right after
-  a merge. Keep the list in line with `just helper-stages`. Needs just.
+  (build-image.yml) and by build-helpers.yml, which fills the cache (build.yml
+  before the images, helpers-cache.yml right after a merge). Keep the list in line with `just helper-stages`. Needs just.
 inputs:
   dir:
     description: Directory of the helper stage outputs
@@ -22,6 +22,12 @@ inputs:
       ran it (default: run here)
     required: false
     default: ''
+  verify:
+    description: >-
+      'true' to use only cached stages whose provenance checks out, and to
+      build the others without saving them (helper-stage)
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -47,6 +53,7 @@ runs:
         key: ${{ steps.keys.outputs.theme }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/theme/Cargo.lock
         cargo-weekly: 'true'
@@ -58,6 +65,7 @@ runs:
         key: ${{ steps.keys.outputs.tour }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/first_steps/Cargo.lock
         cargo-weekly: 'true'
@@ -69,6 +77,7 @@ runs:
         key: ${{ steps.keys.outputs.greeter }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
@@ -79,6 +88,7 @@ runs:
         key: ${{ steps.keys.outputs.compositor }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
@@ -89,6 +99,7 @@ runs:
         key: ${{ steps.keys.outputs.store }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
@@ -99,6 +110,7 @@ runs:
         key: ${{ steps.keys.outputs.filemanager }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
@@ -109,6 +121,7 @@ runs:
         key: ${{ steps.keys.outputs.applets }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
@@ -119,6 +132,7 @@ runs:
         key: ${{ steps.keys.outputs.plymouth }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
 
     - name: Helper stage icons
       uses: ./.github/actions/helper-stage
@@ -127,6 +141,7 @@ runs:
         key: ${{ steps.keys.outputs.icons }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
 
     - name: Helper stage cursors
       uses: ./.github/actions/helper-stage
@@ -135,6 +150,7 @@ runs:
         key: ${{ steps.keys.outputs.cursors }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
 
     - name: Helper stage uupd
       uses: ./.github/actions/helper-stage
@@ -143,3 +159,4 @@ runs:
         key: ${{ steps.keys.outputs.uupd }}
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}

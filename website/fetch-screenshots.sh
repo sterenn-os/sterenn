@@ -50,7 +50,7 @@ else
     while read -r id when; do
         [[ -n "${id}" ]] || continue
         pushed="$(gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name == "Build and push image") | .steps[] | select(.name == "Push the version tag") | .conclusion')"
+            --jq '.jobs[] | select(.name == "Image / Build and push") | .steps[] | select(.name == "Push the version tag") | .conclusion')"
         [[ "${pushed}" == success ]] || continue
         gh run download "${id}" -R "${repo}" -n "boot-test-${image_name}" -D "${tmp}" >/dev/null 2>&1 || continue
         run="${id}" created="${when}"

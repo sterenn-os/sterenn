@@ -11,10 +11,22 @@ How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
 security fixes included, and `stable` moves every Tuesday to a build that has
 spent a week on `testing`, so a Fedora fix usually reaches `stable` 8 to 14
 days after Fedora ships it. A failed build or promotion makes it later: a
-weekly check opens an issue when `stable` is more than 15 days old. An
-urgent fix can be promoted to `stable` sooner. Flatpak
-apps (Firefox, Thunderbird...) update every day from Flathub, whatever the
-channel.
+weekly check opens an issue when `stable` is more than 15 days old. A daily
+check lists the Fedora security fixes that `stable` and `testing` lack, in
+both editions, and opens an issue when `stable` has lacked one for more than
+15 days or when an important one is already in `testing`, which can then be
+promoted to `stable` sooner. Flatpak apps (Firefox, Thunderbird...) update
+every day from Flathub, whatever the channel.
+
+## Verifying what you install
+
+Images are signed with [cosign.pub](cosign.pub), and installed systems refuse
+an update without that signature. The checksum of each live ISO is signed
+with the same key. GitHub also keeps the build provenance of each image and
+ISO (SLSA provenance): the workflow, commit and run that built it. The
+commands that check them are in the website's guide, "Privacy and security",
+"Check a download":
+[sterenn-os.org/docs/privacy/#verify](https://sterenn-os.org/docs/privacy/#verify).
 
 ## Reporting a vulnerability
 

@@ -84,6 +84,13 @@ cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
   --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
 ```
+O GitHub guarda também a procedência de cada ISO e de cada imagem: o workflow, o commit e a compilação que a produziram. Verifique-a com a [CLI do GitHub](https://cli.github.com):
+```
+gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
+gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
+  --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
+```
 :::
 
 ## Relatar um problema de segurança {#report | Relatar um problema de segurança}

@@ -5,6 +5,11 @@ description: >-
   saves it to the cache. Each stage has its own cache entry, keyed on its own
   inputs (`just helpers-keys`), so a change to one stage only rebuilds that
   stage. Caches saved by main builds are shared with pull requests.
+  A stage built here is noted with its digest in $RUNNER_TEMP/helper-digests,
+  which build-helpers.yml attests on the default branch. With verify, a
+  cached stage is used only when that attestation checks out (anything that
+  runs on the default branch can write to the cache); otherwise it is built
+  here, and not saved.
 inputs:
   stage:
     description: Stage name, as listed by `just helper-stages`
@@ -18,9 +23,9 @@ inputs:
   cargo:
     description: >-
       'true' for the Rust stages: when the stage is built, its compiled
-      dependencies (the /cargo directory of Containerfile.helpers) are
-      restored from the Actions cache and, on main, saved again, so a change
-      to the program does not compile libcosmic again.
+      dependencies (the /cargo directory of Containerfile.helpers) are saved
+      to the Actions cache by main builds and restored by pull requests, so a
+      change to the program does not compile libcosmic again.
     required: false
     default: 'false'
   cargo-lock:
@@ -39,7 +44,14 @@ inputs:
   lookup-only:
     description: >-
       'true' to only build and save the stage when the cache does not have
-      it, without downloading it when it does (helpers-cache.yml)
+      it, without downloading it when it does (build-helpers.yml)
+    required: false
+    default: 'false'
+  verify:
+    description: >-
+      'true' for the image builds of the default branch: a cached stage is
+      used only if build-helpers.yml attested it on that branch, under this
+      key; a stage built here is not saved. Needs attestations: read.
     required: false
     default: 'false'
 runs:
@@ -53,9 +65,41 @@ runs:
         key: ${{ inputs.key }}
         lookup-only: ${{ inputs.lookup-only }}
 
+    - name: Check the provenance of the ${{ inputs.stage }} stage
+      id: check
+      if: inputs.verify == 'true' && steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        DIR: ${{ inputs.dir }}
+        STAGE: ${{ inputs.stage }}
+        KEY: ${{ inputs.key }}
+        GH_TOKEN: ${{ github.token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        set -euo pipefail
+        base="${RUNNER_TEMP}/helper-${STAGE}"
+        .github/scripts/stage-tar.sh "${DIR}" "${STAGE}" > "${base}.tar"
+        trusted=false
+        # The attestation must name this stage's key, not only its digest
+        if gh attestation verify "${base}.tar" --repo "${GITHUB_REPOSITORY}" \
+              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/build-helpers.yml" \
+              --source-ref "refs/heads/${DEFAULT_BRANCH}" --deny-self-hosted-runners \
+              --format json > "${base}.json" 2> "${base}.log" \
+           && jq -e --arg key "${KEY}" 'any(.[].verificationResult.statement.subject[]; .name == $key)' \
+              "${base}.json" > /dev/null; then
+          trusted=true
+          echo "${STAGE}: from the cache, attested by build-helpers.yml"
+        else
+          echo "::warning::The cached ${STAGE} stage has no valid provenance for ${KEY}: it is built here instead"
+          tail -n 5 "${base}.log"
+          rm -rf "${DIR:?}/${STAGE}"
+        fi
+        rm -f "${base}.tar" "${base}.json" "${base}.log"
+        echo "trusted=${trusted}" >> "${GITHUB_OUTPUT}"
+
     - name: Cargo cache key of the ${{ inputs.stage }} stage
       id: cargo
-      if: steps.cache.outputs.cache-hit != 'true' && inputs.cargo == 'true'
+      if: (steps.cache.outputs.cache-hit != 'true' || steps.check.outputs.trusted == 'false') && inputs.cargo == 'true'
       shell: bash
       env:
         STAGE: ${{ inputs.stage }}
@@ -76,6 +120,10 @@ runs:
         echo "key=${key}" >> "${GITHUB_OUTPUT}"
         echo "dir=${RUNNER_TEMP}/cargo-cache" >> "${GITHUB_OUTPUT}"
 
+    # Only looked up on the default branch, not downloaded: this cache is
+    # restored by prefix, and what a published image is built from must not
+    # depend on it. Builds of that branch compile the dependencies again (a
+    # few minutes per stage) and save them for pull requests.
     - name: Restore the compiled Rust dependencies
       id: cargo-restore
       if: steps.cargo.outcome == 'success'
@@ -86,9 +134,12 @@ runs:
         restore-keys: |
           ${{ steps.cargo.outputs.lock }}
           ${{ steps.cargo.outputs.prefix }}
+        lookup-only: >-
+          ${{ github.event_name != 'pull_request' &&
+              github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
     - name: Build the ${{ inputs.stage }} stage
-      if: steps.cache.outputs.cache-hit != 'true'
+      if: steps.cache.outputs.cache-hit != 'true' || steps.check.outputs.trusted == 'false'
       shell: bash
       env:
         DIR: ${{ inputs.dir }}
@@ -129,8 +180,21 @@ runs:
         path: ${{ steps.cargo.outputs.dir }}/${{ inputs.stage }}
         key: ${{ steps.cargo.outputs.key }}
 
+    # Its digest, for build-helpers.yml to attest
+    - name: Note the digest of the ${{ inputs.stage }} stage
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.verify != 'true'
+      shell: bash
+      env:
+        DIR: ${{ inputs.dir }}
+        STAGE: ${{ inputs.stage }}
+        KEY: ${{ inputs.key }}
+      run: |
+        set -euo pipefail
+        digest="$(.github/scripts/stage-tar.sh "${DIR}" "${STAGE}" | sha256sum | cut -d' ' -f1)"
+        echo "${digest}  ${KEY}" | tee -a "${RUNNER_TEMP}/helper-digests"
+
     - name: Save the ${{ inputs.stage }} stage
-      if: steps.cache.outputs.cache-hit != 'true'
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.verify != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ inputs.dir }}/${{ inputs.stage }}

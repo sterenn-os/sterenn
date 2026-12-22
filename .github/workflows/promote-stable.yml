@@ -53,6 +53,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
+      attestations: read  # build provenance
       contents: read
       packages: read
     outputs:
@@ -91,6 +92,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # output of build.yml, keep in sync
           NAME: ${{ github.event.repository.name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           creds="${GH_ACTOR}:${GH_TOKEN}"
@@ -194,6 +196,17 @@ jobs:
             '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, from: $std_from, to: $std_to},
               {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, from: $nv_from, to: $nv_to}]')"
           revision="$(label_of "${std}@${std_digest}" org.opencontainers.image.revision)"
+          # Built by build-image.yml from that commit of the default branch
+          # (its provenance). A warning, not a stop: the signature checked
+          # above is what installed systems require.
+          for ref in "${std}@${std_digest}" "${nv}@${nv_digest}"; do
+            if ! out="$(gh attestation verify "oci://${ref}" --repo "${GITHUB_REPOSITORY}" \
+                --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/build-image.yml" \
+                --source-ref "refs/heads/${DEFAULT_BRANCH}" --source-digest "${revision}" \
+                --deny-self-hosted-runners 2>&1)"; then
+              echo "::warning::No valid build provenance for ${ref}: $(tail -n 1 <<< "${out}")"
+            fi
+          done
           echo "Version ${version} (${revision:0:7}), from ${tag}:"
           jq . <<< "${images}"
           {
@@ -273,7 +286,9 @@ jobs:
     needs: pick
     if: needs.pick.outputs.promote == 'true' && !inputs.skip_tests
     permissions:
+      attestations: write  # its attest job
       contents: read
+      id-token: write  # its attest job
       packages: read
       issues: write
       pull-requests: read

@@ -17,7 +17,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | --- | --- |
 | `Containerfile` | The image: runs `build_files/build.sh`, which runs the numbered scripts in order |
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
-| `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
+| `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) and attested by `build-helpers.yml` |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
 | `iso_files/` | What only the live ISO has: its language screen and session start, welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
@@ -762,7 +762,8 @@ is in none of the tables above.
 ## Publishing
 
 `build.yml` publishes each merge to `dev` and each day's build to
-`testing`; `promote-stable.yml` moves `stable` once a week. The website
+`testing`, each image built, tested, signed and attested by
+`build-image.yml`; `promote-stable.yml` moves `stable` once a week. The website
 (`website/`), the live ISOs and the README screenshots all follow
 `stable`. The schedule and what to do when a run fails are in
 [maintaining.md](maintaining.md).

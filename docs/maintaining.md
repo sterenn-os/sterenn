@@ -12,7 +12,8 @@ together, [architecture.md](architecture.md).
 | Every day, 05:11 | `check-cosmic-version.yml` | Compares Fedora and COSMIC with the image, opens an update pull request when one moved |
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
-| Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
+| Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 4 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from: a notice when one no longer applies |
@@ -78,6 +79,15 @@ passed go online, then the release notes and the website follow.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
   hand with `source_tag` set to `testing`.
+- **A Fedora security fix sooner**: the "Security fixes waiting for stable"
+  issue names each fix that needs a person, and why. When `testing` already
+  has a critical or important one, run `promote-stable.yml` by hand with
+  `source_tag` set to the `testing` version the issue names ("Last
+  checked"), tests included. If a change in that build still needs its 7
+  days in `testing` (above), wait for them instead. When `testing` lacks a
+  fix for days, look at the daily build (a failed run, or a base image that
+  lags). When `stable` lacks one for more than 15 days, look at the last
+  promotion. The issue closes on its own once no fix needs a person.
 - **To roll `stable` back** after a bad week: run `promote-stable.yml` by hand
   with `source_tag` set to a known good date tag (for example `20261117`),
   with "skip tests" ticked if it is urgent (the ISOs are then rebuilt from
@@ -461,12 +471,34 @@ top.
 
 ## Signing and secrets
 
-- Images are signed with cosign at build time. The public key is
-  `cosign.pub` in this repository, and installed systems check it before any
-  update (`policy.json`, scoped to `ghcr.io/sterenn-os`).
+- Images are signed with cosign once pushed, before any channel tag moves.
+  The public key is `cosign.pub` in this repository, and installed systems
+  check it before any update (`policy.json`, scoped to `ghcr.io/sterenn-os`).
+- Each image and live ISO built from `main` also gets a build provenance
+  attestation (SLSA), signed with a short-lived Sigstore certificate and
+  kept by GitHub: it names the workflow that built it
+  (`build-image.yml`, `build-live-iso.yml`), the commit and the run. The
+  build steps run in those reusable workflows, and the attestation in a job
+  of its own, so no build step holds the token that signs it. An image
+  reaches a channel tag only once attested. `promote-stable.yml` checks the
+  provenance of both images and warns when it is missing or does not
+  match; the signature remains what installed systems require. The guide
+  gives users the `gh attestation verify` commands ("Check a download").
+- The helper stages come from the Actions cache, which any workflow run on
+  `main` can write to. `build-helpers.yml` attests each stage it builds and
+  saves there (its digest and cache key), and `main`'s image builds use a
+  cached stage only when that attestation checks out
+  (`.github/actions/helper-stage`); any other stage is built again in the
+  image build, with a warning. They do not restore the compiled Rust
+  dependencies either (restored by prefix, for pull requests only), so a
+  COSMIC program built for `main` takes a few minutes more.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
-  `release`, which only `main` can use. Pull requests never see them.
+  `release`, which only `main` can use. Pull requests never see them, and
+  neither do the jobs that build or test: only the jobs that sign or
+  publish what those built (the sign job of `build-image.yml`, the publish
+  jobs of `build-live-iso.yml` and `promote-stable.yml`) take that
+  environment.
 - `PERSONAL_TERMS`, an optional repository secret: private words that the
   personal info check also looks for (a name, a town), one per line. Only
   where a word is found shows in the log, never the word.
