@@ -49,56 +49,51 @@ Other folders of `build_files` that are not a step of their own:
 
 ## Dependencies
 
-How a dependency is chosen:
+How they are chosen:
 
-- A program the image needs comes from Fedora's packages first. Only what
-  Fedora lacks comes from elsewhere: the Universal Blue base
-  (`ghcr.io/ublue-os/base-main`, with the codecs and NVIDIA's driver from
-  negativo17), files reused from Bluefin (`ghcr.io/projectbluefin/common`),
-  Homebrew (`ghcr.io/ublue-os/brew`), and the repository of a program's own
-  project, turned off again once the build is done (`90-cleanup.sh`).
-- A program taken from a project's releases is built or downloaded at a
-  fixed version or commit, checked against the checksum or signature the
-  project publishes where it has one.
-- A Rust crate is added only for what the standard library and the crates
-  already used cannot do. Some parts accept only the crates of their list
-  (`core/`, `pam/` and `keys/`, above, checked by the lint).
-  `deny.toml` (cargo deny) accepts only crates from crates.io and from the
-  git repositories it lists, under licenses that fit Apache-2.0, and none
-  with a known vulnerability.
-- npm packages are only the tools that sign the browser add-ons and check
-  the website's pages (web-ext, Playwright), never part of the image.
-- The apps people install come from Flathub, the store's source, and from
-  Homebrew for command-line tools. They update on their own, outside the
-  image.
+- Programs come from Fedora's packages when Fedora has them. The rest comes
+  from the Universal Blue base (`ghcr.io/ublue-os/base-main`, with
+  negativo17's codecs), files reused from Bluefin
+  (`ghcr.io/projectbluefin/common`), Homebrew (`ghcr.io/ublue-os/brew`) and
+  Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
+  negativo17 and the kernel modules built and signed by Universal Blue
+  (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
+  the codecs stay on (`90-cleanup.sh`).
+- A program taken from its project's releases has a fixed version or commit.
+  The build checks it against the project's checksum or signature when there
+  is one.
+- A Rust crate is added when the standard library and the crates already
+  used are not enough. `core/`, `pam/` and `keys/` ("The apps", below) accept
+  only the crates of their list. `deny.toml` sets the sources and licenses
+  allowed for every crate, and refuses one with a known vulnerability.
+- npm packages only sign the browser add-ons and check the website's pages.
+  None of them is in the image.
+- The apps people install come from Flathub, and from Homebrew for
+  command-line tools. They update separately from the image.
 
-How it is obtained:
+How they are obtained:
 
-- Container images by tag (the Universal Blue base and Fedora's images, so
-  that each build takes their latest updates) or by digest (Bluefin's
-  files, Homebrew, the Rust image of the theme tool, the rechunker), in the
-  `Containerfile`, `Containerfile.helpers` and the `Justfile`.
-- Crates from each `Cargo.lock`, built with `--locked`. npm packages from
-  each `package-lock.json`, with `npm ci`. GitHub Actions by commit SHA.
-- Fedora's packages with dnf from Fedora's repositories during the build.
+- Container images are pulled by tag for the Universal Blue base and
+  Fedora's images, so that each build has their latest updates, and by
+  digest for the others (`Containerfile`, `Containerfile.helpers`,
+  `Justfile`).
+- Crates follow each `Cargo.lock` (`--locked`), npm packages each
+  `package-lock.json` (`npm ci`), and GitHub Actions are pinned by commit.
+- dnf installs Fedora's packages during the build.
 
-How it is tracked:
+How they are tracked:
 
-- Each image carries a signed SBOM (SPDX) of every package it holds.
-  `build_files/image-diff/` lists what each image adds to its base, one line
-  each with its reason, and the build fails when the image differs.
-- Renovate (`.github/renovate.json5`) opens pull requests for the image
-  tags and digests, the Actions, and the versions written in the build
-  scripts. Most small updates merge on their own once every check passes,
-  majors wait for a maintainer.
-- `check-cosmic-version.yml` follows Fedora's and COSMIC's versions every
-  day, the daily `testing` build takes Fedora's updates, and
-  `fedora-fixes.yml` lists the Fedora security fixes that `stable` and
-  `testing` lack.
-- cargo deny checks the crates on every pull request that changes them, and
-  every week with npm audit for the npm packages (`check-app-sources.yml`),
-  which also checks that the apps installed on request still exist on
-  Flathub and Homebrew.
+- Each image has a signed SBOM (SPDX) of all its packages. The build compares
+  what the image adds to its base with the lists in
+  `build_files/image-diff/`.
+- Renovate (`.github/renovate.json5`) opens pull requests for new image tags
+  and digests, Actions, and versions written in the build scripts. Most small
+  updates merge once every check passes. Major ones wait for a maintainer.
+- `check-cosmic-version.yml` looks for new Fedora and COSMIC versions every
+  day, and `fedora-fixes.yml` lists the Fedora security fixes missing from
+  `stable` and `testing`.
+- cargo deny checks the crates in every pull request that changes them, and
+  again every week along with npm audit (`check-app-sources.yml`).
 
 ## The defaults
 
@@ -720,9 +715,8 @@ refuse everything else.
 
 ## External interfaces
 
-What a person, a program or another computer can use in a release (the
-images and their live ISOs). Each is described in full in the section
-named.
+What a person, a program or another computer can use in a release, with the
+section that describes it.
 
 | Interface | What it takes and gives | Described in |
 | --- | --- | --- |

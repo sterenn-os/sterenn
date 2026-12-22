@@ -129,12 +129,11 @@ build or the tests is not listed; the Full Changelog link covers it.
   summary starts with "add" or "remove"; under Changed otherwise. In each
   section it is grouped with the others of its area (the words before the
   first colon).
-- **Security** is always there once there is a previous version: the
-  Sterenn OS changes marked "Security:", then the Fedora security
-  advisories this version brings, each with its severity, its packages and
-  a link to its Bodhi page. Those are the ones dnf lists as missing in the
-  previous image and no longer in the new one. A version without any says
-  so.
+- **Security** is in every version after the first. It lists the Sterenn OS
+  changes marked "Security:", then the Fedora security advisories fixed since
+  the previous image, with their severity, their packages and a link to
+  Bodhi. An advisory is fixed when dnf no longer lists it as missing. The
+  section says so when there is nothing to list.
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
