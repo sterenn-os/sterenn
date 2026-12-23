@@ -7,6 +7,8 @@ use super::*;
 use parental_requests::Asked;
 use sterenn_apps::parental_links::{self, Child, Given, List};
 
+const WEEK: i64 = 7 * 24 * 3600;
+
 /// A linked computer
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Computer {
@@ -20,6 +22,27 @@ pub(super) struct Computer {
     /// newer version of the link
     pub(super) refused: bool,
     pub(super) newer: bool,
+}
+
+impl Computer {
+    /// Why the link no longer works, for a parent to settle (None: it
+    /// does, or the computer is only off or away)
+    pub(super) fn trouble(&self) -> Option<&'static str> {
+        if self.refused {
+            Some(tr("Unlinked on that computer. Unlink it here too."))
+        } else if self.newer {
+            Some(tr("This computer needs an update to stay linked."))
+        } else {
+            None
+        }
+    }
+
+    /// Not seen for more than a week: put away, or unlinked while this one
+    /// was off
+    pub(super) fn silent(&self, now: &Now) -> bool {
+        self.seen
+            .is_some_and(|seen| now.unix - i64::try_from(seen).unwrap_or(now.unix) > WEEK)
+    }
 }
 
 /// What the windows know of the linked computers
@@ -91,9 +114,14 @@ impl Linked {
         }
     }
 
+    /// The same, none while the time is not known
+    pub(super) fn waiting_at(&self, now: Option<&Now>) -> Vec<Waiting<'_>> {
+        now.map_or(Vec::new(), |now| self.waiting(now))
+    }
+
     /// The requests that wait for an answer from here, the oldest first
-    pub(super) fn waiting(&self, today: &str) -> Vec<Waiting<'_>> {
-        parental_links::waiting(&self.lists, &self.given, today)
+    pub(super) fn waiting(&self, now: &Now) -> Vec<Waiting<'_>> {
+        parental_links::waiting(&self.lists, &self.given, now)
             .into_iter()
             .map(|remote| Waiting {
                 computer: self
@@ -114,6 +142,14 @@ impl Linked {
         self.computers
             .iter()
             .filter(|computer| computer.delivered.is_some_and(|at| at >= unix))
+            .collect()
+    }
+
+    /// The computers that a request can still go to
+    pub(super) fn working(&self) -> Vec<&Computer> {
+        self.computers
+            .iter()
+            .filter(|computer| computer.trouble().is_none())
             .collect()
     }
 
@@ -172,15 +208,52 @@ pub(super) fn seen_words(seen: Option<u64>, now: &Now) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn says_when_a_computer_was_last_seen() {
-        // Saturday 2026-12-19 at 18:00
-        let now = Now {
+    /// Saturday 2026-12-19 at 18:00
+    fn now() -> Now {
+        Now {
             date: "2026-12-19".to_owned(),
             minute: 18 * 60,
             weekday: 6,
             unix: 1_800_000_000,
+        }
+    }
+
+    #[test]
+    fn a_link_that_no_longer_works_is_told_from_a_computer_that_is_off() {
+        let computer = |refused, newer, seen| Computer {
+            id: "0123456789abcdef".to_owned(),
+            name: "Office".to_owned(),
+            seen,
+            delivered: None,
+            refused,
+            newer,
         };
+        let week = u64::try_from(now().unix - WEEK).unwrap();
+        let linked = Linked {
+            computers: vec![
+                computer(true, false, None),
+                computer(false, true, None),
+                computer(false, false, Some(week - 1)),
+            ],
+            ..Linked::default()
+        };
+        let [refused, newer, away] = linked.computers.as_slice() else {
+            panic!();
+        };
+        assert!(
+            refused
+                .trouble()
+                .is_some_and(|said| said.starts_with("Unlinked"))
+        );
+        assert!(newer.trouble().is_some_and(|said| said.contains("update")));
+        assert_eq!(linked.working(), [away]);
+        assert!(away.silent(&now()) && !refused.silent(&now()));
+        assert!(!computer(false, false, Some(week)).silent(&now()));
+    }
+
+    #[test]
+    fn says_when_a_computer_was_last_seen() {
+        let now = now();
         let ago = |minutes: i64| u64::try_from(now.unix - minutes * 60).ok();
         assert_eq!(seen_words(None, &now), "Not seen yet");
         assert_eq!(seen_words(ago(1), &now), "Seen just now");

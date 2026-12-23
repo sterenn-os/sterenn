@@ -137,13 +137,13 @@ impl App {
     /// The row of the More time window under the choices: asking, when no
     /// parent is there
     pub(super) fn ask_time_row(&self) -> Element<'_, Message> {
-        let computers: Vec<&parental_linked::Computer> = self.linked.computers.iter().collect();
+        let computers = self.linked.working();
         let caption = if computers.is_empty() {
             tr("A parent will see it when they log in.").to_owned()
         } else {
             fill(
                 tr("Send the request to {}."),
-                &parental_link::quoted(&computers),
+                &parental_link::computers_quoted(&computers),
             )
         };
         settings::section()
@@ -254,13 +254,6 @@ impl App {
                 ),
             });
         }
-        if self.linked.computers.is_empty() {
-            return Some((
-                Level::Fine,
-                tr("Request sent").to_owned(),
-                tr("A parent will see it when they log in.").to_owned(),
-            ));
-        }
         // Linked: whether the other computer got it, else once it has had
         // time to
         let reached = self.linked.reached_since(asked);
@@ -271,21 +264,30 @@ impl App {
                 tr("Request sent").to_owned(),
                 fill(
                     tr("It shows on {}. A parent can answer there."),
-                    &parental_link::quoted(&reached),
+                    &parental_link::computers_quoted(&reached),
                 ),
+            ));
+        }
+        // No linked computer, or none that it can go to
+        let computers = self.linked.working();
+        if computers.is_empty() {
+            return Some((
+                Level::Fine,
+                tr("Request sent").to_owned(),
+                tr("A parent will see it when they log in.").to_owned(),
             ));
         }
         if now < i64::try_from(asked).unwrap_or(0) + 15 {
             return None;
         }
-        let computers: Vec<&parental_linked::Computer> = self.linked.computers.iter().collect();
+        let away = match computers.as_slice() {
+            [_] => tr("{} is off or away. The request goes as soon as it is back."),
+            _ => tr("{} are off or away. The request goes as soon as one of them is back."),
+        };
         Some((
             Level::Info,
             tr("Request waiting").to_owned(),
-            fill(
-                tr("{} is off or away. The request goes as soon as it is back."),
-                &parental_link::quoted(&computers),
-            ),
+            fill(away, &parental_link::computers_quoted(&computers)),
         ))
     }
 
@@ -360,7 +362,12 @@ impl App {
         let words = self.delivery_words(item);
         let answered = self.followed(item).1.is_some();
         let sent: Element<'_, Message> = match words {
-            None => widget::progress_bar::indeterminate_circular().into(),
+            // (as high as what comes in its place)
+            None => widget::progress_bar::indeterminate_circular()
+                .size(16.0)
+                .apply(widget::container)
+                .center_y(Length::Fixed(44.0))
+                .into(),
             Some((level, said, caption)) => widget::column::with_capacity(2)
                 .spacing(space_xxs)
                 .align_x(Alignment::Center)
@@ -412,19 +419,19 @@ impl App {
             }));
         let allow: Option<Element<'_, Message>> = if answered {
             None
-        } else if self.busy {
-            Some(widget::progress_bar::indeterminate_circular().into())
         } else {
             let label = if time {
                 self.give_label()
             } else {
                 tr("Allow today").to_owned()
             };
-            Some(
+            Some(if self.busy {
+                style::button_at_work(label)
+            } else {
                 widget::button::suggested(label)
                     .on_press(Message::Give)
-                    .into(),
-            )
+                    .into()
+            })
         };
         let buttons = widget::row::with_capacity(3)
             .spacing(space_s)
@@ -446,6 +453,7 @@ pub(super) const TEXTS: &[&str] = &[
     "It shows on {}. A parent can answer there.",
     "Request waiting",
     "{} is off or away. The request goes as soon as it is back.",
+    "{} are off or away. The request goes as soon as one of them is back.",
     "Is a parent here? They can give this time with the parental code or their password.",
     "Is a parent here? They can give this time with their password.",
     "To remove today’s limit for {}.",

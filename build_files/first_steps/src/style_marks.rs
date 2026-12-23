@@ -8,7 +8,7 @@ use super::{dim_caption, picked_ground, row_title, symbol, tile_style};
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::{Alignment, Color, Length};
 use cosmic::widget::{self, text};
-use cosmic::{Apply, Element, theme};
+use cosmic::{Apply, Element, cosmic_theme, theme};
 
 /// What a mark on an icon says
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,6 +111,29 @@ pub fn warned<'a, M: Clone + 'a>(icon: Element<'a, M>) -> Element<'a, M> {
                 .align_right(Length::Fill)
                 .align_top(Length::Fill),
         )
+        .into()
+}
+
+/// A button whose work is under way: as wide as with its words, greyed, a
+/// spinner in their place, so that nothing moves beside it
+pub fn button_at_work<'a, M: Clone + 'static>(label: impl Into<String>) -> Element<'a, M> {
+    let cosmic_theme::Spacing {
+        space_l, space_s, ..
+    } = theme::spacing();
+    let words = text::body(label.into()).class(theme::Text::Color(Color::TRANSPARENT));
+    let spinner = widget::progress_bar::indeterminate_circular()
+        .size(16.0)
+        .apply(widget::container)
+        .center(Length::Fill);
+    cosmic::iced::widget::Stack::new()
+        .push(words)
+        .push(spinner)
+        .apply(widget::container)
+        .padding([0, space_s])
+        .center_y(Length::Fixed(space_l.into()))
+        .apply(widget::button::custom)
+        .padding(0)
+        .class(theme::Button::Standard)
         .into()
 }
 

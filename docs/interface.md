@@ -306,6 +306,8 @@ Few sizes, so that the windows of the product line up:
   it.
 - A greyed main button says, beside it, what it still waits for (Create:
   the name, the password).
+- A button whose work is under way keeps its place and its size, greyed,
+  with a 16 px spinner instead of its words (`style::button_at_work`).
 - Accent-colored words are not readable enough on the translucent
   window (3.5:1), on rows, tiles and cards. So what is pressed is a
   button. A link is only for a page on the web where no button fits

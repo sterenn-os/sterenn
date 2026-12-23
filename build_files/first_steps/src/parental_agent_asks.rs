@@ -242,7 +242,7 @@ fn all_told() -> Vec<Told> {
         })
         .collect();
     let linked = parental_linked::Linked::read();
-    told.extend(linked.waiting(&now.date).into_iter().map(|waiting| Told {
+    told.extend(linked.waiting(&now).into_iter().map(|waiting| Told {
         name: waiting.child.name.clone(),
         item: waiting.asked.item.clone(),
         unix: waiting.asked.unix,

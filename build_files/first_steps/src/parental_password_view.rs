@@ -161,7 +161,7 @@ impl App {
             .into(),
         };
         let confirm: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(tr("Confirm"))
         } else {
             widget::button::suggested(tr("Confirm"))
                 .on_press_maybe(

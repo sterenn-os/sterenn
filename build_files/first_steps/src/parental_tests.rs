@@ -132,6 +132,11 @@ fn no_page_scrolls() {
             })
             .collect();
         fits_check::look(&mut wrong, &app, SIZE, "Linked computers");
+        app.page = Page::Home;
+        fits_check::look(&mut wrong, &app, SIZE, "Home, a link that broke");
+        app.link_dialogs(|app, what| {
+            fits_check::look(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
+        });
         for (kind, name) in [
             ("site", "example.com"),
             ("app", "org.example.App"),
@@ -143,4 +148,25 @@ fn no_page_scrolls() {
         }
         wrong
     });
+}
+
+/// Every page below the first one shows the way back above its title
+#[test]
+fn inner_pages_show_the_way_back() {
+    let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+    let user = || "lea".to_owned();
+    for page in [
+        Page::Child(user()),
+        Page::MoreTime(user()),
+        Page::Apps(user()),
+        Page::SchoolApps(user()),
+        Page::Sites(user(), parental_pages::SiteList::Blocked),
+        Page::Checkup,
+        Page::Links,
+    ] {
+        app.page = page;
+        assert!(app.page_above().is_some(), "{:?}", app.page);
+    }
+    app.page = Page::Home;
+    assert!(app.page_above().is_none());
 }

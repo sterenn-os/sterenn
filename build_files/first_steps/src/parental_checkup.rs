@@ -1,8 +1,9 @@
 // Parental controls: the family check-up. What Sterenn OS can check on this
 // computer for the family: two administrators, a password on each adult's
 // account, the service that applies the limits running, no terminal a child
-// can open, the web filters running, the family's backup, wrong
-// parental codes; then what it cannot check (the BIOS). The points to check
+// can open, the web filters running, the family's backup, the links to
+// other computers, wrong parental codes. Then what it cannot check (the
+// BIOS). The points to check
 // come first, each with its button. The home page shows them at its top, as
 // Tools shows its alerts.
 
@@ -623,6 +624,22 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                     Message::Checkup(CheckupMessage::OpenGuide),
                 ),
             );
+        }
+    }
+    for computer in &app.linked.computers {
+        let title = fill(tr("Linked computer: {}"), &computer.name);
+        let unlink = Message::Link(parental_link::LinkMessage::Unlink(computer.id.clone()));
+        let manage = Message::Link(parental_link::LinkMessage::Open);
+        if let Some(said) = computer.trouble() {
+            let point = Point::new(Level::Warn, title, said);
+            points.push(if computer.refused {
+                point.action("Unlink…", unlink)
+            } else {
+                point.action("Manage…", manage)
+            });
+        } else if app.now.as_ref().is_some_and(|now| computer.silent(now)) {
+            let said = format!("{}.", tr("Not seen for more than a week"));
+            points.push(Point::new(Level::Info, title, said).action("Manage…", manage));
         }
     }
     if let Some((count, time, user)) = &facts.wrong_codes {

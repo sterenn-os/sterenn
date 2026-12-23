@@ -79,14 +79,21 @@ impl App {
         if self.locked() {
             return None;
         }
-        let parent = match &self.page {
+        let parent = self.page_above()?;
+        Some(style::up_link(parent, Some(Message::Back)))
+    }
+
+    /// The name of the page one level up
+    pub(super) fn page_above(&self) -> Option<String> {
+        Some(match &self.page {
             Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) => self
                 .account(user)
                 .map_or(user.clone(), |account| account.name.clone()),
-            Page::Child(_) | Page::MoreTime(_) | Page::Checkup => tr(self.first_title()).to_owned(),
-            _ => return None,
-        };
-        Some(style::up_link(parent, Some(Message::Back)))
+            Page::Child(_) | Page::MoreTime(_) | Page::Checkup | Page::Links => {
+                tr(self.first_title()).to_owned()
+            }
+            Page::Home | Page::Family | Page::Add => return None,
+        })
     }
 }
 
@@ -127,6 +134,19 @@ pub(super) fn two_lines<'a>(first: impl Into<String>, caption: String) -> Elemen
         .spacing(2)
         .push(style::row_title(first.into()))
         .push(style::dim_caption(caption).wrapping(Wrapping::Word))
+        .width(Length::Fill)
+        .into()
+}
+
+/// The same with what asks for something to be done, in the warning color
+pub(super) fn two_lines_warned<'a>(
+    first: impl Into<String>,
+    caption: String,
+) -> Element<'a, Message> {
+    widget::column::with_capacity(2)
+        .spacing(2)
+        .push(style::row_title(first.into()))
+        .push(parental_code_view::warning_caption(caption).wrapping(Wrapping::Word))
         .width(Length::Fill)
         .into()
 }

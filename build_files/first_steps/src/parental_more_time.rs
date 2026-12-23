@@ -164,7 +164,7 @@ impl App {
     /// Give, saying the amount chosen; a spinner while it is given
     fn give_button(&self) -> Element<'_, Message> {
         if self.busy {
-            return widget::progress_bar::indeterminate_circular().into();
+            return style::button_at_work(self.give_label());
         }
         widget::button::suggested(self.give_label())
             .on_press(Message::Give)
