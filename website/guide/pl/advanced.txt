@@ -87,6 +87,8 @@ distrobox enter arch
 ## Narzędzia programistyczne {#dev-tools | Narzędzia programistyczne}
 W sekcji **Zainstaluj aplikacje** kategoria **Programowanie** instaluje edytory kodu, języki i kontenery: VS Code, Docker, Zed, Neovim i inne. W terminalu `ujust install-dev-tools` proponuje to samo z menu, razem z Limą. Płytki Arduino, ESP32 i podobne działają od razu po podłączeniu.
 
+VS Code otwiera kontenery deweloperskie za pomocą Podmana. W terminalu użyj `devcontainer up --docker-path podman`.
+
 ## Kanały aktualizacji i wersje {#channels | Kanały i wersje}
 - `stable`, domyślny: jedna aktualizacja tygodniowo, po tygodniu testów na `testing`.
 - `testing`: aktualizacja codziennie. **Otrzymuj nowości wcześniej** w Centrum sterowania przełącza na niego.

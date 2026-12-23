@@ -511,6 +511,8 @@ _dev-tools action:
                 for cask in "${casks[@]}"; do
                     brew install --cask "${cask}" || failed=1
                 done
+                # VS Code opens development containers with Podman
+                /usr/libexec/sterenn-dev-containers || true
             fi
         fi
         if [[ "${#flatpaks[@]}" -gt 0 ]]; then
