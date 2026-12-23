@@ -159,7 +159,7 @@ Few sizes, so that the windows of the product line up:
   room.
 - A state on an icon is a mark on its corner (`style::mark`, placed by
   `style::marked` and `style::warned`), 18 px, one look in every app:
-  a quiet grey "+" for what can be added, a spinner on the same grey while
+  a quiet gray "+" for what can be added, a spinner on the same gray while
   it is added, a green tick for what is already there (added, installed,
   tried), "!" in the warning color for what needs a look. Green says
   "already there" and "all right". The accent color stays for what one
@@ -303,7 +303,7 @@ Few sizes, so that the windows of the product line up:
 - One suggested (accent) button per screen, for its main action. It can
   sit on a row or a card when that row is the screen's main action (Add…,
   Set up, Download). Every other action on rows, tiles and cards is a
-  standard (grey) button. Close is a standard button. Later, which only
+  standard (gray) button. Close is a standard button. Later, which only
   puts a warning aside, is `style::quiet_button`: as big as a standard
   button, its words in the text color, no ground until the mouse is over
   it.

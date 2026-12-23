@@ -2203,7 +2203,7 @@ msgstr "Hij verandert niets. Zijn antwoorden kunnen fout zijn."
 msgid "Choose its model"
 msgstr "Het model kiezen"
 
-msgid "{} to download, for {} GB of memory. By {}, {} licence."
+msgid "{} to download, for {} GB of memory. By {}, {} license."
 msgstr "{} om te downloaden, voor {} GB geheugen. Door {}, licentie {}."
 
 msgid "Needs {} GB of memory: this computer has {} GB."

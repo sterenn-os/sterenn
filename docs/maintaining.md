@@ -33,6 +33,18 @@ them. That issue is the signal to look: nothing else needs watching. It
 closes when a later run passes. A promotion that failed after `stable` moved
 only runs again a week later: once repaired by hand, close its issue.
 
+Two badges of the README follow the project's practices:
+
+- **OpenSSF Scorecard** goes down when a check of `scorecard.yml` finds
+  something new. The Security tab ("Code scanning") names each point with its
+  file and line. Fix it there, or dismiss the alert with its reason when the
+  point does not apply. The checks about people (reviews, contributors) stay
+  low while one person maintains the project.
+- **OpenSSF Best Practices** holds the maintainers' own answers, on
+  [bestpractices.dev](https://www.bestpractices.dev/projects/18523). When a
+  change makes one wrong (a new test, a signing key, a security rule),
+  a maintainer edits that answer in the week, with the link to the change.
+
 ## The weekly stable promotion
 
 `stable` moves on its own on Tuesdays, both images together and to the

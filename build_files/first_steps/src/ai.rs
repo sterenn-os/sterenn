@@ -86,7 +86,7 @@ pub const TEXTS: &[&str] = &[
     "Ready, with {}. Nothing you type leaves this computer.",
     "It changes nothing. Its answers can be wrong.",
     "Choose its model",
-    "{} to download, for {} GB of memory. By {}, {} licence.",
+    "{} to download, for {} GB of memory. By {}, {} license.",
     "Needs {} GB of memory: this computer has {} GB.",
     "Slow here: quick with a {} GB graphics card.",
     "Recommended for this computer’s memory ({} GB) and graphics card ({} GB).",
@@ -653,7 +653,7 @@ impl Ai {
                 ]
                 .iter()
                 .fold(
-                    tr("{} to download, for {} GB of memory. By {}, {} licence.").to_owned(),
+                    tr("{} to download, for {} GB of memory. By {}, {} license.").to_owned(),
                     |text, value| fill(&text, value),
                 );
                 if quick(model, machine) {
