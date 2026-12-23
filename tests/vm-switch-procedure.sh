@@ -74,6 +74,30 @@ firefox() { # value label
     sed 's/^/firefox: /' "${WORK}/firefox.txt" >&2
     sed -n 's/^browser sent //p' "${WORK}/firefox.txt"
 }
+# VS Code's window, on a folder, then with the same folder in its container
+# (as "Reopen in Container" does)
+vscode() { # label
+    local job where said
+    as_user "${DEMO_USER}" 'code --install-extension ms-vscode-remote.remote-containers 2>&1 | tail -n 1
+        timeout 60 code --wait --disable-workspace-trust ~/Projects/site 2>&1 | tail -n 5' > "${WORK}/code.txt" &
+    job=$!
+    sleep 50
+    screenshot "${SHOTS}/$1"
+    said="$(vm "pgrep -u ${DEMO_USER} -c -f 'type=renderer.*(vscode|Code)'" || true)"
+    check "4: VS Code's window" "$([[ "${said:-0}" -gt 0 ]] && echo open)" open
+    wait "${job}" || true
+    as_user "${DEMO_USER}" 'pkill -f visual-studio-code; sleep 3; true' || true
+    sed 's/^/code: /' "${WORK}/code.txt"
+    where="vscode-remote://dev-container+$(printf '/home/%s/Projects/site' "${DEMO_USER}" | od -An -tx1 | tr -d ' \n')/workspaces/site"
+    as_user "${DEMO_USER}" "timeout 150 code --wait --disable-workspace-trust --folder-uri '${where}' 2>&1 | tail -n 5" > "${WORK}/code.txt" &
+    job=$!
+    sleep 130
+    screenshot "${SHOTS}/$1-container"
+    check "4: VS Code runs in the container" "$(vm "pgrep -u ${DEMO_USER} -c -f '/home/vscode/.vscode-server'" | sed 's/^[1-9][0-9]*$/yes/' || true)" yes
+    wait "${job}" || true
+    as_user "${DEMO_USER}" 'pkill -f visual-studio-code; sleep 3; tail -n 30 "$(find ~/.config/Code/logs -name "remoteContainers-*.log" | sort | tail -n 1)" | cut -c1-300' || true
+    sed 's/^/code: /' "${WORK}/code.txt"
+}
 # A development container: says how it went, and its number
 devcontainer() { # tool project
     local said
@@ -194,10 +218,8 @@ if [[ "${PART}" == stay ]]; then
         check "4: a new container, through ${tool}" "${OTHER% *}" success
         check "4: it writes in the project, through ${tool}" "$(as_user demo "find ~/Projects/plain-${tool} -name written | wc -l" || true)" 1
     done
-    as_user demo 'setsid -f code ~/Projects/site >/dev/null 2>&1 </dev/null' || true
-    sleep 45
-    screenshot "${SHOTS}/22-sterenn-code"
-    as_user demo 'pkill -f visual-studio-code; pkill -x code; true' || true
+    vscode 22-sterenn-code
+    if [[ -n "${ONLY_TOOLS:-}" ]]; then finish; fi
 fi
 save demo two sterenn-2
 as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set sterenn-cookie' || check 'Chrome keeps a cookie' no yes
