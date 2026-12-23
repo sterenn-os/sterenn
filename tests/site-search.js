@@ -5,23 +5,10 @@
 // result's title must hold. Needs Playwright's Chromium.
 "use strict";
 const fs = require("node:fs");
-const http = require("node:http");
-const path = require("node:path");
 const { chromium } = require("playwright");
+const { serve } = require("./site-server.js");
 
 const [root, list] = process.argv.slice(2);
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
-
-const server = http.createServer((request, response) => {
-  const url = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-  // A normalized absolute path cannot climb above the site's folder
-  let file = path.join(path.resolve(root), path.normalize(url));
-  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
-  fs.readFile(file, (error, body) => {
-    response.writeHead(error ? 404 : 200, { "Content-Type": types[path.extname(file)] ?? "application/octet-stream" });
-    response.end(error ? "" : body);
-  });
-});
 
 // The list once it has held the same results for half a second
 const settled = async (page) => {
@@ -37,8 +24,7 @@ const settled = async (page) => {
 
 (async () => {
   const questions = JSON.parse(fs.readFileSync(list, "utf8"));
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  const base = `http://127.0.0.1:${server.address().port}`;
+  const { base, close } = await serve(root);
   const browser = await chromium.launch();
   let missed = 0;
   for (const [lang, asked] of Object.entries(questions)) {
@@ -60,7 +46,7 @@ const settled = async (page) => {
     await page.close();
   }
   await browser.close();
-  server.close();
+  close();
   const total = Object.values(questions).flat().length;
   console.log(`${total - missed} of ${total} questions find the right part first`);
   process.exit(missed ? 1 : 0);

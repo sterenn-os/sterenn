@@ -75,7 +75,6 @@ KEPT = re.compile(r'href="[^"]*"|\{\{ \w+ \}\}|\{\}')
 # Its kinds of tags too (a translation may use one more often), each one
 # closed in the order it was opened
 TAG = re.compile(r"<(/?)([a-z][a-z0-9]*)\b[^>]*>")
-VOID = {"br", "img", "wbr", "source", "input"}
 
 
 def tags(text):
@@ -553,7 +552,10 @@ def absolute(link, at):
     language menu's links to a page 404/ lead to that language's home"""
     if not link or link.startswith(("#", "/", "http:", "https:", "mailto:")):
         return link
-    return re.sub(r"(^|/)404/", r"\1", normpath(join(at, link)) + ("/" if link.endswith("/") else ""))
+    path = normpath(join(at, link))
+    if link.endswith("/") and path != "/":
+        path += "/"
+    return re.sub(r"(^|/)404/", r"\1", path)
 
 
 def read(path):

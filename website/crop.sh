@@ -89,7 +89,7 @@ webp() {
   # (the PNG in between only has to be quick to write)
   convert "${@:1:$#-1}" -strip -define png:compression-level=1 "${png}" \
     && convert "${png}" -quality "${WEBP_QUALITY:-88}" -define webp:method=6 "${out}" \
-    && avifenc --jobs all --speed 7 -q 60 "${png}" "${out%.webp}.avif" > /dev/null \
+    && avifenc --jobs 1 --speed 7 -q 60 "${png}" "${out%.webp}.avif" > /dev/null \
     || status=1
   rm -f "${png}"
   return "${status}"
@@ -290,26 +290,60 @@ first_file() {
   return 0
 }
 
-# Usage: cut_guide_images <screenshots dir> <out dir>
-#   The guide's images (website/guide/images.txt), as <out dir>/<image>.webp
-#   (and .avif).
-#   Prints the name of each one; a screenshot that is missing is skipped.
-cut_guide_images() {
+# Usage: cut_guide_image <screenshots dir> <out dir> "<image> <screenshot> <cut>"
+#   One image of the guide (a line of website/guide/images.txt), as
+#   <out dir>/<image>.webp (and .avif). Prints its name. Nothing when its
+#   screenshot is missing.
+cut_guide_image() {
   local dir="$1" out="$2" image shot cut file
-  mkdir -p "${out}"
-  while read -r image shot cut; do
-    [[ -z "${image}" || "${image}" == \#* ]] && continue
-    file="$(first_file "${dir}"/[0-9][0-9]-"${shot}".{png,ppm})"
-    [[ -n "${file}" ]] || continue
-    case "${cut}" in
-      window) cut_window "${file}" "${out}/${image}.webp" ;;
-      page) cut_page "${file}" "${out}/${image}.webp" ;;
-      part) cut_part "${file}" "$(first_file "${dir}"/[0-9][0-9]-desktop.{png,ppm})" "${out}/${image}.webp" ;;
-      panel:[0-9]* | dock:[0-9]*) cut_bar "${file}" "${cut%%:*}" "${cut#*:}" "${out}/${image}.webp" ;;
-      [0-9]*x[0-9]*+[0-9]*+[0-9]*@[0-9]*) webp "${file}" -crop "${cut%@*}" +repage -resize "${cut#*@}x" "${out}/${image}.webp" ;;
-      [0-9]*x[0-9]*+[0-9]*+[0-9]*) webp "${file}" -crop "${cut}" +repage "${out}/${image}.webp" ;;
-      *) echo "::error file=website/guide/images.txt::${image}: unknown cut ${cut}" >&2; return 1 ;;
-    esac || { echo "::error file=website/guide/images.txt::${image}: nothing to cut in ${shot} (${cut})" >&2; return 1; }
-    echo "${image}"
-  done < "${GUIDE_IMAGES:-$(dirname "${BASH_SOURCE[0]}")/guide/images.txt}"
+  read -r image shot cut <<< "$3"
+  file="$(first_file "${dir}"/[0-9][0-9]-"${shot}".{png,ppm})"
+  [[ -n "${file}" ]] || return 0
+  case "${cut}" in
+    window) cut_window "${file}" "${out}/${image}.webp" ;;
+    page) cut_page "${file}" "${out}/${image}.webp" ;;
+    part) cut_part "${file}" "$(first_file "${dir}"/[0-9][0-9]-desktop.{png,ppm})" "${out}/${image}.webp" ;;
+    panel:[0-9]* | dock:[0-9]*) cut_bar "${file}" "${cut%%:*}" "${cut#*:}" "${out}/${image}.webp" ;;
+    [0-9]*x[0-9]*+[0-9]*+[0-9]*@[0-9]*) webp "${file}" -crop "${cut%@*}" +repage -resize "${cut#*@}x" "${out}/${image}.webp" ;;
+    [0-9]*x[0-9]*+[0-9]*+[0-9]*) webp "${file}" -crop "${cut}" +repage "${out}/${image}.webp" ;;
+    *) echo "::error file=website/guide/images.txt::${image}: unknown cut ${cut}" >&2; return 1 ;;
+  esac || { echo "::error file=website/guide/images.txt::${image}: nothing to cut in ${shot} (${cut})" >&2; return 1; }
+  echo "${image}"
+}
+
+# Usage: cut_shot <out dir> "<window|popup|whole> <screenshot>"
+#   A screenshot whole, as <out dir>/<name>.webp (and .avif), and its app
+#   window or the time left popup alone, as <name>-win.webp or <name>-pop.webp
+cut_shot() {
+  local out="$1" kind="${2%% *}" file="${2#* }" name box
+  name="$(basename "${file%.*}")"
+  name="${name#[0-9][0-9]-}"
+  WEBP_QUALITY=90 webp "${file}" "${out}/${name}.webp" || return 1
+  case "${kind}" in
+    window)
+      box="$(window_box "${file}")"
+      if [[ ! "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] \
+          || (( BASH_REMATCH[1] < 300 || BASH_REMATCH[2] < 300 )); then
+        echo "::error file=website/build.sh::no app window found in screenshot ${name} (box: ${box})" >&2
+        return 1
+      fi
+      webp_window "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
+        +repage "${out}/${name}-win.webp"
+      ;;
+    popup)
+      if ! box="$(time_left_box "${file}")"; then
+        echo "::error file=website/build.sh::no time left popup found in screenshot ${name}" >&2
+        return 1
+      fi
+      CORNER_RADIUS=16 webp_window "${file}" -crop "${box}" +repage "${out}/${name}-pop.webp"
+      ;;
+  esac
+}
+
+# Usage: <NUL separated last arguments> | each_picture <function> <arguments...>
+#   Calls one of the functions above for each picture, one per processor at
+#   a time. Fails when one of them did.
+each_picture() {
+  # shellcheck disable=SC2016 # the inner bash expands them
+  xargs -0 -r -n 1 -P "$(nproc)" bash -uo pipefail -c 'source "$1"; shift; "$@"' _ "${BASH_SOURCE[0]}" "$@"
 }

@@ -433,7 +433,7 @@ def build(lang):
         main = ['<main id="main" class="docs doc-layout">',
                 '    <aside class="doc-side">',
                 '      <button type="button" class="search-open" data-search hidden>',
-                f'        {SEARCH_ICON}<span>{w["search"]}</span><kbd>/</kbd>',
+                f'        {SEARCH_ICON}<span>{w["search"]}</span>',
                 "      </button>",
                 '      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav">'
                 f'<small>{w["guide"]}</small><span>{label}</span></button>',

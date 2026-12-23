@@ -12,6 +12,9 @@ if (lost) {
   document.title = `${document.querySelector("h1").textContent} · Sterenn OS`;
 }
 
+// Links within the page scroll to their part once it has loaded (style.css)
+addEventListener("load", () => setTimeout(() => document.documentElement.classList.add("loaded")));
+
 // Graphics card choice: NVIDIA swaps the ISO links and the image name.
 // Remembered per browser; ?gpu=nvidia in the address selects it too.
 const setGpu = (gpu) => {
@@ -241,6 +244,11 @@ if (docSide) {
   document.addEventListener("click", (event) => {
     if (!docSide.contains(event.target)) setOpen(false);
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !docSide.classList.contains("open")) return;
+    setOpen(false);
+    toggle.focus();
+  });
 
   // The section being read: the last one whose title went above the middle
   // of the screen
@@ -408,7 +416,7 @@ if (searchButton) {
       ? items.map(({ sub, data }) => `<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`).join("")
       : `<li class="empty">${labels.none}</li>`;
   };
-  const open = async () => {
+  const open = () => {
     if (!dialog) {
       dialog = document.createElement("dialog");
       dialog.className = "search";
@@ -419,8 +427,14 @@ if (searchButton) {
       input.addEventListener("input", async () => {
         const query = input.value.trim();
         if (!query) { list.innerHTML = ""; return; }
-        const html = await results(query);
-        if (html !== null) list.innerHTML = html;
+        let html;
+        try {
+          await load();
+          html = await results(query);
+        } catch {
+          html = `<li class="empty">${labels.offline}</li>`;
+        }
+        if (html !== null && input.value.trim() === query) list.innerHTML = html;
       });
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
@@ -434,37 +448,41 @@ if (searchButton) {
     }
     dialog.showModal();
     dialog.querySelector("input").select();
+    load().catch(() => {});
   };
-  // The search code (45 KB) loads on the first search only: a look at the
-  // index's small entry file tells whether to show the button
+  // The search code (45 KB) loads on the first search only. A load that
+  // failed is made again at the next word typed, under another address: a
+  // browser may keep the failure of the first one
   let loading;
-  const start = async () => {
-    loading ??= import(new URL("pagefind/pagefind.js", siteRoot).href).then(async (module) => {
-      pagefind = module;
-      await pagefind.options({ baseUrl: siteRoot.pathname });
-    });
-    await loading;
-    await open();
+  let loads = 0;
+  const load = () => {
+    loading ??= import(new URL(`pagefind/pagefind.js${loads ? `?${loads}` : ""}`, siteRoot).href)
+      .then(async (module) => {
+        await module.options({ baseUrl: siteRoot.pathname });
+        await module.init();
+        pagefind = module;
+      })
+      .catch((error) => {
+        loading = undefined;
+        loads += 1;
+        throw error;
+      });
+    return loading;
   };
+  // A look at the index's small entry file tells whether to show the button
   fetch(new URL("pagefind/pagefind-entry.json", siteRoot)).then(async (response) => {
     if (!response.ok) return;
     searchButton.hidden = false;
-    searchButton.addEventListener("click", () => start().catch(() => {}));
+    searchButton.addEventListener("click", open);
     // docs/?search=words: the search opens on them (Control Center's
     // toolbox, when its own search finds nothing better)
     const asked = new URLSearchParams(location.search).get("search");
     if (asked) {
-      await start();
+      open();
       const input = dialog.querySelector("input");
       input.value = asked;
       input.dispatchEvent(new Event("input"));
     }
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "/" && !event.target.closest("input, textarea") && !dialog?.open) {
-        event.preventDefault();
-        start().catch(() => {});
-      }
-    });
   }).catch(() => {});
 }
 
@@ -510,6 +528,20 @@ for (const reason of document.querySelectorAll(".reason")) {
   });
 }
 
+// Apps, where the picture stands beside its points: the pictures of a part
+// load as it nears the screen, so that the first choice of a point shows its
+// picture at once. Not on a connection the visitor asked to spare
+if (matchMedia("(min-width: 900px)").matches && !navigator.connection?.saveData) {
+  const near = new IntersectionObserver((parts) => {
+    for (const { target, isIntersecting } of parts) {
+      if (!isIntersecting) continue;
+      near.unobserve(target);
+      for (const picture of target.querySelectorAll('img[loading="lazy"]')) picture.loading = "eager";
+    }
+  }, { rootMargin: "50%" });
+  for (const reason of document.querySelectorAll(".reason")) near.observe(reason);
+}
+
 // Phones and tablets: the picture of the point above closes as the touched
 // one opens. The touched point stays under the finger, then its picture
 // comes into view when it opens below the screen.
@@ -527,20 +559,11 @@ for (const label of document.querySelectorAll(".reason > label.point")) {
     if (moved) window.scrollBy({ top: moved, behavior: "instant" });
     const figure = label.nextElementSibling;
     if (!figure?.matches("figure")) return;
-    const reveal = () => {
-      const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
-      const below = figure.getBoundingClientRect().bottom + 12 - innerHeight;
-      const room = label.getBoundingClientRect().top - header - 8;
-      if (below > 0 && room > 0) window.scrollBy({ top: Math.min(below, room) });
-    };
-    // A picture shown for the first time has no height until it loads:
-    // then, unless the visitor has scrolled since
-    const picture = figure.querySelector("img");
-    if (!picture || picture.complete) return reveal();
-    const at = scrollY;
-    picture.addEventListener("load", () => {
-      if (Math.abs(scrollY - at) < 2) reveal();
-    }, { once: true });
+    // (its picture has its height before it loads)
+    const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
+    const below = figure.getBoundingClientRect().bottom + 12 - innerHeight;
+    const room = label.getBoundingClientRect().top - header - 8;
+    if (below > 0 && room > 0) window.scrollBy({ top: Math.min(below, room) });
   });
 }
 
@@ -659,34 +682,44 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
 
 // Language menu: the page in the other language opens at the same place,
 // with the same points chosen on the Apps page. Every language has the same
-// ids (tests/check-site-links.py checks it), so the place is the last one above the top of
-// the screen, and how far the screen has gone towards the next one.
+// ids (tests/check-site-links.py checks it) and the same pictures, so the
+// place is the last of them above the top of the screen, and how far the
+// screen has gone towards the next one. Above the first one, it is how far
+// that one is.
 const placeKey = "sterenn-place";
 const contentTop = () => (document.querySelector(".site-header")?.offsetHeight ?? 0) + 1;
-// The ids that scroll with the page (not those of the guide's side menu)
-const marks = () => [...document.querySelectorAll("main [id]:not(input)")].filter((el) => {
+// The ids and pictures that scroll with the page (not those of the guide's
+// side menu)
+const marks = () => [...document.querySelectorAll("main [id]:not(input), main .shot")].filter((el) => {
   if (!el.getClientRects().length) return false;
   for (let box = el; box && box.tagName !== "MAIN"; box = box.parentElement) {
     if (["sticky", "fixed"].includes(getComputedStyle(box).position)) return false;
   }
   return true;
 });
-const pageTops = () => marks().map((el) => ({ id: el.id, top: el.getBoundingClientRect().top + scrollY }));
+const pageTops = () => {
+  let pictures = 0;
+  return marks().map((el) => ({ id: el.id || `picture ${pictures += 1}`, top: el.getBoundingClientRect().top + scrollY }));
+};
 const placeNow = () => {
   const line = scrollY + contentTop();
   const tops = pageTops();
   const above = tops.filter((mark) => mark.top <= line);
-  if (!above.length) return null;
+  if (!above.length) {
+    const first = tops.reduce((a, b) => (b.top < a.top ? b : a), { top: Infinity });
+    return scrollY && first.id ? { id: first.id, before: first.top - line } : null;
+  }
   const mark = above.reduce((a, b) => (b.top >= a.top ? b : a));
   const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
   return { id: mark.id, ratio: (line - mark.top) / Math.max(next - mark.top, 1) };
 };
-const goToPlace = ({ id, ratio }) => {
+const goToPlace = ({ id, ratio, before }) => {
   const tops = pageTops();
   const mark = tops.find((m) => m.id === id);
   if (!mark) return;
   const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
-  window.scrollTo({ top: mark.top + ratio * (next - mark.top) - contentTop(), behavior: "instant" });
+  const from = before === undefined ? ratio * (next - mark.top) : -before;
+  window.scrollTo({ top: mark.top + from - contentTop(), behavior: "instant" });
 };
 for (const link of document.querySelectorAll(".lang a[hreflang]")) {
   link.addEventListener("click", () => {

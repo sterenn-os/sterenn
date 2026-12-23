@@ -38,7 +38,7 @@ Changed your mind before restarting? Click **Cancel**: the computer stays on the
 
 !shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Control Center.
 
-Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? It goes back by itself after two failed starts. See [Troubleshooting](../troubleshooting/#no-boot).
+Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The login screen no longer shows? The computer goes back by itself after two failed starts. See [Troubleshooting](../troubleshooting/#no-boot).
 
 ## Turn off automatic updates {#automatic | Automatic updates}
 Automatic updates bring the security fixes: leave them on unless you have a good reason, such as a limited connection for a while.

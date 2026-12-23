@@ -38,7 +38,7 @@ Vous changez d'avis avant de redémarrer ? Cliquez sur **Annuler** : l'ordinateu
 
 !shot go-back | Revenir en arrière : la version d'avant la dernière mise à jour, avec un bouton Revenir à celle-ci, et comment cela marche en trois étapes. | Revenir en arrière, dans le Centre de contrôle.
 
-Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis la mise à jour reviennent à leur état d'alors. La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Il revient en arrière de lui-même après deux démarrages manqués. Voir [Dépannage](../troubleshooting/#no-boot).
+Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis la mise à jour reviennent à leur état d'alors. La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'écran de connexion ne s'affiche plus ? L'ordinateur revient en arrière de lui-même après deux démarrages manqués. Voir [Dépannage](../troubleshooting/#no-boot).
 
 ## Couper les mises à jour automatiques {#automatic | Mises à jour automatiques}
 Les mises à jour automatiques apportent les correctifs de sécurité : laissez-les activées, sauf bonne raison, comme une connexion limitée pendant un temps.

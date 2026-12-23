@@ -72,7 +72,7 @@ async function keepGuide(urls, avif) {
       // The page's pictures, in the format the browser takes (AVIF offered
       // first, else the img's WebP), unless kept at that version (?v=)
       const page = await response.text();
-      for (const [, offered, src] of page.matchAll(/(<source type="image\/avif"[^>]*>)?<img src="([^"]+)"/g)) {
+      for (const [, offered, src] of page.matchAll(/(<source type="image\/avif"[^>]*>)?<img\b[^>]*?\ssrc="([^"]+)"/g)) {
         const picture = new URL(avif && offered ? src.replace(/\.webp(?=\?|$)/, ".avif") : src, url).href;
         if (!kept(new URL(picture)) || (await cache.match(picture))) continue;
         const image = await fetch(picture);

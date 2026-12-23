@@ -38,7 +38,7 @@ Cuando se ha descargado una nueva versión, la página dice **Hay una nueva vers
 
 !shot go-back | Volver atrás: la versión de antes de la última actualización, con un botón Volver a esta, y cómo funciona en tres pasos. | Volver atrás, en el Centro de control.
 
-Las cuentas, contraseñas y redes Wi-Fi cambiadas desde la actualización vuelven a como estaban. La versión que has dejado no se volverá a instalar: las actualizaciones siguen con la próxima, que suele corregir el problema. ¿El ordenador ya no arranca? Vuelve atrás por sí solo tras dos arranques fallidos. Consulta [Solución de problemas](../troubleshooting/#no-boot).
+Las cuentas, contraseñas y redes Wi-Fi cambiadas desde la actualización vuelven a como estaban. La versión que has dejado no se volverá a instalar: las actualizaciones siguen con la próxima, que suele corregir el problema. ¿La pantalla de inicio de sesión ya no aparece? El ordenador vuelve atrás por sí solo tras dos arranques fallidos. Consulta [Solución de problemas](../troubleshooting/#no-boot).
 
 ## Desactivar las actualizaciones automáticas {#automatic | Actualizaciones automáticas}
 Las actualizaciones automáticas traen las correcciones de seguridad: déjalas activadas salvo que tengas un buen motivo, como una conexión limitada durante un tiempo.

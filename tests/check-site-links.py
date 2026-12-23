@@ -107,6 +107,8 @@ def main():
         return (path if path in pages else "", part)
 
     def check(where, folder, link):
+        if link.startswith("//"):
+            errors.append(f"{where}: {link} leads to another site, or nowhere")
         found = target(folder, link)
         if found is None:
             return

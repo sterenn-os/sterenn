@@ -33,9 +33,9 @@ on:
       # Read by the build too
       - 'system_files/usr/share/backgrounds/sterenn/*.jpg'
       - 'system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg'
-      - 'system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi'
+      - 'system_files/usr/share/sterenn/firefox/*.xpi'
       - 'tests/vm-lib.sh'
-      - 'tests/site-search.*'
+      - 'tests/site-*'
       - '.github/playwright/**'
       - 'Containerfile'
       - 'build_files/release-names'
@@ -165,8 +165,9 @@ jobs:
           # .well-known/security.txt
           include-hidden-files: true
 
-  # Pull requests: questions asked in each language find the right part of
-  # the guide first (tests/site-search.json), in the site just built
+  # Pull requests, in the site just built: questions asked in each language
+  # find the right part of the guide first (tests/site-search.json), and the
+  # guide opens without the internet
   search:
     name: Check the guide search
     if: github.event_name == 'pull_request'
@@ -198,6 +199,10 @@ jobs:
           npm ci --prefix "${RUNNER_TEMP}/node" --ignore-scripts
           "${RUNNER_TEMP}/node/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-search.js "${RUNNER_TEMP}/site" tests/site-search.json
+
+      - name: Open the guide without the internet
+        if: ${{ !cancelled() }}
+        run: NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-offline.js "${RUNNER_TEMP}/site"
 
   deploy:
     name: Deploy website

@@ -38,7 +38,7 @@ Hai cambiato idea prima di riavviare? Fai clic su **Annulla**: il computer resta
 
 !shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, nel Centro di controllo.
 
-Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Torna indietro da solo dopo due avvii falliti. Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
+Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. La schermata di accesso non compare più? Il computer torna indietro da solo dopo due avvii falliti. Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 
 ## Disattivare gli aggiornamenti automatici {#automatic | Aggiornamenti automatici}
 Gli aggiornamenti automatici portano le correzioni di sicurezza: lasciali attivati, salvo un buon motivo, come una connessione limitata per un periodo.

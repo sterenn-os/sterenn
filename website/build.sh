@@ -53,35 +53,24 @@ pop_shots="parental-time-left"
 # shellcheck source=website/crop.sh
 source "${root}/website/crop.sh"
 if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
-  mkdir -p "${out}/img/screenshots"
+  mkdir -p "${out}/img/screenshots" "${out}/img/guide"
+  cuts=()
   for file in "${shots_dir}"/*.png "${shots_dir}"/*.ppm; do
     [[ -e "${file}" ]] || continue
     name="$(basename "${file%.*}")"
     name="${name#[0-9][0-9]-}"
     [[ " ${shots} " == *" ${name} "* ]] && continue
-    WEBP_QUALITY=90 webp "${file}" "${out}/img/screenshots/${name}.webp"
-    if [[ " ${win_shots} " == *" ${name} "* ]]; then
-      box="$(window_box "${file}")"
-      if [[ ! "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] \
-          || (( BASH_REMATCH[1] < 300 || BASH_REMATCH[2] < 300 )); then
-        echo "::error file=website/build.sh::no app window found in screenshot ${name} (box: ${box})"
-        exit 1
-      fi
-      webp_window "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
-        +repage "${out}/img/screenshots/${name}-win.webp"
-    fi
-    if [[ " ${pop_shots} " == *" ${name} "* ]]; then
-      if ! box="$(time_left_box "${file}")"; then
-        echo "::error file=website/build.sh::no time left popup found in screenshot ${name}"
-        exit 1
-      fi
-      CORNER_RADIUS=16 webp_window "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
-    fi
+    kind=whole
+    [[ " ${win_shots} " == *" ${name} "* ]] && kind=window
+    [[ " ${pop_shots} " == *" ${name} "* ]] && kind=popup
+    cuts+=("${kind} ${file}")
     shots+=" ${name}"
   done
+  printf '%s\0' "${cuts[@]}" | each_picture cut_shot "${out}/img/screenshots"
   # The pictures of the guide and of the other pages
   # (website/guide/images.txt), cut from them
-  guide_images="$(cut_guide_images "${shots_dir}" "${out}/img/guide" | tr '\n' ' ')"
+  guide_images="$(grep -vE '^(#|$)' "${root}/website/guide/images.txt" | tr '\n' '\0' \
+    | each_picture cut_guide_image "${shots_dir}" "${out}/img/guide" | tr '\n' ' ')"
   # shellcheck source=/dev/null
   source "${shots_dir}/info.env"
 elif [[ -n "${shots_dir}" ]]; then

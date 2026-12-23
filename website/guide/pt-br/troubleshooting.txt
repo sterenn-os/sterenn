@@ -4,7 +4,7 @@ description: O que fazer se o computador ou a área de trabalho não inicia, des
 lead: A maioria dos problemas no Sterenn OS pode ser desfeita: a versão anterior continua instalada, e as configurações da área de trabalho podem voltar a ser como eram. Comece pela primeira solução de cada parte.
 
 ## O computador não inicia {#no-boot | Não inicia}
-Depois de uma atualização, a tela de login não aparece mais? Espere um minuto, desligue o computador e ligue-o de novo. Depois de duas inicializações que falharam, a terceira volta sozinha para a versão anterior.
+Depois de uma atualização, a tela de login não aparece mais? Espere dois minutos, desligue o computador e ligue-o de novo. Depois de duas inicializações que falharam, a terceira volta sozinha para a versão anterior.
 
 Ainda sem área de trabalho? Inicie a versão anterior manualmente.
 

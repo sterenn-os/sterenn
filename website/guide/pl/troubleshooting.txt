@@ -4,7 +4,7 @@ description: Co zrobić, gdy komputer albo pulpit się nie uruchamia, coś nie d
 lead: Większość problemów w Sterenn OS da się cofnąć: poprzednia wersja zostaje zainstalowana, a ustawienia pulpitu można przywrócić. Zacznij od pierwszego rozwiązania w każdej części.
 
 ## Komputer się nie uruchamia {#no-boot | Nie uruchamia się}
-Po aktualizacji ekran logowania już się nie pojawia? Odczekaj minutę, wyłącz komputer i włącz go ponownie. Po dwóch nieudanych uruchomieniach trzecie samo wraca do poprzedniej wersji.
+Po aktualizacji ekran logowania już się nie pojawia? Odczekaj dwie minuty, wyłącz komputer i włącz go ponownie. Po dwóch nieudanych uruchomieniach trzecie samo wraca do poprzedniej wersji.
 
 Nadal nie ma pulpitu? Uruchom poprzednią wersję samodzielnie.
 
