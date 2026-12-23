@@ -282,8 +282,8 @@ msgstr "Ältere NVIDIA-Karte? Nehmen Sie die Version für AMD oder Intel, die de
 msgid "x86-64"
 msgstr "x86-64"
 
-msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
-msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">Signatur</a>"
+msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">Signatur</a> · <a href=\"docs/privacy/#verify\">so prüfen Sie es</a>"
 
 msgid "On a phone? Download the ISO on the computer you want to install it on."
 msgstr "Auf dem Handy? Laden Sie die ISO auf dem Computer herunter, auf dem Sie sie installieren möchten."
@@ -431,6 +431,9 @@ msgstr "Laden Sie die richtige Version herunter"
 
 msgid "An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>."
 msgstr "Eine NVIDIA-Grafikkarte (GeForce GTX&nbsp;16xx, RTX)? Nehmen Sie die NVIDIA-Version, sonst die Standardversion. Nachsehen unter Windows: <em>Geräte-Manager → Grafikkarten</em>."
+
+msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a> · <a href=\"../docs/privacy/#verify\">how to check it</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">Signatur</a> · <a href=\"../docs/privacy/#verify\">so prüfen Sie es</a>"
 
 msgctxt "install"
 msgid "Make the USB stick"

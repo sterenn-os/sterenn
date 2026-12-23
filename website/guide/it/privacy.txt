@@ -21,7 +21,8 @@ Nessun account, nessuna pubblicità, nessun tracciamento. Cosa contatta il siste
 - **Farsi aiutare da una persona cara**, solo finché dura l'aiuto: i server pubblici di RustDesk mettono in contatto i due computer e vedono i loro indirizzi internet. Quello che passa tra loro è cifrato end-to-end. La prima volta, RustDesk arriva da Flathub.
 - **Assistente IA**, una volta configurato: Goose, llmman e linux-mcp-server arrivano da Homebrew, e il modello che scegli da Docker Hub. Poi il modello funziona sul computer stesso: niente di quello che scrivi ne esce.
 - **Il tuo telefono**, una volta collegato un telefono: KDE Connect annuncia il computer sulla tua rete locale e lì risponde al telefono collegato. Prima, risponde solo mentre cerchi un telefono da collegare.
-- **Gli account dei bambini con il filtro web attivo**: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS. Quando ci sono siti bloccati per un bambino, il computer annota in memoria i nomi richiesti dal suo account, per dirgli quale sito è stato bloccato, e cancella questa nota in pochi secondi: non viene mai scritta sul disco.
+- **Computer collegati**, quando un genitore ne collega due: si inviano i nomi e le immagini dei bambini, il loro tempo d'uso del giorno, le loro richieste e le risposte, in modo cifrato, sulla rete di casa. Niente passa da internet.
+- **Gli account dei bambini con il filtro web attivo**: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS. Quando ci sono siti bloccati per un bambino, il computer annota in memoria i nomi richiesti dal suo account, per dirgli quale sito è stato bloccato, e cancella questa nota in pochi secondi: non viene mai scritta sul disco. Con **Solo siti consentiti**, i siti rifiutati restano per un giorno, così i genitori possono aggiungerli.
 - **Tailscale** è installato ma non si unisce a nessuna rete finché non vi accedi, e i suoi registri di diagnostica non vengono mai inviati a Tailscale.
 - **Sulla tua rete locale**, il computer annuncia il suo nome, perché stampanti e altri dispositivi lo trovino.
 
@@ -69,22 +70,23 @@ La seconda riga le impedisce di accendersi da sola a ogni avvio.
 - Solo le versioni attuali ricevono correzioni. Un computer tenuto su una versione più vecchia (vedi [Usare una versione più vecchia](../updates/#older)) non le riceve più: riprendi gli aggiornamenti appena puoi.
 
 ## Verificare un download {#verify | Verificare un download}
-Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella, poi verificali con [cosign](https://github.com/sigstore/cosign). Per l'ISO NVIDIA, usa i nomi `sterenn-nvidia-live-amd64`.
+Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella. I comandi qui sotto, digitati in quella cartella, scaricano la chiave e li verificano con [cosign](https://github.com/sigstore/cosign). Per l'ISO NVIDIA, usa i nomi `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```
+curl -LO https://raw.githubusercontent.com/sterenn-os/sterenn/main/cosign.pub
 cosign verify-blob --key cosign.pub \
   --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-Anche le immagini di sistema sono firmate, e i sistemi installati rifiutano gli aggiornamenti non firmati. Ogni immagine porta anche un elenco firmato dei suoi pacchetti (una SBOM SPDX):
+Anche le immagini di sistema sono firmate, e i sistemi installati rifiutano gli aggiornamenti non firmati. Ogni immagine porta anche un elenco firmato dei suoi pacchetti (una SBOM SPDX). Questo elenco non è iscritto nel registro pubblico di Sigstore, e il suo comando dice di non cercarlo lì:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
   --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
 ```
-GitHub conserva anche la provenienza di ogni ISO e di ogni immagine: il workflow, il commit e la build che l'hanno prodotta. Verificala con la [CLI di GitHub](https://cli.github.com):
+GitHub conserva anche la provenienza di ogni ISO e di ogni immagine: il workflow, il commit e la build che l'hanno prodotta. Verificala con la [CLI di GitHub](https://cli.github.com), dopo l'accesso a un account GitHub (`gh auth login`):
 ```
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
@@ -97,7 +99,7 @@ gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/
 Hai trovato un problema di sicurezza in Sterenn OS? Segnalalo in privato, come spiega la [politica di sicurezza](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), invece che in una discussione pubblica.
 
 ## Questo sito {#website | Questo sito}
-Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l'indirizzo internet di ogni visita. Il progetto vede solo dei totali: quanti download, e da quali paesi. Il tuo browser conserva solo due cose: la scheda grafica scelta per il download e una copia della guida nella tua lingua, per leggerla offline.
+Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l'indirizzo internet di ogni visita. Il progetto vede solo dei totali: quanti download, e da quali paesi. Il tuo browser conserva solo tre cose: la scheda grafica scelta per il download, l'aspetto chiaro o scuro se l'hai cambiato e una copia della guida nella tua lingua, per leggerla offline.
 
 related:
 - [Controllo parentale: cosa non può impedire](../parental/#limits)
