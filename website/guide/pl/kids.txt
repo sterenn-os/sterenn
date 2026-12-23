@@ -15,7 +15,7 @@ Nie wszystko to zasady: te aplikacje są zrobione dla ciebie. Znajdziesz je w bi
 - **Misje odkrywcy**: krótkie misje, dzięki którym poznasz komputer, na przykład zmiana tapety albo ratowanie pliku z kosza. Każda zapala gwiazdę gwiazdozbioru.
 - **Niebo dziś wieczorem**: co możesz dziś wieczorem zobaczyć na niebie, Księżyc, planety i gwiazdozbiory. Po powrocie z zewnątrz **Zobaczone** wpisuje to do twojego notatnika.
 - **Kapsuła dnia**: zdjęcie kosmosu na każdy dzień, w którym się logujesz, z dwoma zdaniami o nim. Wszystkie zostają w albumie **Mój album**.
-- **Tablica rodzinna**: kilka słów dla kogoś z rodziny albo dla wszystkich. Liścik zostawiony dla ciebie pojawia się, gdy się logujesz.
+- **Tablica rodzinna**: kilka słów dla kogoś z rodziny albo dla wszystkich. Liścik zostawiony dla ciebie pojawia się, gdy się logujesz, a jego autor widzi, kiedy został przeczytany.
 
 !shot missions | Misje odkrywcy: Mała Niedźwiedzica z 3 z 7 gwiazd zapalonymi i jej siedem misji, pierwsze trzy wykonane. | Trzy misje wykonane, trzy gwiazdy zapalone.
 
@@ -43,11 +43,12 @@ Możesz używać aplikacji, które zaznaczyli rodzice. Aby dostać nową, popro�
 W Kontroli rodzicielskiej rodzice widzą:
 
 - Jak długo używasz komputera każdego dnia, przez rok, i o jakich porach dnia.
-- Aplikacje, których używasz najczęściej.
+- Aplikacje, których używasz najczęściej, i te zainstalowane tylko na twoim koncie.
 - Błędny kod rodzicielski wpisany na twoim koncie, i kiedy.
 - Jeśli możesz otwierać tylko niektóre strony: strony spoza twojej listy, które próbowano otworzyć, żeby mogli je dodać.
 - Misje ukończone w Misjach odkrywcy, i kiedy.
 - Twoje prośby do nich, i ich odpowiedzi.
+- Jeśli połączyli swój komputer z tym: twoje imię, twój obrazek, twój czas z danego dnia i twoje prośby, także na swoim komputerze.
 
 Kontrola rodzicielska nie pokazuje im, co piszesz, twoich wiadomości, zdjęć ani czytanych stron. Rodzic, który zajmuje się komputerem, może też otworzyć kopię zapasową rodziny, w której jest kopia twoich plików.
 

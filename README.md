@@ -47,7 +47,8 @@ sudo systemctl reboot
 After the reboot, Sterenn OS turns on the signature check of its updates by
 itself (`bootc switch --enforce-container-sigpolicy`).
 
-`stable` moves once a week to a build that has spent a week on `testing`.
+`stable` moves every Tuesday to a build that has spent a week on `testing`,
+or sooner when the maintainer promotes a newer build that passed its tests.
 `testing` gets every daily build, and `dev` every merged change: switch with
 `ujust switch-channel testing` (or `dev`) to get changes sooner.
 

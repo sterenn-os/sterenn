@@ -30,12 +30,15 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Each person's files | Their home folder (mode 700) | That person | Until they delete them |
 | A child's rules | `/var/lib/sterenn/parental-rules/<user>.json` (640, root and `wheel`, an ACL for the child) | The parents and that child | Until the account stops being a child or is deleted (`sterenn-parental-daemon forget`) |
 | A child's screen time today | `/var/lib/sterenn/parental-controls/<user>.json` | The parents and that child | The day |
-| A child's history (time per day and per app, sites refused) | `/var/lib/sterenn/parental-controls/<user>.history/`, one file a month | The parents | A year of days |
+| A child's history (time and hours of each day, time per app) | `/var/lib/sterenn/parental-controls/<user>.history/`, one file a month | The parents | A year of days |
+| Sites refused to a child who only opens allowed ones | `/var/lib/sterenn/parental-controls/<user>.refused` | The parents | A day, 20 sites at most |
+| Apps a child installed in their own account | `/var/lib/sterenn/parental-controls/<user>.own-flatpaks` | The parents | While they are installed |
 | A child's requests and the answers | `/var/lib/sterenn/parental-controls/` | The parents and that child | Ten requests at most, for what was refused lately. What an answer allows lasts until midnight |
 | The parental code | `code.hash` (yescrypt), with the codes typed (`code-attempts`) | root, the parents for the attempts | Until a parent changes it |
 | Names a child's account asks for while sites are blocked for them | Memory of `sterenn-parental-daemon` | root | Seconds, never written to the disk |
 | Keys of the linked computers | `/var/lib/sterenn/family-link/` | root | Until unlinked |
-| The family backup | A USB drive a parent chose, restic copies encrypted with a password | Whoever has that password. Each person opens their own copies | One a day for a week, one a week for a month, one a month for a year |
+| What a linked computer knows of the children here (name, picture, time rules, today's time, requests) | `/var/lib/sterenn/family-link/remote/` of that computer | Its parents | Until unlinked |
+| The family backup | A USB drive a parent chose, restic copies encrypted with a password unless the parent chose none | Whoever has that password, or the drive when there is none. Each person opens their own copies | One a day for a week, one a week for a month, one a month for a year |
 | What the computer runs | The signed image (`cosign.pub`, `/etc/containers/policy.json`) | Everyone | Until the next update |
 
 ## What is decided on the computer, and what by others
