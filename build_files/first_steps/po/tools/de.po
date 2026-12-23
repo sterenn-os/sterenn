@@ -1601,8 +1601,8 @@ msgstr "Spiele, Spiel, spielen, Controller, Minecraft, Fortnite"
 msgid "school, homework, education, learning, math, science"
 msgstr "Schule, Hausaufgaben, Bildung, lernen, Mathe, Wissenschaft"
 
-msgid "programming, code, developer, IDE, Git"
-msgstr "Programmierung, Code, Entwickler, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
+msgstr "Programmierung, Code, Entwicklermodus, Entwickler, IDE, Git, Elektronik, ESP32"
 
 msgid "Wi-Fi"
 msgstr "WLAN"

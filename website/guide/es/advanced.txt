@@ -85,7 +85,7 @@ distrobox enter arch
 ```
 
 ## Herramientas de desarrollo {#dev-tools | Herramientas de desarrollo}
-En **Instalar aplicaciones**, **Desarrollo** instala editores de código, lenguajes y contenedores: VS Code, Docker, Zed, Neovim y más. En una terminal, `ujust install-dev-tools` ofrece lo mismo en un menú, con Lima.
+En **Instalar aplicaciones**, **Desarrollo** instala editores de código, lenguajes y contenedores: VS Code, Docker, Zed, Neovim y más. En una terminal, `ujust install-dev-tools` ofrece lo mismo en un menú, con Lima. Las placas Arduino, ESP32 y similares funcionan en cuanto se conectan.
 
 ## Canales de actualización y versiones {#channels | Canales y versiones}
 - `stable`, el predeterminado: una actualización por semana, tras una semana de pruebas en `testing`.

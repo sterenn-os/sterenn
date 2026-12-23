@@ -1,0 +1,21 @@
+# Arduino, ESP32 and similar boards work as soon as they are plugged in: the
+# person at the computer may use their serial port (uaccess), without the
+# dialout group. Only the USB chips that these boards carry, so that no app
+# reaches a modem or another serial device.
+ACTION=="remove", GOTO="sterenn_boards_end"
+SUBSYSTEM!="tty", GOTO="sterenn_boards_end"
+
+# Boards with their own USB port: Arduino, Espressif (ESP32), Raspberry Pi
+# Pico, Adafruit, micro:bit
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2341|2a03|303a|2e8a|239a", ENV{STERENN_BOARD}="1"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0d28", ATTRS{idProduct}=="0204", ENV{STERENN_BOARD}="1"
+# The USB to serial chips of the others: CP210x, CH340 and its successors,
+# FT232, FT2232 and FT231X
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60|ea70", ENV{STERENN_BOARD}="1"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="5523|7522|7523|55d3|55d4", ENV{STERENN_BOARD}="1"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001|6010|6015", ENV{STERENN_BOARD}="1"
+
+# (ModemManager leaves the port alone: it would keep it busy at first)
+ENV{STERENN_BOARD}=="1", TAG+="uaccess", ENV{ID_MM_PORT_IGNORE}="1"
+
+LABEL="sterenn_boards_end"

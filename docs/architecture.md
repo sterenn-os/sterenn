@@ -722,6 +722,11 @@ administrator's password. Each script accepts only the changes it lists
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.
 
+Arduino, ESP32 and similar boards need neither a password nor the `dialout`
+group: a udev rule (`70-sterenn-boards.rules`) gives their serial port to
+the person at the computer. It lists the USB chips of these boards, so a
+modem or another serial device stays closed to the apps.
+
 ## External interfaces
 
 What a person, a program or another computer can use in a release, with the
