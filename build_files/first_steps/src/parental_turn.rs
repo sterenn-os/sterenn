@@ -58,7 +58,8 @@ pub(super) fn turn(
         usage = kept.clone();
     }
     let rolled = usage.roll(now, clock_set);
-    let mut changed = rolled;
+    // (and tried again at each turn, even when no session counts)
+    let mut changed = rolled || unsaved.is_some();
     if on_screen && elapsed > 0 {
         usage.today.add(now.minute / 60, elapsed);
         // The same time for the application in front, as the child's
@@ -219,6 +220,12 @@ mod tests {
         s.unsaved = Some(&kept);
         let usage = turn(s, &now, never, || None).usage;
         assert!(!usage.today.apps.contains_key("org.example.Game"));
+        // No session counts: written all the same
+        let kept = used("2026-11-20", 2000);
+        let mut s = seen(&rules, used("2026-11-20", 600), false, 30);
+        s.unsaved = Some(&kept);
+        let t = turn(s, &now, never, || None);
+        assert_eq!((t.usage.today.seconds, t.changed), (2000, true));
         // Of another day: not today's time
         let kept = used("2026-11-19", 5000);
         let mut s = seen(&rules, used("2026-11-20", 600), true, 30);

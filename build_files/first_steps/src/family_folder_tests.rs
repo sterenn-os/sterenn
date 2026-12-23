@@ -167,7 +167,11 @@ fn a_gone_account_s_torrents_go() {
         fs::create_dir_all(root.join(name)).unwrap();
     }
     fs::write(root.join("1003"), "").unwrap();
-    forget_torrents(&root, "lea:x:1001:1001::/var/home/lea:/bin/bash\n");
+    forget_torrents(
+        &root,
+        "lea:x:1001:1001::/var/home/lea:/bin/bash\n",
+        &Accounts::default(),
+    );
     assert!(root.join("1001/files").is_dir());
     assert!(!root.join("1002").exists());
     // (what is not an account's folder stays)
@@ -386,6 +390,43 @@ fn sync_sets_the_folder_and_its_group() {
     fs::set_permissions(host.path("/var/home/Family"), Permissions::from_mode(0o755)).unwrap();
     assert_eq!(command(Some("sync")), 0);
     assert_eq!(mode(&host, "/var/home/Family"), 0o2775);
+}
+
+/// The version of the system before the last update starts, without Léa's
+/// account, then the newer one again: she finds her rules, her torrents
+/// and her box as they were
+#[test]
+fn a_child_of_another_version_keeps_everything() {
+    use sterenn_core::accounts_seen::start_version;
+    let host = family_host("family-versions");
+    host.program("systemctl", "exit 0");
+    let rules_file = "/var/lib/sterenn/parental-rules/lea.json";
+    let torrents = "/var/lib/sterenn-torrent/1002/files";
+    start_version(&host, "", "new");
+    rules(&host, "lea", false, true);
+    fs::create_dir_all(host.path(torrents)).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    let kept = fs::read(host.path(rules_file)).unwrap();
+    let everyone = fs::read_to_string(host.path("/passwd")).unwrap();
+    // The parental controls' service sets her rules aside there
+    start_version(&host, "new", "old");
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    parental_aside::set_aside("lea", Accounts::load().uid("lea"), 1_797_523_200).unwrap();
+    assert_eq!(command(Some("sync")), 0);
+    assert!(!host.exists(rules_file) && host.exists(torrents));
+    assert!(!host.calls().iter().any(|call| call.contains("start")));
+    // Back
+    start_version(&host, "old", "new");
+    host.write("/passwd", &everyone);
+    assert_eq!(command(Some("sync")), 0);
+    assert_eq!(fs::read(host.path(rules_file)).unwrap(), kept);
+    assert!(host.exists(torrents));
+    let start = "systemctl --no-block start sterenn-parental-controls.service";
+    assert!(host.calls().contains(&start.to_owned()));
+    // Her account removed there: her torrents go
+    host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
+    assert_eq!(command(Some("sync")), 0);
+    assert!(!host.exists(torrents));
 }
 
 /// Something else keeps changing the group: five tries, then on

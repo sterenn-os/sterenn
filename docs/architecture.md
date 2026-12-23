@@ -241,7 +241,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
-| `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
+| `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted. The service does the same when it sees that an account was removed |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed. Wrong codes lead to a wait that grows (`parental_code.rs`) |
 | `sterenn-parental-daemon ask USER site\|app\|time NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most, or for more time (one at a time, until midnight) (`parental_requests.rs`, `parental_asks.rs`) |
 | `sterenn-parental-daemon answer USER site\|app\|time NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer. What is allowed today is added to the child's rules until midnight, time is given at once. With `from LINK REQUEST BY`, from `sterenn-family-keys`: a linked computer's answer, for that request alone |
@@ -253,12 +253,28 @@ same whichever version of the system starts (older images kept them in
 `/etc/sterenn/parental-controls/`, moved at boot by
 `sterenn-parental-rules-move.service`). After "Go back", the older version
 keeps the true-or-false rules it does not know (both `sterenn-parental-helper`
-and `parental_rules.rs`). The apps' own state files (the downloads' list, the
+and `parental_rules.rs`).
+
+Each version has its own `/etc`, so its own accounts: an account made since
+the last update does not exist in the version before it.
+`sterenn-family-folder sync` notes the accounts of the version that runs in
+`/var/lib/sterenn/accounts.json` (`accounts_seen.rs`), which tells an
+account removed from one that another version has. What `/var` keeps for the
+second waits for it, half a year at most: a child's rules and times in
+`/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
+the family board and its torrents where they are.
+
+The apps' own state files (the downloads' list, the
 capsule album, the board, the missions, the sky's notebook, the apps put
 away) carry their format's version: a program that finds a newer one reads what it knows and
-does not write it again (`state_files.rs`). What the service keeps (screen time,
-more time, sites refused, a child's requests and the answers) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
-time, not another child's. A year of days is kept for the History tab, one
+does not write it again (`state_files.rs`).
+
+What the service keeps (screen time,
+more time, sites refused, a child's requests and the answers) is in
+`/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
+file, the screen time is kept in an attribute of the file there
+(`parental_usage::LATER`), so a restart does not start the count again. A
+child can read its own screen time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
 an ACL for the child), never taken from the children's group: a process in a
@@ -317,7 +333,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members (and makes the family board's boxes), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes and notes the accounts there are (`accounts_seen.rs`), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -349,7 +365,9 @@ sees what is in it, and `/var/lib/sterenn/board-off/<user>.<uid>` keeps the
 time. The others' boards leave no note there, and ignore what the
 child drops from then on. Once the board is on again, the notes that waited
 come back, and any note dropped by hand meanwhile, there or by the child,
-is thrown away.
+is thrown away. The box of
+an account that only another version of the system has is hidden
+(`.<user>`) until that version starts.
 
 A note is `<id>.note`, JSON with its text (140 characters, 4 lines),
 whether it went to the whole family (one copy per box) and, for a reply,

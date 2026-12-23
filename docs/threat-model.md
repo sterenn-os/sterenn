@@ -64,9 +64,9 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Threat | What answers it | Status |
 | --- | --- | --- |
 | A child changes their own rules | The rules belong to root. Only `sterenn-parental-helper` changes them, after an administrator's password (polkit). On a child's account, the parents' window opens locked | Tested: boot test (`parental_checks`), `tests/check-helpers.sh` |
-| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`) | Tested: boot test (`parental_time_up_checks`), update test |
+| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`). A full disk does not stop the count | Tested: boot test (`parental_time_up_checks`), update test. Unit tests: full disk |
 | "Only warn" closes a session anyway | With `warn_only`, the session stays open and the time over is counted for the parents | Tested: boot test (`time_over_checks`) |
-| An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know | Tested: update test, after the update and after going back |
+| An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know. Those of a child whose account the version that starts does not have are set aside, and come back with the account | Tested: update test, after the update, after going back and in the newer version again |
 | A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Documented: clock behind (`parental_daemon.rs`) |
 | A child moves the date forward in the firmware settings while offline | Each new date counts as a new day. Once online, the family check-up shows it | Out of scope (guide: set a firmware password) |
 | A child goes around the web filter with another DNS server, encrypted DNS or a VPN | Per-child nftables rules refuse them. When the filter does not answer, only the exceptions open | Tested: boot test (`parental_checks`) |

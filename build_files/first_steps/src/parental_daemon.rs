@@ -32,16 +32,19 @@ mod parental_web_filter;
 use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
+use sterenn_core::accounts_seen::Accounts;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::login_sessions::{Session, sessions};
 use sterenn_core::parental_apps;
+use sterenn_core::parental_aside;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
 use sterenn_core::parental_links;
 use sterenn_core::parental_requests;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
+use sterenn_core::parental_usage;
 
 const TICK: Duration = Duration::from_secs(parental_rules::TICK_SECONDS);
 /// The time is up, the applications for school kept: the others close this
@@ -270,15 +273,29 @@ fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// Writes the time a child used: readable by the child and by the parents
 /// only. Rights are given, not taken from the children's group: a process
-/// can leave its groups behind (in a container), not join one.
+/// can leave its groups behind (in a container), not join one. When the
+/// file cannot be written (a full disk), an attribute of the one there
+/// keeps the time, also after a restart (parental_usage::LATER).
 fn write_usage(user: &str, uid: u32, usage: &Usage) -> std::io::Result<()> {
-    write_for(
-        &parental_rules::usage_path(user),
-        &usage.to_json(),
-        0o640,
-        ADMINS,
-        Some(uid),
-    )
+    let path = parental_rules::usage_path(user);
+    let text = usage.to_json();
+    write_for(&path, &text, 0o640, ADMINS, Some(uid)).map_err(|error| {
+        match write_later(&path, uid, &text) {
+            Ok(()) => error,
+            Err(later) => std::io::Error::other(format!("{error}, nor beside the file: {later}")),
+        }
+    })
+}
+
+fn write_later(path: &Path, uid: u32, text: &str) -> std::io::Result<()> {
+    // An empty file takes no room either
+    if !path.exists() {
+        std::fs::File::create_new(path)?;
+        if let Some(group) = gid(ADMINS) {
+            restrict(path, group, uid)?;
+        }
+    }
+    host::set_xattr(path, parental_usage::LATER, text.as_bytes())
 }
 
 fn run_quiet(program: &str, args: &[&str]) -> bool {
@@ -311,8 +328,8 @@ struct Applied {
     /// The accounts past their screen time with only a warning (logged
     /// when it changes)
     over: BTreeSet<String>,
-    /// The time used that could not be written (a full disk): counted on
-    /// from here until a write works again
+    /// The time used that could not be written in its file (a full disk):
+    /// counted on from here until a write works again
     unsaved: BTreeMap<String, Usage>,
     /// The accounts with rules that are administrators (logged once)
     admins: BTreeSet<String>,
@@ -321,7 +338,7 @@ struct Applied {
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
-/// are erased
+/// are let go (let_go)
 const GONE_TICKS: u32 = 2;
 
 impl Applied {
@@ -446,6 +463,25 @@ fn protect_usage() {
     }
 }
 
+/// Erases the rules of an account removed (in COSMIC Settings): one made
+/// later with the same name must not get them. Those of an account that
+/// only another version of the system has are set aside (parental_aside.rs).
+fn let_go(user: &str, now: &Now) {
+    let seen = Accounts::load();
+    let (done, what) = if seen.removed(user) {
+        (parental_rules::forget(user), "erased")
+    } else {
+        (
+            parental_aside::set_aside(user, seen.uid(user), now.unix),
+            "set aside",
+        )
+    };
+    match done {
+        Ok(()) => println!("{user}: no such account now, its rules are {what}"),
+        Err(error) => eprintln!("{user}: its rules could not be {what}: {error}"),
+    }
+}
+
 fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
@@ -467,13 +503,8 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
         applied.admins.remove(&user);
         let Some(uid) = uid(&user) else {
-            // An account deleted in COSMIC Settings: an account made later
-            // with the same name must not get its rules
             if applied.gone(&user, account_exists(&user)) {
-                match parental_rules::forget(&user) {
-                    Ok(()) => println!("{user}: no such account any more, its rules are erased"),
-                    Err(error) => eprintln!("{user}: could not erase its rules: {error}"),
-                }
+                let_go(&user, now);
             }
             continue;
         };
@@ -552,7 +583,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             if applied.note_written(&user, &usage, written.is_ok())
                 && let Err(error) = written
             {
-                eprintln!("{user}: could not save the time used, counting on in memory: {error}");
+                eprintln!("{user}: could not save the time used in its file, counting on: {error}");
             }
         }
 

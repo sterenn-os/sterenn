@@ -4,8 +4,8 @@
 # installed system does (its automatic update, signature checked). Checks
 # that the updated system starts cleanly, keeps the user's files, /etc and
 # the children's rules, shows the login screen and desktop, and can download
-# the next version. Then goes back as Go back does: the old image boots,
-# still applies those rules, and the update does not bring the version back.
+# the next version. Then goes back as Go back does, checks the rules again,
+# and starts the updated system once more, for a child made there only.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   Both images are registry references, e.g.
@@ -258,6 +258,10 @@ if vm 'test -e /usr/lib/systemd/system/sterenn-parental-rules-move.service'; the
         || { echo "::error::The parental rules were not moved to /var/lib/sterenn/parental-rules"; errors=1; }
 fi
 children_rules_hold "after the update" || errors=1
+# Nina, at bedtime like Paul: the old image does not have her account
+vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${child_rules[paul]}' \
+        | /usr/libexec/sterenn-parental-helper add-child nina Nina" \
+    || { echo "::error::sterenn-parental-helper could not add the child nina"; errors=1; }
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the update"; errors=1; }
 sleep 20
@@ -348,6 +352,24 @@ staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // 
     || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
 vm "grep -q '^${to_digest} ' ${hold}" \
     || { echo "::error::The version set aside was forgotten by the update check"; errors=1; }
+
+# 6. The updated system again: Nina's rules waited for her account there
+# (parental_aside.rs, which older images do not have)
+if vm 'grep -aq sterenn/parental-aside /usr/libexec/sterenn-parental-daemon'; then
+    wait_for 90 'test -e /var/lib/sterenn/parental-aside/nina/parental-rules/nina.json' \
+        || { echo "::error::Nina's rules were not set aside by ${FROM}, which does not have her account"; errors=1; }
+    log "Starting ${TO} again"
+    vm 'bootc rollback' || { echo "::error::bootc rollback failed"; errors=1; }
+    vm_reboot
+    [[ "$(vm_booted_digest)" == "${to_digest}" ]] \
+        || { echo "::error::The system did not boot ${to_digest} again"; errors=1; }
+    children_rules_hold "in the updated system again" || errors=1
+    nina="$(vm '/usr/libexec/sterenn-parental-daemon status | grep ^nina:')" || nina="no rules"
+    [[ "${nina}" == *"blocked bedtime"* ]] \
+        || { echo "::error::Nina's rules did not come back with her account (${nina})"; errors=1; }
+else
+    log "${FROM} does not set the rules of a missing account aside: not checked"
+fi
 
 (( errors == 0 )) || fail "Update test failed (see the logs and screenshots in the artifacts)"
 log "Update test passed: ${FROM} -> ${TO} -> rollback"

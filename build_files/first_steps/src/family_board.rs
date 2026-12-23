@@ -16,6 +16,7 @@ use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
+use crate::accounts_seen::Accounts;
 use crate::host;
 
 /// Where the boxes are, one folder per account
@@ -500,44 +501,71 @@ pub fn people(passwd: &str) -> Vec<Person> {
         .collect()
 }
 
-impl Person {
-    /// The name of its mark in OFF
-    fn mark(&self) -> String {
-        format!("{}.{}", self.user, self.uid)
-    }
+/// The name of an account's mark in OFF
+fn mark(user: &str, uid: u32) -> String {
+    format!("{user}.{uid}")
 }
 
 /// Gives each of `people` its box in `root`, owned by them, and removes
 /// every other entry there, with what it holds. A box found with another
 /// owner (an account made again under the same name) starts empty. For
 /// `off`, the logins whose board a parent turned off, the box is root's and
-/// `marks` gets a file.
+/// `marks` gets a file. The box of an account that only another version of
+/// the system has (`seen`) stays, hidden: no one is offered to write to it.
 pub fn sync(
     root: &Path,
     marks: &Path,
     people: &[Person],
     off: &BTreeSet<String>,
+    seen: &Accounts,
 ) -> io::Result<()> {
     folder(root)?;
     folder(marks)?;
     let wanted: BTreeMap<&str, &Person> = people.iter().map(|p| (p.user.as_str(), p)).collect();
+    let waiting: BTreeMap<&str, u32> = seen.waiting().collect();
     // A mark already there stays: its time is when the board was turned off
-    let names: BTreeSet<String> = people.iter().map(Person::mark).collect();
+    let names: BTreeSet<String> = people
+        .iter()
+        .map(|person| mark(&person.user, person.uid))
+        .chain(seen.waiting().map(|(user, uid)| mark(user, uid)))
+        .collect();
     clear(marks, |name, metadata| {
         metadata.is_file() && names.contains(name)
     })?;
     let marked = turned_off(marks);
     let admin = fs::symlink_metadata(root)?;
-    clear(root, |name, metadata| {
-        let kept = |person: &&Person| {
-            metadata.uid() == person.uid
-                || (metadata.uid() == admin.uid() && marked.contains_key(name))
-        };
-        metadata.is_dir() && wanted.get(name).is_some_and(kept)
+    // (root's while its board is off)
+    let is_box = |metadata: &fs::Metadata, user: &str, uid: u32| {
+        metadata.is_dir()
+            && (metadata.uid() == uid
+                || (metadata.uid() == admin.uid() && marked.contains_key(user)))
+    };
+    let there = |path: &Path, user: &str, uid: u32| {
+        fs::symlink_metadata(path).is_ok_and(|metadata| is_box(&metadata, user, uid))
+    };
+    for person in people {
+        let (hidden, path) = (hidden_box(root, &person.user), root.join(&person.user));
+        if there(&hidden, &person.user, person.uid) && fs::symlink_metadata(&path).is_err() {
+            fs::rename(hidden, path)?;
+        }
+    }
+    for (user, uid) in seen.waiting() {
+        let (hidden, path) = (hidden_box(root, user), root.join(user));
+        if there(&path, user, uid) && fs::symlink_metadata(&hidden).is_err() {
+            fs::rename(path, hidden)?;
+        }
+    }
+    clear(root, |name, metadata| match name.strip_prefix('.') {
+        Some(user) => waiting
+            .get(user)
+            .is_some_and(|uid| is_box(metadata, user, *uid)),
+        None => wanted
+            .get(name)
+            .is_some_and(|person| is_box(metadata, name, person.uid)),
     })?;
     for person in people {
         let path = root.join(&person.user);
-        let mark = marks.join(person.mark());
+        let mark = marks.join(mark(&person.user, person.uid));
         let since = marked.get(&person.user).map(|(_, since)| *since);
         let is_off = off.contains(&person.user);
         if is_off && since.is_none() {
@@ -601,6 +629,12 @@ fn forget_since(root: &Path, person: &Person, since: i64) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+/// Where the box of an account of another version waits (a name box_of
+/// refuses)
+fn hidden_box(root: &Path, user: &str) -> PathBuf {
+    root.join(format!(".{user}"))
 }
 
 /// A folder of root's that everyone can read, made when it is not there

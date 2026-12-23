@@ -316,7 +316,14 @@ fn the_boxes_an_account_sees() {
         gid,
     };
     let people = [person("lea"), person("tom")];
-    sync(&root, &marks, &people, &BTreeSet::from(["tom".to_owned()])).unwrap();
+    sync(
+        &root,
+        &marks,
+        &people,
+        &BTreeSet::from(["tom".to_owned()]),
+        &Accounts::default(),
+    )
+    .unwrap();
     fs::write(root.join("stray"), "").unwrap();
     fs::create_dir(root.join(".hidden")).unwrap();
     // The test owns every box: seen by "lea", another box of the same
@@ -355,7 +362,14 @@ fn boxes_made_and_removed() {
         uid,
         gid,
     };
-    sync(&root, &marks, std::slice::from_ref(&lea), &everyone).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &everyone,
+        &Accounts::default(),
+    )
+    .unwrap();
     let metadata = fs::metadata(root.join("lea")).unwrap();
     assert_eq!(metadata.mode() & 0o7777, BOX_MODE);
     assert_eq!(fs::metadata(&root).unwrap().mode() & 0o7777, 0o755);
@@ -363,7 +377,14 @@ fn boxes_made_and_removed() {
     fs::set_permissions(root.join("lea"), Permissions::from_mode(0o777)).unwrap();
     fs::create_dir_all(root.join("tom/inside")).unwrap();
     fs::write(root.join("stray"), "").unwrap();
-    sync(&root, &marks, std::slice::from_ref(&lea), &everyone).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &everyone,
+        &Accounts::default(),
+    )
+    .unwrap();
     assert_eq!(
         fs::metadata(root.join("lea")).unwrap().mode() & 0o7777,
         BOX_MODE
@@ -380,7 +401,14 @@ fn boxes_made_and_removed() {
     fs::create_dir(marks.join("tom")).unwrap();
     fs::write(marks.join(format!("lea.{}", uid + 1)), "").unwrap();
     let off = BTreeSet::from(["lea".to_owned(), "gone".to_owned()]);
-    sync(&root, &marks, std::slice::from_ref(&lea), &off).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &off,
+        &Accounts::default(),
+    )
+    .unwrap();
     let mark = marks.join(format!("lea.{uid}"));
     let turned_off = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000);
     File::options()
@@ -389,16 +417,37 @@ fn boxes_made_and_removed() {
         .unwrap()
         .set_modified(turned_off)
         .unwrap();
-    sync(&root, &marks, std::slice::from_ref(&lea), &off).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &off,
+        &Accounts::default(),
+    )
+    .unwrap();
     assert_eq!(fs::metadata(&mark).unwrap().mtime(), 1_000);
     assert_eq!(fs::read_dir(&marks).unwrap().count(), 1);
     assert!(note.exists());
     // Turned on again: what came after that time goes
-    sync(&root, &marks, std::slice::from_ref(&lea), &everyone).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &everyone,
+        &Accounts::default(),
+    )
+    .unwrap();
     assert!(!note.exists() && !mark.exists());
     // No one left: no box, no mark
-    sync(&root, &marks, std::slice::from_ref(&lea), &off).unwrap();
-    sync(&root, &marks, &[], &off).unwrap();
+    sync(
+        &root,
+        &marks,
+        std::slice::from_ref(&lea),
+        &off,
+        &Accounts::default(),
+    )
+    .unwrap();
+    sync(&root, &marks, &[], &off, &Accounts::default()).unwrap();
     assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
     assert_eq!(fs::read_dir(&marks).unwrap().count(), 0);
     fs::remove_dir_all(root.parent().unwrap()).unwrap();
@@ -433,7 +482,7 @@ fn the_largest_file_a_box_takes() {
 fn boxes_only_in_a_folder() {
     let dir = scratch("in-a-folder");
     let marks = dir.join("board-off");
-    let sync = |root: &Path| sync(root, &marks, &[], &BTreeSet::new());
+    let sync = |root: &Path| sync(root, &marks, &[], &BTreeSet::new(), &Accounts::default());
     // A file in its place is left as it is
     let file = dir.join("board");
     fs::write(&file, "").unwrap();
@@ -459,7 +508,15 @@ fn each_box_is_its_owner_s() {
     let (uid, gid) = me();
     let root = host.path(BOXES);
     let marks = host.path(OFF);
-    let sync = |people: &[Person]| sync(&root, &marks, people, &BTreeSet::new());
+    let sync = |people: &[Person]| {
+        sync(
+            &root,
+            &marks,
+            people,
+            &BTreeSet::new(),
+            &Accounts::default(),
+        )
+    };
     let person = |user: &str, uid, gid| Person {
         user: user.into(),
         uid,
@@ -506,7 +563,7 @@ fn a_board_turned_off_then_on() {
     let people = [lea.clone(), tom];
     let sync = |off: bool| {
         let off = off.then(|| "lea".to_owned()).into_iter().collect();
-        sync(&root, &marks, &people, &off).unwrap();
+        sync(&root, &marks, &people, &off, &Accounts::default()).unwrap();
     };
     let given = format!("lchown {0}:{0} /var/lib/sterenn/board/lea", root_uid + 1);
     // Off: made root's, never given to her
@@ -515,7 +572,7 @@ fn a_board_turned_off_then_on() {
     let waiting = drop_note(&my_box, root_uid, false, "Dinner at 7", None).unwrap();
     sync(true);
     assert!(!host.calls().contains(&given));
-    let mark = marks.join(lea.mark());
+    let mark = marks.join(mark(&lea.user, lea.uid));
     assert!(mark.exists());
     // Her board, seen by herself and by the others
     assert_eq!(boxes("lea", root_uid + 1).mine, None);
@@ -572,7 +629,7 @@ fn what_was_left_by_hand_while_off() {
     let people = [person("lea"), person("tom")];
     let sync = |off: &[&str]| {
         let off = off.iter().map(|user| (*user).to_owned()).collect();
-        sync(&root, &marks, &people, &off).unwrap();
+        sync(&root, &marks, &people, &off, &Accounts::default()).unwrap();
     };
     sync(&["lea"]);
     let id = drop_note(&root.join("tom"), uid, false, "Hello", None).unwrap();
@@ -580,7 +637,7 @@ fn what_was_left_by_hand_while_off() {
     let changed = fs::metadata(&note).unwrap().ctime();
     let turned_off = |at: i64| {
         let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at as u64);
-        let mark = marks.join(person("lea").mark());
+        let mark = marks.join(mark("lea", uid));
         let mark = File::options().write(true).open(mark).unwrap();
         mark.set_modified(at).unwrap();
     };
@@ -592,4 +649,45 @@ fn what_was_left_by_hand_while_off() {
     sync(&[]);
     assert!(!note.exists());
     fs::remove_dir_all(root.parent().unwrap()).unwrap();
+}
+
+/// The box of an account that only another version of the system has waits
+/// with its notes, out of the others' sight
+#[test]
+fn a_box_waits_for_its_account() {
+    use crate::accounts_seen::start_version;
+    let host = crate::host::Host::new("board-versions");
+    let (uid, gid) = me();
+    let (root, marks) = (host.path(BOXES), host.path(OFF));
+    let person = |user: &str, uid| Person {
+        user: user.into(),
+        uid,
+        gid,
+    };
+    let note = "lea/0000000000000000000000000000000d.note";
+    let off = BTreeSet::from(["lea".to_owned()]);
+    start_version(&host, "", "new");
+    let people = [person("lea", uid)];
+    let new = Accounts::default().with(&people, 1_797_523_200);
+    sync(&root, &marks, &people, &off, &new).unwrap();
+    fs::write(root.join(note), "{}").unwrap();
+    // The version before, twice
+    start_version(&host, "new", "old");
+    let old = new.with(&[], 1_797_523_200);
+    for _ in 0..2 {
+        sync(&root, &marks, &[], &BTreeSet::new(), &old).unwrap();
+        assert!(!root.join("lea").exists() && root.join(format!(".{note}")).exists());
+        assert!(marks.join(mark("lea", uid)).exists());
+        assert_eq!(boxes("marie", uid + 1).others.len(), 0);
+    }
+    // Back in the newer one
+    start_version(&host, "old", "new");
+    let back = old.with(&people, 1_797_523_200);
+    sync(&root, &marks, &people, &off, &back).unwrap();
+    assert!(root.join(note).exists() && !root.join(".lea").exists());
+    // Removed there: its box goes
+    let removed = back.with(&[], 1_797_523_200);
+    sync(&root, &marks, &[], &off, &removed).unwrap();
+    assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
+    assert_eq!(fs::read_dir(&marks).unwrap().count(), 0);
 }

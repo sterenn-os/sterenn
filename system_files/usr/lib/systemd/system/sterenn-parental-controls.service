@@ -5,7 +5,7 @@
 [Unit]
 Description=Sterenn OS parental controls
 ConditionDirectoryNotEmpty=/var/lib/sterenn/parental-rules
-After=systemd-logind.service sterenn-parental-rules-move.service
+After=systemd-logind.service sterenn-parental-rules-move.service sterenn-family-folder.service
 
 [Service]
 ExecStart=/usr/libexec/sterenn-parental-daemon run

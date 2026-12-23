@@ -8,6 +8,7 @@
 // The apps' shared look and code are in sterenn_apps (lib.rs), which hands
 // these modules on.
 
+pub mod accounts_seen;
 pub mod backup_files;
 pub mod calendar;
 pub mod downloads_browser_list;
@@ -22,6 +23,7 @@ pub mod login_sessions;
 pub mod missions_progress;
 pub mod network;
 pub mod parental_apps;
+pub mod parental_aside;
 pub mod parental_code;
 pub mod parental_days;
 pub mod parental_files;

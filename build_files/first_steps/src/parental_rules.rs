@@ -575,17 +575,11 @@ pub fn extra_path(user: &str) -> PathBuf {
     state_dir().join(format!("{user}.extra"))
 }
 
-/// Erases everything kept about an account: its rules, the time it used
-/// and its history, the more time it was given, the sites refused to it
-/// and its requests, the list of the apps installed for it alone.
-/// The account itself is not touched. As root.
-pub fn forget(user: &str) -> std::io::Result<()> {
-    let gone = |result: std::io::Result<()>| match result {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
-    };
-    for path in [
-        config_path(user),
+/// Everything kept about an account: the time it used and its history, the
+/// more time it was given, the sites refused to it and its requests, the
+/// list of the apps installed for it alone, its rules last
+pub fn kept(user: &str) -> Vec<PathBuf> {
+    vec![
         usage_path(user),
         extra_path(user),
         crate::parental_sites::attempts_path(user),
@@ -593,12 +587,26 @@ pub fn forget(user: &str) -> std::io::Result<()> {
         crate::parental_requests::blocked_path(user),
         crate::missions_progress::summary_path(user),
         crate::parental_apps::own_flatpaks_path(user),
-    ] {
-        gone(std::fs::remove_file(&path))?;
+        crate::parental_days::history_dir(user),
+        config_path(user),
+    ]
+}
+
+/// Erases all of it, and what was set aside (parental_aside.rs). The
+/// account itself is not touched. As root.
+pub fn forget(user: &str) -> std::io::Result<()> {
+    for path in kept(user) {
+        let gone = if path == crate::parental_days::history_dir(user) {
+            std::fs::remove_dir_all(&path)
+        } else {
+            std::fs::remove_file(&path)
+        };
+        match gone {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
     }
-    gone(std::fs::remove_dir_all(crate::parental_days::history_dir(
-        user,
-    )))
+    crate::parental_aside::forget(user)
 }
 
 /// The accounts that have rules

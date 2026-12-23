@@ -103,10 +103,52 @@ fn keeps_the_time_used_while_it_cannot_be_written() {
     assert!(applied.note_written("lea", &usage, false));
 }
 
-/// The rules of an account are erased only once it is known not to
-/// exist, two ticks in a row
+/// A full disk, where no new file can be written: the time used goes on
+/// from where it was after a restart of the service, and is written in its
+/// file as soon as there is room, even for a child away from the screen
 #[test]
-fn erases_the_rules_of_a_deleted_account_only() {
+fn a_full_disk_gives_no_time_back() {
+    let host = family("disk-full");
+    let file = |user: &str| format!("/var/lib/sterenn/parental-controls/{user}.json");
+    // (stands in the way of the file written first)
+    let full = |user: &str| host.path(&format!("{}.tmp/full", file(user)));
+    let in_file = |user: &str| {
+        let text = std::fs::read_to_string(host.path(&file(user))).unwrap_or_default();
+        Usage::from_json(&text).today.seconds
+    };
+    set_used(&host, "lea", 600);
+    for user in ["lea", "tom"] {
+        std::fs::create_dir_all(full(user)).unwrap();
+    }
+    for restart in 1..=3 {
+        for user in ["lea", "tom"] {
+            logged_in(&host, user, true, false);
+        }
+        tick(&now(), 15, &mut Applied::default());
+        assert_eq!(Usage::load("lea").today.seconds, 600 + 15 * restart);
+        // Tom had no file yet
+        assert_eq!(Usage::load("tom").today.seconds, 15 * restart);
+    }
+    assert_eq!((in_file("lea"), in_file("tom")), (600, 0));
+    assert_eq!(refusal("lea"), None);
+    let mut applied = Applied::default();
+    tick(&now(), 7200, &mut applied);
+    assert!(refusal("lea").is_some());
+    // Room again, Léa away from the screen
+    logged_in(&host, "lea", false, false);
+    for user in ["lea", "tom"] {
+        std::fs::remove_dir_all(full(user).parent().unwrap()).unwrap();
+    }
+    tick(&now(), 15, &mut applied);
+    assert_eq!(in_file("lea"), 600 + 45 + 7200);
+    assert_eq!(Usage::load("lea").today.seconds, in_file("lea"));
+    assert!(applied.unsaved.is_empty());
+}
+
+/// The rules of an account are let go only once it is known not to exist,
+/// two ticks in a row
+#[test]
+fn lets_go_of_the_rules_of_a_missing_account_only() {
     let mut applied = Applied::default();
     assert!(!applied.gone("lea", Some(false)));
     assert!(applied.gone("lea", Some(false)));
@@ -479,6 +521,47 @@ fn administrators_and_deleted_accounts() {
     );
     tick(&now(), 15, &mut applied);
     assert!(!applied.admins.contains("marie"));
+}
+
+/// The rules of an account removed are erased; those of an account that
+/// only another version of the system has are set aside
+#[test]
+fn a_missing_account_was_removed_or_not() {
+    use sterenn_core::accounts_seen::start_version;
+    use sterenn_core::family_board::Person;
+    let host = family("missing");
+    let rules = |user: &str| format!("/var/lib/sterenn/parental-rules/{user}.json");
+    let aside =
+        |user: &str| format!("/var/lib/sterenn/parental-aside/{user}/parental-rules/{user}.json");
+    let gone = |users: &[&str]| {
+        for user in users {
+            set_rules(&host, user, &Rules::default());
+        }
+        let mut applied = Applied::default();
+        for _ in 0..GONE_TICKS {
+            tick(&now(), 15, &mut applied);
+        }
+        for user in users {
+            assert!(!host.exists(&rules(user)));
+        }
+    };
+    start_version(&host, "", "new");
+    let max = Person {
+        user: "max".into(),
+        uid: 1004,
+        gid: 1004,
+    };
+    let none = Accounts::default();
+    none.with(&[max], now().unix).save(&none).unwrap();
+    gone(&["max"]);
+    assert!(!host.exists(&aside("max")));
+    // In the version before, and an account never noted
+    start_version(&host, "new", "old");
+    gone(&["max", "zoe"]);
+    assert!(host.exists(&aside("max")) && host.exists(&aside("zoe")));
+    // What is aside goes with the rest when a parent erases it
+    assert_eq!(forget(Some(&"max".to_owned())), 0);
+    assert!(!host.exists(&aside("max")) && host.exists(&aside("zoe")));
 }
 
 /// Without a web filter for anyone, the service's nftables table goes

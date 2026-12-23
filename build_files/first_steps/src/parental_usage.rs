@@ -92,6 +92,11 @@ impl Day {
     }
 }
 
+/// The attribute of the file of the time used that holds a later one, while
+/// the disk has no room for a new file: an attribute takes none. It goes
+/// with the file, once a new one replaces it.
+pub const LATER: &str = "user.sterenn.later";
+
 /// The time an account used: today, and the days before (oldest first)
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Usage {
@@ -144,7 +149,13 @@ impl Usage {
     }
 
     pub fn load(user: &str) -> Usage {
-        crate::parental_files::read(&usage_path(user))
+        let path = usage_path(user);
+        let later = (!crate::parental_files::given())
+            .then(|| crate::host::xattr(&path, LATER))
+            .flatten()
+            .and_then(|text| String::from_utf8(text).ok());
+        later
+            .map_or_else(|| crate::parental_files::read(&path), Ok)
             .map(|text| Usage::from_json(&text))
             .unwrap_or_default()
     }

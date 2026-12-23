@@ -1,0 +1,274 @@
+// The accounts of each version of the system. Every version installed has
+// its own /etc, so its own accounts, while /var is the same whichever
+// starts: an account made since the last update does not exist in the
+// version before it. The Family folder's service notes here the accounts it
+// sees (family_folder.rs, as root), so that what /var keeps for one is
+// erased when it was removed, not when another version starts.
+
+use std::collections::BTreeMap;
+use std::os::unix::fs::MetadataExt;
+use std::path::PathBuf;
+use std::time::UNIX_EPOCH;
+
+use serde_json::{Value, json};
+
+use crate::family_board::Person;
+use crate::host;
+
+const FILE: &str = "/var/lib/sterenn/accounts.json";
+/// How long an account of another version is waited for, in seconds
+const WAIT: i64 = 180 * 24 * 3600;
+
+#[derive(Clone, Debug, PartialEq)]
+struct Seen {
+    uid: u32,
+    /// The version it was last seen in (see running)
+    version: String,
+    /// Since when it is not there, in seconds since 1970
+    missing: Option<i64>,
+}
+
+/// The accounts seen, by name
+#[derive(Debug, Default, PartialEq)]
+pub struct Accounts(BTreeMap<String, Seen>);
+
+/// The version that runs, told by its /etc: a folder of its own, made with
+/// the version
+fn running() -> String {
+    std::fs::metadata(host::file("/etc")).map_or_else(
+        |_| String::new(),
+        |etc| {
+            let made = etc
+                .created()
+                .ok()
+                .and_then(|made| made.duration_since(UNIX_EPOCH).ok())
+                .map_or(0, |made| made.as_secs());
+            format!("{}-{made}", etc.ino())
+        },
+    )
+}
+
+fn path() -> PathBuf {
+    host::file(FILE)
+}
+
+/// Whether what waits since `since` has waited long enough. A date after
+/// now, or much too old, was read on a wrong clock (or the computer stayed
+/// off): it counts from now.
+pub fn waited(since: &mut i64, now: i64) -> bool {
+    let time = now.saturating_sub(*since);
+    if !(0..=2 * WAIT).contains(&time) {
+        *since = now;
+        return false;
+    }
+    time > WAIT
+}
+
+impl Accounts {
+    pub fn load() -> Accounts {
+        std::fs::read_to_string(path())
+            .map(|text| Accounts::from_json(&text))
+            .unwrap_or_default()
+    }
+
+    fn from_json(text: &str) -> Accounts {
+        let value: Value = serde_json::from_str(text).unwrap_or_default();
+        let accounts = value["accounts"].as_object().into_iter().flatten();
+        Accounts(
+            accounts
+                .filter_map(|(user, seen)| {
+                    let seen = Seen {
+                        uid: u32::try_from(seen["uid"].as_u64()?).ok()?,
+                        version: seen["version"].as_str()?.to_owned(),
+                        missing: seen["missing"].as_i64(),
+                    };
+                    Some((user.clone(), seen))
+                })
+                .collect(),
+        )
+    }
+
+    fn to_json(&self) -> String {
+        let accounts: serde_json::Map<String, Value> = self
+            .0
+            .iter()
+            .map(|(user, seen)| {
+                let mut value = json!({"uid": seen.uid, "version": seen.version});
+                if let Some(missing) = seen.missing {
+                    value["missing"] = json!(missing);
+                }
+                (user.clone(), value)
+            })
+            .collect();
+        json!({"v": 1, "accounts": accounts}).to_string()
+    }
+
+    /// Writes them when they changed since `before`
+    pub fn save(&self, before: &Accounts) -> std::io::Result<()> {
+        if self == before {
+            return Ok(());
+        }
+        let path = path();
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let tmp = path.with_extension("tmp");
+        std::fs::write(&tmp, self.to_json())?;
+        std::fs::rename(tmp, path)
+    }
+
+    /// The same once the accounts of the version that runs are `people`.
+    /// One that waits is forgotten after WAIT, or once its user id is
+    /// another account's: nothing of it may be found by that one.
+    pub fn with(&self, people: &[Person], now: i64) -> Accounts {
+        let version = running();
+        let mut accounts = self.0.clone();
+        accounts.retain(|user, seen| {
+            people.iter().all(|p| p.user == *user || p.uid != seen.uid)
+                && !waited(seen.missing.get_or_insert(now), now)
+        });
+        for person in people {
+            let seen = Seen {
+                uid: person.uid,
+                version: version.clone(),
+                missing: None,
+            };
+            accounts.insert(person.user.clone(), seen);
+        }
+        Accounts(accounts)
+    }
+
+    /// Whether an account that is not there now was removed from the
+    /// version that runs. False for one of another version, or never seen.
+    pub fn removed(&self, user: &str) -> bool {
+        self.0
+            .get(user)
+            .is_some_and(|seen| seen.version == running())
+    }
+
+    /// The accounts of another version, waited for: names and user ids
+    pub fn waiting(&self) -> impl Iterator<Item = (&str, u32)> {
+        let version = running();
+        self.0
+            .iter()
+            .filter(move |(_, seen)| seen.missing.is_some() && seen.version != version)
+            .map(|(user, seen)| (user.as_str(), seen.uid))
+    }
+
+    /// The user id of an account, there or not
+    pub fn uid(&self, user: &str) -> Option<u32> {
+        self.0.get(user).map(|seen| seen.uid)
+    }
+}
+
+/// Starts another version of the test's computer: its /etc is another
+/// folder, kept under `name` while it does not run
+#[cfg(any(test, feature = "stand-in"))]
+pub fn start_version(host: &host::Host, running: &str, name: &str) {
+    let etc = host.path("/etc");
+    if etc.exists() {
+        std::fs::rename(&etc, host.path(&format!("/etc-{running}"))).unwrap();
+    }
+    let other = host.path(&format!("/etc-{name}"));
+    if other.exists() {
+        std::fs::rename(other, etc).unwrap();
+    } else {
+        std::fs::create_dir_all(etc).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::host::Host;
+
+    const NOW: i64 = 1_797_523_200;
+
+    fn people(list: &[(&str, u32)]) -> Vec<Person> {
+        list.iter()
+            .map(|(user, uid)| Person {
+                user: (*user).to_owned(),
+                uid: *uid,
+                gid: *uid,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_account_of_another_version_waits() {
+        let host = Host::new("accounts-versions");
+        start_version(&host, "", "new");
+        let before = Accounts::load();
+        let new = before.with(&people(&[("marie", 1000), ("lea", 1001)]), NOW);
+        new.save(&before).unwrap();
+        assert_eq!(Accounts::load(), new);
+        // The version before, without Léa
+        start_version(&host, "new", "old");
+        let old = new.with(&people(&[("marie", 1000)]), NOW + 60);
+        old.save(&new).unwrap();
+        let old = Accounts::load();
+        assert!(!old.removed("lea"));
+        assert_eq!(old.waiting().collect::<Vec<_>>(), [("lea", 1001)]);
+        assert_eq!(old.uid("lea"), Some(1001));
+        // Back in the newer one, which has her
+        start_version(&host, "old", "new");
+        let back = old.with(&people(&[("marie", 1000), ("lea", 1001)]), NOW + 120);
+        assert_eq!(back.waiting().count(), 0);
+        // Removed there
+        let removed = back.with(&people(&[("marie", 1000)]), NOW + 180);
+        assert!(removed.removed("lea") && removed.waiting().count() == 0);
+        // Never seen: not known to be removed
+        assert!(!removed.removed("tom") && removed.uid("tom").is_none());
+    }
+
+    #[test]
+    fn an_account_is_not_waited_for_forever() {
+        let host = Host::new("accounts-wait");
+        start_version(&host, "", "new");
+        let new = Accounts::default().with(&people(&[("lea", 1001)]), NOW);
+        start_version(&host, "new", "old");
+        let old = new.with(&[], NOW);
+        assert_eq!(old.with(&[], NOW + WAIT).waiting().count(), 1);
+        assert_eq!(old.with(&[], NOW + WAIT + 1), Accounts::default());
+        // Its user id given to another account
+        let taken = old.with(&people(&[("tom", 1001)]), NOW);
+        assert!(taken.uid("lea").is_none() && taken.waiting().count() == 0);
+        // Another user id under its name: the new account's
+        let again = old.with(&people(&[("lea", 1002)]), NOW);
+        assert_eq!(again.uid("lea"), Some(1002));
+    }
+
+    #[test]
+    fn a_wrong_clock_does_not_shorten_the_wait() {
+        for (since, now) in [
+            (0, NOW),
+            (NOW + 365 * 24 * 3600, NOW),
+            (NOW, 0),
+            (i64::MIN, i64::MAX),
+        ] {
+            let mut date = since;
+            assert!(!waited(&mut date, now), "{since} {now}");
+            assert_eq!(date, now);
+        }
+        let mut date = NOW;
+        assert!(!waited(&mut date, NOW + WAIT) && waited(&mut date, NOW + WAIT + 1));
+        assert_eq!(date, NOW);
+    }
+
+    #[test]
+    fn damaged_files() {
+        let _host = Host::new("accounts-damaged");
+        assert_eq!(Accounts::load(), Accounts::default());
+        for text in [
+            "",
+            "{",
+            "[1]",
+            "{\"accounts\": 5}",
+            "{\"accounts\": {\"lea\": 1}}",
+            "{\"accounts\": {\"lea\": {\"uid\": -1, \"version\": \"a\"}}}",
+            "{\"accounts\": {\"lea\": {\"uid\": 1001}}}",
+        ] {
+            assert_eq!(Accounts::from_json(text), Accounts::default(), "{text}");
+        }
+    }
+}
