@@ -1,0 +1,254 @@
+#!/usr/bin/python3 -I
+"""Copies the passwords of oo7's keyrings into the session's own keyring.
+
+For an account coming from a system where oo7 provides the Secret Service
+(docs/architecture.md, "Saved passwords"). oo7's own daemon reads them, on a
+bus nobody else is on, from a copy in memory: the account's files are never
+changed. It takes the sign-in password from pam_oo7 by itself. The journal
+gets numbers only.
+"""
+
+import contextlib
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from gi.repository import Gio, GLib
+
+OO7_DAEMON = "/usr/libexec/oo7-daemon"
+SECRETS = "org.freedesktop.secrets"
+ROOT = "/org/freedesktop/secrets"
+SERVICE = "org.freedesktop.Secret.Service"
+COLLECTION = "org.freedesktop.Secret.Collection"
+ITEM = "org.freedesktop.Secret.Item"
+NONE = "/"
+# What a store adds by itself to the attributes an app gave
+ADDED = {("xdg:schema", "org.freedesktop.Secret.Generic")}
+CONTENT_TYPE = "xdg:content-type"
+# No service files: nothing else can start on this bus
+BUS_CONFIG = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <listen>unix:path={path}</listen>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+"""
+
+
+class Store:
+    """A Secret Service, on the bus it is on."""
+
+    def __init__(self, bus):
+        self.bus = bus
+        opened = self.call(ROOT, SERVICE, "OpenSession",
+                           GLib.Variant("(sv)", ("plain", GLib.Variant("s", ""))))
+        self.session = opened.unpack()[1]
+
+    def call(self, path, interface, method, args):
+        return self.bus.call_sync(SECRETS, path, interface, method, args, None,
+                                  Gio.DBusCallFlags.NONE, 20_000, None)
+
+    def properties(self, path, interface):
+        return self.call(path, "org.freedesktop.DBus.Properties", "GetAll",
+                         GLib.Variant("(s)", (interface,))).unpack()[0]
+
+    def default(self):
+        """The unlocked collection where apps save, or None."""
+        path = self.call(ROOT, SERVICE, "ReadAlias",
+                         GLib.Variant("(s)", ("default",))).unpack()[0]
+        if path == NONE or self.properties(path, COLLECTION)["Locked"]:
+            return None
+        return path
+
+    def items(self):
+        """The items of the unlocked collections, by their attributes."""
+        found = defaultdict(list)
+        for collection in self.properties(ROOT, SERVICE)["Collections"]:
+            # Emptied when the session ends
+            if collection.endswith("/session"):
+                continue
+            properties = self.properties(collection, COLLECTION)
+            if properties["Locked"] or not properties["Items"]:
+                continue
+            secrets = self.call(ROOT, SERVICE, "GetSecrets", GLib.Variant(
+                "(aoo)", (properties["Items"], self.session))).unpack()[0]
+            for path, (_, _, value, content_type) in secrets.items():
+                item = self.properties(path, ITEM)
+                item["Attributes"].pop(CONTENT_TYPE, None)
+                item |= {"path": path, "value": bytes(value), "type": content_type}
+                key = frozenset(set(item["Attributes"].items()) - ADDED)
+                found[key].append(item)
+        return found
+
+    def secret(self, item):
+        return GLib.Variant("(oayays)", (self.session, b"", item["value"], item["type"]))
+
+    def add(self, item):
+        properties = {
+            f"{ITEM}.Label": GLib.Variant("s", item["Label"]),
+            f"{ITEM}.Attributes": GLib.Variant("a{ss}", item["Attributes"]),
+        }
+        created = self.call(self.default(), COLLECTION, "CreateItem", GLib.Variant.new_tuple(
+            GLib.Variant("a{sv}", properties), self.secret(item),
+            GLib.Variant("b", False))).unpack()[0]
+        # A prompt instead of an item: locked in the meantime
+        if created == NONE:
+            raise RuntimeError("this session's keyring got locked")
+        return created
+
+    def change(self, path, item):
+        self.call(path, ITEM, "SetSecret", GLib.Variant.new_tuple(self.secret(item)))
+
+    def put_first(self, path, item):
+        """Of several items with the same attributes, an app gets the one
+        changed last: another label for an instant is a change."""
+        for label in (f"{item['Label']} ", item["Label"]):
+            self.call(path, "org.freedesktop.DBus.Properties", "Set", GLib.Variant(
+                "(ssv)", (ITEM, "Label", GLib.Variant("s", label))))
+
+
+def copy_missing(source, target):
+    """How many items were copied, and how many were already there."""
+    ours = target.items()
+    copied = kept = 0
+    first = []
+    for key, items in source.items().items():
+        there = ours.get(key, [])
+
+        # Without attributes (typed in a password manager), only the label
+        # tells two items apart
+        def same(item, other, key=key):
+            return item["value"] == other["value"] and (key or item["Label"] == other["Label"])
+
+        missing = [item for item in items if not any(same(item, other) for other in there)]
+        kept += len(items) - len(missing)
+        if not missing:
+            continue
+        newest = max(there + items, key=lambda item: item["Modified"])
+        if key and len(items) == len(there) == 1 and items[0]["Label"] == there[0]["Label"]:
+            # One password, changed on one side
+            if newest is items[0]:
+                target.change(there[0]["path"], newest)
+                copied += 1
+            else:
+                kept += 1
+            continue
+        for item in missing:
+            there.append(item | {"path": target.add(item)})
+        copied += len(missing)
+        if len(there) > 1:
+            first.append(next((other["path"], other) for other in there if same(newest, other)))
+    if first:
+        # The dates are to the second
+        time.sleep(1.1)
+        for path, item in first:
+            target.put_first(path, item)
+    return copied, kept
+
+
+@contextlib.contextmanager
+def oo7_store(keyrings):
+    """oo7's daemon on a bus of its own, with a copy of these keyrings."""
+    # XDG_RUNTIME_DIR is a tmpfs of this account alone
+    with tempfile.TemporaryDirectory(prefix="sterenn-keyring-",
+                                     dir=os.environ["XDG_RUNTIME_DIR"]) as work:
+        copies = Path(work, "data/keyrings/v1")
+        copies.mkdir(parents=True)
+        for keyring in keyrings:
+            shutil.copyfile(keyring, copies / keyring.name)
+        config = Path(work, "bus.conf")
+        config.write_text(BUS_CONFIG.format(path=f"{work}/bus"), encoding="utf-8")
+        address = f"unix:path={work}/bus"
+        started = []
+        try:
+            started.append(subprocess.Popen(
+                ["/usr/bin/dbus-daemon", f"--config-file={config}", "--nofork",
+                 "--nopidfile", "--print-address=1"],
+                stdout=subprocess.PIPE, stdin=subprocess.DEVNULL))
+            # Printed once the bus listens
+            if not started[0].stdout.readline():
+                raise RuntimeError("the private bus did not start")
+            bus = Gio.DBusConnection.new_for_address_sync(
+                address,
+                Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+                | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+            bus.set_exit_on_close(False)
+            daemon = subprocess.Popen(
+                [OO7_DAEMON], stdin=subprocess.DEVNULL,
+                env=os.environ | {"DBUS_SESSION_BUS_ADDRESS": address,
+                                  "XDG_DATA_HOME": f"{work}/data",
+                                  "OO7_PAM_SOCKET": f"{work}/pam.sock",
+                                  "RUST_LOG": "warn"})
+            started.append(daemon)
+            deadline = time.monotonic() + 15
+            while not bus.call_sync(
+                    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                    "NameHasOwner", GLib.Variant("(s)", (SECRETS,)), None,
+                    Gio.DBusCallFlags.NONE, -1, None).unpack()[0]:
+                if daemon.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError("oo7's daemon did not start")
+                time.sleep(0.05)
+            yield Store(bus)
+        finally:
+            for process in reversed(started):
+                process.terminate()
+                process.wait()
+
+
+def mark_converted(keyrings):
+    """Tells oo7 to leave alone the keyrings of ours named like one of its own.
+
+    It would take them for old ones to convert, open its own twice, and refuse
+    to save anything in the first session back on the other system."""
+    for keyring in keyrings:
+        ours = keyring.parent.parent / keyring.name
+        if ours.exists():
+            ours.with_name(f"{ours.name}.migrated").touch(0o600)
+
+
+def main():
+    home = Path.home()
+    data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
+    state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state")
+    keyrings = sorted((data / "keyrings/v1").glob("*.keyring"))
+    if not keyrings:
+        return 0
+    mark_converted(keyrings)
+    seen = hashlib.sha256()
+    for keyring in keyrings:
+        seen.update(hashlib.sha256(keyring.read_bytes()).digest())
+    done = state / "sterenn/keyring-imported"
+    if done.is_file() and done.read_text(encoding="utf-8").strip() == seen.hexdigest():
+        return 0
+
+    target = Store(Gio.bus_get_sync(Gio.BusType.SESSION, None))
+    if target.default() is None:
+        print("This session's keyring is locked: the next sign-in tries again")
+        return 0
+    with oo7_store(keyrings) as source:
+        copied, kept = copy_missing(source, target)
+        readable = source.default() is not None
+    print(f"Passwords from oo7's keyrings: {copied} copied, {kept} already there")
+    if not readable:
+        print("oo7's login keyring is locked: the next sign-in tries again")
+        return 0
+    done.parent.mkdir(parents=True, exist_ok=True)
+    new = done.with_suffix(".new")
+    new.write_text(seen.hexdigest() + "\n", encoding="utf-8")
+    new.replace(done)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

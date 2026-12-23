@@ -288,6 +288,7 @@ elif (( errors == 0 )); then
         done <<< "${ujust_checks}"
         sound_checks || errors=1
         brew_checks || errors=1
+        saved_passwords_checks || errors=1
         disks_checks || errors=1
         session_watch_checks || errors=1
         backup_checks || errors=1

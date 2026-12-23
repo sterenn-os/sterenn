@@ -742,7 +742,7 @@ named.
 | --- | --- | --- |
 | `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
-| `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
+| `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format, and the first steps tour to an account that comes from another system |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
 | `sterenn-family-link.service` | Always, once a computer is linked; while a code shows | The link between the linked computers (above) |
 | `sterenn-family-link-apply.path`, `.service` | When a linked computer's answer arrives | Checks and gives it (`sterenn-family-keys apply`, above) |
@@ -761,6 +761,7 @@ named.
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |
+| `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
@@ -780,7 +781,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
 | `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one; never for a child whose parent turned linking a phone off |
-| `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
+| `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at the first login of a new account or of one that comes from another system (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
@@ -815,6 +816,36 @@ Variables the programs read, for the tests and the screenshots:
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)
 is in none of the tables above.
+
+## Saved passwords
+
+Apps save their passwords, or the key that protects them, through the
+Secret Service. `gnome-keyring` provides it here, unlocked by the sign-in
+password. An account that comes from an image where oo7 provides it, on a
+computer switched to Sterenn OS, has its passwords in
+`~/.local/share/keyrings/v1`, which `gnome-keyring` does not read.
+`sterenn-keyring-import` copies them:
+
+- It only runs in an account with such keyrings. No other account has any:
+  nothing here writes them (`99-tests.sh` checks that oo7's daemon does not
+  start by itself).
+- oo7's own daemon reads them, on a private bus and from a copy in
+  `XDG_RUNTIME_DIR` (memory). The files stay as they are, for a return to
+  the other system.
+- A password already in the session's keyring stays, unless oo7's is more
+  recent. Two that only look alike are both kept.
+- Once done, it runs again only if oo7's keyrings change: an account that
+  goes back and forth between two systems.
+- After a sign-in without a password (automatic login, fingerprint) oo7's
+  keyrings stay locked, and the next sign-in tries again.
+- `login.keyring.migrated` tells oo7 to leave our keyring alone. Without it,
+  oo7 opens its own twice and refuses to save anything in the first session
+  back on the other system.
+
+`build_files/keyring-import-test.sh` tests each of these with both programs
+in the image build. The boot test then checks one copy by the session's own
+service, with SELinux and the unit's sandbox
+(`tests/vm-saved-passwords-checks.sh`).
 
 ## Tests
 

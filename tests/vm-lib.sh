@@ -498,6 +498,16 @@ brew_checks() {
     return 1
 }
 
+# The passwords of an account that comes from a system where oo7 keeps them,
+# copied by the session's service. Returns 1 if they are not.
+saved_passwords_checks() {
+    local output
+    output="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} bash -s -- ${DEMO_PASSWORD}" \
+        < "${TESTS_DIR}/vm-saved-passwords-checks.sh" 2>&1)" && return 0
+    echo "::error::Saved passwords: $(tail -n 25 <<<"${output}" | tr '\n' ';' | cut -c1-1500)"
+    return 1
+}
+
 # Desktop screenshots, to check the look without a PC: logs a test user in
 # through the login screen, then opens a few views and apps. Only a login that
 # does not give a COSMIC session is a failure (desktop_tour returns 1); a

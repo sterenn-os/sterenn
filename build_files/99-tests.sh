@@ -694,6 +694,17 @@ grep -qx 'NoDisplay=true' /usr/share/applications/io.github.sterenn_os.Missions.
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
+# Saved passwords: gnome-keyring keeps them, and the ones of an account that
+# comes from a system where oo7 did are copied at its first sign-in. Nothing
+# here writes oo7's keyrings, where that copy looks: its daemon only runs
+# for the copy.
+grep -q '^Exec=/usr/bin/gnome-keyring-daemon ' \
+    /usr/share/dbus-1/services/org.freedesktop.secrets.service
+if grep -q '^SystemdService=' /usr/share/dbus-1/services/org.freedesktop.secrets.service; then exit 1; fi
+if systemctl --global is-enabled oo7-daemon.service; then exit 1; fi
+systemctl --global is-enabled sterenn-keyring-import.service
+XDG_RUNTIME_DIR=/tmp systemd-analyze --user --recursive-errors=no verify sterenn-keyring-import.service
+/ctx/build_files/keyring-import-test.sh
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
 # .7z and .rar in Files: the official 7-Zip for its helper only (not on
@@ -922,6 +933,24 @@ grep -qx 'StartLimitIntervalSec=0' /usr/lib/systemd/system/sterenn-login-picture
 # Installer keyboard layout and clock format copied to COSMIC user settings
 test -x /usr/libexec/sterenn-user-defaults
 systemctl is-enabled sterenn-user-defaults.service
+# Our tour for an account that comes from another system, once, and never
+# again for an account of ours: one made here, or one that took the tour
+account="$(mktemp -d)"
+tour="${account}/.config/sterenn/first-steps-pending"
+user_defaults() { HOME="${account}" /usr/libexec/sterenn-user-defaults --user; }
+mkdir -p "${account}/.config/dconf"
+user_defaults
+test -f "${account}/.config/cosmic-initial-setup-done"
+test -f "${tour}"
+rm "${tour}"
+user_defaults
+test ! -e "${tour}"
+rm -r "${account}/.config/sterenn" "${account}/.config/cosmic-initial-setup-done"
+mkdir -p "${account}/.local/state/sterenn"
+user_defaults
+test ! -e "${tour}"
+test ! -e "${account}/.config/cosmic-initial-setup-done"
+rm -r "${account:?}"
 
 # COSMIC's first-run assistant is skipped for new accounts (our tour opens
 # instead, with its welcome illustration)
