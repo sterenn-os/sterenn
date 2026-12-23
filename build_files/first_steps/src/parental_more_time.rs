@@ -50,7 +50,7 @@ impl App {
     pub(super) fn more_time_user(&self) -> String {
         match &self.page {
             Page::MoreTime(user) => user.clone(),
-            _ => user_name(),
+            _ => session_user(),
         }
     }
 

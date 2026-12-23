@@ -47,7 +47,7 @@ fn decide(rules: Option<&Rules>, unreadable: bool) -> Permission {
 
 /// The name of a person's account, from its uid (getent: wherever the
 /// computer's accounts come from)
-fn user_name(uid: u32) -> Option<String> {
+fn login_of(uid: u32) -> Option<String> {
     if !PEOPLE.contains(&uid) || uid == NOBODY {
         return None;
     }
@@ -146,7 +146,7 @@ fn answer(uid: u32, request: &str) -> Value {
 }
 
 fn start(uid: u32) -> Value {
-    let Some(user) = user_name(uid) else {
+    let Some(user) = login_of(uid) else {
         return json!({ "ok": false, "error": "off" });
     };
     let permission = permission(&user);
@@ -182,7 +182,7 @@ fn start(uid: u32) -> Value {
 /// sterenn-torrent@.service's ExecCondition: 0 when the account may
 /// download torrents
 pub fn allowed(uid: Option<&str>) -> i32 {
-    let user = uid.and_then(|uid| uid.parse().ok()).and_then(user_name);
+    let user = uid.and_then(|uid| uid.parse().ok()).and_then(login_of);
     match user {
         Some(user) if permission(&user) != Permission::Off => 0,
         _ => 1,

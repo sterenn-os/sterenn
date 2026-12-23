@@ -45,7 +45,7 @@ pub(super) const TEXTS: &[&str] = &[
 /// it a child's account while its session is open
 pub(super) fn run() -> cosmic::iced::Result {
     const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_secs(60);
-    let user = user_name();
+    let user = session_user();
     while Rules::load(&user).is_none() {
         std::thread::sleep(LOOK_AGAIN);
     }

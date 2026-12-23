@@ -591,14 +591,14 @@ impl App {
                 }
             }
             LinkMessage::Tick => {
-                let user = matches!(self.mode, Mode::Ask(_)).then(user_name);
+                let user = matches!(self.mode, Mode::Ask(_)).then(session_user);
                 return read(user);
             }
             LinkMessage::Read(linked, requests) => {
                 self.linked = *linked;
                 self.now = Now::read();
                 if let Some(requests) = requests {
-                    let user = user_name();
+                    let user = session_user();
                     if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
                         account.requests = requests;
                     }

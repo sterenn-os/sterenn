@@ -32,7 +32,7 @@ pub(super) fn write_focus(path: &Path, app: Option<&str>) {
 /// time takes the warning on screen away, and the warnings come again
 /// before the new end.
 pub(super) fn agent() {
-    let user = user_name();
+    let user = session_user();
     // Administrators cannot have rules (see sterenn-parental-helper)
     let groups = std::process::Command::new("id")
         .arg("-nG")

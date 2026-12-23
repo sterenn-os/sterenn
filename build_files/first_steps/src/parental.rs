@@ -161,7 +161,8 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn user_name() -> String {
+/// The account whose session this is
+fn session_user() -> String {
     std::env::var("USER").unwrap_or_default()
 }
 
@@ -467,11 +468,11 @@ impl Application for App {
             sent = Task::batch([parental_ask::send(item), load_apps()]);
         }
         if matches!(app.mode, Mode::MoreTime | Mode::Ask(_)) {
-            app.child = ChildTime::read(&user_name());
+            app.child = ChildTime::read(&session_user());
             // (asked at bedtime: the time is for tonight, see open_more_time)
             app.keep_bedtime = !app.child.as_ref().is_some_and(ChildTime::in_bedtime);
             app.code.exists = parental_code::has_code();
-            sent = Task::batch([sent, parental_code_view::read_waits(user_name())]);
+            sent = Task::batch([sent, parental_code_view::read_waits(session_user())]);
             // The code or password step at once: the VM test's screenshots
             // of them (tests/vm-lib.sh)
             match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {
