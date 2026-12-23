@@ -21,7 +21,6 @@ on:
       - firefox-theme-signed
     paths:
       - 'branding/firefox-theme/**'
-      - '.github/workflows/sign-firefox-theme.yml'
   workflow_dispatch:
 
 # No rights by default: each job declares the ones it needs
