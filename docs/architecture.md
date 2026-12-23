@@ -84,7 +84,8 @@ How they are obtained:
 
 How they are tracked:
 
-- Each image has a signed SBOM (SPDX) of all its packages. The build compares
+- Each image has a signed SBOM (SPDX) of all its packages, of the crates built
+  into our programs and of what the build takes from GitHub. The build compares
   what the image adds to its base with the lists in
   `build_files/image-diff/`.
 - Renovate (`.github/renovate.json5`) opens pull requests for new image tags

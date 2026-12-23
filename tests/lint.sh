@@ -325,6 +325,9 @@ done
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
 
+# What the image's SBOM gets beside the packages Syft finds
+python3 -I .github/scripts/sbom-additions.py --self-test
+
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test
 
