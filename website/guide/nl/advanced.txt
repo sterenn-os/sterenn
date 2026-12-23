@@ -85,7 +85,7 @@ distrobox enter arch
 ```
 
 ## Ontwikkeltools {#dev-tools | Ontwikkeltools}
-In **Apps installeren** installeert **Ontwikkeling** code-editors, programmeertalen en containers: VS Code, Docker, Zed, Neovim en meer. In een terminal biedt `ujust install-dev-tools` hetzelfde aan uit een menu, met Lima.
+In **Apps installeren** installeert **Ontwikkeling** code-editors, programmeertalen en containers: VS Code, Docker, Zed, Neovim en meer. In een terminal biedt `ujust install-dev-tools` hetzelfde aan uit een menu, met Lima. Arduino-, ESP32- en vergelijkbare borden werken zodra ze zijn aangesloten.
 
 ## Updatekanalen en versies {#channels | Kanalen en versies}
 - `stable`, de standaard: één update per week, na een week tests op `testing`.

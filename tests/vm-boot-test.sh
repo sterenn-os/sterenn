@@ -291,6 +291,7 @@ elif (( errors == 0 )); then
         saved_passwords_checks || errors=1
         disks_checks || errors=1
         session_watch_checks || errors=1
+        board_checks || errors=1
         backup_checks || errors=1
         archive_checks || errors=1
         name_checks || errors=1
