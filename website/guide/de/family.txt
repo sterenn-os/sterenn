@@ -61,13 +61,14 @@ Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste ei
 > note: **Gut zu wissen.** Der Ordner „Familie“ erscheint ab der nächsten Anmeldung, nachdem das zweite Konto hinzugefügt wurde.
 
 ## Eine Nachricht an der Familien-Pinnwand hinterlassen {#family-board | Die Familien-Pinnwand}
-**Familien-Pinnwand**, in der App-Bibliothek, hinterlässt ein paar Worte für eine Person oder für die ganze Familie. Die Nachricht erscheint, wenn sich diese Person anmeldet, bleibt eine Woche an der Pinnwand und verschwindet, sobald sie gelesen ist. Wer sie geschrieben hat, sieht, ob sie zugestellt und dann gelesen wurde, und von wem.
+**Familien-Pinnwand**, in der App-Bibliothek, hinterlässt ein paar Worte für eine Person oder für die ganze Familie. Die Nachricht erscheint, sobald diese Person am Bildschirm ist, und wartet an der Pinnwand, bis sie gelesen ist. Wer sie geschrieben hat, sieht, ob sie zugestellt und dann gelesen wurde, und von wem.
 
 !shot family-board | Die Familien-Pinnwand, mit einer Nachricht von Léa, die fragt, ob wir heute Abend den Mond anschauen. | Eine Nachricht von Léa an der Familien-Pinnwand.
 
+- Drücken Sie **Gelesen**, wenn Sie eine Nachricht gelesen haben. **Antworten…** erledigt das auch, und Ihre Antwort zitiert die Nachricht. Gelesene Nachrichten bleiben noch 30 Tage an der Pinnwand.
 - Die Nachrichten verlassen nie den Computer, und Eltern lesen die Nachrichten zwischen anderen Konten nicht.
 - Schalten Sie **Pinnwand bei der Anmeldung öffnen** aus, um stattdessen eine Benachrichtigung zu erhalten.
-- Ein Kind, dessen Eltern **Familien-Pinnwand** im Jugendschutz ausgeschaltet haben, bekommt und hinterlässt keine Nachrichten.
+- Ein Kind, dessen Eltern **Familien-Pinnwand** im Jugendschutz ausgeschaltet haben, bekommt und hinterlässt keine Nachrichten. Die vorhandenen kommen zurück, sobald die Eltern sie wieder einschalten.
 
 related:
 - [Jugendschutz](../parental/)

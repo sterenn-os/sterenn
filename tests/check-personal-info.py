@@ -4,8 +4,13 @@ home folders, phone numbers, picture metadata, and commits not made with a
 noreply address. PERSONAL_TERMS (a secret, one word per line) adds private
 words; a match shows where, never the word.
 
+In a pull request's run, its title and description are read from the event's
+file, so that the log never shows them.
+
 Usage: tests/check-personal-info.py [BASE..HEAD]
+       tests/check-personal-info.py --self-test
 """
+import json
 import os
 import re
 import struct
@@ -17,6 +22,9 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-
 HOME = re.compile(r"(?:/var)?/home/([^/\s\"'`)\\:;,]+)|/Users/([^/\s\"'`)]+)"
                   r"|[A-Za-z]:\\{1,2}Users\\{1,2}([^\\\s\"'`)]+)")
 PHONE = re.compile(r"(?<![\w.+])\+[1-9]\d{0,2}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,5}(?!\d)")
+# What a coding assistant may add to a description: the account it works for,
+# in a hidden comment, and a link only that account can open
+ASSISTANT = re.compile(r"\bgithub_login\b|\bclaude\.ai/code/project/")
 SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creator|rights|publisher)>")
 
 # vscode: the account of dev containers (Flutter's in bluefin-just/flutter.just)
@@ -49,9 +57,14 @@ def fold(text):
     return "".join(c for c in text if not unicodedata.combining(c)).casefold()
 
 
-def private_terms():
-    terms = [fold(t.strip()) for t in os.environ.get("PERSONAL_TERMS", "").splitlines()]
-    return [re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)") for t in terms if t]
+def private_terms(words):
+    """One pattern for the private words, alone or joined as in an account's
+    name ("zoemartin", "zoe_martin7"), but not inside another word."""
+    words = sorted({fold(w.strip()) for w in words} - {""}, key=len, reverse=True)
+    if not words:
+        return None
+    word = "(?:" + "|".join(map(re.escape, words)) + ")"
+    return re.compile(r"(?<![^\W_])" + word + r"(?:_?" + word + r")*\d*(?![^\W_])")
 
 
 def text_problems(text, terms):
@@ -67,8 +80,7 @@ def text_problems(text, terms):
                 yield number, "a home folder of an account that is not a test one (TEST_ACCOUNTS)"
         if PHONE.search(line):
             yield number, "a phone number"
-        folded = fold(line)
-        if any(term.search(folded) for term in terms):
+        if terms and terms.search(fold(line)):
             yield number, "a private term (PERSONAL_TERMS)"
 
 
@@ -119,7 +131,7 @@ def check_files(terms):
             text = data.decode("utf-8")
         except UnicodeDecodeError:
             text = data.decode("latin-1")
-            if any(term.search(fold(text)) for term in terms):
+            if terms and terms.search(fold(text)):
                 yield f"{path}: a private term (PERSONAL_TERMS)"
             continue
         if path.endswith(".svg") and SVG_EDITOR.search(text):
@@ -137,21 +149,62 @@ def check_commits(span, terms):
             if not noreply(mail):
                 yield (f"commit {commit}: the {role}'s address is not a noreply one: commit with "
                        "your GitHub noreply address (github.com/settings/emails)")
-        if any(term.search(fold(name)) for name in (author, committer) for term in terms):
+        if terms and terms.search(fold(f"{author}\n{committer}")):
             yield f"commit {commit}: a private term (PERSONAL_TERMS) in the author or committer name"
         for number, what in text_problems(message, terms):
             yield f"commit {commit}, message line {number}: {what}"
 
 
+def pull_request_text(event):
+    """The title and description of a run's pull request. A bot's quotes
+    upstream release notes, with their authors: not read."""
+    pull_request = event.get("pull_request") or {}
+    if (pull_request.get("user") or {}).get("type") == "Bot":
+        return ""
+    return f"{pull_request.get('title') or ''}\n{pull_request.get('body') or ''}"
+
+
+def check_pull_request(text, terms):
+    for number, line in enumerate(text.split("\n"), 1):
+        if ASSISTANT.search(line):
+            yield f"pull request text, line {number}: an assistant's private link or account: remove it"
+    for number, what in text_problems(text, terms):
+        yield f"pull request text, line {number}: {what}"
+
+
+def self_test():
+    terms = private_terms(["Zoé", "Martin", ""])
+    texts = {
+        "Zoe": 1, "by zoémartin": 1, "zoe_martin7": 1, "@martin-zoe": 1, "Zoe Martin": 1,
+        "martinet": 0, "a zoetrope": 0, "smartin": 0,
+        # In two pieces: this file is checked too
+        "write to someone" + "@example.com": 0, "write to someone" + "@mail.example.co": 1,
+        "/home/" + "jane/x": 1, "/home/lea/x": 0,
+    }
+    failed = [t for t, count in texts.items() if len(list(text_problems(t, terms))) != count]
+    event = {"pull_request": {"title": "Files: open archives", "user": {"type": "User"},
+                              "body": '<!-- note: {"github_login":"someone"} -->\nText.'}}
+    if len(list(check_pull_request(pull_request_text(event), terms))) != 1:
+        failed.append("an account in a hidden comment")
+    event["pull_request"]["user"]["type"] = "Bot"
+    if pull_request_text(event) or private_terms([" "]) or list(text_problems("Zoe", None)):
+        failed.append("a bot's text, or no private words")
+    if failed:
+        sys.exit("check-personal-info.py --self-test: wrong answer for " + ", ".join(failed))
+    print("check-personal-info.py: self-test OK")
+
+
 def main():
-    terms = private_terms()
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        return 0
+    terms = private_terms(os.environ.get("PERSONAL_TERMS", "").splitlines())
     problems = list(check_files(terms))
     if len(sys.argv) > 1:
         problems += check_commits(sys.argv[1], terms)
-    # A pull request's title and text become its squash commit's message
-    pull_request = os.environ.get("PR_TITLE", "") + "\n" + os.environ.get("PR_BODY", "")
-    problems += (f"pull request text, line {n}: {what}"
-                 for n, what in text_problems(pull_request, terms))
+    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+            problems += check_pull_request(pull_request_text(json.load(event)), terms)
     for problem in problems:
         print(problem)
     print(f"personal info: {len(problems)} problem(s) found"

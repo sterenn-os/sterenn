@@ -31,6 +31,18 @@ fn no_page_scrolls() {
                 }
             }
         }
+        // The lists of its apps, Homebrew not set up yet
+        for at in 0..tour.pages.len() {
+            if !matches!(tour.pages[at].body, Body::Profiles) {
+                continue;
+            }
+            tour.page_i = at;
+            for (n, category) in CATEGORIES.iter().enumerate() {
+                tour.sub = Some(n);
+                fits_check::look(&mut wrong, &tour, TOUR_SIZE, category.title);
+            }
+            tour.sub = None;
+        }
         let (mut live, _) = App::<LiveTour>::init(Core::default(), Mode::Live);
         for at in 0..live.pages.len() {
             live.page_i = at;

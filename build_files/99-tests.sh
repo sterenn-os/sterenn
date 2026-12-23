@@ -574,8 +574,8 @@ command -v fusermount3 >/dev/null
 systemctl --global is-enabled sterenn-appimage-update.timer
 systemctl --global is-enabled sterenn-housekeeping.timer
 systemctl --global is-enabled sterenn-backup-notice.path
-# The family board: its notification, its window at sign-in, its launcher
-systemctl --global is-enabled sterenn-board-notice.path
+# The family board: its window at sign-in, its launcher (its notifications:
+# the session's watch)
 # At sign-in, one entry starts the board, the missions, the sky and the
 # capsule, once notifications show
 grep -qx 'Exec=/usr/libexec/sterenn-sign-in-notices' \
@@ -899,7 +899,7 @@ udevadm verify --no-style "${rules}"/71-*-gdu.rules
 # Arduino, ESP32 and similar boards: the rule that lets the person at the
 # computer use them, and the kernel's drivers of their serial ports
 udevadm verify --no-style "${rules}/70-sterenn-boards.rules"
-for driver in cdc_acm ch341 cp210x ftdi_sio; do
+for driver in cdc_acm ch341 cp210x ftdi_sio pl2303; do
     modinfo -k "${KVER}" "${driver}" >/dev/null \
         || { echo "Missing driver for Arduino and ESP32 boards: ${driver}"; exit 1; }
 done

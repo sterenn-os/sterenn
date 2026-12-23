@@ -80,10 +80,6 @@ systemctl --global enable sterenn-housekeeping.timer
 # its drive full
 systemctl --global enable sterenn-backup-notice.path
 
-# A notification when someone leaves a note on the family board, unless its
-# window is open
-systemctl --global enable sterenn-board-notice.path
-
 # Downloads: each account's engine starts when its window or a browser
 # connects, and at sign-in only when a download is still to come. Each
 # browser reaches it through its relay and its socket (src/downloads_gate.rs;
@@ -115,9 +111,10 @@ systemctl --global enable sterenn-games-folder.service
 systemctl --global enable sterenn-opentabletdriver.service
 
 # A notification says which app closed when the computer ran out of memory,
-# and when a USB stick can be unplugged; what is saved to a stick is written
-# within seconds (sterenn-tools --session-watch, run under its own name so
-# that a process list does not show Control Center as always open)
+# when a USB stick can be unplugged, and that a note arrived on the family
+# board. What is saved to a stick is written within seconds (sterenn-tools
+# --session-watch, run under its own name so that a process list does not
+# show Control Center as always open)
 ln -sf sterenn-tools /usr/libexec/sterenn-session-watch
 systemctl --global enable sterenn-session-watch.service
 

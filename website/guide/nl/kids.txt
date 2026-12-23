@@ -15,7 +15,7 @@ Er zijn niet alleen regels: deze apps zijn voor jou gemaakt. Je vindt ze in de a
 - **Ontdekkersmissies**: korte missies om de computer te leren kennen, zoals je achtergrond wijzigen of een bestand uit de prullenbak redden. Elke missie laat een ster van een sterrenbeeld oplichten.
 - **De hemel vanavond**: wat je vanavond aan de hemel kunt zien, de maan, de planeten en de sterrenbeelden. Terug van buiten zet **Ik heb het gezien** het in je notitieboek.
 - **Capsule van de dag**: een ruimtefoto voor elke dag dat je je aanmeldt, met twee zinnen erover. Ze blijven allemaal in **Mijn album**.
-- **Gezinsprikbord**: een paar woorden voor iemand uit het gezin, of voor iedereen. Een briefje voor jou verschijnt als je je aanmeldt.
+- **Gezinsprikbord**: een paar woorden voor iemand uit het gezin, of voor iedereen. Een briefje voor jou verschijnt als je je aanmeldt, en wie het schreef, ziet wanneer je het hebt gelezen.
 
 !shot missions | Ontdekkersmissies: de Kleine Beer met 3 van zijn 7 sterren aan, en zijn zeven missies, de eerste drie voltooid. | Drie missies voltooid, drie sterren aan.
 
@@ -43,11 +43,12 @@ Je kunt de apps gebruiken die je ouders hebben aangevinkt. Wil je een nieuwe, vr
 In Ouderlijk toezicht zien je ouders:
 
 - Hoelang je de computer elke dag hebt gebruikt, een jaar lang, en op welke momenten van de dag.
-- De apps die je het meest hebt gebruikt.
+- De apps die je het meest hebt gebruikt, en die je voor jezelf hebt geïnstalleerd.
 - Een verkeerde oudercode die op je account is getypt, en wanneer.
 - Als je maar een paar websites mag openen: de sites die je probeerde en die niet op je lijst staan, zodat ze die kunnen toevoegen.
 - De missies die je in Ontdekkersmissies hebt gehaald, en wanneer.
 - Wat je hun hebt gevraagd, en hun antwoorden.
+- Als ze hun computer aan deze hebben gekoppeld: je naam, je afbeelding, je tijd van de dag en wat je vraagt, ook op die van hen.
 
 Ouderlijk toezicht laat hun niet zien wat je schrijft, je berichten, je foto’s of de pagina’s die je leest. Een ouder die de computer beheert, kan ook de back-up van het gezin openen, met een kopie van je bestanden.
 

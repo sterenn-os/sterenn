@@ -359,6 +359,7 @@
 + package papers-libs
 + package papers-thumbnailer
 + package pcre2-utf16
+? + package perl-AutoLoader # needed by perl-Net-SSLeay 1.96 only: a Fedora mirror without the 2.00 update still brings it
 + package perl-B
 + package perl-Carp
 + package perl-Class-Struct
@@ -655,7 +656,6 @@
 + user-unit speech-dispatcher.socket # speech for the screen reader, on demand
 + user-unit sterenn-appimage-update.timer # ours (docs/architecture.md)
 + user-unit sterenn-backup-notice.path # ours (docs/architecture.md)
-+ user-unit sterenn-board-notice.path # ours (docs/architecture.md)
 + user-unit sterenn-downloads-browsers.service # ours (docs/architecture.md)
 + user-unit sterenn-downloads-resume.service # ours (docs/architecture.md)
 + user-unit sterenn-downloads.socket # ours (docs/architecture.md)

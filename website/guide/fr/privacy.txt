@@ -21,7 +21,8 @@ Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de
 - **Se faire aider par un proche**, seulement pendant l'aide : les serveurs publics de RustDesk mettent les deux ordinateurs en contact et voient leurs adresses internet. Ce qui passe entre eux est chiffré de bout en bout. La première fois, RustDesk vient de Flathub.
 - **Assistant IA**, une fois que vous l'installez : Goose, llmman et linux-mcp-server viennent de Homebrew, et le modèle choisi de Docker Hub. Le modèle tourne ensuite sur l'ordinateur même : rien de ce que vous tapez n'en sort.
 - **Votre téléphone**, une fois un téléphone relié : KDE Connect annonce l'ordinateur sur votre réseau local et y répond au téléphone relié. Avant cela, il ne répond que pendant que vous cherchez un téléphone à relier.
-- **Les comptes enfants avec le filtre web activé** : pour bloquer les sites, les noms des sites qu'ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel. Quand des sites sont bloqués pour un enfant, l'ordinateur note en mémoire les noms demandés par son compte, pour lui dire quel site a été bloqué, et efface cette note en quelques secondes : elle n'est jamais écrite sur le disque.
+- **Ordinateurs liés**, une fois que deux le sont par un parent : ils s'envoient les prénoms et les images des enfants, leur temps d'écran du jour, leurs demandes et les réponses, de façon chiffrée, sur le réseau de la maison. Rien ne passe par internet.
+- **Les comptes enfants avec le filtre web activé** : pour bloquer les sites, les noms des sites qu'ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel. Quand des sites sont bloqués pour un enfant, l'ordinateur note en mémoire les noms demandés par son compte, pour lui dire quel site a été bloqué, et efface cette note en quelques secondes : elle n'est jamais écrite sur le disque. Avec **Seulement les sites autorisés**, les sites refusés sont gardés un jour, pour que les parents puissent les ajouter.
 - **Tailscale** est installé mais ne rejoint aucun réseau tant que vous ne vous y connectez pas, et ses journaux de diagnostic ne sont jamais envoyés à Tailscale.
 - **Sur votre réseau local**, l'ordinateur annonce son nom, pour que les imprimantes et les autres appareils le trouvent.
 
@@ -69,22 +70,23 @@ La deuxième ligne l'empêche de s'allumer tout seul à chaque démarrage.
 - Seules les versions actuelles reçoivent des correctifs. Un ordinateur gardé sur une version plus ancienne (voir [Utiliser une version plus ancienne](../updates/#older)) n'en reçoit plus : reprenez les mises à jour dès que possible.
 
 ## Vérifier un téléchargement {#verify | Vérifier un téléchargement}
-La somme de contrôle de chaque ISO live est signée avec la clé du projet, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Téléchargez l'ISO, son fichier `.sha256` et sa signature `.sha256.sigstore.json` dans le même dossier, puis vérifiez-les avec [cosign](https://github.com/sigstore/cosign). Pour l'ISO NVIDIA, utilisez les noms `sterenn-nvidia-live-amd64`.
+La somme de contrôle de chaque ISO live est signée avec la clé du projet, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Téléchargez l'ISO, son fichier `.sha256` et sa signature `.sha256.sigstore.json` dans le même dossier. Les commandes ci-dessous, tapées dans ce dossier, récupèrent la clé et vérifient le tout avec [cosign](https://github.com/sigstore/cosign). Pour l'ISO NVIDIA, utilisez les noms `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```
+curl -LO https://raw.githubusercontent.com/sterenn-os/sterenn/main/cosign.pub
 cosign verify-blob --key cosign.pub \
   --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-Les images du système sont signées aussi, et les systèmes installés refusent les mises à jour non signées. Chaque image porte aussi une liste signée de ses paquets (un SBOM SPDX) :
+Les images du système sont signées aussi, et les systèmes installés refusent les mises à jour non signées. Chaque image porte aussi une liste signée de ses paquets (un SBOM SPDX). Cette liste n'est pas inscrite au journal public de Sigstore, et sa commande dit de ne pas l'y chercher :
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
   --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
 ```
-GitHub garde aussi la provenance de chaque ISO et de chaque image : le workflow, le commit et la construction qui l'ont produite. Vérifiez-la avec la [CLI de GitHub](https://cli.github.com) :
+GitHub garde aussi la provenance de chaque ISO et de chaque image : le workflow, le commit et la construction qui l'ont produite. Vérifiez-la avec la [CLI de GitHub](https://cli.github.com), une fois connecté à un compte GitHub (`gh auth login`) :
 ```
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
@@ -97,7 +99,7 @@ gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/
 Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l'explique la [politique de sécurité](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), plutôt que dans une discussion publique.
 
 ## Ce site {#website | Ce site}
-Le site ne dépose aucun cookie, ne tient aucune statistique de visites et ne charge rien depuis d'autres sites. Ses pages sont servies par GitHub Pages et les fichiers ISO par Cloudflare : comme tout hébergeur, ils voient l'adresse internet de chaque visite. Le projet ne voit que des totaux : combien de téléchargements, et depuis quels pays. Votre navigateur ne garde que deux choses : la carte graphique choisie pour le téléchargement, et une copie du guide dans votre langue, pour le lire hors ligne.
+Le site ne dépose aucun cookie, ne tient aucune statistique de visites et ne charge rien depuis d'autres sites. Ses pages sont servies par GitHub Pages et les fichiers ISO par Cloudflare : comme tout hébergeur, ils voient l'adresse internet de chaque visite. Le projet ne voit que des totaux : combien de téléchargements, et depuis quels pays. Votre navigateur ne garde que trois choses : la carte graphique choisie pour le téléchargement, l'apparence claire ou sombre si vous l'avez changée, et une copie du guide dans votre langue, pour le lire hors ligne.
 
 related:
 - [Contrôle parental : ce qu'il ne peut pas empêcher](../parental/#limits)

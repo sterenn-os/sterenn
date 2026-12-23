@@ -15,7 +15,7 @@ Nem tudo são regras: estes aplicativos são feitos para você. Você os encontr
 - **Missões do explorador**: missões curtas para aprender a usar o computador, como trocar o seu papel de parede ou resgatar um arquivo da lixeira. Cada uma acende uma estrela de uma constelação.
 - **O céu desta noite**: o que você pode ver no céu esta noite, a Lua, os planetas e as constelações. De volta lá de fora, **Eu vi** guarda isso no seu caderno.
 - **A cápsula do dia**: uma imagem do espaço a cada dia em que você entra, com duas frases sobre ela. Todas ficam em **Meu álbum**.
-- **Mural da família**: algumas palavras para alguém da família, ou para todos. Um recado deixado para você aparece quando você entra.
+- **Mural da família**: algumas palavras para alguém da família, ou para todos. Um recado deixado para você aparece quando você entra, e quem o escreveu vê quando você o leu.
 
 !shot missions | Missões do explorador: a Ursa Menor com 3 das suas 7 estrelas acesas, e as suas sete missões, as três primeiras concluídas. | Três missões concluídas, três estrelas acesas.
 
@@ -43,11 +43,12 @@ Você pode usar os aplicativos que seus pais marcaram. Para ter um novo, peça a
 No Controle parental, seus pais veem:
 
 - Quanto tempo você usou o computador a cada dia, durante um ano, e em que horários.
-- Os aplicativos que você mais usou.
+- Os aplicativos que você mais usou, e os que você instalou para você.
 - Um código dos responsáveis errado digitado na sua conta, e quando.
 - Se você só pode abrir alguns sites, os que você tentou abrir e não estão na sua lista, para que eles possam adicioná-los.
 - As missões que você completou em Missões do explorador, e quando.
 - O que você pediu a eles, e as respostas deles.
+- Se eles vincularam o computador deles a este, ele mostra a eles seu nome, sua imagem, seu tempo do dia e o que você pede.
 
 O controle parental não mostra a eles o que você escreve, suas mensagens, suas fotos nem as páginas que você lê. Um responsável que cuida do computador também pode abrir o backup da família, que guarda uma cópia dos seus arquivos.
 

@@ -1,8 +1,9 @@
 name: Pull request title
 # The title becomes the commit's subject on main once squashed: "Area:
-# summary" in the imperative mood, at most 72 characters
-# (tests/check-pr-title.py, CONTRIBUTING.md). Renovate's titles keep its own
-# form ("Update dependency ...").
+# Summary" in the imperative mood, at most 72 characters. The description is
+# checked too, read from the event's file (tests/check-pr-title.py,
+# CONTRIBUTING.md). Renovate's titles keep its own form ("Update dependency
+# ...").
 on:
   pull_request:
     branches:
@@ -31,7 +32,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: tests
 
-      - name: Check the title
+      - name: Check the title and the description
         env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}

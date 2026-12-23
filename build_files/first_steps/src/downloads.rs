@@ -593,13 +593,10 @@ impl Application for App {
         Some(&self.nav)
     }
 
-    /// Another start of the app: the window asks COSMIC for a token of its
-    /// own and comes to the front with it (an app outside a sandbox may),
-    /// with the torrents it was started with in Add links
+    /// Another start of the app: the window comes to the front, with the
+    /// torrents it was started with in Add links
     fn dbus_activation(&mut self, message: cosmic::dbus_activation::Message) -> Task<Message> {
         use cosmic::dbus_activation::Details;
-        use cosmic::iced::runtime::platform_specific::{self as platform, wayland};
-        use cosmic::iced::runtime::{Action, task};
         let links: Vec<String> = match message.msg {
             Details::ActivateAction { action, args } if action == OPEN => args,
             Details::Open { url } => url.into_iter().map(String::from).collect(),
@@ -612,23 +609,10 @@ impl Application for App {
             .take(MOST_OPENED)
             .collect();
         let open = self.open_links(&links);
-        let Some(id) = self.core.main_window_id() else {
-            return open;
-        };
-        let front = task::oneshot(move |channel| {
-            Action::PlatformSpecific(platform::Action::Wayland(wayland::Action::Activation(
-                wayland::activation::Action::RequestToken {
-                    app_id: Some(Self::APP_ID.to_owned()),
-                    window: Some(id),
-                    channel,
-                },
-            )))
-        })
-        .then(|token: Option<String>| match token {
-            Some(token) => Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Activate(token))),
-            None => Task::none(),
-        });
-        Task::batch([open, front])
+        Task::batch([
+            open,
+            sterenn_apps::front::to_front(&self.core, Self::APP_ID),
+        ])
     }
 
     fn on_window_resize(&mut self, id: window::Id, width: f32, _height: f32) {

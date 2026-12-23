@@ -1,13 +1,14 @@
 [Unit]
-Description=Say why an app closed and when a USB stick can be unplugged
+Description=Say why an app closed, when a USB stick can be unplugged, and what is new on the family board
 # Not for the login screen's own user, only people's sessions
 ConditionUser=!@system
 
 [Service]
-# Notifications when the computer ran out of memory and closed an app, and
-# for USB sticks and memory cards: what is saved to them is written within
-# seconds (session_watch.rs). Under a name of its own (a link to
-# sterenn-tools), so that closing Control Center by name leaves it running.
+# Notifications when the computer ran out of memory and closed an app, for
+# USB sticks and memory cards: what is saved to them is written within
+# seconds, and for the notes left on the family board (session_watch.rs).
+# Under a name of its own (a link to sterenn-tools), so that closing Control
+# Center by name leaves it running.
 ExecStart=/usr/libexec/sterenn-session-watch --session-watch
 # Back after any end but a stop of this unit: a crash, a kill, a bus gone
 Restart=always

@@ -485,8 +485,8 @@ msgstr "Im Terminal"
 msgid "Other tools"
 msgstr "Weitere Werkzeuge"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew ist noch nicht eingerichtet: Im Moment können nur die Apps von Flathub installiert werden."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew ist noch nicht bereit: nur Apps von Flathub."
 
 msgid "The developer tools are ready."
 msgstr "Die Entwicklerwerkzeuge sind bereit."
@@ -3126,14 +3126,20 @@ msgstr "Normale Anzeige"
 msgid "Family board"
 msgstr "Familien-Pinnwand"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "Nachrichten zwischen den Konten dieses Computers."
+msgid "Notes left on this computer."
+msgstr "Nachrichten auf diesem Computer."
 
-msgid "Notes received"
-msgstr "Erhaltene Nachrichten"
+msgid "Family board|Received"
+msgstr "Erhalten"
 
-msgid "Notes sent"
-msgstr "Gesendete Nachrichten"
+msgid "Family board|Sent"
+msgstr "Gesendet"
+
+msgid "Family board|New"
+msgstr "Neu"
+
+msgid "Family board|Already read"
+msgstr "Schon gelesen"
 
 msgid "No notes for now."
 msgstr "Im Moment keine Nachrichten."
@@ -3141,7 +3147,7 @@ msgstr "Im Moment keine Nachrichten."
 msgid "Reply…"
 msgstr "Antworten…"
 
-msgid "Family board|Read"
+msgid "Mark as read"
 msgstr "Gelesen"
 
 msgid "To the whole family."
@@ -3153,14 +3159,17 @@ msgstr "Für {}"
 msgid "For the whole family"
 msgstr "Für die ganze Familie"
 
-msgid "Sent today at {}"
-msgstr "Heute um {} gesendet"
+msgid "{}, to the whole family"
+msgstr "{}, an die ganze Familie"
 
-msgid "Sent yesterday at {}"
-msgstr "Gestern um {} gesendet"
+msgid "In reply to “{}”"
+msgstr "Antwort auf „{}“"
 
-msgid "Sent {date} at {time}"
-msgstr "Am {date} um {time} gesendet"
+msgid "{weekday} at {time}"
+msgstr "{weekday} um {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} um {time}"
 
 msgid "Not received yet."
 msgstr "Noch nicht zugestellt."
@@ -3189,8 +3198,8 @@ msgstr "Nachricht schreiben…"
 msgid "Write a note"
 msgstr "Nachricht schreiben"
 
-msgid "It shows when the person logs in."
-msgstr "Sie erscheint, wenn die Person sich anmeldet."
+msgid "It shows once the person is at the screen."
+msgstr "Sie erscheint, sobald die Person am Bildschirm ist."
 
 msgid "Who is it for?"
 msgstr "Für wen?"
@@ -3203,11 +3212,26 @@ msgid_plural "{} characters left."
 msgstr[0] "Noch {} Zeichen."
 msgstr[1] "Noch {} Zeichen."
 
-msgid "The note stays on the board for a week."
-msgstr "Die Nachricht bleibt eine Woche an der Pinnwand."
+msgid "Once read, a note stays for 30 days."
+msgstr "Einmal gelesen, bleibt sie 30 Tage."
 
 msgid "Leave the note"
 msgstr "Nachricht hinterlassen"
+
+msgid "Reply to {}"
+msgstr "{} antworten"
+
+msgid "Their note will be marked as read."
+msgstr "Die Nachricht wird als gelesen markiert."
+
+msgid "Their note"
+msgstr "Die Nachricht"
+
+msgid "Your reply"
+msgstr "Ihre Antwort"
+
+msgid "Reply"
+msgstr "Antworten"
 
 msgid "Choose who it is for."
 msgstr "Zuerst wählen, für wen sie ist."
@@ -3436,8 +3460,11 @@ msgstr "Seine Werkzeuge und sein Modell ({}) werden von diesem Computer gelösch
 msgid "Remove this note?"
 msgstr "Diese Nachricht entfernen?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Sie verschwindet von der Pinnwand aller, für die sie war, ob gelesen oder nicht."
+msgid "It also goes from the boards where it has not been read."
+msgstr "Sie verschwindet auch von den Pinnwänden, an denen sie noch nicht gelesen wurde."
+
+msgid "It only goes from your own board."
+msgstr "Sie verschwindet nur von Ihrer Pinnwand."
 
 msgid "Trial session"
 msgstr "Testsitzung"

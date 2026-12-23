@@ -34,6 +34,7 @@ use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
+use sterenn_core::login_sessions::{Session, sessions};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
@@ -95,68 +96,11 @@ fn uid(user: &str) -> Option<u32> {
     String::from_utf8_lossy(&output.stdout).trim().parse().ok()
 }
 
-/// One login session (loginctl)
-struct Session {
-    id: String,
-    /// The session on screen (the active session of its seat), locked or not
-    shown: bool,
-    /// What the session says (logind's LockedHint): the lock screen sets
-    /// it, but so can any program of the session's owner
-    locked: bool,
-}
-
 /// Whether an account's screen time counts now: one of its sessions is on
 /// screen and not locked, or says it is locked while no lock screen runs
 /// (a child can set the LockedHint itself, and stop the lock screen)
 fn counts(sessions: &[Session], locker: bool) -> bool {
     sessions.iter().any(|s| s.shown && (!s.locked || !locker))
-}
-
-/// The login sessions of an account (none when it is not logged in)
-fn sessions(user: &str) -> Vec<Session> {
-    let Ok(output) = host::program("loginctl")
-        .args(["show-user", user, "-p", "Sessions", "--value"])
-        .output()
-    else {
-        return Vec::new();
-    };
-    String::from_utf8_lossy(&output.stdout)
-        .split_whitespace()
-        .filter_map(|id| {
-            let props = host::program("loginctl")
-                .args([
-                    "show-session",
-                    id,
-                    "-p",
-                    "State",
-                    "-p",
-                    "LockedHint",
-                    "-p",
-                    "Class",
-                ])
-                .output()
-                .ok()?;
-            Some(session(id, &String::from_utf8_lossy(&props.stdout)))
-        })
-        .collect()
-}
-
-/// A session from its State, LockedHint and Class (loginctl show-session):
-/// on screen when it is its seat's active session and a user's (not one
-/// left open behind another account's, "Switch user", nor the login
-/// screen's own), locked or not
-fn session(id: &str, props: &str) -> Session {
-    let prop = |name: &str| {
-        props
-            .lines()
-            .find_map(|line| line.strip_prefix(name)?.strip_prefix('='))
-            .unwrap_or_default()
-    };
-    Session {
-        id: id.to_owned(),
-        shown: prop("State") == "active" && prop("Class").starts_with("user"),
-        locked: prop("LockedHint") == "yes",
-    }
 }
 
 /// The accounts with rules that are not administrators: the children the

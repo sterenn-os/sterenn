@@ -190,11 +190,7 @@ check "4: Chrome's cookie" "$(cookie demo)" "['first-cookie']"
 as_user demo 'pkill -f sterenn-tour; true' || true
 check "4: Firefox's profile" "$(firefox on-sterenn 21-sterenn)" first-visit
 SETTINGS="$(settings | tr '\n' '|')" || true
-if [[ "${IMAGE}" == "${FIXED_IMAGE}" ]]; then
-    check "4: Firefox's settings" "${SETTINGS}" "copy|home button true|"
-else
-    echo "Firefox's settings: ${SETTINGS}"
-fi
+check "4: Firefox's settings" "${SETTINGS}" "copy|home button true|"
 check "4: a document" "$(as_user demo 'cat ~/Documents/kept.txt')" kept
 terminal sterenn
 check "4: Fedora's container" "$(as_user demo 'timeout 300 distrobox enter Fedora -- cat /etc/fedora-release 2>/dev/null' | tail -n 1)" "Fedora release 43 (Forty Three)"
@@ -215,11 +211,10 @@ if [[ "${PART}" == stay ]]; then
     # A project as most are written, without Podman's own options: it opens,
     # and its user can write in the project's folder
     typed 'docker compose version' 'docker buildx version'
-    if [[ "${IMAGE}" == "${FIXED_IMAGE}" ]]; then
-        check "4: docker compose" "$(as_user demo 'docker compose version' | grep -c '^Docker Compose version')" 1
-        check "4: VS Code's setting" "$(as_user demo 'cat ~/.config/Code/User/settings.json' | jq -r '."dev.containers.dockerPath"')" podman
-    fi
-    for tool in docker podman code; do
+    check "4: docker compose" "$(as_user demo 'docker compose version' | grep -c '^Docker Compose version')" 1
+    check "4: VS Code's setting" "$(as_user demo 'cat ~/.config/Code/User/settings.json' | jq -r '."dev.containers.dockerPath"')" podman
+    # (in a terminal, `devcontainer up` needs --docker-path podman)
+    for tool in podman code; do
         as_user demo "mkdir -p ~/Projects/plain-${tool}/.devcontainer; cp ~/Projects/site/.devcontainer/Dockerfile ~/Projects/plain-${tool}/.devcontainer/
             echo '{\"name\": \"Plain\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"remoteUser\": \"vscode\", \"postCreateCommand\": \"id; ls -lnZ . ; touch written\"}' > ~/Projects/plain-${tool}/.devcontainer/devcontainer.json"
         [[ "${tool}" != code ]] || break
@@ -278,23 +273,6 @@ if [[ "${PART}" == stay ]]; then
     typed "sudo ostree admin pin --unpin ${number}" 'rpm-ostree status'
     check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
     check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
-    if [[ "${IMAGE}" != "${FIXED_IMAGE}" ]] && fixed_ready; then
-        log "Updated to this branch's changes, then taken back"
-        check "before: Firefox's settings" "$(settings | tr '\n' '|')" "link|home button true|"
-        vm "bootc switch ${FIXED_IMAGE} 2>&1 | tail -n 3"
-        vm_reboot fixed
-        check "updated: the system" "$(booted_image)" "${FIXED_IMAGE}"
-        cosmic_login demo "${DEMO_PASSWORD}" 80 40
-        check "updated: Firefox's settings" "$(settings | tr '\n' '|')" "copy|home button true|"
-        check "updated: Firefox's profile" "$(firefox updated 81-updated)" first-visit
-        vm_reboot fixed-again
-        check "restarted: Firefox's settings" "$(vm 'readlink /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable || echo copy')" copy
-        back_to_previous went-back
-        check "went back: the system" "$(booted_image)" "${NEXT_IMAGE}"
-        cosmic_login demo "${DEMO_PASSWORD}" 90 40
-        check "went back: Firefox's settings" "$(settings | tr '\n' '|')" "link|home button true|"
-        check "went back: Firefox's profile" "$(firefox went-back 91-went-back)" first-visit
-    fi
     vm_check_crashes stay || PROBLEMS=$((PROBLEMS + 1))
     finish
     exit

@@ -18,6 +18,7 @@ pub mod downloads_torrent_list;
 pub mod family_board;
 pub mod host;
 pub mod i18n;
+pub mod login_sessions;
 pub mod missions_progress;
 pub mod network;
 pub mod parental_apps;

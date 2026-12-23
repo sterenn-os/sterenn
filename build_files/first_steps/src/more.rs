@@ -419,6 +419,12 @@ impl Page {
         self.failed.take()
     }
 
+    /// Reads at once what the pages show, for the tests
+    #[cfg(test)]
+    pub fn read_now(&mut self) {
+        let _ = self.update(Message::State(read_state()));
+    }
+
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => {

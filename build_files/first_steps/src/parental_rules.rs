@@ -83,8 +83,8 @@ pub struct Rules {
     /// May link a phone (Control Center > Your phone, KDE Connect); off:
     /// KDE Connect does not run in the account
     pub phone: bool,
-    /// Takes part in the family board (family_board.rs); off: no box, so
-    /// no note to or from the child
+    /// Takes part in the family board (family_board.rs). Off: no note to or
+    /// from the child, and those waiting are kept for later
     pub board: bool,
     /// May save the videos of web pages with Downloads (downloads_video.rs);
     /// off, as for every child until a parent turns it on: the video tool's
