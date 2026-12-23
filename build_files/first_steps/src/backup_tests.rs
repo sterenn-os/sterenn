@@ -16,7 +16,7 @@ pub(crate) const ID: &str = "5b1e0c5f2a7d4e9b8c3a6f1d0e2b4c7a9f8e6d5c4b3a2f1e0d9
 const RESTIC: &str = r#"repo=""; sub=""; prev=""
 for a in "$@"; do
   [ "$prev" = "--repo" ] && repo="$a"
-  case "$a" in init|cat|snapshots|backup|forget|check|unlock|mount) [ -z "$sub" ] && sub="$a";; esac
+  case "$a" in init|cat|snapshots|backup|forget|prune|check|unlock|mount) [ -z "$sub" ] && sub="$a";; esac
   prev="$a"
 done
 d="$ROOT/restic"

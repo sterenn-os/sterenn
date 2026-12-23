@@ -316,6 +316,7 @@ pub(crate) fn run() -> u8 {
     let mut problem = room(&disk, &config, state.size);
     let started = Instant::now();
     let mut before = 0;
+    let mut made = Vec::new();
     for (n, part) in parts.iter().enumerate() {
         if problem.is_some() {
             break;
@@ -323,15 +324,22 @@ pub(crate) fn run() -> u8 {
         state.who.clone_from(&part.who);
         state.index = u32::try_from(n + 1).unwrap_or(u32::MAX);
         save(&state);
-        if let Err(found) = copy(&disk, &config, part, &mut state, before, started) {
-            problem = Some(found);
-            break;
+        match copy(&disk, &config, part, &mut state, before, started) {
+            Ok(id) => made.extend(id),
+            Err(found) => {
+                problem = Some(found);
+                break;
+            }
         }
         before += part.bytes;
         state.done = before;
     }
     if problem.is_none() {
-        forget(&disk, &config, false);
+        if would_lose(&disk, &config, &made) {
+            println!("The clock is behind the copies on the drive: none of them goes");
+        } else {
+            forget(&disk, &config, false);
+        }
         if first {
             // (the first check a month after the first copy)
             state.checked = Some(now());
@@ -351,13 +359,18 @@ pub(crate) fn run() -> u8 {
     ended_with(state, problem)
 }
 
+/// Whether so many days passed since this moment (one ahead of now, from a
+/// clock that was wrong, says nothing: they did)
+fn days_since(moment: Option<u64>, days: u64) -> bool {
+    moment
+        .and_then(|moment| now().checked_sub(moment))
+        .is_none_or(|elapsed| elapsed >= days * 86_400)
+}
+
 /// Whether a month passed since a part of the copies was read again (none
 /// while they are known to be damaged: a new backup is what helps)
 fn checks_due(state: &State) -> bool {
-    state.damaged.is_none()
-        && state
-            .checked
-            .is_none_or(|checked| now().saturating_sub(checked) >= 30 * 86_400)
+    state.damaged.is_none() && days_since(state.checked, 30)
 }
 
 /// The next twelfth of the copies read again; damage found twice in a row
@@ -415,20 +428,28 @@ fn ended_with(mut state: State, problem: Option<Problem>) -> u8 {
     u8::from(problem.is_some())
 }
 
-/// Room for the copy: with little left, the copies too old go first; with
-/// next to none, the copy does not start (the drive is full)
+/// Room for the copy: with little left, the copies too old go first, then
+/// what a copy that filled the drive left behind (no copy holds it: only a
+/// prune frees it). With next to none still, the copy does not start (the
+/// drive is full).
 fn room(disk: &Path, config: &Config, size: u64) -> Option<Problem> {
-    let free = backup_disk::free(disk)?;
-    let free = if backup_files::almost_full(free, size) {
+    let mut free = backup_disk::free(disk)?;
+    if backup_files::almost_full(free, size) {
         forget(disk, config, true);
-        backup_disk::free(disk).unwrap_or(free)
-    } else {
-        free
-    };
+        free = backup_disk::free(disk).unwrap_or(free);
+    }
+    if free < backup_files::ROOM_FLOOR {
+        // (what it writes again meanwhile fits in the room there is)
+        let _ = restic(disk, config)
+            .arg("prune")
+            .arg(format!("--max-repack-size={}", free / 2))
+            .status();
+        free = backup_disk::free(disk).unwrap_or(free);
+    }
     (free < backup_files::ROOM_FLOOR).then_some(Problem::Full)
 }
 
-/// One part's copy, telling how far it is
+/// One part's copy, telling how far it is: its id on the drive
 fn copy(
     disk: &Path,
     config: &Config,
@@ -436,7 +457,7 @@ fn copy(
     state: &mut State,
     before: u64,
     started: Instant,
-) -> Result<(), Problem> {
+) -> Result<Option<String>, Problem> {
     let mut command = restic(disk, config);
     command
         .args(["backup", "--json", "--one-file-system", "--exclude-caches"])
@@ -461,8 +482,10 @@ fn copy(
         }
         errors
     });
+    let mut id = None;
     if let Some(stdout) = child.stdout.take() {
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            id = copy_made(&line).or(id);
             let Some(done) = bytes_done(&line) else {
                 continue;
             };
@@ -473,11 +496,11 @@ fn copy(
     }
     let status = child.wait().map_err(|_| Problem::Failed)?;
     let errors = reader.join().unwrap_or_default();
+    eprint!("{errors}");
     // (3: a file could not be read, the copy of the rest was made)
     if status.success() || status.code() == Some(3) {
-        return Ok(());
+        return Ok(id);
     }
-    eprint!("{errors}");
     Err(if host::file(STOPPING).exists() {
         Problem::Stopped
     } else if !crate::device(&config.disk).exists() {
@@ -495,10 +518,41 @@ fn bytes_done(line: &str) -> Option<u64> {
     (value["message_type"] == "status").then(|| value["bytes_done"].as_u64().unwrap_or(0))
 }
 
+/// The id of the copy made, from restic's last line
+fn copy_made(line: &str) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_str(line).ok()?;
+    (value["message_type"] == "summary")
+        .then(|| value["snapshot_id"].as_str().map(str::to_owned))
+        .flatten()
+}
+
 /// The seconds left at the speed so far (none in the first half minute:
 /// too early to tell)
 fn seconds_left(done: u64, total: u64, elapsed: u64) -> Option<u64> {
     (elapsed >= 30 && done > 0).then(|| total.saturating_sub(done).saturating_mul(elapsed) / done)
+}
+
+/// Whether KEEP would remove a copy just made: the clock is behind the
+/// copies on the drive, and the newest looks like the oldest. True too when
+/// restic does not say.
+fn would_lose(disk: &Path, config: &Config, made: &[String]) -> bool {
+    let output = restic(disk, config)
+        .arg("forget")
+        .args(KEEP)
+        .args(["--dry-run", "--json"])
+        .output();
+    let groups = output
+        .ok()
+        .and_then(|output| serde_json::from_slice::<serde_json::Value>(&output.stdout).ok());
+    let Some(groups) = groups.as_ref().and_then(|groups| groups.as_array()) else {
+        return true;
+    };
+    groups
+        .iter()
+        .filter_map(|group| group["remove"].as_array())
+        .flatten()
+        .filter_map(|copy| copy["id"].as_str())
+        .any(|id| made.iter().any(|made| id.starts_with(made.as_str())))
 }
 
 /// The copies too old to keep; once a week, or `now` when room is short,
@@ -507,7 +561,7 @@ fn forget(disk: &Path, config: &Config, now_too: bool) {
     let last = std::fs::read_to_string(host::file(PRUNED))
         .ok()
         .and_then(|text| text.trim().parse::<u64>().ok());
-    let prune = now_too || last.is_none_or(|last| now().saturating_sub(last) >= 7 * 86_400);
+    let prune = now_too || days_since(last, 7);
     let mut command = restic(disk, config);
     command.arg("forget").args(KEEP);
     if prune {

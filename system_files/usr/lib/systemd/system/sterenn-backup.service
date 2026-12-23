@@ -11,6 +11,8 @@ ConditionPathExists=/var/lib/sterenn/backup/config.json
 
 [Service]
 Type=oneshot
+# (a first copy takes hours, a drive that no longer answers would take for ever)
+TimeoutStartSec=1d
 ExecStart=/usr/libexec/sterenn-backup run
 # (a copy stopped or cut short says so in the window)
 ExecStopPost=/usr/libexec/sterenn-backup ended
