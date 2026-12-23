@@ -27,6 +27,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "link_messages"
+path = "fuzz_targets/link_messages.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "parental_files"
 path = "fuzz_targets/parental_files.rs"
 test = false

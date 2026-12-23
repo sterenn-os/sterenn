@@ -86,3 +86,53 @@ fn unlinking_forgets_at_once() {
     )));
     assert_eq!(unlink("../x"), 2);
 }
+
+#[test]
+fn the_other_computer_is_told_once_forgotten() {
+    use std::io::{BufRead, BufReader};
+    let host = host("keys-told");
+    link_office(&SigningKey::from_bytes(&[7; 32]));
+    let socket = host.path("/run/sterenn-family-link/control");
+    std::fs::create_dir_all(socket.parent().unwrap()).unwrap();
+    let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+    let kept = link_path(OFFICE);
+    let service = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut line = String::new();
+        BufReader::new(stream.try_clone().unwrap())
+            .read_line(&mut line)
+            .unwrap();
+        // (forgotten first: the answer is not waited for to do it)
+        assert!(!kept.exists());
+        writeln!(stream, "{}", json!({"op": "away"})).unwrap();
+        serde_json::from_str::<Value>(&line).unwrap()
+    });
+    assert_eq!(unlink(OFFICE), 0);
+    let asked = service.join().unwrap();
+    assert_eq!(
+        (&asked["op"], &asked["id"]),
+        (&json!("bye"), &json!(OFFICE))
+    );
+    assert_eq!(asked["link_key"], "ab".repeat(32));
+}
+
+#[test]
+fn a_key_that_stays_is_said() {
+    let host = host("keys-stays");
+    // (a folder in the place of the computer's keys: it cannot be removed
+    // as a file)
+    host.write(
+        &format!("/var/lib/sterenn/family-link/links/{OFFICE}.json/x"),
+        "",
+    );
+    assert_eq!(unlink(OFFICE), 1);
+}
+
+#[test]
+fn a_shared_file_is_read_up_to_its_limit() {
+    let host = host("keys-shared");
+    let file = host.write("/shared", "12345");
+    assert_eq!(read_shared(&file, 5).as_deref(), Some("12345"));
+    assert_eq!(read_shared(&file, 4), None);
+    assert_eq!(read_shared(&host.path("/none"), 5), None);
+}

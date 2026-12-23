@@ -422,8 +422,11 @@ case "${1:-} $#" in
                 "${LINK_DIR}"/peers.json "${LINK_DIR}"/service/status.json \
                 "${LINK_DIR}"/answered.json "${LINK_DIR}"/remote/*.json; do
             # A copy: the service replaces the time used every few seconds,
-            # and the size printed must be that of the bytes that follow
-            [[ -f "${file}" && ! -L "${file}" ]] && cp -- "${file}" "${copy}" 2>/dev/null || continue
+            # and the size printed must be that of the bytes that follow.
+            # The link service writes some of these folders: no link is
+            # followed, and nothing there makes this wait or fill the disk
+            [[ -f "${file}" ]] && dd if="${file}" of="${copy}" bs=1M count=8 \
+                iflag=nofollow,nonblock,fullblock status=none 2>/dev/null || continue
             printf '%s %s\n' "${file}" "$(stat -c %s "${copy}")"
             cat -- "${copy}"
         done

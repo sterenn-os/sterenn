@@ -7,8 +7,10 @@
 
 use super::*;
 use ed25519_dalek::{Signature, Signer, VerifyingKey};
+use sterenn_core::family_messages::{Received, Words};
 use sterenn_core::parental_links::{Given, List};
-use sterenn_core::parental_requests::{Answer, Item, Kind, clean_name, valid_id};
+use sterenn_core::parental_requests::{Answer, clean_name, valid_id};
+use sterenn_core::parental_rules::Now;
 
 /// What a signature covers, before the answer itself
 const SIGNED: &[u8] = b"sterenn-family-link answer 1\n";
@@ -20,32 +22,15 @@ const OLDEST: u64 = 7 * 24 * 3600;
 const AHEAD: u64 = 24 * 3600;
 /// The answers given here are kept for the window this long
 const GIVEN_FOR: u64 = 2 * 24 * 3600;
-/// The largest answer read from the inbox
+/// The largest answer read, and the largest list of a linked computer
 const LARGEST: u64 = 16 * 1024;
+const LARGEST_LIST: u64 = 2 * 1024 * 1024;
+/// An answer that the service could not write is given again, this often
+const TRIES: u32 = 3;
+const NEXT_TRY: std::time::Duration =
+    std::time::Duration::from_secs(if cfg!(test) { 0 } else { 3 });
 const DAEMON: &str = "/usr/libexec/sterenn-parental-daemon";
 const HELPER: &str = "/usr/libexec/sterenn-parental-helper";
-
-/// An answer's words, checked
-struct Words {
-    user: String,
-    item: Item,
-    answer: Answer,
-}
-
-fn words(user: &str, kind: &str, name: &str, answer: &str) -> Option<Words> {
-    let item = Item::new(kind, name)?;
-    let answer = Answer::parse(answer)?;
-    if !sterenn_core::parental_rules::valid_user(user)
-        || (item.kind == Kind::Time && answer == Answer::Always)
-    {
-        return None;
-    }
-    Some(Words {
-        user: user.to_owned(),
-        item,
-        answer,
-    })
-}
 
 fn answer_word(answer: Answer) -> &'static str {
     match answer {
@@ -58,8 +43,7 @@ fn answer_word(answer: Answer) -> &'static str {
 /// The request still waits in the list that computer sent
 fn waits(peer: &str, id: &str, words: &Words) -> bool {
     let path = parental_links::path("remote").join(format!("{peer}.json"));
-    std::fs::read_to_string(path)
-        .ok()
+    read_shared(&path, LARGEST_LIST)
         .and_then(|text| List::from_json(&text))
         .is_some_and(|list| {
             list.children.iter().any(|child| {
@@ -80,7 +64,7 @@ pub(super) fn sign(args: &[String]) -> i32 {
     let (Some(link), true, Some(words), Some(by)) = (
         load_link(peer),
         valid_id(id),
-        words(user, kind, name, answer),
+        Words::new(user, kind, name, answer),
         clean_name(by),
     ) else {
         eprintln!("Not an answer to a linked computer's request");
@@ -165,7 +149,7 @@ fn waiting_to_leave() -> Vec<(PathBuf, Value)> {
         .filter_map(Result::ok)
         .filter(|file| file.file_name().to_string_lossy().ends_with(".json"))
         .filter_map(|file| {
-            let text = std::fs::read_to_string(file.path()).ok()?;
+            let text = read_shared(&file.path(), LARGEST)?;
             Some((file.path(), serde_json::from_str(&text).ok()?))
         })
         .collect()
@@ -194,131 +178,122 @@ pub(super) fn undo(id: &str) -> i32 {
     0
 }
 
-/// A received answer, checked: its words, the request's id, who and which
-/// computer
-struct Checked {
-    words: Words,
-    id: String,
-    by: String,
-    from: String,
+/// This computer's clock, and when its day began (seconds since 1970)
+#[derive(Clone, Copy)]
+struct Clock {
+    now: u64,
+    midnight: u64,
 }
 
-/// The checks of a received answer, in order; Err says why it is dropped
-fn check(text: &str, me: &str, now: u64) -> Result<Checked, &'static str> {
-    let file: Value = serde_json::from_str(text).map_err(|_| "not JSON")?;
-    let body = file["signed"]["body"].as_str().ok_or("no body")?;
-    let signature = file["signed"]["sig"]
-        .as_str()
-        .and_then(unhex::<64>)
-        .ok_or("no signature")?;
-    let value: Value = serde_json::from_str(body).map_err(|_| "body not JSON")?;
-    if value["v"].as_u64() != Some(parental_links::VERSION) {
-        return Err("another version");
+impl Clock {
+    fn read() -> Option<Clock> {
+        let now = Now::date()?;
+        Some(Clock {
+            now: u64::try_from(now.unix).ok()?,
+            midnight: u64::try_from(now.midnight()).ok()?,
+        })
     }
-    if value["to"].as_str() != Some(me) {
+}
+
+/// The checks of a received answer, in order. Err says why it is dropped
+fn check(text: &str, me: &str, clock: Clock) -> Result<Received, &'static str> {
+    let received = Received::from_json(text)?;
+    if received.to != me {
         return Err("for another computer");
     }
-    let from = value["from"].as_str().unwrap_or_default();
     // The link service says which computer it came through: the same one
-    if file["peer"].as_str() != Some(from) {
+    if received.peer != received.from {
         return Err("from another computer than the one that sent it");
     }
-    let link = load_link(from).ok_or("from a computer not linked")?;
-    let key = unhex::<32>(&link.answer_key)
+    let link = load_link(&received.from).ok_or("from a computer not linked")?;
+    let key = unhex_exact::<32>(&link.answer_key)
         .and_then(|key| VerifyingKey::from_bytes(&key).ok())
         .ok_or("a key that is not one")?;
     key.verify_strict(
-        &[SIGNED, body.as_bytes()].concat(),
-        &Signature::from_bytes(&signature),
+        &[SIGNED, received.body.as_bytes()].concat(),
+        &Signature::from_bytes(&received.signature),
     )
     .map_err(|_| "a wrong signature")?;
-    let unix = value["unix"].as_u64().ok_or("no time")?;
-    if unix + OLDEST < now || unix > now + AHEAD {
+    if received.unix + OLDEST < clock.now || received.unix > clock.now + AHEAD {
         return Err("too old, or ahead of this clock");
     }
-    let text = |key: &str| value[key].as_str().unwrap_or_default();
-    let words =
-        words(text("user"), text("kind"), text("name"), text("answer")).ok_or("not an answer")?;
-    let id = text("id");
-    let by = clean_name(text("by")).ok_or("no name")?;
-    if !valid_id(id) {
-        return Err("no request id");
+    // The parent meant their own day: it asks them again on the next one
+    if received.words.answer == Answer::Today && received.unix < clock.midnight {
+        return Err("for today, given on an earlier day");
     }
-    Ok(Checked {
-        words,
-        id: id.to_owned(),
-        by,
-        from: link.id,
-    })
+    Ok(received)
 }
 
-/// A file of the inbox, read without following a link, and removed
-fn take(path: &Path) -> Option<String> {
-    use std::io::Read;
-    const O_NOFOLLOW: i32 = 0o400_000;
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(O_NOFOLLOW)
-        .open(path);
-    let _ = std::fs::remove_file(path);
-    let mut text = String::new();
-    file.ok()?.take(LARGEST).read_to_string(&mut text).ok()?;
-    Some(text)
+/// Removes a file of the inbox, whatever the link service left there
+fn remove(path: &Path) {
+    if std::fs::remove_file(path).is_err()
+        && let Err(error) = std::fs::remove_dir_all(path)
+    {
+        eprintln!("{} stays: {error}", path.display());
+    }
 }
 
-/// apply: every answer of the inbox, checked, then applied
+/// apply: every answer of the inbox, checked, given, then removed
 pub(super) fn apply() -> i32 {
-    let Some(me) = parental_links::this_id() else {
-        return 0;
+    let Some(clock) = Clock::read() else {
+        eprintln!("The time could not be read");
+        return 1;
     };
+    // (never linked: an answer is for no one here)
+    let me = parental_links::this_id().unwrap_or_default();
     let mut files: Vec<PathBuf> = std::fs::read_dir(parental_links::path("inbox"))
         .into_iter()
         .flatten()
         .filter_map(Result::ok)
+        // (hidden: the link service is still writing it)
+        .filter(|file| !file.file_name().to_string_lossy().starts_with('.'))
         .map(|file| file.path())
         .collect();
     files.sort();
     for path in files.into_iter().take(100) {
-        let Some(text) = take(&path) else {
-            continue;
-        };
-        match check(&text, &me, unix_now()) {
-            Ok(checked) => run(&checked),
+        match read_shared(&path, LARGEST)
+            .ok_or("not a plain file, or too large")
+            .and_then(|text| check(&text, &me, clock))
+        {
+            Ok(received) => give(&received),
             Err(why) => println!("An answer was dropped: {why}"),
         }
+        remove(&path);
     }
     0
 }
 
-fn run(checked: &Checked) {
-    let words = &checked.words;
+/// Gives a checked answer. One that the service could not write (the disk
+/// is full) is tried again, then dropped: the request still waits
+fn give(received: &Received) {
+    let words = &received.words;
     let [kind, name] = words.item.args();
-    let status = host::program(DAEMON)
-        .args([
-            "answer",
-            &words.user,
-            &kind,
-            &name,
-            answer_word(words.answer),
-        ])
-        .args(["from", &checked.from, &checked.id, &checked.by])
-        .status()
-        .ok()
-        .and_then(|status| status.code());
+    let id = &received.id;
+    let user = &words.user;
+    let service = || {
+        host::program(DAEMON)
+            .args(["answer", user, &kind, &name, answer_word(words.answer)])
+            .args(["from", &received.from, id, &received.by])
+            .status()
+            .ok()
+            .and_then(|status| status.code())
+    };
+    let mut status = service();
+    for _ in 1..TRIES {
+        if matches!(status, Some(0 | 2 | 23)) {
+            break;
+        }
+        std::thread::sleep(NEXT_TRY);
+        status = service();
+    }
     match status {
         Some(0) => {}
         Some(23) => {
-            println!(
-                "{}: request {} was answered already",
-                words.user, checked.id
-            );
+            println!("{user}: request {id} was answered already");
             return;
         }
         _ => {
-            println!(
-                "{}: the answer to {} could not be applied",
-                words.user, checked.id
-            );
+            println!("{user}: the answer to {id} could not be applied");
             return;
         }
     }
@@ -326,14 +301,11 @@ fn run(checked: &Checked) {
     // given on this computer
     if words.answer == Answer::Always {
         let added = host::program(HELPER)
-            .args(["allow", &words.user, &kind, &name])
+            .args(["allow", user, &kind, &name])
             .status()
             .is_ok_and(|status| status.success());
         if !added {
-            println!(
-                "{}: {kind} {name} could not be added to the rules",
-                words.user
-            );
+            println!("{user}: {kind} {name} could not be added to the rules");
         }
     }
 }

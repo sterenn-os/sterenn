@@ -7,6 +7,7 @@ what must hold whatever the input:
 | Target | What it reads | Also checks |
 | --- | --- | --- |
 | `link_list` | A list of children from a linked computer | A list read here reads the same once written again |
+| `link_messages` | A signed answer from a linked computer, and what a computer says of itself while linking | Ids, keys, names and accounts kept are well formed |
 | `parental_files` | Rules, a child's requests, time used and given, the focus file | Rules, requests and time used are written back as read |
 | `filter_log` | A child's filter log, the sites a parent types | A site belongs to its own base site |
 | `download_links` | Links given to Downloads, the engine's list | |
