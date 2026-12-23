@@ -16,6 +16,8 @@ Ainda sem área de trabalho? Inicie a versão anterior manualmente.
 
 A versão nova é então deixada de lado: as atualizações não a instalam de novo e recomeçam com a próxima, que geralmente corrige o problema.
 
+O computador recusa o pendrive ou o Sterenn OS com uma mensagem sobre Secure Boot, como “Secure Boot Violation” ou “Invalid signature”? Muitos computadores anteriores a 2023 não conhecem o certificado que assina os sistemas recentes. Procure uma atualização do firmware (BIOS) no site do fabricante do computador. Se não houver, desative o Secure Boot nas configurações do firmware. Com o Windows no mesmo computador, encontre antes a chave de recuperação do BitLocker: o Windows pode pedi-la.
+
 ## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
 Volte para a versão que você tinha antes: abra a **Central de controle**, depois **Voltar atrás** em **Quando algo dá errado**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e suas configurações pessoais continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).
 

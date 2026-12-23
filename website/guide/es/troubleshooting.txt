@@ -16,6 +16,8 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 
 La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
 
+¿El ordenador rechaza la memoria USB o Sterenn OS con un mensaje sobre Secure Boot, como «Secure Boot Violation» o «Invalid signature»? Muchos ordenadores anteriores a 2023 no conocen el certificado con el que se firman los sistemas recientes. Busca una actualización del firmware (BIOS) en la web del fabricante del ordenador. Si no hay ninguna, desactiva Secure Boot en los ajustes del firmware. Con Windows en el mismo ordenador, busca antes su clave de recuperación de BitLocker: Windows puede pedirla.
+
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
 Vuelve a la versión que tenías antes: abre el **Centro de control**, luego **Volver atrás** en **Cuando algo va mal**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
 

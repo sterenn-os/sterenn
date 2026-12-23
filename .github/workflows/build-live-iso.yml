@@ -377,7 +377,7 @@ jobs:
       # make the NVIDIA ISO's Windows disk
       - name: Install ISO tools
         if: steps.image.outputs.published == 'true'
-        run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk ntfs-3g
+        run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk ntfs-3g sbsigntool
 
       - name: Download the ISO
         if: steps.image.outputs.published == 'true'

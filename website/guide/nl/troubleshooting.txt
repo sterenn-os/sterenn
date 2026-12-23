@@ -16,6 +16,8 @@ Nog steeds geen bureaublad? Start de vorige versie zelf.
 
 De nieuwe versie wordt dan opzijgezet: de updates installeren haar niet opnieuw en gaan verder met de volgende, die het probleem meestal oplost.
 
+Weigert de computer de usb-stick of Sterenn OS met een melding over Secure Boot, zoals ‘Secure Boot Violation’ of ‘Invalid signature’? Veel computers van voor 2023 kennen het certificaat niet waarmee recente systemen zijn ondertekend. Zoek op de website van de fabrikant naar een update van de firmware (BIOS). Is die er niet, zet Secure Boot dan uit in de firmware-instellingen. Staat Windows op dezelfde computer, zoek dan eerst de BitLocker-herstelsleutel op: Windows kan erom vragen.
+
 ## Er is iets mis sinds een update {#bad-update | Sinds een update}
 Ga terug naar de versie die je eerder had: open het **Bedieningspaneel**, dan **Teruggaan** onder **Als er iets mis is**, klik op **Ernaar teruggaan** en dan op **Herstarten**. Je bestanden en je eigen instellingen blijven zoals ze zijn. Zie [Teruggaan naar de vorige versie](../updates/#go-back).
 

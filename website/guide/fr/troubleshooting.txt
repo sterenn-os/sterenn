@@ -16,6 +16,8 @@ Toujours pas de bureau ? Démarrez vous-même la version précédente.
 
 La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.
 
+L’ordinateur refuse la clé USB ou Sterenn OS avec un message sur Secure Boot, comme « Secure Boot Violation » ou « Invalid signature » ? Beaucoup d’ordinateurs d’avant 2023 ne connaissent pas le certificat qui signe les systèmes récents. Cherchez une mise à jour du firmware (BIOS) sur le site du fabricant de l’ordinateur. S’il n’y en a pas, désactivez Secure Boot dans les réglages du firmware. Avec Windows sur le même ordinateur, retrouvez d’abord sa clé de récupération BitLocker : Windows peut la demander.
+
 ## Quelque chose ne va pas depuis une mise à jour {#bad-update | Depuis une mise à jour}
 Revenez à la version que vous aviez avant : ouvrez le **Centre de contrôle**, puis **Revenir en arrière** dans **Quand ça ne va pas**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages personnels restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).
 

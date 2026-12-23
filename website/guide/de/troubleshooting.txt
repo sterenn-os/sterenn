@@ -16,6 +16,8 @@ Immer noch kein Desktop? Starten Sie die vorherige Version selbst.
 
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
+Der Computer lehnt den USB-Stick oder Sterenn OS mit einer Meldung zu Secure Boot ab, etwa „Secure Boot Violation“ oder „Invalid signature“? Viele Computer aus der Zeit vor 2023 kennen das Zertifikat nicht, mit dem neuere Systeme signiert sind. Suchen Sie auf der Website des Herstellers nach einem Firmware-Update (BIOS). Gibt es keines, schalten Sie Secure Boot in den Firmware-Einstellungen aus. Mit Windows auf demselben Computer suchen Sie vorher dessen BitLocker-Wiederherstellungsschlüssel heraus: Windows kann danach fragen.
+
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
 Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie das **Kontrollzentrum**, dann **Zurückgehen** unter **Wenn etwas nicht stimmt**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
 
