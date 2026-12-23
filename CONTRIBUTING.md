@@ -119,7 +119,7 @@ cargo run --locked --bin sterenn-apps -- sterenn-tools --check   # every text ha
 From the root of the repository:
 
 ```bash
-sudo dnf install just ShellCheck
+sudo dnf install just ShellCheck jq python3-pyyaml
 just lint    # the static checks of pull requests
 just build   # the whole image, with podman
 ```

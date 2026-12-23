@@ -232,6 +232,10 @@ tests/check-helpers.sh
 tests/check-start-watch.sh
 tests/check-update-versions.sh
 
+# The steps that only main runs (sign, publish, promote, recall, release),
+# with stand-ins for the registry and GitHub
+tests/check-release-steps.py
+
 # The scripts of the session: the documentation opens in the session
 # language, "Switch user" never shows the login screen over an unlocked
 # session (stubs too)
