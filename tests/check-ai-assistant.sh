@@ -33,7 +33,10 @@ done
 cat > "${work}/brew/bin/goose-desktop" <<'EOS'
 #!/usr/bin/bash
 goose="$(dirname "$(readlink -f /home/linuxbrew/.linuxbrew/bin/goose-desktop)")/resources/bin/goose"
-exec timeout 600 "${goose}" run --no-session -t "What is the capital of France? Answer with one word."
+# (naming the session asks the model a second question at the same time)
+export GOOSE_DISABLE_SESSION_NAMING=true
+exec timeout 240 "${goose}" run --no-session --max-turns 3 \
+    -t "Do not use a tool. What is the capital of France? Answer with one word."
 EOS
 # The service, as a plain process
 cat > "${work}/stubs/systemctl" <<'EOS'
@@ -61,10 +64,16 @@ done
 [[ "$(status -X DELETE -d "{\"model\":\"${MODEL}\"}" "${SERVER}/api/delete")" == 401 ]] \
     || fail "a model can be deleted without the key"
 
+# A model this small can call the same tool over and over instead of
+# answering, so it gets a few tries
 echo "Asking it, through Goose"
-answer="$("${ASSISTANT}" open 2>&1)" || fail "Goose did not start: ${answer}"
-echo "${answer}"
-grep -qi paris <<<"${answer}" || fail "no answer from the model"
+answered=false
+for try in 1 2 3 4; do
+    answer="$("${ASSISTANT}" open 2>&1)" || echo "Try ${try}: Goose ended with an error or ran out of time"
+    echo "${answer}"
+    if grep -qi paris <<<"${answer}"; then answered=true; break; fi
+done
+"${answered}" || fail "no answer from the model"
 
 "${ASSISTANT}" remove || fail "it could not be removed"
 [[ ! -e "${HOME}/.local/state/sterenn-ai" ]] || fail "Remove left its files"
