@@ -1513,7 +1513,7 @@ if grep -q 'xkb_config$' "${DEFAULTS_LIST}"; then exit 1; fi
 cmp <("${MIGRATE}" --manifest) "${DEFAULTS_LIST}"
 for variant in /ctx/previous_defaults/theme/stock/cosmic /ctx/previous_defaults/theme/frosted/cosmic \
     /ctx/previous_defaults/theme/glass-0.8/cosmic /ctx/previous_defaults/theme/glass-0.65/cosmic \
-    /ctx/previous_defaults/theme/accent-3a9dff/cosmic \
+    /ctx/previous_defaults/theme/accent-3a9dff/cosmic /ctx/previous_defaults/theme/warning-ffa37d/cosmic \
     /ctx/build_files/previous_defaults/upstream; do
     "${MIGRATE}" --hash-tree "${variant}" | grep ' com.system76.CosmicT' >/dev/null
     missing="$(comm -23 <("${MIGRATE}" --hash-tree "${variant}" | sort) <(sort "${PREVIOUS_LIST}"))"
