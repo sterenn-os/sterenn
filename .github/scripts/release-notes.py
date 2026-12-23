@@ -93,6 +93,8 @@ README_BOT = "github-actions[bot]"
 README_SUBJECTS = ("README: Update versions", "Update README versions")
 # Dependency updates: one line under the packages when they change the image
 UPDATE_BOT = "renovate[bot]"
+# ... also when a person merged them, which makes that person their author
+UPDATE_SUBJECT = re.compile(r"^((chore|fix)\(deps[^)]*\): |Update dependency )")
 # A pull request's "Release note" section, read only when its author can
 # write to the repository: a description can change after the merge
 NOTE_HEADING = re.compile(r"^#{2,3}[ \t]*Release notes?[ \t]*$", re.I | re.M)
@@ -242,8 +244,7 @@ def entry(text, ref):
 
 def component(subject):
     """What a dependency update names: "Update dependency a/b to v2" -> "b v2"."""
-    text = re.sub(r"^(chore|fix)\([^)]*\): ", "", subject)
-    text = re.sub(r"^update (dependency )?", "", text, flags=re.I)
+    text = re.sub(r"^((chore|fix)\([^)]*\): )?update (dependency )?", "", subject, flags=re.I)
     text = re.sub(r"\S*/([^/\s]+?)(\.git)?(?=\s|$)", r"\1", text)
     return re.sub(r" (docker )?(tag |digest )?to ", " ", text)
 
@@ -269,7 +270,7 @@ def classify(commits, pulls=None):
         note = release_note(body) if permission in TRUSTED else None
         if note is not None:
             lines = note
-        elif author == UPDATE_BOT:
+        elif author == UPDATE_BOT or UPDATE_SUBJECT.match(subject):
             if in_image:
                 components.append(("component", "", component(subject), ref))
             continue
@@ -389,6 +390,8 @@ def check():
         ("d" * 40, "dev", "Small fixes: the dock, a typo (#6)", "system_files/usr/bin/x"),
         ("e" * 40, "renovate[bot]", "Update dependency ublue-os/uupd to v1.5.10 (#5)",
          "build_files/uupd/build.sh"),
+        ("e" * 39 + "1", "dev", "chore(deps): update dependency starship/starship to v1.28.1 (#20)",
+         "build_files/starship.sh"),
         ("f" * 40, "renovate[bot]", "Update GitHub Actions (#4)", ".github/workflows/lint.yml"),
         ("0" * 40, "dev", "Compositor: linear buffers on virgl (#3)", "build_files/compositor/build.sh"),
         ("1" * 40, "dev", "Image check after a Fedora update (#2)", "build_files/image-diff/a.txt"),
@@ -422,7 +425,7 @@ def check():
                     ("Login screen", "a row of 4", "#1"), ("Login screen", "bigger pictures", "#9")],
         "fixed": [("Virtual machines", "VS Code opens with 3D", "#3"), ("", "the dock, a typo", "#6"),
                   ("Updates", "fix the progress row", "#16")],
-        "components": ["uupd v1.5.10"],
+        "components": ["starship v1.28.1", "uupd v1.5.10"],
     }
     lines = grouped([c for c in changes if c[0] == "changed"])
     if got != want or lines[0] != "- **Login screen**" or len(lines) != 5:
@@ -560,8 +563,11 @@ def main():
     pulls = read_pulls(args.pulls) if args.pulls else {}
     changes, components = classify(commits, pulls)
 
+    rows = change_groups(old, new) if old else []
     if args.commits and not changes:
-        out += ["No change to Sterenn OS itself in this version: only the package updates below.", ""]
+        out += ["No new feature or fix of Sterenn OS itself in this version"
+                + (", only the package updates below." if rows or components or not old
+                   else ", and no package changed."), ""]
     for kind, heading in KINDS.items():
         entries = [change for change in changes if change[0] == kind]
         if kind == "security":
@@ -576,7 +582,6 @@ def main():
                 + ".", ""]
 
     if old:
-        rows = change_groups(old, new)
         counts = {s: sum(1 for r in rows if r[0] == s) for s in STATUS}
         summary = ", ".join(f"{n} {s}" for s, n in counts.items() if n) or "no change"
         out += ["<details>", f"<summary><b>All package changes</b> ({summary})</summary>", ""]
