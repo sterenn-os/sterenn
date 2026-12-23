@@ -486,8 +486,8 @@ msgstr "W terminalu"
 msgid "Other tools"
 msgstr "Inne narzędzia"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew nie jest jeszcze skonfigurowany: na razie można instalować tylko aplikacje z Flathub."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew nie jest jeszcze gotowy: na razie tylko aplikacje z Flathub."
 
 msgid "The developer tools are ready."
 msgstr "Narzędzia programistyczne są gotowe."
@@ -1603,8 +1603,8 @@ msgstr "gry, granie, graj, kontroler, pad, Minecraft, Fortnite"
 msgid "school, homework, education, learning, math, science"
 msgstr "szkoła, lekcje, zadanie domowe, edukacja, nauka, matematyka"
 
-msgid "programming, code, developer, IDE, Git"
-msgstr "programowanie, kod, programista, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
+msgstr "programowanie, kod, tryb programisty, programista, IDE, Git, elektronika, ESP32"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
@@ -3121,14 +3121,20 @@ msgstr "Normalny widok"
 msgid "Family board"
 msgstr "Tablica rodzinna"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "Liściki zostawiane między kontami tego komputera."
+msgid "Notes left on this computer."
+msgstr "Liściki zostawione na tym komputerze."
 
-msgid "Notes received"
-msgstr "Otrzymane liściki"
+msgid "Family board|Received"
+msgstr "Otrzymane"
 
-msgid "Notes sent"
-msgstr "Wysłane liściki"
+msgid "Family board|Sent"
+msgstr "Wysłane"
+
+msgid "Family board|New"
+msgstr "Nowe"
+
+msgid "Family board|Already read"
+msgstr "Już przeczytane"
 
 msgid "No notes for now."
 msgstr "Na razie brak liścików."
@@ -3136,8 +3142,8 @@ msgstr "Na razie brak liścików."
 msgid "Reply…"
 msgstr "Odpowiedz…"
 
-msgid "Family board|Read"
-msgstr "Przeczytany"
+msgid "Mark as read"
+msgstr "Przeczytane"
 
 msgid "To the whole family."
 msgstr "Do całej rodziny."
@@ -3148,14 +3154,17 @@ msgstr "Dla: {}"
 msgid "For the whole family"
 msgstr "Dla całej rodziny"
 
-msgid "Sent today at {}"
-msgstr "Wysłany dzisiaj o {}"
+msgid "{}, to the whole family"
+msgstr "{}, do całej rodziny"
 
-msgid "Sent yesterday at {}"
-msgstr "Wysłany wczoraj o {}"
+msgid "In reply to “{}”"
+msgstr "W odpowiedzi na „{}”"
 
-msgid "Sent {date} at {time}"
-msgstr "Wysłany {date} o {time}"
+msgid "{weekday} at {time}"
+msgstr "{weekday} o {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} o {time}"
 
 msgid "Not received yet."
 msgstr "Jeszcze niedostarczony."
@@ -3184,8 +3193,8 @@ msgstr "Napisz liścik…"
 msgid "Write a note"
 msgstr "Napisz liścik"
 
-msgid "It shows when the person logs in."
-msgstr "Pojawi się, gdy ta osoba się zaloguje."
+msgid "It shows once the person is at the screen."
+msgstr "Pojawi się, gdy ta osoba będzie przy ekranie."
 
 msgid "Who is it for?"
 msgstr "Dla kogo?"
@@ -3199,11 +3208,26 @@ msgstr[0] "Został {} znak."
 msgstr[1] "Zostały {} znaki."
 msgstr[2] "Zostało {} znaków."
 
-msgid "The note stays on the board for a week."
-msgstr "Liścik zostaje na tablicy przez tydzień."
+msgid "Once read, a note stays for 30 days."
+msgstr "Przeczytany zostaje na 30 dni."
 
 msgid "Leave the note"
 msgstr "Zostaw liścik"
+
+msgid "Reply to {}"
+msgstr "Odpowiedź dla: {}"
+
+msgid "Their note will be marked as read."
+msgstr "Liścik zostanie oznaczony jako przeczytany."
+
+msgid "Their note"
+msgstr "Otrzymany liścik"
+
+msgid "Your reply"
+msgstr "Twoja odpowiedź"
+
+msgid "Reply"
+msgstr "Odpowiedz"
 
 msgid "Choose who it is for."
 msgstr "Wybierz, dla kogo jest."
@@ -3435,8 +3459,11 @@ msgstr "Jego narzędzia i model ({}) zostaną usunięte z tego komputera. Można
 msgid "Remove this note?"
 msgstr "Usunąć ten liścik?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Zniknie z tablicy każdej osoby, do której był, przeczytany czy nie."
+msgid "It also goes from the boards where it has not been read."
+msgstr "Zniknie też z tablic, na których nie został jeszcze przeczytany."
+
+msgid "It only goes from your own board."
+msgstr "Zniknie tylko z twojej tablicy."
 
 msgid "Trial session"
 msgstr "Sesja próbna"

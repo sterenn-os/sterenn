@@ -20,6 +20,12 @@ pub const BITWARDEN_EXTENSION: &[&str] = &[
 pub const BREW: &str = "/home/linuxbrew/.linuxbrew/bin/brew";
 const BREW_PREFIX: &str = "/home/linuxbrew/.linuxbrew";
 
+/// Tells the code editors to open development containers with Podman
+const DEV_CONTAINERS: &str = "/usr/libexec/sterenn-dev-containers";
+
+/// Git LFS, which Git only uses once the account's settings name it
+const GIT_LFS: &str = "git-lfs";
+
 fn brew_has_formula(name: &str) -> bool {
     Path::new(BREW_PREFIX).join("Cellar").join(name).is_dir()
 }
@@ -30,9 +36,9 @@ fn brew_has_cask(name: &str) -> bool {
 
 /// Developer tools, as in `ujust install-dev-tools` (Bluefin's menu), but
 /// picked in the tour: Homebrew formulas and casks for the user, Podman
-/// Desktop, Bruno (API client), DBeaver (databases) and Dev Toolbox (JSON,
-/// Base64, hashes...) from Flathub. Lima stays with ujust (its setup needs a
-/// restart).
+/// Desktop, Bruno (API client), DBeaver (databases), Dev Toolbox (JSON,
+/// Base64, hashes...) and the Arduino IDE from Flathub. Lima stays with ujust
+/// (its setup needs a restart).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToolKind {
     /// Homebrew formulas (the first one tells if it is installed)
@@ -85,6 +91,10 @@ pub const DEV_TOOLS: &[(&str, &[DevTool])] = &[
                 name: "Antigravity",
                 kind: ToolKind::Cask("antigravity-ide-linux", true),
             },
+            DevTool {
+                name: "Arduino IDE",
+                kind: ToolKind::Flatpak("cc.arduino.IDE2"),
+            },
         ],
     ),
     (
@@ -123,6 +133,10 @@ pub const DEV_TOOLS: &[(&str, &[DevTool])] = &[
                 name: "DBeaver",
                 kind: ToolKind::Flatpak("io.dbeaver.DBeaverCommunity"),
             },
+            DevTool {
+                name: "Git LFS",
+                kind: ToolKind::Formula(&["git-lfs"]),
+            },
         ],
     ),
 ];
@@ -147,7 +161,25 @@ pub fn brew_installed() -> BTreeSet<usize> {
 
 /// Runs brew as the user. Err: what it wrote on its error output.
 async fn brew(args: Vec<String>) -> Result<(), String> {
-    let output = tokio::process::Command::new(BREW)
+    run(Path::new(BREW), args).await
+}
+
+/// Adds Git LFS to the account's Git settings ("install"), or takes it out
+/// of them ("uninstall"). Never the hooks of a repository (--skip-repo).
+async fn git_lfs(action: &str) -> Result<(), String> {
+    let program = Path::new(BREW_PREFIX).join("bin").join(GIT_LFS);
+    run(&program, vec![action.to_owned(), "--skip-repo".to_owned()]).await
+}
+
+/// Runs a program as the user. Err: what it wrote on its error
+/// output.
+async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
+    let name = program
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let output = tokio::process::Command::new(program)
         .args(&args)
         .env("HOMEBREW_NO_ENV_HINTS", "1")
         .stdin(std::process::Stdio::null())
@@ -155,14 +187,14 @@ async fn brew(args: Vec<String>) -> Result<(), String> {
         .stderr(std::process::Stdio::piped())
         .output()
         .await
-        .map_err(|error| format!("brew: {error}"))?;
+        .map_err(|error| format!("{name}: {error}"))?;
     if output.status.success() {
         return Ok(());
     }
     let error = String::from_utf8_lossy(&output.stderr);
-    eprintln!("brew {args:?}: {}\n{error}", output.status);
+    eprintln!("{name} {args:?}: {}\n{error}", output.status);
     Err(format!(
-        "{error}\nbrew {}: {}",
+        "{error}\n{name} {}: {}",
         args.join(" "),
         output.status
     ))
@@ -199,15 +231,29 @@ pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Re
     let mut args = vec!["install".to_owned(), "devcontainer".to_owned()];
     args.extend(formulas.iter().map(|name| (*name).to_owned()));
     let mut commands = vec![args];
+    let editors = !casks.is_empty();
     for cask in casks {
         commands.push(vec!["install".into(), "--cask".into(), cask]);
     }
-    brew_all(commands).await
+    let installed = brew_all(commands).await;
+    if editors {
+        // (what goes wrong is in the journal, the editors work without it)
+        let _ = run(Path::new(DEV_CONTAINERS), Vec::new()).await;
+    }
+    if formulas.contains(&GIT_LFS) && brew_has_formula(GIT_LFS) {
+        return installed.and(git_lfs("install").await);
+    }
+    installed
 }
 
 /// Removes developer tools installed with Homebrew (their formulas or cask;
 /// the devcontainer CLI stays, other tools may need it)
 pub async fn brew_remove(formulas: Vec<&'static str>, casks: Vec<String>) -> Result<(), String> {
+    if formulas.contains(&GIT_LFS) {
+        // While its program is there: Git would fail on a program gone
+        // (what goes wrong is in the journal, the tool goes anyway)
+        let _ = git_lfs("uninstall").await;
+    }
     let mut commands = Vec::new();
     if !formulas.is_empty() {
         let mut args = vec!["uninstall".to_owned(), "--formula".to_owned()];

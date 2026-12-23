@@ -255,7 +255,7 @@ grep -qx L /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/size
 grep -q 'workspace_layout: Horizontal' /usr/share/cosmic/com.system76.CosmicComp/v1/workspaces
 # Files opens folders as a grid of icons (COSMIC's default is a list)
 grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
-# Firefox defaults (policies), linked into the flatpak's systemconfig
+# Firefox defaults (policies), copied into the flatpak's systemconfig
 # extension at boot; Bluefin's prefs and copy hook are gone
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
 jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
@@ -288,12 +288,21 @@ jq -e '.policies.ExtensionSettings
 # Downloads relay), never through a portal Firefox might pick one day
 jq -e '.policies.Preferences."widget.use-xdg-desktop-portal.native-messaging-proxy".Value == 0' \
     "${FIREFOX_POLICIES}" >/dev/null
-SYSTEMCONFIG=/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
-# (Fedora 45's systemd-tmpfiles refuses a --root that does not exist yet)
-mkdir -p /tmp/tmpfiles-root
-SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --root=/tmp/tmpfiles-root - \
-    </usr/lib/tmpfiles.d/sterenn-firefox.conf
-test "$(readlink "/tmp/tmpfiles-root${SYSTEMCONFIG}")" = /usr/share/sterenn/firefox
+# Each boot copies them there: on a new system, over the link of earlier
+# images, and over a copy that is out of date
+SYSTEMCONFIG=/tmp/tmpfiles-root/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
+mkdir -p /tmp/tmpfiles-root/usr/share/sterenn
+cp -a /usr/share/sterenn/firefox /tmp/tmpfiles-root/usr/share/sterenn/
+for before in nothing link copy; do
+    case "${before}" in
+        link) rm -r "${SYSTEMCONFIG}"; ln -s /usr/share/sterenn/firefox "${SYSTEMCONFIG}" ;;
+        copy) echo '{}' >"${SYSTEMCONFIG}/policies/policies.json"; touch "${SYSTEMCONFIG}/gone" ;;
+    esac
+    SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root=/tmp/tmpfiles-root - \
+        </usr/lib/tmpfiles.d/sterenn-firefox.conf
+    test ! -L "${SYSTEMCONFIG}"
+    diff -r /usr/share/sterenn/firefox "${SYSTEMCONFIG}"
+done
 rm -rf /tmp/tmpfiles-root
 test ! -e /usr/share/ublue-os/firefox-config
 test ! -e /usr/share/ublue-os/privileged-setup.hooks.d/99-flatpaks.sh
@@ -565,8 +574,8 @@ command -v fusermount3 >/dev/null
 systemctl --global is-enabled sterenn-appimage-update.timer
 systemctl --global is-enabled sterenn-housekeeping.timer
 systemctl --global is-enabled sterenn-backup-notice.path
-# The family board: its notification, its window at sign-in, its launcher
-systemctl --global is-enabled sterenn-board-notice.path
+# The family board: its window at sign-in, its launcher (its notifications:
+# the session's watch)
 # At sign-in, one entry starts the board, the missions, the sky and the
 # capsule, once notifications show
 grep -qx 'Exec=/usr/libexec/sterenn-sign-in-notices' \
@@ -887,6 +896,13 @@ test -s "${rules}/71-uinput-dev-early-creation.rules"
 grep -qi '28de' "${rules}/71-valve-gdu.rules"
 grep -qi '054c' "${rules}/71-sony-gdu.rules"
 udevadm verify --no-style "${rules}"/71-*-gdu.rules
+# Arduino, ESP32 and similar boards: the rule that lets the person at the
+# computer use them, and the kernel's drivers of their serial ports
+udevadm verify --no-style "${rules}/70-sterenn-boards.rules"
+for driver in cdc_acm ch341 cp210x ftdi_sio pl2303; do
+    modinfo -k "${KVER}" "${driver}" >/dev/null \
+        || { echo "Missing driver for Arduino and ESP32 boards: ${driver}"; exit 1; }
+done
 # Microsoft core fonts are never shipped in the image (their license forbids
 # redistribution): users fetch them with `ujust install-microsoft-fonts`
 test -z "$(find /usr/share/fonts -iname 'arial*.ttf' -o -iname 'verdana*.ttf')"
@@ -908,6 +924,9 @@ systemctl is-enabled cosmic-greeter.service
 # docker CLI works through the rootless Podman socket (ujust install-dev-tools installs docker)
 systemctl --global is-enabled podman.socket
 test -x /usr/share/ublue-os/user-setup.hooks.d/30-docker-podman.sh
+# VS Code's development containers call Podman itself
+test -x /usr/share/ublue-os/user-setup.hooks.d/40-dev-containers.sh
+test -x /usr/libexec/sterenn-dev-containers
 test "$(systemctl get-default)" = graphical.target
 
 # Power profiles for laptops: tuned-ppd answers COSMIC's power profile

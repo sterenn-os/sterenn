@@ -486,7 +486,7 @@ msgstr ""
 msgid "Other tools"
 msgstr ""
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr ""
 
 msgid "The developer tools are ready."
@@ -1603,7 +1603,7 @@ msgstr ""
 msgid "school, homework, education, learning, math, science"
 msgstr ""
 
-msgid "programming, code, developer, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
 msgstr ""
 
 msgid "Wi-Fi"
@@ -3128,13 +3128,19 @@ msgstr ""
 msgid "Family board"
 msgstr ""
 
-msgid "Notes left between the accounts of this computer."
+msgid "Notes left on this computer."
 msgstr ""
 
-msgid "Notes received"
+msgid "Family board|Received"
 msgstr ""
 
-msgid "Notes sent"
+msgid "Family board|Sent"
+msgstr ""
+
+msgid "Family board|New"
+msgstr ""
+
+msgid "Family board|Already read"
 msgstr ""
 
 msgid "No notes for now."
@@ -3143,7 +3149,7 @@ msgstr ""
 msgid "Reply…"
 msgstr ""
 
-msgid "Family board|Read"
+msgid "Mark as read"
 msgstr ""
 
 msgid "To the whole family."
@@ -3155,13 +3161,16 @@ msgstr ""
 msgid "For the whole family"
 msgstr ""
 
-msgid "Sent today at {}"
+msgid "{}, to the whole family"
 msgstr ""
 
-msgid "Sent yesterday at {}"
+msgid "In reply to “{}”"
 msgstr ""
 
-msgid "Sent {date} at {time}"
+msgid "{weekday} at {time}"
+msgstr ""
+
+msgid "{date} at {time}"
 msgstr ""
 
 msgid "Not received yet."
@@ -3191,7 +3200,7 @@ msgstr ""
 msgid "Write a note"
 msgstr ""
 
-msgid "It shows when the person logs in."
+msgid "It shows once the person is at the screen."
 msgstr ""
 
 msgid "Who is it for?"
@@ -3205,10 +3214,25 @@ msgid_plural "{} characters left."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "The note stays on the board for a week."
+msgid "Once read, a note stays for 30 days."
 msgstr ""
 
 msgid "Leave the note"
+msgstr ""
+
+msgid "Reply to {}"
+msgstr ""
+
+msgid "Their note will be marked as read."
+msgstr ""
+
+msgid "Their note"
+msgstr ""
+
+msgid "Your reply"
+msgstr ""
+
+msgid "Reply"
 msgstr ""
 
 msgid "Choose who it is for."
@@ -3438,7 +3462,10 @@ msgstr ""
 msgid "Remove this note?"
 msgstr ""
 
-msgid "It is taken off the board of everyone it was for, read or not."
+msgid "It also goes from the boards where it has not been read."
+msgstr ""
+
+msgid "It only goes from your own board."
 msgstr ""
 
 msgid "Trial session"

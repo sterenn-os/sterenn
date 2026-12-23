@@ -1,0 +1,34 @@
+# Arduino, ESP32 and similar boards work as soon as they are plugged in,
+# without the dialout group: the person at the computer may use their serial
+# port, and the USB device itself, through which some of them get their
+# programs (uaccess). Only the USB ids of these boards, and the serial port
+# of the USB to serial chips that the others carry: another device with one
+# of these chips opens too.
+ACTION=="remove", GOTO="sterenn_boards_end"
+SUBSYSTEM!="tty|usb", GOTO="sterenn_boards_end"
+SUBSYSTEM=="usb", ENV{DEVTYPE}!="usb_device", GOTO="sterenn_boards_end"
+
+# Arduino, Espressif (ESP32), Raspberry Pi Pico, Adafruit, Seeed, SparkFun
+ENV{ID_VENDOR_ID}=="2341|2a03|303a|2e8a|239a|2886|1b4f", ENV{STERENN_BOARD}="1"
+# micro:bit
+ENV{ID_VENDOR_ID}=="0d28", ENV{ID_MODEL_ID}=="0204", ENV{STERENN_BOARD}="1"
+# Teensy
+ENV{ID_VENDOR_ID}=="16c0", ENV{ID_MODEL_ID}=="047?|048?", ENV{STERENN_BOARD}="1"
+# STM32: their probe (ST-Link), their serial port and their bootloader
+ENV{ID_VENDOR_ID}=="0483", ENV{ID_MODEL_ID}=="374?|375?|5740|df11", ENV{STERENN_BOARD}="1"
+
+SUBSYSTEM!="tty", GOTO="sterenn_boards_open"
+# CP210x
+ENV{ID_VENDOR_ID}=="10c4", ENV{ID_MODEL_ID}=="ea60|ea70|ea71", ENV{STERENN_BOARD}="1"
+# CH340 and its successors
+ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEL_ID}=="5523|7522|7523|55d[2-5]", ENV{STERENN_BOARD}="1"
+# FT232, FT2232, FT4232 and FT231X
+ENV{ID_VENDOR_ID}=="0403", ENV{ID_MODEL_ID}=="6001|6010|6011|6014|6015", ENV{STERENN_BOARD}="1"
+# PL2303
+ENV{ID_VENDOR_ID}=="067b", ENV{ID_MODEL_ID}=="2303|23[a-f]3", ENV{STERENN_BOARD}="1"
+
+LABEL="sterenn_boards_open"
+# (ModemManager leaves them alone: it would keep the port busy at first)
+ENV{STERENN_BOARD}=="1", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{ID_MM_PORT_IGNORE}="1"
+
+LABEL="sterenn_boards_end"

@@ -356,6 +356,59 @@ ai remove
         && ! -e "${T}/ai-home/.local/share/sterenn-ai" ]]; } \
     && ok || fail "ai remove: ${output} $(tr '\n' ';' < "${LOG}")"
 
+# --- sterenn-dev-containers: VS Code's development containers with Podman ---
+DEV="${T}/dev-home"
+code="${DEV}/.config/Code/User/settings.json"
+dev_containers() { run HOME="${DEV}" STERENN_BREW_PREFIX="${T}/brew" "${LIBEXEC}/sterenn-dev-containers"; }
+# Usage: code_has <jq filter> <what it is>
+code_has() {
+    { [[ "${status}" == 0 ]] && jq -e "$1" "${code}" >/dev/null 2>&1; } \
+        && ok || fail "dev containers: $2: ${output} $(cat "${code}" 2>&1)"
+}
+dev_containers
+{ [[ "${status}" == 0 && ! -e "${DEV}/.config" ]]; } \
+    && ok || fail "dev containers: settings written without an editor: ${output}"
+mkdir -p "${T}/brew/Caskroom/visual-studio-code-linux"
+dev_containers
+code_has '. == {"dev.containers.dockerPath": "podman"}' "no settings yet"
+echo '{"editor.fontSize": 15, "files.autoSave": "off"}' > "${code}"
+chmod 600 "${code}"
+dev_containers
+code_has '."editor.fontSize" == 15 and ."files.autoSave" == "off" and ."dev.containers.dockerPath" == "podman"' \
+    "the other settings"
+[[ "$(stat -c %a "${code}")" == 600 ]] && ok || fail "dev containers: the settings' mode changed"
+echo '{"dev.containers.dockerPath": "docker"}' > "${code}"
+dev_containers
+code_has '."dev.containers.dockerPath" == "docker"' "a choice already made"
+printf '{\n    // mine\n    "editor.fontSize": 15\n}\n' > "${code}"
+cp "${code}" "${T}/commented"
+dev_containers
+{ [[ "${status}" == 0 && "${output}" == *"has comments"* ]] && cmp -s "${code}" "${T}/commented"; } \
+    && ok || fail "dev containers: settings with comments: ${output}"
+
+# --- 30-docker-podman.sh: docker over Podman, with Homebrew's plugins --------
+# (the versions already run, from Universal Blue's library: files here)
+printf '%s\n' 'version-script-check() { [[ ! -e "${HOME}/done-$1" ]]; }' \
+    'version-script-commit() { touch "${HOME}/done-$1"; }' > "${T}/libsetup.sh"
+sed "s|^source .*|source ${T}/libsetup.sh|" \
+    system_files/usr/share/ublue-os/user-setup.hooks.d/30-docker-podman.sh > "${T}/docker-podman.sh"
+plugins=/home/linuxbrew/.linuxbrew/lib/docker/cli-plugins
+# Usage: docker_has <account> <jq filter> <what it is>
+docker_has() {
+    run HOME="${T}/$1" bash "${T}/docker-podman.sh"
+    { [[ "${status}" == 0 && "$(stat -c %a "${T}/$1/.docker/config.json")" == 600 ]] \
+        && jq -e --arg plugins "${plugins}" "$2" "${T}/$1/.docker/config.json" >/dev/null; } \
+        && ok || fail "docker over Podman: $3: ${output} $(cat "${T}/$1/.docker/config.json" 2>&1)"
+}
+mkdir -p "${T}/docker-new" "${T}/docker-own/.docker"
+docker_has docker-new '. == {currentContext: "podman", cliPluginsExtraDirs: [$plugins]}' "a new account"
+# An account that went back to a real Docker, with a registry's password
+touch "${T}/docker-own/done-docker-podman"
+echo '{"auths": {"registry.example": {}}, "cliPluginsExtraDirs": ["/opt/plugins"]}' > "${T}/docker-own/.docker/config.json"
+chmod 600 "${T}/docker-own/.docker/config.json"
+docker_has docker-own '. == {auths: {"registry.example": {}}, cliPluginsExtraDirs: ["/opt/plugins", $plugins]}' \
+    "an account's own settings"
+
 # --- sterenn-games-folder: the Games folder, and the launchers sent there ----
 # xdg-user-dirs-update --set records a folder; flatpak keeps in the app's
 # override the folders it must not see, as Flatpak does

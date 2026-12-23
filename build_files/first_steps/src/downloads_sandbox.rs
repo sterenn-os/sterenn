@@ -341,8 +341,15 @@ fn filter_file() -> std::io::Result<PathBuf> {
         .filter(|path| path.is_absolute())
         .unwrap_or_else(std::env::temp_dir)
         .join("sterenn-downloads");
-    std::fs::create_dir_all(&folder)?;
-    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700))?;
+    filter_file_in(&folder)
+}
+
+/// (one at a time: a look at a page starts two runs side by side)
+fn filter_file_in(folder: &Path) -> std::io::Result<PathBuf> {
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    std::fs::create_dir_all(folder)?;
+    std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700))?;
     let path = folder.join("video.bpf");
     let program = filter().ok_or_else(|| std::io::Error::other("no filter for this processor"))?;
     if std::fs::read(&path).ok().as_deref() != Some(program.as_slice()) {
@@ -468,6 +475,28 @@ mod tests {
         }
         // Under the kernel's limit of 4096 instructions
         assert!(ops.len() < 200);
+    }
+
+    /// A look at a page starts two runs side by side: both get the whole
+    /// filter, the first time too
+    #[test]
+    fn runs_side_by_side_get_the_same_filter() {
+        let folder = std::env::temp_dir().join(format!("sterenn-filter-{}", std::process::id()));
+        let whole = filter().unwrap();
+        for _ in 0..200 {
+            let _ = std::fs::remove_dir_all(&folder);
+            let together = std::sync::Barrier::new(4);
+            std::thread::scope(|scope| {
+                for _ in 0..4 {
+                    scope.spawn(|| {
+                        together.wait();
+                        let path = filter_file_in(&folder).unwrap();
+                        assert_eq!(std::fs::read(path).unwrap(), whole);
+                    });
+                }
+            });
+        }
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]

@@ -416,6 +416,7 @@ _dev-tools action:
         "Zed|cask|zed"
         "JetBrains Toolbox|cask|jetbrains-toolbox-linux"
         "Antigravity|cask|antigravity-ide-linux"
+        "Arduino IDE|flatpak|cc.arduino.IDE2"
         "In the terminal"
         "Neovim|formula|neovim"
         "Helix|formula|helix"
@@ -425,6 +426,7 @@ _dev-tools action:
         "Bruno|flatpak|com.usebruno.Bruno"
         "Dev Toolbox|flatpak|me.iepure.devtoolbox"
         "DBeaver|flatpak|io.dbeaver.DBeaverCommunity"
+        "Git LFS|formula|git-lfs"
         "Virtual machine"
         "Lima|ujust|lima"
     )
@@ -500,22 +502,22 @@ _dev-tools action:
             # editor can use it
             echo "Installing ${formulas[*]} ${casks[*]} and the devcontainer CLI..."
             brew install devcontainer "${formulas[@]}" || failed=1
+            # Git only uses Git LFS once the account's settings name it
+            if [[ " ${formulas[*]} " == *" git-lfs "* ]]; then
+                git-lfs install --skip-repo || failed=1
+            fi
             if [[ "${#casks[@]}" -gt 0 ]]; then
                 brew tap ublue-os/tap >/dev/null 2>&1 || true
                 for cask in "${casks[@]}"; do
                     brew install --cask "${cask}" || failed=1
                 done
+                # VS Code opens development containers with Podman
+                /usr/libexec/sterenn-dev-containers || true
             fi
         fi
         if [[ "${#flatpaks[@]}" -gt 0 ]]; then
             echo "Installing ${flatpaks[*]} from Flathub..."
             flatpak install --system --noninteractive flathub "${flatpaks[@]}" || failed=1
-        fi
-        # Serial ports (boards like Arduino), as Bluefin's developer mode does
-        if ! id -nG | tr ' ' '\n' | grep -qx dialout; then
-            user="$(id -un)"
-            pkexec bash -c 'grep -q "^dialout:" /etc/group || grep "^dialout:" /usr/lib/group >> /etc/group; usermod -aG dialout "$1"' _ "${user}" \
-                && echo "Serial ports allowed from your next login." || true
         fi
         if [[ "${lima}" -eq 1 ]]; then
             ujust _bluefin-lima || failed=1
@@ -544,7 +546,12 @@ _dev-tools action:
         grep -qxF -- "${label}" <<<"${chosen}" || continue
         echo "Removing ${label}..."
         case "${kind}" in
-            formula) read -ra formulas <<<"${names}"; brew uninstall --formula "${formulas[@]}" || true ;;
+            formula)
+                # (out of Git's settings while its program is there)
+                [[ "${names}" != git-lfs ]] || git-lfs uninstall --skip-repo || true
+                read -ra formulas <<<"${names}"
+                brew uninstall --formula "${formulas[@]}" || true
+                ;;
             cask) brew uninstall --cask "${names}" || true ;;
             flatpak) flatpak uninstall --system --noninteractive "${names}" || true ;;
             ujust) ujust "remove-${names}" ;;

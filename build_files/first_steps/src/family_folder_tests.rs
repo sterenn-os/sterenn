@@ -352,7 +352,7 @@ fn mode(host: &Host, path: &str) -> u32 {
 
 /// The folder is made root's, in the group, setgid; the group gets the
 /// accounts that may write, under the account files' lock; each person
-/// gets a box on the family board, but a child without it
+/// gets a box on the family board, root's when a parent turned it off
 #[test]
 fn sync_sets_the_folder_and_its_group() {
     let host = family_host("family-sync");
@@ -366,7 +366,10 @@ fn sync_sets_the_folder_and_its_group() {
     assert_eq!(mode(&host, "/var/home/Family"), 0o2775);
     assert!(calls.contains(&"lchown 1000:1000 /var/lib/sterenn/board/marie".to_owned()));
     assert!(host.exists("/var/lib/sterenn/board/paul"));
-    assert!(!host.exists("/var/lib/sterenn/board/lea"));
+    assert!(host.exists("/var/lib/sterenn/board/lea"));
+    assert!(!calls.contains(&"lchown 1002:1002 /var/lib/sterenn/board/lea".to_owned()));
+    assert!(host.exists("/var/lib/sterenn/board-off/lea.1002"));
+    assert!(!host.exists("/var/lib/sterenn/board-off/paul.1001"));
     // Nothing changed: the group is left as it is
     let before = calls
         .iter()

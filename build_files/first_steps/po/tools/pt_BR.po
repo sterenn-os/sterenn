@@ -485,8 +485,8 @@ msgstr "No terminal"
 msgid "Other tools"
 msgstr "Outras ferramentas"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "O Homebrew ainda não está pronto: por enquanto só os aplicativos do Flathub podem ser instalados."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "O Homebrew não está pronto: por ora, só apps do Flathub."
 
 msgid "The developer tools are ready."
 msgstr "As ferramentas de desenvolvimento estão prontas."
@@ -1601,8 +1601,8 @@ msgstr "jogos, jogo, jogar, controle, Minecraft, Fortnite"
 msgid "school, homework, education, learning, math, science"
 msgstr "escola, lição de casa, educação, aprender, matemática, ciências"
 
-msgid "programming, code, developer, IDE, Git"
-msgstr "programação, código, desenvolvedor, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
+msgstr "programação, código, modo desenvolvedor, IDE, Git, eletrônica, ESP32"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
@@ -3126,14 +3126,20 @@ msgstr "Tela normal"
 msgid "Family board"
 msgstr "Mural da família"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "Recados deixados entre as contas deste computador."
+msgid "Notes left on this computer."
+msgstr "Recados deixados neste computador."
 
-msgid "Notes received"
-msgstr "Recados recebidos"
+msgid "Family board|Received"
+msgstr "Recebidos"
 
-msgid "Notes sent"
-msgstr "Recados enviados"
+msgid "Family board|Sent"
+msgstr "Enviados"
+
+msgid "Family board|New"
+msgstr "Novos"
+
+msgid "Family board|Already read"
+msgstr "Já lidos"
 
 msgid "No notes for now."
 msgstr "Nenhum recado por enquanto."
@@ -3141,8 +3147,8 @@ msgstr "Nenhum recado por enquanto."
 msgid "Reply…"
 msgstr "Responder…"
 
-msgid "Family board|Read"
-msgstr "Lido"
+msgid "Mark as read"
+msgstr "Já li"
 
 msgid "To the whole family."
 msgstr "Para toda a família."
@@ -3153,14 +3159,17 @@ msgstr "Para {}"
 msgid "For the whole family"
 msgstr "Para toda a família"
 
-msgid "Sent today at {}"
-msgstr "Enviado hoje às {}"
+msgid "{}, to the whole family"
+msgstr "{}, para toda a família"
 
-msgid "Sent yesterday at {}"
-msgstr "Enviado ontem às {}"
+msgid "In reply to “{}”"
+msgstr "Em resposta a “{}”"
 
-msgid "Sent {date} at {time}"
-msgstr "Enviado em {date} às {time}"
+msgid "{weekday} at {time}"
+msgstr "{weekday} às {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} às {time}"
 
 msgid "Not received yet."
 msgstr "Ainda não recebido."
@@ -3189,8 +3198,8 @@ msgstr "Escrever um recado…"
 msgid "Write a note"
 msgstr "Escrever um recado"
 
-msgid "It shows when the person logs in."
-msgstr "Aparece quando a pessoa inicia a sessão."
+msgid "It shows once the person is at the screen."
+msgstr "Aparece quando a pessoa estiver diante da tela."
 
 msgid "Who is it for?"
 msgstr "Para quem?"
@@ -3203,11 +3212,26 @@ msgid_plural "{} characters left."
 msgstr[0] "Resta {} caractere."
 msgstr[1] "Restam {} caracteres."
 
-msgid "The note stays on the board for a week."
-msgstr "O recado fica uma semana no mural."
+msgid "Once read, a note stays for 30 days."
+msgstr "Depois de lido, fica 30 dias."
 
 msgid "Leave the note"
 msgstr "Deixar o recado"
+
+msgid "Reply to {}"
+msgstr "Responder a {}"
+
+msgid "Their note will be marked as read."
+msgstr "O recado será marcado como lido."
+
+msgid "Their note"
+msgstr "O recado recebido"
+
+msgid "Your reply"
+msgstr "Sua resposta"
+
+msgid "Reply"
+msgstr "Responder"
 
 msgid "Choose who it is for."
 msgstr "Escolha para quem é."
@@ -3436,8 +3460,11 @@ msgstr "Suas ferramentas e seu modelo ({}) são apagados deste computador. Você
 msgid "Remove this note?"
 msgstr "Remover este recado?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Ele sai do mural de todos para quem era, lido ou não."
+msgid "It also goes from the boards where it has not been read."
+msgstr "Ele também sai dos murais onde ainda não foi lido."
+
+msgid "It only goes from your own board."
+msgstr "Ele sai apenas do seu mural."
 
 msgid "Trial session"
 msgstr "Sessão de teste"

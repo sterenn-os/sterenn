@@ -485,8 +485,8 @@ msgstr "En la terminal"
 msgid "Other tools"
 msgstr "Otras herramientas"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las aplicaciones de Flathub."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew no está listo: por ahora, solo apps de Flathub."
 
 msgid "The developer tools are ready."
 msgstr "Las herramientas de desarrollo están listas."
@@ -1601,8 +1601,8 @@ msgstr "juegos, juego, jugar, mando, Minecraft, Fortnite"
 msgid "school, homework, education, learning, math, science"
 msgstr "escuela, colegio, deberes, educación, aprender, matemáticas, ciencias"
 
-msgid "programming, code, developer, IDE, Git"
-msgstr "programación, código, desarrollador, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
+msgstr "programación, código, modo desarrollador, IDE, Git, electrónica, ESP32"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
@@ -3126,14 +3126,20 @@ msgstr "Pantalla normal"
 msgid "Family board"
 msgstr "Tablón de la familia"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "Notas dejadas entre las cuentas de este equipo."
+msgid "Notes left on this computer."
+msgstr "Notas dejadas en este equipo."
 
-msgid "Notes received"
-msgstr "Notas recibidas"
+msgid "Family board|Received"
+msgstr "Recibidas"
 
-msgid "Notes sent"
-msgstr "Notas enviadas"
+msgid "Family board|Sent"
+msgstr "Enviadas"
+
+msgid "Family board|New"
+msgstr "Nuevas"
+
+msgid "Family board|Already read"
+msgstr "Ya leídas"
 
 msgid "No notes for now."
 msgstr "No hay notas por ahora."
@@ -3141,8 +3147,8 @@ msgstr "No hay notas por ahora."
 msgid "Reply…"
 msgstr "Responder…"
 
-msgid "Family board|Read"
-msgstr "Leído"
+msgid "Mark as read"
+msgstr "La he leído"
 
 msgid "To the whole family."
 msgstr "Para toda la familia."
@@ -3153,14 +3159,17 @@ msgstr "Para {}"
 msgid "For the whole family"
 msgstr "Para toda la familia"
 
-msgid "Sent today at {}"
-msgstr "Enviada hoy a las {}"
+msgid "{}, to the whole family"
+msgstr "{}, para toda la familia"
 
-msgid "Sent yesterday at {}"
-msgstr "Enviada ayer a las {}"
+msgid "In reply to “{}”"
+msgstr "En respuesta a «{}»"
 
-msgid "Sent {date} at {time}"
-msgstr "Enviada el {date} a las {time}"
+msgid "{weekday} at {time}"
+msgstr "{weekday} a las {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} a las {time}"
 
 msgid "Not received yet."
 msgstr "Aún no recibida."
@@ -3189,8 +3198,8 @@ msgstr "Escribir una nota…"
 msgid "Write a note"
 msgstr "Escribir una nota"
 
-msgid "It shows when the person logs in."
-msgstr "Aparece cuando la persona inicia sesión."
+msgid "It shows once the person is at the screen."
+msgstr "Aparece cuando la persona está ante la pantalla."
 
 msgid "Who is it for?"
 msgstr "¿Para quién?"
@@ -3203,11 +3212,26 @@ msgid_plural "{} characters left."
 msgstr[0] "Queda {} carácter."
 msgstr[1] "Quedan {} caracteres."
 
-msgid "The note stays on the board for a week."
-msgstr "La nota se queda una semana en el tablón."
+msgid "Once read, a note stays for 30 days."
+msgstr "Una vez leída, se queda 30 días."
 
 msgid "Leave the note"
 msgstr "Dejar la nota"
+
+msgid "Reply to {}"
+msgstr "Responder a {}"
+
+msgid "Their note will be marked as read."
+msgstr "Su nota se marcará como leída."
+
+msgid "Their note"
+msgstr "Su nota"
+
+msgid "Your reply"
+msgstr "Tu respuesta"
+
+msgid "Reply"
+msgstr "Responder"
 
 msgid "Choose who it is for."
 msgstr "Elige para quién es."
@@ -3436,8 +3460,11 @@ msgstr "Sus herramientas y su modelo ({}) se borran de este ordenador. Puede vol
 msgid "Remove this note?"
 msgstr "¿Quitar esta nota?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Se quita del tablón de cada persona a la que iba dirigida, leída o no."
+msgid "It also goes from the boards where it has not been read."
+msgstr "También se quita de los tablones donde aún no se ha leído."
+
+msgid "It only goes from your own board."
+msgstr "Solo se quita de tu tablón."
 
 msgid "Trial session"
 msgstr "Sesión de prueba"
