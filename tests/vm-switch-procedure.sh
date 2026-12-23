@@ -256,7 +256,8 @@ if [[ "${PART}" == stay ]]; then
     : > "${OUT}/serial.log"
     vm 'systemctl reboot' || true
     sleep 4
-    for _ in $(seq 60); do monitor "sendkey f8"; sleep 0.4; done
+    # (a session may take 45 s to stop, and F8 changes nothing in the menu)
+    for _ in $(seq 240); do monitor "sendkey f8"; sleep 0.4; done
     screenshot "${SHOTS}/40-start-menu"
     for (( i = 1; i < entries; i++ )); do monitor "sendkey down"; sleep 0.5; done
     screenshot "${SHOTS}/41-start-menu-first"

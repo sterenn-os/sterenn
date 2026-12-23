@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stay, back]
+        part: [restarts-dev-b2cd1b6, restarts-dev-0b3e1cd]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -61,4 +61,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           df -h /
+          if [[ "${PART}" == restarts-* ]]; then
+              tests/vm-switch-restarts.sh "${RUNNER_TEMP}/disk" "ghcr.io/sterenn-os/sterenn:${PART#restarts-}" "${RUNNER_TEMP}/out"
+              exit
+          fi
           tests/vm-switch-procedure.sh "${PART}" "${RUNNER_TEMP}/disk" "${IMAGE}" "${NEXT_IMAGE}" "${RUNNER_TEMP}/out"
