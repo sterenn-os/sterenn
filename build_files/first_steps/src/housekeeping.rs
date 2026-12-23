@@ -6,7 +6,7 @@
 // theirs. It also keeps the web apps and their sites' logos up to date,
 // and tells a parent when the family backup needs them (housekeeping_backup.rs).
 //
-// Both are on by default; the Free up space tool turns them off. Off is a
+// Both are on by default. The Free up space tool turns them off. Off is a
 // file in ~/.config/sterenn/, so nothing is written while they stay on.
 
 use crate::common::{fill, spawn};
@@ -272,7 +272,7 @@ fn notify(title: &str, body: &str, button: &str, tool: &str) {
     }
 }
 
-/// `--housekeeping`, the timer's run; `--backup-ended`, when a copy of the
+/// `--housekeeping`, the timer's run. `--backup-ended`, when a copy of the
 /// family backup just ended (sterenn-backup-notice.path)
 pub fn command_line(options: &[String]) -> Option<i32> {
     if options.iter().any(|arg| arg == "--housekeeping") {

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-files package with the Sterenn OS patch (see
 # patch.py), from the same source package and build flags as Fedora. Runs in a
-# Fedora container of the same release as the image; the binary is written to
+# Fedora container of the same release as the image. The binary is written to
 # /out and installed by build_files/24-filemanager.sh.
 set -euox pipefail
 

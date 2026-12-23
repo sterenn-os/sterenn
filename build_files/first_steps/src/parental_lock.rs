@@ -6,7 +6,7 @@ use std::path::Path;
 use sterenn_core::parental_apps;
 
 /// The lock screen, which runs in each session for the whole session and
-/// waits for logind's Lock signal (cosmic-greeter's locker; it sets the
+/// waits for logind's Lock signal (cosmic-greeter's locker, it sets the
 /// LockedHint, see build_files/greeter/user-switch.patch)
 const LOCKER: &str = "/usr/bin/cosmic-greeter";
 

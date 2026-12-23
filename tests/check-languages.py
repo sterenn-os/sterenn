@@ -65,7 +65,7 @@ LINES = [
     ("tests/check-translations.py", r'^\s*"{site}": r"'),
 ]
 # Lines that list the languages: (file, how to find the line, as a regular
-# expression); each language is in each line found
+# expression). Each language is in each line found
 LISTS = [
     ("build_files/99-tests.sh", r"^for locale in .*\bfr_FR\b"),
     ("build_files/app_translations/apply.py", r"^LANGUAGES = "),

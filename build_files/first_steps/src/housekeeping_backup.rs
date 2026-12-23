@@ -4,7 +4,7 @@
 // not end, right after a copy (sterenn-backup-notice.path watches the file
 // each copy writes as it ends), and when the last copy is getting old, at
 // housekeeping's runs.
-// The same one comes back after a week while nothing changed; none once
+// The same one comes back after a week while nothing changed. None once
 // the backup is fine again. Not in other sessions: only a parent can
 // choose another drive.
 
@@ -168,7 +168,7 @@ mod tests {
         assert_eq!(told(Some(Problem::Failed), true, Some(1)), None);
         assert_eq!(told(Some(Problem::Failed), true, Some(2)), Some("failed"));
         assert_eq!(told(Some(Problem::Failed), true, Some(20)), Some("failed"));
-        // A first copy cut short, the drive gone since: plug it in; one
+        // A first copy cut short, the drive gone since: plug it in. One
         // stopped on purpose: nothing
         assert_eq!(told(Some(Problem::Gone), false, None), Some("first"));
         assert_eq!(told(Some(Problem::Stopped), false, None), None);

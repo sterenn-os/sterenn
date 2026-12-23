@@ -102,7 +102,7 @@ fn language_now() -> String {
 }
 
 /// What the rows said last time, to show until what they say now is
-/// read: nothing in another language; Update and Go back only on the same
+/// read: nothing in another language. Update and Go back only on the same
 /// system
 pub fn kept() -> Kept {
     std::fs::read_to_string(kept_path())
@@ -137,7 +137,7 @@ fn kept_from(text: &str, language: &str, system: &str) -> Kept {
 
 /// What a tool's tile shows, from what it says `now`, whether that was
 /// `read` since the window opened, and what it said last time (`kept`):
-/// what it says once read; until then what it said last time; nothing
+/// what it says once read. Until then what it said last time. Nothing
 /// before either (the first time on this computer). So a caption never goes
 /// from one thing to another as the window opens, unless what it tells
 /// changed since the last time. Which tiles are shown is known from the

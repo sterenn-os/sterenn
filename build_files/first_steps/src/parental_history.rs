@@ -1,7 +1,7 @@
 // Parental controls: the "History" tab of a child's page. Its screen time
 // by hour of a day, or by day of a week (Monday to Sunday) or of a month,
 // with arrows to go back and forth (a year is kept, parental_days.rs) and
-// "Today" to come back; a click on a day of a week or a month opens it.
+// "Today" to come back. A click on a day of a week or a month opens it.
 // Then the applications most used in that time.
 
 use super::*;
@@ -34,7 +34,7 @@ pub(super) enum HistoryMessage {
 /// The tab's state: what it shows, and the days read from the history
 pub(super) struct History {
     periods: segmented_button::SingleSelectModel,
-    /// A day of the period shown (its day number); None: today
+    /// A day of the period shown (its day number). None: today
     at: Option<i64>,
     /// The days read when the tab opened (the time used file, newer, is
     /// read again with the accounts)
@@ -481,7 +481,7 @@ impl App {
             );
         }
 
-        // Under the chart: the total, and a day's limit or the average;
+        // Under the chart: the total, and a day's limit or the average,
         // then the time past the limit with only a warning
         let total: u64 = (first..=last).map(seconds).sum();
         let over_days = (first..=last).filter(|day| over(*day) >= 60).count();
@@ -548,7 +548,7 @@ impl App {
             .push_maybe(over_text.map(|over| over_caption(format!(" · {over}"), false)));
         chart = chart.push(widget::container(summary).center_x(Length::Fill));
 
-        // The controls: Day, Week, Month; "Today"; the arrows and the period
+        // The controls: Day, Week, Month, "Today", the arrows and the period
         let message = |m: HistoryMessage| Message::History(m);
         let arrow = |icon: &'static str, name: &'static str, on: bool, later: bool| {
             widget::button::icon(widget::icon::from_name(icon))
@@ -582,7 +582,7 @@ impl App {
                     ))
                     // A fixed width, so that the arrows stay in place from
                     // one period to the next ("Today" comes and goes on
-                    // their left); the longest label, "Del 21 al 27 de
+                    // their left). The longest label, "Del 21 al 27 de
                     // septiembre", fits
                     .push(
                         text::heading(period_label(period, (first, last), today))
@@ -772,7 +772,7 @@ mod tests {
 
     #[test]
     fn periods_hold_their_days() {
-        // Week: Monday to Sunday; month: the 1st to the last day
+        // Week: Monday to Sunday. Month: the 1st to the last day
         assert_eq!(
             range(Period::Week, day("2026-12-01")),
             (day("2026-11-30"), day("2026-12-06"))

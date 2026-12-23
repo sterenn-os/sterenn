@@ -232,7 +232,7 @@ fn getent(args: &[&str]) -> io::Result<String> {
 }
 
 /// The folder, root's, in the group, setgid (what is made in it gets the
-/// group too); the others may open it
+/// group too). The others may open it
 fn make_folder(gid: u32) -> io::Result<()> {
     let folder = &host::file(FOLDER);
     match fs::symlink_metadata(folder) {
@@ -505,7 +505,7 @@ fn in_group(status: &str, gid: u32) -> bool {
 // ---------------------------------------------------------------------------
 
 /// The rights a file or folder of the folder gets: read and write for the
-/// group, read for the others (a child who may only open them); folders
+/// group, read for the others (a child who may only open them). Folders
 /// setgid, so that what is made in them is in the group. A program keeps
 /// its execute rights, never setuid or setgid ones.
 fn wanted_mode(mode: u32, dir: bool) -> u32 {
@@ -520,7 +520,7 @@ fn wanted_mode(mode: u32, dir: bool) -> u32 {
 
 /// Gives a file or folder of the user the group and its rights. Symbolic
 /// links are left alone (never followed), and so are files with other hard
-/// links (the same file elsewhere would get the rights too); a file
+/// links (the same file elsewhere would get the rights too). A file
 /// replaced between the check and the change is left alone too.
 fn fix(path: &Path, me: u32, group: u32) -> io::Result<()> {
     let before = fs::symlink_metadata(path)?;
@@ -630,7 +630,7 @@ fn watch(folder: &Path, me: u32, group: u32) -> io::Result<()> {
 }
 
 impl Watcher {
-    /// For the files of `me`, to give to `group`; nothing watched yet
+    /// For the files of `me`, to give to `group`. Nothing watched yet
     fn new(me: u32, group: u32) -> io::Result<Watcher> {
         // SAFETY: inotify_init1() takes a plain flag
         let fd = unsafe { inotify_init1(IN_CLOEXEC) };

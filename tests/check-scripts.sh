@@ -105,8 +105,8 @@ for tips in system_files/usr/share/sterenn/tips/*.txt; do
 done
 
 # --- sterenn-switch-user: the login screen only once the session is locked ---
-# loginctl: the session of the user from $SESSION; lock-session locks when
-# LOCKS=1 and fails when LOCKS=fail; the lock is read from ${T}/locked
+# loginctl: the session of the user from $SESSION. Lock-session locks when
+# LOCKS=1 and fails when LOCKS=fail. The lock is read from ${T}/locked
 stub loginctl '
 case "$1" in
     show-user) echo "${SESSION:-}" ;;
@@ -117,7 +117,7 @@ case "$1" in
 esac'
 stub systemctl
 stub sleep
-# Control Center shows the message and ends with 1; TOOLS=missing: not there
+# Control Center shows the message and ends with 1. TOOLS=missing: not there
 stub sterenn-tools '[[ "${TOOLS:-}" != missing ]] || exit 127; echo "message shown" >&2; exit 1'
 sed "s|/usr/libexec/sterenn-tools|${STUBS}/sterenn-tools|g" "${LIBEXEC}/sterenn-switch-user" \
     > "${T}/sterenn-switch-user"
@@ -212,7 +212,7 @@ print(crypt.crypt(b"new pass", os.environ["HASH"].encode()).decode())')"
         && grep -qxF 'gdm:!!:20000::::::' "${shadow}"; } \
         && ok || fail "reset password in ${deploy}: ${output} ($(cat "${shadow}"))"
 done
-# Replaced in one step, with the same rights; the old file kept as shadow-
+# Replaced in one step, with the same rights. The old file kept as shadow-
 etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
 { [[ "$(stat -c %a "${etc}/shadow")" == 600 && ! -e "${etc}/.shadow.sterenn" ]] \
     && grep -qxF 'alex:$y$old$alex:20000:0:99999:7:::' "${etc}/shadow-"; } \
@@ -270,7 +270,7 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
     && ok || fail "report-bug keeps a name or a token: ${report}"
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
-# Homebrew in a folder of its own; llmman's API answers through curl's stub:
+# Homebrew in a folder of its own. Llmman's API answers through curl's stub:
 # a download in two parts, or an error when FAILING names it, and nothing
 # without the account's key
 AI="${LIBEXEC}/sterenn-ai-assistant"
@@ -321,7 +321,7 @@ key="$(< "${state}/key")"
     && ok || fail "ai setup: the model server's key ($(stat -c %a "${state}/key"))"
 # (the download's progress: its two parts summed, then ready)
 grep -q '"keep_alive":0' "${LOG}" && ok || fail "ai setup: the model was not started once"
-# Another model: the one before goes; what Homebrew already had stays
+# Another model: the one before goes. What Homebrew already had stays
 printf '%s\n' llmman linux-mcp-server goose-linux > "${T}/brewed"
 ai setup granite4.2:8b-q4_K_M
 { [[ "${status}" == 0 ]] && logged "api delete {\"model\":\"${qwen}\"}" \
@@ -435,7 +435,7 @@ docker_has docker-own '. == {auths: {"registry.example": {}}, cliPluginsExtraDir
     "an account's own settings"
 
 # --- sterenn-games-folder: the Games folder, and the launchers sent there ----
-# xdg-user-dirs-update --set records a folder; flatpak keeps in the app's
+# xdg-user-dirs-update --set records a folder. Flatpak keeps in the app's
 # override the folders it must not see, as Flatpak does
 stub xdg-user-dirs-update '[[ "${1:-}" != --set ]] || printf "XDG_%s_DIR=\"\$HOME/%s\"\n" "$2" "${3#"${HOME}/"}" >> "${HOME}/.config/user-dirs.dirs"'
 stub flatpak 'if [[ "$1 $2" == "override --user" && "$3" == --nofilesystem=* ]]; then
@@ -458,7 +458,7 @@ heroic_moved() { # home, folder of Heroic, the store's settings it should have
         winePrefix: ($d + "/Prefixes/shared")}' "${heroic}/config.json" > /dev/null \
         && jq -e --argjson s "$3" '.settings == $s' "${heroic}/store/config.json" > /dev/null
 }
-# A new account in French: Jeux, given to the launchers; Heroic, Lutris and
+# A new account in French: Jeux, given to the launchers. Heroic, Lutris and
 # Bottles sent there before they ever start, no Games folder
 home="${T}/games-fr"
 games "${home}" LANG=fr_FR.UTF-8
@@ -477,7 +477,7 @@ games "${home}" LANG=fr_FR.UTF-8
 { [[ "${status}" == 0 && "$(files "${home}")" == "${before}" ]] && ! grep -q '^flatpak' "${LOG}"; } \
     && ok || fail "games folder, next login: $(tr '\n' ';' < "${LOG}")"
 # Heroic and Lutris started before: Heroic's defaults move, a folder the user
-# chose stays; Lutris keeps its settings; the empty launcher folders go
+# chose stays. Lutris keeps its settings. The empty launcher folders go
 home="${T}/games-started"
 mkdir -p "${home}/.config" "${home}/Jeux" "${home}/Games/Heroic/Prefixes/default" "${home}/Games/umu" \
     "${home}/.var/app/com.heroicgameslauncher.hgl/config/heroic/store" "${home}/.var/app/net.lutris.Lutris/config/lutris"
@@ -510,7 +510,7 @@ games "${home}" LANG=fr_FR.UTF-8
 { [[ "${status}" == 0 && "$(files "${home}")" == "${before}" && ! -e "${home}/.var" ]] \
     && ! grep -q '^flatpak' "${LOG}"; } \
     && ok || fail "games folder with games in ~/Games: $(tr '\n' ';' < "${LOG}")"
-# An empty Games folder the user made stays; a game_path Lutris was given too
+# An empty Games folder the user made stays. A game_path Lutris was given too
 home="${T}/games-own"
 mkdir -p "${home}/.config" "${home}/Jeux" "${home}/Games" "${home}/.var/app/net.lutris.Lutris/data/lutris"
 echo 'XDG_GAMES_DIR="$HOME/Jeux"' > "${home}/.config/user-dirs.dirs"
@@ -540,7 +540,7 @@ done
 
 # --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
 # The bucket as it was before the promotion of 2026-12-06, the two new ISOs
-# (sparse files of their real sizes); each upload runs before the other's
+# (sparse files of their real sizes). Each upload runs before the other's
 UPLOAD="${PWD}/.github/scripts/upload-iso.sh"
 printf '%s' '{"Contents":[{"Key":"sterenn-live-amd64.iso","Size":3688382622},
     {"Key":"sterenn-live-amd64.iso.sha256","Size":89},

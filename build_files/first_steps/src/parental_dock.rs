@@ -11,7 +11,7 @@ use sterenn_apps::system;
 /// The dock's apps (cosmic-app-list's favorites: launcher ids)
 const FAVORITES: &str = "cosmic/com.system76.CosmicAppList/v1/favorites";
 /// The apps taken out of the dock, one "place id" a line (in the state
-/// folder); the place is in the whole dock, the apps taken out included
+/// folder). The place is in the whole dock, the apps taken out included
 const TAKEN_OUT: &str = "sterenn/dock-hidden";
 
 /// Takes the hidden applications out of the account's dock, and puts back

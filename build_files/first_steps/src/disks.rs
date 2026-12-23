@@ -1,7 +1,7 @@
 // "Other disks" in Control Center: the internal data disks (a second
 // disk, Windows' D:, a games disk) that can open at every startup, so
 // Files, Steam and other apps always find them at the same place. Reading
-// is done here, without root (lsblk, /etc/fstab); the change is made by
+// is done here, without root (lsblk, /etc/fstab). The change is made by
 // /usr/libexec/sterenn-tools-helper through pkexec, which checks
 // everything again and has the last word.
 //
@@ -20,7 +20,7 @@ pub const HELPER: &str = "/usr/libexec/sterenn-tools-helper";
 const MARK: &str = "x-sterenn-disk";
 const LSBLK_COLUMNS: &str = "NAME,TYPE,FSTYPE,LABEL,UUID,SIZE,RM,ROTA,TRAN,PARTTYPE,MOUNTPOINTS";
 /// Partition types that are never data: EFI system, Microsoft reserved,
-/// Windows recovery, BIOS boot (GPT); EFI and Windows recovery (MBR)
+/// Windows recovery, BIOS boot (GPT). EFI and Windows recovery (MBR)
 const NOT_DATA: &[&str] = &[
     "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
     "e3c9e316-0b5c-4db8-817d-f92df00215ae",
@@ -72,7 +72,7 @@ pub const TEXTS: &[&str] = &[
 pub enum Status {
     /// Not opened at startup: the switch is off
     Off,
-    /// Opened at startup by Tools, at this folder; whether it is open now
+    /// Opened at startup by Tools, at this folder. Whether it is open now
     On { path: String, open: bool },
     /// In /etc/fstab by the person or the installer: theirs
     ByHand,
@@ -393,7 +393,7 @@ pub fn summary(disks: &[Disk]) -> String {
 }
 
 /// What the helper said about each disk it did not change (or changed
-/// with a note), as lines for the person; and the UUIDs it refused as
+/// with a note), as lines for the person, and the UUIDs it refused as
 /// Windows' own. Its output: one "<UUID> <reason>" line per disk.
 pub fn results(output: &str, disks: &[Disk]) -> (Vec<String>, Vec<String>) {
     let mut lines = Vec::new();

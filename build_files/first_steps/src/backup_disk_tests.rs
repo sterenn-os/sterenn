@@ -377,7 +377,7 @@ fn a_new_backup_sets_the_damaged_copies_aside() {
         }
     );
     assert!(!mounted(&at));
-    // Again the same day: a second name; no folder at all: one made
+    // Again the same day: a second name. No folder at all: one made
     assert_eq!(renew(1000), 0);
     assert!(
         at.join(format!(

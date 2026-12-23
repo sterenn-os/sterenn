@@ -1,10 +1,10 @@
 // Parental controls: "When screen time is up", in a child's Screen time
 // tab: what happens once the screen time is used up. The session closes, or it
 // stays open with only the applications and the sites picked for school, or
-// it stays open and the child is only told (for teenagers); bedtime closes
+// it stays open and the child is only told (for teenagers). Bedtime closes
 // it all the same. The service applies it (parental_daemon.rs), the child is
 // told (parental_agent.rs). The applications for school are picked on a page
-// of their own, among those the child may use; the sites are a list of sites
+// of their own, among those the child may use. The sites are a list of sites
 // (parental_site_lists.rs).
 
 use super::*;

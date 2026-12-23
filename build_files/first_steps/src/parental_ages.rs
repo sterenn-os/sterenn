@@ -49,7 +49,7 @@ const AGES: &[(&str, [u8; 4])] = &[
 const LEVELS: [&str; 4] = ["none", "mild", "moderate", "intense"];
 
 /// The suggested age of the applications installed as Flatpaks, by
-/// launcher id; none for those without a content rating
+/// launcher id. None for those without a content rating
 pub(super) fn ages(apps: &[App]) -> BTreeMap<String, u8> {
     apps.iter()
         .filter_map(|app| {
@@ -71,7 +71,7 @@ fn metainfo(root: &Path, id: &str) -> Option<String> {
 }
 
 /// The age a metainfo file's content rating asks for: the highest of its
-/// attributes; None without an OARS rating
+/// attributes. None without an OARS rating
 fn age_of(xml: &str) -> Option<u8> {
     let document = roxmltree::Document::parse(xml).ok()?;
     let rating = document

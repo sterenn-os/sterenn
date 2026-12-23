@@ -176,7 +176,7 @@ build-helpers $dest *stages:
 # and what it builds from outside the repository: the Fedora release, the
 # Fedora package it rebuilds or recolors (Fedora updates them without any
 # change here), the Rust image of the theme stage. Not the digest of the
-# Fedora image, rebuilt every few days for the same result; the tour, which
+# Fedora image, rebuilt every few days for the same result. The tour, which
 # links to Fedora's libraries without a package of its own to follow, is
 # rebuilt once a week instead.
 helpers-keys:
@@ -278,7 +278,7 @@ helpers-keys:
 # Splits the image into layers for smaller updates, with chunkah
 # (https://github.com/coreos/chunkah, rpm-ostree's successor), 127 layers. Two
 # builds with only our own changes differ by about 200 MB (docs/maintaining.md,
-# "Update size"). The image config (labels included) is kept; the ostree
+# "Update size"). The image config (labels included) is kept. The ostree
 # labels go, as the result is a plain image (--prune /sysroot/). Files without
 # an RPM build time are clamped to a fixed time (SOURCE_DATE_EPOCH=1): chunkah
 # would otherwise clamp them to the build time, and every build would change
@@ -398,10 +398,10 @@ verify-sources:
 
     echo "${base_ref}"
 
-# Version of the next published image, as in Bluefin: <Fedora>.<YYYYMMDD>
-# (UTC), then .1, .2... for the later builds of the same day. A version is
-# taken if any of the given images (default: the main one) has it as a tag
-# on the registry, so that all variants built together share one version.
+# Version of the next published image: <Fedora>.<YYYYMMDD> (UTC), then .1,
+# .2... for the later builds of the same day. A version is taken if any of
+# the given images (default: the main one) has it as a tag on the registry,
+# so that all variants built together share one version.
 [group('Utility')]
 version *images:
     #!/usr/bin/env bash
@@ -422,7 +422,7 @@ version *images:
         creds=()
         [[ -n "${GHCR_CREDS:-}" ]] && creds=(--creds "${GHCR_CREDS}")
         if ! out="$(skopeo list-tags --retry-times 3 "${creds[@]}" "${ref}" 2>&1)"; then
-            # A repository that was never pushed has no tags; any other error
+            # A repository that was never pushed has no tags. Any other error
             # could hide a taken version, so it stops the build.
             if grep -qiE 'name unknown|repository name not known|not found' <<< "${out}"; then
                 echo "No tags yet for ${ref}" >&2
@@ -678,7 +678,7 @@ lint:
     tests/check-personal-info.py
 
 # Lines of the apps covered by their unit tests, and the modules under the
-# floors of tests/coverage.py (needs cargo-llvm-cov; the weekly measure,
+# floors of tests/coverage.py (needs cargo-llvm-cov, the weekly measure,
 # test-measures.yml, runs it too)
 coverage:
     cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --lcov \
@@ -686,7 +686,7 @@ coverage:
 
 # Mutation tests of the root programs' code and of the linked computers'
 # service: the small changes to it that no unit test notices, against a floor
-# of 90 % noticed (needs cargo-mutants; more than an hour with 3 jobs;
+# of 90 % noticed (needs cargo-mutants, more than an hour with 3 jobs,
 # .cargo/mutants.toml leaves out those no test can notice). Survivors:
 # build_files/first_steps/mutants.out/missed.txt. The crate's copies are in
 # output/, next to system_files, which some tests read.

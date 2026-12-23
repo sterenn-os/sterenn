@@ -1,7 +1,7 @@
 // The family backup: one copy (sterenn-backup.service, as root, in a mount
 // namespace of its own: the drive it mounts is seen by no one else). Each
 // account's home, then the Family folder, each its own restic snapshot
-// named after it and this computer; then the oldest copies go: one a day
+// named after it and this computer, then the oldest copies go: one a day
 // for a week, one a week for a month, one a month for a year. Once a
 // month, a twelfth of the copies is read again: in a year, all of them.
 
@@ -373,7 +373,7 @@ fn checks_due(state: &State) -> bool {
     state.damaged.is_none() && days_since(state.checked, 30)
 }
 
-/// The next twelfth of the copies read again; damage found twice in a row
+/// The next twelfth of the copies read again. Damage found twice in a row
 /// is kept (once could be the drive's hiccup). A check that could not run
 /// (a copy open in Files, Stop) is made after the next copy.
 fn check(disk: &Path, config: &Config, state: &mut State) {
@@ -555,7 +555,7 @@ fn would_lose(disk: &Path, config: &Config, made: &[String]) -> bool {
         .any(|id| made.iter().any(|made| id.starts_with(made.as_str())))
 }
 
-/// The copies too old to keep; once a week, or `now` when room is short,
+/// The copies too old to keep. Once a week, or `now` when room is short,
 /// the room they took
 fn forget(disk: &Path, config: &Config, now_too: bool) {
     let last = std::fs::read_to_string(host::file(PRUNED))
@@ -582,7 +582,7 @@ fn shutting_down() -> bool {
 }
 
 /// After a copy (ExecStopPost): one stopped in the middle (Stop, the
-/// computer shut down) says so; one that broke off, that it did not work
+/// computer shut down) says so. One that broke off, that it did not work
 pub(crate) fn ended() -> u8 {
     let state = crate::state();
     if state.copying {

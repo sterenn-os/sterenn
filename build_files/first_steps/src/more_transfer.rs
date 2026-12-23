@@ -47,7 +47,7 @@ pub enum TransferMessage {
 pub enum Step {
     Choose(Restore, BTreeSet<Group>),
     Working,
-    /// What was taken back (true) or not, with why; then notes
+    /// What was taken back (true) or not, with why, then notes
     Done(Vec<(bool, String)>, Vec<String>),
 }
 
@@ -366,7 +366,7 @@ impl Page {
         let restore = widget::button::standard(tr("Restore…"))
             .on_press_maybe((!busy).then_some(Message::Transfer(TransferMessage::Open)))
             .into();
-        // LocalSend is a first-boot app; without it, Files, to copy them to
+        // LocalSend is a first-boot app. Without it, Files, to copy them to
         // a USB drive
         let localsend = if state.localsend {
             widget::button::standard(tr("Open LocalSend"))

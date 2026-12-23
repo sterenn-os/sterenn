@@ -1,5 +1,5 @@
 // The keys of an open "More actions" menu: the keyboard stays in it, as in
-// the quick menu. Its first entry gets the focus when it opens; Tab and the
+// the quick menu. Its first entry gets the focus when it opens. Tab and the
 // arrows go from entry to entry, Escape closes it. Meanwhile the window's own
 // Tab order is set aside (Core::set_keyboard_nav), else Tab would leave for
 // the controls under the menu.

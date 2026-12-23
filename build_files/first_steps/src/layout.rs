@@ -3,11 +3,11 @@
 //
 //   - Panel and dock: Sterenn OS's default, close to the Mac.
 //   - One bar at the bottom: the app library, launcher and workspaces
-//     buttons, the open windows, then the status icons and the clock; no
+//     buttons, the open windows, then the status icons and the clock. No
 //     dock. Close to Windows.
 //
 // Only the panel's place, its width, whether it hides, its applets and
-// whether the dock exists are written to the person's settings; going back
+// whether the dock exists are written to the person's settings. Going back
 // to the default removes them, so the rest of their panel settings stay.
 
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ const DOCK: &str = "com.system76.CosmicPanel.Dock";
 /// The bottom bar's applets: those of COSMIC's own "Bottom panel" layout
 /// (cosmic-initial-setup res/layouts/bottom-panel), the app library, the
 /// launcher and the workspaces buttons in the order of the top panel's
-/// (20-cosmic.sh): the app library first, like a Start button; and as in
+/// (20-cosmic.sh): the app library first, like a Start button, and as in
 /// the top panel, a child's time left first on the right
 /// (parental_panel.rs, nothing for other accounts)
 const BOTTOM_WINGS: &str = r#"Some(([
@@ -104,7 +104,7 @@ pub fn set_bars_always_visible(visible: bool) -> Result<(), String> {
     write_bars(&crate::system::config_dir(), visible)
 }
 
-/// (every setting is tried; the first error is the one told)
+/// (every setting is tried, the first error is the one told)
 fn write_bars(base: &Path, visible: bool) -> Result<(), String> {
     let (autohide, exclusive) = if visible {
         ("Never", "true")
@@ -133,7 +133,7 @@ fn is_bottom_bar(base: &Path) -> bool {
     read(PANEL, "anchor") == "Bottom" && !read(PANELS, "entries").contains("Dock")
 }
 
-/// Switches the layout. The panel follows its settings as they change; it
+/// Switches the layout. The panel follows its settings as they change. It
 /// is restarted too, as COSMIC's assistant does, for the applets that only
 /// load when it starts.
 pub fn set_bottom_bar(bottom: bool) -> Result<(), String> {
@@ -145,7 +145,7 @@ pub fn set_bottom_bar(bottom: bool) -> Result<(), String> {
 }
 
 /// Writes the settings of the bottom bar, or removes them for the default
-/// (panel and dock). Every setting is tried; the first error is the one
+/// (panel and dock). Every setting is tried. The first error is the one
 /// told.
 fn write_layout(base: &Path, bottom: bool) -> Result<(), String> {
     let mut done = Ok(());

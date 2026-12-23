@@ -52,7 +52,7 @@ void main() {
     float dusk = smoothstep(-.14, .04, ndl) * smoothstep(.42, .04, ndl);
     vec3 cloudc = mix(vec3(.96, .97, 1.), vec3(1.25, .7, .45), dusk * .8) * (day * 1.3 + .015);
     lit = mix(lit, cloudc, cl * .93);
-    // air: bluer and lighter towards the limb, warm at the terminator
+    // air: bluer and lighter toward the limb, warm at the terminator
     float rim = pow(1. - n.z, 2.6);
     lit = mix(lit, hex(0x6fb4ff) * (day * 1.2 + .02), rim * .78);
     lit += hex(0x2a6fd6) * .10 * day * (1. - n.z);

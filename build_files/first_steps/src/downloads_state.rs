@@ -239,7 +239,7 @@ impl Engine {
     }
 
     /// The journal, written whole then put in place in one step, readable
-    /// by the account only; and the mark that brings the engine back at
+    /// by the account only, and the mark that brings the engine back at
     /// the next sign-in while something is still to come (not over a newer list)
     pub fn save(&mut self) -> std::io::Result<()> {
         if !self.dirty || self.frozen {
@@ -314,7 +314,7 @@ impl Engine {
         id
     }
 
-    /// A new line for a link; the window looked at it just before, most
+    /// A new line for a link. The window looked at it just before, most
     /// of the time, which tells its size for the queue
     pub fn add(&mut self, link: &str) -> Option<u64> {
         let link = link.trim();
@@ -472,7 +472,7 @@ impl Engine {
     }
 
     /// When a waiting line is looked at again (its next try, a browser's
-    /// hold on its file, room on the disk); None if no line waits for these
+    /// hold on its file, room on the disk). None if no line waits for these
     pub fn next_try(&self, now: Instant) -> Option<Duration> {
         let waits =
             |item: &&Item| !item.mirror && matches!(item.state, State::Offline | State::Waiting);
@@ -686,7 +686,7 @@ impl Engine {
                 let item = self.items.remove(at);
                 self.stash.push((Instant::now(), item));
             }
-            // A video starts again on its own line; a file on a new one
+            // A video starts again on its own line. A file on a new one
             "again" if self.items[at].video.is_some() => {
                 if !video::again(self, id) {
                     return false;

@@ -19,7 +19,7 @@ ExecStopPost=/usr/libexec/sterenn-backup ended
 PrivateMounts=yes
 PrivateTmp=yes
 # What it may do and no more: read every home, mount the drive, write in
-# its own folders; no network, no new privileges. A copy open in Files
+# its own folders. No network, no new privileges. A copy open in Files
 # (backup_restore.rs) runs in a unit of its own, outside this namespace.
 RuntimeDirectory=sterenn-backup
 RuntimeDirectoryPreserve=yes

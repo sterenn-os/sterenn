@@ -26,13 +26,13 @@ systemctl enable \
     ublue-system-setup.service \
     uupd.timer
 
-# Power management, already in base-main and enabled by Fedora's presets;
-# enabled here too so a change in the base image cannot silently drop it.
+# Power management, already in base-main and enabled by Fedora's presets.
+# Enabled here too so a change in the base image cannot silently drop it.
 # tuned-ppd is Fedora's power-profiles-daemon replacement: COSMIC's battery
 # applet and Settings > Power use its D-Bus API to switch between power saver,
 # balanced and performance, and on battery "balanced" uses tuned's
 # balanced-battery profile (see /etc/tuned/ppd.conf). thermald (Intel CPUs
-# only) keeps temperatures in check before the firmware throttles; it does not
+# only) keeps temperatures in check before the firmware throttles. It does not
 # start in virtual machines.
 systemctl enable \
     thermald.service \
@@ -40,7 +40,7 @@ systemctl enable \
     tuned-ppd.service
 
 # Printing and scanning, already in base-main and enabled by Fedora's
-# presets; enabled here too, like power management. Avahi finds the network
+# presets. Enabled here too, like power management. Avahi finds the network
 # printers and scanners (driverless IPP, eSCL) that CUPS and sane-airscan use.
 systemctl enable \
     avahi-daemon.service \
@@ -83,7 +83,7 @@ systemctl --global enable sterenn-backup-notice.path
 
 # Downloads: each account's engine starts when its window or a browser
 # connects, and at sign-in only when a download is still to come. Each
-# browser reaches it through its relay and its socket (src/downloads_gate.rs;
+# browser reaches it through its relay and its socket (src/downloads_gate.rs,
 # the same ids as src/downloads_browser_list.rs).
 DOWNLOADS_BROWSERS=(org.mozilla.firefox com.google.Chrome com.brave.Browser
     org.chromium.Chromium com.microsoft.Edge com.vivaldi.Vivaldi app.zen_browser.zen
@@ -127,7 +127,7 @@ systemctl --global enable sterenn-family-folder-session.service
 # (/usr/libexec/sterenn-keyring-import)
 systemctl --global enable sterenn-keyring-import.service
 
-# LocalSend (a first-boot app; the tour's "Send without a cable") finds
+# LocalSend (a first-boot app, the tour's "Send without a cable") finds
 # phones on the same network and receives their files on port 53317, which
 # the default zone (public) closes. The port only answers while LocalSend is
 # open, and LocalSend asks before it accepts files. Our service definition,
@@ -180,7 +180,7 @@ systemctl disable rpm-ostreed-automatic.timer || true
 # System76) instead of the Fedora flatpak remote, both shown in COSMIC Store.
 # Files in /usr/share/flatpak/remotes.d are added by flatpak itself the first
 # time it opens the system installation, on a system already installed
-# too; the remotes are also added now for new installs.
+# too. The remotes are also added now for new installs.
 mkdir -p /usr/share/flatpak/remotes.d
 curl --fail --retry 5 --retry-delay 10 --retry-all-errors -sSL -o /usr/share/flatpak/remotes.d/flathub.flatpakrepo \
     https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -208,7 +208,7 @@ systemctl enable \
     sterenn-flatpak-catalog.service \
     flatpak-appstream-refresh.timer
 
-# Hide a few useless menu entries (like Bluefin)
+# Hide a few useless menu entries
 for app in fish htop nvtop; do
     if [[ -f "/usr/share/applications/${app}.desktop" ]]; then
         sed -i 's@\[Desktop Entry\]@[Desktop Entry]\nHidden=true@g' "/usr/share/applications/${app}.desktop"

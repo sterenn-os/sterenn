@@ -4,9 +4,9 @@
 
 use std::process::Stdio;
 
-/// Some(true) with full internet access; Some(false) without, and also on a
+/// Some(true) with full internet access. Some(false) without, and also on a
 /// network that does not reach the internet ("limited") or that asks to log
-/// in first (a captive portal: "portal", hotel or station Wi-Fi); None when
+/// in first (a captive portal: "portal", hotel or station Wi-Fi). None when
 /// unknown
 pub fn online() -> Option<bool> {
     let output = crate::host::program("nmcli")

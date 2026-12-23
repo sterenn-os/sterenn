@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 /// A .torrent file, at most
 pub const MOST_METAINFO: u64 = 10_000_000;
-/// Files in a torrent, at most; the choice file by file up to MOST_CHOICE
+/// Files in a torrent, at most. The choice file by file up to MOST_CHOICE
 pub const MOST_FILES: usize = 10_000;
 pub const MOST_CHOICE: usize = 500;
 
@@ -194,7 +194,7 @@ fn base32_hex(text: &str) -> Option<String> {
 }
 
 /// The name a magnet link gives (dn), for its line until the list of its
-/// files arrives; "" without one
+/// files arrives. "" without one
 pub fn magnet_name(link: &str) -> String {
     magnet_params(link)
         .into_iter()

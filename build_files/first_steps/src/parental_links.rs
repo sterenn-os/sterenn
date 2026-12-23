@@ -21,7 +21,7 @@ use crate::parental_rules::{Now, Rules};
 use crate::parental_verdict::Grant;
 
 pub const DIR: &str = "/var/lib/sterenn/family-link";
-/// The version of the messages and lists; a newer computer says its own
+/// The version of the messages and lists. A newer computer says its own
 pub const VERSION: u64 = 1;
 /// The faces a child's picture is matched against (the system's set)
 pub const FACES: &str = "/usr/share/pixmaps/faces";

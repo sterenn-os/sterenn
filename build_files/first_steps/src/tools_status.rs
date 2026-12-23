@@ -74,8 +74,8 @@ impl App {
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
             Tool::RemoteHelp => self.remote.summary(),
-            // For every adult, when the app is there (tools_account::offered);
-            // a parent sees the children's requests waiting
+            // For every adult, when the app is there (tools_account::offered).
+            // A parent sees the children's requests waiting
             Tool::Parental => {
                 if !std::path::Path::new(PARENTAL).is_file() {
                     return Summary::Hidden;

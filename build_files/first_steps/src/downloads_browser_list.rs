@@ -41,7 +41,7 @@ pub const EXTENSION_ID: &str = "downloads@sterenn-os.github.io";
 pub const HOST_NAME: &str = "io.github.sterenn_os.downloads";
 
 /// Where a browser's relay reaches the engine: a folder Flatpak shares with
-/// that browser only ($XDG_RUNTIME_DIR/app/<id>); the sockets are
+/// that browser only ($XDG_RUNTIME_DIR/app/<id>). The sockets are
 /// sterenn-downloads-browser@<id>.socket
 pub const BROWSER_SOCKET: &str = "sterenn-downloads.sock";
 

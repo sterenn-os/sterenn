@@ -32,7 +32,7 @@ pub struct State {
     pub(super) vms: bool,
     pub(super) flatpark: bool,
     pub(super) dark: bool,
-    /// Display: Large (true) or Normal; None when the screens are too small
+    /// Display: Large (true) or Normal. None when the screens are too small
     /// for Large (display_size.rs)
     pub(super) display: Option<bool>,
     pub(super) bottom_bar: bool,

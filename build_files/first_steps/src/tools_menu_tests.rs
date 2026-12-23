@@ -1,5 +1,5 @@
 // The menu's tests: its entries, and the rows' titles and captions beside
-// their buttons, fit in every language; each tool's way up
+// their buttons, fit in every language. Each tool's way up
 
 use super::*;
 use crate::text_width::{in_catalog, width};
@@ -30,7 +30,7 @@ fn controls(catalog: &[(String, String)], labels: &[&str]) -> f32 {
 }
 
 /// The buttons a tool's row can show at most at once ("Later" on a
-/// warning; the padlock for a standard account)
+/// warning, the padlock for a standard account)
 fn widest(tool: Tool) -> &'static [&'static [&'static str]] {
     match tool {
         Tool::Update => &[
@@ -206,7 +206,7 @@ fn menu_entries_fit() {
 }
 
 /// Up from a tool: to its theme's page, Web apps and Microsoft fonts to
-/// Install apps, Your picture to Make it yours; nowhere from a tool the
+/// Install apps, Your picture to Make it yours. Nowhere from a tool the
 /// menu opens itself
 #[test]
 fn every_tool_has_its_way_up() {

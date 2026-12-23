@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Checks sterenn-migrate-defaults on a made-up account and image defaults.
-# Run by 99-tests.sh; also runs outside the image:
+# Run by 99-tests.sh. Also runs outside the image:
 #   build_files/migrate-defaults-test.sh system_files/usr/libexec/sterenn-migrate-defaults
 set -euo pipefail
 
@@ -162,7 +162,7 @@ rm -r "${HOME}/.local/share/icons/${OLD_IT}"
 
 # An app the image moved in the dock (MOVED_FAVORITES): in a dock of the
 # user's own where it was pinned at the end, it moves to the image's place,
-# once; moved back by the user, it stays there
+# once. Moved back by the user, it stays there
 rm -f "${HOME}/.local/state/sterenn/moved-favorites"
 account "${DOCK}" $'[\n    "org.mozilla.firefox",\n    "org.gnome.Calculator",\n    "io.github.sterenn_os.Tools",\n]'
 migrate

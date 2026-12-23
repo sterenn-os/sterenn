@@ -3,7 +3,7 @@
 # Sterenn Download Manager extension (build_files/downloads_extension), this
 # has Mozilla sign it as an unlisted add-on and pushes the signed file to the
 # "downloads-extension-signed" branch, as sign-firefox-theme.yml does for the
-# theme; the run's summary gives the two commands that take it into the
+# theme. The run's summary gives the two commands that take it into the
 # branch. Lint checks that the committed file is signed and holds the
 # extension's files (build.py --check).
 #

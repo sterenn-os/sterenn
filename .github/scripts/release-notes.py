@@ -68,7 +68,7 @@ SITE_PATHS = re.compile(r"^(website/|docs/|[A-Z_]+\.md$)")
 INTERNAL = re.compile(r"^(CI|Tests?|Docs?|Documentation|Website|Build|Lint|Chore|Refactor)\b")
 # The kinds of change, in the order and with the names of Keep a Changelog
 # (https://keepachangelog.com), and the known issues. A line says its kind
-# first ("Added: ...", "Fix: ...", "Small fixes: ..."); "Changed" otherwise.
+# first ("Added: ...", "Fix: ...", "Small fixes: ..."). "Changed" otherwise.
 KINDS = {"added": "Added", "changed": "Changed", "deprecated": "Deprecated",
          "removed": "Removed", "fixed": "Fixed", "security": "Security",
          "known": "Known issues"}
@@ -77,7 +77,7 @@ KIND = re.compile(r"^(Added|New|Changed|Deprecated|Removed|Small fixes|Bug fixes
 # A title such as "Fix the dock" is a fix, and stays whole
 FIX = re.compile(r"^Fix(es|ed)?\b", re.I)
 # Otherwise the verb that starts a title's summary ("Files: add ...", the
-# form CONTRIBUTING.md asks for) gives its kind; the line stays whole
+# form CONTRIBUTING.md asks for) gives its kind. The line stays whole
 VERB_KINDS = {"add": "added", "fix": "fixed", "remove": "removed", "deprecate": "deprecated"}
 # Areas about the look alone (pictures, wallpapers, icons, themes, layout):
 # a version's notes say what people can do, not how it looks

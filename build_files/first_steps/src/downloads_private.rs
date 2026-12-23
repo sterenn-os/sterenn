@@ -12,7 +12,7 @@ use std::path::Path;
 use sterenn_core::downloads_list::{PRIVATE_PART, State};
 
 impl Engine {
-    /// Private lines that ended leave; so do the browser's own while it is
+    /// Private lines that ended leave. So do the browser's own while it is
     /// gone, or once the switch is off (a file the engine receives goes on
     /// to its end). True when a line left.
     pub fn tidy_private(&mut self) -> bool {
@@ -115,7 +115,7 @@ mod tests {
         assert!(hidden(&Event::Arrived(item.clone())));
         assert!(engine.tidy_private());
         assert!(engine.item(fetched).is_none());
-        // The switch goes off: the browser's own line leaves at once; a
+        // The switch goes off: the browser's own line leaves at once. A
         // failed one the engine received waits for the person, in memory
         engine.settings.private = false;
         engine.tidy_private();

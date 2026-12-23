@@ -181,7 +181,7 @@ impl<T: Tour> App<T> {
         section(rows)
     }
 
-    /// A row; the tiling one says whether tiling is on
+    /// A row. The tiling one says whether tiling is on
     fn row<'a>(&'a self, row: &'a Row, space_s: u16) -> Element<'a, Message> {
         match &row.button {
             Some((_, action @ Action::Try(Try::Tiling))) => settings::item_row(vec![

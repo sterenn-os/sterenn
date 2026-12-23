@@ -1,6 +1,6 @@
 // Capsule of the day: a picture of space each day a person signs in, with a
 // title and two sentences for children of about ten, kept in an album that
-// grows day after day; any of them can become the wallpaper. The pictures
+// grows day after day. Any of them can become the wallpaper. The pictures
 // are in the system: nothing is ever asked of the network.
 //
 //   sterenn-capsule                    the window
@@ -8,7 +8,7 @@
 //   sterenn-capsule --check            every text has its translations, within its length
 //   sterenn-capsule --check-pictures   every picture is in the system (the image test)
 //
-// The capsules: capsule_data.rs; the window's look: capsule_view.rs; what a
+// The capsules: capsule_data.rs. The window's look: capsule_view.rs. What a
 // person keeps: capsule_store.rs.
 
 use cosmic::app::{Core, Settings, Task};
@@ -274,7 +274,7 @@ impl App {
         self.shown + 1 < self.received()
     }
 
-    /// Escape, Alt + Left: the settings close; the album goes back to
+    /// Escape, Alt + Left: the settings close. The album goes back to
     /// today's capsule, an older capsule to the album
     fn back(&mut self) -> Task<Message> {
         if self.settings {
@@ -443,7 +443,7 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser; the window back in front
+        // Back as in a web browser. The window back in front
         let back = event::listen_with(|event, status, _| match event {
             _ if page_keys::is_back(&event, status) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),

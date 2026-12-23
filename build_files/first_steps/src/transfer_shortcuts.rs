@@ -242,8 +242,8 @@ mod tests {
             let (_, _, not_safe) = kept(&format!("{{ {keys}: Close }}"));
             assert_eq!(not_safe, 0, "{keys}");
         }
-        // A NUL makes COSMIC's own reader stop; plain keys get in the way
-        // of typing; unknown fields and other names are not COSMIC's
+        // A NUL makes COSMIC's own reader stop. Plain keys get in the way
+        // of typing. Unknown fields and other names are not COSMIC's
         for keys in [
             "(modifiers: [Super], key: \"\\u{0}q\")",
             "(modifiers: [Super], key: \"q\\u{0}\")",

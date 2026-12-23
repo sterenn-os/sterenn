@@ -150,7 +150,7 @@ impl Field {
     }
 
     /// The value one step up or down: the next multiple of the step, so that
-    /// a typed 50 min goes to 45 or 1 h; times of day go round midnight
+    /// a typed 50 min goes to 45 or 1 h. Times of day go round midnight
     pub(super) fn step(self, value: u32, up: bool) -> u32 {
         let next = if up {
             value / STEP * STEP + STEP
@@ -267,7 +267,7 @@ mod tests {
     fn days_picked() {
         let wednesday = Days::one(3);
         assert_eq!(wednesday.list().collect::<Vec<_>>(), [3]);
-        // A click: that day alone; with Shift, added or taken out
+        // A click: that day alone. With Shift, added or taken out
         assert_eq!(Days::WEEKDAYS.click(6, false), Days::one(6));
         assert_eq!(wednesday.click(5, true).list().collect::<Vec<_>>(), [3, 5]);
         assert_eq!(Days::WEEKEND.click(7, true), Days::one(6));
@@ -337,7 +337,7 @@ mod tests {
         let weekdays = Field::Limit(Days::WEEKDAYS);
         assert_eq!(monday_tuesday.shown(&rules), Some(60));
         assert_eq!(weekdays.shown(&rules), None);
-        // Each day goes one step from its own time; the other days stay
+        // Each day goes one step from its own time. The other days stay
         weekdays.step_in(&mut rules, true);
         assert_eq!(rules.limits, [75, 75, 105, 75, 75, 120, 120]);
         weekdays.step_in(&mut rules, false);

@@ -6,7 +6,7 @@
 # 2 seconds, as in a session started without COSMIC's portal.
 # Run as root in the test virtual machine (vm-lib.sh, banner_check). Prints
 # what the banner and the portal did, and one "FAIL <reason>" line per
-# problem; always exits 0.
+# problem. Always exits 0.
 set -uo pipefail
 user="$1"
 

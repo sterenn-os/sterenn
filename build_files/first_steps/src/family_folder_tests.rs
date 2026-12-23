@@ -258,8 +258,8 @@ fn event(wd: i32, mask: u32, name: &str) -> Vec<u8> {
     bytes
 }
 
-/// Each event asks for its own: a file made or moved in, that file; a
-/// folder made, that folder and what it holds; a folder moved in,
+/// Each event asks for its own: a file made or moved in, that file. A
+/// folder made, that folder and what it holds. A folder moved in,
 /// everything again
 #[test]
 fn each_event_asks_for_its_own() {
@@ -315,7 +315,7 @@ const PASSWD: &str = "root:x:0:0:root:/root:/bin/bash\n\
                       paul:x:1001:1001:Paul:/var/home/paul:/bin/bash\n\
                       lea:x:1002:1002:Léa:/var/home/lea:/bin/bash\n";
 
-/// A computer with Marie, Paul and Léa; the family group holds Marie only.
+/// A computer with Marie, Paul and Léa. The family group holds Marie only.
 /// gpasswd sets the group's members as it would.
 fn family_host(name: &str) -> Host {
     let host = Host::new(name);
@@ -354,8 +354,8 @@ fn mode(host: &Host, path: &str) -> u32 {
     fs::symlink_metadata(host.path(path)).unwrap().mode() & 0o7777
 }
 
-/// The folder is made root's, in the group, setgid; the group gets the
-/// accounts that may write, under the account files' lock; each person
+/// The folder is made root's, in the group, setgid. The group gets the
+/// accounts that may write, under the account files' lock. Each person
 /// gets a box on the family board, root's when a parent turned it off
 #[test]
 fn sync_sets_the_folder_and_its_group() {

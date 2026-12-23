@@ -1,13 +1,13 @@
 // Linking two computers with a code (sterenn-family-keys link), as root.
 // The first computer where a parent chooses Link… shows a 6-digit code for
-// 10 minutes; on the second, the parent types it. Both run CPace on that
+// 10 minutes. On the second, the parent types it. Both run CPace on that
 // code (family_cpace.rs), each saying who it is (link id, name, link key,
 // answer key): only the same code gives the same key, which the tags that
 // follow prove. One try per code. The link service relays the messages.
 //
 // With the window (through sterenn-parental-helper and pkexec), a line each
 // way: it prints "found <name>" for each computer that shows a code and
-// reads the code typed, or "show" to show one here instead; or it prints
+// reads the code typed, or "show" to show one here instead, or it prints
 // "code <digits>". Then "linked <name>", "wrong", "expired" or "failed".
 // The window closing its end (end of the standard input) cancels.
 
@@ -47,7 +47,7 @@ enum End {
     Cancelled,
 }
 
-/// The window's lines, read on a thread of their own; None once it closed
+/// The window's lines, read on a thread of their own. None once it closed
 /// its end
 fn window_lines() -> Receiver<Option<String>> {
     let (send, receive) = std::sync::mpsc::channel();
@@ -105,7 +105,7 @@ impl Control {
         self.send(&json!({"data": hex(data.to_string().as_bytes())}))
     }
 
-    /// The next message, waiting `wait` at most; Err(true) when the window
+    /// The next message, waiting `wait` at most. Err(true) when the window
     /// closed, Err(false) when the time is up or the service went
     fn next(&mut self, wait: Duration, window: &Receiver<Option<String>>) -> Result<Value, bool> {
         let start = Instant::now();

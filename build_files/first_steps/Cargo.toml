@@ -13,7 +13,7 @@ autobins = false
 # cosmic-initial-setup's epoch-<COSMIC version> Cargo.lock, trimmed by cargo to
 # our dependencies (Containerfile.helpers builds with --locked), plus the
 # panel's settings crate of the same release (cosmic-panel-config, for the
-# applet: "applet" below, src/parental_panel.rs);
+# applet: "applet" below, src/parental_panel.rs).
 # check-cosmic-version.yml refreshes it with each COSMIC version.
 
 # Packages whose sources are all in src/: this one (the program of the
@@ -67,21 +67,21 @@ sterenn-sky = { path = "apps/sky" }
 sterenn-tools = { path = "apps/tools" }
 sterenn-tour = { path = "apps/tour" }
 # Account pictures cut as rounded squares (style.rs), and the icons of web
-# apps (webapps.rs: sites' PNG and ICO icons); already in the tree through
+# apps (webapps.rs: sites' PNG and ICO icons). Already in the tree through
 # libcosmic
 image = { version = "0.25", default-features = false, features = ["ico", "jpeg", "png"] }
 # COSMIC's own settings files (RON), read and written with the types the
-# COSMIC programs use (webapp_folder.rs, webapp_launcher.rs); both already
+# COSMIC programs use (webapp_folder.rs, webapp_launcher.rs). Both already
 # in the tree through libcosmic
 ron = "0.12"
 serde = { version = "1", features = ["derive"] }
 # The applications' metainfo files, for their suggested age
-# (parental_ages.rs); already in the tree through libcosmic
+# (parental_ages.rs). Already in the tree through libcosmic
 roxmltree = "0.21"
 serde_json = "1"
 tokio = { version = "1", features = ["io-util", "macros", "process", "rt", "sync", "time"] }
 # The session's watch (session_watch.rs): D-Bus, its streams, and the
-# syncfs and statvfs of USB sticks; all three already in the tree through
+# syncfs and statvfs of USB sticks. All three already in the tree through
 # libcosmic
 futures-util = { version = "0.3", default-features = false }
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
@@ -95,9 +95,9 @@ md-5 = { version = "0.11", default-features = false }
 git = "https://github.com/pop-os/libcosmic.git"
 
 # "applet" and "applet-token": the time left in a child's panel, a COSMIC
-# panel applet (src/parental_panel.rs); the other apps are not changed by it.
+# panel applet (src/parental_panel.rs). The other apps are not changed by it.
 # "single-instance": Downloads opens one window, brought to the front when
-# started again (src/downloads.rs); only the apps that ask for it
+# started again (src/downloads.rs), only the apps that ask for it
 [workspace.dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic.git"
 default-features = false

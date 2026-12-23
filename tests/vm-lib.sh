@@ -4,7 +4,7 @@
 # boot it in QEMU (UEFI with Secure Boot, KVM), run commands over SSH, check the system,
 # reboot, take screenshots and log in to the desktop.
 #
-# Source it after setting OUT (output directory); it sets WORK (scratch
+# Source it after setting OUT (output directory). It sets WORK (scratch
 # directory, removed on exit).
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM.
 
@@ -60,7 +60,7 @@ vm_install() {
 # (boot entries) are kept from one start to the next, as on a real PC.
 # Optional settings, as environment variables:
 #   VM_MEMORY (MiB, default 4096: a modest PC), VM_CPUS (default: the
-#   machine's processors, at most 4; CI runners have 4, so the tests run
+#   machine's processors, at most 4, CI runners have 4, so the tests run
 #   faster without testing anything less)
 #   VM_CDROM: an ISO in the CD drive
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
@@ -277,7 +277,7 @@ screenshot() {
 #   more times than that. The password field went away a moment when another
 #   account was picked or a password checked, so the panel moved, then came
 #   back. Keeps the panel in each place and in the last frame, side by side,
-#   in ${SHOTS}/<name>.png; an action that changed nothing (a click that
+#   in ${SHOTS}/<name>.png. An action that changed nothing (a click that
 #   missed) is said too. Warnings only.
 login_frames() {
     local output moves
@@ -353,8 +353,8 @@ vm_booted_digest() {
 
 # Checks that the system started cleanly and the login screen is up.
 # Usage: vm_check_system <label>
-#   Logs go to OUT with the label in their name. Returns 1 if a check failed;
-#   prints the problems as GitHub errors, or as warnings when
+#   Logs go to OUT with the label in their name. Returns 1 if a check failed.
+#   Prints the problems as GitHub errors, or as warnings when
 #   CHECK_LEVEL=warning.
 vm_check_system() {
     local label="$1" level="${CHECK_LEVEL:-error}" errors=0
@@ -526,7 +526,7 @@ saved_passwords_checks() {
 
 # Desktop screenshots, to check the look without a PC: logs a test user in
 # through the login screen, then opens a few views and apps. Only a login that
-# does not give a COSMIC session is a failure (desktop_tour returns 1); a
+# does not give a COSMIC session is a failure (desktop_tour returns 1). A
 # missing screenshot or app is a warning: it doesn't keep a working image from
 # shipping.
 # Files are numbered in the order they are taken (tests/screenshot-sheet.py).
@@ -569,7 +569,7 @@ wait_for() {
     done
 }
 warn() { warning "Desktop screenshots: $*"; }
-# Usage: still_watch; <start a program>; still_wait
+# Usage: still_watch, <start a program>, still_wait
 #   The wait between starting a program and its screenshot: until its window
 #   has opened and the screen stands still (tests/wait-still.py, which says
 #   what it waited for), 4 seconds at least and 12 at most after the start.
@@ -786,7 +786,7 @@ desktop_tour() {
     done
 
     # First login: COSMIC's first-run assistant (cosmic-initial-setup) must
-    # not open (new accounts skip it, build_files/20-cosmic.sh); our tour
+    # not open (new accounts skip it, build_files/20-cosmic.sh). Our tour
     # opens instead. (The update test's account comes from the stable
     # image, see vm-update-test.sh.)
     sleep 30
@@ -816,7 +816,7 @@ desktop_tour() {
     wait_for 30 "pgrep -u ${DEMO_USER} -f deja-dup-monitor" \
         || desktop_problem "the Déjà Dup backup monitor did not start at login"
     # The Games folder (sterenn-games-folder.service), next to the folders of
-    # xdg-user-dirs; English here, the test system has no language set
+    # xdg-user-dirs. English here, the test system has no language set
     wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
             && test -d /home/${DEMO_USER}/Games" \
         || desktop_problem "the Games folder was not made at login"
@@ -840,7 +840,7 @@ desktop_tour() {
     # without its sites' logos for the screenshot comparison, then with the
     # logos that came in the usual wait, which shows they come quickly),
     # Backups, Keyboard shortcuts, Tonight's sky and Capsule of the day
-    # (Sterenn OS's own apps; images before them skip them). A command may
+    # (Sterenn OS's own apps, images before them skip them). A command may
     # start with VARIABLE=value settings.
     local entry name cmd program settings fixed stable
     stable="$(stable_preview)"
@@ -901,7 +901,7 @@ desktop_tour() {
             sleep 12
             # The website shows the Web apps with their logos: all of the
             # built-in sites' (webapps.rs), each one a picture of its own
-            # (.png or .svg; .none: the site gave none)
+            # (.png or .svg, .none: the site gave none)
             if [[ "${name}" == 06-tools-web-apps-logos ]]; then
                 local sites
                 sites="$(sed -n '/^pub const SITES/,/^];/p' "${TESTS_DIR}/../build_files/first_steps/src/webapps.rs" \
@@ -1063,7 +1063,7 @@ desktop_tour() {
 # is drawn by the cosmic-workspaces that the session starts (cosmic-session,
 # with the compositor's privileged protocols): the button runs the program
 # again, which only asks the running one to show it. The screen below the
-# panel must change (the overview's strip of workspaces); if it does not,
+# panel must change (the overview's strip of workspaces). If it does not,
 # says which copies of cosmic-workspaces run, who owns its D-Bus name and
 # what it logged.
 # Usage: workspaces_shot [screenshot name, 04-workspaces by default]
@@ -1478,15 +1478,15 @@ dock_checks() {
     sleep 3
 }
 
-# The screen follows the size of the virtual machine's window, as in GNOME
+# The screen follows the size of the virtual machine's window, in GNOME
 # Boxes and virt-manager (vm-boot-test.sh gives the virtual machine their
 # SPICE channel, and a VNC server). After the desktop tour, with the test
 # user's session open: spice-vdagent, which brings the window size from SPICE
-# clients, runs and opened the SPICE channel; then the "window" is resized
+# clients, runs and opened the SPICE channel, then the "window" is resized
 # (tests/vm-window-size.py: QEMU hands the size to the virtual graphics card
 # exactly as it does for SPICE clients) and the screen must take each size,
 # through sterenn-vm-display. Without it first, to tell when COSMIC follows on
-# its own. Returns 1 when something is wrong; ends at the starting size, for
+# its own. Returns 1 when something is wrong. Ends at the starting size, for
 # the screenshots that follow.
 WINDOW_SIZE=1920x1080  # virtio-vga's xres and yres in vm_start
 screen_size() {
@@ -1497,7 +1497,7 @@ screen_size() {
 print("%dx%d" % struct.unpack(">II", open(sys.argv[1], "rb").read(24)[16:24]))' "${WORK}/size.png" 2>/dev/null
 }
 # Usage: resize_window <WxH> <seconds to wait for the screen to take it>
-#   Returns 1 if the screen is not at that size in time; prints the size it
+#   Returns 1 if the screen is not at that size in time. Prints the size it
 #   is at then (QEMU's answer goes to stderr)
 resize_window() {
     local size="$1" deadline=$((SECONDS + $2)) now
@@ -1597,7 +1597,7 @@ window_size_checks() {
 # and sterenn-vm-display (sterenn-greeter-session). The window is resized,
 # then the screen is given another mode, as the login screen does with the
 # size the picked account last had: it must come back to the window's size.
-# Returns 1 when something is wrong; ends at the starting size.
+# Returns 1 when something is wrong. Ends at the starting size.
 login_screen_size_checks() {
     local failed=0 greeter env screen other now
     problem() { echo "::error::Login screen size: $*"; failed=1; }
@@ -1624,7 +1624,7 @@ login_screen_size_checks() {
     # login screen's session (COSMIC refuses a size not in the list) and
     # read back. sterenn-vm-display, which puts the window's size back every
     # 2 seconds, is paused meanwhile, so that it cannot do it before the
-    # reading; then it must put it back.
+    # reading, then it must put it back.
     other="$(vm "cat /sys/class/drm/card*-${screen:-none}/modes" | grep -xE '[0-9]+x[0-9]+' \
         | awk -F x -v w="${WINDOW_SIZE%x*}" -v h="${WINDOW_SIZE#*x}" '$1 < w && $2 < h { print; exit }')" || other=""
     local keeper="pkill -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'"
@@ -1666,7 +1666,7 @@ EOF_COLOR
 # pasted back, then typed again. Each time it must show there and turn Add
 # on (in a virtual machine, an address typed or pasted there once vanished,
 # Add stayed off, and the box took no more keys). The box and Add are found
-# from the top left corner of the Tools window (active_window_corner); the
+# from the top left corner of the Tools window (active_window_corner). The
 # menu opens at the pointer, Paste third.
 WEB_APPS_FIELD=(768 560)
 WEB_APPS_ADD=(893 556)
@@ -2065,7 +2065,7 @@ backup_checks() {
     uuid="$(vm "blkid -s UUID -o value /dev/${disk}")"
 
     # Set up as Control Center asks through pkexec, the password typed on
-    # the standard input; the first copy starts by itself
+    # the standard input. The first copy starts by itself
     vm "printf sterenn-test | PKEXEC_UID=${uid} ${backup} set-up ${uuid} password family" \
         || problem "the set-up was refused"
     for (( i = 0; i < 300; i++ )); do
@@ -2143,7 +2143,7 @@ backup_checks() {
 # from the unlocked session, with the keyboard shortcut: the same login
 # screen comes back. It stays on console 7, in the background, while the
 # parental checks use the boot console's (two login screens at once).
-# Returns 1 when something is wrong; a missing screenshot is a warning.
+# Returns 1 when something is wrong. A missing screenshot is a warning.
 # The login screen lists the accounts by full name: the second account's
 # ("Tom") must sort after the test user's ("Alex"), which stays first.
 SWITCH_USER=tom
@@ -2260,7 +2260,7 @@ switch_user_steps() {
     screenshot "${SHOTS}/08-switch-user-3-login"
     # Another account picked, then the test user's again (the middle of the
     # small avatar of a login screen with two accounts, the test user's on
-    # the left; the chosen one is wider, so they sit apart): the panel stays
+    # the left, the chosen one is wider, so they sit apart): the panel stays
     # in place
     login_frames 08-switch-user-4-pick-frames 3 0 click:1232,268
     login_frames 08-switch-user-5-pick-back-frames 3 0 click:1104,268
@@ -2305,7 +2305,7 @@ name_checks() {
 
 # A real download as the test user, still an adult here: the engine starts
 # from its socket and brings a file from a small web server of the machine
-# into Downloads, whole and not runnable; then the file and its line go.
+# into Downloads, whole and not runnable, then the file and its line go.
 # Its notification leaves the screen within 5 s (COSMIC's longest for a
 # normal one), before the next screenshots. Returns 1 when something is wrong.
 downloads_checks() {
@@ -2452,7 +2452,7 @@ PROBE
 # A torrent as the test user (downloads_torrent*.rs): a tracker and a
 # seeder on this computer, at its own address, which the account's torrent
 # service may reach for this test only (its walls keep out this computer
-# and the home network). The engine asks first; then the two files come
+# and the home network). The engine asks first, then the two files come
 # through the service, whole, into Downloads, and nothing is sent back.
 # No web interface listens meanwhile. Returns 1 when something is wrong.
 torrent_checks() {
@@ -2509,8 +2509,8 @@ with open(os.path.join(top, "seeder", "settings.json"), "w") as f:
     json.dump(settings, f)
 PROBE
     vm "cat > ${PROBES}/torrent-tracker.py" <<'PROBE' || true
-# A tiny HTTP tracker: every peer of a torrent at this computer's address;
-# a seeder gets none (on one address, its own connections would cross)
+# A tiny HTTP tracker: every peer of a torrent at this computer's address.
+# A seeder gets none (on one address, its own connections would cross)
 import http.server, socket, struct, sys, urllib.parse
 
 peers = {}
@@ -2618,9 +2618,9 @@ PROBE
 # file is taken over by the engine, and a private window's download leaves
 # no trace. The extension is the signed one the image ships, which Firefox's
 # policies install, removable as the theme and uBlock (Lint checks that it
-# holds the sources); without it, the sources packed, as Firefox installs
-# an unsigned one for a session. After firefox_shot (Firefox has run once);
-# its notifications leave the screen before the next screenshots. Returns 1
+# holds the sources). Without it, the sources packed, as Firefox installs
+# an unsigned one for a session. After firefox_shot (Firefox has run once).
+# Its notifications leave the screen before the next screenshots. Returns 1
 # when something is wrong.
 browser_checks() {
     local answer packed extension=installed
@@ -2649,7 +2649,7 @@ browser_checks() {
 # The Downloads window with files that arrived (the website shows it): the
 # engine stops, its list (downloads_list.rs) gets five files of the last
 # days, from public sites, and the Downloads folder empty files of their
-# size; the window shows them. Then the test user's list and folder are as
+# size. The window shows them. Then the test user's list and folder are as
 # they were. A missing screenshot is a warning.
 downloads_shot() {
     vm "test -x /usr/libexec/sterenn-downloads" || return 0
@@ -2729,7 +2729,7 @@ PROBES=/usr/local/share/sterenn-tests
 # the service, also when it says so again right after an unlock, and its time
 # still counts while its lock screen does not run (stopped), then is locked
 # for real again once it runs again. Part of parental_checks (problem), with
-# the test user as a child on screen; leaves its session unlocked.
+# the test user as a child on screen. Leaves its session unlocked.
 fake_lock_checks() {
     local session object used before logged
     session="$(vm "loginctl show-user ${DEMO_USER} -p Display --value")" || session=""
@@ -2793,9 +2793,9 @@ fake_lock_checks() {
 
 # Sites a parent blocks or allows, with the child's own filter (each change
 # starts it again, within a tick of the service): a blocked site and the
-# social networks get "no such name"; with "Only allowed sites", every other
+# social networks get "no such name". With "Only allowed sites", every other
 # name too, every address but those of the allowed sites is refused, and the
-# sites refused are kept for the parents; a parent's answer to a request
+# sites refused are kept for the parents. A parent's answer to a request
 # allows a site for today, until taken back. The names answered "no such
 # name" are the filter's own answers: no internet needed. Uses
 # parental_checks's rules, problem and probes.
@@ -2856,7 +2856,7 @@ sites_checks() {
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
         fi
         # A parent's answer to the child's request (Ask a parent): for today,
-        # the site joins the allowed ones until midnight; "undo" takes back a
+        # the site joins the allowed ones until midnight. "undo" takes back a
         # refusal just given, and nothing else. On the child's screen
         # ("here"), only "today" is taken.
         answer="$(vm "/usr/libexec/sterenn-parental-daemon answer ${PARENTAL_CHILD} site example.net always here \
@@ -2905,7 +2905,7 @@ sites_checks() {
 
 # The Family folder (family_folder.rs): root's, in its group and setgid. A
 # file an adult adds there, even one it keeps to itself (umask 077), is
-# opened to the family by the adult's session; a child changes it, and only
+# opened to the family by the adult's session. A child changes it, and only
 # reads it once a parent turned "Family folder" off. Uses parental_checks's
 # rules and problem.
 family_folder_checks() {
@@ -3040,7 +3040,7 @@ EOF_PANEL_REPORT
 }
 
 # The time left in the test user's panel, open as a child opens it: a click
-# on its disc, then another to close it. Part of parental_checks; a missing
+# on its disc, then another to close it. Part of parental_checks. A missing
 # screenshot is a warning.
 time_left_shot() { # [screenshot name]
     local shot x try name="${1:-09-parental-time-left}"
@@ -3163,9 +3163,9 @@ missions_shot() {
 # app's helper (rules, service, web filter, Family folder), screenshots of
 # the app, then the test user itself as a child: the warning before its time
 # is up, the time left in its panel, the more time window, more time given
-# and its tour; then (parental_time_up_checks) its applications for school,
+# and its tour, then (parental_time_up_checks) its applications for school,
 # its session closed when the time is up, and the login refused. Returns 1
-# when a rule is not applied; a missing screenshot or an unreachable family
+# when a rule is not applied. A missing screenshot or an unreachable family
 # filter is a warning.
 parental_checks() {
     local parental_failed=0 rules state day json who code
@@ -3708,7 +3708,7 @@ NOTE
     state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
     # The warning on screen said the old end: it goes (its notify-send,
-    # which waits on it, ends; other apps' notices, Tonight's sky on a
+    # which waits on it, ends, other apps' notices, Tonight's sky on a
     # special evening, may still wait on theirs)
     wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the last minutes stays on screen once more time is given"
@@ -3765,7 +3765,7 @@ NOTE
     vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
     time_over_checks
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
-    # shows its rules); parental_time_up_checks goes back to 10 minutes
+    # shows its rules). parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
     set_used 2700
     child_tour_checks
@@ -3785,7 +3785,7 @@ parental_time_up_checks() {
     declare -F set_used demo_rules >/dev/null || return 1
 
     # The applications for school (parental_school.rs): once the time is up,
-    # the session stays open with them only; the others are asked to quit,
+    # the session stays open with them only. The others are asked to quit,
     # hidden and taken out of the dock (parental_dock.rs: pinned, a blank
     # icon). (After the window size checks: not a picture for the website.)
     local app dock="/home/${DEMO_USER}/.config/cosmic/com.system76.CosmicAppList/v1/favorites"
@@ -3841,7 +3841,7 @@ parental_time_up_checks() {
         done
     }
     # Two more accounts: a family of four, one row of avatars on the login
-    # screen (the website and the README show it); removed at the end
+    # screen (the website and the README show it). Removed at the end
     for extra in "${family_users[@]}"; do
         vm "useradd -m -c '${extra^}' ${extra}" || problem "could not add the account ${extra}"
     done

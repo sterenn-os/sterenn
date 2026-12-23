@@ -33,14 +33,14 @@ pub enum Tool {
     Rollback,
     Repair,
     Help,
-    /// Someone close sees the screen, with RustDesk (tools_remote.rs); not
+    /// Someone close sees the screen, with RustDesk (tools_remote.rs), not
     /// on a child's account
     RemoteHelp,
     Advanced,
 }
 
 /// The menu's entries, in order (tools_menu.rs). A theme's page lists its
-/// tools, each saying how things are, with its own action on its row;
+/// tools, each saying how things are, with its own action on its row.
 /// Install apps, Make it yours and Advanced are the tool's page itself.
 /// Tools opens on The essentials: what to keep an eye on. Your computer is
 /// the machine itself, Devices what is plugged in or connected to it.
@@ -78,7 +78,7 @@ const SECTION_TEXTS: &[&str] = &[
 ];
 
 impl Section {
-    /// The tool whose page the entry opens; None: the theme's own page,
+    /// The tool whose page the entry opens. None: the theme's own page,
     /// its tools listed
     pub fn page(self) -> Option<Tool> {
         match self {
@@ -90,7 +90,7 @@ impl Section {
     }
 
     /// Its tools: the rows of its page, in order, each shown when it
-    /// applies to this computer (the tile says Hidden otherwise); under a
+    /// applies to this computer (the tile says Hidden otherwise). Under a
     /// tool's page, the tools one level down (Web apps and Microsoft
     /// fonts under Install apps, Your picture under Make it yours)
     pub fn tools(self) -> &'static [Tool] {
@@ -414,7 +414,7 @@ mod tests {
     use super::*;
 
     /// A tool left out of the list would lose its name on the command line
-    /// and the check of its texts; every tool is under one entry of the
+    /// and the check of its texts. Every tool is under one entry of the
     /// menu, and only one
     #[test]
     fn lists_every_tool_once() {
@@ -465,8 +465,8 @@ mod tests {
     }
 
     /// A theme's page stays short: six rows of tools at most, whatever
-    /// this computer shows (The essentials: a parent's, with backups;
-    /// Your computer: a laptop with an NVIDIA card and other disks;
+    /// this computer shows (The essentials: a parent's, with backups.
+    /// Your computer: a laptop with an NVIDIA card and other disks,
     /// Devices: a drawing tablet, with its list of Settings pages)
     #[test]
     fn theme_pages_stay_short() {

@@ -23,7 +23,7 @@ void main() {
   float heat = dot(texture(sun, t * .5 + .5).rgb, vec3(1. / 3.)) * step(max(abs(t.x), abs(t.y)), .995);
   // the disc is whole, what leaps off its limb is as thick as it is bright
   float body = max(smoothstep(R * 1.005, R * .985, r), smoothstep(.03, .2, heat));
-  // a little darker and redder towards the limb, as a ball of gas is
+  // a little darker and redder toward the limb, as a ball of gas is
   float mu = sqrt(max(1. - r * r / (R * R), 0.));
   col = mix(col, fire(heat) * mix(vec3(.8, .66, .6), vec3(1.), pow(mu, .6)) * 1.5, body);
   fragColor = finish(col, gl_FragCoord.xy);

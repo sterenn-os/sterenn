@@ -7,7 +7,7 @@
 drawn as thin as the orbits of the release wallpapers:
 - shooting-stars: a meteor shower, every trail from the same point
 - star-trails: a long exposure, the stars turning around the pole, set at
-  the place of the release wallpapers' star (release.py HERO); the Little
+  the place of the release wallpapers' star (release.py HERO). The Little
   Bear's stars draw their true arcs, Polaris the small one by the pole
 Usage: concept.py shooting-stars|star-trails OUT.svg. Render with
 render.js, then lay over its field (field.py) with compose.py lines (build.sh).
@@ -63,7 +63,7 @@ def star_trails():
          f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="170" fill="url(#glow)"/>']
     rnd = random.Random(45)
     # the stars the eye can see, at the scale of the Polaris wallpaper (none
-    # right by the pole), and the Little Bear at its true place; the faintest
+    # right by the pole), and the Little Bear at its true place. The faintest
     # first, so that the bright ones lie on top
     sky = [star for star in night_sky.stars(6.1).tolist() if star[1] < 87]
     sky += [list(star[1:]) for star in STARS["Polaris"][0]]

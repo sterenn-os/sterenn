@@ -1,7 +1,7 @@
 // Web apps (webapps.rs): their folder in the app list. COSMIC's App Library
 // reads its folders from ~/.config/cosmic/com.system76.CosmicAppLibrary/
 // v1/groups, else from the system's copy in /usr/share/cosmic (Sterenn OS
-// ships one); a "Web apps" folder shows the launchers of the category
+// ships one). A "Web apps" folder shows the launchers of the category
 // X-Sterenn-WebApp while there are web apps. Its name has its own
 // translations, short enough for the folder's button: the App Library
 // shows one line of 96 px there ("Applications web" read "Applications").
@@ -51,7 +51,7 @@ pub enum FilterType {
     None,
 }
 
-/// The folders of a groups file; None when it is not one
+/// The folders of a groups file. None when it is not one
 pub fn groups(text: &str) -> Option<Vec<AppGroup>> {
     ron::from_str(text).ok()
 }
@@ -118,7 +118,7 @@ fn save(mine: &Path, system: Option<&[AppGroup]>, updated: &str) -> bool {
 /// folders name and `known` does not: each joins this account's folder that
 /// is the system's one, and leaves COSMIC's folders as the system's copy
 /// says. An app the person already put in a folder stays there only.
-/// Unchanged when there is none; None when the folders cannot be read.
+/// Unchanged when there is none. None when the folders cannot be read.
 pub fn with_new_apps(text: &str, system: &[AppGroup], known: &[&str]) -> Option<String> {
     let mut folders = groups(text)?;
     // (a folder that is a list of apps, or one of COSMIC's that the person
@@ -264,9 +264,9 @@ fn given_name(name: &str) -> bool {
 }
 
 /// The folders (a groups file) with the web apps' folder or without it,
-/// unchanged when it already is as wanted; None when they cannot be read.
+/// unchanged when it already is as wanted. None when they cannot be read.
 /// A name Sterenn OS gave the folder (another language, an older version)
-/// becomes this one; a name the person chose stays.
+/// becomes this one. A name the person chose stays.
 pub fn with_folder(text: &str, wanted: bool, name: &str) -> Option<String> {
     let mut folders = groups(text)?;
     let present = folders.iter().any(is_web_apps);
@@ -339,7 +339,7 @@ mod tests {
     }
 
     /// A name Sterenn OS gave the folder takes the new one (the French
-    /// "Applications web" of the older versions, another language); the
+    /// "Applications web" of the older versions, another language). The
     /// person's own name stays
     #[test]
     fn renames_the_folder_it_named() {
@@ -404,7 +404,7 @@ mod tests {
     }
 
     /// What an account's own copy lacks of the system's comes in: our new
-    /// apps in our folder, out of Utilities; the rest stays as it was
+    /// apps in our folder, out of Utilities. The rest stays as it was
     #[test]
     fn brings_the_new_apps_into_an_own_copy() {
         let text = system_groups();
@@ -424,7 +424,7 @@ mod tests {
         }
         assert!(excluded(folder(&folders, "cosmic-utilities")).contains(&BOARD.to_owned()));
         assert!(is_web_apps(folders.last().unwrap()));
-        // Once is enough; nothing comes again once known
+        // Once is enough. Nothing comes again once known
         assert_eq!(with_new_apps(&caught_up, &system, &[]).unwrap(), caught_up);
         let known = app_ids(&system);
         let known: Vec<&str> = known.iter().map(String::as_str).collect();

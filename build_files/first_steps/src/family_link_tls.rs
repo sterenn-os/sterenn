@@ -1,6 +1,6 @@
 // The link service's TLS (family_link.rs): TLS 1.3 only, with raw public
 // keys (RFC 7250) on both sides, no certificates. Each computer's link key
-// is an Ed25519 key of the service's own (service/link.key); root learns
+// is an Ed25519 key of the service's own (service/link.key). Root learns
 // the other computer's when the two are linked, and the service then talks
 // only to the keys of peers.json: any other is refused during the
 // handshake, before a message is read. Only while a code shows does the
@@ -81,7 +81,7 @@ pub fn own_key() -> std::io::Result<(Vec<u8>, [u8; 32])> {
 }
 
 /// The keys the service talks to, by their SubjectPublicKeyInfo, with the
-/// link id of each; and whether a code shows now
+/// link id of each, and whether a code shows now
 #[derive(Debug, Default)]
 pub struct Known {
     pub keys: RwLock<BTreeMap<Vec<u8>, String>>,

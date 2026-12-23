@@ -176,7 +176,7 @@ fn is_tour(cmdline: &[u8]) -> bool {
 
 /// The wallpapers of Sterenn OS the tour offers, those with a small copy:
 /// the image's own release wallpaper (the newest, the default) first, then
-/// the others sorted by name; the earlier releases' wallpapers stay in COSMIC
+/// the others sorted by name. The earlier releases' wallpapers stay in COSMIC
 /// Settings. (wallpaper, its small copy)
 pub fn wallpapers() -> Vec<(PathBuf, PathBuf)> {
     let Ok(entries) = std::fs::read_dir(host::file(THUMBNAILS)) else {
@@ -238,7 +238,7 @@ pub fn current_wallpaper() -> Option<PathBuf> {
 /// a new COSMIC adds, stay as they are.
 pub fn set_wallpaper(path: &Path) -> Result<(), String> {
     let source = format!("Path({:?})", path.to_string_lossy());
-    // (both themes are tried; the first error is the one told)
+    // (both themes are tried, the first error is the one told)
     let mut done = Ok(());
     for id in BACKGROUNDS {
         let value = cosmic_read(id, "all")
@@ -310,7 +310,7 @@ fn uid() -> String {
         .unwrap_or_default()
 }
 
-/// What a system service answers; the error is what busctl said
+/// What a system service answers. The error is what busctl said
 fn busctl(args: &[&str]) -> Result<String, String> {
     let output = host::program("busctl")
         .args(args)
@@ -362,7 +362,7 @@ pub fn set_avatar(path: &Path) -> Result<(), String> {
 }
 
 /// The account's picture when it is one of Sterenn OS's avatars (followed
-/// to the file when it is a link, as COSMIC Settings' default picture);
+/// to the file when it is a link, as COSMIC Settings' default picture).
 /// None for a photo of one's own or no picture
 pub fn current_avatar() -> Option<PathBuf> {
     let account = account()?;

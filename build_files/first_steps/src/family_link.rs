@@ -30,7 +30,7 @@ use tokio::sync::{mpsc, oneshot};
 /// The port of the firewall's sterenn-family-link service (unassigned by
 /// IANA)
 pub const PORT: u16 = 48621;
-/// Root's way in, to link (family_pairing.rs); the folder is the service's
+/// Root's way in, to link (family_pairing.rs). The folder is the service's
 /// own (RuntimeDirectory=, 0700)
 const CONTROL: &str = "/run/sterenn-family-link/control";
 /// Connections handled at once, in all and from one address: a device that

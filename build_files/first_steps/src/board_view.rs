@@ -689,7 +689,7 @@ mod tests {
             says(false, vec![copy("jules", 1001, Some(600), Some(1_000))]),
             (fill(tr("Read at {}."), "17:12"), Delivery::Read)
         );
-        // Read on another day; read with no receipt of its showing
+        // Read on another day. Read with no receipt of its showing
         assert_eq!(
             says(false, vec![copy("jules", 1001, None, Some(900))]),
             (tr("Read.").to_owned(), Delivery::Read)

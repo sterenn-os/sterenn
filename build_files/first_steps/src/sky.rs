@@ -7,9 +7,9 @@
 //   sterenn-sky --notice     at sign-in (autostart): a notification on special evenings
 //   sterenn-sky --check      every text has its translations
 //
-// Astronomy: sky_astro.rs; stars, figures, towns: sky_data.rs; sights:
-// sky_sights.rs; when they show: sky_tonight.rs; chart: sky_chart.rs; the
-// window's look: sky_view.rs; what a person keeps: sky_store.rs.
+// Astronomy: sky_astro.rs. Stars, figures, towns: sky_data.rs. Sights:
+// sky_sights.rs. When they show: sky_tonight.rs. Chart: sky_chart.rs. The
+// window's look: sky_view.rs. What a person keeps: sky_store.rs.
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Limits, Subscription, event, window};
@@ -386,7 +386,7 @@ impl App {
         self.day = evening_day(&self.here, now);
         self.evening = self.here.evening(self.day);
         self.hours = self.here.hours(self.day);
-        // By day, the first hour after dusk; at night, the hour it is
+        // By day, the first hour after dusk. At night, the hour it is
         self.hour = self
             .hours
             .iter()
@@ -472,7 +472,7 @@ impl App {
     }
 
     /// Not kept: the notebook shows what the disk holds, and the card says
-    /// why (`title`, the button pressed; `retry`, its message)
+    /// why (`title`, the button pressed, `retry`, its message)
     fn save_notebook(&mut self, title: &str, retry: Message) {
         if let Err(error) = sky_store::save_notebook(&self.notebook) {
             self.notebook = sky_store::notebook();
@@ -669,7 +669,7 @@ impl Application for App {
                 self.saw(id);
                 self.dialog = None;
             }
-            // The dialog closes; the toast at the foot can put it back
+            // The dialog closes. The toast at the foot can put it back
             Message::Remove(id) => {
                 let Some(date) = self.notebook.remove(id) else {
                     return Task::none();

@@ -1,5 +1,5 @@
 // Parental controls: what a child may do with Downloads besides files. One
-// row of the Internet tab says it; its "Change…" opens a dialog with the
+// row of the Internet tab says it. Its "Change…" opens a dialog with the
 // two switches: saving the videos of web pages (downloads_video.rs) and
 // downloading torrents (downloads_torrent.rs), which "Only allowed sites"
 // rules out: the child's network rules reject every other address.

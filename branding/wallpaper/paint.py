@@ -1,7 +1,7 @@
 """Tools of the painted wallpapers (painted.py): a frame of 5120x2880 pixels,
-colours mixed in OKLab, light added as a screen (never past white, never
+colors mixed in OKLab, light added as a screen (never past white, never
 greying), shapes cut out of paper with a soft shadow behind them.
-Positions in frame heights, y up, 0 at the centre. Edges, lips and shadows
+Positions in frame heights, y up, 0 at the center. Edges, lips and shadows
 in points, a pixel of a 1440p screen (two pixels here), so that they keep
 their look at any size."""
 import numpy as np
@@ -25,7 +25,7 @@ def hexc(h):
 
 BRAND, CYAN = hexc("#4f8dff"), hexc("#5fe3ff")
 LIGHT = np.array([.86, .93, 1.], np.float32)
-NIGHT = np.array([7, 18, 78], np.float32) / 255    # shadows are a deep blue, never grey
+NIGHT = np.array([7, 18, 78], np.float32) / 255    # shadows are a deep blue, never gray
 
 
 def unit(v):
@@ -129,7 +129,7 @@ def cast(img, mask, sigma, dx, dy, k):
 
 def paper(img, sd, color, sigma, dx, dy, k, edge=.10):
     """An opaque cut-out (signed distance sd) laid over img: its shadow,
-    its colour (hex or image), a hair of light just inside its edge."""
+    its color (hex or image), a hair of light just inside its edge."""
     m = mask_of(sd)
     img = cast(img, m, sigma, dx, dy, k)
     col = hexc(color) if isinstance(color, str) else color
@@ -149,7 +149,7 @@ def night(img, m, bg, deep=0.):
 def one_hue(img, hue, spread, dl, kc, base=264.5):
     """Turn a picture drawn in the brand's blue (hue `base`) to another single
     hue in OKLCH: the field to `hue`, other blues to hue + spread x their
-    distance from it; lightness moved by dl, chroma scaled by kc, and pulled
+    distance from it. Lightness moved by dl, chroma scaled by kc, and pulled
     back where the new hue cannot hold it in sRGB."""
     inv1, inv2 = np.linalg.inv(M1).T, np.linalg.inv(M2).T
     out = np.empty_like(img)

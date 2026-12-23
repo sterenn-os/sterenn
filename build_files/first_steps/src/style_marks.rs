@@ -13,9 +13,9 @@ use cosmic::{Apply, Element, cosmic_theme, theme};
 /// What a mark on an icon says
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mark {
-    /// Can be added: "+" on a quiet grey, so that a page of them stays calm
+    /// Can be added: "+" on a quiet gray, so that a page of them stays calm
     Add,
-    /// Being added or removed: a spinner on the same grey
+    /// Being added or removed: a spinner on the same gray
     Working,
     /// Already there (added, installed, tried): a tick on the theme's green
     Done,
@@ -76,7 +76,7 @@ pub fn mark<'a, M: Clone + 'a>(mark: Mark, picked: bool) -> Element<'a, M> {
         .into()
 }
 
-/// The quiet grey of a mark to add: the ground with a quarter of the words'
+/// The quiet gray of a mark to add: the ground with a quarter of the words'
 /// color, opaque so that the icon does not show through
 fn quiet(ground: Color, words: Color) -> Color {
     let mix = |ground: f32, words: f32| ground * 0.76 + words * 0.24;
@@ -114,7 +114,7 @@ pub fn warned<'a, M: Clone + 'a>(icon: Element<'a, M>) -> Element<'a, M> {
         .into()
 }
 
-/// A button whose work is under way: as wide as with its words, greyed, a
+/// A button whose work is under way: as wide as with its words, grayed, a
 /// spinner in their place, so that nothing moves beside it
 pub fn button_at_work<'a, M: Clone + 'static>(label: impl Into<String>) -> Element<'a, M> {
     let cosmic_theme::Spacing {
@@ -176,8 +176,8 @@ pub enum Delivery {
     Read,
 }
 
-/// Before the caption that says how far a message got: one tick, sent; two,
-/// received, both dimmed like the caption; two in the theme's green, read
+/// Before the caption that says how far a message got: one tick, sent. Two,
+/// received, both dimmed like the caption. Two in the theme's green, read
 pub fn delivery_tick<'a, M: 'a>(delivery: Delivery) -> Element<'a, M> {
     let name = match delivery {
         Delivery::Sent => "object-select-symbolic",
@@ -245,7 +245,7 @@ pub fn mark_tile<'a, M: Clone + 'a>(
 pub const TILE: f32 = 54.0;
 
 /// Tiles in lines of `per_line`, 12 px apart (the gaps of Install apps'
-/// tiles); the last line keeps the others' widths
+/// tiles). The last line keeps the others' widths
 pub fn tile_grid<'a, M: 'a>(tiles: Vec<Element<'a, M>>, per_line: usize) -> Element<'a, M> {
     let space_xs = theme::spacing().space_xs;
     let mut grid = widget::column::with_capacity(tiles.len().div_ceil(per_line)).spacing(space_xs);

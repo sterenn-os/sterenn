@@ -62,7 +62,7 @@ if [[ -n "${layout}" && "${layout}" != "us" ]] || [[ -n "${variant}" ]]; then
 fi
 
 # Writes a setting in a COSMIC config dir if it is not there yet, in one
-# go (-L: a dangling symbolic link counts as there; an empty file, as a
+# go (-L: a dangling symbolic link counts as there, an empty file, as a
 # power cut can leave, does not)
 write_missing() { # config_dir key value
     local file="$1/$2"

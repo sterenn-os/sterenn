@@ -19,7 +19,7 @@ pub struct Day {
     /// FOCUS): what the session's agent said was in front when the time
     /// was counted
     pub apps: BTreeMap<String, u64>,
-    /// The same time by hour (24 of them; none for the days counted before
+    /// The same time by hour (24 of them, none for the days counted before
     /// the hours were)
     pub hours: Vec<u64>,
     /// Of that time, what went over the limit with "Only warn"
@@ -208,7 +208,7 @@ impl Usage {
         text.map(|text| Usage::from_json(&text)).unwrap_or_default()
     }
 
-    /// Starts a new day when the date moved on; true when the days changed.
+    /// Starts a new day when the date moved on. True when the days changed.
     /// A computer's clock can be wrong at start (a flat clock battery, a
     /// date changed in the firmware) and set right later by network time,
     /// so a date before the day being counted never starts a day at zero:
@@ -576,7 +576,7 @@ mod tests {
         });
         assert_eq!(first.over, 15);
         assert!(Day::default().to_value().get("over").is_none());
-        // A new day knows its weekday; a long history keeps the last week
+        // A new day knows its weekday. A long history keeps the last week
         let mut usage = Usage::from_json(&format!(
             r#"{{"today": {{"date": "2026-12-30"}}, "history": [{}]}}"#,
             vec![r#"{"date": "2026-12-01"}"#; 20].join(",")

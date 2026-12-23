@@ -22,7 +22,7 @@ use crate::parental_rules::Rules;
 pub const TABLE: &str = "sterenn_parental";
 
 /// CleanBrowsing's family filter: adult content, gambling and malicious
-/// sites; safe search forced in search engines and YouTube
+/// sites. Safe search forced in search engines and YouTube
 pub const FAMILY_SERVERS: &[&str] = &[
     "185.228.168.168",
     "185.228.169.168",
@@ -375,8 +375,8 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
             args.push("--log-queries".to_owned());
             args.push(format!("--log-facility={log}"));
         }
-        // The filter's exceptions skip it (a site it blocks by mistake);
-        // one also blocked stays blocked. The allowed sites only count with
+        // The filter's exceptions skip it (a site it blocks by mistake).
+        // One also blocked stays blocked. The allowed sites only count with
         // "Only allowed sites"
         let exceptions: BTreeSet<String> = rules
             .exception_sites
@@ -613,7 +613,7 @@ mod tests {
     fn filter_options() {
         let log = "/run/sterenn/parental-dns/1001.log";
         // The family filter, a blocked site, the social networks, an
-        // exception to the filter (and one also blocked); the allowed sites
+        // exception to the filter (and one also blocked). The allowed sites
         // only count with "Only allowed sites"
         let normal = dnsmasq_args(
             &rules(
@@ -632,8 +632,8 @@ mod tests {
         assert!(normal.contains(&"--server=/vikidia.org/127.0.0.53".to_owned()));
         assert!(!normal.iter().any(|a| a.contains("google")));
         assert!(!normal.iter().any(|a| a.contains("#")));
-        // Its queries are logged, to tell the child about a blocked site;
-        // without a list of blocked sites, they are not
+        // Its queries are logged, to tell the child about a blocked site.
+        // Without a list of blocked sites, they are not
         assert!(normal.contains(&format!("--log-facility={log}")));
         let filter_only = dnsmasq_args(&rules(r#"{"web_filter":true}"#), 1001, log);
         assert!(!filter_only.iter().any(|a| a.contains("log")));
@@ -680,7 +680,7 @@ mod tests {
 
     #[test]
     fn blocked_asked() {
-        // A blocked site typed alone; a blocked part of another page; one
+        // A blocked site typed alone. A blocked part of another page. One
         // next to the browser's own lookups only
         let log = "Dec  6 10:00:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
             Dec  6 10:00:00 dnsmasq[812]: config www.roblox.com is NXDOMAIN\n\

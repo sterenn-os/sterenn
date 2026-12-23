@@ -291,7 +291,7 @@ fn gpus() -> Vec<String> {
 }
 
 /// A PCI vendor's short name from its id ("0x10de"), for when lspci is
-/// missing; empty when unknown
+/// missing. Empty when unknown
 pub fn vendor_by_id(id: &str) -> &'static str {
     match id {
         "0x10de" => "NVIDIA",

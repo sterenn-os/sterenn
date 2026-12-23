@@ -23,7 +23,7 @@ py compose.py dark sterenn-logo-scene.jpg
 
 # Line wallpapers: fine lines (concept.py) over a field of their own
 # (field.py), the shooting stars with a sky of fine small stars behind them,
-# fading towards the horizon (night_sky.py, its chart and options after the
+# fading toward the horizon (night_sky.py, its chart and options after the
 # name). The star trails are the stars themselves, turning around the place
 # of the release wallpapers' star.
 lines() {
@@ -37,7 +37,7 @@ lines shooting-stars 48 58 150 1.93 -1.102 .68 --to 7.8 --size .66 --gain .85 --
 lines star-trails
 rm -f field.png
 
-# Painted wallpapers (painted.py): big simple shapes modelled by light, each
+# Painted wallpapers (painted.py): big simple shapes modeled by light, each
 # in its own single hue (the file names set the order in COSMIC Settings)
 for name in aurora comet crescent ringed-planet solar-eclipse supernova; do
     py painted.py "${name}" "${out}/sterenn-${name}.jpg"

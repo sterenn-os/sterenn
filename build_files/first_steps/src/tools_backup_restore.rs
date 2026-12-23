@@ -1,8 +1,8 @@
 // Control Center, Protect your files: Get files back. Whose files (an
 // administrator picks anyone in the copy, another adult their own, and the
-// Family folder; an administrator also the drive's other copies, made on
+// Family folder, an administrator also the drive's other copies, made on
 // another computer or of someone no longer backed up), from when (the
-// copies on the drive, newest first); the copy then opens in Files, as it
+// copies on the drive, newest first). The copy then opens in Files, as it
 // was, read only. Nothing is changed: the person copies what they want
 // back, then closes it.
 
@@ -34,7 +34,7 @@ pub const TEXTS: &[&str] = &[
     "The Family folder, no longer backed up",
 ];
 
-/// The copies listed at first; the others behind Older copies
+/// The copies listed at first. The others behind Older copies
 const SHOWN: usize = 5;
 
 /// Why there is no list of copies

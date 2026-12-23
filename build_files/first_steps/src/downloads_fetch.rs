@@ -2,7 +2,7 @@
 // a file, or a part of it, and hands the bytes on. The redirects are
 // followed here, one by one, so that each is checked: http and https only,
 // never from https back to http, at most ten. Encryption is always
-// checked with the system's certificates; nothing turns that off.
+// checked with the system's certificates. Nothing turns that off.
 
 use curl::easy::{Easy, List};
 use std::time::Duration;

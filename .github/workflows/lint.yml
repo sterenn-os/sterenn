@@ -51,7 +51,7 @@ jobs:
 
       # The workflows' own security: code injected through ${{ }}, rights and
       # credentials left open, tools not pinned. Findings of medium severity
-      # and above fail the check; offline, as it needs no token then.
+      # and above fail the check. Offline, as it needs no token then.
       - name: zizmor
         uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
         with:
@@ -73,7 +73,7 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes a Cargo file, the rules or this
-      # workflow; the job is skipped quickly otherwise
+      # workflow. The job is skipped quickly otherwise
       - name: Check whether the Rust dependencies changed
         id: changed
         env:
@@ -127,7 +127,7 @@ jobs:
       RENOVATE_VERSION: "45.28.5"
     steps:
       # Only when the pull request changes the config, or this workflow (a new
-      # Node.js or Renovate version for the validator itself); the job is
+      # Node.js or Renovate version for the validator itself). The job is
       # skipped quickly otherwise
       - name: Check whether the Renovate config changed
         id: changed
@@ -167,7 +167,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes the font or its script; the job is
+      # Only when the pull request changes the font or its script. The job is
       # skipped quickly otherwise
       - name: Check whether the prompt font changed
         id: changed
@@ -203,7 +203,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes the theme or its signed file; the
+      # Only when the pull request changes the theme or its signed file. The
       # job is skipped quickly otherwise
       - name: Check whether the Firefox theme changed
         id: changed
@@ -238,7 +238,7 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes the avatars, their pictures or
-      # Playwright; the job is skipped quickly otherwise
+      # Playwright. The job is skipped quickly otherwise
       - name: Check whether the avatars changed
         id: changed
         env:
@@ -263,7 +263,7 @@ jobs:
         with:
           node-version: 26
 
-      # Subjects centred to half a pixel (branding/avatars/build.py); the
+      # Subjects centered to half a pixel (branding/avatars/build.py). The
       # shaders are drawn by Chromium
       - name: Centring
         if: steps.changed.outputs.changed == 'true'
@@ -284,7 +284,7 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes the icons' script or our launchers'
-      # icons; the job is skipped quickly otherwise
+      # icons. The job is skipped quickly otherwise
       - name: Check whether the icons changed
         id: changed
         env:

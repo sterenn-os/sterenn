@@ -38,7 +38,7 @@ fn crypt(phrase: &str, setting: &CStr) -> Option<String> {
     let phrase = CString::new(phrase).ok()?;
     let mut data: *mut c_void = std::ptr::null_mut();
     let mut size: c_int = 0;
-    // SAFETY: both strings end with a zero; crypt_ra allocates `data`,
+    // SAFETY: both strings end with a zero. crypt_ra allocates `data`,
     // freed below, and returns a string inside it (or null)
     unsafe {
         let hashed = crypt_ra(phrase.as_ptr(), setting.as_ptr(), &mut data, &mut size);
@@ -55,7 +55,7 @@ fn crypt(phrase: &str, setting: &CStr) -> Option<String> {
 fn hash(code: &str) -> Option<String> {
     let prefix = CString::new("$y$").ok()?;
     // SAFETY: a zero-terminated prefix, the default cost, random bytes from
-    // the system (null); the setting is allocated, freed below
+    // the system (null). The setting is allocated, freed below
     let setting = unsafe { crypt_gensalt_ra(prefix.as_ptr(), 0, std::ptr::null(), 0) };
     if setting.is_null() {
         return None;
@@ -146,7 +146,7 @@ fn unix_now() -> i64 {
 }
 
 /// `code-set`: saves the code on the standard input (its hash, for root
-/// alone); the wrong codes typed before it no longer lead to a wait
+/// alone). The wrong codes typed before it no longer lead to a wait
 pub(super) fn set() -> i32 {
     use std::os::unix::fs::OpenOptionsExt;
     let Some(hashed) = read_code().and_then(|code| hash(&code)) else {

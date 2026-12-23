@@ -12,7 +12,7 @@ vec4 disc(vec3 c, vec3 v) {
   float dens = smoothstep(0., .05, x) * pow(1. - x, 1.1) * (.25 + 1.9 * n * n) * (.6 + .8 * n2);
   vec3 col = mix(hex(0xc22a12), hex(0xff8a2a), smoothstep(.75, .25, x));
   col = mix(col, hex(0xffe9b0), smoothstep(.35, .0, x));
-  // the side turning towards us is brighter
+  // the side turning toward us is brighter
   vec3 vel = normalize(vec3(-c.z, 0, c.x));
   float dop = pow(1. + .55 * dot(vel, -normalize(v)), 3.);
   return vec4(col * (.55 + 1.5 * pow(1. - x, 3.)) * (.55 + .9 * n) * dop, sat(dens * 2.2));

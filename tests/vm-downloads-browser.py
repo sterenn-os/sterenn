@@ -13,7 +13,7 @@ and opens the Downloads window, once however often it is pressed. Prints
 "all arrived", else what went wrong.
 
 Usage: vm-downloads-browser.py EXTENSION.xpi|installed [FIREFOX COMMAND...]
-       (installed: the policies' own; Firefox's Flatpak by default)
+       (installed: the policies' own, Firefox's Flatpak by default)
 """
 import base64
 import http.server
@@ -226,7 +226,7 @@ class Marionette:
         self.chrome("document.getElementById(arguments[0]).querySelector(arguments[1]).doCommand()", BUTTON, PRESSED)
 
     def removable(self, addon):
-        """Whether the person may remove the add-on; None if Firefox lacks it"""
+        """Whether the person may remove the add-on. None if Firefox lacks it"""
         return self.addon(
             "addon => addon ? Boolean(addon.permissions & AddonManager.PERM_CAN_UNINSTALL) : null", addon
         )

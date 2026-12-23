@@ -8,7 +8,7 @@
 // "Connect…" writes the relay and its card in the browser's own folder
 // (downloads_gate.rs), then opens the extension's page in that browser:
 // the Chrome Web Store's, or our signed file for the browsers based on
-// Firefox. The person adds it there; nothing is installed from here.
+// Firefox. The person adds it there. Nothing is installed from here.
 
 use crate::downloads_gate as gate;
 use serde_json::{Map, Value, json};
@@ -108,7 +108,7 @@ pub fn hello(link: &mut Link, message: &Value) {
         link.version >= 2 && message.get("private").and_then(Value::as_bool) == Some(true);
 }
 
-/// A connection ended; `bye`: the extension said goodbye first (it closes
+/// A connection ended. `bye`: the extension said goodbye first (it closes
 /// when it has nothing more to tell)
 pub fn closed(link: &mut Link, bye: bool) {
     if link.version >= 2 && !bye && link.sessions == 0 {
@@ -311,7 +311,7 @@ mod tests {
         folder
     }
 
-    /// A running sandbox of `id`, as Flatpak leaves it; the lock goes with
+    /// A running sandbox of `id`, as Flatpak leaves it. The lock goes with
     /// the file returned
     fn sandbox(runtime: &Path, number: &str, id: &str) -> std::fs::File {
         use std::os::fd::AsRawFd;
@@ -338,7 +338,7 @@ mod tests {
             l_len: 0,
             l_pid: 0,
         };
-        // SAFETY: the file is open, and read is a valid flock; an open file
+        // SAFETY: the file is open, and read is a valid flock. An open file
         // description lock, which another descriptor of this process sees
         let done = unsafe { libc::fcntl(lock.as_raw_fd(), libc::F_OFD_SETLK, &raw mut read) };
         assert_eq!(done, 0);
@@ -440,7 +440,7 @@ mod tests {
         let back = links_from(&Value::Object(journal));
         assert!(back[ZEN].lost && !back[ZEN].private && back[ZEN].seen == 5);
         assert!(back["org.mozilla.firefox"].private && !back["org.mozilla.firefox"].lost);
-        // Today's journal: the browsers and their last hello alone; a
+        // Today's journal: the browsers and their last hello alone. A
         // browser no longer listed is left out
         let older = json!({ "browsers": { "org.mozilla.firefox": 9, "com.example.Gone": 3 } });
         let back = links_from(&older);

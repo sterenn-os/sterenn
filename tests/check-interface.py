@@ -17,7 +17,7 @@ SRC = ROOT / "build_files/first_steps/src"
 # The wizards, whose steps keep Back next to Next at the bottom
 WIZARDS = {"tour_frame.rs", "parental_add_rules.rs", "parental_code_view.rs",
            "parental_password_view.rs"}
-# The chevron: the link above a title (style.rs); the history's and the
+# The chevron: the link above a title (style.rs). The history's and the
 # sky's arrows, which change the period or the hour shown, not the page
 CHEVRON = {"style.rs", "parental_history.rs", "sky_view.rs", "capsule_view.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
@@ -52,7 +52,7 @@ SWITCH_HELPERS = {("more.rs", "toggler")}
 FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))? )?fn (\w+)", re.M)
 # Known to break the last three rules (an error in a toast, a menu the
 # keyboard does not reach, a removal at once): (file, the rule's word). A
-# line goes once its window follows the rule; the list never grows.
+# line goes once its window follows the rule. The list never grows.
 NOT_YET: set[tuple[str, str]] = set()
 ERROR_TOAST = re.compile(r'\btoast\((?:[^;]{0,160}?)\btr\("[^"]*(?:could not|couldn’t|failed|cannot|did not work)')
 REMOVE = re.compile(r'\bbutton::(?:standard|text|custom|suggested)\(\s*(?:text::\w+\()?tr\("(?:Remove|Delete)"\)')
@@ -100,7 +100,7 @@ for path in sorted(SRC.glob("*.rs")):
     if name != "style.rs" and name not in CENTERED and name not in FIGURES:
         for match in re.finditer(r"\btext::title3\(", source):
             fail(path, source, match.start(), "a page's title goes through style::page_header")
-    # One size of small text in every window (style::caption, 13 px); the
+    # One size of small text in every window (style::caption, 13 px). The
     # toolkit's 12 px only in the keys' boxes and the marks
     if name not in KEYS_AND_MARKS:
         for match in re.finditer(r"\btext::caption(?:_heading)?\(", source):

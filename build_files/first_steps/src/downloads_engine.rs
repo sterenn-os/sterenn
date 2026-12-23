@@ -1,7 +1,7 @@
 // The downloads' engine (sterenn-downloads-engine): receives the files of
 // the account's list, in its session, without any administrator right.
 // Started by its socket when the window speaks to it, and at sign-in while
-// a download is still to come; ends once nothing is left to do.
+// a download is still to come. Ends once nothing is left to do.
 //
 // Nothing listens on the network: the window speaks to it through a socket
 // in the account's own runtime folder, one JSON line a request, and the
@@ -296,7 +296,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
 
 /// How long the engine may sleep when nothing runs: until the next try of
 /// a line that waits, the end of its idle time, or a look at the parental
-/// rules, whichever comes first; never less than a tick
+/// rules, whichever comes first. Never less than a tick
 fn pause(next_try: Option<Duration>, idle_left: Option<Duration>) -> Duration {
     [Some(RULES), next_try, idle_left]
         .into_iter()
@@ -315,7 +315,7 @@ fn check_links(engine: &mut Engine) {
     }
 }
 
-/// One request from the window, and its answer; or a browser's session,
+/// One request from the window, and its answer, or a browser's session,
 /// opened by its gate
 fn client(shared: &Arc<Shared>, stream: UnixStream) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
@@ -361,7 +361,7 @@ fn links(request: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The answer to the window's request `what`; `allowed`: a parent did not
+/// The answer to the window's request `what`. `allowed`: a parent did not
 /// take the app away (only stopping and tidying are left then)
 fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> Value {
     let id = request.get("id").and_then(Value::as_u64).unwrap_or(0);
@@ -491,7 +491,7 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
             if flag("videos") == Some(true) {
                 engine.settings.videos = true;
             }
-            // The same for torrents; sending is never for a child's account
+            // The same for torrents. Sending is never for a child's account
             if flag("torrents") == Some(true) {
                 engine.settings.torrents = true;
             }
@@ -528,7 +528,7 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value, allowed: bool) -> V
 }
 
 /// The videos of web pages, for Add links: side by side, as the files'
-/// looks; only once the person said yes to saving them
+/// looks, only once the person said yes to saving them
 fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     if !shared.lock().settings.videos {
         return json!({ "ok": false, "ask": true });
@@ -553,7 +553,7 @@ fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
 }
 
 /// Torrents, for Add links: magnet links, .torrent addresses or .torrent
-/// files of this computer, side by side; only once the person said yes to
+/// files of this computer, side by side, only once the person said yes to
 /// torrents, and never where a parent did not allow them
 fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     if downloads_torrent::permission() == downloads_video::Permission::Off {

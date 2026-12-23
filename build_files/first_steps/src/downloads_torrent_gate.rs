@@ -3,7 +3,7 @@
 // checks the parental rule, then starts or stops that account's torrent
 // service (sterenn-torrent@<uid>.service) and nothing else. The unit
 // checks the rule again itself (--allowed). Run as root, so built from this
-// crate alone (the program: torrent_gate.rs); the engine's side is in
+// crate alone (the program: torrent_gate.rs). The engine's side is in
 // downloads_torrent_rpc.rs.
 
 use crate::host;
@@ -29,9 +29,9 @@ const PEOPLE: std::ops::Range<u32> = 1000..61184;
 const NOBODY: u32 = 65534;
 const SYSTEMCTL: &str = "/usr/bin/systemctl";
 
-/// May this account download torrents: an adult always; a child once a
+/// May this account download torrents: an adult always. A child once a
 /// parent allowed it, never with "Only allowed sites" (its network rules
-/// reject every other address); rules that cannot be read say no
+/// reject every other address). Rules that cannot be read say no
 pub fn permission(user: &str) -> Permission {
     decide(Rules::load(user).as_ref(), Rules::unreadable(user))
 }
@@ -94,7 +94,7 @@ fn peer_uid(fd: i32) -> Option<u32> {
         gid: 0,
     };
     let mut length = std::mem::size_of::<Ucred>() as u32;
-    // SAFETY: getsockopt only fails on a descriptor that is not a socket;
+    // SAFETY: getsockopt only fails on a descriptor that is not a socket.
     // cred is a ucred and length its size, as SO_PEERCRED expects
     let done = unsafe { getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
     (done == 0 && cred.uid != u32::MAX).then_some(cred.uid)

@@ -4,7 +4,7 @@ Description=Download the app catalog of Flathub and the COSMIC remote
 # catalogs (appstream data), which nothing downloads before the first
 # refresh: the Store then showed only "Flatpak Runtimes" on its Explore page,
 # or downloaded the whole catalog itself before showing anything. Fetched once
-# before the first-boot apps, so the Store is ready by the first login;
+# before the first-boot apps, so the Store is ready by the first login.
 # flatpak-appstream-refresh.timer keeps it up to date after that. Runs again
 # at the next boot while the catalog is missing (offline at first boot).
 After=network-online.target flatpak-nuke-fedora.service

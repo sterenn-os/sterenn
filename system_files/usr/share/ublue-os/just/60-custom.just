@@ -8,7 +8,7 @@
 # image defaults in /usr/share/cosmic. Resetting a setting therefore means
 # removing the user's copy, so later image updates of the defaults apply again.
 #
-# The reset recipes ask first; `yes` as their argument skips the question
+# The reset recipes ask first. `yes` as their argument skips the question
 # (e.g. `ujust reset-cosmic-theme yes` in a script).
 
 # Switch between the dark and light themes
@@ -51,7 +51,7 @@ reset-cosmic-theme confirm="ask":
     #!/usr/bin/bash
     set -euo pipefail
     config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
-    # Accent, frosted glass and colors; dark/light mode; icon theme and fonts;
+    # Accent, frosted glass and colors, dark/light mode, icon theme and fonts,
     # wallpaper
     settings=(
         com.system76.CosmicTheme.Dark
@@ -272,7 +272,7 @@ remove-cli-tools: (_cli-tools "remove")
 _cli-tools action:
     #!/usr/bin/bash
     set -euo pipefail
-    # The same tools as Bluefin's `ujust bluefin-cli` (its cli.Brewfile), plus
+    # The tools of Bluefin's cli.Brewfile (`ujust bluefin-cli` too), plus
     # its shell shortcuts ("bling"), added to the shell's startup file between
     # the same markers so either command can turn them off again.
     brewfile=/usr/share/ublue-os/homebrew/cli.Brewfile
@@ -317,7 +317,7 @@ _cli-tools action:
                 sed -i "/### ${script} source start/,/### ${script} source end/d" "${rc}"
                 echo "Shortcuts turned off."
             fi
-            # Only the tools this recipe installed; one another Homebrew
+            # Only the tools this recipe installed. One another Homebrew
             # package depends on is kept
             if [[ -f "${added}" ]]; then
                 for formula in $(sort -u "${added}"); do
@@ -453,7 +453,7 @@ _dev-tools action:
             echo "Run ujust install-dev-tools in a terminal (or use the Tools app)." >&2
             exit 1
         fi
-        # The menu: headings, then the tools; the installed ones are marked
+        # The menu: headings, then the tools. The installed ones are marked
         # and cannot be picked again, the recommended ones are marked too
         items=()
         for tool in "${tools[@]}"; do
@@ -498,8 +498,7 @@ _dev-tools action:
         fi
         failed=0
         if [[ "${#formulas[@]}" -gt 0 || "${#casks[@]}" -gt 0 ]]; then
-            # The devcontainer CLI comes with them, as in Bluefin: every
-            # editor can use it
+            # The devcontainer CLI comes with them: every editor can use it
             echo "Installing ${formulas[*]} ${casks[*]} and the devcontainer CLI..."
             brew install devcontainer "${formulas[@]}" || failed=1
             # Git only uses Git LFS once the account's settings name it
@@ -790,7 +789,7 @@ _opentabletdriver action:
     set -euo pipefail
     # The same as Control Center's Drawing tablet: its helper installs the
     # app for every account in place of Linux's own tablet drivers, after an
-    # administrator's password; its daemon then starts in every session
+    # administrator's password. Its daemon then starts in every session
     # (sterenn-opentabletdriver.service)
     older() { # an older install, for this account only
         systemctl --user disable --now opentabletdriver.service 2>/dev/null || true
@@ -1017,7 +1016,7 @@ switch-channel channel="status":
 update-firmware:
     #!/usr/bin/bash
     set -euo pipefail
-    # fwupd lists the devices that can be updated; the updates come from the
+    # fwupd lists the devices that can be updated. The updates come from the
     # LVFS (fwupd.org), signed by the device makers. Nothing installs on its
     # own: the Firmware app shows the same updates.
     echo "Downloading the list of firmware updates..."

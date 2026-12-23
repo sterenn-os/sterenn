@@ -1,7 +1,7 @@
 """The stars of the Sterenn OS releases and their constellations, for the
 release wallpapers (release.py): for each release name of
 build_files/release-names, its constellation's main stars, the release's
-star first, as (name, right ascension, declination, magnitude, B-V colour)
+star first, as (name, right ascension, declination, magnitude, B-V color)
 with J2000 coordinates in degrees, and the lines of its usual figure as pairs
 of indexes into that list.
 """

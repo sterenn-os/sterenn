@@ -19,7 +19,7 @@ ARG BASE_TAG
 # dependencies from one build to the next (only the program itself is then
 # compiled again). Without it, /cargo is an ordinary directory of the stage.
 
-# Default COSMIC themes with frosted glass (see build_files/theme/src/main.rs;
+# Default COSMIC themes with frosted glass (see build_files/theme/src/main.rs,
 # its unit tests check the colors, the glass and the text contrast). The
 # compiler's image is pinned by digest (Renovate moves it once a week).
 FROM docker.io/library/rust:1@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f AS theme-build
@@ -85,7 +85,7 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # own: much quicker to make than the programs', with overflow checks, and
 # with the tests' stand-in for the system (core/Cargo.toml), which the
 # programs never have. THIRD-PARTY.txt: the crates built in, with their
-# licence texts (licenses.py), for /usr/share/licenses/sterenn-os. The
+# license texts (licenses.py), for /usr/share/licenses/sterenn-os. The
 # sources are made newer than the compiled crates of the cache (/cargo):
 # cargo goes by file times, and a cache saved by a later commit would pass
 # for built from these sources. The browsers' relay is built static: it

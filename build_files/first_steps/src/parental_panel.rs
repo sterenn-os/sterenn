@@ -69,12 +69,12 @@ pub(super) struct TimeLeft {
     bedtime: Option<u32>,
     /// A parent gave "No limit today"
     lifted: bool,
-    /// The time is up, only the apps for school stay open (until `end`);
+    /// The time is up, only the apps for school stay open (until `end`),
     /// or that comes at `end`
     school: bool,
     school_next: bool,
     /// The time is up, the session stays open with only a warning (until
-    /// `end`); or the screen time ends at `end`, with only a warning
+    /// `end`), or the screen time ends at `end`, with only a warning
     over: bool,
     warn_next: bool,
 }
@@ -181,8 +181,8 @@ impl TimeLeft {
         }
     }
 
-    /// The part of the bar still to use (None: no bar, no limit today);
-    /// past the limit with only a warning, a full bar in the warning color
+    /// The part of the bar still to use (None: no bar, no limit today).
+    /// Past the limit with only a warning, a full bar in the warning color
     fn bar(&self) -> Option<f32> {
         if self.over {
             return Some(1.0);
@@ -621,7 +621,7 @@ fn self_path() -> String {
         .unwrap_or_else(|| "/usr/libexec/sterenn-parental-controls".to_owned())
 }
 
-/// The "more time" window, in front with the panel's token; without the
+/// The "more time" window, in front with the panel's token. Without the
 /// panel's own connection, which is the applet's
 fn more_time_window(token: Option<String>) {
     let mut command = sterenn_apps::this_app(std::process::Command::new(self_path()));

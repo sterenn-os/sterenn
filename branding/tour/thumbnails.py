@@ -5,12 +5,12 @@
 # ///
 """Small copies of the wallpapers, for the first steps tour's "Make it yours"
 page (build_files/first_steps): decoding the 5K originals would make the
-page slow and heavy. 224 x 126 (shown at 92 x 52, sharp on HiDPI screens);
-twice that for the release wallpapers (sterenn-45-polaris.jpg...), as the
+page slow and heavy. 224 x 126 (shown at 92 x 52, sharp on HiDPI screens).
+Twice that for the release wallpapers (sterenn-45-polaris.jpg...), as the
 tour shows the release's own in the place of four.
 
 Written to system_files/usr/share/sterenn/wallpapers, one per wallpaper
-of system_files/usr/share/backgrounds/sterenn, same file name; the image
+of system_files/usr/share/backgrounds/sterenn, same file name. The image
 build test checks that every wallpaper has one. Run from the repository root
 after adding or changing a wallpaper: python3 branding/tour/thumbnails.py
 (needs Pillow).

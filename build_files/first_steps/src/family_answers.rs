@@ -1,6 +1,6 @@
 // The linked computers' answers, as root (family_keys.rs). An answer names
 // the request it answers by its random id, and is signed with the answer
-// key of the computer it comes from; the child's computer applies it only
+// key of the computer it comes from. The child's computer applies it only
 // if that computer is linked, the signature is right, the request still
 // waits and the answer is for what was asked. Each request is answered
 // once: the same answer sent again finds nothing waiting.

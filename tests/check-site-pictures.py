@@ -68,7 +68,7 @@ def words(text):
 
 def found(phrase, text, close=CLOSE):
     """The phrase's words, one after the other in the text. A long word may
-    be read with a letter wrong (OCR); a short one must match: "on" is not
+    be read with a letter wrong (OCR). A short one must match: "on" is not
     "off"."""
     want = words(phrase)
     for start in range(len(text) - len(want) + 1):
@@ -81,7 +81,7 @@ def found(phrase, text, close=CLOSE):
 def ocr(path, mode="3", scale=2):
     """The text of a screenshot: grey, light on dark turned dark on light, and
     larger, which tesseract reads far better at 14 px. Mode 3 reads the
-    screen as a page; mode 11 finds the scattered labels it can miss."""
+    screen as a page. Mode 11 finds the scattered labels it can miss."""
     from PIL import Image, ImageOps
     image = Image.open(path).convert("L")
     image = ImageOps.invert(image).resize((image.width * scale, image.height * scale), Image.LANCZOS)

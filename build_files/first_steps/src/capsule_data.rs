@@ -23,7 +23,7 @@ pub struct Capsule {
     pub slug: &'static str,
     /// As the source asks for it, never translated
     pub credit: &'static str,
-    /// Shared under CC BY 4.0 (ESA's): its licence follows the credit
+    /// Shared under CC BY 4.0 (ESA's): its license follows the credit
     pub cc_by: bool,
     /// In English, the key of its translations
     pub title: &'static str,
@@ -76,7 +76,7 @@ impl Capsule {
     }
 
     /// "Picture: NASA/JPL-Caltech." The credit as the source words it, one
-    /// full stop at its end, and the licence for ESA's
+    /// full stop at its end, and the license for ESA's
     pub fn credit_line(&self) -> String {
         let mut line = fill(tr("Picture: {}"), self.credit);
         if !self.credit.ends_with('.') {

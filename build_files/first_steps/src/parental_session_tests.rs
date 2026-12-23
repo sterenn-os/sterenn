@@ -103,7 +103,7 @@ fn the_application_in_front() {
 }
 
 /// The missions a child completed are kept for the parents when they
-/// change; only the known ones
+/// change, only the known ones
 #[test]
 fn the_missions_done() {
     let host = family("session-missions");

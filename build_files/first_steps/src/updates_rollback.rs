@@ -1,7 +1,7 @@
 // Control Center, Go back (updates_page.rs): the version that starts at
 // the next restart with the button that cancels it, the one set aside, the
 // previous version and its button, said with their days and numbers ("the
-// version of 27 November (F45.20261127.1)"); then how it works. A version
+// version of 27 November (F45.20261127.1)"), then how it works. A version
 // chosen in the boot menu gets a button that keeps it.
 
 use super::*;
@@ -77,7 +77,7 @@ fn kept(other: &str) -> String {
 impl Page {
     /// When the next restart starts another version than the one running,
     /// on the Update and Go back pages: after "Go back to it", the restart
-    /// that does it; after choosing the previous version in the boot menu,
+    /// that does it. After choosing the previous version in the boot menu,
     /// the button that keeps it
     pub(super) fn queued_rows<'a>(
         &'a self,
@@ -152,7 +152,7 @@ impl Page {
     }
 
     /// Going back: the version that starts at the next restart, the one
-    /// set aside, the previous version and its button; then how it works
+    /// set aside, the previous version and its button, then how it works
     pub(super) fn rollback<'a>(&'a self, status: &'a Status, space_s: u16) -> Element<'a, Message> {
         let idle = self.busy.is_none();
         let mut section = settings::section();

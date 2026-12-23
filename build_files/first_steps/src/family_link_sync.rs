@@ -177,7 +177,7 @@ pub async fn goodbye(shared: &Shared, id: &str, link_key: &str) -> bool {
     matches!(told, Ok(Some(())))
 }
 
-/// What an exchange says of a computer: when it was seen, what it got; a
+/// What an exchange says of a computer: when it was seen, what it got. A
 /// computer that could not be reached is tried again later
 fn note(state: &mut State, seen: &mut Seen, report: Report, now: Instant, unix: u64) {
     if report.own {

@@ -21,7 +21,7 @@ const STAR: &str = "#fffcf2";
 /// A star not lit yet: the night's color, ringed
 const UNLIT: &str = "#0c163a";
 
-/// The figure, its stars lit or not (in the missions' order); the last
+/// The figure, its stars lit or not (in the missions' order). The last
 /// star, the edition's, with its rays once lit
 pub fn figure(constellation: &Constellation, lit: &[bool], width: f32, height: f32) -> svg::Handle {
     let stars = constellation.stars;

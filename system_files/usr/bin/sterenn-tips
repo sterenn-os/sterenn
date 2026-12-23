@@ -6,7 +6,7 @@
 # The tips are in /usr/share/sterenn/tips, one file per language (en.txt,
 # fr.txt, pt_BR.txt for a regional variant...), one tip per line, with @DOCS@
 # for the documentation link. The file is picked from the messages locale,
-# like gettext does; English when there is none. To add a language, add its
+# like gettext does. English when there is none. To add a language, add its
 # file with the same tips in the same order.
 set -euo pipefail
 

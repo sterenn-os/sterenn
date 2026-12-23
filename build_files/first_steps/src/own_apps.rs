@@ -1,7 +1,7 @@
 // Sterenn OS's own apps that a person may put away (Control Center, Install
 // apps): Tonight's sky and Capsule of the day. Put away, the app leaves the
 // person's apps (a hidden launcher of the same id in their own applications
-// folder) and its notice at sign-in says nothing; what it keeps, the
+// folder) and its notice at sign-in says nothing. What it keeps, the
 // notebook or the album, stays. The choice is each person's own:
 // ~/.config/sterenn/own-apps.json, {"v":1,"away":["sky"]}.
 

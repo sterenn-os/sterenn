@@ -81,7 +81,7 @@ fn load_fonts() {
 }
 
 /// The apps' texts of one line: how high it is, and the size of its letters
-/// (style.rs: captions, a row's title and the body text; COSMIC's: the
+/// (style.rs: captions, a row's title and the body text, COSMIC's: the
 /// buttons, its keys' names, its default)
 const LINES: &[(f32, f32)] = &[
     (

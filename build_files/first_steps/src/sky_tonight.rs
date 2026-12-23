@@ -1,6 +1,6 @@
 // Tonight's sky: when each sight can be seen, and the three of the
 // evening. "The evening" is every ten minutes from dusk (the Sun 6 degrees
-// under the horizon) for four hours; a day runs from noon to noon. The
+// under the horizon) for four hours. A day runs from noon to noon. The
 // thresholds were tried on a year of evenings before they were written
 // here.
 
@@ -98,7 +98,7 @@ impl Here {
     }
 
     /// The hours the chart steps through: each full hour between dusk and
-    /// dawn (by the clock); the one around midnight when the sky stays
+    /// dawn (by the clock). The one around midnight when the sky stays
     /// light
     pub fn hours(&self, day: i64) -> Vec<i64> {
         let noon = self.noon(day);
@@ -188,7 +188,7 @@ pub fn seen_at(kind: Kind, at: &Snapshot) -> Option<Place> {
             if sun >= -15.0 || !at.dark_moon(0.25) {
                 return None;
             }
-            // The Swan's part, high, or the bright middle towards the Archer
+            // The Swan's part, high, or the bright middle toward the Archer
             let north = fixed(310.36, 45.28);
             let south = fixed(270.0, -27.0);
             if north.alt >= 40.0 {

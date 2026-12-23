@@ -8,8 +8,8 @@
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
 #     chosen in the installer. With 4 GB of memory and 2 processors
-#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone;
-#     the hardware clock then counts in local time
+#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone.
+#     The hardware clock then counts in local time
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -38,7 +38,7 @@ pubkey="$(cat "${WORK}/id_ed25519.pub")"
 # 1. Boot the live ISO the way a PC boots it from a USB stick: firmware with
 # Secure Boot on, then the ISO's own signed shim, GRUB and kernel. The test
 # boots a copy of the ISO whose GRUB menu adds a serial console and SSH to the
-# kernel arguments and shortens the menu timeout; the signed files are
+# kernel arguments and shortens the menu timeout. The signed files are
 # untouched. GRUB's menu is in the ISO and in its EFI partition (FAT), and
 # both copies are edited. The SSH key reaches root through a systemd
 # credential (QEMU SMBIOS), the live system has no password to log in with.
@@ -223,7 +223,7 @@ user --name=${DEMO_USER} --password=${DEMO_PASSWORD} --plaintext --groups=wheel 
 # systemd credential at boot, see step 3), boot messages on the serial log
 services --enabled=sshd
 bootloader --append="console=tty0 console=ttyS0,115200"
-# A text-mode install would make the system boot to a text console; the
+# A text-mode install would make the system boot to a text console. The
 # graphical installer a person uses boots it to the login screen
 xconfig --startxonboot
 poweroff
@@ -314,7 +314,7 @@ log "Install finished in ${minutes} minutes"
 
 # Types the passphrase at the prompt of the encrypted disk, as a person does
 # (on the keyboard: the boot screen asks there). The prompt shows on the
-# serial console too; without it after 2 minutes, typed once all the same.
+# serial console too. Without it after 2 minutes, typed once all the same.
 # A refused passphrase asks again: 3 tries.
 unlock_disk() {
     local started=${SECONDS} typed=0 asked
@@ -442,7 +442,7 @@ zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
 # local time, the clock would be off by the time zone until the network sets
 # it. With Windows (WINDOWS=1), in local time as Windows counts, when the
 # installer was given the live session's time zone (the kickstart's own
-# keeps UTC otherwise); its partition stays as it was.
+# keeps UTC otherwise). Its partition stays as it was.
 expected_rtc=no
 if [[ -n "${WINDOWS:-}" ]]; then
     vm 'lsblk -nro FSTYPE,LABEL /dev/vdb1' | grep -qx 'ntfs Windows' \

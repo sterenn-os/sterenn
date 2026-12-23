@@ -120,7 +120,7 @@ pub fn update(app: &mut App, message: FolderMessage) -> Task<Message> {
     Task::none()
 }
 
-/// The system's folder chooser; nothing when the person closes it
+/// The system's folder chooser. Nothing when the person closes it
 fn choose(then: fn(Option<PathBuf>) -> Message) -> Task<Message> {
     use cosmic::dialog::file_chooser;
     let dialog = file_chooser::open::Dialog::new().title(tr("Choose where downloads go"));

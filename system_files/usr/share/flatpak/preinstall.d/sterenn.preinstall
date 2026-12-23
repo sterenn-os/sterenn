@@ -6,7 +6,7 @@
 # Mission Center (COSMIC Monitor).
 # Left out because they need GNOME: Extension Manager, Nautilus Previewer,
 # Refine (GNOME settings), Calendar and Contacts (online accounts come from
-# GNOME Settings; Thunderbird syncs calendars and contacts instead).
+# GNOME Settings, Thunderbird syncs calendars and contacts instead).
 # Keep in sync with /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile.
 
 [Flatpak Preinstall com.github.tchx84.Flatseal]
@@ -86,7 +86,7 @@ Branch=stable
 IsRuntime=false
 
 # Files between phones and computers, without a cable (the tour's "Send
-# without a cable"; its port is opened in the firewall)
+# without a cable", its port is opened in the firewall)
 [Flatpak Preinstall org.localsend.localsend_app]
 Branch=stable
 IsRuntime=false

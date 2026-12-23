@@ -210,7 +210,7 @@ pub struct Limits {
     pub receive: u64,
 }
 
-/// Sending only if the person turned it on, never on a child's account;
+/// Sending only if the person turned it on, never on a child's account.
 /// 100 kB/s, 25 with "Don’t slow down the internet"
 pub fn limits(send: bool, child: bool, room: bool, rate: u64) -> Limits {
     let send = match (send && !child, room) {

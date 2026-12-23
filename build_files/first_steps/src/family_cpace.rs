@@ -72,8 +72,8 @@ pub struct Keys {
 }
 
 impl Party {
-    /// `prs`: the code; `ci`: what the two programs are; `sid`: the run's
-    /// random id, which both know; `data`: what this side says of itself,
+    /// `prs`: the code. `ci`: what the two programs are. `sid`: the run's
+    /// random id, which both know. `data`: what this side says of itself,
     /// sent in clear and bound to the key
     pub fn new(
         prs: &[u8],
@@ -94,7 +94,7 @@ impl Party {
         }
     }
 
-    /// The key, from the other side's message; None for a point that is
+    /// The key, from the other side's message. None for a point that is
     /// not one, or the neutral element: the run ends
     pub fn finish(&self, point: &[u8], data: &[u8]) -> Option<Keys> {
         let other = CompressedRistretto::from_slice(point).ok()?.decompress()?;

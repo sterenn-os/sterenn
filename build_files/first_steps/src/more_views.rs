@@ -285,7 +285,7 @@ impl Page {
 
     /// The kinds of apps as tiles (the web apps' one names `web_apps`, the
     /// sites added), then the way to COSMIC Store for any other app (a
-    /// selection, not a store); or the list of the category opened
+    /// selection, not a store), or the list of the category opened
     pub(super) fn software<'a>(
         &'a self,
         state: &'a State,
@@ -298,7 +298,7 @@ impl Page {
             .iter()
             .enumerate()
             .map(|(n, category)| {
-                // The kind being installed says so; the others open
+                // The kind being installed says so. The others open
                 // meanwhile
                 let open = Some(Message::ListOpen(Some(n)));
                 match self.applying_caption(state) {
@@ -344,7 +344,7 @@ impl Page {
                 .spacing(space_s),
                 Job::Fonts(!state.fonts).terminal(),
             ));
-        // Sterenn's own apps (a child's are the parents' to choose; the
+        // Sterenn's own apps (a child's are the parents' to choose, the
         // trial session's Install apps has the lists only)
         let store = if crate::tools_account::child() || sterenn_apps::live::session() {
             store
@@ -541,7 +541,7 @@ impl Page {
             ),
         ])
         .spacing(space_s);
-        // Normal or Large (display_size.rs); on screens too small for
+        // Normal or Large (display_size.rs). On screens too small for
         // Large, the scale in Settings
         let display = match state.display {
             Some(large) => self.row(
@@ -642,7 +642,7 @@ impl Page {
 
 /// Print and scan: the printers added, or none yet, with the buttons to
 /// Print Settings and Document Scanner (COSMIC Settings has no printer
-/// page); then how it works
+/// page), then how it works
 pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
     let (title, caption) = if state.printers.is_empty() {
         (

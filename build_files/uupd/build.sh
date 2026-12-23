@@ -27,7 +27,7 @@ test "$(git rev-parse HEAD)" = "${UUPD_COMMIT}"
 # Go modules come from the vendor directory of the repository: no download
 make build VERSION="${UUPD_VERSION#v}" GO_BUILD_FLAGS="-trimpath -mod=vendor"
 make install DESTDIR=/out PREFIX=/usr
-# Its licence, and those of the Go modules built in (vendor/)
+# Its license, and those of the Go modules built in (vendor/)
 find . -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' \) -not -path './.git/*' \
     -exec install -Dpm 0644 {} /out/usr/share/licenses/uupd/{} \;
 test -n "$(find /out/usr/share/licenses/uupd -maxdepth 1 -type f)"

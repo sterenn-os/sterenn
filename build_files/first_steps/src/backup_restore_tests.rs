@@ -80,7 +80,7 @@ fn copy(time: &str, id: &str, host: &str, path: &str, tag: &str) -> String {
 
 const HERE: &str = "marie-pc_3f9a1c";
 
-/// A computer whose backup is set up, the drive plugged in; the caller is
+/// A computer whose backup is set up, the drive plugged in. The caller is
 /// the user running the tests, so that the folder of their copy is theirs
 fn restore_host(name: &str) -> (Host, u32) {
     let host = backup_host(name);

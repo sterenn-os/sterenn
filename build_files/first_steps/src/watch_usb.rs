@@ -558,7 +558,7 @@ impl Disks {
     }
 
     /// The next look: every TICK while a stick was mounted or written to
-    /// within QUIET, or waits for its flush; every QUIET_TICK otherwise
+    /// within QUIET, or waits for its flush. Every QUIET_TICK otherwise
     fn next_tick(&self, now: Instant) -> Option<Instant> {
         if self.volumes.is_empty() {
             return None;
@@ -588,7 +588,7 @@ impl Disks {
         tick.into_iter().chain(gone).chain(drives).min()
     }
 
-    /// What is due: the volumes looked at, flushed; the notifications waiting
+    /// What is due: the volumes looked at, flushed. The notifications waiting
     pub fn due(&mut self, now: Instant, read: &dyn Fn(&Volume) -> Reading) -> Vec<Action> {
         let mut actions = Vec::new();
         if self.tick.is_some_and(|tick| tick <= now) {

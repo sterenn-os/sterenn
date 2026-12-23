@@ -16,7 +16,7 @@ path = "../src/family_keys.rs"
 sterenn-core.workspace = true
 serde_json.workspace = true
 # CPace on ristretto255 (family_cpace.rs) and the answers' Ed25519
-# signatures; sha2 is already in the tree
+# signatures. Sha2 is already in the tree
 curve25519-dalek = "5"
 ed25519-dalek = "3"
 hmac = "0.13"

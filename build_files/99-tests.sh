@@ -87,7 +87,7 @@ test ! -e /etc/ublue-os/fastfetch.json
 test -s /usr/share/ublue-os/fastfetch/sterenn-dark.txt
 test -s /usr/share/ublue-os/fastfetch/sterenn-light.txt
 grep -qF 'sterenn-$(ublue-bling-fastfetch --mode).txt' /usr/bin/ublue-fastfetch
-# The report, counted without a logo to centre the logo beside it
+# The report, counted without a logo to center the logo beside it
 test "$(HOME=/tmp/fastfetch-test fastfetch --config /usr/share/ublue-os/fastfetch.jsonc \
     --logo none --pipe true | wc -l)" -gt 5
 sed '/^ *\/\//d' /usr/share/ublue-os/fastfetch.jsonc | jq empty
@@ -168,7 +168,7 @@ test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color
 # the theme's style: check_app_icons.py below) or in the image, with an icon
 # in the Sterenn OS icon theme (its layer, Tela and their aliases) or one of
 # our own (hicolor, as Tools' sterenn-tools). The live ISO brings the pinned
-# flatpaks; elsewhere the first boot often installs them after the first
+# flatpaks. Elsewhere the first boot often installs them after the first
 # login: sterenn-dock-refresh then shows their icons in the dock, which reads
 # the launchers only when it starts.
 APP_LIST=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
@@ -188,7 +188,7 @@ done
 test -x /usr/libexec/sterenn-dock-refresh
 grep -qx 'Exec=/usr/libexec/sterenn-dock-refresh' /etc/xdg/autostart/io.github.sterenn_os.DockRefresh.desktop
 # App Library: our own apps in a "Sterenn OS" group (and not in COSMIC's
-# System/Utilities groups); that every launcher of ours that shows is there,
+# System/Utilities groups). That every launcher of ours that shows is there,
 # and only there, is checked by the apps' unit tests (webapp_folder.rs)
 APP_GROUPS=/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups
 grep -q 'name: "Sterenn OS"' "${APP_GROUPS}"
@@ -220,7 +220,7 @@ for program in $(grep -o 'Spawn("[^" ]*' "${SHORTCUTS}/custom" | cut -d'"' -f2);
 done
 # Floating top panel (gap from the screen edge, as COSMIC Settings' "Gap"
 # toggle sets it), not extended to the screen edges, second step of the
-# "Size" slider (S; COSMIC's default is XS, the first step), hidden when a
+# "Size" slider (S, COSMIC's default is XS, the first step), hidden when a
 # window overlaps it, as the "Automatically hide panel" toggle sets it: both
 # keys, since a panel that keeps its exclusive zone (COSMIC's default) keeps
 # windows off it and so never hides
@@ -237,7 +237,7 @@ grep -qx OnOverlap /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/autohide
 grep -qx false /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/exclusive_zone
 # Dock applets: the apps and the minimized windows only. The app library,
 # the launcher (search) and the workspaces buttons are on the left of the
-# top panel, in that order (20-cosmic.sh; COSMIC's dock has them too)
+# top panel, in that order (20-cosmic.sh, COSMIC's dock has them too)
 DOCK_APPLETS=/usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/plugins_center
 grep -q '"com.system76.CosmicAppList"' "${DOCK_APPLETS}"
 if grep -qE 'CosmicPanel(Workspaces|App|Launcher)Button' "${DOCK_APPLETS}"; then
@@ -248,7 +248,7 @@ fi
 tr -d '[:space:]' <"${PANEL}/plugins_wings" | grep -q \
     '^Some((\["com.system76.CosmicPanelAppButton","com.system76.CosmicPanelLauncherButton","com.system76.CosmicPanelWorkspacesButton"\],\["io.github.sterenn_os.ParentalControls.Panel",'
 # Larger dock: the step below the largest of COSMIC Settings' dock "Size"
-# slider (L, 48 px app icons; COSMIC's default is M, the middle step)
+# slider (L, 48 px app icons, COSMIC's default is M, the middle step)
 grep -qx L /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/size
 # Workspaces overview as a strip at the top: the "Horizontal" orientation
 # (COSMIC's default is Vertical, a column on the left)
@@ -256,7 +256,7 @@ grep -q 'workspace_layout: Horizontal' /usr/share/cosmic/com.system76.CosmicComp
 # Files opens folders as a grid of icons (COSMIC's default is a list)
 grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
 # Firefox defaults (policies), copied into the flatpak's systemconfig
-# extension at boot; Bluefin's prefs and copy hook are gone
+# extension at boot. Bluefin's prefs and copy hook are gone
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
 jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
     and .policies.HttpsOnlyMode == "enabled"
@@ -266,8 +266,8 @@ jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
 # Firefox installs the list once, then each can be removed like any add-on
 # (a changed list installs all three again, even where removed). The theme
 # and the extension come from the systemconfig extension (/app/etc/firefox
-# in the flatpak); Lint checks that they are signed and match their source.
-# The theme's first id is removed; a changed Uninstall list also runs the
+# in the flatpak). Lint checks that they are signed and match their source.
+# The theme's first id is removed. A changed Uninstall list also runs the
 # Install list again, once.
 jq -e '.policies.Extensions.Install == [
         "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
@@ -278,7 +278,7 @@ jq -e '.policies.Extensions.Install == [
     "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-theme.xpi
 test -s /usr/share/sterenn/firefox/sterenn-downloads.xpi
-# uBlock also works in private windows; the person allows ours there (a
+# uBlock also works in private windows. The person allows ours there (a
 # policy would lock that switch)
 jq -e '.policies.ExtensionSettings
     | keys == ["uBlock0@raymondhill.net"]
@@ -350,7 +350,7 @@ for logo in fedora-gdm-logo fedora-logo-icon fedora-logo-small fedora-logo-sprit
     cmp "/ctx/system_files/sterenn/usr/share/pixmaps/${logo}.png" "/usr/share/pixmaps/${logo}.png"
 done
 # The release's name and the version as people read it, with F for Fedora
-# (Sterenn OS Polaris, F45.20261130.1); the machine identifiers keep the
+# (Sterenn OS Polaris, F45.20261130.1). The machine identifiers keep the
 # numbers alone (40-image-info.sh)
 grep -qE '^PRETTY_NAME="Sterenn OS [A-Z][a-z]+ \(F[0-9]+\.[0-9]{8}' /usr/lib/os-release
 grep -qE '^VERSION="[A-Z][a-z]+ \(F[0-9]+\.[0-9]{8}' /usr/lib/os-release
@@ -487,7 +487,7 @@ for recipe in contribute bluespeed bluefin-apps bazaar-preview toggle-testing ch
 done
 # Every listed command reads verb-object (build_files/10-system-files.sh
 # renames Bluefin's that do not), and every install-<thing> has its
-# remove-<thing>; the earlier names and Bluefin's own installers still run,
+# remove-<thing>. The earlier names and Bluefin's own installers still run,
 # unlisted
 # Developer tools: Sterenn OS's own menu, Bluefin's developer mode is gone
 if grep -q '^toggle-devmode:' /usr/share/ublue-os/just/system.just; then echo "Bluefin's toggle-devmode left in place"; exit 1; fi
@@ -768,7 +768,7 @@ command -v gio >/dev/null
 grep -q '^\[Flatpak Preinstall org.localsend.localsend_app\]' /usr/share/flatpak/preinstall.d/sterenn.preinstall
 firewall-offline-cmd --zone=public --query-service=localsend >/dev/null
 # Your phone: KDE Connect, its daemon only for an account that linked a
-# phone, its launchers hidden; phones and cameras plugged in show in Files
+# phone, its launchers hidden. Phones and cameras plugged in show in Files
 test -x /usr/bin/kdeconnectd
 grep -qx 'Exec=/usr/libexec/sterenn-phone-daemon' /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
 grep -qx 'Exec=/usr/libexec/sterenn-phone-daemon --activated' /usr/share/dbus-1/services/org.kde.kdeconnect.service
@@ -829,7 +829,7 @@ done
 # uupd is built in Containerfile.helpers, not installed from a package
 uupd --version >/dev/null
 
-# The licence texts of what is built or downloaded here, not by a package:
+# The license texts of what is built or downloaded here, not by a package:
 # ours, the crates built into our programs (with the GPL-3.0 of COSMIC's
 # panel crates, see docs/architecture.md), uupd's and Starship's
 licenses=/usr/share/licenses
@@ -842,8 +842,8 @@ awk '/^Shipped by: / { head = 1; panel = 0 }
     panel && !head && NR <= at + 6 && /Version 3, 29 June 2007/ { ok = 1 }
     END { exit !ok }' "${licenses}/sterenn-os/THIRD-PARTY.txt"
 grep -q "source" "${licenses}/sterenn-os/README"
-# Each program built here is named there and in THIRD-PARTY.txt; the relay,
-# static, with glibc's licence
+# Each program built here is named there and in THIRD-PARTY.txt. The relay,
+# static, with glibc's license
 for program in /usr/libexec/sterenn-* /usr/lib64/security/pam_sterenn_parental.so; do
     # A link (each app, sterenn-updates, sterenn-session-watch) is another
     # name of the apps' program
@@ -934,7 +934,7 @@ test -x /usr/libexec/sterenn-dev-containers
 test "$(systemctl get-default)" = graphical.target
 
 # Power profiles for laptops: tuned-ppd answers COSMIC's power profile
-# requests, with battery detection; power-profiles-daemon conflicts with it
+# requests, with battery detection. Power-profiles-daemon conflicts with it
 rpm -q tuned tuned-ppd thermald upower
 if rpm -q power-profiles-daemon; then
     echo "power-profiles-daemon conflicts with tuned-ppd"; exit 1
@@ -1029,8 +1029,8 @@ for app in sterenn-tour sterenn-tools sterenn-parental-controls sterenn-sky ster
         || { echo "/usr/libexec/${app} is not a link to sterenn-apps" >&2; exit 1; }
 done
 
-# First steps tour: opened once for new accounts, at the first login;
-# it runs and every text has its French translation
+# First steps tour: opened once for new accounts, at the first login.
+# It runs and every text has its French translation
 test -f /etc/skel/.config/sterenn/first-steps-pending
 test -x /usr/libexec/sterenn-tour
 test -x /usr/libexec/sterenn-first-steps-autostart
@@ -1132,7 +1132,7 @@ for mode in sizes set-up who password now stop renew dates open close; do
     grep -qx "    <annotate key=\"org.freedesktop.policykit.exec.argv1\">${mode}</annotate>" \
         /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy
 done
-# Wrong arguments are refused before anything runs; without a backup set
+# Wrong arguments are refused before anything runs. Without a backup set
 # up, a copy does nothing
 for args in "set-up ../sda1 password family" "set-up 1234-ABCD maybe family" \
     "set-up 1234-ABCD password family -x" "who family ../root" "open lea --help" "open lea 12;34567"; do
@@ -1145,7 +1145,7 @@ done
 if /usr/libexec/sterenn-backup due; then
     echo "sterenn-backup is due without being set up"; exit 1
 fi
-# Other disks (Tools, Other disks): only "UUID=on|off" changes; the computer's
+# Other disks (Tools, Other disks): only "UUID=on|off" changes. The computer's
 # name (What's inside): only a hostname, without dots. NTFS disks are opened
 # with the kernel's ntfs3 driver, exFAT with its exfat driver
 for args in "disks" "disks /dev/sda1=on" "disks 1234-ABCD=maybe" "disks 1234-ABCD=on;reboot" \
@@ -1338,7 +1338,7 @@ for program in sterenn-switch-user sterenn-login-screen sterenn-other-login-scre
 done
 grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-greeter
 # Its keyboard shortcut, Super + Ctrl + Escape, beside Super + Escape (lock)
-# and Super + Shift + Escape (log out); COSMIC's own binding there is a
+# and Super + Shift + Escape (log out). COSMIC's own binding there is a
 # debug view that Fedora's build leaves out
 grep -qF '(modifiers: [Super, Ctrl], key: "Escape", description: Some("Switch user")): Spawn("/usr/libexec/sterenn-switch-user"),' \
     /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
@@ -1365,7 +1365,7 @@ grep -qx 'ExecStartPost=-/usr/bin/plymouth quit --retain-splash' \
     /usr/lib/systemd/system/cosmic-greeter.service.d/10-sterenn-boot-screen.conf
 
 # Panel applets: our rebuild, with "Switch user" in the power menu
-# (build_files/applets/build.sh); every applet is a link to that one program
+# (build_files/applets/build.sh). Every applet is a link to that one program
 cmp /ctx/applets/cosmic-applets /usr/bin/cosmic-applets
 cmp "$(readlink -f /usr/bin/cosmic-applet-power)" /ctx/applets/cosmic-applets
 grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-applets
@@ -1614,7 +1614,7 @@ test -x /usr/libexec/sterenn-root-mount-options
 systemctl is-enabled sterenn-root-mount-options.service
 
 # System tuning shared with Bluefin and Aurora (most of it comes from Fedora,
-# ublue-os/main and projectbluefin/common; tests/vm-lib.sh vm_check_tuning
+# ublue-os/main and projectbluefin/common, tests/vm-lib.sh vm_check_tuning
 # checks that it is active on a booted system)
 # - weekly TRIM of the mounted filesystems, not of the fstab "/" line
 systemctl is-enabled fstrim.timer
@@ -1705,7 +1705,7 @@ expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
     LC_ALL=C comm -23 /tmp/image-state/base /tmp/image-state/now | sed 's/^/- /'
     cat /tmp/image-state/bluefin
 } > /tmp/image-state/changes
-# (" # " and what follows on a line is the reason it is there; "? " before a
+# (" # " and what follows on a line is the reason it is there, "? " before a
 # line: it may be missing, so the comparison leaves it out on both sides)
 grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | grep . > /tmp/image-state/expected
 sed -n 's/^? //p' /tmp/image-state/expected > /tmp/image-state/optional

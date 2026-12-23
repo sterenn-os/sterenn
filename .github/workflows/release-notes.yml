@@ -194,7 +194,7 @@ jobs:
           }
 
           # Previous stable release: the last one before this one (not this
-          # one if promoted again the same day; all of them for a preview)
+          # one if promoted again the same day, all of them for a preview)
           previous="$(gh api "repos/${REPO}/releases?per_page=100" \
                         --jq "[.[] | select(.draft | not) | .tag_name
                                | select(startswith(\"stable-\") and . < \"${RELEASE_TAG:-stable-99999999}\")]
@@ -292,7 +292,7 @@ jobs:
             highlights=(--keep-highlights "${out}/published.md")
           fi
           # The version as people read it, with F for Fedora (F45.20261130.1,
-          # as in the image's os-release, build_files/40-image-info.sh); the
+          # as in the image's os-release, build_files/40-image-info.sh). The
           # README's screenshot addresses keep the number alone
           shown="${VERSION:+F${VERSION}}"
           # Its release's name (build_files/release-names): Sterenn OS Polaris

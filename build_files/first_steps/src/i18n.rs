@@ -1,7 +1,7 @@
 // Translations shared by Sterenn OS's apps (the tours, Control Center with
 // its Updates page, Parental controls and its service, Tonight's sky,
 // Capsule of the day, Downloads and its engine): gettext PO files read at
-// build time, one catalog per program. A program says which one is its own first thing (`init`); until
+// build time, one catalog per program. A program says which one is its own first thing (`init`). Until
 // then, and for a language without a translation, a text stays in English.
 // A text that says how many of something there are has a form per count
 // (`tr_n`, msgid_plural in the PO files).

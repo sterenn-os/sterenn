@@ -41,7 +41,7 @@ fi
 
 # Desktop screenshots for the screenshots page and the home page preview,
 # from SCREENSHOTS_DIR (filled by website/fetch-screenshots.sh in CI). Files
-# are named like 03-desktop.png; the pages show a screenshot only if it is
+# are named like 03-desktop.png. The pages show a screenshot only if it is
 # there (blocks between <!-- shot:NAME --> and <!-- /shot -->).
 shots_dir="${SCREENSHOTS_DIR:-}"
 shots=""
@@ -172,7 +172,7 @@ done
 (( indent_errors == 0 )) || exit 1
 
 # English, French, Italian and Dutch text uses the typographic apostrophe
-# (l’écran), like the apps (tests/check-translations.py); commands keep the
+# (l’écran), like the apps (tests/check-translations.py). Commands keep the
 # straight one
 apostrophe_errors=0
 for page in "${all_pages[@]}"; do
@@ -195,7 +195,7 @@ for page in "${all_pages[@]}"; do
         -e "s|@ISO_URL@|${ISO_BASE_URL%/}/${iso_name}|g" \
       "${src}/${page}" > "${out}/${page}"
     # The size of the ISOs online, in GB with one decimal (a decimal comma
-    # in every language but English); the size written in the page stays if
+    # in every language but English). The size written in the page stays if
     # it cannot be read
     for kind in main nvidia; do
       size="${iso_sizes[${kind}]:-}"
@@ -353,7 +353,7 @@ site="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/index.html" |
 printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "${site}" > "${out}/robots.txt"
 
 # security.txt (RFC 9116): where to report a vulnerability, as SECURITY.md
-# says. It expires; each stable promotion deploys a new one.
+# says. It expires. Each stable promotion deploys a new one.
 mkdir -p "${out}/.well-known"
 cat > "${out}/.well-known/security.txt" <<EOF
 Contact: https://github.com/sterenn-os/sterenn/security/advisories/new

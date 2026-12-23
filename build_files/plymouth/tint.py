@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tint Fedora's boot spinner frames with the Sterenn OS logo blue.
 
-The frames of the spinner Plymouth theme are grey or white on transparency.
+The frames of the spinner Plymouth theme are gray or white on transparency.
 Each pixel keeps its alpha and its brightness, and takes the hue of the logo:
 dark pixels go to a deep logo blue, bright ones to the palest one.
 Usage: tint.py SPINNER_DIR OUT_DIR

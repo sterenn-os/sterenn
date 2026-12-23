@@ -7,7 +7,7 @@ name: Check app sources
 # published since in the crates of our Rust programs and in the actions of
 # the workflows, for a stable image that stopped moving, and for the size
 # of the NVIDIA edition the tour announces. Runs on Mondays, the day before
-# the stable promotion; a failure opens a "CI failure" issue.
+# the stable promotion. A failure opens a "CI failure" issue.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -83,7 +83,7 @@ jobs:
           HOMEBREW_NO_ANALYTICS: '1'
         run: tests/check-ai-assistant.sh
 
-  # The lint runs cargo deny when a Cargo file changes; a vulnerability
+  # The lint runs cargo deny when a Cargo file changes. A vulnerability
   # published later shows up here. The npm tree of web-ext too: it runs
   # next to the Mozilla signing key (sign-firefox-theme.yml).
   advisories:

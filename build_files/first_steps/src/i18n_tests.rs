@@ -237,7 +237,7 @@ fn finds_the_language_of_a_locale() {
     assert_eq!(code("pt_BR.UTF-8"), Some("pt_BR"));
     assert_eq!(code("pt_PT.UTF-8"), Some("pt_BR"));
     assert_eq!(code("pt"), Some("pt_BR"));
-    // English is the text itself; no translation for the others
+    // English is the text itself. No translation for the others
     assert_eq!(code("en_US.UTF-8"), None);
     assert_eq!(code("C.UTF-8"), None);
     assert_eq!(code("ja_JP.UTF-8"), None);

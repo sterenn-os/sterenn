@@ -5,7 +5,7 @@
 # the commit stable was built from (its revision label) and deployed after
 # each stable promotion, weekly or by hand, so its text describes what a new
 # install gets and every screenshot comes from that image
-# (website/fetch-screenshots.sh; the site build fails if one is missing or
+# (website/fetch-screenshots.sh, the site build fails if one is missing or
 # comes from another image). A merge to main only shows on the website once
 # stable has it. Run by hand, it deploys stable's commit again, or a branch
 # made of stable's commit plus website fixes only (input ref), so a fix to
@@ -64,7 +64,7 @@ jobs:
        github.event.workflow_run.conclusion != 'skipped')
     # Job-level, so a skipped run (image build that published nothing) never
     # cancels or replaces a real one. Pull requests: a new push cancels the
-    # running build. Promotions and runs by hand: they queue; a pending one
+    # running build. Promotions and runs by hand: they queue. A pending one
     # may be replaced by a newer one, which builds the same or a later stable.
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}

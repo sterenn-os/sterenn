@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Patches COSMIC Store for Sterenn OS: Flathub and COSMIC Flatpak shown as
-included (they are system-wide), Flathub first; FlatPark as a recommended
-source, off by default; its English texts translated; no system update while
+included (they are system-wide), Flathub first. FlatPark as a recommended
+source, off by default. Its English texts translated. No system update while
 a version left with "Go back" is set aside. Each change is described where
 it is made.
 Each replacement must match exactly once, so the build fails loudly when a
@@ -26,7 +26,7 @@ def replace(rel, old, new):
 
 # FlatPark becomes a third recommended source, off until the user adds it
 # (its apps are not reviewed like Flathub's). Its descriptor comes from the
-# image (flatpark.flatpakrepo, from projectbluefin/common); it requires
+# image (flatpark.flatpakrepo, from projectbluefin/common). It requires
 # Flathub and comes after the other sources. `ujust toggle-flatpark` turns
 # the same remote on or off.
 replace(

@@ -320,7 +320,7 @@ impl App {
         read_facts(adults, filtered)
     }
 
-    /// The rows, the points to check first; none before the facts and the
+    /// The rows, the points to check first. None before the facts and the
     /// applications are read (the count would change under the parent's eyes)
     fn points(&self) -> Vec<Point> {
         let (Some(facts), Some(_)) = (&self.facts, &self.apps) else {
@@ -566,7 +566,7 @@ impl App {
 
 /// The points every family gets: the backup (the family's files, not its
 /// safety: not counted on the home page), wrong parental codes, the
-/// computer's start; the points to check first
+/// computer's start. The points to check first
 fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
     let open = Message::Checkup(CheckupMessage::OpenBackup);
     match (&facts.family, &facts.backup) {
@@ -688,7 +688,7 @@ pub(super) fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
             let cosmic = theme.cosmic();
             let color = match level {
                 Level::Warn => cosmic.warning_color(),
-                // (information; all right has the tick above)
+                // (information, all right has the tick above)
                 _ => {
                     let mut color = cosmic.on_bg_color();
                     color.alpha = 0.6;

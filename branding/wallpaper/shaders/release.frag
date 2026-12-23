@@ -2,7 +2,7 @@
 // drawn with hair-thin lines, circles around the star as orbits, over a
 // night-blue field. release.py lays the other stars of that sky over it
 // (night_sky.py).
-// Stars, their colours and lines: SHADER_DEFINES="$(python3 release.py --defines NAME)"; the
+// Stars, their colors and lines: SHADER_DEFINES="$(python3 release.py --defines NAME)". The
 // first star is the release's.
 // How bright a star of the figure is drawn, 0 to 1, and its radius
 float shine(float mag) { return clamp((5.2 - mag) / 3.3, 0., 1.); }
@@ -19,7 +19,7 @@ float seg(vec2 p, vec3 a, vec3 b) {
 vec3 star(vec2 p, vec3 s, vec3 tint, bool hero) {
   vec2 v = p - s.xy;
   float d = length(v), size = radius(s.z);
-  // a white heart, then a breath of the star's own colour, wider when brighter
+  // a white heart, then a breath of the star's own color, wider when brighter
   vec3 c = mix(HAZE, tint, .12) * smoothstep(size + .8 / 1440., size - .8 / 1440., d) * 1.6;
   c += mix(mix(BRAND, ICE, .6), tint, .55) * (exp(-d / (size * 1.5)) * .55 + exp(-d / (size * 6.)) * (.05 + .11 * shine(s.z)));
   if (hero) {

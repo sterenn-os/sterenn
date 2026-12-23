@@ -1,5 +1,5 @@
 // The link service's TLS: a key not kept is refused, but while a code
-// shows; the service's own key, made once.
+// shows. The service's own key, made once.
 
 use super::*;
 use crate::tests::{loopback, side};

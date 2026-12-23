@@ -16,7 +16,7 @@ if (lost) {
 addEventListener("load", () => setTimeout(() => document.documentElement.classList.add("loaded")));
 
 // Graphics card choice: NVIDIA swaps the ISO links and the image name.
-// Remembered per browser; ?gpu=nvidia in the address selects it too.
+// Remembered per browser. ?gpu=nvidia in the address selects it too.
 const setGpu = (gpu) => {
   const nvidia = gpu === "nvidia";
   for (const link of document.querySelectorAll("[data-nvidia-href]")) {
@@ -514,7 +514,7 @@ for (const reason of document.querySelectorAll(".reason")) {
       button.setAttribute("aria-label", label);
       button.setAttribute("aria-describedby", words.id);
       button.textContent = arrow;
-      // The point is chosen as with a click on it; the focus goes to the
+      // The point is chosen as with a click on it. The focus goes to the
       // same button under the new picture, this one being hidden now
       button.addEventListener("click", () => {
         const next = points[(i + step + points.length) % points.length];
@@ -568,7 +568,7 @@ for (const label of document.querySelectorAll(".reason > label.point")) {
 }
 
 // Screenshots, and the pictures of the guide and of the Apps page: a full
-// size viewer instead of opening the image alone; the link still works
+// size viewer instead of opening the image alone. The link still works
 // without JavaScript.
 const shotLinks = [...document.querySelectorAll(".window > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
@@ -581,8 +581,8 @@ if (shotLinks.length && window.HTMLDialogElement) {
   const zoom = viewer.querySelector("[data-zoom]");
   const caption = viewer.querySelector(".caption");
   let index = 0;
-  // Zoom: the picture at its real size, to scroll around on a small screen;
-  // offered only when the screen shows it smaller than that
+  // Zoom: the picture at its real size, to scroll around on a small screen.
+  // Offered only when the screen shows it smaller than that
   // The zoomed picture is scrolled with the arrow keys too: its frame takes
   // the focus. A whole screen opens on its middle, where the window is.
   const setZoom = (on) => {
@@ -684,7 +684,7 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
 // with the same points chosen on the Apps page. Every language has the same
 // ids (tests/check-site-links.py checks it) and the same pictures, so the
 // place is the last of them above the top of the screen, and how far the
-// screen has gone towards the next one. Above the first one, it is how far
+// screen has gone toward the next one. Above the first one, it is how far
 // that one is.
 const placeKey = "sterenn-place";
 const contentTop = () => (document.querySelector(".site-header")?.offsetHeight ?? 0) + 1;

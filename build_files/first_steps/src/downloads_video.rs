@@ -4,7 +4,7 @@
 // in), and a video line at work: the tool's progress, then the one file it
 // leaves, named after the video and put in the Downloads folder by the
 // engine, never over another file. Only from the window, never from a
-// browser; a child only when a parent allowed it, and never a video the
+// browser. A child only when a parent allowed it, and never a video the
 // site marks for adults.
 
 use crate::downloads_fetch::Failure;
@@ -42,7 +42,7 @@ const CHILD_AGE: &str = "17";
 /// Who saves videos here: the same three answers as for torrents
 pub use sterenn_core::downloads_torrent_gate::Permission;
 
-/// From the account's rules, readable by the child; rules that cannot be
+/// From the account's rules, readable by the child. Rules that cannot be
 /// read count as a child without it
 pub fn permission() -> Permission {
     use sterenn_core::parental_rules::Rules;
@@ -381,7 +381,7 @@ pub fn add(engine: &mut Engine, link: &str, whole: bool, quality: &str, sound: b
         if item.video.is_some() || item.state != State::Waiting || !item.name.is_empty() {
             continue;
         }
-        // The page's own video gets its picture and size now; a list's
+        // The page's own video gets its picture and size now. A list's
         // others when the tool fetches them
         let mine = looked.as_ref().filter(|looked| entry.link == looked.link);
         let picture = mine
@@ -528,7 +528,7 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
 }
 
 /// The site no longer reads: a newer tool, if there is one, and the line
-/// starts again once; else it fails until the tool catches up
+/// starts again once, else it fails until the tool catches up
 fn changed(shared: &Shared, id: u64) -> Result<(), Failure> {
     let tried = shared.lock().video.updates.get(&id).copied().unwrap_or(0);
     if tried >= 1 {
@@ -609,7 +609,7 @@ fn weight(work: &Path) -> u64 {
 }
 
 /// The tool at work: its progress on the line, the watch (pause, stop,
-/// stuck, too large, disk full); the video's title when it tells it
+/// stuck, too large, disk full). The video's title when it tells it
 #[allow(clippy::too_many_arguments)]
 fn receive(
     shared: &Shared,

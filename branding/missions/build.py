@@ -105,7 +105,7 @@ def comet():
     s = SCALE
     big = SIZE * s
     head = (176, 84)
-    # The tail: a soft fan away from the Sun, towards the lower left
+    # The tail: a soft fan away from the Sun, toward the lower left
     tail = Image.new("RGBA", (big, big))
     draw = ImageDraw.Draw(tail)
     angle = math.radians(222)

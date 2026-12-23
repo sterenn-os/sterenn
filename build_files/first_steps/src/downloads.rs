@@ -244,8 +244,8 @@ pub struct App {
     pub(crate) torrent_files: Option<(u64, Vec<TorrentFile>)>,
     /// The browsers whose "Connect…" was pressed while Browsers stays open
     pub(crate) connecting: Vec<String>,
-    /// Settings' Change… was given a folder that may not take the files;
-    /// the folder Add links sends its files to, until they are added
+    /// Settings' Change… was given a folder that may not take the files.
+    /// The folder Add links sends its files to, until they are added
     pub(crate) folder_refused: bool,
     pub(crate) add_folder: Option<String>,
 }
@@ -272,7 +272,7 @@ impl App {
         self.lines().iter().find(|line| line.item.id == id)
     }
 
-    /// Sends a request to the engine; its answer comes back as Answered
+    /// Sends a request to the engine. Its answer comes back as Answered
     fn ask(request: Value) -> Task<Message> {
         Task::perform(downloads_client::ask(request), |answer| {
             cosmic::Action::App(Message::Answered(answer))
@@ -369,7 +369,7 @@ impl App {
         downloads_add::open(self, &text)
     }
 
-    /// Escape and Cancel; Escape on the question about videos goes back
+    /// Escape and Cancel. Escape on the question about videos goes back
     /// to Add links, as Not now does
     fn close_dialog(&mut self) {
         self.dialog = match self.dialog.take() {
@@ -478,7 +478,7 @@ fn menu() -> widget::nav_bar::Model {
 }
 
 /// A magnet link or a .torrent the app was started with (from the
-/// browser, or a file opened in Files); nothing else is taken
+/// browser, or a file opened in Files). Nothing else is taken
 #[derive(Clone, Debug, Default)]
 pub struct Flags {
     open: Option<String>,
@@ -666,7 +666,7 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Ctrl + F searches, Ctrl + V adds the links copied; back as in a web
+        // Ctrl + F searches, Ctrl + V adds the links copied. Back as in a web
         // browser
         let keys = event::listen_with(|event, status, _| match event {
             _ if page_keys::is_back(&event, status) => Some(Message::Back),

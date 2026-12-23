@@ -17,7 +17,7 @@ Usage: tests/login-frames.py <QMP socket> <work dir> <strip.png> <seconds> <acti
 Prints one line per place the panel took ("<ms after the action> <top>
 <bottom>", or "none" when no panel was found), then "moves <n>": how many
 times it went from one place to another, and "changed yes|no": whether the
-right half of the panel (the account, the field, the avatars; not the clock)
+right half of the panel (the account, the field, the avatars, not the clock)
 looks different at the end, so that an action that missed is seen. The strip
 shows the panel in the first frame, in the first frame of each move and in
 the last frame.
@@ -89,7 +89,7 @@ def prepare(qmp, action):
 
 
 def act(qmp, action):
-    """Runs the action; returns when QEMU has sent it to the system."""
+    """Runs the action. Returns when QEMU has sent it to the system."""
     kind, _, value = action.partition(":")
     if kind == "click":
         for down in (True, False):
@@ -111,7 +111,7 @@ def panel(path):
     """The panel's top and bottom rows in a screenshot, or None."""
     image = Image.open(path)
     left = (image.width - PANEL_WIDTH) // 2
-    # Inside the panel, away from its rounded corners; one column out of 8 is
+    # Inside the panel, away from its rounded corners. One column out of 8 is
     # enough for rows across it, and quick enough to keep up with QEMU
     band = image.crop((left + 30, 0, left + PANEL_WIDTH - 30, image.height))
     band = band.resize((band.width // 8, band.height), Image.Resampling.NEAREST).convert("RGB")

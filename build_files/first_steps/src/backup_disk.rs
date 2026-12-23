@@ -1,7 +1,7 @@
 // The family backup's drive: mounting it where only root goes, the first
 // set-up (sterenn-backup set-up, through pkexec): the copies go in a folder
-// of their own on the drive, which is neither erased nor formatted; the
-// check that a drive holds these copies; and a new start when the copies
+// of their own on the drive, which is neither erased nor formatted. The
+// check that a drive holds these copies, and a new start when the copies
 // are damaged or not there (renew): their folder set aside.
 
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use crate::{
 const SETTING_UP: &str = "/run/sterenn-backup/set-up";
 const NEW_PASSWORD: &str = "/var/lib/sterenn/backup/password.new-set-up";
 
-/// The drive mounted at `at` (made root's alone first); None when it could
+/// The drive mounted at `at` (made root's alone first). None when it could
 /// not be. A drive already mounted there is used as it is. Its links are
 /// not followed: whoever wrote on the drive cannot point root elsewhere.
 pub(crate) fn mount(device: &Path, at: &Path) -> Option<PathBuf> {
@@ -210,8 +210,8 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
 }
 
 /// The copies' folder on the drive mounted at `at`: a new one when there is
-/// room for the first copy, or the one there when the password opens it;
-/// the copies' id
+/// room for the first copy, or the one there when the password opens it.
+/// The copies' id
 fn make_folder(at: &Path, config: &Config, key: Option<&Path>) -> Result<String, u8> {
     let folder = at.join(backup_files::FOLDER);
     if folder.join("config").symlink_metadata().is_ok() {
@@ -307,7 +307,7 @@ pub(crate) fn renew(uid: u32) -> u8 {
 }
 
 /// A new folder of copies on the drive mounted at `at`, with the password
-/// in `key` (None: none); their id
+/// in `key` (None: none). Their id
 fn init(at: &Path, key: Option<&Path>) -> Option<String> {
     let made = restic_with(at, key)
         .arg("init")

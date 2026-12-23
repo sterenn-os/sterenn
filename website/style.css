@@ -5,7 +5,7 @@
    the characters it holds. Latin comes last: for a character both hold
    (œ), the browser takes the face declared last. Both files keep only the
    features the site uses and the weights from 400 up (the site uses 400
-   to 700; a top under the file's own 900 would round every glyph again):
+   to 700, a top under the file's own 900 would round every glyph again):
      pyftsubset <file> --unicodes='*' --name-IDs='*' --notdef-outline
        --layout-features=calt,ccmp,locl,tnum,kern,mark,mkmk --flavor=woff2
      fonttools varLib.instancer <subset> wght=400:900
@@ -67,7 +67,7 @@
   --surface: light-dark(#fff, #1f305e);
   --text: light-dark(#0a1430, #eef5ff);
   --muted: light-dark(#4a5672, #a9bbdc);
-  /* Hairlines between parts; the edge of a field or a choice */
+  /* Hairlines between parts. The edge of a field or a choice */
   --rule: light-dark(#d9dee8, rgb(143 196 255 / .16));
   --rule-strong: light-dark(#b3bdcf, rgb(143 196 255 / .34));
   --link: light-dark(#1f5ad8, #8fc4ff);
@@ -92,7 +92,7 @@
   --window-drop: drop-shadow(0 2px 6px light-dark(rgb(10 20 48 / .1), rgb(0 0 0 / .2)))
     drop-shadow(0 18px 44px light-dark(rgb(10 20 48 / .2), rgb(0 0 0 / .45)));
   /* Corners: soft on buttons and fields, rounder on panels, frames and
-     tiles; the site has no pill shapes */
+     tiles. The site has no pill shapes */
   --radius: 8px;
   --radius-lg: 20px;
   --radius-xl: 28px;
@@ -286,7 +286,7 @@ kbd {
 }
 
 /* The night switch: only with the script, which knows the mode. In the bar
-   a moon by day and a sun at night; on phones, where the bar has no room,
+   a moon by day and a sun at night. On phones, where the bar has no room,
    a row of the site menu, ticked at night. */
 .top .theme {
   display: none;
@@ -633,8 +633,8 @@ svg.sky .names .lead {
    the wrapper were not there */
 picture { display: contents; }
 
-/* What one can count on, under the desktop: one centred line, two
-   centred lines of two where one does not fit (every language fits one
+/* What one can count on, under the desktop: one centered line, two
+   centered lines of two where one does not fit (every language fits one
    from 1200 px) */
 .trust {
   display: flex;
@@ -704,7 +704,7 @@ picture { display: contents; }
   .split > .body { container-type: inline-size; }
 }
 
-/* The features: a centred title over big tiles, each an app window on
+/* The features: a centered title over big tiles, each an app window on
    one of the wallpapers that come with the system (build.sh makes their
    files), the window rising from the tile's bottom edge. Night in both
    modes, as the desktop is. */
@@ -781,7 +781,7 @@ picture { display: contents; }
 }
 
 .tile.wide h3 { font-size: var(--fs-title); line-height: 1.15; letter-spacing: -.03em; }
-/* Centred text: lines of even length */
+/* Centered text: lines of even length */
 .tile p { margin: 0 auto; color: rgb(238 245 255 / .9); text-wrap: balance; }
 .tile.wide p { font-size: var(--fs-lead); }
 .tile .see { margin-top: 16px; }
@@ -789,7 +789,7 @@ picture { display: contents; }
 
 /* Each tile's wallpaper, at the size the screen needs, framed so the text
    stays on its calm part. The eclipse does not reach the top of its layer:
-   the colour of its top edge fills the gap the movement would show */
+   the color of its top edge fills the gap the movement would show */
 .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
 .sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
 .sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; --sky-fill: #003a78; }
@@ -2194,7 +2194,7 @@ input:focus-visible + .point {
 
 /* Phones and tablets: each point a row of its own, its picture opening
    under it (the arrow turns down, then up), as wide as the window but never
-   larger than itself; its size is known before it loads. The next point is
+   larger than itself. Its size is known before it loads. The next point is
    right under: no buttons. */
 @media (max-width: 899px) {
   .reason { display: block; padding: 28px 0 64px; }

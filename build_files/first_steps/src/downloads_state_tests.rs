@@ -26,7 +26,7 @@ fn two_large_files_at_a_time() {
     let c = line(&mut engine, 4_000_000_000);
     let small = line(&mut engine, 5_000_000);
     let plan = engine.plan(Instant::now(), true);
-    // The third large file waits; the small one goes beside
+    // The third large file waits. The small one goes beside
     assert_eq!(plan, vec![a, b, small]);
     for id in &plan {
         engine.jobs.insert(*id, Arc::new(Job::new()));

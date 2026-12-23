@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 // What the rules allow now, and the more time a parent gives, are in
-// parental_verdict.rs; the same names here, for the programs that read the
+// parental_verdict.rs. The same names here, for the programs that read the
 // rules
 pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, verdict};
 // And the time used, in parental_usage.rs
@@ -19,7 +19,7 @@ pub use crate::parental_usage::{Day, Usage, day_number};
 /// the versions installed: going back to the previous one keeps them.
 pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// What the service keeps: `<user>.json` (the time used today, written
-/// every few seconds, and the six days before; not readable by the other
+/// every few seconds, and the six days before, not readable by the other
 /// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
 /// parental_days.rs), `<user>.extra` (more time granted by a parent, one
 /// "<unix time> <minutes> [bedtime|late] <date>" line per grant, as the
@@ -41,21 +41,21 @@ pub const HISTORY_DAYS: usize = 7;
 ///  "sites": {"blocked": ["roblox.com"], "exceptions": ["vikidia.org"],
 ///            "allowed": ["lumni.fr"], "social": true, "only_allowed": false}}
 /// A file with "weekdays" and "weekend" minutes and one start is still read
-/// (apps: see parental_apps.rs; sites: see parental_sites.rs)
+/// (apps: see parental_apps.rs, sites: see parental_sites.rs)
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rules {
     pub limit_enabled: bool,
     /// Minutes a day, Monday first
     pub limits: [u32; 7],
     /// Once the screen time is used up, the session stays open and the child
-    /// is only told; the time over the limit is counted apart (Day::over).
+    /// is only told. The time over the limit is counted apart (Day::over).
     /// Bedtime closes the session all the same.
     pub warn_only: bool,
     pub bedtime_enabled: bool,
     /// Minutes after midnight: when the bedtime hours start on school
     /// nights (Sunday to Thursday evenings), on Friday and Saturday
     /// evenings (no school the next day), and when they end each morning. A
-    /// start after the end (20:30, 07:00) is that evening's; before it
+    /// start after the end (20:30, 07:00) is that evening's. Before it
     /// (00:30), the next day's. A start at the end: no bedtime that night.
     pub bedtime_start: u32,
     pub bedtime_start_weekend: u32,
@@ -65,8 +65,8 @@ pub struct Rules {
     pub apps_enabled: bool,
     /// Launcher ids (see parental_apps.rs)
     pub allowed_apps: BTreeSet<String>,
-    /// Sites (see parental_sites::site): blocked; exceptions to the family
-    /// filter (they open even if it blocks them); allowed, the only ones
+    /// Sites (see parental_sites::site): blocked. Exceptions to the family
+    /// filter (they open even if it blocks them). Allowed, the only ones
     /// with only_allowed. Two lists, so that "Only allowed sites" never
     /// turns a filter exception into an allowed site, nor the other way
     /// (google.com allowed would lose its safe search)
@@ -77,29 +77,29 @@ pub struct Rules {
     pub block_social: bool,
     /// Only the allowed sites can be reached
     pub only_allowed: bool,
-    /// May add and change files in the Family folder (family_folder.rs);
-    /// off: only open them
+    /// May add and change files in the Family folder (family_folder.rs).
+    /// Off: only open them
     pub family_folder: bool,
-    /// May link a phone (Control Center > Your phone, KDE Connect); off:
+    /// May link a phone (Control Center > Your phone, KDE Connect). Off:
     /// KDE Connect does not run in the account
     pub phone: bool,
     /// Takes part in the family board (family_board.rs). Off: no note to or
     /// from the child, and those waiting are kept for later
     pub board: bool,
-    /// May save the videos of web pages with Downloads (downloads_video.rs);
-    /// off, as for every child until a parent turns it on: the video tool's
+    /// May save the videos of web pages with Downloads (downloads_video.rs).
+    /// Off, as for every child until a parent turns it on: the video tool's
     /// folder is closed to the account
     pub videos: bool,
     /// May download torrents with Downloads (downloads_torrent.rs), never
-    /// with "Only allowed sites"; off, as for every child until a parent
+    /// with "Only allowed sites". Off, as for every child until a parent
     /// turns it on: the root gate does not start the account's torrent
     /// service, and the parental service stops it
     pub torrents: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
-    /// (bedtime closes it all the same); off: it closes
+    /// (bedtime closes it all the same). Off: it closes
     pub school_enabled: bool,
-    /// Launcher ids; only those the child may use at all count (see
+    /// Launcher ids, only those the child may use at all count (see
     /// school_apps_kept)
     pub school_apps: BTreeSet<String>,
     pub school_sites: BTreeSet<String>,
@@ -145,7 +145,7 @@ pub const SCHOOL_APPS: &[&str] = &[
 
 impl Default for Rules {
     /// The limits a new child account gets, and those of a rules file that
-    /// cannot be read; see Rules::new_child for the applications
+    /// cannot be read. See Rules::new_child for the applications
     fn default() -> Self {
         Rules {
             limit_enabled: true,
@@ -716,7 +716,7 @@ impl Now {
 
 /// In a child's home: the app id of the window in front, written by the
 /// session's agent every few seconds, read by the service (as root: no
-/// links, a few bytes; see focused_app)
+/// links, a few bytes, see focused_app)
 pub const FOCUS: &str = ".local/state/sterenn/parental-focus";
 /// A focus file older than this is no longer true (the agent stopped)
 pub const FOCUS_FRESH: u64 = 30;

@@ -1,5 +1,5 @@
 // Explorer's missions: how far a child got. The child's window keeps it in
-// its own state file (missions.rs); the parental controls' service copies
+// its own state file (missions.rs). The parental controls' service copies
 // what parents may see of it to its own folder (parental_session.rs), and
 // the child's page in Parental controls reads that copy.
 

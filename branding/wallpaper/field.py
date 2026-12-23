@@ -6,10 +6,10 @@
 """The fields of the line wallpapers, concept.py draws their lines over
 them. Each has its own single hue, so that no two wallpapers look alike:
 - shooting-stars: a night blue, deep overhead, lighter low down
-- star-trails: a slate grey night, lighter low down, a little light around
+- star-trails: a slate gray night, lighter low down, a little light around
   the pole the stars turn around
-Gradients between a few colours, mixed in OKLab, finely dithered. Positions
-in frame heights, y up, 0 at the centre.
+Gradients between a few colors, mixed in OKLab, finely dithered. Positions
+in frame heights, y up, 0 at the center.
 Usage: field.py shooting-stars|star-trails OUT.png
 """
 import sys
@@ -19,8 +19,8 @@ from PIL import Image
 
 W, H = 5120, 2880
 FIELDS = {
-    # stops (position along the gradient, colour), the gradient's tilt (its
-    # line leans by x * tilt), how slowly it leaves its top colour going
+    # stops (position along the gradient, color), the gradient's tilt (its
+    # line leans by x * tilt), how slowly it leaves its top color going
     # down (fall, 1 when even), then a soft light
     "shooting-stars": dict(stops=[(-.56, "#274497"), (.56, "#14235d")], tilt=.1, fall=1.8),
     "star-trails": dict(stops=[(-.66, "#404f64"), (-.27, "#28364a"), (.2, "#1c293c"), (.66, "#273549")], tilt=0,

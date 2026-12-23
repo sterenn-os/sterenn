@@ -69,7 +69,7 @@ jobs:
             || echo "::notice::No inputs kept by run ${run} for ${TARGET}: from the seeds alone"
           echo "$(find "${RUNNER_TEMP}/corpus" -type f | wc -l) inputs"
 
-      # Safe Rust: no sanitizer needed, so the stable compiler does; overflow
+      # Safe Rust: no sanitizer needed, so the stable compiler does. Overflow
       # checks and debug assertions stay on
       - name: Fuzz
         working-directory: tests/fuzz

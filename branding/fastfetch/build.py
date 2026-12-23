@@ -6,7 +6,7 @@
 """Write the Sterenn OS logo as terminal art for fastfetch.
 
 Writes system_files/usr/share/ublue-os/fastfetch/sterenn-{dark,light}.txt
-(24-bit color art for ublue-fastfetch); the light one uses the mark's
+(24-bit color art for ublue-fastfetch). The light one uses the mark's
 colors for light backgrounds (branding/logo/mark.py).
 
 Each cell holding part of the mark is one glyph of the Sterenn Prompt font

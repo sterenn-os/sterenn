@@ -646,7 +646,7 @@ mod tests {
         );
     }
 
-    /// Versions are shown with F for Fedora; the summary (--status, for
+    /// Versions are shown with F for Fedora. The summary (--status, for
     /// the tests) keeps rpm-ostree's numbers
     #[test]
     fn shows_the_versions_with_f_for_fedora() {

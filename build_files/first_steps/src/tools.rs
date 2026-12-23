@@ -75,7 +75,7 @@ use i18n::tr;
 pub use tool_list::{SECTIONS, Section, Tool};
 use tools_view::*;
 
-/// The window's own texts; each page lists its own, and the tools theirs
+/// The window's own texts. Each page lists its own, and the tools theirs
 /// (tool_list.rs)
 const TEXTS: &[&str] = &[
     "Control Center",
@@ -255,7 +255,7 @@ pub enum Message {
 
 struct App {
     core: Core,
-    /// The tool shown; None: its entry's page (a theme's tools)
+    /// The tool shown. None: its entry's page (a theme's tools)
     tool: Option<Tool>,
     /// The menu's entry shown, and the menu (tools_menu.rs)
     section: Section,
@@ -852,13 +852,13 @@ impl Application for App {
         task
     }
 
-    /// What did not work, until it is answered; else a tool's own dialog
+    /// What did not work, until it is answered, else a tool's own dialog
     /// (tools_view.rs)
     fn dialog(&self) -> Option<Element<'_, Message>> {
         self.open_dialog().map(sterenn_apps::space_key::like_enter)
     }
 
-    /// Escape closes the dialog of what did not work; else it steps back:
+    /// Escape closes the dialog of what did not work, else it steps back:
     /// takes a question back (Web apps', a tool's before a change), closes
     /// what the tool has open, goes up to its theme's page, empties the
     /// search (tools_view.rs)

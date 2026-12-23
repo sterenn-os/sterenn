@@ -146,7 +146,7 @@ fn release() {
 }
 
 /// The dates of someone's copies made here, newest first: "<seconds since
-/// 1970> <id>" on a line; for OTHERS, the drive's other copies, each line
+/// 1970> <id>" on a line. For OTHERS, the drive's other copies, each line
 /// followed by the copy's computer and name
 pub(crate) fn dates(who: &str) -> u8 {
     match date_lines(who) {
@@ -243,7 +243,7 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
 }
 
 /// The copies mounted by a service of their own (restic mount runs until
-/// stopped), bound to the person's session and to the drive; the folder of
+/// stopped), bound to the person's session and to the drive. The folder of
 /// the copy chosen, once there
 fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;

@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 SHARE = HERE.parents[1] / "system_files/usr/share"
 WORDS = json.loads((HERE / "glyphs.json").read_text())
 # Letters sized so that the "l" is 54 units high, like the mark's 92 unit
-# disc beside them; the baseline sits at y 73, so the letters span y 19 to 73
+# disc beside them. The baseline sits at y 73, so the letters span y 19 to 73
 # (wallpaper/logo_mark.py and plymouth/render.js rely on this layout, and on
 # the text starting at x 118)
 ASCENDER, BASELINE, TEXT_X = 54.0, 73.0, 118
@@ -84,7 +84,7 @@ def favicon():
 for path in (HERE, SHARE / "icons/hicolor/scalable/apps", SHARE / "pixmaps"):
     (path / "sterenn-logo.svg").write_text(svg("-50 -50 100 100", mark.svg()))
 # One-color mark for symbolic uses (the Sterenn OS group of the App Library),
-# with wider gaps; the desktop recolors symbolic icons, #bebebe is only the
+# with wider gaps. The desktop recolors symbolic icons, #bebebe is only the
 # convention
 for path in (HERE, SHARE / "icons/hicolor/symbolic/apps"):
     (path / "sterenn-logo-symbolic.svg").write_text(
@@ -121,7 +121,7 @@ if shutil.which("rsvg-convert"):
         subprocess.run(["rsvg-convert", "-h", str(height), str(HERE / source),
                         "-o", str(pixmaps / target)], check=True)
     # The Downloads extension wears the mark. The Chrome Web Store wants
-    # 96 px of picture with 16 px around it in the 128 px icon; its button
+    # 96 px of picture with 16 px around it in the 128 px icon. Its button
     # in the browser's toolbar (16 and 32 px) fills its square, as the
     # other buttons there do.
     extension = HERE.parents[1] / "build_files/downloads_extension/icons"

@@ -37,7 +37,7 @@ impl App {
         if !self.add_rules || !self.account_ready() {
             return Task::none();
         }
-        // A time still being typed counts; one that cannot be read says
+        // A time still being typed counts. One that cannot be read says
         // what to type instead, and nothing is made
         if self.editing.is_some() {
             let _ = self.commit();

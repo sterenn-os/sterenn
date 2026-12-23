@@ -93,7 +93,7 @@ fn lines_read_back() {
         }]
     );
     assert!(Item::from_json(&json!({"id": 1, "state": "nonsense"})).is_none());
-    // A video keeps what it was asked; its step only matters now
+    // A video keeps what it was asked. Its step only matters now
     item.video = Some(Video {
         quality: "720".into(),
         duration: Some(3120),
@@ -324,7 +324,7 @@ fn shows_and_opens_files() {
     host.program("gdbus", "exit 1");
     show_in_folder(&film);
     assert_eq!(calls_soon(&host, 3)[1..], [shown(&film), opened(&folder)]);
-    // A file opens with its app; a program and a folder are only shown
+    // A file opens with its app. A program and a folder are only shown
     open_file(&film);
     assert_eq!(calls_soon(&host, 4)[3], opened(&film));
     open_file(&setup);

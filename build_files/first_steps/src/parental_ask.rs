@@ -2,7 +2,7 @@
 // notification of a site or an application that the service refused
 // (parental_agent_asks.rs), or by "Ask" in the More time window. The
 // request goes as the window opens, and the parent sees it in Parental
-// controls, on this computer and the linked ones; the window follows it
+// controls, on this computer and the linked ones. The window follows it
 // until it is answered. A parent who is there can also allow it until
 // midnight, or give the time, with the parental code or their password
 // (parental_code_view.rs).
@@ -194,7 +194,7 @@ impl App {
     }
 
     /// Where the request is: sent, on its way to a linked computer, or
-    /// answered; None while it goes
+    /// answered. None while it goes
     fn delivery_words(&self, item: &Item) -> Option<(Level, String, String)> {
         let (level, said, caption) = match self.sent {
             Delivery::Sending => return None,

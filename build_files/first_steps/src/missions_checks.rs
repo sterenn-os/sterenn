@@ -135,7 +135,7 @@ impl State {
             .unwrap_or_default()
     }
 
-    /// Written in one go (a temporary file renamed); one of a newer
+    /// Written in one go (a temporary file renamed). One of a newer
     /// version stays as it is (state_files)
     pub fn save(&self) -> Result<(), String> {
         let path = State::path();
@@ -287,7 +287,7 @@ pub fn start(check: Check, places: &Places, now: i64) -> Result<Option<String>, 
 }
 
 /// Whether the mission is done now. The trash's mark changes once the comet
-/// was seen there; `locked`: whether the session says it is locked.
+/// was seen there. `locked`: whether the session says it is locked.
 pub fn done(
     check: Check,
     places: &Places,

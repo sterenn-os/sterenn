@@ -2,7 +2,7 @@
 // (parental_requests.rs), this computer's and those of the computers linked
 // to it (parental_linked.rs). One card under the check-up shows the oldest
 // request waiting, and the next one takes its place once it is answered.
-// "Allow…" asks whether for today or for good, "Give…" how much time; the
+// "Allow…" asks whether for today or for good, "Give…" how much time. The
 // parent's password confirms, as for any change to the rules
 // (sterenn-parental-helper answer, or answer-remote, which signs the answer
 // for the linked computer).
@@ -18,7 +18,7 @@ pub(super) struct Target {
     pub(super) user: String,
     /// The child's name, as shown
     pub(super) name: String,
-    /// What was asked; for time, the time given
+    /// What was asked. For time, the time given
     pub(super) item: Item,
     pub(super) remote: Option<Remote>,
 }
@@ -41,7 +41,7 @@ pub(super) enum AnswerMessage {
     Allow,
     Close,
     /// The helper's work done: the request, the answer's word, and whether
-    /// it worked (None: cancelled)
+    /// it worked (None: canceled)
     Done(Box<Target>, &'static str, Outcome),
     /// The toast's Undo, after "Refuse"
     Undo(widget::ToastId, Box<Target>),
@@ -259,7 +259,7 @@ impl App {
                 .is_some_and(|target| target.item.kind == Kind::Time)
     }
 
-    /// "Allow…": for today, or for good; "Give…": how much time
+    /// "Allow…": for today, or for good. "Give…": how much time
     pub(super) fn answer_dialog(&self) -> Option<Element<'_, Message>> {
         let always = self.answering.dialog?;
         let target = self.answering.target.as_ref()?;
@@ -391,7 +391,7 @@ impl App {
         dialog.into()
     }
 
-    /// Opens the dialog of the oldest request; for time, from the amount
+    /// Opens the dialog of the oldest request. For time, from the amount
     /// asked for
     fn open_answer(&mut self) {
         let Some((target, child)) = self

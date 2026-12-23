@@ -4,16 +4,16 @@
 # dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
 # ///
 """A night sky behind the wallpapers, scattered as the real one is: few
-bright stars, many faint ones, more of them towards the Milky Way. Flat dots
+bright stars, many faint ones, more of them toward the Milky Way. Flat dots
 sized by magnitude, faintly tinted. The same on every run.
 A chart says which part of that sky a wallpaper shows: the right ascension
-and declination of its centre (degrees), how far it is turned (degrees), its
-scale (frame heights per radian) and where its centre sits (heights of the
-frame, y up, 0 at the centre). Before the turn north is up and east to the
+and declination of its center (degrees), how far it is turned (degrees), its
+scale (frame heights per radian) and where its center sits (heights of the
+frame, y up, 0 at the center). Before the turn north is up and east to the
 left, as on a sky chart.
 Needs numpy and pillow.
 Usage: night_sky.py IMAGE.png RA DEC TURN SCALE X Y [--to MAG] [--size K]
-[--gain K] [--fade Y0 Y1]   (draws over the image; see draw())
+[--gain K] [--fade Y0 Y1]   (draws over the image, see draw())
 """
 import argparse
 import math
@@ -28,7 +28,7 @@ GALACTIC_POLE = (192.8595, 27.1283)
 
 def stars(to=FAINTEST):
     """The whole sky down to magnitude `to`: right ascension, declination
-    (degrees), magnitude, B-V colour."""
+    (degrees), magnitude, B-V color."""
     rng = np.random.default_rng(45)
     # the real sky has about 9100 stars to magnitude 6.5, 3.2 times more
     # with each magnitude before that, 2.8 times after
@@ -87,8 +87,8 @@ def draw(img, chart, to=FAINTEST, keep_off=(), lines=(), box=None, size=1., gain
     """Draw the stars of a chart over img (float RGB, 0 to 1). None within
     keep_off (x, y, radius), on lines (x0, y0, x1, y1) or inside box
     (x0, y0, x1, y1), all in frame units. size and gain scale the dots and
-    their light; fade (y0, y1) thins them out below y1, none left below y0,
-    as a sky does towards a lit horizon."""
+    their light. Fade (y0, y1) thins them out below y1, none left below y0,
+    as a sky does toward a lit horizon."""
     h, w = img.shape[:2]
     sky = stars(to)
     x, y, near = place(chart, sky[:, 0], sky[:, 1])

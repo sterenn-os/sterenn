@@ -36,7 +36,7 @@ UPM, ADVANCE, ASCENT, DESCENT = 1000, 600, 1069, 293
 # centered in them by its ascent and descent, and cosmic-text truncates the
 # baseline to a whole pixel (layout.rs, "hinting in Y axis"). So at 14 px the
 # line is 20 px, with the baseline 15 px below its top. Other sizes put the
-# edges up to about half a pixel away; the default size is the one that
+# edges up to about half a pixel away. The default size is the one that
 # matters most.
 SIZE = 14
 LINE_PX = math.ceil(1.4 * SIZE)
@@ -139,7 +139,7 @@ def lock(pen):
 # The fastfetch logo (branding/fastfetch/build.py): the mark drawn across a
 # grid of LOGO_ROWS lines, one glyph per cell, so its edges are as smooth and
 # exact as text. Each glyph holds the part of the mark inside its cell, in
-# one color (the band covering most of the cell); the gaps and the outside of
+# one color (the band covering most of the cell). The gaps and the outside of
 # the disc stay empty, so the translucent terminal shows through them. A cell
 # never holds two bands: a gap is higher than a line. Shapes reach a little
 # into the cells around (CELL_BLEED), where the next glyph draws the same

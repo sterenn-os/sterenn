@@ -255,7 +255,7 @@ pub(crate) fn stands(app: &App, line: &Line) -> (String, bool) {
     }
 }
 
-/// Why a line failed, or why a link was left aside, in words; a video's
+/// Why a line failed, or why a link was left aside, in words. A video's
 /// in its own words
 pub fn problem_words(problem: Problem, video: bool) -> &'static str {
     match problem {

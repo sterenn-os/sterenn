@@ -5,7 +5,7 @@ towns.txt, the towns of 100,000 people and the capitals. figures.txt is
 ours, written by hand.
 
 Run by hand, rarely: python3 make.py CACHE_DIR. The answers of the query
-service are kept in CACHE_DIR; a query already answered there is not sent
+service are kept in CACHE_DIR. A query already answered there is not sent
 again. The service takes one query a minute from a program like this one.
 """
 
@@ -28,7 +28,7 @@ LABELS = "\n".join(
   OPTIONAL { ?c rdfs:label ?ptbr FILTER(lang(?ptbr) = "pt-br") }
   OPTIONAL { ?c rdfs:label ?ptpt FILTER(lang(?ptpt) = "pt") }
   BIND(COALESCE(?ptbr, ?ptpt) AS ?pt)"""
-# Stars of the Bright Star catalogue (Q499138): its number, position,
+# Stars of the Bright Star catalog (Q499138): its number, position,
 # constellation, magnitudes, designations, spectral class
 STAR = "?star p:P528 ?c . ?c pq:P972 wd:Q499138"
 QUERIES = {

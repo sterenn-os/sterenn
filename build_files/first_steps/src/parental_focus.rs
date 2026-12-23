@@ -2,7 +2,7 @@
 // applications" of the parent's window: the session's agent asks COSMIC for
 // its windows (the toplevel info protocol, as the dock and the workspaces
 // view do) and keeps the app id of the active one. The agent writes it to
-// parental_rules::FOCUS every few seconds; the service adds the screen time
+// parental_rules::FOCUS every few seconds. The service adds the screen time
 // it counts to that application (parental_daemon.rs). Only the app id is
 // kept: never the window titles.
 
@@ -42,7 +42,7 @@ impl Watcher {
     }
 }
 
-/// Follows the active window until the session ends; returns at once when
+/// Follows the active window until the session ends. Returns at once when
 /// the compositor does not tell (another desktop)
 pub fn watch(focus: Focus) {
     let Ok(conn) = Connection::connect_to_env() else {

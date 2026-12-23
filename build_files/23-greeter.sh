@@ -19,7 +19,7 @@ install -m 0755 /ctx/greeter/cosmic-greeter /usr/bin/cosmic-greeter
 # parental controls included) and the same user, except that:
 # - greetd does not switch to the console by itself (sterenn-login-screen
 #   shows it), so that a session ending in the background (a child's, at
-#   bedtime) does not take the screen;
+#   bedtime) does not take the screen.
 # - the login screen only starts while its console is on screen
 #   (sterenn-other-login-screen), and otherwise ends that greetd.
 # The polkit rules (20-sterenn-switch-user.rules) name the login screen's user.

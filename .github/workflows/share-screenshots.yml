@@ -1,7 +1,7 @@
 ---
 # Copies the VM screenshots of an image build to the "screenshots" branch
 # (one commit, replaced each time), so they can be looked at and shared
-# without downloading the build's artifacts. Run by hand; it takes no
+# without downloading the build's artifacts. Run by hand. It takes no
 # screenshot itself (tests/vm-lib.sh does, in build.yml).
 name: Share screenshots
 

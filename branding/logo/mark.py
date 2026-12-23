@@ -1,8 +1,8 @@
 """The Sterenn OS mark, "sky layers": a disc cut into three bands by two curved
 gaps, like the layers of the sky seen from space, tilted a little.
 
-Logo units: the disc is centred on (0, 0) with radius R, y pointing down
-(SVG). The gaps follow two big circles whose centres lie below the disc, so
+Logo units: the disc is centered on (0, 0) with radius R, y pointing down
+(SVG). The gaps follow two big circles whose centers lie below the disc, so
 each band boundary is an arc and every shape is exact (no masks or clips):
 the marks render the same in browsers, librsvg and the prompt font.
 
@@ -12,7 +12,7 @@ Used by build.py (the SVGs), ../prompt-font/build.py (the logo glyph) and
 import math
 
 R = 46.0
-# The two gaps: centre (x, y) and radius of the circle each one follows
+# The two gaps: center (x, y) and radius of the circle each one follows
 GAPS = (((0.0, 112.0), 122.0), ((0.0, 146.0), 122.0))
 # Gap widths (upper, lower) in the full-color mark. The upper gap borders the
 # palest blue, which spreads into the dark gap and makes it look thinner
@@ -41,7 +41,7 @@ def _intersections(c1, r1, c2, r2):
 
 def bands(gap=GAP):
     """The three bands, top to bottom, each a closed list of arcs
-    (centre, radius, start, end, clockwise), drawn clockwise on screen
+    (center, radius, start, end, clockwise), drawn clockwise on screen
     (y down). gap is the width of both gaps, or of the upper and the lower
     one."""
     disc = ((0.0, 0.0), R)

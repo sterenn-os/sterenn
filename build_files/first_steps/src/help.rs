@@ -212,7 +212,7 @@ impl Page {
         self.failed.take()
     }
 
-    /// The page; with `ai`, the AI assistant's row (technical details shown,
+    /// The page. With `ai`, the AI assistant's row (technical details shown,
     /// not a child's account: tools_view.rs)
     pub fn view(&self, ai: bool) -> Element<'_, Message> {
         if self.ai.is_open() {

@@ -74,7 +74,7 @@ fn shortcuts_are_on_the_sheet() {
     assert_eq!(shown, 4);
 }
 
-/// Eight rows at most fit the window without scrolling; a child's are
+/// Eight rows at most fit the window without scrolling. A child's are
 /// their own
 #[test]
 fn first_rows_fit() {

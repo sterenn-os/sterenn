@@ -231,7 +231,7 @@ fn tell_needs_you(shown: &Shown, slot: u64, item: &Item) {
 }
 
 /// One notification, replacing the download's earlier one (whose button
-/// no longer counts); `then` gets the button pressed, if any
+/// no longer counts). `then` gets the button pressed, if any
 fn notify(
     shown: &Shown,
     id: Option<u64>,

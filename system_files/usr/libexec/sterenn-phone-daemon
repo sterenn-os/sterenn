@@ -7,7 +7,7 @@
 #   --activated    asked for over D-Bus (Your phone looking for phones,
 #                  KDE Connect's window)
 # Never for a child whose parent turned linking a phone off (Parental
-# controls); the parental service also stops it, when the child's
+# controls). The parental service also stops it, when the child's
 # applications are validated.
 # 50-services.sh points KDE Connect's autostart and D-Bus files here.
 set -euo pipefail

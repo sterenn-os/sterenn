@@ -1,13 +1,13 @@
 // Explorer's missions: short missions that teach a child the real desktop,
-// one constellation per Sterenn OS edition; each mission done lights a star.
+// one constellation per Sterenn OS edition. Each mission done lights a star.
 // The tour's program (main.rs):
 //
 //   sterenn-tour --missions         the window
 //   sterenn-tour --missions-login   at sign-in (autostart): the launcher a
 //                                   child sees, and one notification, once
 //
-// What the child reads: missions_data.rs; what lights a star:
-// missions_checks.rs; the window's look: missions_view.rs; what the
+// What the child reads: missions_data.rs. What lights a star:
+// missions_checks.rs. The window's look: missions_view.rs. What the
 // parents see: missions_progress.rs.
 
 use crate::failure::{self, Card, CardAction, CardMessage, Failed};
@@ -366,7 +366,7 @@ impl Missions {
         );
     }
 
-    /// The missions' progress kept; a card when it could not be (once)
+    /// The missions' progress kept. A card when it could not be (once)
     fn save(&mut self) {
         self.merge_done();
         if let Err(error) = self.state.save()
@@ -384,7 +384,7 @@ impl Missions {
     }
 
     /// The stars the child's tour lit meanwhile (done_in_tour), kept when
-    /// this window writes the file; true when there are new ones
+    /// this window writes the file. True when there are new ones
     fn merge_done(&mut self) -> bool {
         let mut new = false;
         for (id, when) in State::load().done {
@@ -647,7 +647,7 @@ impl Application for Missions {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Back as in a web browser; the window back in front: a mission's
+        // Back as in a web browser. The window back in front: a mission's
         // page looks again at once
         let events = event::listen_with(|event, status, _| match event {
             _ if page_keys::is_back(&event, status) => Some(Message::Back),

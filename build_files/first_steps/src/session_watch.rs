@@ -164,7 +164,7 @@ pub struct Notice<'a> {
     pub icon: &'a str,
     pub title: &'a str,
     pub body: &'a str,
-    /// The button's word; its action is "open"
+    /// The button's word. Its action is "open"
     pub button: Option<&'a str>,
     /// The notification it replaces (0: a new one)
     pub replaces: u32,

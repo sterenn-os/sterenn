@@ -147,7 +147,7 @@ impl Overall {
         (self.running > 0 && speed > 0 && !self.unknown && self.left > 0).then(|| self.left / speed)
     }
 
-    /// "40% · 2.0 GB of 4.9 GB", as a line's figures; empty when no size
+    /// "40% · 2.0 GB of 4.9 GB", as a line's figures. Empty when no size
     /// is known
     fn progress(&self) -> String {
         if self.size == 0 {
@@ -182,7 +182,7 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
             .width(Length::Fill)
     };
     // The figures under the bar as on a line (docs/interface.md), each on
-    // a line of its own so that none is cut in two; a line with nothing to
+    // a line of its own so that none is cut in two. A line with nothing to
     // say keeps its room, so that the speed does not move
     let mut column = widget::column::with_capacity(5)
         .spacing(space_xxs)
@@ -203,7 +203,7 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
             &fill(tr("{}/s"), &units::size(overall.sending)),
         )));
     }
-    // Its words line up with the room on the disk below; its light under
+    // Its words line up with the room on the disk below. Its light under
     // the pointer is as wide as the menu's
     let inset = space_m.saturating_sub(space_xxs);
     let band = widget::button::custom(column.width(Length::Fill))
@@ -220,7 +220,7 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
 
 /// Under a page's title when the menu is hidden: its own downloads under
 /// way, with their speed ("12.4 MB/s · Downloading: 3 · Waiting: 1 · about
-/// 5 min left"); empty when nothing is
+/// 5 min left"). Empty when nothing is
 pub(crate) fn summary(lines: &[&Line]) -> String {
     let overall = Overall::of(lines.iter().copied());
     let mut parts = Vec::new();

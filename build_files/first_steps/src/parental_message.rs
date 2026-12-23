@@ -32,7 +32,7 @@ pub(super) enum Message {
     KidsInstalled(Vec<String>, Outcome),
     /// A change to the rules of the account shown
     Rules(Rules),
-    /// End of saving the rules: whether it worked (None: cancelled)
+    /// End of saving the rules: whether it worked (None: canceled)
     Saved(String, Rules, Outcome),
     Name(String),
     Password(String),
@@ -89,7 +89,7 @@ pub(super) enum Message {
     Board(bool),
     /// An application ticked or unticked
     Allow(String, bool),
-    /// What happens once the screen time is used up; the page of the
+    /// What happens once the screen time is used up. The page of the
     /// applications for school, one ticked or unticked
     LimitEnd(LimitEnd),
     OpenSchoolApps(String),

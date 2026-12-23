@@ -81,7 +81,7 @@ impl App {
     }
 
     /// The accounts read again (the window back in front, Back): not while
-    /// locked; once unlocked, as long as polkit remembers the password
+    /// locked. Once unlocked, as long as polkit remembers the password
     pub(super) fn refresh(&self) -> Task<Message> {
         if self.locked() {
             Task::none()

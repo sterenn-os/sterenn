@@ -13,7 +13,7 @@ pub fn image_version() -> Option<String> {
 
 /// The name of the Sterenn OS release that runs ("Polaris": one per Fedora
 /// release, build_files/release-names), from VERSION_CODENAME of
-/// os-release ("polaris"); None when unknown
+/// os-release ("polaris"). None when unknown
 pub fn release_name() -> Option<String> {
     os_release("VERSION_CODENAME").and_then(|codename| release_name_of(&codename))
 }
@@ -64,7 +64,7 @@ fn name_in(info: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// An NVIDIA graphics card: Some(whether the NVIDIA edition runs); None
+/// An NVIDIA graphics card: Some(whether the NVIDIA edition runs). None
 /// without one
 pub fn nvidia() -> Option<bool> {
     nvidia_card(Path::new("/sys/bus/pci/devices")).then(|| image_name().ends_with("-nvidia"))

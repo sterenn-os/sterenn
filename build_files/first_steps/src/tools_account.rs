@@ -25,7 +25,7 @@ const PICTURES: &str = "/var/lib/AccountsService/icons";
 /// The picture of an account that chose none, as on the login screen
 const DEFAULT_PICTURE: &str = "pop-robot.png";
 /// The picture's side in the header bar, then on Make it yours' row
-/// (more_views.rs); drawn at twice that for sharp edges on a scaled display
+/// (more_views.rs). Drawn at twice that for sharp edges on a scaled display
 const SIDE: u16 = 24;
 pub const LOOK_SIDE: u16 = 32;
 /// Under this window width, the role leaves the header bar first, so that

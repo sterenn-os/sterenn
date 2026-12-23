@@ -1,5 +1,5 @@
 // Update's choices (updates_page.rs): the automatic updates on or off, on
-// the Update page; the channel (stable or testing) and an older stable
+// the Update page. The channel (stable or testing) and an older stable
 // version, for experienced users.
 
 use super::*;

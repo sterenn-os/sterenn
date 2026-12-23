@@ -144,7 +144,7 @@ fn own_flatpaks_in(home: &Path) -> Vec<String> {
     ids
 }
 
-/// O_NOFOLLOW | O_NONBLOCK (Linux's values; no libc crate here)
+/// O_NOFOLLOW | O_NONBLOCK (Linux's values, no libc crate here)
 fn libc_flags() -> i32 {
     const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) {
         0o100_000

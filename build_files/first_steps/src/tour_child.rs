@@ -63,7 +63,7 @@ const APPS: &[(&str, &str)] = &[
 /// Three lines of two
 const APPS_SHOWN: usize = 6;
 
-/// Fedora names it "COSMIC Files"; the tour and the dock say Files
+/// Fedora names it "COSMIC Files". The tour and the dock say Files
 const FILES: &str = "com.system76.CosmicFiles";
 
 const WELCOME: &str = "Welcome, {}";
@@ -260,7 +260,7 @@ pub(super) struct RuleRow {
     pub(super) more_time: bool,
 }
 
-/// The rules a parent turned on, as rows; none: the tour has no rules page
+/// The rules a parent turned on, as rows. None: the tour has no rules page
 pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
     let rules = &child.rules;
     let minutes = |minutes: u32| duration(u64::from(minutes) * 60);
@@ -433,7 +433,7 @@ pub(super) fn pages(child: &Child) -> Vec<Page> {
 impl<T: Tour> App<T> {
     /// The child's first page: its picture and its wallpaper, laid out as
     /// on the adults' page, every line full (two lines of pictures, the
-    /// wallpapers in one block); each choice applies at once
+    /// wallpapers in one block). Each choice applies at once
     pub(super) fn child_look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         let faces: Vec<(Element<'a, Message>, _)> = self
             .avatars
@@ -551,7 +551,7 @@ impl<T: Tour> App<T> {
             action_button("Show", ALL_APPS, &Action::Try(Try::AppLibrary)),
         ])
         .spacing(space_s);
-        // The explorer's missions, which the tour gives way to (missions.rs;
+        // The explorer's missions, which the tour gives way to (missions.rs,
         // the page's suggested button stays the tour's own)
         let missions = settings::item_row(vec![
             row_disc("starred-symbolic"),

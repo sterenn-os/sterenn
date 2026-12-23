@@ -66,7 +66,7 @@ void main() {
     Mat m = Mat(vec3(.8), .4, 0., vec3(0));
     if (hit.y == 1.) {
       // polished metal in panels: seams in rings and spokes, each panel
-      // a little duller or brighter than its neighbours
+      // a little duller or brighter than its neighbors
       float turn = atan(q.z, q.x) / (2. * PI) * 16., ring = r < .56 ? 0. : (r < .82 ? 1. : 2.);
       float seam = smoothstep(.012, .004, abs(r - .56)) + smoothstep(.012, .004, abs(r - .82));
       seam += smoothstep(.014, .004, abs(fract(turn + ring * .5) - .5) * r * .39) * step(.56, r);

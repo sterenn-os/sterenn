@@ -4,7 +4,7 @@
 set -euox pipefail
 
 # These base-main packages are replaced by projectbluefin/common files
-# (same choice as Bluefin, see ublue-os/bluefin build_files/shared/build.sh).
+# (see ublue-os/bluefin build_files/shared/build.sh).
 readarray -t UBLUE_PKGS < <(rpm -qa --qf '%{NAME}\n' ublue-os-luks ublue-os-just ublue-os-udev-rules ublue-os-signing ublue-os-update-services)
 if [[ "${#UBLUE_PKGS[@]}" -gt 0 ]]; then
     dnf5 -y remove "${UBLUE_PKGS[@]}"
@@ -89,13 +89,13 @@ GNOME_ONLY+=(
     usr/share/ublue-os/firefox-config
 )
 # More Bluefin leftovers that have no use on Sterenn OS:
-# - the rest of Bazaar (background service, config, flatpak override);
+# - the rest of Bazaar (background service, config, flatpak override),
 # - projectbluefin-countme, a usage counter for other Bluefin images that
-#   exits at once on Sterenn OS;
-# - the AI agent notes about Bluefin's repositories;
-# - get-geoclue-latitude, used only by Bluefin's GNOME dynamic wallpaper;
+#   exits at once on Sterenn OS,
+# - the AI agent notes about Bluefin's repositories,
+# - get-geoclue-latitude, used only by Bluefin's GNOME dynamic wallpaper,
 # - `ujust changelogs`, which shows Bluefin's release notes (Sterenn OS's
-#   are on its GitHub releases page);
+#   are on its GitHub releases page),
 # - opt-in Brewfiles for GNOME apps and Bluefin wallpapers, offered by
 #   ChairLift only: Bluefin's "full desktop" GNOME Circle list, Hidamari and
 #   Damask (video wallpaper and wallpaper slideshow, GNOME only).
@@ -155,7 +155,7 @@ GNOME_ONLY+=(
 # FlatPark, the second Flatpak remote of projectbluefin/common: how far its
 # apps can be trusted is not established yet, so Sterenn OS offers it but
 # leaves it off. Its descriptor moves out of remotes.d (which flatpak adds by
-# itself) to where `ujust toggle-flatpark` finds it; its filter, which hides
+# itself) to where `ujust toggle-flatpark` finds it. Its filter, which hides
 # the apps that are also on Flathub, stays in /usr/share/flatpak. The filter
 # copy service is dropped: it only serves Bazaar's sandbox, and `flatpak
 # remote-add --filter` keeps its own copy of the filter in the repository.
@@ -199,10 +199,10 @@ if "flutter.just" not in text:
 path.write_text(text)
 PY
 
-# Bluefin-only ujust recipes: `bazaar-preview`; `bluefin-cli`, which
-# `ujust install-cli-tools` replaces; the Secure Boot ones that run the
+# Bluefin-only ujust recipes: `bazaar-preview`, `bluefin-cli`, which
+# `ujust install-cli-tools` replaces, the Secure Boot ones that run the
 # helpers of Bluefin's Dakota and Utah editions, which this image does not
-# have; and `confirm` and `verify`, which post on Bluefin's GitHub issues.
+# have, and `confirm` and `verify`, which post on Bluefin's GitHub issues.
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/system.just" \
     bazaar-preview bluefin-cli secure-boot-status check-anticheat \
@@ -286,7 +286,7 @@ PY
 # with Universal Blue's password: 60-custom.just has Sterenn OS's own, with
 # the password "sterennos" that the ISO uses too. Its `ujust clean-system`
 # asks question after question: 60-custom.just's runs the script of the
-# "Clean up" button of Control Center (/usr/libexec/sterenn-clean); Bluefin
+# "Clean up" button of Control Center (/usr/libexec/sterenn-clean). Bluefin
 # no longer has one.
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/default.just" enroll-secure-boot-key

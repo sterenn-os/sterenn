@@ -26,7 +26,7 @@ gets translated (long comment: the rules every template follows):
 A text's msgid is the English, its spaces reduced to one. The same English
 translated two ways gets a context: data-msgctxt="menu" on an element gives
 it to the texts inside (the attribute does not reach the page). Links are
-written as from the English page; every language gets them in its own
+written as from the English page. Every language gets them in its own
 folder, and pictures, fonts and scripts are shared by all. In a page,
 {{ release }} and {{ fedora }} are the release the image is built for
 (Polaris, 45) and {{ sky }} its star chart (sky.py).
@@ -548,7 +548,7 @@ LOST_TITLE = re.compile(r"<h1>(.*?)</h1>")
 
 
 def absolute(link, at):
-    """A link of the page at `at` (/fr/404/), from the site's root; the
+    """A link of the page at `at` (/fr/404/), from the site's root. The
     language menu's links to a page 404/ lead to that language's home"""
     if not link or link.startswith(("#", "/", "http:", "https:", "mailto:")):
         return link

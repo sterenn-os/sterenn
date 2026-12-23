@@ -137,7 +137,7 @@
       // Paused: titanoboa's main (5c457c3, "Only use container images")
       // dropped the Justfile build-live-iso.yml runs, and Bluefin's ISOs stay
       // on the same commit as ours. The weekly open-PR check reports when
-      // projectbluefin/iso moves; turning this back on is part of migrating
+      // projectbluefin/iso moves. Turning this back on is part of migrating
       // build-live-iso.yml then.
       "description": "titanoboa, the live ISO builder (no releases: latest main commit), paused until Bluefin's ISO moves to its rewrite",
       "matchDepNames": ["https://github.com/ublue-os/titanoboa"],

@@ -1,6 +1,6 @@
 """The guide (website/[<lang>/]docs/), from its sources: one text file per
 page and language, website/guide/<lang>/<page>.txt. website/render.py puts
-its pages in the site's frame; the words around the text (Previous, See
+its pages in the site's frame. The words around the text (Previous, See
 also...) are translated in website/i18n/ like the rest of the site.
 
 Markup, blocks separated by blank lines (long comment: a file format):
@@ -159,7 +159,7 @@ class Page:
         return f"website/guide/{self.lang}/{self.name}.txt"
 
     def body(self, depth):
-        """The page's sections, as HTML; `depth` folders below the site root"""
+        """The page's sections, as HTML. `depth` folders below the site root"""
         lang, w = self.lang, WORDS[self.lang]
         self.img = "../" * depth + "img/guide/"
         # The first picture may be on the first screen: not lazy

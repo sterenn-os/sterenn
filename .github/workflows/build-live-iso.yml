@@ -137,7 +137,7 @@ jobs:
 
       # The live session's own files as the image's commit has them, so the
       # live session matches the system it installs (main's may already
-      # differ from stable's); the build and test tools stay main's.
+      # differ from stable's). The build and test tools stay main's.
       # Pull requests test their own.
       - name: Live session files of the image
         if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request'
@@ -182,7 +182,7 @@ jobs:
           # Compress the live root filesystem with xz and 1 MiB blocks instead
           # of mksquashfs' default (gzip, 128 KiB blocks), as Fedora's live
           # ISOs long did: about 20% smaller for a few more minutes of build.
-          # zstd -19 saves less; xz's x86 filter doubles the time for ~2% more.
+          # zstd -19 saves less. Xz's x86 filter doubles the time for ~2% more.
           squash_cmd='mksquashfs $0 $1/squashfs.img -all-root -noappend'
           sed -i "s|${squash_cmd}|${squash_cmd} -comp xz -b 1M|" "${titanoboa_dir}/Justfile"
           grep -qF -- "${squash_cmd} -comp xz -b 1M" "${titanoboa_dir}/Justfile"
@@ -569,7 +569,7 @@ jobs:
         run: .github/scripts/release-files.sh iso-files
 
   # A failed ISO build or install test opens an issue, closed by the next
-  # run that passes (pull requests excluded; promote-stable.yml reports its
+  # run that passes (pull requests excluded, promote-stable.yml reports its
   # own run)
   report:
     name: Report the result

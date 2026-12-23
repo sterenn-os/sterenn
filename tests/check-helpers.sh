@@ -44,9 +44,9 @@ stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
 # printf into a stub that ended first would fail with a broken pipe)
 stub chpasswd 'cat > /dev/null; [[ " ${FAILING:-} " != *" chpasswd "* ]]'
-# What the service keeps about an account: forget erases it, unless it fails;
-# a parental code is saved as it came (code-set) and checked against it
-# (code-check: 10 when wrong); code-waits: no wait for the code, one for a
+# What the service keeps about an account: forget erases it, unless it fails.
+# A parental code is saved as it came (code-set) and checked against it
+# (code-check: 10 when wrong). Code-waits: no wait for the code, one for a
 # password
 stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
@@ -58,7 +58,7 @@ if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] 
 # prints the computers left ($LEFT)
 stub sterenn-family-keys '[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
 [[ "$1" != unlink ]] || echo "${LEFT:-0}"'
-# The firewall, running, with a second zone for the Wi-Fi; an account's
+# The firewall, running, with a second zone for the Wi-Fi. An account's
 # full name from GECOS_<name>
 stub firewall-cmd 'case "$*" in
     --get-default-zone) echo public ;;
@@ -72,11 +72,11 @@ stub useradd 'echo "${@: -1}" >> "${T}/created"'
 stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
 stub systemd-escape 'echo "unit.mount"'
 stub mountpoint 'exit "${MOUNTED:-1}"'
-# Secure Boot off unless SECURE_BOOT=1; the driver key never enrolled
+# Secure Boot off unless SECURE_BOOT=1. The driver key never enrolled
 stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
 [[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
 # bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
-# on its error output); FAILING="rollback" or "upgrade"
+# on its error output). FAILING="rollback" or "upgrade"
 stub bootc 'case "$1" in
     status) printf "%s\n" "${BOOTC_STATUS}" ;;
     rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
@@ -87,7 +87,7 @@ esac'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
 # Accounts: uid from UID_<name> (none: no such account), groups from
-# GROUPS_<name>; numeric ids are their own group
+# GROUPS_<name>. Numeric ids are their own group
 stub id '
 case "$1" in
     -u) var="UID_$2"
@@ -442,7 +442,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic off
 { [[ "${status}" == 0 ]] && logged "systemctl disable --now uupd.timer" && ! grep -q "systemctl enable" "${LOG}"; } \
     && ok || fail "automatic off: ${output}"
-# Resume updates (back from a past week) turns them back on as well; a
+# Resume updates (back from a past week) turns them back on as well. A
 # channel switch between stable and testing leaves them as they are
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable-20261124)" run sterenn-updates-helper channel stable
 { [[ "${status}" == 0 ]] && logged "systemctl enable --now uupd.timer"; } \
@@ -457,7 +457,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 { [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "rollback queued twice: ${output}"
-# Go back cancelled before the restart: the order put back, the note gone
+# Go back canceled before the restart: the order put back, the note gone
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
     run sterenn-updates-helper cancel-rollback
 { [[ "${status}" == 0 ]] && logged "bootc rollback" && [[ ! -e "${T}/hold/update-hold" ]]; } \
@@ -503,7 +503,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" 
     && ok || fail "rollback on a full disk: ${output}"
 
 # Go back while a new version waits for the restart: the rollback drops it,
-# so it is noted for sterenn-bootc; Cancel finds it again at once
+# so it is noted for sterenn-bootc. Cancel finds it again at once
 waiting="$(jq -n '{spec: {image: {image: "ghcr.io/sterenn-os/sterenn:stable"}}, status: {
     booted: {image: {imageDigest: "sha256:booted", version: "45.20261127"}},
     staged: {image: {imageDigest: "sha256:waiting", version: "45.20261129"}},
@@ -525,7 +525,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 
 # --- sterenn-bootc -------------------------------------------------------------
 # A check that finds no update, or a download that went well, is noted for
-# the Updates app; an update found or a failure is not
+# the Updates app. An update found or a failure is not
 checked="${T}/checked/update-checked"
 BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -e "${checked}" ]]; } \
@@ -613,7 +613,7 @@ BOOTC_SAYS="${found}newer" BOOTC_STATUS="$(state_json sha256:booted "" true)" ru
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" && -s "${T}/bootc-dropped" ]] \
     && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "bootc before the restart that goes back: ${output}"
 # After it, the version that waited is found again, although bootc, which
-# has it already, sees no change; the upgrade stages it
+# has it already, sees no change. The upgrade stages it
 echo "sha256:left 45.20261128" > "${T}/bootc-hold"
 BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${T}/bootc-hold" ]] \
@@ -679,7 +679,7 @@ INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 0 ]] && jq -e '.school == {"enabled":true,"apps":["org.kde.gcompris"],"sites":["vikidia.org"]}' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "set bob with school: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
 # A phone, the family board, the videos of web pages and torrents, as a
-# parent set them; videos and torrents must be true or false
+# parent set them. Videos and torrents must be true or false
 printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":true,"phone":false,"board":false,"videos":true,"torrents":true}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" == 0 ]] && jq -e '.phone == false and .board == false and .videos == true and .torrents == true' "${T}/rules/bob.json" >/dev/null; } \
@@ -692,7 +692,7 @@ printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{
 INPUT="${T}/input" run sterenn-parental-helper set bob
 { [[ "${status}" != 0 ]] && jq -e '.videos == true' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "set bob with videos not true or false: ${output}"
-# A newer version's true or false values stay for when it comes back; other
+# A newer version's true or false values stay for when it comes back. Other
 # unknown values do not
 printf '%s\n' '{"limit":{"enabled":false,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":true,"later":false,"Bad-Key":true,"note":"x","count":3}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -769,7 +769,7 @@ GROUPS_bob=sterenn-children run sterenn-parental-helper remove bob
 printf '%s\n' "${want}" > "${T}/rules/bob.json"
 
 # The files a parent's password opens on another account: each with its size
-# in bytes, the rules, the time used and the history; not a link (a child
+# in bytes, the rules, the time used and the history, not a link (a child
 # could not make one there, but nothing follows one)
 mkdir -p "${T}/state/bob.history"
 printf '{"today":{"seconds":60,"name":"Léa"}}\n' > "${T}/state/bob.json"
@@ -798,7 +798,7 @@ helper_list="$(sed -n '/^KIDS_APPS=(/,/)/p' "${LIBEXEC}/sterenn-parental-helper"
 [[ -n "${app_list}" && "${app_list}" == "${helper_list}" ]] \
     && ok || fail "install-apps: the helper's list ($(echo ${helper_list})) is not the app's ($(echo ${app_list}))"
 # The same first apps for school in the app (SCHOOL_APPS) and in the
-# helper's default; the same game launchers given the Games folder in the
+# helper's default. The same game launchers given the Games folder in the
 # home and on other disks
 app_ids() { grep -oE '[a-z0-9]+(\.[A-Za-z0-9]+){2,}' | sort -u; }
 app_list="$(sed -n '/^pub const SCHOOL_APPS/,/^];/p' build_files/first_steps/src/parental_rules.rs | app_ids)"
@@ -830,7 +830,7 @@ run sterenn-parental-helper remove-code
 mv "${T}/code.hash" "${T}/rules/code.hash"
 
 # A parent's answer to a child's request: for today or refused, the service
-# keeps it; for good, the site or the app joins the child's rules first
+# keeps it. For good, the site or the app joins the child's rules first
 cp "${T}/rules/bob.json" "${T}/bob.before"
 run sterenn-parental-helper answer bob site scratch.mit.edu today
 { [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site scratch.mit.edu today" \
@@ -860,8 +860,8 @@ run sterenn-parental-helper allow bob site scratch.mit.edu
     && ok || fail "allow: ${output} $(cat "${T}/rules/bob.json")"
 cp "${T}/bob.before" "${T}/rules/bob.json"
 
-# Linking: the service and its port for the code, both kept once linked;
-# both gone again when linking fails with no computer linked
+# Linking: the service and its port for the code, both kept once linked.
+# Both gone again when linking fails with no computer linked
 mkdir -p "${T}/link"
 run sterenn-parental-helper link
 { [[ "${status}" == 0 ]] && logged "systemctl start sterenn-family-link.service" \
@@ -927,7 +927,7 @@ for user in lea ../bob; do
 done
 
 # --- sterenn-parental-extend-code --------------------------------------------
-# Only for the account that runs it, through pkexec; then the code decides
+# Only for the account that runs it, through pkexec, then the code decides
 export NAME_1001=bob
 printf '2468\n' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-extend-code bob 30
@@ -974,7 +974,7 @@ PKEXEC_UID=1001 run sterenn-parental-extend-code --waits bob
     && ok || fail "extend-code --waits: ${status} ${output}"
 
 # --- sterenn-parental-ask ----------------------------------------------------
-# Only for the account that runs it, through pkexec; the service decides
+# Only for the account that runs it, through pkexec. The service decides
 run sterenn-parental-ask bob site scratch.mit.edu
 { [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "ask without pkexec: ${output}"
 PKEXEC_UID=1001 run sterenn-parental-ask lea site scratch.mit.edu

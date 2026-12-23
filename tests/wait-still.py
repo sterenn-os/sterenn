@@ -7,7 +7,7 @@ It waits for a large change since the first frame (the window showing),
 then for the screen to stand still for <still> seconds, and for <least>
 seconds in all, for what a page reads a little late. After <most> seconds it
 stops. Changes are looked for between the top panel (its clock) and the dock
-(the app's running dot); NOISE pixels or fewer do not count (a blinking
+(the app's running dot). NOISE pixels or fewer do not count (a blinking
 cursor is smaller). A few frames a second leave the processor to the VM.
 
 Usage: tests/wait-still.py <QMP socket> <work dir> <least> <still> <most>
@@ -81,7 +81,7 @@ def main():
     path = work / "still.ppm"
 
     def frame():
-        # Read and dropped at once (a screenshot is 6 MB); between the panel
+        # Read and dropped at once (a screenshot is 6 MB). Between the panel
         # and the dock, at half size
         qmp.command("screendump", filename=str(path))
         image = Image.open(path).convert("RGB")

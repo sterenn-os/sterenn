@@ -1,6 +1,6 @@
 // Keeps the guide readable without the internet. Its pages, pictures and
 // the style they need are fetched from the network as usual, and a copy is
-// kept; offline, the copy answers. A guide page sends the list of its
+// kept. Offline, the copy answers. A guide page sends the list of its
 // language's pages (site.js), kept in the background with their pictures. Nothing else of the
 // site goes through here.
 

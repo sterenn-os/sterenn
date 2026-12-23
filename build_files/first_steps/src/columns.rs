@@ -9,7 +9,7 @@ use cosmic::iced::core::{
 };
 
 /// `cells` two by two when each is at least `min_cell` wide, else in one
-/// column; `spacing` between them both ways
+/// column. `spacing` between them both ways
 pub fn two_or_one<'a, M: 'a>(
     cells: Vec<cosmic::Element<'a, M>>,
     min_cell: f32,

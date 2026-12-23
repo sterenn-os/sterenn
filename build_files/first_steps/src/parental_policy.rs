@@ -3,7 +3,7 @@
 // not allowed, the downloaded programs, the scripts that are not the
 // system's and the programs of containers. For the other children, only
 // the apps installed for them alone, until a parent allows them. A process
-// is read from /proc; for an interpreter (a shell, Python, the loader...),
+// is read from /proc. For an interpreter (a shell, Python, the loader...),
 // what counts is the file its command line runs.
 
 use super::*;

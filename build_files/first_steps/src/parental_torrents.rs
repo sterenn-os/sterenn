@@ -1,6 +1,6 @@
 // Downloads' torrents (downloads_torrent_gate.rs): a child's torrent service
 // stops as soon as the child may no longer download torrents. The gate and
-// the unit refuse its next start by themselves; this ends the one already
+// the unit refuse its next start by themselves. This ends the one already
 // running, however soon after being allowed it started. It also ends an
 // allowed child's service that outlives the child's engine: the engine is
 // what keeps its limits (nothing sent), the service alone obeys whoever asks.
@@ -15,8 +15,8 @@ use sterenn_core::parental_apps::{self, Process};
 const ENGINE: &str = "/usr/libexec/sterenn-downloads-engine";
 
 /// `closed`: the children who may not download torrents, those whose rules
-/// could not be read included; `children`: every child. A service runs
-/// while its runtime folder (RuntimeDirectory=) is there; a stop that
+/// could not be read included. `children`: every child. A service runs
+/// while its runtime folder (RuntimeDirectory=) is there. A stop that
 /// failed is tried again at the next tick
 pub(super) fn stop(closed: &BTreeSet<u32>, children: &BTreeSet<u32>) {
     let running = |uid: u32| host::file(&format!("/run/sterenn-torrent/{uid}")).exists();

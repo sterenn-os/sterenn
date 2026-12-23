@@ -325,7 +325,7 @@ fn download_watched(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf, usize
     (shared, id, folder, most)
 }
 
-/// Runs the engine's queue until the line settles; the most connections
+/// Runs the engine's queue until the line settles. The most connections
 /// it had at once
 fn settle(shared: &Arc<Shared>, id: u64, link: &str) -> usize {
     let deadline = Instant::now() + Duration::from_secs(120);
@@ -764,7 +764,7 @@ fn answers_the_window() {
     let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
     let (_window, engine) = UnixStream::pair().unwrap();
     assert!(super::same_account(&engine));
-    // Links added, a line each; blank and overlong ones left out
+    // Links added, a line each. Blank and overlong ones left out
     let long = format!("https://example.org/{}", "x".repeat(super::MOST_LINK));
     let added = ask(
         &shared,
@@ -796,7 +796,7 @@ fn answers_the_window() {
     assert!(!settings.awake && !settings.take && settings.private && settings.videos);
     assert_eq!(ask(&shared, &json!({"do": "nonsense"}))["ok"], json!(false));
     assert_eq!(ask(&shared, &json!("not a request"))["ok"], json!(false));
-    // Taken away by a parent: nothing new starts; what is there can stop
+    // Taken away by a parent: nothing new starts. What is there can stop
     // and go
     let refused = |what: &str, request: serde_json::Value| {
         super::answer(&shared, what, &request, false)["ok"] == json!(false)

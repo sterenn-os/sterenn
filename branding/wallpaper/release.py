@@ -6,12 +6,12 @@
 """The release wallpapers: one per Sterenn OS release, after its star
 (build_files/release-names), each its release's default wallpaper. They
 make a series:
-- the star sits left of centre, with four rays;
+- the star sits left of center, with four rays,
 - its constellation (stars.py) is drawn as on a sky chart around it, turned
-  to unfold towards the lower right, the same size every time, inside BOX
-  (clear of the panel, the dock and the name, whole on 4:3 screens);
+  to unfold toward the lower right, the same size every time, inside BOX
+  (clear of the panel, the dock and the name, whole on 4:3 screens),
 - circles around the star, as orbits, on its night-blue field
-  (shaders/release.frag), small stars around them (night_sky.py);
+  (shaders/release.frag), small stars around them (night_sky.py),
 - "Sterenn OS" and the release's name in the bottom right corner, the name in
   Manrope Regular, pale blue (release-glyphs.json, from release_glyphs.py).
 Needs numpy, pillow and scipy, and node with playwright.
@@ -38,7 +38,7 @@ from stars import STARS
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 W, H = logo_mark.W, logo_mark.H
-# In frame units (heights of the frame, y up, 0 at the centre)
+# In frame units (heights of the frame, y up, 0 at the center)
 HERO = (-.46, .17)            # where the star sits
 SPAN = .60                    # from the star to the figure's farthest star
 TOWARD = math.radians(-22)    # the way the figure unfolds from the star
@@ -139,7 +139,7 @@ def clear(name):
 def defines(name):
     stars, lines = figure(name)
     st = ", ".join(f"vec3({x:.4f}, {y:.4f}, {m})" for x, y, m in stars)
-    # each star's own colour, in the shaders' linear light
+    # each star's own color, in the shaders' linear light
     tn = ", ".join("vec3({:.3f}, {:.3f}, {:.3f})".format(*night_sky.tint(bv) ** 2.2) for *_, bv in STARS[name][0])
     ln = ", ".join(f"ivec2({a}, {b})" for a, b in lines)
     return (f"#define NS {len(stars)}\n#define NL {len(lines)}\n"

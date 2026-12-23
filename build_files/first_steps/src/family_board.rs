@@ -364,7 +364,7 @@ fn check(path: &Path, id: String, kind: Kind, me: u32, others: &[Other]) -> Opti
     }
 }
 
-/// Deletes an entry of one's box; what cannot go (another's folder that
+/// Deletes an entry of one's box. What cannot go (another's folder that
 /// is not empty) stays, never read
 fn throw_away(path: &Path) {
     if fs::remove_file(path).is_err() {

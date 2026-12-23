@@ -3,7 +3,7 @@
 build (the latest build of main), so a pull request shows what it changes on
 screen, even where nobody looks.
 
-Changed pixels are grouped into areas; the clocks are ignored, and a change
+Changed pixels are grouped into areas. The clocks are ignored, and a change
 made only of short single text lines (a date, a version, a free space, a
 processor name) is reported apart. Writes a Markdown report (for the run
 summary) and, when something changed, one tall JPEG: each changed
@@ -25,9 +25,9 @@ _spec.loader.exec_module(_sheet)
 ACCENT, BACKGROUND, TEXT, caption, font = _sheet.ACCENT, _sheet.BACKGROUND, _sheet.TEXT, _sheet.caption, _sheet.font
 
 # A pixel changed when one of its channels moved by more than this (PNG
-# screenshots of the same screen are identical; this only absorbs blending)
+# screenshots of the same screen are identical, this only absorbs blending)
 PIXEL_THRESHOLD = 16
-# Changed pixels are counted in square cells; a cell with fewer changed
+# Changed pixels are counted in square cells. A cell with fewer changed
 # pixels is noise (a blinking caret, one anti-aliased pixel)
 CELL = 8
 CELL_MIN_PIXELS = 4
@@ -138,7 +138,7 @@ def is_text_line(name, area):
 
 
 def compare(reference_dir, new_dir):
-    """Returns {name: (status, areas, before, after)}; status is changed,
+    """Returns {name: (status, areas, before, after)}. Status is changed,
     text, same, new, gone or size."""
     old, new = shots(reference_dir), shots(new_dir)
     results = {}

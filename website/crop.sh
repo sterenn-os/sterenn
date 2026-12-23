@@ -81,7 +81,7 @@ time_left_box() {
 
 # Usage: webp <convert arguments...> <out.webp>
 #   The picture in WebP and, beside it, in AVIF (out.avif): smaller, and
-#   sharper on coloured text. The pages offer both, the browser takes the
+#   sharper on colored text. The pages offer both, the browser takes the
 #   AVIF when it reads it. WEBP_QUALITY: the WebP's.
 webp() {
   local out="${*: -1}" png status=0
@@ -99,8 +99,8 @@ webp() {
 #   A window cut along its border (window_box), as webp() writes it, with
 #   the desktop outside its round corners made transparent: the page shows
 #   there, and the border stays whole at any size. The 3 px light blue
-#   outline of the active window rounds its corners 15 px out; another
-#   window's own border, 12 px; CORNER_RADIUS: another radius (a popup's).
+#   outline of the active window rounds its corners 15 px out. Another
+#   window's own border, 12 px. CORNER_RADIUS: another radius (a popup's).
 #   The pixels on the curve take the border's color: the desktop blended
 #   into them would darken it.
 webp_window() {
@@ -204,7 +204,7 @@ cut_page() {
 #   without one: where its edge is, a column at least 150 px from the left
 #   and before the middle of the page where the brightness steps on most of
 #   the rows read (the middle half). The menu and the page differ by only a
-#   few levels of gray, but the step is at the same place on every row; the
+#   few levels of gray, but the step is at the same place on every row. The
 #   edges of text and icons never line up from top to bottom.
 menu_width() {
   [[ "$2" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || { echo 0; return; }

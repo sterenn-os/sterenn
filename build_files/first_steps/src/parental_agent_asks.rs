@@ -4,7 +4,7 @@
 // answer is told. In a parent's session, the children's requests waiting
 // are told at login, then as they come, those of the linked computers
 // too. Both wait for the service's news (parental_news.rs) between two
-// readings; the linked computers' lists are read again every 20 s.
+// readings. The linked computers' lists are read again every 20 s.
 
 use super::*;
 use crate::i18n::tr_n;
@@ -24,7 +24,7 @@ static ASKS: Slot = Slot::new((None, None));
 /// The longest wait for news (parental_news.rs), in case one was missed
 const LONGEST: Duration = Duration::from_secs(300);
 
-/// Waits for news of the requests, at most `longest`; for `poll` when their
+/// Waits for news of the requests, at most `longest`. For `poll` when their
 /// folder cannot be watched
 fn wait_news(watch: &mut Option<parental_news::Watch>, longest: Duration, poll: Duration) {
     if watch.is_none() {
@@ -162,7 +162,7 @@ fn tell_refused(item: &Item, lang: &str) {
     );
 }
 
-/// A parent's answer; `by` names the parent who answered from a linked
+/// A parent's answer. `by` names the parent who answered from a linked
 /// computer
 fn tell_answer(item: &Item, answer: Answer, by: Option<&str>, lang: &str) {
     let what = label(item, &apps(lang));
@@ -301,7 +301,7 @@ pub(super) fn parent() {
             );
         }
         // (no folder: the service never ran since the computer started, so
-        // no child asked anything yet); linked: their lists come on their own
+        // no child asked anything yet). Linked: their lists come on their own
         let linked = !sterenn_apps::parental_links::load_peers().is_empty();
         wait_news(
             &mut watch,

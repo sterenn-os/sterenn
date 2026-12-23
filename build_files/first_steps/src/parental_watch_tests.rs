@@ -146,7 +146,7 @@ fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize)
 }
 
 /// With the applications validated by a parent, a program the child
-/// downloaded is stopped at once, and the child told; without, it runs
+/// downloaded is stopped at once, and the child told. Without, it runs
 #[test]
 fn stops_a_downloaded_program() {
     let host = crate::tests::family("watch-downloaded");

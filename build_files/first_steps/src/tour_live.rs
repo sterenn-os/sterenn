@@ -92,7 +92,7 @@ pub(super) fn texts() -> Vec<&'static str> {
 
 impl<T: Tour> App<T> {
     /// Display: Normal or Large, everything bigger at once
-    /// (display_size.rs); on screens too small for it, the scale in
+    /// (display_size.rs). On screens too small for it, the scale in
     /// Settings (the screen's symbol, as in Control Center)
     pub(super) fn display_row<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         match self.display {
