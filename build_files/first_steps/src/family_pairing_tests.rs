@@ -40,7 +40,7 @@ fn side(
         let end = if shows {
             show(&mut control, &lines, code, &sid, id, &about)
         } else {
-            join(&mut control, &lines, code, &sid, id, &about)
+            join(&mut control, &lines, STEP, code, &sid, id, &about)
         };
         let kept = host.exists(&format!("/var/lib/sterenn/family-link/links/{other}.json"));
         (end, kept)
@@ -149,13 +149,29 @@ fn link_services(
         let Ok(joining) = joining.recv() else {
             return requests;
         };
-        let (mut second, _) = listen(&joining).accept().unwrap();
-        let mut second_lines = BufReader::new(second.try_clone().unwrap()).lines();
+        let joining = listen(&joining);
+        let accept = || {
+            let (stream, _) = joining.accept().unwrap();
+            let lines = BufReader::new(stream.try_clone().unwrap()).lines();
+            (stream, lines)
+        };
+        let (mut second, mut second_lines) = accept();
         requests.push(next(&mut second_lines)["op"].to_string());
-        let found = json!({"session": show["session"], "name": show["name"]});
-        writeln!(second, "{}", json!({"op": "found", "list": [found]})).unwrap();
+        // Another computer says that it shows a code too, and is not there
+        let found = json!([
+            {"session": "ee".repeat(16), "name": "Nobody"},
+            {"session": show["session"], "name": show["name"]},
+        ]);
+        writeln!(second, "{}", json!({"op": "found", "list": found})).unwrap();
+        // (each join on a connection of its own)
+        let (mut second, mut second_lines) = accept();
         let join = next(&mut second_lines);
         told.send("joined").unwrap();
+        requests.push(join["op"].to_string());
+        assert_eq!(join["session"], "ee".repeat(16));
+        writeln!(second, "{}", json!({"error": "unreachable"})).unwrap();
+        let (mut second, mut second_lines) = accept();
+        let join = next(&mut second_lines);
         requests.push(join["op"].to_string());
         assert_eq!(join["session"], show["session"]);
         writeln!(second, "{}", json!({"op": "peer"})).unwrap();
@@ -207,7 +223,7 @@ fn two_computers_meet_through_their_link_services() {
     );
     assert_eq!(
         services.join().unwrap(),
-        ["\"find\"", "\"show\"", "\"find\"", "\"join\""]
+        ["\"find\"", "\"show\"", "\"find\"", "\"join\"", "\"join\""]
     );
 }
 
@@ -223,4 +239,103 @@ fn closing_the_window_while_the_code_shows_cancels() {
     assert_eq!(office.join().unwrap(), End::Cancelled);
     drop(nobody_else);
     assert_eq!(services.join().unwrap(), ["\"find\"", "\"show\""]);
+}
+
+/// A link service that found these computers, for one connection of root's:
+/// `told` hears of each request
+fn one_that_found(
+    socket: std::path::PathBuf,
+    found: Value,
+    told: Sender<()>,
+) -> std::thread::JoinHandle<Vec<Value>> {
+    use std::io::{BufRead, BufReader};
+    std::thread::spawn(move || {
+        std::fs::create_dir_all(socket.parent().unwrap()).unwrap();
+        let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut asked = Vec::new();
+        for line in BufReader::new(stream.try_clone().unwrap()).lines() {
+            let Ok(line) = line else {
+                break;
+            };
+            asked.push(serde_json::from_str::<Value>(&line).unwrap());
+            told.send(()).unwrap();
+            if asked.len() == 1 {
+                writeln!(stream, "{}", json!({"op": "found", "list": found})).unwrap();
+            }
+        }
+        asked
+    })
+}
+
+#[test]
+fn a_code_can_show_here_whatever_was_found() {
+    let (window, lines) = std::sync::mpsc::channel();
+    let (socket, office) = computer("pair-run-show", lines);
+    let found = json!([{"session": "ee".repeat(16), "name": "Nobody"}]);
+    let (told, hear) = std::sync::mpsc::channel();
+    let service = one_that_found(socket, found, told);
+    // The search, then the code showing here: asked for again until the
+    // run took it
+    hear.recv().unwrap();
+    while hear.recv_timeout(Duration::from_millis(20)).is_err() {
+        window.send(Some("show".into())).unwrap();
+    }
+    drop(window);
+    assert_eq!(office.join().unwrap(), End::Cancelled);
+    let asked = service.join().unwrap();
+    assert_eq!(asked.len(), 2);
+    assert_eq!(asked[1]["op"], "show");
+    assert_eq!(asked[1]["name"], "pair-run-show");
+}
+
+#[test]
+fn a_computer_that_could_not_be_told_is_not_kept() {
+    let host = sterenn_core::host::Host::new("pair-untold");
+    let (stream, other) = UnixStream::pair().unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_millis(50)))
+        .unwrap();
+    let mut control = Control {
+        stream,
+        buffer: Vec::new(),
+    };
+    let (_window, lines) = std::sync::mpsc::channel();
+    let key = SigningKey::from_bytes(&[2; 32]);
+    let about = json!({
+        "id": OFFICE, "name": "Office", "link_key": "ab".repeat(32),
+        "answer_key": hex(key.verifying_key().as_bytes()),
+    })
+    .to_string();
+    // The other side types the right code, then goes before "done"
+    let typing = std::thread::spawn(move || {
+        use std::io::{BufRead, BufReader};
+        let sid = [9u8; 16];
+        let party = Party::new(b"482915", CHANNEL, &sid, about.as_bytes(), random(), true);
+        let mut out = other.try_clone().unwrap();
+        let mut send = |data: Value| {
+            let line = json!({"data": hex(data.to_string().as_bytes())});
+            writeln!(out, "{line}").unwrap();
+        };
+        send(json!({"y": hex(&party.point), "ad": about}));
+        let mut line = String::new();
+        BufReader::new(&other).read_line(&mut line).unwrap();
+        let line: Value = serde_json::from_str(&line).unwrap();
+        let reply: Value =
+            serde_json::from_slice(&unhex(line["data"].as_str().unwrap()).unwrap()).unwrap();
+        let keys = party
+            .finish(
+                &bytes(&reply["y"]).unwrap(),
+                reply["ad"].as_str().unwrap().as_bytes(),
+            )
+            .unwrap();
+        // (reads nothing more: what root says next does not go through)
+        other.shutdown(std::net::Shutdown::Read).unwrap();
+        send(json!({"tag": hex(&keys.tag())}));
+    });
+    let end = show(&mut control, &lines, "482915", &[9; 16], ME, "{}");
+    typing.join().unwrap();
+    assert_eq!(end, End::Failed);
+    assert!(!host.exists(&format!("/var/lib/sterenn/family-link/links/{OFFICE}.json")));
+    assert!(parental_links::load_peers().is_empty());
 }

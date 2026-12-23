@@ -1,8 +1,8 @@
 name: Fuzzing
 # Feeds random input to the code that reads what another person or
-# computer wrote (tests/fuzz, cargo fuzz): the lists linked computers send,
-# the parental controls' files and filter log, the links given to
-# Downloads. A panic, a hang or a broken check fails the run and keeps the
+# computer wrote (tests/fuzz, cargo fuzz): the lists and answers linked
+# computers send, the parental controls' files and filter log, the links
+# given to Downloads. A panic, a hang or a broken check fails the run and keeps the
 # input that caused it as an artifact (tests/fuzz/README.md tells how to
 # replay it). A minute per target on pull requests that change those
 # sources, a quarter of an hour each on Sundays; a failure there opens a
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [link_list, parental_files, filter_log, download_links]
+        target: [link_list, link_messages, parental_files, filter_log, download_links]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

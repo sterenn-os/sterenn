@@ -1705,6 +1705,12 @@ msgstr "Verknüpfen"
 msgid "“{}” is waiting to be linked. Type the code shown on its screen."
 msgstr "„{}“ wartet auf die Verknüpfung. Geben Sie den Code ein, der auf seinem Bildschirm steht."
 
+msgid "{} are waiting to be linked. Type the code shown on the one to link."
+msgstr "{} warten auf die Verknüpfung. Geben Sie den Code ein, der auf dem gewünschten Computer steht."
+
+msgid "Show a code here instead"
+msgstr "Code hier anzeigen"
+
 msgid "Both computers must be on the same network."
 msgstr "Beide Computer müssen im selben Netzwerk sein."
 
@@ -1731,6 +1737,9 @@ msgstr "Computer verknüpft"
 
 msgid "Shown on the screen of “{}”"
 msgstr "Auf dem Bildschirm von „{}“ angezeigt"
+
+msgid "Shown on the other computer"
+msgstr "Steht auf dem anderen Computer"
 
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Die Anfragen seiner Kinder kommen nicht mehr hierher. Dieser Computer vergisst ihn sofort, auch wenn er ausgeschaltet ist."
@@ -1787,6 +1796,9 @@ msgstr "Anfrage wartet"
 
 msgid "{} is off or away. The request goes as soon as it is back."
 msgstr "{} ist aus oder nicht zu Hause. Die Anfrage geht los, sobald er zurück ist."
+
+msgid "{} are off or away. The request goes as soon as one of them is back."
+msgstr "{} sind aus oder nicht zu Hause. Die Anfrage geht los, sobald einer davon zurück ist."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "Ist ein Elternteil da? Mit dem Elterncode oder dem eigenen Passwort lässt sich diese Zeit geben."

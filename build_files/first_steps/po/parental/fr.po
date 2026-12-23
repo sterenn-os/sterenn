@@ -1705,6 +1705,12 @@ msgstr "Lier"
 msgid "“{}” is waiting to be linked. Type the code shown on its screen."
 msgstr "« {} » attend d’être lié. Tapez le code affiché sur son écran."
 
+msgid "{} are waiting to be linked. Type the code shown on the one to link."
+msgstr "{} attendent d’être liés. Tapez le code affiché sur celui à lier."
+
+msgid "Show a code here instead"
+msgstr "Afficher un code ici"
+
 msgid "Both computers must be on the same network."
 msgstr "Les deux ordinateurs doivent être sur le même réseau."
 
@@ -1731,6 +1737,9 @@ msgstr "Ordinateurs liés"
 
 msgid "Shown on the screen of “{}”"
 msgstr "Affiché sur l’écran de « {} »"
+
+msgid "Shown on the other computer"
+msgstr "Affiché sur l’autre ordinateur"
 
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
@@ -1787,6 +1796,9 @@ msgstr "Demande en attente"
 
 msgid "{} is off or away. The request goes as soon as it is back."
 msgstr "{} est éteint ou hors de la maison. La demande partira dès son retour."
+
+msgid "{} are off or away. The request goes as soon as one of them is back."
+msgstr "{} sont éteints ou hors de la maison. La demande partira dès le retour de l’un d’eux."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "Un parent est là ? Il peut donner ce temps avec le code parental ou son mot de passe."

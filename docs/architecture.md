@@ -294,11 +294,11 @@ and every decision stay on the child's computer.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-keys link` | root, from `sterenn-parental-helper link` | Links two computers: the first one shows a code for 10 minutes, the second finds it on the network and the parent types the code. Both run CPace (`family_cpace.rs`) on that code, one try per code, and keep each other's keys (`family_pairing.rs`) |
-| `sterenn-family-keys unlink ID` | root, from the helper | Forgets a linked computer at once, even if it is off |
+| `sterenn-family-keys link` | root, from `sterenn-parental-helper link` | Links two computers: the first one shows a code for 10 minutes, the second finds it on the network and the parent types the code, or shows one there instead. Both run CPace (`family_cpace.rs`) on that code, one try per code, and keep each other's keys (`family_pairing.rs`) |
+| `sterenn-family-keys unlink ID` | root, from the helper | Forgets a linked computer at once, even if it is off, then has the link service tell it, so that it says so to its parents |
 | `sterenn-family-keys answer LINK REQUEST USER KIND NAME ANSWER BY` | root, from `sterenn-parental-helper answer-remote` | Signs a parent's answer to a linked computer's request with this computer's answer key (Ed25519, root's alone), for the link service to deliver. A refusal waits for the window's Undo (`family_answers.rs`) |
 | `sterenn-family-keys undo REQUEST` | root, from the helper | Takes back an answer not delivered yet |
-| `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent, for a request that still waits. Then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
+| `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent ("today": signed since midnight), for a request that still waits. Then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
 | `sterenn-family-link` | `sterenn-link` (`sterenn-family-link.service`) | Announces this computer on the network (Avahi), finds the linked ones, and carries the lists and the answers over TLS 1.3, each side's key checked against the one kept at linking (`family_link_tls.rs`). It holds no key that grants anything: it can delay or drop a message, not make one |
 
 In the parent's window, a row under the parental code links a computer,
@@ -306,8 +306,15 @@ then opens "Linked computers" to unlink one (`parental_link.rs`). The
 requests of the linked computers' children come on the same card as this
 computer's, with the computer's name, and an answer goes through
 `sterenn-parental-helper answer-remote` (`parental_answer.rs`,
-`parental_linked.rs`). In a child's "More time" window, "Ask" sends a
-request for time when no parent is there.
+`parental_linked.rs`). A link that no longer works (unlinked on the other
+computer, or that computer has a newer version) is a point of the family
+check-up, and no request is sent there. In a child's "More time" window,
+"Ask" sends a request for time when no parent is there.
+
+The link service writes in `inbox/`, `remote/` and `service/`: root opens
+what it finds there with `read_shared` (`family_keys.rs`), which takes a
+regular file of a limited size and follows no link. The words of each
+message are read in one place (`family_messages.rs`).
 
 Files, in `/var/lib/sterenn/family-link/` (`parental_links.rs`): `id`
 (this computer's link id), `answer.key` (root's alone), `links/` (each

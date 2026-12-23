@@ -141,13 +141,13 @@ Dziecko dowiaduje się o twojej odpowiedzi. **Cofnij**, tuż po **Odrzuć**, prz
 Dzieci mają własny komputer, a ty siedzisz przy innym? Połącz je: prośby dzieci pojawiają się też na twoim i odpowiadasz stamtąd. Oba komputery potrzebują Sterenn OS i tej samej sieci, w domu.
 
 1. Na jednym z nich, w aplikacji **Kontrola rodzicielska**, kliknij **Połącz…** pod imionami rodziców, obok **Odpowiadaj z innego komputera** (**Prośby z innego komputera** na komputerze bez dzieci), i wpisz hasło. Komputer pokazuje 6-cyfrowy kod.
-2. Na drugim zrób to samo: znajduje pierwszy komputer i prosi o kod. Wpisz go i kliknij **Połącz**.
+2. Na drugim zrób to samo: znajduje pierwszy komputer i prosi o kod. Wpisz go i kliknij **Połącz**. Jeśli wymienia komputer, który nie jest twój, kliknij **Pokaż kod tutaj**.
 
 Kod działa raz, przez 10 minut. Zły kod niczego nie łączy: zacznij od nowa na obu komputerach.
 
 Potem prośby każdego dziecka pojawiają się na obu komputerach, z nazwą komputera, z którego przychodzą. Każdy rodzic odpowiada własnym hasłem, a kod rodzicielski działa tylko na ekranie dziecka. Zasady i czas ekranowy zostają na komputerze dziecka, który stosuje odpowiedź, gdy tylko jest włączony: wyłączony dostaje ją przy starcie.
 
-Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony.
+Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony. Drugi pokazuje wtedy, że został rozłączony, i rozłączasz go także tam.
 
 > note: **Warto wiedzieć.** Komputery rozmawiają tylko w domowej sieci, w sposób zaszyfrowany, i nic nie przechodzi przez internet. Połączony komputer dostaje tylko imiona i obrazki dzieci, ich czas ekranowy z danego dnia i ich prośby: ani historii, ani innych zasad.
 

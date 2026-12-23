@@ -6,16 +6,18 @@
 // follow prove. One try per code. The link service relays the messages.
 //
 // With the window (through sterenn-parental-helper and pkexec), a line each
-// way: it prints "found <name>" and reads the code typed, or prints "code
-// <digits>"; then "linked <name>", "wrong", "expired" or "failed". The
-// window closing its end (end of the standard input) cancels.
+// way: it prints "found <name>" for each computer that shows a code and
+// reads the code typed, or "show" to show one here instead; or it prints
+// "code <digits>". Then "linked <name>", "wrong", "expired" or "failed".
+// The window closing its end (end of the standard input) cancels.
 
+use super::family_cpace::Party;
 use super::*;
-use crate::family_cpace::Party;
 use std::io::{BufRead, Read};
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError};
 use std::time::{Duration, Instant};
+use sterenn_core::family_messages::About;
 use sterenn_core::parental_requests::clean_name;
 
 const CONTROL: &str = "/run/sterenn-family-link/control";
@@ -24,6 +26,16 @@ const CHANNEL: &[u8] = b"sterenn-family-link pairing 1";
 /// How long a code shows, and how long each step of a run waits
 const CODE_FOR: Duration = Duration::from_secs(10 * 60);
 const STEP: Duration = Duration::from_secs(30);
+/// The same with one of several computers found: another one may be the
+/// one that answers
+const SHORT_STEP: Duration = Duration::from_secs(8);
+/// The computers showing a code that are tried, at most: anything on the
+/// network can say it shows one
+const MOST_FOUND: usize = 6;
+/// How long the link service has to start, and to tell a computer that it
+/// is no longer linked
+const STARTS_IN: Duration = Duration::from_secs(15);
+const TOLD_IN: Duration = Duration::from_secs(6);
 
 /// How a run ends
 #[derive(Debug, PartialEq)]
@@ -63,9 +75,10 @@ struct Control {
 }
 
 impl Control {
-    fn connect() -> Option<Control> {
+    /// Waits for the service this long (just started by the helper, its
+    /// socket comes within a second)
+    fn connect(wait: Duration) -> Option<Control> {
         let start = Instant::now();
-        // (just started by the helper: its socket comes within a second)
         loop {
             if let Ok(stream) = UnixStream::connect(host::file(CONTROL)) {
                 stream
@@ -76,7 +89,7 @@ impl Control {
                     buffer: Vec::new(),
                 });
             }
-            if start.elapsed() > Duration::from_secs(15) {
+            if start.elapsed() >= wait {
                 return None;
             }
             std::thread::sleep(Duration::from_millis(200));
@@ -127,18 +140,17 @@ impl Control {
     }
 
     /// The next message the other computer sent
-    fn next_data(&mut self, window: &Receiver<Option<String>>) -> Result<Value, End> {
+    fn next_data(
+        &mut self,
+        wait: Duration,
+        window: &Receiver<Option<String>>,
+    ) -> Result<Value, End> {
         let message = self
-            .next(STEP, window)
+            .next(wait, window)
             .map_err(|closed| if closed { End::Cancelled } else { End::Failed })?;
         let bytes = message["data"]
             .as_str()
-            .and_then(|data| {
-                (0..data.len())
-                    .step_by(2)
-                    .map(|i| u8::from_str_radix(data.get(i..i + 2)?, 16).ok())
-                    .collect::<Option<Vec<u8>>>()
-            })
+            .and_then(unhex)
             .ok_or(End::Failed)?;
         let data: Value = serde_json::from_slice(&bytes).map_err(|_| End::Failed)?;
         if data["wrong"].as_bool() == Some(true) {
@@ -150,7 +162,7 @@ impl Control {
 
 /// What this computer says of itself in a run
 fn about_me(me: &str, key: &SigningKey) -> Option<String> {
-    let link_key = std::fs::read_to_string(parental_links::path("service/link.pub")).ok()?;
+    let link_key = read_shared(&parental_links::path("service/link.pub"), 1024)?;
     let link_key = link_key.trim();
     parental_links::valid_key(link_key).then(|| {
         json!({
@@ -165,16 +177,14 @@ fn about_me(me: &str, key: &SigningKey) -> Option<String> {
 
 /// The other computer, as it said it in the run
 fn about_them(words: &str, me: &str) -> Option<Link> {
-    let value: Value = serde_json::from_str(words).ok()?;
-    let text = |key: &str| value[key].as_str().map(str::to_owned);
-    let answer_key = text("answer_key").filter(|key| parental_links::valid_key(key))?;
+    let about = About::from_json(words).filter(|about| about.id != me)?;
     // (a key that is no point of the curve could never check a signature)
-    VerifyingKey::from_bytes(&unhex::<32>(&answer_key)?).ok()?;
+    VerifyingKey::from_bytes(&unhex_exact::<32>(&about.answer_key)?).ok()?;
     Some(Link {
-        id: text("id").filter(|id| parental_links::valid_id(id) && id != me)?,
-        name: clean_name(&text("name")?)?,
-        link_key: text("link_key").filter(|key| parental_links::valid_key(key))?,
-        answer_key,
+        id: about.id,
+        name: about.name,
+        link_key: about.link_key,
+        answer_key: about.answer_key,
         linked: unix_now(),
     })
 }
@@ -182,11 +192,7 @@ fn about_them(words: &str, me: &str) -> Option<Link> {
 use ed25519_dalek::VerifyingKey;
 
 fn bytes(value: &Value) -> Option<Vec<u8>> {
-    let text = value.as_str()?;
-    (0..text.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(text.get(i..i + 2)?, 16).ok())
-        .collect()
+    unhex(value.as_str()?)
 }
 
 /// A 6-digit code, each as likely
@@ -200,10 +206,12 @@ fn new_code() -> String {
     }
 }
 
-/// The joining side: sends first, checks the other's tag, then sends its own
+/// The joining side: sends first, checks the other's tag, then sends its
+/// own. The other side answers at once: `wait` for each message.
 fn join(
     control: &mut Control,
     window: &Receiver<Option<String>>,
+    wait: Duration,
     code: &str,
     sid: &[u8],
     me: &str,
@@ -220,7 +228,7 @@ fn join(
     if !control.send_data(&json!({"y": hex(&party.point), "ad": about})) {
         return End::Failed;
     }
-    let reply = match control.next_data(window) {
+    let reply = match control.next_data(wait, window) {
         Ok(reply) => reply,
         Err(end) => return end,
     };
@@ -241,7 +249,7 @@ fn join(
     if !control.send_data(&json!({"tag": hex(&keys.tag())})) {
         return End::Failed;
     }
-    match control.next_data(window) {
+    match control.next_data(wait, window) {
         Ok(done) if done["done"].as_bool() == Some(true) => keep(theirs, me),
         Ok(_) => End::Failed,
         Err(end) => end,
@@ -257,7 +265,7 @@ fn show(
     me: &str,
     about: &str,
 ) -> End {
-    let first = match control.next_data(window) {
+    let first = match control.next_data(STEP, window) {
         Ok(first) => first,
         Err(end) => return end,
     };
@@ -280,7 +288,7 @@ fn show(
     if !control.send_data(&reply) {
         return End::Failed;
     }
-    let tag = match control.next_data(window) {
+    let tag = match control.next_data(STEP, window) {
         Ok(answer) => bytes(&answer["tag"]),
         Err(end) => return end,
     };
@@ -289,8 +297,14 @@ fn show(
         return End::Wrong;
     }
     let end = keep(theirs, me);
-    if matches!(end, End::Linked(_)) {
-        control.send_data(&json!({"done": true}));
+    // Not told, the other computer keeps nothing: nor does this one
+    if matches!(end, End::Linked(_)) && !control.send_data(&json!({"done": true})) {
+        if let Some(link) = about_them(theirs, me)
+            && let Err(error) = forget(&link.id)
+        {
+            eprintln!("Could not forget {}: {error}", link.name);
+        }
+        return End::Failed;
     }
     end
 }
@@ -339,7 +353,7 @@ fn run(window: &Receiver<Option<String>>) -> End {
     let (Ok(me), Ok(key)) = (this_id(), answer_key()) else {
         return End::Failed;
     };
-    let Some(mut control) = Control::connect() else {
+    let Some(mut control) = Control::connect(STARTS_IN) else {
         eprintln!("The link service does not answer");
         return End::Failed;
     };
@@ -363,52 +377,98 @@ fn run(window: &Receiver<Option<String>>) -> End {
         Err(true) => return End::Cancelled,
         Err(false) => return End::Failed,
     };
-    let waiting = found["list"].as_array().and_then(|list| {
-        list.iter().find_map(|entry| {
+    let waiting: Vec<(String, String)> = found["list"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| {
             let session = entry["session"]
                 .as_str()
                 .filter(|session| session.len() == 32)?;
             Some((session.to_owned(), clean_name(entry["name"].as_str()?)?))
         })
-    });
-    match waiting {
-        Some((session, name)) => join_found(&mut control, window, &session, &name, &me, &about),
-        None => show_code(&mut control, window, &me, &about),
+        .take(MOST_FOUND)
+        .collect();
+    if waiting.is_empty() {
+        return show_code(&mut control, window, &me, &about);
     }
-}
-
-fn join_found(
-    control: &mut Control,
-    window: &Receiver<Option<String>>,
-    session: &str,
-    name: &str,
-    me: &str,
-    about: &str,
-) -> End {
-    say(&format!("found {name}"));
-    let code = match window.recv_timeout(CODE_FOR) {
-        Ok(Some(code)) => code
-            .chars()
-            .filter(char::is_ascii_digit)
-            .collect::<String>(),
+    for (_, name) in &waiting {
+        say(&format!("found {name}"));
+    }
+    let typed = match window.recv_timeout(CODE_FOR) {
+        Ok(Some(typed)) => typed,
         Ok(None) | Err(RecvTimeoutError::Disconnected) => return End::Cancelled,
         Err(RecvTimeoutError::Timeout) => return End::Expired,
     };
+    if typed == "show" {
+        return show_code(&mut control, window, &me, &about);
+    }
+    let code: String = typed.chars().filter(char::is_ascii_digit).collect();
     if code.len() != 6 {
         return End::Wrong;
     }
+    drop(control);
+    join_one_of(window, &waiting, &code, &me, &about)
+}
+
+/// The code typed, tried with each computer found: only the one that shows
+/// it can prove it. Wrong when one of them said so, else failed.
+fn join_one_of(
+    window: &Receiver<Option<String>>,
+    found: &[(String, String)],
+    code: &str,
+    me: &str,
+    about: &str,
+) -> End {
+    let wait = if found.len() == 1 { STEP } else { SHORT_STEP };
+    let mut last = End::Failed;
+    for (session, name) in found {
+        match join_found(window, wait, session, code, me, about) {
+            End::Failed => eprintln!("“{name}” could not be linked"),
+            End::Wrong => last = End::Wrong,
+            end => return end,
+        }
+    }
+    last
+}
+
+/// One run, on a connection of its own to the link service
+fn join_found(
+    window: &Receiver<Option<String>>,
+    wait: Duration,
+    session: &str,
+    code: &str,
+    me: &str,
+    about: &str,
+) -> End {
+    let Some(mut control) = Control::connect(STARTS_IN) else {
+        return End::Failed;
+    };
     if !control.send(&json!({"op": "join", "session": session})) {
         return End::Failed;
     }
+    // (the service gives a computer that does not answer 15 s)
     match control.next(STEP, window) {
         Ok(reply) if reply["op"] == "peer" => {}
         Ok(_) | Err(false) => return End::Failed,
         Err(true) => return End::Cancelled,
     }
-    let Some(sid) = bytes(&json!(session)) else {
+    let Some(sid) = unhex(session) else {
         return End::Failed;
     };
-    join(control, window, &code, &sid, me, about)
+    join(&mut control, window, wait, code, &sid, me, about)
+}
+
+/// Tells a computer just forgotten, if it can be reached now, so that its
+/// parents see it: the link service may stop right after
+pub(super) fn tell_unlinked(link: &Link) {
+    let Some(mut control) = Control::connect(Duration::ZERO) else {
+        return;
+    };
+    let (_open, nobody) = std::sync::mpsc::channel();
+    if control.send(&json!({"op": "bye", "id": link.id, "link_key": link.link_key})) {
+        let _ = control.next(TOLD_IN, &nobody);
+    }
 }
 
 fn show_code(

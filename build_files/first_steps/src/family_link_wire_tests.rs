@@ -121,4 +121,71 @@ fn what_is_due_for_a_computer() {
         .collect();
     assert_eq!(due, ["1111111111111111", "2222222222222222"]);
     assert_eq!(outgoing(ME, PEER, 1015).answers.len(), 3);
+    // When the next one leaves, for the loop to wake then
+    send(&format!("{PEER}-6"), "6666666666666666", 1030);
+    assert_eq!(outgoing(ME, PEER, 1000).next, Some(1015));
+    assert_eq!(outgoing(ME, PEER, 1015).next, Some(1030));
+    assert_eq!(outgoing(ME, PEER, 1030).next, None);
+}
+
+#[test]
+fn an_answer_that_is_not_confirmed_does_not_fail_the_rest() {
+    let _host = host("wire-unconfirmed");
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let (ours, mut theirs) = tokio::io::duplex(64 * 1024);
+        let answer = |msg: &str| (msg.to_owned(), json!({}), PathBuf::from("x"));
+        let out = Outgoing {
+            list: list(ME).to_json(),
+            answers: vec![answer("1111111111111111"), answer("2222222222222222")],
+            ..Outgoing::default()
+        };
+        let other = async {
+            for message in [
+                json!({"t": "hello", "v": 1, "id": PEER, "name": "Office"}),
+                json!({"t": "end"}),
+                json!({"t": "got-list"}),
+                json!({"t": "ack", "msg": "2222222222222222"}),
+            ] {
+                write_frame(&mut theirs, &message).await.unwrap();
+            }
+            // (it stays there and says nothing more)
+            while read_frame(&mut theirs).await.is_ok() {}
+        };
+        let (done, ()) = tokio::join!(exchange(ours, ME, PEER, out), other);
+        let done = done.unwrap();
+        assert!(done.delivered && done.left && !done.unlinked);
+        assert_eq!(done.acked, BTreeSet::from(["2222222222222222".to_owned()]));
+        assert_eq!(done.name.as_deref(), Some("Office"));
+    });
+}
+
+#[test]
+fn a_goodbye_is_understood() {
+    let _host = host("wire-goodbye");
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let (ours, theirs) = tokio::io::duplex(64 * 1024);
+        let out = Outgoing {
+            list: list(ME).to_json(),
+            ..Outgoing::default()
+        };
+        let (done, told) = tokio::join!(exchange(ours, ME, PEER, out), goodbye(theirs, PEER));
+        told.unwrap();
+        let done = done.unwrap();
+        assert!(done.unlinked && !done.delivered);
+        // From another computer than the one TLS proved: an error
+        let (ours, theirs) = tokio::io::duplex(64 * 1024);
+        let (done, _) = tokio::join!(
+            exchange(ours, ME, PEER, Outgoing::default()),
+            goodbye(theirs, ME)
+        );
+        assert!(done.is_err());
+    });
 }

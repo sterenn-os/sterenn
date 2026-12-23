@@ -6,7 +6,7 @@
 
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
-    chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
+    chown, env, fchown, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
     unlock_accounts, xattr,
 };
 
@@ -73,6 +73,11 @@ mod real {
         std::os::unix::fs::chown(path, uid, gid)
     }
 
+    /// The same for an open file, whatever its name leads to since
+    pub fn fchown(file: &std::fs::File, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
+        std::os::unix::fs::fchown(file, uid, gid)
+    }
+
     /// Sets an extended attribute of a file (an ACL: system.posix_acl_access)
     pub fn set_xattr(path: &Path, name: &str, value: &[u8]) -> std::io::Result<()> {
         use std::os::unix::ffi::OsStrExt;
@@ -135,8 +140,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
-    unlock_accounts, wait_for, xattr,
+    Host, chown, env, fchown, file, input, lchown, lock_accounts, program, set_xattr, signal,
+    stdin, unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -202,6 +207,16 @@ mod stand_in {
             return super::real::chown(path, uid, gid);
         };
         note(&root, &owner_call("chown", &root, path, uid, gid))
+    }
+
+    /// Noted as chown is, with the open file's path
+    pub fn fchown(file: &std::fs::File, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
+        use std::os::fd::AsRawFd;
+        let Some(root) = root() else {
+            return super::real::fchown(file, uid, gid);
+        };
+        let path = std::fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd()))?;
+        note(&root, &owner_call("chown", &root, &path, uid, gid))
     }
 
     /// Noted in the host's calls, "setxattr <name> <path>". An ACL is not

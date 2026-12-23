@@ -416,8 +416,10 @@ pub struct Remote<'a> {
 
 /// The linked computers' requests still waiting, the oldest first: not
 /// those answered here, nor a request for time from another day than this
-/// one (it ended at midnight)
-pub fn waiting<'a>(lists: &'a [List], given: &[Given], today: &str) -> Vec<Remote<'a>> {
+/// one (it ended at midnight). One answered "today" on an earlier day waits
+/// again: the answer came too late, or not at all.
+pub fn waiting<'a>(lists: &'a [List], given: &[Given], now: &Now) -> Vec<Remote<'a>> {
+    let midnight = u64::try_from(now.midnight()).unwrap_or(0);
     let mut waiting: Vec<Remote<'a>> = lists
         .iter()
         .flat_map(|list| {
@@ -430,13 +432,15 @@ pub fn waiting<'a>(lists: &'a [List], given: &[Given], today: &str) -> Vec<Remot
             })
         })
         .filter(|remote| {
-            !given
-                .iter()
-                .any(|given| given.id == remote.asked.id && given.peer == remote.list.id)
+            !given.iter().any(|given| {
+                given.id == remote.asked.id
+                    && given.peer == remote.list.id
+                    && (given.answer != "today" || given.unix >= midnight)
+            })
         })
         .filter(|remote| {
             remote.asked.item.kind != Kind::Time
-                || (remote.asked.day == today && remote.child.now.date == today)
+                || (remote.asked.day == now.date && remote.child.now.date == now.date)
         })
         .collect();
     waiting.sort_by_key(|remote| remote.asked.unix);
@@ -453,7 +457,7 @@ pub fn count_waiting() -> usize {
     if lists.is_empty() {
         return 0;
     }
-    waiting(&lists, &load_given(), &now.date).len()
+    waiting(&lists, &load_given(), &now).len()
 }
 
 #[cfg(test)]
@@ -612,7 +616,7 @@ mod tests {
         let names = |waiting: &[Remote]| -> Vec<String> {
             waiting.iter().map(|r| r.asked.item.name.clone()).collect()
         };
-        let waiting = waiting(&lists, &[], "2026-12-19");
+        let waiting = waiting(&lists, &[], &now());
         assert_eq!(names(&waiting), ["scratch.mit.edu", "30"]);
         assert_eq!(waiting[1].list.name, "Léa’s laptop");
         let given = Given {
@@ -627,20 +631,29 @@ mod tests {
             names(&super::waiting(
                 &lists,
                 std::slice::from_ref(&given),
-                "2026-12-19"
+                &now()
             )),
             ["30"]
         );
+        // Allowed "today": for that day only, then asked again
+        for (unix, waits) in [(now().midnight(), 1), (now().midnight() - 1, 2)] {
+            let today = Given {
+                answer: "today".into(),
+                unix: u64::try_from(unix).unwrap(),
+                ..given.clone()
+            };
+            assert_eq!(super::waiting(&lists, &[today], &now()).len(), waits);
+        }
         // The same id from another computer is another request
         let other = Given {
             peer: "1111111111111111".into(),
             ..given
         };
-        assert_eq!(super::waiting(&lists, &[other], "2026-12-19").len(), 2);
+        assert_eq!(super::waiting(&lists, &[other], &now()).len(), 2);
         // A list from yesterday: its time request ended at midnight
         let old = [laptop("2026-12-18")];
         assert_eq!(
-            names(&super::waiting(&old, &[], "2026-12-19")),
+            names(&super::waiting(&old, &[], &now())),
             ["scratch.mit.edu"]
         );
     }

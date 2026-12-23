@@ -17,6 +17,7 @@ pub mod downloads_place;
 pub mod downloads_torrent_gate;
 pub mod downloads_torrent_list;
 pub mod family_board;
+pub mod family_messages;
 pub mod host;
 pub mod i18n;
 pub mod login_sessions;

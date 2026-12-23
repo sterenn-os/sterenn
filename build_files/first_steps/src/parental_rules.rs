@@ -692,6 +692,11 @@ impl Now {
         })
     }
 
+    /// When this day began (seconds since 1970)
+    pub fn midnight(&self) -> i64 {
+        self.unix - i64::from(self.minute) * 60 - self.unix.rem_euclid(60)
+    }
+
     /// The minute (after midnight) at which `seconds` from now falls,
     /// counted from the second: the same minute whenever it is asked, and
     /// never one the session closes before

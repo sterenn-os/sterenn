@@ -138,16 +138,17 @@ async fn check(args: Vec<String>, code: String) -> Check {
 /// What was typed and cannot be taken, under the digits: in the warning
 /// color, as under a field (style::with_field_error)
 pub(super) fn error_caption<'a>(caption: String) -> Element<'a, Message> {
-    style::caption(caption)
-        .class(theme::Text::Custom(|theme| {
-            cosmic::iced::widget::text::Style {
-                color: Some(theme.cosmic().warning_color().into()),
-                ..Default::default()
-            }
-        }))
-        .center()
-        .width(Length::Fill)
-        .into()
+    warning_caption(caption).center().width(Length::Fill).into()
+}
+
+/// A caption in the warning color
+pub(super) fn warning_caption<'a>(caption: String) -> widget::Text<'a, cosmic::Theme> {
+    style::caption(caption).class(theme::Text::Custom(|theme| {
+        cosmic::iced::widget::text::Style {
+            color: Some(theme.cosmic().warning_color().into()),
+            ..Default::default()
+        }
+    }))
 }
 
 /// The waits left by the wrong codes and passwords typed before, as the
@@ -471,7 +472,7 @@ impl App {
             field = field.error("");
         }
         let confirm: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(tr("Confirm"))
         } else {
             widget::button::suggested(tr("Confirm"))
                 .on_press_maybe(

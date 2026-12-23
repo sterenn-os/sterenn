@@ -18,31 +18,44 @@ fn body(id: &str, answer: &str, unix: u64) -> Value {
     })
 }
 
+/// The real clock, at noon (the answers of a test are signed now)
+const DATE: &str = r#"echo "2026-12-19 12 00 6 $(/bin/date +%s)""#;
+
 #[test]
 fn only_a_linked_computer_s_signed_answer_is_applied() {
     let _host = host("keys-check");
     let office = SigningKey::from_bytes(&[7; 32]);
     let stranger = SigningKey::from_bytes(&[8; 32]);
+    // (the day began ten hours ago)
     let now = 1_797_704_760;
+    let clock = Clock {
+        now,
+        midnight: now - 10 * 3600,
+    };
     let id = "aaaaaaaaaaaaaaaa";
     // Not linked yet
     assert_eq!(
-        check(&signed(&office, &body(id, "today", now), OFFICE), ME, now).err(),
+        check(&signed(&office, &body(id, "today", now), OFFICE), ME, clock).err(),
         Some("from a computer not linked")
     );
     link_office(&office);
-    let checked = check(&signed(&office, &body(id, "today", now), OFFICE), ME, now).unwrap();
+    let checked = check(&signed(&office, &body(id, "today", now), OFFICE), ME, clock).unwrap();
     assert_eq!((checked.id.as_str(), checked.by.as_str()), (id, "Marie"));
     // Another key, another computer, a changed word, too old
     assert_eq!(
-        check(&signed(&stranger, &body(id, "today", now), OFFICE), ME, now).err(),
+        check(
+            &signed(&stranger, &body(id, "today", now), OFFICE),
+            ME,
+            clock
+        )
+        .err(),
         Some("a wrong signature")
     );
     assert_eq!(
         check(
             &signed(&office, &body(id, "today", now), OFFICE),
             "1111222233334444",
-            now
+            clock
         )
         .err(),
         Some("for another computer")
@@ -51,28 +64,56 @@ fn only_a_linked_computer_s_signed_answer_is_applied() {
         check(
             &signed(&office, &body(id, "today", now), "5555666677778888"),
             ME,
-            now
+            clock
         )
         .err(),
         Some("from another computer than the one that sent it")
     );
     let text = signed(&office, &body(id, "today", now), OFFICE).replace("today", "no");
-    assert_eq!(check(&text, ME, now).err(), Some("a wrong signature"));
+    assert_eq!(check(&text, ME, clock).err(), Some("a wrong signature"));
     assert_eq!(
         check(
             &signed(&office, &body(id, "today", now - 8 * 86_400), OFFICE),
             ME,
-            now
+            clock
         )
         .err(),
         Some("too old, or ahead of this clock")
     );
+    // "Today" is the day the parent said it: an answer that comes later is
+    // not given on another one, while a refusal or "always" still counts
+    let late = now - 11 * 3600;
+    let mut site = body(id, "today", late);
+    site["kind"] = json!("site");
+    site["name"] = json!("scratch.mit.edu");
+    assert_eq!(
+        check(&signed(&office, &site, OFFICE), ME, clock).err(),
+        Some("for today, given on an earlier day")
+    );
+    for answer in ["always", "no"] {
+        site["answer"] = json!(answer);
+        assert!(check(&signed(&office, &site, OFFICE), ME, clock).is_ok());
+    }
+    // A clock a little ahead of this one
+    assert!(
+        check(
+            &signed(&office, &body(id, "today", now + 90), OFFICE),
+            ME,
+            clock
+        )
+        .is_ok()
+    );
     // Time is never given for good
     assert_eq!(
-        check(&signed(&office, &body(id, "always", now), OFFICE), ME, now).err(),
+        check(
+            &signed(&office, &body(id, "always", now), OFFICE),
+            ME,
+            clock
+        )
+        .err(),
         Some("not an answer")
     );
-    assert_eq!(check("{}", ME, now).err(), Some("no body"));
+    assert_eq!(check("{}", ME, clock).err(), Some("no body"));
 }
 
 #[test]
@@ -86,6 +127,7 @@ fn applying_runs_the_service_once_per_answer() {
         r#"[ -e "$ROOT/applied" ] && exit 23; touch "$ROOT/applied"; exit 0"#,
     );
     host.program("sterenn-parental-helper", "exit 0");
+    host.program("date", DATE);
     let now = unix_now();
     let answer = signed(&office, &body("aaaaaaaaaaaaaaaa", "today", now), OFFICE);
     host.write("/var/lib/sterenn/family-link/inbox/a.json", &answer);
@@ -161,4 +203,85 @@ fn an_answer_is_signed_for_a_request_that_waits() {
     assert_eq!(undo(&id), 0);
     assert_eq!(undo(&id), 1);
     assert!(parental_links::load_given().is_empty());
+}
+
+/// Whatever the link service leaves in its folders, root neither follows a
+/// link nor waits for a pipe, and the inbox empties
+#[test]
+fn only_plain_files_are_read_from_the_link_service() {
+    let host = host("keys-plain");
+    let office = SigningKey::from_bytes(&[7; 32]);
+    link_office(&office);
+    host.program("date", DATE);
+    host.program("sterenn-parental-daemon", "exit 0");
+    let answer = signed(
+        &office,
+        &body("aaaaaaaaaaaaaaaa", "today", unix_now()),
+        OFFICE,
+    );
+    let elsewhere = host.write("/root/answer.json", &answer);
+    let inbox = "/var/lib/sterenn/family-link/inbox";
+    host.write(&format!("{inbox}/folder.json/x"), "");
+    host.write(&format!("{inbox}/large.json"), &" ".repeat(20_000));
+    let hidden = host.write(&format!("{inbox}/.1.json.tmp"), &answer);
+    std::os::unix::fs::symlink(&elsewhere, host.path(&format!("{inbox}/link.json"))).unwrap();
+    let pipe = host.path(&format!("{inbox}/pipe.json"));
+    assert!(
+        std::process::Command::new("mkfifo")
+            .arg(&pipe)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert_eq!(apply(), 0);
+    assert!(!host.calls().iter().any(|call| call.contains("answer")));
+    // Only the file still being written stays, and what the link led to
+    let left: Vec<PathBuf> = std::fs::read_dir(host.path(inbox))
+        .unwrap()
+        .map(|file| file.unwrap().path())
+        .collect();
+    assert_eq!(left, [hidden]);
+    assert!(elsewhere.exists());
+    // Nor the list a linked computer sent
+    let id = office_list(&host);
+    let words = Words::new("lea", "time", "30", "today").unwrap();
+    assert!(waits(OFFICE, &id, &words));
+    let list = host.path(&format!(
+        "/var/lib/sterenn/family-link/remote/{OFFICE}.json"
+    ));
+    let moved = host.path("/root/list.json");
+    std::fs::rename(&list, &moved).unwrap();
+    std::os::unix::fs::symlink(&moved, &list).unwrap();
+    assert!(!waits(OFFICE, &id, &words));
+}
+
+#[test]
+fn an_answer_the_service_cannot_write_is_given_again() {
+    let host = host("keys-again");
+    let office = SigningKey::from_bytes(&[7; 32]);
+    link_office(&office);
+    host.program("date", DATE);
+    host.program(
+        "sterenn-parental-daemon",
+        r#"echo x >> "$ROOT/tries"; [ "$(wc -l < "$ROOT/tries")" -ge "$(cat "$ROOT/works")" ]"#,
+    );
+    let answer = signed(
+        &office,
+        &body("aaaaaaaaaaaaaaaa", "today", unix_now()),
+        OFFICE,
+    );
+    let tries = |works: &str| {
+        let _ = std::fs::remove_file(host.path("tries"));
+        host.write("/works", works);
+        host.write("/var/lib/sterenn/family-link/inbox/a.json", &answer);
+        assert_eq!(apply(), 0);
+        assert!(!host.exists("/var/lib/sterenn/family-link/inbox/a.json"));
+        std::fs::read_to_string(host.path("tries"))
+            .unwrap()
+            .lines()
+            .count()
+    };
+    assert_eq!(tries("1"), 1);
+    assert_eq!(tries("2"), 2);
+    assert_eq!(tries("9"), 3);
 }

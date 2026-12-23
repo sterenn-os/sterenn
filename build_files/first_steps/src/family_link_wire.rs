@@ -8,7 +8,8 @@
 //
 // and confirm what they got ({"t": "got-list"}, {"t": "ack", "msg": <id>}),
 // then close. A list replaces the one kept for that computer (remote/); an
-// answer goes to the inbox, where root checks it (family_answers.rs).
+// answer goes to the inbox, where root checks it (family_answers.rs). A
+// computer unlinked here is told so once: a hello, then {"t": "bye"}.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -21,8 +22,10 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 /// The largest message: a list of children and their requests is a few
 /// kilobytes
 pub const LARGEST: usize = 1024 * 1024;
-/// A whole exchange
+/// A whole exchange, and the wait for the answers' confirmations once the
+/// rest is said: one that the other computer cannot keep is never confirmed
 const EXCHANGE_FOR: Duration = Duration::from_secs(20);
+const CONFIRMED_IN: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 4000 });
 
 pub async fn read_frame<R: AsyncRead + Unpin>(reader: &mut R) -> std::io::Result<Value> {
     let length = reader.read_u32().await? as usize;
@@ -53,6 +56,8 @@ pub struct Outgoing {
     pub hash: u64,
     /// The answers due: their message id, what was signed, and their file
     pub answers: Vec<(String, Value, PathBuf)>,
+    /// When the next answer is due (seconds since 1970), if one is not yet
+    pub next: Option<u64>,
 }
 
 /// How an exchange went
@@ -64,8 +69,11 @@ pub struct Exchanged {
     pub newer: bool,
     /// It confirmed this side's list
     pub delivered: bool,
-    /// The answers it confirmed
+    /// The answers it confirmed, and whether some were not
     pub acked: BTreeSet<String>,
+    pub left: bool,
+    /// It no longer knows this computer: it said so
+    pub unlinked: bool,
 }
 
 pub fn fnv(bytes: &[u8]) -> u64 {
@@ -89,6 +97,7 @@ pub fn outgoing(me: &str, peer: &str, now: u64) -> Outgoing {
             .to_json()
         });
     let prefix = format!("{peer}-");
+    let mut next: Option<u64> = None;
     let mut answers: Vec<(String, Value, PathBuf)> =
         std::fs::read_dir(parental_links::path("send"))
             .into_iter()
@@ -101,8 +110,12 @@ pub fn outgoing(me: &str, peer: &str, now: u64) -> Outgoing {
                 let message = value["msg"]
                     .as_str()
                     .filter(|id| parental_links::valid_id(id))?;
-                (value["after"].as_u64().unwrap_or(0) <= now)
-                    .then(|| (message.to_owned(), value["signed"].clone(), file.path()))
+                let after = value["after"].as_u64().unwrap_or(0);
+                if after > now {
+                    next = Some(next.map_or(after, |next| next.min(after)));
+                    return None;
+                }
+                Some((message.to_owned(), value["signed"].clone(), file.path()))
             })
             .collect();
     answers.sort_by(|a, b| a.0.cmp(&b.0));
@@ -110,6 +123,7 @@ pub fn outgoing(me: &str, peer: &str, now: u64) -> Outgoing {
         hash: fnv(list.as_bytes()),
         list,
         answers,
+        next,
     }
 }
 
@@ -182,6 +196,28 @@ where
         .map_err(|_| std::io::Error::other("the other computer took too long"))?
 }
 
+/// Tells a computer that it is no longer linked, and leaves it the time to
+/// read it (closed on what it was saying, the connection would drop both)
+pub async fn goodbye<S>(mut stream: S, me: &str) -> std::io::Result<()>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    write_frame(&mut stream, &hello(me)).await?;
+    write_frame(&mut stream, &json!({"t": "bye"})).await?;
+    stream.shutdown().await?;
+    while read_frame(&mut stream).await.is_ok() {}
+    Ok(())
+}
+
+fn hello(me: &str) -> Value {
+    json!({
+        "t": "hello",
+        "v": parental_links::VERSION,
+        "id": me,
+        "name": parental_links::computer_name(),
+    })
+}
+
 async fn exchange_now<S>(
     stream: S,
     me: &str,
@@ -194,10 +230,7 @@ where
     let (mut reader, mut writer) = tokio::io::split(stream);
     let (send, mut to_send) = tokio::sync::mpsc::unbounded_channel::<Value>();
     let list: Value = serde_json::from_str(&out.list).unwrap_or_default();
-    let mut first = vec![
-        json!({"t": "hello", "v": parental_links::VERSION, "id": me, "name": parental_links::computer_name()}),
-        json!({"t": "list", "list": list}),
-    ];
+    let mut first = vec![hello(me), json!({"t": "list", "list": list})];
     let mut waiting: BTreeSet<String> = BTreeSet::new();
     for (message, signed, _) in &out.answers {
         first.push(json!({"t": "answer", "msg": message, "signed": signed}));
@@ -218,7 +251,14 @@ where
         let mut their_end = false;
         let mut hello = false;
         while !(their_end && done.delivered && waiting.is_empty()) {
-            let message = read_frame(&mut reader).await?;
+            let message = if their_end && done.delivered {
+                match tokio::time::timeout(CONFIRMED_IN, read_frame(&mut reader)).await {
+                    Ok(message) => message?,
+                    Err(_) => break,
+                }
+            } else {
+                read_frame(&mut reader).await?
+            };
             match message["t"].as_str() {
                 Some("hello") => {
                     if message["id"].as_str() != Some(peer) {
@@ -234,6 +274,10 @@ where
                 }
                 _ if !hello => return Err(std::io::Error::other("no hello first")),
                 Some("end") => their_end = true,
+                Some("bye") => {
+                    done.unlinked = true;
+                    break;
+                }
                 Some("got-list") => done.delivered = true,
                 Some("ack") => {
                     if let Some(id) = message["msg"].as_str()
@@ -249,13 +293,17 @@ where
                 }
             }
         }
+        done.left = !waiting.is_empty();
         // (the writer ends once this side's sender is dropped)
         drop(send);
         Ok::<Exchanged, std::io::Error>(done)
     };
     let (written, read) = tokio::join!(writing, reading);
     let done = read?;
-    written?;
+    // (it closes on what this side was still saying)
+    if !done.unlinked {
+        written?;
+    }
     Ok(done)
 }
 

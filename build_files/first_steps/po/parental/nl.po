@@ -1702,6 +1702,12 @@ msgstr "Koppelen"
 msgid "“{}” is waiting to be linked. Type the code shown on its screen."
 msgstr "‘{}’ wacht om gekoppeld te worden. Typ de code die op het scherm staat."
 
+msgid "{} are waiting to be linked. Type the code shown on the one to link."
+msgstr "{} wachten om gekoppeld te worden. Typ de code op het scherm van de computer die je wilt koppelen."
+
+msgid "Show a code here instead"
+msgstr "Hier een code tonen"
+
 msgid "Both computers must be on the same network."
 msgstr "Beide computers moeten op hetzelfde netwerk zitten."
 
@@ -1728,6 +1734,9 @@ msgstr "Computers gekoppeld"
 
 msgid "Shown on the screen of “{}”"
 msgstr "Te zien op het scherm van ‘{}’"
+
+msgid "Shown on the other computer"
+msgstr "Te zien op de andere computer"
 
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als hij uit staat."
@@ -1784,6 +1793,9 @@ msgstr "Verzoek wacht"
 
 msgid "{} is off or away. The request goes as soon as it is back."
 msgstr "{} staat uit of is niet thuis. Het verzoek gaat zodra hij terug is."
+
+msgid "{} are off or away. The request goes as soon as one of them is back."
+msgstr "{} staan uit of zijn niet thuis. Het verzoek gaat zodra er een terug is."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "Is er een ouder in de buurt? Die kan deze tijd geven met de oudercode of het eigen wachtwoord."

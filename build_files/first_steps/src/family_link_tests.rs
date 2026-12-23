@@ -1,6 +1,6 @@
-// Two link services over the loopback: TLS with the keys each kept, and
-// the exchange of lists and answers. What the other tests of the service
-// share.
+// Two link services over the loopback: TLS with the keys each kept, the
+// exchange of lists and answers, then both services whole, from linking to
+// unlinking. What the other tests of the service share.
 
 use super::*;
 use crate::family_link_tls::{Known, Tls, spki};
@@ -71,11 +71,13 @@ fn two_linked_computers_exchange_lists_and_answers() {
                 json!({"body": "{}", "sig": "00"}),
                 answer.clone(),
             )],
+            next: None,
         };
         let b_out = Outgoing {
             list: list(B, "Léa’s laptop"),
             hash: fnv(b"b"),
             answers: Vec::new(),
+            next: None,
         };
         let server = async {
             let (tcp, _) = listener.accept().await.unwrap();
@@ -119,4 +121,235 @@ fn two_linked_computers_exchange_lists_and_answers() {
     .unwrap();
     assert_eq!(inbox["peer"], A);
     assert_eq!(inbox["signed"]["sig"], "00");
+}
+
+#[test]
+fn one_device_does_not_take_every_place() {
+    let slots = Slots::default();
+    let from = |address: &str| slots.take(address.parse().unwrap());
+    let mut held: Vec<Slot> = (0..FROM_ONE)
+        .map(|_| from("192.168.1.66").unwrap())
+        .collect();
+    assert!(from("192.168.1.66").is_none());
+    // (the same device, as the IPv6 port names it)
+    assert!(from("::ffff:192.168.1.66").is_none());
+    let other = from("192.168.1.20");
+    assert!(other.is_some());
+    // A place is free again once its connection ends
+    held.pop();
+    held.push(from("192.168.1.66").unwrap());
+    for i in 0..AT_ONCE - FROM_ONE - 1 {
+        held.push(from(&format!("10.0.0.{i}")).unwrap());
+    }
+    assert!(from("10.0.1.1").is_none());
+    drop(held);
+    drop(other);
+    assert!(locked(&slots.0).is_empty());
+}
+
+/// A computer of the home, its link service running on a thread of its own
+struct Computer {
+    root: std::path::PathBuf,
+    stop: Option<oneshot::Sender<()>>,
+    running: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Computer {
+    fn start(id: &'static str, home: family_link_avahi::tests::Table) -> Computer {
+        let (stop, stopped) = oneshot::channel();
+        let (send, place) = std::sync::mpsc::channel();
+        let running = std::thread::spawn(move || {
+            let host = Host::new(&format!("link-computer-{id}"));
+            for dir in ["remote", "inbox", "send", "service"] {
+                std::fs::create_dir_all(host.path(&format!("{}/{dir}", parental_links::DIR)))
+                    .unwrap();
+            }
+            std::fs::create_dir_all(host.path(CONTROL).parent().unwrap()).unwrap();
+            host.write(&format!("{}/id", parental_links::DIR), id);
+            send.send(host.root.clone()).unwrap();
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            runtime.block_on(async {
+                let (listener, _) = loopback().await;
+                tokio::select! {
+                    done = serve(Network::Table(home), listener) => done.unwrap(),
+                    _ = stopped => {}
+                }
+            });
+        });
+        let computer = Computer {
+            root: place.recv().unwrap(),
+            stop: Some(stop),
+            running: Some(running),
+        };
+        until("the service answers", || {
+            computer.root.join(&CONTROL[1..]).exists()
+                && computer.read("service/link.pub").len() > 60
+        });
+        computer
+    }
+
+    fn path(&self, name: &str) -> std::path::PathBuf {
+        self.root.join(&parental_links::DIR[1..]).join(name)
+    }
+
+    fn read(&self, name: &str) -> String {
+        std::fs::read_to_string(self.path(name)).unwrap_or_default()
+    }
+
+    /// Written as root writes it: all at once
+    fn write(&self, name: &str, text: &str) {
+        let new = self.root.join("new");
+        std::fs::write(&new, text).unwrap();
+        std::fs::rename(new, self.path(name)).unwrap();
+    }
+
+    /// What root keeps of the computers linked to this one
+    fn link(&self, others: &[(&str, &Computer)]) {
+        let peers: Vec<parental_links::Peer> = others
+            .iter()
+            .map(|(id, other)| parental_links::Peer {
+                id: (*id).to_owned(),
+                name: "Linked".to_owned(),
+                link_key: other.read("service/link.pub").trim().to_owned(),
+            })
+            .collect();
+        self.write("peers.json", &parental_links::peers_json(&peers));
+    }
+
+    fn seen(&self, id: &str) -> parental_links::Seen {
+        parental_links::status_from_json(&self.read("service/status.json"))
+            .remove(id)
+            .unwrap_or_default()
+    }
+
+    fn control(&self) -> Control {
+        let stream =
+            std::os::unix::net::UnixStream::connect(self.root.join(&CONTROL[1..])).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(20)))
+            .unwrap();
+        Control(std::io::BufReader::new(stream))
+    }
+}
+
+impl Drop for Computer {
+    fn drop(&mut self) {
+        let _ = self.stop.take().map(|stop| stop.send(()));
+        let ended = self.running.take().map(std::thread::JoinHandle::join);
+        if !std::thread::panicking() {
+            ended.unwrap().unwrap();
+        }
+    }
+}
+
+/// Root's side of the control socket
+struct Control(std::io::BufReader<std::os::unix::net::UnixStream>);
+
+impl Control {
+    fn say(&mut self, message: &serde_json::Value) {
+        use std::io::Write;
+        writeln!(self.0.get_mut(), "{message}").unwrap();
+    }
+
+    fn hear(&mut self) -> serde_json::Value {
+        use std::io::BufRead;
+        let mut line = String::new();
+        self.0.read_line(&mut line).unwrap();
+        serde_json::from_str(&line).unwrap_or_default()
+    }
+
+    fn ask(&mut self, message: &serde_json::Value) -> serde_json::Value {
+        self.say(message);
+        self.hear()
+    }
+}
+
+fn until(what: &str, mut done: impl FnMut() -> bool) {
+    let start = std::time::Instant::now();
+    while !done() {
+        assert!(start.elapsed() < Duration::from_secs(20), "never: {what}");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn two_computers_from_linking_to_unlinking() {
+    let home = family_link_avahi::tests::Table::default();
+    let office = Computer::start(A, home.clone());
+    let laptop = Computer::start(B, home.clone());
+
+    // The office shows a code: the laptop finds it, joins, and what each
+    // root says goes to the other
+    let session = "0123456789abcdef".repeat(2);
+    let mut showing = office.control();
+    showing.say(&json!({"op": "show", "name": "Office", "session": session}));
+    until("the code is announced", || {
+        !home.browse(family_link_avahi::PAIR_TYPE).is_empty()
+    });
+    let found = laptop.control().ask(&json!({"op": "find"}));
+    assert_eq!(
+        found["list"],
+        json!([{"session": session, "name": "Office"}])
+    );
+    let mut joining = laptop.control();
+    assert_eq!(
+        joining.ask(&json!({"op": "join", "session": session}))["op"],
+        "peer"
+    );
+    assert_eq!(showing.hear()["op"], "peer");
+    joining.say(&json!({"data": "01"}));
+    assert_eq!(showing.ask(&json!({"data": "02"}))["data"], "01");
+    assert_eq!(joining.hear()["data"], "02");
+    drop((joining, showing));
+    until("the code is no longer announced", || {
+        home.browse(family_link_avahi::PAIR_TYPE).is_empty()
+    });
+    // A run that is over, and one never announced
+    for unknown in [&session, &"ee".repeat(16)] {
+        let reply = office
+            .control()
+            .ask(&json!({"op": "join", "session": unknown}));
+        assert!(reply["error"].is_string());
+    }
+
+    // Linked: each gets the other's list, then each change of it
+    office.link(&[(B, &laptop)]);
+    laptop.link(&[(A, &office)]);
+    laptop.write("outbox.json", &list(B, "Laptop"));
+    let remote = format!("remote/{B}.json");
+    until("the list arrives", || {
+        office.read(&remote).contains("Laptop")
+    });
+    until("both saw each other", || {
+        office.seen(B).seen.is_some() && laptop.seen(A).delivered.is_some()
+    });
+    laptop.write("outbox.json", &list(B, "Léa’s laptop"));
+    until("the new list arrives", || {
+        office.read(&remote).contains("Léa’s laptop")
+    });
+
+    // An answer goes once, and leaves the office
+    let file = format!("send/{B}-1234567890abcdef.json");
+    let answer = json!({"msg": "1234567890abcdef", "after": 0, "signed": {"body": "{}"}});
+    office.write(&file, &answer.to_string());
+    until("the answer arrives", || {
+        laptop.path("inbox/1234567890abcdef.json").exists()
+    });
+    until("the answer is confirmed", || !office.path(&file).exists());
+
+    // Unlinked on the laptop, which says so before its service stops
+    let key = office.read("service/link.pub");
+    laptop.link(&[]);
+    let bye = json!({"op": "bye", "id": A, "link_key": key.trim()});
+    assert_eq!(laptop.control().ask(&bye)["op"], "told");
+    until("the office knows", || office.seen(B).refused);
+    drop(laptop);
+    // Gone: nobody to tell, and what it said last stays
+    let key = "ab".repeat(32);
+    let bye = json!({"op": "bye", "id": B, "link_key": key});
+    assert_eq!(office.control().ask(&bye)["op"], "away");
+    assert!(office.seen(B).refused);
 }

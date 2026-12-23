@@ -97,7 +97,7 @@ impl App {
             .add_maybe(apps)
             .add(self.kids_row());
         let create: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(tr("Create"))
         } else {
             widget::button::suggested(tr("Create"))
                 .on_press_maybe(self.wrong.is_none().then_some(Message::Create))

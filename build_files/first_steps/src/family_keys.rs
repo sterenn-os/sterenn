@@ -3,7 +3,7 @@
 //
 //   link            links this computer with another one, with a code,
 //                   talking with the window on stdin and stdout
-//   unlink <id>     forgets a linked computer at once; prints how many stay
+//   unlink <id>     forgets a linked computer, prints how many stay, tells it
 //   answer <link id> <request id> <user> <kind> <name> <answer> <by>
 //                   signs an answer to another computer's request
 //   undo <request id>   takes back an answer not delivered yet
@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 
 use ed25519_dalek::SigningKey;
 use serde_json::{Value, json};
+use sterenn_core::family_messages::{hex, unhex, unhex_exact};
 use sterenn_core::host;
 use sterenn_core::parental_links::{self, Peer};
 
@@ -55,21 +56,6 @@ fn random<const N: usize>() -> [u8; N] {
     bytes
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-fn unhex<const N: usize>(text: &str) -> Option<[u8; N]> {
-    if text.len() != 2 * N {
-        return None;
-    }
-    let mut bytes = [0u8; N];
-    for (i, byte) in bytes.iter_mut().enumerate() {
-        *byte = u8::from_str_radix(text.get(2 * i..2 * i + 2)?, 16).ok()?;
-    }
-    Some(bytes)
-}
-
 fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -87,6 +73,27 @@ fn gid(group: &str) -> Option<u32> {
         .nth(2)?
         .parse()
         .ok()
+}
+
+/// A file of a folder that the link service writes too, `largest` bytes at
+/// most: a plain file alone, neither what a link leads to nor a pipe that
+/// would keep root waiting
+fn read_shared(path: &Path, largest: u64) -> Option<String> {
+    use std::io::Read;
+    const O_NOFOLLOW: i32 = 0o400_000;
+    const O_NONBLOCK: i32 = 0o4_000;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(O_NOFOLLOW | O_NONBLOCK)
+        .open(path)
+        .ok()?;
+    let about = file.metadata().ok()?;
+    if !about.is_file() || about.len() > largest {
+        return None;
+    }
+    let mut text = String::new();
+    file.take(largest).read_to_string(&mut text).ok()?;
+    Some(text)
 }
 
 /// Writes a file all at once, with this mode and group (None: root's)
@@ -108,7 +115,7 @@ fn write_file(path: &Path, text: &str, mode: u32, group: Option<&str>) -> std::i
         })?),
         None => None,
     };
-    if let Err(error) = host::chown(&tmp, Some(0), group.or(Some(0))) {
+    if let Err(error) = host::fchown(&file, Some(0), group.or(Some(0))) {
         let _ = std::fs::remove_file(&tmp);
         return Err(error);
     }
@@ -132,7 +139,7 @@ fn answer_key() -> std::io::Result<SigningKey> {
     let path = parental_links::path("answer.key");
     if let Some(seed) = std::fs::read_to_string(&path)
         .ok()
-        .and_then(|text| unhex::<32>(text.trim()))
+        .and_then(|text| unhex_exact::<32>(text.trim()))
     {
         return Ok(SigningKey::from_bytes(&seed));
     }
@@ -223,8 +230,24 @@ fn unlink(id: &str) -> i32 {
         eprintln!("Not a link id: {id}");
         return 2;
     }
-    let _ = std::fs::remove_file(link_path(id));
-    // What it sent, and what waited for it
+    let link = load_link(id);
+    if let Err(error) = forget(id) {
+        eprintln!("Could not forget {id}: {error}");
+        return 1;
+    }
+    println!("{}", links().len());
+    if let Some(link) = link {
+        family_pairing::tell_unlinked(&link);
+    }
+    0
+}
+
+/// Removes a computer's keys, what it sent and what waited for it
+fn forget(id: &str) -> std::io::Result<()> {
+    match std::fs::remove_file(link_path(id)) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
     let _ = std::fs::remove_file(parental_links::path("remote").join(format!("{id}.json")));
     for file in std::fs::read_dir(parental_links::path("send"))
         .into_iter()
@@ -239,12 +262,7 @@ fn unlink(id: &str) -> i32 {
             let _ = std::fs::remove_file(file.path());
         }
     }
-    if let Err(error) = write_peers() {
-        eprintln!("Could not write the linked computers: {error}");
-        return 1;
-    }
-    println!("{}", links().len());
-    0
+    write_peers()
 }
 
 #[cfg(test)]

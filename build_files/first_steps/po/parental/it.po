@@ -1705,6 +1705,12 @@ msgstr "Collega"
 msgid "“{}” is waiting to be linked. Type the code shown on its screen."
 msgstr "«{}» aspetta di essere collegato. Digita il codice mostrato sul suo schermo."
 
+msgid "{} are waiting to be linked. Type the code shown on the one to link."
+msgstr "{} aspettano di essere collegati. Digita il codice mostrato su quello da collegare."
+
+msgid "Show a code here instead"
+msgstr "Mostra un codice qui"
+
 msgid "Both computers must be on the same network."
 msgstr "I due computer devono essere sulla stessa rete."
 
@@ -1731,6 +1737,9 @@ msgstr "Computer collegati"
 
 msgid "Shown on the screen of “{}”"
 msgstr "Mostrato sullo schermo di «{}»"
+
+msgid "Shown on the other computer"
+msgstr "Mostrato sull’altro computer"
 
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Le richieste dei suoi bambini non arriveranno più qui. Questo computer lo dimentica subito, anche se è spento."
@@ -1787,6 +1796,9 @@ msgstr "Richiesta in attesa"
 
 msgid "{} is off or away. The request goes as soon as it is back."
 msgstr "{} è spento o fuori casa. La richiesta partirà appena torna."
+
+msgid "{} are off or away. The request goes as soon as one of them is back."
+msgstr "{} sono spenti o fuori casa. La richiesta partirà appena uno di loro torna."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "C’è un genitore? Può dare questo tempo con il codice genitori o la sua password."

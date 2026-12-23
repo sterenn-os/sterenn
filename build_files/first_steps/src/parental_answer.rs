@@ -95,7 +95,8 @@ impl App {
     /// The requests waiting, the oldest first: this computer's children's,
     /// then those of the linked computers that wait for an answer from here
     fn waiting(&self) -> Vec<Pending<'_>> {
-        let today = self.now.as_ref().map_or("", |now| now.date.as_str());
+        let now = self.now.as_ref();
+        let today = now.map_or("", |now| now.date.as_str());
         let local = self
             .accounts
             .iter()
@@ -120,7 +121,7 @@ impl App {
             });
         let remote = self
             .linked
-            .waiting(today)
+            .waiting_at(now)
             .into_iter()
             .map(|waiting| Pending {
                 target: Target {
@@ -331,7 +332,7 @@ impl App {
             .push(choices)
             .push(style::one_of(captions, usize::from(always)));
         let allow: Element<'_, Message> = if self.answering.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(tr("Allow"))
         } else {
             widget::button::suggested(tr("Allow"))
                 .on_press(Message::Answer(AnswerMessage::Allow))
@@ -367,7 +368,7 @@ impl App {
             (None, status) => status,
         };
         let give: Element<'_, Message> = if self.answering.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(self.give_label())
         } else {
             widget::button::suggested(self.give_label())
                 .on_press(Message::Answer(AnswerMessage::Allow))

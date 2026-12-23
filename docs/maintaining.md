@@ -20,6 +20,7 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
+| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
@@ -405,9 +406,10 @@ notice (only what is logged changes, an endless loop) goes in
 `build_files/first_steps/.cargo/mutants.toml` with its reason.
 
 The code that reads what another person or computer wrote (a linked
-computer's list, the parental controls' files and filter log, the links
-given to Downloads) is fuzzed as well: [tests/fuzz](../tests/fuzz/README.md)
-tells how to run a target and replay a failure.
+computer's list and answers, the parental controls' files and filter log,
+the links given to Downloads) is fuzzed as well:
+[tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
+failure.
 
 The root programs reach the system through `src/host.rs`: in their tests a
 folder of the test's own stands in for it, with shell scripts for the

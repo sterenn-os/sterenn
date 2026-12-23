@@ -770,6 +770,7 @@ printf '{"today":{"seconds":60,"name":"Léa"}}\n' > "${T}/state/bob.json"
 printf '[]\n' > "${T}/state/bob.history/2026-12.json"
 printf 'secret\n' > "${T}/secret"
 ln -sf "${T}/secret" "${T}/state/linked.json"
+mkfifo "${T}/state/waiting.json"
 run sterenn-parental-helper read
 expected="$(for file in "${T}/rules/bob.json" "${T}/state/bob.json" "${T}/state/bob.history/2026-12.json"; do
     printf '%s %s\n' "${file}" "$(stat -c %s "${file}")"; cat "${file}"; done)"

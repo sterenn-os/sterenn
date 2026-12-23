@@ -32,6 +32,8 @@ pub(super) enum LinkMessage {
     /// The code typed, and "Link"
     Code(String),
     Join,
+    /// "Show a code here instead"
+    ShowHere,
     /// The dialog closed (the run cancelled)
     Close,
     /// "Unlink…", confirmed, done
@@ -59,11 +61,13 @@ enum Step {
     Starting,
     /// This computer shows a code
     Show(String),
-    /// The other computer shows one: its name
-    Type(String),
+    /// The other computer shows one: its name (several when more than one
+    /// says so)
+    Type(Vec<String>),
     /// The code typed, being checked
-    Joining(String),
-    Wrong(Option<String>),
+    Joining(Vec<String>),
+    /// None: typed on the other computer
+    Wrong(Option<Vec<String>>),
     Expired,
     Failed,
     /// Linked to that computer
@@ -167,12 +171,14 @@ fn code_id() -> widget::Id {
 }
 
 /// "“Office”", or "“Office” and “Paul’s laptop”"
-pub(super) fn quoted(computers: &[&Computer]) -> String {
-    let quoted: Vec<String> = computers
-        .iter()
-        .map(|computer| fill(tr("“{}”"), &computer.name))
-        .collect();
+fn quoted<'a>(names_of: impl Iterator<Item = &'a str>) -> String {
+    let quoted: Vec<String> = names_of.map(|name| fill(tr("“{}”"), name)).collect();
     names(&quoted)
+}
+
+/// The same for linked computers
+pub(super) fn computers_quoted(computers: &[&Computer]) -> String {
+    quoted(computers.iter().map(|computer| computer.name.as_str()))
 }
 
 impl App {
@@ -196,22 +202,53 @@ impl App {
         } else {
             tr("Its children’s requests come here").to_owned()
         };
-        // What the link service learned of it comes first
-        if computer.refused {
-            return tr("Unlinked on that computer. Unlink it here too.").to_owned();
-        }
-        if computer.newer {
-            return tr("This computer needs an update to stay linked.").to_owned();
-        }
         match &self.now {
             Some(now) => format!("{what} · {}", seen_words(computer.seen, now)),
             None => what,
         }
     }
 
+    /// A linked computer's name and caption: in the warning color when the
+    /// link no longer works
+    fn computer_words(&self, title: String, computer: &Computer) -> Element<'_, Message> {
+        match computer.trouble() {
+            Some(said) => two_lines_warned(title, said.to_owned()),
+            None => two_lines(title, self.computer_caption(computer)),
+        }
+    }
+
+    /// The row while a link no longer works: which computer, why, and what
+    /// settles it
+    fn broken_row(&self, computer: &Computer, said: &str) -> Element<'_, Message> {
+        let one = self.linked.computers.len() == 1;
+        let (button, message) = if one && computer.refused {
+            (tr("Unlink…"), LinkMessage::Unlink(computer.id.clone()))
+        } else {
+            (tr("Manage…"), LinkMessage::Open)
+        };
+        settings::item_row(vec![
+            status_icon(Level::Warn, 20),
+            two_lines_warned(
+                fill(tr("Linked computer: {}"), &computer.name),
+                said.to_owned(),
+            ),
+            widget::button::standard(button)
+                .on_press_maybe((!self.busy).then_some(Message::Link(message)))
+                .into(),
+        ])
+        .spacing(theme::spacing().space_s)
+        .into()
+    }
+
     /// The row under the parental code: link a computer, or the ones linked
     pub(super) fn linked_row(&self) -> Element<'_, Message> {
         let computers = &self.linked.computers;
+        if let Some((computer, said)) = computers
+            .iter()
+            .find_map(|computer| Some((computer, computer.trouble()?)))
+        {
+            return self.broken_row(computer, said);
+        }
         let (title, caption, button, message) = match computers.as_slice() {
             [] if self.our_children().is_empty() => (
                 tr("Requests from another computer").to_owned(),
@@ -233,7 +270,7 @@ impl App {
             ),
             several => (
                 tr("Linked computers").to_owned(),
-                quoted(&several.iter().collect::<Vec<_>>()),
+                computers_quoted(&several.iter().collect::<Vec<_>>()),
                 tr("Manage…"),
                 LinkMessage::Open,
             ),
@@ -257,8 +294,11 @@ impl App {
         for computer in &self.linked.computers {
             linked = linked.add(
                 settings::item_row(vec![
-                    style::symbol("computer-symbolic", 24).into(),
-                    two_lines(computer.name.clone(), self.computer_caption(computer)),
+                    match computer.trouble() {
+                        Some(_) => status_icon(Level::Warn, 24),
+                        None => style::symbol("computer-symbolic", 24).into(),
+                    },
+                    self.computer_words(computer.name.clone(), computer),
                     widget::button::standard(tr("Unlink…"))
                         .on_press_maybe(
                             free.then(|| Message::Link(LinkMessage::Unlink(computer.id.clone()))),
@@ -357,47 +397,58 @@ impl App {
                     )
                     .secondary_action(cancel)
             }
-            Step::Type(name) | Step::Joining(name) => {
-                let joining = matches!(step, Step::Joining(_));
+            // One size from the code typed to the wrong one: only the line
+            // under the field and the buttons change
+            Step::Type(names) | Step::Joining(names) | Step::Wrong(Some(names)) => {
+                let wrong = matches!(step, Step::Wrong(_));
                 let digits = self.linking.typed.chars().filter(char::is_ascii_digit).count();
-                let link: Element<'_, Message> = if joining {
-                    widget::progress_bar::indeterminate_circular().into()
+                let line: Element<'_, Message> = if wrong {
+                    parental_code_view::error_caption(
+                        tr("That is not the right code. Start again on both computers.")
+                            .to_owned(),
+                    )
                 } else {
-                    widget::button::suggested(tr("Link"))
-                        .on_press_maybe(
-                            (digits == 6).then_some(Message::Link(LinkMessage::Join)),
-                        )
-                        .into()
+                    centered(tr("Both computers must be on the same network.").to_owned()).into()
                 };
-                dialog
-                    .body(fill(
-                        tr("“{}” is waiting to be linked. Type the code shown on its screen."),
-                        name,
-                    ))
+                let dialog = dialog
+                    .body(match names.as_slice() {
+                        [name] => fill(
+                            tr("“{}” is waiting to be linked. Type the code shown on its screen."),
+                            name,
+                        ),
+                        several => fill(
+                            tr("{} are waiting to be linked. Type the code shown on the one to link."),
+                            &quoted(several.iter().map(String::as_str)),
+                        ),
+                    })
                     .control(
                         widget::column::with_capacity(2)
                             .spacing(space_s)
-                            .push(self.code_row(name, false, joining))
-                            .push(centered(
-                                tr("Both computers must be on the same network.").to_owned(),
-                            )),
+                            .push(self.code_row(names, step))
+                            .push(line),
                     )
-                    .primary_action(link)
-                    .secondary_action(cancel)
-            }
-            Step::Wrong(typed) => {
-                let mut control = widget::column::with_capacity(2).spacing(space_s);
-                if let Some(name) = typed {
-                    control = control.push(self.code_row(name, true, true));
+                    .secondary_action(cancel);
+                match step {
+                    Step::Type(_) => dialog
+                        .primary_action(
+                            widget::button::suggested(tr("Link")).on_press_maybe(
+                                (digits == 6).then_some(Message::Link(LinkMessage::Join)),
+                            ),
+                        )
+                        .tertiary_action(
+                            widget::button::text(tr("Show a code here instead"))
+                                .on_press(Message::Link(LinkMessage::ShowHere)),
+                        ),
+                    Step::Joining(_) => dialog.primary_action(style::button_at_work(tr("Link"))),
+                    _ => dialog.primary_action(start_again()),
                 }
-                dialog
-                    .control(control.push(parental_code_view::error_caption(
-                        tr("That is not the right code. Start again on both computers.")
-                            .to_owned(),
-                    )))
-                    .primary_action(start_again())
-                    .secondary_action(cancel)
             }
+            Step::Wrong(None) => dialog
+                .control(parental_code_view::error_caption(
+                    tr("That is not the right code. Start again on both computers.").to_owned(),
+                ))
+                .primary_action(start_again())
+                .secondary_action(cancel),
             Step::Expired => dialog
                 .body(tr("The code is no longer valid. Start again on both computers."))
                 .primary_action(start_again())
@@ -441,28 +492,26 @@ impl App {
     }
 
     /// The code's row: its field, and the computer that shows it
-    fn code_row(&self, name: &str, wrong: bool, done: bool) -> Element<'_, Message> {
+    fn code_row(&self, names: &[String], step: &Step) -> Element<'_, Message> {
         let mut field = style::text_field("", self.linking.typed.as_str())
             .id(code_id())
             .width(Length::Fixed(140.0));
-        if !done {
+        if matches!(step, Step::Type(_)) {
             field = field
                 .on_input(|typed| Message::Link(LinkMessage::Code(typed)))
                 .on_submit(|_| Message::Link(LinkMessage::Join));
         }
-        if wrong {
+        if matches!(step, Step::Wrong(_)) {
             field = field.error("");
         }
+        let shown = match names {
+            [name] => fill(tr("Shown on the screen of “{}”"), name),
+            _ => tr("Shown on the other computer").to_owned(),
+        };
         settings::section()
             .add(
-                settings::item_row(vec![
-                    two_lines(
-                        tr("Code").to_owned(),
-                        fill(tr("Shown on the screen of “{}”"), name),
-                    ),
-                    field.into(),
-                ])
-                .spacing(theme::spacing().space_s),
+                settings::item_row(vec![two_lines(tr("Code").to_owned(), shown), field.into()])
+                    .spacing(theme::spacing().space_s),
             )
             .into()
     }
@@ -486,7 +535,7 @@ impl App {
             )
         };
         let unlink: Element<'_, Message> = if self.linking.busy {
-            widget::progress_bar::indeterminate_circular().into()
+            style::button_at_work(tr("Unlink"))
         } else {
             widget::button::destructive(tr("Unlink"))
                 .on_press(Message::Link(LinkMessage::UnlinkNow))
@@ -531,11 +580,19 @@ impl App {
                     .chars()
                     .filter(char::is_ascii_digit)
                     .collect();
-                if let (Some(Step::Type(name)), Some(input), 6) =
+                if let (Some(Step::Type(names)), Some(input), 6) =
                     (&self.linking.step, &self.linking.input, digits.len())
                     && input.send(digits).is_ok()
                 {
-                    self.linking.step = Some(Step::Joining(name.clone()));
+                    self.linking.step = Some(Step::Joining(names.clone()));
+                }
+            }
+            LinkMessage::ShowHere => {
+                // (the code comes at once: the dialog changes then)
+                if let (Some(Step::Type(_)), Some(input)) =
+                    (&self.linking.step, &self.linking.input)
+                {
+                    let _ = input.send("show".to_owned());
                 }
             }
             LinkMessage::Close => {
@@ -618,10 +675,18 @@ impl App {
                 let (word, rest) = line.split_once(' ').unwrap_or((line.as_str(), ""));
                 let step = match word {
                     "code" if rest.len() == 6 => Step::Show(rest.to_owned()),
-                    "found" => Step::Type(rest.to_owned()),
+                    // (a line for each computer that says it shows a code)
+                    "found" => {
+                        let mut names = match self.linking.step.take() {
+                            Some(Step::Type(names)) => names,
+                            _ => Vec::new(),
+                        };
+                        names.push(rest.to_owned());
+                        Step::Type(names)
+                    }
                     "linked" => Step::Done(rest.to_owned()),
                     "wrong" => Step::Wrong(match &self.linking.step {
-                        Some(Step::Joining(name)) => Some(name.clone()),
+                        Some(Step::Joining(names)) => Some(names.clone()),
                         _ => None,
                     }),
                     "expired" => Step::Expired,
@@ -707,6 +772,8 @@ pub(super) const TEXTS: &[&str] = &[
     "The code works once, for 10 minutes.",
     "Link",
     "“{}” is waiting to be linked. Type the code shown on its screen.",
+    "{} are waiting to be linked. Type the code shown on the one to link.",
+    "Show a code here instead",
     "Both computers must be on the same network.",
     "That is not the right code. Start again on both computers.",
     "The code is no longer valid. Start again on both computers.",
@@ -718,6 +785,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Close",
     "Code",
     "Shown on the screen of “{}”",
+    "Shown on the other computer",
     "Its children’s requests no longer come here. This computer forgets it at once, even if it is off.",
     "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off.",
     "Unlink",
@@ -734,3 +802,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Seen {} days ago",
     "Not seen for more than a week",
 ];
+
+#[cfg(test)]
+#[path = "parental_link_tests.rs"]
+mod tests;
