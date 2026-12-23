@@ -219,7 +219,7 @@ if [[ "${PART}" == stay ]]; then
         check "4: it writes in the project, through ${tool}" "$(as_user demo "find ~/Projects/plain-${tool} -name written | wc -l" || true)" 1
     done
     vscode 22-sterenn-code
-    if [[ -n "${ONLY_TOOLS:-}" ]]; then finish; fi
+    if [[ -n "${ONLY_TOOLS:-}" ]]; then finish; exit; fi
 fi
 save demo two sterenn-2
 as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set sterenn-cookie' || check 'Chrome keeps a cookie' no yes
