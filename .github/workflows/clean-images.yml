@@ -1,7 +1,8 @@
 ---
 # Old image versions on GHCR: every build publishes a new version of each
 # image, and nothing removed them. This lists (and, run by hand with
-# "delete", removes) the versions older than KEEP_DAYS, except:
+# "delete", removes) the versions older than KEEP_DAYS, and those without a
+# signature after UNSIGNED_DAYS (their sign job failed), except:
 #   - any version tagged stable, stable-YYYYMMDD, testing, latest or dev (the
 #     weekly stable images stay available for rollback, whatever their age),
 #   - the cosign signatures and SBOM attestations of the versions kept.
@@ -25,6 +26,8 @@ on:
 
 env:
   KEEP_DAYS: 90
+  # A failed sign job can run again within a week
+  UNSIGNED_DAYS: 7
 
 concurrency:
   group: ${{ github.workflow }}
@@ -58,10 +61,14 @@ jobs:
           gh api --paginate "${api}?per_page=100" --jq '.[] | {id, name, created_at, tags: .metadata.container.tags}' \
             | jq -s . > "${versions}"
           cutoff="$(date -u -d "-${KEEP_DAYS} days" +%FT%TZ)"
-          # Image versions (not signatures or attestations) to remove: old
-          # and not tagged stable*, testing, latest or dev
-          old="$(jq -r --arg cutoff "${cutoff}" '
-            .[] | select(.created_at < $cutoff and (.tags | length) > 0)
+          unsigned="$(date -u -d "-${UNSIGNED_DAYS} days" +%FT%TZ)"
+          # Image versions (not signatures or attestations) to remove: old or
+          # unsigned, and not tagged stable*, testing, latest or dev
+          old="$(jq -r --arg cutoff "${cutoff}" --arg unsigned "${unsigned}" '
+            (map(.tags[] | capture("^sha256-(?<d>[0-9a-f]+)\\.sig$").d) | map({(.): true}) | add // {}) as $signed
+            | .[] | select((.tags | length) > 0)
+                | select(.created_at < $cutoff
+                    or (.created_at < $unsigned and ($signed[.name | ltrimstr("sha256:")] | not)))
                 | select(any(.tags[]; test("^sha256-.*\\.(sig|att)$")) | not)
                 | select(any(.tags[]; test("^(stable.*|testing|latest|dev)$")) | not)
                 | .name' "${versions}")"
@@ -78,7 +85,7 @@ jobs:
           {
             echo "### ${IMAGE}"
             echo
-            echo "${total} versions, ${count} older than ${KEEP_DAYS} days and not on a channel (stable, testing, dev)."
+            echo "${total} versions, ${count} to remove: older than ${KEEP_DAYS} days or unsigned after ${UNSIGNED_DAYS}, and not on a channel (stable, testing, dev)."
             if [[ "${DELETE}" != true && "${count}" -gt 0 ]]; then
               echo "Nothing deleted: run this workflow by hand with \"delete\" to remove them."
             fi
