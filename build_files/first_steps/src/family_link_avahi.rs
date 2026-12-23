@@ -25,20 +25,99 @@ const IPV6: i32 = 1;
 pub const LINK_TYPE: &str = "_sterenn-link._tcp";
 pub const PAIR_TYPE: &str = "_sterenn-pair._tcp";
 
-/// A service announced, while the group lives
-pub struct Announced {
-    bus: Connection,
-    group: OwnedObjectPath,
+/// The home network, as the service announces and finds computers on it
+#[derive(Clone)]
+pub enum Network {
+    Avahi(Connection),
+    /// No system bus: only the last addresses known will do
+    None,
+    /// A test's: what its services announce, on the loopback
+    #[cfg(test)]
+    Table(tests::Table),
 }
 
-impl Announced {
-    pub async fn new(
-        bus: &Connection,
+impl Network {
+    pub async fn announce(
+        &self,
         name: &str,
         kind: &str,
         port: u16,
         txt: Vec<Vec<u8>>,
     ) -> zbus::Result<Announced> {
+        match self {
+            Network::Avahi(bus) => Group::new(bus, name, kind, port, txt)
+                .await
+                .map(Announced::Avahi),
+            Network::None => Err(zbus::Error::Unsupported),
+            #[cfg(test)]
+            Network::Table(table) => Ok(table.announce(name, kind, port, txt)),
+        }
+    }
+
+    /// Where the service of this name is now (Avahi gives up after a few
+    /// seconds when nobody answers)
+    pub async fn resolve(&self, name: &str, kind: &str) -> Option<Found> {
+        match self {
+            Network::Avahi(bus) => at_home(|over, wanted| ask(bus, name, kind, over, wanted)).await,
+            Network::None => None,
+            #[cfg(test)]
+            Network::Table(table) => table.resolve(name, kind),
+        }
+    }
+
+    /// The names announced for this type, as Avahi finds them in `wait`
+    pub async fn browse(&self, kind: &str, wait: Duration) -> Vec<String> {
+        match self {
+            Network::Avahi(bus) => browse(bus, kind, wait).await,
+            Network::None => Vec::new(),
+            #[cfg(test)]
+            Network::Table(table) => table.browse(kind),
+        }
+    }
+}
+
+/// A service announced, until it is removed
+pub enum Announced {
+    Avahi(Group),
+    #[cfg(test)]
+    Table(tests::Table, String),
+}
+
+impl Announced {
+    /// Still announced (Avahi may have restarted)
+    pub async fn alive(&self) -> bool {
+        match self {
+            Announced::Avahi(group) => group.alive().await,
+            #[cfg(test)]
+            Announced::Table(..) => true,
+        }
+    }
+
+    pub async fn remove(self) {
+        match self {
+            Announced::Avahi(group) => {
+                let _ = group.call("Free").await;
+            }
+            #[cfg(test)]
+            Announced::Table(table, name) => table.remove(&name),
+        }
+    }
+}
+
+/// Avahi's group of one service, announced while it lives
+pub struct Group {
+    bus: Connection,
+    group: OwnedObjectPath,
+}
+
+impl Group {
+    async fn new(
+        bus: &Connection,
+        name: &str,
+        kind: &str,
+        port: u16,
+        txt: Vec<Vec<u8>>,
+    ) -> zbus::Result<Group> {
         let reply = bus
             .call_method(Some(AVAHI), "/", Some(SERVER), "EntryGroupNew", &())
             .await?;
@@ -54,7 +133,7 @@ impl Announced {
         .await?;
         bus.call_method(Some(AVAHI), at, Some(ENTRY_GROUP), "Commit", &())
             .await?;
-        Ok(Announced {
+        Ok(Group {
             bus: bus.clone(),
             group,
         })
@@ -72,9 +151,8 @@ impl Announced {
             .await
     }
 
-    /// Still announced (Avahi may have restarted): 1 registering, 2
-    /// established
-    pub async fn alive(&self) -> bool {
+    /// 1 registering, 2 established
+    async fn alive(&self) -> bool {
         match self.call("GetState").await {
             Ok(reply) => reply
                 .body()
@@ -82,10 +160,6 @@ impl Announced {
                 .is_ok_and(|state| state == 1 || state == 2),
             Err(_) => false,
         }
-    }
-
-    pub async fn remove(self) {
-        let _ = self.call("Free").await;
     }
 }
 
@@ -97,12 +171,6 @@ pub struct Found {
 
 /// Avahi's answer: the interface, the address, the port, the TXT records
 type Answer = (i32, String, u16, Vec<Vec<u8>>);
-
-/// Where the service of this name is now, on the home network (Avahi gives
-/// up after a few seconds when nobody answers)
-pub async fn resolve(bus: &Connection, name: &str, kind: &str) -> Option<Found> {
-    at_home(|over, wanted| ask(bus, name, kind, over, wanted)).await
-}
 
 /// The first address that the service may connect to. `ask`: over which
 /// protocol, and for which kind of address. IPv4 and IPv6 apart, as Avahi
@@ -181,8 +249,7 @@ fn is_link_local(address: &Ipv6Addr) -> bool {
     (address.segments()[0] & 0xffc0) == 0xfe80
 }
 
-/// The names announced for this type, as Avahi finds them in `wait`
-pub async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String> {
+async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String> {
     let mut names = Vec::new();
     // The browsers' signals are asked for before this browser exists, so
     // none is missed (Avahi 0.8 has no ServiceBrowserPrepare); its own are
@@ -237,8 +304,47 @@ pub async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String>
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    type Services = BTreeMap<(String, String), (u16, Vec<Vec<u8>>)>;
+
+    /// What the services of a test announce, by type and name: on the
+    /// loopback, whoever asks
+    #[derive(Clone, Default)]
+    pub struct Table(Arc<Mutex<Services>>);
+
+    impl Table {
+        pub fn announce(&self, name: &str, kind: &str, port: u16, txt: Vec<Vec<u8>>) -> Announced {
+            let key = (kind.to_owned(), name.to_owned());
+            self.0.lock().unwrap().insert(key, (port, txt));
+            Announced::Table(self.clone(), name.to_owned())
+        }
+
+        pub fn resolve(&self, name: &str, kind: &str) -> Option<Found> {
+            let services = self.0.lock().unwrap();
+            let (port, txt) = services.get(&(kind.to_owned(), name.to_owned()))?;
+            Some(Found {
+                address: SocketAddr::from(([127, 0, 0, 1], *port)),
+                txt: txt.clone(),
+            })
+        }
+
+        pub fn browse(&self, kind: &str) -> Vec<String> {
+            let services = self.0.lock().unwrap();
+            services
+                .keys()
+                .filter(|(of, _)| of == kind)
+                .map(|(_, name)| name.clone())
+                .collect()
+        }
+
+        pub fn remove(&self, name: &str) {
+            self.0.lock().unwrap().retain(|(_, of), _| of != name);
+        }
+    }
 
     /// Avahi's answer on a network with a computer that has these addresses
     /// ("": none of that kind). Asked over any protocol, it goes by the
