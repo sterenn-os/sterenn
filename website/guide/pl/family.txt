@@ -34,8 +34,8 @@ Potem ta osoba może w tym samym miejscu zmienić swoje hasło, a swój obrazek 
 Gdy nikt inny nie jest administratorem, nowe hasło ustawia się z pendrive’a, z którego zainstalowano Sterenn OS, albo z nowego: zobacz [instrukcję instalacji](../../install/). Jeśli dysk jest zaszyfrowany, potrzebne jest jego hasło.
 
 1. Podłącz pendrive i uruchom z niego komputer, jak przy instalacji.
-2. Gdy pojawi się pulpit Sterenn OS, a twoja klawiatura nie jest amerykańska, najpierw dodaj jej układ: zobacz [Zmień układ klawiatury](../look/#keyboard-layout). Potem otwórz **Terminal** skrótem [[Ctrl]] + [[Alt]] + [[T]]. Wpisz `sterenn-reset-password` i naciśnij [[Enter]].
-3. Wpisz hasło dysku, jeśli pojawi się prośba. Wybierz swoje konto, potem dwa razy wpisz nowe hasło.
+2. Na pierwszym ekranie wybierz język i klawiaturę. Gdy pojawi się pulpit, otwórz **Terminal** skrótem [[Ctrl]] + [[Alt]] + [[T]]. Wpisz `sterenn-reset-password` i naciśnij [[Enter]].
+3. Wpisz hasło dysku, jeśli pojawi się prośba. Wybierz swoje konto, potem dwa razy wpisz nowe hasło. Pytania są po angielsku: *Passphrase* (hasło dysku), *Which system* i *Account* (wpisz numer systemu, a potem numer konta), *New password* i *The same password again* (nowe hasło, dwa razy).
 4. Uruchom komputer ponownie i wyjmij pendrive. Zaloguj się nowym hasłem.
 
 > warn: **Dziecko mogłoby zrobić to samo.** Każdy, kto uruchomi komputer z pendrive’a, może ustawić nowe hasło. Ustaw hasło w BIOS-ie (UEFI) i wyłącz uruchamianie z USB: zobacz [Kontrola rodzicielska: czego nie zatrzyma](../parental/#limits).

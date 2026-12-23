@@ -94,7 +94,7 @@
       <div class="extras">
         <article>
           <h3>COSMIC, ready to use</h3>
-          <p>Blue theme, frosted glass panels, matching icons and boot screen, out of the box.</p>
+          <p>Blue theme, frosted glass panels, matching icons and boot screen, from the first start.</p>
         </article>
         <article>
           <h3>Flathub apps</h3>
@@ -120,14 +120,14 @@
           <p>Live ISO: try it before installing.</p>
           <fieldset class="editions">
             <legend class="visually-hidden">Graphics card</legend>
-            <label class="edition"><input type="radio" name="gpu" value="main" checked><span><strong>AMD or Intel</strong><small>Most computers</small></span><span class="size">about <span data-iso-size="main">3.9</span> GB</span></label>
-            <label class="edition"><input type="radio" name="gpu" value="nvidia"><span><strong>NVIDIA</strong><small>GTX 16xx, RTX 20xx and newer</small></span><span class="size">about <span data-iso-size="nvidia">4.8</span> GB</span></label>
+            <label class="edition"><input type="radio" name="gpu" value="main" checked><span><strong>AMD or Intel</strong><small>Most computers</small></span><span class="size">about <span data-iso-size="main">4.2</span> GB</span></label>
+            <label class="edition"><input type="radio" name="gpu" value="nvidia"><span><strong>NVIDIA</strong><small>GTX 16xx, RTX 20xx and newer</small></span><span class="size">about <span data-iso-size="nvidia">5.1</span> GB</span></label>
           </fieldset>
           <!-- Filled in by build.sh -->
           <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Download the live ISO</a>
           <p class="note-nvidia">Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver.</p>
           <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a> · <a href="docs/privacy/#verify">how to check it</a><!-- /checksum --></p>
-          <p class="phone-note">On a phone? Download the ISO on the computer you want to install it on. <button type="button" class="button" data-share>Send this page to your computer</button></p>
+          <p class="phone-note">On a phone? Download the ISO on the computer you want to install it on. <button type="button" class="button" data-share>Send this page</button></p>
           <noscript><p class="fine">NVIDIA version: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a><!-- /checksum --></p></noscript>
         </div>
         <ol class="steps3">
@@ -154,7 +154,8 @@ sudo systemctl reboot</code></pre>
               <button type="button" class="copy" data-copy>Copy</button>
             </div>
             <p>After the reboot, Sterenn OS turns on the signature check of its
-            updates by itself. <code>stable</code> moves once a week. Switch to
+            updates by itself. Your accounts keep their files and, if you come from
+            the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves once a week. Switch to
             <code>testing</code> to get every daily build, or <code>dev</code> for
             every change as soon as it is merged.</p>
           </div>

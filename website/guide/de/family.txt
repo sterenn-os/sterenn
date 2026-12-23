@@ -34,7 +34,7 @@ Die Person kann danach an derselben Stelle ihr Passwort ändern und ihr Bild im 
 Wenn niemand sonst Administrator ist, wird ein neues Passwort vom USB-Stick aus gesetzt, mit dem Sterenn OS installiert wurde, oder von einem neuen: siehe die [Installationsanleitung](../../install/). Ist die Festplatte verschlüsselt, braucht es ihre Passphrase.
 
 1. Stecken Sie den USB-Stick ein und starten Sie den Computer davon, wie bei der Installation.
-2. Wenn der Desktop von Sterenn OS erscheint und Ihre Tastatur keine US-Tastatur ist, fügen Sie zuerst ihre Belegung hinzu: siehe [Die Tastaturbelegung ändern](../look/#keyboard-layout). Öffnen Sie dann **Terminal** mit [[Strg]] + [[Alt]] + [[T]]. Tippen Sie `sterenn-reset-password` und drücken Sie dann [[Eingabe]].
+2. Wählen Sie auf dem ersten Bildschirm Ihre Sprache und Ihre Tastatur. Wenn der Desktop erscheint, öffnen Sie **Terminal** mit [[Strg]] + [[Alt]] + [[T]]. Tippen Sie `sterenn-reset-password` und drücken Sie dann [[Eingabe]].
 3. Tippen Sie die Passphrase der Festplatte, wenn sie abgefragt wird. Wählen Sie Ihr Konto und tippen Sie dann zweimal das neue Passwort. Die Fragen sind auf Englisch: *Passphrase* (die Passphrase der Festplatte), *Which system* und *Account* (tippen Sie die Nummer des Systems, dann die des Kontos), *New password* und *The same password again* (das neue Passwort, zweimal).
 4. Starten Sie den Computer neu und ziehen Sie den USB-Stick ab. Melden Sie sich mit dem neuen Passwort an.
 

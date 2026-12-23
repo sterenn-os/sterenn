@@ -38,7 +38,7 @@ lead: Het weinige dat je moet weten om je thuis te voelen: waar alles staat, hoe
 
 Veel sneltoetsen gebruiken de toets [[Super]]: op de meeste toetsenborden is dat de toets met het Windows-logo.
 
-> note: **Liever één balk onderaan, zoals in Windows?** Kies **Balk onderaan** in [Donker of licht, grootte en indeling](../look/#look).
+> note: **Liever één balk onderaan?** Kies **Balk onderaan** in [Donker of licht, grootte en indeling](../look/#look).
 
 ## Een app openen {#open-apps | Een app openen}
 Er zijn drie manieren om een app te openen:

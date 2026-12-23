@@ -34,7 +34,7 @@ Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem na [Central de co
 Quando ninguém mais é administrador, uma nova senha é definida pelo pendrive usado para instalar o Sterenn OS, ou por um novo: veja o [guia de instalação](../../install/). Se o disco é criptografado, é preciso a frase-senha dele.
 
 1. Conecte o pendrive e inicie o computador por ele, como na instalação.
-2. Quando a área de trabalho do Sterenn OS aparecer, e se o seu teclado não for americano, adicione antes o layout dele: veja [Mudar o layout do teclado](../look/#keyboard-layout). Depois abra o **Terminal** com [[Ctrl]] + [[Alt]] + [[T]]. Digite `sterenn-reset-password` e pressione [[Enter]].
+2. Escolha o idioma e o teclado na primeira tela. Quando a área de trabalho aparecer, abra o **Terminal** com [[Ctrl]] + [[Alt]] + [[T]]. Digite `sterenn-reset-password` e pressione [[Enter]].
 3. Digite a frase-senha do disco se ela for pedida. Escolha sua conta e digite a nova senha duas vezes. As perguntas estão em inglês: *Passphrase* (a frase-senha do disco), *Which system* e *Account* (digite o número do sistema e depois o da conta), *New password* e *The same password again* (a nova senha, duas vezes).
 4. Reinicie o computador e retire o pendrive. Entre com a nova senha.
 

@@ -9,7 +9,7 @@ lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier
 3. **Fond d'écran** : **Paramètres** ouvre les fonds d'écran : une image de Sterenn OS, ou une de vos photos.
 4. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
 5. **Thème** : **Sombre** ou **Clair**, pour toutes les applications et le bureau.
-6. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
+6. **Disposition** : **Panneau et dock** ou **Barre en bas**.
 7. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
 
 !shot make-it-yours | À votre goût : votre image, le fond d'écran, la taille de l'affichage, le thème, sombre ou clair, et deux dispositions au choix. | À votre goût, dans le Centre de contrôle.

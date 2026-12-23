@@ -9,7 +9,7 @@ lead: Maak de computer van jou: het uiterlijk, de taal en het toetsenbord.
 3. **Schermachtergrond**: **Instellingen** opent de achtergronden: een afbeelding van Sterenn OS, of een van je foto’s.
 4. **Weergave**: **Groot** maakt de tekst, de aanwijzer en de vensters in één keer groter.
 5. **Thema**: **Donker** of **Licht**, voor elke app en het bureaublad.
-6. **Indeling**: **Paneel en dock**, zoals op een Mac, of **Balk onderaan**, zoals in Windows.
+6. **Indeling**: **Paneel en dock** of **Balk onderaan**.
 7. **Paneel en dock altijd zichtbaar**: staat dit uit, dan verdwijnen ze als een venster ze bedekt.
 
 !shot make-it-yours | Maak het van jou: je afbeelding, de achtergrond, de grootte van de weergave, het thema, donker of licht, en twee indelingen om uit te kiezen. | Maak het van jou, in het Bedieningspaneel.

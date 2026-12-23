@@ -85,7 +85,7 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
-**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in. A linked phone exchanges files with the computer, and can move its pointer and type on it.
+**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child logs in. A linked phone exchanges files with the computer, and can move its pointer and type on it.
 
 ## When the screen time is up {#homework | Time up}
 Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:

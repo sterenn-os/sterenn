@@ -9,7 +9,7 @@ lead: Make the computer yours: its look, its language and its keyboard.
 3. **Wallpaper**: **Settings** opens the wallpapers: a picture of Sterenn OS, or one of your photos.
 4. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
 5. **Theme**: **Dark** or **Light**, for every app and the desktop.
-6. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
+6. **Layout**: **Panel and dock** or **Bar at the bottom**.
 7. **Panel and dock always visible**: off, they hide when a window covers them.
 
 !shot make-it-yours | Make it yours: your picture, the wallpaper, the display size, the theme, dark or light, and two layouts to choose from. | Make it yours, in Control Center.

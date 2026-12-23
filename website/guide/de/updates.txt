@@ -77,5 +77,5 @@ Die Update-Kanäle und die Versionen vergangener Wochen stehen unter [Für Erfah
 
 related:
 - [Seit einem Update stimmt etwas nicht](../troubleshooting/#bad-update)
-- [Sicherheitskorrekturen](../privacy/#fixes)
+- [Sicherheitsupdates](../privacy/#fixes)
 - [Update-Kanäle und Versionen](../advanced/#channels)
