@@ -2,11 +2,12 @@ name: Fuzzing
 # Feeds random input to the code that reads what another person or
 # computer wrote (tests/fuzz, cargo fuzz): the lists and answers linked
 # computers send, the parental controls' files and filter log, the links
-# given to Downloads. A panic, a hang or a broken check fails the run and keeps the
-# input that caused it as an artifact (tests/fuzz/README.md tells how to
-# replay it). A minute per target on pull requests that change those
-# sources, a quarter of an hour each on Sundays; a failure there opens a
-# "CI failure" issue.
+# given to Downloads. A panic, a hang or a broken check fails the run and
+# keeps the input that caused it as an artifact (tests/fuzz/README.md tells
+# how to replay it). A minute per target on pull requests that change those
+# sources, a quarter of an hour each on Sundays. Each run starts from the
+# inputs that Sunday's run found of use. A failure there opens a "CI failure"
+# issue.
 on:
   pull_request:
     branches:
@@ -39,6 +40,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read  # download the inputs kept by the last weekly run
     strategy:
       fail-fast: false
       matrix:
@@ -52,6 +54,21 @@ jobs:
       - name: cargo-fuzz
         run: cargo install --locked "cargo-fuzz@${CARGO_FUZZ_VERSION}"
 
+      # Only main's weekly runs keep some, so a pull request never chooses
+      # what another run starts from
+      - name: Inputs kept by the last weekly run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/found"
+          run="$(gh run list -R "${GITHUB_REPOSITORY}" --workflow fuzz.yml --branch main --event schedule \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          [[ -n "${run}" ]] || { echo "No weekly run yet"; exit 0; }
+          gh run download "${run}" -R "${GITHUB_REPOSITORY}" -n "corpus-${TARGET}" -D "${RUNNER_TEMP}/corpus" \
+            || echo "::notice::No inputs kept by run ${run} for ${TARGET}: from the seeds alone"
+          echo "$(find "${RUNNER_TEMP}/corpus" -type f | wc -l) inputs"
+
       # Safe Rust: no sanitizer needed, so the stable compiler does; overflow
       # checks and debug assertions stay on
       - name: Fuzz
@@ -61,11 +78,27 @@ jobs:
           SECONDS_EACH: ${{ github.event_name == 'pull_request' && 60 || 900 }}
         run: |
           cargo fetch --locked
-          mkdir -p "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/found"
           cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions "${TARGET}" \
             "${RUNNER_TEMP}/corpus" "seeds/${TARGET}" -- \
             -max_total_time="${SECONDS_EACH}" -max_len=16384 -timeout=10 \
             -artifact_prefix="${RUNNER_TEMP}/found/" -print_final_stats=1
+
+      # Without those that reach no code of their own
+      - name: Sort the inputs found
+        if: github.event_name == 'schedule'
+        working-directory: tests/fuzz
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo fuzz cmin --fuzz-dir . --sanitizer none --debug-assertions "${TARGET}" "${RUNNER_TEMP}/corpus"
+
+      - name: Keep the inputs found
+        if: github.event_name == 'schedule'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corpus-${{ matrix.target }}
+          path: ${{ runner.temp }}/corpus
+          if-no-files-found: error
+          retention-days: 60
 
       - name: Keep the input that failed
         if: failure()

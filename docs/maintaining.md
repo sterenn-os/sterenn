@@ -422,12 +422,16 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 ## Test coverage
 
-Unit tests run at least 80 % of the lines of the apps' windowless code,
-and 90 % of the code the root programs are built from
-(`build_files/first_steps/core`: the parental service, the family folder,
-the family backup and the torrent gate, with the shared library). In that
-code, at least 90 % of the mutants, small changes to the code one at a time,
-make a test fail. `just coverage` and `just mutants` measure both
+Unit tests run at least 90 % of the lines of the code the root programs are
+built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
+service, the family folder, the family backup, the torrent gate and the
+login checks, with the shared library), and 70 % of the apps' other
+windowless code. The tests' own lines do not count. No module goes under
+50 %, or under the share `tests/coverage.py` gives it: what starts programs
+or talks to the network is checked in a virtual machine instead. Of the
+mutants, small changes to the code one at a time, at least 90 % make a test
+fail, in the root programs' code and in the linked computers' service
+(`link`). `just coverage` and `just mutants` measure both
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
 issue under a floor. Before changing a root program, `cargo mutants

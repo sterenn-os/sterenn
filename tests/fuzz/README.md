@@ -14,7 +14,9 @@ what must hold whatever the input:
 
 `.github/workflows/fuzz.yml` runs each target for a minute on pull
 requests that change `build_files/first_steps`, and for a quarter of an
-hour on Sundays. `seeds/` holds a few real inputs to start from.
+hour on Sundays. `seeds/` holds a few real inputs to start from. Sunday's run
+also keeps the inputs that reached new code (the artifact `corpus-<target>`),
+and the next runs start from them too.
 
 ## Running a target
 

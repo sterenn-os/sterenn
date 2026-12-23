@@ -1,40 +1,58 @@
 #!/usr/bin/env python3
-"""Line coverage of the apps by their unit tests, from the summary of
-`cargo llvm-cov --json` on standard input, against two floors:
+"""Line coverage of the apps by their unit tests, from the lcov report of
+`cargo llvm-cov` on standard input, against three floors:
 
-- the windowless code, 80 %: a module is windowless when it names nothing
-  of the toolkit (cosmic::, iced::, Element<, widget::);
 - the code the root programs are built from (core/: the shared library and
-  the programs it builds), 90 %.
+  the programs it builds, keys/, pam/), 90 %;
+- the rest of the windowless code, 70 %: a module is windowless when it names
+  nothing of the toolkit (cosmic::, iced::, Element<, widget::);
+- each of these modules on its own, 50 %, or the share LOW gives it.
 
-The test files (*_tests.rs) are left out. Prints the modules under their
-floor, the lowest first, then the totals. With --check, exits with 1 when a
-total is under its floor.
+The tests' own lines are left out: the test files (*_tests.rs) and the
+#[cfg(test)] modules. Prints the modules under their floor, the lowest first,
+then the totals. With --check, exits with 1 when a floor is not met.
 
-Usage: cargo llvm-cov --workspace --summary-only --json | tests/coverage.py
+Usage: cargo llvm-cov --workspace --lcov | tests/coverage.py [--check]
 """
-import json
 import re
 import sys
 from pathlib import Path
 
-WINDOWLESS = 80.0
 ROOT = 90.0
+WINDOWLESS = 70.0
+MODULE_FLOOR = 50.0
+# These mostly start programs, follow the session or talk to the network,
+# which the tests in a virtual machine check (tests/vm-lib.sh), or hold texts
+# only. None may go under the share it has here
+LOW = {
+    "backup_status": 45, "devtools": 25, "downloads_relay": 35, "downloads_sandbox": 45,
+    "downloads_tool": 25, "downloads_video": 5, "extract": 35, "family_link_avahi": 25,
+    "flatpaks": 40, "missions_data": 0, "more_jobs": 45, "multicall": 15, "parental_agent": 45,
+    "parental_agent_asks": 30, "parental_dock": 35, "parental_texts": 0, "session_watch": 10,
+    "sky_sights": 5, "watch_board": 30, "webapp_icons": 45, "webapp_launcher": 40,
+}
 WINDOW = re.compile(r"\b(cosmic|iced)::|\bElement<|\bwidget::")
-CORE = Path(__file__).resolve().parent.parent / "build_files/first_steps/core"
+APPS = Path(__file__).resolve().parent.parent / "build_files/first_steps"
 # A module item, with the file a #[path] gives it
 MODULE = re.compile(r'(?:#\[path = "([^"]+)"\]\s*)?(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+);')
+# A module of tests inside a file, or of the tests' stand-in for the system:
+# its attributes, then its first line
+TESTS = re.compile(r'#\[cfg\((?:test|any\(test, feature = "stand-in"\))\)\]\n'
+                   r"(?: *#\[.*\]\n)* *(?:pub )?mod \w+ \{\n")
+RAW_STRING = re.compile(r'r(#+)".*?"\1', re.S)
 
 
 def percent(covered, count):
     return 100.0 * covered / count if count else 100.0
 
 
-def core_files():
-    """The source files core/ builds: its crate roots and the modules they
-    name, those modules' too"""
-    manifest = (CORE / "Cargo.toml").read_text(encoding="utf-8")
-    todo = [(CORE / path).resolve() for path in re.findall(r'^path = "([^"]+)"', manifest, re.M)]
+def root_files():
+    """The source files of the packages that make the root programs: their
+    crate roots and the modules they name, those modules' too"""
+    todo = []
+    for package in (APPS / "core", APPS / "keys", APPS / "pam"):
+        manifest = (package / "Cargo.toml").read_text(encoding="utf-8")
+        todo += [(package / path).resolve() for path in re.findall(r'^path = "([^"]+)"', manifest, re.M)]
     roots, files = set(todo), set()
     while todo:
         file = todo.pop()
@@ -47,35 +65,64 @@ def core_files():
     return files
 
 
+def test_lines(text):
+    """The numbers of the lines inside #[cfg(test)] modules (rustfmt closes a
+    module where its line starts, and leaves raw strings as they are)"""
+    text = RAW_STRING.sub(lambda raw: "\n" * raw[0].count("\n"), text)
+    lines, inside = text.split("\n"), set()
+    for found in TESTS.finditer(text):
+        first = text.count("\n", 0, found.start())
+        opening = text.count("\n", 0, found.end()) - 1
+        closing = re.match(" *", lines[opening])[0] + "}"
+        last = next((n for n in range(opening, len(lines)) if lines[n] == closing), len(lines) - 1)
+        inside.update(range(first + 1, last + 2))
+    return inside
+
+
+def files_of(report):
+    """Each source file of an lcov report, with its lines: number, covered"""
+    file, lines = None, {}
+    for row in report:
+        kind, _, value = row.rstrip("\n").partition(":")
+        if kind == "SF":
+            file, lines = Path(value).resolve(), {}
+        elif kind == "DA":
+            number, count = value.split(",")[:2]
+            lines[int(number)] = lines.get(int(number), False) or int(count) > 0
+        elif kind == "end_of_record" and file:
+            yield file, lines
+
+
 def main():
-    files = json.load(sys.stdin)["data"][0]["files"]
-    core = core_files()
-    totals = {"windowless": [0, 0], "root": [0, 0], "all": [0, 0]}
-    rows = []
-    for entry in files:
-        path = Path(entry["filename"]).resolve()
-        lines = entry["summary"]["lines"]
-        totals["all"][0] += lines["covered"]
-        totals["all"][1] += lines["count"]
-        if path.name.endswith("_tests.rs"):
+    root = root_files()
+    totals = {"root": [0, 0], "windowless": [0, 0], "all": [0, 0]}
+    rows, low = [], []
+    for path, lines in files_of(sys.stdin):
+        if path.name.endswith("_tests.rs") or not path.exists():
             continue
-        share = percent(lines["covered"], lines["count"])
-        if path in core:
-            totals["root"][0] += lines["covered"]
-            totals["root"][1] += lines["count"]
-            if share < ROOT:
-                rows.append((share, path.stem, lines["count"], "root"))
-        if not WINDOW.search(path.read_text(encoding="utf-8")):
-            totals["windowless"][0] += lines["covered"]
-            totals["windowless"][1] += lines["count"]
-            if share < WINDOWLESS and path not in core:
-                rows.append((share, path.stem, lines["count"], "windowless"))
+        text = path.read_text(encoding="utf-8")
+        tests = test_lines(text)
+        ours = [covered for number, covered in lines.items() if number not in tests]
+        kind = "root" if path in root else None if WINDOW.search(text) else "windowless"
+        for total in ("all", kind):
+            if total:
+                totals[total][0] += sum(ours)
+                totals[total][1] += len(ours)
+        share = percent(sum(ours), len(ours))
+        if kind and share < (ROOT if kind == "root" else WINDOWLESS):
+            rows.append((share, path.stem, len(ours), kind))
+        if kind and share < LOW.get(path.stem, MODULE_FLOOR):
+            low.append(path.stem)
+    if not totals["root"][1]:
+        sys.exit("coverage.py: no line of the root programs in this report")
     for share, name, count, kind in sorted(rows):
         print(f"{share:5.1f} %  {name} ({count} lines, {kind})")
-    short = False
+    short = bool(low)
+    if low:
+        print(f"Under the floor of a module: {', '.join(sorted(low))}")
     for kind, floor, label in [
-        ("windowless", WINDOWLESS, "Windowless code"),
-        ("root", ROOT, "Root programs' code (core/)"),
+        ("root", ROOT, "Root programs' code (core/, keys/, pam/)"),
+        ("windowless", WINDOWLESS, "Other windowless code"),
     ]:
         share = percent(*totals[kind])
         short |= share < floor
