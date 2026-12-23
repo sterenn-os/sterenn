@@ -215,9 +215,8 @@ into memory: it is refused when it would leave less than 1 GB free
 | `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session); the new apps of the image join the person's own copy of the app list's folders (`webapp_folder.rs`) |
 | `sterenn-tools --backup-ended` | No window: the family backup's warning, at once when a copy ends (a user path unit) |
 | `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
-| `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
-| `sterenn-tools --board-notice` | No window: one notification for the new notes on the family board (a user path unit) |
-| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`); USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks) |
+| `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait |
+| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`); USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks); the notes that arrive on the family board (`watch_board.rs`, below) |
 | `sterenn-tools --extract ARCHIVE FOLDER` | No window: extracts a .7z or .rar archive for Files (its patch, `build_files/filemanager/patch.py`) with the official 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) in a sandbox that sees only the archive's folder, read only, and the new folder (`extract.rs`). The password comes on its input; it writes its progress, and why it failed in the session's language |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
@@ -345,34 +344,44 @@ hide its change to `/etc/passwd`.
 ### The family board (`family_board.rs`, `board.rs`)
 
 Notes left between the accounts of the computer, for one person or the
-whole family, shown at the next sign-in. Nothing leaves the computer and
-no service of its own runs: each account has a drop box, as mail spools
-did, `/var/lib/sterenn/board/<user>/`, owned by that account, mode 1733
-(the others drop a file there and cannot list it). `sterenn-family-folder
-sync` makes and removes the boxes, with the Family folder: every person's,
-but a child's whose parent turned "Family board" off (`Rules.board`), whose
-box goes with what it holds.
+whole family. Nothing leaves the computer: each account has a drop box, as
+mail spools did, `/var/lib/sterenn/board/<user>/`, owned by that account,
+mode 1733 (the others drop a file there and cannot list it).
+`sterenn-family-folder sync` makes and removes the boxes, with the Family
+folder. A child whose parent turned "Family board" off (`Rules.board`)
+keeps its box, and a file of its name in `/var/lib/sterenn/board-off/`,
+made at that time: the others cannot write to it, what it drops from then
+on is thrown away, and the notes waiting come back with the board.
 
-A note is `<id>.note`, JSON with its text (140 characters, 4 lines) and
-whether it went to the whole family (one copy per box); its author is the
-file's owner, never a field. The box's owner reads it with `O_NOFOLLOW`
-and deletes, without a word, what is not a plain note of someone who has
-a box, and what is older than a week (its change time, which the author
-cannot set). When a notification announces the note, or the window shows
-it, the box's owner drops `<id>.seen` in its author's box; Read deletes
-the note and drops `<id>.read` there. The author's board says Sent,
-Received or Read from them. An author keeps at most 10 notes waiting for
-one person.
+A note is `<id>.note`, JSON with its text (140 characters, 4 lines),
+whether it went to the whole family (one copy per box) and, for a reply,
+the words of the note it answers; its author is the file's owner, never a
+field. The box's owner reads it with `O_NOFOLLOW` and deletes, without a
+word, what is not a plain note of someone who has a box. A note waits
+there until it is read, 10 of one author at most: one more for that person
+is refused, one more for the whole family takes the place of the oldest
+one to everyone.
+
+The author's board says where each copy stands:
+
+| It says | When | How it knows |
+| --- | --- | --- |
+| Not received yet | The note is in the box | Nothing came back |
+| Received | A notification or the window showed it, with the session on screen and not locked (`login_sessions.rs`) | The session's watch drops `<id>.seen` in the author's box |
+| Read | Its reader pressed Mark as read, or replied | The window keeps the note among those read, drops `<id>.read` in the author's box, then takes the note out of its own |
+
+The programs:
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-tools --board` | Each person | The window: the notes received and sent, Write a note |
-| `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
-| `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
+| `sterenn-tools --board` | Each person | The window, only one per session: the notes received, new or read, and those sent; Write a note, Reply |
+| `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window. Not when the person turned "Open the board when I log in" off (`~/.config/sterenn/board-quiet`), nor while the first steps tour opens: the session's watch tells about the notes |
+| `sterenn-tools --session-watch` (`watch_board.rs`) | Each person (`sterenn-session-watch.service`, user) | Follows the box: a notification for each new note, in place of the one before, whose button opens the window or brings it to the front. It waits for the session to come on screen, and shows none while the notes received are in view in the window, in front of the others |
 
-The account keeps what it sent, and when each copy was shown and read
-(`~/.local/state/sterenn/board-sent.json`) and the notes already told
-(`board-announced` next to it, `board_state.rs`).
+The account keeps, in `~/.local/state/sterenn/` (`board_state.rs`), what it
+sent, with when each copy was shown and read (`board-sent.json`), what it
+read (`board-received.json`), each for 30 days once read, and the ids of
+the notes already told (`board-announced`).
 
 ### Tonight's sky (`sky.rs`, `sky_*.rs`)
 
@@ -751,7 +760,6 @@ named.
 | `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
 | `sterenn-video-tool.socket`, `sterenn-video-tool@.service` | When an engine asks for the video tool | Fetches or updates the video tool of Downloads (above) |
 | `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`; `sterenn-torrent@.service` | When an engine has a torrent to fetch; until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
-| `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
@@ -760,7 +768,7 @@ named.
 | `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in or the computer starts with it; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
-| `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |
+| `sterenn-session-watch.service` (user) | At login | Says why an app closed, when a USB stick can be unplugged and that a note arrived on the family board (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |
 | `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |

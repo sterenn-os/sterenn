@@ -1,12 +1,14 @@
 // The session's watch: a service without a window in each person's session
 // (sterenn-session-watch.service runs `sterenn-tools --session-watch` through
 // the link /usr/libexec/sterenn-session-watch). It says why an app closed
-// when the computer ran out of memory (watch_memory.rs), and looks after USB
+// when the computer ran out of memory (watch_memory.rs), looks after USB
 // sticks and memory cards: what is saved to them is written within seconds,
-// and a notification says when one can be unplugged (watch_usb.rs).
+// and a notification says when one can be unplugged (watch_usb.rs), and
+// tells about the notes left on the family board (watch_board.rs).
 // Everything comes and goes by D-Bus: the session's systemd and
-// notifications on the session bus, UDisks on the system's. One loop
-// handles it all, so the state needs no lock.
+// notifications on the session bus, UDisks and the login sessions on the
+// system's; only the family board is watched on disk. One loop handles it
+// all, so the state needs no lock.
 
 use futures_util::StreamExt;
 use std::collections::HashMap;
@@ -15,11 +17,14 @@ use tokio::time::Instant;
 use zbus::message::Type;
 use zbus::{Connection, MatchRule, Message, MessageStream, Variant};
 
+#[path = "watch_board.rs"]
+mod board;
 #[path = "watch_memory.rs"]
 mod memory;
 #[path = "watch_usb.rs"]
 mod usb;
 
+pub use board::TEXTS as BOARD_TEXTS;
 pub use memory::TEXTS as MEMORY_TEXTS;
 pub use usb::TEXTS as USB_TEXTS;
 
@@ -66,11 +71,25 @@ async fn watch() -> zbus::Result<()> {
     .await?;
     let mut units = memory::subscribe(&session).await?;
     let mut disks = usb::subscribe(&system).await?;
+    // This account's session comes on screen, or another's, or is unlocked
+    let mut logins = signals(
+        &system,
+        MatchRule::builder()
+            .msg_type(Type::Signal)
+            .sender("org.freedesktop.login1")
+            .interface("org.freedesktop.DBus.Properties")
+            .member("PropertiesChanged")
+            .path_namespace("/org/freedesktop/login1/session"),
+    )
+    .await?;
     let mut memory = memory::Memory::default();
     let mut usb = usb::Usb::new(system.clone()).await?;
     let (flushed, mut flushes) = tokio::sync::mpsc::unbounded_channel();
+    let mut board = board::Board::new();
+    let (changed, mut changes) = tokio::sync::mpsc::unbounded_channel();
+    board::follow(changed);
     loop {
-        let deadline = [memory.deadline(), usb.deadline()]
+        let deadline = [memory.deadline(), usb.deadline(), board.deadline()]
             .into_iter()
             .flatten()
             .min()
@@ -81,12 +100,19 @@ async fn watch() -> zbus::Result<()> {
             message = actions.next() => {
                 if let Ok((id, action)) = received(message)?.body().deserialize::<(u32, String)>() {
                     memory.action(id, &action, &session).await;
+                    board.action(id, &action);
                 }
             }
+            message = logins.next() => {
+                received(message)?;
+                board.session_changed(&notices).await;
+            }
+            Some(()) = changes.recv() => board.look(&notices).await,
             Some(done) = flushes.recv() => usb.flushed(done, &notices).await,
             () = tokio::time::sleep_until(deadline) => {
                 memory.due(&notices).await;
                 usb.due(&notices, &flushed).await;
+                board.due(&notices).await;
             }
         }
     }
@@ -148,6 +174,23 @@ pub struct Notice<'a> {
 }
 
 impl Notices {
+    /// Closes a notification, on screen or in the list
+    pub async fn close(&self, id: u32) {
+        let closed = self
+            .connection
+            .call_method(
+                Some("org.freedesktop.Notifications"),
+                "/org/freedesktop/Notifications",
+                Some("org.freedesktop.Notifications"),
+                "CloseNotification",
+                &(id,),
+            )
+            .await;
+        if let Err(error) = closed {
+            eprintln!("notification: {error}");
+        }
+    }
+
     /// Shows a notification: its id (0 when the server did not answer)
     pub async fn show(&self, notice: &Notice<'_>) -> u32 {
         let actions: Vec<&str> = match notice.button {

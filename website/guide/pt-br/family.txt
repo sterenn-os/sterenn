@@ -61,13 +61,14 @@ Assim que o computador tem duas contas, o **Arquivos** mostra uma pasta **Famíl
 > note: **Bom saber.** A pasta Família aparece a partir do login seguinte à criação da segunda conta.
 
 ## Deixar um recado no mural da família {#family-board | O mural da família}
-**Mural da família**, na biblioteca de aplicativos, deixa algumas palavras para uma pessoa ou para toda a família. O recado aparece quando essa pessoa inicia a sessão, fica uma semana no mural e some depois de lido. Quem o escreveu vê se foi recebido, depois lido, e por quem.
+**Mural da família**, na biblioteca de aplicativos, deixa algumas palavras para uma pessoa ou para toda a família. O recado aparece assim que essa pessoa está diante da tela, e espera no mural até ser lido. Quem o escreveu vê se foi recebido, depois lido, e por quem.
 
 !shot family-board | O mural da família, com um recado de Léa perguntando se podemos olhar a Lua esta noite. | Um recado de Léa no mural da família.
 
+- Pressione **Já li** depois de ler um recado. **Responder…** também faz isso, e sua resposta cita o recado. Os recados lidos ficam 30 dias no mural.
 - Os recados nunca saem do computador, e os pais não leem os recados entre outras contas.
 - Desligue **Abrir o mural ao iniciar a sessão** para receber uma notificação no lugar.
-- Uma criança cujo responsável desligou **Mural da família** no Controle parental não recebe nem deixa recados.
+- Uma criança cujo responsável desligou **Mural da família** no Controle parental não recebe nem deixa recados. Os que já estavam lá voltam quando ele é ligado de novo.
 
 related:
 - [Controle parental](../parental/)

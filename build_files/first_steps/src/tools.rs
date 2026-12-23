@@ -157,6 +157,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             sterenn_apps::days::TEXTS,
             &sterenn_apps::calendar::MONTHS,
             board::TEXTS,
+            session_watch::BOARD_TEXTS,
             session_watch::MEMORY_TEXTS,
             session_watch::USB_TEXTS,
             extract::TEXTS,

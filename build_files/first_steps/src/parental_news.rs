@@ -20,6 +20,7 @@ const IN_ATTRIB: u32 = 0x4;
 const IN_CLOSE_WRITE: u32 = 0x8;
 const IN_MOVED_TO: u32 = 0x80;
 const IN_CREATE: u32 = 0x100;
+const IN_DELETE: u32 = 0x200;
 const IN_DELETE_SELF: u32 = 0x400;
 const IN_ONLYDIR: u32 = 0x0100_0000;
 const POLLIN: i16 = 1;
@@ -53,7 +54,7 @@ fn tell_in(dir: &Path) {
     let _ = std::fs::write(dir.join(CHANGED), "");
 }
 
-/// The folder, watched
+/// Folders, watched
 pub struct Watch {
     events: File,
 }
@@ -62,10 +63,11 @@ impl Watch {
     /// None when the folder is not there (the service makes it as it
     /// starts): the caller reads the files again from time to time instead
     pub fn new() -> Option<Watch> {
-        Watch::on(&crate::host::file(DIR))
+        Watch::on(&[&crate::host::file(DIR)])
     }
 
-    fn on(dir: &Path) -> Option<Watch> {
+    /// Any folders: those that are not there are left out (None: not one is)
+    pub fn on(dirs: &[&Path]) -> Option<Watch> {
         use std::os::unix::ffi::OsStrExt;
         // SAFETY: inotify_init1() takes plain flags
         let fd = unsafe { inotify_init1(IN_CLOEXEC | IN_NONBLOCK) };
@@ -75,13 +77,24 @@ impl Watch {
         // SAFETY: a descriptor just opened, which nothing else holds: the
         // File owns it and closes it
         let events = unsafe { File::from_raw_fd(fd) };
-        let path = std::ffi::CString::new(dir.as_os_str().as_bytes()).ok()?;
-        let mask =
-            IN_CLOSE_WRITE | IN_MOVED_TO | IN_CREATE | IN_ATTRIB | IN_DELETE_SELF | IN_ONLYDIR;
-        // SAFETY: the path is a NUL-terminated string that lives until the
-        // call returns
-        let wd = unsafe { inotify_add_watch(events.as_raw_fd(), path.as_ptr(), mask) };
-        (wd >= 0).then_some(Watch { events })
+        let mask = IN_CLOSE_WRITE
+            | IN_MOVED_TO
+            | IN_CREATE
+            | IN_ATTRIB
+            | IN_DELETE
+            | IN_DELETE_SELF
+            | IN_ONLYDIR;
+        let mut watched = false;
+        for dir in dirs {
+            let Ok(path) = std::ffi::CString::new(dir.as_os_str().as_bytes()) else {
+                continue;
+            };
+            // SAFETY: the path is a NUL-terminated string that lives until
+            // the call returns
+            let wd = unsafe { inotify_add_watch(events.as_raw_fd(), path.as_ptr(), mask) };
+            watched |= wd >= 0;
+        }
+        watched.then_some(Watch { events })
     }
 
     /// Waits for a change, at most `longest`: true when one came (the
@@ -126,9 +139,9 @@ mod tests {
     #[test]
     fn a_change_wakes_the_watch() {
         let dir = std::env::temp_dir().join(format!("parental-news-{}", std::process::id()));
-        assert!(Watch::on(&dir).is_none());
+        assert!(Watch::on(&[&dir]).is_none());
         tell_in(&dir);
-        let mut watch = Watch::on(&dir).expect("no watch");
+        let mut watch = Watch::on(&[&dir]).expect("no watch");
         falls_quiet(&mut watch);
         tell_in(&dir);
         assert!(watch.wait(Duration::from_secs(5)));
@@ -144,8 +157,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(CHANGED), "").unwrap();
         // (a file is no folder to watch)
-        assert!(Watch::on(&dir.join(CHANGED)).is_none());
-        let mut watch = Watch::on(&dir).expect("no watch");
+        assert!(Watch::on(&[&dir.join(CHANGED)]).is_none());
+        let mut watch = Watch::on(&[&dir]).expect("no watch");
         falls_quiet(&mut watch);
         let woken = |watch: &mut Watch, what: &str| {
             assert!(watch.wait(Duration::from_secs(5)), "{what}");
@@ -171,6 +184,8 @@ mod tests {
             std::fs::create_dir(dir.join(format!("folder-{n:03}"))).unwrap();
         }
         woken(&mut watch, "many");
+        std::fs::remove_dir(dir.join("made")).unwrap();
+        woken(&mut watch, "an entry removed");
         std::fs::remove_dir_all(&dir).unwrap();
         woken(&mut watch, "removed");
     }

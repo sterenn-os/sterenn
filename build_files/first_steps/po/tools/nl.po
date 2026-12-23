@@ -3104,14 +3104,20 @@ msgstr "Normale weergave"
 msgid "Family board"
 msgstr "Gezinsprikbord"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "Briefjes tussen de accounts van deze computer."
+msgid "Notes left on this computer."
+msgstr "Briefjes op deze computer."
 
-msgid "Notes received"
-msgstr "Ontvangen briefjes"
+msgid "Family board|Received"
+msgstr "Ontvangen"
 
-msgid "Notes sent"
-msgstr "Verstuurde briefjes"
+msgid "Family board|Sent"
+msgstr "Verstuurd"
+
+msgid "Family board|New"
+msgstr "Nieuw"
+
+msgid "Family board|Already read"
+msgstr "Al gelezen"
 
 msgid "No notes for now."
 msgstr "Voorlopig geen briefjes."
@@ -3119,7 +3125,7 @@ msgstr "Voorlopig geen briefjes."
 msgid "Reply…"
 msgstr "Antwoorden…"
 
-msgid "Family board|Read"
+msgid "Mark as read"
 msgstr "Gelezen"
 
 msgid "To the whole family."
@@ -3131,14 +3137,17 @@ msgstr "Voor {}"
 msgid "For the whole family"
 msgstr "Voor het hele gezin"
 
-msgid "Sent today at {}"
-msgstr "Vandaag om {} verstuurd"
+msgid "{}, to the whole family"
+msgstr "{}, aan het hele gezin"
 
-msgid "Sent yesterday at {}"
-msgstr "Gisteren om {} verstuurd"
+msgid "In reply to “{}”"
+msgstr "Antwoord op ‘{}’"
 
-msgid "Sent {date} at {time}"
-msgstr "Op {date} om {time} verstuurd"
+msgid "{weekday} at {time}"
+msgstr "{weekday} om {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} om {time}"
 
 msgid "Not received yet."
 msgstr "Nog niet ontvangen."
@@ -3167,8 +3176,8 @@ msgstr "Een briefje schrijven…"
 msgid "Write a note"
 msgstr "Een briefje schrijven"
 
-msgid "It shows when the person logs in."
-msgstr "Het verschijnt wanneer de persoon zich aanmeldt."
+msgid "It shows once the person is at the screen."
+msgstr "Het verschijnt zodra de persoon achter het scherm zit."
 
 msgid "Who is it for?"
 msgstr "Voor wie is het?"
@@ -3181,11 +3190,26 @@ msgid_plural "{} characters left."
 msgstr[0] "Nog {} teken."
 msgstr[1] "Nog {} tekens."
 
-msgid "The note stays on the board for a week."
-msgstr "Het briefje blijft een week op het prikbord."
+msgid "Once read, a note stays for 30 days."
+msgstr "Eenmaal gelezen blijft het 30 dagen."
 
 msgid "Leave the note"
 msgstr "Het briefje achterlaten"
+
+msgid "Reply to {}"
+msgstr "Antwoorden aan {}"
+
+msgid "Their note will be marked as read."
+msgstr "Het briefje wordt als gelezen gemarkeerd."
+
+msgid "Their note"
+msgstr "Het briefje"
+
+msgid "Your reply"
+msgstr "Je antwoord"
+
+msgid "Reply"
+msgstr "Antwoorden"
 
 msgid "Choose who it is for."
 msgstr "Kies voor wie het is."
@@ -3414,8 +3438,11 @@ msgstr "Zijn hulpmiddelen en zijn model ({}) worden van deze computer gewist. U 
 msgid "Remove this note?"
 msgstr "Dit briefje verwijderen?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Het verdwijnt van het prikbord van iedereen voor wie het was, gelezen of niet."
+msgid "It also goes from the boards where it has not been read."
+msgstr "Het verdwijnt ook van de prikborden waar het nog niet gelezen is."
+
+msgid "It only goes from your own board."
+msgstr "Het verdwijnt alleen van je eigen prikbord."
 
 msgid "Trial session"
 msgstr "Proefsessie"

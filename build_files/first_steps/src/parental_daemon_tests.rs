@@ -4,6 +4,7 @@
 use super::*;
 use std::os::unix::fs::PermissionsExt;
 use sterenn_core::host::Host;
+use sterenn_core::login_sessions::session;
 
 /// Screen time only counts for the session on screen, not locked by
 /// the lock screen
@@ -59,6 +60,7 @@ fn test_session(shown: bool, locked: bool) -> Session {
         id: "2".to_owned(),
         shown,
         locked,
+        desktop: true,
     }
 }
 

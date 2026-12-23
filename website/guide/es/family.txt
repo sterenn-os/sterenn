@@ -61,13 +61,14 @@ En cuanto el ordenador tiene dos cuentas, **Archivos** muestra una carpeta **Fam
 > note: **Conviene saberlo.** La carpeta Familia aparece a partir del siguiente inicio de sesión después de añadir la segunda cuenta.
 
 ## Dejar una nota en el tablón de la familia {#family-board | El tablón de la familia}
-**Tablón de la familia**, en la biblioteca de aplicaciones, deja unas palabras para una persona o para toda la familia. La nota aparece cuando esa persona inicia sesión, se queda una semana en el tablón y desaparece una vez leída. Quien la escribió ve si se recibió, luego si se leyó, y quién.
+**Tablón de la familia**, en la biblioteca de aplicaciones, deja unas palabras para una persona o para toda la familia. La nota aparece en cuanto esa persona está ante la pantalla, y espera en el tablón hasta que se lee. Quien la escribió ve si se recibió, luego si se leyó, y quién.
 
 !shot family-board | El tablón de la familia, con una nota de Léa que pregunta si podemos mirar la Luna esta noche. | Una nota de Léa en el tablón de la familia.
 
+- Pulsa **La he leído** cuando hayas leído una nota. **Responder…** también lo hace, y tu respuesta cita la nota. Las notas leídas se quedan 30 días en el tablón.
 - Las notas nunca salen del equipo, y los padres no leen las notas entre otras cuentas.
 - Desactiva **Abrir el tablón al iniciar sesión** para recibir una notificación en su lugar.
-- Un niño cuyo padre o madre desactivó **Tablón de la familia** en Control parental no recibe ni deja notas.
+- Un niño cuyo padre o madre desactivó **Tablón de la familia** en Control parental no recibe ni deja notas. Las que ya estaban vuelven cuando se activa de nuevo.
 
 related:
 - [Control parental](../parental/)

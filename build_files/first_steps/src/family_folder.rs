@@ -103,15 +103,22 @@ fn sync() -> io::Result<()> {
         }
         println!("Accounts that may write in {FOLDER}: {list}");
     }
-    // The family board's boxes: every person's, but a child's whose parent
-    // turned "Family board" off
+    // The family board's boxes: every person's, and whose board a parent
+    // turned off ("Family board" in Parental controls)
     let passwd = getent(&["passwd"])?;
-    let people: Vec<_> = family_board::people(&passwd)
-        .into_iter()
-        .filter(|person| Rules::load(&person.user).is_none_or(|rules| rules.board))
+    let people = family_board::people(&passwd);
+    let off = people
+        .iter()
+        .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
+        .map(|person| person.user.clone())
         .collect();
     forget_torrents(&host::file(TORRENTS), &passwd);
-    family_board::sync(&host::file(family_board::BOXES), &people)
+    family_board::sync(
+        &host::file(family_board::BOXES),
+        &host::file(family_board::OFF),
+        &people,
+        &off,
+    )
 }
 
 /// The torrents of a removed account: their folder goes, else the next

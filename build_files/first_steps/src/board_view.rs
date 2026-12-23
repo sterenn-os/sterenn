@@ -1,32 +1,36 @@
 // Control Center: the family board's look (board.rs): the notes received
-// and sent, and the page where one is written.
+// and sent, and the page where one is written or answered.
 
 use super::{
-    Board, Message, Page, Person, To, Without,
-    state::{Copy, Sent},
+    Answered, Board, Message, Page, Person, Removing, Tab, To, Without,
+    state::{Copy, Received, Sent},
 };
 use crate::common::two_lines;
 use crate::i18n::{fill, tr, tr_n};
 use crate::style;
 use crate::style::Delivery;
-use crate::tools_backup::joined;
+use crate::tools_backup::{WEEKDAYS, joined};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
+use sterenn_apps::backup_status::Local;
 use sterenn_apps::family_board::{MAX_CHARS, Note};
 
-/// The note's field, which Write a note… gives the keyboard to
+/// The note's field, which has the keyboard as the page opens
 pub const NOTE: &str = "board-note";
 /// The pictures next to the notes
 const FACE: u16 = 40;
 /// The choices of who a note is for, at most this many on a line
 const ON_A_LINE: usize = 5;
+/// The start of a note answered, at most this many characters: one line
+const QUOTED: usize = 28;
 
 pub fn view(board: &Board) -> Element<'_, Message> {
-    match board.page {
-        Page::Home => home(board),
-        Page::Write => write(board),
+    match (board.page, &board.answering) {
+        (Page::Home, _) => home(board),
+        (Page::Write, None) => write(board),
+        (Page::Write, Some(answered)) => reply(board, answered),
     }
 }
 
@@ -45,86 +49,140 @@ fn family<'a>(size: u16) -> Element<'a, Message> {
     style::icon_disc("system-users-symbolic", size)
 }
 
-/// A note: who, with what can be done on the same line, when, then its
-/// words
-fn note_row<'a>(
+/// A note: who, with what can be done on the same line, when, the start of
+/// the note it answers, its words, then where it stands
+struct Row<'a> {
     picture: Element<'a, Message>,
     title: String,
-    when: Element<'a, Message>,
+    when: String,
+    answers: Option<&'a str>,
     words: &'a str,
-    buttons: Element<'a, Message>,
-) -> Element<'a, Message> {
+    stands: Option<Element<'a, Message>>,
+    buttons: Vec<Element<'a, Message>>,
+}
+
+fn note_row(note: Row<'_>) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
-        space_xxs, space_s, ..
+        space_xxs,
+        space_xs,
+        space_s,
+        ..
     } = theme::spacing();
     let first = widget::row::with_capacity(2)
         .spacing(space_s)
         .align_y(Alignment::Center)
-        .push(style::row_title(title).width(Length::Fill))
-        .push(buttons);
-    let lines = widget::column::with_capacity(4)
-        .push(first)
-        .push(when)
-        .push(widget::space::vertical().height(space_xxs))
-        .push(text::body(words).wrapping(Wrapping::Word))
-        .width(Length::Fill);
+        .push(style::row_title(note.title).width(Length::Fill))
+        .push(widget::row::with_children(note.buttons).spacing(space_xs));
+    let gap = || widget::space::vertical().height(space_xxs);
+    let mut lines = widget::column::with_capacity(7).push(first);
+    if !note.when.is_empty() {
+        lines = lines.push(caption(note.when));
+    }
+    if let Some(words) = note.answers {
+        lines = lines.push(caption(fill(tr("In reply to “{}”"), &quoted(words))));
+    }
+    lines = lines
+        .push(gap())
+        .push(text::body(note.words).wrapping(Wrapping::Word));
+    if let Some(stands) = note.stands {
+        lines = lines.push(gap()).push(stands);
+    }
     widget::row::with_capacity(2)
         .spacing(space_s)
-        .push(picture)
-        .push(lines)
+        .push(note.picture)
+        .push(lines.width(Length::Fill))
         .into()
+}
+
+/// The start of a note, cut after a word
+fn quoted(words: &str) -> String {
+    let line = words.split_whitespace().collect::<Vec<_>>().join(" ");
+    let Some((end, next)) = line.char_indices().nth(QUOTED) else {
+        return line;
+    };
+    let start = &line[..end];
+    // (a single word longer than that is cut where it is)
+    let kept = match start.rfind(' ') {
+        Some(space) if next != ' ' => &start[..space],
+        _ => start,
+    };
+    format!("{}…", kept.trim_end())
 }
 
 fn caption<'a>(words: String) -> Element<'a, Message> {
     style::dim_caption(words).wrapping(Wrapping::Word).into()
 }
 
-/// "Sent today at 7:42. Not received yet.": the parts that say something,
-/// a full stop between them (a time not read yet leaves no lone one)
-fn sentence<const N: usize>(parts: [&str; N]) -> String {
-    let parts: Vec<&str> = parts
-        .iter()
-        .map(|part| part.trim())
-        .filter(|part| !part.is_empty())
-        .collect();
-    let mut said = String::new();
-    for (n, part) in parts.iter().enumerate() {
-        said.push_str(part);
-        if n + 1 < parts.len() {
-            if !part.ends_with(['.', '!', '?']) {
-                said.push('.');
-            }
-            said.push(' ');
-        }
-    }
-    said
+/// "Today at 19:08", "Sunday at 10:12" within the week, else "December 5
+/// at 8:30"
+pub fn said(today: &Local, then: &Local) -> String {
+    let day = match today.day - then.day {
+        0 => return fill(tr("Today at {}"), &then.clock),
+        1 => return fill(tr("Yesterday at {}"), &then.clock),
+        2..=6 => usize::try_from(then.weekday)
+            .ok()
+            .and_then(|day| WEEKDAYS.get(day.checked_sub(1)?))
+            .map(|day| tr("{weekday} at {time}").replace("{weekday}", tr(day))),
+        _ => crate::when::day(then.month, then.mday)
+            .map(|day| tr("{date} at {time}").replace("{date}", &day)),
+    };
+    // (the time last, through fill: "a la 1:05" in Spanish)
+    fill(
+        &day.unwrap_or_default().replace("{time}", "{}"),
+        &then.clock,
+    )
 }
 
-fn received<'a>(board: &'a Board, note: &'a Note) -> Element<'a, Message> {
+/// When a note was left, and whether for everyone (`moment`: said, empty
+/// when the time could not be read)
+fn when(moment: &str, all: bool) -> String {
+    match (all, moment.is_empty()) {
+        (false, _) => moment.to_owned(),
+        (true, true) => tr("To the whole family.").to_owned(),
+        (true, false) => fill(tr("{}, to the whole family"), moment),
+    }
+}
+
+/// A note received, waiting or read, with what can be done with it (a
+/// reply, when its author takes part)
+fn received<'a>(
+    board: &'a Board,
+    note: &'a Note,
+    user: &'a str,
+    then: Element<'a, Message>,
+) -> Element<'a, Message> {
     let person = board.person(note.from);
-    let name = person.map_or_else(String::new, |person| person.name.clone());
-    let when = sentence([
-        if note.all {
-            tr("To the whole family.")
-        } else {
-            ""
-        },
-        &board.said(note.written),
-    ]);
-    let buttons = widget::row::with_capacity(2)
-        .spacing(theme::spacing().space_xs)
-        .push(widget::button::standard(tr("Reply…")).on_press(Message::Write(Some(note.from))))
-        .push(
-            widget::button::standard(tr("Family board|Read"))
-                .on_press(Message::Read(note.id.clone())),
+    let mut buttons = Vec::with_capacity(2);
+    if person.is_some_and(|person| !person.off) {
+        buttons.push(
+            widget::button::standard(tr("Reply…"))
+                .on_press(Message::Reply(note.id.clone()))
+                .into(),
         );
-    note_row(
-        picture_of(person, FACE),
-        name,
-        caption(when),
-        &note.text,
-        buttons.into(),
-    )
+    }
+    buttons.push(then);
+    note_row(Row {
+        picture: picture_of(person, FACE),
+        title: person.map_or_else(|| user.to_owned(), |person| person.name.clone()),
+        when: when(&board.said(note.written), note.all),
+        answers: note.answers.as_deref(),
+        words: &note.text,
+        stands: None,
+        buttons,
+    })
+}
+
+fn waiting<'a>(board: &'a Board, note: &'a Note) -> Element<'a, Message> {
+    let read =
+        widget::button::standard(tr("Mark as read")).on_press(Message::Read(note.id.clone()));
+    received(board, note, "", read.into())
+}
+
+fn read<'a>(board: &'a Board, entry: &'a Received) -> Element<'a, Message> {
+    let id = entry.note.id.clone();
+    let remove =
+        widget::button::standard(tr("Remove…")).on_press(Message::Remove(Removing::Received(id)));
+    received(board, &entry.note, &entry.user, remove.into())
 }
 
 /// How far a note left got with one person
@@ -135,27 +193,6 @@ fn delivery(copy: &Copy) -> Delivery {
         Delivery::Received
     } else {
         Delivery::Sent
-    }
-}
-
-/// "Sent today at 23:15" (empty when the time could not be read)
-fn sent_when(board: &Board, moment: i64) -> String {
-    let (Some(today), Some(then)) = (&board.today, board.times.get(&moment)) else {
-        return String::new();
-    };
-    match today.day - then.day {
-        0 => fill(tr("Sent today at {}"), &then.clock),
-        1 => fill(tr("Sent yesterday at {}"), &then.clock),
-        // (the time last, through fill: "a la 1:05" in Spanish)
-        _ => fill(
-            &tr("Sent {date} at {time}")
-                .replace(
-                    "{date}",
-                    &crate::when::day(then.month, then.mday).unwrap_or_default(),
-                )
-                .replace("{time}", "{}"),
-            &then.clock,
-        ),
     }
 }
 
@@ -211,48 +248,82 @@ fn standing(
     (parts.join(" "), least)
 }
 
-fn sent<'a>(board: &'a Board, at: usize, entry: &'a Sent) -> Element<'a, Message> {
-    let one = entry.copies.first().filter(|_| !entry.all);
-    let (title, picture) = match one {
-        Some(copy) => {
-            let person = board.person(copy.uid);
-            let name = person.map_or_else(|| copy.user.clone(), |person| person.name.clone());
-            (fill(tr("For {}"), &name), picture_of(person, FACE))
-        }
+fn sent<'a>(board: &'a Board, entry: &'a Sent) -> Element<'a, Message> {
+    let name = |copy: &Copy| {
+        board
+            .person(copy.uid)
+            .map_or_else(|| copy.user.clone(), |person| person.name.clone())
+    };
+    let (title, picture) = match entry.copies.first().filter(|_| !entry.all) {
+        Some(copy) => (
+            fill(tr("For {}"), &name(copy)),
+            picture_of(board.person(copy.uid), FACE),
+        ),
         None => (tr("For the whole family").to_owned(), family(FACE)),
     };
-    let (state, least) = standing(
-        entry,
-        |copy| {
-            board
-                .person(copy.uid)
-                .map_or_else(|| copy.user.clone(), |person| person.name.clone())
-        },
-        |at| board.clock_today(at),
-    );
-    let when = widget::row::with_capacity(2)
+    let (state, least) = standing(entry, name, |at| board.clock_today(at));
+    let stands = widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xxs)
         .push(style::delivery_tick(least))
-        .push(caption(sentence([&sent_when(board, entry.at), &state])));
-    let remove = widget::button::standard(tr("Remove…")).on_press(Message::Remove(at));
-    note_row(picture, title, when.into(), &entry.text, remove.into())
+        .push(caption(state));
+    let id = entry.copies.first().map(|copy| copy.id.clone());
+    let remove = widget::button::standard(tr("Remove…"))
+        .on_press_maybe(id.map(|id| Message::Remove(Removing::Sent(id))));
+    note_row(Row {
+        picture,
+        title,
+        when: board.said(entry.at),
+        answers: entry.answers.as_deref(),
+        words: &entry.text,
+        stands: Some(stands.into()),
+        buttons: vec![remove.into()],
+    })
 }
 
-/// The question before a note sent leaves the others' boards
+/// The question before a note goes: one that someone has not read goes
+/// from their board too
 pub fn remove_dialog(board: &Board) -> Option<Element<'_, Message>> {
-    let at = board.removing?;
+    let removing = board.removing.as_ref()?;
+    let unread = match removing {
+        Removing::Received(_) => false,
+        Removing::Sent(id) => board
+            .sent
+            .iter()
+            .find(|entry| entry.is(id))
+            .is_some_and(|entry| entry.copies.iter().any(|copy| copy.read.is_none())),
+    };
     Some(
         widget::dialog()
             .title(tr("Remove this note?"))
-            .body(tr(
-                "It is taken off the board of everyone it was for, read or not.",
-            ))
+            .body(if unread {
+                tr("It also goes from the boards where it has not been read.")
+            } else {
+                tr("It only goes from your own board.")
+            })
             .primary_action(
-                widget::button::destructive(tr("Remove")).on_press(Message::ConfirmRemove(at)),
+                widget::button::destructive(tr("Remove"))
+                    .on_press(Message::ConfirmRemove(removing.clone())),
             )
             .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::KeepNote))
             .into(),
     )
+}
+
+/// Notes under a title, if there are any
+fn group<'a>(
+    title: Option<&'static str>,
+    notes: Vec<Element<'a, Message>>,
+) -> Option<Element<'a, Message>> {
+    let section = match title {
+        Some(title) => settings::section().title(tr(title)),
+        None => settings::section(),
+    };
+    (!notes.is_empty()).then(|| {
+        notes
+            .into_iter()
+            .fold(section, |section, note| section.add(note))
+            .into()
+    })
 }
 
 fn home(board: &Board) -> Element<'_, Message> {
@@ -266,7 +337,7 @@ fn home(board: &Board) -> Element<'_, Message> {
         style::icon_disc("chat-symbolic", 44),
         tr("Family board"),
         vec![
-            style::dim_caption(tr("Notes left between the accounts of this computer."))
+            style::dim_caption(tr("Notes left on this computer."))
                 .wrapping(Wrapping::Word)
                 .into(),
         ],
@@ -288,23 +359,32 @@ fn home(board: &Board) -> Element<'_, Message> {
                 "The family board is not ready yet. It will be after the computer restarts."
             }
         }));
-    } else if board.notes.is_empty() && board.sent.is_empty() {
-        content = content.push(plain("No notes for now."));
     } else {
-        if !board.notes.is_empty() {
-            let section = board.notes.iter().fold(
-                settings::section().title(tr("Notes received")),
-                |section, note| section.add(received(board, note)),
-            );
-            content = content.push(section);
-        }
-        if !board.sent.is_empty() {
-            let section = board.sent.iter().enumerate().fold(
-                settings::section().title(tr("Notes sent")),
-                |section, (at, entry)| section.add(sent(board, at, entry)),
-            );
-            content = content.push(section);
-        }
+        content = content.push(
+            widget::segmented_control::horizontal(&board.tabs)
+                .style(style::tabs())
+                .on_activate(Message::Tab)
+                .width(Length::Fill),
+        );
+        let notes = match board.tab {
+            Tab::Received => {
+                let new = board.notes.iter().map(|note| waiting(board, note));
+                let read = board.received.iter().map(|entry| read(board, entry));
+                [
+                    group(Some("Family board|New"), new.collect()),
+                    group(Some("Family board|Already read"), read.collect()),
+                ]
+            }
+            Tab::Sent => {
+                let sent = board.sent.iter().map(|entry| sent(board, entry));
+                [group(None, sent.collect()), None]
+            }
+        };
+        content = if notes.iter().all(Option::is_none) {
+            content.push(plain("No notes for now."))
+        } else {
+            content.extend(notes.into_iter().flatten())
+        };
     }
     // Pinned under the notes: whether the board opens at sign-in, and the
     // way to write one
@@ -328,7 +408,10 @@ fn home(board: &Board) -> Element<'_, Message> {
         let buttons = widget::row::with_capacity(2)
             .spacing(space_xs)
             .push(widget::space::horizontal())
-            .push(widget::button::suggested(tr("Write a note…")).on_press(Message::Write(None)));
+            .push(
+                widget::button::suggested(tr("Write a note…"))
+                    .on_press_maybe(board.someone().then_some(Message::Write)),
+            );
         bottom = bottom.push(settings::section().add(switch)).push(buttons);
     }
     style::above_buttons(content, bottom, 480.0)
@@ -337,7 +420,6 @@ fn home(board: &Board) -> Element<'_, Message> {
 fn write(board: &Board) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
         space_xxs,
-        space_xs,
         space_s,
         space_m,
         ..
@@ -345,15 +427,14 @@ fn write(board: &Board) -> Element<'_, Message> {
     let header = style::page_header(
         style::icon_disc("chat-symbolic", 44),
         tr("Write a note"),
-        Some(tr("It shows when the person logs in.").to_owned()),
+        Some(tr("It shows once the person is at the screen.").to_owned()),
     );
     // The whole family first, then each person, five on a line
     let choices: Vec<(To, Option<&Person>, String)> =
         std::iter::once((To::All, None, tr("The whole family").to_owned()))
             .chain(
                 board
-                    .people
-                    .iter()
+                    .takers()
                     .map(|person| (To::One(person.uid), Some(person), person.name.clone())),
             )
             .collect();
@@ -402,60 +483,154 @@ fn write(board: &Board) -> Element<'_, Message> {
         .spacing(space_s)
         .push(style::row_title(tr("Who is it for?")))
         .push(widget::column::with_children(lines).spacing(space_s));
+    let left = format!(
+        "{} {}",
+        characters_left(board),
+        tr("Once read, a note stays for 30 days.")
+    );
+    let words = words_field(board, tr("The note"), left);
+    let content = widget::column::with_capacity(2)
+        .spacing(space_m)
+        .padding([space_s, space_m, 0, space_m])
+        .push(header)
+        .push(settings::section().add(whom).add(words));
+    style::above_buttons(content, leave_buttons(tr("Leave the note")), 480.0)
+}
+
+/// "140 characters left."
+fn characters_left(board: &Board) -> String {
     let left = MAX_CHARS.saturating_sub(board.editor.text().chars().count());
-    let left = fill(
+    fill(
         tr_n("{} character left.", "{} characters left.", left as u64),
         &left.to_string(),
-    );
+    )
+}
+
+/// The field a note is written in, under its title
+fn words_field<'a>(board: &'a Board, title: &'a str, under: String) -> Element<'a, Message> {
     let field = style::text_area(&board.editor)
         .id(widget::Id::new(NOTE))
         .height(Length::Fixed(96.0))
         .on_action(Message::Edit);
     let words = widget::column::with_capacity(3)
-        .spacing(space_xs)
-        .push(style::row_title(tr("The note")))
+        .spacing(theme::spacing().space_xs)
+        .push(style::row_title(title))
         .push(field)
-        .push(caption(format!(
-            "{left} {}",
-            tr("The note stays on the board for a week.")
-        )));
-    let content = widget::column::with_capacity(2)
-        .spacing(space_m)
-        .padding([space_s, space_m, 0, space_m])
-        .push(header)
-        .push(
-            settings::section()
-                .add(whom)
-                .add(style::with_field_error(words, board.problem.as_deref())),
-        );
-    let buttons = widget::row::with_capacity(3)
+        .push(caption(under));
+    style::with_field_error(words, board.problem.as_deref())
+}
+
+/// Cancel, and what leaves the note
+fn leave_buttons<'a>(leave: &'a str) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xs,
+        space_s,
+        space_m,
+        ..
+    } = theme::spacing();
+    widget::row::with_capacity(3)
         .spacing(space_xs)
         .padding([space_s, space_m, space_m, space_m])
         .push(widget::space::horizontal())
         .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
-        .push(widget::button::suggested(tr("Leave the note")).on_press(Message::Leave));
-    style::above_buttons(content, buttons, 480.0)
+        .push(widget::button::suggested(leave).on_press(Message::Leave))
+        .into()
+}
+
+/// The page where a note is answered, its words before the person's eyes
+fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xxs,
+        space_s,
+        space_m,
+        ..
+    } = theme::spacing();
+    let person = board.person(answered.note.from);
+    let name = person.map_or("", |person| &person.name);
+    let read = tr("Their note will be marked as read.");
+    let header = style::page_header(
+        picture_of(person, 44),
+        fill(tr("Reply to {}"), name),
+        answered.unread.then(|| read.to_owned()),
+    );
+    let theirs = widget::column::with_capacity(4)
+        .push(style::row_title(tr("Their note")))
+        .push(caption(when(
+            &board.said(answered.note.written),
+            answered.note.all,
+        )))
+        .push(widget::space::vertical().height(space_xxs))
+        .push(text::body(&answered.note.text).wrapping(Wrapping::Word))
+        .width(Length::Fill);
+    let content = widget::column::with_capacity(2)
+        .spacing(space_m)
+        .padding([space_s, space_m, 0, space_m])
+        .push(header)
+        .push(settings::section().add(theirs).add(words_field(
+            board,
+            tr("Your reply"),
+            characters_left(board),
+        )));
+    style::above_buttons(content, leave_buttons(tr("Reply")), 480.0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A moment, `day` counted from any day
+    fn moment(day: i64, weekday: u32, month: u32, mday: u32, clock: &str) -> Local {
+        Local {
+            day,
+            weekday,
+            month,
+            mday,
+            clock: clock.to_owned(),
+        }
+    }
+
     #[test]
-    fn a_full_stop_between_parts_only() {
+    fn when_a_note_was_left() {
+        let today = moment(100, 3, 12, 23, "20:00");
+        let left = |days: i64, weekday, mday| {
+            said(&today, &moment(100 - days, weekday, 12, mday, "19:08"))
+        };
+        assert_eq!(left(0, 3, 23), fill(tr("Today at {}"), "19:08"));
+        assert_eq!(left(1, 2, 22), fill(tr("Yesterday at {}"), "19:08"));
+        if crate::i18n::language().is_none() {
+            assert_eq!(left(3, 7, 20), "Sunday at 19:08");
+            assert_eq!(left(6, 4, 17), "Thursday at 19:08");
+            // A week ago or more: the same day of the week again
+            assert_eq!(left(7, 3, 16), "December 16 at 19:08");
+            assert_eq!(
+                when("Today at 7:42", true),
+                "Today at 7:42, to the whole family"
+            );
+        }
+        assert_eq!(when("Today at 7:42", false), "Today at 7:42");
+        // The time could not be read
+        assert_eq!(when("", true), tr("To the whole family."));
+        assert_eq!(when("", false), "");
+    }
+
+    #[test]
+    fn the_start_of_a_note_answered() {
+        assert_eq!(quoted("Is it\npacked?"), "Is it packed?");
+        let exact = "é".repeat(QUOTED);
+        assert_eq!(quoted(&exact), exact);
+        assert_eq!(quoted(&format!("{exact}é")), format!("{exact}…"));
+        // After a word, without the space
         assert_eq!(
-            sentence(["Sent today at 7:42", "Not received yet."]),
-            "Sent today at 7:42. Not received yet."
+            quoted("Do not forget your swimming bag for tomorrow"),
+            "Do not forget your swimming…"
         );
-        assert_eq!(sentence(["", "Not received yet."]), "Not received yet.");
         assert_eq!(
-            sentence(["To the whole family.", "Today at 7:42"]),
-            "To the whole family. Today at 7:42"
+            quoted("Do not forget your swimming trunks"),
+            "Do not forget your swimming…"
         );
-        assert_eq!(sentence(["", "Today at 7:42"]), "Today at 7:42");
         assert_eq!(
-            sentence(["To the whole family.", ""]),
-            "To the whole family."
+            quoted("Do not forget your swimming pool ticket"),
+            "Do not forget your swimming…"
         );
     }
 
@@ -475,6 +650,7 @@ mod tests {
         let entry = Sent {
             all,
             text: "Pizza tonight!".into(),
+            answers: None,
             at: 500,
             copies,
         };

@@ -3126,14 +3126,20 @@ msgstr "Schermo normale"
 msgid "Family board"
 msgstr "Bacheca di famiglia"
 
-msgid "Notes left between the accounts of this computer."
-msgstr "I messaggi lasciati tra gli account di questo computer."
+msgid "Notes left on this computer."
+msgstr "I messaggi lasciati su questo computer."
 
-msgid "Notes received"
-msgstr "Messaggi ricevuti"
+msgid "Family board|Received"
+msgstr "Ricevuti"
 
-msgid "Notes sent"
-msgstr "Messaggi inviati"
+msgid "Family board|Sent"
+msgstr "Inviati"
+
+msgid "Family board|New"
+msgstr "Nuovi"
+
+msgid "Family board|Already read"
+msgstr "Già letti"
 
 msgid "No notes for now."
 msgstr "Nessun messaggio per ora."
@@ -3141,8 +3147,8 @@ msgstr "Nessun messaggio per ora."
 msgid "Reply…"
 msgstr "Rispondi…"
 
-msgid "Family board|Read"
-msgstr "Letto"
+msgid "Mark as read"
+msgstr "L’ho letto"
 
 msgid "To the whole family."
 msgstr "A tutta la famiglia."
@@ -3153,14 +3159,17 @@ msgstr "Per {}"
 msgid "For the whole family"
 msgstr "Per tutta la famiglia"
 
-msgid "Sent today at {}"
-msgstr "Inviato oggi alle {}"
+msgid "{}, to the whole family"
+msgstr "{}, a tutta la famiglia"
 
-msgid "Sent yesterday at {}"
-msgstr "Inviato ieri alle {}"
+msgid "In reply to “{}”"
+msgstr "In risposta a «{}»"
 
-msgid "Sent {date} at {time}"
-msgstr "Inviato il {date} alle {time}"
+msgid "{weekday} at {time}"
+msgstr "{weekday} alle {time}"
+
+msgid "{date} at {time}"
+msgstr "{date} alle {time}"
 
 msgid "Not received yet."
 msgstr "Non ancora ricevuto."
@@ -3189,8 +3198,8 @@ msgstr "Scrivi un messaggio…"
 msgid "Write a note"
 msgstr "Scrivi un messaggio"
 
-msgid "It shows when the person logs in."
-msgstr "Appare quando la persona accede."
+msgid "It shows once the person is at the screen."
+msgstr "Appare quando la persona è davanti allo schermo."
 
 msgid "Who is it for?"
 msgstr "Per chi?"
@@ -3203,11 +3212,26 @@ msgid_plural "{} characters left."
 msgstr[0] "{} carattere rimasto."
 msgstr[1] "{} caratteri rimasti."
 
-msgid "The note stays on the board for a week."
-msgstr "Il messaggio resta una settimana in bacheca."
+msgid "Once read, a note stays for 30 days."
+msgstr "Una volta letto, resta 30 giorni."
 
 msgid "Leave the note"
 msgstr "Lascia il messaggio"
+
+msgid "Reply to {}"
+msgstr "Rispondi a {}"
+
+msgid "Their note will be marked as read."
+msgstr "Il suo messaggio sarà segnato come letto."
+
+msgid "Their note"
+msgstr "Il suo messaggio"
+
+msgid "Your reply"
+msgstr "La tua risposta"
+
+msgid "Reply"
+msgstr "Rispondi"
 
 msgid "Choose who it is for."
 msgstr "Scegli per chi è."
@@ -3436,8 +3460,11 @@ msgstr "I suoi strumenti e il suo modello ({}) vengono cancellati da questo comp
 msgid "Remove this note?"
 msgstr "Rimuovere questo messaggio?"
 
-msgid "It is taken off the board of everyone it was for, read or not."
-msgstr "Viene tolto dalla bacheca di tutti quelli a cui era destinato, letto o no."
+msgid "It also goes from the boards where it has not been read."
+msgstr "Sparisce anche dalle bacheche dove non è ancora stato letto."
+
+msgid "It only goes from your own board."
+msgstr "Sparisce solo dalla tua bacheca."
 
 msgid "Trial session"
 msgstr "Sessione di prova"

@@ -61,13 +61,14 @@ Zodra de computer twee accounts heeft, toont **Bestanden** een map **Familie** i
 > note: **Goed om te weten.** De map Familie verschijnt vanaf de volgende aanmelding nadat het tweede account is toegevoegd.
 
 ## Een briefje achterlaten op het gezinsprikbord {#family-board | Het gezinsprikbord}
-**Gezinsprikbord**, in de appbibliotheek, laat een paar woorden achter voor één persoon of voor het hele gezin. Het briefje verschijnt als die persoon zich aanmeldt, blijft een week op het prikbord en verdwijnt zodra het gelezen is. De schrijver ziet of het ontvangen en daarna gelezen is, en door wie.
+**Gezinsprikbord**, in de appbibliotheek, laat een paar woorden achter voor één persoon of voor het hele gezin. Het briefje verschijnt zodra die persoon achter het scherm zit, en wacht op het prikbord tot het gelezen is. De schrijver ziet of het ontvangen en daarna gelezen is, en door wie.
 
 !shot family-board | Het gezinsprikbord, met een briefje van Léa die vraagt of we vanavond naar de maan kunnen kijken. | Een briefje van Léa op het gezinsprikbord.
 
+- Druk op **Gelezen** als je een briefje hebt gelezen. **Antwoorden…** doet dat ook, en je antwoord citeert het briefje. Gelezen briefjes blijven nog 30 dagen op het prikbord.
 - Briefjes verlaten de computer nooit, en ouders lezen de briefjes tussen andere accounts niet.
 - Zet **Het prikbord openen als ik me aanmeld** uit om in plaats daarvan een melding te krijgen.
-- Een kind bij wie een ouder **Gezinsprikbord** heeft uitgezet in Ouderlijk toezicht, krijgt en schrijft geen briefjes.
+- Een kind bij wie een ouder **Gezinsprikbord** heeft uitgezet in Ouderlijk toezicht, krijgt en schrijft geen briefjes. De briefjes die er al waren, komen terug zodra een ouder het weer aanzet.
 
 related:
 - [Ouderlijk toezicht](../parental/)

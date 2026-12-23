@@ -20,11 +20,11 @@ exclude_re = [
     'family_folder\.rs:\d+:\d+: replace watch -> io::Result<\(\)> with Ok\(\(\)\)$',
     'downloads_torrent_gate\.rs:\d+:\d+: replace gate -> i32 with -?[01]$',
     # Only what is logged changes
-    'parental_daemon\.rs:(536:16|627:16): delete !',
+    'parental_daemon\.rs:(502:16|593:16): delete !',
     'parental_torrents\.rs:70:12: delete !',
     'parental_video_tool\.rs:82:16: delete !',
     'parental_web_filter\.rs:243:16: delete !',
-    'family_folder\.rs:(148:8|560:16): delete !',
+    'family_folder\.rs:(155:8|567:16): delete !',
     '/backup\.rs:346:8: delete ! in write_in$',
     # The same result: distinct bits joined, an age in whole seconds or an
     # Instant never exactly at its limit, nothing left to read at the end
@@ -35,17 +35,17 @@ exclude_re = [
     'parental_watch\.rs:(71:33|100:55): replace > with >= in Watching::turn$',
     'parental_watch\.rs:\d+:\d+: replace < with <= in Watcher::(scan|decide)$',
     'parental_web_filter\.rs:357:15: replace < with <= in read_log$',
-    'family_folder\.rs:465:34: replace \| with \^',
-    'family_folder\.rs:(485:32|535:\d+): replace \| with \^',
-    'family_board\.rs:200:\d+: replace \| with \^',
+    'family_folder\.rs:472:34: replace \| with \^',
+    'family_folder\.rs:(492:32|542:\d+): replace \| with \^',
+    'family_board\.rs:311:\d+: replace \| with \^',
     'downloads_torrent_list\.rs:186:28: replace \| with \^',
-    'parental_news\.rs:(71:52|80:\d+): replace \| with \^',
-    'parental_news\.rs:106:67: replace > with >= in Watch::wait$',
+    'parental_news\.rs:(73:52|8[1-6]:\d+): replace \| with \^',
+    'parental_news\.rs:119:67: replace > with >= in Watch::wait$',
     'parental_rules\.rs:641:29: replace < with <= in Now::read$',
     # The same rights set again, or nothing to drain: what the code does
     # next ends the same
-    'family_folder\.rs:(203:24|480:47): replace & with [|^]',
-    'family_board\.rs:(358:43|388:28): replace & with [|^]',
+    'family_folder\.rs:(210:24|487:47): replace & with [|^]',
+    'family_board\.rs:(543:43|507:28): replace & with [|^]',
     'parental_usage\.rs:201:31: replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
@@ -53,9 +53,9 @@ exclude_re = [
     # fix() does), a date one day ahead (behind() takes it first), a new
     # code's own line (not a wrong one), evenings without bedtime hours,
     # and one constellation so far
-    'family_folder\.rs:187:23: replace match guard',
-    'family_folder\.rs:523:33: replace match guard kind\.is_file\(\) with true',
-    'family_folder\.rs:613:32: replace & with [|^] in Watcher::handle$',
+    'family_folder\.rs:194:23: replace match guard',
+    'family_folder\.rs:530:33: replace match guard kind\.is_file\(\) with true',
+    'family_folder\.rs:620:32: replace & with [|^] in Watcher::handle$',
     'parental_usage\.rs:217:53: replace - with / in Usage::clock_went_back$',
     'parental_code\.rs:164:30: replace \+ with \* in wrong_since$',
     'parental_verdict\.rs:264:50: replace < with <= in next_bedtime$',
@@ -68,18 +68,18 @@ exclude_re = [
     # ... inotify_init1() neither (descriptor 0 is taken), a watch
     # descriptor is never 0, getsockopt() fills the uid only when it
     # succeeds, and a signal while waiting only changes how long
-    'parental_news\.rs:72:15: replace < with (<=|==) in Watch::on$',
-    'family_folder\.rs:539:15: replace < with <= in Watcher::add_watch$',
+    'parental_news\.rs:74:15: replace < with (<=|==) in Watch::on$',
+    'family_folder\.rs:546:15: replace < with <= in Watcher::add_watch$',
     'downloads_torrent_gate\.rs:100:16: replace && with \|\| in peer_uid$',
-    'parental_news\.rs:99:22: replace < with (<=|==|>) in Watch::wait$',
+    'parental_news\.rs:112:22: replace < with (<=|==|>) in Watch::wait$',
     # A file replaced by another kind (a pipe) between the check and the
     # open: a race that a test cannot time
-    'family_folder\.rs:485:32: replace \| with &',
+    'family_folder\.rs:492:32: replace \| with &',
     # The system's own lock screen and agent (root's programs, which only
     # the system has) and the service's own language: what decides is
     # tested (locker_among, agent_among, language_to_set)
     'parental_lock\.rs:\d+:\d+: replace locker_running -> bool with false$',
     'parental_session\.rs:\d+:\d+: replace agent_running -> bool with false$',
-    'parental_daemon\.rs:(531:50|542:37): replace && with \|\| in tick$',
+    'parental_daemon\.rs:(497:50|508:37): replace && with \|\| in tick$',
     'parental_daemon\.rs:\d+:\d+: replace system_language with \(\)$',
 ]
