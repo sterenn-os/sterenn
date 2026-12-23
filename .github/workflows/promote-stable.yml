@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       source_tag:
-        description: "Tag to promote, to roll back for example (20261105 or 44.20261105.1). Empty: the newest testing build."
+        description: "Tag to promote, to roll back for example (45.20261220, or 20261220 for the testing build of that day). Empty: the newest testing build."
         required: false
         default: ""
       skip_tests:

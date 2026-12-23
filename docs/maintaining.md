@@ -101,10 +101,10 @@ Tags are copied by digest, so the signature made by the build stays valid.
 
 When a `stable` turns out bad, point it back to a good version:
 
-1. Choose the version: the last good `stable`, by its version
-   (`45.20261220`) or its date tag (`20261220`). Computers refuse to go back
-   more than 30 days (`sterenn-bootc`), and only take a version of
-   `testing`, never a development build.
+1. Choose the last good `stable` on the releases page, by the version in its
+   title, without the F (`45.20261220`). A date alone (`20261220`) is the
+   testing build of that day, which can be another image. Computers refuse
+   to go back more than 30 days (`sterenn-bootc`).
 2. Run `promote-stable.yml` by hand with that tag as `source_tag`, and
    "skip tests" ticked if it is urgent. In a few minutes, `stable` and the
    dated tags of the bad version hold the good one, so Control Center no
@@ -597,8 +597,10 @@ top.
 Installed systems take only images signed with the key they hold
 (`/etc/pki/containers/sterenn.pub`), so a new key comes in steps:
 
-1. Make the new pair with `cosign generate-key-pair` and keep the private
-   key offline, next to the spare copy of the current one.
+1. In an empty folder, make the new pair with
+   `COSIGN_PASSWORD= cosign generate-key-pair` (the workflows sign with a
+   key that has no password), and keep the private key offline, next to the
+   spare copy of the current one.
 2. Ship both public keys: commit the current one again as
    `cosign-previous.pub` and the new one as `cosign-next.pub`, copy them in
    the Containerfile next to `sterenn.pub`, and give the policy all of them
@@ -612,15 +614,20 @@ Installed systems take only images signed with the key they hold
    a build signed with the new key is 7 days old, `promote-stable.yml`
    promotes builds signed with the old one: point its `cosign verify` lines
    (and those of `build-live-iso.yml` and `release-notes.yml`) at
-   `cosign-previous.pub` meanwhile. `cosign-previous.pub` stays in the
+   `cosign-previous.pub` meanwhile, and the guide's "Check a download" too,
+   as the ISOs online are signed with the old key until then.
+   `cosign-next.pub` is dropped now. `cosign-previous.pub` stays in the
    image, so that systems can still go back to an older `stable-YYYYMMDD`.
-4. Once no `stable-YYYYMMDD` kept for rollbacks is signed with the old key,
-   drop `cosign-previous.pub`.
+4. Every `stable-YYYYMMDD` is kept, so `cosign-previous.pub` stays as long as
+   people may go back to those signed with the old key. Dropping it is a
+   choice, announced in the release notes.
 
 A key that leaked goes straight to step 3, without keeping the leaked key
-in the policy, and with a release note: systems without the new key refuse
-the new images until `cosign.pub` is copied to their
-`/etc/pki/containers/sterenn.pub` by hand.
+in the policy. The `cosign verify` lines stay on `cosign.pub`: run
+`build.yml`, then `promote-stable.yml` by hand with `source_tag` left empty,
+as no older build is signed with the new key. Its release note says that
+systems without the new key refuse the new images until `cosign.pub` is
+copied to their `/etc/pki/containers/sterenn.pub` by hand.
 
 ### Change the other secrets
 
