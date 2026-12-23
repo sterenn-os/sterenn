@@ -306,9 +306,10 @@ jobs:
           fi
           echo "pr=${pr}" >> "${GITHUB_OUTPUT}"
 
-      # Pushes and pull requests made with the workflow token do not start
-      # other workflows, so the image build is started by hand on the branch.
-      # Off the default branch, build.yml builds and tests but publishes nothing.
+      # Pushes made with the workflow token do not start other workflows, and
+      # the runs of its pull requests wait for a person's approval, so the
+      # image build is started by hand on the branch. Off the default branch,
+      # build.yml builds and tests but publishes nothing.
       - name: Build the image from the branch
         if: steps.branch.outputs.run == 'true'
         id: build

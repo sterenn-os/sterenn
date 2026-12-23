@@ -613,13 +613,14 @@ waits for every other workflow run of the commit, so it is the only check
 the rule names: the others run only when their files change, and a check
 the rule names but that does not run keeps a pull request waiting forever.
 
-A branch or pull request made with the workflow token starts no workflow.
-The workflows that open one start "All checks" on its branch
-(`.github/scripts/all-checks-run.sh`), then merge it at the commit that
-passed: the README versions after a promotion (`release-notes.yml`) and the
-COSMIC update (`check-cosmic-version.yml`). A new one does the same. They
-need "Allow GitHub Actions to create and approve pull requests" in the
-repository's Actions settings.
+A branch pushed with the workflow token starts no workflow, and the runs of
+a pull request opened with it wait for a person's approval ("All checks"
+leaves them out). The workflows that open one start "All checks" on its
+branch (`.github/scripts/all-checks-run.sh`), then merge it at the commit
+that passed: the README versions after a promotion (`release-notes.yml`)
+and the COSMIC update (`check-cosmic-version.yml`). A new one does the
+same. They need "Allow GitHub Actions to create and approve pull requests"
+in the repository's Actions settings.
 
 ## Pull requests that wait for a person
 
