@@ -24,7 +24,7 @@ const FACE: u16 = 40;
 /// The choices of who a note is for, at most this many on a line
 const ON_A_LINE: usize = 5;
 /// The start of a note answered, at most this many characters: one line
-const QUOTED: usize = 28;
+const QUOTED: usize = 24;
 
 pub fn view(board: &Board) -> Element<'_, Message> {
     match (board.page, &board.answering) {
@@ -621,17 +621,29 @@ mod tests {
         assert_eq!(quoted(&format!("{exact}é")), format!("{exact}…"));
         // After a word, without the space
         assert_eq!(
-            quoted("Do not forget your swimming bag for tomorrow"),
-            "Do not forget your swimming…"
+            quoted("Do not eat the red apple yet"),
+            "Do not eat the red apple…"
         );
-        assert_eq!(
-            quoted("Do not forget your swimming trunks"),
-            "Do not forget your swimming…"
-        );
-        assert_eq!(
-            quoted("Do not forget your swimming pool ticket"),
-            "Do not forget your swimming…"
-        );
+        assert_eq!(quoted("Do not eat the red apples"), "Do not eat the red…");
+    }
+
+    /// On one line at the default size, beside the picture, in every
+    /// language
+    #[test]
+    fn the_note_answered_stays_on_a_line() {
+        use crate::text_width::{catalogs, in_catalog, width};
+        const ROOM: f32 = 312.0;
+        for (lang, catalog) in &catalogs("po/tools") {
+            for words in [
+                "On mange chez Mamie dimanche midi",
+                "Kommst du mit zum Schwimmbad heute",
+                "Who wants mushrooms and ham",
+            ] {
+                let line = fill(in_catalog(catalog, "In reply to “{}”"), &quoted(words));
+                let width = width(&line, style::CAPTION);
+                assert!(width <= ROOM, "{lang}: {line}: {width} px");
+            }
+        }
     }
 
     fn copy(user: &str, uid: u32, seen: Option<i64>, read: Option<i64>) -> Copy {
