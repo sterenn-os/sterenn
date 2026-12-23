@@ -20,6 +20,9 @@ pub const BITWARDEN_EXTENSION: &[&str] = &[
 pub const BREW: &str = "/home/linuxbrew/.linuxbrew/bin/brew";
 const BREW_PREFIX: &str = "/home/linuxbrew/.linuxbrew";
 
+/// Tells the code editors to open development containers with Podman
+const DEV_CONTAINERS: &str = "/usr/libexec/sterenn-dev-containers";
+
 /// Git LFS, which Git only uses once the account's settings name it
 const GIT_LFS: &str = "git-lfs";
 
@@ -168,7 +171,7 @@ async fn git_lfs(action: &str) -> Result<(), String> {
     run(&program, vec![action.to_owned(), "--skip-repo".to_owned()]).await
 }
 
-/// Runs a Homebrew program as the user. Err: what it wrote on its error
+/// Runs a program as the user. Err: what it wrote on its error
 /// output.
 async fn run(program: &Path, args: Vec<String>) -> Result<(), String> {
     let name = program
@@ -228,10 +231,15 @@ pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Re
     let mut args = vec!["install".to_owned(), "devcontainer".to_owned()];
     args.extend(formulas.iter().map(|name| (*name).to_owned()));
     let mut commands = vec![args];
+    let editors = !casks.is_empty();
     for cask in casks {
         commands.push(vec!["install".into(), "--cask".into(), cask]);
     }
     let installed = brew_all(commands).await;
+    if editors {
+        // (what goes wrong is in the journal, the editors work without it)
+        let _ = run(Path::new(DEV_CONTAINERS), Vec::new()).await;
+    }
     if formulas.contains(&GIT_LFS) && brew_has_formula(GIT_LFS) {
         return installed.and(git_lfs("install").await);
     }

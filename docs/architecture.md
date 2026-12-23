@@ -784,6 +784,7 @@ Scripts of `system_files/` that the tables above do not name:
 | --- | --- | --- |
 | `sterenn-bootc` | uupd, in place of bootc | bootc, but it does not install again a version left with "Go back", and it copies the download's progress for Update |
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
+| `sterenn-dev-containers` | Install apps, the tour and `ujust install-dev-tools` after a code editor, and once in each account (user-setup hook `40-dev-containers.sh`) | VS Code and Antigravity open development containers with `podman` instead of `docker`, unless their settings already name a command: only then may the container write in the project's folder |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
 | `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one; never for a child whose parent turned linking a phone off |
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at the first login of a new account or of one that comes from another system (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
@@ -816,7 +817,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
-| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for its test (`tests/check-scripts.sh`) |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`) |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

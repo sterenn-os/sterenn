@@ -915,6 +915,9 @@ systemctl is-enabled cosmic-greeter.service
 # docker CLI works through the rootless Podman socket (ujust install-dev-tools installs docker)
 systemctl --global is-enabled podman.socket
 test -x /usr/share/ublue-os/user-setup.hooks.d/30-docker-podman.sh
+# VS Code's development containers call Podman itself
+test -x /usr/share/ublue-os/user-setup.hooks.d/40-dev-containers.sh
+test -x /usr/libexec/sterenn-dev-containers
 test "$(systemctl get-default)" = graphical.target
 
 # Power profiles for laptops: tuned-ppd answers COSMIC's power profile
