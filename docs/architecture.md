@@ -761,6 +761,7 @@ named.
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |
+| `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
@@ -815,6 +816,36 @@ Variables the programs read, for the tests and the screenshots:
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)
 is in none of the tables above.
+
+## Saved passwords
+
+Apps save their passwords, or the key that protects them, through the
+Secret Service. `gnome-keyring` provides it here, unlocked by the sign-in
+password. An account that comes from an image where oo7 provides it, on a
+computer switched to Sterenn OS, has its passwords in
+`~/.local/share/keyrings/v1`, which `gnome-keyring` does not read.
+`sterenn-keyring-import` copies them:
+
+- It only runs in an account with such keyrings. No other account has any:
+  nothing here writes them (`99-tests.sh` checks that oo7's daemon does not
+  start by itself).
+- oo7's own daemon reads them, on a private bus and from a copy in
+  `XDG_RUNTIME_DIR` (memory). The files stay as they are, for a return to
+  the other system.
+- A password already in the session's keyring stays, unless oo7's is more
+  recent. Two that only look alike are both kept.
+- Once done, it runs again only if oo7's keyrings change: an account that
+  goes back and forth between two systems.
+- After a sign-in without a password (automatic login, fingerprint) oo7's
+  keyrings stay locked, and the next sign-in tries again.
+- `login.keyring.migrated` tells oo7 to leave our keyring alone. Without it,
+  oo7 opens its own twice and refuses to save anything in the first session
+  back on the other system.
+
+`build_files/keyring-import-test.sh` tests each of these with both programs
+in the image build. The boot test then checks one copy by the session's own
+service, with SELinux and the unit's sandbox
+(`tests/vm-saved-passwords-checks.sh`).
 
 ## Tests
 

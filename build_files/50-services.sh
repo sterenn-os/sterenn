@@ -125,6 +125,10 @@ systemctl --global enable sterenn-session-watch.service
 # and its files kept writable by the family (/usr/libexec/sterenn-family-folder)
 systemctl --global enable sterenn-family-folder-session.service
 
+# The passwords of an account that comes from a system where oo7 keeps them
+# (/usr/libexec/sterenn-keyring-import)
+systemctl --global enable sterenn-keyring-import.service
+
 # LocalSend (a first-boot app; the tour's "Send without a cable") finds
 # phones on the same network and receives their files on port 53317, which
 # the default zone (public) closes. The port only answers while LocalSend is

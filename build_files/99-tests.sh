@@ -694,6 +694,17 @@ grep -qx 'NoDisplay=true' /usr/share/applications/io.github.sterenn_os.Missions.
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
+# Saved passwords: gnome-keyring keeps them, and the ones of an account that
+# comes from a system where oo7 did are copied at its first sign-in. Nothing
+# here writes oo7's keyrings, where that copy looks: its daemon only runs
+# for the copy.
+grep -q '^Exec=/usr/bin/gnome-keyring-daemon ' \
+    /usr/share/dbus-1/services/org.freedesktop.secrets.service
+if grep -q '^SystemdService=' /usr/share/dbus-1/services/org.freedesktop.secrets.service; then exit 1; fi
+if systemctl --global is-enabled oo7-daemon.service; then exit 1; fi
+systemctl --global is-enabled sterenn-keyring-import.service
+XDG_RUNTIME_DIR=/tmp systemd-analyze --user --recursive-errors=no verify sterenn-keyring-import.service
+/ctx/build_files/keyring-import-test.sh
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
 # .7z and .rar in Files: the official 7-Zip for its helper only (not on

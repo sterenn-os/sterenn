@@ -1,0 +1,28 @@
+[Unit]
+Description=Copy the passwords of oo7's keyrings into the session's keyring
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+# Only for an account that comes from a system where oo7 keeps the
+# passwords: nothing on Sterenn OS writes there
+ConditionPathExistsGlob=%h/.local/share/keyrings/v1/*.keyring
+# The apps that open at sign-in come after this target
+Before=graphical-session-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-keyring-import
+# Under a second in practice; the session never waits longer than this
+TimeoutStartSec=30
+# Passwords in memory: no core dump, no file for anyone else
+LimitCORE=0
+UMask=0077
+NoNewPrivileges=yes
+# AF_NETLINK: dbus-daemon does not start without it when SELinux is on
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=graphical-session-pre.target
