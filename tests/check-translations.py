@@ -1,17 +1,15 @@
 #!/usr/bin/python3
-"""Checks the apps' translations beyond what each program's own `--check`
-(run by the image build) sees:
+"""Checks the apps' translations beyond each program's own `--check`:
 - Every tr("...") and tr_n text is in the template of each program that
   compiles it, once, and once in each translation.
 - A text two programs share reads the same in both.
-- English, French and Italian use ’ (the child’s, l’écran), French a
-  no-break space before ? ! : ; and inside « », no space before "…", in the
-  catalogs, the launchers and prompts (system and live ISO), the tips.
-- A translation keeps the places its text fills ({}, {name}).
+- English, French and Italian use ’, French a no-break space before ? ! : ;
+  and inside « », no space before "…", launchers, prompts and tips included.
+- A translation keeps the places its text fills ({}, {name}) and its numbers
+  (the guide's lines too), is not twice as long, says one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
 - The website uses the apps' word for a thing, and no ";" in list items.
-Run by tests/lint.sh.
-"""
+Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -99,6 +97,43 @@ STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_]|})'(?=[^\W_])")
 FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 # A place the app fills: {} or {name}
 FILLED = re.compile(r"\{[a-z]*\}")
+# A number, its thousands apart or not ("6,000", "6 000"), a decimal, a time
+NUMBER = re.compile(r"\d+(?:[.,:\u202f\u00a0 ]\d{3}(?!\d))*(?:[.,:]\d+)?")
+# ... not in what is filled, an address or a code
+NOT_NUMBERS = re.compile(r"\{[^}]*\}|https?://\S+|`[^`]*`|\]\([^)]*\)")
+# Texts whose numbers a language writes in another way: (text, language)
+OTHER_NUMBERS = {
+    # "one more", spelled out
+    ("1 more to reach Polaris.", "de"), ("1 more to reach Polaris.", "fr"),
+    ("1 more to complete the Little Bear.", "de"), ("1 more to complete the Little Bear.", "fr"),
+    # The hour alone
+    ("{}:00", "de"), ("{}:00", "fr"), ("{}:00", "pt_BR"),
+    # "six billion kilometres" is 6000 millones
+    ("See the tiny dot in the ray of light? It is the Earth, photographed in 1990 by the Voyager 1 "
+     "probe from 6 billion kilometers away.", "es"),
+    # Its example of a site is g1.com.br
+    ("For example wikipedia.org", "pt_BR"),
+    ("This address does not look right. Type it as in the address bar, for example wikipedia.org.", "pt_BR"),
+    # The guide's example of a keyboard is ABNT2
+    ("2. Under **Input Sources**, click **Add input source**, then pick your keyboard, for example "
+     "*French (Switzerland)*.", "pt_BR"),
+}
+# A translation longer than this, and than twice its text, does not fit where
+# the text does (search words, written without a capital, are not shown)
+LONG = 90
+# The formal "you", in the languages whose texts all say the familiar one
+FORMAL = {
+    "es": r"\b[Uu]sted(?:es)?\b",
+    "it": r"\bLei\b",
+    "nl": r"\bU\b|\b[Uu]w\b|(?<![}\d] )\bu\b",
+    "pl": r"\b(?:Pan|Pani|Pana|Panu|Państw\w*)\b",
+    "pt_BR": r"\b[Oo] senhor\b|\b[Aa] senhora\b",
+}
+# German and French have both: Sie / vous, and du / tu in the windows a child
+# opens. Never both in one text, and never the first in these programs
+FAMILIAR_PROGRAMS = {"sky", "capsule"}
+POLITE = {"de": r"\b\w+en Sie\b|\bIhnen\b", "fr": r"\b(?:[Vv]ous|[Vv]otre|[Vv]os)\b"}
+FAMILIAR = {"de": r"\b(?:[Dd]u|[Dd]ich|[Dd]ir|[Dd]eine?[nmrs]?)\b", "fr": r"\b(?:[Tt]u|[Tt]oi|[Tt]es|[Tt]on)\b"}
 # The quick menu's captions, on one line: a longer one is cut with "…".
 # The most characters that fit in every language ({} counted as 2). Tools
 # tiles are measured with the font, overview.rs's tile_captions_fit
@@ -186,6 +221,29 @@ def pairs(found):
             yield (plural if plural is not None and number else text), translation
 
 
+def numbers(text):
+    """The numbers of a text, their digits alone, sorted"""
+    return sorted(re.sub(r"\D", "", number) for number in NUMBER.findall(NOT_NUMBERS.sub("", text)))
+
+
+def wording(where, lang, text, translation, long=LONG, familiar=False):
+    """What is wrong in how a translation reads: its numbers, its length, the
+    way it speaks to the person"""
+    if not translation:
+        return
+    if numbers(text) != numbers(translation) and (text, lang) not in OTHER_NUMBERS:
+        yield f"{where}: not the numbers of {text!r}: {translation!r}"
+    if len(translation) > max(long, 2 * len(text)) and text != text.lower():
+        yield f"{where}: more than twice as long as {text!r}: {translation!r}"
+    # (a bold word is a label it quotes)
+    said = re.sub(r"\*\*.*?\*\*", "", translation)
+    polite = re.search(POLITE.get(lang, "$^"), said)
+    if re.search(FORMAL.get(lang, "$^"), said) or (polite and familiar):
+        yield f"{where}: a formal “you”, the other texts say the familiar one: {translation!r}"
+    if polite and re.search(FAMILIAR.get(lang, "$^"), said):
+        yield f"{where}: two ways of saying “you”: {translation!r}"
+
+
 errors = 0
 tools_texts = template(CRATE / "po/tools/sterenn-tools.pot")
 for text, most in ONE_LINE.items():
@@ -226,6 +284,9 @@ for lang in languages:
                 errors += 1
             if translation and sorted(FILLED.findall(text)) != sorted(FILLED.findall(translation)):
                 print(f"{where}: not the same {{}} as {text!r}: {translation!r}")
+                errors += 1
+            for problem in wording(where, lang, text, translation, familiar=name in FAMILIAR_PROGRAMS):
+                print(problem)
                 errors += 1
             most = ONE_LINE.get(text) if name == "tools" else None
             if most and len(translation.replace("{}", "99")) > most:
@@ -314,6 +375,35 @@ TWINS = {
 sys.path.insert(0, str(SITE))
 import render  # noqa: E402
 
+for po in sorted((SITE / "i18n").glob("*.po")):
+    lang = po.stem.replace("-br", "_BR")
+    for text, translation in pairs(translations(po)):
+        for problem in wording(po.relative_to(ROOT), lang, text, translation):
+            print(problem)
+            errors += 1
+
+
+def guide_lines(page):
+    """The lines of a guide page after its header (title, lead...)"""
+    return page.read_text().partition("\n\n")[2].split("\n")
+
+
+for page in sorted((SITE / "guide/en").glob("*.txt")):
+    for folder in sorted(SITE.glob("guide/*/")):
+        translated = folder / page.name
+        if folder.name == "en" or not translated.exists():
+            continue
+        where, lines, own = translated.relative_to(ROOT), guide_lines(page), guide_lines(translated)
+        if len(lines) != len(own):
+            print(f"{where}: {len(own)} lines after its header, the English page has {len(lines)}")
+            errors += 1
+            continue
+        lang = folder.name.replace("-br", "_BR")
+        for text, translation in zip(lines, own):
+            # (a page may say more in a language: what a screen in English asks)
+            for problem in wording(where, lang, text, translation, long=1000):
+                print(problem[:300])
+                errors += 1
 site_langs = render.languages()
 rendered = render.render(site_langs)
 for lang in site_langs.values():
