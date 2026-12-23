@@ -133,6 +133,9 @@ pub struct Engine {
     pub generation: u64,
     dirty: bool,
     frozen: bool,
+    /// The list does not name every torrent on the disk: a newer one, or
+    /// one that could not be read (kept aside). None is taken out then.
+    pub partial: bool,
     pub events: Vec<Event>,
     /// The browsers, by Flatpak id
     pub browsers: HashMap<String, Link>,
@@ -156,10 +159,16 @@ impl Engine {
         let text = std::fs::read_to_string(&path).unwrap_or_default();
         let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         // (a list that cannot be read is kept aside, not written over)
-        if !value.is_object() && !text.is_empty() {
+        let aside = path.with_extension("json.unreadable");
+        if !value.is_object() && path.exists() {
             eprintln!("{}: unreadable, kept aside", path.display());
-            let _ = std::fs::rename(&path, path.with_extension("json.unreadable"));
+            let _ = std::fs::rename(&path, &aside);
         }
+        let frozen = sterenn_core::state_files::newer(&value, "version", 1);
+        let kept = std::time::Duration::from_secs(list::KEPT_DAYS * 86_400);
+        let set_aside = std::fs::metadata(&aside)
+            .and_then(|metadata| metadata.modified())
+            .is_ok_and(|at| at.elapsed().is_ok_and(|age| age < kept));
         let oldest = list::now().saturating_sub(list::KEPT_DAYS * 86_400);
         let mut items: Vec<Item> = value
             .get("items")
@@ -210,7 +219,8 @@ impl Engine {
             peak: value.get("peak").and_then(Value::as_u64).unwrap_or(0),
             generation: 1,
             dirty: false,
-            frozen: sterenn_core::state_files::newer(&value, "version", 1),
+            frozen,
+            partial: frozen || set_aside,
             events: Vec::new(),
             browsers,
             holds: HashMap::new(),

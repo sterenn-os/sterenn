@@ -155,3 +155,30 @@ fn journal() {
     assert!(!state.join(list::UNFINISHED).exists());
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+#[test]
+fn a_damaged_list_takes_no_torrent_out() {
+    let folder = std::env::temp_dir().join(format!("sterenn-damaged-list-{}", std::process::id()));
+    let state = folder.join("state");
+    let path = state.join(list::LIST);
+    for (text, partial) in [
+        (r#"{"version":1,"items":[]}"#, false),
+        (r#"{"version":2,"items":[]}"#, true),
+        (r#"{"version":1,"ite"#, true),
+        ("", true),
+    ] {
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&state).unwrap();
+        std::fs::write(&path, text).unwrap();
+        assert_eq!(Engine::load(&folder, &state).partial, partial, "{text}");
+    }
+    // The list started again: the torrents of the one kept aside still wait
+    assert!(Engine::load(&folder, &state).partial);
+    let aside = path.with_extension("json.unreadable");
+    let long_ago = std::time::Duration::from_secs((list::KEPT_DAYS + 1) * 86_400);
+    let file = std::fs::File::options().write(true).open(aside).unwrap();
+    file.set_modified(std::time::SystemTime::now() - long_ago)
+        .unwrap();
+    assert!(!Engine::load(&folder, &state).partial);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
