@@ -80,9 +80,10 @@ COPY website/guide/nl/start.txt /website/guide/nl/start.txt
 COPY website/guide/pl/start.txt /website/guide/pl/start.txt
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
-# warnings fail the build. The tests come first: their build turns on the
-# tests' stand-in for the system (core/Cargo.toml), which the programs
-# built after them never have. THIRD-PARTY.txt: the crates built in, with their
+# warnings fail the build. The tests are a debug build, in a folder of its
+# own: much quicker to make than the programs', with overflow checks, and
+# with the tests' stand-in for the system (core/Cargo.toml), which the
+# programs never have. THIRD-PARTY.txt: the crates built in, with their
 # licence texts (licenses.py), for /usr/share/licenses/sterenn-os. The
 # sources are made newer than the compiled crates of the cache (/cargo):
 # cargo goes by file times, and a cache saved by a later commit would pass
@@ -91,7 +92,7 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
         libxcrypt-devel libcurl-devel glibc-static python3 \
     && cd /tour && find . -type f -exec touch {} + \
-    && cargo test --release --locked \
+    && CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --locked \
     && cargo build --release --locked \
     && /cargo/target/release/sterenn-apps sterenn-tour --check \
     && /cargo/target/release/sterenn-apps sterenn-tools --check \

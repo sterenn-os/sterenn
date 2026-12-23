@@ -192,7 +192,7 @@ done
 
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the
-# 80 % target. Not these: the list of core's modules (core), texts only
+# floors of tests/coverage.py. Not these: the list of core's modules (core), texts only
 # (parental_texts) and the tests' own measure (text_width).
 untested=" core parental_texts text_width "
 for file in "${src}"/*.rs; do

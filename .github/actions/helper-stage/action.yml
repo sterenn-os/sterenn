@@ -165,7 +165,8 @@ runs:
         du -sh "${CARGO_DIR}" || true
         find "${CARGO_DIR}" -type d -name incremental -prune -exec rm -rf {} + \
           || echo "::warning::Could not remove the incremental folders"
-        find "${CARGO_DIR}" -path '*/release/*' ! -path '*/build/*' -type f -perm -u+x ! -name '*.so' -delete \
+        find "${CARGO_DIR}" \( -path '*/release/*' -o -path '*/debug/*' \) ! -path '*/build/*' \
+          -type f -perm -u+x ! -name '*.so' -delete \
           || echo "::warning::Could not remove the linked programs"
         du -sh "${CARGO_DIR}" || true
 
