@@ -847,7 +847,7 @@ service, with SELinux and the unit's sandbox
 | --- | --- | --- |
 | `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
-| `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form: "Area: summary" in the imperative mood, at most 72 characters with " (#number)" |
+| `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form ("Area: Summary" in the imperative mood, at most 72 characters with " (#number)") and a plain description |
 | `tests/check-sign-off.py` | Every pull request ("Sign-off", `sign-off.yml`), its examples in `just lint` | Each commit is signed off (`Signed-off-by:`, the Developer Certificate of Origin) by its author or by the pull request's author |
 | `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed: the one check the rule on `main` asks for |
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |

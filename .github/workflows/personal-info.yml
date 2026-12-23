@@ -30,12 +30,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      # Bots' pull request text quotes upstream release notes
+      # The script reads the pull request's text from the event's file: a
+      # variable's value would show in the log
       - name: Check the files, the commits and the pull request's text
         env:
           PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_TITLE: ${{ github.event.pull_request.user.type != 'Bot' && github.event.pull_request.title || '' }}
-          PR_BODY: ${{ github.event.pull_request.user.type != 'Bot' && github.event.pull_request.body || '' }}
         run: tests/check-personal-info.py "${BASE}..${HEAD}"

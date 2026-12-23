@@ -28,12 +28,13 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
    notes, which people who use Sterenn OS read. Write it as
-   "Area: summary", the summary in the imperative mood and saying what
-   changes for them (for example "Files: extract .7z and .rar archives"),
+   "Area: Summary", the summary in the imperative mood and saying what
+   changes for them (for example "Files: Extract .7z and .rar archives"),
    at most 72 characters once GitHub adds " (#number)", with no full stop.
-   Say what the change does, plainly, without comparing Sterenn OS with
-   other systems. A check of every pull request holds the title to this
-   (`tests/check-pr-title.py`). When the title cannot say what changes for
+   Say what the change does, plainly, in the title and in the description,
+   without comparing Sterenn OS with other systems. Short sentences read
+   better than semicolons. A check of every pull request holds both texts to
+   this (`tests/check-pr-title.py`). When the title cannot say what changes for
    people, a "Release note" section in the description does. For a change
    to the look alone, it says `none`
    ([docs/maintaining.md](docs/maintaining.md#release-notes)).
