@@ -125,6 +125,25 @@ pub fn with(attempts: &[Attempt], new: Attempt) -> String {
         .collect()
 }
 
+/// The file again when some were typed while the clock was ahead: dated
+/// now, or their wait would last until that date
+pub fn dated_right(attempts: &[Attempt], now: i64) -> Option<String> {
+    let ahead = |attempt: &Attempt| attempt.at > now.saturating_add(60);
+    attempts.iter().any(ahead).then(|| {
+        attempts
+            .iter()
+            .map(|attempt| {
+                let at = attempt.at.min(now);
+                Attempt {
+                    at,
+                    ..attempt.clone()
+                }
+                .line()
+            })
+            .collect()
+    })
+}
+
 /// Whether a code (or a password) can be typed now
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lock {
@@ -222,6 +241,24 @@ mod tests {
         // The right code, or a new one, starts again
         attempts.push(attempt(2040, Outcome::Right));
         assert_eq!(lock(&attempts, Kind::Code, 2050), Lock::Open(3));
+    }
+
+    /// Typed while the clock was a year ahead: the wait goes on from now,
+    /// not until that date
+    #[test]
+    fn tries_dated_later_count_from_now() {
+        let year = 365 * 24 * 3600;
+        let mut attempts = vec![attempt(10, Outcome::Wrong)];
+        assert_eq!(dated_right(&attempts, 10), None);
+        attempts.extend((1..3).map(|i| attempt(year + i, Outcome::Wrong)));
+        assert!(matches!(lock(&attempts, Kind::Code, 100), Lock::Until(at) if at > year));
+        let attempts = parse(&dated_right(&attempts, 100).unwrap());
+        assert_eq!(
+            attempts.iter().map(|a| a.at).collect::<Vec<_>>(),
+            [10, 100, 100]
+        );
+        assert_eq!(lock(&attempts, Kind::Code, 200), Lock::Until(100 + 15 * 60));
+        assert_eq!(dated_right(&attempts, 100), None);
     }
 
     #[test]

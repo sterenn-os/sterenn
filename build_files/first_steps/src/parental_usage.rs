@@ -28,6 +28,15 @@ pub struct Day {
 }
 
 impl Day {
+    /// A day that starts, with nothing used
+    fn new(now: &Now) -> Day {
+        Day {
+            date: now.date.clone(),
+            weekday: now.weekday,
+            ..Default::default()
+        }
+    }
+
     /// Adds time used, during `hour` (0 to 23)
     pub fn add(&mut self, hour: u32, seconds: u64) {
         self.seconds += seconds;
@@ -105,6 +114,20 @@ pub struct Usage {
     /// The last time the clock was found ahead (see roll), for the family
     /// check-up
     pub ahead: Option<Ahead>,
+    /// The clock is behind the day being counted (see roll)
+    pub behind_since: Option<Behind>,
+    /// The day that was being counted when the days went on from an earlier
+    /// date (see roll): it goes on if its date comes back
+    pub aside: Option<Day>,
+}
+
+/// A clock found behind, while nothing says which date is right
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Behind {
+    /// The day being counted then
+    pub counted: String,
+    /// The first date seen before it
+    pub since: String,
 }
 
 /// A date found ahead of the real one, once network time set the clock
@@ -134,6 +157,16 @@ impl Usage {
                     .unwrap_or(0)
                     .min(u64::from(u32::MAX)),
             }),
+            behind_since: value["behind"]["since"].as_str().map(|since| Behind {
+                counted: value["behind"]["counted"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+                since: since.to_owned(),
+            }),
+            aside: value["aside"]
+                .is_object()
+                .then(|| Day::from_value(&value["aside"])),
         }
     }
 
@@ -145,6 +178,12 @@ impl Usage {
         if let Some(ahead) = &self.ahead {
             value["ahead"] = json!({"found": ahead.found, "seconds": ahead.seconds});
         }
+        if let Some(behind) = &self.behind_since {
+            value["behind"] = json!({"counted": behind.counted, "since": behind.since});
+        }
+        if let Some(aside) = &self.aside {
+            value["aside"] = aside.to_value();
+        }
         value.to_string()
     }
 
@@ -154,26 +193,47 @@ impl Usage {
             .then(|| crate::host::xattr(&path, LATER))
             .flatten()
             .and_then(|text| String::from_utf8(text).ok());
-        later
-            .map_or_else(|| crate::parental_files::read(&path), Ok)
-            .map(|text| Usage::from_json(&text))
-            .unwrap_or_default()
+        let text = later.map_or_else(|| crate::parental_files::read(&path), Ok);
+        let why = match &text {
+            Ok(text) if serde_json::from_str::<Value>(text).is_ok_and(|v| v.is_object()) => None,
+            Ok(_) => Some("not understood".to_owned()),
+            Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
+                Some(error.to_string())
+            }
+            Err(_) => None,
+        };
+        if let Some(why) = why {
+            eprintln!("The screen time of {user} cannot be read ({why}): it starts at zero");
+        }
+        text.map(|text| Usage::from_json(&text)).unwrap_or_default()
     }
 
     /// Starts a new day when the date moved on; true when the days changed.
     /// A computer's clock can be wrong at start (a flat clock battery, a
     /// date changed in the firmware) and set right later by network time,
     /// so a date before the day being counted never starts a day at zero:
-    /// that day goes on while the clock may be wrong. Once network time set
-    /// the clock (`clock_set`, asked only then), that day was counted under
-    /// a date ahead: its time is today's, added to today's own if the week
-    /// has it.
+    /// that day goes on while the clock may be wrong. Once network time or an
+    /// administrator set the clock (`clock_set`, asked only then), that day
+    /// was counted under a date ahead: its time is today's, added to today's
+    /// own if the week has it. When nobody did (a computer kept offline) and
+    /// a later date comes, still before that day, the clock works: the days
+    /// go on from there.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
         if self.today.date == now.date {
             return false;
         }
         if let Some(today) = self.behind(now) {
-            if !clock_set() {
+            let set = clock_set();
+            if !set && !self.moved_on(now) {
+                let noted = self.behind_since.as_ref().is_some_and(|behind| {
+                    behind.counted == self.today.date && behind.since <= now.date
+                });
+                if !noted {
+                    self.behind_since = Some(Behind {
+                        counted: self.today.date.clone(),
+                        since: now.date.clone(),
+                    });
+                }
                 return false;
             }
             // Days dated after today were counted under that wrong date too
@@ -192,13 +252,15 @@ impl Usage {
             });
             self.today = match self.history.iter().position(|day| day.date == now.date) {
                 Some(i) => self.history.remove(i),
-                None => Day {
-                    date: now.date.clone(),
-                    weekday: now.weekday,
-                    ..Default::default()
-                },
+                None => Day::new(now),
             };
-            self.today.merge(&ahead);
+            self.aside = None;
+            self.behind_since = None;
+            if set {
+                self.today.merge(&ahead);
+            } else {
+                self.aside = Some(ahead);
+            }
             return true;
         }
         if self.clock_went_back(now) {
@@ -212,12 +274,23 @@ impl Usage {
         if self.history.len() > keep {
             self.history.drain(..self.history.len() - keep);
         }
-        self.today = Day {
-            date: now.date.clone(),
-            weekday: now.weekday,
-            ..Default::default()
+        self.behind_since = None;
+        self.today = match self.aside.take() {
+            Some(aside) if aside.date == now.date => aside,
+            aside => {
+                self.aside = aside.filter(|aside| aside.date > now.date);
+                Day::new(now)
+            }
         };
         true
+    }
+
+    /// The clock is behind, and it is a day later than the first date seen
+    /// so (see roll)
+    fn moved_on(&self, now: &Now) -> bool {
+        self.behind_since
+            .as_ref()
+            .is_some_and(|behind| behind.counted == self.today.date && behind.since < now.date)
     }
 
     /// The date is one day before the day being counted: the time zone (or
@@ -247,7 +320,12 @@ impl Usage {
         }
         if self.behind(now).is_some() {
             let known = self.history.iter().find(|day| day.date == now.date);
-            return self.today.seconds + known.map_or(0, |day| day.seconds);
+            let known = known.map_or(0, |day| day.seconds);
+            return if self.moved_on(now) {
+                known
+            } else {
+                self.today.seconds + known
+            };
         }
         if self.clock_went_back(now) {
             return self.today.seconds;
@@ -355,15 +433,12 @@ mod tests {
             usage.roll(&day(date), never);
             usage.today.seconds = 7200;
         }
-        // Behind (a flat battery: the date the system was built): the day
-        // being counted goes on, whatever network time says later
-        for (date, set) in [
-            ("2026-10-15", false),
-            ("2026-10-15", false),
-            ("2026-11-30", false),
-        ] {
-            assert!(!usage.roll(&day(date), || set), "{date}");
-            assert_eq!(usage.used_today(&day(date)), 7200);
+        // Behind (a flat battery: the date the system was built, at each
+        // start): the day being counted goes on, whatever network time says
+        // later
+        for _ in 0..3 {
+            assert!(!usage.roll(&day("2026-10-15"), || false));
+            assert_eq!(usage.used_today(&day("2026-10-15")), 7200);
         }
         usage.today.add(10, 60);
         assert!(!usage.roll(&day("2026-12-02"), never));
@@ -413,6 +488,73 @@ mod tests {
         });
         assert_eq!(usage.ahead, found);
         assert_eq!(Usage::from_json(&usage.to_json()).ahead, found);
+    }
+
+    /// The clock ahead once, then put right on a computer kept offline:
+    /// today still holds that day's time, then each day counts again
+    #[test]
+    fn clock_put_right_offline() {
+        let day = |date: &str| Now {
+            date: date.into(),
+            minute: 0,
+            weekday: 3,
+            unix: 0,
+        };
+        let no = || false;
+        let mut usage = Usage::default();
+        for date in ["2026-12-22", "2027-12-22", "2027-12-23"] {
+            usage.roll(&day(date), no);
+            usage.today.seconds = 3600;
+        }
+        let first = day("2026-12-23");
+        assert!(!usage.roll(&first, no));
+        assert_eq!(usage.used_today(&first), 3600);
+        // (kept over a restart)
+        let mut usage = Usage::from_json(&usage.to_json());
+        assert!(!usage.roll(&first, no));
+        usage.today.seconds += 30;
+        let next = day("2026-12-24");
+        assert_eq!(usage.used_today(&next), 0);
+        assert!(usage.roll(&next, no));
+        assert_eq!(
+            (usage.today.date.as_str(), usage.today.seconds),
+            ("2026-12-24", 0)
+        );
+        // The days ahead are no longer in the week, and the check-up says so
+        let dates: Vec<&str> = usage.history.iter().map(|d| d.date.as_str()).collect();
+        assert_eq!(dates, ["2026-12-22"]);
+        assert_eq!(usage.ahead.as_ref().map(|a| a.seconds), Some(7230));
+        assert!(usage.roll(&day("2026-12-25"), no));
+        assert_eq!(usage.behind_since, None);
+    }
+
+    /// The date moved back in the firmware, then a day later: a new day, but
+    /// the real day's time is there again when its date comes back
+    #[test]
+    fn clock_moved_back_to_start_a_new_day() {
+        let day = |date: &str| Now {
+            date: date.into(),
+            minute: 0,
+            weekday: 3,
+            unix: 0,
+        };
+        let no = || false;
+        let mut usage = Usage::default();
+        usage.roll(&day("2026-12-23"), no);
+        usage.today.seconds = 7200;
+        assert!(!usage.roll(&day("2026-12-10"), no));
+        assert!(usage.roll(&day("2026-12-11"), no));
+        usage.today.seconds = 600;
+        let mut usage = Usage::from_json(&usage.to_json());
+        assert!(usage.roll(&day("2026-12-23"), no));
+        assert_eq!(usage.used_today(&day("2026-12-23")), 7200);
+        assert_eq!(usage.aside, None);
+        // Or it goes, once its date is past
+        usage.roll(&day("2026-12-10"), no);
+        usage.roll(&day("2026-12-11"), no);
+        assert!(usage.aside.is_some());
+        usage.roll(&day("2026-12-24"), no);
+        assert_eq!((usage.today.seconds, usage.aside.as_ref()), (0, None));
     }
 
     #[test]

@@ -1007,6 +1007,12 @@ msgstr "Un simple avertissement. Le temps en plus se voit dans l’historique."
 msgid "Your session stays open. The extra time is noted in the history."
 msgstr "Ta session reste ouverte. Le temps en plus est noté dans l’historique."
 
+msgid "Parental controls are on for this account"
+msgstr "Le contrôle parental est activé sur ce compte"
+
+msgid "An administrator of this computer sees its screen time and the apps it uses."
+msgstr "Un administrateur de cet ordinateur voit son temps d’écran et les applications utilisées."
+
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Ton temps d’écran se termine à {}. Ta session reste ouverte."
 
@@ -1609,8 +1615,8 @@ msgstr "Le disque ne contient aucune copie de cette sauvegarde."
 msgid "The last copies did not go through."
 msgstr "Les dernières copies n’ont pas abouti."
 
-msgid "{name} can link a phone over Wi-Fi."
-msgstr "{name} peut relier un téléphone par le Wi-Fi."
+msgid "{name} can link a phone: files and a remote control."
+msgstr "{name} peut relier un téléphone : fichiers et télécommande."
 
 msgid "Bedtime has started: the session stays closed until {}."
 msgstr "L’heure du coucher a commencé : la session reste fermée jusqu’à {}."

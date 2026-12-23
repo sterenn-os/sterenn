@@ -322,7 +322,7 @@ fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message>
             // (Control Center's symbol for Your phone)
             style::icon_disc("smartphone-symbolic", 32),
             "Link a phone",
-            "{name} can link a phone over Wi-Fi.",
+            "{name} can link a phone: files and a remote control.",
             rules.phone,
             Message::Phone,
         ))

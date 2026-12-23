@@ -27,7 +27,7 @@ Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règl
 
 Le compte apparaît sur l'écran de connexion, et sa page s'ouvre : toutes les règles s'y changent ensuite. Laissées telles quelles, les règles sont 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. **Applications pour enfants** propose des applications libres à installer et autoriser avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Cochez celles que vous voulez : aucune n'est cochée d'avance.
 
-> note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **Fixer des limites** à côté de lui. Sa page commence avec toutes les règles désactivées : activez celles que vous voulez, y compris le filtre web et **Applications validées par un parent**. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
+> note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **Fixer des limites** à côté de lui. Sa page commence avec toutes les règles désactivées : activez celles que vous voulez, y compris le filtre web et **Applications validées par un parent**. La personne en est prévenue par une notification. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
 
 Un enfant a oublié son mot de passe ? Voir [Changer ou réinitialiser un mot de passe](../family/#password).
 
@@ -85,7 +85,7 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
 
-**Relier un téléphone**, juste en dessous, permet à l'enfant de relier un téléphone à son propre compte, avec [Votre téléphone](../devices/#phone). Désactivé, les photos du téléphone ne peuvent venir que par câble. Le changement s'applique à la prochaine connexion de l'enfant.
+**Relier un téléphone**, juste en dessous, permet à l'enfant de relier un téléphone à son propre compte, avec [Votre téléphone](../devices/#phone). Désactivé, les photos du téléphone ne peuvent venir que par câble. Le changement s'applique à la prochaine connexion de l'enfant. Un téléphone relié échange des fichiers avec l'ordinateur, et peut bouger son pointeur et y taper du texte.
 
 ## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
 Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Temps d'écran**, **Quand le temps d'écran est écoulé** propose deux autres choix :
@@ -156,6 +156,8 @@ L'onglet **Historique** garde un an de temps d'écran.
 
 1. Sur la page de l'enfant, ouvrez l'onglet **Historique**.
 2. Choisissez **Jour**, **Semaine** ou **Mois**, puis passez d'une période à l'autre avec les flèches.
+
+Les noms des applications viennent de la session de l'enfant, où quelqu'un d'habile pourrait les changer. Le temps lui-même ne peut pas y être changé.
 
 !shot parental-history | L'onglet Historique de Léa, par semaine : une barre par jour, le total de la semaine et les applications les plus utilisées. | Une semaine de temps d'écran, avec les applications les plus utilisées.
 

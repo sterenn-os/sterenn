@@ -61,6 +61,7 @@ mod parental_remove;
 mod parental_school;
 mod parental_site_lists;
 mod parental_texts;
+mod parental_told;
 mod parental_view;
 #[cfg(test)]
 mod text_width;

@@ -132,7 +132,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Family folder",
     "{name} can add and change files there.",
     "Link a phone",
-    "{name} can link a phone over Wi-Fi.",
+    "{name} can link a phone: files and a remote control.",
     "Family board",
     "Explorer’s missions",
     "Not started yet.",

@@ -636,13 +636,20 @@ fn writes_files_for_their_readers_only() {
     write_private(&host.path("/var/x/notes"), "c").unwrap();
     assert_eq!(mode("/var/x/notes"), 0o640);
     assert_eq!(changes(&host), ["chown 0:10 /var/x/notes.tmp"]);
-    // Read by the child through an ACL; without ACLs, by everyone
+    // Read by the child through an ACL; without ACLs, through its own group
     write_for(&host.path("/var/x/used"), "d", 0o640, ADMINS, Some(1003)).unwrap();
     assert_eq!(mode("/var/x/used"), 0o640);
     host.set_xattrs(false);
+    host.program("id", "echo 1500");
     write_for(&host.path("/var/x/used"), "e", 0o640, ADMINS, Some(1003)).unwrap();
-    assert_eq!(mode("/var/x/used"), 0o644);
+    assert_eq!(mode("/var/x/used"), 0o640);
+    assert_eq!(
+        changes(&host).last().unwrap(),
+        "chown 0:1500 /var/x/used.tmp"
+    );
     // A file in place: its rights only change where ACLs work
+    let open = std::fs::Permissions::from_mode(0o644);
+    std::fs::set_permissions(host.path("/var/x/used"), open).unwrap();
     restrict(&host.path("/var/x/used"), 10, 1003).unwrap();
     assert_eq!(mode("/var/x/used"), 0o644);
     host.set_xattrs(true);
@@ -737,6 +744,40 @@ fn the_login_check() {
     host.set_env("PAM_USER", "lea");
     host.program("date", "exit 1");
     assert_eq!(login_check(), 0);
+}
+
+/// The clock ahead once, then put right by an administrator without the
+/// internet: the days count again at once. A clock found behind at the
+/// start gives nothing back.
+#[test]
+fn an_administrator_sets_the_clock() {
+    let host = family("clock-set");
+    host.program("timedatectl", "echo no");
+    let at = |date: &str, unix: i64| Now {
+        date: date.into(),
+        unix,
+        ..now()
+    };
+    let day = 24 * 3600;
+    let (right, ahead) = (now(), at("2027-12-17", now().unix + 365 * day));
+    host.write(
+        "/var/lib/sterenn/parental-controls/lea.json",
+        r#"{"today":{"date":"2027-12-17","weekday":5,"seconds":3600},"history":[]}"#,
+    );
+    // At the start: nothing says which date is right
+    let mut applied = Applied::default();
+    applied.note_clock(&right, 0);
+    tick(&right, 15, &mut applied);
+    assert_eq!(Usage::load("lea").today.date, "2027-12-17");
+    // While the computer runs: an administrator says so
+    let mut applied = Applied::default();
+    applied.note_clock(&ahead, 0);
+    applied.note_clock(&at("2027-12-17", ahead.unix + 15), 15);
+    assert!(!applied.clock_set);
+    applied.note_clock(&right, 15);
+    tick(&right, 15, &mut applied);
+    let usage = Usage::load("lea");
+    assert_eq!((usage.today.date, usage.today.seconds), (right.date, 3600));
 }
 
 /// A text console opens a shell: only for a child allowed a terminal

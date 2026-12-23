@@ -49,6 +49,7 @@ pub(super) fn agent() {
     // stays open with only a warning (the time is up)
     let mut told_school = false;
     let mut told_over = false;
+    let mut told_rules = false;
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
@@ -114,6 +115,7 @@ pub(super) fn agent() {
         if rules.is_some() {
             remove_own_sources(&sources, &mut sources_seen);
         }
+        parental_told::follow(rules.is_some(), &mut told_rules);
         rounds = rounds.wrapping_add(1);
         let limited = rules.as_ref().is_some_and(|rules| rules.limit_enabled);
         if launcher != Some(limited) {

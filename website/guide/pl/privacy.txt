@@ -23,6 +23,7 @@ Bez konta, bez reklam, bez śledzenia. Z czym system łączy się sam:
 - **Twój telefon**, gdy jakiś jest połączony: KDE Connect ogłasza komputer w twojej sieci lokalnej i tam odpowiada połączonemu telefonowi. Wcześniej odpowiada tylko wtedy, gdy szukasz telefonu do połączenia.
 - **Połączone komputery**, gdy rodzic połączy dwa z nich: przesyłają sobie imiona i obrazki dzieci, ich czas ekranowy z danego dnia, ich prośby i odpowiedzi, w sposób zaszyfrowany, w domowej sieci. Nic nie przechodzi przez internet.
 - **Konta dzieci z włączonym filtrem stron**: aby blokować strony, nazwy otwieranych stron trafiają do filtra rodzinnego CleanBrowsing zamiast do zwykłego serwera DNS. Gdy dziecku są blokowane strony, komputer zapisuje w pamięci nazwy, o które pyta jego konto, żeby powiedzieć mu, która strona została zablokowana, i kasuje tę notatkę w ciągu kilku sekund: nigdy nie trafia ona na dysk. Przy ustawieniu **Tylko dozwolone strony** odrzucone strony są przechowywane przez dzień, żeby rodzice mogli je dodać.
+- **Konta z kontrolą rodzicielską**: nic innego nie opuszcza komputera. Jego administratorzy widzą czas ekranowy i używane aplikacje, przechowywane przez rok. Osoba, której konto dostaje zasady, dowiaduje się o tym z powiadomienia.
 - **Tailscale** jest zainstalowany, ale nie dołącza do żadnej sieci, dopóki się w nim nie zalogujesz, a jego dzienniki diagnostyczne nigdy nie są wysyłane do Tailscale.
 - **W twojej sieci lokalnej** komputer ogłasza swoją nazwę, żeby drukarki i inne urządzenia mogły go znaleźć.
 

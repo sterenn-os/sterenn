@@ -27,7 +27,7 @@ Elk kind heeft zijn eigen account: zijn bestanden, zijn achtergrond en zijn rege
 
 Het account verschijnt op het aanmeldscherm, en zijn pagina gaat open: elke regel kan daar later worden gewijzigd. Laat je ze zoals ze zijn, dan zijn de regels: 2 u per dag (3 u op zaterdag en zondag), geen computer van 20:30 tot 07:00 (21:30 op vrijdag en zaterdag), ongeschikte websites geblokkeerd, en alleen de gewone apps. **Apps voor kinderen** biedt gratis apps aan om met het account te installeren en toe te staan: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math en SuperTuxKart. Vink aan wat je wilt: er is vooraf niets aangevinkt.
 
-> note: **Een account dat al bestaat?** Klik onder **Andere accounts** op **Limieten instellen** ernaast. Zijn pagina begint met elke regel uit: zet aan wat je wilt, het webfilter en **Apps goedgekeurd door een ouder** inbegrepen. Om ook de volwassenen in huis toe te voegen, zie [Een account voor iedereen](../family/#accounts).
+> note: **Een account dat al bestaat?** Klik onder **Andere accounts** op **Limieten instellen** ernaast. Zijn pagina begint met elke regel uit: zet aan wat je wilt, het webfilter en **Apps goedgekeurd door een ouder** inbegrepen. Een melding laat het die persoon weten. Om ook de volwassenen in huis toe te voegen, zie [Een account voor iedereen](../family/#accounts).
 
 Is een kind zijn wachtwoord vergeten? Zie [Een wachtwoord wijzigen of opnieuw instellen](../family/#password).
 
@@ -85,7 +85,7 @@ Naast sommige apps staat een leeftijd zoals 15+: de leeftijd die de appwinkel (F
 
 Hetzelfde tabblad stelt de **Map Familie** in: staat die uit, dan kan het kind de bestanden erin alleen openen. Zie [Bestanden delen in de map Familie](../family/#family-folder).
 
-**Een telefoon koppelen**, net eronder, laat het kind een telefoon aan zijn eigen account koppelen, met [Je telefoon](../devices/#phone). Staat het uit, dan kunnen de foto’s van de telefoon alleen via een kabel komen. De wijziging werkt de volgende keer dat het kind zich aanmeldt.
+**Een telefoon koppelen**, net eronder, laat het kind een telefoon aan zijn eigen account koppelen, met [Je telefoon](../devices/#phone). Staat het uit, dan kunnen de foto’s van de telefoon alleen via een kabel komen. De wijziging werkt de volgende keer dat het kind zich aanmeldt. Een gekoppelde telefoon wisselt bestanden uit met de computer, en kan de muisaanwijzer bewegen en er typen.
 
 ## Als de schermtijd op is {#homework | Tijd op}
 Is de schermtijd opgebruikt, dan sluit de sessie. Op de pagina van het kind, tabblad **Schermtijd**, biedt **Als de schermtijd op is** twee andere keuzes:
@@ -156,6 +156,8 @@ Het tabblad **Geschiedenis** bewaart een jaar schermtijd.
 
 1. Open op de pagina van het kind het tabblad **Geschiedenis**.
 2. Kies **Dag**, **Week** of **Maand**, en ga met de pijlen van de ene periode naar de volgende.
+
+De namen van de apps komen uit de sessie van het kind, waar iemand die handig is ze zou kunnen veranderen. De tijd zelf is daar niet te veranderen.
 
 !shot parental-history | Het tabblad Geschiedenis van Léa, per week: een balk voor elke dag, het totaal van de week, en de meest gebruikte apps. | Een week schermtijd, met de meest gebruikte apps.
 

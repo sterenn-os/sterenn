@@ -3577,12 +3577,13 @@ NOTE
     local demo_home as_demo
     demo_home="$(vm "getent passwd ${DEMO_USER} | cut -d: -f6" 2>/dev/null)"
     as_demo="runuser -u ${DEMO_USER} -- env HOME=${demo_home}"
-    if vm "timeout 20 ${as_demo} flatpak remote-add --user --no-gpg-verify sterenn-test file:///var/empty" \
-        >/dev/null 2>&1; then
+    # (flatpak adds the source, then fails as it has nothing to offer)
+    if vm "timeout 20 ${as_demo} flatpak remote-add --user --no-gpg-verify sterenn-test file:///var/empty; \
+            grep -F 'sterenn-test' ${demo_home}/.local/share/flatpak/repo/config"; then
         wait_for 40 "! ${as_demo} flatpak remotes --user --columns=name | grep -qx sterenn-test" \
             || problem "a child's own Flatpak source stays"
     else
-        warn "could not add a Flatpak source for the test user"
+        problem "could not add a Flatpak source for the test user"
     fi
     if vm "${as_demo} mkdir -p ${demo_home}/.local/share/flatpak/app/org.example.Own"; then
         wait_for 40 "grep -q org.example.Own /var/lib/sterenn/parental-controls/${DEMO_USER}.own-flatpaks" \

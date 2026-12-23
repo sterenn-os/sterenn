@@ -27,7 +27,7 @@ Each child has their own account: their files, their wallpaper and their rules.
 
 The account shows on the login screen, and its page opens: every rule can be changed there afterwards. Left as they are, the rules are 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
 
-> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Apps validated by a parent** included. To add the adults of the house too, see [An account for each person](../family/#accounts).
+> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Apps validated by a parent** included. The person gets a notification that says so. To add the adults of the house too, see [An account for each person](../family/#accounts).
 
 A child forgot their password? See [Change or reset a password](../family/#password).
 
@@ -85,7 +85,7 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
-**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in.
+**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in. A linked phone exchanges files with the computer, and can move its pointer and type on it.
 
 ## When the screen time is up {#homework | Time up}
 Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:
@@ -156,6 +156,8 @@ The **History** tab keeps a year of screen time.
 
 1. On the child's page, open the **History** tab.
 2. Choose **Day**, **Week** or **Month**, then go from one period to the next with the arrows.
+
+The names of the apps come from the child's own session, where someone skilled could change them. The time itself cannot be changed from there.
 
 !shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used apps. | A week of screen time, with the most used apps.
 

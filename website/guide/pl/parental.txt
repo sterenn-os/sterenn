@@ -27,7 +27,7 @@ Każde dziecko ma własne konto: swoje pliki, swoją tapetę i swoje zasady.
 
 Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math i SuperTuxKart. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
 
-> note: **Konto już istnieje?** W sekcji **Inne konta** kliknij **Ustaw limity** obok niego. Jego strona startuje ze wszystkimi zasadami wyłączonymi: włącz te, które chcesz, łącznie z filtrem stron i pozycją **Aplikacje zatwierdzone przez rodzica**. Aby dodać też dorosłych z domu, zobacz [Konto dla każdej osoby](../family/#accounts).
+> note: **Konto już istnieje?** W sekcji **Inne konta** kliknij **Ustaw limity** obok niego. Jego strona startuje ze wszystkimi zasadami wyłączonymi: włącz te, które chcesz, łącznie z filtrem stron i pozycją **Aplikacje zatwierdzone przez rodzica**. Ta osoba dowiaduje się o tym z powiadomienia. Aby dodać też dorosłych z domu, zobacz [Konto dla każdej osoby](../family/#accounts).
 
 Dziecko zapomniało hasła? Zobacz [Zmień lub zresetuj hasło](../family/#password).
 
@@ -85,7 +85,7 @@ Przy niektórych aplikacjach wiek, na przykład 15+, to wiek zalecany przez skle
 
 Ta sama karta ustawia **Folder Rodzina**: gdy jest wyłączony, dziecko może tylko otwierać pliki, które w nim są. Zobacz [Udostępniaj pliki w folderze Rodzina](../family/#family-folder).
 
-**Połącz telefon**, tuż poniżej, pozwala dziecku połączyć telefon z własnym kontem, przez [Twój telefon](../devices/#phone). Gdy jest wyłączone, zdjęcia z telefonu mogą przyjść tylko przez kabel. Zmiana działa od następnego logowania dziecka.
+**Połącz telefon**, tuż poniżej, pozwala dziecku połączyć telefon z własnym kontem, przez [Twój telefon](../devices/#phone). Gdy jest wyłączone, zdjęcia z telefonu mogą przyjść tylko przez kabel. Zmiana działa od następnego logowania dziecka. Połączony telefon wymienia pliki z komputerem oraz może poruszać wskaźnikiem i na nim pisać.
 
 ## Gdy skończy się czas ekranowy {#homework | Koniec czasu}
 Gdy czas ekranowy się wyczerpie, sesja się zamyka. Na stronie dziecka, na karcie **Czas ekranowy**, pozycja **Gdy skończy się czas ekranowy** daje dwa inne wybory:
@@ -156,6 +156,8 @@ Karta **Historia** przechowuje rok czasu ekranowego.
 
 1. Na stronie dziecka otwórz kartę **Historia**.
 2. Wybierz **Dzień**, **Tydzień** albo **Miesiąc**, potem przechodź strzałkami od jednego okresu do następnego.
+
+Nazwy aplikacji pochodzą z sesji dziecka, gdzie ktoś sprawny mógłby je zmienić. Samego czasu nie da się tam zmienić.
 
 !shot parental-history | Karta Historia Léi, według tygodni: słupek na każdy dzień, suma tygodnia i najczęściej używane aplikacje. | Tydzień czasu ekranowego z najczęściej używanymi aplikacjami.
 

@@ -27,7 +27,7 @@ Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine 
 
 Das Konto erscheint auf dem Anmeldebildschirm, und seine Seite öffnet sich: Dort lassen sich alle Regeln danach ändern. Unverändert gelten 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** bietet freie Apps, die mit dem Konto installiert und erlaubt werden: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Haken Sie die gewünschten an: Keine ist vorab angehakt.
 
-> note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Limits setzen**. Seine Seite beginnt ohne eingeschaltete Regel: Schalten Sie die gewünschten ein, auch den Webfilter und **Von Eltern freigegebene Apps**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
+> note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Limits setzen**. Seine Seite beginnt ohne eingeschaltete Regel: Schalten Sie die gewünschten ein, auch den Webfilter und **Von Eltern freigegebene Apps**. Die Person wird durch eine Benachrichtigung darauf hingewiesen. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 
 Ein Kind hat sein Passwort vergessen? Siehe [Ein Passwort ändern oder zurücksetzen](../family/#password).
 
@@ -85,7 +85,7 @@ Neben manchen Apps steht ein Alter wie 15+: das vom App-Store (Flathub) empfohle
 
 Derselbe Reiter regelt den **Ordner „Familie“**: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe [Der Ordner „Familie“](../family/#family-folder).
 
-**Ein Handy verbinden**, gleich darunter, erlaubt dem Kind, ein Handy mit seinem eigenen Konto zu verbinden, mit [Ihr Handy](../devices/#phone). Ist es ausgeschaltet, kommen die Fotos des Handys nur per Kabel. Die Änderung gilt ab der nächsten Anmeldung des Kindes.
+**Ein Handy verbinden**, gleich darunter, erlaubt dem Kind, ein Handy mit seinem eigenen Konto zu verbinden, mit [Ihr Handy](../devices/#phone). Ist es ausgeschaltet, kommen die Fotos des Handys nur per Kabel. Die Änderung gilt ab der nächsten Anmeldung des Kindes. Ein verbundenes Handy tauscht Dateien mit dem Computer aus und kann den Mauszeiger bewegen und darauf tippen.
 
 ## Wenn die Bildschirmzeit um ist {#homework | Zeit um}
 Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite des Kindes, Reiter **Bildschirmzeit**, bietet **Wenn die Bildschirmzeit um ist** zwei andere Möglichkeiten:
@@ -156,6 +156,8 @@ Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
 
 1. Öffnen Sie auf der Seite des Kindes den Reiter **Verlauf**.
 2. Wählen Sie **Tag**, **Woche** oder **Monat** und blättern Sie mit den Pfeilen von einem Zeitraum zum nächsten.
+
+Die Namen der Apps kommen aus der Sitzung des Kindes, wo jemand mit Kenntnissen sie ändern könnte. Die Zeit selbst lässt sich dort nicht ändern.
 
 !shot parental-history | Der Reiter Verlauf von Léa, nach Woche: ein Balken für jeden Tag, die Summe der Woche und die meistgenutzten Apps. | Eine Woche Bildschirmzeit, mit den meistgenutzten Apps.
 

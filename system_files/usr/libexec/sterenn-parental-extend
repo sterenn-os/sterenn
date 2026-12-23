@@ -54,8 +54,8 @@ now="$(date +%s)"
 chown root:wheel "${file}.tmp"
 chmod 0640 "${file}.tmp"
 if ! setfacl -m "u:${user}:r" "${file}.tmp" 2>/dev/null; then
-    chmod 0644 "${file}.tmp"
-    logger -t sterenn-parental-extend -p warning "No ACL on the time given to ${user}: every account reads it" || true
+    # (as the rules, sterenn-parental-helper)
+    chgrp "$(id -g "${user}")" "${file}.tmp" || true
 fi
 mv -f "${file}.tmp" "${file}"
 # A request for more time that waited is answered by this time

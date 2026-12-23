@@ -141,7 +141,7 @@ fn admins() -> BTreeSet<String> {
 }
 
 /// Whether network time set the clock (asked only when the date went back,
-/// see Usage::roll)
+/// see Usage::roll, and Applied::note_clock for an administrator)
 fn clock_set() -> bool {
     host::program("timedatectl")
         .args(["show", "-p", "NTPSynchronized", "--value"])
@@ -195,6 +195,15 @@ fn gid(group: &str) -> Option<u32> {
         .ok()
 }
 
+/// The group of an account's own files
+fn own_group(uid: u32) -> Option<u32> {
+    let output = host::program("id")
+        .args(["-g", &uid.to_string()])
+        .output()
+        .ok()?;
+    String::from_utf8_lossy(&output.stdout).trim().parse().ok()
+}
+
 /// Writes a file with this mode and group, all at once. `reader`: an
 /// account that reads it whatever the mode says (an ACL entry).
 fn write_for(
@@ -204,7 +213,7 @@ fn write_for(
     group: &str,
     reader: Option<u32>,
 ) -> std::io::Result<()> {
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    use std::os::unix::fs::OpenOptionsExt;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -214,18 +223,22 @@ fn write_for(
     tmp.push(".tmp");
     let tmp = std::path::PathBuf::from(tmp);
     let _ = std::fs::remove_file(&tmp);
-    std::fs::OpenOptions::new()
+    let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .mode(mode)
-        .open(&tmp)?
-        .write_all(text.as_bytes())?;
+        .open(&tmp)?;
+    file.write_all(text.as_bytes())?;
+    // On the disk before it takes the place of the last one: a power cut
+    // would leave an empty file
+    file.sync_data()?;
     host::chown(&tmp, Some(0), gid(group))?;
     if let Some(uid) = reader
         && host::set_xattr(&tmp, ACL, &reader_acl(mode, uid)).is_err()
     {
-        // No ACLs on this file system: the account must still read the file
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644))?;
+        // No ACLs on this file system: the account reads it through its own
+        // group, and the parents after their password
+        host::chown(&tmp, Some(0), own_group(uid))?;
     }
     std::fs::rename(tmp, path)
 }
@@ -324,6 +337,10 @@ struct Applied {
     /// Whether each child account was on screen at the last tick (logged
     /// when it changes)
     on_screen: std::collections::BTreeMap<String, bool>,
+    /// The time at the last turn, and whether the clock was set back since
+    /// the service started
+    clock: Option<i64>,
+    clock_set: bool,
     /// Whether an account had rules when the boot menu was last locked or
     /// unlocked
     boot_menu: Option<bool>,
@@ -367,6 +384,21 @@ impl Applied {
             }
         }
         ids
+    }
+
+    /// Follows the clock from a turn to the next, `elapsed` seconds later:
+    /// one that goes back while the computer runs was set by an
+    /// administrator or by network time (a child cannot)
+    fn note_clock(&mut self, now: &Now, elapsed: u64) {
+        let elapsed = i64::try_from(elapsed).unwrap_or(i64::MAX);
+        if self
+            .clock
+            .is_some_and(|last| now.unix + 60 < last.saturating_add(elapsed))
+        {
+            println!("The clock was set back: its date is the right one");
+            self.clock_set = true;
+        }
+        self.clock = Some(now.unix);
     }
 
     /// Locks the boot menu while an account has rules (parental_boot.rs),
@@ -435,10 +467,13 @@ fn run() {
     let mut applied = Applied::default();
     let mut last = Instant::now();
     loop {
-        let elapsed = last.elapsed().as_secs().min(60);
+        let elapsed = last.elapsed().as_secs();
         last = Instant::now();
         match Now::date() {
-            Some(now) => tick(&now, elapsed, &mut applied),
+            Some(now) => {
+                applied.note_clock(&now, elapsed);
+                tick(&now, elapsed.min(60), &mut applied);
+            }
             None => eprintln!("Could not read the time: no rules applied"),
         }
         parental_asks::wait(TICK);
@@ -578,6 +613,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
 
         let extra = parental_rules::load_extra(&user);
+        let by_hand = applied.clock_set;
         let turn = parental_turn::turn(
             parental_turn::Seen {
                 rules: &rules,
@@ -588,7 +624,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 elapsed,
             },
             now,
-            clock_set,
+            || by_hand || clock_set(),
             || parental_session::focused_app(&user),
         );
         let usage = turn.usage;
@@ -665,6 +701,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     parental_torrents::stop(&no_torrents, &child_uids);
     sync_group(&children);
     parental_outbox::tick();
+    parental_code_check::date_right(now.unix);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }

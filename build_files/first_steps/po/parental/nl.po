@@ -1007,6 +1007,12 @@ msgstr "Alleen een waarschuwing. De extra tijd staat in de geschiedenis."
 msgid "Your session stays open. The extra time is noted in the history."
 msgstr "Je sessie blijft open. De extra tijd wordt in de geschiedenis genoteerd."
 
+msgid "Parental controls are on for this account"
+msgstr "Ouderlijk toezicht staat aan voor dit account"
+
+msgid "An administrator of this computer sees its screen time and the apps it uses."
+msgstr "Een beheerder van deze computer ziet de schermtijd en de gebruikte apps."
+
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Je schermtijd eindigt om {}. Je sessie blijft open."
 
@@ -1606,8 +1612,8 @@ msgstr "De schijf bevat geen kopieën van deze back-up."
 msgid "The last copies did not go through."
 msgstr "De laatste kopieën zijn niet gelukt."
 
-msgid "{name} can link a phone over Wi-Fi."
-msgstr "{name} kan een telefoon koppelen via wifi."
+msgid "{name} can link a phone: files and a remote control."
+msgstr "{name} kan een telefoon koppelen: bestanden en afstandsbediening."
 
 msgid "Bedtime has started: the session stays closed until {}."
 msgstr "Bedtijd is begonnen: de sessie blijft dicht tot {}."

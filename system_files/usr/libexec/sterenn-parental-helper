@@ -235,10 +235,10 @@ write_rules() {
     chown root:wheel "${tmp}"
     chmod 0640 "${tmp}"
     if ! setfacl -m "u:${user}:r" "${tmp}" 2>/dev/null; then
-        # Without ACLs the child's apps could not read them: open to all,
-        # and said in the journal
-        chmod 0644 "${tmp}"
-        logger -t sterenn-parental-helper -p warning "No ACL on ${user}'s rules: every account reads them" || true
+        # Without ACLs, the child's apps read them through its own group,
+        # and the parents after their password
+        chgrp "$(id -g "${user}")" "${tmp}" || true
+        logger -t sterenn-parental-helper -p warning "No ACL on ${user}'s rules: the parents need their password to read them" || true
     fi
     mv -f "${tmp}" "${CONFIG_DIR}/${user}.json"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of

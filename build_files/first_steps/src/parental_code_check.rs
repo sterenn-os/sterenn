@@ -245,19 +245,41 @@ fn waits_at(attempts: &[Attempt], now: i64) -> String {
     format!("{} {}", until(Kind::Code), until(Kind::Password))
 }
 
+/// One check at a time, until the file is dropped: two at once would both
+/// be let in by the count
+fn alone() -> Option<std::fs::File> {
+    let _ = std::fs::create_dir_all(parental_rules::state_dir());
+    let path = parental_code::attempts_path().with_extension("lock");
+    let Ok(lock) = std::fs::File::create(&path) else {
+        eprintln!("Could not open {}", path.display());
+        return None;
+    };
+    lock.lock().ok()?;
+    Some(lock)
+}
+
+/// The tries typed while the clock was ahead, once it is right again
+/// (parental_code.rs), at the service's turns
+pub(super) fn date_right(now: i64) {
+    if parental_code::dated_right(&parental_code::load(), now).is_none() {
+        return;
+    }
+    let Some(_lock) = alone() else {
+        return;
+    };
+    if let Some(text) = parental_code::dated_right(&parental_code::load(), now)
+        && let Err(error) = write_private(&parental_code::attempts_path(), &text)
+    {
+        eprintln!("Could not put the dates of the codes typed right: {error}");
+    }
+}
+
 /// Checks what was typed in that account's session and notes it: right, or
 /// the tries left, or a wait
 fn attempt(user: &str, kind: Kind, right: impl FnOnce() -> bool) -> i32 {
-    // One check at a time: two at once would both be let in by the count
-    let _ = std::fs::create_dir_all(parental_rules::state_dir());
-    let lock_path = parental_code::attempts_path().with_extension("lock");
-    let Ok(lock) = std::fs::File::create(&lock_path) else {
-        eprintln!("Could not open {}", lock_path.display());
+    let Some(_lock) = alone() else {
         return 1;
     };
-    if lock.lock().is_err() {
-        return 1;
-    }
     let now = unix_now();
     let attempts = parental_code::load();
     if let Lock::Until(at) = parental_code::lock(&attempts, kind, now) {

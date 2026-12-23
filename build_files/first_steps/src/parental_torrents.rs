@@ -7,8 +7,9 @@
 
 use super::run_quiet;
 use std::collections::BTreeSet;
-use std::os::unix::fs::MetadataExt;
+use std::path::Path;
 use sterenn_core::host;
+use sterenn_core::parental_apps::{self, Process};
 
 /// Downloads' engine, as its user unit starts it (sterenn-downloads.service)
 const ENGINE: &str = "/usr/libexec/sterenn-downloads-engine";
@@ -26,38 +27,22 @@ pub(super) fn stop(closed: &BTreeSet<u32>, children: &BTreeSet<u32>) {
         .filter(|&uid| running(uid))
         .collect();
     if !open.is_empty() {
-        let engines = engine_uids();
-        stopping.extend(open.into_iter().filter(|uid| !engines.contains(uid)));
+        stopping.extend(
+            open.into_iter()
+                .filter(|&uid| !engine_among(&parental_apps::processes(uid))),
+        );
     }
     stop_with(&stopping, running, |args| run_quiet("systemctl", args));
 }
 
-/// The accounts whose engine runs: a process of that program alone (its
-/// other modes take an argument), and the owner of its /proc folder
-fn engine_uids() -> BTreeSet<u32> {
-    let mut uids = BTreeSet::new();
-    for entry in std::fs::read_dir(host::file("/proc"))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        let Ok(cmdline) = std::fs::read(entry.path().join("cmdline")) else {
-            continue;
-        };
-        if is_engine(&cmdline)
-            && let Ok(data) = std::fs::metadata(entry.path())
-        {
-            uids.insert(data.uid());
-        }
-    }
-    uids
-}
-
-fn is_engine(cmdline: &[u8]) -> bool {
-    let mut words = cmdline
-        .split(|byte| *byte == 0)
-        .filter(|word| !word.is_empty());
-    words.next() == Some(ENGINE.as_bytes()) && words.next().is_none()
+/// Whether an account's engine runs: the system's own program, alone (its
+/// other modes take an argument), not another that takes its name
+fn engine_among(processes: &[Process]) -> bool {
+    processes.iter().any(|process| {
+        process.exe.as_deref() == Some(Path::new(ENGINE))
+            && process.host_program
+            && process.args.len() == 1
+    })
 }
 
 fn stop_with(

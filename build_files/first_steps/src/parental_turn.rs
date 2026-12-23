@@ -57,9 +57,10 @@ pub(super) fn turn(
     {
         usage = kept.clone();
     }
+    let behind = usage.behind_since.clone();
     let rolled = usage.roll(now, clock_set);
     // (and tried again at each turn, even when no session counts)
-    let mut changed = rolled || unsaved.is_some();
+    let mut changed = rolled || unsaved.is_some() || usage.behind_since != behind;
     if on_screen && elapsed > 0 {
         usage.today.add(now.minute / 60, elapsed);
         // The same time for the application in front, as the child's
@@ -114,8 +115,7 @@ mod tests {
                 seconds,
                 ..Default::default()
             },
-            history: Vec::new(),
-            ahead: None,
+            ..Default::default()
         }
     }
 

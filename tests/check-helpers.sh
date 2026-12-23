@@ -34,7 +34,7 @@ stub() { # name [body]
     printf '#!/usr/bin/bash\necho "%s $*" >> "${LOG}"\n%s\n' "$1" "${2:-exit 0}" > "${STUBS}/$1"
     chmod +x "${STUBS}/$1"
 }
-for name in flatpak rpm-ostree umount mount chown groupadd usermod \
+for name in flatpak rpm-ostree umount mount chown chgrp groupadd usermod \
     userdel sterenn-bootc hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
@@ -656,9 +656,11 @@ want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,144
 # Readable by the parents and by bob only
 { [[ "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
     && logged "setfacl -m u:bob:r ${T}/rules/bob.json.tmp"; } && ok || fail "rights of bob's rules: $(cat "${LOG}")"
-# Without ACLs: readable by all, and said in the journal
+# Without ACLs: still closed to the others, read through bob's own group,
+# and said in the journal
 FAILING="setfacl" INPUT="${T}/input" run sterenn-parental-helper set bob
-{ [[ "${status}" == 0 && "$(stat -c %a "${T}/rules/bob.json")" == 644 ]] \
+{ [[ "${status}" == 0 && "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] \
+    && logged "chgrp bob ${T}/rules/bob.json.tmp" \
     && grep -q "^logger .*No ACL on bob's rules" "${LOG}"; } && ok || fail "rules without ACLs: ${output} $(cat "${LOG}")"
 # One limit a day and a later bedtime on Friday and Saturday
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,90,120,60,60,2000,-1]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":false}' > "${T}/input"

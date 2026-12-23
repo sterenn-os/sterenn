@@ -53,7 +53,7 @@ fn damaged_rules() {
         r#"{"limit": {"enabled": false}, "bedtime": {}}"#,
         r#"{"limit": {}, "bedtime": {"enabled": false}}"#,
     ] {
-        assert_eq!(Rules::from_file(text), default, "{text}");
+        assert_eq!(Rules::from_file(text), None, "{text}");
     }
     let none = Rules::none();
     assert!(!none.limit_enabled && !none.bedtime_enabled && !none.web_filter);
@@ -307,12 +307,12 @@ fn json() {
         r#"{"limit":{},"bedtime":{}}"#,
         r#"{"web_filter":false}"#,
     ] {
-        assert_eq!(Rules::from_file(damaged), Rules::default(), "{damaged}");
+        assert_eq!(Rules::from_file(damaged), None, "{damaged}");
     }
     let off = r#"{"limit":{"enabled":false},"bedtime":{"enabled":false},"web_filter":false}"#;
-    let off = Rules::from_file(off);
+    let off = Rules::from_file(off).unwrap();
     assert!(!off.limit_enabled && !off.bedtime_enabled && !off.web_filter);
-    assert_eq!(Rules::from_file(&family.to_json()), family);
+    assert_eq!(Rules::from_file(&family.to_json()), Some(family));
     // The applications and sites for school; rules from before: off,
     // with the first applications
     let mut school = Rules {
@@ -360,6 +360,32 @@ fn json() {
     assert_eq!(day_number("nonsense"), None);
     assert!(!valid_user("../etc"));
     assert!(!valid_user("Lea"));
+}
+
+/// A rules file that cannot be read never lifts the limits. No file means
+/// no rules, and one of another account stays its own.
+#[test]
+fn a_damaged_file_keeps_limits() {
+    let host = crate::host::Host::new("damaged-rules");
+    let path = "/var/lib/sterenn/parental-rules/lea.json";
+    assert_eq!(Rules::load("lea"), None);
+    let mine = Rules {
+        limits: [30; 7],
+        ..Rules::default()
+    };
+    host.write(path, &mine.to_json());
+    assert_eq!(Rules::load("lea"), Some(mine));
+    for damaged in [&b""[..], b"{\"limit\":", b"\xff\xfe\x00\x9c"] {
+        std::fs::write(host.path(path), damaged).unwrap();
+        assert_eq!(Rules::load("lea"), Some(Rules::default()));
+        // (a parent can choose rules again)
+        assert!(!Rules::unreadable("lea"));
+        // Left as it is, for someone to look at
+        assert_eq!(std::fs::read(host.path(path)).unwrap(), damaged);
+    }
+    std::fs::remove_file(host.path(path)).unwrap();
+    std::fs::create_dir(host.path(path)).unwrap();
+    assert_eq!(Rules::load("lea"), Some(Rules::default()));
 }
 
 /// After going back a version, a parent's change keeps what the newer
