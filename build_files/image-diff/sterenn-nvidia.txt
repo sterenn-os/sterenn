@@ -359,6 +359,7 @@
 + package papers-libs
 + package papers-thumbnailer
 + package pcre2-utf16
+? + package perl-AutoLoader # pulled in with perl by some dependency resolutions only, not every build
 + package perl-B
 + package perl-Carp
 + package perl-Class-Struct
