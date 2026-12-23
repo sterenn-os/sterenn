@@ -97,7 +97,8 @@ UPDATE_BOT = "renovate[bot]"
 # write to the repository: a description can change after the merge
 NOTE_HEADING = re.compile(r"^#{2,3}[ \t]*Release notes?[ \t]*$", re.I | re.M)
 TRUSTED = {"admin", "write"}
-NO_NOTE = {"none", "n/a", "nothing"}
+# "none", alone or with its reason after it ("None. Tests only.")
+NO_NOTE = re.compile(r"(none|n/a|nothing)\s*([.,:(].*)?$", re.I)
 MAX_NOTE_LINES, MAX_NOTE_LENGTH = 12, 300
 # Around the highlights, so that a release written again keeps them
 HIGHLIGHTS = ("<!-- highlights:start -->", "<!-- highlights:end -->")
@@ -214,7 +215,7 @@ def release_note(body):
     lines = [line[:MAX_NOTE_LENGTH] for line in lines if line][:MAX_NOTE_LINES]
     if not lines:
         return None
-    if len(lines) == 1 and lines[0].lower().rstrip(".") in NO_NOTE:
+    if len(lines) == 1 and NO_NOTE.match(lines[0]):
         return []
     return lines
 
@@ -241,7 +242,8 @@ def entry(text, ref):
 
 def component(subject):
     """What a dependency update names: "Update dependency a/b to v2" -> "b v2"."""
-    text = re.sub(r"^Update (dependency )?", "", subject)
+    text = re.sub(r"^(chore|fix)\([^)]*\): ", "", subject)
+    text = re.sub(r"^update (dependency )?", "", text, flags=re.I)
     text = re.sub(r"\S*/([^/\s]+?)(\.git)?(?=\s|$)", r"\1", text)
     return re.sub(r" (docker )?(tag |digest )?to ", " ", text)
 
@@ -430,6 +432,11 @@ def check():
         sys.exit("release-notes.py --check: an empty or missing section must give the title")
     if release_note("## Release note\n\nnone\n\n---\n_Signed_\n") != []:
         sys.exit("release-notes.py --check: a rule must end the section")
+    if (release_note("## Release note\n- None. Tests only, nothing in the image.\n") != []
+            or release_note("## Release note\nNone of the apps starts twice\n") == []):
+        sys.exit('release-notes.py --check: "none" can have its reason after it')
+    if component("chore(deps): update dependency a/b to v1.2") != "b v1.2":
+        sys.exit("release-notes.py --check: a component must come without its commit prefix")
     if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
         sys.exit("release-notes.py --check: a ^really version must show what is shipped")
     check_security()

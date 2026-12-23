@@ -1,8 +1,9 @@
 ---
 # Moves the `stable` tag to an image already published and tested: once a
 # week, to the daily build from 7 days earlier, so every stable image has
-# spent a week on `testing`. Run by hand with a known good tag, it points
-# `stable` back to it (docs/maintaining.md).
+# spent a week on `testing`. Run by hand, to the newest testing build, or to
+# the tag given, which points `stable` back to a known good image
+# (docs/maintaining.md).
 #
 # sterenn and sterenn-nvidia move together, to the same version. Before they
 # move, each one passes an update test (tests/vm-update-test.sh) and the
@@ -20,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       source_tag:
-        description: "Tag to promote (e.g. testing, 20261105 or 44.20261105.1). Empty: the daily build from 7 days ago."
+        description: "Tag to promote, to roll back for example (20261105 or 44.20261105.1). Empty: the newest testing build."
         required: false
         default: ""
       skip_tests:
@@ -119,8 +120,8 @@ jobs:
           # The version of a sterenn tag, if sterenn-nvidia has it too: both
           # come from the same build, and only sterenn's boot test is full
           version="" tag=""
-          if [[ -n "${SOURCE_TAG}" ]]; then
-            tag="${SOURCE_TAG}"
+          if [[ -n "${SOURCE_TAG}" || "${EVENT}" != schedule ]]; then
+            tag="${SOURCE_TAG:-testing}"
             version="$(version_of "${std}:${tag}")"
             [[ -n "${version}" ]] || { echo "::error::${std}:${tag} not found, or it has no version"; exit 1; }
           else
@@ -128,10 +129,7 @@ jobs:
             # without a green build has no date tag: up to a week further),
             # counted from the Tuesday of the schedule however late GitHub
             # starts the run
-            from="$(date -u +%F)"
-            if [[ "${EVENT}" == schedule ]]; then
-              from="$(date -u -d "${from} -$((($(date -u +%u) + 5) % 7)) days" +%F)"
-            fi
+            from="$(date -u -d "$(date -u +%F) -$((($(date -u +%u) + 5) % 7)) days" +%F)"
             for days in $(seq "${SOAK_DAYS}" $((SOAK_DAYS + 7))); do
               tag="$(date -u -d "${from} -${days} days" +%Y%m%d)"
               version="$(version_of "${std}:${tag}")"
@@ -157,10 +155,10 @@ jobs:
           std_stable="$(digest_of "${std}:stable" || true)"
           nv_stable="$(digest_of "${nv}:stable" || true)"
 
-          # The weekly run never moves stable backwards (after a promotion by
-          # hand to a newer build), and has nothing to do when stable is
-          # already there. A tag given by hand is promoted as is, so stable
-          # can be rolled back.
+          # Without a tag given by hand, stable never moves backwards (the
+          # weekly run, after a promotion by hand to a newer build), and there
+          # is nothing to do when it is already there. A tag given by hand is
+          # promoted as is, so stable can be rolled back.
           promote=true
           stable_version="$(version_of "${std}:stable")"
           if [[ "${std_stable}" == "${std_digest}" && "${nv_stable}" == "${nv_digest}" ]]; then
@@ -197,14 +195,19 @@ jobs:
               {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, from: $nv_from, to: $nv_to}]')"
           revision="$(label_of "${std}@${std_digest}" org.opencontainers.image.revision)"
           # Built by build-image.yml from that commit of the default branch
-          # (its provenance). A warning, not a stop: the signature checked
-          # above is what installed systems require.
+          # (its provenance). A warning for a tag given by hand: the images
+          # published before their builds were attested have none, and stable
+          # can still go back to them.
           for ref in "${std}@${std_digest}" "${nv}@${nv_digest}"; do
-            if ! out="$(gh attestation verify "oci://${ref}" --repo "${GITHUB_REPOSITORY}" \
-                --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/build-image.yml" \
-                --source-ref "refs/heads/${DEFAULT_BRANCH}" --source-digest "${revision}" \
-                --deny-self-hosted-runners 2>&1)"; then
-              echo "::warning::No valid build provenance for ${ref}: $(tail -n 1 <<< "${out}")"
+            .github/scripts/retry.sh gh attestation verify "oci://${ref}" --repo "${GITHUB_REPOSITORY}" \
+              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/build-image.yml" \
+              --source-ref "refs/heads/${DEFAULT_BRANCH}" --source-digest "${revision}" \
+              --deny-self-hosted-runners >/dev/null && continue
+            if [[ -n "${SOURCE_TAG}" ]]; then
+              echo "::warning::No valid build provenance for ${ref}"
+            else
+              echo "::error::No valid build provenance for ${ref}: stable stays where it is"
+              exit 1
             fi
           done
           echo "Version ${version} (${revision:0:7}), from ${tag}:"
@@ -280,7 +283,9 @@ jobs:
 
   # The live ISOs of the new version, installed and started in a virtual
   # machine as from a USB stick, before stable moves: people install with
-  # them. Published below once stable has moved.
+  # them. Published below once stable has moved. With a tag given by hand,
+  # they are only tested: their provenance would not name that tag, which
+  # chose the image inside. build-live-iso.yml then builds those to publish.
   iso:
     name: Live ISOs
     needs: pick
@@ -295,6 +300,7 @@ jobs:
     uses: ./.github/workflows/build-live-iso.yml
     with:
       image_tag: ${{ needs.pick.outputs.version }}
+      attest: ${{ inputs.source_tag == '' }}
 
   promote:
     name: Promote ${{ matrix.name }}
@@ -363,7 +369,7 @@ jobs:
   publish-iso:
     name: Publish the ${{ matrix.name }} live ISO
     needs: [pick, iso, promote]
-    if: ${{ !cancelled() && needs.promote.result == 'success' && needs.iso.result == 'success' }}
+    if: ${{ !cancelled() && needs.promote.result == 'success' && needs.iso.result == 'success' && !inputs.source_tag }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     # The signing key and the R2 keys (main branch only, see build.yml)
@@ -415,12 +421,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
 
-  # Promoted without the tests (by hand): the ISOs are built from the new
-  # stable, tested and published by build-live-iso.yml on its own
+  # Promoted by hand without the tests, or to the tag given: the ISOs are
+  # built from the new stable, attested, tested and published by
+  # build-live-iso.yml on its own
   live-iso-later:
     name: Start the live ISO build
     needs: [promote, iso]
-    if: ${{ !cancelled() && needs.promote.result == 'success' && needs.iso.result == 'skipped' }}
+    if: ${{ !cancelled() && needs.promote.result == 'success' && (needs.iso.result == 'skipped' || inputs.source_tag) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
