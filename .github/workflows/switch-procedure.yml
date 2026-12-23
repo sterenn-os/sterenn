@@ -39,12 +39,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up the virtual machine
         uses: ./.github/actions/vm-test-setup
 
       - name: Install the disk tools
         run: .github/scripts/apt-install.sh --no-install-recommends python3-virt-firmware qemu-utils openssl
+
+      # Meanwhile, the next steps go on
+      - name: Start making the image with this branch's changes
+        run: |
+          nohup tests/vm-switch-image.sh "${IMAGE}" "${RUNNER_TEMP}/fixed" > "${RUNNER_TEMP}/fixed.log" 2>&1 &
 
       - name: Download the disk of the first system
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -60,4 +66,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           df -h /
+          export FIXED="${RUNNER_TEMP}/fixed"
           tests/vm-switch-procedure.sh "${PART}" "${RUNNER_TEMP}/disk" "${IMAGE}" "${NEXT_IMAGE}" "${RUNNER_TEMP}/out"
+
+      - name: How the image was made
+        if: ${{ !cancelled() }}
+        run: tail -n 60 "${RUNNER_TEMP}/fixed.log"

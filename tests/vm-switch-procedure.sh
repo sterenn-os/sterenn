@@ -4,6 +4,8 @@
 # account's terminal: before, switch, first sign-in, both ways back, the first
 # system's own update, and the end of the trial.
 # Usage: tests/vm-switch-procedure.sh <stay|back> <disk dir> <image> <next image> <output dir>
+#   FIXED=<file>: vm-switch-image.sh makes that image meanwhile, and the file
+#     when it is ready. back switches to it, stay updates to it at the end.
 #   stay: the developer tools, restarts, the start menu, the end of the trial
 #   back: back for good, the first system's own update, and switched again
 #   next image: installed as the next update, or the same one for no update
@@ -80,6 +82,18 @@ devcontainer() { # tool project
     grep -o '"outcome":"[a-z]*","containerId":"[0-9a-f]*"' <<<"${said}" | tail -n 1 | sed -E 's/.*"outcome":"([a-z]*)","containerId":"([0-9a-f]{12}).*/\1 \2/'
 }
 # (the container stops with the service that as_user makes)
+FIXED_IMAGE=10.0.2.2:5000/sterenn:fixed
+fixed_ready() {
+    [[ -n "${FIXED:-}" ]] || return 1
+    log "Waiting for the image with this branch's changes"
+    until [[ -s "${FIXED}" ]]; do sleep 5; done
+    [[ "$(cat "${FIXED}")" == made ]] || { echo "::error::The image was not made"; exit 1; }
+}
+# Firefox's settings from Sterenn OS: what the folder is, and what it reads
+settings() {
+    vm "cd /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64 && if [[ -L stable ]]; then echo link; elif diff -rq stable /usr/share/sterenn/firefox; then echo copy; else echo other; fi"
+    as_user "${DEMO_USER}" 'flatpak run --command=cat org.mozilla.firefox /app/etc/firefox/policies/policies.json' | jq -r '"home button \(.policies.ShowHomeButton)"'
+}
 made_there() { as_user "${DEMO_USER}" "podman start $1 >/dev/null; podman exec $1 cat /home/vscode/made" | tr -d '\n'; }
 terminal() { # label
     echo "::group::Terminal: $1"
@@ -113,8 +127,7 @@ as_user demo 'brew install devcontainer starship eza zoxide atuin bash-preexec 2
     distrobox create -Y -i quay.io/fedora/fedora:43 -n Fedora | tail -n 2; timeout 800 distrobox enter Fedora -- true 2>&1 | tail -n 1
     mkdir -p ~/Projects/site/.devcontainer
     printf "FROM mcr.microsoft.com/devcontainers/base:alpine\nRUN echo built > /built\n" > ~/Projects/site/.devcontainer/Dockerfile
-    echo "{\"name\": \"Site\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"runArgs\": [\"--userns=keep-id\", \"--security-opt=label=disable\"], \"remoteUser\": \"vscode\", \"postCreateCommand\": \"echo kept > /home/vscode/made\"}" > ~/Projects/site/.devcontainer/devcontainer.json
-    cp -r ~/Projects/site ~/Projects/other' || true
+    echo "{\"name\": \"Site\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"runArgs\": [\"--userns=keep-id\", \"--security-opt=label=disable\"], \"remoteUser\": \"vscode\", \"postCreateCommand\": \"echo kept > /home/vscode/made\"}" > ~/Projects/site/.devcontainer/devcontainer.json' || true
 SITE="$(devcontainer podman site)"
 check "first: a development container" "${SITE% *}" success
 SITE="${SITE#* }"
@@ -123,10 +136,14 @@ as_user demo 'podman images; podman ps -a' || true
 terminal first
 [[ "${PART}" == stay ]] || snapshot_state before
 
-# The image may still be in its own checks
-log "Waiting for ${IMAGE}"
-for _ in $(seq 100); do skopeo inspect --raw "docker://${IMAGE}" >/dev/null 2>&1 && break; sleep 60; done
-skopeo inspect "docker://${IMAGE}" | jq -r '"\(.Digest) \(.Labels["org.opencontainers.image.version"])"'
+if [[ "${PART}" == back ]] && fixed_ready; then
+    IMAGE="${FIXED_IMAGE}"
+else
+    # The image may still be in its own checks
+    log "Waiting for ${IMAGE}"
+    for _ in $(seq 100); do skopeo inspect --raw "docker://${IMAGE}" >/dev/null 2>&1 && break; sleep 60; done
+    skopeo inspect "docker://${IMAGE}" | jq -r '"\(.Digest) \(.Labels["org.opencontainers.image.version"])"'
+fi
 
 log "3. The switch"
 typed 'rpm-ostree status'
@@ -147,6 +164,12 @@ check "4: the passwords" "$(saved demo one) $(as_user demo 'secret-tool lookup r
 check "4: Chrome's cookie" "$(cookie demo)" "['first-cookie']"
 as_user demo 'pkill -f sterenn-tour; true' || true
 check "4: Firefox's profile" "$(firefox on-sterenn 21-sterenn)" first-visit
+SETTINGS="$(settings | tr '\n' '|')" || true
+if [[ "${IMAGE}" == "${FIXED_IMAGE}" ]]; then
+    check "4: Firefox's settings" "${SETTINGS}" "copy|home button true|"
+else
+    echo "Firefox's settings: ${SETTINGS}"
+fi
 check "4: a document" "$(as_user demo 'cat ~/Documents/kept.txt')" kept
 terminal sterenn
 check "4: Fedora's container" "$(as_user demo 'timeout 300 distrobox enter Fedora -- cat /etc/fedora-release 2>/dev/null' | tail -n 1)" "Fedora release 43 (Forty Three)"
@@ -161,9 +184,16 @@ as_user demo 'export HOMEBREW_NO_ENV_HINTS=1
 typed 'docker context ls' 'docker ps -a' 'code --version'
 check "4: the same container, through docker" "$(devcontainer docker site)" "success ${SITE}"
 if [[ "${PART}" == stay ]]; then
-    OTHER="$(devcontainer docker other)"
-    check "4: a new container, through docker" "${OTHER% *}" success
-    check "4: what the new one made" "$(made_there "${OTHER#* }")" kept
+    # A project as most are written, without Podman's own options: it opens,
+    # and its user can write in the project's folder
+    typed 'docker compose version' 'docker buildx version'
+    for tool in docker podman; do
+        as_user demo "mkdir -p ~/Projects/plain-${tool}/.devcontainer; cp ~/Projects/site/.devcontainer/Dockerfile ~/Projects/plain-${tool}/.devcontainer/
+            echo '{\"name\": \"Plain\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"remoteUser\": \"vscode\", \"postCreateCommand\": \"id; ls -lnZ . ; touch written\"}' > ~/Projects/plain-${tool}/.devcontainer/devcontainer.json"
+        OTHER="$(devcontainer "${tool}" "plain-${tool}" || true)"
+        check "4: a new container, through ${tool}" "${OTHER% *}" success
+        check "4: it writes in the project, through ${tool}" "$(as_user demo "find ~/Projects/plain-${tool} -name written | wc -l" || true)" 1
+    done
     as_user demo 'setsid -f code ~/Projects/site >/dev/null 2>&1 </dev/null' || true
     sleep 45
     screenshot "${SHOTS}/22-sterenn-code"
@@ -215,6 +245,23 @@ if [[ "${PART}" == stay ]]; then
     typed "sudo ostree admin pin --unpin ${number}" 'rpm-ostree status'
     check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
     check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
+    if fixed_ready; then
+        log "Updated to this branch's changes, then taken back"
+        check "before: Firefox's settings" "$(settings | tr '\n' '|')" "link|home button true|"
+        vm "bootc switch ${FIXED_IMAGE} 2>&1 | tail -n 3"
+        vm_reboot fixed
+        check "updated: the system" "$(booted_image)" "${FIXED_IMAGE}"
+        cosmic_login demo "${DEMO_PASSWORD}" 80 40
+        check "updated: Firefox's settings" "$(settings | tr '\n' '|')" "copy|home button true|"
+        check "updated: Firefox's profile" "$(firefox updated 81-updated)" first-visit
+        vm_reboot fixed-again
+        check "restarted: Firefox's settings" "$(vm 'readlink /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable || echo copy')" copy
+        back_to_previous went-back
+        check "went back: the system" "$(booted_image)" "${NEXT_IMAGE}"
+        cosmic_login demo "${DEMO_PASSWORD}" 90 40
+        check "went back: Firefox's settings" "$(settings | tr '\n' '|')" "link|home button true|"
+        check "went back: Firefox's profile" "$(firefox went-back 91-went-back)" first-visit
+    fi
     vm_check_crashes stay || PROBLEMS=$((PROBLEMS + 1))
     finish
     exit
