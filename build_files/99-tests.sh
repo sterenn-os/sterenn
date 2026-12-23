@@ -933,6 +933,24 @@ grep -qx 'StartLimitIntervalSec=0' /usr/lib/systemd/system/sterenn-login-picture
 # Installer keyboard layout and clock format copied to COSMIC user settings
 test -x /usr/libexec/sterenn-user-defaults
 systemctl is-enabled sterenn-user-defaults.service
+# Our tour for an account that comes from another system, once, and never
+# again for an account of ours: one made here, or one that took the tour
+account="$(mktemp -d)"
+tour="${account}/.config/sterenn/first-steps-pending"
+user_defaults() { HOME="${account}" /usr/libexec/sterenn-user-defaults --user; }
+mkdir -p "${account}/.config/dconf"
+user_defaults
+test -f "${account}/.config/cosmic-initial-setup-done"
+test -f "${tour}"
+rm "${tour}"
+user_defaults
+test ! -e "${tour}"
+rm -r "${account}/.config/sterenn" "${account}/.config/cosmic-initial-setup-done"
+mkdir -p "${account}/.local/state/sterenn"
+user_defaults
+test ! -e "${tour}"
+test ! -e "${account}/.config/cosmic-initial-setup-done"
+rm -r "${account:?}"
 
 # COSMIC's first-run assistant is skipped for new accounts (our tour opens
 # instead, with its welcome illustration)

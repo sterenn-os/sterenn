@@ -1,16 +1,15 @@
 #!/usr/bin/bash
-# Gives COSMIC the keyboard layout and clock format chosen in the installer.
+# Gives COSMIC the keyboard layout and clock format chosen in the installer,
+# and our first steps tour to the accounts that come from another system.
 #
-# Anaconda stores them system-wide (/etc/X11/xorg.conf.d/00-keyboard.conf,
+# Anaconda stores the first two system-wide (/etc/X11/xorg.conf.d/00-keyboard.conf,
 # /etc/vconsole.conf, /etc/locale.conf), but cosmic-greeter and cosmic-comp
 # only read each user's COSMIC settings: without them the login screen and
 # the session use a US QWERTY layout and a 12-hour clock.
 #
 # Runs before the login screen at every boot, and only creates settings that
-# are missing: a user's own choices are never overwritten. Each account's
-# settings are written by the account itself (--user, through runuser),
-# never by root, which a symbolic link planted in a home directory could
-# lead anywhere.
+# are missing. Each account writes its own (--user, through runuser): a
+# symbolic link planted in a home directory could lead root anywhere.
 set -euo pipefail
 
 XKB_KEY=com.system76.CosmicComp/v1/xkb_config
@@ -44,7 +43,7 @@ if [[ -z "${layout}" && -f /etc/vconsole.conf ]]; then
 fi
 
 # 24-hour clock and weeks starting on Monday, unless the language is US English
-lang="$(sed -n 's/^LANG="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/locale.conf 2>/dev/null | head -n 1)"
+lang="$(sed -n 's/^LANG="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/locale.conf 2>/dev/null | head -n 1)" || true
 military_time=true
 [[ "${lang}" == en_US* || -z "${lang}" ]] && military_time=false
 
@@ -85,9 +84,24 @@ configure() { # home
     write_missing "${dir}" "${WEEK_KEY}" "${week_value}"
 }
 
+# An account that comes from another system, on a computer switched to
+# Sterenn OS, does not have what /etc/skel gives new accounts
+# (build_files/20-cosmic.sh): COSMIC's first-run assistant would open instead
+# of our tour. It gets both files once. Every other account has one of the two
+# folders looked at: /etc/skel makes the first one, and
+# sterenn-migrate-defaults, which runs after this script, the second one.
+welcome() { # home
+    [[ ! -e "$1/.config/sterenn" && ! -e "$1/.local/state/sterenn" ]] || return 0
+    echo "A first steps tour for an account that comes from another system"
+    touch "$1/.config/cosmic-initial-setup-done"
+    install -d -m 0755 "$1/.config/sterenn"
+    touch "$1/.config/sterenn/first-steps-pending"
+}
+
 # One account, run as that account (see the top of this file)
 if [[ "${1:-}" == --user ]]; then
     configure "${HOME}"
+    welcome "${HOME}"
     exit 0
 fi
 
