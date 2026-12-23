@@ -26,8 +26,11 @@ together, [architecture.md](architecture.md).
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
-A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
-signal to look: nothing else needs watching.
+A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
+maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
+them. That issue is the signal to look: nothing else needs watching. It
+closes when a later run passes. A promotion that failed after `stable` moved
+only runs again a week later: once repaired by hand, close its issue.
 
 ## The weekly stable promotion
 

@@ -198,19 +198,23 @@ def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
+def issues(*args):
+    script = Path(__file__).parent.parent / "actions/failure-issue/issue.sh"
+    return subprocess.run([script, *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
 def update_issue(urgent, images, versions):
     repo = os.environ["GITHUB_REPOSITORY"]
     run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}"
                f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
-    found = json.loads(gh("issue", "list", "--repo", repo, "--state", "open", "--search",
-                          f'"{TITLE}" in:title', "--json", "number,title,body"))
-    issue = next((i for i in found if i["title"] == TITLE), None)
+    number = issues("number", TITLE)
+    issue = {"number": int(number), "body": issues("body", TITLE)} if number else None
     for action, number, text in plan_issue(issue, urgent, images, run_url, versions):
         with tempfile.NamedTemporaryFile("w", suffix=".md") as body:
             body.write(text)
             body.flush()
             if action == "create":
-                print(gh("issue", "create", "--repo", repo, "--title", TITLE, "--body-file", body.name).strip())
+                print(issues("open", TITLE, body.name))
             elif action == "edit":
                 gh("issue", "edit", str(number), "--repo", repo, "--body-file", body.name)
             elif action == "comment":
