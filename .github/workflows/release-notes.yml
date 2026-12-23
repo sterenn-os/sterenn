@@ -78,8 +78,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Kept only to push the README update (not on pull requests)
-          persist-credentials: ${{ github.event_name != 'pull_request' }}
+          persist-credentials: false
 
       - name: Maximize space for the images
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -388,6 +387,7 @@ jobs:
           fi
           git commit -q -s -m "${title}" README.md
           sha="$(git rev-parse HEAD)"
+          gh auth setup-git
           .github/scripts/retry.sh git push -q -f origin "HEAD:refs/heads/${head}"
 
           # A pull request left open by a failed run takes the new commit

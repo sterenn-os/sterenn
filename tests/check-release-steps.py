@@ -57,7 +57,7 @@ def digest_of(ref):
     image, tag = ref.rsplit(":", 1)
     return state["tags"].get(image, {}).get(tag)
 
-if name == "sleep":
+if name == "sleep" or args[:2] == ["auth", "setup-git"]:
     end()
 if name == "cosign":
     if args[0] == "sign":
@@ -192,6 +192,8 @@ class World:
             ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=cwd, text=True, timeout=120,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             env={"PATH": f"{self.dir / 'bin'}:{os.environ['PATH']}", "HOME": str(self.dir), "STATE": str(self.file),
+                 # git stays in the copies of this test
+                 "GIT_ALLOW_PROTOCOL": "file",
                  "RUNNER_TEMP": str(self.dir), "GITHUB_OUTPUT": str(output), "GITHUB_REF_NAME": "main",
                  "GITHUB_STEP_SUMMARY": str(self.dir / "summary"), "GITHUB_REPOSITORY": "sterenn-os/sterenn",
                  "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "1", "GITHUB_SHA": "c" * 40,
