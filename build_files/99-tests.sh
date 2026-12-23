@@ -255,7 +255,7 @@ grep -qx L /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/size
 grep -q 'workspace_layout: Horizontal' /usr/share/cosmic/com.system76.CosmicComp/v1/workspaces
 # Files opens folders as a grid of icons (COSMIC's default is a list)
 grep -qx '    view: Grid,' /usr/share/cosmic/com.system76.CosmicFiles/v1/tab
-# Firefox defaults (policies), linked into the flatpak's systemconfig
+# Firefox defaults (policies), copied into the flatpak's systemconfig
 # extension at boot; Bluefin's prefs and copy hook are gone
 FIREFOX_POLICIES=/usr/share/sterenn/firefox/policies/policies.json
 jq -e '.policies.DisableTelemetry and .policies.DisableAppUpdate
@@ -288,12 +288,21 @@ jq -e '.policies.ExtensionSettings
 # Downloads relay), never through a portal Firefox might pick one day
 jq -e '.policies.Preferences."widget.use-xdg-desktop-portal.native-messaging-proxy".Value == 0' \
     "${FIREFOX_POLICIES}" >/dev/null
-SYSTEMCONFIG=/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
-# (Fedora 45's systemd-tmpfiles refuses a --root that does not exist yet)
-mkdir -p /tmp/tmpfiles-root
-SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --root=/tmp/tmpfiles-root - \
-    </usr/lib/tmpfiles.d/sterenn-firefox.conf
-test "$(readlink "/tmp/tmpfiles-root${SYSTEMCONFIG}")" = /usr/share/sterenn/firefox
+# Each boot copies them there: on a new system, over the link of earlier
+# images, and over a copy that is out of date
+SYSTEMCONFIG=/tmp/tmpfiles-root/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
+mkdir -p /tmp/tmpfiles-root/usr/share/sterenn
+cp -a /usr/share/sterenn/firefox /tmp/tmpfiles-root/usr/share/sterenn/
+for before in nothing link copy; do
+    case "${before}" in
+        link) rm -r "${SYSTEMCONFIG}"; ln -s /usr/share/sterenn/firefox "${SYSTEMCONFIG}" ;;
+        copy) echo '{}' >"${SYSTEMCONFIG}/policies/policies.json"; touch "${SYSTEMCONFIG}/gone" ;;
+    esac
+    SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root=/tmp/tmpfiles-root - \
+        </usr/lib/tmpfiles.d/sterenn-firefox.conf
+    test ! -L "${SYSTEMCONFIG}"
+    diff -r /usr/share/sterenn/firefox "${SYSTEMCONFIG}"
+done
 rm -rf /tmp/tmpfiles-root
 test ! -e /usr/share/ublue-os/firefox-config
 test ! -e /usr/share/ublue-os/privileged-setup.hooks.d/99-flatpaks.sh

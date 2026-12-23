@@ -100,7 +100,7 @@ How they are tracked:
 | What | Where | Notes |
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
-| Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
+| Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked. `sterenn-firefox.conf` (tmpfiles.d) copies them to `/var`, where the Flatpak reads them, at each boot |
 | Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
 What the Firefox policies set: uBlock Origin, the Sterenn theme and the
