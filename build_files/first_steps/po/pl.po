@@ -957,8 +957,8 @@ msgstr "Przywróć…"
 msgid "Ticked and gray: already installed."
 msgstr "Zaznaczone i szare: już zainstalowane."
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew nie jest jeszcze skonfigurowany: na razie można instalować tylko aplikacje z Flathub."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew nie jest jeszcze gotowy: na razie tylko aplikacje z Flathub."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"

@@ -387,8 +387,7 @@ pub const WEB_APPS_CAPTION: &str = "WhatsApp, Netflix, Gmail…";
 pub const WEB_APPS_ICON: &str = "web-browser-symbolic";
 
 /// Said under the developer tools while Homebrew is not there
-pub const NO_BREW: &str =
-    "Homebrew is not set up yet: only the apps from Flathub can be installed now.";
+pub const NO_BREW: &str = "Homebrew is not ready yet: only apps from Flathub for now.";
 
 impl Category {
     /// Its apps, numbered in the order of the groups

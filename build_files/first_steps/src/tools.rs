@@ -970,26 +970,5 @@ impl Application for App {
 mod tests;
 
 #[cfg(test)]
-mod fits_tests {
-    use super::*;
-
-    /// At the default size, in every language, on a new account: each page
-    /// of the menu, then each tool's page
-    #[test]
-    fn no_page_scrolls() {
-        fits_check::each_language("fits_tests::no_page_scrolls", || {
-            i18n::init(&i18n::TOOLS);
-            let (mut app, _) = App::init(Core::default(), tools_start::Start::default());
-            let mut wrong = fits_check::menu_pages(&mut app, SIZE.0, SIZE.1);
-            for tool in Tool::ALL {
-                let start = tools_start::Start {
-                    tool: Some(tool),
-                    then: None,
-                };
-                let (app, _) = App::init(Core::default(), start);
-                fits_check::look(&mut wrong, &app, SIZE, &format!("{tool:?}"));
-            }
-            wrong
-        });
-    }
-}
+#[path = "tools_fits_tests.rs"]
+mod fits_tests;

@@ -485,8 +485,8 @@ msgstr "Dans le terminal"
 msgid "Other tools"
 msgstr "Autres outils"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew n’est pas encore prêt : seules les applications de Flathub peuvent être installées pour l’instant."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew n’est pas prêt : pour l’instant, Flathub seul."
 
 msgid "The developer tools are ready."
 msgstr "Les outils développeur sont prêts."

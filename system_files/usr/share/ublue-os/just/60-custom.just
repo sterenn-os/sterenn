@@ -416,6 +416,7 @@ _dev-tools action:
         "Zed|cask|zed"
         "JetBrains Toolbox|cask|jetbrains-toolbox-linux"
         "Antigravity|cask|antigravity-ide-linux"
+        "Arduino IDE|flatpak|cc.arduino.IDE2"
         "In the terminal"
         "Neovim|formula|neovim"
         "Helix|formula|helix"
@@ -426,7 +427,6 @@ _dev-tools action:
         "Dev Toolbox|flatpak|me.iepure.devtoolbox"
         "DBeaver|flatpak|io.dbeaver.DBeaverCommunity"
         "Git LFS|formula|git-lfs"
-        "Arduino IDE|flatpak|cc.arduino.IDE2"
         "Virtual machine"
         "Lima|ujust|lima"
     )
@@ -518,12 +518,6 @@ _dev-tools action:
         if [[ "${#flatpaks[@]}" -gt 0 ]]; then
             echo "Installing ${flatpaks[*]} from Flathub..."
             flatpak install --system --noninteractive flathub "${flatpaks[@]}" || failed=1
-        fi
-        # Serial ports (boards like Arduino), as Bluefin's developer mode does
-        if ! id -nG | tr ' ' '\n' | grep -qx dialout; then
-            user="$(id -un)"
-            pkexec bash -c 'grep -q "^dialout:" /etc/group || grep "^dialout:" /usr/lib/group >> /etc/group; usermod -aG dialout "$1"' _ "${user}" \
-                && echo "Serial ports allowed from your next login." || true
         fi
         if [[ "${lima}" -eq 1 ]]; then
             ujust _bluefin-lima || failed=1

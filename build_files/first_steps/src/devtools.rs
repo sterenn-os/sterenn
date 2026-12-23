@@ -91,6 +91,10 @@ pub const DEV_TOOLS: &[(&str, &[DevTool])] = &[
                 name: "Antigravity",
                 kind: ToolKind::Cask("antigravity-ide-linux", true),
             },
+            DevTool {
+                name: "Arduino IDE",
+                kind: ToolKind::Flatpak("cc.arduino.IDE2"),
+            },
         ],
     ),
     (
@@ -132,10 +136,6 @@ pub const DEV_TOOLS: &[(&str, &[DevTool])] = &[
             DevTool {
                 name: "Git LFS",
                 kind: ToolKind::Formula(&["git-lfs"]),
-            },
-            DevTool {
-                name: "Arduino IDE",
-                kind: ToolKind::Flatpak("cc.arduino.IDE2"),
             },
         ],
     ),

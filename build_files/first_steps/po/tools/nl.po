@@ -483,8 +483,8 @@ msgstr "In de terminal"
 msgid "Other tools"
 msgstr "Andere hulpmiddelen"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew is nog niet ingesteld: alleen apps van Flathub kunnen nu worden geïnstalleerd."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew is nog niet klaar: nu alleen apps van Flathub."
 
 msgid "The developer tools are ready."
 msgstr "De ontwikkelhulpmiddelen zijn klaar."
