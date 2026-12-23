@@ -17,7 +17,8 @@ BREW_PREFIX=/home/linuxbrew/.linuxbrew
 ASSISTANT="$(realpath "$(dirname "$0")/../system_files/usr/libexec/sterenn-ai-assistant")"
 
 work="$(mktemp -d)"
-trap '[[ ! -f "${work}/server" ]] || kill "$(< "${work}/server")" 2>/dev/null; rm -rf "${work}"' EXIT
+# (the server is stopped already when all went well)
+trap 'if [[ -f "${work}/server" ]]; then kill "$(< "${work}/server")" 2>/dev/null || true; fi; rm -rf "${work}"' EXIT
 fail() { echo "::error::AI assistant: $*"; tail -n 40 "${work}/server.log" 2>/dev/null; exit 1; }
 
 # A home of its own. Homebrew's programs where they are, but for the window:
