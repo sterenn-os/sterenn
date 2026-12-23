@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 use sterenn_core::family_messages::{hex, unhex, unhex_exact};
 use sterenn_core::host;
 use sterenn_core::parental_links::{self, Peer};
+use sterenn_core::state_files;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -203,7 +204,9 @@ fn save_link(link: &Link) -> std::io::Result<()> {
         "answer_key": link.answer_key,
         "linked": link.linked,
     });
-    write_file(&link_path(&link.id), &text.to_string(), 0o600, None)?;
+    let path = link_path(&link.id);
+    let text = state_files::with_unknown_keys(&path, text).to_string();
+    write_file(&path, &text, 0o600, None)?;
     write_peers()
 }
 

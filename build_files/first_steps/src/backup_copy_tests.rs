@@ -385,7 +385,7 @@ fn a_backup_without_a_computer_name_gets_one() {
     let host = copy_host("run-name");
     let mut config = crate::config().unwrap();
     config.computer = String::new();
-    host.write(backup_files::CONFIG, &config.to_json());
+    host.write(backup_files::CONFIG, &config.to_json().to_string());
     assert_eq!(run(), 0);
     assert_eq!(crate::config().unwrap().computer, "marie-pc_3f9a1c");
 }

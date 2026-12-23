@@ -287,7 +287,7 @@ pub(crate) fn run() -> u8 {
     }
     if config.computer.is_empty() {
         config.computer = crate::computer();
-        crate::write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644);
+        crate::save_config(&config);
     }
     let _ = std::fs::remove_file(host::file(STOPPING));
     let _ = std::fs::create_dir_all(host::file(RUN));

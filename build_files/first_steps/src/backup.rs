@@ -22,7 +22,7 @@ use sterenn_core::backup_files::{
     self, Config, DIR, DISKS, FAMILY, FAMILY_FOLDER, OTHERS, PASSWORD, State, valid_disk,
     valid_user,
 };
-use sterenn_core::host;
+use sterenn_core::{host, state_files};
 
 /// What the window is told when the drive has no room for the first copy
 /// (the bytes it needs on the output), when it already holds a copy with
@@ -301,6 +301,12 @@ fn size_lines() -> String {
     lines
 }
 
+/// Writes the set-up, with what a newer version of the system added to it
+pub(crate) fn save_config(config: &Config) -> bool {
+    let text = state_files::with_unknown_keys(&host::file(backup_files::CONFIG), config.to_json());
+    write(backup_files::CONFIG, text.to_string().as_bytes(), 0o644)
+}
+
 /// Who is in the copy, changed
 fn who(family: bool, left_out: &[&str]) -> u8 {
     let Some(mut config) = config() else {
@@ -309,11 +315,7 @@ fn who(family: bool, left_out: &[&str]) -> u8 {
     };
     config.family = family;
     config.left_out = left_out.iter().map(|user| (*user).to_owned()).collect();
-    if write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644) {
-        0
-    } else {
-        1
-    }
+    if save_config(&config) { 0 } else { 1 }
 }
 
 /// A file of the backup's folder, written whole (a reader never sees half
