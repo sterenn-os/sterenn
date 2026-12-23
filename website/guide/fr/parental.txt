@@ -141,13 +141,13 @@ L'enfant est prévenu de votre réponse. **Annuler**, juste après **Refuser**, 
 Les enfants ont leur propre ordinateur, et vous êtes sur un autre ? Liez les deux : les demandes des enfants s'affichent aussi sur le vôtre, et vous y répondez de là. Les deux ordinateurs doivent avoir Sterenn OS et être sur le même réseau, à la maison.
 
 1. Sur l'un des deux, dans **Contrôle parental**, cliquez sur **Lier…** sous les noms des parents, à côté de **Répondre d'un autre ordinateur** (**Demandes d'un autre ordinateur** sur un ordinateur sans enfant), et tapez votre mot de passe. L'ordinateur affiche un code de 6 chiffres.
-2. Sur l'autre, faites de même : il trouve le premier ordinateur et demande le code. Tapez-le, puis cliquez sur **Lier**.
+2. Sur l'autre, faites de même : il trouve le premier ordinateur et demande le code. Tapez-le, puis cliquez sur **Lier**. S'il nomme un ordinateur qui n'est pas le vôtre, cliquez sur **Afficher un code ici**.
 
 Le code ne sert qu'une fois, pendant 10 minutes. Un mauvais code ne lie rien : recommencez sur les deux ordinateurs.
 
 Ensuite, les demandes de chaque enfant s'affichent sur les deux ordinateurs, avec le nom de l'ordinateur d'où elles viennent. Chaque parent répond avec son propre mot de passe, et le code parental ne sert que sur l'écran de l'enfant. Les règles et le temps d'écran restent sur l'ordinateur de l'enfant, qui applique la réponse dès qu'il est allumé : s'il est éteint, il la reçoit à son démarrage.
 
-Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint.
+Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint. L'autre dit alors qu'il a été délié, et vous le déliez aussi là-bas.
 
 > note: **Bon à savoir.** Les ordinateurs ne se parlent qu'à l'intérieur du réseau de la maison, de façon chiffrée, et rien ne passe par internet. Un ordinateur lié ne reçoit que les prénoms et les images des enfants, leur temps d'écran du jour et leurs demandes : ni leur historique, ni leurs autres règles.
 

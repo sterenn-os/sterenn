@@ -141,13 +141,13 @@ A criança fica sabendo da sua resposta. **Desfazer**, logo depois de **Recusar*
 As crianças têm o próprio computador, e você está em outro? Vincule os dois: os pedidos das crianças também aparecem no seu, e você responde de lá. Os dois computadores precisam ter Sterenn OS e estar na mesma rede, em casa.
 
 1. Em um dos dois, no **Controle parental**, clique em **Vincular…** abaixo do nome dos responsáveis, ao lado de **Responder de outro computador** (**Pedidos de outro computador** em um computador sem crianças), e digite sua senha. O computador mostra um código de 6 algarismos.
-2. No outro, faça o mesmo: ele encontra o primeiro computador e pede o código. Digite-o e clique em **Vincular**.
+2. No outro, faça o mesmo: ele encontra o primeiro computador e pede o código. Digite-o e clique em **Vincular**. Se ele citar um computador que não é seu, clique em **Mostrar um código aqui**.
 
 O código vale uma vez, por 10 minutos. Um código errado não vincula nada: recomece nos dois computadores.
 
 Depois, os pedidos de cada criança aparecem nos dois computadores, com o nome do computador de onde vêm. Cada responsável responde com a própria senha, e o código dos responsáveis só vale na tela da criança. As regras e o tempo de tela ficam no computador da criança, que aplica a resposta assim que está ligado: se estiver desligado, recebe ao iniciar.
 
-Para ver os computadores vinculados, clique em **Gerenciar…** ao lado de **Computador vinculado**. **Desvincular…** esquece um na hora, mesmo que esteja desligado.
+Para ver os computadores vinculados, clique em **Gerenciar…** ao lado de **Computador vinculado**. **Desvincular…** esquece um na hora, mesmo que esteja desligado. O outro diz então que foi desvinculado, e você o desvincula lá também.
 
 > note: **Bom saber.** Os computadores só conversam dentro da rede de casa, de forma criptografada, e nada passa pela internet. Um computador vinculado só recebe os nomes e as imagens das crianças, o tempo de tela do dia e os pedidos delas: nem o histórico, nem as outras regras.
 

@@ -141,13 +141,13 @@ Das Kind erfährt Ihre Antwort. **Rückgängig**, gleich nach **Ablehnen**, stel
 Die Kinder haben ihren eigenen Computer, und Sie sitzen an einem anderen? Verknüpfen Sie beide: Die Anfragen der Kinder erscheinen auch auf Ihrem, und Sie antworten von dort. Beide Computer brauchen Sterenn OS und dasselbe Netzwerk, zu Hause.
 
 1. Klicken Sie auf einem der beiden in **Jugendschutz** unter den Namen der Eltern auf **Verknüpfen…**, neben **Von einem anderen Computer antworten** (**Anfragen von einem anderen Computer** auf einem Computer ohne Kinder), und geben Sie Ihr Passwort ein. Der Computer zeigt einen 6-stelligen Code.
-2. Machen Sie auf dem anderen dasselbe: Er findet den ersten Computer und fragt nach dem Code. Geben Sie ihn ein und klicken Sie auf **Verknüpfen**.
+2. Machen Sie auf dem anderen dasselbe: Er findet den ersten Computer und fragt nach dem Code. Geben Sie ihn ein und klicken Sie auf **Verknüpfen**. Nennt er einen Computer, der nicht Ihnen gehört, klicken Sie auf **Code hier anzeigen**.
 
 Der Code gilt einmal, 10 Minuten lang. Ein falscher Code verknüpft nichts: Beginnen Sie auf beiden Computern neu.
 
 Danach erscheinen die Anfragen jedes Kindes auf beiden Computern, mit dem Namen des Computers, von dem sie kommen. Jedes Elternteil antwortet mit dem eigenen Passwort, und der Elterncode gilt nur auf dem Bildschirm des Kindes. Regeln und Bildschirmzeit bleiben auf dem Computer des Kindes, der die Antwort anwendet, sobald er eingeschaltet ist: Ist er aus, bekommt er sie beim Start.
 
-Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist.
+Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist. Der andere sagt dann, dass er getrennt wurde, und Sie trennen ihn auch dort.
 
 > note: **Gut zu wissen.** Die Computer sprechen nur innerhalb des Heimnetzwerks miteinander, verschlüsselt, und nichts geht über das Internet. Ein verknüpfter Computer bekommt nur die Namen und Bilder der Kinder, ihre Bildschirmzeit des Tages und ihre Anfragen: weder ihren Verlauf noch ihre anderen Regeln.
 

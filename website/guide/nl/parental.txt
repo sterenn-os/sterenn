@@ -141,13 +141,13 @@ Het kind krijgt je antwoord te horen. **Ongedaan maken**, net na **Weigeren**, z
 De kinderen hebben hun eigen computer, en jij zit aan een andere? Koppel ze: de verzoeken van de kinderen verschijnen ook op de jouwe, en je antwoordt vanaf daar. Beide computers hebben Sterenn OS en hetzelfde netwerk nodig, thuis.
 
 1. Klik op een van de twee, in **Ouderlijk toezicht**, op **Koppelen…** onder de namen van de ouders, naast **Antwoorden vanaf een andere computer** (**Verzoeken van een andere computer** op een computer zonder kinderen), en typ je wachtwoord. De computer toont een code van 6 cijfers.
-2. Doe op de andere hetzelfde: die vindt de eerste computer en vraagt om de code. Typ hem en klik op **Koppelen**.
+2. Doe op de andere hetzelfde: die vindt de eerste computer en vraagt om de code. Typ hem en klik op **Koppelen**. Noemt hij een computer die niet van jou is, klik dan op **Hier een code tonen**.
 
 De code werkt één keer, 10 minuten lang. Een verkeerde code koppelt niets: begin op beide computers opnieuw.
 
 Daarna verschijnen de verzoeken van elk kind op beide computers, met de naam van de computer waar ze vandaan komen. Elke ouder antwoordt met het eigen wachtwoord, en de oudercode werkt alleen op het scherm van het kind. De regels en de schermtijd blijven op de computer van het kind, die het antwoord toepast zodra hij aan staat: staat hij uit, dan krijgt hij het bij het opstarten.
 
-Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat.
+Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat. De andere zegt dan dat hij ontkoppeld is, en je ontkoppelt hem daar ook.
 
 > note: **Goed om te weten.** De computers praten alleen binnen het thuisnetwerk met elkaar, versleuteld, en niets gaat via internet. Een gekoppelde computer krijgt alleen de namen en afbeeldingen van de kinderen, hun schermtijd van de dag en hun verzoeken: niet hun geschiedenis, en niet hun andere regels.
 
