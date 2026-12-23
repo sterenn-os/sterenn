@@ -1947,6 +1947,27 @@ $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
     return "${watch_failed}"
 }
 
+# An Arduino or ESP32 board (70-sterenn-boards.rules): the test user, who is
+# not in the dialout group, may use the serial port of a board plugged in
+# (QEMU's USB to serial adapter, an FT232 as many boards have). Returns 1
+# when something is wrong.
+board_checks() {
+    local board_failed=0 port=/dev/ttyUSB0
+    problem() { echo "::error::Arduino and ESP32 boards: $*"; board_failed=1; }
+    qmp '{"execute":"chardev-add","arguments":{"id":"board","backend":{"type":"null","data":{}}}}'
+    qmp '{"execute":"device_add","arguments":{"driver":"usb-serial","id":"board","bus":"xhci.0","chardev":"board","always-plugged":true}}'
+    if vm "timeout 30 sh -c 'until test -c ${port}; do sleep 1; done' && udevadm settle"; then
+        ! vm "id -nG ${DEMO_USER}" | grep -qw dialout \
+            || problem "the test user is in the dialout group, so this proves nothing"
+        vm "runuser -u ${DEMO_USER} -- sh -c 'test -r ${port} && test -w ${port}'" \
+            || problem "the test user may not use the board ($(vm "getfacl -cp ${port}" 2>&1 | tr '\n' ' '))"
+    else
+        problem "the board did not show up as ${port}"
+    fi
+    qmp '{"execute":"device_del","arguments":{"id":"board"}}'
+    return "${board_failed}"
+}
+
 # .7z and .rar archives in Files: `sterenn-tools --extract` as Files runs it
 # (its patch), as the test user, with 7-Zip in its sandbox (bubblewrap): an
 # archive made here, then one whose names and data are encrypted, with a

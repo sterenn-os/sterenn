@@ -896,6 +896,13 @@ test -s "${rules}/71-uinput-dev-early-creation.rules"
 grep -qi '28de' "${rules}/71-valve-gdu.rules"
 grep -qi '054c' "${rules}/71-sony-gdu.rules"
 udevadm verify --no-style "${rules}"/71-*-gdu.rules
+# Arduino, ESP32 and similar boards: the rule that lets the person at the
+# computer use them, and the kernel's drivers of their serial ports
+udevadm verify --no-style "${rules}/70-sterenn-boards.rules"
+for driver in cdc_acm ch341 cp210x ftdi_sio; do
+    modinfo -k "${KVER}" "${driver}" >/dev/null \
+        || { echo "Missing driver for Arduino and ESP32 boards: ${driver}"; exit 1; }
+done
 # Microsoft core fonts are never shipped in the image (their license forbids
 # redistribution): users fetch them with `ujust install-microsoft-fonts`
 test -z "$(find /usr/share/fonts -iname 'arial*.ttf' -o -iname 'verdana*.ttf')"
@@ -917,6 +924,9 @@ systemctl is-enabled cosmic-greeter.service
 # docker CLI works through the rootless Podman socket (ujust install-dev-tools installs docker)
 systemctl --global is-enabled podman.socket
 test -x /usr/share/ublue-os/user-setup.hooks.d/30-docker-podman.sh
+# VS Code's development containers call Podman itself
+test -x /usr/share/ublue-os/user-setup.hooks.d/40-dev-containers.sh
+test -x /usr/libexec/sterenn-dev-containers
 test "$(systemctl get-default)" = graphical.target
 
 # Power profiles for laptops: tuned-ppd answers COSMIC's power profile

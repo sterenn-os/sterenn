@@ -1603,7 +1603,7 @@ msgstr ""
 msgid "school, homework, education, learning, math, science"
 msgstr ""
 
-msgid "programming, code, developer, IDE, Git"
+msgid "programming, code, developer mode, IDE, Git, electronics, ESP32"
 msgstr ""
 
 msgid "Wi-Fi"

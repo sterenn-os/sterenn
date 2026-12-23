@@ -198,7 +198,10 @@ const APPS_WORDS: &[(&str, &str)] = &[
         "School and science",
         "school, homework, education, learning, math, science",
     ),
-    ("Development", "programming, code, developer, IDE, Git"),
+    (
+        "Development",
+        "programming, code, developer mode, IDE, Git, electronics, ESP32",
+    ),
 ];
 
 /// The pages of COSMIC Settings people look for here: its title, the words

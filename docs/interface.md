@@ -204,8 +204,8 @@ Few sizes, so that the windows of the product line up:
   Next to Apply, Tools says what it will install or remove.
 - Each app of those lists says what it is in a few words under its name
   (`apps::WHAT`, one line in every language), two apps per line. The
-  developer tools, known by their names, have none: three per line, so
-  that their long list does not scroll.
+  developer tools, known by their names, have none, so that their long
+  list does not scroll.
 - A text field is `style::text_field`, 32 px high like the password and
   search fields.
 - A page that starts with a field to type in (a new child's name, a site

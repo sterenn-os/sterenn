@@ -1,0 +1,34 @@
+#!/usr/bin/bash
+# Development containers with Podman: tells VS Code and Antigravity, once
+# installed with Homebrew, to call `podman` instead of `docker`. Only then do
+# they give the container the account's own user (--userns=keep-id), without
+# which the container may not write in the project's folder.
+# Settings that already name a command stay as they are, and so does a file
+# that jq cannot read (settings may have comments).
+# Run after an install by Install apps, the tour and `ujust
+# install-dev-tools`, and once in each account (40-dev-containers.sh).
+set -euo pipefail
+
+CASKS="${STERENN_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}/Caskroom"
+
+# Usage: use_podman <cask> <the editor's settings folder>
+use_podman() {
+    local file="${XDG_CONFIG_HOME:-${HOME}/.config}/$2/User/settings.json"
+    [[ -d "${CASKS}/$1" ]] || return 0
+    if [[ ! -s "${file}" ]]; then
+        mkdir -p "$(dirname "${file}")"
+        echo '{}' > "${file}"
+    fi
+    file="$(realpath "${file}")"
+    if ! jq -e 'type == "object"' "${file}" >/dev/null 2>&1; then
+        echo "${file} has comments: set \"dev.containers.dockerPath\" to \"podman\" there for development containers." >&2
+        return 0
+    fi
+    ! jq -e 'has("dev.containers.dockerPath")' "${file}" >/dev/null || return 0
+    cp --preserve=mode "${file}" "${file}.new"
+    jq --indent 4 '."dev.containers.dockerPath" = "podman"' "${file}" > "${file}.new"
+    mv "${file}.new" "${file}"
+}
+
+use_podman visual-studio-code-linux Code
+use_podman antigravity-ide-linux "Antigravity IDE"

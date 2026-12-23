@@ -176,10 +176,13 @@ fn everyday_words_lead_to_the_right_place() {
         ("avatar", &["picture"]),
         ("image", &["picture"]),
         ("minecraft", &["apps"]),
+        ("mode dev", &["apps"]),
+        ("mode développeur", &["apps"]),
+        ("arduino", &["apps"]),
         ("fortnite", &["apps"]),
         ("rollback", &["rollback"]),
     ];
-    assert_eq!(cases.len(), 68);
+    assert_eq!(cases.len(), 71);
     let wrong: Vec<String> = cases
         .iter()
         .filter_map(|(query, places)| {
