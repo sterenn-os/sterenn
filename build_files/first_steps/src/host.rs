@@ -136,7 +136,7 @@ mod real {
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
     Host, chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
-    unlock_accounts, xattr,
+    unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -303,6 +303,16 @@ mod stand_in {
         command
     }
 
+    /// Waits for what another thread does, and fails the test when it does
+    /// not come, rather than wait for ever
+    pub fn wait_for(what: &str, come: impl Fn() -> bool) {
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while !come() {
+            assert!(std::time::Instant::now() < limit, "still waiting: {what}");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     /// A folder standing in for the system, for the test (thread) that made
     /// it; gone with it
     pub struct Host {
@@ -316,7 +326,11 @@ mod stand_in {
             let _ = std::fs::remove_dir_all(&root);
             std::fs::create_dir_all(root.join("bin")).unwrap();
             ROOT.with(|current| *current.borrow_mut() = Some(root.clone()));
-            Host { root }
+            let host = Host { root };
+            // A home of its own: without one, the tests would share the
+            // files of the real root folder
+            host.set_env("HOME", &host.path("/home/test").to_string_lossy());
+            host
         }
 
         /// A file of this system, written with its folders
@@ -350,11 +364,15 @@ mod stand_in {
 
         /// A variable of the program's environment, set
         pub fn set_env(&self, name: &str, value: &str) {
+            self.unset_env(name);
             ENV.with(|env| {
-                let mut env = env.borrow_mut();
-                env.retain(|(key, _)| key != name);
-                env.push((name.to_owned(), value.to_owned()));
+                env.borrow_mut().push((name.to_owned(), value.to_owned()));
             });
+        }
+
+        /// A variable the program does not have
+        pub fn unset_env(&self, name: &str) {
+            ENV.with(|env| env.borrow_mut().retain(|(key, _)| key != name));
         }
 
         /// What the program finds on its standard input

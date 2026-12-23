@@ -249,6 +249,7 @@ fn where_a_line_s_file_is() {
 #[test]
 fn where_things_are() {
     let host = Host::new("downloads-places");
+    host.unset_env("HOME");
     assert_eq!(downloads_folder(), Path::new("/Downloads"));
     let home = host.path("/home/lea");
     host.set_env("HOME", &home.to_string_lossy());

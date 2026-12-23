@@ -53,7 +53,7 @@ fn follow_in(slot: &'static Slot, rules: bool, asked: &mut bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sterenn_apps::host::Host;
+    use sterenn_apps::host::{Host, wait_for};
 
     #[test]
     fn told_once_while_it_has_rules() {
@@ -65,9 +65,7 @@ mod tests {
         follow_in(&SLOT, false, &mut asked);
         assert_eq!(notices(), 0);
         follow_in(&SLOT, true, &mut asked);
-        while SLOT.lock().unwrap().0.is_none() {
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        wait_for("the first notice", || SLOT.lock().unwrap().0.is_some());
         // Seen: noted, and nothing more, in the next session either
         for mut asked in [true, false, false] {
             follow_in(&SLOT, true, &mut asked);
@@ -82,9 +80,7 @@ mod tests {
         // Rules removed, then set again: told again
         follow_in(&SLOT, false, &mut asked);
         follow_in(&SLOT, true, &mut asked);
-        while notices() < 2 {
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        wait_for("the second notice", || notices() == 2);
     }
 
     /// A new child: the tour opens, with a page on the rules

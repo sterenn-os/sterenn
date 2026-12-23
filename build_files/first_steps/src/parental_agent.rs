@@ -512,9 +512,7 @@ mod tests {
         host.program("notify-send", "echo 8; sleep 1");
         host.program("kill", "");
         notify_in(&TOLD, "Time is up", "Waiting");
-        while TOLD.lock().unwrap().1.is_none() {
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        host::wait_for("the notice", || TOLD.lock().unwrap().1.is_some());
         let pid = TOLD.lock().unwrap().1.unwrap();
         host.program("notify-send", "");
         notify_in(&TOLD, "Time is up", "Last");
