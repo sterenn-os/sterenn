@@ -357,7 +357,7 @@ fn boxes_made_and_removed() {
     let metadata = fs::metadata(root.join("lea")).unwrap();
     assert_eq!(metadata.mode() & 0o7777, BOX_MODE);
     assert_eq!(fs::metadata(&root).unwrap().mode() & 0o7777, 0o755);
-    // Its mode put back; what is not a box goes
+    // Its mode put back, and what is not a box goes
     fs::set_permissions(root.join("lea"), Permissions::from_mode(0o777)).unwrap();
     fs::create_dir_all(root.join("tom/inside")).unwrap();
     fs::write(root.join("stray"), "").unwrap();
@@ -462,7 +462,7 @@ fn each_box_is_its_owner_s() {
         uid,
         gid,
     };
-    // Its owner already: nothing to change; another group: given to it
+    // Its owner already: nothing to change. Another group: given to it
     sync(&[person("lea", uid, gid), person("tom", uid, gid + 1)]).unwrap();
     assert_eq!(
         host.calls(),

@@ -12,26 +12,26 @@ review and merge pull requests, decide what the image ships and when
 
 ## Members
 
-The people with access to the project's sensitive resources: the
-organization's settings, the repository secrets and the `release`
-environment, the image signing key, the domain and the ISO storage.
+The people with access to the organization's settings, the repository
+secrets, the `release` environment, the image signing key, the domain and
+the ISO storage.
 
 | Member | Role | Access |
 | --- | --- | --- |
-| [@Njal57](https://github.com/Njal57) | Maintainer, owner of the organization `sterenn-os` | All of the above, the accounts listed in [docs/maintaining.md](docs/maintaining.md#continuity) included |
+| [@Njal57](https://github.com/Njal57) | Maintainer, owner of the organization `sterenn-os` | All of the above, and the accounts listed in [docs/maintaining.md](docs/maintaining.md#continuity) |
 
 Apps with write access to the repository:
 
-- GitHub Actions, through the workflows: each job gets only the rights it
-  declares, and the jobs that sign and publish run in the `release`
+- GitHub Actions. Each job gets only the rights it declares, and the jobs
+  that sign and publish the images and the ISOs run in the `release`
   environment, which only `main` can use.
-- Renovate: dependency updates, as pull requests that go through every
-  check. It merges the small ones once they pass
+- Renovate, for dependency updates. It opens pull requests and merges the
+  small ones once every check passes
   ([docs/architecture.md](docs/architecture.md#dependencies)).
-- Claude: changes on branches and pull requests, made for the maintainer,
-  who decides whether they are merged.
+- Claude, a coding assistant. It pushes branches and opens pull requests for
+  the maintainer, who decides what is merged.
 
-The list is updated whenever an access changes.
+This list is updated when someone's access changes.
 
 ## How decisions are made
 

@@ -2,7 +2,7 @@
 
 The steps that keep Sterenn OS going: what runs on its own, what needs a
 person, and what to do when something breaks. For changes and translations,
-see [CONTRIBUTING.md](../CONTRIBUTING.md); for how the repository is put
+see [CONTRIBUTING.md](../CONTRIBUTING.md), for how the repository is put
 together, [architecture.md](architecture.md).
 
 ## What runs on its own
@@ -20,8 +20,8 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
-| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target; a minute each on pull requests that change the apps' sources |
-| Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
+| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
+| Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
@@ -75,7 +75,7 @@ passed go online, then the release notes and the website follow.
 - **Sensitive code spends 7 days in `testing`** once Sterenn OS is
   announced publicly: a change to code that runs as root, talks to the
   network or applies children's rules reaches `stable` only after a week in
-  `testing`. The weekly promotion already waits that long; a promotion
+  `testing`. The weekly promotion already waits that long. A promotion
   sooner does not skip it: promote an older build without the change, or
   wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
@@ -108,7 +108,7 @@ page, which Control Center's Update page opens ("What's new"). They
 describe the system people install: what changed in Sterenn OS, the main
 packages and every package change, how to get the version and how to go
 back. A change to the website, the documentation, the
-build or the tests is not listed; the Full Changelog link covers it.
+build or the tests is not listed. The Full Changelog link covers it.
 
 - **Which pull requests are listed**: those that change the image or the
   live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
@@ -119,23 +119,22 @@ build or the tests is not listed; the Full Changelog link covers it.
   pull request says `none`, and the areas Avatars, Wallpapers, Icons, UI
   harmony and those naming a theme are left out, as are the areas naming the
   website ("Image and site: ..."). Renovate's updates of the
-  image are named under the packages. `.github/scripts/release-notes.py` holds the rules;
-  `--check` tests them (lint).
+  image are named under the packages. `.github/scripts/release-notes.py` holds the rules,
+  and `--check` tests them (lint).
 - **Sections**: the kinds of change of
   [Keep a Changelog](https://keepachangelog.com) (Added, Changed,
   Deprecated, Removed, Fixed, Security), then Known issues. A line is the
   pull request's title: under Fixed when the title starts with
   "Small fixes:" or "Fix", or when its summary starts with "fix"
-  ("Updates: fix the progress row"); under Added or Removed when its
-  summary starts with "add" or "remove"; under Changed otherwise. In each
+  ("Updates: fix the progress row"), under Added or Removed when its
+  summary starts with "add" or "remove", and under Changed otherwise. In each
   section it is grouped with the others of its area (the words before the
   first colon).
-- **Security** is always there once there is a previous version: the
-  Sterenn OS changes marked "Security:", then the Fedora security
-  advisories this version brings, each with its severity, its packages and
-  a link to its Bodhi page. Those are the ones dnf lists as missing in the
-  previous image and no longer in the new one. A version without any says
-  so.
+- **Security** is in every version after the first. It lists the Sterenn OS
+  changes marked "Security:", then the Fedora security advisories fixed since
+  the previous image, with their severity, their packages and a link to
+  Bodhi. An advisory is fixed when dnf no longer lists it as missing. The
+  section says so when there is nothing to list.
 - **A "Release note" section** in a pull request's description replaces its
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
@@ -153,11 +152,11 @@ build or the tests is not listed; the Full Changelog link covers it.
 - **Highlights**: a few lines written for users, at the top of the notes,
   for a version that deserves them. Give them in the `highlights` input
   when running `promote-stable.yml` by hand (Markdown, for example
-  `- **Downloads:** files, videos and torrents from ten browsers.`); the
+  `- **Downloads:** files, videos and torrents from ten browsers.`). The
   weekly promotion has none.
 - **To write a release again** (a note or highlights fixed): run
   `release-notes.yml` by hand with `rewrite` set to its tag, and
-  `highlights` if they change; a release written again keeps its
+  `highlights` if they change. A release written again keeps its
   highlights otherwise. The first release also needs `previous`, the image
   it followed (`45.20261202.1` for `stable-20261203`).
 
@@ -171,7 +170,7 @@ by hand, it rebuilds the ISOs of the current `stable` and uploads them if
 the installed systems start.
 
 - Both ISOs together must stay under **10 GB**, R2's free tier. Over
-  9.5 GB in the bucket, the upload warns and opens an issue; over 10 GB, the
+  9.5 GB in the bucket, the upload warns and opens an issue. Over 10 GB, the
   new ISOs are not published. Each upload counts both ISOs of the run at
   their new size, as the uploads run side by side. Find what grew before
   publishing anything else.
@@ -205,15 +204,15 @@ changes to COSMIC no longer fitting the new code:
   - With 2 accounts or more, a row of account pictures in the place of the
     chosen account's picture and name (the users menu stays): 4 at most,
     with arrows on both sides from 5 accounts (dimmed at an end, where they
-    keep their place). The row opens on the chosen account and follows it;
-    the mouse wheel turns it too. The chosen account's picture is 96 px in
+    keep their place). The row opens on the chosen account and follows it.
+    The mouse wheel turns it too. The chosen account's picture is 96 px in
     its ring, exactly where the picture is with one account, the others 64,
-    all standing on one line; it grows or shrinks in 0.3 s. Names are 14 px,
+    all standing on one line. The row grows or shrinks in 0.3 s. Names are 14 px,
     the chosen one's in semibold, the others dimmed a little. The row keeps
     its width, with even spaces between the pictures (28 px, 12 between the
     arrows). The pictures near the pointer grow where they stand, nothing
-    else moves (16 px right under it, 4 between the arrows; not the chosen
-    one), following it, the one right under it with a faint ring. Picture
+    else moves (16 px right under it, 4 between the arrows, but not the
+    chosen one), following it, the one right under it with a faint ring. Picture
     sizes go by 4 px, which the software renderer draws on whole pixels:
     each picture stays sharp and centered in its ring. The password field
     stays where it is with
@@ -283,7 +282,7 @@ changes to COSMIC no longer fitting the new code:
   background color shown before the wallpaper (`CLEAR_COLOR`), two for
   screens drawn without a graphics card and two for virtual machines with 3D
   (virgl: window captures and apps' buffers). If one no longer matches,
-  update its "before" text to the new code; drop it once COSMIC does the
+  update its "before" text to the new code. Drop it once COSMIC does the
   same (each change says when). The VM test of the workspaces overview
   proves the two without a graphics card. The test VM has no 3D: check the
   virgl ones in a VM with 3D acceleration (the workspaces overview must open
@@ -346,14 +345,14 @@ step. The usual causes:
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
-| Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ; anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
+| Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
-| "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names; an accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
+| "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
-| "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once; if it fails again, check the service's status page |
+| "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
@@ -438,7 +437,7 @@ message or a comment: they are all public.
    deserves one, and credit the reporter if they wish.
 
 A flaw in a package Sterenn OS ships unchanged goes to its project instead
-(SECURITY.md, "Scope"); the fix then arrives with the daily build.
+(SECURITY.md, "Scope"). The fix then arrives with the daily build.
 
 ## Continuity
 
@@ -469,7 +468,7 @@ When a piece is lost:
   auto-renew on: keep the account's payment method current. A domain that
   lapses can be bought by anyone, and every installed system opens it from
   its guide buttons. If it must move, change the address where `grep -rn
-  sterenn-os.org` finds it in the apps, scripts and polkit policies; older
+  sterenn-os.org` finds it in the apps, scripts and polkit policies. Older
   systems open the old address until they update.
 - The GitHub organization: keep its recovery codes and a second owner. If it
   is lost, the images need a new registry path, which installed systems only
@@ -477,7 +476,7 @@ When a piece is lost:
   (`build_files/10-system-files.sh`), signed with the key's offline copy.
 - The signing key: as a leaked key (step 3 of "Change the signing key").
 - The Cloudflare account: the ISOs can go to another bucket (R2 keys,
-  `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand); the
+  `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand). The
   domain goes with the account it is registered in.
 
 After four weeks with an open "CI failure" issue or a vulnerability report
@@ -549,9 +548,9 @@ top.
 - The Sterenn Download Manager extension (`build_files/downloads_extension`)
   is signed the same way, with the same key: when a branch changes it,
   `sign-downloads-extension.yml` sends it to Mozilla. Its signed file is
-  `system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi`; raise the
+  `system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi`. Raise the
   version in its `manifest.json` with every change. Firefox installs that
-  file once (policy); later versions reach Firefox and the browsers based on
+  file once (policy). Later versions reach Firefox and the browsers based on
   it from the site: at each stable, the site publishes the file of stable's
   commit and `extensions/updates.json`, the address the manifest's
   `update_url` names (`website/extensions.py`). Keep that address.
@@ -576,7 +575,7 @@ Installed systems take only images signed with the key they hold
    `cosign-previous.pub` and the new one as `cosign-next.pub`, copy them in
    the Containerfile next to `sterenn.pub`, and give the policy all of them
    (`build_files/10-system-files.sh`), with `keyPaths` in place of
-   `keyPath`; the image test that reads `keyPath`
+   `keyPath`. The image test that reads `keyPath`
    (`build_files/99-tests.sh`) changes with it. Images are still signed with
    the old key. Wait until that `stable` is four weeks old, so that
    computers started rarely get it too.
@@ -630,7 +629,7 @@ in the repository's Actions settings.
 - **A major Renovate update** (it never merges itself). Read the release
   notes of the new version for removed options and changed defaults, then
   look at what uses it here: `git grep` its name. For an Action, check its
-  inputs in the workflow; for an image, the image test and the boot test of
+  inputs in the workflow. For an image, the image test and the boot test of
   the pull request prove it. Merge once every check is green, as any change.
 - **Add or remove an app** that Sterenn OS offers:
   - Install apps (Tools): its line in `build_files/first_steps/src/apps.rs`
@@ -639,8 +638,8 @@ in the repository's Actions settings.
   - First boot: `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall`
     and `system-flatpaks.Brewfile` (for `ujust reset-default-apps`). An app
     of the dock also goes in the dock's `favorites`, which the live ISO
-    reads to carry it; the lint then asks for the guide's dock list.
-  - A Web apps site: its line in `SITES` (`webapps.rs`); the screenshot test
+    reads to carry it. The lint then asks for the guide's dock list.
+  - A Web apps site: its line in `SITES` (`webapps.rs`). The screenshot test
     draws each one (`tests/vm-lib.sh`).
   - The guide says where each app is (`website/guide/*/apps.txt`, one per
     language): change it with the list. A text shown in the apps goes in

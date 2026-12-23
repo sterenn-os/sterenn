@@ -731,6 +731,9 @@ msgstr "Zaawansowane ustawienia mają własną stronę, bez poleceń do zapamię
 msgid "Try it from a USB stick: nothing changes on the computer until you start the installation."
 msgstr "Wypróbuj z pendrive’a: na komputerze nic się nie zmieni, dopóki nie rozpoczniesz instalacji."
 
+msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../#download\">Pobierz Sterenn OS</a> <a class=\"button\" href=\"../apps/\">Zobacz aplikacje</a>"
+
 msgid "Why Sterenn OS? · Sterenn OS"
 msgstr "Dlaczego Sterenn OS? · Sterenn OS"
 
@@ -796,9 +799,6 @@ msgstr "Pod maską: Fedora, pulpit COSMIC z oficjalnych pakietów Fedory i syste
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS to młody projekt: ma mniej użytkowników i testerów niż Fedora. Jeśli chcesz COSMIC w takiej postaci, w jakiej dostarcza go Fedora, Fedora COSMIC Atomic to bardzo dobry wybór."
-
-msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
-msgstr "<a class=\"button primary\" href=\"../#download\">Pobierz Sterenn OS</a> <a class=\"button\" href=\"../apps/\">Zobacz aplikacje</a>"
 
 msgid "The Sterenn OS apps · Sterenn OS"
 msgstr "Aplikacje Sterenn OS · Sterenn OS"

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Every commit of a pull request carries a "Signed-off-by:" line, the
-Developer Certificate of Origin (CONTRIBUTING.md, Sign your work): from the
-commit's author, or from the person who opened the pull request. Merge
-commits are left out: they bring commits that are checked on their own.
+"""Check that every commit of a pull request is signed off by its author or
+by the person who opened the pull request (CONTRIBUTING.md, "Sign your
+work"). Merge commits are skipped.
 
 Usage: check-sign-off.py BASE..HEAD [PULL_REQUEST_AUTHOR]
        check-sign-off.py --self-test

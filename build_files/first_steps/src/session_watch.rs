@@ -7,7 +7,7 @@
 // tells about the notes left on the family board (watch_board.rs).
 // Everything comes and goes by D-Bus: the session's systemd and
 // notifications on the session bus, UDisks and the login sessions on the
-// system's; only the family board is watched on disk. One loop handles it
+// system's. Only the family board is watched on disk. One loop handles it
 // all, so the state needs no lock.
 
 use futures_util::StreamExt;

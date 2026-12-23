@@ -246,7 +246,7 @@ pub fn read(dir: &Path, me: u32, others: &[Other], now: i64) -> io::Result<Conte
             None => throw_away(&path),
         }
     }
-    // Newest first; past the most one account may leave, the oldest go
+    // Newest first. Past the most one account may leave, the oldest go
     contents
         .notes
         .sort_by(|a, b| b.written.cmp(&a.written).then(a.id.cmp(&b.id)));

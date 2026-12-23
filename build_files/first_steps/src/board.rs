@@ -1,7 +1,7 @@
 // Control Center: the family board, notes left between the accounts of
-// this computer. The boxes and what a note may be: family_board.rs; what
-// the account keeps: board_state.rs; the window's look: board_view.rs; the
-// notifications: watch_board.rs, in the session's watch.
+// this computer. The boxes and what a note may be are in family_board.rs,
+// what the account keeps in board_state.rs, the window's look in
+// board_view.rs, the notifications in watch_board.rs (the session's watch).
 //
 // sterenn-tools --board          the window
 // sterenn-tools --board-login    at sign-in (autostart): the window, when
@@ -556,8 +556,8 @@ impl Board {
         self.notes.remove(at);
     }
 
-    /// Removes a note from this account's board; one sent, from the boards
-    /// of those who have not read it too
+    /// Removes a note from this account's board, and one sent from the
+    /// boards of those who have not read it
     fn remove(&mut self, removing: &Removing) {
         match removing {
             Removing::Received(id) => self.received.retain(|entry| entry.note.id != *id),
