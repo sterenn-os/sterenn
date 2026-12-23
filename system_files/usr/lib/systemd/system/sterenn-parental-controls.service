@@ -15,6 +15,8 @@ RestartSec=5
 # (/etc/group stays writable), but nothing more
 NoNewPrivileges=yes
 ProtectSystem=true
+# (the boot menu's password, parental_boot.rs)
+ReadWritePaths=-/boot/grub2
 # (Read-only, not hidden: the notifications to a child whose program it
 # stopped go through its session bus, /run/user/<uid>/bus)
 ProtectHome=read-only

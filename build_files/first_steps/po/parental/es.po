@@ -192,6 +192,9 @@ msgstr "Podrás volver a iniciar sesión mañana a las {}."
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "El control parental no permite iniciar sesión ahora. Pregunta a tu padre o a tu madre."
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr "No hay ningún terminal permitido en esta cuenta. Pregunta a tu padre o a tu madre."
+
 msgid "Saving the settings"
 msgstr "Guardar los ajustes"
 

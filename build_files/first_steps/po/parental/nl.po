@@ -192,6 +192,9 @@ msgstr "Je kunt je morgen om {} weer aanmelden."
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "Ouderlijk toezicht staat aanmelden nu niet toe. Vraag het een ouder."
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr "Op dit account is geen terminal toegestaan. Vraag het een ouder."
+
 msgid "Saving the settings"
 msgstr "De instellingen opslaan"
 

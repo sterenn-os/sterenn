@@ -206,13 +206,15 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 - Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** li ferma entrambi. **App approvate da un genitore** impedisce a Tor Browser di aprirsi, ma non a un'estensione aggiunta al browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
+- Una console di testo ([[Ctrl]] + [[Alt]] + [[F3]]) segue gli stessi orari, e si apre solo per un bambino che può usare un terminale.
+- Finché un account ha delle regole, il menu di avvio fa partire liberamente Sterenn OS e la sua versione precedente, ma modificare una delle sue righe chiede una password che nessuno ha.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
 - Nelle impostazioni di avvio del computer (BIOS, UEFI) si può spostare avanti la data: finché il computer resta offline, ogni nuova data conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia lo segnala, con il tempo usato con quella data.
 
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il bambino non conosce: digitata nella sessione del bambino, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
 ::: expert
-Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
+Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`. Per modificare tu una riga del menu di avvio, scegli prima la sua password con `sudo grub2-setpassword`.
 :::
 
 related:

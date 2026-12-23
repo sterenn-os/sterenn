@@ -1,9 +1,7 @@
 #!/usr/bin/bash
-# The AI assistant of Control Center (Get help, for experienced users),
-# in the person's own account, without an administrator's password: llmman
-# serves the model on 127.0.0.1 only, to this account only (its key), and
-# without prompt history. Goose asks it, with only linux-mcp-server's
-# read-only tools.
+# The AI assistant of Control Center (Get help), in the person's own account:
+# llmman serves the model on 127.0.0.1, to this account only (its key), and
+# Goose asks it, with only linux-mcp-server's read-only tools.
 #
 #   sterenn-ai-assistant setup MODEL   install the tools, then download MODEL
 #   sterenn-ai-assistant open          Goose, in the assistant's own profile

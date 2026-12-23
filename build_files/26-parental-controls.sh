@@ -12,21 +12,30 @@ set -euox pipefail
 dnf5 -y install acl dnsmasq libnotify nftables
 
 # SELinux: dnsmasq may fill those nftables sets (Fedora's policy only lets
-# it with the dnsmasq_use_ipset boolean, off by default)
-semodule --noreload -i /usr/share/selinux/packages/sterenn/sterenn_parental_dns.cil
-semodule -l | grep -qx sterenn_parental_dns
+# it with the dnsmasq_use_ipset boolean, off by default), and every program
+# that logs in may read the rules (the login check below)
+for module in sterenn_parental_dns sterenn_parental_login; do
+    semodule --noreload -i "/usr/share/selinux/packages/sterenn/${module}.cil"
+    semodule -l | grep -qx "${module}"
+done
 
 # The login check: during bedtime, or once the day's screen time is used up,
-# the login screen refuses a child account with a message saying when it can
-# log in again. Accounts without rules are not affected.
+# a child account is refused with a message saying when it can log in again.
+# A text console and SSH ("login" and "sshd") also refuse a child who may use
+# no terminal. Accounts without rules are not affected.
 # The login screen logs in through greetd with the PAM service named in
 # /etc/greetd/cosmic-greeter.toml ("cosmic-greeter"; "greetd" is greetd's
 # default, covered too). Fedora ships these PAM files in /usr/lib/pam.d: a
 # copy in /etc/pam.d takes precedence.
 # pam_sterenn_parental.so (build_files/first_steps/src/pam_parental.rs)
 # runs `sterenn-parental-daemon login-check` and shows its message
-line='account    required     pam_sterenn_parental.so'
-for service in cosmic-greeter greetd; do
+for service in cosmic-greeter greetd login sshd; do
+    line='account    required     pam_sterenn_parental.so'
+    # The consoles are where a computer is repaired: only a refusal closes
+    # them, not a module that does not load
+    case "${service}" in
+        login | sshd) line='account    [success=ok perm_denied=die default=ignore] pam_sterenn_parental.so' ;;
+    esac
     pam="/etc/pam.d/${service}"
     if [[ ! -f "${pam}" ]]; then
         if [[ ! -f "/usr/lib/pam.d/${service}" ]]; then

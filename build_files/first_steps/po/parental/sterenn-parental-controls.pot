@@ -193,6 +193,9 @@ msgstr ""
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr ""
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr ""
+
 msgid "Saving the settings"
 msgstr ""
 

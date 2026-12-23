@@ -1,0 +1,7 @@
+; Sterenn OS parental controls: the check of each login
+; (pam_sterenn_parental.so) runs in the domain of the program that logs in,
+; and reads the child's rules in /var/lib/sterenn. Fedora's policy already
+; lets the login screen read there, but not the text consoles nor SSH.
+; Installed by build_files/26-parental-controls.sh.
+(allow login_pgm var_lib_t (file (getattr open read)))
+(allow login_pgm var_lib_t (lnk_file (getattr read)))

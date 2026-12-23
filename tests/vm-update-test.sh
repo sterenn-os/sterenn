@@ -52,6 +52,11 @@ children_rules_hold() {
     grep -q '^lea: .*blocked no, web filter on$' <<<"${status}" \
         || problem "Léa's rules are not read as set (web filter on, nothing blocked)"
     grep -q '^paul: .*blocked bedtime' <<<"${status}" || problem "Paul is not at bedtime"
+    # The next restarts show that the locked menu starts by itself
+    if vm 'grep -aq grub2-setpassword /usr/libexec/sterenn-parental-daemon'; then
+        wait_for 30 "grep -q '^GRUB2_PASSWORD=' /boot/grub2/user.cfg" \
+            || problem "the boot menu can be edited without a password"
+    fi
     grep -q '^tom: .*allowed 3600s' <<<"${status}" || problem "Tom's hour a day was not kept"
     # The time used counts from midnight: past it, Tom starts a new day
     today="$(vm 'date +%F')" || today=""

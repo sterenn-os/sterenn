@@ -192,6 +192,9 @@ msgstr "Du kannst dich morgen um {} wieder anmelden."
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "Der Jugendschutz erlaubt die Anmeldung gerade nicht. Frag einen Elternteil."
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr "In diesem Konto ist kein Terminal erlaubt. Frag einen Elternteil."
+
 msgid "Saving the settings"
 msgstr "Einstellungen speichern"
 

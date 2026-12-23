@@ -130,7 +130,7 @@ adds on screen. All sources are in `src/`. A lint keeps each file under
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
-| `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
+| `pam/` | `pam_sterenn_parental.so` | The check of each login (login screen, text console, SSH), built with no crate at all (the lint refuses one) |
 | `keys/` | `sterenn-family-keys` | The linked computers' keys, as root: linking with a code, signing and checking answers. `sterenn_core` and the curve25519, Ed25519 and SHA-2 crates alone (the lint refuses another) |
 | `link/` | `sterenn-family-link` | The linked computers' link service, as an account of its own: Avahi over D-Bus (zbus), TLS 1.3 (rustls on AWS-LC) |
 
@@ -237,8 +237,8 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them |
-| `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, locks the entries of the boot menu while an account has rules (`parental_boot.rs`) |
+| `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used, and a text console or SSH to a child who may use no terminal |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
 | `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted. The service does the same when it sees that an account was removed |

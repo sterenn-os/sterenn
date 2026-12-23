@@ -206,13 +206,15 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 - Het filter weigert de gewone manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
 - Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
+- Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
+- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
 - In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum vooruitzetten: zolang de computer offline blijft, telt elke nieuwe datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole het, met de gebruikte tijd onder die datum.
 
 > warn: **Zodat de regels standhouden.** Kies een ouderwachtwoord dat het kind niet kent: getypt in de sessie van het kind werkt het maar voor één wijziging. Stel ook een wachtwoord in in het BIOS (UEFI) van de computer, en schakel daar het opstarten vanaf USB uit.
 
 ::: expert
-Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`.
+Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`. Om zelf een regel van het opstartmenu te wijzigen, kies je eerst het wachtwoord ervan met `sudo grub2-setpassword`.
 :::
 
 related:

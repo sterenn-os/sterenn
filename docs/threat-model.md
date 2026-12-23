@@ -64,7 +64,8 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Threat | What answers it | Status |
 | --- | --- | --- |
 | A child changes their own rules | The rules belong to root. Only `sterenn-parental-helper` changes them, after an administrator's password (polkit). On a child's account, the parents' window opens locked | Tested: boot test (`parental_checks`), `tests/check-helpers.sh` |
-| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`). A full disk does not stop the count | Tested: boot test (`parental_time_up_checks`), update test. Unit tests: full disk |
+| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`), on the login screen, a text console and SSH. A full disk does not stop the count, nor does a console that says it is locked | Tested: boot test (`parental_time_up_checks`), update test. Unit tests: full disk, console |
+| A child opens a shell on a text console, where the rules check no command | With "Apps validated by a parent", the console only opens for a child who may use a terminal | Tested: unit tests (`parental_daemon.rs`) |
 | "Only warn" closes a session anyway | With `warn_only`, the session stays open and the time over is counted for the parents | Tested: boot test (`time_over_checks`) |
 | An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know. Those of a child whose account the version that starts does not have are set aside, and come back with the account | Tested: update test, after the update, after going back and in the newer version again |
 | A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Documented: clock behind (`parental_daemon.rs`) |
@@ -75,6 +76,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A child reads another child's screen time | Each child's file is readable by that child and the parents only | Tested: boot test (`parental_checks`) |
 | A child guesses the parental code | Stored as a yescrypt hash. Wrong codes lead to a wait that grows, and never block a parent's password | Tested: unit tests (`parental_code.rs`, `parental_code_check.rs`) |
 | Someone on the home network forges a parent's answer | Computers are linked with a one-time code (CPace). Answers are signed (Ed25519) and checked on the child's computer, and the link service holds no key that grants anything | Tested: unit tests (`family_cpace.rs`, `family_answers.rs`, `family_pairing.rs`, `family_link_tls.rs`) |
+| Someone edits an entry of the boot menu to get a root shell | While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it | Tested: unit tests, update test (the locked menu starts) |
 | Someone starts the computer from a USB stick | Another system ignores the rules | Out of scope (guide: firmware password, no USB start) |
 
 ### The system

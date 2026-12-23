@@ -3,7 +3,7 @@
 // what it does; each part is explained where it is written.
 //
 //   sterenn-parental-daemon run            the service
-//   sterenn-parental-daemon login-check    the login screen's check (PAM)
+//   sterenn-parental-daemon login-check    the check of each login (PAM)
 //   sterenn-parental-daemon refusal        the login screen's message
 //   sterenn-parental-daemon status         what the rules allow now (tests)
 //   sterenn-parental-daemon forget <user>  erases all it keeps about an account
@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 mod exec_events;
 mod parental_asks;
+mod parental_boot;
 mod parental_code_check;
 mod parental_lock;
 mod parental_outbox;
@@ -35,7 +36,7 @@ use parental_web_filter::Filtered;
 use sterenn_core::accounts_seen::Accounts;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
-use sterenn_core::login_sessions::{Session, sessions};
+use sterenn_core::login_sessions::{Session, is_text_login, sessions};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_aside;
 use sterenn_core::parental_days;
@@ -100,10 +101,13 @@ fn uid(user: &str) -> Option<u32> {
 }
 
 /// Whether an account's screen time counts now: one of its sessions is on
-/// screen and not locked, or says it is locked while no lock screen runs
-/// (a child can set the LockedHint itself, and stop the lock screen)
+/// screen and not locked, or says it is locked while no lock screen holds
+/// it (a child can set the LockedHint itself, and stop the lock screen, and
+/// a text console has none)
 fn counts(sessions: &[Session], locker: bool) -> bool {
-    sessions.iter().any(|s| s.shown && (!s.locked || !locker))
+    sessions
+        .iter()
+        .any(|s| s.shown && !(s.locked && s.desktop && locker))
 }
 
 /// The accounts with rules that are not administrators: the children the
@@ -320,6 +324,9 @@ struct Applied {
     /// Whether each child account was on screen at the last tick (logged
     /// when it changes)
     on_screen: std::collections::BTreeMap<String, bool>,
+    /// Whether an account had rules when the boot menu was last locked or
+    /// unlocked
+    boot_menu: Option<bool>,
     /// The sessions on screen seen saying they are locked, logged once
     /// (until they say they are unlocked)
     lock_checked: BTreeSet<String>,
@@ -360,6 +367,21 @@ impl Applied {
             }
         }
         ids
+    }
+
+    /// Locks the boot menu while an account has rules (parental_boot.rs),
+    /// at the first turn and when that changes
+    fn lock_boot_menu(&mut self, children: bool) {
+        if self.boot_menu == Some(children) {
+            return;
+        }
+        self.boot_menu = Some(children);
+        match parental_boot::lock(children) {
+            Ok(false) => {}
+            Ok(true) if children => println!("The boot menu asks for a password to edit an entry"),
+            Ok(true) => println!("No account has rules: the boot menu is no longer locked"),
+            Err(error) => eprintln!("The boot menu is not locked: {error}"),
+        }
     }
 
     /// Forgets the sessions no longer locked, or gone
@@ -546,7 +568,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 mine.len(),
                 match (on_screen, locker) {
                     (true, _) if mine.iter().any(|s| s.shown && s.locked) =>
-                        "says it is locked, but no lock screen runs: counting",
+                        "says it is locked, but no lock screen holds it: counting",
                     (true, _) => "on screen: counting",
                     (false, true) => "locked",
                     (false, false) => "not on screen",
@@ -637,6 +659,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         *school = schooling;
     }
     applied.forget_locks(&locked);
+    applied.lock_boot_menu(!children.is_empty());
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
     parental_torrents::stop(&no_torrents, &child_uids);
@@ -711,6 +734,18 @@ fn language_to_set() -> Option<String> {
         })
 }
 
+/// The message of a login without a desktop (a text console), when the
+/// child may use no terminal: its shell would run any program
+fn no_terminal(user: &str) -> Option<String> {
+    let rules = Rules::load(user)?;
+    let rules = parental_requests::with_grants_now(user, rules);
+    let allowed = !rules.apps_enabled
+        || parental_apps::installed("")
+            .iter()
+            .any(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id));
+    (!allowed).then(|| tr("No terminal is allowed on this account. Ask a parent.").to_owned())
+}
+
 /// The message shown on the login screen, when the rules refuse the login
 fn refusal(user: &str) -> Option<String> {
     let rules = Rules::load(user)?;
@@ -756,8 +791,9 @@ fn login_check() -> i32 {
     if admins().contains(&user) {
         return 0;
     }
+    let text = host::env("PAM_SERVICE").is_some_and(|service| is_text_login(&service));
     // stderr goes to the journal of the login screen
-    match refusal(&user) {
+    match refusal(&user).or_else(|| text.then(|| no_terminal(&user)).flatten()) {
         Some(message) => {
             eprintln!("sterenn-parental-daemon: login refused for {user}");
             println!("{message}");

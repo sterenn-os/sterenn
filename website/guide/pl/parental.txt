@@ -206,13 +206,15 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 - Filtr odrzuca zwykłe sposoby obejścia: inne serwery DNS, szyfrowany DNS do najbardziej znanych publicznych resolwerów i VPN-y, które dziecko by dodało. Jeśli filtr nie odpowiada, otwierają się tylko wyjątki filtra.
 - Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo rozszerzenie VPN do przeglądarki, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje jedno i drugie. **Aplikacje zatwierdzone przez rodzica** nie pozwala uruchomić Tor Browser, ale nie blokuje rozszerzenia dodanego do przeglądarki.
 - Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
+- Konsola tekstowa ([[Ctrl]] + [[Alt]] + [[F3]]) przestrzega tych samych godzin i otwiera się tylko dziecku, które może używać terminala.
+- Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma.
 - Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
 - W ustawieniach uruchamiania komputera (BIOS, UEFI) można przestawić datę do przodu: dopóki komputer jest offline, każda nowa data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny to pokaże, z czasem wykorzystanym pod tą datą.
 
 > warn: **Żeby zasady działały.** Wybierz hasło rodzica, którego dziecko nie zna: wpisane w sesji dziecka działa tylko na jedną zmianę. Ustaw też hasło w BIOS-ie (UEFI) komputera i wyłącz tam uruchamianie z USB.
 
 ::: expert
-Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`.
+Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`. Aby samodzielnie zmienić wiersz menu rozruchu, najpierw wybierz jego hasło poleceniem `sudo grub2-setpassword`.
 :::
 
 related:

@@ -11,7 +11,7 @@ use sterenn_core::login_sessions::session;
 #[test]
 fn counts_only_the_session_on_screen() {
     let props = |state: &str, locked: &str, class: &str| {
-        format!("State={state}\nLockedHint={locked}\nClass={class}\n")
+        format!("State={state}\nLockedHint={locked}\nClass={class}\nType=wayland\n")
     };
     let on_screen = |props: &str| counts(&[session("2", props)], true);
     assert!(on_screen(&props("active", "no", "user")));
@@ -62,6 +62,26 @@ fn test_session(shown: bool, locked: bool) -> Session {
         locked,
         desktop: true,
     }
+}
+
+/// A text console on screen that says it is locked, while the lock screen
+/// runs for the desktop behind it: no lock screen holds it, its time counts
+#[test]
+fn a_text_console_is_never_locked() {
+    let console = |shown, locked| Session {
+        desktop: false,
+        ..test_session(shown, locked)
+    };
+    assert!(counts(&[console(true, true)], true));
+    assert!(counts(
+        &[console(true, true), test_session(false, true)],
+        true
+    ));
+    // Back on the locked desktop, the console left open behind it
+    assert!(!counts(
+        &[console(false, true), test_session(true, true)],
+        true
+    ));
 }
 
 #[test]
@@ -716,6 +736,44 @@ fn the_login_check() {
     assert_eq!(login_check(), 0);
     host.set_env("PAM_USER", "lea");
     host.program("date", "exit 1");
+    assert_eq!(login_check(), 0);
+}
+
+/// A text console opens a shell: only for a child allowed a terminal
+#[test]
+fn a_text_console_only_with_a_terminal_allowed() {
+    let host = family("console");
+    for (id, kind) in [
+        ("com.system76.CosmicTerm", "TerminalEmulator"),
+        ("org.gnome.Chess", "Game"),
+    ] {
+        host.write(
+            &format!("/usr/share/applications/{id}.desktop"),
+            &format!("[Desktop Entry]\nType=Application\nName={id}\nExec=x\nCategories={kind};\n"),
+        );
+    }
+    let rules = |apps_enabled: bool, allowed: &str| Rules {
+        limit_enabled: false,
+        apps_enabled,
+        allowed_apps: BTreeSet::from([allowed.to_owned()]),
+        ..Rules::default()
+    };
+    for (apps_enabled, allowed, service, refused) in [
+        (true, "org.gnome.Chess", "login", 1),
+        (true, "org.gnome.Chess", "sshd", 1),
+        (true, "org.gnome.Chess", "cosmic-greeter", 0),
+        (true, "com.system76.CosmicTerm", "login", 0),
+        // Every application is allowed
+        (false, "org.gnome.Chess", "login", 0),
+    ] {
+        set_rules(&host, "lea", &rules(apps_enabled, allowed));
+        host.set_env("PAM_USER", "lea");
+        host.set_env("PAM_SERVICE", service);
+        assert_eq!(login_check(), refused, "{apps_enabled} {allowed} {service}");
+    }
+    // An adult keeps the console
+    host.set_env("PAM_USER", "marie");
+    host.set_env("PAM_SERVICE", "login");
     assert_eq!(login_check(), 0);
 }
 

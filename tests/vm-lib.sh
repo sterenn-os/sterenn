@@ -532,6 +532,18 @@ type_text() {
         sleep 0.15
     done
 }
+# Usage: console_login <account>: types its name and DEMO_PASSWORD on the
+#   third text console, left on screen. Returns 1 when no prompt came.
+console_login() {
+    vm 'chvt 3' && wait_for 20 'pgrep -t tty3 -x agetty' || return 1
+    sleep 2
+    type_text "$1"
+    monitor "sendkey ret"
+    wait_for 20 'pgrep -t tty3 -x login' || return 1
+    sleep 2
+    type_text "${DEMO_PASSWORD}"
+    monitor "sendkey ret"
+}
 wait_for() {
     local seconds="$1"; shift
     local deadline=$((SECONDS + seconds))
@@ -3346,6 +3358,9 @@ PROBE
     video_tool_checks
     torrent_rule_checks
 
+    vm "loginctl show-user ${DEMO_USER} -p Sessions --value | xargs -n1 loginctl show-session -p Type --value | grep -qx wayland" \
+        || problem "no session says it is a desktop: time would count behind the lock screen"
+
     # Unlock the test user's session (locked by the tour)
     vm 'loginctl unlock-sessions' || true
     sleep 5
@@ -3826,6 +3841,16 @@ parental_time_up_checks() {
             journalctl -b --no-pager -g 'pam_sterenn_parental|greetd' | tail -n 10; \
             ausearch -m avc -ts boot 2>/dev/null | grep -i parental | tail -n 10" || true
     fi
+    # A text console refuses it too
+    local terminal
+    terminal="$(vm 'cat /sys/class/tty/tty0/active')"
+    console_login "${DEMO_USER}" || problem "no text console to log in on"
+    if ! wait_for 20 "journalctl -b --no-pager -g 'pam_sterenn_parental\\(login:account\\): login refused for ${DEMO_USER}'"; then
+        problem "a text console does not check the parental controls"
+        screenshot "${SHOTS}/09-parental-console"
+        vm "cat /etc/pam.d/login; ausearch -m avc -ts recent 2>/dev/null | tail -n 10" || true
+    fi
+    vm "chvt ${terminal#tty}" || true
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service" | tail -n 20 || true
     vm "journalctl -b --no-pager -g pam_sterenn_parental" | tail -n 5 || true
     # Four more accounts: the login screen shows 4 of the 8 avatars, the
@@ -3865,6 +3890,11 @@ parental_time_up_checks() {
     kept="$(vm "ls /var/lib/sterenn/parental-rules /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
         id -nG ${DEMO_USER} | tr ' ' '\n' | grep -x sterenn-children; id -u ${DEMO_USER} >/dev/null || echo 'no account'" 2>&1)" || true
     [[ -z "${kept}" ]] || problem "an account that is no longer a child keeps ${kept//$'\n'/, }"
+    # ... and the text consoles let it in, as any adult
+    console_login "${DEMO_USER}" || problem "no text console to log in on"
+    wait_for 20 "pgrep -t tty3 -u ${DEMO_USER} -x bash" \
+        || problem "a text console refuses an adult"
+    vm "loginctl terminate-user ${DEMO_USER}; chvt ${terminal#tty}" || true
     for extra in "${family_users[@]}" "${more_users[@]}"; do
         [[ "${extra}" == "${gone}" ]] || vm "userdel -r ${extra}" || true
     done
