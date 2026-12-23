@@ -361,10 +361,10 @@ jobs:
           fi
           echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}" >> "${GITHUB_STEP_SUMMARY}"
 
-      # Through a pull request, as every change to the default branch. One
-      # made with the workflow token starts no workflow (and build.yml
-      # ignores README.md anyway), so "All checks" is started on its branch,
-      # then it is merged at the commit that passed.
+      # Through a pull request, as every change to the default branch. The
+      # runs of one made with the workflow token wait for a person's
+      # approval (and build.yml ignores README.md anyway), so "All checks" is
+      # started on its branch, then it is merged at the commit that passed.
       - name: Update the README
         if: github.event_name != 'pull_request' && inputs.rewrite == ''
         env:

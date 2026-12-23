@@ -4,14 +4,17 @@
 # a run cancelled by a newer one, or started again, is not a failure. Runs
 # that start in the same second (a push and an edit of the pull request)
 # have no reliable order, so a cancelled run counts only when every run of
-# its workflow was cancelled.
+# its workflow was cancelled. The runs of a pull request opened with the
+# workflow token do not count: GitHub holds them until a person approves
+# them, and the workflow that opened it starts the checks it needs.
 #
 # Usage: all-checks.sh <commit>
 # Needs GH_TOKEN (actions: read) and GITHUB_REPOSITORY.
 set -uo pipefail
 
 sha="$1"
-newest='[.workflow_runs[] | select(.path != ".github/workflows/all-checks.yml")]
+newest='[.workflow_runs[] | select(.path != ".github/workflows/all-checks.yml")
+    | select((.conclusion == "action_required" and .actor.login == "github-actions[bot]") | not)]
   | group_by(.workflow_id)
   | map(max_by([.conclusion != "cancelled", .created_at, .id]))'
 

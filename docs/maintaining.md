@@ -79,22 +79,23 @@ passed go online, then the release notes and the website follow.
   sooner does not skip it: promote an older build without the change, or
   wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
-  `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
-  hand with `source_tag` set to `testing`.
+  `main`, wait for it, then run `promote-stable.yml` by hand with
+  `source_tag` left empty: it takes the newest `testing` build.
 - **A Fedora security fix sooner**: the "Security fixes waiting for stable"
   issue names each fix that needs a person, and why. When `testing` already
   has a critical or important one, run `promote-stable.yml` by hand with
-  `source_tag` set to the `testing` version the issue names ("Last
-  checked"), tests included. If a change in that build still needs its 7
-  days in `testing` (above), wait for them instead. When `testing` lacks a
-  fix for days, look at the daily build (a failed run, or a base image that
-  lags). When `stable` lacks one for more than 15 days, look at the last
-  promotion. The issue closes on its own once no fix needs a person.
+  `source_tag` left empty, tests included: it takes the newest `testing`
+  build, the one the issue names ("Last checked") or a later one. If a
+  change in that build still needs its 7 days in `testing` (above), wait
+  for them instead. When `testing` lacks a fix for days, look at the daily
+  build (a failed run, or a base image that lags). When `stable` lacks one
+  for more than 15 days, look at the last promotion. The issue closes on
+  its own once no fix needs a person.
 - **To roll `stable` back** after a bad week: run `promote-stable.yml` by hand
   with `source_tag` set to a known good date tag (for example `20261117`),
-  with "skip tests" ticked if it is urgent (the ISOs are then rebuilt from
-  the new `stable` afterwards). Then run `release-notes.yml` by hand with no
-  input to refresh the README versions.
+  with "skip tests" ticked if it is urgent. The ISOs people download are
+  rebuilt from the new `stable` afterwards (`build-live-iso.yml`). Then run
+  `release-notes.yml` by hand with no input to refresh the README versions.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -427,7 +428,7 @@ message or a comment: they are all public.
 3. Merge it from the advisory page ("Merge pull request"). The commit says
    what changes, not how the flaw is used.
 4. Promote sooner (see "The weekly stable promotion"): `build.yml` by hand on
-   `main`, then `promote-stable.yml` with `source_tag` set to `testing`.
+   `main`, then `promote-stable.yml` by hand, `source_tag` left empty.
 5. Once `stable` has the fix, publish the advisory with the fixed version
    (`F45.YYYYMMDD`), ask GitHub for a CVE from the advisory page if it
    deserves one, and credit the reporter if they wish.
@@ -495,9 +496,15 @@ top.
   build steps run in those reusable workflows, and the attestation in a job
   of its own, so no build step holds the token that signs it. An image
   reaches a channel tag only once attested. `promote-stable.yml` checks the
-  provenance of both images and warns when it is missing or does not
-  match. The signature remains what installed systems require. The guide
-  gives users the `gh attestation verify` commands ("Check a download").
+  provenance of both images and stops when it is missing or does not match
+  (a warning when a tag was given by hand: older images have none). The
+  signature remains what installed systems require. The guide gives users
+  the `gh attestation verify` commands ("Check a download").
+- GitHub's provenance names the event and the branch of a run, not its
+  inputs. So no input decides what a published image or ISO holds:
+  `build.yml` and `build-live-iso.yml` have none, and the ISOs that
+  `promote-stable.yml` builds for a tag given by hand are tested, not
+  published. Keep it that way when changing these workflows.
 - The helper stages come from the Actions cache, which any workflow run on
   `main` can write to. `build-helpers.yml` attests each stage it builds and
   saves there (its digest and cache key), and `main`'s image builds use a
@@ -605,13 +612,14 @@ waits for every other workflow run of the commit, so it is the only check
 the rule names: the others run only when their files change, and a check
 the rule names but that does not run keeps a pull request waiting forever.
 
-A branch or pull request made with the workflow token starts no workflow.
-The workflows that open one start "All checks" on its branch
-(`.github/scripts/all-checks-run.sh`), then merge it at the commit that
-passed: the README versions after a promotion (`release-notes.yml`) and the
-COSMIC update (`check-cosmic-version.yml`). A new one does the same. They
-need "Allow GitHub Actions to create and approve pull requests" in the
-repository's Actions settings.
+A branch pushed with the workflow token starts no workflow, and the runs of
+a pull request opened with it wait for a person's approval ("All checks"
+leaves them out). The workflows that open one start "All checks" on its
+branch (`.github/scripts/all-checks-run.sh`), then merge it at the commit
+that passed: the README versions after a promotion (`release-notes.yml`)
+and the COSMIC update (`check-cosmic-version.yml`). A new one does the
+same. They need "Allow GitHub Actions to create and approve pull requests"
+in the repository's Actions settings.
 
 ## Pull requests that wait for a person
 

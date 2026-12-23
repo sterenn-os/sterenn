@@ -11,6 +11,10 @@
   "automergeType": "pr",
   "platformAutomerge": false,
 
+  // Titles without a "chore(deps):" prefix, which Renovate adds when it takes
+  // the repository's own titles for semantic commits
+  "semanticCommits": "disabled",
+
   // The sign-off every commit needs (CONTRIBUTING.md, "Sign your work")
   "commitTrailers": ["Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>"],
 
