@@ -14,7 +14,7 @@ permissions: {}
 
 env:
   # The run whose "first-system" disk is used
-  FIRST_RUN: '51202596510'
+  FIRST_RUN: '51356383958'
   IMAGE: ghcr.io/sterenn-os/sterenn:dev-b2cd1b6
   NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:dev-b2cd1b6
   # Not empty: stop after the developer tools
