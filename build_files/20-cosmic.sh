@@ -202,11 +202,9 @@ rm -f /tmp/cosmic-theme-bundles.tar.gz
 # Their licence files, if the repository has any
 find "${bundles_src}" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print \
     -exec install -Dpm 0644 -t /usr/share/licenses/cosmic-theme-bundles {} +
-# Universe only in blue: its green, orange and red bundles are the same
-# wallpaper and icons in other colors. They are left out with their
-# wallpapers and icon themes (accounts that used them move to the blue ones,
-# sterenn-migrate-defaults). rm without -f, so that a rename upstream stops
-# the build.
+# Universe only in blue: the other colors have the same wallpaper and icons.
+# sterenn-migrate-defaults moves the accounts that used them. rm without -f,
+# so that a rename upstream stops the build.
 for color in green orange red; do
     for mode in dark light; do
         rm -r "${bundles_src}/resources/default_schema/com.system76.CosmicThemeBundle.universe-${color}-${mode}".*

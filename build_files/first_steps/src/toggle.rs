@@ -59,6 +59,11 @@ mod tests {
             .arg("30")
             .spawn()
             .unwrap();
+        // (its command line is empty until it has started)
+        let cmdline = format!("/proc/{}/cmdline", open.id());
+        while std::fs::read(&cmdline).unwrap().is_empty() {
+            std::thread::yield_now();
+        }
         std::fs::write(runtime.join("sheet.pid"), open.id().to_string()).unwrap();
         assert!(!close_if_open("sheet", "--other"));
         std::fs::write(runtime.join("sheet.pid"), open.id().to_string()).unwrap();

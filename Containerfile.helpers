@@ -65,6 +65,9 @@ COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
     /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 COPY system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
     /system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
+# The addresses the link service may connect to (src/family_link_avahi.rs)
+COPY system_files/usr/lib/systemd/system/sterenn-family-link.service \
+    /system_files/usr/lib/systemd/system/sterenn-family-link.service
 # The guide's page on the desktop: the words it gives as examples for the
 # quick menu must find something (src/quick_tests.rs)
 COPY website/guide/en/start.txt /website/guide/en/start.txt

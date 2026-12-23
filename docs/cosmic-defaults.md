@@ -34,7 +34,7 @@ Each exported setting is reviewed, never copied as is:
   Universe comes only in blue: its other colors repeat the same wallpaper and
   icons.
 - **Icons, cursor, wallpaper**: stay the Sterenn OS ones. Since COSMIC 1.12
-  the icon theme is part of the theme (`build_files/theme`); `CosmicTk` still
+  the icon theme is part of the theme (`build_files/theme`). `CosmicTk` still
   holds it for older accounts. The wallpaper is in `CosmicBackground*`.
 - **Hardware-specific**: displays, scaling, touchpad, power and anything that
   depends on one machine is dropped.

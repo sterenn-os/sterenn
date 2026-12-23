@@ -10,7 +10,7 @@ versions when the pictures are drawn again.
 "Sky layers": a disc cut into three bands by two curved gaps, like the
 layers of the sky seen from space, tilted a little, from the palest blue at
 the top to the deepest at the bottom. `logo/mark.py` draws it with exact arcs
-(no masks), for the SVGs, the prompt font and the icons that carry it; marks
+(no masks), for the SVGs, the prompt font and the icons that carry it. Marks
 in one color have wider gaps. The wordmark "sterenn" is Manrope SemiBold,
 stored as outlines in `logo/glyphs.json` (written by `logo/glyphs.py`) so the
 SVGs need no font. The same file holds the full name "Sterenn OS", which the
@@ -26,7 +26,7 @@ default wallpaper and the boot screen show.
 - `logo/sterenn-logo-horizontal-dark.svg` / `-light.svg`: mark + wordmark,
   for dark and light backgrounds
 - `logo/sterenn-os-logo-horizontal-dark.svg`: mark + "Sterenn OS", for dark
-  backgrounds; its text alone is the name on the boot screen and in the
+  backgrounds. Its text alone is the name on the boot screen and in the
   release wallpapers' corner
 - `logo/sterenn-os-name-dark.svg`: "Sterenn OS" alone, its box fitted to the
   letters, beside the mark in the website's header and footer
@@ -100,7 +100,7 @@ wallpapers first (a digit sorts before a letter), oldest first, then the
 others in alphabetical order. Settings offers no other wallpapers but those
 of COSMIC's constellations (its theme bundles, in Settings > Appearance),
 which the build keeps in `/usr/share/backgrounds/system76` so that they
-come after ours; Fedora's wallpapers and COSMIC's others are left out
+come after ours. Fedora's wallpapers and COSMIC's others are left out
 (`build_files/20-cosmic.sh`).
 
 ### Release wallpapers
@@ -119,13 +119,13 @@ they make a series:
   panel, the dock and the name, and whole on 4:3 screens
 - circles around the star, as far apart on every release, as orbits, over
   a night-blue field and in the logo's blues
-  (`wallpaper/shaders/release.frag`); the small stars behind are as many as
+  (`wallpaper/shaders/release.frag`). The small stars behind are as many as
   the real sky has around that constellation (below)
 - "Sterenn OS" and the release's name, in Manrope Regular and pale blue
   (`wallpaper/release-glyphs.json`, written by `wallpaper/release_glyphs.py`),
   sit in the bottom right corner, with no stars next to them. Once COSMIC
   crops the wallpaper to fill, they are whole on 16:9 and 16:10 screens,
-  whole but against the edge on 3:2 ones; 4:3, 5:4 and 21:9 screens cut
+  whole but against the edge on 3:2 ones. 4:3, 5:4 and 21:9 screens cut
   part of them
 
 The names follow the sky of each release's season: after Polaris, an April
@@ -133,15 +133,15 @@ release (even Fedora number) takes a star of the spring and summer sky, an
 October one a star of the autumn and winter sky, the best known names first. A
 constellation comes back no sooner than 3 years later, with another of its
 stars in the middle, so that the wallpapers keep changing. A new release name
-needs its constellation in `wallpaper/stars.py` (lint checks it); a new Fedora
+needs its constellation in `wallpaper/stars.py` (lint checks it). A new Fedora
 release in the Containerfile needs its wallpaper rendered and set as the
 default (`wallpaper/build.sh`, then the three `com.system76.CosmicBackground*`
-defaults, `Containerfile.helpers` and the `Justfile`; lint checks them too).
+defaults, `Containerfile.helpers` and the `Justfile`, which lint checks too).
 The previous releases' wallpapers stay in the image for the accounts that
 picked them.
 
 Keep the main elements inside the centre so they survive cropping to 16:10,
-4:3 and 21:9. `wallpaper/build.sh` renders them all; the output is
+4:3 and 21:9. `wallpaper/build.sh` renders them all, and the output is
 deterministic (fixed seeds). Keep the file names: accounts that picked a
 wallpaper in Settings point to its path, and cosmic-bg shows no wallpaper at
 all when that file is gone. To take a wallpaper out, add it with the one
@@ -151,7 +151,7 @@ accounts to the replacement at boot. An icon theme taken out goes to
 `REPLACED_ICON_THEMES` in the same way.
 
 The first steps tour shows the wallpapers as small thumbnails (224x126 JPEGs
-in `system_files/usr/share/sterenn/wallpapers/`, same file names; 448x252 for
+in `system_files/usr/share/sterenn/wallpapers/`, same file names, 448x252 for
 the release wallpapers, as the tour shows the release's own larger, in the
 place of four, and leaves the earlier releases' to COSMIC Settings): run
 `uv run branding/tour/thumbnails.py` from the repository root after adding, removing or changing a wallpaper
@@ -159,7 +159,7 @@ place of four, and leaves the earlier releases' to COSMIC Settings): run
 
 There are no light versions: the same wallpaper serves both themes. Later
 COSMIC releases read a wallpaper per theme (`com.system76.CosmicBackground.Dark`
-/ `.Light`); both point to the default.
+/ `.Light`). Both point to the default.
 
 The sky of the release wallpapers is a GLSL fragment shader,
 `wallpaper/shaders/release.frag` (`common.glsl` holds its palette, its
@@ -180,7 +180,7 @@ The painted wallpapers (aurora, comet, crescent, ringed planet, solar
 eclipse, supernova) are drawn with numpy by `wallpaper/painted.py`, with the
 tools of `wallpaper/paint.py`: big simple shapes modelled by light, light
 added as a screen, shadows of a deep blue, never grey. Each is drawn in the
-brand's blues; most are then turned to their own hue in OKLCH (`one_hue`).
+brand's blues. Most are then turned to their own hue in OKLCH (`one_hue`).
 
 The line wallpapers (shooting stars, star trails) are drawn as SVG by
 `wallpaper/concept.py`, rendered by `wallpaper/render.js` and laid over their
@@ -227,7 +227,7 @@ next to the system information, in place of Bluefin's dinosaurs:
 - `system_files/usr/share/ublue-os/fastfetch.jsonc`: the modules (image, OS,
   COSMIC version, hardware...), with Nerd Font icons
 - `system_files/usr/bin/ublue-fastfetch`: picks the logo for the COSMIC
-  dark/light mode; `ublue-bling-fastfetch` gives the keys the COSMIC accent
+  dark/light mode. `ublue-bling-fastfetch` gives the keys the COSMIC accent
   color. A user's own `~/.config/fastfetch/config.jsonc` is used instead
   when it exists.
 
@@ -238,7 +238,7 @@ by `uv run prompt-font/build.py <output>` (fontTools): the arrows, the logo
 mark and the icons of the Starship prompt
 (`system_files/usr/share/sterenn/starship.toml`), and the cells of the
 fastfetch logo, in plane 16 private use code points. The arrows span COSMIC Terminal's whole line (1.4 times the font
-size, with its default font Noto Sans Mono); Nerd Font arrows only reach the
+size, with its default font Noto Sans Mono). Nerd Font arrows only reach the
 font's own height there. Rebuild the font after any change to the script:
 the image copies the committed font, and the Lint workflow fails when it is
 not the one the script builds (`uv run prompt-font/build.py --check <font>`).
@@ -264,7 +264,7 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   in the style of the dock buttons: an accent disk, white symbols, the less
   important parts in translucent white. So that none looks fuller than the
   others, a symbol covers 11 to 28 % of the disk and its longer side spans
-  52 to 66 % of it (but the planet of Downloads, an edge across the disk);
+  52 to 66 % of it (but the planet of Downloads, an edge across the disk).
   `python3 branding/icons/build.py --check` measures each icon and refuses
   one outside the rule (the lint runs it when the icons change).
 - the few symbols the icon themes lack (`sterenn-*-symbolic.svg` next to
@@ -301,7 +301,7 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 - `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
   sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
   the rover, the lander, the radio dish and the telescope on a ground of their
-  own, each with its own light; `lib.glsl` holds the noise, the shapes, the
+  own, each with its own light. `lib.glsl` holds the noise, the shapes, the
   skies (the black of space, a night seen from the ground, the nebula behind
   the Earth), what lies far away (hills, peaks, firs, the Milky Way, a world
   or a sea of clouds below) and the finish
@@ -323,7 +323,7 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 `build.py` also checks that each subject listed as centered sits in the
 middle of its picture, to half a pixel (`--check` runs the check alone).
 
-Regenerate them from `branding/` (every picture, or only those named); the
+Regenerate them from `branding/` (every picture, or only those named). The
 output is deterministic:
 
 ```sh
@@ -362,7 +362,7 @@ wallpapers that it looks up at from a deep sky, so that a new wallpaper
 needs no new version. Firefox installs only add-ons signed by Mozilla:
 `sign-firefox-theme.yml` has it signed into
 `system_files/usr/share/sterenn/firefox/sterenn-theme.xpi`, and each change
-needs a new `VERSION`. Firefox installs that file once (policy); later
+needs a new `VERSION`. Firefox installs that file once (policy). Later
 versions reach it from the site (`website/extensions.py`).
 
 ## Licenses
@@ -383,20 +383,20 @@ its pictures:
 | Capsule of the day's ESA pictures (16 of the 60, `build_files/first_steps/capsule/`) | ESA/Hubble and ESA/Webb, each source and credit in `/usr/share/licenses/sterenn-capsule/CREDITS` | CC BY 4.0 |
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
 | The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory: `images/BMNG_world.topo.bathy.200405.3.2048x1024.jpg` of [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (commit `5ffe2df`) | Public domain |
-| Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (commit `11ebb4e`); credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |
-| Firefox and Thunderbird icons (`icons/mozilla/firefox.svg`, `icons/mozilla/thunderbird.svg`) | `browser/branding/official/content/about-logo.svg` of [Firefox](https://github.com/mozilla-firefox/firefox) and `mail/branding/thunderbird/content/about-logo.svg` of [Thunderbird](https://github.com/thunderbird/thunderbird-desktop), unchanged | MPL-2.0; Firefox and Thunderbird are trademarks of the Mozilla Foundation, used under its [trademark guidelines](https://www.mozilla.org/foundation/trademarks/) to show the real apps |
+| Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (commit `11ebb4e`). Credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |
+| Firefox and Thunderbird icons (`icons/mozilla/firefox.svg`, `icons/mozilla/thunderbird.svg`) | `browser/branding/official/content/about-logo.svg` of [Firefox](https://github.com/mozilla-firefox/firefox) and `mail/branding/thunderbird/content/about-logo.svg` of [Thunderbird](https://github.com/thunderbird/thunderbird-desktop), unchanged | MPL-2.0. Firefox and Thunderbird are trademarks of the Mozilla Foundation, used under its [trademark guidelines](https://www.mozilla.org/foundation/trademarks/) to show the real apps |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
 | Symbols font (icons of fastfetch and the prompt) | [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) "Symbols Only" release (`build_files/30-packages.sh`) | As its LICENSE, installed in `/usr/share/licenses/nerd-fonts-symbols` |
 | Shell prompt | [Starship](https://github.com/starship/starship) release binary (`build_files/30-packages.sh`) | ISC (its LICENSE installed in `/usr/share/licenses/starship`) |
 | Update tool | [uupd](https://github.com/ublue-os/uupd), built from source (`build_files/uupd/build.sh`) | Apache-2.0 (its licence and its Go modules' installed in `/usr/share/licenses/uupd`) |
-| COSMIC theme bundles: wallpapers, Universe icons, settings | [cosmic-theme-bundles](https://github.com/pop-os/cosmic-theme-bundles) at a pinned commit (`build_files/20-cosmic.sh`) | GPL-3.0 for the code and settings (its `LICENSE.md`), CC BY-SA 4.0 for the wallpapers and icons (its `COPYING`); both installed in `/usr/share/licenses/cosmic-theme-bundles` |
-| Capsule of the day pictures (`/usr/share/sterenn/capsule`) | 44 from NASA, 16 from ESA/Hubble and ESA/Webb, listed in `build_files/first_steps/capsule/capsules.tsv` | NASA's media usage guidelines, CC BY 4.0 for ESA's; each picture's credit in `/usr/share/licenses/sterenn-capsule/CREDITS` |
+| COSMIC theme bundles: wallpapers, Universe icons, settings | [cosmic-theme-bundles](https://github.com/pop-os/cosmic-theme-bundles) at a pinned commit (`build_files/20-cosmic.sh`) | GPL-3.0 for the code and settings (its `LICENSE.md`), CC BY-SA 4.0 for the wallpapers and icons (its `COPYING`). Both installed in `/usr/share/licenses/cosmic-theme-bundles` |
+| Capsule of the day pictures (`/usr/share/sterenn/capsule`) | 44 from NASA, 16 from ESA/Hubble and ESA/Webb, listed in `build_files/first_steps/capsule/capsules.tsv` | NASA's media usage guidelines, CC BY 4.0 for ESA's. Each picture's credit is in `/usr/share/licenses/sterenn-capsule/CREDITS` |
 | Stars and towns of Tonight's sky (`build_files/first_steps/sky/stars.txt`, `towns.txt`) | [Wikidata](https://www.wikidata.org), through `sky/make.py` | CC0 |
 | 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) | The official release binary (`build_files/30-packages.sh`) | GNU LGPL 2.1 or later, with the unRAR restriction (its `License.txt` and the LGPL text, installed in `/usr/share/licenses/sterenn-7zip`) |
 | yt-dlp's signing key (`system_files/usr/share/sterenn/video-tool/yt-dlp.asc`) | The public key of [yt-dlp](https://github.com/yt-dlp/yt-dlp)'s releases | A public key, to check its signatures |
-| Shader helpers of the avatars and wallpapers: `hash12`, `hash13`, `hash33`, the distance functions and `smin` (`avatars/shaders/lib.glsl`, `wallpaper/shaders/common.glsl`) | "Hash without Sine" and the distance functions published on Shadertoy | MIT (notices in `shader-notices.txt`); only the rendered pictures ship |
+| Shader helpers of the avatars and wallpapers: `hash12`, `hash13`, `hash33`, the distance functions and `smin` (`avatars/shaders/lib.glsl`, `wallpaper/shaders/common.glsl`) | "Hash without Sine" and the distance functions published on Shadertoy | MIT (notices in `shader-notices.txt`). Only the rendered pictures ship |
 
 The crates built into Sterenn OS's programs are listed with their licence
 texts in `/usr/share/licenses/sterenn-os/THIRD-PARTY.txt`, written at build
