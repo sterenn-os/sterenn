@@ -21,7 +21,8 @@ Bez konta, bez reklam, bez śledzenia. Z czym system łączy się sam:
 - **Pomoc od bliskiej osoby**, tylko na czas pomocy: publiczne serwery RustDesk łączą oba komputery i widzą ich adresy internetowe. To, co przechodzi między nimi, jest szyfrowane od końca do końca. Za pierwszym razem RustDesk pochodzi z Flathub.
 - **Asystent AI**, gdy go skonfigurujesz: Goose, llmman i linux-mcp-server pochodzą z Homebrew, a wybrany model z Docker Hub. Potem model działa na samym komputerze: nic, co wpisujesz, go nie opuszcza.
 - **Twój telefon**, gdy jakiś jest połączony: KDE Connect ogłasza komputer w twojej sieci lokalnej i tam odpowiada połączonemu telefonowi. Wcześniej odpowiada tylko wtedy, gdy szukasz telefonu do połączenia.
-- **Konta dzieci z włączonym filtrem stron**: aby blokować strony, nazwy otwieranych stron trafiają do filtra rodzinnego CleanBrowsing zamiast do zwykłego serwera DNS. Gdy dziecku są blokowane strony, komputer zapisuje w pamięci nazwy, o które pyta jego konto, żeby powiedzieć mu, która strona została zablokowana, i kasuje tę notatkę w ciągu kilku sekund: nigdy nie trafia ona na dysk.
+- **Połączone komputery**, gdy rodzic połączy dwa z nich: przesyłają sobie imiona i obrazki dzieci, ich czas ekranowy z danego dnia, ich prośby i odpowiedzi, w sposób zaszyfrowany, w domowej sieci. Nic nie przechodzi przez internet.
+- **Konta dzieci z włączonym filtrem stron**: aby blokować strony, nazwy otwieranych stron trafiają do filtra rodzinnego CleanBrowsing zamiast do zwykłego serwera DNS. Gdy dziecku są blokowane strony, komputer zapisuje w pamięci nazwy, o które pyta jego konto, żeby powiedzieć mu, która strona została zablokowana, i kasuje tę notatkę w ciągu kilku sekund: nigdy nie trafia ona na dysk. Przy ustawieniu **Tylko dozwolone strony** odrzucone strony są przechowywane przez dzień, żeby rodzice mogli je dodać.
 - **Tailscale** jest zainstalowany, ale nie dołącza do żadnej sieci, dopóki się w nim nie zalogujesz, a jego dzienniki diagnostyczne nigdy nie są wysyłane do Tailscale.
 - **W twojej sieci lokalnej** komputer ogłasza swoją nazwę, żeby drukarki i inne urządzenia mogły go znaleźć.
 
@@ -69,22 +70,23 @@ Drugi wiersz sprawia, że VPN nie włącza się sam przy każdym uruchomieniu.
 - Poprawki dostają tylko bieżące wersje. Komputer zostawiony na starszej wersji (zobacz [Użyj starszej wersji](../updates/#older)) już ich nie dostaje: wznów aktualizacje, jak tylko możesz.
 
 ## Sprawdź pobrany plik {#verify | Sprawdź pobrany plik}
-Suma kontrolna każdego obrazu ISO na żywo jest podpisana kluczem projektu, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Pobierz ISO, jego plik `.sha256` i podpis `.sha256.sigstore.json` do tego samego folderu, potem sprawdź je narzędziem [cosign](https://github.com/sigstore/cosign). Dla ISO NVIDIA użyj nazw `sterenn-nvidia-live-amd64`.
+Suma kontrolna każdego obrazu ISO na żywo jest podpisana kluczem projektu, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Pobierz ISO, jego plik `.sha256` i podpis `.sha256.sigstore.json` do tego samego folderu. Poniższe polecenia, wpisane w tym folderze, pobierają klucz i sprawdzają wszystko narzędziem [cosign](https://github.com/sigstore/cosign). Dla ISO NVIDIA użyj nazw `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```
+curl -LO https://raw.githubusercontent.com/sterenn-os/sterenn/main/cosign.pub
 cosign verify-blob --key cosign.pub \
   --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-Obrazy systemu też są podpisane, a zainstalowane systemy odrzucają niepodpisane aktualizacje. Każdy obraz niesie też podpisaną listę swoich pakietów (SBOM w formacie SPDX):
+Obrazy systemu też są podpisane, a zainstalowane systemy odrzucają niepodpisane aktualizacje. Każdy obraz niesie też podpisaną listę swoich pakietów (SBOM w formacie SPDX). Tej listy nie ma w publicznym dzienniku Sigstore, dlatego jej polecenie każe jej tam nie szukać:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
   --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
 ```
-GitHub przechowuje też pochodzenie każdego ISO i każdego obrazu: workflow, commit i kompilację, która go wytworzyła. Sprawdź je narzędziem [GitHub CLI](https://cli.github.com):
+GitHub przechowuje też pochodzenie każdego ISO i każdego obrazu: workflow, commit i kompilację, która go wytworzyła. Sprawdź je narzędziem [GitHub CLI](https://cli.github.com), po zalogowaniu się na konto GitHub (`gh auth login`):
 ```
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
@@ -97,7 +99,7 @@ gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/
 Problem z bezpieczeństwem w Sterenn OS? Zgłoś go prywatnie, jak wyjaśnia [polityka bezpieczeństwa](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), a nie w publicznej dyskusji.
 
 ## Ta strona internetowa {#website | Ta strona internetowa}
-Strona nie ustawia żadnych ciasteczek, nie prowadzi statystyk odwiedzin i niczego nie wczytuje z innych stron. Jej strony serwuje GitHub Pages, a pliki ISO Cloudflare: jak każdy host widzą adres internetowy każdej wizyty. Projekt widzi tylko sumy: ile pobrań i z jakich krajów. Twoja przeglądarka przechowuje tylko dwie rzeczy: kartę graficzną wybraną do pobrania i kopię podręcznika w twoim języku, żeby czytać go offline.
+Strona nie ustawia żadnych ciasteczek, nie prowadzi statystyk odwiedzin i niczego nie wczytuje z innych stron. Jej strony serwuje GitHub Pages, a pliki ISO Cloudflare: jak każdy host widzą adres internetowy każdej wizyty. Projekt widzi tylko sumy: ile pobrań i z jakich krajów. Twoja przeglądarka przechowuje tylko trzy rzeczy: kartę graficzną wybraną do pobrania, jasny lub ciemny wygląd, jeśli został zmieniony, i kopię podręcznika w twoim języku, żeby czytać go offline.
 
 related:
 - [Kontrola rodzicielska: czego nie zatrzyma](../parental/#limits)

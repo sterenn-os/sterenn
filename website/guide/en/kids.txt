@@ -15,7 +15,7 @@ Not everything is rules: these apps are made for you. Find them in the App Libra
 - **Explorer's missions**: short missions to learn the computer, such as changing your wallpaper or rescuing a file from the trash. Each one lights a star of a constellation.
 - **Tonight's sky**: what you can see in the sky this evening, the Moon, the planets and the constellations. Back from outside, **I saw it** puts it in your notebook.
 - **Capsule of the day**: a picture of space for each day you log in, with two sentences about it. They all stay in **My album**.
-- **Family board**: a few words for someone in the family, or for everyone. A note left for you shows when you log in.
+- **Family board**: a few words for someone in the family, or for everyone. A note left for you shows when you log in, and the person who wrote it sees when you have read it.
 
 !shot missions | Explorer's missions: the Little Bear with 3 of its 7 stars lit, and its seven missions, the first three completed. | Three missions completed, three stars lit.
 
@@ -43,11 +43,12 @@ You can use the apps your parents ticked. To get a new one, ask a parent: instal
 In Parental controls, your parents see:
 
 - How long you used the computer each day, for a year, and at what times of day.
-- The apps you used the most.
+- The apps you used the most, and those you installed for yourself.
 - A wrong parental code typed on your account, and when.
 - If you can only open some websites, the sites you tried that are not on your list, so that they can add them.
 - The missions you completed in Explorer's missions, and when.
 - What you asked them for, and their answers.
+- If they linked their computer to this one, it shows them your name, your picture, your time of the day and what you ask for.
 
 Parental controls do not show them what you write, your messages, your photos or the pages you read. A parent who looks after the computer can also open the family's backup, which holds a copy of your files.
 

@@ -21,7 +21,8 @@ No account, no advertising, no tracking. What the system contacts on its own:
 - **Get help from someone close**, only while the help lasts: RustDesk's public servers put the two computers in touch and see their internet addresses. What passes between them is encrypted from end to end. The first time, RustDesk comes from Flathub.
 - **AI assistant**, once you set it up: Goose, llmman and linux-mcp-server come from Homebrew, and the model you pick from Docker Hub. The model then runs on the computer itself: nothing you type leaves it.
 - **Your phone**, once one is linked: KDE Connect announces the computer on your local network and answers the linked phone there. Before that, it answers only while you look for a phone to link.
-- **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk.
+- **Linked computers**, once a parent links two of them: they send each other the children's names and pictures, their screen time of the day, their requests and the answers, encrypted, on your home network. Nothing goes through the internet.
+- **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk. With **Only allowed sites**, the sites it refused are kept for a day, for the parents to add them.
 - **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
 - **On your local network**, the computer announces its name, so that printers and other devices can find it.
 
@@ -69,22 +70,23 @@ The second line keeps it from turning on by itself at each start.
 - Only the current versions get fixes. A computer kept on an older version (see [Use an older version](../updates/#older)) no longer gets them: resume the updates as soon as you can.
 
 ## Check a download {#verify | Check a download}
-The checksum of each live ISO is signed with the project key, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download the ISO, its `.sha256` file and its `.sha256.sigstore.json` signature into the same folder, then check them with [cosign](https://github.com/sigstore/cosign). For the NVIDIA ISO, use the `sterenn-nvidia-live-amd64` names.
+The checksum of each live ISO is signed with the project key, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download the ISO, its `.sha256` file and its `.sha256.sigstore.json` signature into the same folder. The commands below, typed in that folder, fetch the key and check them with [cosign](https://github.com/sigstore/cosign). For the NVIDIA ISO, use the `sterenn-nvidia-live-amd64` names.
 
 ::: expert
 ```
+curl -LO https://raw.githubusercontent.com/sterenn-os/sterenn/main/cosign.pub
 cosign verify-blob --key cosign.pub \
   --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
   sterenn-live-amd64.iso.sha256
 sha256sum -c sterenn-live-amd64.iso.sha256
 ```
-System images are signed too, and installed systems refuse unsigned updates. Each image also carries a signed list of its packages (an SPDX SBOM):
+System images are signed too, and installed systems refuse unsigned updates. Each image also carries a signed list of its packages (an SPDX SBOM). That list is not entered in Sigstore's public log, so its command says not to look for it there:
 ```
 cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
   --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
 ```
-GitHub also keeps the provenance of each ISO and image: the workflow, the commit and the build that made it. Check it with the [GitHub CLI](https://cli.github.com):
+GitHub also keeps the provenance of each ISO and image: the workflow, the commit and the build that made it. Check it with the [GitHub CLI](https://cli.github.com), once signed in to a GitHub account (`gh auth login`):
 ```
 gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml
@@ -97,7 +99,7 @@ gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/
 Found a security problem in Sterenn OS? Report it privately, as the [security policy](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) explains, rather than in a public discussion.
 
 ## This website {#website | This website}
-The site sets no cookie, keeps no visit statistics and loads nothing from other sites. Its pages are served by GitHub Pages and the ISO files by Cloudflare: like any host, they see the internet address of each visit. The project only sees totals: how many downloads, and from which countries. Your browser keeps only two things: the graphics card you picked for the download, and a copy of the guide in your language, to read it offline.
+The site sets no cookie, keeps no visit statistics and loads nothing from other sites. Its pages are served by GitHub Pages and the ISO files by Cloudflare: like any host, they see the internet address of each visit. The project only sees totals: how many downloads, and from which countries. Your browser keeps only three things: the graphics card you picked for the download, the light or dark look if you changed it, and a copy of the guide in your language, to read it offline.
 
 related:
 - [Parental controls: what they cannot stop](../parental/#limits)
