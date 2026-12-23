@@ -121,6 +121,24 @@ mod tests {
         assert!(host.calls().contains(&"date +%F".to_owned()));
     }
 
+    /// After "Go back": the newer version finds its files whole
+    #[test]
+    fn a_newer_version_s_files_stay() {
+        let host = sterenn_apps::host::Host::new("capsule-newer");
+        for (file, theirs) in [
+            (album_path(), r#"{"v":2,"days":["2026-12-14"],"stars":[3]}"#),
+            (settings_path(), r#"{"v":2,"tell":false,"hour":9}"#),
+        ] {
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(&file, theirs).unwrap();
+            save_days(&["2026-12-24".to_owned()]).unwrap();
+            save_tell(true).unwrap();
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), theirs);
+        }
+        assert_eq!(days(), ["2026-12-14"]);
+        assert!(host.exists("/home/lea/.local/state/sterenn/capsule.json"));
+    }
+
     #[test]
     fn a_capsule_a_day() {
         let mut days = Vec::new();

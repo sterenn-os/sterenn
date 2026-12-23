@@ -446,9 +446,13 @@ mod tests {
         let kept = fs::read_to_string(&path).unwrap();
         assert_eq!(kept, sent_json(&sent));
         assert_eq!(parse_sent(&kept), sent);
-        // The same version again: written
+        // The same version again: written, as a new file renamed over the
+        // old one, which stays whole until then
+        let before = dir.join("before.json");
+        fs::hard_link(&path, &before).unwrap();
         write_state(&path, SENT_FORMAT, &sent_json(&[])).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), sent_json(&[]));
+        assert_eq!(fs::read_to_string(&before).unwrap(), kept);
         fs::remove_dir_all(&dir).unwrap();
     }
 

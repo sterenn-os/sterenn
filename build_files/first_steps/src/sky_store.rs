@@ -145,6 +145,22 @@ mod tests {
         assert!(host.exists("/home/lea/.local/state/sterenn/sky-told"));
     }
 
+    /// After "Go back": the newer version finds its files whole
+    #[test]
+    fn a_newer_version_s_files_stay() {
+        let _host = sterenn_apps::host::Host::new("sky-newer");
+        for (file, theirs) in [
+            (notebook_path(), r#"{"v":2,"seen":{"saturn":{"by":"eye"}}}"#),
+            (settings_path(), r#"{"v":2,"special":true,"towns":[]}"#),
+        ] {
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(&file, theirs).unwrap();
+            save_notebook(&BTreeMap::new()).unwrap();
+            save_settings(&Settings::default()).unwrap();
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), theirs);
+        }
+    }
+
     #[test]
     fn files() {
         let notebook: NotebookFile =

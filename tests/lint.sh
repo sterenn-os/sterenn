@@ -31,6 +31,17 @@ for manifest in "${crates[@]}"; do
     fi
 done
 mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
+# A check that cannot fail, or a test left out without a word, looks like one
+# that passes: `|| true` after a check, `#[ignore]` with no reason
+if git grep -nE '(^|[ /])(check-[a-z-]+\.(sh|py)|shellcheck|actionlint|zizmor|rustfmt|ruff|cargo (test|clippy|deny|fmt)|[^ ]+\.(sh|py) --(check|self-test|lint))( .*)?\|\| *(true|:)( |$|;|\))' \
+    -- '*.sh' '*.yml' Justfile 'Containerfile*'; then
+    echo "A check followed by || true never fails: let it, or say why in a condition"
+    exit 1
+fi
+if git grep -nE '#\[ignore\]' -- '*.rs'; then
+    echo 'Say why the test is left out: #[ignore = "the reason"]'
+    exit 1
+fi
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
 # What runs as root (the parental service, the Family folder, the family
