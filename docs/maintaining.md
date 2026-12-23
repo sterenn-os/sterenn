@@ -387,6 +387,8 @@ step. The usual causes:
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
+| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code | Fix it. For a false alarm, dismiss the alert with its reason, then re-run "All checks" |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
@@ -708,9 +710,11 @@ copied to their `/etc/pki/containers/sterenn.pub` by hand.
 `main` takes a change only through a pull request, and only once "All
 checks" (`all-checks.yml`) passed on its last commit. No one can push to it
 directly, force a push or delete it, maintainers included. "All checks"
-waits for every other workflow run of the commit, so it is the only check
-the rule names: the others run only when their files change, and a check
-the rule names but that does not run keeps a pull request waiting forever.
+waits for CodeQL's result and for every other workflow run of the commit, so
+it is the only check the rule names. The others run only when their files
+change, and a check the rule names but that does not run keeps a pull
+request waiting forever. GitHub does not run CodeQL on the pull requests of
+forks, so theirs are merged without its result.
 
 A branch pushed with the workflow token starts no workflow, and the runs of
 a pull request opened with it wait for a person's approval ("All checks"

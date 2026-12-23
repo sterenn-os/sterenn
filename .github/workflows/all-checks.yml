@@ -2,7 +2,7 @@ name: All checks
 # One check that waits for every other workflow run of the same commit and
 # passes only when they all passed (.github/scripts/all-checks.sh): the check
 # the rule on main requires, since the other workflows run only when their
-# files change.
+# files change. It also needs CodeQL's result (.github/scripts/codeql-result.sh).
 # - On every pull request to main.
 # - Started by check-cosmic-version.yml and release-notes.yml on the branch
 #   they push with the workflow token, which starts no workflow by itself
@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 355
     permissions:
       actions: read
+      checks: read
       statuses: write
     steps:
       - name: Checkout
@@ -38,6 +39,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
+
+      # GitHub does not analyze the pull requests of forks
+      - name: Wait for CodeQL
+        if: >-
+          github.event_name == 'workflow_dispatch'
+          || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: .github/scripts/codeql-result.sh "${SHA}"
 
       - name: Wait for the other workflows
         env:

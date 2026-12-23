@@ -108,7 +108,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Threat | What answers it | Status |
 | --- | --- | --- |
 | A pull request or a build step publishes or signs an image | Only `main` reaches the signing key and the R2 keys (environment `release`), and only in the jobs that sign or publish, where no build or test step runs. Pull requests build and test only | Documented (maintaining.md, "Signing and secrets") |
-| A change reaches `main` untested | The rule on `main` requires "All checks", which waits for every workflow of the commit | Documented (maintaining.md, "The rule on main") |
+| A change reaches `main` untested | The rule on `main` requires "All checks", which waits for every workflow of the commit and for CodeQL's result | Documented (maintaining.md, "The rule on main") |
 | A compromised action or a workflow with too many rights | Actions are pinned by commit and updated by Renovate. Every workflow starts with no rights. actionlint and zizmor check them | Tested: lint on every pull request, weekly zizmor run |
 | A secret committed by mistake | GitHub's secret scanning and push protection | Documented (maintaining.md, "Signing and secrets") |
 | An image not built by this repository's workflows reaches `stable` | `promote-stable.yml` moves `stable` only to images signed with `cosign.pub`. It also checks each image's build provenance (workflow, branch, commit) and stops when it is missing or does not match. Only a tag given by hand can go back to an image from before the provenance, with a warning | Tested: `promote-stable.yml` checks both images' signatures and provenance at each promotion |
