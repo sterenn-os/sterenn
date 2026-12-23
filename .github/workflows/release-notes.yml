@@ -1,8 +1,8 @@
 ---
 # Publishes the release notes of a stable image as a GitHub Release (what
 # changed in Sterenn OS itself and the package changes since the previous
-# stable image, no file attached), then updates the "Versions" block of
-# README.md through a pull request, merged once "All checks" passed on it.
+# stable image), then updates the "Versions" block of README.md through a
+# pull request, merged once "All checks" passed on it.
 #
 # - Called by promote-stable.yml each time `stable` moves.
 # - On a pull request that changes it: only a preview in the run summary (the
