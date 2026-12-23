@@ -136,3 +136,49 @@ fn a_shared_file_is_read_up_to_its_limit() {
     assert_eq!(read_shared(&file, 4), None);
     assert_eq!(read_shared(&host.path("/none"), 5), None);
 }
+
+#[test]
+fn an_id_is_random_and_made_once() {
+    let first = random::<8>();
+    assert!((0..3).all(|_| random::<8>() != first));
+    let _host = Host::new("keys-id");
+    let id = this_id().unwrap();
+    assert_eq!(id.len(), 16, "{id}");
+    assert!(unhex(&id).is_some(), "{id}");
+    assert_eq!(this_id().unwrap(), id);
+    assert_eq!(parental_links::this_id(), Some(id));
+    // (nothing of that computer here)
+    assert!(forget(OFFICE).is_ok());
+}
+
+/// A command with a word too many or too few changes nothing
+#[test]
+fn only_whole_commands_run() {
+    let host = host("keys-commands");
+    host.program("date", r#"echo "2026-12-19 12 00 6 $(/bin/date +%s)""#);
+    link_office(&SigningKey::from_bytes(&[7; 32]));
+    let run = |line: &str| {
+        let words: Vec<String> = line.split_whitespace().map(str::to_owned).collect();
+        command(&words)
+    };
+    let request = "cccccccccccccccc";
+    for line in [
+        "",
+        "link now",
+        "unlink",
+        &format!("unlink {OFFICE} now"),
+        &format!("answer {OFFICE} {request} lea time 30 today"),
+        "undo",
+        &format!("undo {request} now"),
+        "apply now",
+    ] {
+        assert_eq!(run(line), 2, "{line}");
+    }
+    assert_eq!(links().len(), 1);
+    let answer = format!("answer {OFFICE} {request} lea time 30 today Marie");
+    assert_eq!(run(&answer), 23);
+    assert_eq!(run(&format!("undo {request}")), 1);
+    assert_eq!(run("apply"), 0);
+    assert_eq!(run(&format!("unlink {OFFICE}")), 0);
+    assert!(links().is_empty());
+}

@@ -37,6 +37,11 @@ fn a_frame_goes_through_and_a_huge_one_is_refused() {
             .await
             .unwrap();
         assert!(read_frame(&mut b).await.is_err());
+        // (the largest one goes: 1 MiB)
+        let (mut a, mut b) = tokio::io::duplex(LARGEST + 4);
+        let largest = json!("x".repeat(1024 * 1024 - 2));
+        write_frame(&mut a, &largest).await.unwrap();
+        assert_eq!(read_frame(&mut b).await.unwrap(), largest);
         let (mut a, mut b) = tokio::io::duplex(64);
         a.write_u32(3).await.unwrap();
         a.write_all(b"{{{").await.unwrap();
@@ -188,4 +193,54 @@ fn a_goodbye_is_understood() {
         );
         assert!(done.is_err());
     });
+}
+
+#[tokio::test]
+async fn a_computer_says_hello_first() {
+    let _host = host("wire-hello");
+    let hello = |v: u64| json!({"t": "hello", "v": v, "id": PEER, "name": "Office"});
+    let exchanged = async |messages: Vec<Value>| {
+        let (ours, mut theirs) = tokio::io::duplex(64 * 1024);
+        let other = async {
+            for message in messages {
+                write_frame(&mut theirs, &message).await.unwrap();
+            }
+            while read_frame(&mut theirs).await.is_ok() {}
+        };
+        let out = Outgoing::default();
+        tokio::join!(exchange(ours, ME, PEER, out), other).0
+    };
+    let ends = [json!({"t": "got-list"}), json!({"t": "end"})];
+    assert!(exchanged(ends.to_vec()).await.is_err());
+    // Its version: this one, an earlier one, a later one
+    let now = parental_links::VERSION;
+    for (v, newer) in [(now, false), (0, false), (now + 1, true)] {
+        let done = exchanged([&[hello(v)][..], &ends].concat()).await.unwrap();
+        assert_eq!((done.newer, done.left), (newer, false), "version {v}");
+    }
+}
+
+#[tokio::test]
+async fn a_computer_that_leaves_before_reading_is_no_success() {
+    let _host = host("wire-leaves");
+    // (too small for the list: this side is still writing it)
+    let (ours, mut theirs) = tokio::io::duplex(256);
+    let mut long = list(ME);
+    long.name = "x".repeat(4096);
+    let out = Outgoing {
+        list: long.to_json(),
+        ..Outgoing::default()
+    };
+    let other = async {
+        for message in [
+            json!({"t": "hello", "v": 1, "id": PEER, "name": "Office"}),
+            json!({"t": "got-list"}),
+            json!({"t": "end"}),
+        ] {
+            write_frame(&mut theirs, &message).await.unwrap();
+        }
+        drop(theirs);
+    };
+    let (done, ()) = tokio::join!(exchange(ours, ME, PEER, out), other);
+    assert!(done.is_err());
 }

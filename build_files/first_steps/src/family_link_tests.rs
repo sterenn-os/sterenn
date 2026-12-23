@@ -326,6 +326,12 @@ fn two_computers_from_linking_to_unlinking() {
     until("both saw each other", || {
         office.seen(B).seen.is_some() && laptop.seen(A).delivered.is_some()
     });
+    // (when: by this computer's clock)
+    let clock = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    assert!((clock - 30..=clock).contains(&office.seen(B).seen.unwrap()));
     laptop.write("outbox.json", &list(B, "Léa’s laptop"));
     until("the new list arrives", || {
         office.read(&remote).contains("Léa’s laptop")

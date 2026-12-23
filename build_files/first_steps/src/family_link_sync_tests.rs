@@ -184,8 +184,20 @@ fn without_avahi_the_announcement_waits_longer_each_time() {
         let table = crate::family_link_avahi::tests::Table::default();
         let network = Network::Table(table.clone());
         presence.keep(&network, Some(&id), 7, now).await;
-        assert_eq!(table.browse(LINK_TYPE), [id]);
+        assert_eq!(table.browse(LINK_TYPE), std::slice::from_ref(&id));
         assert_eq!((presence.failures, presence.next_try), (0, None));
+        // Avahi restarted and forgot it: seen at the next look, a minute
+        // after the last one
+        table.remove(&id);
+        let looked = presence.checked.unwrap();
+        let soon = looked + KEEP_IN_TOUCH - Duration::from_secs(1);
+        presence.keep(&network, Some(&id), 7, soon).await;
+        assert!(table.browse(LINK_TYPE).is_empty());
+        now = looked + KEEP_IN_TOUCH;
+        presence.keep(&network, Some(&id), 7, now).await;
+        assert_eq!(table.browse(LINK_TYPE), std::slice::from_ref(&id));
+        // (looked at again within a minute: nothing to wait for)
+        assert_eq!(presence.idle(now), KEEP_IN_TOUCH);
         presence.keep(&network, None, 7, now).await;
         assert!(table.browse(LINK_TYPE).is_empty());
     });
