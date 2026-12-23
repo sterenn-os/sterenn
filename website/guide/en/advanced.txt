@@ -18,10 +18,12 @@ With **Show technical details** on, **Get help** offers an **AI assistant**: ask
 
 1. Open **Control Center**, then **Get help** in **When something is wrong**, and click **Set up…** next to **AI assistant**.
 2. Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer, by its memory and its graphics card. Without a graphics card that speeds up AI, the processor does the work: a lighter model answers faster.
-3. Click **Install**. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Control Center can be closed meanwhile.
+3. Click **Install**. Goose, llmman and the model download in the background, without an administrator's password. Control Center can be closed meanwhile.
 4. Click **Open**.
 
-It needs an x86_64 computer with 16 GB of memory or more, and Homebrew. It is never offered on a child's account. **Remove**, on the same page, takes away the model and what the setup installed.
+It needs an x86_64 computer with 16 GB of memory or more. Homebrew belongs to the first account of the computer, so only that one is offered the assistant, never a child's. The other accounts cannot use its model. **Remove**, on the same page, takes away the model and what the setup installed.
+
+The models, Goose and llmman are under the Apache 2.0 licence. linux-mcp-server is under Apache 2.0 and GPL 3.0.
 
 ## The terminal {#terminal}
 **Terminal** is in the dock, or [[Ctrl]] + [[Alt]] + [[T]]. Each new terminal shows a welcome message with a tip: `uwelcome toggle` turns it off or on. `fastfetch` shows the system information.

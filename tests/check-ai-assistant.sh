@@ -1,0 +1,70 @@
+#!/usr/bin/bash
+# Sets the AI assistant up for real, as Control Center does, with a small
+# model: Homebrew moves llmman, Goose and linux-mcp-server on its own, so
+# this checks that today's versions still work with
+# /usr/libexec/sterenn-ai-assistant. Then asks the model a question through
+# Goose, and checks that the model server answers no one without the key.
+#
+# Usage: tests/check-ai-assistant.sh
+# Needs: Homebrew, 4 GB of disk and the network. It installs what the
+# assistant installs, for this account.
+set -euo pipefail
+trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
+
+MODEL="qwen3.5:0.8b-q4_K_M@sha256:c79710b7d88c28b336604a61b12586b2009f440ce45c9041c8a0d1814a4ace16"
+SERVER=http://127.0.0.1:17434
+BREW_PREFIX=/home/linuxbrew/.linuxbrew
+ASSISTANT="$(realpath "$(dirname "$0")/../system_files/usr/libexec/sterenn-ai-assistant")"
+
+work="$(mktemp -d)"
+trap '[[ ! -f "${work}/server" ]] || kill "$(< "${work}/server")" 2>/dev/null; rm -rf "${work}"' EXIT
+fail() { echo "::error::AI assistant: $*"; tail -n 40 "${work}/server.log" 2>/dev/null; exit 1; }
+
+# A home of its own. Homebrew's programs where they are, but for the window:
+# Goose's command line reads the same settings
+export HOME="${work}/home" ASSISTANT work
+unset XDG_STATE_HOME XDG_DATA_HOME XDG_CONFIG_HOME
+export STERENN_BREW_PREFIX="${work}/brew" LLMMAN_CONTEXT_LENGTH=32768
+mkdir -p "${HOME}" "${work}/brew/bin" "${work}/stubs"
+for program in brew llmman linux-mcp-server; do
+    printf '#!/usr/bin/bash\nexec %s/bin/%s "$@"\n' "${BREW_PREFIX}" "${program}" > "${work}/brew/bin/${program}"
+done
+cat > "${work}/brew/bin/goose-desktop" <<'EOS'
+#!/usr/bin/bash
+goose="$(dirname "$(readlink -f /home/linuxbrew/.linuxbrew/bin/goose-desktop)")/resources/bin/goose"
+exec timeout 600 "${goose}" run --no-session -t "What is the capital of France? Answer with one word."
+EOS
+# The service, as a plain process
+cat > "${work}/stubs/systemctl" <<'EOS'
+#!/usr/bin/bash
+case "$*" in
+    *disable*) kill "$(< "${work}/server")" ;;
+    *enable* | *start*)
+        kill -0 "$(cat "${work}/server" 2>/dev/null)" 2>/dev/null && exit 0
+        setsid "${ASSISTANT}" serve > "${work}/server.log" 2>&1 &
+        echo $! > "${work}/server" ;;
+esac
+EOS
+chmod +x "${work}/brew/bin/"* "${work}/stubs/systemctl"
+export PATH="${work}/stubs:${PATH}"
+
+echo "Setting the assistant up, with ${MODEL%%@*}"
+"${ASSISTANT}" setup "${MODEL}" || fail "the setup did not finish"
+grep -qx step=ready "${HOME}/.local/state/sterenn-ai/state" || fail "the setup does not say it is ready"
+"${BREW_PREFIX}/bin/brew" list --versions llmman linux-mcp-server goose-linux || true
+
+status() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$@"; }
+for path in /api/tags /v1/models /llmman/shell; do
+    [[ "$(status "${SERVER}${path}")" == 401 ]] || fail "${path} answers without the key"
+done
+[[ "$(status -X DELETE -d "{\"model\":\"${MODEL}\"}" "${SERVER}/api/delete")" == 401 ]] \
+    || fail "a model can be deleted without the key"
+
+echo "Asking it, through Goose"
+answer="$("${ASSISTANT}" open 2>&1)" || fail "Goose did not start: ${answer}"
+echo "${answer}"
+grep -qi paris <<<"${answer}" || fail "no answer from the model"
+
+"${ASSISTANT}" remove || fail "it could not be removed"
+[[ ! -e "${HOME}/.local/state/sterenn-ai" ]] || fail "Remove left its files"
+echo "The AI assistant works"

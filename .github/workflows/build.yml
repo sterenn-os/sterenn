@@ -37,6 +37,7 @@ on:
       - 'tests/vm-iso-install-test.sh'
       - '.github/workflows/check-app-sources.yml'
       - 'tests/check-app-sources.sh'
+      - 'tests/check-ai-assistant.sh'
       - '.github/workflows/fedora-fixes.yml'
       - '.github/workflows/check-cosmic-version.yml'
       - '.github/workflows/clean-images.yml'

@@ -795,7 +795,7 @@ section that describes it.
 | `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language. Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
-| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
+| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history. Every account reaches that port, so it answers only who has the key kept in this account's profile (`~/.local/state/sterenn-ai/key`) |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
@@ -817,7 +817,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
-| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
+| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, removes what it installed. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
 | `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it. Nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
@@ -843,7 +843,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
-| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`) |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`, `tests/check-ai-assistant.sh`) |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

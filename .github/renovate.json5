@@ -144,6 +144,22 @@
       "automergeSchedule": ["* * * * 0,4-6"]
     },
     {
+      // A tag names a model's size: never another one. A digest that moves
+      // is a new build of the same model, to try before it is offered.
+      "description": "The AI assistant's models, by digest, once a month",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ai/**"],
+      "groupName": "AI assistant models",
+      "schedule": ["* 0-7 1 * *"],
+      "automerge": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ai/**"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": false
+    },
+    {
       // Major versions can break the build: open the pull request, a human
       // merges it.
       "matchUpdateTypes": ["major"],
@@ -191,8 +207,22 @@
   // in the Justfile, just at a pinned release in the workflows that install
   // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
   // cargo-fuzz at a pinned release in .github/workflows/fuzz.yml,
-  // Deno at a pinned release in build_files/first_steps/src/downloads_tool.rs
+  // Deno at a pinned release in build_files/first_steps/src/downloads_tool.rs,
+  // the AI assistant's models at a pinned digest in ai.rs and in the test
+  // that sets it up
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^build_files/first_steps/src/ai\\.rs$/",
+        "/^tests/check-ai-assistant\\.sh$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[a-z0-9.-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[0-9a-f]{64})\""
+      ],
+      "packageNameTemplate": "ai/{{{depName}}}",
+      "datasourceTemplate": "docker"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml$/"],

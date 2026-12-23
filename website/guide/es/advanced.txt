@@ -18,10 +18,12 @@ Con **Mostrar los detalles técnicos** activado, **Obtener ayuda** ofrece un **A
 
 1. Abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal**, y haz clic en **Configurar…** junto a **Asistente de IA**.
 2. Elige un modelo. Cada uno dice lo que descarga y la memoria que necesita, y una estrella marca el que conviene a este ordenador, según su memoria y su tarjeta gráfica. Sin una tarjeta gráfica que acelere la IA, trabaja el procesador: un modelo más ligero responde más rápido.
-3. Haz clic en **Instalar**. Goose, llmman y el modelo se descargan en segundo plano, solo en tu cuenta, sin contraseña de administrador. Puedes cerrar el Centro de control mientras tanto.
+3. Haz clic en **Instalar**. Goose, llmman y el modelo se descargan en segundo plano, sin contraseña de administrador. Puedes cerrar el Centro de control mientras tanto.
 4. Haz clic en **Abrir**.
 
-Necesita un ordenador x86_64 con 16 GB de memoria o más, y Homebrew. Nunca se ofrece en la cuenta de un niño. **Quitar**, en la misma página, elimina el modelo y lo que instaló la configuración.
+Necesita un ordenador x86_64 con 16 GB de memoria o más. Homebrew pertenece a la primera cuenta del ordenador: el asistente solo se ofrece en ella, nunca en la cuenta de un niño. Las demás cuentas no pueden usar su modelo. **Quitar**, en la misma página, elimina el modelo y lo que instaló la configuración.
+
+Los modelos, Goose y llmman tienen la licencia Apache 2.0. linux-mcp-server tiene las licencias Apache 2.0 y GPL 3.0.
 
 ## La terminal {#terminal}
 **Terminal** está en el dock, o [[Ctrl]] + [[Alt]] + [[T]]. Cada terminal nueva muestra un mensaje de bienvenida con un consejo: `uwelcome toggle` lo desactiva o lo activa. `fastfetch` muestra la información del sistema.

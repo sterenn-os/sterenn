@@ -2,7 +2,8 @@ name: Check app sources
 # Every week, checks that the apps and tools the image installs on request
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
 # exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
-# download too much to run in the boot test. Also looks for vulnerabilities
+# download too much to run in the boot test. Sets the AI assistant up for
+# real, with a small model (tests/check-ai-assistant.sh). Also looks for vulnerabilities
 # published since in the crates of our Rust programs and in the actions of
 # the workflows, for a stable image that stopped moving, and for the size
 # of the NVIDIA edition the tour announces. Runs on Mondays, the day before
@@ -16,6 +17,8 @@ on:
       - main
     paths:
       - 'tests/check-app-sources.sh'
+      - 'tests/check-ai-assistant.sh'
+      - 'system_files/usr/libexec/sterenn-ai-assistant'
       - '.github/workflows/check-app-sources.yml'
 
 concurrency:
@@ -33,7 +36,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -73,6 +76,11 @@ jobs:
           HOMEBREW_NO_ANALYTICS: '1'
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: ${{ github.workspace }}/tests/check-app-sources.sh "${RUNNER_TEMP}/image"
+
+      - name: Set the AI assistant up
+        env:
+          HOMEBREW_NO_ANALYTICS: '1'
+        run: tests/check-ai-assistant.sh
 
   # The lint runs cargo deny when a Cargo file changes; a vulnerability
   # published later shows up here. The npm tree of web-ext too: it runs

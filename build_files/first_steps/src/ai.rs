@@ -19,26 +19,28 @@ use std::path::{Path, PathBuf};
 pub const ASSISTANT: &str = "/usr/libexec/sterenn-ai-assistant";
 
 /// A model to pick: its name, its maker, its reference for llmman (Docker
-/// Hub's ai/ models, 4-bit), what it downloads, the memory a computer
-/// needs to run it beside the desktop and a browser, the billions of
+/// Hub's ai/ models, 4-bit, by digest: what was tried is what downloads),
+/// its licence, what it downloads, the memory a computer needs to run it beside the desktop and a browser, the billions of
 /// parameters it uses for each word (fewer than its size for a mixture of
 /// experts), and the graphics card memory that holds it whole
 pub struct Model {
     pub name: &'static str,
     pub maker: &'static str,
     pub reference: &'static str,
+    pub licence: &'static str,
     pub download: u64,
     pub memory_gb: u64,
     pub active: u8,
     pub card_gb: u64,
 }
 
-/// Open models (Apache 2.0), from the smallest computers up
+/// Open models, from the smallest computers up
 pub const MODELS: &[Model] = &[
     Model {
         name: "Qwen3.5 9B",
         maker: "Alibaba",
-        reference: "qwen3.5:9b-q4_K_M",
+        reference: "qwen3.5:9b-q4_K_M@sha256:3493c33b5d9cffd4abedb10f22578831443197ff2aaa10924d8ac1ad345a232b",
+        licence: "Apache 2.0",
         download: 6_600_000_000,
         memory_gb: 16,
         active: 9,
@@ -47,7 +49,8 @@ pub const MODELS: &[Model] = &[
     Model {
         name: "Granite 4.2 8B",
         maker: "IBM",
-        reference: "granite4.2:8b-q4_K_M",
+        reference: "granite4.2:8b-q4_K_M@sha256:43ac463eae5e6261ee2c22554f93de92fe0a90d77c0255cec92e2146ea627da2",
+        licence: "Apache 2.0",
         download: 5_350_000_000,
         memory_gb: 16,
         active: 8,
@@ -56,7 +59,8 @@ pub const MODELS: &[Model] = &[
     Model {
         name: "Ministral 3 14B",
         maker: "Mistral AI",
-        reference: "ministral-3:14b-instruct-q4_K_M",
+        reference: "ministral-3:14b-instruct-q4_K_M@sha256:d819f593847b755636bdea5383ef5488034ebeb5207024e5ab4242580e6b40aa",
+        licence: "Apache 2.0",
         download: 9_120_000_000,
         memory_gb: 24,
         active: 14,
@@ -65,7 +69,8 @@ pub const MODELS: &[Model] = &[
     Model {
         name: "Qwen3.6 35B-A3B",
         maker: "Alibaba",
-        reference: "qwen3.6:35b-a3b-q4_K_M",
+        reference: "qwen3.6:35b-a3b-q4_K_M@sha256:1671a5da75acd93e8ab3da07267d2d6819baea1eedade84f4d5c13cb595ce607",
+        licence: "Apache 2.0",
         download: 23_030_000_000,
         memory_gb: 32,
         active: 3,
@@ -81,7 +86,7 @@ pub const TEXTS: &[&str] = &[
     "Ready, with {}. Nothing you type leaves this computer.",
     "It changes nothing. Its answers can be wrong.",
     "Choose its model",
-    "{} to download, for {} GB of memory. By {}.",
+    "{} to download, for {} GB of memory. By {}, {} licence.",
     "Needs {} GB of memory: this computer has {} GB.",
     "Slow here: quick with a {} GB graphics card.",
     "Recommended for this computer’s memory ({} GB) and graphics card ({} GB).",
@@ -351,27 +356,37 @@ fn gb(bytes: u64) -> u64 {
     (bytes + (1 << 29)) >> 30
 }
 
-/// A model's name, from its reference
-fn name(reference: &str) -> &str {
+/// The model of a reference, whatever its digest: the one in use may have
+/// been set up with an earlier one
+fn known(reference: &str) -> Option<&'static Model> {
+    let tag = |reference: &'_ str| reference.split('@').next().unwrap_or_default().to_owned();
     MODELS
         .iter()
-        .find(|model| model.reference == reference)
-        .map_or(reference, |model| model.name)
+        .find(|model| tag(model.reference) == tag(reference))
 }
 
-/// Whether this computer can have it: Goose is made for x86_64 only, the
-/// tools come from Homebrew, and at least one model fits its memory
-pub fn possible() -> bool {
-    let memory = crate::hardware::hardware().memory_gb;
+/// A model's name, from its reference
+fn name(reference: &str) -> &str {
+    known(reference).map_or(reference, |model| model.name)
+}
+
+/// Whether this account can have it: Goose is made for x86_64 only, the
+/// tools come from Homebrew, which is one account's, and at least one model fits its memory
+fn possible(memory: u64) -> bool {
     cfg!(target_arch = "x86_64")
-        && Path::new(crate::devtools::BREW).exists()
+        && crate::devtools::brew_is_ours()
         && MODELS.iter().any(|model| fits(model, memory))
+}
+
+/// Whether it is offered: never on a child's account
+fn offered(memory: u64) -> bool {
+    possible(memory) && !crate::housekeeping::is_child()
 }
 
 impl Ai {
     pub fn new() -> Self {
         Ai {
-            allowed: possible() && !crate::housekeeping::is_child(),
+            allowed: offered(crate::hardware::hardware().memory_gb),
             status: read(),
             ..Default::default()
         }
@@ -386,7 +401,7 @@ impl Ai {
                 if let Some(in_use) = self.status.ready() {
                     self.chosen = self
                         .chosen
-                        .or_else(|| MODELS.iter().position(|model| model.reference == in_use));
+                        .or_else(|| MODELS.iter().position(|model| model.name == name(in_use)));
                 }
             }
             Message::Close => self.open = false,
@@ -438,10 +453,7 @@ impl Ai {
             Status::Ready(model) | Status::Failed { model, .. } => model.as_str(),
             _ => "",
         };
-        let size = MODELS
-            .iter()
-            .find(|known| known.reference == model)
-            .map_or_else(String::new, |known| size(known.download));
+        let size = known(model).map_or_else(String::new, |model| size(model.download));
         Some(
             widget::dialog()
                 .title(tr("Remove the AI assistant?"))
@@ -633,15 +645,16 @@ impl Ai {
         for (n, model) in MODELS.iter().enumerate() {
             let fits = fits(model, memory);
             let caption = if fits {
-                let caption = fill(
-                    &fill(
-                        &fill(
-                            tr("{} to download, for {} GB of memory. By {}."),
-                            &size(model.download),
-                        ),
-                        &model.memory_gb.to_string(),
-                    ),
+                let caption = [
+                    size(model.download).as_str(),
+                    &model.memory_gb.to_string(),
                     model.maker,
+                    model.licence,
+                ]
+                .iter()
+                .fold(
+                    tr("{} to download, for {} GB of memory. By {}, {} licence.").to_owned(),
+                    |text, value| fill(&text, value),
                 );
                 if quick(model, machine) {
                     caption
@@ -702,10 +715,11 @@ impl Ai {
                 .wrapping(cosmic::iced::core::text::Wrapping::Word)
                 .width(Length::Fill),
             );
-        let in_use = self.status.ready();
+        let in_use = self.status.ready().and_then(known);
+        let used = |model: &Model| in_use.is_some_and(|known| known.name == model.name);
         let chosen = self.chosen.map(|n| &MODELS[n]);
         let what = match chosen {
-            Some(model) if in_use == Some(model.reference) => tr("In use.").to_owned(),
+            Some(model) if used(model) => tr("In use.").to_owned(),
             Some(model) => fill(
                 &fill(
                     tr(if in_use.is_some() {
@@ -719,8 +733,7 @@ impl Ai {
             ),
             None => tr("Pick a model.").to_owned(),
         };
-        let install =
-            chosen.filter(|model| !busy && fits(model, memory) && in_use != Some(model.reference));
+        let install = chosen.filter(|model| !busy && fits(model, memory) && !used(model));
         let mut page = widget::column::with_capacity(5).spacing(space_s);
         if let Some(state) = self.state_row() {
             page = page.push(state);
@@ -745,6 +758,21 @@ impl Ai {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Offered to the adult Homebrew belongs to, never to a child
+    #[test]
+    fn never_offered_to_a_child() {
+        let host = crate::host::Host::new("ai-offered");
+        host.set_env("USER", "lea");
+        // (the tests' own file: Homebrew is this account's)
+        assert!(!offered(32), "without Homebrew");
+        host.write(crate::devtools::BREW, "");
+        assert!(offered(32) && !offered(8));
+        host.write("/var/lib/sterenn/parental-rules/lea.json", "{}");
+        assert!(!offered(32));
+        host.set_env("USER", "marie");
+        assert!(offered(32));
+    }
 
     /// The biggest model that fits and answers quickly: Ministral 3 14B
     /// only with a graphics card that holds it, Qwen3.6 35B-A3B (3 billion
@@ -804,21 +832,25 @@ mod tests {
                 error: "stopped".into()
             }
         );
+        // Set up before the models had a digest, or with another one
         assert_eq!(name("qwen3.6:35b-a3b-q4_K_M"), "Qwen3.6 35B-A3B");
+        assert_eq!(name("qwen3.6:35b-a3b-q4_K_M@sha256:0"), "Qwen3.6 35B-A3B");
+        assert_eq!(name(MODELS[0].reference), MODELS[0].name);
+        assert_eq!(name("other:1b"), "other:1b");
     }
 
-    /// The references are those the setup script accepts
+    /// The references are those the setup script accepts, by digest
     #[test]
-    fn references_are_plain() {
+    fn references_have_a_digest() {
         for model in MODELS {
+            let reference = model.reference;
+            let (tag, digest) = reference.split_once("@sha256:").expect(reference);
             assert!(
-                model
-                    .reference
-                    .chars()
+                tag.chars()
                     .all(|c| c.is_ascii_alphanumeric() || "./:_-".contains(c)),
-                "{}",
-                model.reference
+                "{reference}"
             );
+            assert!(digest.len() == 64 && digest.chars().all(|c| c.is_ascii_hexdigit()));
         }
     }
 }

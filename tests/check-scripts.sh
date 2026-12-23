@@ -271,17 +271,23 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own; llmman's API answers through curl's stub:
-# a download in two parts, or an error when FAILING names it
+# a download in two parts, or an error when FAILING names it, and nothing
+# without the account's key
 AI="${LIBEXEC}/sterenn-ai-assistant"
 mkdir -p "${T}/brew/bin" "${T}/ai-home"
 printf '#!/usr/bin/bash\necho "brew $*" >> "${LOG}"\n%s\n' \
     'if [[ "$1" == list ]]; then grep -qxF "${@: -1}" "${T}/brewed" 2>/dev/null; fi' > "${T}/brew/bin/brew"
-printf '#!/usr/bin/bash\necho "goose-desktop root=${GOOSE_PATH_ROOT} keyring=${GOOSE_DISABLE_KEYRING:-}" >> "${LOG}"\n' \
+printf '#!/usr/bin/bash\necho "goose-desktop root=${GOOSE_PATH_ROOT} keyring=${GOOSE_DISABLE_KEYRING:-} key=${OPENAI_API_KEY}" >> "${LOG}"\n' \
     > "${T}/brew/bin/goose-desktop"
-chmod +x "${T}/brew/bin/brew" "${T}/brew/bin/goose-desktop"
+printf '#!/usr/bin/bash\necho "llmman $* host=${LLMMAN_HOST} shell=${LLMMAN_SHELL} history=${LLMMAN_NOHISTORY} key=${LLMMAN_API_KEYS}" >> "${LOG}"\n' \
+    > "${T}/brew/bin/llmman"
+chmod +x "${T}/brew/bin/"*
 stub uname 'echo "${MACHINE:-x86_64}"'
-stub curl 'url="" body=""
-while (( $# )); do case "$1" in -d) body="$2"; shift ;; http*) url="$1" ;; esac; shift; done
+stub curl 'url="" body="" header=""
+while (( $# )); do case "$1" in
+    -d) body="$2"; shift ;; -H) header="$(cat "${2#@}")"; shift ;; http*) url="$1" ;;
+esac; shift; done
+[[ "${header}" == "Authorization: Bearer $(cat "${HOME}/.local/state/sterenn-ai/key")" ]] || exit 22
 echo "api ${url##*/} ${body}" >> "${LOG}"
 case "${url##*/}" in
     pull)
@@ -298,22 +304,27 @@ ai() { # [VAR=value...] args...
     run HOME="${T}/ai-home" STERENN_BREW_PREFIX="${T}/brew" "${env[@]}" "${AI}" "$@"
 }
 state="${T}/ai-home/.local/state/sterenn-ai"
+qwen="qwen3.5:9b-q4_K_M@sha256:$(printf '0%.0s' {1..64})"
 # Nothing installed yet: the three tools, the model server, the model
 : > "${T}/brewed"
-ai setup qwen3.5:9b-q4_K_M
+ai setup "${qwen}"
 { [[ "${status}" == 0 ]] && logged "brew install llmmanorg/tap/llmman" \
     && logged "brew install ublue-os/tap/linux-mcp-server" \
     && logged "brew install --cask ublue-os/tap/goose-linux" \
     && logged "systemctl --user enable --now sterenn-llmman.service" \
     && grep -qxF "step=ready" "${state}/state" \
-    && [[ "$(< "${state}/model")" == qwen3.5:9b-q4_K_M ]]; } \
+    && [[ "$(< "${state}/model")" == "${qwen}" ]]; } \
     && ok || fail "ai setup: ${output} $(tr '\n' ';' < "${LOG}")"
+# (a key only this account reads, the same each time)
+key="$(< "${state}/key")"
+[[ "${key}" =~ ^[0-9a-f]{64}$ && "$(stat -c %a "${state}/key")" == 600 ]] \
+    && ok || fail "ai setup: the model server's key ($(stat -c %a "${state}/key"))"
 # (the download's progress: its two parts summed, then ready)
 grep -q '"keep_alive":0' "${LOG}" && ok || fail "ai setup: the model was not started once"
 # Another model: the one before goes; what Homebrew already had stays
 printf '%s\n' llmman linux-mcp-server goose-linux > "${T}/brewed"
 ai setup granite4.2:8b-q4_K_M
-{ [[ "${status}" == 0 ]] && logged 'api delete {"model":"qwen3.5:9b-q4_K_M"}' \
+{ [[ "${status}" == 0 ]] && logged "api delete {\"model\":\"${qwen}\"}" \
     && ! grep -q "^brew install" "${LOG}"; } \
     && ok || fail "ai setup of another model: $(tr '\n' ';' < "${LOG}")"
 # A download that fails says so, for Tools
@@ -336,14 +347,28 @@ refused "setup on aarch64"
 ai setup granite4.2:8b-q4_K_M
 ai open
 config="${T}/ai-home/.local/share/sterenn-ai/goose/config/config.yaml"
-{ [[ "${status}" == 0 ]] && logged "goose-desktop root=${T}/ai-home/.local/share/sterenn-ai/goose keyring=1" \
+{ [[ "${status}" == 0 ]] && logged "goose-desktop root=${T}/ai-home/.local/share/sterenn-ai/goose keyring=1 key=${key}" \
     && grep -qxF "GOOSE_MODEL: granite4.2:8b-q4_K_M" "${config}" \
-    && grep -qxF "OLLAMA_HOST: http://127.0.0.1:17434" "${config}" \
+    && grep -qxF "OPENAI_HOST: http://127.0.0.1:17434" "${config}" \
     && python3 -I -c 'import sys
 text = open(sys.argv[1]).read()
 developer = text.split("  developer:")[1].split("\n  linux-mcp-server:")[0]
 sys.exit("enabled: false" not in developer or "- FIXED" not in text)' "${config}"; } \
     && ok || fail "ai open: ${output} $(tr '\n' ';' < "${LOG}")"
+# The model server: for the holder of the key, without its terminal, also
+# in an account set up before it had a key
+ai serve
+logged "llmman serve host=http://127.0.0.1:17434 shell=0 history=1 key=${key}" \
+    && ok || fail "ai serve: ${output} $(tr '\n' ';' < "${LOG}")"
+rm "${state}/key"
+ai serve
+new="$(< "${state}/key")"
+{ [[ "${new}" != "${key}" ]] && logged "llmman serve host=http://127.0.0.1:17434 shell=0 history=1 key=${new}"; } \
+    && ok || fail "ai serve without a key: ${output} $(tr '\n' ';' < "${LOG}")"
+: > "${state}/key.new" && echo "not a key" > "${state}/key"
+ai serve
+{ [[ "${status}" == 1 ]] && ! grep -q "^llmman" "${LOG}"; } && ok || fail "ai serve with a damaged key"
+rm "${state}/key"
 # Remove: the model, the server, and only what setup installed
 printf '%s\n' "formula llmman" "cask goose-linux" > "${state}/installed"
 mkdir -p "${T}/ai-home/.local/share/llmman/store"

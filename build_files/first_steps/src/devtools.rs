@@ -23,6 +23,15 @@ const BREW_PREFIX: &str = "/home/linuxbrew/.linuxbrew";
 /// Tells the code editors to open development containers with Podman
 const DEV_CONTAINERS: &str = "/usr/libexec/sterenn-dev-containers";
 
+/// Whether this account can install with Homebrew: it belongs to the first
+/// one (brew-setup.service)
+pub fn brew_is_ours() -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let owner = |path: &Path| std::fs::metadata(path).ok().map(|data| data.uid());
+    let me = owner(Path::new("/proc/self"));
+    me.is_some() && owner(&crate::host::file(BREW)) == me
+}
+
 /// Git LFS, which Git only uses once the account's settings name it
 const GIT_LFS: &str = "git-lfs";
 
