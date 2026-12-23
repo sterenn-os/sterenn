@@ -329,7 +329,7 @@ mod stand_in {
             let host = Host { root };
             // A home of its own: without one, the tests would share the
             // files of the real root folder
-            host.set_env("HOME", &host.path("/home/test").to_string_lossy());
+            host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
             host
         }
 
