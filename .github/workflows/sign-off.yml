@@ -1,7 +1,6 @@
 name: Sign-off
-# Every commit of a pull request is signed off, the Developer Certificate
-# of Origin (CONTRIBUTING.md, tests/check-sign-off.py). "All checks" waits
-# for this run, so a commit without it cannot be merged.
+# Every commit of a pull request needs a sign-off (CONTRIBUTING.md, "Sign
+# your work").
 on:
   pull_request:
     branches:

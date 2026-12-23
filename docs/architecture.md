@@ -2,7 +2,7 @@
 
 A map of the repository for someone who opens it for the first time: what
 is built, where each part lives and how the parts talk to each other. File
-headers only say what their file is for; the overall picture is here, in
+headers only say what their file is for. The overall picture is here, in
 one place. For day-to-day operations see [maintaining.md](maintaining.md),
 for changes and translations [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -31,8 +31,8 @@ small patch, so that they keep Fedora's version and build flags:
 | `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" | "Switch user": once COSMIC has its own (the build stops then). The rest is Sterenn OS's own and stays |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash. Without a graphics card (virtual machines without 3D), window captures and the workspaces overview no longer end the session | Color: once COSMIC's color before the wallpaper is black or follows the theme. Captures: once COSMIC's software renderer gets the shaders itself and the overview uses the separate software renderer (each change says so in `build.sh`) |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
-| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card; .7z and .rar archives are extracted like zip ones (`sterenn-tools --extract`) | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there. Archives: once COSMIC Files extracts them itself, password included |
-| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it; COSMIC Store's untranslated texts translated; no system update offered while a version left with "Go back" is set aside | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them. The system update: once COSMIC Store knows the versions set aside |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`. The desktop icons no longer panic when the scale changes without a graphics card. .7z and .rar archives are extracted like zip ones (`sterenn-tools --extract`) | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there. Archives: once COSMIC Files extracts them itself, password included |
+| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it. COSMIC Store's untranslated texts translated. No system update offered while a version left with "Go back" is set aside | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them. The system update: once COSMIC Store knows the versions set aside |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
 the build fails and the update waits for the patch. Workarounds of other
@@ -49,56 +49,51 @@ Other folders of `build_files` that are not a step of their own:
 
 ## Dependencies
 
-How a dependency is chosen:
+How they are chosen:
 
-- A program the image needs comes from Fedora's packages first. Only what
-  Fedora lacks comes from elsewhere: the Universal Blue base
-  (`ghcr.io/ublue-os/base-main`, with the codecs and NVIDIA's driver from
-  negativo17), files reused from Bluefin (`ghcr.io/projectbluefin/common`),
-  Homebrew (`ghcr.io/ublue-os/brew`), and the repository of a program's own
-  project, turned off again once the build is done (`90-cleanup.sh`).
-- A program taken from a project's releases is built or downloaded at a
-  fixed version or commit, checked against the checksum or signature the
-  project publishes where it has one.
-- A Rust crate is added only for what the standard library and the crates
-  already used cannot do. Some parts accept only the crates of their list
-  (`core/`, `pam/` and `keys/`, above, checked by the lint).
-  `deny.toml` (cargo deny) accepts only crates from crates.io and from the
-  git repositories it lists, under licenses that fit Apache-2.0, and none
-  with a known vulnerability.
-- npm packages are only the tools that sign the browser add-ons and check
-  the website's pages (web-ext, Playwright), never part of the image.
-- The apps people install come from Flathub, the store's source, and from
-  Homebrew for command-line tools. They update on their own, outside the
-  image.
+- Programs come from Fedora's packages when Fedora has them. The rest comes
+  from the Universal Blue base (`ghcr.io/ublue-os/base-main`, with
+  negativo17's codecs), files reused from Bluefin
+  (`ghcr.io/projectbluefin/common`), Homebrew (`ghcr.io/ublue-os/brew`) and
+  Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
+  negativo17 and the kernel modules built and signed by Universal Blue
+  (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
+  the codecs stay on (`90-cleanup.sh`).
+- A program taken from its project's releases has a fixed version or commit.
+  The build checks it against the project's checksum or signature when there
+  is one.
+- A Rust crate is added when the standard library and the crates already
+  used are not enough. `core/`, `pam/` and `keys/` ("The apps", below) accept
+  only the crates of their list. `deny.toml` sets the sources and licenses
+  allowed for every crate, and refuses one with a known vulnerability.
+- npm packages only sign the browser add-ons and check the website's pages.
+  None of them is in the image.
+- The apps people install come from Flathub, and from Homebrew for
+  command-line tools. They update separately from the image.
 
-How it is obtained:
+How they are obtained:
 
-- Container images by tag (the Universal Blue base and Fedora's images, so
-  that each build takes their latest updates) or by digest (Bluefin's
-  files, Homebrew, the Rust image of the theme tool, the rechunker), in the
-  `Containerfile`, `Containerfile.helpers` and the `Justfile`.
-- Crates from each `Cargo.lock`, built with `--locked`. npm packages from
-  each `package-lock.json`, with `npm ci`. GitHub Actions by commit SHA.
-- Fedora's packages with dnf from Fedora's repositories during the build.
+- Container images are pulled by tag for the Universal Blue base and
+  Fedora's images, so that each build has their latest updates, and by
+  digest for the others (`Containerfile`, `Containerfile.helpers`,
+  `Justfile`).
+- Crates follow each `Cargo.lock` (`--locked`), npm packages each
+  `package-lock.json` (`npm ci`), and GitHub Actions are pinned by commit.
+- dnf installs Fedora's packages during the build.
 
-How it is tracked:
+How they are tracked:
 
-- Each image carries a signed SBOM (SPDX) of every package it holds.
-  `build_files/image-diff/` lists what each image adds to its base, one line
-  each with its reason, and the build fails when the image differs.
-- Renovate (`.github/renovate.json5`) opens pull requests for the image
-  tags and digests, the Actions, and the versions written in the build
-  scripts. Most small updates merge on their own once every check passes,
-  majors wait for a maintainer.
-- `check-cosmic-version.yml` follows Fedora's and COSMIC's versions every
-  day, the daily `testing` build takes Fedora's updates, and
-  `fedora-fixes.yml` lists the Fedora security fixes that `stable` and
-  `testing` lack.
-- cargo deny checks the crates on every pull request that changes them, and
-  every week with npm audit for the npm packages (`check-app-sources.yml`),
-  which also checks that the apps installed on request still exist on
-  Flathub and Homebrew.
+- Each image has a signed SBOM (SPDX) of all its packages. The build compares
+  what the image adds to its base with the lists in
+  `build_files/image-diff/`.
+- Renovate (`.github/renovate.json5`) opens pull requests for new image tags
+  and digests, Actions, and versions written in the build scripts. Most small
+  updates merge once every check passes. Major ones wait for a maintainer.
+- `check-cosmic-version.yml` looks for new Fedora and COSMIC versions every
+  day, and `fedora-fixes.yml` lists the Fedora security fixes missing from
+  `stable` and `testing`.
+- cargo deny checks the crates in every pull request that changes them, and
+  again every week along with npm audit (`check-app-sources.yml`).
 
 ## The defaults
 
@@ -106,7 +101,7 @@ How it is tracked:
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
 What the Firefox policies set: uBlock Origin, the Sterenn theme and the
 Sterenn Download Manager extension installed once (`Extensions.Install`:
@@ -114,23 +109,23 @@ each can then be removed, and only a changed list installs them again), no
 telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
 Firefox), no Terms of Use screen at the first start (the policy accepts
-them; data sharing stays off), the Home button after Reload, and extensions
+them, and data sharing stays off), the Home button after Reload, and extensions
 starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
-Protection ("Strict" breaks some sites); DRM, Sync, history and cookies keep
+Protection ("Strict" breaks some sites). DRM, Sync, history and cookies keep
 Firefox's defaults.
 
 ## The apps
 
 `build_files/first_steps` is one Cargo workspace for everything Sterenn OS
-adds on screen. All sources are in `src/`; a lint keeps each file under
+adds on screen. All sources are in `src/`. A lint keeps each file under
 1,000 lines.
 
 | Package | Builds | Role |
 | --- | --- | --- |
 | root (`sterenn-apps`) | `sterenn-apps` (`multicall.rs`) | The apps with a window, one program: they share most of their code (libcosmic, the look, the translations), which it carries once. Each app is a link to it in `/usr/libexec` (`sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`), and the name it is started under says which app runs. `sterenn-apps APP [OPTION...]` runs an app by its name |
-| `apps/tour/`, `apps/tools/`, `apps/parental/`, `apps/sky/`, `apps/capsule/`, `apps/downloads/` | One library each: `sterenn_tour` (`main.rs`), `sterenn_tools` (`tools.rs`), `sterenn_parental_controls` (`parental.rs`), `sterenn_sky` (`sky.rs`), `sterenn_capsule` (`capsule.rs`), `sterenn_downloads` (`downloads.rs`) | Each app with a window, its modules and its unit tests; the program runs its `main` |
+| `apps/tour/`, `apps/tools/`, `apps/parental/`, `apps/sky/`, `apps/capsule/`, `apps/downloads/` | One library each: `sterenn_tour` (`main.rs`), `sterenn_tools` (`tools.rs`), `sterenn_parental_controls` (`parental.rs`), `sterenn_sky` (`sky.rs`), `sterenn_capsule` (`capsule.rs`), `sterenn_downloads` (`downloads.rs`) | Each app with a window, its modules and its unit tests. The program runs its `main` |
 | `shared/` | library `sterenn_apps` (`lib.rs`) | What the apps share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
@@ -145,7 +140,7 @@ name are the link's, and only its executable (`/proc/<pid>/exe`) is
 by both (`parental_session.rs`).
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
-so they look like it; `check-cosmic-version.yml` moves that pin with each
+so they look like it. `check-cosmic-version.yml` moves that pin with each
 COSMIC version. Their windows follow [interface.md](interface.md): the
 sizes, the way back, the errors, the texts.
 
@@ -167,12 +162,12 @@ sizes, the way back, the errors, the texts.
 Tools named after what people want to do, under a menu of a few themes
 (`tool_list.rs`, `tools_menu.rs`). A theme's page has a row for each of its
 tools, saying how things are, with the tool's own action on the row (Check
-now, Set up, Clean up…); Install apps, Make it yours and Advanced are the
+now, Set up, Clean up…). Install apps, Make it yours and Advanced are the
 tool's page itself. The search is in the header bar
 (`overview_search.rs`). The essentials, the page the window opens on, also
 says what needs attention on the other pages (`overview_status.rs`,
 `tools_status.rs`), as the menu has no badges. The tools are drawn by
-`tools_view.rs`; their code and state live in a few pages, and a tool may
+`tools_view.rs`. Their code and state live in a few pages, and a tool may
 show parts of several. In the live ISO's trial session (`rd.live.image` on
 the kernel's command line, `live.rs`), the window opens on Install apps and
 keeps only what works before installing: Install apps, Make it yours,
@@ -183,23 +178,23 @@ into memory: it is refused when it would leave less than 1 GB free
 | Menu | Tools | Page |
 | --- | --- | --- |
 | The essentials | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Protect your files (the family backup; Déjà Dup under Other backups) | `tools_backup.rs`, `tools_backup_form.rs` (the set-up and who is backed up), `tools_backup_restore.rs` (Get files back), `tools_backup_view.rs` |
+| | Protect your files (the family backup, Déjà Dup under Other backups) | `tools_backup.rs`, `tools_backup_form.rs` (the set-up and who is backed up), `tools_backup_restore.rs` (Get files back), `tools_backup_view.rs` |
 | | Parental controls | Opens the Parental controls app |
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
-| Install apps | Install apps; Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
-| Make it yours | Make it yours (the page a child's window opens on); Your picture one level down; the wallpaper in COSMIC Settings | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
+| Install apps | Install apps, with Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
+| Make it yours | Make it yours (the page a child's window opens on), with Your picture one level down and the wallpaper in COSMIC Settings | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | Devices | Print and scan | `more.rs` |
 | | Your phone: an Android phone linked with KDE Connect (its daemon on the session bus), an iPhone with LocalSend or a cable | `tools_phone.rs`, `phone_link.rs` |
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
-| | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
+| | What's inside, ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
 | | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
 | | Other disks (only with another disk) | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
-| | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
-| | Get help from someone close: RustDesk (Flathub, installed for everyone at its first use), started for the time of a call and stopped from the page; its own window shows the ID and the one-time password (not on a child's account) | `tools_remote.rs` |
+| | Get help, its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
+| | Get help from someone close: RustDesk (Flathub, installed for everyone at its first use), started for the time of a call and stopped from the page. Its own window shows the ID and the one-time password (not on a child's account) | `tools_remote.rs` |
 | | First steps again | Opens the first steps tour |
 | Advanced (not on a child's account: neither in the menu nor in the search) | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs`, `tools_account.rs` |
 | Settings | Opens COSMIC Settings (the page shown stays) | `tools_menu.rs` |
@@ -210,17 +205,17 @@ into memory: it is refused when it would leave less than 1 GB free
 | `sterenn-tools --tool NAME` | The window, on one tool (`Tool::name`) |
 | `sterenn-tools --updates` | The window, on Update (the Updates launcher) |
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
-| `sterenn-tools --found apps:N` | The window, on what the quick menu found inside a page: a kind of apps, its list open (`--found name`: the computer's Rename dialog; `tools_start.rs`) |
+| `sterenn-tools --found apps:N` | The window, on what the quick menu found inside a page: a kind of apps, its list open (`--found name`: the computer's Rename dialog, `tools_start.rs`) |
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
-| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session); the new apps of the image join the person's own copy of the app list's folders (`webapp_folder.rs`) |
+| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session). The new apps of the image join the person's own copy of the app list's folders (`webapp_folder.rs`) |
 | `sterenn-tools --backup-ended` | No window: the family backup's warning, at once when a copy ends (a user path unit) |
-| `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
+| `sterenn-tools --board` | The family board's own window (`board.rs`, with its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
 | `sterenn-tools --board-notice` | No window: one notification for the new notes on the family board (a user path unit) |
-| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`); USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks) |
-| `sterenn-tools --extract ARCHIVE FOLDER` | No window: extracts a .7z or .rar archive for Files (its patch, `build_files/filemanager/patch.py`) with the official 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) in a sandbox that sees only the archive's folder, read only, and the new folder (`extract.rs`). The password comes on its input; it writes its progress, and why it failed in the session's language |
-| `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
-| `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
+| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`). USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks) |
+| `sterenn-tools --extract ARCHIVE FOLDER` | No window: extracts a .7z or .rar archive for Files (its patch, `build_files/filemanager/patch.py`) with the official 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) in a sandbox that sees only the archive's folder, read only, and the new folder (`extract.rs`). The password comes on its input. It writes its progress, and why it failed in the session's language |
+| `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`, run by the boot test) |
+| `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`, for the tests and the screenshots) |
 | `sterenn-tools --older` | No window: the older stable versions Update would offer |
 | `sterenn-tools --switch-user-failed` | No window: says in the session's language that the screen could not be locked (`sterenn-switch-user`) |
 | `sterenn-tools --check` | No window: every text of Tools is in its catalog (the image test) |
@@ -238,19 +233,19 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --add` | The parent | The window adding a child |
 | `sterenn-parental-controls --checkup` | The parent | The family check-up: what to check so that the rules hold (`parental_checkup.rs`) |
 | `sterenn-parental-controls --family` | The parent | "Who uses this computer?": the adults and the children in one list, a button to add each (`parental_family.rs`) |
-| `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
+| `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`). Nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, hides the applications not allowed from its launcher and its dock (`parental_dock.rs`), tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
-| `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
+| `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
 | `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
-| `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
+| `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed. Wrong codes lead to a wait that grows (`parental_code.rs`) |
 | `sterenn-parental-daemon ask USER site\|app\|time NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most, or for more time (one at a time, until midnight) (`parental_requests.rs`, `parental_asks.rs`) |
-| `sterenn-parental-daemon answer USER site\|app\|time NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer; what is allowed today is added to the child's rules until midnight, time is given at once. With `from LINK REQUEST BY`, from `sterenn-family-keys`: a linked computer's answer, for that request alone |
+| `sterenn-parental-daemon answer USER site\|app\|time NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer. What is allowed today is added to the child's rules until midnight, time is given at once. With `from LINK REQUEST BY`, from `sterenn-family-keys`: a linked computer's answer, for that request alone |
 | `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Noted with the codes, with tries and a wait of its own: wrong codes never keep a parent from typing their password (`parental_code_check.rs`) |
 | `sterenn-parental-daemon code-waits` | root, from `sterenn-parental-extend-code --waits` | When a code, and a password, can be typed again after too many wrong ones, for the child's "More time" window to say so as it opens |
 
@@ -286,9 +281,9 @@ and every decision stay on the child's computer.
 | --- | --- | --- |
 | `sterenn-family-keys link` | root, from `sterenn-parental-helper link` | Links two computers: the first one shows a code for 10 minutes, the second finds it on the network and the parent types the code. Both run CPace (`family_cpace.rs`) on that code, one try per code, and keep each other's keys (`family_pairing.rs`) |
 | `sterenn-family-keys unlink ID` | root, from the helper | Forgets a linked computer at once, even if it is off |
-| `sterenn-family-keys answer LINK REQUEST USER KIND NAME ANSWER BY` | root, from `sterenn-parental-helper answer-remote` | Signs a parent's answer to a linked computer's request with this computer's answer key (Ed25519, root's alone), for the link service to deliver; a refusal waits for the window's Undo (`family_answers.rs`) |
+| `sterenn-family-keys answer LINK REQUEST USER KIND NAME ANSWER BY` | root, from `sterenn-parental-helper answer-remote` | Signs a parent's answer to a linked computer's request with this computer's answer key (Ed25519, root's alone), for the link service to deliver. A refusal waits for the window's Undo (`family_answers.rs`) |
 | `sterenn-family-keys undo REQUEST` | root, from the helper | Takes back an answer not delivered yet |
-| `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent, for a request that still waits; then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
+| `sterenn-family-keys apply` | root (`sterenn-family-link-apply.service`) | Checks each answer that came: from a linked computer, signed with its key, for this computer, recent, for a request that still waits. Then gives it (`sterenn-parental-daemon answer ... from`, `sterenn-parental-helper allow` for "always") |
 | `sterenn-family-link` | `sterenn-link` (`sterenn-family-link.service`) | Announces this computer on the network (Avahi), finds the linked ones, and carries the lists and the answers over TLS 1.3, each side's key checked against the one kept at linking (`family_link_tls.rs`). It holds no key that grants anything: it can delay or drop a message, not make one |
 
 In the parent's window, a row under the parental code links a computer,
@@ -317,7 +312,7 @@ is turned on and off.
 ### The Family folder (`family_folder.rs`)
 
 `/var/home/Family` is one folder that every account sees. The accounts of
-the `sterenn-family` group add and change files there; a child whose parent
+the `sterenn-family` group add and change files there. A child whose parent
 turned "Family folder" off in Parental controls is left out of the group
 and can only open them.
 
@@ -354,12 +349,12 @@ but a child's whose parent turned "Family board" off (`Rules.board`), whose
 box goes with what it holds.
 
 A note is `<id>.note`, JSON with its text (140 characters, 4 lines) and
-whether it went to the whole family (one copy per box); its author is the
+whether it went to the whole family (one copy per box). Its author is the
 file's owner, never a field. The box's owner reads it with `O_NOFOLLOW`
 and deletes, without a word, what is not a plain note of someone who has
 a box, and what is older than a week (its change time, which the author
 cannot set). When a notification announces the note, or the window shows
-it, the box's owner drops `<id>.seen` in its author's box; Read deletes
+it, the box's owner drops `<id>.seen` in its author's box. Read deletes
 the note and drops `<id>.read` there. The author's board says Sent,
 Received or Read from them. An author keeps at most 10 notes waiting for
 one person.
@@ -368,7 +363,7 @@ one person.
 | --- | --- | --- |
 | `sterenn-tools --board` | Each person | The window: the notes received and sent, Write a note |
 | `sterenn-tools --board-login` | Each person (`sterenn-sign-in-notices`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
-| `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
+| `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window. Nothing while the window is open |
 
 The account keeps what it sent, and when each copy was shown and read
 (`~/.local/state/sterenn/board-sent.json`) and the notes already told
@@ -388,7 +383,7 @@ sights and their texts (`sky_sights.rs`).
 Its data is built into the program (`sky/`, `sky_data.rs`): `stars.txt`,
 the 1,606 stars down to magnitude 5, and `towns.txt`, about 2,900 towns
 and the countries' names in the site's languages, both from Wikidata (CC0,
-made by `make.py`); `figures.txt`, the lines of 41 constellations, drawn
+made by `make.py`), and `figures.txt`, the lines of 41 constellations, drawn
 for Sterenn OS. No star catalogue with a licence of its own is used.
 
 The town is the one chosen in Settings (`~/.config/sterenn/sky.json`, with
@@ -402,7 +397,7 @@ sight is in the sky.
 | --- | --- | --- |
 | `sterenn-sky` | Each person | The window: the chart, To see tonight, the notebook, Settings |
 | `sterenn-sky --show ID` | Each person, from the notification | The window with the chart turned to a sight (`geminids`, `saturn`) |
-| `sterenn-sky --notice` | Each person (`sterenn-sign-in-notices`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window; once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
+| `sterenn-sky --notice` | Each person (`sterenn-sign-in-notices`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window. Once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
 | `sterenn-sky --check` | The image test | No window: every text of the app is in its catalog, every star of the figures is found |
 
 ### Explorer's missions (`missions.rs`, `missions_*.rs`)
@@ -429,7 +424,7 @@ copies what parents see of it, the missions completed and when, to
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-tour --missions` | A child | The window: the sky map, the missions, a mission's steps and its hint |
-| `sterenn-tour --missions-login` | Each person (`sterenn-sign-in-notices`) | Writes or removes the visible launcher; once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
+| `sterenn-tour --missions-login` | Each person (`sterenn-sign-in-notices`) | Writes or removes the visible launcher. Once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
 
 ### Capsule of the day (`capsule.rs`, `capsule_*.rs`)
 
@@ -437,7 +432,7 @@ A picture of space for each day a person signs in, with a title and two
 sentences written for children (a ten-year-old reads them alone, a younger
 child with a parent), kept in an album that grows day after day
 (`capsule_store.rs`: `~/.local/state/sterenn/capsule.json`, the day each
-capsule arrived). Sixty capsules, in a fixed order; once all are there,
+capsule arrived). Sixty capsules, in a fixed order. Once all are there,
 nothing more arrives. Any of them can become the wallpaper (both themes,
 `system::set_wallpaper`).
 
@@ -447,7 +442,7 @@ NASA (used under its media usage guidelines) and 16 from ESA/Hubble and
 ESA/Webb (CC BY 4.0: their credit, as their page gives it, shows under
 each one, with the licence).
 `capsule/capsules.tsv` lists them with their source, credit and English
-texts; `capsule/make.py` fetches the originals again and cuts the frames,
+texts. `capsule/make.py` fetches the originals again and cuts the frames,
 the small copies and `/usr/share/licenses/sterenn-capsule/CREDITS`, which
 the lint compares with the list. The texts in the other languages are in
 the catalog (`po/capsule`).
@@ -461,7 +456,7 @@ folder (marked `X-Sterenn-Away=true`), and both notices then say nothing.
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-capsule` | Each person | The window: a capsule, the album, Settings |
-| `sterenn-capsule --notice` | Each person (`sterenn-sign-in-notices`) | At sign-in, the day's capsule arrives; one notification whose button opens the window when "Tell me when a new capsule is there" is on (on by default for a child), not when the tour opens, the app is put away or a parent did not allow it |
+| `sterenn-capsule --notice` | Each person (`sterenn-sign-in-notices`) | At sign-in, the day's capsule arrives. One notification whose button opens the window when "Tell me when a new capsule is there" is on (on by default for a child), not when the tour opens, the app is put away or a parent did not allow it |
 | `sterenn-capsule --check` | The image build and test | No window: every text is in its catalog, each capsule's title and text within their length in every language |
 | `sterenn-capsule --check-pictures` | The image test | Every picture and small copy is there, at its size |
 
@@ -469,7 +464,7 @@ folder (marked `X-Sterenn-Away=true`), and both notices then say nothing.
 
 A download manager for each account, in front of the browser's own: a
 download cut by the network waits for it and resumes where it stopped,
-even the next day; a large file comes in parts at once; one list for
+even the next day. A large file comes in parts at once. One list holds
 every download, sorted by kind, by day, found by name or site.
 
 Each account has its own engine (`downloads_engine.rs`), never a service
@@ -484,7 +479,7 @@ Downloads folder or a folder the person chose in Settings or in Add links
 it comes), and never runs or opens what it fetched. A chosen folder must
 be one of the person's own, in their home folder (not a hidden one) or on
 one of their disks, that they may write in (`downloads_place.rs`, checked
-by the window and again by the engine); while it is missing, new files go
+by the window and again by the engine). While it is missing, new files go
 to the Downloads folder (`downloads_where.rs`).
 Large files (100 MB and more) come in parts when the site proves the
 file stays the same (a strong ETag or a date, `If-Range`): two connections
@@ -499,17 +494,17 @@ The list is `~/.local/state/sterenn-downloads/list.json` (0600), with
 limits a child's apps decides with the same list as for the others: the
 engine starts nothing for a child who may not use it. The window
 (`downloads.rs`, `downloads_view.rs`, `downloads_panels.rs`,
-`downloads_dialogs.rs`) shows what the engine sends; the pictures of
+`downloads_dialogs.rs`) shows what the engine sends. The pictures of
 videos and images come from the system's thumbnail cache, the window never
 opens a downloaded file itself.
 
 Browsers reach the engine through the Sterenn Download Manager extension
 (`build_files/downloads_extension`, one for the browsers based on Firefox
 and on Chrome): a failed download starts again by itself while the browser
-can resume it; a large file goes to the engine as soon as the browser
+can resume it. A large file goes to the engine as soon as the browser
 knows its size and the engine checked that the site gives it the same file
 in parts, then the browser drops its own copy (a file the engine already
-has on its way goes on there, once); every download of the browser shows
+has on its way goes on there, once). Every download of the browser shows
 in the list (`downloads_browsers.rs`). The extension reaches no page and
 sends no cookie. It speaks native messaging to `sterenn-downloads-relay`,
 which Sterenn OS puts in the browser's own folder at login with its card,
@@ -517,33 +512,33 @@ for this extension only (`~/.var/app/<id>/data/sterenn-downloads/`,
 `downloads_gate.rs`): the browser's Flatpak runs it inside its sandbox,
 with no permission added. The relay passes the bytes to a socket in the
 browser's runtime folder (`$XDG_RUNTIME_DIR/app/<id>/sterenn-downloads.sock`),
-which only that sandbox and the account reach; systemd starts the gate
+which only that sandbox and the account reach. systemd starts the gate
 there for each connection, which names the browser from the socket's
 place, never from what it says. A browser's request gets the same checks
 as the window's. The window's lines of a browser's own downloads say so,
-and only that browser pauses, resumes or stops them; a line the browser no
+and only that browser pauses, resumes or stops them. A line the browser no
 longer has goes when the window asks it something (extension 1.3). The
 browser numbers its downloads from 1 again when it restarts: a number
 belongs to the newest line that has it.
 
 Ten Flatpak browsers are known (`downloads_browser_list.rs`, with their card
 folders): Firefox, Zen, LibreWolf, Waterfox and Floorp take the extension
-signed by Mozilla (unlisted, `sterenn-downloads.xpi`); Chrome, Brave,
+signed by Mozilla (unlisted, `sterenn-downloads.xpi`). Chrome, Brave,
 Chromium, Edge and Vivaldi take it from the Chrome Web Store, and stay
 hidden until the store's item id is set there. Zen and Floorp look for the
 cards in `~/.mozilla`, as Firefox's code does, which their Flatpak does not
 keep: an override of the account keeps it in their own folder
 (`flatpak override --user --persist=.mozilla`, no other access). Firefox
 installs it once from the image by policy, as uBlock and the theme
-(`Extensions.Install`); the person may remove all three. The Browsers page shows each browser installed for
+(`Extensions.Install`). The person may remove all three. The Browsers page shows each browser installed for
 the account that a parent allows as a tile, connected or not (`downloads_connect.rs`):
 connected once it said hello, until it runs 20 s without saying it, or its
 connection drops without a goodbye (the extension removed or turned off)
-and it still runs 10 s later; running browsers come from Flatpak's instance
+and it still runs 10 s later. Running browsers come from Flatpak's instance
 folders. A browser's tile asks the engine to put the relay in place and open
 the extension's page in that browser (`flatpak run` through `systemd-run`):
 the copy of the signed file for Firefox's family, the store page for
-Chrome's; the person adds it there. Firefox's family then updates it from
+Chrome's. The person adds it there. Firefox's family then updates it from
 the address its manifest names, `https://sterenn-os.org/extensions/`, where
 the site publishes the image's signed file at each stable
 (`website/extensions.py`).
@@ -553,7 +548,7 @@ too** and allows the extension there in the browser (protocol 2, extension
 1.2: the hello says whether it is allowed, the engine's answer whether the
 person wants them, a settings message tells a change). Their lines are
 marked private: never saved in the list's file, no notification, gone once
-done (`downloads_private.rs`); a file the engine downloads for one has a
+done (`downloads_private.rs`). A file the engine downloads for one has a
 hidden part file, deleted at the next start if left. The extension's
 button, pinned to the toolbar, counts the files downloading now (the gate
 sends the count while the browser listens) and opens the window: the gate
@@ -569,12 +564,12 @@ list of files its project signs (checked with gpgv and the key in
 `/usr/share/sterenn/video-tool/`), and Deno, checked against a hash, kept
 in `/var/lib/sterenn-video-tool` for every account. It looks for a newer
 yt-dlp at most once a day while videos are saved, and at once when a site
-changed its pages; it never installs an older one. The engine asks it
+changed its pages. It never installs an older one. The engine asks it
 through `/run/sterenn-video-tool.sock`, then runs the tool as the account,
 in a sandbox (`downloads_sandbox.rs`: bubblewrap and a seccomp filter, the
 network and the video's own folder in Downloads, nothing else of the
 account), so the child's web filter holds for it as for the browser.
-Nothing protected (DRM), no signing in to a site, no cookie; the app names
+Nothing protected (DRM), no signing in to a site, no cookie. The app names
 no site. A child saves videos only once a parent turned on "Save videos
 from web pages", and the parental service closes the tool's folder with an
 ACL to the other children (`parental_video_tool.rs`).
@@ -591,7 +586,7 @@ one writable folder (`/var/lib/sterenn-torrent/<uid>`), the Internet only
 its control socket in `/run/sterenn-torrent/<uid>` for that account alone.
 An engine cannot start it itself: it asks a small root gate
 (`/run/sterenn-torrent-gate.sock`, `downloads_torrent_gate.rs`), which
-learns from the kernel who asks and checks the parental rule; the unit
+learns from the kernel who asks and checks the parental rule. The unit
 checks the rule again before it starts, and it stops with the session.
 The engine drives it (`downloads_torrent*.rs`): it looks at a torrent
 first (its files, its size), adds only the files chosen, holds the
@@ -602,7 +597,7 @@ stops. "Also send torrent pieces" (Settings, never on a child's account)
 sends at 100 kB/s (25 with “Don’t slow down the internet”) while a torrent downloads, never
 after. A child downloads torrents only once a parent allowed them (the
 Videos and torrents dialog of the Internet tab) and Downloads, never with
-Only allowed sites (`Rules::torrents_allowed`); the parental service stops
+Only allowed sites (`Rules::torrents_allowed`). The parental service stops
 a child's torrent service whenever it runs without that right
 (`parental_torrents.rs`).
 
@@ -610,12 +605,12 @@ a child's torrent service whenever it runs without that right
 | --- | --- | --- |
 | `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Browsers, Settings |
 | `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
-| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when a browser's file is taken, when they arrived or need the person (notifications, as the person chose), keeps the computer awake while it works; ends once nothing is left and nobody watches |
+| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when a browser's file is taken, when they arrived or need the person (notifications, as the person chose), keeps the computer awake while it works. Ends once nothing is left and nobody watches |
 | `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
 | `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
 | `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |
 | `sterenn-downloads-engine --video-tool` | `sterenn-video-tool` (`sterenn-video-tool@.service`) | Fetches and updates the video tool (above), one request a connection |
-| `sterenn-torrent-gate` | root (`sterenn-torrent-gate@.service`) | Starts or stops the asking account's torrent service (above), one request a connection; built from `core/` alone |
+| `sterenn-torrent-gate` | root (`sterenn-torrent-gate@.service`) | Starts or stops the asking account's torrent service (above), one request a connection. Built from `core/` alone |
 | `sterenn-torrent-gate --allowed <uid>` | root (`sterenn-torrent@.service`, before it starts) | Says whether that account may download torrents: the parental rule |
 
 ### The family backup (`backup.rs`)
@@ -635,7 +630,7 @@ and the tools that run them (Steam's saves and settings stay), the AI
 assistant's models, containers, virtual machines' disks, and disks'
 images and installers in Downloads are left out (`backup_copy.rs`). When
 the drive has little room left (less than a tenth of the family's files,
-never less than 5 GB), the copies too old go before the copy; under 1 GB,
+never less than 5 GB), the copies too old go before the copy. Under 1 GB,
 no copy starts and the drive is said to be full. A copy only goes to the
 drive that holds the copies made at set-up, known by their id (restic's,
 kept in `repository`): a drive with the same filesystem id but without
@@ -651,7 +646,7 @@ tells these, and copies that fail with the drive plugged in
 next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
-full drive, three hours after another failure; plugging the drive in and
+full drive, three hours after another failure. Plugging the drive in and
 Back up now start one at once. `/run/sterenn-backup/copying` is there
 while a copy runs: a copy cut short by a power cut is not shown as under
 way after the restart.
@@ -692,7 +687,7 @@ stays under Apache-2.0.
 Texts are written in English in the code, through `tr("…")`, and
 translated from the PO files of `po/` (the tours), `po/tools/`,
 `po/parental/`, `po/sky/`, `po/capsule/` and `po/downloads/`. Each module
-lists its texts in a `TEXTS` constant; every
+lists its texts in a `TEXTS` constant. Every
 app run with `--check` (in the image build) fails when one has no
 translation, and `tests/check-translations.py` (in the lint) when one is
 missing from a template.
@@ -711,18 +706,17 @@ administrator's password. Each script accepts only the changes it lists
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
 | `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, linking or unlinking another computer and answering its requests, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
-| `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight. `--waits`: when a code, and a password, can be typed again |
+| `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code. Also allows what a child asked for, until midnight. `--waits`: when a code, and a password, can be typed again |
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
-| `sterenn-backup` (in `/usr/libexec`, from `core/`) | Protect your files | The family backup's set-up and who is in it, its password, a copy now or stopped, a new backup (an administrator); someone's copies, listed, opened and closed (each person their own) |
+| `sterenn-backup` (in `/usr/libexec`, from `core/`) | Protect your files | The family backup's set-up and who is in it, its password, a copy now or stopped, a new backup (an administrator). Someone's copies, listed, opened and closed (each person their own) |
 
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.
 
 ## External interfaces
 
-What a person, a program or another computer can use in a release (the
-images and their live ISOs). Each is described in full in the section
-named.
+What a person, a program or another computer can use in a release, with the
+section that describes it.
 
 | Interface | What it takes and gives | Described in |
 | --- | --- | --- |
@@ -744,25 +738,25 @@ named.
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format, and the first steps tour to an account that comes from another system |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
-| `sterenn-family-link.service` | Always, once a computer is linked; while a code shows | The link between the linked computers (above) |
+| `sterenn-family-link.service` | Always, once a computer is linked, and while a code shows | The link between the linked computers (above) |
 | `sterenn-family-link-apply.path`, `.service` | When a linked computer's answer arrives | Checks and gives it (`sterenn-family-keys apply`, above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
-| `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
-| `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
+| `sterenn-downloads.socket`, `.service`, `sterenn-downloads-resume.service` (user) | When the window connects, and at login while a download is still to come | The downloads' engine (above) |
+| `sterenn-downloads-browser@.socket`, `.service`, `sterenn-downloads-browsers.service` (user) | When a browser's relay connects, and at login | A browser's gate, and the relay in each browser's folder (above) |
 | `sterenn-video-tool.socket`, `sterenn-video-tool@.service` | When an engine asks for the video tool | Fetches or updates the video tool of Downloads (above) |
-| `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`; `sterenn-torrent@.service` | When an engine has a torrent to fetch; until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
+| `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`, `sterenn-torrent@.service` | When an engine has a torrent to fetch, until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
 | `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
-| `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder and the family board's boxes (above) |
-| `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in or the computer starts with it; every hour, copying once a day | The family backup (above) |
+| `sterenn-family-folder.service`, `.path`, `-rules.path`, `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change, and at login | The Family folder and the family board's boxes (above) |
+| `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in or the computer starts with it, and every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
-| `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running); started again after any end but a stop of the unit |
+| `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above, run as `/usr/libexec/sterenn-session-watch`, a link, so that closing Control Center by name leaves it running). Started again after any end but a stop of the unit |
 | `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
-| `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
+| `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language. Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
@@ -780,19 +774,19 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-bootc` | uupd, in place of bootc | bootc, but it does not install again a version left with "Go back", and it copies the download's progress for Update |
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
-| `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one; never for a child whose parent turned linking a phone off |
+| `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one. Never for a child whose parent turned linking a phone off |
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at the first login of a new account or of one that comes from another system (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
-| `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it; nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
+| `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it. Nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
-| `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen; the desktop in the system's language when the screen fails |
+| `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen. The desktop in the system's language when the screen fails |
 | `sterenn-live-restart` (`iso_files/live/`) | The language screen opened from the welcome, through pkexec | Ends the trial session and runs greetd's first session again, in the new language |
 | `sterenn-live-keyboard` (`iso_files/live/`) | The `%pre` of the installer's `interactive-defaults.ks` | The keyboard chosen in the live session, as a kickstart line, for the installer |
 | `50-sterenn-live.rules` (`iso_files/live/`, polkit) | The live session | The live user sets the language and keyboard, restarts the session and installs apps without a password prompt |
@@ -859,14 +853,14 @@ service, with SELinux and the unit's sandbox
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
-| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back; children's rules must still apply after each step |
+| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing
 
 `build.yml` publishes each merge to `dev` and each day's build to
 `testing`, each image built, tested, signed and attested by
-`build-image.yml`; `promote-stable.yml` moves `stable` once a week. The website
+`build-image.yml`. `promote-stable.yml` moves `stable` once a week. The website
 (`website/`), the live ISOs and the README screenshots all follow
 `stable`. The schedule and what to do when a run fails are in
 [maintaining.md](maintaining.md).
@@ -879,8 +873,8 @@ others in their folder).
 | --- | --- |
 | `website/templates/` | One page each, in English, the frame of every page (`layout.html`) and the page for an address that has none (`404.html`) |
 | `website/i18n/` | One translation file per language: the texts of the templates and the words around the guide |
-| `website/render.py` | Every page in every language, from the templates and the translations; `--check` (lint) wants every text translated |
-| `website/guide/` | The guide: its pages' texts, one folder per language, and `build.py`, which turns them into pages; the pictures the pages show (`images.txt`) |
+| `website/render.py` | Every page in every language, from the templates and the translations. `--check` (lint) wants every text translated |
+| `website/guide/` | The guide: its pages' texts, one folder per language, and `build.py`, which turns them into pages, and the pictures the pages show (`images.txt`) |
 | `website/build.sh` | The site: the pages, the screenshots cut for them in WebP and AVIF (`crop.sh`, `fetch-screenshots.sh`), the logo, the sitemap |
 | `website/sitemap.py` | The sitemap: each page with the time its text last changed, compared with the site online |
 | `website/` (the rest) | Files copied as they are: the style, the scripts, the font |

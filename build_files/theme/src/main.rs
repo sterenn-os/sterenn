@@ -21,15 +21,11 @@ const ACCENT_DARK_3A9DFF: Srgb<u8> = Srgb::new(0x3a, 0x9d, 0xff);
 /// enough to stay readable on light surfaces.
 const ACCENT_LIGHT: Srgb<u8> = Srgb::new(0x1d, 0x47, 0xc4);
 
-/// Links and other accent-colored text of the dark theme: the accent made
-/// lighter, same hue. On the frosted glass over the default wallpaper the
-/// accent itself falls to about 4.2:1, this color is about 6.3:1. Buttons,
-/// switches, selections and focus rings keep the accent.
-///
-/// The builder has no such setting, only the computed theme: COSMIC Settings
-/// rebuilds that theme when an account changes its appearance, which brings
-/// the links back to the accent, and picking the "Sterenn Dark" constellation
-/// again restores them.
+/// Links and other accent-colored text of the dark theme: a lighter accent,
+/// about 6.3:1 on the frosted glass over the default wallpaper (4.2:1 for the
+/// accent itself). The builder has no setting for it, so an account that
+/// changes its appearance gets the accent back until it picks the
+/// "Sterenn Dark" constellation again.
 const ACCENT_TEXT_DARK: Srgb<u8> = Srgb::new(0x8a, 0xb4, 0xff);
 
 /// Window background, dark theme: night blue at the lightness of COSMIC's

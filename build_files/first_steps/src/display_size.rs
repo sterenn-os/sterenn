@@ -231,23 +231,22 @@ fn apply(screens: &Screens, factor: f64) -> Result<(), String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("cosmic-randr: {e}"))?;
-    child
+    let sent = child
         .stdin
         .take()
         .ok_or("cosmic-randr: no input")?
-        .write_all(scaled(&screens.kdl, factor).as_bytes())
-        .map_err(|e| format!("cosmic-randr: {e}"))?;
+        .write_all(scaled(&screens.kdl, factor).as_bytes());
     let output = child
         .wait_with_output()
         .map_err(|e| format!("cosmic-randr: {e}"))?;
-    if output.status.success() {
-        Ok(())
-    } else {
-        Err(format!(
+    if !output.status.success() {
+        // Why it refused, also when it ended before it read everything
+        return Err(format!(
             "cosmic-randr kdl: {}",
             String::from_utf8_lossy(&output.stderr).trim()
-        ))
+        ));
     }
+    sent.map_err(|e| format!("cosmic-randr: {e}"))
 }
 
 #[cfg(test)]
