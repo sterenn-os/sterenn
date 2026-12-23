@@ -170,6 +170,12 @@ pub struct Person {
     pub off: bool,
 }
 
+impl Person {
+    fn is(&self, uid: u32, user: &str) -> bool {
+        self.uid == uid && self.user == user
+    }
+}
+
 /// Who a note goes to
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum To {
@@ -306,6 +312,12 @@ impl Board {
         self.people.iter().find(|person| person.uid == uid)
     }
 
+    /// The person of a note kept in the account: a new account can have
+    /// the user id of one that was removed
+    pub(crate) fn person_of(&self, uid: u32, user: &str) -> Option<&Person> {
+        self.people.iter().find(|person| person.is(uid, user))
+    }
+
     /// The people a note can go to
     pub(crate) fn takers(&self) -> impl Iterator<Item = &Person> {
         self.people.iter().filter(|person| !person.off)
@@ -336,7 +348,7 @@ impl Board {
                 let off = other.off.is_some();
                 match known
                     .iter()
-                    .find(|person| person.user == other.user && person.uid == other.uid)
+                    .find(|person| person.is(other.uid, &other.user))
                 {
                     Some(person) => Person {
                         off,

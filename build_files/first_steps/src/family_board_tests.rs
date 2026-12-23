@@ -331,7 +331,9 @@ fn the_boxes_an_account_sees() {
     // Seen by the child whose board is off: no box
     assert_eq!(boxes("tom", uid).mine, None);
     // Seen by someone else: both, and since when one is off
-    let since = fs::metadata(marks.join("tom")).unwrap().mtime();
+    let since = fs::metadata(marks.join(format!("tom.{uid}")))
+        .unwrap()
+        .mtime();
     let seen = boxes("paul", uid + 1);
     assert_eq!(seen.mine, None);
     let others: Vec<_> = seen
@@ -376,9 +378,10 @@ fn boxes_made_and_removed() {
     let note = root.join("lea/0000000000000000000000000000000d.note");
     fs::write(&note, "{}").unwrap();
     fs::create_dir(marks.join("tom")).unwrap();
+    fs::write(marks.join(format!("lea.{}", uid + 1)), "").unwrap();
     let off = BTreeSet::from(["lea".to_owned(), "gone".to_owned()]);
     sync(&root, &marks, std::slice::from_ref(&lea), &off).unwrap();
-    let mark = marks.join("lea");
+    let mark = marks.join(format!("lea.{uid}"));
     let turned_off = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000);
     File::options()
         .write(true)
@@ -390,9 +393,9 @@ fn boxes_made_and_removed() {
     assert_eq!(fs::metadata(&mark).unwrap().mtime(), 1_000);
     assert_eq!(fs::read_dir(&marks).unwrap().count(), 1);
     assert!(note.exists());
-    // Turned on again
+    // Turned on again: what came after that time goes
     sync(&root, &marks, std::slice::from_ref(&lea), &everyone).unwrap();
-    assert!(note.exists() && !mark.exists());
+    assert!(!note.exists() && !mark.exists());
     // No one left: no box, no mark
     sync(&root, &marks, std::slice::from_ref(&lea), &off).unwrap();
     sync(&root, &marks, &[], &off).unwrap();
@@ -483,4 +486,110 @@ fn each_box_is_its_owner_s() {
             uid + 1
         )]
     );
+}
+
+/// Turned off by a parent, a board's box is root's until it is on again:
+/// what came in and out by hand meanwhile is thrown away
+#[test]
+fn a_board_turned_off_then_on() {
+    let host = crate::host::Host::new("board-off");
+    // The test's account stands for root here, and for those who drop files
+    let (root_uid, _) = me();
+    let root = host.path(BOXES);
+    let marks = host.path(OFF);
+    let person = |user: &str, uid| Person {
+        user: user.into(),
+        uid,
+        gid: uid,
+    };
+    let (lea, tom) = (person("lea", root_uid + 1), person("tom", root_uid));
+    let people = [lea.clone(), tom];
+    let sync = |off: bool| {
+        let off = off.then(|| "lea".to_owned()).into_iter().collect();
+        sync(&root, &marks, &people, &off).unwrap();
+    };
+    let given = format!("lchown {0}:{0} /var/lib/sterenn/board/lea", root_uid + 1);
+    // Off: made root's, never given to her
+    sync(true);
+    let my_box = root.join("lea");
+    let waiting = drop_note(&my_box, root_uid, false, "Dinner at 7", None).unwrap();
+    sync(true);
+    assert!(!host.calls().contains(&given));
+    let mark = marks.join(lea.mark());
+    assert!(mark.exists());
+    // Her board, seen by herself and by the others
+    assert_eq!(boxes("lea", root_uid + 1).mine, None);
+    let seen = boxes("paul", root_uid + 2).others;
+    assert_eq!((seen[0].uid, seen[0].off.is_some()), (root_uid + 1, true));
+    // No note goes there, a receipt does
+    let owner = root_uid + 1;
+    assert!(drop_note(&my_box, owner, false, "Hello", None).is_err());
+    let read = "0000000000000000000000000000000f";
+    drop_receipt(&my_box, owner, read).unwrap();
+    // By hand: a note in her box, anything else
+    let by_hand = my_box.join("0000000000000000000000000000000e.note");
+    fs::write(&by_hand, note_json(false, "Hello", None)).unwrap();
+    fs::write(my_box.join("hello.txt"), "").unwrap();
+    // The waiting note was left before, the rest after
+    let written = |path: &Path| fs::metadata(path).unwrap().ctime();
+    let note = my_box.join(format!("{waiting}.note"));
+    let turned_off = |at: i64| {
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at as u64);
+        let mark = File::options().write(true).open(&mark).unwrap();
+        mark.set_modified(at).unwrap();
+    };
+    turned_off(written(&note));
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    for path in [&by_hand, &my_box.join("hello.txt")] {
+        fs::set_permissions(path, Permissions::from_mode(0o600)).unwrap();
+    }
+    let calls = host.calls().len();
+    sync(false);
+    assert_eq!(host.calls()[calls..], [given]);
+    assert!(!mark.exists());
+    let mut left: Vec<_> = fs::read_dir(&my_box)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    left.sort();
+    let mut kept = vec![format!("{waiting}.note"), format!("{read}.read")];
+    kept.sort();
+    assert_eq!(left, kept);
+}
+
+/// What an account whose board was off left in the others' boxes goes, and
+/// what it left before stays
+#[test]
+fn what_was_left_by_hand_while_off() {
+    let (uid, gid) = me();
+    let root = scratch("by-hand").join("board");
+    let marks = root.with_file_name("board-off");
+    let person = |user: &str| Person {
+        user: user.into(),
+        uid,
+        gid,
+    };
+    let people = [person("lea"), person("tom")];
+    let sync = |off: &[&str]| {
+        let off = off.iter().map(|user| (*user).to_owned()).collect();
+        sync(&root, &marks, &people, &off).unwrap();
+    };
+    sync(&["lea"]);
+    let id = drop_note(&root.join("tom"), uid, false, "Hello", None).unwrap();
+    let note = root.join("tom").join(format!("{id}.note"));
+    let changed = fs::metadata(&note).unwrap().ctime();
+    let turned_off = |at: i64| {
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at as u64);
+        let mark = marks.join(person("lea").mark());
+        let mark = File::options().write(true).open(mark).unwrap();
+        mark.set_modified(at).unwrap();
+    };
+    turned_off(changed);
+    sync(&[]);
+    assert!(note.exists());
+    sync(&["lea"]);
+    turned_off(changed - 1);
+    sync(&[]);
+    assert!(!note.exists());
+    fs::remove_dir_all(root.parent().unwrap()).unwrap();
 }

@@ -50,6 +50,11 @@ pub struct Received {
     pub read: i64,
 }
 
+/// The formats of the state files. A version of the system that knows an
+/// older one leaves the file as it is
+const SENT_FORMAT: u64 = 2;
+const RECEIVED_FORMAT: u64 = 1;
+
 fn state_file(name: &str) -> PathBuf {
     xdg("XDG_STATE_HOME", ".local/state")
         .join("sterenn")
@@ -115,7 +120,7 @@ fn sent_json(sent: &[Sent]) -> String {
             })
         })
         .collect();
-    serde_json::json!({"v": 1, "sent": entries}).to_string()
+    serde_json::json!({"v": SENT_FORMAT, "sent": entries}).to_string()
 }
 
 /// The notes this account read, the latest left first (none when the file
@@ -161,11 +166,15 @@ fn received_json(received: &[Received]) -> String {
             })
         })
         .collect();
-    serde_json::json!({"v": 1, "received": entries}).to_string()
+    serde_json::json!({"v": RECEIVED_FORMAT, "received": entries}).to_string()
 }
 
 pub fn save_received(received: &[Received]) -> io::Result<()> {
-    write_state("board-received.json", &received_json(received))
+    write_state(
+        &state_file("board-received.json"),
+        RECEIVED_FORMAT,
+        &received_json(received),
+    )
 }
 
 /// The notes read more than 30 days ago go. Whether something changed.
@@ -175,11 +184,10 @@ pub fn expire_received(received: &mut Vec<Received>, now: i64) -> bool {
     received.len() != before
 }
 
-/// Writes a state file whole: a new file renamed over the old one (one of
-/// a newer version stays as it is: state_files)
-fn write_state(name: &str, text: &str) -> io::Result<()> {
-    let path = state_file(name);
-    if sterenn_apps::state_files::newer_on_disk(&path, "v", 1) {
+/// Writes a state file in the format `known`, whole: a new file renamed
+/// over the old one (one in a newer format stays as it is: state_files)
+fn write_state(path: &Path, known: u64, text: &str) -> io::Result<()> {
+    if sterenn_apps::state_files::newer_on_disk(path, "v", known) {
         return Ok(());
     }
     if let Some(dir) = path.parent() {
@@ -187,11 +195,15 @@ fn write_state(name: &str, text: &str) -> io::Result<()> {
     }
     let new = path.with_extension("new");
     fs::write(&new, text)?;
-    fs::rename(&new, &path)
+    fs::rename(&new, path)
 }
 
 pub fn save_sent(sent: &[Sent]) -> io::Result<()> {
-    write_state("board-sent.json", &sent_json(sent))
+    write_state(
+        &state_file("board-sent.json"),
+        SENT_FORMAT,
+        &sent_json(sent),
+    )
 }
 
 /// The receipts found in this account's box: who was shown or read which
@@ -343,7 +355,7 @@ pub fn announced() -> BTreeSet<String> {
 /// Keeps the ids of the notes still in the box, and adds `shown`
 pub fn save_announced(ids: &BTreeSet<String>) {
     let text: String = ids.iter().map(|id| format!("{id}\n")).collect();
-    if let Err(error) = write_state("board-announced", &text) {
+    if let Err(error) = write_state(&state_file("board-announced"), 1, &text) {
         eprintln!("Family board: {error}");
     }
 }
@@ -416,6 +428,28 @@ mod tests {
         assert!(parse_sent(r#"{"sent": [{"text": "x", "at": 1, "copies": []}]}"#).is_empty());
         assert_eq!(waiting_for(&sent, 1002), 1);
         assert_eq!(waiting_for(&sent, 1001), 0);
+    }
+
+    /// The list of the versions before "answers" and "seen" is read, then
+    /// kept in a format that they do not write over
+    #[test]
+    fn a_format_of_its_own() {
+        let older = r#"{"v": 1, "sent": [{"all": false, "text": "Hi", "at": 5,
+            "copies": [{"user": "lea", "uid": 1001, "id": "a", "read": null}]}]}"#;
+        let sent = parse_sent(older);
+        assert_eq!((sent.len(), sent[0].copies[0].seen), (1, None));
+        let dir = scratch("format");
+        let path = dir.join("board-sent.json");
+        fs::write(&path, older).unwrap();
+        write_state(&path, SENT_FORMAT, &sent_json(&sent)).unwrap();
+        write_state(&path, 1, older).unwrap();
+        let kept = fs::read_to_string(&path).unwrap();
+        assert_eq!(kept, sent_json(&sent));
+        assert_eq!(parse_sent(&kept), sent);
+        // The same version again: written
+        write_state(&path, SENT_FORMAT, &sent_json(&[])).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), sent_json(&[]));
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     /// A folder of the test's own

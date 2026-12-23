@@ -3386,6 +3386,11 @@ PROBE
 {"v": 1, "all": false, "text": "Can we look at the Moon tonight? Saturn is right next to it!"}
 NOTE
     then
+        # The session is on screen: its watch tells about the note, then
+        # says so in the box of its author ("Received" on their board)
+        note="${note##*/}"
+        wait_for 30 "test -f /var/lib/sterenn/board/${PARENTAL_CHILD}/${note%.note}.seen" \
+            || problem "the session did not tell about a note left on the family board"
         if demo_start /usr/libexec/sterenn-tools --board; then
             sleep 10
             app_shown /usr/libexec/sterenn-tools

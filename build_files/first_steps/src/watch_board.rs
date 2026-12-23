@@ -41,15 +41,30 @@ pub struct Board {
     uid: u32,
     /// The notification that tells about notes (0: none)
     notice: u32,
+    /// The notes told already. Kept here too: a full disk does not make
+    /// the watch tell them again
+    told: BTreeSet<String>,
     /// Until when the notes found at sign-in are the window's, and these
     /// notes (None: the box was not read yet)
     sign_in: Instant,
     found: Option<BTreeSet<String>>,
-    /// Since when the window shows the notes not announced yet
+    /// Since when the window shows the notes not told yet
     in_view: Option<Instant>,
     /// Notes wait for the session to come on screen
     waits: bool,
     next: Option<Instant>,
+}
+
+/// What becomes of the notes in the box
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Step {
+    /// Every one was told
+    Nothing,
+    /// Not now: at `next`, or once the session is on screen (`waits`)
+    Wait,
+    /// The window showed them
+    Shown,
+    Notify,
 }
 
 impl Board {
@@ -57,10 +72,15 @@ impl Board {
         let (login, uid) = me();
         let opens = !state::quiet() && !crate::system::tour_opens();
         let sign_in = Instant::now() + if opens { SIGN_IN } else { Duration::ZERO };
+        Board::of(login, uid, state::announced(), sign_in)
+    }
+
+    fn of(login: String, uid: u32, told: BTreeSet<String>, sign_in: Instant) -> Board {
         Board {
             login,
             uid,
             notice: 0,
+            told,
             sign_in,
             found: None,
             in_view: None,
@@ -95,82 +115,105 @@ impl Board {
         }
     }
 
-    /// Reads the box, and tells about the notes not announced yet when
-    /// someone can see it
+    /// Reads the box, and tells about the notes not told yet when someone
+    /// can see it
     pub async fn look(&mut self, notices: &Notices) {
-        self.next = None;
-        self.waits = false;
         let boxes = family_board::boxes(&self.login, self.uid);
         let notes = boxes
             .mine
             .and_then(|dir| family_board::read(&dir, self.uid, &boxes.others, now()).ok())
             .map(|contents| contents.notes)
             .unwrap_or_default();
-        if notes.is_empty() && self.notice != 0 {
-            notices.close(std::mem::take(&mut self.notice)).await;
+        if notes.is_empty() {
+            self.close(notices).await;
         }
         let present: BTreeSet<String> = notes.iter().map(|note| note.id.clone()).collect();
-        let found = self.found.get_or_insert_with(|| present.clone());
-        let mut announced = state::announced();
-        let known = announced.len();
-        announced.retain(|id| present.contains(id));
-        let fresh: Vec<&Note> = notes
-            .iter()
-            .filter(|note| !announced.contains(&note.id))
-            .collect();
-        if fresh.is_empty() {
-            self.in_view = None;
-            if announced.len() != known {
-                state::save_announced(&announced);
-            }
-            return;
+        let known = self.told.len();
+        self.told.retain(|id| present.contains(id));
+        if self.told.len() != known {
+            state::save_announced(&self.told);
         }
         let now = Instant::now();
-        let in_view = state::in_view();
-        if !in_view && now < self.sign_in && fresh.iter().all(|note| found.contains(&note.id)) {
-            self.next = Some(now + OPENING);
-            return;
+        let login = self.login.clone();
+        let on_screen = || sterenn_apps::login_sessions::on_screen(&login);
+        match self.step(now, &present, state::in_view(), on_screen) {
+            Step::Nothing | Step::Wait => return,
+            Step::Shown => {}
+            Step::Notify => {
+                self.close(notices).await;
+                self.notice = notices
+                    .show(&Notice {
+                        app: tr("Family board"),
+                        icon: ICON,
+                        title: tr("Family board"),
+                        body: &text(&names(&notes, &boxes.others), notes.len()),
+                        button: Some(tr("Read")),
+                        replaces: 0,
+                        desktop_entry: Some(LAUNCHER),
+                    })
+                    .await;
+                if self.notice == 0 {
+                    self.next = Some(now + AGAIN);
+                    return;
+                }
+            }
         }
-        if !sterenn_apps::login_sessions::on_screen(&self.login) {
+        let fresh = notes.iter().filter(|note| !self.told.contains(&note.id));
+        tell_shown(fresh, &boxes.others);
+        self.told = present;
+        state::save_announced(&self.told);
+    }
+
+    /// Closes the notification, if there is one
+    async fn close(&mut self, notices: &Notices) {
+        if self.notice != 0 {
+            notices.close(std::mem::take(&mut self.notice)).await;
+        }
+    }
+
+    /// What to do of the notes `present` in the box: `in_view` when the
+    /// window shows them, `on_screen` asked only when it matters
+    fn step(
+        &mut self,
+        now: Instant,
+        present: &BTreeSet<String>,
+        in_view: bool,
+        on_screen: impl FnOnce() -> bool,
+    ) -> Step {
+        self.next = None;
+        self.waits = false;
+        let found = self.found.get_or_insert_with(|| present.clone());
+        let mut fresh = present.difference(&self.told).peekable();
+        if fresh.peek().is_none() {
+            self.in_view = None;
+            return Step::Nothing;
+        }
+        if !in_view && now < self.sign_in && fresh.all(|id| found.contains(id)) {
+            self.next = Some(now + OPENING);
+            return Step::Wait;
+        }
+        if !on_screen() {
             self.in_view = None;
             self.waits = true;
-            return;
+            return Step::Wait;
         }
-        if in_view {
-            let since = *self.in_view.get_or_insert(now);
-            if now < since + SHOWN {
-                self.next = Some(since + SHOWN);
-                return;
-            }
-        } else {
-            if self.notice != 0 {
-                notices.close(std::mem::take(&mut self.notice)).await;
-            }
-            self.notice = notices
-                .show(&Notice {
-                    app: tr("Family board"),
-                    icon: ICON,
-                    title: tr("Family board"),
-                    body: &text(&names(&notes, &boxes.others), notes.len()),
-                    button: Some(tr("Read")),
-                    replaces: 0,
-                    desktop_entry: Some(LAUNCHER),
-                })
-                .await;
-            if self.notice == 0 {
-                self.next = Some(now + AGAIN);
-                return;
-            }
+        if !in_view {
+            self.in_view = None;
+            return Step::Notify;
+        }
+        let since = *self.in_view.get_or_insert(now);
+        if now < since + SHOWN {
+            self.next = Some(since + SHOWN);
+            return Step::Wait;
         }
         self.in_view = None;
-        tell_shown(&fresh, &boxes.others);
-        state::save_announced(&present);
+        Step::Shown
     }
 }
 
 /// Tells the authors of notes that these were shown: their board says
 /// "Received"
-fn tell_shown(notes: &[&Note], others: &[Other]) {
+fn tell_shown<'a>(notes: impl Iterator<Item = &'a Note>, others: &[Other]) {
     for note in notes {
         let Some(author) = others.iter().find(|other| other.uid == note.from) else {
             continue;
@@ -256,6 +299,89 @@ pub fn follow(changed: UnboundedSender<()>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn ids(ids: &[&str]) -> BTreeSet<String> {
+        ids.iter().map(|id| (*id).to_owned()).collect()
+    }
+
+    /// A watch that started at `now`, `opening` the window at sign-in
+    fn watch(now: Instant, opening: bool, told: &[&str]) -> Board {
+        let sign_in = now + if opening { SIGN_IN } else { Duration::ZERO };
+        Board::of("lea".to_owned(), 1001, ids(told), sign_in)
+    }
+
+    #[test]
+    fn a_note_is_told_once_someone_can_see_it() {
+        let now = Instant::now();
+        let mut board = watch(now, false, &["a"]);
+        // Told already, gone: the session is not even asked for
+        let not_asked = || -> bool { unreachable!() };
+        assert_eq!(
+            board.step(now, &ids(&["a"]), false, not_asked),
+            Step::Nothing
+        );
+        assert_eq!(board.step(now, &ids(&[]), false, not_asked), Step::Nothing);
+        // Behind another session, or locked: until the session changes
+        let notes = ids(&["a", "b"]);
+        assert_eq!(board.step(now, &notes, false, || false), Step::Wait);
+        assert!(board.waits && board.next.is_none());
+        assert_eq!(board.step(now, &notes, false, || true), Step::Notify);
+        assert!(!board.waits);
+        // Told: nothing more to say, until another one comes
+        board.told = notes.clone();
+        assert_eq!(board.step(now, &notes, false, not_asked), Step::Nothing);
+        let more = ids(&["a", "b", "c"]);
+        assert_eq!(board.step(now, &more, false, || true), Step::Notify);
+    }
+
+    #[test]
+    fn the_window_opens_at_sign_in_with_the_notes_found() {
+        let now = Instant::now();
+        let mut board = watch(now, true, &[]);
+        let found = ids(&["a", "b"]);
+        let not_asked = || -> bool { unreachable!() };
+        assert_eq!(board.step(now, &found, false, not_asked), Step::Wait);
+        assert_eq!((board.next, board.waits), (Some(now + OPENING), false));
+        // One that comes meanwhile is told
+        let more = ids(&["a", "b", "c"]);
+        assert_eq!(
+            board.step(now + OPENING, &more, false, || true),
+            Step::Notify
+        );
+        // The window did not open in time
+        let late = now + SIGN_IN;
+        assert_eq!(board.step(late, &found, false, || true), Step::Notify);
+        // It does not open at all
+        let mut board = watch(now, false, &[]);
+        assert_eq!(board.step(now, &found, false, || true), Step::Notify);
+    }
+
+    #[test]
+    fn the_window_shows_the_notes() {
+        let now = Instant::now();
+        // (at sign-in too: it opened)
+        let mut board = watch(now, true, &[]);
+        let notes = ids(&["a"]);
+        let later = |ms| now + Duration::from_millis(ms);
+        assert_eq!(board.step(now, &notes, true, || true), Step::Wait);
+        assert_eq!(board.next, Some(now + SHOWN));
+        assert_eq!(board.step(later(3_999), &notes, true, || true), Step::Wait);
+        // Another session came on screen: from the start again
+        assert_eq!(board.step(later(4_000), &notes, true, || false), Step::Wait);
+        assert!(board.waits);
+        assert_eq!(board.step(later(5_000), &notes, true, || true), Step::Wait);
+        assert_eq!(board.next, Some(later(5_000) + SHOWN));
+        assert_eq!(board.step(later(9_000), &notes, true, || true), Step::Shown);
+        // The next one takes as long
+        assert_eq!(board.step(later(9_000), &notes, true, || true), Step::Wait);
+        // Closed before the time: a notification tells
+        let mut board = watch(now, false, &[]);
+        assert_eq!(board.step(now, &notes, true, || true), Step::Wait);
+        assert_eq!(
+            board.step(later(1_000), &notes, false, || true),
+            Step::Notify
+        );
+    }
 
     #[test]
     fn who_left_how_many_notes() {

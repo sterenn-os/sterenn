@@ -486,8 +486,8 @@ msgstr "W terminalu"
 msgid "Other tools"
 msgstr "Inne narzędzia"
 
-msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew nie jest jeszcze skonfigurowany: na razie można instalować tylko aplikacje z Flathub."
+msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr "Homebrew nie jest jeszcze gotowy: na razie tylko aplikacje z Flathub."
 
 msgid "The developer tools are ready."
 msgstr "Narzędzia programistyczne są gotowe."
@@ -3134,7 +3134,7 @@ msgid "Family board|New"
 msgstr "Nowe"
 
 msgid "Family board|Already read"
-msgstr "Przeczytane"
+msgstr "Już przeczytane"
 
 msgid "No notes for now."
 msgstr "Na razie brak liścików."

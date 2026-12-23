@@ -144,14 +144,15 @@ fn when(moment: &str, all: bool) -> String {
 }
 
 /// A note received, waiting or read, with what can be done with it (a
-/// reply, when its author takes part)
+/// reply, when its author takes part). `user`: the name of an account that
+/// was removed
 fn received<'a>(
     board: &'a Board,
     note: &'a Note,
+    person: Option<&'a Person>,
     user: &'a str,
     then: Element<'a, Message>,
 ) -> Element<'a, Message> {
-    let person = board.person(note.from);
     let mut buttons = Vec::with_capacity(2);
     if person.is_some_and(|person| !person.off) {
         buttons.push(
@@ -175,14 +176,15 @@ fn received<'a>(
 fn waiting<'a>(board: &'a Board, note: &'a Note) -> Element<'a, Message> {
     let read =
         widget::button::standard(tr("Mark as read")).on_press(Message::Read(note.id.clone()));
-    received(board, note, "", read.into())
+    received(board, note, board.person(note.from), "", read.into())
 }
 
 fn read<'a>(board: &'a Board, entry: &'a Received) -> Element<'a, Message> {
     let id = entry.note.id.clone();
     let remove =
         widget::button::standard(tr("Remove…")).on_press(Message::Remove(Removing::Received(id)));
-    received(board, &entry.note, &entry.user, remove.into())
+    let person = board.person_of(entry.note.from, &entry.user);
+    received(board, &entry.note, person, &entry.user, remove.into())
 }
 
 /// How far a note left got with one person
@@ -251,13 +253,13 @@ fn standing(
 fn sent<'a>(board: &'a Board, entry: &'a Sent) -> Element<'a, Message> {
     let name = |copy: &Copy| {
         board
-            .person(copy.uid)
+            .person_of(copy.uid, &copy.user)
             .map_or_else(|| copy.user.clone(), |person| person.name.clone())
     };
     let (title, picture) = match entry.copies.first().filter(|_| !entry.all) {
         Some(copy) => (
             fill(tr("For {}"), &name(copy)),
-            picture_of(board.person(copy.uid), FACE),
+            picture_of(board.person_of(copy.uid, &copy.user), FACE),
         ),
         None => (tr("For the whole family").to_owned(), family(FACE)),
     };

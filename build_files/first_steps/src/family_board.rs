@@ -20,8 +20,9 @@ use crate::host;
 
 /// Where the boxes are, one folder per account
 pub const BOXES: &str = "/var/lib/sterenn/board";
-/// Whose board a parent turned off: a file per account, made then. Its box
-/// stays, but nothing it drops from then on counts
+/// Whose board a parent turned off: an empty file per account, made then,
+/// <login>.<user id>. Its box is root's until the board is on again: it
+/// keeps what it holds, and its person no longer sees it
 pub const OFF: &str = "/var/lib/sterenn/board-off";
 /// A note's length, in characters, and its lines at most
 pub const MAX_CHARS: usize = 140;
@@ -126,7 +127,7 @@ pub struct Boxes {
 /// The boxes as the account `login` (user id `me`) sees them
 pub fn boxes(login: &str, me: u32) -> Boxes {
     let mut found = Boxes::default();
-    let marks = host::file(OFF);
+    let off = turned_off(&host::file(OFF));
     for entry in fs::read_dir(host::file(BOXES))
         .into_iter()
         .flatten()
@@ -141,18 +142,33 @@ pub fn boxes(login: &str, me: u32) -> Boxes {
         if !metadata.is_dir() || box_of(&user).is_none() {
             continue;
         }
-        let off = fs::symlink_metadata(marks.join(&user))
-            .ok()
-            .map(|mark| mark.mtime());
-        let uid = metadata.uid();
-        if user == login && uid == me {
-            found.mine = off.is_none().then(|| entry.path());
+        let (uid, off) = match off.get(&user) {
+            Some((uid, since)) => (*uid, Some(*since)),
+            None => (metadata.uid(), None),
+        };
+        if user == login {
+            found.mine = (uid == me && off.is_none()).then(|| entry.path());
         } else if uid != me {
             found.others.push(Other { user, uid, off });
         }
     }
     found.others.sort_by(|a, b| a.user.cmp(&b.user));
     found
+}
+
+/// The boards turned off, by login: the account's user id, and since when
+fn turned_off(marks: &Path) -> BTreeMap<String, (u32, i64)> {
+    fs::read_dir(marks)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|mark| {
+            let name = mark.file_name().into_string().ok()?;
+            let (user, uid) = name.rsplit_once('.')?;
+            let since = fs::symlink_metadata(mark.path()).ok()?.mtime();
+            Some((user.to_owned(), (uid.parse().ok()?, since)))
+        })
+        .collect()
 }
 
 /// The box of an account (None: not a name a box can have)
@@ -355,11 +371,18 @@ fn throw_away(path: &Path) {
     }
 }
 
-/// The box of another account, checked before a file is dropped there:
-/// a folder owned by that account
-fn their_box(dir: &Path, owner: u32) -> io::Result<()> {
+/// The box of another account, checked before a file is dropped there: a
+/// folder owned by that account. A receipt also goes in one owned by root,
+/// as the boxes' folder is: its board is off, and gets it once on again
+fn their_box(dir: &Path, owner: u32, kind: Kind) -> io::Result<()> {
     let metadata = fs::symlink_metadata(dir)?;
-    if metadata.is_dir() && metadata.uid() == owner {
+    let off = || {
+        let boxes = dir
+            .parent()
+            .and_then(|boxes| fs::symlink_metadata(boxes).ok());
+        kind != Kind::Note && boxes.is_some_and(|boxes| boxes.uid() == metadata.uid())
+    };
+    if metadata.is_dir() && (metadata.uid() == owner || off()) {
         Ok(())
     } else {
         Err(io::Error::other("not that account's box"))
@@ -368,7 +391,7 @@ fn their_box(dir: &Path, owner: u32) -> io::Result<()> {
 
 /// Drops a file in another account's box, readable by its owner
 fn drop_file(dir: &Path, owner: u32, id: &str, kind: Kind, content: &str) -> io::Result<()> {
-    their_box(dir, owner)?;
+    their_box(dir, owner, kind)?;
     let path = dir.join(format!("{id}.{}", kind.extension()));
     let mut file = OpenOptions::new()
         .write(true)
@@ -477,11 +500,18 @@ pub fn people(passwd: &str) -> Vec<Person> {
         .collect()
 }
 
+impl Person {
+    /// The name of its mark in OFF
+    fn mark(&self) -> String {
+        format!("{}.{}", self.user, self.uid)
+    }
+}
+
 /// Gives each of `people` its box in `root`, owned by them, and removes
 /// every other entry there, with what it holds. A box found with another
-/// owner (an account made again under the same name) starts empty. `marks`
-/// gets a file for each of `off`, the logins whose board a parent turned
-/// off.
+/// owner (an account made again under the same name) starts empty. For
+/// `off`, the logins whose board a parent turned off, the box is root's and
+/// `marks` gets a file.
 pub fn sync(
     root: &Path,
     marks: &Path,
@@ -489,34 +519,85 @@ pub fn sync(
     off: &BTreeSet<String>,
 ) -> io::Result<()> {
     folder(root)?;
+    folder(marks)?;
     let wanted: BTreeMap<&str, &Person> = people.iter().map(|p| (p.user.as_str(), p)).collect();
+    // A mark already there stays: its time is when the board was turned off
+    let names: BTreeSet<String> = people.iter().map(Person::mark).collect();
+    clear(marks, |name, metadata| {
+        metadata.is_file() && names.contains(name)
+    })?;
+    let marked = turned_off(marks);
+    let admin = fs::symlink_metadata(root)?;
     clear(root, |name, metadata| {
-        wanted
-            .get(name)
-            .is_some_and(|person| metadata.is_dir() && metadata.uid() == person.uid)
+        let kept = |person: &&Person| {
+            metadata.uid() == person.uid
+                || (metadata.uid() == admin.uid() && marked.contains_key(name))
+        };
+        metadata.is_dir() && wanted.get(name).is_some_and(kept)
     })?;
     for person in people {
         let path = root.join(&person.user);
+        let mark = marks.join(person.mark());
+        let since = marked.get(&person.user).map(|(_, since)| *since);
+        let is_off = off.contains(&person.user);
+        if is_off && since.is_none() {
+            File::create_new(&mark)?;
+        }
         if fs::symlink_metadata(&path).is_err() {
             fs::create_dir(&path)?;
         }
         let metadata = fs::symlink_metadata(&path)?;
-        if metadata.uid() != person.uid || metadata.gid() != person.gid {
-            host::lchown(&path, Some(person.uid), Some(person.gid))?;
+        if let Some(since) = since
+            && !is_off
+            && metadata.uid() == admin.uid()
+        {
+            forget_since(root, person, since)?;
+        }
+        let (uid, gid) = if is_off {
+            (admin.uid(), admin.gid())
+        } else {
+            (person.uid, person.gid)
+        };
+        if metadata.uid() != uid || metadata.gid() != gid {
+            host::lchown(&path, Some(uid), Some(gid))?;
         }
         if metadata.mode() & 0o7777 != BOX_MODE {
             fs::set_permissions(&path, Permissions::from_mode(BOX_MODE))?;
         }
+        // (last: until then, its board is off)
+        if !is_off && since.is_some() {
+            fs::remove_file(&mark)?;
+        }
     }
-    // A mark already there stays: its time is when the board was turned off
-    folder(marks)?;
-    clear(marks, |name, metadata| {
-        metadata.is_file() && off.contains(name) && wanted.contains_key(name)
-    })?;
-    for person in people.iter().filter(|person| off.contains(&person.user)) {
-        let path = marks.join(&person.user);
-        if fs::symlink_metadata(&path).is_err() {
-            File::create_new(&path)?;
+    Ok(())
+}
+
+/// Throws away what was dropped by hand while the board of `person` was
+/// off, since `since`: notes in its box, and all that it left in the
+/// others'. The receipts in its box stay.
+fn forget_since(root: &Path, person: &Person, since: i64) -> io::Result<()> {
+    for entry in fs::read_dir(root)? {
+        let entry = entry?;
+        let own = entry.file_name() == person.user.as_str();
+        for file in fs::read_dir(entry.path())? {
+            let file = file?;
+            // (taken out meanwhile)
+            let Ok(metadata) = fs::symlink_metadata(file.path()) else {
+                continue;
+            };
+            let receipt = file
+                .file_name()
+                .to_str()
+                .and_then(parse_name)
+                .is_some_and(|(_, kind)| kind != Kind::Note);
+            let barred = if own {
+                !receipt
+            } else {
+                metadata.uid() == person.uid
+            };
+            if barred && metadata.ctime() > since {
+                throw_away(&file.path());
+            }
         }
     }
     Ok(())

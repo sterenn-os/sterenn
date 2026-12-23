@@ -343,10 +343,13 @@ whole family. Nothing leaves the computer: each account has a drop box, as
 mail spools did, `/var/lib/sterenn/board/<user>/`, owned by that account,
 mode 1733 (the others drop a file there and cannot list it).
 `sterenn-family-folder sync` makes and removes the boxes, with the Family
-folder. A child whose parent turned "Family board" off (`Rules.board`)
-keeps its box, and a file of its name in `/var/lib/sterenn/board-off/`,
-made at that time: the others cannot write to it, what it drops from then
-on is thrown away, and the notes waiting come back with the board.
+folder. When a parent turns a child's "Family board" off (`Rules.board`),
+the box stays with what it holds but becomes root's, so the child no longer
+sees what is in it, and `/var/lib/sterenn/board-off/<user>.<uid>` keeps the
+time. The others' boards leave no note there, and ignore what the
+child drops from then on. Once the board is on again, the notes that waited
+come back, and any note dropped by hand meanwhile, there or by the child,
+is thrown away.
 
 A note is `<id>.note`, JSON with its text (140 characters, 4 lines),
 whether it went to the whole family (one copy per box) and, for a reply,
@@ -723,9 +726,12 @@ administrator's password. Each script accepts only the changes it lists
 refuse everything else.
 
 Arduino, ESP32 and similar boards need neither a password nor the `dialout`
-group: a udev rule (`70-sterenn-boards.rules`) gives their serial port to
-the person at the computer. It lists the USB chips of these boards, so a
-modem or another serial device stays closed to the apps.
+group: a udev rule (`70-sterenn-boards.rules`) gives the person at the
+computer their serial port and, for the makers whose boards get programs
+through USB itself (a bootloader, a debug probe), the USB device. It goes by
+USB ids. Many boards carry a common USB to serial chip (CP210x, CH340,
+FT232, PL2303), so the serial port of another device with one of these chips
+opens to the apps too. Other serial devices stay closed.
 
 ## External interfaces
 
