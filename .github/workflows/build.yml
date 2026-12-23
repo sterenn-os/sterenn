@@ -22,6 +22,7 @@ on:
       - 'CODE_OF_CONDUCT.md'
       - 'GOVERNANCE.md'
       - '.gitignore'
+      - '.devcontainer/**'
       - 'deny.toml'
       # Sources of pictures and of the Firefox theme: what the image gets
       # from them is committed under system_files
@@ -78,6 +79,8 @@ on:
       - '.github/workflows/share-screenshots.yml'
       - '.github/workflows/scorecard.yml'
       - '.github/workflows/fuzz.yml'
+      - '.github/workflows/devcontainer.yml'
+      - '.github/devcontainer-cli/**'
       - 'tests/fuzz/**'
       - '.github/playwright/**'
       - '.github/workflows/sign-firefox-theme.yml'

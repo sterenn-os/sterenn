@@ -121,6 +121,27 @@ for package in ${build_packages}; do
     [[ "${doc_packages}" == *" ${package} "* ]] \
         || { echo "CONTRIBUTING.md: the dnf line misses ${package} (Containerfile.helpers)"; exit 1; }
 done
+# So does the development container, which is on the image's Fedora release
+# and has the linters of the Lint workflow and the cargo tools of the Fuzzing
+# and Test measures workflows, at the same versions
+container=.devcontainer/Containerfile
+container_words=" $(grep -v '^ *#' "${container}" | tr -s '[:space:]' ' ') "
+for package in ${build_packages}; do
+    [[ "${container_words}" == *" ${package} "* ]] \
+        || { echo "${container}: ${package} is missing (Containerfile.helpers)"; exit 1; }
+done
+grep -qxF "ARG BASE_TAG=\"${fedora}\"" "${container}" \
+    || { echo "${container}: the image is on Fedora ${fedora} (Containerfile)"; exit 1; }
+for image in $(sed -n 's|^ *uses: docker://\([^ ]*\).*|\1|p' .github/workflows/lint.yml); do
+    grep -qF "${image}" "${container}" \
+        || { echo "${container}: ${image} is missing (.github/workflows/lint.yml)"; exit 1; }
+done
+measure_tools="$(sed -n 's/^ *tool: \(cargo-[^ ]*\)$/\1/p' .github/workflows/test-measures.yml)"
+[[ -n "${measure_tools}" ]] || { echo ".github/workflows/test-measures.yml: no cargo tool found"; exit 1; }
+for tool in "cargo-fuzz@$(sed -n 's/^  CARGO_FUZZ_VERSION: "\(.*\)"$/\1/p' .github/workflows/fuzz.yml)" ${measure_tools}; do
+    [[ "${container_words}" == *" ${tool} "* ]] \
+        || { echo "${container}: ${tool} is missing (.github/workflows)"; exit 1; }
+done
 
 # The image enables a socket for each browser that Downloads knows, and
 # checks it (the apps' tests cannot: the image builds them without these)

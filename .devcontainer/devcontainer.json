@@ -1,0 +1,33 @@
+// Development container: CONTRIBUTING.md, "Build and test locally"
+{
+  "name": "Sterenn OS",
+  "build": { "dockerfile": "Containerfile" },
+  "remoteUser": "vscode",
+  // Kept when the container is built again, one per copy of the repository
+  "mounts": [
+    { "type": "volume", "source": "sterenn-cache-${devcontainerId}", "target": "/home/vscode/.cache" }
+  ],
+  // Docker on a computer with SELinux: the container may read the repository
+  // (with Podman, the editor asks for it itself)
+  "runArgs": ["--security-opt", "label=disable"],
+  "hostRequirements": { "cpus": 4, "memory": "8gb", "storage": "32gb" },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "nefrob.vscode-just-syntax",
+        "rust-lang.rust-analyzer",
+        "timonwong.shellcheck"
+      ],
+      "settings": {
+        "rust-analyzer.linkedProjects": [
+          "build_files/first_steps/Cargo.toml",
+          "build_files/theme/Cargo.toml"
+        ],
+        "rust-analyzer.cargo.targetDir": true,
+        "rust-analyzer.check.command": "clippy",
+        "shellcheck.customArgs": ["--severity=warning"]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "sterenn-devcontainer-cli",
+  "private": true,
+  "description": "The Dev Container CLI that creates the development container in its check (devcontainer.yml): installed with npm ci from package-lock.json",
+  "dependencies": {
+    "@devcontainers/cli": "0.93.0"
+  }
+}

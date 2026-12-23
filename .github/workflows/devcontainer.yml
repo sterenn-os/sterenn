@@ -1,0 +1,112 @@
+name: Development container
+# Creates the development container (.devcontainer) as an editor does, with
+# Docker and with rootless Podman, then runs in it what CONTRIBUTING.md says
+# contributors can: the lint, the website's build, the apps' tests, a fuzz
+# target and the coverage measure. On pull requests that change the
+# container, and once a week: Fedora's packages and what the repository asks
+# of the container move without its files changing. The lint keeps its
+# packages, its Fedora release and its tools' versions those of the rest of
+# the repository.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.devcontainer/**'
+      - '.github/devcontainer-cli/**'
+      - '.github/workflows/devcontainer.yml'
+  schedule:
+    - cron: '53 4 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  container:
+    name: With ${{ matrix.engine }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    env:
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The next steps run their commands in the container, as an editor's
+      # terminal does
+      - name: Create the container
+        run: |
+          mkdir -p "${RUNNER_TEMP}/node"
+          cp .github/devcontainer-cli/package.json .github/devcontainer-cli/package-lock.json "${RUNNER_TEMP}/node"
+          npm ci --prefix "${RUNNER_TEMP}/node" --ignore-scripts
+          echo "${RUNNER_TEMP}/node/node_modules/.bin" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/node/node_modules/.bin/devcontainer" up --docker-path "${ENGINE}" --workspace-folder .
+
+      - name: Lint
+        run: devcontainer exec --docker-path "${ENGINE}" --workspace-folder . just lint
+
+      - name: Build the website
+        run: devcontainer exec --docker-path "${ENGINE}" --workspace-folder . bash website/build.sh _site
+
+      # The long builds run once. With Docker, the whole of the apps. With
+      # Podman, the programs without a window, then a fuzz target and the
+      # coverage of their code.
+      - name: Test the apps
+        env:
+          PACKAGES: ${{ matrix.engine == 'docker' && '--workspace' || '--package=sterenn-core' }}
+        run: >-
+          devcontainer exec --docker-path "${ENGINE}" --workspace-folder .
+          cargo test --locked --manifest-path build_files/first_steps/Cargo.toml "${PACKAGES}"
+
+      - name: Fuzz a target for a few seconds
+        if: matrix.engine == 'podman'
+        run: >-
+          devcontainer exec --docker-path "${ENGINE}" --workspace-folder . bash -c
+          'cd tests/fuzz && cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions
+          link_list "$(mktemp -d)" seeds/link_list -- -max_total_time=10'
+
+      - name: Measure the coverage
+        if: matrix.engine == 'podman'
+        run: >-
+          devcontainer exec --docker-path "${ENGINE}" --workspace-folder .
+          cargo llvm-cov --locked --manifest-path build_files/first_steps/Cargo.toml
+          --package sterenn-core --summary-only
+
+  report:
+    name: Report the result
+    needs: container
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.container.result }}

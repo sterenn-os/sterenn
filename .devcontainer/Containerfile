@@ -1,0 +1,117 @@
+# The development container (devcontainer.json): what it takes to build and
+# test the apps, to build the website and to run the checks of pull requests
+# that need neither the image nor a virtual machine. CI builds the image
+# itself and tests it in a virtual machine.
+
+# The Fedora release of the image, as in its Containerfile (tests/lint.sh)
+ARG BASE_TAG="45"
+
+# The linters of the Lint workflow, at its versions (tests/lint.sh)
+FROM docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 AS actionlint
+FROM ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 AS zizmor
+FROM ghcr.io/astral-sh/ruff:0.17.7@sha256:4f73d03f5f22c169f1f2231c6e57f2122e2cd3d7079d2dcd373dd56ee8601e99 AS ruff
+
+# The cargo tools that Fedora does not package, at the versions of the
+# Fuzzing and Test measures workflows (tests/lint.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS cargo-tools
+RUN dnf5 -y install --setopt=install_weak_deps=False cargo gcc \
+    && cargo install --locked --root /out \
+        cargo-fuzz@0.13.2 \
+        cargo-llvm-cov@0.9.4 \
+        cargo-mutants@27.1.0
+
+FROM registry.fedoraproject.org/fedora:${BASE_TAG}
+
+RUN dnf5 -y install --setopt=install_weak_deps=False \
+        # The apps' build (Containerfile.helpers)
+        cargo \
+        clippy \
+        gcc \
+        glibc-static \
+        libcurl-devel \
+        libxcrypt-devel \
+        libxkbcommon-devel \
+        pkgconf-pkg-config \
+        python3 \
+        rust \
+        wayland-devel \
+        # The editor's Rust support
+        rust-src \
+        rustfmt \
+        # The font and the icons of the apps' windows
+        cosmic-icon-theme \
+        open-sans-fonts \
+        # The lint, with the check of the Rust dependencies
+        ShellCheck \
+        cargo-deny \
+        just \
+        python3-pyyaml \
+        # The fuzz targets (libFuzzer is C++) and the coverage measure
+        gcc-c++ \
+        llvm \
+        # The website and the screenshots of stable
+        ImageMagick \
+        gh \
+        jq \
+        libavif-tools \
+        perl-interpreter \
+        skopeo \
+        # Node.js: the website's search index, the page checks, the check of
+        # the Renovate config. Then the libraries of the page checks' browser.
+        nodejs26 \
+        nodejs26-npm \
+        alsa-lib \
+        at-spi2-atk \
+        at-spi2-core \
+        atk \
+        libXcomposite \
+        libXdamage \
+        libXfixes \
+        libXrandr \
+        mesa-libgbm \
+        nss \
+        # The scripts of branding/ and their checks
+        librsvg2-tools \
+        oxipng \
+        python3-fonttools \
+        python3-pillow \
+        uv \
+        # Everyday tools
+        bash-completion \
+        diffutils \
+        file \
+        findutils \
+        git-core \
+        gnupg2 \
+        hostname \
+        less \
+        openssh-clients \
+        patch \
+        procps-ng \
+        sudo \
+        tar \
+        which \
+        xz \
+    && dnf5 clean all
+COPY --from=actionlint /usr/local/bin/actionlint /usr/local/bin/
+COPY --from=zizmor /usr/bin/zizmor /usr/local/bin/
+COPY --from=ruff /ruff /usr/local/bin/
+COPY --from=cargo-tools /out/bin/ /usr/local/bin/
+
+# The account of the session, which gets the number of the one that opens the
+# container. Its cache is a volume: the apps' build, what cargo, npm and uv
+# download, the page checks' browser.
+RUN useradd --create-home vscode \
+    && echo 'vscode ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/vscode \
+    && install -d -o vscode -g vscode /home/vscode/.cache
+# A debug build keeps the line numbers of its backtraces, not the rest of what
+# a debugger reads, which takes several times the space. The coverage measure
+# reads with Fedora's LLVM tools, those of its Rust.
+ENV CARGO_HOME=/home/vscode/.cache/cargo \
+    CARGO_TARGET_DIR=/home/vscode/.cache/target \
+    CARGO_PROFILE_DEV_DEBUG=line-tables-only \
+    LLVM_COV=/usr/bin/llvm-cov \
+    LLVM_PROFDATA=/usr/bin/llvm-profdata \
+    NPM_CONFIG_CACHE=/home/vscode/.cache/npm \
+    PATH=/home/vscode/.cache/cargo/bin:${PATH}
+USER vscode
