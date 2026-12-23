@@ -9,6 +9,8 @@ ListenStream=/run/sterenn-video-tool.sock
 SocketMode=0666
 Accept=yes
 MaxConnections=16
+# (by account: one cannot keep the others out)
+MaxConnectionsPerSource=4
 
 [Install]
 WantedBy=sockets.target
