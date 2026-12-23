@@ -54,8 +54,6 @@ LINES = [
     ("build_files/first_steps/src/quick_tests.rs", r'^\s*"{code}",\n\s*&\['),
     ("build_files/first_steps/src/overview_search_tests.rs", r'^\s*\("{code}", "[^"]+", "[^"]+"\),'),
     ("Containerfile.helpers", r"^COPY website/guide/{site}/start\.txt "),
-    # How each language writes a date in Downloads
-    ("build_files/first_steps/src/downloads_words.rs", r'^\s*Some\([^)]*"{code}"[^)]*\) => format!'),
     # The live session's keyboards and countries
     ("build_files/first_steps/src/live_locale.rs", r'^\s*"{code}" => &\['),
     ("build_files/first_steps/src/live_locale.rs", r'^\s*"[A-Z" |]+ => "{code}",'),

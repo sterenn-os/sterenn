@@ -8,7 +8,7 @@
 - A translation keeps the places its text fills ({}, {name}) and its numbers
   (the guide's lines too), is not twice as long, says one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
-- The website uses the apps' word for a thing, and no ";" in list items.
+- The website uses the apps' word for a thing. No text has a ";".
 Run by tests/lint.sh."""
 
 import pathlib
@@ -87,7 +87,7 @@ for _text in [
     "The disk is full ({} free). Free up space with Control Center, then try again.",
     "The server does not answer. Try again in a few minutes.",
     "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this "
-    "error. No files or personal data. You read it before sending it; write in your own language. "
+    "error. No files or personal data. You read it before sending it. Write in your own language. "
     "Sending needs a GitHub account.",
 ]:
     for _lang in ["de", "fr"]:
@@ -118,6 +118,11 @@ OTHER_NUMBERS = {
     ("2. Under **Input Sources**, click **Add input source**, then pick your keyboard, for example "
      "*French (Switzerland)*.", "pt_BR"),
 }
+# A percent sign: after a no-break space in these languages, else none
+PERCENT = {"de": "\u00a0%", "es": "\u00a0%", "fr": "\u00a0%"}
+# A text shown keeps to two sentences rather than one with a ";" (an HTML
+# name, &nbsp;, and code do not count)
+SEMICOLON = re.compile(r"(?:&#?\w+;|`[^`]*`|<code>.*?</code>)|(;)")
 # A translation longer than this, and than twice its text, does not fit where
 # the text does (search words, written without a capital, are not shown)
 LONG = 90
@@ -226,13 +231,21 @@ def numbers(text):
     return sorted(re.sub(r"\D", "", number) for number in NUMBER.findall(NOT_NUMBERS.sub("", text)))
 
 
+def semicolon(text):
+    return any(SEMICOLON.findall(text))
+
+
 def wording(where, lang, text, translation, long=LONG, familiar=False):
-    """What is wrong in how a translation reads: its numbers, its length, the
-    way it speaks to the person"""
+    """What is wrong in how a translation reads: its numbers, its length, its
+    signs, the way it speaks to the person"""
     if not translation:
         return
     if numbers(text) != numbers(translation) and (text, lang) not in OTHER_NUMBERS:
         yield f"{where}: not the numbers of {text!r}: {translation!r}"
+    if any(sign != PERCENT.get(lang, "%") for sign in re.findall(r"(?<=[\d}])[ \u00a0\u202f]?%", translation)):
+        yield f"{where}: write {PERCENT.get(lang, '%')!r} after the number: {translation!r}"
+    if semicolon(translation):
+        yield f"{where}: a “;”, make it two sentences: {translation!r}"
     if len(translation) > max(long, 2 * len(text)) and text != text.lower():
         yield f"{where}: more than twice as long as {text!r}: {translation!r}"
     # (a bold word is a label it quotes)
@@ -260,6 +273,9 @@ for po in sorted(CRATE.glob("po/**/*.po*")):
             print(f"{po.relative_to(CRATE)}: defined twice: {text!r}")
             errors += 1
         seen.add(text)
+        if po.suffix == ".pot" and semicolon(text):
+            print(f"{po.relative_to(CRATE)}: a “;”, make it two sentences: {text!r}")
+            errors += 1
         if po.suffix == ".pot" and STRAIGHT_APOSTROPHE.search(text):
             print(f"{po.relative_to(CRATE)}: straight apostrophe, use ’: {text!r}")
             errors += 1
@@ -389,6 +405,9 @@ def guide_lines(page):
 
 
 for page in sorted((SITE / "guide/en").glob("*.txt")):
+    for line in filter(semicolon, guide_lines(page)):
+        print(f"{page.relative_to(ROOT)}: a “;”, make it two sentences: {line[:200]!r}")
+        errors += 1
     for folder in sorted(SITE.glob("guide/*/")):
         translated = folder / page.name
         if folder.name == "en" or not translated.exists():
