@@ -42,13 +42,23 @@ def read(quiet, most):
     return True
 
 
-read(4, 40)
+# A shell that still loads its tools drops what is typed: until it answers
+read(2, 30)
+for turn in range(20):
+    os.write(terminal, f"echo ready''-{turn}\n".encode())
+    read(1.5, 10)
+    if b"ready-" in seen:
+        break
+else:
+    print("The shell does not answer")
 for command in sys.argv[1:]:
     mark = f"done-{os.getpid()}-{len(seen)}"
     os.write(terminal, f"{command}; echo {mark[:4]}''{mark[4:]} $?\n".encode())
-    deadline = time.monotonic() + 1500
-    while mark.encode() not in seen and time.monotonic() < deadline and read(2, 30):
-        pass
+    started = time.monotonic()
+    while mark.encode() not in seen and read(2, 30):
+        if time.monotonic() - started > 1200:
+            print(f"No end after 20 minutes: {command}")
+            break
 os.write(terminal, b"exit\n")
 read(2, 10)
 text = seen.decode(errors="replace")

@@ -3,15 +3,18 @@
 # vm-switch-install.sh, step by step and with its own commands, typed in the
 # account's terminal: before, switch, first sign-in, both ways back, the first
 # system's own update, and the end of the trial.
-# Usage: tests/vm-switch-procedure.sh <disk dir> <image> <next image> <output dir>
+# Usage: tests/vm-switch-procedure.sh <stay|back> <disk dir> <image> <next image> <output dir>
+#   stay: the developer tools, restarts, the start menu, the end of the trial
+#   back: back for good, the first system's own update, and switched again
 #   next image: installed as the next update, or the same one for no update
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
-DISK="$(realpath "$1")"
-IMAGE="$2"
-NEXT_IMAGE="$3"
+PART="$1"
+DISK="$(realpath "$2")"
+IMAGE="$3"
+NEXT_IMAGE="$4"
 # shellcheck disable=SC2034 # read by vm-lib.sh
-OUT="$(realpath -m "$4")"
+OUT="$(realpath -m "$5")"
 TESTS_DIR="$(cd "$(dirname "$0")" && pwd)"
 for lib in vm-lib vm-switch-lib vm-keyring-lib; do
     # shellcheck source=/dev/null
@@ -63,7 +66,8 @@ devcontainer() { # tool project
     sed 's/^/devcontainer: /' <<<"${said}" | cut -c1-600 >&2
     grep -o '"outcome":"[a-z]*","containerId":"[0-9a-f]*"' <<<"${said}" | tail -n 1 | sed -E 's/.*"outcome":"([a-z]*)","containerId":"([0-9a-f]{12}).*/\1 \2/'
 }
-made_there() { as_user "${DEMO_USER}" "podman exec $1 cat /home/vscode/made" | tr -d '\n'; }
+# (the container stops with the service that as_user makes)
+made_there() { as_user "${DEMO_USER}" "podman start $1 >/dev/null; podman exec $1 cat /home/vscode/made" | tr -d '\n'; }
 terminal() { # label
     echo "::group::Terminal: $1"
     typed 'type brew starship eza zoxide atuin | cat' 'hello' 'echo "$REHEARSAL"' 'distrobox enter Fedora -- cat /etc/fedora-release' 'cat ~/Documents/kept.txt' || true
@@ -104,7 +108,7 @@ SITE="${SITE#* }"
 check "first: what it made" "$(made_there "${SITE}")" kept
 as_user demo 'podman images; podman ps -a' || true
 terminal first
-snapshot_state before
+[[ "${PART}" == stay ]] || snapshot_state before
 
 # The image may still be in its own checks
 log "Waiting for ${IMAGE}"
@@ -120,6 +124,7 @@ typed "sudo bootc switch ${IMAGE}" | tail -n 15
 systems switched
 user_reboot sterenn
 check "3: the system" "$(booted_image)" "${IMAGE}"
+[[ "$(booted_image)" == "${IMAGE}" ]] || exit 1
 
 log "4. The first sign-in"
 cosmic_login demo "${DEMO_PASSWORD}" 20 60
@@ -142,51 +147,65 @@ as_user demo 'export HOMEBREW_NO_ENV_HINTS=1
     brew tap ublue-os/tap >/dev/null 2>&1; brew install --cask visual-studio-code-linux 2>&1 | tail -n 3' || true
 typed 'docker context ls' 'docker ps -a' 'code --version'
 check "4: the same container, through docker" "$(devcontainer docker site)" "success ${SITE}"
-OTHER="$(devcontainer docker other)"
-check "4: a new container, through docker" "${OTHER% *}" success
-check "4: what the new one made" "$(made_there "${OTHER#* }")" kept
-as_user demo 'setsid -f code ~/Projects/site >/dev/null 2>&1 </dev/null' || true
-sleep 45
-screenshot "${SHOTS}/22-sterenn-code"
-as_user demo 'pkill -f visual-studio-code; pkill -x code; true' || true
+if [[ "${PART}" == stay ]]; then
+    OTHER="$(devcontainer docker other)"
+    check "4: a new container, through docker" "${OTHER% *}" success
+    check "4: what the new one made" "$(made_there "${OTHER#* }")" kept
+    as_user demo 'setsid -f code ~/Projects/site >/dev/null 2>&1 </dev/null' || true
+    sleep 45
+    screenshot "${SHOTS}/22-sterenn-code"
+    as_user demo 'pkill -f visual-studio-code; pkill -x code; true' || true
+fi
 save demo two sterenn-2
 as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set sterenn-cookie' || check 'Chrome keeps a cookie' no yes
 as_user demo 'echo made in Sterenn > ~/Documents/sterenn.txt'
 vm_check_crashes sterenn || PROBLEMS=$((PROBLEMS + 1))
 
-log "The signature check, and two restarts"
-vm 'systemctl start sterenn-signed-updates.service; journalctl -b -u sterenn-signed-updates.service --no-pager -o cat | tail -n 5'
-vm_reboot signed
-systems signed
-if [[ "${NEXT_IMAGE}" != "${IMAGE}" ]]; then
-    vm "unshare --mount sh -c 'mount -o remount,rw /sysroot && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${NEXT_IMAGE}'"
-    vm "mkdir -p /run/systemd/system/uupd.service.d && printf '[Service]\nEnvironment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000\n' > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload"
-    vm 'timeout 1800 systemctl start uupd.service' || { vm 'journalctl -b -u uupd.service --no-pager -o cat | tail -n 40' || true; }
-    vm_reboot updated
-    systems updated
-fi
-cosmic_login demo "${DEMO_PASSWORD}" 30 60
-check "again: no window" "$(first_window demo)" none
-check "again: the passwords" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
-check "again: the first system is still pinned" "$(pinned "${FIRST_NAME}")" yes
-sleep 70
+if [[ "${PART}" == stay ]]; then
+    log "The signature check, and two restarts"
+    vm 'systemctl start sterenn-signed-updates.service; journalctl -b -u sterenn-signed-updates.service --no-pager -o cat | tail -n 5'
+    vm_reboot signed
+    systems signed
+    if [[ "${NEXT_IMAGE}" != "${IMAGE}" ]]; then
+        vm "unshare --mount sh -c 'mount -o remount,rw /sysroot && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${NEXT_IMAGE}'"
+        vm "mkdir -p /run/systemd/system/uupd.service.d && printf '[Service]\nEnvironment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000\n' > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload"
+        vm 'timeout 1800 systemctl start uupd.service' || { vm 'journalctl -b -u uupd.service --no-pager -o cat | tail -n 40' || true; }
+        vm_reboot updated
+        systems updated
+    fi
+    cosmic_login demo "${DEMO_PASSWORD}" 30 60
+    check "again: no window" "$(first_window demo)" none
+    check "again: the passwords" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
+    check "again: the first system is still pinned" "$(pinned "${FIRST_NAME}")" yes
+    sleep 70
 
-log "5. Back once, from the start menu"
-entries="$(vm 'ls /boot/loader/entries/*.conf | wc -l')"
-vm 'grep -H "^title" /boot/loader/entries/*.conf' || true
-: > "${OUT}/serial.log"
-vm 'systemctl reboot' || true
-sleep 4
-for _ in $(seq 60); do monitor "sendkey f8"; sleep 0.4; done
-screenshot "${SHOTS}/40-start-menu"
-for (( i = 1; i < entries; i++ )); do monitor "sendkey down"; sleep 0.5; done
-screenshot "${SHOTS}/41-start-menu-first"
-monitor "sendkey ret"
-boot_wait back-once
-check "5: the start menu" "$(booted_image)" "${FIRST}"
-vm_reboot no-choice
-check "5: the next start" "$(booted_image)" "${NEXT_IMAGE}"
-cosmic_login demo "${DEMO_PASSWORD}" 42 40
+    log "5. Back once, from the start menu"
+    entries="$(vm 'ls /boot/loader/entries/*.conf | wc -l')"
+    vm 'grep -H "^title" /boot/loader/entries/*.conf' || true
+    : > "${OUT}/serial.log"
+    vm 'systemctl reboot' || true
+    sleep 4
+    for _ in $(seq 60); do monitor "sendkey f8"; sleep 0.4; done
+    screenshot "${SHOTS}/40-start-menu"
+    for (( i = 1; i < entries; i++ )); do monitor "sendkey down"; sleep 0.5; done
+    screenshot "${SHOTS}/41-start-menu-first"
+    monitor "sendkey ret"
+    boot_wait back-once
+    check "5: the start menu" "$(booted_image)" "${FIRST}"
+    vm_reboot no-choice
+    check "5: the next start" "$(booted_image)" "${NEXT_IMAGE}"
+    cosmic_login demo "${DEMO_PASSWORD}" 42 40
+
+    log "7. The end of the trial"
+    typed 'rpm-ostree status'
+    number="$(number_of "${FIRST_NAME}")"
+    typed "sudo ostree admin pin --unpin ${number}" 'rpm-ostree status'
+    check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
+    check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
+    vm_check_crashes stay || PROBLEMS=$((PROBLEMS + 1))
+    finish
+    exit
+fi
 
 log "5. Back for good"
 typed 'rpm-ostree status'
@@ -220,7 +239,7 @@ gnome_login 60-upgraded || true
 check "5: updated: the passwords" "$(saved demo one)" demo-1
 typed 'rpm-ostree status'
 
-log "7. Switched again, and the end of the trial"
+log "Switched again"
 number="$(number_of "${IMAGE##*/}")"
 echo "Sterenn OS in the list: ${number:-not there any more}"
 if [[ -n "${number}" ]]; then
@@ -229,13 +248,8 @@ else
     typed "sudo bootc switch ${IMAGE}" | tail -n 5
 fi
 user_reboot again
-check "7: the system" "$(booted_image | cut -d: -f1)" "${IMAGE%%:*}"
+check "again: the system" "$(booted_image)" "${IMAGE}"
 cosmic_login demo "${DEMO_PASSWORD}" 70 45
-check "7: every password" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
+check "again: every password" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
 typed 'rpm-ostree status'
-for number in $(as_user demo 'rpm-ostree status --json' | jq -r '.deployments | to_entries[] | select(.value.pinned) | .key'); do
-    typed "sudo ostree admin pin --unpin ${number}"
-done
-typed 'rpm-ostree status'
-check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
 finish
