@@ -226,6 +226,10 @@ for page in "${all_pages[@]}"; do
   else
     sed -i 's|"softwareVersion":"@VERSION@",||' "${out}/${page}"
   fi
+  # ... and its picture, which only comes with the screenshots
+  if [[ "${shots}" == no-shots ]]; then
+    sed -i -E 's|"screenshot":"[^"]*",||' "${out}/${page}"
+  fi
   SHOTS="${shots}" perl -0pi -e '
     my %have = map { $_ => 1 } split " ", $ENV{SHOTS};
     s{^[ \t]*<!-- (?:shot:([\w-]+)|(shots-info|no-shots)) -->.*?<!-- /(?:shot|shots-info|no-shots) -->\n}
