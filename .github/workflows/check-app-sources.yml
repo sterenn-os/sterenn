@@ -18,6 +18,7 @@ on:
     paths:
       - 'tests/check-app-sources.sh'
       - 'tests/check-ai-assistant.sh'
+      - 'tests/check-npm-audit.py'
       - 'system_files/usr/libexec/sterenn-ai-assistant'
       - '.github/workflows/check-app-sources.yml'
 
@@ -117,8 +118,7 @@ jobs:
 
       # From the lock file alone: nothing is installed or run
       - name: npm audit, the Firefox theme's signing tool
-        working-directory: branding/firefox-theme/web-ext
-        run: npm audit --package-lock-only --audit-level=low
+        run: python3 -I tests/check-npm-audit.py branding/firefox-theme/web-ext
 
   # The lint runs zizmor offline. Online, it also finds actions with a
   # vulnerability published since, and pinned commits that are not the
