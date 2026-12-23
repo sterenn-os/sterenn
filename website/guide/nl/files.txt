@@ -38,7 +38,7 @@ Een ouder opent de kopieën van iedereen, een andere volwassene de eigen kopieë
 ## De prullenbak {#trash}
 Een bestand dat je verwijdert, gaat naar de **Prullenbak**, in de zijbalk van Bestanden. Om het terug te zetten, klik je er met rechts op in de prullenbak en kies je **Uit prullenbak terugzetten**.
 
-Bestanden die langer dan 30 dagen in de prullenbak liggen, worden vanzelf verwijderd. Om ze te houden, zet je **Bestanden verwijderen die langer dan 30 dagen in de prullenbak liggen** uit in **Ruimte vrijmaken**, hieronder.
+Bestanden die langer dan 30 dagen in de prullenbak liggen, worden vanzelf verwijderd. Om ze te houden, zet je **Bestanden wissen na 30 dagen in de prullenbak** uit in **Ruimte vrijmaken**, hieronder.
 
 ## Ruimte vrijmaken {#free-up-space | Ruimte vrijmaken}
 1. Open het **Bedieningspaneel** en dan **Ruimte vrijmaken**.
