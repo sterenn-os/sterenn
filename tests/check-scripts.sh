@@ -356,6 +356,29 @@ ai remove
         && ! -e "${T}/ai-home/.local/share/sterenn-ai" ]]; } \
     && ok || fail "ai remove: ${output} $(tr '\n' ';' < "${LOG}")"
 
+# --- 30-docker-podman.sh: docker over Podman, with Homebrew's plugins --------
+# (the versions already run, from Universal Blue's library: files here)
+printf '%s\n' 'version-script-check() { [[ ! -e "${HOME}/done-$1" ]]; }' \
+    'version-script-commit() { touch "${HOME}/done-$1"; }' > "${T}/libsetup.sh"
+sed "s|^source .*|source ${T}/libsetup.sh|" \
+    system_files/usr/share/ublue-os/user-setup.hooks.d/30-docker-podman.sh > "${T}/docker-podman.sh"
+plugins=/home/linuxbrew/.linuxbrew/lib/docker/cli-plugins
+# Usage: docker_has <account> <jq filter> <what it is>
+docker_has() {
+    run HOME="${T}/$1" bash "${T}/docker-podman.sh"
+    { [[ "${status}" == 0 && "$(stat -c %a "${T}/$1/.docker/config.json")" == 600 ]] \
+        && jq -e --arg plugins "${plugins}" "$2" "${T}/$1/.docker/config.json" >/dev/null; } \
+        && ok || fail "docker over Podman: $3: ${output} $(cat "${T}/$1/.docker/config.json" 2>&1)"
+}
+mkdir -p "${T}/docker-new" "${T}/docker-own/.docker"
+docker_has docker-new '. == {currentContext: "podman", cliPluginsExtraDirs: [$plugins]}' "a new account"
+# An account that went back to a real Docker, with a registry's password
+touch "${T}/docker-own/done-docker-podman"
+echo '{"auths": {"registry.example": {}}, "cliPluginsExtraDirs": ["/opt/plugins"]}' > "${T}/docker-own/.docker/config.json"
+chmod 600 "${T}/docker-own/.docker/config.json"
+docker_has docker-own '. == {auths: {"registry.example": {}}, cliPluginsExtraDirs: ["/opt/plugins", $plugins]}' \
+    "an account's own settings"
+
 # --- sterenn-games-folder: the Games folder, and the launchers sent there ----
 # xdg-user-dirs-update --set records a folder; flatpak keeps in the app's
 # override the folders it must not see, as Flatpak does
