@@ -66,7 +66,7 @@ La segunda línea evita que se encienda sola en cada arranque.
 :::
 
 ## Correcciones de seguridad {#fixes | Correcciones de seguridad}
-- **El sistema** recibe una actualización probada por semana, el martes. Una corrección de Fedora, incluidas las de seguridad, llega de 8 a 14 días después de que Fedora la publique, y una corrección urgente puede llegar antes.
+- **El sistema** recibe una actualización probada por semana, el martes. Una corrección de Fedora, incluidas las de seguridad, llega de 8 a 15 días después de que Fedora la publique, y una corrección urgente puede llegar antes.
 - **Firefox, Thunderbird y las demás aplicaciones** de COSMIC Store no esperan: se actualizan cada día.
 - Solo las versiones actuales reciben correcciones. Un ordenador que se queda en una versión anterior (consulta [Usar una versión anterior](../updates/#older)) ya no las recibe: reanuda las actualizaciones en cuanto puedas.
 

@@ -66,7 +66,7 @@ The second line keeps it from turning on by itself at each start.
 :::
 
 ## Security fixes {#fixes | Security fixes}
-- **The system** gets one tested update a week, on Tuesday. A Fedora fix, security fixes included, reaches it 8 to 14 days after Fedora ships it, and an urgent fix can come sooner.
+- **The system** gets one tested update a week, on Tuesday. A Fedora fix, security fixes included, reaches it 8 to 15 days after Fedora ships it, and an urgent fix can come sooner.
 - **Firefox, Thunderbird and the other apps** from COSMIC Store do not wait: they update every day.
 - Only the current versions get fixes. A computer kept on an older version (see [Use an older version](../updates/#older)) no longer gets them: resume the updates as soon as you can.
 

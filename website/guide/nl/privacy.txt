@@ -66,7 +66,7 @@ De tweede regel voorkomt dat hij bij elke start vanzelf aangaat.
 :::
 
 ## Beveiligingsupdates {#fixes | Beveiligingsupdates}
-- **Het systeem** krijgt één geteste update per week, op dinsdag. Een oplossing van Fedora, beveiligingsupdates inbegrepen, komt 8 tot 14 dagen nadat Fedora haar uitbrengt, en een dringende oplossing kan eerder komen.
+- **Het systeem** krijgt één geteste update per week, op dinsdag. Een oplossing van Fedora, beveiligingsupdates inbegrepen, komt 8 tot 15 dagen nadat Fedora haar uitbrengt, en een dringende oplossing kan eerder komen.
 - **Firefox, Thunderbird en de andere apps** uit COSMIC Store wachten niet: ze worden elke dag bijgewerkt.
 - Alleen de huidige versies krijgen oplossingen. Een computer die op een oudere versie blijft (zie [Een oudere versie gebruiken](../updates/#older)), krijgt ze niet meer: hervat de updates zo snel mogelijk.
 

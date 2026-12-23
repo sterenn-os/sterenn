@@ -66,7 +66,7 @@ La deuxième ligne l'empêche de s'allumer tout seul à chaque démarrage.
 :::
 
 ## Les correctifs de sécurité {#fixes | Correctifs de sécurité}
-- **Le système** reçoit une mise à jour testée par semaine, le mardi. Un correctif de Fedora, correctifs de sécurité compris, y arrive 8 à 14 jours après sa sortie chez Fedora, et un correctif urgent peut arriver plus tôt.
+- **Le système** reçoit une mise à jour testée par semaine, le mardi. Un correctif de Fedora, correctifs de sécurité compris, y arrive 8 à 15 jours après sa sortie chez Fedora, et un correctif urgent peut arriver plus tôt.
 - **Firefox, Thunderbird et les autres applications** de COSMIC Store n'attendent pas : elles se mettent à jour chaque jour.
 - Seules les versions actuelles reçoivent des correctifs. Un ordinateur gardé sur une version plus ancienne (voir [Utiliser une version plus ancienne](../updates/#older)) n'en reçoit plus : reprenez les mises à jour dès que possible.
 

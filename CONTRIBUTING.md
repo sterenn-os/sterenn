@@ -77,7 +77,8 @@ Where things are:
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
 helpers that run as root, what runs on its own and the tests. A new app,
 page or dialog follows [docs/interface.md](docs/interface.md), the rules
-every window of Sterenn OS shares, from its mockup on.
+every window of Sterenn OS shares, from its mockup on. What was already
+decided, and why, is in [docs/decisions.md](docs/decisions.md).
 
 Comments are written for the next person who reads the file. A header says
 in a few lines what the file is for. A comment says why the code is the way

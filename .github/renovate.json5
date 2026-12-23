@@ -4,9 +4,8 @@
   "timezone": "Etc/UTC",
 
   // Merge non-major updates once every check of the pull request is green
-  // (image build + VM boot test). Renovate merges them itself:
-  // GitHub's native auto-merge would merge at once, as main has no required
-  // status checks.
+  // (image build + VM boot test). Renovate merges them itself, at the commit
+  // it saw pass.
   "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": false,
@@ -67,8 +66,8 @@
     {
       // Supply chain: a compromised release of an action (or of Starship, or
       // the Bibata cursors) is usually found and pulled within days. Wait 3
-      // days before proposing it, as the build job that runs the actions
-      // holds the image signing key. Only for sources with release dates
+      // days before proposing it: actions also run in the jobs that sign and
+      // publish. Only for sources with release dates
       // (git refs and container digests have none: see below).
       "description": "Releases from GitHub: wait 3 days before updating",
       "matchDatasources": ["github-tags", "github-releases"],

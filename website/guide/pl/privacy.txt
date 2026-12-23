@@ -66,7 +66,7 @@ Drugi wiersz sprawia, że VPN nie włącza się sam przy każdym uruchomieniu.
 :::
 
 ## Poprawki bezpieczeństwa {#fixes | Poprawki bezpieczeństwa}
-- **System** dostaje jedną przetestowaną aktualizację tygodniowo, we wtorek. Poprawka Fedory, także bezpieczeństwa, trafia do niego 8 do 14 dni po tym, jak Fedora ją wyda, a pilna poprawka może przyjść wcześniej.
+- **System** dostaje jedną przetestowaną aktualizację tygodniowo, we wtorek. Poprawka Fedory, także bezpieczeństwa, trafia do niego 8 do 15 dni po tym, jak Fedora ją wyda, a pilna poprawka może przyjść wcześniej.
 - **Firefox, Thunderbird i inne aplikacje** ze Sklepu COSMIC nie czekają: aktualizują się codziennie.
 - Poprawki dostają tylko bieżące wersje. Komputer zostawiony na starszej wersji (zobacz [Użyj starszej wersji](../updates/#older)) już ich nie dostaje: wznów aktualizacje, jak tylko możesz.
 
