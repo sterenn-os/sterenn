@@ -534,13 +534,13 @@ type_text() {
 }
 # Usage: console_login <account>: types its name and DEMO_PASSWORD on the
 #   third text console, left on screen. Returns 1 when no prompt came.
+#   kmscon draws the consoles and starts login, whose terminal is not tty3.
 console_login() {
-    vm 'chvt 3' && wait_for 20 'pgrep -t tty3 -x agetty' || return 1
-    sleep 2
+    vm 'chvt 3' && wait_for 30 'pgrep -x login' || return 1
+    sleep 4
     type_text "$1"
     monitor "sendkey ret"
-    wait_for 20 'pgrep -t tty3 -x login' || return 1
-    sleep 2
+    sleep 4
     type_text "${DEMO_PASSWORD}"
     monitor "sendkey ret"
 }
@@ -3556,6 +3556,20 @@ NOTE
     else
         problem "the test user did not join sterenn-children"
     fi
+    # The session tells its account so, in a notification that stays until
+    # it is closed (parental_told.rs): closed here, as by the person
+    local told="pgrep -u ${DEMO_USER} -f -- '^notify-send .*Parental controls are on for this account'"
+    if wait_for 40 "${told}"; then
+        sleep 3
+        screenshot "${SHOTS}/09-parental-told"
+        vm "for id in \$(seq 1 60); do runuser -u ${DEMO_USER} -- env ${DEMO_ENV} busctl --user call \
+            org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications \
+            CloseNotification u \$id; done" > /dev/null 2>&1 || true
+        wait_for 10 "! ${told}" \
+            || problem "the notification about the parental controls does not close"
+    else
+        problem "the account is not told that parental controls are on"
+    fi
     # Linking a phone off (sterenn-phone-daemon): KDE Connect's daemon is
     # not started, even when asked for over D-Bus
     if demo_rules ',"phone":false'; then
@@ -3849,7 +3863,8 @@ parental_time_up_checks() {
     if ! wait_for 20 "journalctl -b --no-pager -g 'pam_sterenn_parental\\(login:account\\): login refused for ${DEMO_USER}'"; then
         problem "a text console does not check the parental controls"
         screenshot "${SHOTS}/09-parental-console"
-        vm "cat /etc/pam.d/login; ausearch -m avc -ts recent 2>/dev/null | tail -n 10" || true
+        vm "ps -eo pid,user,tty,args | grep -E 'kmscon|login|getty'; journalctl -b --no-pager -t login -n 10; \
+            ausearch -m avc -ts recent 2>/dev/null | tail -n 10" || true
     fi
     vm "chvt ${terminal#tty}" || true
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service" | tail -n 20 || true
@@ -3893,8 +3908,11 @@ parental_time_up_checks() {
     [[ -z "${kept}" ]] || problem "an account that is no longer a child keeps ${kept//$'\n'/, }"
     # ... and the text consoles let it in, as any adult
     console_login "${DEMO_USER}" || problem "no text console to log in on"
-    wait_for 20 "pgrep -t tty3 -u ${DEMO_USER} -x bash" \
-        || problem "a text console refuses an adult"
+    if ! wait_for 20 "pgrep -u ${DEMO_USER} -x bash"; then
+        problem "a text console refuses an adult"
+        screenshot "${SHOTS}/09-parental-console-adult"
+        vm "ausearch -m avc -ts recent 2>/dev/null | tail -n 10; loginctl list-sessions" || true
+    fi
     vm "loginctl terminate-user ${DEMO_USER}; chvt ${terminal#tty}" || true
     for extra in "${family_users[@]}" "${more_users[@]}"; do
         [[ "${extra}" == "${gone}" ]] || vm "userdel -r ${extra}" || true
