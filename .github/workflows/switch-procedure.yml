@@ -13,7 +13,7 @@ on:
 permissions: {}
 
 env:
-  # The run whose "first-system" disk is used
+  # The run whose "first-system" disk is used (kept until 2027-01-13)
   FIRST_RUN: '51356383958'
   IMAGE: ghcr.io/sterenn-os/sterenn:dev-0b3e1cd
   NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:dev-0b3e1cd

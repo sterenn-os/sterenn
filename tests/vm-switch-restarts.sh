@@ -1,6 +1,7 @@
 #!/usr/bin/bash
-# How long an open session takes to stop, five times: what runs in it before
-# each restart, and what systemd had to wait for or kill.
+# How long an open session takes to stop, after 40 seconds and after three
+# minutes: what runs in it before each restart, and what systemd had to wait
+# for or kill.
 # Usage: tests/vm-switch-restarts.sh <disk dir> <image> <output dir>
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -27,14 +28,17 @@ vm "bootc switch ${IMAGE} 2>&1 | tail -n 3"
 vm_reboot switched
 echo "Booted: $(booted_image)"
 for i in 1 2 3 4 5; do
-    cosmic_login demo "${DEMO_PASSWORD}" "restart-$i" 40
+    stay=170
+    (( i > 1 )) || stay=40
+    cosmic_login demo "${DEMO_PASSWORD}" "restart-$i" "${stay}"
     saved demo one || true
+    as_user demo 'rpm-ostree status >/dev/null; uptime' || true
     echo "::group::Before restart $i"
     vm 'loginctl list-sessions --no-pager; systemd-cgls --no-pager -l /user.slice | cut -c1-170 | head -n 150'
     echo '::endgroup::'
     start="$(date +%s)"
     vm_reboot "restart-$i"
-    echo "RESTART $i of ${IMAGE##*:}: $(( $(date +%s) - start )) s in all"
+    echo "RESTART $i of ${IMAGE##*:}: $(( $(date +%s) - start )) s in all, after ${stay} s"
     vm "journalctl -b -1 --no-pager -o short-monotonic | sed -n '/ystem .*reboot/,\$p' > /tmp/stop.txt
         echo \"STOPPING $i: \$(head -n 1 /tmp/stop.txt | cut -c1-20) to \$(tail -n 1 /tmp/stop.txt | cut -c1-20)\"
         grep -E 'timed out|Killing|SIGKILL|session-[0-9]+[.]scope|user@|Failed with' /tmp/stop.txt | cut -c1-220 | tail -n 60"
