@@ -19,6 +19,8 @@ env:
   NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:dev-b2cd1b6
   # Not empty: stop after the developer tools
   ONLY_TOOLS: 'yes'
+  # Not empty: switch to the image with this branch's changes in both parts
+  FIXED_FIRST: 'yes'
 
 jobs:
   procedure:
@@ -49,6 +51,11 @@ jobs:
       - name: Install the disk tools
         run: .github/scripts/apt-install.sh --no-install-recommends python3-virt-firmware qemu-utils openssl
 
+      # Meanwhile, the next steps go on
+      - name: Start making the image with this branch's changes
+        run: |
+          nohup tests/vm-switch-image.sh "${IMAGE}" "${RUNNER_TEMP}/fixed" > "${RUNNER_TEMP}/fixed.log" 2>&1 &
+
       - name: Download the disk of the first system
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -57,19 +64,15 @@ jobs:
           run-id: ${{ env.FIRST_RUN }}
           github-token: ${{ github.token }}
 
-      # The disk of the first run is only kept for a few days
-      - name: Keep the disk of the first system
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: first-system
-          path: ${{ runner.temp }}/disk
-          retention-days: 21
-          compression-level: 0
-
       - name: Follow the procedure
         env:
           PART: ${{ matrix.part }}
           GH_TOKEN: ${{ github.token }}
         run: |
           df -h /
+          export FIXED="${RUNNER_TEMP}/fixed"
           tests/vm-switch-procedure.sh "${PART}" "${RUNNER_TEMP}/disk" "${IMAGE}" "${NEXT_IMAGE}" "${RUNNER_TEMP}/out"
+
+      - name: How the image was made
+        if: ${{ !cancelled() }}
+        run: tail -n 60 "${RUNNER_TEMP}/fixed.log"

@@ -5,7 +5,8 @@
 # system's own update, and the end of the trial.
 # Usage: tests/vm-switch-procedure.sh <stay|back> <disk dir> <image> <next image> <output dir>
 #   FIXED=<file>: vm-switch-image.sh makes that image meanwhile, and the file
-#     when it is ready. back switches to it, stay updates to it at the end.
+#     when it is ready. back switches to it, stay updates to it at the end,
+#     or switches to it too with FIXED_FIRST=yes.
 #   stay: the developer tools, restarts, the start menu, the end of the trial
 #   back: back for good, the first system's own update, and switched again
 #   next image: installed as the next update, or the same one for no update
@@ -76,24 +77,24 @@ firefox() { # value label
 }
 # VS Code's window, on a folder, then with the same folder in its container
 # (as "Reopen in Container" does)
-vscode() { # label
+vscode() { # project label
     local job where said
     as_user "${DEMO_USER}" 'code --install-extension ms-vscode-remote.remote-containers 2>&1 | tail -n 1
-        timeout 60 code --wait --disable-workspace-trust ~/Projects/site 2>&1 | tail -n 5' > "${WORK}/code.txt" &
+        timeout 60 code --wait --disable-workspace-trust ~/Projects/'"$1"' 2>&1 | tail -n 5' > "${WORK}/code.txt" &
     job=$!
     sleep 50
-    screenshot "${SHOTS}/$1"
+    screenshot "${SHOTS}/$2"
     said="$(vm "pgrep -u ${DEMO_USER} -c -f 'type=renderer.*(vscode|Code)'" || true)"
-    check "4: VS Code's window" "$([[ "${said:-0}" -gt 0 ]] && echo open)" open
+    check "4: VS Code's window, $1" "$([[ "${said:-0}" -gt 0 ]] && echo open)" open
     wait "${job}" || true
     as_user "${DEMO_USER}" 'pkill -f visual-studio-code; sleep 3; true' || true
     sed 's/^/code: /' "${WORK}/code.txt"
-    where="vscode-remote://dev-container+$(printf '/home/%s/Projects/site' "${DEMO_USER}" | od -An -tx1 | tr -d ' \n')/workspaces/site"
+    where="vscode-remote://dev-container+$(printf '/home/%s/Projects/%s' "${DEMO_USER}" "$1" | od -An -tx1 | tr -d ' \n')/workspaces/$1"
     as_user "${DEMO_USER}" "timeout 150 code --wait --disable-workspace-trust --folder-uri '${where}' 2>&1 | tail -n 5" > "${WORK}/code.txt" &
     job=$!
     sleep 130
-    screenshot "${SHOTS}/$1-container"
-    check "4: VS Code runs in the container" "$(vm "pgrep -u ${DEMO_USER} -c -f '/home/vscode/.vscode-server'" | sed 's/^[1-9][0-9]*$/yes/' || true)" yes
+    screenshot "${SHOTS}/$2-container"
+    check "4: VS Code runs in the container, $1" "$(vm "pgrep -u ${DEMO_USER} -c -f '/home/vscode/.vscode-server'" | sed 's/^[1-9][0-9]*$/yes/' || true)" yes
     wait "${job}" || true
     as_user "${DEMO_USER}" 'pkill -f visual-studio-code; sleep 3; tail -n 30 "$(find ~/.config/Code/logs -name "remoteContainers-*.log" | sort | tail -n 1)" | cut -c1-300' || true
     sed 's/^/code: /' "${WORK}/code.txt"
@@ -160,7 +161,7 @@ as_user demo 'podman images; podman ps -a' || true
 terminal first
 [[ "${PART}" == stay ]] || snapshot_state before
 
-if [[ "${PART}" == back ]] && fixed_ready; then
+if [[ "${PART}" == back || -n "${FIXED_FIRST:-}" ]] && fixed_ready; then
     IMAGE="${FIXED_IMAGE}"
 else
     # The image may still be in its own checks
@@ -204,21 +205,31 @@ check "4: with what it had" "$(made_there "${SITE}")" kept
 log "The developer tools, as Control Center installs them"
 as_user demo 'export HOMEBREW_NO_ENV_HINTS=1
     brew install devcontainer docker docker-compose lazydocker dive 2>&1 | tail -n 3
-    brew tap ublue-os/tap >/dev/null 2>&1; brew install --cask visual-studio-code-linux 2>&1 | tail -n 3' || true
+    brew tap ublue-os/tap >/dev/null 2>&1; brew install --cask visual-studio-code-linux 2>&1 | tail -n 3
+    if [[ -x /usr/libexec/sterenn-dev-containers ]]; then /usr/libexec/sterenn-dev-containers; fi
+    echo "docker settings:"; ls -lZ ~/.docker/config.json; cat ~/.docker/config.json
+    echo "VS Code settings:"; ls -lZ ~/.config/Code/User/settings.json; cat ~/.config/Code/User/settings.json' || true
 typed 'docker context ls' 'docker ps -a' 'code --version'
 check "4: the same container, through docker" "$(devcontainer docker site)" "success ${SITE}"
 if [[ "${PART}" == stay ]]; then
     # A project as most are written, without Podman's own options: it opens,
     # and its user can write in the project's folder
     typed 'docker compose version' 'docker buildx version'
-    for tool in docker podman; do
+    if [[ "${IMAGE}" == "${FIXED_IMAGE}" ]]; then
+        check "4: docker compose" "$(as_user demo 'docker compose version' | grep -c '^Docker Compose version')" 1
+        check "4: VS Code's setting" "$(as_user demo 'cat ~/.config/Code/User/settings.json' | jq -r '."dev.containers.dockerPath"')" podman
+    fi
+    for tool in docker podman code; do
         as_user demo "mkdir -p ~/Projects/plain-${tool}/.devcontainer; cp ~/Projects/site/.devcontainer/Dockerfile ~/Projects/plain-${tool}/.devcontainer/
             echo '{\"name\": \"Plain\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"remoteUser\": \"vscode\", \"postCreateCommand\": \"id; ls -lnZ . ; touch written\"}' > ~/Projects/plain-${tool}/.devcontainer/devcontainer.json"
+        [[ "${tool}" != code ]] || break
         OTHER="$(devcontainer "${tool}" "plain-${tool}" || true)"
         check "4: a new container, through ${tool}" "${OTHER% *}" success
         check "4: it writes in the project, through ${tool}" "$(as_user demo "find ~/Projects/plain-${tool} -name written | wc -l" || true)" 1
     done
-    vscode 22-sterenn-code
+    vscode site 22-sterenn-code
+    vscode plain-code 23-sterenn-code-new
+    check "4: VS Code's new container writes in the project" "$(as_user demo 'find ~/Projects/plain-code -name written | wc -l' || true)" 1
     if [[ -n "${ONLY_TOOLS:-}" ]]; then finish; exit; fi
 fi
 save demo two sterenn-2
@@ -267,7 +278,7 @@ if [[ "${PART}" == stay ]]; then
     typed "sudo ostree admin pin --unpin ${number}" 'rpm-ostree status'
     check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
     check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
-    if fixed_ready; then
+    if [[ "${IMAGE}" != "${FIXED_IMAGE}" ]] && fixed_ready; then
         log "Updated to this branch's changes, then taken back"
         check "before: Firefox's settings" "$(settings | tr '\n' '|')" "link|home button true|"
         vm "bootc switch ${FIXED_IMAGE} 2>&1 | tail -n 3"
