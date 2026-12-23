@@ -5,6 +5,7 @@
 /// of the font size, of the characters the apps' texts use
 const OPEN_SANS: &[(char, u16)] = &[
     (' ', 260),
+    ('\u{a0}', 260),
     ('"', 401),
     ('%', 823),
     ('\'', 221),

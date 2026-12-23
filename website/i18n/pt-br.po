@@ -324,8 +324,8 @@ msgstr "# só se o Secure Boot estiver ativado"
 msgid "Copy"
 msgstr "Copiar"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week; switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Depois da reinicialização, o Sterenn OS ativa sozinho a verificação de assinatura das suas atualizações. <code>stable</code> avança uma vez por semana; mude para <code>testing</code> para receber cada versão diária, ou para <code>dev</code> para cada mudança assim que ela for integrada."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Depois da reinicialização, o Sterenn OS ativa sozinho a verificação de assinatura das suas atualizações. <code>stable</code> avança uma vez por semana. Mude para <code>testing</code> para receber cada versão diária, ou para <code>dev</code> para cada mudança assim que ela for integrada."
 
 msgid "Before you switch"
 msgstr "Antes de mudar"
@@ -686,7 +686,7 @@ msgstr "Captura de tela: Aparência"
 msgid "Appearance"
 msgstr "Aparência"
 
-msgid "The Sterenn theme, or another one in a click: wallpaper, colours and style together."
+msgid "The Sterenn theme, or another one in a click: wallpaper, colors and style together."
 msgstr "O tema Sterenn, ou outro com um clique: papel de parede, cores e estilo juntos."
 
 msgid "Control Center"
@@ -713,7 +713,7 @@ msgstr "Captura de tela: Aplicativos web"
 msgid "Web apps"
 msgstr "Aplicativos web"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Seus sites favoritos em uma janela própria, com o ícone deles nos seus apps e no dock."
 
 msgid "Screenshot: Terminal"
@@ -975,7 +975,7 @@ msgid "A copy of the whole family’s files on a USB drive, made again each time
 msgstr "Uma cópia dos arquivos de toda a família em um disco USB, refeita sempre que ele é conectado."
 
 msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
-msgstr "Proteja seus arquivos depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup."
+msgstr "“Proteja seus arquivos” depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup."
 
 msgid "Protect your files, in Control Center."
 msgstr "Proteja seus arquivos, na Central de controle."
@@ -1094,8 +1094,8 @@ msgstr "Seu celular"
 msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "As fotos dele, seus arquivos e as notificações dele, pelo seu Wi-Fi."
 
-msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center."
-msgstr "O menu rápido: um campo de busca, quatro ações rápidas como Bloquear a tela e Trocar de usuário, quatro ferramentas como Instalar aplicativos e Atualizar, e Abrir a Central de controle."
+msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and a button to Control Center."
+msgstr "O menu rápido: um campo de busca, quatro ações rápidas como Bloquear a tela e Trocar de usuário, quatro ferramentas como Instalar aplicativos e Atualizar, e um botão para a Central de controle."
 
 msgid "Quick menu"
 msgstr "Menu rápido"

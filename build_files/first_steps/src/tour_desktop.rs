@@ -42,7 +42,7 @@ fn spots() -> [Spot; 4] {
         Spot {
             icon: "sterenn-tools",
             title: "Control Center",
-            top: "The Sterenn OS icon, first in the dock: updates, backups, printers and help.",
+            top: "The Sterenn OS icon, first in the dock: updates, backups and help",
             bottom: "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help.",
             button: Some(("Open", Action::Launch(&[TOOLS]))),
         },

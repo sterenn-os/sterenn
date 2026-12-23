@@ -1,25 +1,34 @@
 #![allow(dead_code)] // each window's tests use the part they need
 //! For the tests of each window: lays out the whole window (header bar,
-//! menu, page and dialog) with no screen and lists what scrolls there.
-//! Our rule: at the window's default size, no page scrolls
-//! (docs/interface.md). Texts take their real width: the fonts are
-//! libcosmic's own copy of Open Sans, the one the apps carry.
+//! menu, page and dialog) with no screen and lists what does not fit there.
+//! Our rules, at the window's default size and in every language
+//! (docs/interface.md): no page scrolls, no text is cut, a row's caption
+//! takes one line. Texts take their real width: the fonts are libcosmic's
+//! own copy of Open Sans, the one the apps carry.
 
 use cosmic::ApplicationExt;
 use cosmic::iced::advanced::renderer::Headless;
+use cosmic::iced::advanced::text::{
+    Alignment, Ellipsize, LineHeight, Paragraph, Shaping, Text, Wrapping,
+};
 use cosmic::iced::advanced::widget::operation::Scrollable;
 use cosmic::iced::advanced::widget::{Id, Operation};
+use cosmic::iced::alignment::Vertical;
 use cosmic::iced::runtime::user_interface::{Cache, UserInterface};
 use cosmic::iced::{Pixels, Rectangle, Size, Vector};
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
 /// Set in the processes `each_language` starts: the language, and the
 /// folder of the fonts
 const CHILD: &str = "STERENN_FITS_LANGUAGE";
 const FONTS: &str = "STERENN_FITS_FONTS";
+
+/// The captions that keep two lines: what they say is worth it (safety,
+/// a state that the person reads once)
+const TWO_LINES: &[&str] = &[];
 
 /// libcosmic's folder of Open Sans, from cargo's list of the packages built
 /// for this computer
@@ -71,11 +80,105 @@ fn load_fonts() {
     });
 }
 
-struct Find(Vec<String>);
+/// The apps' texts of one line: how high it is, and the size of its letters
+/// (style.rs: captions, a row's title and the body text; COSMIC's: the
+/// buttons, its keys' names, its default)
+const LINES: &[(f32, f32)] = &[
+    (
+        sterenn_apps::style::CAPTION_LINE,
+        sterenn_apps::style::CAPTION,
+    ),
+    (21.0, 14.0),
+    (20.0, 14.0),
+    (17.0, 12.0),
+    (19.6, 14.0),
+];
+
+/// How wide `words` are on one line. In the regular weight: a title, in
+/// semibold, is about 5 % wider.
+fn width_of(words: &str, size: f32) -> f32 {
+    type Drawn = <cosmic::Renderer as cosmic::iced::advanced::text::Renderer>::Paragraph;
+    Drawn::with_text(Text {
+        content: words,
+        bounds: Size::INFINITE,
+        size: Pixels(size),
+        line_height: LineHeight::default(),
+        font: cosmic::font::default(),
+        align_x: Alignment::Default,
+        align_y: Vertical::Top,
+        shaping: Shaping::Advanced,
+        wrapping: Wrapping::None,
+        ellipsize: Ellipsize::None,
+    })
+    .min_bounds()
+    .width
+}
+
+#[derive(Default)]
+struct Find {
+    wrong: Vec<String>,
+    /// The text just met: a row's title, when a caption comes under it
+    above: Option<Rectangle>,
+    /// The part of the window around the text (a button), and the one just
+    /// met, for what it holds
+    room: Option<Rectangle>,
+    next: Option<Rectangle>,
+}
 
 impl Operation for Find {
     fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        let around = self.room;
+        self.room = self.next.take().or(around);
         operate(self);
+        self.room = around;
+    }
+
+    fn container(&mut self, _id: Option<&Id>, bounds: Rectangle) {
+        self.next = Some(bounds);
+    }
+
+    fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, words: &str) {
+        let above = self.above.replace(bounds);
+        if let Some(room) = self.room
+            && (bounds.y < room.y - 1.0 || bounds.y + bounds.height > room.y + room.height + 1.0)
+        {
+            self.wrong.push(format!(
+                "“{words}” is cut ({:.0} px high in {:.0})",
+                bounds.height, room.height
+            ));
+            return;
+        }
+        let is = |height: f32| (bounds.height - height).abs() < 0.1;
+        let (line, caption) = (
+            sterenn_apps::style::CAPTION_LINE,
+            sterenn_apps::style::CAPTION,
+        );
+        let size = LINES.iter().find(|(height, _)| is(*height));
+        // (lower than two lines, yet no line's height: two lines squeezed
+        // in a button or a tile)
+        let squeezed = (bounds.height < 2.0 * line).then_some(14.0);
+        if let Some(size) = size.map(|(_, size)| *size).or(squeezed) {
+            let needs = width_of(words, size);
+            if needs > bounds.width + 1.0 {
+                self.wrong.push(format!(
+                    "“{words}” is cut ({needs:.0} px in {:.0})",
+                    bounds.width
+                ));
+            }
+        } else if let Some(title) = above
+            && [2.0, 3.0, 4.0].iter().any(|lines| is(lines * line))
+            && title.height < 1.5 * line
+            && (title.x - bounds.x).abs() < 0.1
+            && bounds.y - (title.y + title.height) < 4.0
+            && !TWO_LINES.contains(&words)
+        {
+            self.wrong.push(format!(
+                "“{words}” takes {:.0} lines ({:.0} px in {:.0})",
+                bounds.height / line,
+                width_of(words, caption),
+                bounds.width
+            ));
+        }
     }
 
     fn scrollable(
@@ -92,14 +195,37 @@ impl Operation for Find {
             // part of it
             let page = id.is_some_and(|id| *id == Id::new(sterenn_apps::page_keys::PAGE));
             let what = if page { "the page" } else { "a part" };
-            self.0.push(format!("{what} scrolls by {over:.0} px"));
+            self.wrong.push(format!("{what} scrolls by {over:.0} px"));
         }
     }
 }
 
-/// What scrolls in `app`'s window at `width` × `height`: one line for each
-/// part whose content is taller than its room
-pub fn scrolls<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<String> {
+/// libcosmic's border around the content of a window, and the width under which
+/// a window is narrow (`Core::is_condensed_update`)
+const BORDER: f32 = 7.0;
+const NARROW: f32 = 648.0;
+
+/// What does not fit in `app`'s window at `width` × `height`: one line for
+/// each part whose content is taller than its room, each text cut, each
+/// caption on more than one line
+pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<String> {
+    // libcosmic closes the side menu of a narrow window, which leaves room for
+    // the border on that side. A window that no one resized does not know yet
+    // that it is narrow.
+    let border = if app.nav_model().is_none() && width < NARROW {
+        BORDER
+    } else {
+        0.0
+    };
+    unfit_in(app.view_main(), width - border, height)
+}
+
+/// The same of some widgets alone
+pub fn unfit_in<'a, M: 'a>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    width: f32,
+    height: f32,
+) -> Vec<String> {
     load_fonts();
     let mut renderer = tokio::runtime::Builder::new_current_thread()
         .build()
@@ -111,17 +237,17 @@ pub fn scrolls<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<
         ))
         .expect("a renderer with no screen");
     let mut ui = UserInterface::build(
-        app.view_main(),
+        content,
         Size::new(width, height),
         Cache::default(),
         &mut renderer,
     );
-    let mut find = Find(Vec::new());
+    let mut find = Find::default();
     ui.operate(&renderer, &mut find);
-    find.0
+    find.wrong
 }
 
-/// Adds to `wrong` what scrolls in `app`'s window, each line under `what`
+/// Adds to `wrong` what does not fit in `app`'s window, each line under `what`
 pub fn look<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
@@ -129,13 +255,13 @@ pub fn look<A: cosmic::Application>(
     what: &str,
 ) {
     wrong.extend(
-        scrolls(app, width, height)
+        unfit(app, width, height)
             .into_iter()
             .map(|line| format!("{what}: {line}")),
     );
 }
 
-/// Each page of the window's menu in turn, and what scrolls on it
+/// Each page of the window's menu in turn, and what does not fit on it
 pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) -> Vec<String> {
     let pages: Vec<_> = app
         .nav_model()
@@ -150,7 +276,7 @@ pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) 
             .unwrap_or_default()
             .to_owned();
         found.extend(
-            scrolls(app, width, height)
+            unfit(app, width, height)
                 .into_iter()
                 .map(|line| format!("{name}: {line}")),
         );
@@ -172,6 +298,8 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
     let fonts = fonts_folder();
     let mut failed = Vec::new();
     let codes = std::iter::once("en").chain(sterenn_apps::i18n::LANGUAGES.iter().map(|l| l.code));
+    // (every language at the same time)
+    let mut runs = Vec::new();
     for code in codes {
         let home = std::env::temp_dir().join(format!(
             "fits-{}-{code}-{}",
@@ -191,14 +319,24 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
             .env("XDG_STATE_HOME", home.join(".local/state"))
             .env("XDG_CACHE_HOME", home.join(".cache"))
             .env_remove("DBUS_SESSION_BUS_ADDRESS")
-            .output()
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
             .expect("the test program runs");
+        runs.push((code, home, run));
+    }
+    for (code, home, run) in runs {
+        let run = run.wait_with_output().expect("the test program's answer");
         let _ = std::fs::remove_dir_all(&home);
         if !run.status.success() {
             let said = String::from_utf8_lossy(&run.stderr);
             let lines: Vec<&str> = said
                 .lines()
-                .filter(|line| line.contains(" scrolls by ") || line.contains("panicked"))
+                .filter(|line| {
+                    [" scrolls by ", " is cut ", " lines (", "panicked"]
+                        .iter()
+                        .any(|sign| line.contains(sign))
+                })
                 .collect();
             failed.push(format!("{code}:\n{}", lines.join("\n")));
         }

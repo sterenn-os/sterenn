@@ -178,7 +178,7 @@ msgid "Automatically"
 msgstr "Automatisch"
 
 msgid "Delete files that stayed in the trash for more than 30 days"
-msgstr "Bestanden verwijderen die langer dan 30 dagen in de prullenbak liggen"
+msgstr "Bestanden wissen na 30 dagen in de prullenbak"
 
 msgid "Newer ones can still be put back."
 msgstr "Recentere kun je nog terugzetten."
@@ -187,7 +187,7 @@ msgid "Warn when the disk is almost full"
 msgstr "Waarschuwen als de schijf bijna vol is"
 
 msgid "When less than 10% is free."
-msgstr "Als minder dan 10 % vrij is."
+msgstr "Als minder dan 10% vrij is."
 
 msgid "The disk is almost full"
 msgstr "De schijf is bijna vol"
@@ -213,9 +213,6 @@ msgid "{} app removed. Put it back?"
 msgid_plural "{} apps removed. Put them back?"
 msgstr[0] "{} app verwijderd. Terugzetten?"
 msgstr[1] "{} apps verwijderd. Terugzetten?"
-
-msgid "Reinstall"
-msgstr "Opnieuw installeren"
 
 msgid "Installing…"
 msgstr "Installeren…"
@@ -537,8 +534,8 @@ msgstr "Technische details"
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en probeer het opnieuw."
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
@@ -1003,7 +1000,7 @@ msgid "Go back"
 msgstr "Teruggaan"
 
 msgid "The guide, a question to ask, a problem to report"
-msgstr "De handleiding, een vraag stellen, een probleem melden"
+msgstr "De handleiding, een vraag, een probleem melden"
 
 msgid "Help on this tool"
 msgstr "Hulp bij dit hulpmiddel"
@@ -1155,7 +1152,7 @@ msgid "Updates come by themselves and apply at the next restart."
 msgstr "Updates komen vanzelf en gelden na de volgende herstart."
 
 msgid "Charging stops at 80%."
-msgstr "Het laden stopt bij 80 %."
+msgstr "Het laden stopt bij 80%."
 
 msgid "None opens at startup yet."
 msgstr "Er gaat er nog geen open bij het opstarten."
@@ -1176,7 +1173,7 @@ msgid "No printer added yet."
 msgstr "Nog geen printer toegevoegd."
 
 msgid "Off: charges to 100%."
-msgstr "Uit: laadt tot 100 %."
+msgstr "Uit: laadt tot 100%."
 
 msgid "The open driver is in use."
 msgstr "Het open stuurprogramma is in gebruik."
@@ -1221,7 +1218,7 @@ msgid "For example wikipedia.org"
 msgstr "Bijvoorbeeld wikipedia.org"
 
 msgid "Its name and icon are found by themselves."
-msgstr "De naam en het pictogram worden vanzelf gevonden."
+msgstr "Naam en pictogram komen vanzelf."
 
 msgid "Messages"
 msgstr "Berichten"
@@ -1261,7 +1258,7 @@ msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
 msgid "Word, Excel online"
-msgstr "Word en Excel online"
+msgstr "Word, Excel online"
 
 msgid "Your favorite sites, in their own window."
 msgstr "Je favoriete sites, in een eigen venster."
@@ -1300,7 +1297,7 @@ msgid "Take a screenshot"
 msgstr "Een schermafbeelding maken"
 
 msgid "The whole screen, a window or an area"
-msgstr "Het hele scherm, een venster of een gebied"
+msgstr "Het hele scherm, een venster of gebied"
 
 msgid "See the keyboard shortcuts"
 msgstr "De sneltoetsen bekijken"
@@ -1313,9 +1310,6 @@ msgstr "Het scherm vergrendelen"
 
 msgid "Your windows stay open"
 msgstr "Je vensters blijven open"
-
-msgid "Open Control Center"
-msgstr "Bedieningspaneel openen"
 
 msgid "Shift"
 msgstr "Shift"
@@ -1708,8 +1702,8 @@ msgstr "Hoe het werkt"
 msgid "Add or set up"
 msgstr "Toevoegen of instellen"
 
-msgid "Most printers need nothing: turn yours on and print."
-msgstr "De meeste printers hebben niets nodig: zet de jouwe aan en druk af."
+msgid "Most printers just work: turn yours on and print."
+msgstr "Meestal is aanzetten en afdrukken genoeg."
 
 msgid "They show in the print window of every app."
 msgstr "Ze verschijnen in het afdrukvenster van elke app."
@@ -1867,11 +1861,8 @@ msgstr "Terug naar de versie van {} bij de volgende herstart"
 msgid "The version of {} is set aside"
 msgstr "De versie van {} is opzijgezet"
 
-msgid "The one before the last update."
-msgstr "Die van voor de laatste update."
-
-msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
-msgstr "Accounts, wachtwoorden en wifinetwerken die sindsdien zijn gewijzigd, gaan terug naar hoe ze waren."
+msgid "Accounts, passwords and Wi-Fi go back to how they were."
+msgstr "Accounts, wachtwoorden en wifi worden weer zoals toen."
 
 msgid "Your computer is up to date"
 msgstr "Je computer is up-to-date"
@@ -1980,9 +1971,6 @@ msgstr "Schermschaal"
 
 msgid "Text and windows too small or too big?"
 msgstr "Tekst en vensters te klein of te groot?"
-
-msgid "Display settings"
-msgstr "Scherminstellingen"
 
 msgid "Your picture, the wallpaper, the theme and the layout."
 msgstr "Je afbeelding, de achtergrond, het thema en de indeling."
@@ -2376,7 +2364,7 @@ msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Een iPhone houdt zijn meldingen voor zichzelf: ze kunnen hier niet verschijnen."
 
 msgid "Connected. Battery {}%."
-msgstr "Verbonden. Batterij {} %."
+msgstr "Verbonden. Batterij {}%."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
 msgstr "Niet verbonden: weg, of de wifi staat uit. Hij komt vanzelf terug."
@@ -2814,7 +2802,7 @@ msgid "Copies of the last days, weeks and months."
 msgstr "Kopieën van de laatste dagen, weken en maanden."
 
 msgid "The copy is made again each time it is plugged in."
-msgstr "De kopie wordt opnieuw gemaakt elke keer dat ze wordt aangesloten."
+msgstr "De kopie wordt opnieuw gemaakt elke keer dat de schijf wordt aangesloten."
 
 msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
 msgstr "De documenten, foto’s, instellingen en opgeslagen spellen van elk account. Niet de games zelf, de map Spellen of de prullenbak."
@@ -3408,9 +3396,6 @@ msgstr "Een ouder om hulp vragen"
 msgid "They can also ask the makers of Sterenn OS."
 msgstr "Ouders kunnen het ook aan de makers van Sterenn OS vragen."
 
-msgid "Wallpaper settings"
-msgstr "Achtergrondinstellingen"
-
 msgid "Recommended: no one else can read the copies."
 msgstr "Aanbevolen: niemand anders kan de kopieën lezen."
 
@@ -3453,8 +3438,8 @@ msgstr "Het verdwijnt alleen van je eigen prikbord."
 msgid "Trial session"
 msgstr "Proefsessie"
 
-msgid "nothing is kept when the computer turns off"
-msgstr "niets blijft bewaard als de computer uitgaat"
+msgid "nothing is kept"
+msgstr "niets blijft bewaard"
 
 msgid "What it is made of."
 msgstr "Waaruit hij bestaat."

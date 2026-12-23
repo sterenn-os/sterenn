@@ -54,7 +54,7 @@ Um painel, o dock ou um atalho deixou de funcionar direito, o visual do Sterenn 
 
 - **O visual do Sterenn OS**, **Restaurar**: as cores, o tema escuro, os ícones, as fontes e o papel de parede. O painel, o dock, o teclado e os atalhos continuam.
 - **Todas as configurações da área de trabalho**, **Redefinir**: todas as configurações da área de trabalho voltam ao padrão. Uma cópia das atuais é guardada.
-- **Aplicativos que vêm com o Sterenn OS**, **Reinstalar**: traz de volta os que foram removidos.
+- **Aplicativos que vêm com o Sterenn OS**, **Reparar**: traz de volta os que foram removidos.
 
 !shot repair | Reparar: os aplicativos que vêm com o Sterenn OS, o visual do Sterenn OS com Restaurar e todas as configurações da área de trabalho com Redefinir. | Reparar, na Central de controle.
 

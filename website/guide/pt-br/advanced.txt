@@ -59,7 +59,7 @@ O `ujust` roda os atalhos que vêm com o sistema. Digite `ujust` para listar tod
 <dt><code>ujust reset-cosmic-config</code></dt>
 <dd>Redefinir todas as configurações do COSMIC (uma cópia é guardada).</dd>
 <dt><code>ujust toggle-battery-limit</code></dt>
-<dd>Parar a carga do notebook em 80 %.</dd>
+<dd>Parar a carga do notebook em 80%.</dd>
 <dt><code>ujust clean-system</code></dt>
 <dd>Remover o que nada mais usa: runtimes do Flatpak, imagens de contêineres sem uso, downloads antigos do Homebrew.</dd>
 <dt><code>ujust toggle-tpm2</code></dt>

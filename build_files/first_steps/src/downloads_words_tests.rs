@@ -6,11 +6,12 @@ use super::*;
 use crate::Message;
 use crate::downloads_client::{Known, Page, Snapshot, Sort};
 use cosmic::app::Core;
-use cosmic::widget::toaster::Toasts;
 use serde_json::json;
 use std::path::Path;
 use sterenn_apps::downloads_list::Video;
 use sterenn_apps::downloads_torrent_list::Torrent;
+use sterenn_apps::i18n::language;
+use sterenn_apps::toasts::Toasts;
 
 const FIREFOX: &str = "org.mozilla.firefox";
 
@@ -130,13 +131,17 @@ fn what_each_line_says() {
         check(&said, english);
         assert_eq!(shown_as_problem, problem, "line {id}");
     };
-    says(1, "25% · 500 kB of 2.0 MB · about 1 min left", false);
-    says(2, "4.0 MB · Starting…", false);
+    says(
+        1,
+        "25% · 500\u{a0}kB of 2.0\u{a0}MB · about 1 min left",
+        false,
+    );
+    says(2, "4.0\u{a0}MB · Starting…", false);
     // A torrent: the computers sending it pieces too
-    says(3, "100 B · about 2 h left · 3 sources", false);
+    says(3, "100\u{a0}B · about 2 h left · 3 sources", false);
     // A browser's own download
-    says(4, "Via Firefox · 1.0 kB", false);
-    says(5, "4.0 MB · Waiting for its turn.", false);
+    says(4, "Via Firefox · 1.0\u{a0}kB", false);
+    says(5, "4.0\u{a0}MB · Waiting for its turn.", false);
     // Two large files already on their way (the torrent and the video)
     says(
         6,
@@ -150,7 +155,7 @@ fn what_each_line_says() {
     );
     // Only its browser can resume it, and it is not open
     says(9, "Via Firefox · Open Firefox to resume it.", false);
-    says(10, "1.0 kB · Paused", false);
+    says(10, "1.0\u{a0}kB · Paused", false);
     says(
         11,
         "This link has expired. Paste a new link from its site: it resumes from here.",
@@ -159,7 +164,7 @@ fn what_each_line_says() {
     // What it still needs, with the room the engine keeps free
     says(
         12,
-        "Not enough room on this computer: 300 MB missing.",
+        "Not enough room on this computer: 300\u{a0}MB missing.",
         true,
     );
     says(
@@ -300,14 +305,17 @@ fn when_files_arrived() {
     // Searching: no headings, the day said
     app.query = "iso".into();
     check(&moment(&app, midnight, true), "Today at 00:00");
-    // Long ago: its date (2026-12-14)
-    let long_ago = 20_801 * 86_400 + 14 * 3_600 + 32 * 60;
-    check(&moment(&app, long_ago, true), "12/14/2026");
-    check(&arrived(&app, long_ago), "12/14/2026 14:32");
-    check(&checked(&app, long_ago), "checked on 12/14/2026");
+    // Long ago: its date (2025-12-14), with the year when it is another one
+    let long_ago = 20_436 * 86_400 + 14 * 3_600 + 32 * 60;
+    check(&moment(&app, long_ago, true), "December 14, 2025");
+    check(&arrived(&app, long_ago), "December 14, 2025 · 14:32");
+    check(&checked(&app, long_ago), "checked on December 14, 2025");
+    let year = calendar::date_of(list::now() as i64 / 86_400).0;
+    let march = calendar::day_number_of(year, 3, 1).unwrap();
+    check(&date(&app, march), "March 1");
     // In the session's time zone
     app.offset = 3_600;
-    check(&arrived(&app, long_ago), "12/14/2026 15:32");
+    check(&arrived(&app, long_ago), "December 14, 2025 · 15:32");
 }
 
 #[test]
@@ -328,9 +336,6 @@ fn versions() {
 #[test]
 fn dates() {
     if language().is_none() {
-        // 2026-12-14
-        assert_eq!(date(20_801), "12/14/2026");
-        assert_eq!(date(0), "1/1/1970");
         assert_eq!(time_left(61), "about 2 min left");
         assert_eq!(percent(0.999), "99%");
         assert_eq!(length(3_150), "53 min");

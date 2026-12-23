@@ -3,7 +3,8 @@
 // boxes, which libcosmic's widgets only follow for Enter. Each window wraps
 // its page and its dialog in it, Control Center its menu and its account
 // button too (docs/interface.md). COSMIC's own buttons of the header bar
-// (close, minimize) keep Enter only.
+// (close, minimize) keep Enter only. Ctrl + Z, too, once no field took it:
+// what a toast's Undo button does (toasts.rs).
 
 use cosmic::iced::core::keyboard::{self, Key, Location, key};
 use cosmic::iced::core::widget::{Operation, Tree, tree};
@@ -14,11 +15,34 @@ use cosmic::iced::core::{
 
 /// `content`, where Space does what Enter does once no field took it
 pub fn like_enter<'a, M: 'a>(content: cosmic::Element<'a, M>) -> cosmic::Element<'a, M> {
-    Element::new(LikeEnter { content })
+    with_undo(content, None)
+}
+
+/// The same, and Ctrl + Z sends `undo`
+pub fn with_undo<'a, M: 'a>(
+    content: cosmic::Element<'a, M>,
+    undo: Option<M>,
+) -> cosmic::Element<'a, M> {
+    Element::new(LikeEnter { content, undo })
 }
 
 struct LikeEnter<'a, M> {
     content: cosmic::Element<'a, M>,
+    undo: Option<M>,
+}
+
+/// Ctrl + Z, wherever the layout has its Z, not held down
+pub fn is_undo(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::Keyboard(keyboard::Event::KeyPressed {
+            key,
+            physical_key,
+            modifiers,
+            repeat: false,
+            ..
+        }) if *modifiers == keyboard::Modifiers::CTRL && key.to_latin(*physical_key) == Some('z')
+    )
 }
 
 /// The space bar (a character for winit, not a named key)
@@ -144,6 +168,13 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
         if shell.is_event_captured() {
             return;
         }
+        if is_undo(event) {
+            if let Some(undo) = self.undo.take() {
+                shell.publish(undo);
+                shell.capture_event();
+            }
+            return;
+        }
         if let Some(enter) = as_enter(event) {
             self.content.as_widget_mut().update(
                 tree, &enter, layout, cursor, renderer, clipboard, shell, viewport,
@@ -233,6 +264,20 @@ mod tests {
                 ..
             }))
         )
+    }
+
+    #[test]
+    fn ctrl_z_takes_back() {
+        let key = |letter: &str| Key::Character(letter.into());
+        assert!(is_undo(&pressed(key("z"), Modifiers::CTRL, false)));
+        assert!(!is_undo(&pressed(key("z"), Modifiers::CTRL, true)));
+        assert!(!is_undo(&pressed(key("z"), Modifiers::empty(), false)));
+        assert!(!is_undo(&pressed(
+            key("z"),
+            Modifiers::CTRL | Modifiers::SHIFT,
+            false
+        )));
+        assert!(!is_undo(&pressed(key("y"), Modifiers::CTRL, false)));
     }
 
     #[test]

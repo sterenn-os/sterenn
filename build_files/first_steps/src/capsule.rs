@@ -13,12 +13,13 @@
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, window};
-use cosmic::widget::{self, toaster::Toasts};
+use cosmic::widget;
 use cosmic::{Application, ApplicationExt, Element, executor};
 use std::path::PathBuf;
 use sterenn_apps::calendar::{MONTHS, WEEKDAYS, day_number, weekday_of};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
+use sterenn_apps::toasts::Toasts;
 use sterenn_apps::{i18n, own_apps, style, system};
 
 mod capsule_data;
@@ -382,11 +383,9 @@ impl Application for App {
                         let before = self.wallpaper.replace(picture);
                         let mut toast = widget::toaster::Toast::new(tr("Wallpaper changed."));
                         if let Some(before) = before {
-                            toast = toast
-                                .action(tr("Undo").to_owned(), move |toast| {
-                                    Message::Undo(toast, before.clone())
-                                })
-                                .duration(widget::toaster::Duration::Long);
+                            toast = self
+                                .toasts
+                                .with_undo(toast, move |id| Message::Undo(id, before.clone()));
                         }
                         return self.toasts.push(toast).map(cosmic::Action::App);
                     }
@@ -458,7 +457,7 @@ impl Application for App {
             Page::Capsule => capsule_view::capsule(self),
             Page::Album => capsule_view::album(self),
         };
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+        self.toasts.over(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
@@ -480,8 +479,8 @@ mod tests {
     /// At the default size, in every language: today's capsule, the album
     /// with every capsule received, an older capsule, and Settings
     #[test]
-    fn no_page_scrolls() {
-        fits_check::each_language("tests::no_page_scrolls", || {
+    fn everything_fits() {
+        fits_check::each_language("tests::everything_fits", || {
             i18n::init(&i18n::CAPSULE);
             let all = capsule_data::all().len();
             let (mut app, _) = App::init(Core::default(), ());

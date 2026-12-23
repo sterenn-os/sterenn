@@ -47,7 +47,7 @@ Bestanden die langer dan 30 dagen in de prullenbak liggen, worden vanzelf verwij
 
 !shot free-up-space | Ruimte vrijmaken: de gebruikte en vrije ruimte, een opruimbeurt van het systeem, de prullenbak, en twee automatische opties, allebei aan. | Ruimte vrijmaken, in het Bedieningspaneel.
 
-Is de schijf bijna vol, dan waarschuwt een melding je: onder 10 % vrij, of onder 20 GB op een grote schijf. Ze verschijnt niet op het account van een kind.
+Is de schijf bijna vol, dan waarschuwt een melding je: onder 10% vrij, of onder 20 GB op een grote schijf. Ze verschijnt niet op het account van een kind.
 
 ## Andere schijven {#other-disks | Andere schijven}
 Een tweede schijf in de computer, of de D:-schijf van Windows, kan bij elke opstart opengaan, altijd op dezelfde plek, zodat Bestanden, Steam en je apps haar vinden.

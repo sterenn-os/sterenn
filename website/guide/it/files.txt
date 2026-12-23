@@ -47,7 +47,7 @@ I file che restano nel cestino per più di 30 giorni vengono eliminati da soli. 
 
 !shot free-up-space | Liberare spazio: lo spazio usato e libero, la pulizia del sistema, il cestino e due opzioni automatiche, entrambe attive. | Liberare spazio, nel Centro di controllo.
 
-Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10 % libero, o meno di 20 GB su un disco grande. Non compare nell'account di un figlio.
+Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10% libero, o meno di 20 GB su un disco grande. Non compare nell'account di un figlio.
 
 ## Altri dischi {#other-disks | Altri dischi}
 Un secondo disco dentro il computer, o l'unità D: di Windows, può aprirsi a ogni avvio, sempre nello stesso posto, così che File, Steam e le tue app lo trovino.

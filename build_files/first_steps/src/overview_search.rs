@@ -561,6 +561,15 @@ pub(crate) fn search_in(
         .collect();
     // (the same score: in the order of places)
     found.sort_by_key(|(score, _)| std::cmp::Reverse(*score));
+    // A setting that its tool's row names already ("Printers and scanners",
+    // under Print and scan) has no row of its own beside it
+    let tools: Vec<Found> = found.iter().map(|(_, found)| *found).collect();
+    found.retain(|(_, found)| match found {
+        Found::Setting(title, tool) => {
+            tool.texts().2 != *title || !tools.contains(&Found::Tool(*tool))
+        }
+        _ => true,
+    });
     found
         .into_iter()
         .map(|(_, found)| found)

@@ -13,7 +13,7 @@ Le impostazioni di questa pagina sono in **Impostazioni**, **Accessibilità**. I
 1. Apri il **Centro di controllo**, poi **Su misura per te**.
 2. Accanto a **Schermo**, fai clic su **Grande**.
 
-La stessa scelta è sulla prima pagina del tour dei primi passi. Su uno schermo piccolo, la riga è invece **Scala dello schermo**: fai clic su **Impostazioni dello schermo**. Per passi più fini, apri **Impostazioni**, poi **Schermi**, e cambia la **Scala**.
+La stessa scelta è sulla prima pagina del tour dei primi passi. Su uno schermo piccolo, la riga è invece **Scala dello schermo**: fai clic sul pulsante **Impostazioni**. Per passi più fini, apri **Impostazioni**, poi **Schermi**, e cambia la **Scala**.
 
 ## Ingrandire lo schermo {#zoom | Zoom}
 - [[Super]] + [[=]] ingrandisce e [[Super]] + [[-]] riduce, ovunque.
@@ -47,6 +47,7 @@ Si può fare tutto senza mouse:
 - [[Super]] apre il launcher: scrivi il nome di un'app o di un'impostazione, poi [[Invio]].
 - [[Alt]] + [[Tab]] passa da una finestra all'altra, [[Super]] + frecce da una finestra affiancata all'altra.
 - [[Tab]] passa da un pulsante al successivo in una finestra, [[Invio]] lo preme.
+- Nelle app di Sterenn OS, [[Ctrl]] + [[Z]] annulla ciò che hai appena fatto, finché si vede il messaggio con **Annulla**.
 - [[Super]] + [[Alt]] + [[Spazio]] apre il menu rapido, e [[Super]] + [[F1]] mostra tutte le scorciatoie.
 
 Vedi [Scorciatoie da tastiera](../start/#shortcuts).

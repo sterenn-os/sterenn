@@ -187,6 +187,8 @@ impl Page {
     pub fn own_alert(&self, tool: Tool) -> Option<Alert> {
         let facts = self.facts.as_ref()?;
         match tool {
+            // (a parent's matter: overview.rs, for_account)
+            Tool::Backup if crate::tools_account::child() => None,
             Tool::Backup => match (&facts.family, &facts.backup) {
                 (Some(family), _) => family_alert(family),
                 (None, _) if facts.lost => Some(Alert {

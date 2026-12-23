@@ -6,7 +6,7 @@ lead: Urządź komputer po swojemu: jego wygląd, język i klawiaturę.
 ## Ciemny lub jasny, rozmiar i układ {#look | Wygląd}
 1. Otwórz **Centrum sterowania**, potem **Po swojemu**.
 2. **Twój obrazek**: **Zmień…** otwiera obrazki do wyboru, zobacz [Zmień swój obrazek](#picture).
-3. **Tapeta**: **Ustawienia tapety** otwiera tapety w aplikacji **Ustawienia**: obraz Sterenn OS albo jedno z twoich zdjęć.
+3. **Tapeta**: przycisk **Ustawienia** otwiera tapety: obraz Sterenn OS albo jedno z twoich zdjęć.
 4. **Wyświetlanie**: **Duży** powiększa naraz tekst, wskaźnik i okna.
 5. **Motyw**: **Ciemny** lub **Jasny**, dla każdej aplikacji i pulpitu.
 6. **Układ**: **Panel i dok**, jak na Macu, albo **Pasek na dole**, jak w Windowsie.

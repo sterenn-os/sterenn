@@ -107,18 +107,18 @@ pub const TEXTS: &[&str] = &[
     "How downloads are handled.",
     "How files get here",
     "A link from elsewhere",
-    "Use Add links…, paste one, or drop one on this window.",
+    "Use Add links…, or paste or drop one here.",
     "From a browser",
-    "Connect it in Browsers: what it downloads then shows here too.",
+    "Connect it in Browsers to see its downloads here.",
     "A cut no longer loses a download",
-    "It waits for the connection and resumes from where it stopped, even the next day.",
+    "It resumes from where it stopped, even the next day.",
     "Large files come in several parts",
-    "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time.",
+    "Over 100 MB, often faster. Two large files at a time.",
     "Found by kind, by day, by name",
-    "The menu sorts the files by kind; the search finds a word of their name or their site.",
+    "The menu sorts them by kind. Search by name or site.",
     "Downloads are not available right now.",
     "The video of a web page",
-    "Paste the address of its page in Add links…: the video arrives here, or only its sound.",
+    "In Add links…, paste the address of its page.",
     "Videos from web pages",
     "Video tool (yt-dlp)",
     // {} is a date: the day of the video tool's version
@@ -303,13 +303,22 @@ pub fn page(app: &App) -> Element<'_, Message> {
     // A child whose allowed apps leave Downloads out (a rule changed while
     // the window was open): the engine takes nothing, the page says why
     if !app.allowed() {
+        let row = settings::item_row(vec![
+            style::symbol("changes-prevent-symbolic", 24).into(),
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(style::row_title(tr("Not allowed for this account")))
+                .push(caption(tr("A parent can allow it in Parental controls.")))
+                .into(),
+        ]);
         return frame(
             "folder-download-symbolic",
             tr("All downloads").to_owned(),
-            tr("Downloads is not allowed for your account. A parent can allow it in Parental controls.")
-                .to_owned(),
+            String::new(),
             None,
-            widget::space::vertical().height(0).into(),
+            settings::section()
+                .add(row.spacing(theme::spacing().space_s))
+                .into(),
         );
     }
     if !app.query.trim().is_empty() {

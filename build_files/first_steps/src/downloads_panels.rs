@@ -43,7 +43,7 @@ fn video_row<'a>(app: &App) -> Option<Element<'a, Message>> {
         explains(
             "video-x-generic-symbolic",
             "The video of a web page",
-            "Paste the address of its page in Add links…: the video arrives here, or only its sound.",
+            "In Add links…, paste the address of its page.",
         )
     })
 }
@@ -75,9 +75,7 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
                 widget::column::with_capacity(2)
                     .spacing(2)
                     .push(style::row_title(tr("A link from elsewhere")))
-                    .push(caption(tr(
-                        "Use Add links…, paste one, or drop one on this window.",
-                    )))
+                    .push(caption(tr("Use Add links…, or paste or drop one here.")))
                     .width(Length::Fill)
                     .into(),
                 paste.into(),
@@ -87,7 +85,7 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
         .add(explains(
             "web-browser-symbolic",
             "From a browser",
-            "Connect it in Browsers: what it downloads then shows here too.",
+            "Connect it in Browsers to see its downloads here.",
         ));
     if let Some(row) = video_row(app) {
         section = section.add(row);
@@ -96,17 +94,17 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
         .add(explains(
             "network-wireless-symbolic",
             "A cut no longer loses a download",
-            "It waits for the connection and resumes from where it stopped, even the next day.",
+            "It resumes from where it stopped, even the next day.",
         ))
         .add(explains(
             "view-grid-symbolic",
             "Large files come in several parts",
-            "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time.",
+            "Over 100 MB, often faster. Two large files at a time.",
         ))
         .add(explains(
             "system-search-symbolic",
             "Found by kind, by day, by name",
-            "The menu sorts the files by kind; the search finds a word of their name or their site.",
+            "The menu sorts them by kind. Search by name or site.",
         ))
         .into()
 }

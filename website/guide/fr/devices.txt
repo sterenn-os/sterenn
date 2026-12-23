@@ -44,10 +44,10 @@ Pour régler les boutons du stylet et de la tablette, ou pour une tablette que L
 Il marche dans tous les comptes, ceux des enfants compris, et chaque compte garde ses propres réglages. Il remplace le pilote de Linux : **Supprimer**, sur la même page, lui rend la tablette.
 
 ## Ménager la batterie {#battery | Batterie}
-Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
+Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
 
 1. Ouvrez le **Centre de contrôle**, puis **Ménager la batterie** dans **Votre ordinateur**.
-2. Activez **Limite de charge de la batterie** : la charge s'arrête à 80 %.
+2. Activez **Limite de charge de la batterie** : la charge s'arrête à 80 %.
 
 Désactivez-la avant un voyage, pour que la batterie se charge complètement, et réactivez-la au retour. Le changement prend effet tout de suite et reste après un redémarrage.
 
@@ -74,7 +74,7 @@ Le clavier de l'écran bleu peut être en QWERTY. Cela n'est demandé qu'une foi
 
 ::: expert
 ```
-ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
+ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
 ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé du pilote
 ujust update-firmware             # mises à jour du micrologiciel
 ujust install-opentabletdriver    # OpenTabletDriver, pour tous les comptes

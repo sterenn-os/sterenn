@@ -44,10 +44,10 @@ Per impostare i pulsanti della penna e della tavoletta, o per una tavoletta che 
 Funziona in ogni account, anche in quelli dei bambini, e ogni account conserva le proprie impostazioni. Sostituisce il driver di Linux: **Rimuovi**, nella stessa pagina, gli restituisce la tavoletta.
 
 ## Preservare la batteria {#battery | Batteria}
-Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.
+Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100%.
 
 1. Apri il **Centro di controllo**, poi **Preservare la batteria** in **Il tuo computer**.
-2. Attiva **Limite di carica della batteria**: la carica si ferma all'80 %.
+2. Attiva **Limite di carica della batteria**: la carica si ferma all'80%.
 
 Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e riattivalo al ritorno. La modifica vale subito e resta dopo un riavvio.
 
@@ -74,7 +74,7 @@ La tastiera della schermata blu può essere in QWERTY. Viene chiesto una sola vo
 
 ::: expert
 ```
-ujust toggle-battery-limit        # fermare la carica all'80 %, o no
+ujust toggle-battery-limit        # fermare la carica all'80%, o no
 ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave del driver
 ujust update-firmware             # aggiornamenti del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, per tutti gli account

@@ -313,7 +313,7 @@ msgid "Try, then install"
 msgstr "Pruébalo y luego instálalo"
 
 msgid "The desktop starts from the stick. When everything works, start the installer."
-msgstr "El escritorio arranca desde la memoria. Cuando todo funcione, abre el instalador."
+msgstr "El escritorio arranca desde la memoria USB. Cuando todo funcione, abre el instalador."
 
 msgid "<strong>Already on Bluefin, Aurora, Bazzite or Fedora Atomic?</strong> Switch in place."
 msgstr "<strong>¿Ya usas Bluefin, Aurora, Bazzite o Fedora Atomic?</strong> Cámbiate sin reinstalar."
@@ -324,8 +324,8 @@ msgstr "# solo si Secure Boot está activado"
 msgid "Copy"
 msgstr "Copiar"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week; switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Tras el reinicio, Sterenn OS activa por sí solo la comprobación de firma de sus actualizaciones. <code>stable</code> avanza una vez por semana; cambia a <code>testing</code> para recibir cada versión diaria, o a <code>dev</code> para cada cambio en cuanto se fusiona."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Tras el reinicio, Sterenn OS activa por sí solo la comprobación de firma de sus actualizaciones. <code>stable</code> avanza una vez por semana. Cambia a <code>testing</code> para recibir cada versión diaria, o a <code>dev</code> para cada cambio en cuanto se fusiona."
 
 msgid "Before you switch"
 msgstr "Antes de cambiar"
@@ -492,7 +492,7 @@ msgid "Try it, then install"
 msgstr "Pruébalo y luego instálalo"
 
 msgid "Choose your language and keyboard first, then the Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong>, the first icon of the dock."
-msgstr "Elige primero tu idioma y tu teclado: después, el escritorio de Sterenn OS arranca desde la memoria. Comprueba el Wi-Fi, el sonido y la pantalla. Si todo va bien, abre <strong>Instalar Sterenn OS</strong>, el primer icono del dock."
+msgstr "Elige primero tu idioma y tu teclado: después, el escritorio de Sterenn OS arranca desde la memoria USB. Comprueba el Wi-Fi, el sonido y la pantalla. Si todo va bien, abre <strong>Instalar Sterenn OS</strong>, el primer icono del dock."
 
 msgid "Choose where to install"
 msgstr "Elige dónde instalar"
@@ -686,7 +686,7 @@ msgstr "Captura: Apariencia"
 msgid "Appearance"
 msgstr "Apariencia"
 
-msgid "The Sterenn theme, or another one in a click: wallpaper, colours and style together."
+msgid "The Sterenn theme, or another one in a click: wallpaper, colors and style together."
 msgstr "El tema Sterenn, u otro con un clic: fondo de pantalla, colores y estilo a la vez."
 
 msgid "Control Center"
@@ -713,7 +713,7 @@ msgstr "Captura: Aplicaciones web"
 msgid "Web apps"
 msgstr "Aplicaciones web"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Tus sitios favoritos en su propia ventana, con su icono en tus aplicaciones y en el dock."
 
 msgid "Screenshot: Terminal"
@@ -1094,8 +1094,8 @@ msgstr "Tu móvil"
 msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "Sus fotos, tus archivos y sus notificaciones, por tu Wi-Fi."
 
-msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center."
-msgstr "El menú rápido: un campo de búsqueda, cuatro acciones rápidas como Bloquear la pantalla y Otro usuario, cuatro herramientas como Instalar aplicaciones y Actualizar, y Abrir el Centro de control."
+msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and a button to Control Center."
+msgstr "El menú rápido: un campo de búsqueda, cuatro acciones rápidas como Bloquear la pantalla y Otro usuario, cuatro herramientas como Instalar aplicaciones y Actualizar, y un botón al Centro de control."
 
 msgid "Quick menu"
 msgstr "Menú rápido"

@@ -8,8 +8,8 @@ use crate::fits_check;
 /// sent, the last one read by one of three and shown to another, then a
 /// note being written, and a reply. More notes may scroll.
 #[test]
-fn no_page_scrolls() {
-    fits_check::each_language("board::fits_tests::no_page_scrolls", || {
+fn everything_fits() {
+    fits_check::each_language("board::fits_tests::everything_fits", || {
         crate::i18n::init(&crate::i18n::TOOLS);
         let (mut app, _) = Board::init(Core::default(), Flags);
         app.without = None;

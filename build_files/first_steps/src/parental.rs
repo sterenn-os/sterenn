@@ -14,10 +14,11 @@
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length, Limits};
-use cosmic::widget::{self, segmented_button, settings, text, toaster::Toasts};
+use cosmic::widget::{self, segmented_button, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use sterenn_apps::toasts::Toasts;
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
@@ -869,7 +870,7 @@ impl Application for App {
             // Its dialog over the child's page (App::dialog)
             (Mode::Parent { .. }, Page::MoreTime(user)) => self.child(user),
         };
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+        self.toasts.over(page)
     }
 
     /// A dialog over the page (a card in the page would push its rows

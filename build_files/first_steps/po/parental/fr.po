@@ -225,8 +225,8 @@ msgstr "Signaler le problème"
 msgid "Technical details"
 msgstr "Détails techniques"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer. Écrivez dans votre langue. L’envoi demande un compte GitHub."
 
 msgid "Open the report"
 msgstr "Ouvrir le rapport"
@@ -1049,10 +1049,10 @@ msgstr "Parents : {}"
 
 # The "Parental code" row of the first page, once a code is chosen, then before
 msgid "Chosen. It gives more time without your password."
-msgstr "Choisi. Il donne du temps sans votre mot de passe."
+msgstr "Choisi. Il donne plus de temps sans votre mot de passe."
 
 msgid "To give more time without your password."
-msgstr "Pour donner du temps sans votre mot de passe."
+msgstr "Pour donner plus de temps sans votre mot de passe."
 
 msgid "Choose a parental code"
 msgstr "Choisir un code parental"
@@ -1414,7 +1414,7 @@ msgid "Request sent"
 msgstr "Demande envoyée"
 
 msgid "A parent will see it when they log in."
-msgstr "Un parent la verra en ouvrant sa session."
+msgstr "Un parent la verra à sa connexion."
 
 msgid "Too many requests are waiting"
 msgstr "Trop de demandes attendent déjà"
@@ -1628,7 +1628,7 @@ msgid "“{}”"
 msgstr "« {} »"
 
 msgid "{}’s requests come here"
-msgstr "Les demandes de {} arrivent ici"
+msgstr "Les demandes faites par {} arrivent ici"
 
 msgid "The requests also show there"
 msgstr "Les demandes s’affichent aussi là-bas"
@@ -1676,7 +1676,7 @@ msgid "The limits and rules stay on each child’s computer."
 msgstr "Les limites et les règles restent sur l’ordinateur de chaque enfant."
 
 msgid "{}’s requests also show on these computers."
-msgstr "Les demandes de {} s’affichent aussi sur ces ordinateurs."
+msgstr "Les demandes faites par {} s’affichent aussi sur ces ordinateurs."
 
 msgid "A parent answers there with their password."
 msgstr "Un parent y répond avec son mot de passe."
@@ -1735,17 +1735,11 @@ msgstr "« {} » et cet ordinateur sont liés."
 msgid "Computers linked"
 msgstr "Ordinateurs liés"
 
-msgid "Shown on the screen of “{}”"
-msgstr "Affiché sur l’écran de « {} »"
-
-msgid "Shown on the other computer"
-msgstr "Affiché sur l’autre ordinateur"
-
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
 
 msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "On ne pourra plus répondre de là-bas aux demandes de {}. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
+msgstr "On ne pourra plus répondre de là-bas aux demandes faites par {}. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
 
 msgid "Unlink"
 msgstr "Délier"
@@ -1838,6 +1832,9 @@ msgstr "Pour aujourd’hui seulement."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Sur « {} ». Elle attend votre réponse dans le Contrôle parental."
+
+msgid "It waits for your answer in Parental controls."
+msgstr "Elle attend votre réponse dans le Contrôle parental."
 
 msgid "Past bedtime"
 msgstr "Après l’heure du coucher"

@@ -13,7 +13,7 @@ As configurações desta página estão em **Configurações**, **Acessibilidade
 1. Abra a **Central de controle** e depois **Do seu jeito**.
 2. Ao lado de **Tela**, clique em **Grande**.
 
-A mesma escolha está na primeira página do tour de primeiros passos. Numa tela pequena, a linha é **Escala da tela**: clique em **Configurações de tela**. Para passos mais finos, abra as **Configurações**, depois **Telas**, e mude a **Escala**.
+A mesma escolha está na primeira página do tour de primeiros passos. Numa tela pequena, a linha é **Escala da tela**: clique no botão **Configurações**. Para passos mais finos, abra as **Configurações**, depois **Telas**, e mude a **Escala**.
 
 ## Ampliar a tela {#zoom | Zoom}
 - [[Super]] + [[=]] amplia e [[Super]] + [[-]] reduz, em qualquer lugar.
@@ -47,6 +47,7 @@ Dá para fazer tudo sem mouse:
 - [[Super]] abre o lançador: digite o nome de um aplicativo ou de uma configuração e pressione [[Enter]].
 - [[Alt]] + [[Tab]] passa de uma janela para a outra, [[Super]] + setas de uma janela lado a lado para outra.
 - [[Tab]] passa de um botão para o próximo numa janela, [[Enter]] o pressiona.
+- Nos aplicativos do Sterenn OS, [[Ctrl]] + [[Z]] desfaz o que você acabou de fazer, enquanto a mensagem com **Desfazer** aparece.
 - [[Super]] + [[Alt]] + [[Espaço]] abre o menu rápido, e [[Super]] + [[F1]] mostra todos os atalhos.
 
 Veja [Atalhos de teclado](../start/#shortcuts).

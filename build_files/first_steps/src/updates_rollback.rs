@@ -207,11 +207,7 @@ impl Page {
                 two_lines(
                     row_title(crate::when::version_full(&previous.version)).into(),
                     // What goes back with it, said before the click
-                    format!(
-                        "{} {}",
-                        tr("The one before the last update."),
-                        tr("Accounts, passwords and Wi-Fi networks changed since then go back to how they were.")
-                    ),
+                    tr("Accounts, passwords and Wi-Fi go back to how they were.").to_owned(),
                 ),
                 button,
             ])

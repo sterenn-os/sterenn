@@ -62,7 +62,7 @@ To keep an app in the dock, open it, right-click its icon in the dock, then choo
 ## The quick menu {#quick-menu}
 Press [[Super]] + [[Alt]] + [[Space]] from anywhere, then type what you want to do: "printer", "wifi", "backup"… The quick menu finds the right tool or setting, or searches the guide: choose with the arrows, then press [[Enter]]. Before you type, it offers what people do most, such as switching user or powering off. Press the shortcut again, or [[Escape]], to close it.
 
-!shot quick-menu | The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center. | The quick menu.
+!shot quick-menu | The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and a button to Control Center. | The quick menu.
 
 ## Keyboard shortcuts {#shortcuts}
 Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:

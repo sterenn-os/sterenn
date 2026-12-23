@@ -13,7 +13,7 @@ The settings of this page are in **Settings**, **Accessibility**. The accessibil
 1. Open **Control Center**, then **Make it yours**.
 2. Next to **Display**, click **Large**.
 
-The same choice is on the first page of the first steps tour. On a small screen, the row is **Screen scale** instead: click **Display settings**. For finer steps, open **Settings**, then **Displays**, and change the **Scale**.
+The same choice is on the first page of the first steps tour. On a small screen, the row is **Screen scale** instead: click its **Settings** button. For finer steps, open **Settings**, then **Displays**, and change the **Scale**.
 
 ## Zoom in on the screen {#zoom | Zoom}
 - [[Super]] + [[=]] zooms in and [[Super]] + [[-]] zooms out, anywhere.
@@ -47,6 +47,7 @@ Everything can be done without a mouse:
 - [[Super]] opens the launcher: type the name of an app or a setting, then [[Enter]].
 - [[Alt]] + [[Tab]] goes from one window to the next, [[Super]] + arrow keys from one tiled window to another.
 - [[Tab]] moves from one button to the next in a window, [[Enter]] presses it.
+- In the apps of Sterenn OS, [[Ctrl]] + [[Z]] undoes what you just did, while the message with **Undo** shows.
 - [[Super]] + [[Alt]] + [[Space]] opens the quick menu, and [[Super]] + [[F1]] shows every shortcut.
 
 See [Keyboard shortcuts](../start/#shortcuts).

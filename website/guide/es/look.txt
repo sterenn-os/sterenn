@@ -6,7 +6,7 @@ lead: Haz tuyo el ordenador: su aspecto, su idioma y su teclado.
 ## Oscuro o claro, tamaño y disposición {#look | El aspecto}
 1. Abre el **Centro de control** y luego **A tu gusto**.
 2. **Tu imagen**: **Modificar…** abre las imágenes para elegir, ver [Cambiar tu imagen](#picture).
-3. **Fondo de pantalla**: **Configuración del fondo** abre los fondos de pantalla de **Configuración**: una imagen de Sterenn OS o una de tus fotos.
+3. **Fondo de pantalla**: **Configuración** abre los fondos de pantalla: una imagen de Sterenn OS o una de tus fotos.
 4. **Pantalla**: **Grande** agranda a la vez el texto, el puntero y las ventanas.
 5. **Tema**: **Oscuro** o **Claro**, para todas las aplicaciones y el escritorio.
 6. **Disposición**: **Panel y dock**, como en el Mac, o **Barra abajo**, como en Windows.

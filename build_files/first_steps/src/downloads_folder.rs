@@ -23,7 +23,7 @@ pub const TEXTS: &[&str] = &[
     "Always ask where to save files",
     "Save to: {}",
     "Choose a folder in your personal folder or on one of your disks.",
-    "Not found right now: files go to Downloads until it is back.",
+    "{} is not found: files go to Downloads for now.",
     "Choose where downloads go",
     "Paste one or more addresses, one per line.",
     "Paste one or more addresses, one per line. Files arrive in {}.",
@@ -139,19 +139,21 @@ fn choose(then: fn(Option<PathBuf>) -> Message) -> Task<Message> {
 /// Settings: the folder, and whether Add links asks
 pub fn section(app: &App) -> Element<'_, Message> {
     let place = place_of(app);
-    let mut lines = widget::column::with_capacity(4)
+    let folder = name(place.chosen.as_deref().unwrap_or(place.target()));
+    let mut lines = widget::column::with_capacity(3)
         .spacing(2)
-        .push(style::row_title(tr("Folder")))
-        .push(caption(name(
-            place.chosen.as_deref().unwrap_or(place.target()),
+        .push(style::row_title(tr("Folder")));
+    if place.missing && !app.folder_refused {
+        lines = lines.push(warning_caption(fill(
+            tr("{} is not found: files go to Downloads for now."),
+            &folder,
         )));
+    } else {
+        lines = lines.push(caption(folder));
+    }
     if app.folder_refused {
         lines = lines.push(warning_caption(tr(
             "Choose a folder in your personal folder or on one of your disks.",
-        )));
-    } else if place.missing {
-        lines = lines.push(warning_caption(tr(
-            "Not found right now: files go to Downloads until it is back.",
         )));
     }
     let row = settings::item_row(vec![

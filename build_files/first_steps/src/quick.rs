@@ -46,7 +46,6 @@ pub const TEXTS: &[&str] = &[
     "Sleep",
     "Ask for more time…",
     "A parent confirms with their code or password",
-    "Open Control Center",
     "Control Center",
     "Nothing found.",
     "Shift",
@@ -296,6 +295,46 @@ fn finds(
             .all(|word| among.iter().any(|known| known.starts_with(word.as_str())))
 }
 
+/// Whether the words typed name the action: words of its title, or one of
+/// its own names in full ("print screen", not "print" alone)
+fn names(
+    words: &[String],
+    title: &'static str,
+    own: &'static str,
+    translate: &dyn Fn(&'static str) -> &'static str,
+) -> bool {
+    finds(words, title, "", translate)
+        || [own, translate(own)]
+            .iter()
+            .flat_map(|own| own.split(','))
+            .any(|name| typed(name) == words)
+}
+
+/// The rows for the words typed: the actions they name, then what Control
+/// Center's search finds (`places`), then the other actions they find
+fn answers(
+    query: &str,
+    places: Vec<Found>,
+    translate: &dyn Fn(&'static str) -> &'static str,
+) -> Vec<Entry> {
+    let words = typed(query);
+    let mut named = Vec::new();
+    let mut others = Vec::new();
+    for (entry, own) in ACTIONS {
+        let Some((title, ..)) = entry.own() else {
+            continue;
+        };
+        if names(&words, title, own, translate) {
+            named.push(*entry);
+        } else if finds(&words, title, own, translate) {
+            others.push(*entry);
+        }
+    }
+    named.extend(places.into_iter().map(Entry::Found));
+    named.extend(others);
+    named
+}
+
 #[derive(Clone, Debug)]
 pub enum Message {
     Search(String),
@@ -321,28 +360,14 @@ pub struct App {
 }
 
 impl App {
-    /// The rows shown: without a search, the first ones; with one, the
-    /// actions it finds, then Control Center's results, then the guide
+    /// The rows shown: without a search, the first ones; with one, its
+    /// answers, then the guide
     fn shown(&self) -> Vec<Entry> {
-        let words = typed(&self.query);
         if self.query.trim().is_empty() {
             return self.first.clone();
         }
-        let mut shown: Vec<Entry> = ACTIONS
-            .iter()
-            .filter(|(entry, _)| *entry != Entry::MoreTime || self.first.contains(entry))
-            .filter(|(entry, own)| {
-                entry
-                    .own()
-                    .is_some_and(|(title, ..)| finds(&words, title, own, &tr))
-            })
-            .map(|(entry, _)| *entry)
-            .collect();
-        shown.extend(
-            crate::overview::search(&self.query)
-                .into_iter()
-                .map(Entry::Found),
-        );
+        let mut shown = answers(&self.query, crate::overview::search(&self.query), &tr);
+        shown.retain(|entry| *entry != Entry::MoreTime || self.first.contains(entry));
         shown.truncate(FOUND);
         shown.push(Entry::Guide);
         shown
@@ -596,7 +621,7 @@ impl Application for App {
             .align_y(Alignment::Center)
             .push(hint)
             .push(widget::space::horizontal().width(Length::Fill))
-            .push(widget::button::standard(tr("Open Control Center")).on_press(Message::Toolbox));
+            .push(widget::button::standard(tr("Control Center")).on_press(Message::Toolbox));
         widget::column::with_capacity(4)
             .spacing(space_xs)
             .push(search)
@@ -635,11 +660,11 @@ mod fits_tests {
 
     /// At its size, in every language
     #[test]
-    fn nothing_scrolls() {
-        fits_check::each_language("quick::fits_tests::nothing_scrolls", || {
+    fn everything_fits() {
+        fits_check::each_language("quick::fits_tests::everything_fits", || {
             crate::i18n::init(&crate::i18n::TOOLS);
             let (app, _) = App::init(Core::default(), ());
-            fits_check::scrolls(&app, SIZE.0, SIZE.1)
+            fits_check::unfit(&app, SIZE.0, SIZE.1)
         });
     }
 }

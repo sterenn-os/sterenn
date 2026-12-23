@@ -59,7 +59,7 @@ Die Modelle, Goose und llmman stehen unter der Lizenz Apache 2.0. linux-mcp-serv
 <dt><code>ujust reset-cosmic-config</code></dt>
 <dd>Alle COSMIC-Einstellungen zurücksetzen (eine Kopie wird aufbewahrt).</dd>
 <dt><code>ujust toggle-battery-limit</code></dt>
-<dd>Das Laden des Laptops bei 80 % stoppen.</dd>
+<dd>Das Laden des Laptops bei 80 % stoppen.</dd>
 <dt><code>ujust clean-system</code></dt>
 <dd>Entfernen, was nichts mehr nutzt: Flatpak-Laufzeiten, ungenutzte Container-Images, alte Homebrew-Downloads.</dd>
 <dt><code>ujust toggle-tpm2</code></dt>

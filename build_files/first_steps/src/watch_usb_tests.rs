@@ -135,7 +135,7 @@ fn only_sticks_and_cards() {
 #[test]
 fn named_by_label_or_size() {
     let (disks, _) = mounted("");
-    assert_eq!(disks.volumes[PART].name, "16.0 GB Volume");
+    assert_eq!(disks.volumes[PART].name, "16.0\u{a0}GB Volume");
 }
 
 #[test]

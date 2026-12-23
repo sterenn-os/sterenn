@@ -24,16 +24,35 @@ fn translator(code: &str) -> &'static dyn Fn(&'static str) -> &'static str {
 
 /// The actions a search finds, in a language
 fn actions(query: &str, code: &str) -> Vec<Entry> {
-    let translate = translator(code);
-    ACTIONS
-        .iter()
-        .filter(|(entry, own)| {
-            entry
-                .own()
-                .is_some_and(|(title, ..)| finds(&typed(query), title, own, translate))
-        })
-        .map(|(entry, _)| *entry)
-        .collect()
+    answers(query, Vec::new(), translator(code))
+}
+
+/// Enter runs the first row: what the words name, an action before a page
+/// that only holds them, a page before an action they are only a part of
+#[test]
+fn enter_runs_what_the_words_name() {
+    let first = |query: &str, code: &str| {
+        let places = crate::overview::search_in(query, &|_| true, translator(code));
+        answers(query, places, translator(code))[0]
+    };
+    let print = Entry::Found(Found::Tool(Tool::Print));
+    assert_eq!(first("print", "en"), print);
+    assert_eq!(first("print screen", "en"), Entry::Screenshot);
+    assert_eq!(first("screenshot", "fr"), Entry::Screenshot);
+    assert_eq!(first("restart", "en"), Entry::Power);
+    assert_eq!(first("suspend", "en"), Entry::Sleep);
+    assert_eq!(first("imprimer", "fr"), print);
+    // One row for the printers, not the tool's and its only setting's
+    for code in ["en", "fr", "de"] {
+        let found = crate::overview::search_in("print", &|_| true, translator(code));
+        let rows = found.iter().filter(|found| {
+            matches!(
+                found,
+                Found::Tool(Tool::Print) | Found::Setting(_, Tool::Print)
+            )
+        });
+        assert_eq!(rows.count(), 1, "{code}: {found:?}");
+    }
 }
 
 /// The shortcuts the menu shows are on the shortcuts sheet, which the

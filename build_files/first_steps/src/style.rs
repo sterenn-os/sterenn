@@ -74,7 +74,7 @@ pub fn dim_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, co
 /// its small letters are 7 px high on a screen at 100 %; the toolkit's
 /// 12 px caption gives them 6, too few to read sharply.
 pub const CAPTION: f32 = 13.0;
-const CAPTION_LINE: f32 = 18.0;
+pub const CAPTION_LINE: f32 = 18.0;
 
 /// Small text, at the text's color: a note or a label that must stand out
 pub fn caption<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
@@ -262,8 +262,20 @@ pub fn text_field<'a, M: Clone + 'static>(
 pub fn text_area<'a, M: Clone + 'static>(
     content: &'a widget::text_editor::Content<cosmic::Renderer>,
 ) -> widget::text_editor::TextEditor<'a, M> {
-    use widget::text_editor::{Status, Style};
+    use widget::text_editor::{Binding, KeyPress, Status, Style};
     widget::text_editor::text_editor(content)
+        // (Ctrl + Z, which it does not know, is about its text: not for the
+        // Undo of the window's toasts)
+        .key_binding(|press: KeyPress| {
+            let undo = press.modifiers.command()
+                && press.key.to_latin(press.physical_key) == Some('z')
+                && matches!(press.status, Status::Focused { .. });
+            if undo {
+                Some(Binding::Sequence(Vec::new()))
+            } else {
+                Binding::from_key_press(press)
+            }
+        })
         // (without COSMIC's right-click menu: with it, the editor panicked
         // once the page around it changed)
         .context_menu(false)
@@ -294,7 +306,7 @@ pub fn text_area<'a, M: Clone + 'static>(
 }
 
 /// The look of a link: its words in the text color, readable on the
-/// translucent window too (the accent there measures 3.5:1), its symbol
+/// translucent window too (the accent there measures 4.2:1), its symbol
 /// (chevron, mark of an outside link) and the mouse's hover in the accent
 /// color
 fn link_look(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
@@ -441,7 +453,7 @@ pub fn card_row(corners: [f32; 4]) -> theme::Button {
 
 /// Tabs and views to pick (a child's tabs, History's periods): COSMIC's
 /// joined buttons, the chosen one's words in the text color as the others
-/// (the accent measures 3.5:1 on the translucent window); its check mark
+/// (the accent measures 4.2:1 on the translucent window); its check mark
 /// (`Tabs`) and its lighter ground say which one it is. Each tab is
 /// rounded as the whole, so that the keyboard focus around one is rounded
 /// as everywhere else (COSMIC draws it in the words' color)

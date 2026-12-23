@@ -225,8 +225,8 @@ msgstr "Problem melden"
 msgid "Technical details"
 msgstr "Technische Details"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden. Schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
 
 msgid "Open the report"
 msgstr "Bericht öffnen"
@@ -1405,7 +1405,7 @@ msgid "{} asks for an app"
 msgstr "{} bittet um eine App"
 
 msgid "Not among the sites allowed on this account."
-msgstr "Gehört nicht zu den erlaubten Websites dieses Kontos."
+msgstr "Gehört nicht zu den erlaubten Websites."
 
 msgid "Not allowed on this account yet."
 msgstr "Auf diesem Konto noch nicht erlaubt."
@@ -1414,7 +1414,7 @@ msgid "Request sent"
 msgstr "Anfrage gesendet"
 
 msgid "A parent will see it when they log in."
-msgstr "Ein Elternteil sieht sie bei der nächsten Anmeldung."
+msgstr "Ein Elternteil sieht sie beim Anmelden."
 
 msgid "Too many requests are waiting"
 msgstr "Zu viele Anfragen warten schon"
@@ -1604,7 +1604,7 @@ msgid "Download torrents"
 msgstr "Torrents herunterladen"
 
 msgid "Not checked by the filter. You answer for what is downloaded."
-msgstr "Nicht vom Filter geprüft. Sie haften für das Heruntergeladene."
+msgstr "Nicht vom Filter geprüft. Für das Heruntergeladene sind Sie verantwortlich."
 
 msgid "Not available with Only allowed sites."
 msgstr "Nicht verfügbar mit „Nur erlaubte Websites“."
@@ -1735,12 +1735,6 @@ msgstr "„{}“ und dieser Computer sind verknüpft."
 msgid "Computers linked"
 msgstr "Computer verknüpft"
 
-msgid "Shown on the screen of “{}”"
-msgstr "Auf dem Bildschirm von „{}“ angezeigt"
-
-msgid "Shown on the other computer"
-msgstr "Steht auf dem anderen Computer"
-
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Die Anfragen seiner Kinder kommen nicht mehr hierher. Dieser Computer vergisst ihn sofort, auch wenn er ausgeschaltet ist."
 
@@ -1838,6 +1832,9 @@ msgstr "Nur für heute."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Auf „{}“. Sie wartet im Jugendschutz auf Ihre Antwort."
+
+msgid "It waits for your answer in Parental controls."
+msgstr "Sie wartet im Jugendschutz auf Ihre Antwort."
 
 msgid "Past bedtime"
 msgstr "Nach der Schlafenszeit"

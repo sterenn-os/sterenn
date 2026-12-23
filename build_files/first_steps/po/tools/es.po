@@ -51,7 +51,7 @@ msgid "Back to {} at the next restart"
 msgstr "Vuelta a {} en el próximo reinicio"
 
 msgid "Your files stay. Updates start again with the next version."
-msgstr "Tus archivos se quedan. Las actualizaciones siguen con la próxima versión."
+msgstr "Tus archivos se quedan. Las actualizaciones se reanudan con la próxima versión."
 
 msgid "Version {} is set aside"
 msgstr "La versión {} queda apartada"
@@ -75,7 +75,7 @@ msgid "Downloading the new version… This can take a few minutes."
 msgstr "Descargando la nueva versión… Puede tardar unos minutos."
 
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
-msgstr "Descargando la nueva versión: {done} de {total} ({percent} %)"
+msgstr "Descargando la nueva versión: {done} de {total} ({percent} %)"
 
 msgid "Preparing the new version…"
 msgstr "Preparando la nueva versión…"
@@ -189,7 +189,7 @@ msgid "Warn when the disk is almost full"
 msgstr "Avisar cuando el disco esté casi lleno"
 
 msgid "When less than 10% is free."
-msgstr "Cuando queda menos del 10 % libre."
+msgstr "Cuando queda menos del 10 % libre."
 
 msgid "The disk is almost full"
 msgstr "El disco está casi lleno"
@@ -215,9 +215,6 @@ msgid "{} app removed. Put it back?"
 msgid_plural "{} apps removed. Put them back?"
 msgstr[0] "{} aplicación por reinstalar"
 msgstr[1] "{} aplicaciones por reinstalar"
-
-msgid "Reinstall"
-msgstr "Reinstalar"
 
 msgid "Installing…"
 msgstr "Instalando…"
@@ -539,8 +536,8 @@ msgstr "Detalles técnicos"
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr "El disco está lleno ({} libres). Libera espacio con el Centro de control y vuelve a intentarlo."
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo. Escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "El servidor no responde. Vuelve a intentarlo en unos minutos."
@@ -1160,7 +1157,7 @@ msgid "Updates come by themselves and apply at the next restart."
 msgstr "Las actualizaciones llegan solas y se aplican en el próximo reinicio."
 
 msgid "Charging stops at 80%."
-msgstr "La carga se detiene al 80 %."
+msgstr "La carga se detiene al 80 %."
 
 msgid "None opens at startup yet."
 msgstr "Ninguno se abre al inicio aún."
@@ -1181,7 +1178,7 @@ msgid "No printer added yet."
 msgstr "Aún no hay ninguna impresora."
 
 msgid "Off: charges to 100%."
-msgstr "Desactivado: carga al 100 %."
+msgstr "Desactivado: carga al 100 %."
 
 msgid "The open driver is in use."
 msgstr "Se usa el controlador libre."
@@ -1268,7 +1265,7 @@ msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
 msgid "Word, Excel online"
-msgstr "Word y Excel en línea"
+msgstr "Word, Excel en línea"
 
 msgid "Your favorite sites, in their own window."
 msgstr "Tus sitios favoritos, en su propia ventana."
@@ -1308,7 +1305,7 @@ msgid "Take a screenshot"
 msgstr "Hacer una captura de pantalla"
 
 msgid "The whole screen, a window or an area"
-msgstr "Toda la pantalla, una ventana o una zona"
+msgstr "Pantalla, ventana o zona"
 
 msgid "See the keyboard shortcuts"
 msgstr "Ver los atajos de teclado"
@@ -1321,9 +1318,6 @@ msgstr "Bloquear la pantalla"
 
 msgid "Your windows stay open"
 msgstr "Tus ventanas siguen abiertas"
-
-msgid "Open Control Center"
-msgstr "Abrir el Centro de control"
 
 
 msgid "Shift"
@@ -1720,8 +1714,8 @@ msgstr "Cómo funciona"
 msgid "Add or set up"
 msgstr "Añadir o configurar"
 
-msgid "Most printers need nothing: turn yours on and print."
-msgstr "La mayoría de las impresoras no necesitan nada: enciende la tuya e imprime."
+msgid "Most printers just work: turn yours on and print."
+msgstr "Casi siempre basta con encenderla e imprimir."
 
 msgid "They show in the print window of every app."
 msgstr "Aparecen en la ventana de impresión de cada aplicación."
@@ -1765,7 +1759,7 @@ msgid "Turn the printer on"
 msgstr "Enciende la impresora"
 
 msgid "Plugged in by USB, or on the same Wi-Fi as this computer."
-msgstr "Conectada por USB o en la misma wifi que este ordenador."
+msgstr "Conectada por USB o en la misma Wi-Fi que este ordenador."
 
 msgid "Print from any app"
 msgstr "Imprime desde cualquier aplicación"
@@ -1884,11 +1878,8 @@ msgstr "Vuelta a la versión del {} en el próximo reinicio"
 msgid "The version of {} is set aside"
 msgstr "La versión del {} queda apartada"
 
-msgid "The one before the last update."
-msgstr "La de antes de la última actualización."
-
-msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
-msgstr "Las cuentas, contraseñas y redes wifi cambiadas desde entonces vuelven a como estaban."
+msgid "Accounts, passwords and Wi-Fi go back to how they were."
+msgstr "Cuentas, contraseñas y Wi-Fi vuelven a como estaban."
 
 msgid "Your computer is up to date"
 msgstr "Tu ordenador está al día"
@@ -1997,9 +1988,6 @@ msgstr "Escala de la pantalla"
 
 msgid "Text and windows too small or too big?"
 msgstr "¿Texto y ventanas demasiado pequeños o grandes?"
-
-msgid "Display settings"
-msgstr "Configuración de pantalla"
 
 msgid "Your picture, the wallpaper, the theme and the layout."
 msgstr "Tu imagen, el fondo de pantalla, el tema y la disposición."
@@ -2395,7 +2383,7 @@ msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Un iPhone se guarda sus notificaciones: no pueden aparecer aquí."
 
 msgid "Connected. Battery {}%."
-msgstr "Conectado. Batería al {} %."
+msgstr "Conectado. Batería al {} %."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
 msgstr "No conectado: está lejos o su Wi-Fi está apagada. Vuelve solo."
@@ -2631,7 +2619,7 @@ msgid "A copy of the family’s files on a USB drive."
 msgstr "Una copia de los archivos de la familia en un disco USB."
 
 msgid "A lost or deleted file, as it was on a past day."
-msgstr "Un archivo perdido o borrado, tal como estaba un día pasado."
+msgstr "Un archivo perdido o borrado, tal como estaba en un día anterior."
 
 msgid "An external drive or a large key. Nothing on it is erased."
 msgstr "Un disco externo o una memoria grande. No se borra nada."
@@ -2913,7 +2901,7 @@ msgid "Yesterday at {}"
 msgstr "Ayer a las {}"
 
 msgid "Your files as they were on a past day."
-msgstr "Tus archivos tal como estaban un día pasado."
+msgstr "Tus archivos tal como estaban en un día anterior."
 
 msgid "about {} h left"
 msgstr "faltan unas {} h"
@@ -3430,9 +3418,6 @@ msgstr "Pedir ayuda a un padre o una madre"
 msgid "They can also ask the makers of Sterenn OS."
 msgstr "Los padres también pueden preguntar a los autores de Sterenn OS."
 
-msgid "Wallpaper settings"
-msgstr "Configuración del fondo"
-
 msgid "Recommended: no one else can read the copies."
 msgstr "Recomendado: nadie más puede leer las copias."
 
@@ -3461,7 +3446,7 @@ msgid "Remove the AI assistant?"
 msgstr "¿Quitar el asistente de IA?"
 
 msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
-msgstr "Sus herramientas y su modelo ({}) se borran de este ordenador. Puede volver a instalarlo más adelante: el modelo se descargará de nuevo."
+msgstr "Sus herramientas y su modelo ({}) se borran de este ordenador. Puedes volver a instalarlo más adelante: el modelo se descargará de nuevo."
 
 msgid "Remove this note?"
 msgstr "¿Quitar esta nota?"
@@ -3475,8 +3460,8 @@ msgstr "Solo se quita de tu tablón."
 msgid "Trial session"
 msgstr "Sesión de prueba"
 
-msgid "nothing is kept when the computer turns off"
-msgstr "nada se guarda al apagar el ordenador"
+msgid "nothing is kept"
+msgstr "no se guarda nada"
 
 msgid "What it is made of."
 msgstr "De qué está hecho."

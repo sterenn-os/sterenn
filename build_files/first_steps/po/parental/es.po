@@ -225,8 +225,8 @@ msgstr "Informar del problema"
 msgid "Technical details"
 msgstr "Detalles técnicos"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo. Escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
 
 msgid "Open the report"
 msgstr "Abrir el informe"
@@ -1328,7 +1328,7 @@ msgid "{}’s password unlocks them for a few minutes."
 msgstr "La contraseña de {} lo desbloquea durante unos minutos."
 
 msgid "A parent’s password unlocks them for a few minutes."
-msgstr "La contraseña de un padre o una madre lo desbloquea durante unos minutos."
+msgstr "La contraseña de un padre o una madre lo abre unos minutos."
 
 msgid "Unlock…"
 msgstr "Desbloquear…"
@@ -1735,12 +1735,6 @@ msgstr "«{}» y este ordenador están vinculados."
 msgid "Computers linked"
 msgstr "Ordenadores vinculados"
 
-msgid "Shown on the screen of “{}”"
-msgstr "Aparece en la pantalla de «{}»"
-
-msgid "Shown on the other computer"
-msgstr "Aparece en el otro ordenador"
-
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Las solicitudes de sus niños dejarán de llegar aquí. Este ordenador lo olvida al momento, aunque esté apagado."
 
@@ -1838,6 +1832,9 @@ msgstr "Solo por hoy."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "En «{}». Espera tu respuesta en el Control parental."
+
+msgid "It waits for your answer in Parental controls."
+msgstr "Espera tu respuesta en el Control parental."
 
 msgid "Past bedtime"
 msgstr "Pasada la hora de dormir"

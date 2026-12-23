@@ -181,7 +181,7 @@ msgid "Constellations"
 msgstr "Sterrenbeelden"
 
 msgid "Special sights"
-msgstr "Verschijnselen"
+msgstr "Bijzondere verschijnselen"
 
 msgid "The constellation of this edition"
 msgstr "Het sterrenbeeld van deze editie"
@@ -879,8 +879,8 @@ msgstr "Het probleem melden"
 msgid "Technical details"
 msgstr "Technische details"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "Open the report"
 msgstr "Het rapport openen"

@@ -16,7 +16,7 @@ const ROW: f32 = 38.0;
 const ROWS_SHOWN: f32 = 7.0;
 const CARD_WIDTH: f32 = 720.0;
 /// The window opened from the tour: the card and its margins
-pub(super) const WINDOW_SIZE: (f32, f32) = (760.0, 700.0);
+pub(super) const WINDOW_SIZE: (f32, f32) = (760.0, 760.0);
 /// How long the screen waits for the country found from the network
 const COUNTRY_WAIT: Duration = Duration::from_secs(5);
 
@@ -40,6 +40,8 @@ pub(super) enum Message {
     Language(usize),
     /// Up (-1) or Down (1) in the list, when nothing else takes the arrows
     Arrow(isize),
+    /// Page Up, Tab... move the card on a screen too short for it
+    Keys(sterenn_apps::page_keys::PageKey),
     /// The keyboard layouts' list, opened or closed
     Layouts(bool),
     Layout(Layout),
@@ -91,7 +93,7 @@ pub(super) struct LanguageScreen {
     busy: bool,
     cards: Vec<Card<Message>>,
     wallpaper: Option<widget::image::Handle>,
-    logo: Option<widget::svg::Handle>,
+    pub(super) logo: Option<widget::svg::Handle>,
 }
 
 /// The ScreenReaderEnabled flag of the accessibility bus, which COSMIC's
@@ -470,6 +472,7 @@ impl Application for LanguageScreen {
                 self.touched = true;
                 return self.pick(chosen);
             }
+            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Arrow(_) if self.accessibility || self.asking || self.layouts => {}
             Message::Arrow(step) => {
                 let shown = self.shown();
@@ -699,14 +702,11 @@ impl Application for LanguageScreen {
             && !self.touched
             && self.country.is_none()
             && self.opened.elapsed() < COUNTRY_WAIT;
+        let mut all = vec![keys, sterenn_apps::page_keys::keys().map(Message::Keys)];
         if waiting {
-            Subscription::batch([
-                keys,
-                cosmic::iced::time::every(Duration::from_millis(500)).map(|_| Message::Tick),
-            ])
-        } else {
-            keys
+            all.push(cosmic::iced::time::every(Duration::from_millis(500)).map(|_| Message::Tick));
         }
+        Subscription::batch(all)
     }
 
     fn view(&self) -> Element<'_, Message> {

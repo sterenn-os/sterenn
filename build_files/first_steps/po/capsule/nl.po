@@ -96,9 +96,6 @@ msgstr "Instellingen…"
 msgid "Help on this app"
 msgstr "Hulp bij deze app"
 
-msgid "{date}. A picture of space each day you log in."
-msgstr "{date}. Een ruimtefoto op elke dag dat je je aanmeldt."
-
 msgid "{date}. Capsule {n} of {total}."
 msgstr "{date}. Capsule {n} van {total}."
 
@@ -179,8 +176,8 @@ msgstr "Het rapport openen"
 msgid "Cancel"
 msgstr "Annuleren"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "B"
 msgstr "B"

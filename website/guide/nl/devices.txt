@@ -44,10 +44,10 @@ Installeer OpenTabletDriver om de knoppen van de pen en het tablet in te stellen
 Het werkt in elk account, ook dat van de kinderen, en elk account houdt zijn eigen instellingen. Het vervangt het eigen stuurprogramma van Linux: **Verwijderen**, op dezelfde pagina, geeft het tablet daaraan terug.
 
 ## Spaar de batterij {#battery | Batterij}
-Een laptop die de hele dag aan de stroom hangt, houdt zijn batterij langer goed als hij niet tot 100 % oplaadt.
+Een laptop die de hele dag aan de stroom hangt, houdt zijn batterij langer goed als hij niet tot 100% oplaadt.
 
 1. Open het **Bedieningspaneel** en dan **Spaar de batterij** onder **Je computer**.
-2. Zet **Laadlimiet van de batterij** aan: het opladen stopt bij 80 %.
+2. Zet **Laadlimiet van de batterij** aan: het opladen stopt bij 80%.
 
 Zet het uit voor een reis, zodat de batterij helemaal oplaadt, en weer aan als je terug bent. De wijziging werkt meteen en blijft na een herstart.
 
@@ -74,7 +74,7 @@ Het toetsenbord van het blauwe scherm staat misschien in QWERTY. Dit wordt maar 
 
 ::: expert
 ```
-ujust toggle-battery-limit        # opladen stoppen bij 80 %, of niet
+ujust toggle-battery-limit        # opladen stoppen bij 80%, of niet
 ujust enroll-secure-boot-key      # NVIDIA met Secure Boot: de sleutel van het stuurprogramma registreren
 ujust update-firmware             # firmware-updates
 ujust install-opentabletdriver    # OpenTabletDriver, voor elk account

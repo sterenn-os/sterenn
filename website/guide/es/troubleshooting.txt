@@ -1,6 +1,6 @@
 title: Solución de problemas
 head: Solución de problemas · Guía de Sterenn OS
-description: Qué hacer si el ordenador o el escritorio no arrancan, tras una actualización, con una aplicación, la wifi, el sonido, una impresora, un USB o la lentitud.
+description: Qué hacer si el ordenador o el escritorio no arrancan, tras una actualización, con una aplicación, la Wi-Fi, el sonido, una impresora, un USB o la lentitud.
 lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión anterior sigue instalada, y los ajustes del escritorio se pueden dejar como estaban. Empieza por la primera solución de cada apartado.
 
 ## El ordenador no arranca {#no-boot | No arranca}
@@ -54,7 +54,7 @@ Si empezó tras una actualización, vuelve mejor a la versión anterior: consult
 
 - **El aspecto de Sterenn OS**, **Restaurar**: los colores, el tema oscuro, los iconos, las fuentes y el fondo de pantalla. El panel, el dock, el teclado y los atajos se quedan.
 - **Todos los ajustes del escritorio**, **Restablecer**: todos los ajustes del escritorio vuelven a los predeterminados. Se guarda una copia de los actuales.
-- **Aplicaciones incluidas en Sterenn OS**, **Reinstalar**: vuelve a poner las que se quitaron.
+- **Aplicaciones incluidas en Sterenn OS**, **Reparar**: vuelve a poner las que se quitaron.
 
 !shot repair | Reparar: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS con Restaurar y todos los ajustes del escritorio con Restablecer. | Reparar, en el Centro de control.
 
@@ -89,8 +89,8 @@ flatpak kill org.example.App
 ```
 :::
 
-## Sin internet o sin wifi {#no-wifi | Wifi}
-1. Haz clic en el icono de la red, a la derecha del panel: la wifi tiene que estar activada, el modo avión desactivado y tu red conectada.
+## Sin internet o sin Wi-Fi {#no-wifi | Wi-Fi}
+1. Haz clic en el icono de la red, a la derecha del panel: la Wi-Fi tiene que estar activada, el modo avión desactivado y tu red conectada.
 2. Elige de nuevo tu red y vuelve a escribir su contraseña: suele estar en una pegatina debajo del router.
 3. ¿Los otros dispositivos tampoco tienen internet? Desenchufa el router 30 segundos y espera a que vuelva a arrancar.
 4. ¿Sigue sin funcionar? Reinicia el ordenador. Un cable de red también sirve, si el ordenador tiene una toma para él.
@@ -104,7 +104,7 @@ flatpak kill org.example.App
 4. ¿Sigue sin sonar? Abre **Configuración**, luego **Sonido**, y elige otro **Dispositivo de salida**.
 
 ## No se encuentra la impresora {#printer | Impresora}
-1. Comprueba que la impresora está encendida, tiene papel y está conectada: con su cable USB, o a la misma wifi que el ordenador.
+1. Comprueba que la impresora está encendida, tiene papel y está conectada: con su cable USB, o a la misma Wi-Fi que el ordenador.
 2. Apaga y vuelve a encender la impresora, y luego imprime de nuevo desde la aplicación.
 3. ¿Sigue sin aparecer en la ventana de impresión? Abre el **Centro de control**, luego **Imprimir y escanear** en **Dispositivos**, y haz clic en **Añadir o configurar**. Consulta [Imprimir y escanear](../devices/#printers).
 

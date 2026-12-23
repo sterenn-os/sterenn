@@ -1,0 +1,103 @@
+//! An app's toasts (libcosmic's), whose Undo the keyboard reaches too: the
+//! toaster lets no key go to the buttons of its toasts, so Ctrl + Z does
+//! what the newest Undo on screen does (docs/interface.md).
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
+
+use cosmic::widget::toaster::{self, Toast, ToastId};
+use cosmic::{Element, Task};
+
+use crate::i18n::tr;
+
+/// How long a toast with a button stays: the time to read it, then to reach
+/// its button (one with no button: 5 seconds)
+pub const TO_REACH: Duration = Duration::from_secs(30);
+
+pub struct Toasts<M> {
+    shown: toaster::Toasts<M>,
+    /// What the Undo buttons on screen send, the newest first: each button
+    /// gives its message as it is drawn
+    undo: Rc<RefCell<Vec<M>>>,
+}
+
+impl<M: Clone + Send + 'static> Toasts<M> {
+    pub fn new(on_close: fn(ToastId) -> M) -> Self {
+        Toasts {
+            shown: toaster::Toasts::new(on_close),
+            undo: Rc::default(),
+        }
+    }
+
+    /// `toast` with its Undo button, which sends `undo`'s message
+    pub fn with_undo(&self, toast: Toast<M>, undo: impl Fn(ToastId) -> M + 'static) -> Toast<M> {
+        let drawn = Rc::clone(&self.undo);
+        toast
+            .action(tr("Undo").to_owned(), move |id| {
+                let message = undo(id);
+                drawn.borrow_mut().push(message.clone());
+                message
+            })
+            .duration(TO_REACH)
+    }
+
+    pub fn push(&mut self, toast: Toast<M>) -> Task<M> {
+        self.shown.push(toast)
+    }
+
+    pub fn remove(&mut self, id: ToastId) {
+        self.shown.remove(id);
+    }
+
+    /// The window's page, with its toasts over it and the keys every window
+    /// has (space_key.rs)
+    pub fn over<'a>(&'a self, page: impl Into<Element<'a, M>>) -> Element<'a, M> {
+        self.undo.borrow_mut().clear();
+        let page = toaster::toaster(&self.shown, page);
+        let newest = self.undo.borrow().first().cloned();
+        crate::space_key::with_undo(page, newest)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Clone, Debug, PartialEq)]
+    enum Message {
+        Close(ToastId),
+        Undo(ToastId, u8),
+        Open,
+    }
+
+    /// The Undo that Ctrl + Z would do
+    fn newest(toasts: &Toasts<Message>) -> Option<u8> {
+        let _page = toasts.over(cosmic::widget::text("A page"));
+        match toasts.undo.borrow().first() {
+            Some(Message::Undo(_, n)) => Some(*n),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn the_newest_undo_on_screen() {
+        let mut toasts = Toasts::new(Message::Close);
+        assert_eq!(newest(&toasts), None);
+        for n in [1, 2] {
+            let toast = toasts.with_undo(Toast::new("Removed"), move |id| Message::Undo(id, n));
+            let _ = toasts.push(toast);
+            assert_eq!(newest(&toasts), Some(n));
+        }
+        // A toast with no button, then another button: neither is an Undo
+        let _ = toasts.push(Toast::new("Copied"));
+        let _ = toasts.push(Toast::new("Added").action("Open".to_owned(), |_| Message::Open));
+        assert_eq!(newest(&toasts), Some(2));
+        // Once it is done or closed, the one before
+        let Some(Message::Undo(id, 2)) = toasts.undo.borrow().first().cloned() else {
+            panic!("no Undo");
+        };
+        toasts.remove(id);
+        assert_eq!(newest(&toasts), Some(1));
+    }
+}

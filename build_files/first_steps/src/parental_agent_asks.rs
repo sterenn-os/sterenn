@@ -271,7 +271,7 @@ pub(super) fn parent() {
                             tr("On “{}”. It waits for your answer in Parental controls."),
                             computer,
                         ),
-                        None => tr("They wait for your answer in Parental controls.").to_owned(),
+                        None => tr("It waits for your answer in Parental controls.").to_owned(),
                     },
                 ),
                 _ => (

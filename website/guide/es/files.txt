@@ -33,7 +33,7 @@ Para copiar también tus propios archivos en una carpeta compartida en tu red (N
 2. ¿Ya no está ahí? Conecta el disco de las copias, abre **Proteger tus archivos** en el **Centro de control** y haz clic en **Recuperar…**.
 3. Elige de quién son los archivos y el día de la copia, y haz clic en **Abrir en Archivos**. La copia se abre tal como estaba, y nada en ella cambia: copia lo que quieras recuperar y haz clic en **Cerrar la copia**.
 
-Un padre o una madre abre las copias de todos; otro adulto, las suyas y las de la carpeta Familia. Un niño no abre ninguna copia: para devolverle un archivo, ponlo en la carpeta Familia, donde lo encontrará. En **Otros**, un padre o una madre encuentra también las copias hechas en otro ordenador o de alguien que ya no tiene copia: después de cambiar de ordenador, por ejemplo. Se guarda una copia al día durante una semana, después una por semana durante un mes y después una por mes durante un año. Una copia hecha con la aplicación **Copias de seguridad** se recupera desde su pestaña **Restaurar**.
+Un padre o una madre abre las copias de todos. Otro adulto abre las suyas y las de la carpeta Familia. Un niño no abre ninguna copia: para devolverle un archivo, ponlo en la carpeta Familia, donde lo encontrará. En **Otros**, un padre o una madre encuentra también las copias hechas en otro ordenador o de alguien que ya no tiene copia: después de cambiar de ordenador, por ejemplo. Se guarda una copia al día durante una semana, después una por semana durante un mes y después una por mes durante un año. Una copia hecha con la aplicación **Copias de seguridad** se recupera desde su pestaña **Restaurar**.
 
 ## La papelera {#trash}
 Un archivo que borras va a la **Papelera**, en la barra lateral de Archivos. Para devolverlo a su sitio, haz clic con el botón derecho en él dentro de la papelera y luego en **Restaurar de la papelera**.
@@ -47,7 +47,7 @@ Los archivos que llevan más de 30 días en la papelera se borran solos. Para co
 
 !shot free-up-space | Liberar espacio: el espacio usado y libre, la limpieza del sistema, la papelera y dos opciones automáticas, ambas activadas. | Liberar espacio, en el Centro de control.
 
-Cuando el disco está casi lleno, una notificación te avisa: menos del 10 % libre, o menos de 20 GB en un disco grande. No aparece en la cuenta de un niño.
+Cuando el disco está casi lleno, una notificación te avisa: menos del 10 % libre, o menos de 20 GB en un disco grande. No aparece en la cuenta de un niño.
 
 ## Otros discos {#other-disks | Otros discos}
 Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse en cada inicio, siempre en el mismo lugar, para que Archivos, Steam y tus aplicaciones lo encuentren.
@@ -63,7 +63,7 @@ Un disco en formato Windows (NTFS) solo se abre si Windows se apagó por complet
 Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Sterenn OS.
 
 1. En el ordenador antiguo, abre el **Centro de control**, luego **Cambiar de ordenador** en **Tu ordenador**, y haz clic en **Guardar** junto a **Guardar mis ajustes**. Se guarda un archivo en **Documentos**: cópialo a una memoria USB.
-2. Copia también tus documentos y tus fotos a la memoria USB, o envíalos por wifi con **LocalSend**, abierto en los dos ordenadores.
+2. Copia también tus documentos y tus fotos a la memoria USB, o envíalos por Wi-Fi con **LocalSend**, abierto en los dos ordenadores.
 3. En el ordenador nuevo, abre la misma página, haz clic en **Recuperar…**, elige el archivo guardado, marca lo que quieres recuperar y haz clic en **Recuperar**.
 
 !shot change-computers | Cambiar de ordenador: guardar tus ajustes, recuperarlos y enviar tus archivos con LocalSend. | Cambiar de ordenador, en el Centro de control.

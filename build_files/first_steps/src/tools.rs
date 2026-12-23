@@ -13,9 +13,10 @@ use common::{Back, Summary, ToastAsk, dim_caption, fill};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length, Limits};
-use cosmic::widget::{self, text, toaster::Toasts};
+use cosmic::widget::{self, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use failure::{Card, CardAction, CardMessage, Failed};
+use sterenn_apps::toasts::{TO_REACH, Toasts};
 
 /// The first steps tour, opened again from When something is wrong
 const TOUR: &str = "/usr/libexec/sterenn-tour";
@@ -350,13 +351,13 @@ impl App {
         wrap: fn(M) -> Message,
     ) -> Task<Message> {
         let mut toast = widget::toaster::Toast::new(ask.text);
-        // A button to reach in time (Undo, Open): 15 seconds, not 5
         if let Some((label, message)) = ask.action {
-            toast = toast
-                .action(label, move |id| {
-                    Message::ToastAction(id, Box::new(wrap((*message).clone())))
-                })
-                .duration(widget::toaster::Duration::Long);
+            let action = move |id| Message::ToastAction(id, Box::new(wrap((*message).clone())));
+            toast = if label == tr("Undo") {
+                self.toasts.with_undo(toast, action)
+            } else {
+                toast.action(label, action).duration(TO_REACH)
+            };
         }
         let Some(about) = ask.about else {
             return self.toasts.push(toast).map(cosmic::Action::App);
@@ -514,11 +515,9 @@ impl App {
                 if let Some(earlier) = self.setting_toasts.shown(about, id) {
                     self.toasts.remove(earlier);
                 }
-                // (as long as a toast with a button, Duration::Long)
-                Task::perform(
-                    tokio::time::sleep(std::time::Duration::from_secs(15)),
-                    move |()| cosmic::Action::App(Message::CloseToast(id)),
-                )
+                Task::perform(tokio::time::sleep(TO_REACH), move |()| {
+                    cosmic::Action::App(Message::CloseToast(id))
+                })
             }
             Message::ToastAction(id, message) => {
                 self.toasts.remove(id);
@@ -961,7 +960,7 @@ impl Application for App {
             None if self.overview.is_searching() => self.results_page(),
             None => self.section_page(self.section),
         };
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+        self.toasts.over(page)
     }
 }
 

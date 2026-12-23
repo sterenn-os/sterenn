@@ -62,7 +62,7 @@ Aby zatrzymać aplikację w doku, otwórz ją, kliknij prawym przyciskiem jej ik
 ## Szybkie menu {#quick-menu}
 Naciśnij [[Super]] + [[Alt]] + [[Spacja]] w dowolnym miejscu i wpisz, co chcesz zrobić: „drukarka”, „wifi”, „kopia”… Szybkie menu znajdzie właściwe narzędzie lub ustawienie albo przeszuka podręcznik: wybierz strzałkami, potem naciśnij [[Enter]]. Zanim zaczniesz pisać, proponuje to, co robi się najczęściej, na przykład przełączenie użytkownika albo wyłączenie komputera. Naciśnij skrót jeszcze raz albo [[Esc]], aby je zamknąć.
 
-!shot quick-menu | Szybkie menu: pole wyszukiwania, cztery szybkie czynności, takie jak Zablokuj ekran i Przełącz użytkownika, cztery narzędzia, takie jak Zainstaluj aplikacje i Aktualizuj, oraz Otwórz Centrum sterowania. | Szybkie menu.
+!shot quick-menu | Szybkie menu: pole wyszukiwania, cztery szybkie czynności, takie jak Zablokuj ekran i Przełącz użytkownika, cztery narzędzia, takie jak Zainstaluj aplikacje i Aktualizuj, oraz przycisk do Centrum sterowania. | Szybkie menu.
 
 ## Skróty klawiszowe {#shortcuts}
 Naciśnij [[Super]] + [[F1]], aby zobaczyć wszystkie skróty na jednej stronie. Najbardziej przydatne:

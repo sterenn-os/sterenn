@@ -49,10 +49,10 @@ updates | Actualizaciones | Cómo se mantiene al día Sterenn OS, y cómo volver
 - [Cómo funcionan las actualizaciones](updates/#how)
 - [Terminar una actualización](updates/#restart)
 - [Volver a la versión anterior](updates/#go-back)
-devices | Dispositivos | Impresoras, móviles, wifi, sonido, pantallas y batería.
+devices | Dispositivos | Impresoras, móviles, Wi-Fi, sonido, pantallas y batería.
 - [Imprimir y escanear](devices/#printers)
 - [Tu móvil](devices/#phone)
-- [Wifi, sonido y Bluetooth](devices/#wifi)
+- [Wi-Fi, sonido y Bluetooth](devices/#wifi)
 - [Cambiar el nombre del ordenador](devices/#computer-name)
 look | Aspecto, idioma y teclado | Oscuro o claro, más grande, tu idioma y tu teclado.
 - [Cambiar el idioma](look/#language)
@@ -73,6 +73,6 @@ advanced | Para usuarios avanzados | La terminal, los comandos ujust, los canale
 troubleshooting | Solución de problemas | Cuando algo no funciona, y dónde pedir ayuda.
 - [El ordenador no arranca](troubleshooting/#no-boot)
 - [Algo va mal desde una actualización](troubleshooting/#bad-update)
-- [Sin internet o sin wifi](troubleshooting/#no-wifi)
+- [Sin internet o sin Wi-Fi](troubleshooting/#no-wifi)
 - [Obtener ayuda](troubleshooting/#help)
 :::

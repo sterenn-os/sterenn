@@ -75,7 +75,7 @@ msgid "Downloading the new version… This can take a few minutes."
 msgstr "Die neue Version wird heruntergeladen… Das kann einige Minuten dauern."
 
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
-msgstr "Neue Version wird heruntergeladen: {done} von {total} ({percent} %)"
+msgstr "Neue Version wird heruntergeladen: {done} von {total} ({percent} %)"
 
 msgid "Preparing the new version…"
 msgstr "Neue Version wird vorbereitet…"
@@ -189,7 +189,7 @@ msgid "Warn when the disk is almost full"
 msgstr "Warnen, wenn der Speicher fast voll ist"
 
 msgid "When less than 10% is free."
-msgstr "Wenn weniger als 10 % frei sind."
+msgstr "Wenn weniger als 10 % frei sind."
 
 msgid "The disk is almost full"
 msgstr "Der Speicher ist fast voll"
@@ -215,9 +215,6 @@ msgid "{} app removed. Put it back?"
 msgid_plural "{} apps removed. Put them back?"
 msgstr[0] "{} App entfernt. Zurückholen?"
 msgstr[1] "{} Apps entfernt. Zurückholen?"
-
-msgid "Reinstall"
-msgstr "Neu installieren"
 
 msgid "Installing…"
 msgstr "Wird installiert…"
@@ -539,8 +536,8 @@ msgstr "Technische Details"
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden. Schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."
@@ -1160,7 +1157,7 @@ msgid "Updates come by themselves and apply at the next restart."
 msgstr "Updates kommen von selbst und gelten nach dem nächsten Neustart."
 
 msgid "Charging stops at 80%."
-msgstr "Das Laden stoppt bei 80 %."
+msgstr "Das Laden stoppt bei 80 %."
 
 msgid "None opens at startup yet."
 msgstr "Noch keins öffnet beim Start."
@@ -1181,7 +1178,7 @@ msgid "No printer added yet."
 msgstr "Noch kein Drucker hinzugefügt."
 
 msgid "Off: charges to 100%."
-msgstr "Aus: lädt bis 100 %."
+msgstr "Aus: lädt bis 100 %."
 
 msgid "The open driver is in use."
 msgstr "Der freie Treiber ist aktiv."
@@ -1321,9 +1318,6 @@ msgstr "Bildschirm sperren"
 
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"
-
-msgid "Open Control Center"
-msgstr "Kontrollzentrum öffnen"
 
 
 msgid "Shift"
@@ -1720,8 +1714,8 @@ msgstr "So funktioniert es"
 msgid "Add or set up"
 msgstr "Hinzufügen oder einrichten"
 
-msgid "Most printers need nothing: turn yours on and print."
-msgstr "Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein und drucken Sie."
+msgid "Most printers just work: turn yours on and print."
+msgstr "Einschalten und drucken, meist genügt das."
 
 msgid "They show in the print window of every app."
 msgstr "Sie erscheinen im Druckfenster jeder App."
@@ -1884,11 +1878,8 @@ msgstr "Zurück zur Version vom {} beim nächsten Neustart"
 msgid "The version of {} is set aside"
 msgstr "Die Version vom {} wird übersprungen"
 
-msgid "The one before the last update."
-msgstr "Die vor dem letzten Update."
-
-msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
-msgstr "Seitdem geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück."
+msgid "Accounts, passwords and Wi-Fi go back to how they were."
+msgstr "Konten, Passwörter und WLAN sind wieder wie damals."
 
 msgid "Your computer is up to date"
 msgstr "Ihr Computer ist auf dem neuesten Stand"
@@ -1997,9 +1988,6 @@ msgstr "Bildschirmskalierung"
 
 msgid "Text and windows too small or too big?"
 msgstr "Text und Fenster zu klein oder zu groß?"
-
-msgid "Display settings"
-msgstr "Anzeigeeinstellungen"
 
 msgid "Your picture, the wallpaper, the theme and the layout."
 msgstr "Ihr Bild, das Hintergrundbild, das Design und die Anordnung."
@@ -2395,7 +2383,7 @@ msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "Ein iPhone behält seine Benachrichtigungen für sich: Sie können hier nicht erscheinen."
 
 msgid "Connected. Battery {}%."
-msgstr "Verbunden. Akku bei {} %."
+msgstr "Verbunden. Akku bei {} %."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
 msgstr "Nicht verbunden: Es ist weg oder sein WLAN ist aus. Es verbindet sich von selbst wieder."
@@ -3240,7 +3228,7 @@ msgid "Reply"
 msgstr "Antworten"
 
 msgid "Choose who it is for."
-msgstr "Zuerst wählen, für wen sie ist."
+msgstr "Wählen, für wen sie ist."
 
 msgid "Write a few words first."
 msgstr "Zuerst ein paar Worte schreiben."
@@ -3430,9 +3418,6 @@ msgstr "Einen Elternteil um Hilfe bitten"
 msgid "They can also ask the makers of Sterenn OS."
 msgstr "Eltern können auch die Macher von Sterenn OS fragen."
 
-msgid "Wallpaper settings"
-msgstr "Hintergrundeinstellungen"
-
 msgid "Recommended: no one else can read the copies."
 msgstr "Empfohlen: Niemand sonst kann die Kopien lesen."
 
@@ -3475,8 +3460,8 @@ msgstr "Sie verschwindet nur von Ihrer Pinnwand."
 msgid "Trial session"
 msgstr "Testsitzung"
 
-msgid "nothing is kept when the computer turns off"
-msgstr "nichts bleibt nach dem Ausschalten erhalten"
+msgid "nothing is kept"
+msgstr "nichts bleibt erhalten"
 
 msgid "What it is made of."
 msgstr "Woraus er besteht."
@@ -3488,4 +3473,4 @@ msgid "The wallpaper, the theme and the layout."
 msgstr "Hintergrundbild, Design und Anordnung."
 
 msgid "Not enough memory to try this app here. Install Sterenn OS to use it."
-msgstr "Nicht genug Speicher, um diese App hier auszuprobieren. Installieren Sie Sterenn OS, um sie zu nutzen."
+msgstr "Nicht genug Arbeitsspeicher, um diese App hier auszuprobieren. Installieren Sie Sterenn OS, um sie zu nutzen."

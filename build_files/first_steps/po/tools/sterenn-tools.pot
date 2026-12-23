@@ -217,9 +217,6 @@ msgid_plural "{} apps removed. Put them back?"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Reinstall"
-msgstr ""
-
 msgid "Installing…"
 msgstr ""
 
@@ -540,7 +537,7 @@ msgstr ""
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "The server does not answer. Try again in a few minutes."
@@ -1324,9 +1321,6 @@ msgstr ""
 msgid "Your windows stay open"
 msgstr ""
 
-msgid "Open Control Center"
-msgstr ""
-
 
 msgid "Shift"
 msgstr ""
@@ -1722,7 +1716,7 @@ msgstr ""
 msgid "Add or set up"
 msgstr ""
 
-msgid "Most printers need nothing: turn yours on and print."
+msgid "Most printers just work: turn yours on and print."
 msgstr ""
 
 msgid "They show in the print window of every app."
@@ -1886,10 +1880,7 @@ msgstr ""
 msgid "The version of {} is set aside"
 msgstr ""
 
-msgid "The one before the last update."
-msgstr ""
-
-msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
+msgid "Accounts, passwords and Wi-Fi go back to how they were."
 msgstr ""
 
 msgid "Your computer is up to date"
@@ -1998,9 +1989,6 @@ msgid "Screen scale"
 msgstr ""
 
 msgid "Text and windows too small or too big?"
-msgstr ""
-
-msgid "Display settings"
 msgstr ""
 
 msgid "Your picture, the wallpaper, the theme and the layout."
@@ -3432,9 +3420,6 @@ msgstr ""
 msgid "They can also ask the makers of Sterenn OS."
 msgstr ""
 
-msgid "Wallpaper settings"
-msgstr ""
-
 msgid "Recommended: no one else can read the copies."
 msgstr ""
 
@@ -3477,7 +3462,7 @@ msgstr ""
 msgid "Trial session"
 msgstr ""
 
-msgid "nothing is kept when the computer turns off"
+msgid "nothing is kept"
 msgstr ""
 
 msgid "What it is made of."

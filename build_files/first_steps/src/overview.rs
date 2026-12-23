@@ -447,7 +447,7 @@ impl Page {
             return Summary::Unknown;
         };
         match tool {
-            Tool::Backup => backup_summary(facts),
+            Tool::Backup => for_account(backup_summary(facts), crate::tools_account::child()),
             Tool::Space => match &facts.disk {
                 Some(disk) if almost_full(disk) => Summary::Warns(fill(
                     tr("Almost full: {} free."),
@@ -473,10 +473,14 @@ impl Page {
     }
 
     /// Protect your files' button on its row: Set up, while nothing backs
-    /// up this account's files (None: the row opens the page)
+    /// up this account's files (None: the row opens the page, as a child's
+    /// always does)
     pub fn backup_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
         let facts = self.facts.as_ref()?;
-        if facts.family.is_some() || matches!(facts.backup, Some(Backup::Last(_))) {
+        if facts.family.is_some()
+            || matches!(facts.backup, Some(Backup::Last(_)))
+            || crate::tools_account::child()
+        {
             return None;
         }
         let button = if suggested {
@@ -487,6 +491,15 @@ impl Page {
         Some(crate::common::admin_only(
             button.on_press(Message::Backups).into(),
         ))
+    }
+}
+
+/// What a row says to this account: a child is told how the backup stands
+/// without being asked for anything, since only a parent can settle it
+fn for_account(summary: Summary, child: bool) -> Summary {
+    match summary {
+        Summary::Warns(text) if child => Summary::Says(text),
+        summary => summary,
     }
 }
 

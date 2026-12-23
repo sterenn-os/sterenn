@@ -225,8 +225,8 @@ msgstr "Zgłoś problem"
 msgid "Technical details"
 msgstr "Szczegóły techniczne"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem; pisz w swoim języku. Wysłanie wymaga konta GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem. Pisz w swoim języku. Wysłanie wymaga konta GitHub."
 
 msgid "Open the report"
 msgstr "Otwórz raport"
@@ -1619,7 +1619,7 @@ msgid "Not available with Only allowed sites."
 msgstr "Niedostępne przy „Tylko dozwolone strony”."
 
 msgid "The drive holds no copies of this backup."
-msgstr "Na dysku nie ma kopii zapasowej rodziny."
+msgstr "Na dysku nie ma plików tej kopii zapasowej."
 
 msgid "The last copies did not go through."
 msgstr "Ostatnie kopie się nie udały."
@@ -1744,12 +1744,6 @@ msgstr "„{}” i ten komputer są połączone."
 msgid "Computers linked"
 msgstr "Komputery połączone"
 
-msgid "Shown on the screen of “{}”"
-msgstr "Widoczny na ekranie komputera „{}”"
-
-msgid "Shown on the other computer"
-msgstr "Widoczny na drugim komputerze"
-
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr "Prośby dzieci z tamtego komputera przestaną tu trafiać. Ten komputer zapomina go od razu, nawet jeśli tamten jest wyłączony."
 
@@ -1848,6 +1842,9 @@ msgstr "Tylko na dziś."
 
 msgid "On “{}”. It waits for your answer in Parental controls."
 msgstr "Na komputerze „{}”. Czeka na twoją odpowiedź w Kontroli rodzicielskiej."
+
+msgid "It waits for your answer in Parental controls."
+msgstr "Czeka na twoją odpowiedź w Kontroli rodzicielskiej."
 
 msgid "Past bedtime"
 msgstr "Po porze snu"

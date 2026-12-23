@@ -181,6 +181,10 @@ impl App {
             title = title.push(pill_text(format!("{age}+"), false));
         }
         let mut caption = vec![
+            self.now
+                .as_ref()
+                .map(|now| asked_when(pending.asked.unix, now))
+                .unwrap_or_default(),
             tr(match item.kind {
                 Kind::Site => "Site",
                 Kind::App => "App",
@@ -188,10 +192,6 @@ impl App {
                 Kind::Time => "Screen time",
             })
             .to_owned(),
-            self.now
-                .as_ref()
-                .map(|now| asked_when(pending.asked.unix, now))
-                .unwrap_or_default(),
         ];
         // Made on another computer: its name
         if let Some(remote) = &pending.target.remote {
@@ -338,13 +338,16 @@ impl App {
                 .on_press(Message::Answer(AnswerMessage::Allow))
                 .into()
         };
+        let mut dialog = widget::dialog().title(
+            tr("Allow {what} for {name}?")
+                .replace("{what}", &what)
+                .replace("{name}", name),
+        );
+        if let Some(remote) = &target.remote {
+            dialog = dialog.body(fill(tr("On “{}”."), &remote.computer));
+        }
         Some(
-            widget::dialog()
-                .title(
-                    tr("Allow {what} for {name}?")
-                        .replace("{what}", &what)
-                        .replace("{name}", name),
-                )
+            dialog
                 .control(control)
                 .primary_action(allow)
                 .secondary_action(
@@ -546,11 +549,10 @@ impl App {
                     .replace("{what}", &what)
                     .replace("{name}", &name);
                 let target = Box::new(target);
-                widget::toaster::Toast::new(text)
-                    .action(tr("Undo").to_owned(), move |id| {
+                self.toasts
+                    .with_undo(widget::toaster::Toast::new(text), move |id| {
                         Message::Answer(AnswerMessage::Undo(id, target.clone()))
                     })
-                    .duration(widget::toaster::Duration::Long)
             }
             (Some(Ok(())), "today" | "always") => {
                 self.answering.dialog = None;
@@ -638,6 +640,7 @@ pub(super) const TEXTS: &[&str] = &[
     "A parent gave you {}",
     "For today only.",
     "On “{}”. It waits for your answer in Parental controls.",
+    "It waits for your answer in Parental controls.",
     "{} request from your children",
     "{} requests from your children",
     "They wait for your answer in Parental controls.",

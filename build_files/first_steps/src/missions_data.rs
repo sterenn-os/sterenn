@@ -18,8 +18,6 @@ pub struct Constellation {
     /// Under the window's title, then once every star is lit
     pub about: &'static str,
     pub complete: &'static str,
-    /// The row at the end of a child's tour
-    pub tour: &'static str,
     /// The notification: how many missions are left (for one, for more),
     /// then one more sentence
     pub waiting: (&'static str, &'static str),
@@ -121,9 +119,8 @@ const SUPER: &str = "Super is the key with the Windows logo on most keyboards.";
 pub const POLARIS: Constellation = Constellation {
     figure: &CONSTELLATIONS[0],
     sky: "UMi",
-    about: "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear.",
+    about: "7 missions to feel at home. Each one lights a star.",
     complete: "The Little Bear is complete. Polaris, at the tip of its tail, always shows north.",
-    tour: "7 missions to feel at home on this computer. Each one lights a star.",
     waiting: (
         "{} mission is waiting for you",
         "{} missions are waiting for you",
@@ -265,7 +262,6 @@ pub fn texts() -> Vec<&'static str> {
             constellation.figure.name,
             constellation.about,
             constellation.complete,
-            constellation.tour,
             constellation.waiting.0,
             constellation.waiting.1,
             constellation.waiting_more,

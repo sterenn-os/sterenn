@@ -9,7 +9,7 @@ use sterenn_apps::calendar;
 use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
 use sterenn_apps::downloads_torrent_list::step as torrent_step;
-use sterenn_apps::i18n::{fill, language, tr, tr_n};
+use sterenn_apps::i18n::{fill, tr, tr_n};
 use sterenn_apps::units;
 
 pub const TEXTS: &[&str] = &[
@@ -19,6 +19,8 @@ pub const TEXTS: &[&str] = &[
     "{} of {}",
     "Today at {}",
     "Yesterday at {}",
+    // A day of another year: "December 4, 2025"
+    "{day}, {year}",
     "Waiting for its turn.",
     "Waiting for its turn: two large files download at a time.",
     "Waiting for the connection. It resumes by itself.",
@@ -302,7 +304,6 @@ pub fn torrent_problem_words(problem: Problem) -> &'static str {
 
 /// When a file arrived: "14:32" under the Today and Yesterday headings,
 /// "Today at 14:32" without them (albums, search), else the date
-/// ("12/4/2026", "04/12/2026")
 pub(crate) fn moment(app: &App, ended: u64, headed: bool) -> String {
     let local = ended as i64 + app.offset;
     let day = local.div_euclid(86_400);
@@ -313,41 +314,43 @@ pub(crate) fn moment(app: &App, ended: u64, headed: bool) -> String {
         When::Today | When::Yesterday if headed => time,
         When::Today => fill(tr("Today at {}"), &time),
         When::Yesterday => fill(tr("Yesterday at {}"), &time),
-        _ => date(day),
+        _ => date(app, day),
     }
 }
 
 /// When a file arrived, with its time even long ago: "Today at 14:32",
-/// "12/4/2026 14:32"
+/// "December 4 · 14:32"
 pub(crate) fn arrived(app: &App, ended: u64) -> String {
     let local = ended as i64 + app.offset;
     let minutes = local.rem_euclid(86_400) / 60;
     match client::when(ended, list::now(), app.offset) {
         When::Today | When::Yesterday => moment(app, ended, false),
         _ => format!(
-            "{} {:02}:{:02}",
-            date(local.div_euclid(86_400)),
+            "{} · {:02}:{:02}",
+            date(app, local.div_euclid(86_400)),
             minutes / 60,
             minutes % 60
         ),
     }
 }
 
-/// A day (days since 1970) as the session language writes dates
-pub fn date(day: i64) -> String {
-    let (y, m, d) = calendar::date_of(day);
-    match language() {
-        None => format!("{m}/{d}/{y}"),
-        Some("de" | "pl") => format!("{d}.{m}.{y}"),
-        Some("nl") => format!("{d}-{m}-{y}"),
-        Some("fr" | "es" | "it" | "pt_BR") => format!("{d:02}/{m:02}/{y}"),
-        // (a new language: tests/check-languages.py asks for its own line)
-        Some(_) => format!("{d:02}/{m:02}/{y}"),
+/// A day (days since 1970) as people say it: "December 4", with its year
+/// when it is not this one ("December 4, 2025")
+pub(crate) fn date(app: &App, day: i64) -> String {
+    let today = (list::now() as i64 + app.offset).div_euclid(86_400);
+    let (year, month, of_month) = calendar::date_of(day);
+    let said = sterenn_apps::days::day(month, of_month).unwrap_or_default();
+    if year == calendar::date_of(today).0 {
+        said
+    } else {
+        tr("{day}, {year}")
+            .replace("{day}", &said)
+            .replace("{year}", &year.to_string())
     }
 }
 
 /// When the video tool was last found up to date: "checked today at
-/// 14:02", "checked on 12/4/2026"
+/// 14:02", "checked on December 4"
 pub(crate) fn checked(app: &App, at: u64) -> String {
     let local = at as i64 + app.offset;
     let minutes = local.rem_euclid(86_400) / 60;
@@ -355,7 +358,7 @@ pub(crate) fn checked(app: &App, at: u64) -> String {
     match client::when(at, list::now(), app.offset) {
         When::Today => fill(tr("checked today at {}"), &time),
         When::Yesterday => fill(tr("checked yesterday at {}"), &time),
-        _ => fill(tr("checked on {}"), &date(local.div_euclid(86_400))),
+        _ => fill(tr("checked on {}"), &date(app, local.div_euclid(86_400))),
     }
 }
 

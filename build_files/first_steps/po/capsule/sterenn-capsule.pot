@@ -97,9 +97,6 @@ msgstr ""
 msgid "Help on this app"
 msgstr ""
 
-msgid "{date}. A picture of space each day you log in."
-msgstr ""
-
 msgid "{date}. Capsule {n} of {total}."
 msgstr ""
 
@@ -180,7 +177,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "B"

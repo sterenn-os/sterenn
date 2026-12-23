@@ -328,9 +328,10 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
         if let (Some(figure), Some(middle)) = (figure, sky.figure(name)) {
             let place = at.moment.fixed(middle.middle.0, middle.middle.1);
             if let Some(point) = to_point(place) {
+                let words = tr(figure.name).to_owned();
                 scene.labels.push(Label {
-                    words: tr(figure.name).to_owned(),
-                    at: point,
+                    at: quiet_spot(&scene, &[], &words, point, 14.0).unwrap_or(point),
+                    words,
                     bright: true,
                 });
             }
@@ -467,13 +468,13 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
         .collect();
     names.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, words, at) in names {
-        let room = text_box(words, at, 12.0, true);
-        if scene.labels.iter().filter(|label| !label.bright).count() == 6
-            || taken.iter().any(|other| other.intersects(&room))
-        {
-            continue;
+        if scene.labels.iter().filter(|label| !label.bright).count() == 6 {
+            break;
         }
-        taken.push(room);
+        let Some(at) = quiet_spot(&scene, &taken, words, at, 12.0) else {
+            continue;
+        };
+        taken.push(text_box(words, at, 12.0, true));
         scene.labels.push(Label {
             words: words.to_owned(),
             at,
@@ -507,6 +508,69 @@ fn free_side(
         .or_else(|| sides.iter().find(inside))
         .copied()
         .unwrap_or(sides[0])
+}
+
+/// Where a constellation's name, `size` high, covers the fewest of the
+/// stars and lines drawn: around the constellation's middle, over no other
+/// name. None: there is no room.
+fn quiet_spot(
+    scene: &Scene,
+    taken: &[Rectangle],
+    words: &str,
+    middle: Point,
+    size: f32,
+) -> Option<Point> {
+    const ACROSS: [f32; 5] = [0.0, -32.0, 32.0, -64.0, 64.0];
+    const UP: [f32; 7] = [0.0, -14.0, 14.0, -28.0, 28.0, -42.0, 42.0];
+    let mut best: Option<(f32, Point)> = None;
+    for (dx, dy) in ACROSS.iter().flat_map(|x| UP.map(|y| (*x, y))) {
+        let at = Point::new(middle.x + dx, middle.y + dy);
+        let room = text_box(words, at, size, true);
+        let inside = room.x >= 0.0
+            && room.y >= 0.0
+            && room.x + room.width <= WIDTH
+            && room.y + room.height <= HEIGHT;
+        // (on the constellation itself, the name may leave the chart as it does)
+        if (!inside && (dx, dy) != (0.0, 0.0)) || taken.iter().any(|other| other.intersects(&room))
+        {
+            continue;
+        }
+        let lines = scene
+            .lines
+            .iter()
+            .filter(|(a, b, _)| crosses(*a, *b, &room));
+        let stars = scene.dots.iter().filter(|dot| {
+            let reach = Size::new(2.0 * dot.r, 2.0 * dot.r);
+            Rectangle::new(Point::new(dot.at.x - dot.r, dot.at.y - dot.r), reach).intersects(&room)
+        });
+        // A line or a star covered counts as much as going 40 px away
+        let covers = lines.count() as f32 * 40.0 + stars.map(|dot| 20.0 * dot.r).sum::<f32>();
+        let score = covers + dx.hypot(dy);
+        if best.is_none_or(|(least, _)| score < least) {
+            best = Some((score, at));
+        }
+    }
+    best.map(|(_, at)| at)
+}
+
+/// Whether the line from `a` to `b` goes through a box
+fn crosses(a: Point, b: Point, room: &Rectangle) -> bool {
+    let (mut from, mut to) = (0.0_f32, 1.0_f32);
+    for (start, way, low, high) in [
+        (a.x, b.x - a.x, room.x, room.x + room.width),
+        (a.y, b.y - a.y, room.y, room.y + room.height),
+    ] {
+        if way.abs() < f32::EPSILON {
+            if start < low || start > high {
+                return false;
+            }
+            continue;
+        }
+        let (enters, leaves) = ((low - start) / way, (high - start) / way);
+        from = from.max(enters.min(leaves));
+        to = to.min(enters.max(leaves));
+    }
+    from <= to
 }
 
 /// About where a name is written: its box
@@ -860,4 +924,35 @@ pub fn figure(sight: &Sight, width: f32, height: f32) -> Option<Vec<u8>> {
     }
     svg.push_str("</svg>");
     Some(svg.into_bytes())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_keep_off_the_stars_and_lines() {
+        let point = Point::new;
+        let room = Rectangle::new(point(100.0, 100.0), Size::new(60.0, 20.0));
+        assert!(crosses(point(0.0, 110.0), point(300.0, 110.0), &room));
+        assert!(crosses(point(130.0, 0.0), point(130.0, 300.0), &room));
+        assert!(crosses(point(90.0, 90.0), point(120.0, 130.0), &room));
+        assert!(!crosses(point(0.0, 90.0), point(300.0, 90.0), &room));
+        assert!(!crosses(point(0.0, 110.0), point(90.0, 110.0), &room));
+        // Nothing around: on the middle itself
+        let mut scene = Scene::default();
+        let middle = point(WIDTH / 2.0, HEIGHT / 2.0);
+        assert_eq!(quiet_spot(&scene, &[], "Orion", middle, 12.0), Some(middle));
+        // A line and a bright star there: beside them
+        let along = |y: f32| (point(0.0, y), point(WIDTH, y), false);
+        scene.lines.push(along(middle.y));
+        scene
+            .dots
+            .push(dot(point(middle.x, middle.y - 14.0), 0.5, 90.0, b'K'));
+        let at = quiet_spot(&scene, &[], "Orion", middle, 12.0).expect("a place");
+        assert_eq!(at, point(middle.x, middle.y + 14.0));
+        // Another name everywhere: none
+        let whole = Rectangle::new(Point::ORIGIN, Size::new(WIDTH, HEIGHT));
+        assert_eq!(quiet_spot(&scene, &[whole], "Orion", middle, 12.0), None);
+    }
 }

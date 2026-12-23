@@ -47,7 +47,7 @@ Os arquivos que ficam na lixeira por mais de 30 dias são excluídos sozinhos. P
 
 !shot free-up-space | Liberar espaço: o espaço usado e livre, a limpeza do sistema, a lixeira e duas opções automáticas, as duas ativadas. | Liberar espaço, na Central de controle.
 
-Quando o disco está quase cheio, uma notificação avisa você: menos de 10 % livre, ou menos de 20 GB num disco grande. Ela não aparece na conta de uma criança.
+Quando o disco está quase cheio, uma notificação avisa você: menos de 10% livre, ou menos de 20 GB num disco grande. Ela não aparece na conta de uma criança.
 
 ## Outros discos {#other-disks | Outros discos}
 Um segundo disco dentro do computador, ou a unidade D: do Windows, pode abrir a cada inicialização, sempre no mesmo lugar, para que o Arquivos, a Steam e seus aplicativos o encontrem.

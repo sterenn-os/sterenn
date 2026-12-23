@@ -324,8 +324,8 @@ msgstr "# tylko gdy Secure Boot jest włączony"
 msgid "Copy"
 msgstr "Kopiuj"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week; switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Po ponownym uruchomieniu Sterenn OS sam włącza sprawdzanie podpisu swoich aktualizacji. <code>stable</code> przesuwa się raz w tygodniu; przełącz się na <code>testing</code>, aby dostawać każdą codzienną kompilację, lub na <code>dev</code>, aby dostawać każdą zmianę zaraz po jej scaleniu."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Po ponownym uruchomieniu Sterenn OS sam włącza sprawdzanie podpisu swoich aktualizacji. <code>stable</code> przesuwa się raz w tygodniu. Przełącz się na <code>testing</code>, aby dostawać każdą codzienną kompilację, lub na <code>dev</code>, aby dostawać każdą zmianę zaraz po jej scaleniu."
 
 msgid "Before you switch"
 msgstr "Zanim się przeniesiesz"
@@ -686,7 +686,7 @@ msgstr "Zrzut ekranu: Wygląd"
 msgid "Appearance"
 msgstr "Wygląd"
 
-msgid "The Sterenn theme, or another one in a click: wallpaper, colours and style together."
+msgid "The Sterenn theme, or another one in a click: wallpaper, colors and style together."
 msgstr "Motyw Sterenn albo inny jednym kliknięciem: tapeta, kolory i styl razem."
 
 msgid "Control Center"
@@ -713,7 +713,7 @@ msgstr "Zrzut ekranu: Aplikacje webowe"
 msgid "Web apps"
 msgstr "Aplikacje webowe"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Ulubione strony we własnym oknie, z ikoną wśród aplikacji i w doku."
 
 msgid "Screenshot: Terminal"
@@ -1094,8 +1094,8 @@ msgstr "Twój telefon"
 msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "Jego zdjęcia, twoje pliki i jego powiadomienia przez twoje Wi-Fi."
 
-msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and Open Control Center."
-msgstr "Szybkie menu: pole wyszukiwania, cztery szybkie czynności, takie jak Zablokuj ekran i Przełącz użytkownika, cztery narzędzia, takie jak Zainstaluj aplikacje i Aktualizuj, oraz Otwórz Centrum sterowania."
+msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and a button to Control Center."
+msgstr "Szybkie menu: pole wyszukiwania, cztery szybkie czynności, takie jak Zablokuj ekran i Przełącz użytkownika, cztery narzędzia, takie jak Zainstaluj aplikacje i Aktualizuj, oraz przycisk do Centrum sterowania."
 
 msgid "Quick menu"
 msgstr "Szybkie menu"

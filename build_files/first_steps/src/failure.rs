@@ -49,7 +49,7 @@ pub const FAMILIAR_TEXTS: &[&str] = &[
     "familiar|No internet connection. Connect to a network, then try again. Nothing was changed.",
     "familiar|The disk is full ({} free). Free up space with Control Center, then try again.",
     "familiar|The server does not answer. Try again in a few minutes.",
-    "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account.",
+    "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account.",
 ];
 
 static FAMILIAR: AtomicBool = AtomicBool::new(false);
@@ -393,7 +393,7 @@ fn free_space() -> Option<u64> {
 }
 
 /// What "Report the problem" says before it opens the report
-const REPORT_NOTE: &str = "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account.";
+const REPORT_NOTE: &str = "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account.";
 
 #[derive(Clone, Debug)]
 pub enum CardMessage {

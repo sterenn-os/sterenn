@@ -46,20 +46,17 @@ pub(super) struct ChildApp {
 /// APPS_SHOWN, so that the page never scrolls.
 const APPS: &[(&str, &str)] = &[
     ("org.mozilla.firefox", "Go on the internet"),
-    ("com.system76.CosmicFiles", "Your documents and pictures"),
+    ("com.system76.CosmicFiles", "All of your files"),
     ("edu.mit.Scratch", "Make your own games"),
     ("org.kde.gcompris", "Play to learn"),
     ("org.tuxpaint.Tuxpaint", "Draw"),
-    ("org.libreoffice.LibreOffice", "Write, calculate, present"),
+    ("org.libreoffice.LibreOffice", "Write and calculate"),
     ("com.tux4kids.tuxtype", "Learn to type"),
     ("com.tux4kids.tuxmath", "Play with numbers"),
     ("net.supertuxkart.SuperTuxKart", "Race with Tux"),
-    ("org.kiwix.desktop", "An encyclopedia without internet"),
+    ("org.kiwix.desktop", "Learn without internet"),
     ("org.stellarium.Stellarium", "Look at the stars"),
-    (
-        "com.github.PintaProject.Pinta",
-        "Draw and touch up pictures",
-    ),
+    ("com.github.PintaProject.Pinta", "Touch up pictures"),
     ("org.gnome.Snapshot", "Take pictures"),
     ("org.gnome.Calculator", "Calculate"),
 ];
@@ -89,13 +86,12 @@ const WARN_UNTIL_BEDTIME: &str =
 const WARN_DAY: &str = "Then, your session stays open, and your parents see the extra time.";
 const AND: &str = "{first} and {last}";
 const BEDTIME: &str = "No computer from {} to {}";
-const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save your work before.";
-const BEDTIME_WEEKEND: &str = "On Friday and Saturday evenings, from {}.";
+const BEDTIME_CAPTION: &str = "Your session closes by itself. Save your work before.";
+const BEDTIME_WEEKEND: &str = "Friday and Saturday: from {}.";
 const BEDTIME_SCHOOL_ONLY: &str = "Not on Friday and Saturday evenings.";
 const BEDTIME_WEEKEND_ONLY: &str = "Only on Friday and Saturday evenings.";
 const MORE_TIME: &str = "Need more time?";
-const MORE_TIME_CAPTION: &str = "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password.";
-const MORE_TIME_CODE_CAPTION: &str = "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password.";
+const MORE_TIME_CAPTION: &str = "A message warns you before the end. Then ask a parent.";
 const SEE_HOW: &str = "See how";
 const WEB: &str = "Protected internet";
 const WEB_CAPTION: &str = "Some sites do not open. A useful site is blocked? Tell a parent.";
@@ -133,7 +129,6 @@ pub(super) const TEXTS: &[&str] = &[
     BEDTIME_WEEKEND_ONLY,
     MORE_TIME,
     MORE_TIME_CAPTION,
-    MORE_TIME_CODE_CAPTION,
     SEE_HOW,
     WEB,
     WEB_CAPTION,
@@ -387,12 +382,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
         rows.push(RuleRow {
             icon: "sterenn-more-time-symbolic",
             title: tr(MORE_TIME).to_owned(),
-            caption: tr(if sterenn_apps::parental_code::has_code() {
-                MORE_TIME_CODE_CAPTION
-            } else {
-                MORE_TIME_CAPTION
-            })
-            .to_owned(),
+            caption: tr(MORE_TIME_CAPTION).to_owned(),
             more_time: true,
         });
     }
@@ -540,7 +530,7 @@ impl<T: Tour> App<T> {
                             .on_press_maybe((!self.leaving).then_some(Message::OpenApp(i))),
                     )
                     .apply(widget::container)
-                    .padding([theme::spacing().space_xs, space_s])
+                    .padding([theme::spacing().space_xxs, space_s])
                     .center_y(Length::Fixed(APP_TILE_HEIGHT))
                     .width(Length::Fill)
                     .class(theme::Container::List)
@@ -567,7 +557,7 @@ impl<T: Tour> App<T> {
             row_disc("starred-symbolic"),
             two_lines(
                 text::heading(tr(MISSIONS)).into(),
-                tr(crate::missions::current().tour),
+                tr(crate::missions::current().about),
             ),
             action_button("missions|Start", MISSIONS, &Action::Missions),
         ])
@@ -602,6 +592,31 @@ impl<T: Tour> App<T> {
 /// language (as the live tour's highlight cards)
 const APP_TILE_HEIGHT: f32 = 80.0;
 
+/// A child for the tests, with every rule on, and the last page's apps:
+/// those of `APPS` from the one numbered `first`
+#[cfg(test)]
+pub(super) fn sample(rules: Rules, first: usize) -> Child {
+    Child {
+        name: "Léa".into(),
+        rules,
+        left_today: Some(2 * 3600),
+        // (a Monday)
+        weekday: 1,
+        apps: APPS[first..]
+            .iter()
+            .take(APPS_SHOWN)
+            .map(|(id, caption)| ChildApp {
+                id: (*id).into(),
+                name: id.rsplit('.').next().unwrap_or(id).into(),
+                icon: (*id).into(),
+                caption,
+            })
+            .collect(),
+        school_apps: Vec::new(),
+        bottom_bar: false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -609,14 +624,8 @@ mod tests {
 
     fn child(rules: Rules) -> Child {
         Child {
-            name: "Léa".into(),
-            rules,
-            left_today: Some(2 * 3600),
-            // (a Monday)
-            weekday: 1,
             apps: Vec::new(),
-            school_apps: Vec::new(),
-            bottom_bar: false,
+            ..sample(rules, 0)
         }
     }
 
@@ -655,7 +664,7 @@ mod tests {
         assert!(
             all[2]
                 .caption
-                .starts_with("On Friday and Saturday evenings, from 21:30. ")
+                .starts_with("Friday and Saturday: from 21:30. ")
         );
         assert!(all.iter().filter(|row| row.more_time).count() == 1);
         // The same time every day is said once, as the same hours every

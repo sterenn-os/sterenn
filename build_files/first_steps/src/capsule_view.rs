@@ -18,7 +18,6 @@ pub const TEXTS: &[&str] = &[
     "My album",
     "Settings…",
     "Help on this app",
-    "{date}. A picture of space each day you log in.",
     "{date}. Capsule {n} of {total}.",
     "{date}. Your album is complete.",
     "A picture of space each day you log in.",
@@ -63,7 +62,7 @@ fn caption_of(days: &[String], shown: usize, total: usize) -> String {
     } else if days.len() >= total {
         tr("{date}. Your album is complete.")
     } else {
-        tr("{date}. A picture of space each day you log in.")
+        "{date}"
     };
     match days.get(shown).and_then(|day| date_words(day)) {
         Some(date) => capitalized(
@@ -180,7 +179,7 @@ pub fn album(app: &App) -> Element<'_, Message> {
                         .wrapping(Wrapping::Word)
                         .center()
                         .width(Length::Fill)
-                        .height(34),
+                        .height(2.0 * style::CAPTION_LINE),
                 );
             tiles = tiles.push(
                 widget::button::custom(tile)
@@ -291,10 +290,7 @@ mod tests {
     #[test]
     fn captions() {
         let days: Vec<String> = ["2026-12-09", "2026-12-14"].map(String::from).to_vec();
-        assert_eq!(
-            caption_of(&days, 1, 60),
-            "Monday, December 14. A picture of space each day you log in."
-        );
+        assert_eq!(caption_of(&days, 1, 60), "Monday, December 14");
         assert_eq!(
             caption_of(&days, 0, 60),
             "Wednesday, December 9. Capsule 1 of 60."

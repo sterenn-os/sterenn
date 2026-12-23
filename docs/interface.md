@@ -63,8 +63,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   Technical details), every optional row shown at once or a child's list
   of applications. A layout is never squeezed to avoid one. Each window's
   tests lay it out at its default size in every language, its pages one
-  by one, and fail when one scrolls (`fits_check.rs`): a new page or
-  window gets its case there.
+  by one, and fail when one scrolls, a text is cut or a row's caption
+  takes two lines (`fits_check.rs`): a new page or window gets its case
+  there.
 - A window does not get narrower than its pages need in every language:
   Parental controls stops at 640 px, a third of a 1920 px screen, where a
   child's five tabs still fit. Buttons side by side in a row (the days at
@@ -88,6 +89,7 @@ Few sizes, so that the windows of the product line up:
 | Tonight's sky | 760 × 760, as Parental controls |
 | Explorer's missions | 760 × 760, as Parental controls |
 | Capsule of the day | 760 × 760, as Parental controls |
+| Language and keyboard (live session) | 760 × 760, as Parental controls |
 | Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
@@ -203,9 +205,9 @@ Few sizes, so that the windows of the product line up:
   a star, explained under the list (`apps::checklist`, `apps::notes`).
   Next to Apply, Tools says what it will install or remove.
 - Each app of those lists says what it is in a few words under its name
-  (`apps::WHAT`, one line in every language), two apps per line. The
-  developer tools, known by their names, have none, so that their long
-  list does not scroll.
+  (`apps::WHAT`, one line in every language). The developer tools, known by
+  their names, have none, so that their long list does not scroll. Every
+  list shows two apps per line.
 - A text field is `style::text_field`, 32 px high like the password and
   search fields.
 - A page that starts with a field to type in (a new child's name, a site
@@ -224,8 +226,9 @@ Few sizes, so that the windows of the product line up:
   pointer leaves the rows. The page does not move or scroll for it. It
   takes no click and screen readers do not read it (`picture_preview.rs`).
   A person to pick has none: the name says who it is.
-- Pictures or cards to pick under a row's text (the layouts, a new
-  child's picture) are centered in the row, not lined up with its text.
+- Pictures to pick under a row's text (a new child's picture) are centered
+  in the row, not lined up with its text. The two layouts are cards at the
+  end of their row (`style::layout_cards`).
 - What needs the user's attention on a first page goes at its top, in
   `style::status_card`: the family check-up, always as high so that the
   rows under it do not move. Under it, the children's requests show one
@@ -308,14 +311,15 @@ Few sizes, so that the windows of the product line up:
   the name, the password).
 - A button whose work is under way keeps its place and its size, greyed,
   with a 16 px spinner instead of its words (`style::button_at_work`).
-- Accent-colored words are not readable enough on the translucent
-  window (3.5:1), on rows, tiles and cards. So what is pressed is a
-  button. A link is only for a page on the web where no button fits
-  (`style::web_link`: its words in the text color, the mark of an outside
-  link in the accent color), and for the way up (`style::up_link`).
-  Beside a sentence, a link keeps its words on one line: the sentence
-  fills the row and wraps. Dialogs keep COSMIC's text button for a third
-  action.
+- Words in the accent color itself are not readable enough on the
+  translucent window (4.2:1 over the default wallpaper), and an account
+  that changes its appearance gets them for its links. So on rows, tiles
+  and cards, what is pressed is a button. A link is only for a page on the
+  web where no button fits (`style::web_link`: its words in the text color,
+  the mark of an outside link in the accent color), and for the way up
+  (`style::up_link`). Beside a sentence, a link keeps its words on one
+  line: the sentence fills the row and wraps. Dialogs keep COSMIC's text
+  button for a third action.
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
   (`style::tabs`). Its check mark (`style::Tabs`) and lighter ground say
@@ -379,8 +383,9 @@ Few sizes, so that the windows of the product line up:
 - An action that did not work opens the failure card or dialog
   (`failure.rs`).
 - A toast only says that something went well, with Undo or Open when
-  there is one. An error never goes in a toast: it is gone before it is
-  read.
+  there is one. It then stays 30 seconds, and Ctrl + Z does what Undo
+  does (`toasts.rs`), since the keyboard cannot reach a toast's buttons.
+  An error never goes in a toast: it is gone before it is read.
 - Every setting of the desktop's look (Make it yours) says its change in a
   toast with Undo. A new change of the same setting takes the place of
   its toast (`common::SettingToasts`), and a press on the choice already
@@ -423,9 +428,10 @@ Few sizes, so that the windows of the product line up:
   the same on the parental home, a child's page, the history and the
   child's panel. In the light theme, where yellow words cannot be read,
   it is a dark amber mixed from the theme's oranges.
-- A text shown on one line fits in every language: Tools' menu entries,
-  rows, their actions and its alerts have tests that measure them
-  (`tools_menu_tests.rs`, `overview_tests.rs`).
+- A text shown on one line fits in every language. The tests of each window
+  measure the texts it shows (`fits_check.rs`), and those of Tools' menu
+  and alerts, the ones that only show at times (`tools_menu_tests.rs`,
+  `overview_tests.rs`).
 - Downloads names no website: its texts, examples and pictures say "a web
   page" or "its site", never a video service or a store, and so do the
   guide and the website about it. Only an address the person gave it is

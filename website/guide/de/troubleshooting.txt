@@ -54,7 +54,7 @@ Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, d
 
 - **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Design, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
 - **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
-- **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
+- **Apps, die Sterenn OS mitbringt**, **Reparieren**: holt die entfernten zurück.
 
 !shot repair | Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen. | Reparieren, im Kontrollzentrum.
 

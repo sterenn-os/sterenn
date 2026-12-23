@@ -226,7 +226,7 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "Open the report"
@@ -1736,12 +1736,6 @@ msgstr ""
 msgid "Computers linked"
 msgstr ""
 
-msgid "Shown on the screen of “{}”"
-msgstr ""
-
-msgid "Shown on the other computer"
-msgstr ""
-
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
 msgstr ""
 
@@ -1838,6 +1832,9 @@ msgid "For today only."
 msgstr ""
 
 msgid "On “{}”. It waits for your answer in Parental controls."
+msgstr ""
+
+msgid "It waits for your answer in Parental controls."
 msgstr ""
 
 msgid "Past bedtime"
