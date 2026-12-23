@@ -1,0 +1,241 @@
+#!/usr/bin/bash
+# Follows the written procedure of the switch on the system of
+# vm-switch-install.sh, step by step and with its own commands, typed in the
+# account's terminal: before, switch, first sign-in, both ways back, the first
+# system's own update, and the end of the trial.
+# Usage: tests/vm-switch-procedure.sh <disk dir> <image> <next image> <output dir>
+#   next image: installed as the next update, or the same one for no update
+set -euo pipefail
+trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
+DISK="$(realpath "$1")"
+IMAGE="$2"
+NEXT_IMAGE="$3"
+# shellcheck disable=SC2034 # read by vm-lib.sh
+OUT="$(realpath -m "$4")"
+TESTS_DIR="$(cd "$(dirname "$0")" && pwd)"
+for lib in vm-lib vm-switch-lib vm-keyring-lib; do
+    # shellcheck source=/dev/null
+    source "${TESTS_DIR}/${lib}.sh"
+done
+trap 'results_in_log; cleanup' EXIT
+
+# Commands typed in a new terminal of the account, with its output
+typed() {
+    as_user "${DEMO_USER}" "SUDO_PASSWORD=${DEMO_PASSWORD} python3 -I /var/tmp/vm-terminal.py $(printf '%q ' "$@")" || echo "::warning::A terminal did not end by itself: $*"
+}
+# The restart of the procedure, asked by the account
+user_reboot() { # label
+    local old
+    old="$(vm cat /proc/sys/kernel/random/boot_id)"
+    log "Restart, asked by the account: $1"
+    : > "${OUT}/serial.log"
+    as_user "${DEMO_USER}" 'systemctl reboot' || true
+    local i
+    for i in $(seq 18); do
+        sleep 5
+        vm true 2>/dev/null || break
+        (( i < 18 )) || { check "$1: systemctl reboot, by the account" refused accepted; vm 'systemctl reboot' || true; sleep 15; }
+    done
+    boot_wait "$1"
+    check "$1: restarted" "$([[ "$(vm cat /proc/sys/kernel/random/boot_id)" != "${old}" ]] && echo yes || echo no)" yes
+    systems "$1"
+}
+# The systems as `rpm-ostree status` lists them, one per line from 0
+status_list() { as_user "${DEMO_USER}" 'rpm-ostree status' | grep -E '^(●| ) (ostree|ghcr|docker)' ; }
+number_of() { status_list | grep -nF "$1" | head -n 1 | cut -d: -f1 | awk '{print $1 - 1}'; }
+pinned() { as_user "${DEMO_USER}" 'rpm-ostree status' | awk -v name="$1" '/^(●| ) (ostree|ghcr|docker)/ {on = index($0, name) > 0} on && /Pinned: yes/ {print "yes"; exit}'; }
+
+# Firefox opens, keeps its profile, and gets a screenshot
+firefox() { # value label
+    as_user "${DEMO_USER}" "python3 -I /var/tmp/vm-web-cookie.py $1 flatpak run org.mozilla.firefox; tail -n 5 /tmp/browser.log" > "${WORK}/firefox.txt" &
+    local job=$!
+    sleep 45
+    screenshot "${SHOTS}/$2-firefox"
+    wait "${job}" || true
+    as_user "${DEMO_USER}" 'pkill -TERM -f /app/lib/firefox/; sleep 6; flatpak kill org.mozilla.firefox 2>/dev/null; rm -f /tmp/browser.log; true' || true
+    sed 's/^/firefox: /' "${WORK}/firefox.txt" >&2
+    sed -n 's/^browser sent //p' "${WORK}/firefox.txt"
+}
+# A development container: says how it went, and its number
+devcontainer() { # tool project
+    local said
+    said="$(as_user "${DEMO_USER}" "devcontainer up --docker-path $1 --workspace-folder ~/Projects/$2 2>/tmp/devcontainer.log | tail -n 1; tail -n 12 /tmp/devcontainer.log >&2" || true)"
+    sed 's/^/devcontainer: /' <<<"${said}" | cut -c1-600 >&2
+    grep -o '"outcome":"[a-z]*","containerId":"[0-9a-f]*"' <<<"${said}" | tail -n 1 | sed -E 's/.*"outcome":"([a-z]*)","containerId":"([0-9a-f]{12}).*/\1 \2/'
+}
+made_there() { as_user "${DEMO_USER}" "podman exec $1 cat /home/vscode/made" | tr -d '\n'; }
+terminal() { # label
+    echo "::group::Terminal: $1"
+    typed 'type brew starship eza zoxide atuin | cat' 'hello' 'echo "$REHEARSAL"' 'distrobox enter Fedora -- cat /etc/fedora-release' 'cat ~/Documents/kept.txt' || true
+    echo "::endgroup::"
+}
+
+cp "${DISK}"/{vars.fd,id_ed25519,id_ed25519.pub} "${WORK}/"
+chmod 600 "${WORK}/id_ed25519"
+qemu-img convert -O raw -W -m 8 "${DISK}/disk.qcow2" "${WORK}/disk.raw"
+rm -f "${DISK}/disk.qcow2"
+export VM_MEMORY=8192 VM_CPUS=4
+ssh_credential
+vm_start
+boot_wait first
+tools_in_vm
+for tool in vm-terminal.py vm-web-cookie.py; do vm "cat > /var/tmp/${tool}; chmod 644 /var/tmp/${tool}" < "${TESTS_DIR}/${tool}"; done
+FIRST="$(booted_image)"
+FIRST_NAME="${FIRST##*/}"
+
+log "A computer in use"
+gnome_login 10-first || true
+apps_in demo
+vm 'flatpak info --system org.mozilla.firefox >/dev/null 2>&1 || flatpak install --system -y --noninteractive flathub org.mozilla.firefox 2>&1 | tail -n 2'
+save demo one demo-1
+as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set first-cookie' || check 'Chrome keeps a cookie' no yes
+check "first: Firefox, never opened here" "$(firefox first-visit 11-first)" nothing
+check "first: Firefox, opened again" "$(firefox first-visit 12-first)" first-visit
+as_user demo 'brew install devcontainer starship eza zoxide atuin bash-preexec 2>&1 | tail -n 2
+    printf "%s\n" "### bling.sh source start" "test -f /usr/share/ublue-os/bling/bling.sh && source /usr/share/ublue-os/bling/bling.sh" "### bling.sh source end" >> ~/.bashrc
+    distrobox create -Y -i quay.io/fedora/fedora:43 -n Fedora | tail -n 2; timeout 800 distrobox enter Fedora -- true 2>&1 | tail -n 1
+    mkdir -p ~/Projects/site/.devcontainer
+    printf "FROM mcr.microsoft.com/devcontainers/base:alpine\nRUN echo built > /built\n" > ~/Projects/site/.devcontainer/Dockerfile
+    echo "{\"name\": \"Site\", \"build\": {\"dockerfile\": \"Dockerfile\"}, \"runArgs\": [\"--userns=keep-id\", \"--security-opt=label=disable\"], \"remoteUser\": \"vscode\", \"postCreateCommand\": \"echo kept > /home/vscode/made\"}" > ~/Projects/site/.devcontainer/devcontainer.json
+    cp -r ~/Projects/site ~/Projects/other' || true
+SITE="$(devcontainer podman site)"
+check "first: a development container" "${SITE% *}" success
+SITE="${SITE#* }"
+check "first: what it made" "$(made_there "${SITE}")" kept
+as_user demo 'podman images; podman ps -a' || true
+terminal first
+snapshot_state before
+
+# The image may still be in its own checks
+log "Waiting for ${IMAGE}"
+for _ in $(seq 100); do skopeo inspect --raw "docker://${IMAGE}" >/dev/null 2>&1 && break; sleep 60; done
+skopeo inspect "docker://${IMAGE}" | jq -r '"\(.Digest) \(.Labels["org.opencontainers.image.version"])"'
+
+log "3. The switch"
+typed 'rpm-ostree status'
+check "3: the running system is the first of the list" "$(status_list | head -n 1 | grep -c '^●')" 1
+typed 'sudo ostree admin pin booted' 'rpm-ostree status'
+check "3: pinned" "$(pinned "${FIRST_NAME}")" yes
+typed "sudo bootc switch ${IMAGE}" | tail -n 15
+systems switched
+user_reboot sterenn
+check "3: the system" "$(booted_image)" "${IMAGE}"
+
+log "4. The first sign-in"
+cosmic_login demo "${DEMO_PASSWORD}" 20 60
+check "4: the tour" "$(first_window demo)" "/usr/libexec/sterenn-tour --first-login|"
+echo "The copy said: $(import_said demo) ($(import_time demo))"
+check "4: the passwords" "$(saved demo one) $(as_user demo 'secret-tool lookup rehearsal secret')" "demo-1 hidden"
+check "4: Chrome's cookie" "$(cookie demo)" "['first-cookie']"
+as_user demo 'pkill -f sterenn-tour; true' || true
+check "4: Firefox's profile" "$(firefox on-sterenn 21-sterenn)" first-visit
+check "4: a document" "$(as_user demo 'cat ~/Documents/kept.txt')" kept
+terminal sterenn
+check "4: Fedora's container" "$(as_user demo 'timeout 300 distrobox enter Fedora -- cat /etc/fedora-release 2>/dev/null' | tail -n 1)" "Fedora release 43 (Forty Three)"
+typed 'rpm-ostree status'
+check "4: the first system is still pinned" "$(pinned "${FIRST_NAME}")" yes
+check "4: the first system's container opens" "$(devcontainer podman site)" "success ${SITE}"
+check "4: with what it had" "$(made_there "${SITE}")" kept
+log "The developer tools, as Control Center installs them"
+as_user demo 'export HOMEBREW_NO_ENV_HINTS=1
+    brew install devcontainer docker docker-compose lazydocker dive 2>&1 | tail -n 3
+    brew tap ublue-os/tap >/dev/null 2>&1; brew install --cask visual-studio-code-linux 2>&1 | tail -n 3' || true
+typed 'docker context ls' 'docker ps -a' 'code --version'
+check "4: the same container, through docker" "$(devcontainer docker site)" "success ${SITE}"
+OTHER="$(devcontainer docker other)"
+check "4: a new container, through docker" "${OTHER% *}" success
+check "4: what the new one made" "$(made_there "${OTHER#* }")" kept
+as_user demo 'setsid -f code ~/Projects/site >/dev/null 2>&1 </dev/null' || true
+sleep 45
+screenshot "${SHOTS}/22-sterenn-code"
+as_user demo 'pkill -f visual-studio-code; pkill -x code; true' || true
+save demo two sterenn-2
+as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set sterenn-cookie' || check 'Chrome keeps a cookie' no yes
+as_user demo 'echo made in Sterenn > ~/Documents/sterenn.txt'
+vm_check_crashes sterenn || PROBLEMS=$((PROBLEMS + 1))
+
+log "The signature check, and two restarts"
+vm 'systemctl start sterenn-signed-updates.service; journalctl -b -u sterenn-signed-updates.service --no-pager -o cat | tail -n 5'
+vm_reboot signed
+systems signed
+if [[ "${NEXT_IMAGE}" != "${IMAGE}" ]]; then
+    vm "unshare --mount sh -c 'mount -o remount,rw /sysroot && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${NEXT_IMAGE}'"
+    vm "mkdir -p /run/systemd/system/uupd.service.d && printf '[Service]\nEnvironment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000\n' > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload"
+    vm 'timeout 1800 systemctl start uupd.service' || { vm 'journalctl -b -u uupd.service --no-pager -o cat | tail -n 40' || true; }
+    vm_reboot updated
+    systems updated
+fi
+cosmic_login demo "${DEMO_PASSWORD}" 30 60
+check "again: no window" "$(first_window demo)" none
+check "again: the passwords" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
+check "again: the first system is still pinned" "$(pinned "${FIRST_NAME}")" yes
+sleep 70
+
+log "5. Back once, from the start menu"
+entries="$(vm 'ls /boot/loader/entries/*.conf | wc -l')"
+vm 'grep -H "^title" /boot/loader/entries/*.conf' || true
+: > "${OUT}/serial.log"
+vm 'systemctl reboot' || true
+sleep 4
+for _ in $(seq 60); do monitor "sendkey f8"; sleep 0.4; done
+screenshot "${SHOTS}/40-start-menu"
+for (( i = 1; i < entries; i++ )); do monitor "sendkey down"; sleep 0.5; done
+screenshot "${SHOTS}/41-start-menu-first"
+monitor "sendkey ret"
+boot_wait back-once
+check "5: the start menu" "$(booted_image)" "${FIRST}"
+vm_reboot no-choice
+check "5: the next start" "$(booted_image)" "${NEXT_IMAGE}"
+cosmic_login demo "${DEMO_PASSWORD}" 42 40
+
+log "5. Back for good"
+typed 'rpm-ostree status'
+number="$(number_of "${FIRST_NAME}")"
+echo "Number read in the list: ${number}"
+typed "sudo ostree admin set-default ${number}"
+user_reboot back
+check "5: the system" "$(booted_image)" "${FIRST}"
+gnome_login 50-back || true
+check "5: the store" "$(store_owner demo)" oo7-daemon
+check "5: the password from before" "$(saved demo one)" demo-1
+check "5: Chrome's cookie, set on Sterenn OS" "$(cookie demo)" "['sterenn-cookie']"
+vm 'ls -la /var/lib/flatpak/overrides /var/lib/flatpak/extension; flatpak override --show org.mozilla.firefox' || true
+check "5: Firefox's profile" "$(firefox back-visit 51-back)" first-visit
+check "5: both documents" "$(as_user demo 'cat ~/Documents/kept.txt ~/Documents/sterenn.txt' | tr '\n' '|')" "kept|made in Sterenn|"
+terminal back
+typed 'docker context use default' 'docker ps -a' 'docker run --rm docker.io/library/alpine:latest echo docker works' 'command -v docker code devcontainer'
+check "5: the development container" "$(devcontainer podman site)" "success ${SITE}"
+check "5: the virtual machine" "$(vm 'virsh -c qemu:///system list --all --name' | grep -c system-vm || true)" 1
+snapshot_state back
+for f in accounts.txt etc.txt settings.txt flatpak.txt failed.txt brew.txt containers.txt vms.txt keyring.txt dconf.txt var.txt orphans.txt labels.txt services.txt; do
+    state_diff before back "${f}" 80
+done
+
+log "5. The first system's own update"
+typed 'sudo bootc upgrade' | tail -n 15
+systems upgrade
+user_reboot upgraded
+check "5: still the first system" "$(booted_image)" "${FIRST}"
+gnome_login 60-upgraded || true
+check "5: updated: the passwords" "$(saved demo one)" demo-1
+typed 'rpm-ostree status'
+
+log "7. Switched again, and the end of the trial"
+number="$(number_of "${IMAGE##*/}")"
+echo "Sterenn OS in the list: ${number:-not there any more}"
+if [[ -n "${number}" ]]; then
+    typed "sudo ostree admin set-default ${number}"
+else
+    typed "sudo bootc switch ${IMAGE}" | tail -n 5
+fi
+user_reboot again
+check "7: the system" "$(booted_image | cut -d: -f1)" "${IMAGE%%:*}"
+cosmic_login demo "${DEMO_PASSWORD}" 70 45
+check "7: every password" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
+typed 'rpm-ostree status'
+for number in $(as_user demo 'rpm-ostree status --json' | jq -r '.deployments | to_entries[] | select(.value.pinned) | .key'); do
+    typed "sudo ostree admin pin --unpin ${number}"
+done
+typed 'rpm-ostree status'
+check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
+finish

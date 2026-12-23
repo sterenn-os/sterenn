@@ -1,0 +1,56 @@
+#!/usr/bin/python3 -I
+"""What a new terminal shows: an interactive shell in a pseudo-terminal, the
+commands given typed one after the other.
+
+Usage: vm-terminal.py [COMMAND...]   (SUDO_PASSWORD: typed when sudo asks)
+"""
+import os
+import pty
+import re
+import select
+import sys
+import time
+
+os.environ["SUDO_PROMPT"] = "rehearsal-password:"
+pid, terminal = pty.fork()
+if pid == 0:
+    os.environ["TERM"] = "xterm-256color"
+    os.execvp("bash", ["bash", "-i"])
+password = os.environ.get("SUDO_PASSWORD", "")
+seen = b""
+
+
+def read(quiet, most):
+    """Reads until nothing comes for `quiet` seconds, `most` seconds at most."""
+    global seen
+    started = last = time.monotonic()
+    asked = seen.count(b"rehearsal-password:")
+    while time.monotonic() - last < quiet and time.monotonic() - started < most:
+        if not select.select([terminal], [], [], 0.5)[0]:
+            continue
+        try:
+            data = os.read(terminal, 65536)
+        except OSError:
+            return False
+        if not data:
+            return False
+        seen += data
+        last = time.monotonic()
+        if seen.count(b"rehearsal-password:") > asked:
+            asked += 1
+            os.write(terminal, password.encode() + b"\n")
+    return True
+
+
+read(4, 40)
+for command in sys.argv[1:]:
+    mark = f"done-{os.getpid()}-{len(seen)}"
+    os.write(terminal, f"{command}; echo {mark[:4]}''{mark[4:]} $?\n".encode())
+    deadline = time.monotonic() + 1500
+    while mark.encode() not in seen and time.monotonic() < deadline and read(2, 30):
+        pass
+os.write(terminal, b"exit\n")
+read(2, 10)
+text = seen.decode(errors="replace")
+text = re.sub(r"\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b\[[0-9;?>=]*[ -/]*[@-~]|\x1b[()][A-Z0-9]|\x1b[=>78]", "", text)
+print("\n".join(line.rsplit("\r", 1)[-1] for line in text.replace("\r\n", "\n").split("\n")))
