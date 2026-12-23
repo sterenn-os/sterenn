@@ -23,6 +23,7 @@ No account, no advertising, no tracking. What the system contacts on its own:
 - **Your phone**, once one is linked: KDE Connect announces the computer on your local network and answers the linked phone there. Before that, it answers only while you look for a phone to link.
 - **Linked computers**, once a parent links two of them: they send each other the children's names and pictures, their screen time of the day, their requests and the answers, encrypted, on your home network. Nothing goes through the internet.
 - **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk. With **Only allowed sites**, the sites it refused are kept for a day, for the parents to add them.
+- **Accounts with parental controls**: nothing else leaves the computer. Its administrators see the screen time and the apps used, kept for a year. A person whose account gets rules is told so by a notification.
 - **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
 - **On your local network**, the computer announces its name, so that printers and other devices can find it.
 

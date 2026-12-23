@@ -28,8 +28,10 @@ Apps with write access to the repository:
 - Renovate, for dependency updates. It opens pull requests and merges the
   small ones once every check passes
   ([docs/architecture.md](docs/architecture.md#dependencies)).
-- Claude, a coding assistant. It pushes branches and opens pull requests for
-  the maintainer, who decides what is merged.
+- Claude, a coding assistant. It writes most changes at the maintainer's
+  request, pushes branches and opens pull requests, and the maintainer
+  decides what is merged. Its commits and the merges made from them name it
+  (`Co-Authored-By`).
 
 This list is updated when someone's access changes.
 

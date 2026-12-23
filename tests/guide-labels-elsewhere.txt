@@ -121,6 +121,7 @@ Any other app
 AppImages and containers
 Apps come from Install apps and COSMIC Store
 Before you start.
+Accounts with parental controls
 Child accounts with the web filter on
 Clock
 Close a window

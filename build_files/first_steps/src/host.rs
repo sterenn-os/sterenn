@@ -7,7 +7,7 @@
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
     chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
-    unlock_accounts,
+    unlock_accounts, xattr,
 };
 
 mod real {
@@ -52,6 +52,12 @@ mod real {
             size: usize,
             flags: i32,
         ) -> i32;
+        fn getxattr(
+            path: *const std::ffi::c_char,
+            name: *const std::ffi::c_char,
+            value: *mut std::ffi::c_void,
+            size: usize,
+        ) -> isize;
     }
 
     /// Sends a signal to a process
@@ -89,7 +95,27 @@ mod real {
         }
     }
 
-    /// The same for a link itself, never what it points to
+    /// An extended attribute of a file, at most the kernel's 64 KiB (None:
+    /// it has no such one)
+    pub fn xattr(path: &Path, name: &str) -> Option<Vec<u8>> {
+        use std::os::unix::ffi::OsStrExt;
+        let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+        let name = std::ffi::CString::new(name).ok()?;
+        let mut value = vec![0u8; 64 * 1024];
+        // SAFETY: two NUL-terminated strings and a buffer of the size given
+        let size = unsafe {
+            getxattr(
+                path.as_ptr(),
+                name.as_ptr(),
+                value.as_mut_ptr().cast(),
+                value.len(),
+            )
+        };
+        value.truncate(usize::try_from(size).ok()?);
+        Some(value)
+    }
+
+    /// Gives a link its owner and group, never what it points to
     pub fn lchown(path: &Path, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
         std::os::unix::fs::lchown(path, uid, gid)
     }
@@ -110,7 +136,7 @@ mod real {
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
     Host, chown, env, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
-    unlock_accounts,
+    unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -178,8 +204,8 @@ mod stand_in {
         note(&root, &owner_call("chown", &root, path, uid, gid))
     }
 
-    /// Noted in the host's calls, "setxattr <name> <path>", and not set:
-    /// the test's file system may have no ACLs. Refused as such a file
+    /// Noted in the host's calls, "setxattr <name> <path>". An ACL is not
+    /// set: the test's file system may have none. Refused as such a file
     /// system does when the host takes none (Host::set_xattrs)
     pub fn set_xattr(path: &Path, name: &str, value: &[u8]) -> std::io::Result<()> {
         let Some(root) = root() else {
@@ -191,7 +217,15 @@ mod stand_in {
         let seen = path
             .strip_prefix(&root)
             .map_or(path.to_path_buf(), |inside| Path::new("/").join(inside));
-        note(&root, &format!("setxattr {name} {}", seen.display()))
+        note(&root, &format!("setxattr {name} {}", seen.display()))?;
+        if name.starts_with("user.") {
+            super::real::set_xattr(path, name, value)?;
+        }
+        Ok(())
+    }
+
+    pub fn xattr(path: &Path, name: &str) -> Option<Vec<u8>> {
+        super::real::xattr(path, name)
     }
 
     /// Noted as chown is, as "lchown"
@@ -269,6 +303,16 @@ mod stand_in {
         command
     }
 
+    /// Waits for what another thread does, and fails the test when it does
+    /// not come, rather than wait for ever
+    pub fn wait_for(what: &str, come: impl Fn() -> bool) {
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while !come() {
+            assert!(std::time::Instant::now() < limit, "still waiting: {what}");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     /// A folder standing in for the system, for the test (thread) that made
     /// it; gone with it
     pub struct Host {
@@ -282,7 +326,11 @@ mod stand_in {
             let _ = std::fs::remove_dir_all(&root);
             std::fs::create_dir_all(root.join("bin")).unwrap();
             ROOT.with(|current| *current.borrow_mut() = Some(root.clone()));
-            Host { root }
+            let host = Host { root };
+            // A home of its own: without one, the tests would share the
+            // files of the real root folder
+            host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+            host
         }
 
         /// A file of this system, written with its folders
@@ -316,11 +364,15 @@ mod stand_in {
 
         /// A variable of the program's environment, set
         pub fn set_env(&self, name: &str, value: &str) {
+            self.unset_env(name);
             ENV.with(|env| {
-                let mut env = env.borrow_mut();
-                env.retain(|(key, _)| key != name);
-                env.push((name.to_owned(), value.to_owned()));
+                env.borrow_mut().push((name.to_owned(), value.to_owned()));
             });
+        }
+
+        /// A variable the program does not have
+        pub fn unset_env(&self, name: &str) {
+            ENV.with(|env| env.borrow_mut().retain(|(key, _)| key != name));
         }
 
         /// What the program finds on its standard input

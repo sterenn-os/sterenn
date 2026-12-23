@@ -23,13 +23,26 @@ fn stops_the_running_ones() {
 }
 
 #[test]
-fn the_engine_is_its_program_alone() {
-    assert!(is_engine(b"/usr/libexec/sterenn-downloads-engine\0"));
-    assert!(!is_engine(
-        b"/usr/libexec/sterenn-downloads-engine\0--browser\0firefox\0"
-    ));
-    assert!(!is_engine(b"/usr/libexec/sterenn-downloads\0"));
-    assert!(!is_engine(b""));
+fn the_engine_is_the_system_s_program_alone() {
+    let process = |exe: &str, args: &[&str], host_program: bool| Process {
+        pid: 1,
+        exe: Some(exe.into()),
+        exe_owner: Some(0),
+        cgroup: String::new(),
+        args: args.iter().map(|arg| (*arg).to_owned()).collect(),
+        host_root: true,
+        host_program,
+    };
+    assert!(engine_among(&[process(ENGINE, &[ENGINE], true)]));
+    // Another of its modes, another program that takes its name, or a file
+    // at its path in a sandbox
+    assert!(!engine_among(&[
+        process(ENGINE, &[ENGINE, "--browser", "firefox"], true),
+        process("/home/lea/game", &[ENGINE], false),
+        process("/usr/bin/sleep", &[ENGINE], true),
+        process(ENGINE, &[ENGINE], false),
+    ]));
+    assert!(!engine_among(&[]));
 }
 
 /// From the service's tick: the closed children's services stop, and an
@@ -48,19 +61,11 @@ fn stops_what_should_not_run() {
         std::fs::create_dir_all(host.path(&format!("/run/sterenn-torrent/{uid}"))).unwrap();
     }
     let children = BTreeSet::from([me, 1003, 1004]);
-    // Léa may, and her engine runs (another program does not count)
+    // Léa may, but her engine does not run: a program of hers that takes its
+    // name does not keep her service
     host.write("/proc/77/cmdline", &format!("{ENGINE}\0"));
-    host.write("/proc/78/cmdline", &format!("{ENGINE}\0--browser\0"));
-    host.write("/proc/self/cmdline", "");
     stop(&BTreeSet::from([1003]), &children);
-    assert_eq!(
-        stops(&host),
-        ["systemctl stop --no-block sterenn-torrent@1003.service"]
-    );
-    // Her engine stopped: her service too
-    std::fs::remove_file(host.path("/proc/77/cmdline")).unwrap();
-    stop(&BTreeSet::from([1003]), &children);
-    let mut now = stops(&host)[1..].to_vec();
+    let mut now = stops(&host);
     now.sort();
     let mut wanted = [
         format!("systemctl stop --no-block sterenn-torrent@{me}.service"),

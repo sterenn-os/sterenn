@@ -64,17 +64,22 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Threat | What answers it | Status |
 | --- | --- | --- |
 | A child changes their own rules | The rules belong to root. Only `sterenn-parental-helper` changes them, after an administrator's password (polkit). On a child's account, the parents' window opens locked | Tested: boot test (`parental_checks`), `tests/check-helpers.sh` |
-| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`) | Tested: boot test (`parental_time_up_checks`), update test |
+| A child goes past their screen time or logs in at bedtime | `sterenn-parental-daemon` counts the time, warns, then closes the sessions. PAM refuses a login (`login-check`), on the login screen, a text console and SSH. A full disk does not stop the count, nor does a console that says it is locked | Tested: boot test (`parental_time_up_checks`), update test. Unit tests: full disk, console |
+| A child opens a shell on a text console, where the rules check no command | With "Apps validated by a parent", the console only opens for a child who may use a terminal | Tested: unit tests (`parental_daemon.rs`) |
 | "Only warn" closes a session anyway | With `warn_only`, the session stays open and the time over is counted for the parents | Tested: boot test (`time_over_checks`) |
-| An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know | Tested: update test, after the update and after going back |
-| A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Documented: clock behind (`parental_daemon.rs`) |
+| An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know. Those of a child whose account the version that starts does not have are set aside, and come back with the account | Tested: update test, after the update, after going back and in the newer version again |
+| A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Unit tests: clock behind (`parental_usage.rs`) |
 | A child moves the date forward in the firmware settings while offline | Each new date counts as a new day. Once online, the family check-up shows it | Out of scope (guide: set a firmware password) |
 | A child goes around the web filter with another DNS server, encrypted DNS or a VPN | Per-child nftables rules refuse them. When the filter does not answer, only the exceptions open | Tested: boot test (`parental_checks`) |
 | An app hides its traffic as web browsing (Tor Browser, a VPN extension) | "Only allowed sites" stops both. "Apps validated by a parent" stops Tor Browser, not an extension | Out of scope beyond that (guide) |
 | A child runs a program they downloaded, copied or wrote | With "Apps validated by a parent", the service stops it as it starts | Tested: boot test (`parental_checks`) |
+| A child who can type commands (an allowed terminal) runs a program inside a sandbox: `bwrap`, or an allowed Flatpak's own | Screen time, bedtime and the web filter still hold, and the sandbox keeps the program from the rest of the system. The service does not judge what runs in it | Out of scope beyond that (guide: allow a terminal only if needed) |
+| A child makes the history name other apps than those they used | The names come from the child's session, the time does not | Out of scope (guide) |
+| An administrator follows another adult's use without their knowing | The account that gets rules is told so by a notification, once, with what the administrators see | Tested: unit tests (`parental_told.rs`) |
 | A child reads another child's screen time | Each child's file is readable by that child and the parents only | Tested: boot test (`parental_checks`) |
 | A child guesses the parental code | Stored as a yescrypt hash. Wrong codes lead to a wait that grows, and never block a parent's password | Tested: unit tests (`parental_code.rs`, `parental_code_check.rs`) |
 | Someone on the home network forges a parent's answer | Computers are linked with a one-time code (CPace). Answers are signed (Ed25519) and checked on the child's computer, and the link service holds no key that grants anything | Tested: unit tests (`family_cpace.rs`, `family_answers.rs`, `family_pairing.rs`, `family_link_tls.rs`) |
+| Someone edits an entry of the boot menu to get a root shell | While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it | Tested: unit tests, update test (the locked menu starts) |
 | Someone starts the computer from a USB stick | Another system ignores the rules | Out of scope (guide: firmware password, no USB start) |
 
 ### The system
@@ -85,6 +90,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A tampered or substituted live ISO | Its checksum is signed with the same key, and GitHub keeps its build provenance. The guide gives the commands | Documented (guide, "Check a download") |
 | An app gains root | Apps never run as root. A few helpers, each behind its own polkit action, accept only the changes they list | Tested: `tests/check-helpers.sh`, and `build_files/99-tests.sh` fails on any new setuid program, polkit or D-Bus rule |
 | A service listens on the network | The firewall is on, and only known services listen | Tested: boot test (network exposure) |
+| Another account, a child's included, uses the AI assistant's model server on 127.0.0.1 | The server asks for a key that only its owner's account can read. The assistant is never offered on a child's account | Tested: `tests/check-scripts.sh`, `tests/check-ai-assistant.sh` (each week, with the real server), unit test (`ai.rs`) |
 | A lost or stolen computer | The installer can encrypt the disk | Tested: ISO install test (encrypted install) |
 | A Fedora security fix reaches users late | Each image build installs the Fedora security fixes its base image lacks, except the kernel's. `testing` is built every day and `stable` moves every week. A daily check (`fedora-fixes.yml`) opens an issue when a fix waits too long | Documented (SECURITY.md) |
 | A flaw in a package Sterenn OS ships unchanged | Fixed by its project, then shipped by the daily build | Out of scope (reported upstream, SECURITY.md) |

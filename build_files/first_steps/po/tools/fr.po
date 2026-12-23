@@ -2230,8 +2230,8 @@ msgstr "Il ne change rien. Ses réponses peuvent être fausses."
 msgid "Choose its model"
 msgstr "Choisir son modèle"
 
-msgid "{} to download, for {} GB of memory. By {}."
-msgstr "{} à télécharger, pour {} Go de mémoire. Par {}."
+msgid "{} to download, for {} GB of memory. By {}, {} licence."
+msgstr "{} à télécharger, pour {} Go de mémoire. Par {}, licence {}."
 
 msgid "Needs {} GB of memory: this computer has {} GB."
 msgstr "Demande {} Go de mémoire : cet ordinateur en a {} Go."

@@ -3,7 +3,7 @@
 // what it does; each part is explained where it is written.
 //
 //   sterenn-parental-daemon run            the service
-//   sterenn-parental-daemon login-check    the login screen's check (PAM)
+//   sterenn-parental-daemon login-check    the check of each login (PAM)
 //   sterenn-parental-daemon refusal        the login screen's message
 //   sterenn-parental-daemon status         what the rules allow now (tests)
 //   sterenn-parental-daemon forget <user>  erases all it keeps about an account
@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 mod exec_events;
 mod parental_asks;
+mod parental_boot;
 mod parental_code_check;
 mod parental_lock;
 mod parental_outbox;
@@ -32,16 +33,19 @@ mod parental_web_filter;
 use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
+use sterenn_core::accounts_seen::Accounts;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
-use sterenn_core::login_sessions::{Session, sessions};
+use sterenn_core::login_sessions::{Session, is_text_login, sessions};
 use sterenn_core::parental_apps;
+use sterenn_core::parental_aside;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
 use sterenn_core::parental_links;
 use sterenn_core::parental_requests;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
+use sterenn_core::parental_usage;
 
 const TICK: Duration = Duration::from_secs(parental_rules::TICK_SECONDS);
 /// The time is up, the applications for school kept: the others close this
@@ -97,10 +101,13 @@ fn uid(user: &str) -> Option<u32> {
 }
 
 /// Whether an account's screen time counts now: one of its sessions is on
-/// screen and not locked, or says it is locked while no lock screen runs
-/// (a child can set the LockedHint itself, and stop the lock screen)
+/// screen and not locked, or says it is locked while no lock screen holds
+/// it (a child can set the LockedHint itself, and stop the lock screen, and
+/// a text console has none)
 fn counts(sessions: &[Session], locker: bool) -> bool {
-    sessions.iter().any(|s| s.shown && (!s.locked || !locker))
+    sessions
+        .iter()
+        .any(|s| s.shown && !(s.locked && s.desktop && locker))
 }
 
 /// The accounts with rules that are not administrators: the children the
@@ -134,7 +141,7 @@ fn admins() -> BTreeSet<String> {
 }
 
 /// Whether network time set the clock (asked only when the date went back,
-/// see Usage::roll)
+/// see Usage::roll, and Applied::note_clock for an administrator)
 fn clock_set() -> bool {
     host::program("timedatectl")
         .args(["show", "-p", "NTPSynchronized", "--value"])
@@ -188,6 +195,15 @@ fn gid(group: &str) -> Option<u32> {
         .ok()
 }
 
+/// The group of an account's own files
+fn own_group(uid: u32) -> Option<u32> {
+    let output = host::program("id")
+        .args(["-g", &uid.to_string()])
+        .output()
+        .ok()?;
+    String::from_utf8_lossy(&output.stdout).trim().parse().ok()
+}
+
 /// Writes a file with this mode and group, all at once. `reader`: an
 /// account that reads it whatever the mode says (an ACL entry).
 fn write_for(
@@ -197,7 +213,7 @@ fn write_for(
     group: &str,
     reader: Option<u32>,
 ) -> std::io::Result<()> {
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    use std::os::unix::fs::OpenOptionsExt;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -207,18 +223,22 @@ fn write_for(
     tmp.push(".tmp");
     let tmp = std::path::PathBuf::from(tmp);
     let _ = std::fs::remove_file(&tmp);
-    std::fs::OpenOptions::new()
+    let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .mode(mode)
-        .open(&tmp)?
-        .write_all(text.as_bytes())?;
+        .open(&tmp)?;
+    file.write_all(text.as_bytes())?;
+    // On the disk before it takes the place of the last one: a power cut
+    // would leave an empty file
+    file.sync_data()?;
     host::chown(&tmp, Some(0), gid(group))?;
     if let Some(uid) = reader
         && host::set_xattr(&tmp, ACL, &reader_acl(mode, uid)).is_err()
     {
-        // No ACLs on this file system: the account must still read the file
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644))?;
+        // No ACLs on this file system: the account reads it through its own
+        // group, and the parents after their password
+        host::chown(&tmp, Some(0), own_group(uid))?;
     }
     std::fs::rename(tmp, path)
 }
@@ -270,15 +290,29 @@ fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// Writes the time a child used: readable by the child and by the parents
 /// only. Rights are given, not taken from the children's group: a process
-/// can leave its groups behind (in a container), not join one.
+/// can leave its groups behind (in a container), not join one. When the
+/// file cannot be written (a full disk), an attribute of the one there
+/// keeps the time, also after a restart (parental_usage::LATER).
 fn write_usage(user: &str, uid: u32, usage: &Usage) -> std::io::Result<()> {
-    write_for(
-        &parental_rules::usage_path(user),
-        &usage.to_json(),
-        0o640,
-        ADMINS,
-        Some(uid),
-    )
+    let path = parental_rules::usage_path(user);
+    let text = usage.to_json();
+    write_for(&path, &text, 0o640, ADMINS, Some(uid)).map_err(|error| {
+        match write_later(&path, uid, &text) {
+            Ok(()) => error,
+            Err(later) => std::io::Error::other(format!("{error}, nor beside the file: {later}")),
+        }
+    })
+}
+
+fn write_later(path: &Path, uid: u32, text: &str) -> std::io::Result<()> {
+    // An empty file takes no room either
+    if !path.exists() {
+        std::fs::File::create_new(path)?;
+        if let Some(group) = gid(ADMINS) {
+            restrict(path, group, uid)?;
+        }
+    }
+    host::set_xattr(path, parental_usage::LATER, text.as_bytes())
 }
 
 fn run_quiet(program: &str, args: &[&str]) -> bool {
@@ -303,6 +337,13 @@ struct Applied {
     /// Whether each child account was on screen at the last tick (logged
     /// when it changes)
     on_screen: std::collections::BTreeMap<String, bool>,
+    /// The time at the last turn, and whether the clock was set back since
+    /// the service started
+    clock: Option<i64>,
+    clock_set: bool,
+    /// Whether an account had rules when the boot menu was last locked or
+    /// unlocked
+    boot_menu: Option<bool>,
     /// The sessions on screen seen saying they are locked, logged once
     /// (until they say they are unlocked)
     lock_checked: BTreeSet<String>,
@@ -311,8 +352,8 @@ struct Applied {
     /// The accounts past their screen time with only a warning (logged
     /// when it changes)
     over: BTreeSet<String>,
-    /// The time used that could not be written (a full disk): counted on
-    /// from here until a write works again
+    /// The time used that could not be written in its file (a full disk):
+    /// counted on from here until a write works again
     unsaved: BTreeMap<String, Usage>,
     /// The accounts with rules that are administrators (logged once)
     admins: BTreeSet<String>,
@@ -321,7 +362,7 @@ struct Applied {
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
-/// are erased
+/// are let go (let_go)
 const GONE_TICKS: u32 = 2;
 
 impl Applied {
@@ -343,6 +384,36 @@ impl Applied {
             }
         }
         ids
+    }
+
+    /// Follows the clock from a turn to the next, `elapsed` seconds later:
+    /// one that goes back while the computer runs was set by an
+    /// administrator or by network time (a child cannot)
+    fn note_clock(&mut self, now: &Now, elapsed: u64) {
+        let elapsed = i64::try_from(elapsed).unwrap_or(i64::MAX);
+        if self
+            .clock
+            .is_some_and(|last| now.unix + 60 < last.saturating_add(elapsed))
+        {
+            println!("The clock was set back: its date is the right one");
+            self.clock_set = true;
+        }
+        self.clock = Some(now.unix);
+    }
+
+    /// Locks the boot menu while an account has rules (parental_boot.rs),
+    /// at the first turn and when that changes
+    fn lock_boot_menu(&mut self, children: bool) {
+        if self.boot_menu == Some(children) {
+            return;
+        }
+        self.boot_menu = Some(children);
+        match parental_boot::lock(children) {
+            Ok(false) => {}
+            Ok(true) if children => println!("The boot menu asks for a password to edit an entry"),
+            Ok(true) => println!("No account has rules: the boot menu is no longer locked"),
+            Err(error) => eprintln!("The boot menu is not locked: {error}"),
+        }
     }
 
     /// Forgets the sessions no longer locked, or gone
@@ -396,10 +467,13 @@ fn run() {
     let mut applied = Applied::default();
     let mut last = Instant::now();
     loop {
-        let elapsed = last.elapsed().as_secs().min(60);
+        let elapsed = last.elapsed().as_secs();
         last = Instant::now();
         match Now::date() {
-            Some(now) => tick(&now, elapsed, &mut applied),
+            Some(now) => {
+                applied.note_clock(&now, elapsed);
+                tick(&now, elapsed.min(60), &mut applied);
+            }
             None => eprintln!("Could not read the time: no rules applied"),
         }
         parental_asks::wait(TICK);
@@ -446,6 +520,25 @@ fn protect_usage() {
     }
 }
 
+/// Erases the rules of an account removed (in COSMIC Settings): one made
+/// later with the same name must not get them. Those of an account that
+/// only another version of the system has are set aside (parental_aside.rs).
+fn let_go(user: &str, now: &Now) {
+    let seen = Accounts::load();
+    let (done, what) = if seen.removed(user) {
+        (parental_rules::forget(user), "erased")
+    } else {
+        (
+            parental_aside::set_aside(user, seen.uid(user), now.unix),
+            "set aside",
+        )
+    };
+    match done {
+        Ok(()) => println!("{user}: no such account now, its rules are {what}"),
+        Err(error) => eprintln!("{user}: its rules could not be {what}: {error}"),
+    }
+}
+
 fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
@@ -467,13 +560,8 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
         applied.admins.remove(&user);
         let Some(uid) = uid(&user) else {
-            // An account deleted in COSMIC Settings: an account made later
-            // with the same name must not get its rules
             if applied.gone(&user, account_exists(&user)) {
-                match parental_rules::forget(&user) {
-                    Ok(()) => println!("{user}: no such account any more, its rules are erased"),
-                    Err(error) => eprintln!("{user}: could not erase its rules: {error}"),
-                }
+                let_go(&user, now);
             }
             continue;
         };
@@ -515,7 +603,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 mine.len(),
                 match (on_screen, locker) {
                     (true, _) if mine.iter().any(|s| s.shown && s.locked) =>
-                        "says it is locked, but no lock screen runs: counting",
+                        "says it is locked, but no lock screen holds it: counting",
                     (true, _) => "on screen: counting",
                     (false, true) => "locked",
                     (false, false) => "not on screen",
@@ -525,6 +613,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
 
         let extra = parental_rules::load_extra(&user);
+        let by_hand = applied.clock_set;
         let turn = parental_turn::turn(
             parental_turn::Seen {
                 rules: &rules,
@@ -535,7 +624,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 elapsed,
             },
             now,
-            clock_set,
+            || by_hand || clock_set(),
             || parental_session::focused_app(&user),
         );
         let usage = turn.usage;
@@ -552,7 +641,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             if applied.note_written(&user, &usage, written.is_ok())
                 && let Err(error) = written
             {
-                eprintln!("{user}: could not save the time used, counting on in memory: {error}");
+                eprintln!("{user}: could not save the time used in its file, counting on: {error}");
             }
         }
 
@@ -606,11 +695,13 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         *school = schooling;
     }
     applied.forget_locks(&locked);
+    applied.lock_boot_menu(!children.is_empty());
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
     parental_torrents::stop(&no_torrents, &child_uids);
     sync_group(&children);
     parental_outbox::tick();
+    parental_code_check::date_right(now.unix);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }
@@ -680,6 +771,18 @@ fn language_to_set() -> Option<String> {
         })
 }
 
+/// The message of a login without a desktop (a text console), when the
+/// child may use no terminal: its shell would run any program
+fn no_terminal(user: &str) -> Option<String> {
+    let rules = Rules::load(user)?;
+    let rules = parental_requests::with_grants_now(user, rules);
+    let allowed = !rules.apps_enabled
+        || parental_apps::installed("")
+            .iter()
+            .any(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id));
+    (!allowed).then(|| tr("No terminal is allowed on this account. Ask a parent.").to_owned())
+}
+
 /// The message shown on the login screen, when the rules refuse the login
 fn refusal(user: &str) -> Option<String> {
     let rules = Rules::load(user)?;
@@ -725,8 +828,9 @@ fn login_check() -> i32 {
     if admins().contains(&user) {
         return 0;
     }
+    let text = host::env("PAM_SERVICE").is_some_and(|service| is_text_login(&service));
     // stderr goes to the journal of the login screen
-    match refusal(&user) {
+    match refusal(&user).or_else(|| text.then(|| no_terminal(&user)).flatten()) {
         Some(message) => {
             eprintln!("sterenn-parental-daemon: login refused for {user}");
             println!("{message}");

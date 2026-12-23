@@ -1251,12 +1251,24 @@ dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; e
 # ... and SELinux lets it fill the sets (build_files/26-parental-controls.sh)
 semodule -l | grep -qx sterenn_parental_dns \
     || { echo "The SELinux module for the web filter's nftables sets is missing"; exit 1; }
+semodule -l | grep -qx sterenn_parental_login \
+    || { echo "The SELinux module for the login check is missing"; exit 1; }
 test -f /usr/lib/systemd/system/sterenn-family-dns@.service
 test ! -e /usr/lib/systemd/system/sterenn-family-dns.service
 for service in cosmic-greeter greetd; do
     grep -qE '^account +required +pam_sterenn_parental\.so$' \
         "/etc/pam.d/${service}"
 done
+# (before the other account lines, which could let the login in)
+for service in login sshd; do
+    grep -m1 '^account' "/etc/pam.d/${service}" \
+        | grep -qF '[success=ok perm_denied=die default=ignore] pam_sterenn_parental.so' \
+        || { echo "${service} does not check the parental controls"; exit 1; }
+done
+# The boot menu's lock (parental_boot.rs): bootupd's configuration reads
+# the password, and the command the guide gives to choose one is there
+grep -rq 'user.cfg' /usr/lib/bootupd/grub2-static
+command -v grub2-setpassword >/dev/null
 # The login screen's PAM module loads (no symbol missing from libpam: a
 # module that does not load refuses every login)
 python3 -c "import ctypes; ctypes.CDLL('libpam.so.0', mode=ctypes.RTLD_GLOBAL); ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so').pam_sm_acct_mgmt" \

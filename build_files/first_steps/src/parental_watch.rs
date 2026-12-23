@@ -8,7 +8,8 @@
 use super::*;
 use sterenn_core::parental_requests::Item;
 
-/// The installed applications are read again after this (new ones)
+/// The installed applications are read again after this, or as soon as one
+/// comes or goes (`changes`)
 const APPS_AGAIN: Duration = Duration::from_secs(60);
 
 /// The thread of the check above; it never returns
@@ -40,7 +41,21 @@ pub(super) fn watch_apps() {
 }
 
 /// The applications list, and every Flatpak of the system, as read then
-type Installed = (Instant, Vec<parental_apps::App>, BTreeSet<String>);
+struct Installed {
+    read: Instant,
+    changes: Vec<Option<std::time::SystemTime>>,
+    list: Vec<parental_apps::App>,
+    flatpaks: BTreeSet<String>,
+}
+
+/// When an application last came or went, in each folder that has some
+fn changes() -> Vec<Option<std::time::SystemTime>> {
+    parental_apps::APP_DIRS
+        .iter()
+        .chain([&parental_apps::FLATPAKS])
+        .map(|dir| std::fs::metadata(host::file(dir)).ok()?.modified().ok())
+        .collect()
+}
 
 /// What the check keeps from one turn to the next
 struct Watching {
@@ -94,18 +109,26 @@ impl Watching {
             self.watcher.children.clear();
             return;
         }
+        // (asked first: one that comes meanwhile is seen at the next turn)
+        let changes = changes();
         if self
             .apps
             .as_ref()
-            .is_none_or(|(read, _, _)| read.elapsed() > APPS_AGAIN)
+            .is_none_or(|apps| apps.read.elapsed() > APPS_AGAIN || apps.changes != changes)
         {
-            self.apps = Some((
-                Instant::now(),
-                parental_apps::installed(&self.lang),
-                parental_apps::system_flatpaks(),
-            ));
+            self.apps = Some(Installed {
+                read: Instant::now(),
+                changes,
+                list: parental_apps::installed(&self.lang),
+                flatpaks: parental_apps::system_flatpaks(),
+            });
         }
-        let Some((_, list, system)) = &self.apps else {
+        let Some(Installed {
+            list,
+            flatpaks: system,
+            ..
+        }) = &self.apps
+        else {
             return;
         };
         let watcher = &mut self.watcher;

@@ -41,9 +41,9 @@ fn refused(error: &str) -> Value {
 #[test]
 fn only_people_get_a_service() {
     // root, system accounts and nobody have no torrents
-    assert_eq!(user_name(0), None);
-    assert_eq!(user_name(999), None);
-    assert_eq!(user_name(65534), None);
+    assert_eq!(login_of(0), None);
+    assert_eq!(login_of(999), None);
+    assert_eq!(login_of(65534), None);
     assert_eq!(allowed(Some("0")), 1);
     assert_eq!(allowed(Some("not a number")), 1);
     assert_eq!(allowed(None), 1);

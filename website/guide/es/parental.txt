@@ -27,7 +27,7 @@ Cada niño tiene su propia cuenta: sus archivos, su fondo y sus reglas.
 
 La cuenta aparece en la pantalla de inicio de sesión y se abre su página: allí se cambian después todas las reglas. Si no las tocas, son 2 h al día (3 h el sábado y el domingo), sin ordenador de 20:30 a 07:00 (21:30 el viernes y el sábado), sitios web inapropiados bloqueados y solo las aplicaciones habituales. **Aplicaciones para niños** ofrece aplicaciones libres para instalar y permitir con la cuenta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math y SuperTuxKart. Marca las que quieras: ninguna viene marcada de antemano.
 
-> note: **¿Una cuenta que ya existe?** En **Otras cuentas**, haz clic en **Poner límites** junto a ella. Su página empieza con todas las reglas desactivadas: activa las que quieras, también el filtro web y **Aplicaciones validadas por un padre o una madre**. Para añadir también a los adultos de la casa, consulta [Una cuenta para cada persona](../family/#accounts).
+> note: **¿Una cuenta que ya existe?** En **Otras cuentas**, haz clic en **Poner límites** junto a ella. Su página empieza con todas las reglas desactivadas: activa las que quieras, también el filtro web y **Aplicaciones validadas por un padre o una madre**. Una notificación se lo dice a esa persona. Para añadir también a los adultos de la casa, consulta [Una cuenta para cada persona](../family/#accounts).
 
 ¿Un niño ha olvidado su contraseña? Consulta [Cambiar o restablecer una contraseña](../family/#password).
 
@@ -85,7 +85,7 @@ Junto a algunas aplicaciones, una edad como 15+ es la edad recomendada por la ti
 
 La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño solo puede abrir los archivos que contiene. Consulta [La carpeta Familia](../family/#family-folder).
 
-**Vincular un móvil**, justo debajo, permite al niño vincular un móvil a su propia cuenta, con [Tu móvil](../devices/#phone). Si está desactivado, las fotos del móvil solo pueden llegar por cable. El cambio se aplica la próxima vez que el niño inicie sesión.
+**Vincular un móvil**, justo debajo, permite al niño vincular un móvil a su propia cuenta, con [Tu móvil](../devices/#phone). Si está desactivado, las fotos del móvil solo pueden llegar por cable. El cambio se aplica la próxima vez que el niño inicie sesión. Un móvil vinculado intercambia archivos con el ordenador, y puede mover su puntero y escribir en él.
 
 ## Cuando se acaba el tiempo de pantalla {#homework | Tiempo acabado}
 Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del niño, pestaña **Tiempo de uso**, **Cuando se acaba el tiempo de pantalla** ofrece otras dos opciones:
@@ -157,6 +157,8 @@ La pestaña **Historial** guarda un año de tiempo de pantalla.
 1. En la página del niño, abre la pestaña **Historial**.
 2. Elige **Día**, **Semana** o **Mes**, y pasa de un periodo al siguiente con las flechas.
 
+Los nombres de las aplicaciones vienen de la sesión del niño, donde alguien hábil podría cambiarlos. El tiempo no se puede cambiar desde ahí.
+
 !shot parental-history | La pestaña Historial de Léa, por semana: una barra por día, el total de la semana y las aplicaciones más usadas. | Una semana de tiempo de pantalla, con las aplicaciones más usadas.
 
 Cuando has dado tiempo extra hoy o ayer, **Tiempo extra dado** dice cuánto y cuándo, y si se escribió en la pantalla del niño (con el código parental o una contraseña) o se dio desde la cuenta de un padre o una madre.
@@ -206,13 +208,15 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 - El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. **Solo sitios permitidos** detiene a los dos. **Aplicaciones validadas por un padre o una madre** impide que se abra Tor Browser, pero no una extensión añadida al navegador.
 - Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
+- Una consola de texto ([[Ctrl]] + [[Alt]] + [[F3]]) sigue los mismos horarios, y solo se abre para un niño que puede usar una terminal.
+- Mientras una cuenta tenga reglas, el menú de arranque sigue iniciando libremente Sterenn OS y su versión anterior, pero cambiar una de sus líneas pide una contraseña que nadie tiene.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
 - En los ajustes de arranque del ordenador (BIOS, UEFI) se puede adelantar la fecha: mientras el ordenador siga sin conexión, cada fecha nueva cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar lo indica, con el tiempo usado con esa fecha.
 
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.
 
 ::: expert
-El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/var/lib/sterenn/parental-rules/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`.
+El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/var/lib/sterenn/parental-rules/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`. Para cambiar tú una línea del menú de arranque, elige antes su contraseña con `sudo grub2-setpassword`.
 :::
 
 related:

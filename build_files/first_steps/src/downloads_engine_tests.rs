@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{Problem, State};
+use sterenn_core::host::wait_for;
 
 /// A small file, and a large one (over 100 MB: it comes in parts)
 const SIZE: u64 = 52_000_000;
@@ -405,9 +406,7 @@ fn a_good_server() {
     let id = shared.lock().add(&server.link("/good.bin")).unwrap();
     let plan = shared.lock().plan(Instant::now(), true);
     worker::start(&shared, plan);
-    while !shared.lock().jobs.is_empty() {
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    wait_for("the end of the jobs", || shared.lock().jobs.is_empty());
     assert_eq!(shared.lock().item(id).unwrap().name, "good (1).bin");
     std::fs::remove_dir_all(folder).unwrap();
 }
@@ -523,9 +522,7 @@ fn pause_keeps_what_arrived() {
     worker::start(&shared, plan);
     std::thread::sleep(Duration::from_secs(3));
     assert!(shared.lock().command("pause", id));
-    while !shared.lock().jobs.is_empty() {
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    wait_for("the end of the jobs", || shared.lock().jobs.is_empty());
     {
         let engine = shared.lock();
         let item = engine.item(id).unwrap();
@@ -541,9 +538,7 @@ fn pause_keeps_what_arrived() {
     let before = server.count("/good.bin");
     let plan = shared.lock().plan(Instant::now(), true);
     worker::start(&shared, plan);
-    while !shared.lock().jobs.is_empty() {
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    wait_for("the end of the jobs", || shared.lock().jobs.is_empty());
     arrived(&shared, id, 1, LARGE);
     assert!(server.count("/good.bin") > before);
     // "Stop and delete" leaves nothing behind
@@ -554,9 +549,7 @@ fn pause_keeps_what_arrived() {
     std::thread::sleep(Duration::from_secs(2));
     let part = shared.lock().item(id).unwrap().part_path();
     assert!(shared.lock().command("stop", id));
-    while !shared.lock().jobs.is_empty() {
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    wait_for("the end of the jobs", || shared.lock().jobs.is_empty());
     assert!(shared.lock().item(id).is_none());
     assert!(!part.exists());
     std::fs::remove_dir_all(folder).unwrap();
@@ -697,12 +690,11 @@ fn a_browser_hands_over_a_large_file() {
     assert_eq!(shared.lock().item(id).unwrap().browser, FIREFOX);
     // The browser goes: its session ends
     drop(browser);
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while shared.lock().browsers[FIREFOX].sessions > 0 {
-        assert!(Instant::now() < deadline, "the session did not end");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_for("the end of the session", || {
+        shared.lock().browsers[FIREFOX].sessions == 0
+    });
     assert!(shared.lock().browsers[FIREFOX].seen > 0);
+    std::fs::remove_dir_all(folder).unwrap();
 }
 
 #[test]
@@ -730,15 +722,14 @@ fn the_window_reaches_the_browser() {
     // Firefox closed with it on its way: it stopped there, and its line
     // may go
     drop(browser);
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while shared.lock().browsers[FIREFOX].sessions > 0 {
-        assert!(Instant::now() < deadline, "the session did not end");
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_for("the end of the session", || {
+        shared.lock().browsers[FIREFOX].sessions == 0
+    });
     assert_eq!(shared.lock().items[0].state, State::Paused);
     assert!(!shared.lock().command("resume", id));
     assert!(shared.lock().command("forget", id));
     assert!(shared.lock().items.is_empty());
+    std::fs::remove_dir_all(folder).unwrap();
 }
 
 #[test]

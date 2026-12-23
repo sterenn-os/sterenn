@@ -296,7 +296,7 @@ fn a_process_is_the_child_s_its_ids_own() {
 }
 
 /// The children's ids and the applications are read again after a minute,
-/// not at every turn
+/// not at every turn, but at once when an application was installed
 #[test]
 fn reads_ids_and_apps_again_after_a_minute() {
     let host = crate::tests::family("watch-again");
@@ -315,18 +315,31 @@ fn reads_ids_and_apps_again_after_a_minute() {
         Instant::now(),
         BTreeMap::from([("lea".to_owned(), Ids::parse("", "lea", 4321))]),
     );
-    watching.apps = Some((Instant::now(), Vec::new(), BTreeSet::new()));
+    watching.apps = Some(Installed {
+        read: Instant::now(),
+        changes: changes(),
+        list: Vec::new(),
+        flatpaks: BTreeSet::new(),
+    });
+    let listed = |watching: &Watching| {
+        let apps = watching.apps.as_ref().unwrap();
+        (apps.list.len(), apps.flatpaks.len())
+    };
     watching.turn();
     assert_eq!(watching.ids.1["lea"].uid, 4321);
-    assert!(watching.apps.as_ref().unwrap().1.is_empty());
+    assert_eq!(listed(&watching), (0, 0));
     let ago = Instant::now()
         .checked_sub(APPS_AGAIN + Duration::from_secs(1))
         .unwrap();
     watching.ids.0 = ago;
-    watching.apps.as_mut().unwrap().0 = ago;
+    watching.apps.as_mut().unwrap().read = ago;
     watching.turn();
     assert_eq!(watching.ids.1["lea"].uid, me);
-    assert!(!watching.apps.as_ref().unwrap().1.is_empty());
+    assert_eq!(listed(&watching), (1, 0));
+    // A Flatpak a parent installs is known at the next turn
+    std::fs::create_dir_all(host.path("/var/lib/flatpak/app/org.example.New")).unwrap();
+    watching.turn();
+    assert_eq!(listed(&watching), (1, 1));
 }
 
 /// With the applications validated, KDE Connect runs only for a child

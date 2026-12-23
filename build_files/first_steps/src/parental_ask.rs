@@ -38,7 +38,7 @@ pub(super) fn asked(args: &[String]) -> Option<Option<Item>> {
 
 /// Sends the request (sterenn-parental-ask's exit status says how it went)
 pub(super) fn send(item: &Item) -> Task<Message> {
-    let mut args = vec![ASK.to_owned(), user_name()];
+    let mut args = vec![ASK.to_owned(), session_user()];
     args.extend(item.args());
     Task::perform(
         async move {
@@ -166,7 +166,7 @@ impl App {
         let Delivery::Sent(sent) = self.sent else {
             return (0, None);
         };
-        let Some(account) = self.account(&user_name()) else {
+        let Some(account) = self.account(&session_user()) else {
             return (sent, None);
         };
         let now = self
@@ -299,7 +299,7 @@ impl App {
             space_m,
             ..
         } = theme::spacing();
-        let user = user_name();
+        let user = session_user();
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
         let picture: Element<'_, Message> = match account {

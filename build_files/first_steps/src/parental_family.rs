@@ -41,7 +41,7 @@ impl App {
         // Until the accounts are read: the title only, so that the rows
         // come together
         if self.accounts_read {
-            let me = user_name();
+            let me = session_user();
             // The adults (the administrators first, then the standard
             // accounts without rules), then the children
             let mut adults: Vec<&Account> = self

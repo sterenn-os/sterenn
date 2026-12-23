@@ -32,7 +32,7 @@ pub(super) fn write_focus(path: &Path, app: Option<&str>) {
 /// time takes the warning on screen away, and the warnings come again
 /// before the new end.
 pub(super) fn agent() {
-    let user = user_name();
+    let user = session_user();
     // Administrators cannot have rules (see sterenn-parental-helper)
     let groups = std::process::Command::new("id")
         .arg("-nG")
@@ -49,6 +49,7 @@ pub(super) fn agent() {
     // stays open with only a warning (the time is up)
     let mut told_school = false;
     let mut told_over = false;
+    let mut told_rules = false;
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
@@ -114,6 +115,7 @@ pub(super) fn agent() {
         if rules.is_some() {
             remove_own_sources(&sources, &mut sources_seen);
         }
+        parental_told::follow(rules.is_some(), &mut told_rules);
         rounds = rounds.wrapping_add(1);
         let limited = rules.as_ref().is_some_and(|rules| rules.limit_enabled);
         if launcher != Some(limited) {
@@ -510,9 +512,7 @@ mod tests {
         host.program("notify-send", "echo 8; sleep 1");
         host.program("kill", "");
         notify_in(&TOLD, "Time is up", "Waiting");
-        while TOLD.lock().unwrap().1.is_none() {
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        host::wait_for("the notice", || TOLD.lock().unwrap().1.is_some());
         let pid = TOLD.lock().unwrap().1.unwrap();
         host.program("notify-send", "");
         notify_in(&TOLD, "Time is up", "Last");

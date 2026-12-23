@@ -21,8 +21,10 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use sterenn_core::family_board;
+use sterenn_core::accounts_seen::Accounts;
+use sterenn_core::family_board::{self, Person};
 use sterenn_core::host;
+use sterenn_core::parental_aside::{self, Aside};
 use sterenn_core::parental_rules::Rules;
 
 /// The folder, and the group of the accounts that may write in it
@@ -107,34 +109,77 @@ fn sync() -> io::Result<()> {
     // turned off ("Family board" in Parental controls)
     let passwd = getent(&["passwd"])?;
     let people = family_board::people(&passwd);
+    let seen = note_accounts(&people);
     let off = people
         .iter()
         .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
         .map(|person| person.user.clone())
         .collect();
-    forget_torrents(&host::file(TORRENTS), &passwd);
+    forget_torrents(&host::file(TORRENTS), &passwd, &seen);
     family_board::sync(
         &host::file(family_board::BOXES),
         &host::file(family_board::OFF),
         &people,
         &off,
+        &seen,
     )
+}
+
+/// Notes the accounts of the version that runs (accounts_seen.rs), and
+/// gives a child back the rules set aside while another version ran
+fn note_accounts(people: &[Person]) -> Accounts {
+    let before = Accounts::load();
+    let Some(now) = unix_time() else {
+        return before;
+    };
+    let seen = before.with(people, now);
+    if let Err(error) = seen.save(&before) {
+        eprintln!("The accounts could not be noted: {error}");
+    }
+    let uid = |user: &str| people.iter().find(|p| p.user == user).map(|p| p.uid);
+    let mut back = false;
+    for (user, done) in parental_aside::bring_back(uid, now) {
+        match done {
+            Ok(Aside::Back) => {
+                println!("{user}: the account is there again, and so are its rules");
+                back = true;
+            }
+            Ok(Aside::Erased) => println!("{user}: the rules set aside are erased"),
+            Err(error) => eprintln!("{user}: the rules set aside stay there: {error}"),
+        }
+    }
+    // It does not run while no account has rules
+    if back {
+        let _ = host::program("systemctl")
+            .args(["--no-block", "start", "sterenn-parental-controls.service"])
+            .status();
+    }
+    seen
+}
+
+/// Seconds since 1970
+fn unix_time() -> Option<i64> {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?;
+    i64::try_from(now.as_secs()).ok()
 }
 
 /// The torrents of a removed account: their folder goes, else the next
 /// account given the same uid would find them
-fn forget_torrents(root: &Path, passwd: &str) {
-    let uids: BTreeSet<&str> = passwd
+fn forget_torrents(root: &Path, passwd: &str, seen: &Accounts) {
+    let mut uids: BTreeSet<u32> = passwd
         .lines()
-        .filter_map(|line| line.split(':').nth(2))
+        .filter_map(|line| line.split(':').nth(2)?.parse().ok())
         .collect();
+    uids.extend(seen.waiting().map(|(_, uid)| uid));
     for entry in fs::read_dir(root).into_iter().flatten().flatten() {
         let name = entry.file_name();
-        let Some(uid) = name.to_str().filter(|name| name.parse::<u32>().is_ok()) else {
+        let Some(uid) = name.to_str().and_then(|name| name.parse().ok()) else {
             continue;
         };
         let folder = fs::symlink_metadata(entry.path()).is_ok_and(|data| data.is_dir());
-        if !folder || uids.contains(uid) {
+        if !folder || uids.contains(&uid) {
             continue;
         }
         let path = entry.path();

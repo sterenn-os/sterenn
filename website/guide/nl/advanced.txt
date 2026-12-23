@@ -18,10 +18,12 @@ Met **Technische details tonen** aan biedt **Hulp krijgen** een **AI-assistent**
 
 1. Open het **Bedieningspaneel**, dan **Hulp krijgen** onder **Als er iets mis is**, en klik op **Instellen…** naast **AI-assistent**.
 2. Kies een model. Bij elk model staat wat het downloadt en hoeveel geheugen het nodig heeft, en een ster wijst het model aan dat bij deze computer past, volgens zijn geheugen en zijn videokaart. Zonder videokaart die AI versnelt, doet de processor het werk: een lichter model antwoordt sneller.
-3. Klik op **Installeren**. Goose, llmman en het model worden op de achtergrond gedownload, alleen in jouw account, zonder het wachtwoord van een beheerder. Het Bedieningspaneel mag intussen dicht.
+3. Klik op **Installeren**. Goose, llmman en het model worden op de achtergrond gedownload, zonder het wachtwoord van een beheerder. Het Bedieningspaneel mag intussen dicht.
 4. Klik op **Openen**.
 
-Er is een x86_64-computer met 16 GB geheugen of meer nodig, en Homebrew. Op het account van een kind wordt hij nooit aangeboden. **Verwijderen**, op dezelfde pagina, haalt het model weg en wat de installatie heeft geïnstalleerd.
+Er is een x86_64-computer met 16 GB geheugen of meer nodig. Homebrew hoort bij het eerste account van de computer: alleen daar wordt de assistent aangeboden, nooit op het account van een kind. De andere accounts kunnen zijn model niet gebruiken. **Verwijderen**, op dezelfde pagina, haalt het model weg en wat de installatie heeft geïnstalleerd.
+
+De modellen, Goose en llmman vallen onder de licentie Apache 2.0. linux-mcp-server valt onder Apache 2.0 en GPL 3.0.
 
 ## De terminal {#terminal}
 **Terminal** staat in het dock, of [[Ctrl]] + [[Alt]] + [[T]]. Elke nieuwe terminal toont een welkomstbericht met een tip: `uwelcome toggle` zet het uit of aan. `fastfetch` toont de informatie van het systeem.

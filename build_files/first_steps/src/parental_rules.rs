@@ -379,34 +379,43 @@ impl Rules {
         if !valid_user(user) {
             return None;
         }
-        let text = crate::parental_files::read(&config_path(user)).ok()?;
-        Some(Rules::from_file(&text))
+        use std::io::ErrorKind::{NotFound, PermissionDenied};
+        let read = crate::parental_files::read(&config_path(user));
+        let rules = match &read {
+            Ok(text) => Rules::from_file(text),
+            // No rules, or not for this account to read (see unreadable)
+            Err(error) if matches!(error.kind(), NotFound | PermissionDenied) => return None,
+            Err(_) => None,
+        };
+        // Said once, not at each turn of the service
+        static DAMAGED: std::sync::Mutex<BTreeSet<String>> = std::sync::Mutex::new(BTreeSet::new());
+        let mut damaged = DAMAGED.lock().unwrap_or_else(|e| e.into_inner());
+        if rules.is_some() {
+            damaged.remove(user);
+        } else if damaged.insert(user.to_owned()) {
+            let why = read.map_or_else(|error| error.to_string(), |_| "not understood".to_owned());
+            eprintln!("The rules of {user} cannot be read ({why}): default rules applied");
+        }
+        // A damaged file must not lift every limit
+        Some(rules.unwrap_or_default())
     }
 
-    /// Whether an account's rules exist but cannot be read here (another
+    /// Whether an account's rules are not for this one to read (another
     /// adult's window, before a parent's password): nothing may be saved
     /// over them, it would erase what is not shown
     pub fn unreadable(user: &str) -> bool {
         valid_user(user)
             && crate::parental_files::read(&config_path(user))
-                .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
+                .is_err_and(|error| error.kind() == std::io::ErrorKind::PermissionDenied)
     }
 
-    /// The rules of a rules file. One that cannot be read (only root writes
-    /// it, checked), or without the switches every version wrote, gets the
-    /// default rules rather than none: a damaged file must not lift every
-    /// limit.
-    fn from_file(text: &str) -> Rules {
+    /// The rules of a rules file. None when it is damaged: only root writes
+    /// it, checked, with the switches every version wrote.
+    fn from_file(text: &str) -> Option<Rules> {
         let complete = serde_json::from_str::<Value>(text).is_ok_and(|value| {
             value["limit"]["enabled"].is_boolean() && value["bedtime"]["enabled"].is_boolean()
         });
-        match Rules::from_json(text).filter(|_| complete) {
-            Some(rules) => rules,
-            None => {
-                eprintln!("A rules file was not understood: default rules applied");
-                Rules::default()
-            }
-        }
+        Rules::from_json(text).filter(|_| complete)
     }
 
     /// Minutes allowed on a day (1 = Monday ... 7 = Sunday)
@@ -575,17 +584,11 @@ pub fn extra_path(user: &str) -> PathBuf {
     state_dir().join(format!("{user}.extra"))
 }
 
-/// Erases everything kept about an account: its rules, the time it used
-/// and its history, the more time it was given, the sites refused to it
-/// and its requests, the list of the apps installed for it alone.
-/// The account itself is not touched. As root.
-pub fn forget(user: &str) -> std::io::Result<()> {
-    let gone = |result: std::io::Result<()>| match result {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
-    };
-    for path in [
-        config_path(user),
+/// Everything kept about an account: the time it used and its history, the
+/// more time it was given, the sites refused to it and its requests, the
+/// list of the apps installed for it alone, its rules last
+pub fn kept(user: &str) -> Vec<PathBuf> {
+    vec![
         usage_path(user),
         extra_path(user),
         crate::parental_sites::attempts_path(user),
@@ -593,12 +596,26 @@ pub fn forget(user: &str) -> std::io::Result<()> {
         crate::parental_requests::blocked_path(user),
         crate::missions_progress::summary_path(user),
         crate::parental_apps::own_flatpaks_path(user),
-    ] {
-        gone(std::fs::remove_file(&path))?;
+        crate::parental_days::history_dir(user),
+        config_path(user),
+    ]
+}
+
+/// Erases all of it, and what was set aside (parental_aside.rs). The
+/// account itself is not touched. As root.
+pub fn forget(user: &str) -> std::io::Result<()> {
+    for path in kept(user) {
+        let gone = if path == crate::parental_days::history_dir(user) {
+            std::fs::remove_dir_all(&path)
+        } else {
+            std::fs::remove_file(&path)
+        };
+        match gone {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
     }
-    gone(std::fs::remove_dir_all(crate::parental_days::history_dir(
-        user,
-    )))
+    crate::parental_aside::forget(user)
 }
 
 /// The accounts that have rules

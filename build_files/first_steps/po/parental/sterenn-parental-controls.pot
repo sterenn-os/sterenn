@@ -193,6 +193,9 @@ msgstr ""
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr ""
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr ""
+
 msgid "Saving the settings"
 msgstr ""
 
@@ -1005,6 +1008,12 @@ msgstr ""
 msgid "Your session stays open. The extra time is noted in the history."
 msgstr ""
 
+msgid "Parental controls are on for this account"
+msgstr ""
+
+msgid "An administrator of this computer sees its screen time and the apps it uses."
+msgstr ""
+
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr ""
 
@@ -1607,7 +1616,7 @@ msgstr ""
 msgid "The last copies did not go through."
 msgstr ""
 
-msgid "{name} can link a phone over Wi-Fi."
+msgid "{name} can link a phone: files and a remote control."
 msgstr ""
 
 msgid "Bedtime has started: the session stays closed until {}."

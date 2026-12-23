@@ -11,7 +11,7 @@ use sterenn_core::login_sessions::session;
 #[test]
 fn counts_only_the_session_on_screen() {
     let props = |state: &str, locked: &str, class: &str| {
-        format!("State={state}\nLockedHint={locked}\nClass={class}\n")
+        format!("State={state}\nLockedHint={locked}\nClass={class}\nType=wayland\n")
     };
     let on_screen = |props: &str| counts(&[session("2", props)], true);
     assert!(on_screen(&props("active", "no", "user")));
@@ -64,6 +64,26 @@ fn test_session(shown: bool, locked: bool) -> Session {
     }
 }
 
+/// A text console on screen that says it is locked, while the lock screen
+/// runs for the desktop behind it: no lock screen holds it, its time counts
+#[test]
+fn a_text_console_is_never_locked() {
+    let console = |shown, locked| Session {
+        desktop: false,
+        ..test_session(shown, locked)
+    };
+    assert!(counts(&[console(true, true)], true));
+    assert!(counts(
+        &[console(true, true), test_session(false, true)],
+        true
+    ));
+    // Back on the locked desktop, the console left open behind it
+    assert!(!counts(
+        &[console(false, true), test_session(true, true)],
+        true
+    ));
+}
+
 #[test]
 fn screen_time_counts() {
     // On screen, unlocked: counts, whether the lock screen runs or not
@@ -103,10 +123,52 @@ fn keeps_the_time_used_while_it_cannot_be_written() {
     assert!(applied.note_written("lea", &usage, false));
 }
 
-/// The rules of an account are erased only once it is known not to
-/// exist, two ticks in a row
+/// A full disk, where no new file can be written: the time used goes on
+/// from where it was after a restart of the service, and is written in its
+/// file as soon as there is room, even for a child away from the screen
 #[test]
-fn erases_the_rules_of_a_deleted_account_only() {
+fn a_full_disk_gives_no_time_back() {
+    let host = family("disk-full");
+    let file = |user: &str| format!("/var/lib/sterenn/parental-controls/{user}.json");
+    // (stands in the way of the file written first)
+    let full = |user: &str| host.path(&format!("{}.tmp/full", file(user)));
+    let in_file = |user: &str| {
+        let text = std::fs::read_to_string(host.path(&file(user))).unwrap_or_default();
+        Usage::from_json(&text).today.seconds
+    };
+    set_used(&host, "lea", 600);
+    for user in ["lea", "tom"] {
+        std::fs::create_dir_all(full(user)).unwrap();
+    }
+    for restart in 1..=3 {
+        for user in ["lea", "tom"] {
+            logged_in(&host, user, true, false);
+        }
+        tick(&now(), 15, &mut Applied::default());
+        assert_eq!(Usage::load("lea").today.seconds, 600 + 15 * restart);
+        // Tom had no file yet
+        assert_eq!(Usage::load("tom").today.seconds, 15 * restart);
+    }
+    assert_eq!((in_file("lea"), in_file("tom")), (600, 0));
+    assert_eq!(refusal("lea"), None);
+    let mut applied = Applied::default();
+    tick(&now(), 7200, &mut applied);
+    assert!(refusal("lea").is_some());
+    // Room again, Léa away from the screen
+    logged_in(&host, "lea", false, false);
+    for user in ["lea", "tom"] {
+        std::fs::remove_dir_all(full(user).parent().unwrap()).unwrap();
+    }
+    tick(&now(), 15, &mut applied);
+    assert_eq!(in_file("lea"), 600 + 45 + 7200);
+    assert_eq!(Usage::load("lea").today.seconds, in_file("lea"));
+    assert!(applied.unsaved.is_empty());
+}
+
+/// The rules of an account are let go only once it is known not to exist,
+/// two ticks in a row
+#[test]
+fn lets_go_of_the_rules_of_a_missing_account_only() {
     let mut applied = Applied::default();
     assert!(!applied.gone("lea", Some(false)));
     assert!(applied.gone("lea", Some(false)));
@@ -481,6 +543,47 @@ fn administrators_and_deleted_accounts() {
     assert!(!applied.admins.contains("marie"));
 }
 
+/// The rules of an account removed are erased; those of an account that
+/// only another version of the system has are set aside
+#[test]
+fn a_missing_account_was_removed_or_not() {
+    use sterenn_core::accounts_seen::start_version;
+    use sterenn_core::family_board::Person;
+    let host = family("missing");
+    let rules = |user: &str| format!("/var/lib/sterenn/parental-rules/{user}.json");
+    let aside =
+        |user: &str| format!("/var/lib/sterenn/parental-aside/{user}/parental-rules/{user}.json");
+    let gone = |users: &[&str]| {
+        for user in users {
+            set_rules(&host, user, &Rules::default());
+        }
+        let mut applied = Applied::default();
+        for _ in 0..GONE_TICKS {
+            tick(&now(), 15, &mut applied);
+        }
+        for user in users {
+            assert!(!host.exists(&rules(user)));
+        }
+    };
+    start_version(&host, "", "new");
+    let max = Person {
+        user: "max".into(),
+        uid: 1004,
+        gid: 1004,
+    };
+    let none = Accounts::default();
+    none.with(&[max], now().unix).save(&none).unwrap();
+    gone(&["max"]);
+    assert!(!host.exists(&aside("max")));
+    // In the version before, and an account never noted
+    start_version(&host, "new", "old");
+    gone(&["max", "zoe"]);
+    assert!(host.exists(&aside("max")) && host.exists(&aside("zoe")));
+    // What is aside goes with the rest when a parent erases it
+    assert_eq!(forget(Some(&"max".to_owned())), 0);
+    assert!(!host.exists(&aside("max")) && host.exists(&aside("zoe")));
+}
+
 /// Without a web filter for anyone, the service's nftables table goes
 #[test]
 fn no_filter_no_table() {
@@ -533,13 +636,20 @@ fn writes_files_for_their_readers_only() {
     write_private(&host.path("/var/x/notes"), "c").unwrap();
     assert_eq!(mode("/var/x/notes"), 0o640);
     assert_eq!(changes(&host), ["chown 0:10 /var/x/notes.tmp"]);
-    // Read by the child through an ACL; without ACLs, by everyone
+    // Read by the child through an ACL; without ACLs, through its own group
     write_for(&host.path("/var/x/used"), "d", 0o640, ADMINS, Some(1003)).unwrap();
     assert_eq!(mode("/var/x/used"), 0o640);
     host.set_xattrs(false);
+    host.program("id", "echo 1500");
     write_for(&host.path("/var/x/used"), "e", 0o640, ADMINS, Some(1003)).unwrap();
-    assert_eq!(mode("/var/x/used"), 0o644);
+    assert_eq!(mode("/var/x/used"), 0o640);
+    assert_eq!(
+        changes(&host).last().unwrap(),
+        "chown 0:1500 /var/x/used.tmp"
+    );
     // A file in place: its rights only change where ACLs work
+    let open = std::fs::Permissions::from_mode(0o644);
+    std::fs::set_permissions(host.path("/var/x/used"), open).unwrap();
     restrict(&host.path("/var/x/used"), 10, 1003).unwrap();
     assert_eq!(mode("/var/x/used"), 0o644);
     host.set_xattrs(true);
@@ -633,6 +743,78 @@ fn the_login_check() {
     assert_eq!(login_check(), 0);
     host.set_env("PAM_USER", "lea");
     host.program("date", "exit 1");
+    assert_eq!(login_check(), 0);
+}
+
+/// The clock ahead once, then put right by an administrator without the
+/// internet: the days count again at once. A clock found behind at the
+/// start gives nothing back.
+#[test]
+fn an_administrator_sets_the_clock() {
+    let host = family("clock-set");
+    host.program("timedatectl", "echo no");
+    let at = |date: &str, unix: i64| Now {
+        date: date.into(),
+        unix,
+        ..now()
+    };
+    let day = 24 * 3600;
+    let (right, ahead) = (now(), at("2027-12-17", now().unix + 365 * day));
+    host.write(
+        "/var/lib/sterenn/parental-controls/lea.json",
+        r#"{"today":{"date":"2027-12-17","weekday":5,"seconds":3600},"history":[]}"#,
+    );
+    // At the start: nothing says which date is right
+    let mut applied = Applied::default();
+    applied.note_clock(&right, 0);
+    tick(&right, 15, &mut applied);
+    assert_eq!(Usage::load("lea").today.date, "2027-12-17");
+    // While the computer runs: an administrator says so
+    let mut applied = Applied::default();
+    applied.note_clock(&ahead, 0);
+    applied.note_clock(&at("2027-12-17", ahead.unix + 15), 15);
+    assert!(!applied.clock_set);
+    applied.note_clock(&right, 15);
+    tick(&right, 15, &mut applied);
+    let usage = Usage::load("lea");
+    assert_eq!((usage.today.date, usage.today.seconds), (right.date, 3600));
+}
+
+/// A text console opens a shell: only for a child allowed a terminal
+#[test]
+fn a_text_console_only_with_a_terminal_allowed() {
+    let host = family("console");
+    for (id, kind) in [
+        ("com.system76.CosmicTerm", "TerminalEmulator"),
+        ("org.gnome.Chess", "Game"),
+    ] {
+        host.write(
+            &format!("/usr/share/applications/{id}.desktop"),
+            &format!("[Desktop Entry]\nType=Application\nName={id}\nExec=x\nCategories={kind};\n"),
+        );
+    }
+    let rules = |apps_enabled: bool, allowed: &str| Rules {
+        limit_enabled: false,
+        apps_enabled,
+        allowed_apps: BTreeSet::from([allowed.to_owned()]),
+        ..Rules::default()
+    };
+    for (apps_enabled, allowed, service, refused) in [
+        (true, "org.gnome.Chess", "login", 1),
+        (true, "org.gnome.Chess", "sshd", 1),
+        (true, "org.gnome.Chess", "cosmic-greeter", 0),
+        (true, "com.system76.CosmicTerm", "login", 0),
+        // Every application is allowed
+        (false, "org.gnome.Chess", "login", 0),
+    ] {
+        set_rules(&host, "lea", &rules(apps_enabled, allowed));
+        host.set_env("PAM_USER", "lea");
+        host.set_env("PAM_SERVICE", service);
+        assert_eq!(login_check(), refused, "{apps_enabled} {allowed} {service}");
+    }
+    // An adult keeps the console
+    host.set_env("PAM_USER", "marie");
+    host.set_env("PAM_SERVICE", "login");
     assert_eq!(login_check(), 0);
 }
 

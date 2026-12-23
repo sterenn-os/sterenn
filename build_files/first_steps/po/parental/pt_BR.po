@@ -192,6 +192,9 @@ msgstr "Você poderá entrar de novo amanhã às {}."
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "O controle parental não permite entrar agora. Peça a um responsável."
 
+msgid "No terminal is allowed on this account. Ask a parent."
+msgstr "Nenhum terminal está permitido nesta conta. Peça a um responsável."
+
 msgid "Saving the settings"
 msgstr "Salvar as configurações"
 
@@ -1004,6 +1007,12 @@ msgstr "Só um aviso. O tempo a mais aparece no histórico."
 msgid "Your session stays open. The extra time is noted in the history."
 msgstr "Sua sessão continua aberta. O tempo a mais fica anotado no histórico."
 
+msgid "Parental controls are on for this account"
+msgstr "O controle parental está ativado nesta conta"
+
+msgid "An administrator of this computer sees its screen time and the apps it uses."
+msgstr "Um administrador deste computador vê o tempo de tela e os aplicativos usados."
+
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Seu tempo de tela termina às {}. Sua sessão continua aberta."
 
@@ -1606,8 +1615,8 @@ msgstr "O disco não contém cópias deste backup."
 msgid "The last copies did not go through."
 msgstr "As últimas cópias não funcionaram."
 
-msgid "{name} can link a phone over Wi-Fi."
-msgstr "{name} pode conectar um celular pelo Wi-Fi."
+msgid "{name} can link a phone: files and a remote control."
+msgstr "{name} pode conectar um celular: arquivos e controle remoto."
 
 msgid "Bedtime has started: the session stays closed until {}."
 msgstr "A hora de dormir começou: a sessão fica fechada até as {}."

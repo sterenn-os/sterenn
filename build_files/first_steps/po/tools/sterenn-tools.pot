@@ -2232,7 +2232,7 @@ msgstr ""
 msgid "Choose its model"
 msgstr ""
 
-msgid "{} to download, for {} GB of memory. By {}."
+msgid "{} to download, for {} GB of memory. By {}, {} licence."
 msgstr ""
 
 msgid "Needs {} GB of memory: this computer has {} GB."

@@ -1,5 +1,5 @@
-// pam_sterenn_parental.so: the parental controls' login check, as a
-// PAM account module of the login screen (see build_files/26-parental-controls.sh).
+// pam_sterenn_parental.so: the parental controls' check of each login, as a
+// PAM account module (see build_files/26-parental-controls.sh).
 //
 // It runs `sterenn-parental-daemon login-check` for the account logging
 // in. When the rules refuse it (bedtime, or the day's screen time used up),
@@ -19,6 +19,8 @@ const PAM_SUCCESS: c_int = 0;
 const PAM_PERM_DENIED: c_int = 6;
 const PAM_IGNORE: c_int = 25;
 const PAM_ERROR_MSG: c_int = 3;
+/// pam_get_item's item: the name of the service that logs in
+const PAM_SERVICE: c_int = 1;
 const LOG_NOTICE: c_int = 5;
 
 const CHECK: &str = "/usr/libexec/sterenn-parental-daemon";
@@ -31,6 +33,7 @@ const REFUSED: &str = "Parental controls do not allow logging in now. Ask a pare
 // the libpam of the program that logs in)
 unsafe extern "C" {
     fn pam_get_user(pamh: *mut c_void, user: *mut *const c_char, prompt: *const c_char) -> c_int;
+    fn pam_get_item(pamh: *const c_void, item: c_int, value: *mut *const c_void) -> c_int;
     // (pam_error() is a macro over it)
     fn pam_prompt(
         pamh: *mut c_void,
@@ -70,16 +73,17 @@ fn output_within(command: &mut Command, timeout: Duration) -> Option<Output> {
 
 /// What the check says about this login: None to let it in, or the message
 /// saying why not
-fn refusal(user: &str) -> Option<String> {
-    refusal_by(CHECK, user, CHECK_TIMEOUT)
+fn refusal(user: &str, service: &str) -> Option<String> {
+    refusal_by(CHECK, user, service, CHECK_TIMEOUT)
 }
 
-fn refusal_by(check: &str, user: &str, timeout: Duration) -> Option<String> {
+fn refusal_by(check: &str, user: &str, service: &str, timeout: Duration) -> Option<String> {
     let output = output_within(
         Command::new(check)
             .arg("login-check")
             .env_clear()
             .env("PAM_USER", user)
+            .env("PAM_SERVICE", service)
             .env("PATH", "/usr/bin:/usr/sbin"),
         timeout,
     )?;
@@ -121,7 +125,16 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
     let user = unsafe { CStr::from_ptr(user) }
         .to_string_lossy()
         .into_owned();
-    let Ok(refused) = std::panic::catch_unwind(|| refusal(&user)) else {
+    let mut service: *const c_void = std::ptr::null();
+    // SAFETY: valid handle from libpam; the name stays libpam's
+    let known = unsafe { pam_get_item(pamh, PAM_SERVICE, &mut service) } == PAM_SUCCESS;
+    let service = if known && !service.is_null() {
+        // SAFETY: a NUL-terminated string from libpam
+        unsafe { CStr::from_ptr(service.cast()) }.to_string_lossy()
+    } else {
+        Default::default()
+    };
+    let Ok(refused) = std::panic::catch_unwind(|| refusal(&user, &service)) else {
         return PAM_IGNORE;
     };
     let Some(message) = refused else {
@@ -179,7 +192,7 @@ mod tests {
             std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
             path.to_string_lossy().into_owned()
         };
-        let refused = |script: &str, timeout| refusal_by(script, "lea", timeout);
+        let refused = |script: &str, timeout| refusal_by(script, "lea", "login", timeout);
         let short = Duration::from_millis(300);
         // Allowed, no rules, or the check failing: the login goes on
         assert_eq!(refused(&check("allowed", "exit 0"), CHECK_TIMEOUT), None);
@@ -189,10 +202,10 @@ mod tests {
         );
         assert_eq!(refused(&check("slow", "sleep 5; exit 1"), short), None);
         assert_eq!(refused("/nonexistent/check", CHECK_TIMEOUT), None);
-        // Refused: its reason on one line, for this account
+        // Refused: its reason on one line, for this account and this way in
         let reason = check(
             "reason",
-            "[ \"$1\" = login-check ] && [ \"$PAM_USER\" = lea ] || exit 0\n\
+            "[ \"$1\" = login-check ] && [ \"$PAM_USER$PAM_SERVICE\" = lealogin ] || exit 0\n\
              printf 'It is bedtime.\\n\\n  Back at 07:00. \\n'; exit 1",
         );
         assert_eq!(

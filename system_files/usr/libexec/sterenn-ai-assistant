@@ -1,12 +1,12 @@
 #!/usr/bin/bash
-# The AI assistant of Control Center (Get help, for experienced users),
-# in the person's own account, without an administrator's password: llmman
-# serves the model on 127.0.0.1 only, without prompt history; Goose asks
-# it, with only linux-mcp-server's read-only tools.
+# The AI assistant of Control Center (Get help), in the person's own account:
+# llmman serves the model on 127.0.0.1, to this account only (its key), and
+# Goose asks it, with only linux-mcp-server's read-only tools.
 #
 #   sterenn-ai-assistant setup MODEL   install the tools, then download MODEL
 #   sterenn-ai-assistant open          Goose, in the assistant's own profile
 #   sterenn-ai-assistant remove        the model and what setup installed
+#   sterenn-ai-assistant serve         llmman (sterenn-llmman.service)
 #
 # Tools runs setup as a user unit and reads the state file: step= tools,
 # model (done=, total= in bytes), engine, ready or failed (error= homebrew,
@@ -22,6 +22,7 @@ STATE="${STATE_DIR}/state"
 # The model in use, and what setup installed (removed with the assistant)
 MODEL_FILE="${STATE_DIR}/model"
 INSTALLED="${STATE_DIR}/installed"
+KEY_FILE="${STATE_DIR}/key"
 PROFILE="${XDG_DATA_HOME:-${HOME}/.local/share}/sterenn-ai/goose"
 export HOMEBREW_NO_ENV_HINTS=1
 
@@ -38,11 +39,29 @@ die() { # what failed, then the words for the log
     exit 1
 }
 
+# The key of the model server, made once: every account of the computer
+# reaches its port, only this one may use it
+read_key() {
+    if [[ ! -s "${KEY_FILE}" ]]; then
+        mkdir -p "${STATE_DIR}"
+        (umask 077 && od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "${KEY_FILE}.new")
+        mv -f "${KEY_FILE}.new" "${KEY_FILE}"
+    fi
+    key="$(< "${KEY_FILE}")"
+    [[ "${key}" =~ ^[0-9a-f]{64}$ ]] || die server "The model server has no key."
+}
+
+# Asks llmman, with the key: not among curl's arguments, which the other
+# accounts can read
+ask() { # path, then curl's options
+    curl -H @<(printf 'Authorization: Bearer %s' "${key}") "${@:2}" "${HOST}$1"
+}
+
 # llmman answers, once its service has started
 wait_for_server() {
     local _
     for _ in $(seq 60); do
-        if curl -sf --max-time 2 "${HOST}/api/version" > /dev/null; then
+        if ask /api/version -sf --max-time 2 > /dev/null; then
             return 0
         fi
         sleep 1
@@ -52,7 +71,7 @@ wait_for_server() {
 
 # A model's reference as JSON text (references hold no quote)
 json_model() {
-    [[ "$1" =~ ^[A-Za-z0-9./:_-]+$ ]] || die download "Not a model: $1"
+    [[ "$1" =~ ^[A-Za-z0-9./:@_-]+$ ]] || die download "Not a model: $1"
     printf '{"model":"%s"' "$1"
 }
 
@@ -61,7 +80,7 @@ json_model() {
 pull() {
     local body
     body="$(json_model "$1"),\"stream\":true}"
-    curl -sSfN -X POST "${HOST}/api/pull" -d "${body}" | python3 -I -c '
+    ask /api/pull -sSfN -X POST -d "${body}" | python3 -I -c '
 import json, os, sys
 state, model, pid = sys.argv[1:4]
 parts, last = {}, None
@@ -108,6 +127,7 @@ setup() {
             die install "brew install --cask goose-linux did not work."
         echo "cask goose-linux" >> "${INSTALLED}"
     fi
+    read_key
     systemctl --user enable --now "${UNIT}" || die server "The model server did not start."
     wait_for_server || die server "The model server does not answer."
     say step=model "model=${model}"
@@ -115,14 +135,14 @@ setup() {
     # Loads it once, for llmman to fetch the engine that suits this
     # computer: the first question then gets its answer without a wait
     say step=engine "model=${model}"
-    curl -sSf --max-time 1800 -X POST "${HOST}/api/generate" \
+    ask /api/generate -sSf --max-time 1800 -X POST \
         -d "$(json_model "${model}"),\"prompt\":\"Hi\",\"stream\":false,\"keep_alive\":0,\"options\":{\"num_predict\":1}}" \
         > /dev/null || die start "The model ${model} did not start."
     # Another model chosen: the previous one goes, it takes gigabytes
     local previous=""
     [[ ! -f "${MODEL_FILE}" ]] || previous="$(< "${MODEL_FILE}")"
     if [[ -n "${previous}" && "${previous}" != "${model}" ]]; then
-        curl -sf -X DELETE "${HOST}/api/delete" -d "$(json_model "${previous}")}" > /dev/null || true
+        ask /api/delete -sf -X DELETE -d "$(json_model "${previous}")}" > /dev/null || true
     fi
     echo "${model}" > "${MODEL_FILE}"
     say step=ready "model=${model}"
@@ -141,9 +161,10 @@ open_goose() {
     mkdir -p "${PROFILE}/config"
     cat > "${PROFILE}/config/config.yaml" <<EOF
 # Written by Control Center each time the AI assistant opens
-GOOSE_PROVIDER: ollama
+GOOSE_PROVIDER: openai
 GOOSE_MODEL: ${model}
-OLLAMA_HOST: ${HOST}
+OPENAI_HOST: ${HOST}
+OPENAI_BASE_PATH: v1/chat/completions
 GOOSE_TELEMETRY_ENABLED: false
 extensions:
   developer:
@@ -168,14 +189,23 @@ extensions:
     type: stdio
 EOF
     systemctl --user start "${UNIT}" || true
+    read_key
     GOOSE_PATH_ROOT="${PROFILE}" GOOSE_DISABLE_KEYRING=1 GOOSE_TELEMETRY_ENABLED=false \
+        OPENAI_API_KEY="${key}" \
         exec "${BREW_PREFIX}/bin/goose-desktop"
 }
 
+# llmman, open to the holders of the key only, without the terminal its web
+# page can give
+serve() {
+    read_key
+    LLMMAN_HOST="${HOST}" LLMMAN_NOHISTORY=1 LLMMAN_SHELL=0 LLMMAN_API_KEYS="${key}" \
+        exec "${BREW_PREFIX}/bin/llmman" serve
+}
+
 remove() {
-    if [[ -f "${MODEL_FILE}" ]] && systemctl --user start "${UNIT}" && wait_for_server; then
-        curl -sf -X DELETE "${HOST}/api/delete" -d "$(json_model "$(< "${MODEL_FILE}")")}" \
-            > /dev/null || true
+    if [[ -f "${MODEL_FILE}" ]] && read_key && systemctl --user start "${UNIT}" && wait_for_server; then
+        ask /api/delete -sf -X DELETE -d "$(json_model "$(< "${MODEL_FILE}")")}" > /dev/null || true
     fi
     systemctl --user disable --now "${UNIT}" 2> /dev/null || true
     local kind name
@@ -198,8 +228,9 @@ case "${1:-} $#" in
     "setup 2") setup "$2" ;;
     "open 1") open_goose ;;
     "remove 1") remove ;;
+    "serve 1") serve ;;
     *)
-        echo "Usage: ${0##*/} setup MODEL | open | remove" >&2
+        echo "Usage: ${0##*/} setup MODEL | open | remove | serve" >&2
         exit 2
         ;;
 esac

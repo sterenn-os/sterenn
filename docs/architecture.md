@@ -130,7 +130,7 @@ adds on screen. All sources are in `src/`. A lint keeps each file under
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
-| `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
+| `pam/` | `pam_sterenn_parental.so` | The check of each login (login screen, text console, SSH), built with no crate at all (the lint refuses one) |
 | `keys/` | `sterenn-family-keys` | The linked computers' keys, as root: linking with a code, signing and checking answers. `sterenn_core` and the curve25519, Ed25519 and SHA-2 crates alone (the lint refuses another) |
 | `link/` | `sterenn-family-link` | The linked computers' link service, as an account of its own: Avahi over D-Bus (zbus), TLS 1.3 (rustls on AWS-LC) |
 
@@ -237,11 +237,11 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them |
-| `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, locks the entries of the boot menu while an account has rules (`parental_boot.rs`) |
+| `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used, and a text console or SSH to a child who may use no terminal |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
-| `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
+| `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted. The service does the same when it sees that an account was removed |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed. Wrong codes lead to a wait that grows (`parental_code.rs`) |
 | `sterenn-parental-daemon ask USER site\|app\|time NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most, or for more time (one at a time, until midnight) (`parental_requests.rs`, `parental_asks.rs`) |
 | `sterenn-parental-daemon answer USER site\|app\|time NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer. What is allowed today is added to the child's rules until midnight, time is given at once. With `from LINK REQUEST BY`, from `sterenn-family-keys`: a linked computer's answer, for that request alone |
@@ -253,12 +253,28 @@ same whichever version of the system starts (older images kept them in
 `/etc/sterenn/parental-controls/`, moved at boot by
 `sterenn-parental-rules-move.service`). After "Go back", the older version
 keeps the true-or-false rules it does not know (both `sterenn-parental-helper`
-and `parental_rules.rs`). The apps' own state files (the downloads' list, the
+and `parental_rules.rs`).
+
+Each version has its own `/etc`, so its own accounts: an account made since
+the last update does not exist in the version before it.
+`sterenn-family-folder sync` notes the accounts of the version that runs in
+`/var/lib/sterenn/accounts.json` (`accounts_seen.rs`), which tells an
+account removed from one that another version has. What `/var` keeps for the
+second waits for it, half a year at most: a child's rules and times in
+`/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
+the family board and its torrents where they are.
+
+The apps' own state files (the downloads' list, the
 capsule album, the board, the missions, the sky's notebook, the apps put
 away) carry their format's version: a program that finds a newer one reads what it knows and
-does not write it again (`state_files.rs`). What the service keeps (screen time,
-more time, sites refused, a child's requests and the answers) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
-time, not another child's. A year of days is kept for the History tab, one
+does not write it again (`state_files.rs`).
+
+What the service keeps (screen time,
+more time, sites refused, a child's requests and the answers) is in
+`/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
+file, the screen time is kept in an attribute of the file there
+(`parental_usage::LATER`), so a restart does not start the count again. A
+child can read its own screen time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
 an ACL for the child), never taken from the children's group: a process in a
@@ -317,7 +333,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members (and makes the family board's boxes), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes and notes the accounts there are (`accounts_seen.rs`), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -349,7 +365,9 @@ sees what is in it, and `/var/lib/sterenn/board-off/<user>.<uid>` keeps the
 time. The others' boards leave no note there, and ignore what the
 child drops from then on. Once the board is on again, the notes that waited
 come back, and any note dropped by hand meanwhile, there or by the child,
-is thrown away.
+is thrown away. The box of
+an account that only another version of the system has is hidden
+(`.<user>`) until that version starts.
 
 A note is `<id>.note`, JSON with its text (140 characters, 4 lines),
 whether it went to the whole family (one copy per box) and, for a reply,
@@ -777,7 +795,7 @@ section that describes it.
 | `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language. Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
-| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
+| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history. Every account reaches that port, so it answers only who has the key kept in this account's profile (`~/.local/state/sterenn-ai/key`) |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
@@ -799,7 +817,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
-| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
+| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, removes what it installed. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
 | `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it. Nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
@@ -825,7 +843,7 @@ Variables the programs read, for the tests and the screenshots:
 | `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
 | `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
 | `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
-| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`) |
+| `STERENN_BREW_PREFIX` | `sterenn-ai-assistant`, `sterenn-dev-containers` | Homebrew's folder, in place of `/home/linuxbrew/.linuxbrew`, for their tests (`tests/check-scripts.sh`, `tests/check-ai-assistant.sh`) |
 
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)

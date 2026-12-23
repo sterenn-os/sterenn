@@ -5,6 +5,15 @@
 
 use crate::host;
 
+/// The PAM services of a login without a desktop: a text console, a
+/// connection from another computer
+const TEXT_LOGINS: [&str; 2] = ["login", "sshd"];
+
+/// Whether a login with this PAM service opens a shell, not a desktop
+pub fn is_text_login(service: &str) -> bool {
+    TEXT_LOGINS.contains(&service)
+}
+
 /// One login session
 pub struct Session {
     pub id: String,
@@ -40,6 +49,8 @@ pub fn sessions(user: &str) -> Vec<Session> {
                     "Class",
                     "-p",
                     "Type",
+                    "-p",
+                    "Service",
                 ])
                 .output()
                 .ok()?;
@@ -48,7 +59,7 @@ pub fn sessions(user: &str) -> Vec<Session> {
         .collect()
 }
 
-/// A session from its State, LockedHint, Class and Type (loginctl
+/// A session from its State, LockedHint, Class, Type and Service (loginctl
 /// show-session): on screen when it is its seat's active session and a
 /// user's (not one left open behind another account's, "Switch user", nor
 /// the login screen's own), locked or not
@@ -63,7 +74,8 @@ pub fn session(id: &str, props: &str) -> Session {
         id: id.to_owned(),
         shown: prop("State") == "active" && prop("Class").starts_with("user"),
         locked: prop("LockedHint") == "yes",
-        desktop: matches!(prop("Type"), "wayland" | "x11"),
+        // (its owner can change the type, not the service)
+        desktop: matches!(prop("Type"), "wayland" | "x11") && !is_text_login(prop("Service")),
     }
 }
 
@@ -94,21 +106,29 @@ esac"#,
             "/session-3",
             "State=active\nLockedHint=no\nClass=user\nType=tty\n",
         );
-        for (state, locked, kind, seen) in [
-            ("active", "no", "wayland", true),
-            ("active", "no", "x11", true),
-            ("active", "yes", "wayland", false),
-            ("online", "no", "wayland", false),
-            ("active", "no", "tty", false),
+        for (state, locked, kind, service, seen) in [
+            ("active", "no", "wayland", "cosmic-greeter", true),
+            ("active", "no", "x11", "cosmic-greeter", true),
+            ("active", "yes", "wayland", "cosmic-greeter", false),
+            ("online", "no", "wayland", "cosmic-greeter", false),
+            ("active", "no", "tty", "login", false),
+            // A console that says it is a desktop
+            ("active", "no", "wayland", "login", false),
         ] {
             host.write(
                 "/session-4",
-                &format!("State={state}\nLockedHint={locked}\nClass=user\nType={kind}\n"),
+                &format!(
+                    "State={state}\nLockedHint={locked}\nClass=user\nType={kind}\n\
+                     Service={service}\n"
+                ),
             );
-            assert_eq!(on_screen("lea"), seen, "{state} {locked} {kind}");
+            assert_eq!(on_screen("lea"), seen, "{state} {locked} {kind} {service}");
         }
-        assert!(host.calls().contains(
-            &"loginctl show-session 4 -p State -p LockedHint -p Class -p Type".to_owned()
-        ));
+        assert!(
+            host.calls().contains(
+                &"loginctl show-session 4 -p State -p LockedHint -p Class -p Type -p Service"
+                    .to_owned()
+            )
+        );
     }
 }

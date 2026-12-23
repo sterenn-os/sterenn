@@ -18,10 +18,12 @@ Mit **Technische Details anzeigen** bietet **Hilfe erhalten** einen **KI-Assiste
 
 1. Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**, und klicken Sie neben **KI-Assistent** auf **Einrichten…**.
 2. Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt, nach seinem Arbeitsspeicher und seiner Grafikkarte. Ohne Grafikkarte, die KI beschleunigt, arbeitet der Prozessor: Ein leichteres Modell antwortet schneller.
-3. Klicken Sie auf **Installieren**. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Das Kontrollzentrum kann währenddessen geschlossen werden.
+3. Klicken Sie auf **Installieren**. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, ohne Administratorpasswort. Das Kontrollzentrum kann währenddessen geschlossen werden.
 4. Klicken Sie auf **Öffnen**.
 
-Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr, und Homebrew. Im Konto eines Kindes wird er nie angeboten. **Entfernen** auf derselben Seite entfernt das Modell und was die Einrichtung installiert hat.
+Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr. Homebrew gehört dem ersten Konto des Computers: Nur dort wird der Assistent angeboten, nie im Konto eines Kindes. Die anderen Konten können sein Modell nicht nutzen. **Entfernen** auf derselben Seite entfernt das Modell und was die Einrichtung installiert hat.
+
+Die Modelle, Goose und llmman stehen unter der Lizenz Apache 2.0. linux-mcp-server steht unter Apache 2.0 und GPL 3.0.
 
 ## Das Terminal {#terminal}
 **Terminal** ist im Dock, oder [[Strg]] + [[Alt]] + [[T]]. Jedes neue Terminal zeigt eine Begrüßung mit einem Tipp: `uwelcome toggle` schaltet sie aus oder ein. `fastfetch` zeigt die Systeminformationen.

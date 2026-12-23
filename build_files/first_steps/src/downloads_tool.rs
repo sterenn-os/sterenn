@@ -14,8 +14,9 @@
 use crate::downloads_fetch::{self as fetch, Take};
 use serde_json::{Value, json};
 use sha2::Digest;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -211,19 +212,46 @@ pub fn ask(why: Why, most: Duration) -> Result<bool, String> {
     }
 }
 
+/// The most a request may take to come: an engine writes it as it connects,
+/// and a connection that says nothing would keep the others out
+const ASKED_WITHIN: Duration = Duration::from_secs(5);
+
+/// What was asked on this connection, on one line; None when it did not
+/// come in time
+fn first_line(mut socket: UnixStream, within: Duration) -> Option<String> {
+    let start = Instant::now();
+    let mut line = Vec::new();
+    let mut byte = [0];
+    while line.len() < 1024 {
+        let left = within.checked_sub(start.elapsed())?;
+        socket
+            .set_read_timeout(Some(left.max(Duration::from_millis(1))))
+            .ok()?;
+        match socket.read(&mut byte) {
+            Ok(0) => break,
+            Ok(_) if byte[0] == b'\n' => break,
+            Ok(_) => line.push(byte[0]),
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => return None,
+        }
+    }
+    String::from_utf8(line).ok()
+}
+
 /// The service (sterenn-video-tool@.service): one request on its socket
 /// (standard input and output), then it ends. Two at once wait for each
 /// other (a lock in its folder): the second finds the work done. Its
 /// output is the answer alone: what it tells the journal goes to stderr.
 pub fn serve() -> i32 {
-    let mut line = String::new();
-    let stdin = std::io::stdin();
-    if std::io::Read::take(stdin.lock(), 1024)
-        .read_line(&mut line)
-        .is_err()
-    {
+    use std::os::fd::AsFd;
+    let Some(line) = std::io::stdin()
+        .as_fd()
+        .try_clone_to_owned()
+        .ok()
+        .and_then(|fd| first_line(UnixStream::from(fd), ASKED_WITHIN))
+    else {
         return 1;
-    }
+    };
     let request: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
     let Some(why) = request
         .get("do")
@@ -719,6 +747,23 @@ fn python(script: &str, args: &[&Path]) -> Result<String, Failed> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A connection that says nothing, or never ends its line, is let go
+    #[test]
+    fn a_request_comes_at_once() {
+        let short = Duration::from_millis(200);
+        let (mut engine, service) = UnixStream::pair().unwrap();
+        engine.write_all(b"{\"do\":\"get\"}\nmore").unwrap();
+        assert_eq!(
+            first_line(service, short).as_deref(),
+            Some("{\"do\":\"get\"}")
+        );
+        let (mut engine, service) = UnixStream::pair().unwrap();
+        engine.write_all(b"{\"do\"").unwrap();
+        let start = Instant::now();
+        assert_eq!(first_line(service, short), None);
+        assert!(start.elapsed() < Duration::from_secs(3));
+    }
 
     #[test]
     fn signatures_and_lists() {

@@ -27,7 +27,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 
 A conta aparece na tela de login e a página dela abre: lá, todas as regras podem ser mudadas depois. Sem mexer, são 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
 
-> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e **Aplicativos aprovados por um responsável**. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
+> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e **Aplicativos aprovados por um responsável**. Uma notificação avisa essa pessoa. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 
 Uma criança esqueceu a senha? Veja [Mudar ou redefinir uma senha](../family/#password).
 
@@ -85,7 +85,7 @@ Ao lado de alguns aplicativos, uma idade como 15+ é a idade recomendada pela lo
 
 A mesma aba define a **Pasta Família**: desativada, a criança só pode abrir os arquivos que estão nela. Veja [A pasta Família](../family/#family-folder).
 
-**Conectar um celular**, logo abaixo, permite que a criança conecte um celular à própria conta, com [Seu celular](../devices/#phone). Desativado, as fotos do celular só podem vir por cabo. A mudança vale a partir do próximo login da criança.
+**Conectar um celular**, logo abaixo, permite que a criança conecte um celular à própria conta, com [Seu celular](../devices/#phone). Desativado, as fotos do celular só podem vir por cabo. A mudança vale a partir do próximo login da criança. Um celular conectado troca arquivos com o computador, e pode mover o ponteiro e digitar nele.
 
 ## Quando o tempo de tela acaba {#homework | Tempo acabado}
 Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **Tempo de tela**, **Quando o tempo de tela acaba** oferece duas outras opções:
@@ -157,6 +157,8 @@ A aba **Histórico** guarda um ano de tempo de tela.
 1. Na página da criança, abra a aba **Histórico**.
 2. Escolha **Dia**, **Semana** ou **Mês**, e passe de um período para o outro com as setas.
 
+Os nomes dos aplicativos vêm da sessão da criança, onde alguém habilidoso poderia mudá-los. O tempo em si não pode ser mudado ali.
+
 !shot parental-history | A aba Histórico de Léa, por semana: uma barra para cada dia, o total da semana e os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
 
 Quando você deu tempo extra hoje ou ontem, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
@@ -206,13 +208,15 @@ Nenhum controle parental substitui a conversa com seu filho. Veja o que o contro
 - O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
+- Um console de texto ([[Ctrl]] + [[Alt]] + [[F3]]) segue os mesmos horários, e só abre para uma criança que pode usar um terminal.
+- Enquanto uma conta tiver regras, o menu de inicialização continua iniciando livremente o Sterenn OS e a versão anterior, mas mudar uma de suas linhas pede uma senha que ninguém tem.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
 - Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família avisa, com o tempo usado com essa data.
 
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.
 
 ::: expert
-O filtro da web usa o filtro familiar do CleanBrowsing: para bloquear sites, os nomes dos sites abertos na conta da criança são enviados a ele em vez do servidor DNS de sempre. As regras de cada criança ficam em `/var/lib/sterenn/parental-rules/`, o tempo de tela em `/var/lib/sterenn/parental-controls/`.
+O filtro da web usa o filtro familiar do CleanBrowsing: para bloquear sites, os nomes dos sites abertos na conta da criança são enviados a ele em vez do servidor DNS de sempre. As regras de cada criança ficam em `/var/lib/sterenn/parental-rules/`, o tempo de tela em `/var/lib/sterenn/parental-controls/`. Para mudar você mesmo uma linha do menu de inicialização, escolha antes a senha dele com `sudo grub2-setpassword`.
 :::
 
 related:

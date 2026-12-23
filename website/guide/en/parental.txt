@@ -27,7 +27,7 @@ Each child has their own account: their files, their wallpaper and their rules.
 
 The account shows on the login screen, and its page opens: every rule can be changed there afterwards. Left as they are, the rules are 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
 
-> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Apps validated by a parent** included. To add the adults of the house too, see [An account for each person](../family/#accounts).
+> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Apps validated by a parent** included. The person gets a notification that says so. To add the adults of the house too, see [An account for each person](../family/#accounts).
 
 A child forgot their password? See [Change or reset a password](../family/#password).
 
@@ -85,7 +85,7 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
-**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in.
+**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in. A linked phone exchanges files with the computer, and can move its pointer and type on it.
 
 ## When the screen time is up {#homework | Time up}
 Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:
@@ -157,6 +157,8 @@ The **History** tab keeps a year of screen time.
 1. On the child's page, open the **History** tab.
 2. Choose **Day**, **Week** or **Month**, then go from one period to the next with the arrows.
 
+The names of the apps come from the child's own session, where someone skilled could change them. The time itself cannot be changed from there.
+
 !shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used apps. | A week of screen time, with the most used apps.
 
 When you gave more time today or yesterday, **More time given** says how much and when, and whether it was typed on the child's screen (with the parental code or a password) or given from a parent's account.
@@ -206,13 +208,15 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 - The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.
 - An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Apps validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
+- A text console ([[Ctrl]] + [[Alt]] + [[F3]]) follows the same hours, and only opens for a child who may use a terminal.
+- While an account has rules, the boot menu still starts Sterenn OS and its earlier version freely, but changing one of its lines asks for a password that nobody has.
 - Someone with the computer in hand can start it from a USB stick, with another system.
 - In the computer's startup settings (BIOS, UEFI), someone can move the date forward: as long as the computer stays offline, each new date counts as a new day. Once the computer is back online and its clock set right, the family check-up shows it, with the time used under that date.
 
 > warn: **For the rules to hold.** Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.
 
 ::: expert
-The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/var/lib/sterenn/parental-rules/`, their screen time in `/var/lib/sterenn/parental-controls/`.
+The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/var/lib/sterenn/parental-rules/`, their screen time in `/var/lib/sterenn/parental-controls/`. To change a line of the boot menu yourself, first choose its password with `sudo grub2-setpassword`.
 :::
 
 related:

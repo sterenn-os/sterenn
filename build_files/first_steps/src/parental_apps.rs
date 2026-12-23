@@ -208,9 +208,12 @@ pub fn short_name(id: &str) -> String {
     })
 }
 
+/// Where the system's Flatpak apps are, each in a folder of its id
+pub const FLATPAKS: &str = "/var/lib/flatpak/app";
+
 /// The app ids of the system's Flatpak installation, with a launcher or not
 pub fn system_flatpaks() -> BTreeSet<String> {
-    std::fs::read_dir(crate::host::file("/var/lib/flatpak/app"))
+    std::fs::read_dir(crate::host::file(FLATPAKS))
         .into_iter()
         .flatten()
         .flatten()

@@ -23,6 +23,7 @@ Sem conta, sem publicidade, sem rastreamento. O que o sistema contata por conta 
 - **Seu celular**, depois que um está conectado: o KDE Connect anuncia o computador na sua rede local e responde ali ao celular conectado. Antes disso, ele só responde enquanto você procura um celular para conectar.
 - **Computadores vinculados**, depois que um responsável vincula dois: eles enviam um ao outro os nomes e as imagens das crianças, o tempo de tela do dia, os pedidos e as respostas, de forma criptografada, na rede de casa. Nada passa pela internet.
 - **Contas infantis com o filtro da web ativado**: para bloquear sites, os nomes dos sites que elas abrem são enviados ao filtro familiar do CleanBrowsing em vez do servidor DNS de sempre. Quando há sites bloqueados para uma criança, o computador anota na memória os nomes pedidos pela conta dela, para dizer qual site foi bloqueado, e apaga essa nota em poucos segundos: ela nunca é gravada no disco. Com **Só sites permitidos**, os sites recusados ficam guardados por um dia, para que os responsáveis possam adicioná-los.
+- **Contas com controle parental**: nada mais sai do computador. Os administradores veem o tempo de tela e os aplicativos usados, guardados por um ano. Uma notificação avisa a pessoa cuja conta recebe regras.
 - **Tailscale** está instalado, mas não entra em nenhuma rede até você fazer login nele, e os seus registros de diagnóstico nunca são enviados ao Tailscale.
 - **Na sua rede local**, o computador anuncia o seu nome, para que impressoras e outros aparelhos o encontrem.
 
