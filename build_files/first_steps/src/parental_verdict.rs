@@ -56,7 +56,7 @@ impl Grant {
     fn today(&self, now: &Now) -> bool {
         match (self.day, crate::parental_usage::day_number(&now.date)) {
             (Some(day), Some(today)) => day == today,
-            _ => self.at >= now.unix.saturating_sub(i64::from(now.minute) * 60),
+            _ => self.at >= now.midnight(),
         }
     }
 }
@@ -129,7 +129,8 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     // From a bedtime moment to the end of those hours
     let end_after = |at: i64| {
         let minute = minute_at(now, at);
-        at.saturating_add(i64::from((rules.bedtime_end + 24 * 60 - minute) % (24 * 60)) * 60)
+        let left = (rules.bedtime_end + 24 * 60 - minute) % (24 * 60);
+        at.saturating_add(i64::from(left) * 60 - at.rem_euclid(60))
     };
     // "No limit today" (0 minutes) also lifts tonight's bedtime hours, until
     // they end the next morning (or now, when granted during them)
@@ -230,7 +231,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
 /// The minute after midnight of a unix time, today's time zone offset
 /// assumed
 fn minute_at(now: &Now, unix: i64) -> u32 {
-    let delta = unix.saturating_sub(now.unix).div_euclid(60);
+    let delta = unix.div_euclid(60) - now.unix.div_euclid(60);
     i64::from(now.minute)
         .saturating_add(delta)
         .rem_euclid(24 * 60) as u32
@@ -239,7 +240,7 @@ fn minute_at(now: &Now, unix: i64) -> u32 {
 /// The day of the week of a unix time (1 = Monday ... 7 = Sunday), today's
 /// time zone offset assumed
 fn weekday_at(now: &Now, unix: i64) -> u32 {
-    let delta = unix.saturating_sub(now.unix).div_euclid(60);
+    let delta = unix.div_euclid(60) - now.unix.div_euclid(60);
     add_days(
         now.weekday,
         i64::from(now.minute)
@@ -254,7 +255,7 @@ fn next_bedtime(rules: &Rules, now: &Now, at: i64) -> Option<i64> {
     if !rules.bedtime_enabled {
         return None;
     }
-    let midnight = at.saturating_sub(i64::from(minute_at(now, at)) * 60);
+    let midnight = at.saturating_sub(i64::from(minute_at(now, at)) * 60 + at.rem_euclid(60));
     let weekday = weekday_at(now, at);
     let end = rules.bedtime_end;
     // The evenings from yesterday's (its hours may start after midnight)
@@ -280,7 +281,7 @@ mod tests {
             date: "2026-11-20".into(),
             minute,
             weekday,
-            unix: 1_000_000 + i64::from(minute) * 60,
+            unix: 1_000_020 + i64::from(minute) * 60,
         }
     }
 
@@ -625,5 +626,138 @@ mod tests {
             verdict(&rules, 0, &given, &late).allowed_today,
             Some(210 * 60)
         );
+    }
+
+    /// Any rules, clock and time given: numbers of a fixed series, the same
+    /// at each run
+    struct Any(u64);
+
+    impl Any {
+        fn below(&mut self, end: u64) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0 % end
+        }
+
+        fn yes(&mut self) -> bool {
+            self.below(2) == 0
+        }
+
+        fn rules(&mut self) -> Rules {
+            Rules {
+                limit_enabled: self.below(4) > 0,
+                limits: std::array::from_fn(|_| self.below(17) as u32 * 15),
+                warn_only: self.below(4) == 0,
+                school_enabled: self.below(4) == 0,
+                bedtime_enabled: self.below(4) > 0,
+                bedtime_start: self.below(24 * 4) as u32 * 15,
+                bedtime_start_weekend: self.below(24 * 4) as u32 * 15,
+                bedtime_end: self.below(24 * 4) as u32 * 15,
+                ..Rules::default()
+            }
+        }
+
+        fn now(&mut self) -> Now {
+            let now = now(self.below(24 * 60) as u32, 1 + self.below(7) as u32);
+            Now {
+                unix: now.unix + self.below(60) as i64,
+                ..now
+            }
+        }
+
+        fn grant(&mut self, now: &Now) -> Grant {
+            let at = now.unix - self.below(30 * 3600) as i64;
+            Grant::new(at, [0, 15, 30, 60, 120][self.below(5) as usize], self.yes())
+        }
+    }
+
+    /// Seconds of use left before the screen time ends or bedtime comes
+    fn free(verdict: &Verdict) -> u64 {
+        if verdict.blocked.is_some() || verdict.school || verdict.over {
+            0
+        } else {
+            verdict.remaining.unwrap_or(u64::MAX)
+        }
+    }
+
+    #[test]
+    fn stricter_rules_never_give_more() {
+        let mut any = Any(0x5eed);
+        for _ in 0..20_000 {
+            let (rules, now) = (any.rules(), any.now());
+            let used = any.below(5 * 3600);
+            let given: Vec<Grant> = (0..any.below(3)).map(|_| any.grant(&now)).collect();
+            let before = verdict(&rules, used, &given, &now);
+            // A shorter limit, or a limit where there was none
+            let day = now.weekday as usize - 1;
+            let mut shorter = rules.clone();
+            shorter.limits[day] = any.below(u64::from(rules.limits[day]) + 1) as u32;
+            shorter.limit_enabled = true;
+            // More time used
+            let later = used + any.below(3600);
+            for after in [
+                verdict(&shorter, used, &given, &now),
+                verdict(&rules, later, &given, &now),
+            ] {
+                assert!(
+                    free(&after) <= free(&before),
+                    "{rules:?} {now:?} {used} {given:?}: {before:?}, then {after:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn time_given_never_takes_any_away() {
+        let mut any = Any(0x91f7);
+        for _ in 0..20_000 {
+            let (rules, now) = (any.rules(), any.now());
+            let used = any.below(5 * 3600);
+            let mut given: Vec<Grant> = (0..any.below(3)).map(|_| any.grant(&now)).collect();
+            let before = verdict(&rules, used, &given, &now);
+            given.push(any.grant(&now));
+            let after = verdict(&rules, used, &given, &now);
+            assert!(
+                free(&after) >= free(&before),
+                "{rules:?} {now:?} {used} {given:?}: {before:?}, then {after:?}"
+            );
+        }
+    }
+
+    /// What the child is told stands: free until the second announced, not
+    /// after it
+    #[test]
+    fn the_time_announced_is_the_time_left() {
+        let mut any = Any(0xc10c);
+        let mut ends = 0;
+        for _ in 0..20_000 {
+            let (rules, start) = (any.rules(), any.now());
+            let used = any.below(5 * 3600);
+            let given: Vec<Grant> = (0..any.below(3)).map(|_| any.grant(&start)).collect();
+            let first = verdict(&rules, used, &given, &start);
+            assert_eq!(first.blocked.is_some(), first.back_at.is_some());
+            assert_eq!(first.blocked.is_some(), first.remaining == Some(0));
+            let left = free(&first);
+            // (on the same day: the next one has its own limit)
+            let day_ends = (start.midnight() + 24 * 3600 - start.unix) as u64;
+            if left == 0 || left >= day_ends {
+                continue;
+            }
+            ends += 1;
+            let after = |seconds: u64| {
+                let unix = start.unix + seconds as i64;
+                let now = Now {
+                    minute: ((unix - start.midnight()) / 60) as u32,
+                    unix,
+                    ..start.clone()
+                };
+                free(&verdict(&rules, used + seconds, &given, &now))
+            };
+            let told = format!("{rules:?} {start:?} {used} {given:?}: {first:?}");
+            assert_eq!(after(left), 0, "{told}");
+            assert!(after(left - 1) > 0, "{told}");
+        }
+        assert!(ends > 5_000, "only {ends} ends seen");
     }
 }
