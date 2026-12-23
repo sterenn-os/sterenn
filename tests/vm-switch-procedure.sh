@@ -22,9 +22,22 @@ for lib in vm-lib vm-switch-lib vm-keyring-lib; do
 done
 trap 'results_in_log; cleanup' EXIT
 
+# The job's log can only be read at its end: each step also goes to a commit
+# status, as "<steps done>, <problems>: <last step>"
+STEPS=0
+log() {
+    echo "::notice::$*"
+    STEPS=$((STEPS + 1))
+    [[ -n "${GH_TOKEN:-}" ]] || return 0
+    curl -fsS -m 20 -o /dev/null -X POST -H "Authorization: Bearer ${GH_TOKEN}" \
+        "https://api.github.com/repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" \
+        -d "$(jq -n --arg part "procedure-${PART}" --arg what "${STEPS}, ${PROBLEMS} problem(s): $*" \
+            '{state: "pending", context: $part, description: $what[0:139]}')" || true
+}
 # Commands typed in a new terminal of the account, with its output
 typed() {
-    as_user "${DEMO_USER}" "SUDO_PASSWORD=${DEMO_PASSWORD} python3 -I /var/tmp/vm-terminal.py $(printf '%q ' "$@")" || echo "::warning::A terminal did not end by itself: $*"
+    as_user "${DEMO_USER}" "SUDO_PASSWORD=${DEMO_PASSWORD} python3 -I /var/tmp/vm-terminal.py $(printf '%q ' "$@")" | tee "${WORK}/typed.txt" || true
+    ! grep -qE '^NO (END|ANSWER)' "${WORK}/typed.txt" || { log "STUCK: $*"; echo "::error::The terminal got stuck: $*"; exit 1; }
 }
 # The restart of the procedure, asked by the account
 user_reboot() { # label

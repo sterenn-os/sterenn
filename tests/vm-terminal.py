@@ -18,6 +18,15 @@ if pid == 0:
     os.execvp("bash", ["bash", "-i"])
 password = os.environ.get("SUDO_PASSWORD", "")
 seen = b""
+# What a terminal answers when a program asks: its colours, where the cursor
+# is, what it is. A program left without an answer reads what is typed next.
+ANSWERS = {
+    b"\x1b]10;?": b"\x1b]10;rgb:ffff/ffff/ffff\x1b\\",
+    b"\x1b]11;?": b"\x1b]11;rgb:0000/0000/0000\x1b\\",
+    b"\x1b[6n": b"\x1b[1;1R",
+    b"\x1b[c": b"\x1b[?62;c",
+    b"\x1b[0c": b"\x1b[?62;c",
+}
 
 
 def read(quiet, most):
@@ -35,6 +44,9 @@ def read(quiet, most):
         if not data:
             return False
         seen += data
+        for question, answer in ANSWERS.items():
+            for _ in range(data.count(question)):
+                os.write(terminal, answer)
         last = time.monotonic()
         if seen.count(b"rehearsal-password:") > asked:
             asked += 1
@@ -50,14 +62,14 @@ for turn in range(20):
     if b"ready-" in seen:
         break
 else:
-    print("The shell does not answer")
+    print("NO ANSWER from the shell")
 for command in sys.argv[1:]:
     mark = f"done-{os.getpid()}-{len(seen)}"
     os.write(terminal, f"{command}; echo {mark[:4]}''{mark[4:]} $?\n".encode())
     started = time.monotonic()
     while mark.encode() not in seen and read(2, 30):
-        if time.monotonic() - started > 1200:
-            print(f"No end after 20 minutes: {command}")
+        if time.monotonic() - started > (1200 if "bootc" in command or "distrobox" in command else 60):
+            print(f"NO END: {command}")
             break
 os.write(terminal, b"exit\n")
 read(2, 10)

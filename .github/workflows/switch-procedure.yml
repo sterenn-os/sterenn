@@ -26,6 +26,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      statuses: write
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +57,7 @@ jobs:
       - name: Follow the procedure
         env:
           PART: ${{ matrix.part }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           df -h /
           tests/vm-switch-procedure.sh "${PART}" "${RUNNER_TEMP}/disk" "${IMAGE}" "${NEXT_IMAGE}" "${RUNNER_TEMP}/out"
