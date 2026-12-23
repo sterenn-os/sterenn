@@ -25,6 +25,7 @@ La personne peut ensuite changer son mot de passe au même endroit, et son image
 ## Changer ou réinitialiser un mot de passe {#password | Mots de passe}
 - **Votre propre mot de passe** : ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Cliquez sur votre nom, puis sur **Modifier le mot de passe**.
 - **Quelqu'un a oublié le sien**, un enfant ou un adulte : un parent ouvre la même page avec son compte administrateur, clique sur le nom de la personne, puis sur **Modifier le mot de passe**, et en tape un nouveau.
+- **Quelqu'un d'autre le connaît** : changez-le aussi. L'ancien ouvre encore la version précédente, depuis le menu de démarrage, jusqu'à ce que la prochaine mise à jour la remplace.
 - **Vous avez oublié le vôtre, et personne d'autre n'est administrateur** : un nouveau se choisit depuis la clé USB, voir [Vous avez oublié votre mot de passe](#forgot-password). Un deuxième adulte avec un compte administrateur évite ce cas.
 
 > warn: **La phrase de passe du disque.** Si le disque est chiffré, une phrase de passe est demandée avant que Sterenn OS démarre. Personne ne peut la retrouver si elle est perdue : notez-la et gardez-la en lieu sûr.

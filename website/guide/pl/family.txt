@@ -25,6 +25,7 @@ Potem ta osoba może w tym samym miejscu zmienić swoje hasło, a swój obrazek 
 ## Zmień lub zresetuj hasło {#password | Hasła}
 - **Twoje własne hasło**: otwórz **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Kliknij swoje imię, potem **Zmień hasło**.
 - **Ktoś zapomniał swojego**, dziecko lub dorosły: rodzic otwiera tę samą stronę na swoim koncie administratora, klika imię tej osoby, potem **Zmień hasło**, i wpisuje nowe.
+- **Ktoś inny je zna**: także je zmień. Stare nadal otwiera poprzednią wersję, z menu rozruchu, dopóki nie zastąpi jej następna aktualizacja.
 - **Zapomniane jest twoje hasło, a nikt inny nie jest administratorem**: nowe ustawia się z pendrive’a, zobacz [Nie pamiętasz hasła](#forgot-password). Druga dorosła osoba z kontem administratora pozwala tego uniknąć.
 
 > warn: **Hasło dysku.** Jeśli dysk jest zaszyfrowany, przed uruchomieniem Sterenn OS pojawia się prośba o hasło. Nikt nie odzyska go po zgubieniu: zapisz je i trzymaj w bezpiecznym miejscu.

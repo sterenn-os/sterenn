@@ -4,7 +4,9 @@ description: Wat je doet als de computer of het bureaublad niet start, sinds een
 lead: De meeste problemen in Sterenn OS kun je ongedaan maken: de vorige versie blijft geïnstalleerd, en de instellingen van het bureaublad kunnen terug zoals ze waren. Begin met de eerste oplossing van elk deel.
 
 ## De computer start niet {#no-boot | Start niet}
-Komt de computer na een update niet meer bij het bureaublad? Start de vorige versie.
+Verschijnt het aanmeldscherm na een update niet meer? Wacht een minuut, zet de computer uit en weer aan. Na twee mislukte starts gaat de derde vanzelf terug naar de vorige versie.
+
+Nog steeds geen bureaublad? Start de vorige versie zelf.
 
 1. Zet de computer aan en druk een paar keer op [[Esc]] (of houd [[Shift]] ingedrukt) tot het opstartmenu verschijnt.
 2. Kies het tweede item, gemarkeerd met `ostree:1`: dat is de versie die je had voor de update.

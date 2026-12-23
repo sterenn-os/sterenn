@@ -791,6 +791,7 @@ section that describes it.
 | `sterenn-video-tool.socket`, `sterenn-video-tool@.service` | When an engine asks for the video tool | Fetches or updates the video tool of Downloads (above) |
 | `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`, `sterenn-torrent@.service` | When an engine has a torrent to fetch, until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
+| `sterenn-start-watch.service` | At every start, with a desktop | Notes in `/var/lib/sterenn/starts` that the login screen showed. After two starts in a row where a new version never showed it, goes back to the earlier one as "Go back" does, and restarts. Only to a version whose login screen showed on this computer. A start turned off in its first minute does not count, and one that stops before the disk is mounted is not seen: the boot menu is there for that |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
@@ -898,7 +899,7 @@ service, with SELinux and the unit's sandbox
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
-| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step |
+| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step. A version without a login screen must be left by itself |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing

@@ -227,6 +227,10 @@ tests/check-cosmic-config.sh
 # changes they document (stubs, nothing touches the machine)
 tests/check-helpers.sh
 
+# A new version that never shows the login screen: back to the earlier one
+# (stubs too)
+tests/check-start-watch.sh
+
 # The scripts of the session: the documentation opens in the session
 # language, "Switch user" never shows the login screen over an unlocked
 # session (stubs too)

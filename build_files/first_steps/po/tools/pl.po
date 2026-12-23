@@ -57,6 +57,9 @@ msgstr "Wersja {} jest odłożona"
 msgid "You went back from it: it will not be installed again."
 msgstr "Wycofano się z niej: nie zostanie ponownie zainstalowana."
 
+msgid "It never showed the login screen: this computer went back."
+msgstr "Nie pokazywała ekranu logowania: komputer się z niej wycofał."
+
 msgid "Get new features early"
 msgstr "Otrzymuj nowości wcześniej"
 
@@ -2991,6 +2994,9 @@ msgstr "Automatyczne aktualizacje"
 
 msgid "Recommended: security fixes arrive by themselves."
 msgstr "Polecane: poprawki bezpieczeństwa przychodzą same."
+
+msgid "They wait for a connection without a data limit."
+msgstr "Czekają na połączenie bez limitu danych."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualizuj je samodzielnie w Sklepie COSMIC."

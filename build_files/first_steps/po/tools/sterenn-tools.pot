@@ -60,6 +60,9 @@ msgstr ""
 msgid "You went back from it: it will not be installed again."
 msgstr ""
 
+msgid "It never showed the login screen: this computer went back."
+msgstr ""
+
 msgid "Get new features early"
 msgstr ""
 
@@ -2996,6 +2999,9 @@ msgid "Automatic updates"
 msgstr ""
 
 msgid "Recommended: security fixes arrive by themselves."
+msgstr ""
+
+msgid "They wait for a connection without a data limit."
 msgstr ""
 
 msgid "Update them yourself in COSMIC Store."

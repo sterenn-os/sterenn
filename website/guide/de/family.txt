@@ -25,6 +25,7 @@ Die Person kann danach an derselben Stelle ihr Passwort ändern und ihr Bild im 
 ## Ein Passwort ändern oder zurücksetzen {#password | Passwörter}
 - **Ihr eigenes Passwort**: Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Klicken Sie auf Ihren Namen, dann auf **Passwort ändern**.
 - **Jemand hat seines vergessen**, ein Kind oder eine erwachsene Person: Ein Elternteil öffnet dieselbe Seite mit seinem Administratorkonto, klickt auf den Namen der Person, dann auf **Passwort ändern**, und tippt ein neues ein.
+- **Jemand anderes kennt es**: Ändern Sie es ebenfalls. Das alte öffnet über das Startmenü noch die vorherige Version, bis das nächste Update sie ersetzt.
 - **Sie haben Ihres vergessen, und niemand sonst ist Administrator**: Ein neues wird vom USB-Stick aus gesetzt, siehe [Sie haben Ihr Passwort vergessen](#forgot-password). Eine zweite erwachsene Person mit Administratorkonto vermeidet diesen Fall.
 
 > warn: **Die Passphrase der Festplatte.** Ist die Festplatte verschlüsselt, wird vor dem Start von Sterenn OS eine Passphrase abgefragt. Niemand kann sie wiederherstellen, wenn sie verloren ist: Schreiben Sie sie auf und bewahren Sie sie an einem sicheren Ort auf.

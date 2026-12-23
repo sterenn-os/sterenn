@@ -25,6 +25,7 @@ Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem na [Central de co
 ## Mudar ou redefinir uma senha {#password | Senhas}
 - **Sua própria senha**: abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Clique no seu nome e depois em **Alterar senha**.
 - **Alguém esqueceu a sua**, uma criança ou um adulto: um dos pais abre a mesma página com a conta de administrador, clica no nome da pessoa, depois em **Alterar senha**, e digita uma nova.
+- **Outra pessoa a conhece**: mude-a também. A antiga ainda abre a versão anterior, pelo menu de inicialização, até a próxima atualização substituí-la.
 - **Você esqueceu a sua, e ninguém mais é administrador**: uma nova é definida pelo pendrive, veja [Você esqueceu sua senha](#forgot-password). Um segundo adulto com conta de administrador evita esse caso.
 
 > warn: **A frase-senha do disco.** Se o disco é criptografado, uma frase-senha é pedida antes de o Sterenn OS iniciar. Ninguém consegue recuperá-la se for perdida: anote e guarde num lugar seguro.

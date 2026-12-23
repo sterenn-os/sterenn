@@ -55,6 +55,7 @@ on:
       - 'tests/check-dev-tools.py'
       - 'tests/check-helpers.sh'
       - 'tests/check-scripts.sh'
+      - 'tests/check-start-watch.sh'
       - 'tests/check-site-links.py'
       - 'tests/check-translations.py'
       - 'tests/check-comments.py'

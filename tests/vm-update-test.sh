@@ -1,11 +1,10 @@
 #!/usr/bin/bash
 # Update test: installs a published image (the current `stable`), boots it,
-# logs a user in, then updates it to another published image as an
-# installed system does (its automatic update, signature checked). Checks
-# that the updated system starts cleanly, keeps the user's files, /etc and
-# the children's rules, shows the login screen and desktop, and can download
-# the next version. Then goes back as Go back does, checks the rules again,
-# and starts the updated system once more, for a child made there only.
+# logs a user in, then updates it to another published image by its automatic
+# update, signature checked. Checks that the updated system starts cleanly,
+# keeps files, /etc and the children's rules, and can download the next
+# version. Then goes back, starts the updated system once more, and turns its
+# login screen off: the third start goes back by itself.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   Both images are registry references, e.g.
@@ -374,6 +373,38 @@ if vm 'grep -aq sterenn/parental-aside /usr/libexec/sterenn-parental-daemon'; th
         || { echo "::error::Nina's rules did not come back with her account (${nina})"; errors=1; }
 else
     log "${FROM} does not set the rules of a missing account aside: not checked"
+fi
+
+# 7. An update whose login screen never shows: the updated system, with that
+# screen turned off, as if it had just been installed over ${FROM}
+if vm 'test -x /usr/libexec/sterenn-start-watch'; then
+    [[ "$(vm_booted_digest)" == "${to_digest}" ]] || { vm 'bootc rollback' && vm_reboot; }
+    starts=/var/lib/sterenn/starts
+    vm "mkdir -p ${starts} && echo ${from_digest} > ${starts}/good && rm -f ${starts}/tried ${hold} \
+        && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
+    for start in 1 2; do
+        vm_reboot
+        wait_for 60 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
+            || { echo "::error::Start ${start} without a login screen was not counted"; errors=1; }
+        # Turned off in its first minute, a start does not count
+        sleep 70
+    done
+    vm_reboot
+    # The third start restarts by itself
+    log "Waiting for ${FROM} to start by itself"
+    deadline=$((SECONDS + 300))
+    until [[ "$(vm_booted_digest 2>/dev/null)" == "${from_digest}" ]]; do
+        if ((SECONDS > deadline)); then
+            screenshot no-automatic-return
+            vm 'journalctl -b --no-pager -u sterenn-start-watch.service; cat /var/lib/sterenn/starts/*' || true
+            fail "The computer did not go back by itself after two starts without a login screen"
+        fi
+        sleep 10
+    done
+    vm "grep -qx '${to_digest} .* by-itself' ${hold}" \
+        || { echo "::error::The version left by itself is not set aside (${hold})"; errors=1; }
+else
+    log "${TO} does not go back by itself: not checked"
 fi
 
 (( errors == 0 )) || fail "Update test failed (see the logs and screenshots in the artifacts)"

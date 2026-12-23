@@ -1,0 +1,114 @@
+#!/usr/bin/bash
+# Goes back to the earlier version of the system when a new one does not
+# reach the login screen. sterenn-start-watch.service runs it at every start.
+# - A start went well once the login screen, or a desktop, has stood for
+#   STEADY seconds. Turned off in its first minute, it counts for nothing.
+# - After FAILED starts in a row of a version that never went well, the next
+#   one goes back as "Go back" does (sterenn-updates-helper) and restarts.
+# - It only goes back to a version that went well on this computer: one that
+#   never shows a login screen is left alone.
+# When anything is missing or unexpected, nothing changes.
+set -euo pipefail
+
+STATE=/var/lib/sterenn/starts
+# The versions on the disk that went well, one digest a line
+GOOD="${STATE}/good"
+# "<digest> <starts>": the version being tried, and its starts so far
+TRIED="${STATE}/tried"
+HOLD=/var/lib/sterenn/update-hold
+HELPER=/usr/libexec/sterenn-updates-helper
+FAILED=2
+STEADY=15
+FIRST_MINUTE=60
+
+# Writes a file, whole or not at all, on the disk before the next step
+write() { # file text
+    mkdir -p "${1%/*}" && printf '%s\n' "$2" > "$1.new" && sync "$1.new" && mv -f "$1.new" "$1" && sync "$1" && return
+    rm -f "$1.new"
+    return 1
+}
+
+STATUS="$(bootc status --json 2>/dev/null)" || STATUS="{}"
+digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
+went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
+
+running="$(digest_of booted)"
+starts=0
+counted=false
+
+# Goes back to the earlier version, unless it was set aside too or it is
+# the one that starts next anyway
+go_back() {
+    local earlier held version
+    earlier="$(digest_of rollback)"
+    went_well "${earlier}" || return 1
+    [[ "$(jq -r '.status.rollbackQueued' <<<"${STATUS}")" == false ]] || return 1
+    held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
+    [[ "${held}" != "${earlier}" ]] || return 1
+    "${HELPER}" rollback || return 1
+    rm -f "${TRIED}"
+    # The word the Update page reads to say why
+    read -r held version _ 2>/dev/null < "${HOLD}" || held=""
+    [[ "${held}" != "${running}" ]] || write "${HOLD}" "${held} ${version} by-itself" || true
+    echo "This version did not reach the login screen ${FAILED} times: the earlier one starts now."
+    systemctl reboot
+}
+
+if [[ -n "${running}" ]] && ! went_well "${running}"; then
+    read -r tried starts _ 2>/dev/null < "${TRIED}" || true
+    [[ "${tried:-}" == "${running}" && "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
+    if ((starts >= FAILED)) && go_back; then
+        exit 0
+    fi
+    if write "${TRIED}" "${running} $((starts + 1))"; then
+        counted=true
+    else
+        echo "This start could not be counted." >&2
+    fi
+fi
+
+# Turned off or restarted before the login screen: in the first minute, the
+# start is taken off the count
+turned_off() {
+    if [[ "${counted}" == true ]] && ((SECONDS < FIRST_MINUTE)); then
+        write "${TRIED}" "${running} ${starts}" || true
+    fi
+    exit 0
+}
+trap turned_off TERM
+
+# The session on screen, when it is the login screen or someone's desktop
+# (a text console is neither)
+on_screen() {
+    local session props
+    session="$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null)" || return 0
+    [[ -n "${session}" ]] || return 0
+    props="$(loginctl show-session "${session}" -p Class -p Service 2>/dev/null)" || return 0
+    case "${props}" in
+        *Service=login* | *Service=sshd*) ;;
+        *Class=greeter* | *Class=user*) echo "${session}" ;;
+    esac
+}
+
+shown=""
+since="${SECONDS}"
+while true; do
+    now="$(on_screen)"
+    if [[ -z "${now}" || "${now}" != "${shown}" ]]; then
+        shown="${now}"
+        since="${SECONDS}"
+    elif ((SECONDS - since >= STEADY)); then
+        break
+    fi
+    # (in the background: a signal is answered at once)
+    sleep 5 &
+    wait "$!" || true
+done
+
+# The boot menu stays hidden at the next start
+grub2-set-bootflag boot_success || true
+if [[ -n "${running}" ]] && ! went_well "${running}"; then
+    kept="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image.imageDigest // empty' \
+        <<<"${STATUS}" | grep -xF -f "${GOOD}" 2>/dev/null)" || kept=""
+    write "${GOOD}" "${kept:+${kept}$'\n'}${running}" && rm -f "${TRIED}"
+fi

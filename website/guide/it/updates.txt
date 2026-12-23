@@ -10,6 +10,8 @@ lead: Sterenn OS si aggiorna da solo in background, una volta a settimana, con u
 
 Un aggiornamento non tocca mai i tuoi file, le tue app e le tue impostazioni.
 
+Con una connessione con limite di dati, come quella di un telefono, gli aggiornamenti automatici ne aspettano un'altra. Per aggiornare comunque, fai clic su **Controlla ora**, poi su **Scarica**.
+
 ## Vedere la tua versione {#version | La tua versione}
 Apri il **Centro di controllo**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La pagina indica ogni versione con il giorno in cui è stata creata, seguito dal suo numero, come **Versione del 24 novembre (F45.20261124)**: Fedora 45, creata il 24 novembre 2026. Una seconda versione creata lo stesso giorno, per una correzione urgente, finisce con .2: il numero le distingue.
 
@@ -36,7 +38,7 @@ Hai cambiato idea prima di riavviare? Fai clic su **Annulla**: il computer resta
 
 !shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, nel Centro di controllo.
 
-Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
+Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Torna indietro da solo dopo due avvii falliti. Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 
 ## Disattivare gli aggiornamenti automatici {#automatic | Aggiornamenti automatici}
 Gli aggiornamenti automatici portano le correzioni di sicurezza: lasciali attivati, salvo un buon motivo, come una connessione limitata per un periodo.

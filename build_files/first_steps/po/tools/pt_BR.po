@@ -59,6 +59,9 @@ msgstr "A versão {} foi deixada de lado"
 msgid "You went back from it: it will not be installed again."
 msgstr "Você voltou dela: ela não será instalada de novo."
 
+msgid "It never showed the login screen: this computer went back."
+msgstr "Ela nunca mostrou a tela de login: o computador voltou atrás."
+
 msgid "Get new features early"
 msgstr "Receber as novidades antes"
 
@@ -2995,6 +2998,9 @@ msgstr "Atualizações automáticas"
 
 msgid "Recommended: security fixes arrive by themselves."
 msgstr "Recomendado: as correções de segurança chegam sozinhas."
+
+msgid "They wait for a connection without a data limit."
+msgstr "Elas esperam por uma conexão sem limite de dados."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Atualize-as você mesmo na COSMIC Store."

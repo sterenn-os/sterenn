@@ -4,7 +4,9 @@ description: Cosa fare se il computer o il desktop non si avvia, dopo un aggiorn
 lead: La maggior parte dei problemi su Sterenn OS si può annullare: la versione precedente resta installata, e le impostazioni del desktop si possono rimettere com'erano. Inizia dalla prima soluzione di ogni sezione.
 
 ## Il computer non si avvia {#no-boot | Non si avvia}
-Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione precedente.
+Dopo un aggiornamento, la schermata di accesso non compare più? Aspetta un minuto, spegni il computer, poi riaccendilo. Dopo due avvii falliti, il terzo torna da solo alla versione precedente.
+
+Ancora nessun desktop? Avvia tu la versione precedente.
 
 1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
 2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.

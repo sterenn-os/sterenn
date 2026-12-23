@@ -99,6 +99,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A Fedora security fix reaches users late | Each image build installs the Fedora security fixes its base image lacks, except the kernel's. `testing` is built every day and `stable` moves every week. A daily check (`fedora-fixes.yml`) opens an issue when a fix waits too long | Documented (SECURITY.md) |
 | A flaw in a package Sterenn OS ships unchanged | Fixed by its project, then shipped by the daily build | Out of scope (reported upstream, SECURITY.md) |
 | Someone who knows a parent's password | They are a parent | Out of scope |
+| Someone who knows a parent's old password starts the earlier version, which still accepts it | Each version keeps its own passwords. The next update replaces the earlier version | Out of scope beyond that (guide, "Change or reset a password") |
 
 ### The build and the release
 
@@ -110,7 +111,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A secret committed by mistake | GitHub's secret scanning and push protection | Documented (maintaining.md, "Signing and secrets") |
 | An image not built by this repository's workflows reaches `stable` | `promote-stable.yml` moves `stable` only to images signed with `cosign.pub`. It also checks each image's build provenance (workflow, branch, commit) and stops when it is missing or does not match. Only a tag given by hand can go back to an image from before the provenance, with a warning | Tested: `promote-stable.yml` checks both images' signatures and provenance at each promotion |
 | A cached build stage is altered by another workflow run on `main` | `main`'s image builds use a cached helper stage only when `build-helpers.yml` attested its digest under its cache key, and build any other one again | Tested: each image build of `main` (`.github/actions/helper-stage`) |
-| A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer | Tested: update test, ISO install test |
+| A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer, which goes back by itself when a new version never shows its login screen (`sterenn-start-watch`) | Tested: update test, ISO install test, `tests/check-start-watch.sh` |
 
 ## Changing this document
 

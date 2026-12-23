@@ -4,7 +4,9 @@ description: Qué hacer si el ordenador o el escritorio no arrancan, tras una ac
 lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión anterior sigue instalada, y los ajustes del escritorio se pueden dejar como estaban. Empieza por la primera solución de cada apartado.
 
 ## El ordenador no arranca {#no-boot | No arranca}
-¿Después de una actualización, el ordenador ya no llega al escritorio? Arranca la versión anterior.
+¿Después de una actualización, la pantalla de inicio de sesión ya no aparece? Espera un minuto, apaga el ordenador y vuelve a encenderlo. Tras dos arranques fallidos, el tercero vuelve por sí solo a la versión anterior.
+
+¿Sigue sin haber escritorio? Arranca la versión anterior a mano.
 
 1. Enciende el ordenador y pulsa [[Esc]] varias veces (o mantén pulsada [[Mayús]]) hasta que aparezca el menú de arranque.
 2. Elige la segunda entrada, marcada `ostree:1`: es la versión que tenías antes de la actualización.

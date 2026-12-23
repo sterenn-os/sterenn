@@ -74,6 +74,7 @@ pub const TEXTS: &[&str] = &[
     "The one before the last update.",
     "Accounts, passwords and Wi-Fi networks changed since then go back to how they were.",
     "You went back from it: it will not be installed again.",
+    "It never showed the login screen: this computer went back.",
     "Get new features early",
     "An update every day, sooner but less tested.",
     "The dev channel, chosen in a terminal.",
@@ -112,6 +113,7 @@ pub const TEXTS: &[&str] = &[
     "Keep it",
     "Automatic updates",
     "Recommended: security fixes arrive by themselves.",
+    "They wait for a connection without a data limit.",
     "Update them yourself in COSMIC Store.",
 ];
 

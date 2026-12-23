@@ -165,7 +165,12 @@ impl Page {
                     state_icon("media-playback-pause-symbolic", false),
                     two_lines(
                         row_title(set_aside(held)).into(),
-                        tr("You went back from it: it will not be installed again.").to_owned(),
+                        tr(if status.held_by_itself {
+                            "It never showed the login screen: this computer went back."
+                        } else {
+                            "You went back from it: it will not be installed again."
+                        })
+                        .to_owned(),
                     ),
                 ])
                 .spacing(space_s),

@@ -10,7 +10,8 @@
 //   sterenn-tools --status   what the page would show, as text (tests)
 //   sterenn-tools --older    the older stable versions it would list
 
-/// The version left behind by the last rollback: "<digest> <version>"
+/// The version left behind by the last rollback: "<digest> <version>", and
+/// "by-itself" when this computer went back from it (sterenn-start-watch)
 const HOLD: &str = "/var/lib/sterenn/update-hold";
 /// The new version the last check found, not downloaded yet
 const FOUND: &str = "/run/sterenn/update-found.json";
@@ -127,10 +128,14 @@ pub struct Status {
     pub started_by_hand: bool,
     /// Version left behind by the last rollback
     pub held: Option<String>,
+    /// It never reached the login screen: this computer went back by itself
+    pub held_by_itself: bool,
     /// What the last check found (see new_version)
     pub found: Option<Found>,
     /// Whether updates go through (updates_checked.rs)
     pub health: crate::updates_checked::Health,
+    /// A connection with a data limit: the automatic updates wait
+    pub metered: bool,
 }
 
 /// A new version in the registry, found by the last check
@@ -224,6 +229,7 @@ pub fn read_status() -> Result<Status, String> {
     };
     let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
     status.health = crate::updates_checked::health();
+    status.metered = crate::network::metered();
     let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON").unwrap_or_else(|| FOUND.into());
     status.found = std::fs::read_to_string(found)
         .ok()
@@ -283,7 +289,8 @@ fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         .ok_or("no booted deployment")?;
     // The first deployment is the one the next restart starts
     let rollback_queued = deployments.first().is_some_and(|d| !d.booted && !d.staged);
-    let held = hold.and_then(|hold| hold.split_whitespace().nth(1).map(str::to_owned));
+    let mut hold = hold.unwrap_or_default().split_whitespace().skip(1);
+    let held = hold.next().map(str::to_owned);
     let started_by_hand = rollback_queued && held.as_deref() != Some(booted.version.as_str());
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
@@ -292,7 +299,9 @@ fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         rollback_queued,
         started_by_hand,
         held,
+        held_by_itself: hold.next() == Some("by-itself"),
         health: Default::default(),
+        metered: false,
         found: None,
     })
 }
@@ -439,6 +448,19 @@ mod tests {
         assert!(status.rollback_queued);
         assert!(!status.started_by_hand);
         assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
+        assert!(!status.held_by_itself);
+
+        // This computer went back by itself, and restarted
+        let status = parse_status(
+            &json(&[
+                ("45.20261126", &stable, true, false),
+                ("45.20261128.1", &stable, false, false),
+            ]),
+            Some("sha256:1234 45.20261128.1 by-itself\n"),
+        )
+        .unwrap();
+        assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
+        assert!(status.held_by_itself);
 
         // The version before chosen in the boot menu: the newer one still
         // starts at the next restart, and nothing was set aside (or an

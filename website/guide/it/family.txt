@@ -25,6 +25,7 @@ La persona può poi cambiare la sua password nello stesso posto, e la sua immagi
 ## Cambiare o reimpostare una password {#password | Password}
 - **La tua password**: apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**. Fai clic sul tuo nome, poi su **Cambia password**.
 - **Qualcuno ha dimenticato la sua**, un figlio o un adulto: un genitore apre la stessa pagina con il suo account amministratore, fa clic sul nome della persona, poi su **Cambia password**, e ne scrive una nuova.
+- **Qualcun altro la conosce**: cambia anche in questo caso la password. Quella vecchia apre ancora la versione precedente, dal menu di avvio, finché il prossimo aggiornamento non la sostituisce.
 - **Hai dimenticato la tua, e nessun altro è amministratore**: se ne imposta una nuova dalla chiavetta USB, vedi [Hai dimenticato la password](#forgot-password). Un secondo adulto con un account amministratore evita questo caso.
 
 > warn: **La passphrase del disco.** Se il disco è cifrato, viene chiesta una passphrase prima che Sterenn OS si avvii. Nessuno può recuperarla se va persa: scrivila e conservala in un posto sicuro.

@@ -10,6 +10,8 @@ lead: Sterenn OS se met à jour en arrière-plan, une fois par semaine, avec une
 
 Vos fichiers, vos applications et vos réglages ne sont jamais touchés par une mise à jour.
 
+Sur une connexion avec une limite de données, comme celle d'un téléphone, les mises à jour automatiques en attendent une autre. Pour mettre à jour quand même, cliquez sur **Vérifier maintenant**, puis sur **Télécharger**.
+
 ## Voir votre version {#version | Votre version}
 Ouvrez le **Centre de contrôle**, puis **Mettre à jour**, ou l'application **Mises à jour**. La page nomme chaque version par le jour où elle a été construite, suivi de son numéro, par exemple **Version du 24 novembre (F45.20261124)** : Fedora 45, construite le 24 novembre 2026. Une deuxième version construite le même jour, pour un correctif urgent, se termine par .2 : le numéro les distingue.
 
@@ -36,7 +38,7 @@ Vous changez d'avis avant de redémarrer ? Cliquez sur **Annuler** : l'ordinateu
 
 !shot go-back | Revenir en arrière : la version d'avant la dernière mise à jour, avec un bouton Revenir à celle-ci, et comment cela marche en trois étapes. | Revenir en arrière, dans le Centre de contrôle.
 
-Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis la mise à jour reviennent à leur état d'alors. La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Voir [Dépannage](../troubleshooting/#no-boot).
+Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis la mise à jour reviennent à leur état d'alors. La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Il revient en arrière de lui-même après deux démarrages manqués. Voir [Dépannage](../troubleshooting/#no-boot).
 
 ## Couper les mises à jour automatiques {#automatic | Mises à jour automatiques}
 Les mises à jour automatiques apportent les correctifs de sécurité : laissez-les activées, sauf bonne raison, comme une connexion limitée pendant un temps.

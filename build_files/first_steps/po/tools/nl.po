@@ -57,6 +57,9 @@ msgstr "Versie {} is opzijgezet"
 msgid "You went back from it: it will not be installed again."
 msgstr "Je bent ervan teruggegaan: ze wordt niet opnieuw geïnstalleerd."
 
+msgid "It never showed the login screen: this computer went back."
+msgstr "Ze toonde nooit het aanmeldscherm: de computer is teruggegaan."
+
 msgid "Get new features early"
 msgstr "Nieuwe functies eerder krijgen"
 
@@ -2974,6 +2977,9 @@ msgstr "Automatische updates"
 
 msgid "Recommended: security fixes arrive by themselves."
 msgstr "Aanbevolen: beveiligingsupdates komen vanzelf."
+
+msgid "They wait for a connection without a data limit."
+msgstr "Ze wachten op een verbinding zonder datalimiet."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Werk ze zelf bij in COSMIC Store."
