@@ -20,7 +20,7 @@ exclude_re = [
     'family_folder\.rs:\d+:\d+: replace watch -> io::Result<\(\)> with Ok\(\(\)\)$',
     'downloads_torrent_gate\.rs:\d+:\d+: replace gate -> i32 with -?[01]$',
     # Only what is logged changes
-    'parental_daemon\.rs:(590:16|682:16): delete !',
+    'parental_daemon\.rs:(581:16|673:16): delete !',
     'parental_torrents\.rs:55:12: delete !',
     'parental_video_tool\.rs:82:16: delete !',
     'parental_web_filter\.rs:243:16: delete !',
@@ -41,7 +41,7 @@ exclude_re = [
     'downloads_torrent_list\.rs:186:28: replace \| with \^',
     'parental_news\.rs:(73:52|8[1-6]:\d+): replace \| with \^',
     'parental_news\.rs:119:67: replace > with >= in Watch::wait$',
-    'parental_rules\.rs:658:29: replace < with <= in Now::read$',
+    'parental_rules\.rs:666:29: replace < with <= in Now::read$',
     # The same rights set again, or nothing to drain: what the code does
     # next ends the same
     'family_folder\.rs:(255:24|532:47): replace & with [|^]',
@@ -80,6 +80,6 @@ exclude_re = [
     # tested (locker_among, agent_among, language_to_set)
     'parental_lock\.rs:\d+:\d+: replace locker_running -> bool with false$',
     'parental_session\.rs:\d+:\d+: replace agent_running -> bool with false$',
-    'parental_daemon\.rs:(585:50|596:37): replace && with \|\| in tick$',
+    'parental_daemon\.rs:(576:50|587:37): replace && with \|\| in tick$',
     'parental_daemon\.rs:\d+:\d+: replace system_language with \(\)$',
 ]

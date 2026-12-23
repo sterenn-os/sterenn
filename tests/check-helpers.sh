@@ -495,6 +495,12 @@ rm -f "${T}/hold/update-hold"
 FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
     run sterenn-updates-helper rollback
 { [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" ]]; } && ok || fail "failed rollback, no note: ${output}"
+# A full disk (/dev/full) does not stop going back
+ln -s /dev/full "${T}/hold/update-hold.new"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && "${output}" == *"can bring version 45.20261127 back"* ]] && logged "bootc rollback" \
+    && [[ ! -e "${T}/hold/update-hold" && ! -L "${T}/hold/update-hold.new" ]]; } \
+    && ok || fail "rollback on a full disk: ${output}"
 
 # Go back while a new version waits for the restart: the rollback drops it,
 # so it is noted for sterenn-bootc; Cancel finds it again at once

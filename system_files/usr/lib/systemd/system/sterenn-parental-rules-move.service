@@ -13,6 +13,8 @@ Type=oneshot
 ExecStart=/usr/bin/install -d -m 0755 /var/lib/sterenn/parental-rules
 ExecStart=/usr/bin/cp -r --preserve=mode,timestamps --update=older \
     /etc/sterenn/parental-controls/. /var/lib/sterenn/parental-rules/
+# (on the disk before the old ones go)
+ExecStart=/usr/bin/sync --file-system /var/lib/sterenn/parental-rules
 ExecStart=/usr/bin/rm -rf /etc/sterenn/parental-controls
 # It only copies files from /etc/sterenn to /var
 ProtectSystem=full
