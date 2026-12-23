@@ -645,8 +645,8 @@ FAILING=upgrade BOOTC_ERROR="error: Fetching manifest: 503 Service Unavailable" 
 rm -f "${T}/bootc-hold"
 BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:booted)" run sterenn-bootc upgrade --check
 [[ ! -e "${T}/progress/update-error" ]] && ok || fail "bootc check keeps an old error: ${output}"
-FAILING=upgrade BOOTC_ERROR="error: Source image rejected: A signature was required" run sterenn-bootc upgrade --quiet
-{ [[ "${status}" == 1 && "$(cat "${T}/progress/update-error")" == *"Source image rejected"* ]]; } \
+FAILING=upgrade BOOTC_ERROR="error: Creating importer: A signature was required" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 1 && "$(cat "${T}/progress/update-error")" == *"A signature was required" ]]; } \
     && ok || fail "bootc download error not noted: ${output}"
 rm -f "${T}/bootc-dropped" "${T}/progress/update-error"
 

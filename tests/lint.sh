@@ -230,6 +230,7 @@ tests/check-helpers.sh
 # A new version that never shows the login screen: back to the earlier one
 # (stubs too)
 tests/check-start-watch.sh
+tests/check-update-versions.sh
 
 # The scripts of the session: the documentation opens in the session
 # language, "Switch user" never shows the login screen over an unlocked

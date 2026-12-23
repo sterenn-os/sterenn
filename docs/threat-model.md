@@ -90,7 +90,9 @@ The parent's password is the boundary: whoever knows it is a parent.
 
 | Threat | What answers it | Status |
 | --- | --- | --- |
-| A tampered update | Installed systems accept only images signed with `cosign.pub`. A system installed without the check gets it turned on (`sterenn-signed-updates`) | Tested: boot test |
+| A tampered update | Installed systems accept only images signed with `cosign.pub`. A system installed without the check gets it turned on (`sterenn-signed-updates`) | Tested: boot test. The update test offers an image without a signature, which is refused |
+| Someone who can write to the registry, but not sign, points a channel at an old version with known flaws, or at a development build | The same key signs every image, so `sterenn-bootc` also reads the version: a channel only gives a version of `testing`, at most 30 days older than the one running, which leaves room for a recall. An older one is a person's choice, by its date | Tested: `tests/check-update-versions.sh` |
+| Someone who can write to the registry keeps a channel from moving, so that fixes no longer arrive | A weekly check fails when `stable` is over 15 days old. Update says so once no newer version has reached the computer for 8 weeks | Documented (maintaining.md) |
 | A tampered or substituted live ISO | Its checksum is signed with the same key, and GitHub keeps its build provenance. The guide gives the commands | Documented (guide, "Check a download") |
 | An app gains root | Apps never run as root. A few helpers, each behind its own polkit action, accept only the changes they list | Tested: `tests/check-helpers.sh`, and `build_files/99-tests.sh` fails on any new setuid program, polkit or D-Bus rule |
 | A service listens on the network | The firewall is on, and only known services listen | Tested: boot test (network exposure) |

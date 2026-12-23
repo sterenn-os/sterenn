@@ -779,7 +779,7 @@ section that describes it.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, refuses a development build or a version over 30 days older than the one running on `stable` and `testing`, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format, and the first steps tour to an account that comes from another system |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
@@ -816,7 +816,7 @@ Scripts of `system_files/` that the tables above do not name:
 
 | Script | Run by | What |
 | --- | --- | --- |
-| `sterenn-bootc` | uupd, in place of bootc | bootc, but it does not install again a version left with "Go back", and it copies the download's progress for Update |
+| `sterenn-bootc` | uupd, in place of bootc | bootc, but it installs neither a version left with "Go back" again nor one a channel cannot serve, and it copies the download's progress for Update |
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dev-containers` | Install apps, the tour and `ujust install-dev-tools` after a code editor, and once in each account (user-setup hook `40-dev-containers.sh`) | VS Code and Antigravity open development containers with `podman` instead of `docker`, unless their settings already name a command: only then may the container write in the project's folder |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |

@@ -101,6 +101,13 @@ sudo podman pull -q "${FROM}" >/dev/null
 from_digest="$(sudo podman image inspect --format '{{.Digest}}' "${FROM}")"
 echo "From: ${FROM} (${from_digest})"
 echo "To:   ${TO} (${to_digest})"
+version_of() { # image: the day of its version, in seconds, then its version
+    local version
+    version="$(skopeo inspect --retry-times 3 --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$1")"
+    echo "$(date -ud "$(cut -d. -f2 <<<"${version}" | cut -c1-8)" +%s) ${version}"
+}
+read -r from_day from_version <<<"$(version_of "${FROM}")"
+read -r to_day _ <<<"$(version_of "${TO}")"
 if [[ "${from_digest}" == "${to_digest}" ]]; then
     log "Both images are the same (${to_digest}): nothing to update"
     exit 0
@@ -280,12 +287,15 @@ demo_journal after-update
 # image for real, as it will at the next update of the people who get it:
 # the system is pointed at the old image again, whose layers are already on
 # the disk. The version it stages is then dropped and the system follows the
-# new image again, for the rest of the test.
-log "The updater of ${TO} downloads an image"
-from_now="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${FROM}")"
+# new image again, for the rest of the test. sterenn-bootc refuses a channel
+# that goes back over 30 days: the old image has its version's tag then.
+older="${FROM}"
+((to_day - from_day <= 30 * 86400)) || older="${FROM%:*}:${from_version}"
+log "The updater of ${TO} downloads an image, ${older}"
+from_now="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${older}")"
 vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
-        && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${FROM}'" \
-    || fail "bootc could not point the system at ${FROM}"
+        && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${older}'" \
+    || fail "bootc could not point the system at ${older}"
 vm "mkdir -p /run/systemd/system/uupd.service.d \
     && cat > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload" <<'EOF'
 [Service]
@@ -313,7 +323,14 @@ if [[ "${staged}" != "${from_now}" ]]; then
     echo "::error::The updater of ${TO} staged '${staged}', not ${from_now}"
     errors=1
 fi
-vm "rpm-ostree cleanup --pending" || { echo "::error::The staged ${FROM} could not be dropped"; errors=1; }
+vm "rpm-ostree cleanup --pending" || { echo "::error::The staged ${older} could not be dropped"; errors=1; }
+# What our key did not sign is refused, even from our own repository: the
+# signature of the new image, stored there as an image, has none itself
+unsigned="${TO%:*}:sha256-${to_digest#sha256:}.sig"
+refused="$(vm "bootc switch --enforce-container-sigpolicy ${unsigned} 2>&1; true")" || refused="no answer"
+log "An image without a signature: $(tail -n 1 <<<"${refused}")"
+[[ "${refused}" == *"signature was required"* ]] \
+    || { echo "::error::${unsigned} was not refused for its missing signature"; errors=1; }
 vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
         && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
     || fail "bootc could not point the system at ${TO} again"
