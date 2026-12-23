@@ -43,7 +43,7 @@ use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
 use sterenn_core::parental_links;
 use sterenn_core::parental_requests;
-use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
+use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage, clock_set};
 use sterenn_core::parental_sites::{self, TABLE};
 use sterenn_core::parental_usage;
 
@@ -138,15 +138,6 @@ fn admins() -> BTreeSet<String> {
                 .collect()
         })
         .unwrap_or_default()
-}
-
-/// Whether network time set the clock (asked only when the date went back,
-/// see Usage::roll, and Applied::note_clock for an administrator)
-fn clock_set() -> bool {
-    host::program("timedatectl")
-        .args(["show", "-p", "NTPSynchronized", "--value"])
-        .output()
-        .is_ok_and(|output| output.stdout.trim_ascii() == b"yes")
 }
 
 /// Whether an account exists; None when that could not be found out

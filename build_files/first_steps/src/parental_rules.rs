@@ -647,6 +647,14 @@ pub struct Now {
     pub unix: i64,
 }
 
+/// Whether network time set the clock
+pub fn clock_set() -> bool {
+    crate::host::program("timedatectl")
+        .args(["show", "-p", "NTPSynchronized", "--value"])
+        .output()
+        .is_ok_and(|output| output.stdout.trim_ascii() == b"yes")
+}
+
 impl Now {
     /// From date(1), which knows the time zone. Read again at most once a
     /// second: windows ask at each redraw.
