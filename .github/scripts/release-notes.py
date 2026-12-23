@@ -536,7 +536,7 @@ def main():
     out = [f"# {args.title}", "", badges, ""]
     if old or args.previous_release:
         since = f" since `{args.previous_release}`" if args.previous_release else ""
-        out += [f"The weekly stable update of Sterenn OS{since}. Installed systems "
+        out += [f"The stable update of Sterenn OS{since}. Installed systems "
                 "download it on their own: it is used after the next restart.", ""]
     else:
         out += ["The first stable release of Sterenn OS.", ""]
@@ -596,7 +596,8 @@ def main():
         out.append("- **Already installed:** nothing to do. To get it sooner: **Control Center**, "
                    "then **Update** (or `ujust update`).")
     if args.site:
-        out.append(f"- **New install:** download the live ISO from the [website]({args.site}).")
+        out.append(f"- **New install:** download the live ISO from the [website]({args.site}). "
+                   f"[How to check it]({args.site.rstrip('/')}/docs/privacy/#verify).")
     if args.image:
         repo_image = args.image.rsplit(":", 1)[0]
         out += ["- **From another bootc system** (Bluefin, Aurora, Bazzite, Fedora Atomic…):", "",

@@ -145,7 +145,7 @@ build or the tests is not listed. The Full Changelog link covers it.
 
   ```markdown
   ## Release note
-  - Added: Files: extract .7z and .rar archives
+  - Added: Files: Extract .7z and .rar archives
   - Fix: Virtual machines: VS Code opens with 3D acceleration turned on
   ```
 
@@ -449,7 +449,9 @@ outside this repository:
   environment.
 - The Cloudflare account: the domain `sterenn-os.org` (its DNS: the website
   itself is on GitHub Pages) and the ISO storage (R2,
-  `download.sterenn-os.org`).
+  `download.sterenn-os.org`). The domain sends no mail, and its DNS must say
+  so, or anyone can write in its name: `v=spf1 -all` (SPF), `v=DMARC1;
+  p=reject` on `_dmarc`, and a null MX (`0 .`).
 - The Google account that holds the domain in Search Console, and the
   account Bing Webmaster Tools signs in with.
 - The image signing key (see below). Keep a spare copy offline: without it,
