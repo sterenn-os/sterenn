@@ -175,6 +175,9 @@ the installed systems start.
   new ISOs are not published. Each upload counts both ISOs of the run at
   their new size, as the uploads run side by side. Find what grew before
   publishing anything else.
+- The release of each `stable` holds the signed checksum and the build
+  provenance of its ISOs (`.github/scripts/release-files.sh`). They stay
+  there once newer ISOs have replaced those online.
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
   which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
   custom domain, `https://download.sterenn-os.org`. Its r2.dev address is
