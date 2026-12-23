@@ -459,15 +459,16 @@ generate-build-tags $target_image=image_name $tag=default_tag $version="":
     # The first tag is the build's own (the CI pushes and signs it first):
     # testing: its version (44.20261113.1), then the date (20261113, the last
     # testing build of that day, promoted to stable a week later by
-    # promote-stable.yml), testing, and latest (the systems installed before
-    # the testing channel follow it). dev: dev-<commit>, then dev.
+    # promote-stable.yml), testing, latest (the systems installed before the
+    # testing channel follow it), and dev, which build.yml only moves to a
+    # testing build of a later commit. dev: dev-<commit>, then dev.
     case "${tag}" in
         testing)
             [[ -n "${version}" ]] || { echo "testing needs a version" >&2; exit 1; }
             # The date of the version (44.20261113.1 -> 20261113), so that
             # both stay the same when a build runs past midnight
             DATE="$(cut -d. -f2 <<< "${version}")"
-            BUILD_TAGS=("${version}" "${DATE}" testing latest)
+            BUILD_TAGS=("${version}" "${DATE}" testing latest dev)
             ;;
         dev)
             BUILD_TAGS=("dev-$(git rev-parse --short HEAD)" dev)

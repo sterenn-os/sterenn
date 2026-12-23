@@ -317,7 +317,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(.github/scripts/retry.sh git ls-remote origin "refs/heads/${BRANCH}" | cut -f1)"
-          gh workflow run build.yml --ref "${BRANCH}" -f channel=dev
+          gh workflow run build.yml --ref "${BRANCH}"
 
           run=""
           for _ in $(seq 60); do
@@ -366,9 +366,9 @@ jobs:
 
           Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 
-          # The merge was made with the workflow token: start the build on
-          # main (dev, as a merge would)
-          gh workflow run build.yml --ref main -f channel=dev
+          # The merge was made with the workflow token, which starts no build:
+          # start one of main, for testing and dev
+          gh workflow run build.yml --ref main
 
       - name: Report a failure
         if: failure()

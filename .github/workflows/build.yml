@@ -7,8 +7,7 @@ name: Build container image
 #   - pull requests: build and boot test, nothing is published,
 #   - pushes to main (merged pull requests, Renovate base image updates): dev,
 #   - every day: testing, unless it was built by hand in the last hours,
-#   - by hand: testing by default, or dev (check-cosmic-version.yml, after
-#     its merge).
+#   - by hand: testing from main, nothing published from another branch.
 # Changes that do not end up in the image (website, docs, other workflows,
 # Renovate config) do not start a build.
 on:
@@ -85,13 +84,10 @@ on:
     branches:
       - main
     paths-ignore: *not-in-image
+  # Without inputs: they would not be in the images' provenance, which names
+  # the event and the branch of the run (docs/maintaining.md, "Signing and
+  # secrets")
   workflow_dispatch:
-    inputs:
-      channel:
-        description: "Channel to publish to (from main)"
-        type: choice
-        options: [testing, dev]
-        default: testing
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
@@ -136,8 +132,7 @@ jobs:
           set -euo pipefail
           since="$(date -u -d "-${RECENT_BUILD_HOURS} hours" +%FT%TZ)"
           # Successful, running or queued testing builds of main (daily or
-          # by hand; dev builds come from pushes), other than this run. A dev
-          # build started by hand is counted too: rare, and harmless.
+          # by hand, as dev builds come from pushes), other than this run
           recent="$(gh run list --workflow build.yml --branch main --limit 50 \
             --json databaseId,status,conclusion,createdAt,event,url \
             --jq "map(select(.databaseId != ${GITHUB_RUN_ID}
@@ -225,14 +220,14 @@ jobs:
       - name: Pick the version
         id: version
         env:
-          INPUT_CHANNEL: ${{ inputs.channel }}
+          DEFAULT_REF: ${{ format('refs/heads/{0}', github.event.repository.default_branch) }}
           GHCR_CREDS: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          channel=dev
           case "${GITHUB_EVENT_NAME}" in
-            schedule) channel=testing ;;
-            workflow_dispatch) channel="${INPUT_CHANNEL:-testing}" ;;
-            *) channel=dev ;;
+            schedule | workflow_dispatch)
+              [[ "${GITHUB_REF}" != "${DEFAULT_REF}" ]] || channel=testing ;;
           esac
           if [[ "${channel}" == testing ]]; then
             image="$(just image_name)"
@@ -362,22 +357,30 @@ jobs:
             .github/scripts/retry.sh cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
           done
           # A re-run of an older build never moves a channel back: a tag that
-          # holds a later commit of main stays, on every image
-          later=" "
+          # holds a later commit of main stays, on every image. dev keeps its
+          # own build of a commit: a testing build only moves it to a commit
+          # that has none (merged by check-cosmic-version.yml, whose merges
+          # start no build of their own).
+          stay=" "
           read -r image _ tags < "$(find "${dir}" -type f | sort | head -n 1)"
           for tag in ${tags}; do
             held="$(skopeo inspect --retry-times 3 --creds "${creds}" "docker://${image}:${tag}" 2>/dev/null \
               | jq -r '.Labels["org.opencontainers.image.revision"] // empty')" || true
-            [[ -n "${held}" && "${held}" != "${GITHUB_SHA}" ]] || continue
+            [[ -n "${held}" ]] || continue
+            if [[ "${held}" == "${GITHUB_SHA}" ]]; then
+              [[ "${tag}" != dev || " ${tags} " != *" testing "* ]] || stay+="dev "
+              continue
+            fi
             if [[ "$(gh api "repos/${GITHUB_REPOSITORY}/compare/${held}...${GITHUB_SHA}" --jq .status)" == behind ]]; then
               echo "::warning::${tag} already holds ${held}, a later commit: it stays there"
-              later+="${tag} "
+              stay+="${tag} "
             fi
           done
           for file in "${dir}"/*; do
             read -r image digest tags < "${file}"
+            moved=()
             for tag in ${tags}; do
-              [[ "${later}" != *" ${tag} "* ]] || continue
+              [[ "${stay}" != *" ${tag} "* ]] || continue
               # Copied from the signed manifest in the registry: a second push
               # could compress the layers again into other blobs (chunkah
               # images do), giving an unsigned manifest. A registry error is
@@ -400,8 +403,9 @@ jobs:
                 echo "::warning::${image}:${tag} still reads as sha256:${pushed}, reading it again in ${wait} s"
                 sleep "${wait}"
               done
+              moved+=("${tag}")
             done
-            echo "- \`${image}\`: ${tags} (\`${digest}\`)" >> "${GITHUB_STEP_SUMMARY}"
+            echo "- \`${image}\`: ${moved[*]:-no tag moved} (\`${digest}\`)" >> "${GITHUB_STEP_SUMMARY}"
           done
 
   # A failed build of main (daily, merge, by hand) opens an issue, closed by
@@ -430,7 +434,7 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           echo "::notice::This build's version was taken by another build: starting a new testing build of ${BRANCH}"
-          gh workflow run build.yml --ref "${BRANCH}" -f channel=testing
+          gh workflow run build.yml --ref "${BRANCH}"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
