@@ -24,6 +24,12 @@ export VM_MEMORY=8192 VM_CPUS=4
 ssh_credential
 vm_start
 boot_wait first
+if [[ -n "${FIXED:-}" ]]; then
+    until [[ -s "${FIXED}" ]]; do sleep 5; done
+    [[ "$(cat "${FIXED}")" == made ]] || { echo "::error::The image was not made"; exit 1; }
+    IMAGE=10.0.2.2:5000/sterenn:fixed
+    vm "printf '[[registry]]\nlocation = \"10.0.2.2:5000\"\ninsecure = true\n' > /etc/containers/registries.conf.d/99-test.conf"
+fi
 vm "bootc switch ${IMAGE} 2>&1 | tail -n 3"
 vm_reboot switched
 echo "Booted: $(booted_image)"
@@ -51,6 +57,40 @@ done
 WATCH
 vm 'grep -v "^#" /etc/greetd/cosmic-greeter.toml
     printf "\n[initial_session]\ncommand = \"start-cosmic\"\nuser = \"demo\"\n" >> /etc/greetd/cosmic-greeter.toml'
+# What the settings service does in a session, and how it ends at a log out
+scheme() { as_user demo 'gsettings get org.gnome.desktop.interface color-scheme' | tr -d "'\n"; }
+volume() { as_user demo 'wpctl get-volume @DEFAULT_AUDIO_SINK@' | tr -d '\n'; }
+session_checks() {
+    local before pid
+    pid="$(vm 'pgrep -u demo -x cosmic-settings | head -n 1')"
+    vm "tr '\\0' ' ' < /proc/${pid}/cmdline; echo; grep SigBlk /proc/${pid}/status; ps -o label= -p ${pid}; ls -lZ /usr/bin/cosmic-settings-daemon /usr/libexec/*settings-daemon"
+    check 'The service gets no SIGHUP' "$(vm "grep -c '^SigBlk:.*[13579bdf]\$' /proc/${pid}/status || true")" 1
+    demo_cosmic_write com.system76.CosmicTk/v1/apply_theme_global true
+    sleep 3
+    demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark false
+    sleep 5
+    check 'Light theme, passed on to the other apps' "$(scheme)" prefer-light
+    demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark true
+    sleep 5
+    check 'Dark theme, passed on to the other apps' "$(scheme)" prefer-dark
+    before="$(volume)"
+    as_user demo 'for i in 1 2 3; do busctl --user call com.system76.CosmicSettingsDaemon /com/system76/CosmicSettingsDaemon com.system76.CosmicSettingsDaemon VolumeDown; done' || true
+    sleep 2
+    echo "Volume: ${before}, then $(volume)"
+    check 'The volume keys' "$([[ "$(volume)" != "${before}" ]] && echo changed)" changed
+    vm "kill -HUP ${pid}"
+    sleep 3
+    check 'SIGHUP changes nothing' "$(vm 'pgrep -u demo -x cosmic-settings | head -n 1')" "${pid}"
+    as_user demo 'busctl --user call com.system76.CosmicSession /com/system76/CosmicSession com.system76.CosmicSession Exit' || true
+    before="${SECONDS}"
+    wait_for 80 '! pgrep -u demo -x cosmic-settings' || true
+    check 'The service ends at a log out' "$(vm 'pgrep -u demo -x cosmic-settings >/dev/null && echo there || echo ended')" ended
+    echo "Log out: $((SECONDS - before)) s"
+    check 'The login screen is back' "$(wait_for 60 'pgrep -x cosmic-greeter' && echo yes)" yes
+    sleep 5
+    screenshot "logged-out"
+    vm 'loginctl --no-legend list-sessions; journalctl -b --no-pager -o short-monotonic | grep -iE "avc: +denied|settings-daemon|session-[0-9]+.scope" | cut -c1-200 | tail -n 25' || true
+}
 runs=0 slow=0
 while (( SECONDS < LIMIT )); do
     vm_reboot "run-${runs}"
@@ -66,3 +106,5 @@ while (( SECONDS < LIMIT )); do
     vm 'rm -f /var/lib/hang/found.txt; systemd-run --quiet --unit=hang-watch -p DefaultDependencies=no -p KillMode=none -p SendSIGKILL=no /usr/bin/bash /var/lib/hang/watch.sh'
 done
 echo "RESULT ${IMAGE##*:}: ${slow} slow of ${runs} restarts"
+session_checks
+finish

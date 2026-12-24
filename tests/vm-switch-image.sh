@@ -16,6 +16,8 @@ sudo podman pull -q --tls-verify=false "${LOCAL}:base"
     echo "FROM ${LOCAL}:base"
     git diff --name-only --diff-filter=AM origin/main...HEAD -- system_files \
         | while read -r file; do echo "COPY ${file} /${file#system_files/}"; done
+    # The same two commands as the build
+    echo "RUN set -ex; $(grep -E '^(mv|ln) .*cosmic-settings-daemon' build_files/20-cosmic.sh | paste -sd';')"
 } | tee "${RUNNER_TEMP:-/tmp}/Containerfile"
 sudo podman build --pull=never -t "${LOCAL}:fixed" -f "${RUNNER_TEMP:-/tmp}/Containerfile" .
 sudo podman push -q --tls-verify=false "${LOCAL}:fixed"
