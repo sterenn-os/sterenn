@@ -28,13 +28,8 @@ fn agent_among(processes: &[parental_apps::Process]) -> bool {
 
 /// The home folder of an account
 fn home(user: &str) -> Option<std::path::PathBuf> {
-    let output = host::program("getent")
-        .args(["passwd", user])
-        .output()
-        .ok()?;
-    let line = String::from_utf8_lossy(&output.stdout).into_owned();
-    let home = line.trim_end().split(':').nth(5)?;
-    home.starts_with('/').then(|| host::file(home))
+    let home = passwd(user, 5)?;
+    home.starts_with('/').then(|| host::file(&home))
 }
 
 /// The application in front in a child's session: the app id its agent

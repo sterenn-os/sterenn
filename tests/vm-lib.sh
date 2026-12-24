@@ -3229,6 +3229,11 @@ parental_checks() {
     fi
     wait_for 30 'systemctl is-active sterenn-parental-controls.service' \
         || problem "sterenn-parental-controls.service did not start"
+    # It tells systemd that it turns, every 15 s (parental_alive.rs)
+    wait_for 40 'told="$(systemctl show -P WatchdogTimestampMonotonic sterenn-parental-controls.service)"; \
+        started="$(systemctl show -P ExecMainStartTimestampMonotonic sterenn-parental-controls.service)"; \
+        ((told > started + 5000000))' \
+        || problem "sterenn-parental-controls.service does not tell systemd that it runs"
     # A week of screen time for the chart, and the apps used (half Firefox,
     # a fifth Pinta, a tenth Files)
     apps() {
@@ -3338,7 +3343,8 @@ PROBE
     # it starts
     vm "printf '#!/usr/bin/bash\nsleep 300\n' > /home/${PARENTAL_CHILD}/game.sh \
         && printf 'import time\ntime.sleep(300)\n' > /home/${PARENTAL_CHILD}/game.py \
-        && chown ${PARENTAL_CHILD}: /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py \
+        && printf 'BEGIN { while (1); }\n' > /home/${PARENTAL_CHILD}/game.awk \
+        && chown ${PARENTAL_CHILD}: /home/${PARENTAL_CHILD}/game.{sh,py,awk} \
         && chmod 0755 /home/${PARENTAL_CHILD}/game.sh \
         && install -o ${PARENTAL_CHILD} -m 0755 /usr/bin/sleep ${PROBES}/nap" \
         || problem "could not write the child's scripts"
@@ -3355,6 +3361,9 @@ PROBE
     }
     stopped "a shell script of the child" 'game\.sh' "/home/${PARENTAL_CHILD}/game.sh"
     stopped "a Python script of the child" 'game\.py' "python3 /home/${PARENTAL_CHILD}/game.py"
+    stopped "a script of the child given to Python to read" 'dev/stdin' \
+        "sh -c 'python3 /dev/stdin < /home/${PARENTAL_CHILD}/game.py'"
+    stopped "an awk script of the child" 'game\.awk' "awk -f /home/${PARENTAL_CHILD}/game.awk"
     stopped "Python code the child typed" 'time\.sleep' "python3 -c 'import time; time.sleep(300)'"
     stopped "a program the child owns, outside its folders" 'nap 300' "${PROBES}/nap 300"
     if [[ -n "${loader}" ]]; then
@@ -3365,11 +3374,11 @@ PROBE
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped .*, at its start\\)'" >/dev/null \
         || problem "the service stopped nothing as it started (the kernel's exec events)"
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped '" | tail -n 8 || true
-    vm "rm -f /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py ${PROBES}/nap" || true
+    vm "rm -f /home/${PARENTAL_CHILD}/game.{sh,py,awk} ${PROBES}/nap" || true
     # It tells the child what it stopped through runuser (parental_watch.rs),
     # which must still work within the service's limits (its [Service] lines)
     vm "mapfile -t limits < <(sed -n '/^\\[Service\\]/,/^\\[/p' /usr/lib/systemd/system/sterenn-parental-controls.service \
-            | grep -E '^[A-Z][A-Za-z]*=' | grep -vE '^(ExecStart|Restart|RestartSec)=') \
+            | grep -E '^[A-Z][A-Za-z]*=' | grep -vE '^(ExecStart|Restart|RestartSec|WatchdogSec)=') \
         && systemd-run --quiet --wait --pipe --collect \"\${limits[@]/#/--property=}\" \
             timeout 5 runuser -u ${PARENTAL_CHILD} -- env LANG=C true" \
         || problem "runuser fails within the service's limits: a child would not be told what it stopped"
@@ -3758,6 +3767,8 @@ NOTE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    [[ "$(vm 'stat -c "%a %U" /var/lib/sterenn/parental-controls/code-attempts.lock')" == "600 root" ]] \
+        || problem "another account can hold the lock of the parental code"
     # Or a parent's password, the parent chosen in the window: checked by
     # the service against the account's own. A system account, so no list
     # or login screen shows it.

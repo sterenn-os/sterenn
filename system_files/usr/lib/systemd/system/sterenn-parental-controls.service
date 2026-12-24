@@ -13,6 +13,8 @@ After=systemd-logind.service sterenn-parental-rules-move.service sterenn-family-
 ExecStart=/usr/libexec/sterenn-parental-daemon run
 Restart=always
 RestartSec=5
+# It says that it runs at each turn, every 15 s: started again if it hangs
+WatchdogSec=3min
 # Root, for nftables, closing sessions and the group of the child accounts
 # (/etc/group stays writable), but nothing more
 NoNewPrivileges=yes

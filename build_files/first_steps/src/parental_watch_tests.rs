@@ -392,3 +392,28 @@ fn tells_the_child_why() {
     assert_ne!(told[0], told[1]);
     assert!(unix_now() > 1_700_000_000);
 }
+
+/// With no child logged in, every program is looked for once a minute only
+#[test]
+fn looks_seldom_while_nobody_is_in() {
+    let host = crate::tests::family("watch-nobody");
+    let mut watching = Watching::new("en".into());
+    let looked = |watching: &mut Watching| {
+        watching.watcher.scanned = Some(Instant::now() - Duration::from_secs(2));
+        watching.turn();
+        watching
+            .watcher
+            .scanned
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(1))
+    };
+    // Where systemd keeps them cannot be read: as if someone was in
+    assert!(looked(&mut watching));
+    std::fs::create_dir_all(host.path(SLICES)).unwrap();
+    assert!(!looked(&mut watching));
+    watching.watcher.scanned = Some(Instant::now() - SCAN_AGAIN - Duration::from_secs(1));
+    watching.turn();
+    assert!(watching.watcher.scanned.unwrap().elapsed() < SCAN_AGAIN);
+    // Tom logs in
+    std::fs::create_dir_all(host.path(&format!("{SLICES}/user-1003.slice"))).unwrap();
+    assert!(looked(&mut watching));
+}

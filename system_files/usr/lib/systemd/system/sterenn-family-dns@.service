@@ -1,7 +1,7 @@
 # Parental controls: the web filter of a child account (instance: its user
 # id). Its DNS queries are sent here (nftables rules of
 # sterenn-parental-controls.service), and from here to the CleanBrowsing
-# family filter (adult content, gambling, malicious sites, safe search
+# family filter (adult content, malicious sites, safe search
 # forced in search engines and YouTube) or to systemd-resolved, with the
 # sites a parent blocked or allowed for it. Started, with its options, and
 # stopped by sterenn-parental-controls.service (parental_sites.rs). Only on

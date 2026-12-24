@@ -605,7 +605,7 @@ fn administrators_and_deleted_accounts() {
 /// only another version of the system has are set aside
 #[test]
 fn a_missing_account_was_removed_or_not() {
-    use sterenn_core::accounts_seen::start_version;
+    use sterenn_core::accounts_seen::{Accounts, start_version};
     use sterenn_core::family_board::Person;
     let host = family("missing");
     let rules = |user: &str| format!("/var/lib/sterenn/parental-rules/{user}.json");
@@ -616,7 +616,7 @@ fn a_missing_account_was_removed_or_not() {
             set_rules(&host, user, &Rules::default());
         }
         let mut applied = Applied::default();
-        for _ in 0..GONE_TICKS {
+        for _ in 0..parental_who::GONE_TICKS {
             tick(&now(), 15, &mut applied);
         }
         for user in users {

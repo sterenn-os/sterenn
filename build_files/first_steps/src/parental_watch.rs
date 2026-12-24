@@ -12,6 +12,11 @@ use sterenn_core::parental_requests::Item;
 /// comes or goes (`changes`)
 const APPS_AGAIN: Duration = Duration::from_secs(60);
 
+/// While no child is logged in, their programs are looked for this seldom
+const SCAN_AGAIN: Duration = Duration::from_secs(60);
+/// Where systemd keeps the programs of each account logged in
+const SLICES: &str = "/sys/fs/cgroup/user.slice";
+
 /// The thread of the check above. It never returns
 pub(super) fn watch_apps() {
     const EVERY: Duration = Duration::from_secs(2);
@@ -37,6 +42,7 @@ pub(super) fn watch_apps() {
         }
         std::thread::sleep(next.saturating_duration_since(Instant::now()));
         watching.turn();
+        parental_alive::apps_turned();
     }
 }
 
@@ -152,7 +158,10 @@ impl Watching {
                 (ids.uid, (user, policy, in_school))
             })
             .collect();
-        watcher.scan();
+        // With nobody in, what still starts comes by the kernel's events
+        if watcher.anyone_in() || watcher.scanned.is_none_or(|at| at.elapsed() > SCAN_AGAIN) {
+            watcher.scan();
+        }
     }
 }
 
@@ -191,6 +200,8 @@ struct Watcher {
     told: std::collections::BTreeMap<(u32, parental_apps::Stop), Instant>,
     /// The processes asked to quit (see how), and when
     quitting: std::collections::BTreeMap<u32, Instant>,
+    /// The last look at every program
+    scanned: Option<Instant>,
 }
 
 /// What a child is told: the account, why, and whether it is the time of
@@ -246,8 +257,20 @@ impl Watcher {
         }
     }
 
+    /// Whether a child is logged in, or left something running. True when
+    /// that cannot be told
+    fn anyone_in(&self) -> bool {
+        let slices = host::file(SLICES);
+        !slices.exists()
+            || self
+                .children
+                .keys()
+                .any(|uid| slices.join(format!("user-{uid}.slice")).exists())
+    }
+
     /// Every process of the children
     fn scan(&mut self) {
+        self.scanned = Some(Instant::now());
         let pids: Vec<u32> = std::fs::read_dir(host::file("/proc"))
             .into_iter()
             .flatten()

@@ -85,13 +85,7 @@ fn child(user: &str, now: &Now) -> Option<Child> {
 
 /// The account's full name, as its row shows it
 fn full_name(user: &str) -> Option<String> {
-    let output = host::program("getent")
-        .args(["passwd", user])
-        .output()
-        .ok()?;
-    let line = String::from_utf8_lossy(&output.stdout).into_owned();
-    let gecos = line.trim().split(':').nth(4)?;
-    sterenn_core::parental_requests::clean_name(gecos.split(',').next()?)
+    sterenn_core::parental_requests::clean_name(passwd(user, 4)?.split(',').next()?)
 }
 
 /// Which of the system's faces the account's picture is, if it is one:
