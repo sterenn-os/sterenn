@@ -15,7 +15,7 @@ No todo son reglas: estas aplicaciones están hechas para ti. Las encuentras en 
 - **Misiones del explorador**: misiones cortas para aprender a usar el ordenador, como cambiar tu fondo de pantalla o rescatar un archivo de la papelera. Cada una enciende una estrella de una constelación.
 - **El cielo de esta noche**: lo que puedes ver en el cielo esta noche, la Luna, los planetas y las constelaciones. De vuelta de fuera, **Lo he visto** lo guarda en tu cuaderno.
 - **La cápsula del día**: una imagen del espacio por cada día que inicias sesión, con dos frases sobre ella. Todas se quedan en **Mi álbum**.
-- **Tablón de la familia**: unas palabras para alguien de la familia, o para todos. Una nota que te dejan aparece cuando inicias sesión, y quien la escribió ve cuándo la has leído.
+- **Tablón de la familia**: unas palabras para alguien de la familia, o para todos. Una nota que te dejan aparece cuando inicias sesión, y quien la escribió ve cuándo te ha llegado y cuándo la has leído.
 
 !shot missions | Misiones del explorador: la Osa Menor con 3 de sus 7 estrellas encendidas, y sus siete misiones, las tres primeras completadas. | Tres misiones completadas, tres estrellas encendidas.
 

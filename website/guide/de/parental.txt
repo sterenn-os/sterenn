@@ -55,9 +55,9 @@ Das Kind wird gewarnt, bevor sich die Sitzung schließt, wie bei der Bildschirmz
 ## Die Websites wählen {#websites | Websites}
 Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser und jeder App.
 
-- **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
+- **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Websites mit Inhalten für Erwachsene, auch teilweise wie Reddit, schädliche Websites und solche, die Filter umgehen (VPNs, Proxys), sind gesperrt, und SafeSearch wird erzwungen.
 - **Soziale Netzwerke sperren** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
-- **Weitere gesperrte Websites** fügt eigene Websites hinzu. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
+- **Weitere gesperrte Websites** fügt eigene Websites hinzu, etwa Glücksspiel oder Chats mit einer KI, die der Filter nicht abdeckt. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt.
 - **Videos und Torrents**, zu Beginn ausgeschaltet: Mit **Ändern…** darf das Kind mit **Downloads** die Videos der Websites speichern, die es öffnen kann, und Torrents herunterladen. Der Webfilter kann Torrents nicht prüfen, denn sie kommen von den Computern anderer Leute: Mit **Nur erlaubte Websites** bleiben sie aus.
 - **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste, eingestellt unter **Erlaubte Websites** gleich darunter. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
@@ -145,9 +145,9 @@ Die Kinder haben ihren eigenen Computer, und Sie sitzen an einem anderen? Verkn�
 
 Der Code gilt einmal, 10 Minuten lang. Ein falscher Code verknüpft nichts: Beginnen Sie auf beiden Computern neu.
 
-Danach erscheinen die Anfragen jedes Kindes auf beiden Computern, mit dem Namen des Computers, von dem sie kommen. Jedes Elternteil antwortet mit dem eigenen Passwort, und der Elterncode gilt nur auf dem Bildschirm des Kindes. Regeln und Bildschirmzeit bleiben auf dem Computer des Kindes, der die Antwort anwendet, sobald er eingeschaltet ist: Ist er aus, bekommt er sie beim Start.
+Danach erscheinen die Anfragen jedes Kindes auf beiden Computern, mit dem Namen des Computers, von dem sie kommen. Jedes Elternteil antwortet mit dem eigenen Passwort, und der Elterncode gilt nur auf dem Bildschirm des Kindes. Regeln und Bildschirmzeit bleiben auf dem Computer des Kindes, der die Antwort anwendet, sobald er eingeschaltet ist: Ist er aus, bekommt er sie beim Start. Jeder Computer zählt seine eigene Bildschirmzeit.
 
-Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist. Der andere sagt dann, dass er getrennt wurde, und Sie trennen ihn auch dort.
+Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist. Der andere sagt, dass er getrennt wurde, wenn er in diesem Moment eingeschaltet ist. Trennen Sie ihn auch dort.
 
 > note: **Gut zu wissen.** Die Computer sprechen nur innerhalb des Heimnetzwerks miteinander, verschlüsselt, und nichts geht über das Internet. Ein verknüpfter Computer bekommt nur die Namen und Bilder der Kinder, ihre Bildschirmzeit des Tages und ihre Anfragen: weder ihren Verlauf noch ihre anderen Regeln.
 
@@ -168,12 +168,13 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 
 - Zwei Administratoren, damit ein vergessenes Passwort geändert werden kann.
 - Ein Passwort auf dem Konto jedes Erwachsenen, damit ein Kind es nicht über den Anmeldebildschirm öffnen kann.
-- Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft.
+- Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft und hat Platz auf der Festplatte, um die Zeit zu speichern.
+- Die Regeln jedes Kindes: Ist ihre Datei beschädigt, gelten die eines neuen Kindes, bis Sie sie neu festlegen.
 - Das Startmenü ist gesperrt, damit niemand es ändern und so die Regeln umgehen kann.
 - Kein Terminal unter den Apps, die ein Kind benutzen darf.
 - Der Webfilter läuft für jedes Kind, das ihn hat.
 - Die falschen Elterncodes des Tages.
-- Ein in der letzten Woche vorgestelltes Datum, mit der darunter genutzten Zeit.
+- Ein in der letzten Woche vor- oder zurückgestelltes Datum, mit der darunter genutzten Zeit.
 
 !shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
@@ -205,14 +206,15 @@ Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugeb
 ## Was der Jugendschutz nicht verhindern kann {#limits | Die Grenzen}
 Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Jugendschutz von Sterenn OS abdeckt und was nicht.
 
-- Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern. Startet der Computer mit einer nachgehenden Uhr (leere Batterie), bleibt die bereits genutzte Zeit erhalten.
+- Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern. Startet der Computer mit einer nachgehenden Uhr (leere Batterie), bleibt die bereits genutzte Zeit gezählt, und 12 Stunden lang beginnt kein neuer Tag.
 - Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu den bekanntesten öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.
 - Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt beide. **Von Eltern freigegebene Apps** verhindert, dass der Tor Browser startet, aber keine Erweiterung im Browser.
 - Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.
 - Eine Textkonsole ([[Strg]] + [[Alt]] + [[F3]]) folgt denselben Zeiten und öffnet sich nur für ein Kind, das ein Terminal nutzen darf.
 - Solange ein Konto Regeln hat, startet das Startmenü Sterenn OS und die vorige Version weiterhin frei, aber das Ändern einer seiner Zeilen verlangt ein Passwort, das niemand hat. Meldet der Familien-Check, dass das Startmenü nicht gesperrt ist, starten Sie den Computer neu. Meldet er es weiterhin, bräuchte vielleicht ein anderes System im Menü das Passwort zum Starten: Legen Sie es selbst fest, wie unten erklärt.
 - Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
-- In den Starteinstellungen des Computers (BIOS, UEFI) lässt sich das Datum vorstellen: Solange der Computer offline bleibt, zählt jedes neue Datum als neuer Tag. Sobald der Computer wieder online ist und seine Uhr stimmt, zeigt der Familien-Check es an, mit der unter diesem Datum genutzten Zeit.
+- In den Starteinstellungen des Computers (BIOS, UEFI) lässt sich das Datum ändern: Solange der Computer offline bleibt, zählt jedes spätere Datum als neuer Tag. Sobald der Computer wieder online ist und seine Uhr stimmt, zeigt der Familien-Check das falsche Datum an, mit der darunter genutzten Zeit.
+- Jeder Computer zählt seine eigene Bildschirmzeit: Ein Kind mit einem Konto auf zwei Computern hat seine Zeit auf beiden. Teilen Sie sie zwischen ihnen auf.
 
 > warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
 

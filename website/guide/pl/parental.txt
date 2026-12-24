@@ -55,9 +55,9 @@ Dziecko dostaje ostrzeżenie przed zamknięciem sesji, tak jak przy czasie ekran
 ## Wybierz strony {#websites | Strony}
 Karta **Internet** ustala, co dziecko może otwierać, w każdej przeglądarce i każdej aplikacji.
 
-- **Blokuj nieodpowiednie strony** jest włączone od początku: treści dla dorosłych, hazard i złośliwe strony są blokowane, a bezpieczne wyszukiwanie wymuszone.
+- **Blokuj nieodpowiednie strony** jest włączone od początku: strony z treściami dla dorosłych, nawet częściowo jak Reddit, złośliwe strony i te, które omijają filtry (VPN, proxy), są blokowane, a bezpieczne wyszukiwanie wymuszone.
 - **Blokuj sieci społecznościowe** blokuje TikToka, Instagram, Snapchata, Facebooka, X, Discorda, Reddita i inne, strony i aplikacje.
-- **Inne zablokowane strony** dodaje twoje własne strony. Komunikat mówi dziecku, gdy próbuje otworzyć zablokowaną przez ciebie stronę.
+- **Inne zablokowane strony** dodaje twoje własne strony, na przykład z hazardem albo z czatem z AI, których filtr nie obejmuje. Komunikat mówi dziecku, gdy próbuje otworzyć zablokowaną przez ciebie stronę.
 - **Wyjątki filtra** przepuszczają stronę, którą filtr zablokował przez pomyłkę.
 - Pozycja **Filmy i torrenty**, na początku wyłączona: przycisk **Zmień…** pozwala dziecku zapisywać w aplikacji **Pobrane** filmy ze stron, które może otworzyć, i pobierać torrenty. Filtr stron nie może sprawdzić torrentów, które pochodzą z komputerów innych osób: przy opcji **Tylko dozwolone strony** pozostają wyłączone.
 - **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Komunikat mówi dziecku, gdy strony nie ma na twojej liście.
@@ -145,9 +145,9 @@ Dzieci mają własny komputer, a ty siedzisz przy innym? Połącz je: prośby dz
 
 Kod działa raz, przez 10 minut. Zły kod niczego nie łączy: zacznij od nowa na obu komputerach.
 
-Potem prośby każdego dziecka pojawiają się na obu komputerach, z nazwą komputera, z którego przychodzą. Każdy rodzic odpowiada własnym hasłem, a kod rodzicielski działa tylko na ekranie dziecka. Zasady i czas ekranowy zostają na komputerze dziecka, który stosuje odpowiedź, gdy tylko jest włączony: wyłączony dostaje ją przy starcie.
+Potem prośby każdego dziecka pojawiają się na obu komputerach, z nazwą komputera, z którego przychodzą. Każdy rodzic odpowiada własnym hasłem, a kod rodzicielski działa tylko na ekranie dziecka. Zasady i czas ekranowy zostają na komputerze dziecka, który stosuje odpowiedź, gdy tylko jest włączony: wyłączony dostaje ją przy starcie. Każdy komputer liczy własny czas ekranowy.
 
-Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony. Drugi pokazuje wtedy, że został rozłączony, i rozłączasz go także tam.
+Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony. Drugi pokazuje, że został rozłączony, jeśli jest w tej chwili włączony. Rozłącz go także tam.
 
 > note: **Warto wiedzieć.** Komputery rozmawiają tylko w domowej sieci, w sposób zaszyfrowany, i nic nie przechodzi przez internet. Połączony komputer dostaje tylko imiona i obrazki dzieci, ich czas ekranowy z danego dnia i ich prośby: ani historii, ani innych zasad.
 
@@ -168,12 +168,13 @@ Na górze strony głównej aplikacji **Kontrola rodzicielska** karta pokazuje, i
 
 - Dwóch administratorów, żeby dało się zmienić zapomniane hasło.
 - Hasło na koncie każdego dorosłego, żeby dziecko nie mogło go otworzyć z ekranu logowania.
-- Usługa, która liczy czas ekranowy i pilnuje zasad: musi działać.
+- Usługa, która liczy czas ekranowy i pilnuje zasad: musi działać i mieć miejsce na dysku, żeby zapisać czas.
+- Zasady każdego dziecka: jeśli ich plik jest uszkodzony, działają zasady nowego dziecka, dopóki nie ustawisz ich ponownie.
 - Zablokowane menu rozruchu, żeby nikt nie mógł go zmienić i ominąć zasad.
 - Żadnego terminala wśród aplikacji, których dziecko może używać.
 - Działający filtr stron dla każdego dziecka, które go ma.
 - Błędne kody rodzicielskie z danego dnia.
-- Data przestawiona do przodu w ostatnim tygodniu, z wykorzystanym pod nią czasem.
+- Data przestawiona do przodu lub do tyłu w ostatnim tygodniu, z wykorzystanym pod nią czasem.
 
 !shot parental-checkup | Przegląd rodziny: punkty do sprawdzenia, każdy ze swoim przyciskiem, potem to, co jest w porządku, i uruchamianie komputera. | Przegląd rodziny.
 
@@ -205,14 +206,15 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 ## Czego kontrola rodzicielska nie zatrzyma {#limits | Granice}
 Żadna kontrola rodzicielska nie zastąpi rozmowy z dzieckiem. Oto, co obejmuje kontrola rodzicielska Sterenn OS, a czego nie.
 
-- Czas ekranowy, pora snu i dozwolone aplikacje działają bez internetu: komputer sam ich pilnuje. Dziecko nie może zmienić zegara ani strefy czasowej bez hasła rodzica. Jeśli komputer uruchomi się ze spóźnionym zegarem (rozładowana bateria), wykorzystany już czas pozostaje policzony.
+- Czas ekranowy, pora snu i dozwolone aplikacje działają bez internetu: komputer sam ich pilnuje. Dziecko nie może zmienić zegara ani strefy czasowej bez hasła rodzica. Jeśli komputer uruchomi się ze spóźnionym zegarem (rozładowana bateria), wykorzystany już czas pozostaje policzony, a nowy dzień nie zaczyna się przez 12 godzin.
 - Filtr odrzuca zwykłe sposoby obejścia: inne serwery DNS, szyfrowany DNS do najbardziej znanych publicznych resolwerów i VPN-y, które dziecko by dodało. Jeśli filtr nie odpowiada, otwierają się tylko wyjątki filtra.
 - Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo rozszerzenie VPN do przeglądarki, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje jedno i drugie. **Aplikacje zatwierdzone przez rodzica** nie pozwala uruchomić Tor Browser, ale nie blokuje rozszerzenia dodanego do przeglądarki.
 - Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
 - Konsola tekstowa ([[Ctrl]] + [[Alt]] + [[F3]]) przestrzega tych samych godzin i otwiera się tylko dziecku, które może używać terminala.
 - Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma. Jeśli przegląd rodziny mówi, że menu nie jest zablokowane, uruchom komputer ponownie. Jeśli nadal tak mówi, być może inny system w menu potrzebowałby hasła, aby się uruchomić: wybierz je samodzielnie, jak wyjaśniono niżej.
 - Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
-- W ustawieniach uruchamiania komputera (BIOS, UEFI) można przestawić datę do przodu: dopóki komputer jest offline, każda nowa data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny to pokaże, z czasem wykorzystanym pod tą datą.
+- W ustawieniach uruchamiania komputera (BIOS, UEFI) można zmienić datę: dopóki komputer jest offline, każda późniejsza data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny pokaże błędną datę, z czasem wykorzystanym pod nią.
+- Każdy komputer liczy własny czas ekranowy: dziecko z kontem na dwóch komputerach ma swój czas na obu. Podziel go między nie.
 
 > warn: **Żeby zasady działały.** Wybierz hasło rodzica, którego dziecko nie zna: wpisane w sesji dziecka działa tylko na jedną zmianę. Ustaw też hasło w BIOS-ie (UEFI) komputera i wyłącz tam uruchamianie z USB.
 

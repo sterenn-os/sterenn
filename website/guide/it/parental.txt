@@ -55,9 +55,9 @@ Il bambino viene avvisato prima che la sessione si chiuda, come per il tempo di 
 ## Scegliere i siti web {#websites | Siti web}
 La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e in ogni app.
 
-- **Blocca i siti non adatti** è attivo fin dall'inizio: i contenuti per adulti, il gioco d'azzardo e i siti malevoli sono bloccati, e la ricerca sicura è imposta.
+- **Blocca i siti non adatti** è attivo fin dall'inizio: i siti con contenuti per adulti, anche solo in parte come Reddit, i siti malevoli e quelli che aggirano i filtri (VPN, proxy) sono bloccati, e la ricerca sicura è imposta.
 - **Blocca i social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
-- **Altri siti bloccati** aggiunge siti a tua scelta. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
+- **Altri siti bloccati** aggiunge siti a tua scelta, come il gioco d'azzardo o le chat con un'IA, che il filtro non copre. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
 - **Video e torrent**, disattivato all'inizio: **Modifica…** permette al bambino di salvare i video dei siti che può aprire, e di scaricare torrent, con **Download**. Il filtro web non può controllare i torrent, che arrivano dai computer di altre persone: restano disattivati con **Solo siti consentiti**.
 - **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
@@ -145,9 +145,9 @@ I bambini hanno il loro computer, e tu sei su un altro? Collega i due: le richie
 
 Il codice vale una volta, per 10 minuti. Un codice sbagliato non collega nulla: ricomincia su entrambi i computer.
 
-Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo d'uso restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio.
+Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo d'uso restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio. Ogni computer conta il proprio tempo di utilizzo.
 
-Per vedere i computer collegati, fai clic su **Gestisci…** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento. L'altro dice allora che è stato scollegato, e lo scolleghi anche lì.
+Per vedere i computer collegati, fai clic su **Gestisci…** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento. L'altro dice che è stato scollegato se è acceso in quel momento. Scollegalo anche lì.
 
 > note: **Buono a sapersi.** I computer si parlano solo dentro la rete di casa, in modo cifrato, e niente passa da internet. Un computer collegato riceve solo i nomi e le immagini dei bambini, il loro tempo d'uso del giorno e le loro richieste: né la cronologia, né le altre regole.
 
@@ -168,12 +168,13 @@ In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti
 
 - Due amministratori, perché una password dimenticata si possa cambiare.
 - Una password sull'account di ogni adulto, perché un bambino non possa aprirlo dalla schermata di accesso.
-- Il servizio che conta il tempo di utilizzo e applica le regole, in funzione.
+- Il servizio che conta il tempo di utilizzo e applica le regole, in funzione, con spazio sul disco per salvare il tempo.
+- Le regole di ogni bambino: se il loro file è danneggiato, valgono quelle di un nuovo bambino finché non le scegli di nuovo.
 - Il menu di avvio bloccato, perché nessuno possa modificarlo e aggirare le regole.
 - Nessun terminale tra le app che un bambino può usare.
 - Il filtro web attivo per ogni bambino che lo ha.
 - I codici genitori errati del giorno.
-- Una data spostata in avanti nell'ultima settimana, con il tempo usato con quella data.
+- Una data spostata avanti o indietro nell'ultima settimana, con il tempo usato con quella data.
 
 !shot parental-checkup | Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il check-up della famiglia.
 
@@ -205,14 +206,15 @@ L'account diventa un account standard, senza limite di tempo, senza filtro e sen
 ## Cosa il controllo parentale non può impedire {#limits | I limiti}
 Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.
 
-- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato.
+- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato, e non inizia un nuovo giorno prima di 12 ore.
 - Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** li ferma entrambi. **App approvate da un genitore** impedisce a Tor Browser di aprirsi, ma non a un'estensione aggiunta al browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
 - Una console di testo ([[Ctrl]] + [[Alt]] + [[F3]]) segue gli stessi orari, e si apre solo per un bambino che può usare un terminale.
 - Finché un account ha delle regole, il menu di avvio fa partire liberamente Sterenn OS e la sua versione precedente, ma modificare una delle sue righe chiede una password che nessuno ha. Se il check-up della famiglia dice che il menu non è bloccato, riavvia il computer. Se lo dice ancora, forse un altro sistema del menu avrebbe bisogno della password per avviarsi: sceglila tu, come spiegato più sotto.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
-- Nelle impostazioni di avvio del computer (BIOS, UEFI) si può spostare avanti la data: finché il computer resta offline, ogni nuova data conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia lo segnala, con il tempo usato con quella data.
+- Nelle impostazioni di avvio del computer (BIOS, UEFI) si può cambiare la data: finché il computer resta offline, ogni data successiva conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia segnala la data sbagliata, con il tempo usato con quella data.
+- Ogni computer conta il proprio tempo di utilizzo: un bambino con un account su due computer ha il suo tempo su entrambi. Dividilo tra i due.
 
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il bambino non conosce: digitata nella sessione del bambino, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
