@@ -53,7 +53,7 @@ parental-requests        Child accounts; asks for scratch.mit.edu; Refuse
 parental-time-left       min left; Your session closes at; Ask for more time
 parental-time-over       Time over by; Your session stays open; Ask for more time
 parental-warning         5 min left; Save your work
-parental-tour-2          Your rules; The disc at the top of the screen; Need more time?; minute before the end
+parental-tour-2          Your rules; The disc at the top of the screen; Need more time?; warns you before the end
 family-board             Family board; look at the Moon tonight
 missions                 The Little Bear; 3 stars out of 7; Rename a file; Completed
 
