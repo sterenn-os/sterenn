@@ -15,10 +15,10 @@ permissions: {}
 env:
   # The run whose "first-system" disk is used (kept until 2027-01-13)
   FIRST_RUN: '51356383958'
-  IMAGE: ghcr.io/sterenn-os/sterenn:dev-5b97c0a
-  NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:dev-5b97c0a
+  IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224
+  NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224
   # The image whose restarts were measured, for the parts hang-*
-  HANG_BASE: ghcr.io/sterenn-os/sterenn:dev-5b97c0a
+  HANG_BASE: ghcr.io/sterenn-os/sterenn:45.20261224
 
 jobs:
   procedure:
