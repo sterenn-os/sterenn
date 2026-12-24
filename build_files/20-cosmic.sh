@@ -63,6 +63,11 @@ dnf5 -y install --skip-unavailable \
 
 systemctl enable cosmic-greeter.service
 
+# COSMIC's settings service, started without SIGHUP so that it always ends with
+# its session (/usr/libexec/sterenn-settings-daemon says why)
+mv /usr/bin/cosmic-settings-daemon /usr/libexec/cosmic-settings-daemon
+ln -s ../libexec/sterenn-settings-daemon /usr/bin/cosmic-settings-daemon
+
 # COSMIC's first-run assistant (cosmic-initial-setup) does not open: the
 # installer has already set the language, keyboard layout, time zone and the
 # account, and Sterenn OS sets the appearance and panel layout. It exits at

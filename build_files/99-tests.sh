@@ -980,6 +980,12 @@ rm -r "${account:?}"
 test -f /etc/skel/.config/cosmic-initial-setup-done
 test -f /usr/share/sterenn/tour-welcome.svg
 
+# COSMIC's settings service starts through sterenn-settings-daemon, which keeps
+# SIGHUP from it (build_files/20-cosmic.sh)
+[[ "$(realpath /usr/bin/cosmic-settings-daemon)" == /usr/libexec/sterenn-settings-daemon ]]
+test -x /usr/libexec/sterenn-settings-daemon
+[[ "$(head -c 4 /usr/libexec/cosmic-settings-daemon)" == $'\x7fELF' ]]
+
 # Virtual machines: guest agents, and the screen follows the window size
 # (tests/vm-boot-test.sh resizes the test virtual machine)
 rpm -q spice-vdagent qemu-guest-agent wlr-randr

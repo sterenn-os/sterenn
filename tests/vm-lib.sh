@@ -815,6 +815,10 @@ desktop_tour() {
     # automatic backups at login (a Flatpak could not, see 30-packages.sh)
     wait_for 30 "pgrep -u ${DEMO_USER} -f deja-dup-monitor" \
         || desktop_problem "the Déjà Dup backup monitor did not start at login"
+    # COSMIC's settings service runs without SIGHUP, the first bit of the
+    # signals it blocks (/usr/libexec/sterenn-settings-daemon)
+    vm "grep -q '^SigBlk:.*[13579bdf]\$' /proc/\$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)/status" \
+        || desktop_problem "COSMIC's settings service does not run, or gets SIGHUP"
     # The Games folder (sterenn-games-folder.service), next to the folders of
     # xdg-user-dirs. English here, the test system has no language set
     wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
