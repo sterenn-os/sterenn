@@ -32,6 +32,10 @@ STATUS="$(bootc status --json 2>/dev/null)" || STATUS="{}"
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 
+# Seconds since the start, which the date of the computer does not change
+uptime() { local up; read -r up _ < /proc/uptime; echo "${up%.*}"; }
+
+began="$(uptime)"
 running="$(digest_of booted)"
 starts=0
 counted=false
@@ -70,7 +74,7 @@ fi
 # Turned off or restarted before the login screen: in the first minute, the
 # start is taken off the count
 turned_off() {
-    if [[ "${counted}" == true ]] && ((SECONDS < FIRST_MINUTE)); then
+    if [[ "${counted}" == true ]] && (($(uptime) - began < FIRST_MINUTE)); then
         write "${TRIED}" "${running} ${starts}" || true
     fi
     exit 0
@@ -91,13 +95,13 @@ on_screen() {
 }
 
 shown=""
-since="${SECONDS}"
+since="$(uptime)"
 while true; do
     now="$(on_screen)"
     if [[ -z "${now}" || "${now}" != "${shown}" ]]; then
         shown="${now}"
-        since="${SECONDS}"
-    elif ((SECONDS - since >= STEADY)); then
+        since="$(uptime)"
+    elif (($(uptime) - since >= STEADY)); then
         break
     fi
     # (in the background: a signal is answered at once)
