@@ -43,6 +43,27 @@ fn starts_freely(config: &str) -> bool {
         .all(|line| line.contains("--unrestricted") || line.contains("uefi-firmware"))
 }
 
+/// Whether an administrator's own menu (custom.cfg) reads other files, with
+/// entries that starts_freely does not see
+fn reads_others(config: &str) -> bool {
+    const READ: [&str; 7] = [
+        "source",
+        ".",
+        "configfile",
+        "normal",
+        "extract_entries_source",
+        "extract_entries_configfile",
+        "legacy_configfile",
+    ];
+    config
+        .lines()
+        .filter(|line| !line.trim_start().starts_with('#'))
+        .any(|line| {
+            line.split(|c: char| c.is_whitespace() || ";{}&|".contains(c))
+                .any(|word| READ.contains(&word))
+        })
+}
+
 /// A file of GRUB's as text, empty when there is none
 fn read(path: &str) -> std::io::Result<String> {
     match std::fs::read(host::file(path)) {
@@ -61,7 +82,8 @@ pub(super) fn to_change(children: bool) -> std::io::Result<Option<Change>> {
         return Ok(ours.then_some(Change::Unlock));
     }
     let config = read("/boot/grub2/grub.cfg")?;
-    let freely = starts_freely(&config) && starts_freely(&read("/boot/grub2/custom.cfg")?);
+    let custom = read("/boot/grub2/custom.cfg")?;
+    let freely = starts_freely(&config) && starts_freely(&custom) && !reads_others(&custom);
     let set = now.contains("GRUB2_PASSWORD=");
     if ours && (set || !freely) {
         // (another system added since)
@@ -76,7 +98,7 @@ pub(super) fn to_change(children: bool) -> std::io::Result<Option<Change>> {
     }
     if !freely {
         return Err(Error::other(
-            "it has an entry that would ask for the password to start",
+            "one of its entries may ask for the password to start",
         ));
     }
     Ok(Some(Change::Lock))
@@ -235,6 +257,8 @@ mod tests {
         for entry in [
             "menuentry 'Mine' {\n",
             "\tmenuentry\t'Mine' {\n",
+            "source $prefix/mine.cfg\n",
+            "  configfile (hd1,gpt2)/grub/grub.cfg\n",
             "if true; then menuentry 'Mine' {\n",
         ] {
             host.write("/boot/grub2/custom.cfg", entry);
@@ -242,7 +266,7 @@ mod tests {
         }
         host.write(
             "/boot/grub2/custom.cfg",
-            "# menuentry\nmenuentry 'Mine' --unrestricted {\n",
+            "# menuentry\n# source x\nset source=\"1\"\nmenuentry 'Mine' --unrestricted {\n",
         );
         assert_eq!(run("lock"), 0);
         assert_eq!(to_change(true).unwrap(), None);
