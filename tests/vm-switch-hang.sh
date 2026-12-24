@@ -21,6 +21,8 @@ chmod 600 "${WORK}/id_ed25519"
 qemu-img convert -O raw -W -m 8 "${DISK}/disk.qcow2" "${WORK}/disk.raw"
 rm -f "${DISK}/disk.qcow2"
 export VM_MEMORY=8192 VM_CPUS=4
+# shellcheck disable=SC2034,SC2054 # read by vm-lib.sh, QEMU's commas
+VM_EXTRA_ARGS=(-audiodev none,id=sound -device ich9-intel-hda -device hda-output,audiodev=sound)
 ssh_credential
 vm_start
 boot_wait first
@@ -92,7 +94,7 @@ session_checks() {
     vm 'loginctl --no-legend list-sessions; journalctl -b --no-pager -o short-monotonic | grep -iE "avc: +denied|settings-daemon|session-[0-9]+.scope" | cut -c1-200 | tail -n 25' || true
 }
 runs=0 slow=0
-while (( SECONDS < LIMIT )); do
+while (( runs == 0 || SECONDS < LIMIT )); do
     vm_reboot "run-${runs}"
     wait_for 90 'pgrep -u demo -x cosmic-panel' || { screenshot "no-session-${runs}"; echo "No session"; break; }
     sleep 14

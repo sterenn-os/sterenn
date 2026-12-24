@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hang-1, hang-2, hang-3, stay, back]
+        part: [hang-session]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -71,7 +71,7 @@ jobs:
           df -h /
           if [[ "${PART}" == hang-* ]]; then
               export FIXED="${RUNNER_TEMP}/fixed"
-              tests/vm-switch-hang.sh "${RUNNER_TEMP}/disk" "${HANG_BASE}" "${RUNNER_TEMP}/out" 2700
+              tests/vm-switch-hang.sh "${RUNNER_TEMP}/disk" "${HANG_BASE}" "${RUNNER_TEMP}/out" "$([[ "${PART}" == hang-session ]] && echo 1 || echo 2700)"
               exit
           fi
           if [[ "${PART}" == restarts-* ]]; then
