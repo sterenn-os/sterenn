@@ -402,7 +402,7 @@ step. The usual causes:
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
-| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code | Fix it. For a false alarm, dismiss the alert with its reason, then re-run "All checks" |
+| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
