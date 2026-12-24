@@ -65,12 +65,18 @@ volume() { as_user demo 'wpctl get-volume @DEFAULT_AUDIO_SINK@' | tr -d '\n'; }
 session_checks() {
     local before pid
     pid="$(vm 'pgrep -u demo -x cosmic-settings | head -n 1')"
-    vm "tr '\\0' ' ' < /proc/${pid}/cmdline; echo; grep SigBlk /proc/${pid}/status; ps -o label= -p ${pid}; ls -lZ /usr/bin/cosmic-settings-daemon /usr/libexec/*settings-daemon"
+    vm "tr '\\0' ' ' < /proc/${pid}/cmdline; echo; grep SigBlk /proc/${pid}/status; ps -o label= -p ${pid}; ls -lZ /usr/bin/cosmic-settings-daemon /usr/libexec/*settings-daemon || true"
     check 'The service gets no SIGHUP' "$(vm "grep -c '^SigBlk:.*[13579bdf]\$' /proc/${pid}/status || true")" 1
     demo_cosmic_write com.system76.CosmicTk/v1/apply_theme_global true
     sleep 3
-    vm 'ls -l --time-style=+%T /home/demo/.config/cosmic/com.system76.CosmicTheme.Mode/v1 /home/demo/.config/cosmic/com.system76.CosmicTk/v1; uptime' || true
-    for _ in 1 2 3; do
+    demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark false
+    sleep 5
+    echo "FIRST light theme: $(scheme)"
+    sleep 5
+    echo "FIRST light theme, 5 s later: $(scheme)"
+    demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark true
+    sleep 5
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
         demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark false
         sleep 6
         echo "Light, try: $(scheme)"
