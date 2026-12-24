@@ -517,6 +517,8 @@ if vm 'test -e /usr/lib/systemd/system/sterenn-boot-menu@.service'; then
             | /usr/libexec/sterenn-parental-helper add-child ${child} 'Léa'" \
         || error "sterenn-parental-helper could not add a child"
     boot_menu_locked || error "The boot menu is not locked, or /boot can be written (above)"
+else
+    log "The boot menu's lock is not tested: this image does not have it"
 fi
 
 # 5. The only administrator forgot the password (the guide's steps, family.txt
