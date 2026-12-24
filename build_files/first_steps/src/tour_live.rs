@@ -111,8 +111,8 @@ impl<T: Tour> App<T> {
                     tr("Text and windows too small or too big?"),
                 ),
                 action_button(
-                    "Display settings",
-                    "Display settings",
+                    "Settings",
+                    "Settings",
                     &Action::Launch(&["cosmic-settings", "displays"]),
                 ),
             ]),

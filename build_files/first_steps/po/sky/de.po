@@ -553,7 +553,7 @@ msgid "A very bright star, one of the two Pointers."
 msgstr "Ein sehr heller Stern, einer der beiden Zeiger."
 
 msgid "The closest stars to the Sun: their light takes a little more than four years to reach us. With its neighbor Beta, it points to the Southern Cross."
-msgstr "Die der Sonne nächsten Sterne: Ihr Licht braucht etwas mehr als vier Jahre bis zu uns. Mit seinem Nachbarn Beta zeigt er auf das Kreuz des Südens."
+msgstr "Die Sterne, die der Sonne am nächsten sind: Ihr Licht braucht etwas mehr als vier Jahre bis zu uns. Mit seinem Nachbarstern Beta zeigt Alpha auf das Kreuz des Südens."
 
 msgid "Achernar"
 msgstr "Achernar"
@@ -879,8 +879,8 @@ msgstr "Problem melden"
 msgid "Technical details"
 msgstr "Technische Details"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Du liest ihn vor dem Senden; schreib in deiner Sprache. Zum Senden braucht es ein GitHub-Konto."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Du liest ihn vor dem Senden. Schreib in deiner Sprache. Zum Senden braucht es ein GitHub-Konto."
 
 msgid "Open the report"
 msgstr "Bericht öffnen"

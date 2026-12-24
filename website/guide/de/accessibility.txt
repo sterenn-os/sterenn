@@ -13,7 +13,7 @@ Die Einstellungen dieser Seite finden Sie unter **Einstellungen**, **Barrierefre
 1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
 2. Klicken Sie neben **Anzeige** auf **Groß**.
 
-Dieselbe Wahl gibt es auf der ersten Seite der Tour „Erste Schritte“. Auf einem kleinen Bildschirm heißt die Zeile stattdessen **Bildschirmskalierung**: Klicken Sie auf **Anzeigeeinstellungen**. Für feinere Stufen öffnen Sie die **Einstellungen**, dann **Bildschirme**, und ändern die **Skalierung**.
+Dieselbe Wahl gibt es auf der ersten Seite der Tour „Erste Schritte“. Auf einem kleinen Bildschirm heißt die Zeile stattdessen **Bildschirmskalierung**: Klicken Sie auf die Schaltfläche **Einstellungen**. Für feinere Stufen öffnen Sie die **Einstellungen**, dann **Bildschirme**, und ändern die **Skalierung**.
 
 ## Den Bildschirm zoomen {#zoom | Zoom}
 - [[Super]] + [[=]] zoomt hinein und [[Super]] + [[-]] heraus, überall.
@@ -47,6 +47,7 @@ Alles geht auch ohne Maus:
 - [[Super]] öffnet den Starter: Tippen Sie den Namen einer App oder einer Einstellung und dann [[Eingabe]].
 - [[Alt]] + [[Tab]] wechselt von Fenster zu Fenster, [[Super]] + Pfeiltasten von einem gekachelten Fenster zum nächsten.
 - [[Tab]] springt in einem Fenster von Schaltfläche zu Schaltfläche, [[Eingabe]] drückt sie.
+- In den Apps von Sterenn OS macht [[Strg]] + [[Z]] das zuletzt Getane rückgängig, solange die Meldung mit **Rückgängig** zu sehen ist.
 - [[Super]] + [[Alt]] + [[Leertaste]] öffnet das Schnellmenü, und [[Super]] + [[F1]] zeigt alle Tastenkürzel.
 
 Siehe [Tastenkürzel](../start/#shortcuts).

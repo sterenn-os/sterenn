@@ -184,6 +184,8 @@ enum Message {
     Turn(isize),
     /// Enter: what the suggested button at the bottom does
     Enter,
+    /// Page Up, Page Down, Tab...: move the page
+    Keys(sterenn_apps::page_keys::PageKey),
     /// A button that starts a program or opens a page: the words of its
     /// card when that does not work (the button's, or the title of its
     /// row), and what it does
@@ -608,6 +610,7 @@ impl<T: Tour> Application for App<T> {
             }
             // (Not under the dialog of something that did not work)
             Message::Enter if !self.cards.is_empty() => {}
+            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Enter => {
                 if let Some(message) = self.next_message() {
                     return self.update(message);
@@ -937,17 +940,12 @@ impl<T: Tour> Application for App<T> {
             }) if modifiers.is_empty() && status == event::Status::Ignored => Some(Message::Enter),
             _ => None,
         });
+        let mut all = vec![keys, sterenn_apps::page_keys::keys().map(Message::Keys)];
         // While apps install, look again every few seconds
-        let installing =
-            self.preinstall_progress().is_some() || matches!(self.install, Install::Running { .. });
-        if installing {
-            Subscription::batch([
-                keys,
-                cosmic::iced::time::every(Duration::from_secs(3)).map(|_| Message::Tick),
-            ])
-        } else {
-            keys
+        if self.preinstall_progress().is_some() || matches!(self.install, Install::Running { .. }) {
+            all.push(cosmic::iced::time::every(Duration::from_secs(3)).map(|_| Message::Tick));
         }
+        Subscription::batch(all)
     }
 
     fn view(&self) -> Element<'_, Message> {

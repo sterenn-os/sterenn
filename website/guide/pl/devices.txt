@@ -44,10 +44,10 @@ Aby ustawić przyciski pióra i tabletu albo dla tabletu, którego Linux nie zna
 Działa na każdym koncie, także dzieci, a każde konto ma własne ustawienia. Zastępuje sterownik samego Linuksa: **Usuń**, na tej samej stronie, oddaje mu tablet z powrotem.
 
 ## Oszczędzaj baterię {#battery | Bateria}
-Laptop, który cały dzień jest podłączony do prądu, dłużej zachowa baterię, jeśli nie ładuje jej do 100 %.
+Laptop, który cały dzień jest podłączony do prądu, dłużej zachowa baterię, jeśli nie ładuje jej do 100%.
 
 1. Otwórz **Centrum sterowania**, potem **Oszczędzaj baterię** w sekcji **Twój komputer**.
-2. Włącz **Limit ładowania baterii**: ładowanie zatrzymuje się na 80 %.
+2. Włącz **Limit ładowania baterii**: ładowanie zatrzymuje się na 80%.
 
 Wyłącz go przed podróżą, żeby bateria naładowała się do pełna, i włącz z powrotem po powrocie. Zmiana działa od razu i zostaje po ponownym uruchomieniu.
 
@@ -74,7 +74,7 @@ Klawiatura niebieskiego ekranu może być w układzie QWERTY. To pytanie pada ty
 
 ::: expert
 ```
-ujust toggle-battery-limit        # zatrzymaj ładowanie na 80 % albo nie
+ujust toggle-battery-limit        # zatrzymaj ładowanie na 80% albo nie
 ujust enroll-secure-boot-key      # NVIDIA z Secure Boot: zarejestruj klucz sterownika
 ujust update-firmware             # aktualizacje oprogramowania układowego
 ujust install-opentabletdriver    # OpenTabletDriver dla każdego konta

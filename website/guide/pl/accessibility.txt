@@ -13,7 +13,7 @@ Ustawienia z tej strony są w aplikacji **Ustawienia**, w sekcji **Dostępność
 1. Otwórz **Centrum sterowania**, potem **Po swojemu**.
 2. Obok pozycji **Wyświetlanie** kliknij **Duży**.
 
-Ten sam wybór jest na pierwszej stronie przewodnika Pierwsze kroki. Na małym ekranie zamiast tego wiersz nazywa się **Skala ekranu**: kliknij **Ustawienia wyświetlacza**. Aby zmieniać rozmiar drobniejszymi krokami, otwórz **Ustawienia**, potem **Wyświetlacze**, i zmień pozycję **Skala**.
+Ten sam wybór jest na pierwszej stronie przewodnika Pierwsze kroki. Na małym ekranie zamiast tego wiersz nazywa się **Skala ekranu**: kliknij przycisk **Ustawienia**. Aby zmieniać rozmiar drobniejszymi krokami, otwórz **Ustawienia**, potem **Wyświetlacze**, i zmień pozycję **Skala**.
 
 ## Przybliż ekran {#zoom | Powiększanie}
 - [[Super]] + [[=]] przybliża, a [[Super]] + [[-]] oddala, wszędzie.
@@ -47,6 +47,7 @@ Wszystko da się zrobić bez myszy:
 - [[Super]] otwiera program startowy: wpisz nazwę aplikacji lub ustawienia, potem [[Enter]].
 - [[Alt]] + [[Tab]] przechodzi od jednego okna do następnego, [[Super]] + strzałki od jednego okna kafelkowego do drugiego.
 - [[Tab]] przechodzi w oknie od jednego przycisku do następnego, [[Enter]] go naciska.
+- W aplikacjach Sterenn OS [[Ctrl]] + [[Z]] cofa to, co właśnie zrobiono, dopóki widać komunikat z przyciskiem **Cofnij**.
 - [[Super]] + [[Alt]] + [[Spacja]] otwiera szybkie menu, a [[Super]] + [[F1]] pokazuje wszystkie skróty.
 
 Zobacz [Skróty klawiszowe](../start/#shortcuts).

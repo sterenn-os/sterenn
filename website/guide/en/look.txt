@@ -6,7 +6,7 @@ lead: Make the computer yours: its look, its language and its keyboard.
 ## Dark or light, size and layout {#look | The look}
 1. Open **Control Center**, then **Make it yours**.
 2. **Your picture**: **Change…** opens the pictures to choose from, see [Change your picture](#picture).
-3. **Wallpaper**: **Wallpaper settings** opens the wallpapers of **Settings**: a picture of Sterenn OS, or one of your photos.
+3. **Wallpaper**: **Settings** opens the wallpapers: a picture of Sterenn OS, or one of your photos.
 4. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
 5. **Theme**: **Dark** or **Light**, for every app and the desktop.
 6. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.

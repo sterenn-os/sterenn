@@ -13,7 +13,7 @@
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Limits, Subscription, event, window};
-use cosmic::widget::{self, segmented_button, toaster::Toasts};
+use cosmic::widget::{self, segmented_button};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use sky_chart::{Scene, VIEWS, View};
 use sky_sights::{Kind, Sight, Tab};
@@ -24,6 +24,7 @@ use sterenn_apps::calendar::{MONTHS, WEEKDAYS, weekday_of};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::style::Tabs;
+use sterenn_apps::toasts::Toasts;
 use sterenn_apps::{i18n, style};
 
 mod sky_astro;
@@ -676,11 +677,10 @@ impl Application for App {
                 self.dialog = None;
                 self.save_notebook(tr("Remove"), Message::Remove(id));
                 if self.cards.is_empty() {
-                    let toast = widget::toaster::Toast::new(tr("Removed from your notebook."))
-                        .action(tr("Undo").to_owned(), move |toast| {
-                            Message::Undo(toast, id, date.clone())
-                        })
-                        .duration(widget::toaster::Duration::Long);
+                    let toast = self.toasts.with_undo(
+                        widget::toaster::Toast::new(tr("Removed from your notebook.")),
+                        move |toast| Message::Undo(toast, id, date.clone()),
+                    );
                     return self.toasts.push(toast).map(cosmic::Action::App);
                 }
             }
@@ -773,7 +773,7 @@ impl Application for App {
             Page::Home => sky_view::home(self),
             Page::Notebook => sky_view::notebook(self),
         };
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+        self.toasts.over(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
@@ -818,8 +818,8 @@ mod fits_tests {
     /// At the default size, in every language: each view of tonight's sky,
     /// a sight, each part of a full notebook, and Settings
     #[test]
-    fn no_page_scrolls() {
-        fits_check::each_language("fits_tests::no_page_scrolls", || {
+    fn everything_fits() {
+        fits_check::each_language("fits_tests::everything_fits", || {
             i18n::init(&i18n::SKY);
             let (mut app, _) = App::init(Core::default(), None);
             let mut wrong = Vec::new();

@@ -47,7 +47,7 @@ Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelösc
 
 !shot free-up-space | Speicherplatz freigeben: belegter und freier Platz, System aufräumen, der Papierkorb und zwei automatische Optionen, beide eingeschaltet. | Speicherplatz freigeben, im Kontrollzentrum.
 
-Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10 % frei, oder weniger als 20 GB auf einem großen Laufwerk. Im Konto eines Kindes erscheint sie nicht.
+Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10 % frei, oder weniger als 20 GB auf einem großen Laufwerk. Im Konto eines Kindes erscheint sie nicht.
 
 ## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
 Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.

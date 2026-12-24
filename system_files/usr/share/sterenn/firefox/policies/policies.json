@@ -61,6 +61,10 @@
       "Locked": false
     },
     "Preferences": {
+      "browser.newtabpage.activity-stream.default.sites": {
+        "Value": "",
+        "Status": "locked"
+      },
       "privacy.globalprivacycontrol.enabled": {
         "Value": true,
         "Status": "default"

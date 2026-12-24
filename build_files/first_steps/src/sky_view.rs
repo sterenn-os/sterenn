@@ -4,7 +4,7 @@
 
 use crate::sky_chart::{self, Chart};
 use crate::sky_data::towns;
-use crate::sky_sights::{Kind, Sight, Tab};
+use crate::sky_sights::{Kind, Phase, Sight, Tab};
 use crate::sky_tonight::{self, Seen, Towards};
 use crate::{App, Message, Page, i18n::fill, i18n::tr, style};
 use cosmic::iced::core::text::Wrapping;
@@ -73,6 +73,9 @@ pub const TOWN: &str = "sky-town";
 const NOTEBOOK_SVG: &[u8] = include_bytes!("../sky/notebook.svg");
 const METEOR_SVG: &[u8] = include_bytes!("../sky/meteor.svg");
 const PLANET_SVG: &[u8] = include_bytes!("../sky/planet.svg");
+const HALF_MOON_SVG: &[u8] = include_bytes!("../sky/moon-half.svg");
+const GIBBOUS_MOON_SVG: &[u8] = include_bytes!("../sky/moon-gibbous.svg");
+const FULL_MOON_SVG: &[u8] = include_bytes!("../sky/moon-full.svg");
 
 pub fn tab_name(tab: Tab) -> &'static str {
     match tab {
@@ -96,7 +99,10 @@ fn symbol_of<'a>(app: &App, sight: &Sight) -> Element<'a, Message> {
     match sight.kind {
         Kind::Shower(..) => svg_symbol(METEOR_SVG, 24),
         Kind::Planet(_) => svg_symbol(PLANET_SVG, 24),
-        Kind::Moon(_) | Kind::Earthshine | Kind::MoonNearPlanet => {
+        Kind::Moon(Phase::Half) => svg_symbol(HALF_MOON_SVG, 24),
+        Kind::Moon(Phase::Gibbous) => svg_symbol(GIBBOUS_MOON_SVG, 24),
+        Kind::Moon(Phase::Full) => svg_symbol(FULL_MOON_SVG, 24),
+        Kind::Moon(Phase::Crescent) | Kind::Earthshine | Kind::MoonNearPlanet => {
             style::symbol("weather-clear-night-symbolic", 24).into()
         }
         _ if app.edition == Some(sight.id) => style::symbol("starred-symbolic", 24).into(),

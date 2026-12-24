@@ -97,9 +97,6 @@ msgstr "Impostazioni…"
 msgid "Help on this app"
 msgstr "Aiuto su questa app"
 
-msgid "{date}. A picture of space each day you log in."
-msgstr "{date}. Un’immagine dello spazio ogni giorno in cui accedi."
-
 msgid "{date}. Capsule {n} of {total}."
 msgstr "{date}. Capsula {n} di {total}."
 
@@ -180,8 +177,8 @@ msgstr "Apri il rapporto"
 msgid "Cancel"
 msgstr "Annulla"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo. Scrivi nella tua lingua. Per inviarlo serve un account GitHub."
 
 msgid "B"
 msgstr "B"

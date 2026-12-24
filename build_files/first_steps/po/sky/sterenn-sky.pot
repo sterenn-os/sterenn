@@ -895,7 +895,7 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "Open the report"

@@ -16,7 +16,7 @@ msgid "The one running now."
 msgstr "Ta, której teraz używasz."
 
 msgid "Daily updates, sooner but less tested"
-msgstr "Codzienne aktualizacje, szybciej, ale mniej sprawdzone"
+msgstr "Codzienne aktualizacje, wcześniej, ale mniej sprawdzone"
 
 msgid "dev channel: every change, for testers"
 msgstr "Kanał dev: każda zmiana, dla testerów"
@@ -64,7 +64,7 @@ msgid "Get new features early"
 msgstr "Otrzymuj nowości wcześniej"
 
 msgid "An update every day, sooner but less tested."
-msgstr "Aktualizacja codziennie, szybciej, ale mniej sprawdzona."
+msgstr "Aktualizacja codziennie, wcześniej, ale mniej sprawdzona."
 
 msgid "The dev channel, chosen in a terminal."
 msgstr "Kanał dev, wybrany w terminalu."
@@ -187,7 +187,7 @@ msgid "Warn when the disk is almost full"
 msgstr "Ostrzegaj, gdy dysk jest prawie pełny"
 
 msgid "When less than 10% is free."
-msgstr "Gdy wolne jest mniej niż 10 %."
+msgstr "Gdy wolne jest mniej niż 10%."
 
 msgid "The disk is almost full"
 msgstr "Dysk jest prawie pełny"
@@ -215,9 +215,6 @@ msgid_plural "{} apps removed. Put them back?"
 msgstr[0] "Usunięto {} aplikację. Przywrócić ją?"
 msgstr[1] "Usunięto {} aplikacje. Przywrócić je?"
 msgstr[2] "Usunięto {} aplikacji. Przywrócić je?"
-
-msgid "Reinstall"
-msgstr "Zainstaluj ponownie"
 
 msgid "Installing…"
 msgstr "Instalowanie…"
@@ -540,8 +537,8 @@ msgstr "Szczegóły techniczne"
 msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr "Dysk jest pełny (wolne: {}). Zwolnij miejsce w Centrum sterowania i spróbuj ponownie."
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem; pisz w swoim języku. Wysłanie wymaga konta GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem. Pisz w swoim języku. Wysłanie wymaga konta GitHub."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Serwer nie odpowiada. Spróbuj ponownie za kilka minut."
@@ -1165,7 +1162,7 @@ msgid "Updates come by themselves and apply at the next restart."
 msgstr "Aktualizacje przychodzą same i działają po następnym uruchomieniu."
 
 msgid "Charging stops at 80%."
-msgstr "Ładowanie kończy się na 80 %."
+msgstr "Ładowanie kończy się na 80%."
 
 msgid "None opens at startup yet."
 msgstr "Żaden nie otwiera się jeszcze przy uruchamianiu."
@@ -1186,7 +1183,7 @@ msgid "No printer added yet."
 msgstr "Nie dodano jeszcze drukarki."
 
 msgid "Off: charges to 100%."
-msgstr "Wyłączone: ładuje do 100 %."
+msgstr "Wyłączone: ładuje do 100%."
 
 msgid "The open driver is in use."
 msgstr "Używany jest otwarty sterownik."
@@ -1323,9 +1320,6 @@ msgstr "Zablokuj ekran"
 
 msgid "Your windows stay open"
 msgstr "Okna zostają otwarte"
-
-msgid "Open Control Center"
-msgstr "Otwórz Centrum sterowania"
 
 msgid "Shift"
 msgstr "Shift"
@@ -1720,8 +1714,8 @@ msgstr "Jak to działa"
 msgid "Add or set up"
 msgstr "Dodaj lub skonfiguruj"
 
-msgid "Most printers need nothing: turn yours on and print."
-msgstr "Większość drukarek niczego nie potrzebuje: włącz swoją i drukuj."
+msgid "Most printers just work: turn yours on and print."
+msgstr "Zwykle wystarczy ją włączyć i drukować."
 
 msgid "They show in the print window of every app."
 msgstr "Pojawiają się w oknie drukowania każdej aplikacji."
@@ -1879,11 +1873,8 @@ msgstr "Powrót do wersji z {} przy następnym uruchomieniu"
 msgid "The version of {} is set aside"
 msgstr "Wersja z {} jest odłożona"
 
-msgid "The one before the last update."
-msgstr "Ta sprzed ostatniej aktualizacji."
-
-msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
-msgstr "Konta, hasła i sieci Wi-Fi zmienione od tamtej pory wracają do poprzedniego stanu."
+msgid "Accounts, passwords and Wi-Fi go back to how they were."
+msgstr "Konta, hasła i Wi-Fi wracają do poprzedniego stanu."
 
 msgid "Your computer is up to date"
 msgstr "Twój komputer jest aktualny"
@@ -1992,9 +1983,6 @@ msgstr "Skala ekranu"
 
 msgid "Text and windows too small or too big?"
 msgstr "Tekst i okna za małe lub za duże?"
-
-msgid "Display settings"
-msgstr "Ustawienia wyświetlacza"
 
 msgid "Your picture, the wallpaper, the theme and the layout."
 msgstr "Twój obrazek, tapeta, motyw i układ."
@@ -2391,7 +2379,7 @@ msgid "An iPhone keeps its notifications to itself: they cannot show here."
 msgstr "iPhone zachowuje powiadomienia dla siebie: nie mogą się tu pojawić."
 
 msgid "Connected. Battery {}%."
-msgstr "Połączono. Bateria {} %."
+msgstr "Połączono. Bateria {}%."
 
 msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
 msgstr "Nie połączono: jest daleko albo ma wyłączone Wi-Fi. Połączy się sam."
@@ -2488,7 +2476,7 @@ msgid "Text, spreadsheets, slides"
 msgstr "Tekst, arkusze, prezentacje"
 
 msgid "Looks like Microsoft Office"
-msgstr "Jak Microsoft Office"
+msgstr "Wygląda jak MS Office"
 
 msgid "Merge and sort PDF pages"
 msgstr "Łącz i porządkuj strony PDF"
@@ -3429,14 +3417,11 @@ msgstr "Poproś rodzica o pomoc"
 msgid "They can also ask the makers of Sterenn OS."
 msgstr "Rodzice mogą też zapytać twórców Sterenn OS."
 
-msgid "Wallpaper settings"
-msgstr "Ustawienia tapety"
-
 msgid "Recommended: no one else can read the copies."
 msgstr "Polecane: nikt inny nie odczyta kopii."
 
 msgid "“{}” holds no copies of this backup"
-msgstr "Na „{}” nie ma kopii zapasowej rodziny"
+msgstr "Na „{}” nie ma plików tej kopii zapasowej"
 
 msgid "Plug in the right drive, or start a new backup on this one."
 msgstr "Podłącz właściwy dysk albo zacznij od nowa na tym."
@@ -3448,7 +3433,7 @@ msgid "Try Back up now in Protect your files."
 msgstr "Spróbuj „Zrób kopię teraz” w „Chroń swoje pliki”."
 
 msgid "The drive holds no copies of this backup."
-msgstr "Na dysku nie ma kopii zapasowej rodziny."
+msgstr "Na dysku nie ma plików tej kopii zapasowej."
 
 msgid "The last copies did not go through."
 msgstr "Ostatnie kopie się nie udały."
@@ -3474,8 +3459,8 @@ msgstr "Zniknie tylko z twojej tablicy."
 msgid "Trial session"
 msgstr "Sesja próbna"
 
-msgid "nothing is kept when the computer turns off"
-msgstr "nic nie zostanie zachowane po wyłączeniu komputera"
+msgid "nothing is kept"
+msgstr "nic nie zostaje"
 
 msgid "What it is made of."
 msgstr "Z czego się składa."

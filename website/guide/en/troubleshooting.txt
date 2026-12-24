@@ -54,7 +54,7 @@ A panel, the dock or a shortcut stopped behaving, the Sterenn OS look is gone, o
 
 - **The Sterenn OS look**, **Restore**: the colors, the dark theme, the icons, the fonts and the wallpaper. The panel, the dock, the keyboard and the shortcuts stay.
 - **All desktop settings**, **Reset**: every desktop setting back to the defaults. A copy of the current ones is kept.
-- **Apps that come with Sterenn OS**, **Reinstall**: puts back those that were removed.
+- **Apps that come with Sterenn OS**, **Repair**: puts back those that were removed.
 
 !shot repair | Repair: the apps that come with Sterenn OS, the Sterenn OS look with Restore, and every desktop setting with Reset. | Repair, in Control Center.
 

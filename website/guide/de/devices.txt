@@ -44,10 +44,10 @@ Um die Tasten von Stift und Tablett einzustellen, oder für ein Tablett, das Lin
 Er funktioniert in jedem Konto, auch in denen der Kinder, und jedes Konto behält seine eigenen Einstellungen. Er ersetzt den Linux-eigenen Treiber: **Entfernen** auf derselben Seite gibt ihm das Tablett zurück.
 
 ## Den Akku schonen {#battery | Akku}
-Ein Laptop, der den ganzen Tag am Netz hängt, hält seinen Akku länger, wenn er ihn nicht auf 100 % lädt.
+Ein Laptop, der den ganzen Tag am Netz hängt, hält seinen Akku länger, wenn er ihn nicht auf 100 % lädt.
 
 1. Öffnen Sie das **Kontrollzentrum** und dann **Akku schonen** unter **Ihr Computer**.
-2. Schalten Sie **Ladegrenze des Akkus** ein: Das Laden hört bei 80 % auf.
+2. Schalten Sie **Ladegrenze des Akkus** ein: Das Laden hört bei 80 % auf.
 
 Schalten Sie sie vor einer Reise aus, damit der Akku voll lädt, und danach wieder ein. Die Änderung wirkt sofort und bleibt nach einem Neustart erhalten.
 
@@ -74,7 +74,7 @@ Die Tastatur des blauen Bildschirms kann auf QWERTY stehen. Das wird nur einmal 
 
 ::: expert
 ```
-ujust toggle-battery-limit        # bei 80 % aufhören zu laden, oder nicht
+ujust toggle-battery-limit        # bei 80 % aufhören zu laden, oder nicht
 ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des Treibers registrieren
 ujust update-firmware             # Firmware-Updates
 ujust install-opentabletdriver    # OpenTabletDriver, für alle Konten

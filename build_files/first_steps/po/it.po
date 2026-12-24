@@ -423,7 +423,7 @@ msgid "Take care of the battery"
 msgstr "Preservare la batteria"
 
 msgid "Stop charging at 80%: the battery lasts longer."
-msgstr "Interrompere la ricarica all’80 %: la batteria dura di più."
+msgstr "Interrompere la ricarica all’80%: la batteria dura di più."
 
 msgid "{} thing to look at on this computer"
 msgid_plural "{} things to look at on this computer"
@@ -447,9 +447,6 @@ msgstr "Scala dello schermo"
 
 msgid "Text and windows too small or too big?"
 msgstr "Testo e finestre troppo piccoli o troppo grandi?"
-
-msgid "Display settings"
-msgstr "Impostazioni dello schermo"
 
 msgid "Try"
 msgstr "Prova"
@@ -616,8 +613,8 @@ msgstr "Cerca"
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr "Il pulsante accanto, o il tasto Super (quello con il logo di Windows): digita il nome di un’app, poi Invio."
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
-msgstr "L’icona di Sterenn OS, la prima del dock: aggiornamenti, backup, stampanti e aiuto."
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
+msgstr "L’icona di Sterenn OS, prima nel dock: aggiornamenti, backup e aiuto"
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "L’icona di Sterenn OS, la prima app della barra: aggiornamenti, backup, stampanti e aiuto."
@@ -646,8 +643,8 @@ msgstr "Porta le tue cose"
 msgid "Files from an old disk"
 msgstr "File da un vecchio disco"
 
-msgid "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too."
-msgstr "Collegalo: compare in File, a sinistra. Anche una partizione Windows di questo computer."
+msgid "Plug it in: Files shows it on the left. Windows partitions too."
+msgstr "Collegalo: compare in File, a sinistra. Anche le partizioni Windows."
 
 msgid "Open Files"
 msgstr "Apri File"
@@ -658,8 +655,8 @@ msgstr "Foto da un telefono"
 msgid "Bookmarks and passwords"
 msgstr "Segnalibri e password"
 
-msgid "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox."
-msgstr "Esportali dal vecchio browser (un file HTML per i segnalibri, un file CSV per le password), poi importali in Firefox."
+msgid "Export them from your old browser, then import them in Firefox."
+msgstr "Esportali dal vecchio browser, poi importali in Firefox."
 
 msgid "Open Firefox"
 msgstr "Apri Firefox"
@@ -667,8 +664,8 @@ msgstr "Apri Firefox"
 msgid "Email"
 msgstr "Email"
 
-msgid "Thunderbird sets up your account with just your address and password."
-msgstr "Thunderbird configura il tuo account solo con indirizzo e password."
+msgid "Thunderbird only needs your address and your password."
+msgstr "A Thunderbird bastano il tuo indirizzo e la password."
 
 msgid "Open Thunderbird"
 msgstr "Apri Thunderbird"
@@ -679,8 +676,8 @@ msgstr "Aggiornamenti"
 msgid "An app cannot see a folder or a USB drive?"
 msgstr "Un’app non vede una cartella o una chiavetta USB?"
 
-msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
-msgstr "Le app girano separate dal sistema e vedono solo ciò che serve loro. Flatseal dà loro accesso a più cose."
+msgid "Apps only see what they need. Flatseal lets them see more."
+msgstr "Le app vedono solo ciò che serve. Flatseal dà loro accesso ad altro."
 
 msgid "Open Flatseal"
 msgstr "Apri Flatseal"
@@ -808,8 +805,8 @@ msgstr "Un altro Linux, con le sue abitudini, e un’app per ciascuna."
 msgid "The system is an image"
 msgstr "Il sistema è un’immagine"
 
-msgid "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away."
-msgstr "Firmato e in sola lettura, si aggiorna in blocco: niente dnf sul sistema, e la versione precedente è a un clic."
+msgid "Signed, read-only, without dnf. The previous version is one click away."
+msgstr "Firmato, in sola lettura, senza dnf. La versione precedente è a un clic."
 
 msgid "Apps → COSMIC Store"
 msgstr "App → COSMIC Store"
@@ -829,8 +826,8 @@ msgstr "Apri DistroShelf"
 msgid "If you like the terminal"
 msgstr "Se ti piace il terminale"
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
-msgstr "ujust elenca le ricette del sistema, brew installa gli strumenti da riga di comando: la guida li descrive tutti."
+msgid "ujust for the system’s recipes, brew for command line tools"
+msgstr "ujust per le ricette del sistema, brew per gli strumenti"
 
 msgid "“{}” did not work"
 msgstr "«{}» non è riuscito"
@@ -856,8 +853,8 @@ msgstr "Segnala il problema"
 msgid "Technical details"
 msgstr "Dettagli tecnici"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo. Scrivi nella tua lingua. Per inviarlo serve un account GitHub."
 
 msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Nessuna connessione a Internet. Collegatevi a una rete, poi riprovate. Non è stato modificato nulla."
@@ -868,8 +865,8 @@ msgstr "Il disco è pieno ({} liberi). Libera spazio con il Centro di controllo,
 msgid "familiar|The server does not answer. Try again in a few minutes."
 msgstr "Il server non risponde. Riprovate tra qualche minuto."
 
-msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo. Scrivi nella tua lingua. Per inviarlo serve un account GitHub."
 
 msgid "Open the report"
 msgstr "Apri il rapporto"
@@ -889,8 +886,8 @@ msgstr "Lo sto scoprendo"
 msgid "I know it well"
 msgstr "Lo conosco bene"
 
-msgid "I know it well: a shorter tour, in three steps."
-msgstr "Lo conosco bene: un percorso più breve, in tre passi."
+msgid "I know it well: only three steps"
+msgstr "Lo conosco bene: solo tre passi"
 
 msgid "Passwords"
 msgstr "Password"
@@ -952,8 +949,8 @@ msgstr "Cosa cambia qui, e i tuoi strumenti."
 msgid "From another Sterenn OS computer"
 msgstr "Da un altro computer Sterenn OS"
 
-msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
-msgstr "Le tue impostazioni e l’elenco delle tue app, con il file salvato lì nel Centro di controllo → Cambiare computer."
+msgid "Your settings and apps, saved there with “Change computers”"
+msgstr "Le tue impostazioni e app, salvate lì con «Cambiare computer»"
 
 msgid "Restore…"
 msgstr "Riprendi…"
@@ -1072,8 +1069,8 @@ msgstr "Gli strumenti per sviluppatori sono pronti."
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr "Lima: ujust install-dev-tools, in un terminale."
 
-msgid "Tick the apps you want, all free."
-msgstr "Spunta le app che vuoi, tutte gratuite."
+msgid "Open a list and tick the apps you want, all free."
+msgstr "Apri un elenco e spunta le app che vuoi, tutte gratuite."
 
 msgid "These keyboard shortcuts"
 msgstr "Queste scorciatoie da tastiera"
@@ -1244,17 +1241,14 @@ msgstr "Oggi hai ancora {}."
 msgid "No computer from {} to {}"
 msgstr "Niente computer dalle {} alle {}"
 
-msgid "Your session closes by itself. Remember to save your work before."
-msgstr "La tua sessione si chiude da sola. Ricordati di salvare il tuo lavoro prima."
+msgid "Your session closes by itself. Save your work before."
+msgstr "La tua sessione si chiude da sola. Salva prima il lavoro."
 
 msgid "Need more time?"
 msgstr "Ti serve più tempo?"
 
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
-msgstr "Un messaggio ti avvisa 10, 5 e 1 minuto prima della fine. Allora chiedi a un genitore: conferma con la sua password."
-
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
-msgstr "Un messaggio ti avvisa 10, 5 e 1 minuto prima della fine. Allora chiedi a un genitore: conferma con il codice genitori o la sua password."
+msgid "A message warns you before the end. Then ask a parent."
+msgstr "Un messaggio ti avvisa prima della fine. Allora chiedi a un genitore."
 
 msgid "See how"
 msgstr "Vedi come"
@@ -1280,8 +1274,8 @@ msgstr "{m} min"
 msgid "Go on the internet"
 msgstr "Andare su Internet"
 
-msgid "Your documents and pictures"
-msgstr "I tuoi documenti e immagini"
+msgid "All of your files"
+msgstr "Tutti i tuoi file"
 
 msgid "Make your own games"
 msgstr "Creare i tuoi giochi"
@@ -1292,11 +1286,11 @@ msgstr "Giocare per imparare"
 msgid "Draw"
 msgstr "Disegnare"
 
-msgid "Write, calculate, present"
-msgstr "Scrivere, calcolare, presentare"
+msgid "Write and calculate"
+msgstr "Scrivere e calcolare"
 
 msgid "Learn to type"
-msgstr "Imparare a scrivere alla tastiera"
+msgstr "Imparare a digitare"
 
 msgid "Play with numbers"
 msgstr "Giocare con i numeri"
@@ -1304,14 +1298,14 @@ msgstr "Giocare con i numeri"
 msgid "Race with Tux"
 msgstr "Gareggiare con Tux"
 
-msgid "An encyclopedia without internet"
-msgstr "Un’enciclopedia senza Internet"
+msgid "Learn without internet"
+msgstr "Imparare senza Internet"
 
 msgid "Look at the stars"
 msgstr "Guardare le stelle"
 
-msgid "Draw and touch up pictures"
-msgstr "Disegnare e ritoccare immagini"
+msgid "Touch up pictures"
+msgstr "Ritoccare immagini"
 
 msgid "Take pictures"
 msgstr "Scattare foto"
@@ -1333,8 +1327,8 @@ msgid "Large"
 msgstr "Grande"
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "On Friday and Saturday evenings, from {}."
-msgstr "Il venerdì e il sabato sera, dalle {}."
+msgid "Friday and Saturday: from {}."
+msgstr "Venerdì e sabato: dalle {}."
 
 msgid "Not on Friday and Saturday evenings."
 msgstr "Non il venerdì e il sabato sera."
@@ -1370,8 +1364,8 @@ msgstr "Poi la tua sessione resta aperta, e i tuoi genitori vedono il tempo in p
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable: Control Center shows you how."
-msgstr "Android o iPhone, con o senza cavo: il Centro di controllo ti mostra come."
+msgid "Android or iPhone, with or without a cable"
+msgstr "Android o iPhone, con o senza cavo"
 
 msgid "Get the photos"
 msgstr "Recupera le foto"
@@ -1591,14 +1585,11 @@ msgstr "Saturno"
 msgid "The Little Bear"
 msgstr "L’Orsa Minore"
 
-msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
-msgstr "Edizione Polaris: 7 missioni per sentirti a casa su questo computer. Ognuna accende una stella dell’Orsa Minore."
+msgid "7 missions to feel at home. Each one lights a star."
+msgstr "7 missioni per sentirti a casa. Ognuna accende una stella."
 
 msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
 msgstr "L’Orsa Minore è completa. Polaris, in cima alla sua coda, indica sempre il nord."
-
-msgid "7 missions to feel at home on this computer. Each one lights a star."
-msgstr "7 missioni per sentirti a casa su questo computer. Ognuna accende una stella."
 
 msgid "{} mission is waiting for you"
 msgid_plural "{} missions are waiting for you"

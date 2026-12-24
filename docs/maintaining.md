@@ -244,9 +244,11 @@ changes to COSMIC no longer fitting the new code:
     else moves (16 px right under it, 4 between the arrows, but not the
     chosen one), following it, the one right under it with a faint ring. Picture
     sizes go by 4 px, which the software renderer draws on whole pixels:
-    each picture stays sharp and centered in its ring. The password field
-    stays where it is with
-    one account and on the lock screen. Every picture is a disc, as in the
+    each picture stays sharp and centered in its ring, and the row is drawn
+    whole at each change, or it would leave lines of its rings behind. The
+    password field stays where it is with one account and on the lock screen.
+    When the arrows show accounts the chosen one is not among, the field says
+    whose password it waits for. Every picture is a disc, as in the
     tour and Parental controls, its selection ring centered on it, and an
     account without one gets COSMIC's default picture. The row is in
     `src/greeter/accounts.rs`, a file the patch adds: `greeter.rs` only

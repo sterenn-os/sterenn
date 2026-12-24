@@ -1,8 +1,8 @@
 diff --git a/i18n/de/cosmic_greeter.ftl b/i18n/de/cosmic_greeter.ftl
-index 0d9c17e..156e4ea 100644
+index 0d9c17e..62d5f4c 100644
 --- a/i18n/de/cosmic_greeter.ftl
 +++ b/i18n/de/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
+@@ -36,3 +36,9 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
  auth-error-account = Konto ist nicht verfügbar oder deaktiviert.
  authenticating = Authentifizierung ...
  on-screen-keyboard = Bildschirmtastatur
@@ -10,12 +10,13 @@ index 0d9c17e..156e4ea 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Benutzer wechseln
 +session-open = Sitzung bereits geöffnet
++password-for = Passwort für { $name }
 +power-sessions-open = Eine Sitzung ist noch offen. Setze sie fort, um den Computer auszuschalten oder neu zu starten.
 diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
-index fa77b09..ccb86e9 100644
+index fa77b09..0399f50 100644
 --- a/i18n/en/cosmic_greeter.ftl
 +++ b/i18n/en/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
+@@ -36,3 +36,9 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
  auth-error-denied = Access denied.
  auth-error-maxtries = Too many failed authentication attempts.
  auth-error-account = Account is unavailable or disabled.
@@ -23,12 +24,13 @@ index fa77b09..ccb86e9 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Switch user
 +session-open = Session already open
++password-for = Password for { $name }
 +power-sessions-open = A session is still open. Resume it to shut down or restart the computer.
 diff --git a/i18n/es/cosmic_greeter.ftl b/i18n/es/cosmic_greeter.ftl
-index 5ee8b9d..71d95c6 100644
+index 5ee8b9d..aab4f65 100644
 --- a/i18n/es/cosmic_greeter.ftl
 +++ b/i18n/es/cosmic_greeter.ftl
-@@ -25,3 +25,8 @@ shutdown-timeout = El ordenador se apagará automáticamente en
+@@ -25,3 +25,9 @@ shutdown-timeout = El ordenador se apagará automáticamente en
    }
  suspend = Suspender
  user = Usuario
@@ -36,12 +38,13 @@ index 5ee8b9d..71d95c6 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Otro usuario
 +session-open = Sesión ya abierta
++password-for = Contraseña de { $name }
 +power-sessions-open = Todavía hay una sesión abierta. Retómala para apagar o reiniciar el ordenador.
 diff --git a/i18n/fr/cosmic_greeter.ftl b/i18n/fr/cosmic_greeter.ftl
-index decd058..f98655c 100644
+index decd058..00e67e4 100644
 --- a/i18n/fr/cosmic_greeter.ftl
 +++ b/i18n/fr/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@ auth-error-denied = Accès refusé.
+@@ -36,3 +36,9 @@ auth-error-denied = Accès refusé.
  auth-error-maxtries = Trop de tentatives d'authentification échouées.
  auth-error-account = Compte indisponible ou désactivé.
  on-screen-keyboard = Clavier virtuel
@@ -49,12 +52,13 @@ index decd058..f98655c 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Autre utilisateur
 +session-open = Session déjà ouverte
++password-for = Mot de passe pour { $name }
 +power-sessions-open = Une session est encore ouverte. Reprenez-la pour éteindre ou redémarrer l’ordinateur.
 diff --git a/i18n/it/cosmic_greeter.ftl b/i18n/it/cosmic_greeter.ftl
-index f01391a..80f44ca 100644
+index f01391a..60cf149 100644
 --- a/i18n/it/cosmic_greeter.ftl
 +++ b/i18n/it/cosmic_greeter.ftl
-@@ -27,3 +27,8 @@ shutdown-timeout =
+@@ -27,3 +27,9 @@ shutdown-timeout =
      }
  suspend = Sospendi
  user = Utente
@@ -62,11 +66,13 @@ index f01391a..80f44ca 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Cambia utente
 +session-open = Sessione già aperta
++password-for = Password di { $name }
 +power-sessions-open = Una sessione è ancora aperta. Riprendila per spegnere o riavviare il computer.
 diff --git a/i18n/nl/cosmic_greeter.ftl b/i18n/nl/cosmic_greeter.ftl
+index 1db2d86..9bf1844 100644
 --- a/i18n/nl/cosmic_greeter.ftl
 +++ b/i18n/nl/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@
+@@ -36,3 +36,9 @@ accessibility = Toegankelijkheid
      .high-contrast = Verhoogd contrast
      .invert-colors = Kleuren omkeren
  on-screen-keyboard = Schermtoetsenbord
@@ -74,11 +80,13 @@ diff --git a/i18n/nl/cosmic_greeter.ftl b/i18n/nl/cosmic_greeter.ftl
 +# Sterenn OS: "Switch user"
 +switch-user = Gebruiker wisselen
 +session-open = Sessie al geopend
++password-for = Wachtwoord van { $name }
 +power-sessions-open = Er is nog een sessie open. Ga ernaar terug om de computer af te sluiten of opnieuw op te starten.
 diff --git a/i18n/pl/cosmic_greeter.ftl b/i18n/pl/cosmic_greeter.ftl
+index 9daf8d0..2ae6ced 100644
 --- a/i18n/pl/cosmic_greeter.ftl
 +++ b/i18n/pl/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@
+@@ -36,3 +36,9 @@ auth-error-denied = Odmowa dostępu.
  auth-error-maxtries = Zbyt dużo nieudanych prób uwierzytelnienia.
  auth-error-account = Konto jest niedostępne lub wyłączone.
  on-screen-keyboard = Klawiatura ekranowa
@@ -86,12 +94,13 @@ diff --git a/i18n/pl/cosmic_greeter.ftl b/i18n/pl/cosmic_greeter.ftl
 +# Sterenn OS: "Switch user"
 +switch-user = Przełącz użytkownika
 +session-open = Sesja już otwarta
++password-for = Hasło konta { $name }
 +power-sessions-open = Sesja jest nadal otwarta. Wróć do niej, aby wyłączyć lub ponownie uruchomić komputer.
 diff --git a/i18n/pt-BR/cosmic_greeter.ftl b/i18n/pt-BR/cosmic_greeter.ftl
-index c50a72b..2a11ae9 100644
+index c50a72b..0dfdf09 100644
 --- a/i18n/pt-BR/cosmic_greeter.ftl
 +++ b/i18n/pt-BR/cosmic_greeter.ftl
-@@ -36,3 +36,8 @@ auth-error-denied = Acesso negado.
+@@ -36,3 +36,9 @@ auth-error-denied = Acesso negado.
  auth-error-maxtries = Muitas tentativas de autenticação falharam.
  auth-error-account = A conta está indisponível ou desativada.
  on-screen-keyboard = Teclado virtual
@@ -99,6 +108,7 @@ index c50a72b..2a11ae9 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Trocar de usuário
 +session-open = Sessão já aberta
++password-for = Senha de { $name }
 +power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
 diff --git a/src/common.rs b/src/common.rs
 index 0a768cf..411b81b 100644
@@ -310,7 +320,7 @@ index 0a768cf..411b81b 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..b5100f8 100644
+index 2ca3ff2..dfbd847 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -3,6 +3,9 @@
@@ -323,7 +333,9 @@ index 2ca3ff2..b5100f8 100644
  use crate::wayland::{self, WaylandUpdate};
  use cctk::sctk::reexports::calloop;
  use color_eyre::eyre::WrapErr;
-@@ -300,7 +303,19 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+@@ -298,10 +301,22 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+     }
+ 
      let flags = Flags {
 -        user_icons: user_datas
 -            .iter_mut()
@@ -347,7 +359,8 @@ index 2ca3ff2..b5100f8 100644
 +        }),
          user_datas,
          sessions,
-@@ -410,6 +415,28 @@ pub enum Message {
+         greeter_config,
+@@ -410,6 +425,28 @@ pub enum Message {
      Surface(surface::Action<Message>),
      Suspend,
      Username(String),
@@ -376,7 +389,7 @@ index 2ca3ff2..b5100f8 100644
      EnterUser(bool, String),
      ScreenReader(bool),
      Magnifier(bool),
-@@ -442,9 +469,40 @@ pub struct App {
+@@ -442,9 +479,40 @@ pub struct App {
      surface_id_pairs: Vec<(window::Id, window::Id)>,
  
      randr_list: Option<cosmic_randr_shell::List>,
@@ -417,7 +430,7 @@ index 2ca3ff2..b5100f8 100644
  }
  
  #[derive(Default)]
-@@ -740,22 +798,28 @@ impl App {
+@@ -740,22 +808,28 @@ impl App {
                      text(fl!("on-screen-keyboard")),
                      widget::tooltip::Position::Top,
                  ),
@@ -456,7 +469,7 @@ index 2ca3ff2..b5100f8 100644
              if self.flags.logind_available {
                  button_row = button_row
                      .push(widget::tooltip(
-@@ -796,17 +860,16 @@ impl App {
+@@ -796,17 +870,16 @@ impl App {
              let mut column = widget::column::with_capacity(5)
                  .spacing(12.0)
                  .max_width(280.0);
@@ -483,7 +496,7 @@ index 2ca3ff2..b5100f8 100644
  
              // Add top spacing for better visual appearance
              // Bottom of the password text input field should align with bottom of time widget
-@@ -817,37 +880,50 @@ impl App {
+@@ -817,37 +890,50 @@ impl App {
                      column = column.push(widget::text("Opening GREETD_SOCK"));
                  }
                  SocketState::Open => {
@@ -540,7 +553,7 @@ index 2ca3ff2..b5100f8 100644
                                      .align_x(Alignment::Center),
                                  );
                              }
-@@ -874,8 +950,9 @@ impl App {
+@@ -874,8 +960,9 @@ impl App {
                      {
                          match value_opt {
                              Some(value) => {
@@ -552,7 +565,26 @@ index 2ca3ff2..b5100f8 100644
                                      let text_input_id = self
                                          .common
                                          .surface_names
-@@ -921,12 +998,6 @@ impl App {
+@@ -883,8 +970,17 @@ impl App {
+                                         .and_then(|id| self.common.text_input_ids.get(id))
+                                         .cloned()
+                                         .unwrap_or_else(|| cosmic::widget::Id::new("text_input"));
++                                    // Sterenn OS: whose password it is, while
++                                    // the row shows other accounts
++                                    let hint = self
++                                        .account_off_page()
++                                        .filter(|_| *secret)
++                                        .map_or_else(
++                                            || prompt.clone(),
++                                            |name| fl!("password-for", name = name),
++                                        );
+                                     let mut text_input = widget::secure_input(
+-                                        prompt.clone(),
++                                        hint,
+                                         value.as_str(),
+                                         Some(
+                                             common::Message::Prompt(
+@@ -921,12 +1017,6 @@ impl App {
                                      }
  
                                      column = column.push(text_input);
@@ -565,7 +597,7 @@ index 2ca3ff2..b5100f8 100644
                                  }
                              }
                              None => {
-@@ -949,32 +1020,54 @@ impl App {
+@@ -949,32 +1039,54 @@ impl App {
                  }
              }
  
@@ -644,7 +676,7 @@ index 2ca3ff2..b5100f8 100644
                  widget::container(column)
                      .align_x(Alignment::Center)
                      .width(Length::Fill),
-@@ -983,7 +1076,25 @@ impl App {
+@@ -983,7 +1095,25 @@ impl App {
                  } else {
                      iced::id::Id::new("main_menu")
                  },
@@ -671,7 +703,7 @@ index 2ca3ff2..b5100f8 100644
          };
  
          let menu = widget::layer_container(
-@@ -1079,6 +1190,35 @@ impl App {
+@@ -1079,6 +1209,35 @@ impl App {
          }
      }
  
@@ -707,7 +739,7 @@ index 2ca3ff2..b5100f8 100644
      fn update_user_data(&mut self) -> Task<Message> {
          let user_data = match self
              .selected_username
-@@ -1212,17 +1352,76 @@ impl cosmic::Application for App {
+@@ -1212,17 +1371,76 @@ impl cosmic::Application for App {
              accessibility,
              theme_builder: Default::default(),
              randr_list: None,
@@ -785,7 +817,7 @@ index 2ca3ff2..b5100f8 100644
                      && self.authenticating
                  {
                      self.authenticating = false;
-@@ -1233,15 +1432,20 @@ impl cosmic::Application for App {
+@@ -1233,15 +1451,20 @@ impl cosmic::Application for App {
                  // (fingerprint prompts typically come through here), the correct response
                  // is `None`. If we don't ACK, greetd will wait forever and the UI will
                  // appear "stuck" on the last info message.
@@ -808,7 +840,7 @@ index 2ca3ff2..b5100f8 100644
                          tracing::info!("output {}: created", output.id());
  
                          let surface_id = SurfaceId::unique();
-@@ -1370,6 +1574,9 @@ impl cosmic::Application for App {
+@@ -1370,6 +1593,9 @@ impl cosmic::Application for App {
                          ]);
                      }
                      OutputEvent::Removed => {
@@ -818,7 +850,7 @@ index 2ca3ff2..b5100f8 100644
                          tracing::info!("output {}: removed", output.id());
                          match self.common.surface_ids.remove(&output) {
                              Some(surface_id) => {
-@@ -1429,20 +1636,60 @@ impl cosmic::Application for App {
+@@ -1429,20 +1655,60 @@ impl cosmic::Application for App {
                      ]);
                  }
              }
@@ -879,7 +911,7 @@ index 2ca3ff2..b5100f8 100644
                      if let Some(session) = data_idx.and_then(|i| {
                          self.flags
                              .user_datas
-@@ -1459,18 +1706,21 @@ impl cosmic::Application for App {
+@@ -1459,18 +1725,21 @@ impl cosmic::Application for App {
                      }) {
                          session.clone_into(&mut self.selected_session);
                      };
@@ -903,7 +935,7 @@ index 2ca3ff2..b5100f8 100644
                  }
              }
              Message::ConfigUpdateUser => {
-@@ -1550,11 +1800,19 @@ impl cosmic::Application for App {
+@@ -1550,11 +1819,19 @@ impl cosmic::Application for App {
                  }
              }
              Message::Auth(response) => {
@@ -925,7 +957,7 @@ index 2ca3ff2..b5100f8 100644
                  self.send_request(Request::PostAuthMessageResponse { response });
              }
              Message::AuthError(error) => {
-@@ -1562,7 +1820,8 @@ impl cosmic::Application for App {
+@@ -1562,7 +1839,8 @@ impl cosmic::Application for App {
                  if self.authenticating {
                      // Cancel failed password session so pam_faillock records the attempt.
                      self.authenticating = false;
@@ -935,7 +967,7 @@ index 2ca3ff2..b5100f8 100644
                  } else {
                      // The conversation continues, so acknowledge like any other
                      // non-interactive auth message rather than cancelling the session.
-@@ -1570,9 +1829,39 @@ impl cosmic::Application for App {
+@@ -1570,9 +1848,39 @@ impl cosmic::Application for App {
                  }
              }
              Message::Login => {
@@ -977,7 +1009,7 @@ index 2ca3ff2..b5100f8 100644
  
                  match self.flags.sessions.get(&self.selected_session).cloned() {
                      Some((cmd, env)) => {
-@@ -1586,9 +1875,11 @@ impl cosmic::Application for App {
+@@ -1586,9 +1894,11 @@ impl cosmic::Application for App {
                  self.common.error_opt = Some(error);
                  self.authenticating = false;
  
@@ -990,7 +1022,7 @@ index 2ca3ff2..b5100f8 100644
                  return self.update_user_data();
              }
              Message::DialogCancel => {
-@@ -1603,27 +1894,29 @@ impl cosmic::Application for App {
+@@ -1603,27 +1913,29 @@ impl cosmic::Application for App {
              Message::DialogConfirm => match self.dialog_page_opt.take() {
                  Some(DialogPage::Restart(_)) => {
                      #[cfg(feature = "logind")]
@@ -1038,7 +1070,7 @@ index 2ca3ff2..b5100f8 100644
                  }
                  None => {
                      if self.dropdown_opt.is_some() {
-@@ -1662,6 +1955,13 @@ impl cosmic::Application for App {
+@@ -1662,6 +1974,13 @@ impl cosmic::Application for App {
                  .discard();
              }
              Message::Restart | Message::Shutdown => {
@@ -1052,7 +1084,7 @@ index 2ca3ff2..b5100f8 100644
                  let instant = Instant::now();
  
                  self.dialog_page_opt = Some(if matches!(message, Message::Restart) {
-@@ -1897,7 +2197,15 @@ impl cosmic::Application for App {
+@@ -1897,7 +2216,15 @@ impl cosmic::Application for App {
                          }
                      }
                      if let Some(list) = list {
@@ -1069,7 +1101,7 @@ index 2ca3ff2..b5100f8 100644
                      } else {
                          tracing::warn!("Failed to apply user display config");
                      }
-@@ -1948,7 +2256,8 @@ impl cosmic::Application for App {
+@@ -1948,7 +2275,8 @@ impl cosmic::Application for App {
      }
  
      fn subscription(&self) -> Subscription<Self::Message> {
@@ -1079,7 +1111,7 @@ index 2ca3ff2..b5100f8 100644
              self.common.subscription().map(Message::from),
              ipc::subscription(),
              wayland::a11y_subscription().map(Message::WaylandUpdate),
-@@ -1959,7 +2268,13 @@ impl cosmic::Application for App {
+@@ -1959,7 +2287,13 @@ impl cosmic::Application for App {
                  }
                  _ => None,
              }),
@@ -1096,10 +1128,10 @@ index 2ca3ff2..b5100f8 100644
  
 diff --git a/src/greeter/accounts.rs b/src/greeter/accounts.rs
 new file mode 100644
-index 0000000..c44ffb4
+index 0000000..698813f
 --- /dev/null
 +++ b/src/greeter/accounts.rs
-@@ -0,0 +1,593 @@
+@@ -0,0 +1,616 @@
 +// Sterenn OS: the row of accounts of the login screen. With 2 accounts or
 +// more, their pictures to pick one in a click: 4 at a time with arrows to the
 +// others, the chosen one bigger, those near the pointer growing, a mark on
@@ -1232,6 +1264,19 @@ index 0000000..c44ffb4
 +                self.usernames.iter().position(|(name, _)| name == selected),
 +            ),
 +        }
++    }
++
++    /// Sterenn OS: the name of the selected account while the row is turned
++    /// to accounts it is not one of
++    pub(super) fn account_off_page(&self) -> Option<&str> {
++        let selected = &self.selected_username.username;
++        let account = self
++            .usernames
++            .iter()
++            .position(|(name, _)| name == selected)?;
++        let start = self.account_page_start(self.account_page());
++        let shown = (start..start + ACCOUNTS_PER_ROW).contains(&account);
++        (!shown).then(|| self.usernames[account].1.as_str())
 +    }
 +
 +    /// Sterenn OS: shows the next (or previous) accounts of the row; false
@@ -1542,9 +1587,19 @@ index 0000000..c44ffb4
 +        } else {
 +            user_row.into()
 +        };
++        // The software renderer leaves a line of a ring behind when it moves
++        // by a part of a pixel: a clear background that is never twice the
++        // same has it draw the whole row again
++        let redraw = self.account_wave.2.elapsed().as_secs_f32().fract();
 +        widget::container(user_row)
 +            .width(Length::Fill)
 +            .align_x(Alignment::Center)
++            .class(theme::Container::custom(move |_| {
++                widget::container::Style {
++                    background: Some(iced::Color::from_rgba(redraw, 0.0, 0.0, 0.0).into()),
++                    ..Default::default()
++                }
++            }))
 +            .into()
 +    }
 +

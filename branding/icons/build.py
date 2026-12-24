@@ -31,11 +31,6 @@ LAYER = REPO / "build_files" / "icon_theme" / "layer"
 APPS = REPO / "iso_files" / "welcome"
 HICOLOR_APPS = REPO / "system_files/usr/share/icons/hicolor/scalable/apps"
 SKY_DIR = REPO / "build_files/first_steps/sky"
-FIRST_STEPS_ICON = HICOLOR_APPS / "sterenn-welcome.svg"
-DOCS_ICON = HICOLOR_APPS / "sterenn-docs.svg"
-UPDATE_ICON = HICOLOR_APPS / "sterenn-update.svg"
-TOUR_STORE_ICON = HICOLOR_APPS / "sterenn-tour-store.svg"
-TOOLS_ICON = HICOLOR_APPS / "sterenn-tools.svg"
 
 def stroke(d, width=2.2):
     return (f'<path d="{d}" fill="none" stroke="currentColor" stroke-width="{width}" '
@@ -394,7 +389,7 @@ def circle_arrow(r, start, end, opacity=None, head=6.2, width=5):
 
 # The System Update launcher and the tour's updates page: two circling arrows,
 # the lower one translucent
-UPDATE = tela_app(circle_arrow(13.5, 165, 40) + circle_arrow(13.5, 345, 220, ".45"))
+UPDATE = tela_app(circle_arrow(13.5, 165, 40, width=5.6) + circle_arrow(13.5, 345, 220, ".45", width=5.6))
 
 # Control Center, the way into everything Sterenn OS adds (first in the
 # dock): the logo mark, as big as the disks of the other app icons
@@ -544,6 +539,19 @@ SKY_SYMBOLIC = {
         '<path d="M3.9 9.9C2.1 11 1.1 12 1.4 12.6c.5 1 4-.2 7.7-2.5s6-4.9 5.5-5.9c-.3-.6-1.6-.4-3.4.3" '
         'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
         '<circle cx="8" cy="8" r="3.9" fill="#fff"/>'),
+    # The Moon as its sight names it (the crescent is Tela's own), the part
+    # in the dark in translucent white. The full one has its seas.
+    "moon-half": tools_symbolic(
+        '<circle cx="8" cy="8" r="6.5" fill="#fff" opacity=".35"/>'
+        '<path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/>'),
+    "moon-gibbous": tools_symbolic(
+        '<circle cx="8" cy="8" r="6.5" fill="#fff" opacity=".35"/>'
+        '<path d="M8 1.5a6.5 6.5 0 0 1 0 13a3.6 6.5 0 0 1 0-13z" fill="#fff"/>'),
+    "moon-full": tools_symbolic(
+        '<circle cx="8" cy="8" r="6.5" fill="#fff" opacity=".72"/>'
+        '<path d="M8 1.5a6.5 6.5 0 0 1 0 13a6.5 6.5 0 0 1 0-13z'
+        'M5.8 3.6a2 2 0 0 0 0 4a2 2 0 0 0 0-4z'
+        'M9.4 8.6a1.6 1.6 0 0 0 0 3.2a1.6 1.6 0 0 0 0-3.2z" fill="#fff" fill-rule="evenodd"/>'),
 }
 
 
@@ -575,7 +583,12 @@ INK = (11, 28)
 SPAN = (52, 66)
 SPAN_EXCEPT = {"sterenn-downloads"}
 
+# (not Control Center's, sterenn-tools: the logo mark fills its disk)
 LAUNCHERS = {
+    "sterenn-welcome": WELCOME,
+    "sterenn-docs": DOCS,
+    "sterenn-update": UPDATE,
+    "sterenn-tour-store": TOUR_STORE,
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
     "sterenn-tour-files": TOUR_FILES,
     "sterenn-phone": PHONE,
@@ -791,11 +804,7 @@ def main():
 
     (APPS / "sterenn-welcome.svg").write_text(WELCOME)
     # Also the icon of the installed system's first steps tour
-    FIRST_STEPS_ICON.write_text(WELCOME)
-    DOCS_ICON.write_text(DOCS)
-    UPDATE_ICON.write_text(UPDATE)
-    TOOLS_ICON.write_text(TOOLS)
-    TOUR_STORE_ICON.write_text(TOUR_STORE)
+    (HICOLOR_APPS / "sterenn-tools.svg").write_text(TOOLS)
     (HICOLOR_APPS / "sterenn-tools-maintenance-symbolic.svg").write_text(TOOLS_MAINTENANCE)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
     for name, icon in SKY_SYMBOLIC.items():

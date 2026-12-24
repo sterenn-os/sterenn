@@ -18,7 +18,7 @@ pub const TEXTS: &[&str] = &[
 
 /// The live ISO's header, in place of the account
 const TRIAL: &str = "Trial session";
-const TRIAL_KEEPS: &str = "nothing is kept when the computer turns off";
+const TRIAL_KEEPS: &str = "nothing is kept";
 
 /// The pictures AccountsService keeps, one file per login
 const PICTURES: &str = "/var/lib/AccountsService/icons";

@@ -879,8 +879,8 @@ msgstr "Relatar o problema"
 msgid "Technical details"
 msgstr "Detalhes técnicos"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar; escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar. Escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
 
 msgid "Open the report"
 msgstr "Abrir o relatório"

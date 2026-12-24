@@ -151,14 +151,15 @@ for path in sorted(SRC.glob("*.rs")):
         if name not in ONE_PAGE and not back:
             fail(path, source, window.start(), "Alt + Left and the mouse's back button go back")
     # Space presses the focused button, in the page, its dialog and a menu
-    # at the side (the panel's own button opens its popup on a press)
+    # at the side (the panel's own button opens its popup on a press).
+    # Toasts::over does it for the page under the toasts
     if window:
         views = {"view_window", "dialog"} | ({"view"} if "applet::" not in source else set())
         for match in FN.finditer(source):
             if match.group(1) not in views:
                 continue
             end = min(at for at in starts if at > match.start())
-            if "space_key::" not in source[match.start() : end]:
+            if not re.search(r"\bspace_key::|\btoasts\.over\(", source[match.start() : end]):
                 fail(path, source, match.start(), "Space presses buttons too: space_key::like_enter")
         if "fn nav_model(" in source and "fn nav_bar(" not in source:
             fail(path, source, window.start(), "the side menu takes Space too: Application::nav_bar")

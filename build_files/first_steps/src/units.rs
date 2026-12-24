@@ -8,7 +8,8 @@ use crate::i18n::{language, tr};
 pub const TEXTS: &[&str] = &["B", "kB", "MB", "GB", "TB"];
 
 /// Bytes as the file manager shows them: "12.3 GB" (powers of 1000), with
-/// the units and the decimal comma of the session language ("12,3 Go")
+/// the units and the decimal comma of the session language ("12,3 Go"). The
+/// space between them never breaks a line.
 pub fn size(bytes: u64) -> String {
     let units = [tr("B"), tr("kB"), tr("MB"), tr("GB"), tr("TB")];
     let mut value = bytes as f64;
@@ -28,7 +29,7 @@ pub fn size(bytes: u64) -> String {
     } else {
         number
     };
-    format!("{number} {}", units[unit])
+    format!("{number}\u{a0}{}", units[unit])
 }
 
 #[cfg(test)]
@@ -37,12 +38,12 @@ mod tests {
 
     #[test]
     fn sizes() {
-        assert_eq!(size(0), "0 B");
+        assert_eq!(size(0), "0\u{a0}B");
         // (no unit past TB)
-        assert_eq!(size(u64::MAX), "18446744 TB");
-        assert_eq!(size(350_000_000), "350 MB");
-        assert_eq!(size(9_400_000_000), "9.4 GB");
-        assert_eq!(size(238_000_000_000), "238 GB");
-        assert_eq!(size(1_500_000_000_000), "1.5 TB");
+        assert_eq!(size(u64::MAX), "18446744\u{a0}TB");
+        assert_eq!(size(350_000_000), "350\u{a0}MB");
+        assert_eq!(size(9_400_000_000), "9.4\u{a0}GB");
+        assert_eq!(size(238_000_000_000), "238\u{a0}GB");
+        assert_eq!(size(1_500_000_000_000), "1.5\u{a0}TB");
     }
 }

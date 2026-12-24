@@ -181,7 +181,7 @@ msgid "Constellations"
 msgstr "Gwiazdozbiory"
 
 msgid "Special sights"
-msgstr "Szczególne zjawiska"
+msgstr "Zjawiska"
 
 msgid "The constellation of this edition"
 msgstr "Gwiazdozbiór tej edycji"
@@ -879,8 +879,8 @@ msgstr "Zgłoś problem"
 msgid "Technical details"
 msgstr "Szczegóły techniczne"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem; pisz w swoim języku. Wysłanie wymaga konta GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem. Pisz w swoim języku. Wysłanie wymaga konta GitHub."
 
 msgid "Open the report"
 msgstr "Otwórz raport"

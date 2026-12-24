@@ -7,8 +7,8 @@ use super::*;
 /// too; the live session's tour; the keyboard shortcuts and the window
 /// that brings your things
 #[test]
-fn no_page_scrolls() {
-    fits_check::each_language("tests::no_page_scrolls", || {
+fn everything_fits() {
+    fits_check::each_language("tests::everything_fits", || {
         i18n::init(&i18n::TOUR);
         let mut wrong = Vec::new();
         let (mut tour, _) = App::<FirstStepsTour>::init(Core::default(), Mode::FirstSteps);
@@ -43,6 +43,19 @@ fn no_page_scrolls() {
             }
             tour.sub = None;
         }
+        // A child's, with every rule, and each app of its last page
+        for first in [0, 6, 8] {
+            tour.child = Some(tour_child::sample(
+                sterenn_apps::parental_rules::Rules::default(),
+                first,
+            ));
+            tour.rebuild_pages();
+            for at in 0..tour.pages.len() {
+                tour.page_i = at;
+                let what = format!("A child's tour, page {}, apps from {first}", at + 1);
+                fits_check::look(&mut wrong, &tour, TOUR_SIZE, &what);
+            }
+        }
         let (mut live, _) = App::<LiveTour>::init(Core::default(), Mode::Live);
         for at in 0..live.pages.len() {
             live.page_i = at;
@@ -53,6 +66,15 @@ fn no_page_scrolls() {
                 &format!("Live tour, page {}", at + 1),
             );
         }
+        // Its language screen, opened from that tour
+        let (mut screen, _) = live_start::LanguageScreen::init(Core::default(), true);
+        screen.logo = Some(widget::svg::Handle::from_memory(&b"<svg/>"[..]));
+        fits_check::look(
+            &mut wrong,
+            &screen,
+            live_start::WINDOW_SIZE,
+            "Language and keyboard",
+        );
         let (sheet, _) = App::<ShortcutsApp>::init(Core::default(), Mode::Shortcuts);
         fits_check::look(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
         let (things, _) = App::<BelongingsDialog>::init(Core::default(), Mode::Belongings);

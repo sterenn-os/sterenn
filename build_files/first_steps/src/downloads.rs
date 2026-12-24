@@ -11,7 +11,7 @@
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, window};
-use cosmic::widget::{self, text_editor, toaster::Toasts};
+use cosmic::widget::{self, text_editor};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use downloads_add::{Adding, VideoAdd, VideoMessage};
 use downloads_add_torrent::{TorrentFile, TorrentMessage};
@@ -23,6 +23,7 @@ use sterenn_apps::downloads_list::{self as list, Kind, State};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::menu_keys::{self, MenuKey};
 use sterenn_apps::page_keys::{self, PageKey};
+use sterenn_apps::toasts::Toasts;
 use sterenn_apps::{i18n, process, units};
 
 mod downloads_add;
@@ -63,7 +64,8 @@ pub const TEXTS: &[&str] = &[
     "Move to the trash",
     // {} is a browser's name
     "{} could not be opened.",
-    "Downloads is not allowed for your account. A parent can allow it in Parental controls.",
+    "Not allowed for this account",
+    "A parent can allow it in Parental controls.",
     // (the shared style's name of a chosen entry)
     "{}, current choice",
 ];
@@ -280,9 +282,9 @@ impl App {
     fn toast(&mut self, text: &str, undo: Option<u64>) -> Task<Message> {
         let mut toast = widget::toaster::Toast::new(text.to_owned());
         if let Some(id) = undo {
-            toast = toast
-                .action(tr("Undo").to_owned(), move |toast| Message::Undo(toast, id))
-                .duration(widget::toaster::Duration::Long);
+            toast = self
+                .toasts
+                .with_undo(toast, move |toast| Message::Undo(toast, id));
         }
         self.toasts.push(toast).map(cosmic::Action::App)
     }
@@ -702,7 +704,7 @@ impl Application for App {
             ],
         )
         .on_finish(|_, data, _, _, _| Message::Dropped(data));
-        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
+        self.toasts.over(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
@@ -867,11 +869,9 @@ impl App {
                 let path = self.line(id).map(|line| line.item.path());
                 let mut toast = widget::toaster::Toast::new(tr("Moved to the trash."));
                 if let Some(path) = path {
-                    toast = toast
-                        .action(tr("Undo").to_owned(), move |toast| {
-                            Message::Untrash(toast, id, path.clone())
-                        })
-                        .duration(widget::toaster::Duration::Long);
+                    toast = self.toasts.with_undo(toast, move |toast| {
+                        Message::Untrash(toast, id, path.clone())
+                    });
                 }
                 let toast = self.toasts.push(toast).map(cosmic::Action::App);
                 return Task::batch([forget, toast]);
@@ -952,21 +952,5 @@ pub(crate) fn space(app: &App) -> Option<(u64, u64, u64)> {
 mod fits_check;
 
 #[cfg(test)]
-mod fits_tests {
-    use super::*;
-
-    /// At the default size, in every language, on a new account: each page
-    /// of the menu
-    #[test]
-    fn no_page_scrolls() {
-        fits_check::each_language("fits_tests::no_page_scrolls", || {
-            i18n::init(&i18n::DOWNLOADS);
-            let flags = Flags {
-                open: None,
-                links: Vec::new(),
-            };
-            let (mut app, _) = App::init(Core::default(), flags);
-            fits_check::menu_pages(&mut app, SIZE.0, SIZE.1)
-        });
-    }
-}
+#[path = "downloads_fits_tests.rs"]
+mod fits_tests;

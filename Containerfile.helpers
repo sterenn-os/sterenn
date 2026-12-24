@@ -34,7 +34,8 @@ RUN cd /theme && find . -type f -exec touch {} + \
     && XDG_CONFIG_HOME=/out/previous/frosted /cargo/target/release/sterenn-theme frosted \
     && XDG_CONFIG_HOME=/out/previous/glass-0.8 /cargo/target/release/sterenn-theme glass-0.8 \
     && XDG_CONFIG_HOME=/out/previous/glass-0.65 /cargo/target/release/sterenn-theme glass-0.65 \
-    && XDG_CONFIG_HOME=/out/previous/accent-3a9dff /cargo/target/release/sterenn-theme accent-3a9dff
+    && XDG_CONFIG_HOME=/out/previous/accent-3a9dff /cargo/target/release/sterenn-theme accent-3a9dff \
+    && XDG_CONFIG_HOME=/out/previous/warning-ffa37d /cargo/target/release/sterenn-theme warning-ffa37d
 FROM scratch AS theme
 COPY --from=theme-build /out /
 

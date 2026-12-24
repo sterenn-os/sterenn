@@ -7,8 +7,8 @@
 use crate::downloads_client::Line;
 use crate::downloads_words::{of, percent, time_left};
 use crate::{App, Message};
-use cosmic::iced::Length;
 use cosmic::iced::core::text::Wrapping;
+use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use sterenn_apps::downloads_list::{State, step};
@@ -123,6 +123,24 @@ impl Overall {
         parts.join(" · ")
     }
 
+    /// The same in the menu's width: a symbol before each number
+    fn marks<'a>(&self) -> Element<'a, Message> {
+        let marks = [
+            ("folder-download-symbolic", self.running),
+            ("preferences-system-time-symbolic", self.waiting),
+            ("media-playback-pause-symbolic", self.paused),
+        ];
+        let mut row = widget::row::with_capacity(6)
+            .spacing(theme::spacing().space_xxs)
+            .align_y(Alignment::Center);
+        for (symbol, count) in marks.into_iter().filter(|(_, count)| *count > 0) {
+            row = row
+                .push(style::symbol(symbol, 16))
+                .push(style::dim_caption(count.to_string()));
+        }
+        row.into()
+    }
+
     /// The time left for everything that moves, at this speed (the files
     /// that wait count too: they come after)
     pub fn time(&self, speed: u64) -> Option<u64> {
@@ -164,7 +182,8 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
             .width(Length::Fill)
     };
     // The figures under the bar as on a line (docs/interface.md), each on
-    // a line of its own so that none is cut in two
+    // a line of its own so that none is cut in two; a line with nothing to
+    // say keeps its room, so that the speed does not move
     let mut column = widget::column::with_capacity(5)
         .spacing(space_xxs)
         .push(text::title3(overall.figure(speed)).wrapping(Wrapping::Word))
@@ -173,14 +192,11 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
                 .width(Length::Fill)
                 .girth(4),
         );
-    let progress = overall.progress();
-    if !progress.is_empty() {
-        column = column.push(words(progress));
-    }
-    if let Some(seconds) = overall.time(speed) {
-        column = column.push(words(time_left(seconds)));
-    }
-    column = column.push(words(overall.counts()));
+    let time = overall.time(speed).map(time_left).unwrap_or_default();
+    column = column
+        .push(words(overall.progress()))
+        .push(words(time))
+        .push(overall.marks());
     if overall.sending > 0 {
         column = column.push(words(fill(
             tr("Sending to others: {}"),
@@ -194,6 +210,8 @@ pub(crate) fn band(app: &App) -> Option<Element<'_, Message>> {
         .padding([space_xxs, inset])
         .width(Length::Fill)
         .class(style::list_row_style())
+        .name(tr("All downloads"))
+        .description(overall.counts())
         .on_press(Message::ShowAll)
         .apply(widget::container)
         .padding([space_s, space_xxs, 0, space_xxs]);
@@ -265,7 +283,7 @@ mod tests {
         assert!(Overall::of(&lines[4..]).is_empty());
         if language().is_none() {
             assert_eq!(overall.counts(), "Downloading: 2 · Waiting: 1 · Paused: 1");
-            assert_eq!(overall.figure(150), "150 B/s");
+            assert_eq!(overall.figure(150), "150\u{a0}B/s");
         }
     }
 
@@ -289,7 +307,7 @@ mod tests {
             assert_eq!(paused.figure(0), "Paused");
             assert_eq!(unknown.progress(), "");
             let one = Overall::of(&[line(State::Running, 400, Some(1_000), 100)]);
-            assert_eq!(one.progress(), "40% · 400 B of 1.0 kB");
+            assert_eq!(one.progress(), "40% · 400\u{a0}B of 1.0\u{a0}kB");
         }
     }
 }

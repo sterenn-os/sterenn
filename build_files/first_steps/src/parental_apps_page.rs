@@ -60,7 +60,7 @@ impl App {
     /// The applications the search finds (all of them without a search),
     /// with those installed for the child alone on its list, by name
     pub(super) fn found_apps(&self) -> Vec<&parental_apps::App> {
-        let search = self.search.trim().to_lowercase();
+        let search = crate::i18n::fold(self.search.trim());
         let child = match &self.page {
             Page::Apps(user) => user.as_str(),
             _ => "",
@@ -72,8 +72,8 @@ impl App {
             .chain(self.own_apps_of(child))
             .filter(|app| {
                 search.is_empty()
-                    || app.name.to_lowercase().contains(&search)
-                    || app.comment.to_lowercase().contains(&search)
+                    || crate::i18n::fold(&app.name).contains(&search)
+                    || crate::i18n::fold(&app.comment).contains(&search)
             })
             .collect();
         // (the system's are in that order already)
@@ -389,17 +389,13 @@ impl App {
                 &n.to_string(),
             ),
         };
+        // (the only way back to the ticks before)
         let toast = self
             .toasts
-            .push(
-                // The only way back to the ticks before: 15 seconds, not 5
-                widget::toaster::Toast::new(text)
-                    .action(tr("Undo").to_owned(), move |id| {
-                        Message::Undo(id, before.clone())
-                    })
-                    .duration(widget::toaster::Duration::Long),
-            )
-            .map(cosmic::Action::App);
+            .with_undo(widget::toaster::Toast::new(text), move |id| {
+                Message::Undo(id, before.clone())
+            });
+        let toast = self.toasts.push(toast).map(cosmic::Action::App);
         Task::batch([toast, self.update(Message::Rules(rules))])
     }
 

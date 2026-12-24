@@ -44,10 +44,10 @@ Para configurar os botões da caneta e da mesa, ou para uma mesa que o Linux nã
 Ele funciona em todas as contas, inclusive nas das crianças, e cada conta mantém as próprias configurações. Ele substitui o driver do próprio Linux: **Remover**, na mesma página, devolve a mesa a ele.
 
 ## Poupar a bateria {#battery | Bateria}
-Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.
+Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100%.
 
 1. Abra a **Central de controle** e depois **Poupar a bateria** em **Seu computador**.
-2. Ative **Limite de carga da bateria**: a carga para em 80 %.
+2. Ative **Limite de carga da bateria**: a carga para em 80%.
 
 Desative antes de uma viagem, para que a bateria carregue por completo, e ative de novo na volta. A mudança vale na hora e continua depois de reiniciar.
 
@@ -74,7 +74,7 @@ O teclado da tela azul pode estar em QWERTY americano. Isso só é pedido uma ve
 
 ::: expert
 ```
-ujust toggle-battery-limit        # parar a carga em 80 %, ou não
+ujust toggle-battery-limit        # parar a carga em 80%, ou não
 ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do driver
 ujust update-firmware             # atualizações de firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas as contas

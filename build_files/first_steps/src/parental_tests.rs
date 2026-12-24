@@ -97,12 +97,13 @@ fn parent(family: bool, add: bool, checkup: bool) -> Mode {
     }
 }
 
-/// At the default size, in every language, on a computer with no child
-/// yet: the home page, who uses the computer, adding a child, the check-up
-/// and the linked computers; a child's More time and Ask a parent windows
+/// At the default size, in every language. On a computer with no child yet:
+/// the home page, who uses the computer, adding a child, the check-up and
+/// the linked computers. With a family: the home page and a child's pages.
+/// A child's More time and Ask a parent windows.
 #[test]
-fn no_page_scrolls() {
-    fits_check::each_language("tests::no_page_scrolls", || {
+fn everything_fits() {
+    fits_check::each_language("tests::everything_fits", || {
         i18n::init(&i18n::PARENTAL);
         let mut wrong = Vec::new();
         let windows = [
@@ -137,6 +138,41 @@ fn no_page_scrolls() {
         app.link_dialogs(|app, what| {
             fits_check::look(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
         });
+        // A family: two parents and three children, a request waiting or not
+        let account = |(user, admin): (&str, bool)| Account {
+            user: user.to_lowercase(),
+            name: user.to_owned(),
+            admin,
+            rules: (!admin).then(Rules::default),
+            usage: Usage::default(),
+            extra: Vec::new(),
+            requests: parental_requests::Requests::default(),
+            avatar: None,
+            missions: Default::default(),
+        };
+        let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+        app.accounts_read = true;
+        app.accounts = [
+            ("Marie", true),
+            ("Paul", true),
+            ("Léa", false),
+            ("Tom", false),
+            ("Nina", false),
+        ]
+        .map(account)
+        .to_vec();
+        fits_check::look(&mut wrong, &app, SIZE, "Home, three children");
+        app.page = Page::Family;
+        fits_check::look(&mut wrong, &app, SIZE, "The family");
+        app.page = Page::Child("léa".to_owned());
+        let tabs: Vec<_> = app.tabs.iter().collect();
+        for tab in tabs {
+            app.tabs.activate(tab);
+            let what = format!("A child's page, {:?}", app.tabs.active_data::<Tab>());
+            fits_check::look(&mut wrong, &app, SIZE, &what);
+        }
+        app.page = Page::MoreTime("léa".to_owned());
+        fits_check::look(&mut wrong, &app, SIZE, "More time for a child");
         for (kind, name) in [
             ("site", "example.com"),
             ("app", "org.example.App"),

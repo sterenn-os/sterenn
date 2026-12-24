@@ -303,26 +303,26 @@ msgstr "Cómo llegan aquí los archivos"
 msgid "A link from elsewhere"
 msgstr "Un enlace de otro sitio"
 
-msgid "Use Add links…, paste one, or drop one on this window."
-msgstr "Con «Añadir enlaces…», pegando uno o soltándolo en esta ventana."
+msgid "Use Add links…, or paste or drop one here."
+msgstr "«Añadir enlaces…», o pega o suelta uno aquí."
 
 msgid "A cut no longer loses a download"
 msgstr "Un corte ya no hace perder una descarga"
 
-msgid "It waits for the connection and resumes from where it stopped, even the next day."
-msgstr "Espera la conexión y sigue desde donde se paró, incluso al día siguiente."
+msgid "It resumes from where it stopped, even the next day."
+msgstr "Sigue desde donde se paró, incluso al día siguiente."
 
 msgid "Large files come in several parts"
 msgstr "Los archivos grandes llegan en varias partes"
 
-msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
-msgstr "Por encima de 100 MB, tantas partes a la vez como permita el sitio, hasta ocho: suele ser más rápido. Dos archivos grandes a la vez."
+msgid "Over 100 MB, often faster. Two large files at a time."
+msgstr "Por encima de 100 MB, suele ser más rápido. Dos grandes a la vez."
 
 msgid "Found by kind, by day, by name"
 msgstr "Por tipo, por día, por nombre"
 
-msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
-msgstr "El menú ordena los archivos por tipo; la búsqueda encuentra una palabra de su nombre o de su sitio."
+msgid "The menu sorts them by kind. Search by name or site."
+msgstr "El menú los ordena por tipo. Busca por nombre o sitio."
 
 msgid "Downloads are not available right now."
 msgstr "Las descargas no están disponibles ahora mismo."
@@ -428,8 +428,8 @@ msgstr "Configuración de red"
 msgid "Report the problem"
 msgstr "Informar del problema"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo. Escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
 
 msgid "Open the report"
 msgstr "Abrir el informe"
@@ -488,8 +488,8 @@ msgstr "Guardar en: {}"
 msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Elige una carpeta de tu carpeta personal o de uno de tus discos."
 
-msgid "Not found right now: files go to Downloads until it is back."
-msgstr "No se encuentra ahora mismo: los archivos van a Descargas mientras tanto."
+msgid "{} is not found: files go to Downloads for now."
+msgstr "{} no se encuentra: los archivos van a Descargas."
 
 msgid "Choose where downloads go"
 msgstr "Elegir dónde van las descargas"
@@ -632,8 +632,8 @@ msgstr "Solo sonido"
 msgid "The video of a web page"
 msgstr "El vídeo de una página web"
 
-msgid "Paste the address of its page in Add links…: the video arrives here, or only its sound."
-msgstr "Pega la dirección de su página en «Añadir enlaces…»: el vídeo llega aquí, o solo su sonido."
+msgid "In Add links…, paste the address of its page."
+msgstr "En «Añadir enlaces…», pega la dirección de su página."
 
 msgid "Videos from web pages"
 msgstr "Vídeos de páginas web"
@@ -838,14 +838,17 @@ msgid_plural "{} sources"
 msgstr[0] "{} fuente"
 msgstr[1] "{} fuentes"
 
-msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
-msgstr "Descargas no está permitido en esta cuenta. Un padre o una madre puede permitirlo en Control parental."
+msgid "Not allowed for this account"
+msgstr "No permitido en esta cuenta"
+
+msgid "A parent can allow it in Parental controls."
+msgstr "Un padre o una madre puede permitirlo en Control parental."
 
 msgid "From a browser"
 msgstr "Desde un navegador"
 
-msgid "Connect it in Browsers: what it downloads then shows here too."
-msgstr "Conéctalo en Navegadores: sus descargas aparecen entonces también aquí."
+msgid "Connect it in Browsers to see its downloads here."
+msgstr "Conéctalo en Navegadores para ver aquí sus descargas."
 
 msgid "January"
 msgstr "enero"
@@ -885,6 +888,9 @@ msgstr "diciembre"
 
 msgid "{month} {day}"
 msgstr "{day} de {month}"
+
+msgid "{day}, {year}"
+msgstr "{day} de {year}"
 
 msgid "{month} 1"
 msgstr "1 de {month}"

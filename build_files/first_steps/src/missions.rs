@@ -735,8 +735,8 @@ mod fits_tests {
     /// At the default size, in every language: the missions' home, then
     /// each mission, its hint shown
     #[test]
-    fn no_page_scrolls() {
-        fits_check::each_language("missions::fits_tests::no_page_scrolls", || {
+    fn everything_fits() {
+        fits_check::each_language("missions::fits_tests::everything_fits", || {
             crate::i18n::init(&crate::i18n::TOUR);
             failure::speak_familiarly();
             let (mut app, _) = Missions::init(Core::default(), ());

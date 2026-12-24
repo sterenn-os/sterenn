@@ -47,7 +47,7 @@ Les fichiers restés plus de 30 jours dans la corbeille sont supprimés tout seu
 
 !shot free-up-space | Libérer de l'espace : la place utilisée et libre, le nettoyage du système, la corbeille, et deux options automatiques, toutes deux activées. | Libérer de l'espace, dans le Centre de contrôle.
 
-Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s'affiche pas sur le compte d'un enfant.
+Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s'affiche pas sur le compte d'un enfant.
 
 ## Autres disques {#other-disks | Autres disques}
 Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.

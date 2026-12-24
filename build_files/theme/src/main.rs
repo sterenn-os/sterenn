@@ -28,6 +28,11 @@ const ACCENT_LIGHT: Srgb<u8> = Srgb::new(0x1d, 0x47, 0xc4);
 /// "Sterenn Dark" constellation again.
 const ACCENT_TEXT_DARK: Srgb<u8> = Srgb::new(0x8a, 0xb4, 0xff);
 
+/// Warnings of the dark theme: the amber of COSMIC's palette. Its own warning
+/// color (#ffa37d) is nearly its error color (#ffa09a): a word or a mark in
+/// one could be taken for the other, by anyone. The light theme's differ.
+const WARNING_DARK: Srgb<u8> = Srgb::new(0xff, 0xad, 0x00);
+
 /// Window background, dark theme: night blue at the lightness of COSMIC's
 /// default dark gray (oklch 0.225 0.03, hue of the accent).
 const BG_DARK: Srgb<u8> = Srgb::new(0x14, 0x1c, 0x2a);
@@ -120,6 +125,23 @@ fn sterenn(
     ]
 }
 
+/// The Sterenn OS themes of this image, dark then light
+fn current() -> [ThemeBuilder; 2] {
+    let [dark, light] = salmon_warnings();
+    [dark.warning(WARNING_DARK.into_format()), light]
+}
+
+/// The same with the warnings in COSMIC's own color, as in earlier images
+fn salmon_warnings() -> [ThemeBuilder; 2] {
+    let [dark, light] = sterenn(
+        ACCENT_DARK,
+        THICKNESS,
+        GLASS_OPACITY_DARK,
+        GLASS_OPACITY_LIGHT,
+    );
+    [named(dark, NAME_DARK), named(light, NAME_LIGHT)]
+}
+
 /// The computed theme of a Sterenn OS builder, with the dark theme's link
 /// color
 fn computed(builder: &ThemeBuilder) -> Theme {
@@ -204,25 +226,24 @@ fn write_themes(dark: &ThemeBuilder, light: &ThemeBuilder, [dark_theme, light_th
 }
 
 /// Without an argument: the Sterenn OS themes. With "stock", "frosted",
-/// "glass-0.8", "glass-0.65" or "accent-3a9dff": themes from earlier images,
-/// which accounts may still hold as a copy (COSMIC's own default, written by
-/// the first-run assistant, the same with frosted glass, the default before
-/// the blue colors, the blue themes with earlier frosted glass settings, and
-/// the short-lived cyan accent). They go into
+/// "glass-0.8", "glass-0.65", "accent-3a9dff" or "warning-ffa37d": themes
+/// from earlier images, which accounts may still hold as a copy (COSMIC's own
+/// default, written by the first-run assistant, the same with frosted glass,
+/// the default before the blue colors, the blue themes with earlier frosted
+/// glass settings, the short-lived cyan accent, and COSMIC's color for the
+/// warnings). They go into
 /// /usr/share/sterenn/previous-defaults.list, so that
 /// sterenn-migrate-defaults can tell them from a user's own choice.
 fn main() {
     match std::env::args().nth(1).as_deref() {
         None => {
-            let [dark, light] = sterenn(
-                ACCENT_DARK,
-                THICKNESS,
-                GLASS_OPACITY_DARK,
-                GLASS_OPACITY_LIGHT,
-            );
-            let (dark, light) = (named(dark, NAME_DARK), named(light, NAME_LIGHT));
+            let [dark, light] = current();
             write_themes(&dark, &light, [computed(&dark), computed(&light)]);
             bundles(&dark, &light);
+        }
+        Some("warning-ffa37d") => {
+            let [dark, light] = salmon_warnings();
+            write_themes(&dark, &light, [computed(&dark), computed(&light)]);
         }
         Some("accent-3a9dff") => write_pair(sterenn(
             ACCENT_DARK_3A9DFF,
@@ -255,7 +276,7 @@ fn write_pair([dark, light]: [ThemeBuilder; 2]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cosmic_theme::palette::Srgba;
+    use cosmic_theme::palette::{FromColor, Oklab, Srgba};
 
     /// WCAG 2.1 contrast ratio of two colors (their alpha left out)
     fn contrast(a: Srgba, b: Srgba) -> f32 {
@@ -278,16 +299,30 @@ mod tests {
     }
 
     fn themes() -> [Theme; 2] {
-        let [dark, light] = sterenn(
-            ACCENT_DARK,
-            THICKNESS,
-            GLASS_OPACITY_DARK,
-            GLASS_OPACITY_LIGHT,
-        );
-        [
-            computed(&named(dark, NAME_DARK)),
-            computed(&named(light, NAME_LIGHT)),
-        ]
+        current().map(|builder| computed(&builder))
+    }
+
+    /// How far apart two colors look (Oklab): 0.02 is just seen side by side
+    fn apart(a: Srgba, b: Srgba) -> f32 {
+        let [a, b] = [a, b].map(|c| Oklab::from_color(c.color));
+        ((a.l - b.l).powi(2) + (a.a - b.a).powi(2) + (a.b - b.b).powi(2)).sqrt()
+    }
+
+    /// What asks for something, what failed and what went well are told
+    /// apart by their color too (their marks and words say it as well)
+    #[test]
+    fn states_look_different() {
+        for (theme, least) in themes().iter().zip([0.1, 0.05]) {
+            let colors = [
+                theme.warning_color(),
+                theme.destructive_color(),
+                theme.success_color(),
+            ];
+            for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+                let far = apart(colors[a], colors[b]);
+                assert!(far >= least, "{}: {a} and {b}: {far:.3}", theme.name);
+            }
+        }
     }
 
     #[test]
@@ -316,12 +351,8 @@ mod tests {
         // Only the dark theme's links are lighter, the light theme keeps
         // what COSMIC derives
         assert_eq!(rgb(dark.accent_text_color()), ACCENT_TEXT_DARK);
-        let [_, light_builder] = sterenn(
-            ACCENT_DARK,
-            THICKNESS,
-            GLASS_OPACITY_DARK,
-            GLASS_OPACITY_LIGHT,
-        );
+        assert_eq!(rgb(dark.warning_color()), WARNING_DARK);
+        let [_, light_builder] = current();
         assert_eq!(light.accent_text, light_builder.build().accent_text);
         for theme in [&dark, &light] {
             assert_eq!(theme.icon_theme, ICON_THEME);
@@ -339,7 +370,30 @@ mod tests {
     fn readable_text() {
         for theme in themes() {
             let name = &theme.name;
+            // Captions: the text's color at 80 % (style::dim_caption)
+            let dimmed = |text: Srgba, surface: Srgba| {
+                let mixed = |text: f32, surface: f32| 0.8 * text + 0.2 * surface;
+                Srgba::new(
+                    mixed(text.red, surface.red),
+                    mixed(text.green, surface.green),
+                    mixed(text.blue, surface.blue),
+                    1.0,
+                )
+            };
+            let card = theme.primary(false).base;
             for (what, text, surface, minimum) in [
+                (
+                    "captions on windows",
+                    dimmed(theme.on_bg_color(), theme.bg_color()),
+                    theme.bg_color(),
+                    4.5,
+                ),
+                (
+                    "captions on cards",
+                    dimmed(theme.on_bg_color(), card),
+                    card,
+                    4.5,
+                ),
                 (
                     "text on windows",
                     theme.on_bg_color(),
@@ -356,6 +410,12 @@ mod tests {
                     "text on accent buttons",
                     theme.on_accent_color(),
                     theme.accent_color(),
+                    4.5,
+                ),
+                (
+                    "warnings on windows",
+                    theme.warning_text_color(),
+                    theme.bg_color(),
                     4.5,
                 ),
                 (

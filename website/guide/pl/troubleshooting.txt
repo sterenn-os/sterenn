@@ -54,7 +54,7 @@ Panel, dok albo skrót przestał działać jak trzeba, wygląd Sterenn OS znikn�
 
 - **Wygląd Sterenn OS**, **Przywróć**: kolory, ciemny motyw, ikony, czcionki i tapeta. Panel, dok, klawiatura i skróty zostają.
 - **Wszystkie ustawienia pulpitu**, **Resetuj**: każde ustawienie pulpitu wraca do domyślnego. Kopia obecnych zostaje zachowana.
-- **Aplikacje dołączone do Sterenn OS**, **Zainstaluj ponownie**: przywraca te, które zostały usunięte.
+- **Aplikacje dołączone do Sterenn OS**, **Napraw**: przywraca te, które zostały usunięte.
 
 !shot repair | Napraw: aplikacje dołączone do Sterenn OS, wygląd Sterenn OS z przyciskiem Przywróć i wszystkie ustawienia pulpitu z przyciskiem Resetuj. | Napraw w Centrum sterowania.
 

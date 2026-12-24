@@ -6,7 +6,7 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 ## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
 1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
 2. **Ihr Bild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
-3. **Hintergrundbild**: **Hintergrundeinstellungen** öffnet die Hintergrundbilder der **Einstellungen**: ein Bild von Sterenn OS oder eines Ihrer Fotos.
+3. **Hintergrundbild**: **Einstellungen** öffnet die Hintergrundbilder: ein Bild von Sterenn OS oder eines Ihrer Fotos.
 4. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
 5. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
 6. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.

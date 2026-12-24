@@ -2,11 +2,40 @@
 
 use super::*;
 
+/// The check itself sees a page that scrolls, a text cut and a caption on
+/// two lines, and nothing wrong with what fits
+#[test]
+fn sees_what_does_not_fit() {
+    use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
+    const LONG: &str = "A caption far longer than the room that its row has for it";
+    let look = |content: Element<'static, Message>| fits_check::unfit_in(content, 300.0, 200.0);
+    let row = |title, caption: &str| common::two_lines(title, caption.to_owned());
+    let title = || style::row_title("A title").into();
+    assert!(look(row(title(), "Short.")).is_empty());
+    let wrong = look(row(title(), LONG));
+    assert!(
+        wrong.len() == 1 && wrong[0].contains(" 2 lines ("),
+        "{wrong:?}"
+    );
+    let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
+    let cut = look(dim_caption(LONG).ellipsize(one_line).into());
+    assert!(cut.len() == 1 && cut[0].contains(" is cut "), "{cut:?}");
+    let narrow = widget::button::standard(LONG).width(Length::Fixed(150.0));
+    let cut = look(narrow.on_press(Message::Settings).into());
+    assert!(cut.len() == 1 && cut[0].contains(" is cut "), "{cut:?}");
+    let tall = widget::space::vertical().height(Length::Fixed(300.0));
+    let scrolls = look(widget::scrollable(tall).into());
+    assert!(
+        scrolls.len() == 1 && scrolls[0].contains(" scrolls by "),
+        "{scrolls:?}"
+    );
+}
+
 /// At the default size, in every language, on a new account: each page
 /// of the menu, then each tool's page
 #[test]
-fn no_page_scrolls() {
-    fits_check::each_language("fits_tests::no_page_scrolls", || {
+fn everything_fits() {
+    fits_check::each_language("fits_tests::everything_fits", || {
         i18n::init(&i18n::TOOLS);
         let (mut app, _) = App::init(Core::default(), tools_start::Start::default());
         let mut wrong = fits_check::menu_pages(&mut app, SIZE.0, SIZE.1);

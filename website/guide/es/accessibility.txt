@@ -13,7 +13,7 @@ Los ajustes de esta página están en **Configuración**, **Accesibilidad**. El 
 1. Abre el **Centro de control** y luego **A tu gusto**.
 2. Junto a **Pantalla**, haz clic en **Grande**.
 
-La misma opción está en la primera página del recorrido de primeros pasos. En una pantalla pequeña, la fila es **Escala de la pantalla**: haz clic en **Configuración de pantalla**. Para pasos más finos, abre **Configuración**, luego **Pantallas**, y cambia la **Escala**.
+La misma opción está en la primera página del recorrido de primeros pasos. En una pantalla pequeña, la fila es **Escala de la pantalla**: haz clic en su botón **Configuración**. Para pasos más finos, abre **Configuración**, luego **Pantallas**, y cambia la **Escala**.
 
 ## Ampliar la pantalla {#zoom | Zoom}
 - [[Super]] + [[=]] amplía y [[Super]] + [[-]] reduce, en cualquier sitio.
@@ -47,6 +47,7 @@ Todo se puede hacer sin ratón:
 - [[Super]] abre el lanzador: escribe el nombre de una aplicación o de un ajuste y pulsa [[Intro]].
 - [[Alt]] + [[Tab]] pasa de una ventana a otra, [[Super]] + flechas de una ventana en mosaico a otra.
 - [[Tab]] pasa de un botón al siguiente en una ventana, [[Intro]] lo pulsa.
+- En las aplicaciones de Sterenn OS, [[Ctrl]] + [[Z]] deshace lo que acabas de hacer, mientras se ve el mensaje con **Deshacer**.
 - [[Super]] + [[Alt]] + [[Espacio]] abre el menú rápido, y [[Super]] + [[F1]] muestra todos los atajos.
 
 Consulta [Atajos de teclado](../start/#shortcuts).

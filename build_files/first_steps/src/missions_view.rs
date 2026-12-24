@@ -320,9 +320,10 @@ pub fn mission(app: &Missions, at: usize) -> Element<'_, Message> {
                 .into(),
         );
     }
+    // (a mission done needs none)
     let state = settings::section()
         .add(star.spacing(space_s))
-        .add(settings::item_row(hint).spacing(space_s));
+        .add_maybe((!done).then(|| settings::item_row(hint).spacing(space_s)));
     let under = format!(
         "{} {}",
         fill(tr(constellation.of), &(at + 1).to_string()),

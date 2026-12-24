@@ -115,7 +115,7 @@ msgid "This computer is ready"
 msgstr "Deze computer is klaar"
 
 msgid "Wi-Fi, sound, graphics, memory and disk checked."
-msgstr "Wifi, geluid, beeld, geheugen en schijf gecontroleerd."
+msgstr "Wifi, geluid, videokaart, geheugen en schijf gecontroleerd."
 
 msgid "In your language"
 msgstr "In je eigen taal"
@@ -420,7 +420,7 @@ msgid "Take care of the battery"
 msgstr "Zorg voor de batterij"
 
 msgid "Stop charging at 80%: the battery lasts longer."
-msgstr "Stop met laden bij 80 %: de batterij gaat langer mee."
+msgstr "Stop met laden bij 80%: de batterij gaat langer mee."
 
 msgid "{} thing to look at on this computer"
 msgid_plural "{} things to look at on this computer"
@@ -444,9 +444,6 @@ msgstr "Schermschaal"
 
 msgid "Text and windows too small or too big?"
 msgstr "Tekst en vensters te klein of te groot?"
-
-msgid "Display settings"
-msgstr "Scherminstellingen"
 
 msgid "Try"
 msgstr "Proberen"
@@ -610,8 +607,8 @@ msgstr "Zoeken"
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr "De knop ernaast, of de toets Super (die met het Windows-logo): typ de naam van een app en dan Enter."
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
-msgstr "Het Sterenn OS-pictogram, als eerste in het dock: updates, back-ups, printers en hulp."
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
+msgstr "Het Sterenn OS-pictogram in het dock: updates, back-ups en hulp"
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "Het Sterenn OS-pictogram, de eerste app in de balk: updates, back-ups, printers en hulp."
@@ -640,8 +637,8 @@ msgstr "Je spullen meenemen"
 msgid "Files from an old disk"
 msgstr "Bestanden van een oude schijf"
 
-msgid "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too."
-msgstr "Sluit hem aan: hij verschijnt in Bestanden, links. Een Windows-partitie van deze computer ook."
+msgid "Plug it in: Files shows it on the left. Windows partitions too."
+msgstr "Sluit hem aan: hij staat in Bestanden. Windows-partities ook."
 
 msgid "Open Files"
 msgstr "Bestanden openen"
@@ -652,8 +649,8 @@ msgstr "Foto’s van een telefoon"
 msgid "Bookmarks and passwords"
 msgstr "Bladwijzers en wachtwoorden"
 
-msgid "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox."
-msgstr "Exporteer ze uit je oude browser (een HTML-bestand voor bladwijzers, een CSV-bestand voor wachtwoorden) en importeer ze dan in Firefox."
+msgid "Export them from your old browser, then import them in Firefox."
+msgstr "Exporteer ze uit je oude browser en importeer ze dan in Firefox."
 
 msgid "Open Firefox"
 msgstr "Firefox openen"
@@ -661,8 +658,8 @@ msgstr "Firefox openen"
 msgid "Email"
 msgstr "E-mail"
 
-msgid "Thunderbird sets up your account with just your address and password."
-msgstr "Thunderbird stelt je account in met alleen je adres en wachtwoord."
+msgid "Thunderbird only needs your address and your password."
+msgstr "Thunderbird heeft alleen je adres en wachtwoord nodig."
 
 msgid "Open Thunderbird"
 msgstr "Thunderbird openen"
@@ -673,8 +670,8 @@ msgstr "Updates"
 msgid "An app cannot see a folder or a USB drive?"
 msgstr "Ziet een app een map of usb-stick niet?"
 
-msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
-msgstr "Apps draaien los van het systeem en zien alleen wat ze nodig hebben. Flatseal geeft ze toegang tot meer."
+msgid "Apps only see what they need. Flatseal lets them see more."
+msgstr "Apps zien alleen wat nodig is. Flatseal laat ze meer zien."
 
 msgid "Open Flatseal"
 msgstr "Flatseal openen"
@@ -802,8 +799,8 @@ msgstr "Een andere Linux, met eigen gewoonten, en een app voor elk ervan."
 msgid "The system is an image"
 msgstr "Het systeem is een image"
 
-msgid "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away."
-msgstr "Ondertekend en alleen-lezen, het wordt als geheel bijgewerkt: geen dnf op het systeem, en de vorige versie is één klik verwijderd."
+msgid "Signed, read-only, without dnf. The previous version is one click away."
+msgstr "Ondertekend, alleen-lezen, zonder dnf. De vorige versie is één klik weg."
 
 msgid "Apps → COSMIC Store"
 msgstr "Apps → COSMIC Store"
@@ -823,8 +820,8 @@ msgstr "DistroShelf openen"
 msgid "If you like the terminal"
 msgstr "Als je van de terminal houdt"
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
-msgstr "ujust toont de recepten van het systeem, brew installeert opdrachtregelhulpmiddelen: de handleiding beschrijft ze allemaal."
+msgid "ujust for the system’s recipes, brew for command line tools"
+msgstr "ujust voor systeemrecepten, brew voor hulpmiddelen"
 
 msgid "“{}” did not work"
 msgstr "‘{}’ is niet gelukt"
@@ -850,8 +847,8 @@ msgstr "Het probleem melden"
 msgid "Technical details"
 msgstr "Technische details"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Geen internetverbinding. Maak verbinding met een netwerk en probeer het opnieuw. Er is niets gewijzigd."
@@ -862,8 +859,8 @@ msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en pro
 msgid "familiar|The server does not answer. Try again in a few minutes."
 msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
 
-msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "Open the report"
 msgstr "Het rapport openen"
@@ -883,8 +880,8 @@ msgstr "Het is nieuw voor me"
 msgid "I know it well"
 msgstr "Ik ken het goed"
 
-msgid "I know it well: a shorter tour, in three steps."
-msgstr "Ik ken het goed: een kortere rondleiding, in drie stappen."
+msgid "I know it well: only three steps"
+msgstr "Ik ken het goed: maar drie stappen"
 
 msgid "Passwords"
 msgstr "Wachtwoorden"
@@ -920,7 +917,7 @@ msgid "Set up"
 msgstr "Instellen"
 
 msgid "Files, photos from a phone, bookmarks and email from before"
-msgstr "Bestanden, foto’s van een telefoon, bladwijzers en e-mail van vroeger"
+msgstr "Bestanden, foto’s, bladwijzers en e-mail van vroeger"
 
 msgid "Show me how"
 msgstr "Laat zien hoe"
@@ -946,8 +943,8 @@ msgstr "Wat hier anders is, en je hulpmiddelen."
 msgid "From another Sterenn OS computer"
 msgstr "Vanaf een andere Sterenn OS-computer"
 
-msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
-msgstr "Je instellingen en de lijst van je apps, met het bestand dat daar is opgeslagen via Bedieningspaneel → Van computer wisselen."
+msgid "Your settings and apps, saved there with “Change computers”"
+msgstr "Instellingen en apps, bewaard met ‘Van computer wisselen’"
 
 msgid "Restore…"
 msgstr "Terugzetten…"
@@ -1066,8 +1063,8 @@ msgstr "De ontwikkelhulpmiddelen zijn klaar."
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr "Lima: ujust install-dev-tools, in een terminal."
 
-msgid "Tick the apps you want, all free."
-msgstr "Vink de apps aan die je wilt, allemaal gratis."
+msgid "Open a list and tick the apps you want, all free."
+msgstr "Open een lijst en vink de apps aan die je wilt, allemaal gratis."
 
 msgid "These keyboard shortcuts"
 msgstr "Deze sneltoetsen"
@@ -1238,17 +1235,14 @@ msgstr "Vandaag heb je nog {}."
 msgid "No computer from {} to {}"
 msgstr "Geen computer van {} tot {}"
 
-msgid "Your session closes by itself. Remember to save your work before."
-msgstr "Je sessie sluit vanzelf. Vergeet niet eerst je werk op te slaan."
+msgid "Your session closes by itself. Save your work before."
+msgstr "Je sessie sluit vanzelf. Sla je werk eerst op."
 
 msgid "Need more time?"
 msgstr "Meer tijd nodig?"
 
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
-msgstr "Een bericht waarschuwt je 10, 5 en 1 minuut voor het einde. Vraag het dan een ouder: die bevestigt met zijn of haar wachtwoord."
-
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
-msgstr "Een bericht waarschuwt je 10, 5 en 1 minuut voor het einde. Vraag het dan een ouder: die bevestigt met de oudercode of het eigen wachtwoord."
+msgid "A message warns you before the end. Then ask a parent."
+msgstr "Een bericht waarschuwt je op tijd. Vraag het dan een ouder."
 
 msgid "See how"
 msgstr "Bekijk hoe"
@@ -1274,11 +1268,11 @@ msgstr "{m} min"
 msgid "Go on the internet"
 msgstr "Op internet gaan"
 
-msgid "Your documents and pictures"
-msgstr "Je documenten en afbeeldingen"
+msgid "All of your files"
+msgstr "Al je bestanden"
 
 msgid "Make your own games"
-msgstr "Je eigen games maken"
+msgstr "Eigen games maken"
 
 msgid "Play to learn"
 msgstr "Spelend leren"
@@ -1286,8 +1280,8 @@ msgstr "Spelend leren"
 msgid "Draw"
 msgstr "Tekenen"
 
-msgid "Write, calculate, present"
-msgstr "Schrijven, rekenen, presenteren"
+msgid "Write and calculate"
+msgstr "Schrijven en rekenen"
 
 msgid "Learn to type"
 msgstr "Leren typen"
@@ -1298,14 +1292,14 @@ msgstr "Spelen met getallen"
 msgid "Race with Tux"
 msgstr "Racen met Tux"
 
-msgid "An encyclopedia without internet"
-msgstr "Een encyclopedie zonder internet"
+msgid "Learn without internet"
+msgstr "Leren zonder internet"
 
 msgid "Look at the stars"
-msgstr "Naar de sterren kijken"
+msgstr "Sterren kijken"
 
-msgid "Draw and touch up pictures"
-msgstr "Afbeeldingen tekenen en bewerken"
+msgid "Touch up pictures"
+msgstr "Foto’s bewerken"
 
 msgid "Take pictures"
 msgstr "Foto’s maken"
@@ -1327,8 +1321,8 @@ msgid "Large"
 msgstr "Groot"
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "On Friday and Saturday evenings, from {}."
-msgstr "Op vrijdag- en zaterdagavond, vanaf {}."
+msgid "Friday and Saturday: from {}."
+msgstr "Vrijdag en zaterdag: vanaf {}."
 
 msgid "Not on Friday and Saturday evenings."
 msgstr "Niet op vrijdag- en zaterdagavond."
@@ -1363,8 +1357,8 @@ msgid "Then, your session stays open, and your parents see the extra time."
 msgstr "Daarna blijft je sessie open, en je ouders zien de extra tijd."
 
 # Your phone (tools_phone.rs)
-msgid "Android or iPhone, with or without a cable: Control Center shows you how."
-msgstr "Android of iPhone, met of zonder kabel: Bedieningspaneel laat je zien hoe."
+msgid "Android or iPhone, with or without a cable"
+msgstr "Android of iPhone, met of zonder kabel"
 
 msgid "Get the photos"
 msgstr "De foto’s ophalen"
@@ -1584,14 +1578,11 @@ msgstr "Saturnus"
 msgid "The Little Bear"
 msgstr "De Kleine Beer"
 
-msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
-msgstr "Polaris-editie: 7 missies om je thuis te voelen op deze computer. Elke missie laat een ster van de Kleine Beer stralen."
+msgid "7 missions to feel at home. Each one lights a star."
+msgstr "7 missies om je thuis te voelen. Elke missie laat een ster stralen."
 
 msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
 msgstr "De Kleine Beer is compleet. Polaris, aan het puntje van zijn staart, wijst altijd naar het noorden."
-
-msgid "7 missions to feel at home on this computer. Each one lights a star."
-msgstr "7 missies om je thuis te voelen op deze computer. Elke missie laat een ster stralen."
 
 msgid "{} mission is waiting for you"
 msgid_plural "{} missions are waiting for you"
@@ -1692,7 +1683,7 @@ msgid "In the bar that shows, press “Capture”."
 msgstr "Druk in de balk die verschijnt op ‘Opnemen’."
 
 msgid "A clear name helps to find a file again."
-msgstr "Een duidelijke naam helpt om een bestand terug te vinden."
+msgstr "Zo vind je het snel terug."
 
 msgid "It lights up by itself as soon as the file is called Saturn."
 msgstr "Ze gaat vanzelf aan zodra het bestand Saturnus heet."

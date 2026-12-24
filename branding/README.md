@@ -266,7 +266,8 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   others, a symbol covers 11 to 28 % of the disk and its longer side spans
   52 to 66 % of it (but the planet of Downloads, an edge across the disk).
   `python3 branding/icons/build.py --check` measures each icon and refuses
-  one outside the rule (the lint runs it when the icons change).
+  one outside the rule (the lint runs it when the icons change). Control
+  Center's is the logo mark itself, which fills its disk.
 - the few symbols the icon themes lack (`sterenn-*-symbolic.svg` next to
   them, and Tonight's sky's own in `build_files/first_steps/sky/`), drawn
   like Tela's: lines 2 px wide on a 16 px grid
@@ -346,8 +347,8 @@ Keep the file names: an account's settings name the path of its picture, and
 - The explorer's missions: the ringed planet and the comet
   (`build_files/first_steps/res/missions/`), drawn by `missions/build.py`
   on the night of the release wallpapers.
-- Tonight's sky: its three symbols (`build_files/first_steps/sky/*.svg`),
-  drawn by hand like Tela's symbols, 16 px. Its stars and towns come from
+- Tonight's sky: its symbols (`build_files/first_steps/sky/*.svg`), 16 px
+  like Tela's, written by `icons/build.py`. Its stars and towns come from
   Wikidata (CC0) through `build_files/first_steps/sky/make.py`.
 - The layout cards of Control Center (`build_files/first_steps/res/layout-*.svg`,
   dark and light): a desktop in miniature, with a panel and a dock or with
@@ -380,7 +381,6 @@ its pictures:
 | Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
 | The Moon in the avatars (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
 | Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
-| Capsule of the day's ESA pictures (16 of the 60, `build_files/first_steps/capsule/`) | ESA/Hubble and ESA/Webb, each source and credit in `/usr/share/licenses/sterenn-capsule/CREDITS` | CC BY 4.0 |
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
 | The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory: `images/BMNG_world.topo.bathy.200405.3.2048x1024.jpg` of [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (commit `5ffe2df`) | Public domain |
 | Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (commit `11ebb4e`). Credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |

@@ -1,11 +1,11 @@
 title: Dispositivos
 nav: Dispositivos
 head: Dispositivos · Guía de Sterenn OS
-description: Impresoras y escáneres, móviles, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.
+description: Impresoras y escáneres, móviles, Wi-Fi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.
 lead: La mayoría de los dispositivos funcionan en cuanto se conectan. Esta página muestra dónde configurarlos.
 
 ## Imprimir y escanear {#printers | Imprimir y escanear}
-La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola en la ventana de impresión de todas las aplicaciones, tanto si está conectada por USB como si está en la misma wifi que el ordenador.
+La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola en la ventana de impresión de todas las aplicaciones, tanto si está conectada por USB como si está en la misma Wi-Fi que el ordenador.
 
 1. Enciende la impresora.
 2. En cualquier aplicación, elige **Imprimir** y luego la impresora.
@@ -18,16 +18,16 @@ Para escanear, haz clic en **Escanear** en la misma página, o abre **Escáner d
 ## Tu móvil {#phone | Tu móvil}
 Las fotos del móvil en el ordenador, archivos en ambos sentidos y las notificaciones del móvil en la pantalla: abre el **Centro de control**, luego **Tu móvil** en **Dispositivos**, y elige Android o iPhone.
 
-- **Un móvil Android** se vincula una vez, por la wifi, con la aplicación gratuita KDE Connect: escanea el código que muestra la página para instalarla y ábrela en el móvil. En el ordenador, haz clic en **Vincular…** junto al móvil y comprueba que las dos pantallas muestran el mismo código. Una vez vinculado, la página abre las fotos del móvil en **Archivos**, le envía archivos y muestra sus notificaciones en el ordenador, donde puedes responder a los mensajes.
-- **Un iPhone** envía fotos y archivos con LocalSend, ya instalado: escanea el código para instalar la aplicación gratuita en el iPhone y ábrela en los dos, en la misma wifi. Las fotos llegan a **Descargas**. Un iPhone se guarda sus notificaciones.
+- **Un móvil Android** se vincula una vez, por la Wi-Fi, con la aplicación gratuita KDE Connect: escanea el código que muestra la página para instalarla y ábrela en el móvil. En el ordenador, haz clic en **Vincular…** junto al móvil y comprueba que las dos pantallas muestran el mismo código. Una vez vinculado, la página abre las fotos del móvil en **Archivos**, le envía archivos y muestra sus notificaciones en el ordenador, donde puedes responder a los mensajes.
+- **Un iPhone** envía fotos y archivos con LocalSend, ya instalado: escanea el código para instalar la aplicación gratuita en el iPhone y ábrela en los dos, en la misma Wi-Fi. Las fotos llegan a **Descargas**. Un iPhone se guarda sus notificaciones.
 - **Con un cable**, cualquier móvil: desbloquéalo y permite el acceso a sus archivos, o pulsa Confiar en un iPhone. Aparece en la barra lateral de **Archivos**: las fotos están en la carpeta **DCIM**.
 
 !shot phone | Tu móvil: un Pixel 8 vinculado y conectado con su batería, luego sus fotos, el envío de archivos y sus notificaciones. | Tu móvil, en el Centro de control.
 
 Cada cuenta vincula sus propios móviles. Un padre o una madre puede desactivarlo para un niño: consulta [Elegir las aplicaciones](../parental/#apps).
 
-## Wifi, sonido y Bluetooth {#wifi | Wifi, sonido, Bluetooth}
-Haz clic en los iconos de la derecha del panel: la red para conectarte a una wifi, el altavoz para el volumen y la salida, Bluetooth para emparejar unos auriculares o un ratón. Todo lo demás está en **Configuración**, en **Red e inalámbrico**, **Sonido** y **Bluetooth**.
+## Wi-Fi, sonido y Bluetooth {#wifi | Wi-Fi, sonido, Bluetooth}
+Haz clic en los iconos de la derecha del panel: la red para conectarte a una Wi-Fi, el altavoz para el volumen y la salida, Bluetooth para emparejar unos auriculares o un ratón. Todo lo demás está en **Configuración**, en **Red e inalámbrico**, **Sonido** y **Bluetooth**.
 
 ## Pantallas {#displays | Pantallas}
 Una segunda pantalla o un proyector funcionan en cuanto se conectan. Para colocarlos, o para cambiar la resolución o el tamaño de todo, abre **Configuración** y luego **Pantallas**. **Luz nocturna** da a la pantalla colores más cálidos por la noche.
@@ -44,10 +44,10 @@ Para configurar los botones del lápiz y de la tableta, o para una tableta que L
 Funciona en todas las cuentas, también en las de los niños, y cada cuenta guarda sus propios ajustes. Sustituye al controlador de Linux: **Quitar**, en la misma página, le devuelve la tableta.
 
 ## Cuidar la batería {#battery | Batería}
-Un portátil que está enchufado todo el día conserva mejor su batería si no carga al 100 %.
+Un portátil que está enchufado todo el día conserva mejor su batería si no carga al 100 %.
 
 1. Abre el **Centro de control** y luego **Cuidar la batería** en **Tu ordenador**.
-2. Activa **Límite de carga de la batería**: la carga se detiene al 80 %.
+2. Activa **Límite de carga de la batería**: la carga se detiene al 80 %.
 
 Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a activarlo al volver. El cambio se aplica enseguida y se mantiene tras un reinicio.
 
@@ -74,7 +74,7 @@ El teclado de la pantalla azul puede estar en QWERTY. Solo se pide una vez: desp
 
 ::: expert
 ```
-ujust toggle-battery-limit        # detener la carga al 80 %, o no
+ujust toggle-battery-limit        # detener la carga al 80 %, o no
 ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrar la clave del controlador
 ujust update-firmware             # actualizaciones del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas las cuentas

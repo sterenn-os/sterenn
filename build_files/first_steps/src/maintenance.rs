@@ -53,7 +53,7 @@ pub const TEXTS: &[&str] = &[
     "One of them was removed. Put it back?",
     "{} of them was removed. Put it back?",
     "{} of them were removed. Put them back?",
-    "Reinstall",
+    "Repair",
     "Installing…",
     "The apps are back.",
     "Device updates",
@@ -313,7 +313,7 @@ impl Page {
                     (_, Some(Err(failure))) => {
                         let (title, retry) = match busy {
                             Busy::Cleaning => (tr("Clean up"), Message::CleanUp),
-                            Busy::Reinstalling => (tr("Reinstall"), Message::Reinstall),
+                            Busy::Reinstalling => (tr("Repair"), Message::Reinstall),
                             Busy::Emptying => (tr("Empty"), Message::EmptyTrash),
                         };
                         self.failed = Some(Failed::new(title, failure, retry));
@@ -627,13 +627,14 @@ impl Page {
                 ),
             }
         };
-        // All there: a green tick
+        // All there: a green tick. Else, the page's suggested button, named
+        // as on The essentials' card (tools_status.rs)
         let mut command = None;
         let mut apps_row = vec![
             standing_icon(if state.missing.is_empty() {
                 Standing::Good
             } else {
-                Standing::Plain("view-app-grid-symbolic")
+                Standing::Warns
             }),
             label(tr("Apps that come with Sterenn OS"), caption),
         ];
@@ -650,7 +651,7 @@ impl Page {
             // The default apps the first boot installs (99-tests.sh)
             command = Some("ujust reset-default-apps");
             apps_row.push(crate::common::admin_only(
-                widget::button::standard(tr("Reinstall"))
+                widget::button::suggested(tr("Repair"))
                     .on_press_maybe(idle.then_some(Message::Reinstall))
                     .into(),
             ));

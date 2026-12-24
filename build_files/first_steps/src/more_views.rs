@@ -554,7 +554,7 @@ impl Page {
                 "video-display-symbolic",
                 "Screen scale",
                 "Text and windows too small or too big?",
-                widget::button::standard(tr("Display settings"))
+                widget::button::standard(tr("Settings"))
                     .on_press(Message::OpenSettings("displays"))
                     .into(),
             ),
@@ -573,7 +573,7 @@ impl Page {
                     "preferences-desktop-wallpaper-symbolic",
                     "Wallpaper",
                     "A picture of Sterenn OS, or one of your photos.",
-                    widget::button::standard(tr("Wallpaper settings"))
+                    widget::button::standard(tr("Settings"))
                         .on_press(Message::OpenSettings("wallpaper"))
                         .into(),
                 ),
@@ -647,7 +647,7 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
     let (title, caption) = if state.printers.is_empty() {
         (
             tr("No printer added yet.").trim_end_matches('.').to_owned(),
-            tr("Most printers need nothing: turn yours on and print."),
+            tr("Most printers just work: turn yours on and print."),
         )
     } else {
         (

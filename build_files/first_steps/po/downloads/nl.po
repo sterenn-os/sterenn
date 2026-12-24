@@ -303,26 +303,26 @@ msgstr "Hoe bestanden hier komen"
 msgid "A link from elsewhere"
 msgstr "Een link van ergens anders"
 
-msgid "Use Add links…, paste one, or drop one on this window."
-msgstr "Gebruik ‘Links toevoegen…’, plak er een of sleep er een naar dit venster."
+msgid "Use Add links…, or paste or drop one here."
+msgstr "‘Links toevoegen…’, of plak of sleep er hier een."
 
 msgid "A cut no longer loses a download"
 msgstr "Een onderbreking kost geen download meer"
 
-msgid "It waits for the connection and resumes from where it stopped, even the next day."
-msgstr "Hij wacht op de verbinding en gaat verder waar hij stopte, zelfs de volgende dag."
+msgid "It resumes from where it stopped, even the next day."
+msgstr "Hij gaat verder waar hij stopte, zelfs de volgende dag."
 
 msgid "Large files come in several parts"
 msgstr "Grote bestanden komen in meerdere delen"
 
-msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
-msgstr "Boven 100 MB zoveel delen tegelijk als de site toestaat, tot acht: vaak sneller. Twee grote bestanden tegelijk."
+msgid "Over 100 MB, often faster. Two large files at a time."
+msgstr "Boven 100 MB, vaak sneller. Twee grote bestanden tegelijk."
 
 msgid "Found by kind, by day, by name"
 msgstr "Te vinden op soort, dag en naam"
 
-msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
-msgstr "Het menu ordent de bestanden op soort; de zoekfunctie vindt een woord uit hun naam of hun site."
+msgid "The menu sorts them by kind. Search by name or site."
+msgstr "Het menu ordent ze op soort. Zoek op naam of site."
 
 msgid "Downloads are not available right now."
 msgstr "Downloads zijn nu niet beschikbaar."
@@ -428,8 +428,8 @@ msgstr "Netwerkinstellingen"
 msgid "Report the problem"
 msgstr "Het probleem melden"
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."
 
 msgid "Open the report"
 msgstr "Het rapport openen"
@@ -488,8 +488,8 @@ msgstr "Opslaan in: {}"
 msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Kies een map in je persoonlijke map of op een van je schijven."
 
-msgid "Not found right now: files go to Downloads until it is back."
-msgstr "Nu niet te vinden: de bestanden gaan intussen naar Downloads."
+msgid "{} is not found: files go to Downloads for now."
+msgstr "{} niet gevonden: bestanden gaan naar Downloads."
 
 msgid "Choose where downloads go"
 msgstr "Kies waar downloads terechtkomen"
@@ -632,8 +632,8 @@ msgstr "Alleen geluid"
 msgid "The video of a web page"
 msgstr "De video van een webpagina"
 
-msgid "Paste the address of its page in Add links…: the video arrives here, or only its sound."
-msgstr "Plak het adres van de pagina in ‘Links toevoegen…’: de video komt hier, of alleen het geluid."
+msgid "In Add links…, paste the address of its page."
+msgstr "Plak in ‘Links toevoegen…’ het adres van de pagina."
 
 msgid "Videos from web pages"
 msgstr "Video’s van webpagina’s"
@@ -838,14 +838,17 @@ msgid_plural "{} sources"
 msgstr[0] "{} bron"
 msgstr[1] "{} bronnen"
 
-msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
-msgstr "Downloads is niet toegestaan voor dit account. Een ouder kan het toestaan in Ouderlijk toezicht."
+msgid "Not allowed for this account"
+msgstr "Niet toegestaan voor dit account"
+
+msgid "A parent can allow it in Parental controls."
+msgstr "Een ouder kan het toestaan in Ouderlijk toezicht."
 
 msgid "From a browser"
 msgstr "Vanuit een browser"
 
-msgid "Connect it in Browsers: what it downloads then shows here too."
-msgstr "Verbind hem in Browsers: zijn downloads staan dan ook hier."
+msgid "Connect it in Browsers to see its downloads here."
+msgstr "Verbind hem in Browsers om zijn downloads hier te zien."
 
 msgid "January"
 msgstr "januari"
@@ -885,6 +888,9 @@ msgstr "december"
 
 msgid "{month} {day}"
 msgstr "{day} {month}"
+
+msgid "{day}, {year}"
+msgstr "{day} {year}"
 
 msgid "{month} 1"
 msgstr "1 {month}"

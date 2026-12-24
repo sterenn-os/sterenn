@@ -199,9 +199,9 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn origin_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
-        // Four cards: room for a caption on three lines
+        // Four cards: room for a name and a caption on two lines each
         let cards = Origin::ALL.iter().fold(
-            widget::row::with_capacity(4).spacing(space_s).height(148),
+            widget::row::with_capacity(4).spacing(space_s).height(160),
             |row, origin| {
                 let (icon, name, caption) = origin.card();
                 // (names of operating systems are not translated: "Windows"
@@ -245,7 +245,7 @@ impl<T: Tour> App<T> {
                 settings::item_row(vec![
                     two_lines(
                         text::heading(tr("Linux and you")).into(),
-                        tr("I know it well: a shorter tour, in three steps."),
+                        tr("I know it well: only three steps"),
                     ),
                     buttons,
                 ])

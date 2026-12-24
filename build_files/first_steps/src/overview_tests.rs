@@ -238,6 +238,15 @@ fn backup_row_warns_when_copies_fail() {
         requests: 0,
     };
     assert!(warns(&lost));
+    // A child is told the same words, without being asked for anything
+    assert_eq!(
+        for_account(backup_summary(&lost), true),
+        Summary::Says(tr("The backup’s settings could not be read.").to_owned())
+    );
+    assert_eq!(
+        for_account(backup_summary(&lost), false),
+        backup_summary(&lost)
+    );
 }
 
 /// Update's row says what its page says: no "Up to date" when no check

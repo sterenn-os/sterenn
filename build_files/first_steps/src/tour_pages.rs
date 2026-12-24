@@ -270,7 +270,7 @@ pub(super) fn linux_rows() -> Vec<Row> {
     vec![
         row_button(
             "The system is an image",
-            "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away.",
+            "Signed, read-only, without dnf. The previous version is one click away.",
             "Updates",
             Action::Launch(&[UPDATES_APP]),
         ),
@@ -288,7 +288,7 @@ pub(super) fn linux_rows() -> Vec<Row> {
         ),
         row_button(
             "If you like the terminal",
-            "ujust lists the system’s recipes, brew installs command line tools: the guide has them all.",
+            "ujust for the system’s recipes, brew for command line tools",
             "Sterenn OS guide",
             Action::OpenUri(docs_url()),
         ),
@@ -480,37 +480,37 @@ pub(super) fn belongings_rows() -> Vec<Row> {
     vec![
         row_button(
             "Files from an old disk",
-            "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too.",
+            "Plug it in: Files shows it on the left. Windows partitions too.",
             "Open Files",
             Action::Launch(&["cosmic-files"]),
         ),
         row_button(
             "Photos from a phone",
-            "Android or iPhone, with or without a cable: Control Center shows you how.",
+            "Android or iPhone, with or without a cable",
             "Get the photos",
             Action::Launch(&[TOOLS, "--tool", "phone"]),
         ),
         row_button(
             "From another Sterenn OS computer",
-            "Your settings and the list of your apps, with the file saved there in Control Center → Change computers.",
+            "Your settings and apps, saved there with “Change computers”",
             "Restore…",
             Action::Launch(&[TOOLS, "--restore"]),
         ),
         row_button(
             "Bookmarks and passwords",
-            "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox.",
+            "Export them from your old browser, then import them in Firefox.",
             "Open Firefox",
             Action::Launch(FIREFOX),
         ),
         row_button(
             "Email",
-            "Thunderbird sets up your account with just your address and password.",
+            "Thunderbird only needs your address and your password.",
             "Open Thunderbird",
             Action::Launch(THUNDERBIRD),
         ),
         row_button(
             "An app cannot see a folder or a USB drive?",
-            "Apps run apart from the system and only see what they need. Flatseal gives them access to more.",
+            "Apps only see what they need. Flatseal lets them see more.",
             "Open Flatseal",
             Action::Launch(FLATSEAL),
         ),
@@ -568,7 +568,7 @@ pub(super) fn pages(
                 note: Some("Thousands of other apps are in COSMIC Store."),
                 ..Page::new(
                     "Your apps",
-                    Some("Tick the apps you want, all free."),
+                    Some("Open a list and tick the apps you want, all free."),
                     Body::Profiles,
                 )
             };
@@ -630,7 +630,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Linux and you",
     "I am new to it",
     "I know it well",
-    "I know it well: a shorter tour, in three steps.",
+    "I know it well: only three steps",
     "Installing your apps: {} of {}",
     // Look
     "Theme",
@@ -670,7 +670,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Show",
     "Screen scale",
     "Text and windows too small or too big?",
-    "Display settings",
     "Display",
     "The size of text, pointer and windows.",
     "Normal",

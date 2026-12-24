@@ -448,9 +448,6 @@ msgstr ""
 msgid "Text and windows too small or too big?"
 msgstr ""
 
-msgid "Display settings"
-msgstr ""
-
 msgid "Try"
 msgstr ""
 
@@ -616,7 +613,7 @@ msgstr ""
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr ""
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
 msgstr ""
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
@@ -646,7 +643,7 @@ msgstr ""
 msgid "Files from an old disk"
 msgstr ""
 
-msgid "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too."
+msgid "Plug it in: Files shows it on the left. Windows partitions too."
 msgstr ""
 
 msgid "Open Files"
@@ -658,7 +655,7 @@ msgstr ""
 msgid "Bookmarks and passwords"
 msgstr ""
 
-msgid "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox."
+msgid "Export them from your old browser, then import them in Firefox."
 msgstr ""
 
 msgid "Open Firefox"
@@ -667,7 +664,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-msgid "Thunderbird sets up your account with just your address and password."
+msgid "Thunderbird only needs your address and your password."
 msgstr ""
 
 msgid "Open Thunderbird"
@@ -679,7 +676,7 @@ msgstr ""
 msgid "An app cannot see a folder or a USB drive?"
 msgstr ""
 
-msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
+msgid "Apps only see what they need. Flatseal lets them see more."
 msgstr ""
 
 msgid "Open Flatseal"
@@ -808,7 +805,7 @@ msgstr ""
 msgid "The system is an image"
 msgstr ""
 
-msgid "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away."
+msgid "Signed, read-only, without dnf. The previous version is one click away."
 msgstr ""
 
 msgid "Apps → COSMIC Store"
@@ -829,7 +826,7 @@ msgstr ""
 msgid "If you like the terminal"
 msgstr ""
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
+msgid "ujust for the system’s recipes, brew for command line tools"
 msgstr ""
 
 msgid "“{}” did not work"
@@ -856,7 +853,7 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "familiar|No internet connection. Connect to a network, then try again. Nothing was changed."
@@ -868,7 +865,7 @@ msgstr ""
 msgid "familiar|The server does not answer. Try again in a few minutes."
 msgstr ""
 
-msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "familiar|The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "Open the report"
@@ -889,7 +886,7 @@ msgstr ""
 msgid "I know it well"
 msgstr ""
 
-msgid "I know it well: a shorter tour, in three steps."
+msgid "I know it well: only three steps"
 msgstr ""
 
 msgid "Passwords"
@@ -952,7 +949,7 @@ msgstr ""
 msgid "From another Sterenn OS computer"
 msgstr ""
 
-msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
+msgid "Your settings and apps, saved there with “Change computers”"
 msgstr ""
 
 msgid "Restore…"
@@ -1072,7 +1069,7 @@ msgstr ""
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr ""
 
-msgid "Tick the apps you want, all free."
+msgid "Open a list and tick the apps you want, all free."
 msgstr ""
 
 msgid "These keyboard shortcuts"
@@ -1244,16 +1241,13 @@ msgstr ""
 msgid "No computer from {} to {}"
 msgstr ""
 
-msgid "Your session closes by itself. Remember to save your work before."
+msgid "Your session closes by itself. Save your work before."
 msgstr ""
 
 msgid "Need more time?"
 msgstr ""
 
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
-msgstr ""
-
-msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
+msgid "A message warns you before the end. Then ask a parent."
 msgstr ""
 
 msgid "See how"
@@ -1280,7 +1274,7 @@ msgstr ""
 msgid "Go on the internet"
 msgstr ""
 
-msgid "Your documents and pictures"
+msgid "All of your files"
 msgstr ""
 
 msgid "Make your own games"
@@ -1292,7 +1286,7 @@ msgstr ""
 msgid "Draw"
 msgstr ""
 
-msgid "Write, calculate, present"
+msgid "Write and calculate"
 msgstr ""
 
 msgid "Learn to type"
@@ -1304,13 +1298,13 @@ msgstr ""
 msgid "Race with Tux"
 msgstr ""
 
-msgid "An encyclopedia without internet"
+msgid "Learn without internet"
 msgstr ""
 
 msgid "Look at the stars"
 msgstr ""
 
-msgid "Draw and touch up pictures"
+msgid "Touch up pictures"
 msgstr ""
 
 msgid "Take pictures"
@@ -1333,7 +1327,7 @@ msgid "Large"
 msgstr ""
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "On Friday and Saturday evenings, from {}."
+msgid "Friday and Saturday: from {}."
 msgstr ""
 
 msgid "Not on Friday and Saturday evenings."
@@ -1370,7 +1364,7 @@ msgstr ""
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable: Control Center shows you how."
+msgid "Android or iPhone, with or without a cable"
 msgstr ""
 
 msgid "Get the photos"
@@ -1592,13 +1586,10 @@ msgstr ""
 msgid "The Little Bear"
 msgstr ""
 
-msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
+msgid "7 missions to feel at home. Each one lights a star."
 msgstr ""
 
 msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
-msgstr ""
-
-msgid "7 missions to feel at home on this computer. Each one lights a star."
 msgstr ""
 
 msgid "{} mission is waiting for you"

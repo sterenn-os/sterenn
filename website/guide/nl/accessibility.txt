@@ -13,7 +13,7 @@ De instellingen van deze pagina staan in **Instellingen**, **Toegankelijkheid**.
 1. Open het **Bedieningspaneel** en dan **Maak het van jou**.
 2. Klik naast **Weergave** op **Groot**.
 
-Dezelfde keuze staat op de eerste pagina van de rondleiding Eerste stappen. Op een klein scherm heet de rij **Schermschaal**: klik op **Scherminstellingen**. Voor fijnere stappen open je **Instellingen**, dan **Beeldschermen**, en wijzig je de **Schaal**.
+Dezelfde keuze staat op de eerste pagina van de rondleiding Eerste stappen. Op een klein scherm heet de rij **Schermschaal**: klik op de knop **Instellingen**. Voor fijnere stappen open je **Instellingen**, dan **Beeldschermen**, en wijzig je de **Schaal**.
 
 ## Inzoomen op het scherm {#zoom | Zoomen}
 - [[Super]] + [[=]] zoomt in en [[Super]] + [[-]] zoomt uit, overal.
@@ -47,6 +47,7 @@ Alles kan zonder muis:
 - [[Super]] opent de starter: typ de naam van een app of een instelling, en dan [[Enter]].
 - [[Alt]] + [[Tab]] gaat van het ene venster naar het volgende, [[Super]] + pijltoetsen van het ene getegelde venster naar het andere.
 - [[Tab]] gaat in een venster van de ene knop naar de volgende, [[Enter]] drukt hem in.
+- In de apps van Sterenn OS maakt [[Ctrl]] + [[Z]] ongedaan wat je net deed, zolang de melding met **Ongedaan maken** te zien is.
 - [[Super]] + [[Alt]] + [[Spatie]] opent het snelmenu, en [[Super]] + [[F1]] toont alle sneltoetsen.
 
 Zie [Sneltoetsen](../start/#shortcuts).

@@ -54,7 +54,7 @@ Un panneau, le dock ou un raccourci ne se comporte plus comme avant, l'apparence
 
 - **L'apparence de Sterenn OS**, **Rétablir** : les couleurs, le thème sombre, les icônes, les polices et le fond d'écran. Le panneau, le dock, le clavier et les raccourcis restent.
 - **Tous les réglages du bureau**, **Réinitialiser** : tous les réglages du bureau reviennent à ceux par défaut. Une copie des réglages actuels est gardée.
-- **Applications fournies avec Sterenn OS**, **Réinstaller** : remet celles qui ont été retirées.
+- **Applications fournies avec Sterenn OS**, **Réparer** : remet celles qui ont été retirées.
 
 !shot repair | Réparer : les applications fournies avec Sterenn OS, l'apparence de Sterenn OS avec Rétablir, et tous les réglages du bureau avec Réinitialiser. | Réparer, dans le Centre de contrôle.
 

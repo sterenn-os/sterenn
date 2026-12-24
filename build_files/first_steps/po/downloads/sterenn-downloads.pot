@@ -302,25 +302,25 @@ msgstr ""
 msgid "A link from elsewhere"
 msgstr ""
 
-msgid "Use Add links…, paste one, or drop one on this window."
+msgid "Use Add links…, or paste or drop one here."
 msgstr ""
 
 msgid "A cut no longer loses a download"
 msgstr ""
 
-msgid "It waits for the connection and resumes from where it stopped, even the next day."
+msgid "It resumes from where it stopped, even the next day."
 msgstr ""
 
 msgid "Large files come in several parts"
 msgstr ""
 
-msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
+msgid "Over 100 MB, often faster. Two large files at a time."
 msgstr ""
 
 msgid "Found by kind, by day, by name"
 msgstr ""
 
-msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
+msgid "The menu sorts them by kind. Search by name or site."
 msgstr ""
 
 msgid "Downloads are not available right now."
@@ -427,7 +427,7 @@ msgstr ""
 msgid "Report the problem"
 msgstr ""
 
-msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr ""
 
 msgid "Open the report"
@@ -488,7 +488,7 @@ msgstr ""
 msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr ""
 
-msgid "Not found right now: files go to Downloads until it is back."
+msgid "{} is not found: files go to Downloads for now."
 msgstr ""
 
 msgid "Choose where downloads go"
@@ -632,7 +632,7 @@ msgstr ""
 msgid "The video of a web page"
 msgstr ""
 
-msgid "Paste the address of its page in Add links…: the video arrives here, or only its sound."
+msgid "In Add links…, paste the address of its page."
 msgstr ""
 
 msgid "Videos from web pages"
@@ -838,13 +838,16 @@ msgid_plural "{} sources"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Downloads is not allowed for your account. A parent can allow it in Parental controls."
+msgid "Not allowed for this account"
+msgstr ""
+
+msgid "A parent can allow it in Parental controls."
 msgstr ""
 
 msgid "From a browser"
 msgstr ""
 
-msgid "Connect it in Browsers: what it downloads then shows here too."
+msgid "Connect it in Browsers to see its downloads here."
 msgstr ""
 
 msgid "January"
@@ -884,6 +887,9 @@ msgid "December"
 msgstr ""
 
 msgid "{month} {day}"
+msgstr ""
+
+msgid "{day}, {year}"
 msgstr ""
 
 msgid "{month} 1"

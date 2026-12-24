@@ -424,7 +424,7 @@ impl App {
                     .control(
                         widget::column::with_capacity(2)
                             .spacing(space_s)
-                            .push(self.code_row(names, step))
+                            .push(self.code_row(step))
                             .push(line),
                     )
                     .secondary_action(cancel);
@@ -491,8 +491,8 @@ impl App {
         Some(dialog.into())
     }
 
-    /// The code's row: its field, and the computer that shows it
-    fn code_row(&self, names: &[String], step: &Step) -> Element<'_, Message> {
+    /// The code's row, with its field
+    fn code_row(&self, step: &Step) -> Element<'_, Message> {
         let mut field = style::text_field("", self.linking.typed.as_str())
             .id(code_id())
             .width(Length::Fixed(140.0));
@@ -504,14 +504,13 @@ impl App {
         if matches!(step, Step::Wrong(_)) {
             field = field.error("");
         }
-        let shown = match names {
-            [name] => fill(tr("Shown on the screen of “{}”"), name),
-            _ => tr("Shown on the other computer").to_owned(),
-        };
         settings::section()
             .add(
-                settings::item_row(vec![two_lines(tr("Code").to_owned(), shown), field.into()])
-                    .spacing(theme::spacing().space_s),
+                settings::item_row(vec![
+                    style::row_title(tr("Code")).width(Length::Fill).into(),
+                    field.into(),
+                ])
+                .spacing(theme::spacing().space_s),
             )
             .into()
     }
@@ -784,8 +783,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Computers linked",
     "Close",
     "Code",
-    "Shown on the screen of “{}”",
-    "Shown on the other computer",
     "Its children’s requests no longer come here. This computer forgets it at once, even if it is off.",
     "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off.",
     "Unlink",

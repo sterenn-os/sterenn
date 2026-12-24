@@ -6,7 +6,7 @@ lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier
 ## Sombre ou clair, taille et disposition {#look | L'apparence}
 1. Ouvrez le **Centre de contrôle**, puis **À votre goût**.
 2. **Votre image** : **Modifier…** ouvre les images au choix, voir [Changer votre image](#picture).
-3. **Fond d'écran** : **Paramètres du fond d'écran** ouvre les fonds d'écran des **Paramètres** : une image de Sterenn OS, ou une de vos photos.
+3. **Fond d'écran** : **Paramètres** ouvre les fonds d'écran : une image de Sterenn OS, ou une de vos photos.
 4. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
 5. **Thème** : **Sombre** ou **Clair**, pour toutes les applications et le bureau.
 6. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.

@@ -54,7 +54,7 @@ Doet een paneel, het dock of een sneltoets niet meer wat hij moet doen, is het u
 
 - **Het uiterlijk van Sterenn OS**, **Terugzetten**: de kleuren, het donkere thema, de pictogrammen, de lettertypen en de achtergrond. Het paneel, het dock, het toetsenbord en de sneltoetsen blijven.
 - **Alle bureaubladinstellingen**, **Resetten**: elke instelling van het bureaublad terug naar de standaard. Er blijft een kopie van de huidige bewaard.
-- **Apps die bij Sterenn OS horen**, **Opnieuw installeren**: zet de apps terug die verwijderd zijn.
+- **Apps die bij Sterenn OS horen**, **Herstellen**: zet de apps terug die verwijderd zijn.
 
 !shot repair | Herstellen: de apps die bij Sterenn OS horen, het uiterlijk van Sterenn OS met Terugzetten, en alle bureaubladinstellingen met Resetten. | Herstellen, in het Bedieningspaneel.
 
