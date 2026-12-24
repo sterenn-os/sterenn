@@ -379,6 +379,30 @@ VERIFY_NEW=1 run sterenn-tools-helper disks 1234-ABCD=off
 { [[ "${status}" == 1 && "${output}" == "1234-ABCD not-closed" ]] && cmp -s "${T}/fstab.before" "${T}/fstab"; } \
     && ok || fail "invalid fstab written: ${output}"
 
+# A full disk (no file may grow): fstab and the launchers' settings stay
+# whole, whatever fails first, and nothing is left beside them
+full() { # helper arguments...
+    output="$(trap '' XFSZ; ulimit -f 0; "${T}/$1" "${@:2}" 2>/dev/null)" && status=0 || status=$?
+}
+mkdir -p "${T}/mnt/Games"
+printf '[Context]\nfilesystems=%s;home;\n' "${T}/mnt/Games" > "${T}/overrides/com.valvesoftware.Steam"
+cp "${T}/overrides/com.valvesoftware.Steam" "${T}/steam.before"
+printf 'before\n' > "${T}/fstab.sterenn.bak"
+full sterenn-tools-helper disks 1234-ABCD=off
+{ [[ "${status}" == 1 && "${output}" == "1234-ABCD not-closed" ]] \
+    && cmp -s "${T}/fstab.before" "${T}/fstab" && [[ "$(cat "${T}/fstab.sterenn.bak")" == before ]] \
+    && [[ "$(cd "${T}" && echo fstab*)" == "fstab fstab.before fstab.sterenn.bak" ]]; } && ok || fail "full disk, fstab: ${output}"
+# shellcheck source=/dev/null
+source <(sed -n '/^beside() {/,/^}/p; /^GAME_APPS=/p; /^games_access() {/,/^}/p' "${T}/sterenn-tools-helper")
+# shellcheck disable=SC2034 # read by games_access
+OVERRIDES="${T}/overrides"
+(trap '' XFSZ; ulimit -f 0; games_access off "${T}/mnt/Games") 2>/dev/null && fail "full disk: overrides said written"
+{ cmp -s "${T}/steam.before" "${T}/overrides/com.valvesoftware.Steam" \
+    && [[ "$(ls "${T}/overrides")" == com.valvesoftware.Steam ]]; } && ok || fail "full disk, launchers' settings"
+games_access on "${T}/mnt/Games"
+[[ "$(cat "${T}/overrides/com.usebottles.bottles")" == $'[Context]\nfilesystems='"${T}/mnt/Games;" \
+    && "$(stat -c %a "${T}/overrides/com.usebottles.bottles")" == 644 ]] && ok || fail "launcher not given the folder"
+
 # Folder names from labels: no way out of the disks' folder
 # shellcheck source=/dev/null
 source <(sed -n '/^mount_name() {/,/^}/p' "${T}/sterenn-tools-helper")
