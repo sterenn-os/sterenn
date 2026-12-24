@@ -179,9 +179,9 @@ pub(super) fn undo(id: &str) -> i32 {
 
 /// This computer's clock, and when its day began (seconds since 1970)
 #[derive(Clone, Copy)]
-struct Clock {
-    now: u64,
-    midnight: u64,
+pub(super) struct Clock {
+    pub(super) now: u64,
+    pub(super) midnight: u64,
 }
 
 impl Clock {
@@ -195,7 +195,8 @@ impl Clock {
 }
 
 /// The checks of a received answer, in order. Err says why it is dropped
-fn check(text: &str, me: &str, clock: Clock) -> Result<Received, &'static str> {
+/// (tests/fuzz calls it too)
+pub(super) fn check(text: &str, me: &str, clock: Clock) -> Result<Received, &'static str> {
     let received = Received::from_json(text)?;
     if received.to != me {
         return Err("for another computer");

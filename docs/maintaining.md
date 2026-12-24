@@ -23,7 +23,7 @@ together, [architecture.md](architecture.md).
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
-| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
+| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test or `sterenn-start-watch`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch` in place of theirs) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
@@ -461,8 +461,8 @@ notice (only what is logged changes, an endless loop) goes in
 fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
-computer's list and answers, the parental controls' files and filter log,
-the links given to Downloads) is fuzzed as well:
+computer's messages, list and answers, the parental controls' files and
+filter log, the links given to Downloads) is fuzzed as well:
 [tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
 failure.
 
@@ -793,6 +793,15 @@ Measured on published images: a build that added one rpm downloads about
 about 200 MB instead of 550 MB. A change to the packing itself (chunkah's
 version, these steps, the number of layers) makes the next update download
 most of the image once.
+
+## Boot figures
+
+The boot test of each build says in its run when the login screen came, the
+memory used there, and how much the first start downloads and takes on the
+disk. `just boot-figures` lists the last builds of `main` side by side. It is
+a virtual machine on a shared computer: only a change that lasts means
+something. A login screen slower than the limit of `tests/vm-boot-test.sh`
+gives a warning.
 
 ## Old images
 

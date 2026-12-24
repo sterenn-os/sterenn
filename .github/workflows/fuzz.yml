@@ -37,14 +37,14 @@ jobs:
   fuzz:
     name: Fuzz ${{ matrix.target }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read  # download the inputs kept by the last weekly run
     strategy:
       fail-fast: false
       matrix:
-        target: [link_list, link_messages, parental_files, filter_log, download_links]
+        target: [link_list, link_messages, link_exchange, link_answers, parental_files, filter_log, download_links]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -69,8 +69,8 @@ jobs:
             || echo "::notice::No inputs kept by run ${run} for ${TARGET}: from the seeds alone"
           echo "$(find "${RUNNER_TEMP}/corpus" -type f | wc -l) inputs"
 
-      # Safe Rust: no sanitizer needed, so the stable compiler does. Overflow
-      # checks and debug assertions stay on
+      # Our code is safe Rust: no sanitizer, which would make each input five
+      # times slower. Overflow checks and debug assertions stay on
       - name: Fuzz
         working-directory: tests/fuzz
         env:
@@ -81,6 +81,20 @@ jobs:
           cargo fuzz run --fuzz-dir . --sanitizer none --debug-assertions "${TARGET}" \
             "${RUNNER_TEMP}/corpus" "seeds/${TARGET}" -- \
             -max_total_time="${SECONDS_EACH}" -max_len=16384 -timeout=10 \
+            -artifact_prefix="${RUNNER_TEMP}/found/" -print_final_stats=1
+
+      # The crates it calls hold unsafe code: the inputs found, and those near
+      # them. The stable compiler takes the sanitizer with RUSTC_BOOTSTRAP
+      - name: Fuzz with the address sanitizer
+        if: github.event_name != 'pull_request'
+        working-directory: tests/fuzz
+        env:
+          TARGET: ${{ matrix.target }}
+          RUSTC_BOOTSTRAP: "1"
+        run: |
+          cargo fuzz run --fuzz-dir . --target-dir target-address --sanitizer address --debug-assertions "${TARGET}" \
+            "${RUNNER_TEMP}/corpus" "seeds/${TARGET}" -- \
+            -max_total_time=300 -max_len=16384 -timeout=20 \
             -artifact_prefix="${RUNNER_TEMP}/found/" -print_final_stats=1
 
       # Without those that reach no code of their own
