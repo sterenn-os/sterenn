@@ -18,6 +18,9 @@ use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{Problem, State};
 use sterenn_core::host::wait_for;
 
+#[path = "downloads_engine_window_tests.rs"]
+mod window;
+
 /// A small file, and a large one (over 100 MB: it comes in parts)
 const SIZE: u64 = 52_000_000;
 const LARGE: u64 = 120_000_000;

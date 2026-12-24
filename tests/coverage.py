@@ -28,7 +28,7 @@ LOW = {
     "backup_status": 45, "devtools": 25, "downloads_relay": 35, "downloads_sandbox": 45,
     "downloads_tool": 25, "downloads_video": 5, "extract": 35, "family_link_avahi": 25,
     "flatpaks": 40, "missions_data": 0, "more_jobs": 45, "multicall": 15, "parental_agent": 45,
-    "parental_agent_asks": 30, "parental_dock": 35, "parental_texts": 0, "session_watch": 10,
+    "parental_agent_asks": 30, "parental_texts": 0, "session_watch": 10,
     "sky_sights": 5, "watch_board": 30, "webapp_icons": 45, "webapp_launcher": 40,
 }
 WINDOW = re.compile(r"\b(cosmic|iced)::|\bElement<|\bwidget::")

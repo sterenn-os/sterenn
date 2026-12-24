@@ -587,8 +587,16 @@ fn the_folder_s_events_fix_what_arrives() {
     assert_eq!(mode(&dir.join("moved/inner/a.txt")), 0o664);
     assert_eq!(watcher.dirs.len(), 4);
     // A folder gone: no longer watched
+    // (told once no process has it open, a program another test starts too)
     fs::remove_dir_all(dir.join("photos")).unwrap();
-    next(&mut watcher);
+    for _ in 0..500 {
+        fs::set_permissions(&file, Permissions::from_mode(0o600)).unwrap();
+        next(&mut watcher);
+        if watcher.dirs.len() == 3 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     assert_eq!(watcher.dirs.len(), 3);
     // Events lost
     let mut overflow = Vec::new();
