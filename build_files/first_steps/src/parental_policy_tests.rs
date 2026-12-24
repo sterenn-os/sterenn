@@ -47,6 +47,8 @@ fn process(exe: Option<&str>, owner: u32, cgroup: &str, args: &[&str]) -> Proces
 fn place(file: &str) -> Place {
     if file.starts_with("/var/home/") || !file.starts_with('/') {
         Place::Theirs
+    } else if file.starts_with("/dev/") {
+        Place::Input
     } else if file.starts_with("/usr/") {
         Place::System
     } else {
@@ -376,6 +378,12 @@ fn scripts() {
         check("/usr/bin/python3", &["python3", "/nonexistent/x.py"]),
         code("python3")
     );
+    // What it is given to read, however it is named
+    assert_eq!(
+        check("/usr/bin/python3", &["python3", "/dev/stdin"]),
+        code("python3")
+    );
+    assert_eq!(check("/usr/bin/bash", &["bash", "/dev/stdin"]), None);
     // Not an interpreter
     assert_eq!(
         check(
@@ -486,6 +494,8 @@ fn each_interpreter_s_options() {
         ("/usr/bin/guile", &["guile", "-L", "lib", "x.scm"], "x.scm"),
         ("/usr/bin/guile", &["guile", "-c", "(display 1)"], "inline"),
         ("/usr/bin/guile", &["guile", "-s", "x.scm"], "x.scm"),
+        ("/usr/bin/expect", &["expect", "-f", "x.exp"], "x.exp"),
+        ("/usr/bin/expect", &["expect", "-c", "send a"], "inline"),
         ("/usr/bin/julia", &["julia", "--eval", "1"], "inline"),
         ("/usr/bin/julia", &["julia", "x.jl"], "x.jl"),
         ("/usr/bin/Rscript", &["Rscript", "-e", "1"], "inline"),
@@ -496,6 +506,66 @@ fn each_interpreter_s_options() {
     ];
     for (program, args, script) in cases {
         assert_eq!(found(program, args), *script, "{args:?}");
+    }
+}
+
+/// awk, sed and m4 with commands from a file of the child, not those the
+/// system's scripts give them
+#[test]
+fn text_tools() {
+    let policy = Policy::default();
+    let session = "0::/user.slice/user-1001.slice/session-3.scope\n";
+    let stopped = |command: &str| {
+        let args: Vec<&str> = command.split(' ').collect();
+        let program = format!("/usr/bin/{}", args[0]);
+        match policy.check(&process(Some(&program), 0, session, &args), &place) {
+            None => false,
+            Some(Stop::Downloaded(name)) if name == "x" => true,
+            other => panic!("{command}: {other:?}"),
+        }
+    };
+    for command in [
+        "gawk -f /var/home/lea/x",
+        "mawk -F : -v a=1 -f x data",
+        "mawk -f/var/home/lea/x",
+        "awk -W exec /var/home/lea/x",
+        "awk -We x",
+        "gawk -W exec=x",
+        "gawk --file=x",
+        "gawk --exec x",
+        "gawk -E x",
+        "gawk -i x {}",
+        "gawk -f /usr/share/a.awk -f x",
+        "sed -f x",
+        "sed -nf x",
+        "sed -n --fil x data",
+        "sed data -e p -Ef x",
+        "m4 x",
+        "m4 -D a=1 /usr/share/a.m4 x",
+        "m4 -- x",
+    ] {
+        assert!(stopped(command), "{command}");
+    }
+    for command in [
+        "gawk {print} /var/home/lea/x",
+        "mawk -F f {print} x",
+        "awk {print} -f x",
+        "gawk -f /usr/share/a.awk x",
+        "gawk -f - x",
+        "awk",
+        "sed -n s/a/b/ x",
+        "sed -i.f s/a/b/ x",
+        "sed -if s/a/b/ x",
+        "sed -e s/a/b/ -e p x",
+        "sed -l 5 p x",
+        "sed --expression=p x",
+        "sed --follow-symlinks p x",
+        "sed -f /dev/stdin x",
+        "sed -- p x",
+        "m4 -I x /usr/share/a.m4",
+        "m4 -",
+    ] {
+        assert!(!stopped(command), "{command}");
     }
 }
 
@@ -556,6 +626,17 @@ fn reads_a_process() {
     std::os::unix::fs::symlink("/usr", dir.join("cwd")).unwrap();
     assert_eq!(process.place("bin/true"), Place::System);
     assert_eq!(process.place("no-such-file"), Place::Missing);
+    // What it is given to read, and other names of any file
+    for file in ["/dev/stdin", "../dev/fd/3", "/usr/../dev/stdin"] {
+        assert_eq!(process.place(file), Place::Input, "{file}");
+    }
+    for file in [
+        "/proc/self/fd/0",
+        "/dev/../proc/self/cwd/x",
+        "/usr/../home/lea/x",
+    ] {
+        assert_eq!(process.place(file), Place::Theirs, "{file}");
+    }
     // A file of its own outside its folders (in a container's /opt), and a
     // program of its own: not the system's
     let game = host.write("/opt/game/start", "");

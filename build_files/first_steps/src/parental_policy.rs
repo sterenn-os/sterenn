@@ -7,6 +7,7 @@
 // what counts is the file its command line runs.
 
 use super::*;
+use std::path::Component;
 
 /// What a child may run
 #[derive(Debug, Default)]
@@ -149,20 +150,29 @@ impl Policy {
         }
         // What an interpreter or the system's loader runs
         let kind = interpreter(exe)?;
+        if kind == Interpreter::Tool {
+            return tool_files(base_name(exe)?, &process.args)
+                .into_iter()
+                .find(|file| *file != "-" && place(file) == Place::Theirs)
+                .map(|file| Stop::Downloaded(file_name(Path::new(file))));
+        }
         match (kind, script(exe, &process.args)) {
             (_, Script::File(file)) => match place(file) {
                 Place::Theirs => Some(Stop::Downloaded(file_name(Path::new(file)))),
                 Place::System => None,
-                // Not a file: a class name (Java), a module of its own
-                Place::Missing if kind == Interpreter::Code => Some(Stop::Code(file_name(exe))),
-                Place::Missing => None,
+                // Not a file: a class name (Java), a module of its own, or
+                // its input
+                Place::Missing | Place::Input if kind == Interpreter::Code => {
+                    Some(Stop::Code(file_name(exe)))
+                }
+                Place::Missing | Place::Input => None,
             },
             // Code typed in, read from the input, a module (which Python
             // also looks for in the current folder), or an interactive
             // interpreter
             (Interpreter::Code, _) => Some(Stop::Code(file_name(exe))),
             // A shell's own commands: each program they start is checked
-            (Interpreter::Shell | Interpreter::Loader, _) => None,
+            (_, _) => None,
         }
     }
 }
@@ -180,6 +190,8 @@ pub enum Place {
     Theirs,
     /// A file of the system (root's, elsewhere)
     System,
+    /// What the process is given to read (/dev/stdin), not a file by itself
+    Input,
     /// No such file
     Missing,
 }
@@ -195,6 +207,10 @@ pub enum Interpreter {
     /// The system's loader (ld-linux), which can start a program that is
     /// not executable, or not where the kernel would look
     Loader,
+    /// A text tool whose commands can come from a file, and start programs:
+    /// those of the child's folders are stopped, not the ones typed on its
+    /// command line (the system's scripts use it so)
+    Tool,
 }
 
 const SHELLS: &[&str] = &[
@@ -202,13 +218,17 @@ const SHELLS: &[&str] = &[
 ];
 const CODE: &[&str] = &[
     "python", "perl", "ruby", "node", "nodejs", "lua", "luajit", "php", "tclsh", "wish", "java",
-    "gjs", "guile", "julia", "Rscript",
+    "gjs", "guile", "julia", "Rscript", "expect",
 ];
+const TOOLS: &[&str] = &["awk", "gawk", "mawk", "nawk", "sed", "m4"];
 
 /// A program's file name without its version (python3.14, perl5.40.2 and
 /// lua5.4 are python, perl and lua)
 fn base_name(program: &Path) -> Option<&str> {
     let name = program.file_name()?.to_str()?;
+    if TOOLS.contains(&name) {
+        return Some(name);
+    }
     Some(name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.'))
 }
 
@@ -226,9 +246,80 @@ pub fn interpreter(program: &Path) -> Option<Interpreter> {
         Some(Interpreter::Shell)
     } else if CODE.contains(&base) {
         Some(Interpreter::Code)
+    } else if TOOLS.contains(&base) {
+        Some(Interpreter::Tool)
     } else {
         None
     }
+}
+
+/// The files a text tool (TOOLS) takes its commands from
+fn tool_files<'a>(tool: &str, args: &'a [String]) -> Vec<&'a str> {
+    // Its options with a file of commands, and those with another value,
+    // which can be part of the same word (-nf file, -ffile)
+    let (files, values, long) = match tool {
+        "sed" => ("f", "el", &["file"][..]),
+        "m4" => ("", "BDFHILNRTUlot", &[][..]),
+        _ => ("fEi", "FvelW", &["file", "exec", "include"][..]),
+    };
+    let mut found = Vec::new();
+    let mut words = args.iter().skip(1).map(String::as_str);
+    while let Some(word) = words.next() {
+        if word == "--" {
+            if tool == "m4" {
+                found.extend(words);
+            }
+            break;
+        }
+        if let Some(option) = word.strip_prefix("--") {
+            let (name, value) = match option.split_once('=') {
+                Some((name, value)) => (name, Some(value)),
+                None => (option, None),
+            };
+            // (a long option can be cut short)
+            if name.len() > 1 && long.iter().any(|known| known.starts_with(name)) {
+                found.extend(value.or_else(|| words.next()));
+            }
+            continue;
+        }
+        let Some(letters) = word.strip_prefix('-').filter(|letters| !letters.is_empty()) else {
+            match tool {
+                "m4" => found.push(word),
+                // (sed reads the options that come later too)
+                "sed" => {}
+                _ => break,
+            }
+            continue;
+        };
+        for (at, letter) in letters.char_indices() {
+            let rest = &letters[at + letter.len_utf8()..];
+            let mut value = || {
+                Some(rest)
+                    .filter(|rest| !rest.is_empty())
+                    .or_else(|| words.next())
+            };
+            if files.contains(letter) {
+                found.extend(value());
+                break;
+            }
+            if values.contains(letter) {
+                // awk's "-W exec" is another way to write -E
+                let option = value();
+                if letter == 'W' && option.is_some_and(|option| option.starts_with('e')) {
+                    match option.and_then(|option| option.split_once('=')) {
+                        Some((_, file)) => found.push(file),
+                        None => found.extend(words.next()),
+                    }
+                }
+                break;
+            }
+            // (what follows sed's -i is the end of the copy's name)
+            if tool == "sed" && letter == 'i' {
+                break;
+            }
+        }
+    }
+    found
 }
 
 /// What an interpreter's command line runs
@@ -344,6 +435,11 @@ fn options(kind: Interpreter, base: &str) -> Options {
             with_value: &["-L", "-C", "-x", "-l", "-e"],
             inline: &["-c"],
             file: &["-s"],
+            ..none
+        },
+        (_, "expect") => Options {
+            inline: &["-c"],
+            file: &["-f"],
             ..none
         },
         (_, "julia" | "Rscript") => Options {
@@ -496,8 +592,13 @@ impl Process {
                 Err(_) => return Place::Missing,
             },
         };
-        if is_downloaded(&seen) {
+        let seen = without_dots(&seen);
+        // (/proc/self/cwd/..., another way to name any file)
+        if is_downloaded(&seen) || seen.starts_with("/proc") {
             return Place::Theirs;
+        }
+        if seen.starts_with("/dev") {
+            return Place::Input;
         }
         match std::fs::metadata(real) {
             Ok(metadata) if metadata.uid() != 0 => Place::Theirs,
@@ -505,6 +606,21 @@ impl Process {
             Err(_) => Place::Missing,
         }
     }
+}
+
+/// A path without its "." and ".."
+fn without_dots(path: &Path) -> PathBuf {
+    let mut plain = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::ParentDir => {
+                plain.pop();
+            }
+            Component::CurDir => {}
+            part => plain.push(part),
+        }
+    }
+    plain
 }
 
 /// The processes of an account
