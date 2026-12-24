@@ -90,8 +90,11 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # cargo goes by file times, and a cache saved by a later commit would pass
 # for built from these sources. The browsers' relay is built static: it
 # runs in a browser's Flatpak runtime, whose libraries are not ours.
+# SOURCE_DATE_EPOCH: the date rust-embed gives the texts it builds in.
+# Without it, two builds of the same sources would differ.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
         libxcrypt-devel libcurl-devel glibc-static python3 \
+    && export SOURCE_DATE_EPOCH=1 \
     && cd /tour && find . -type f -exec touch {} + \
     && CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --locked \
     && cargo build --release --locked \
