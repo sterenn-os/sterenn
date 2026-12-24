@@ -211,6 +211,10 @@ mod tests {
         assert!(host.exists("/var/lib/sterenn/parental-rules/tom.json"));
         let rights = fs::metadata(host.path(ASIDE)).unwrap().permissions().mode();
         assert_eq!(rights & 0o777, 0o700);
+        // (as a newer version would write it, with a key not known here)
+        let account = format!("{ASIDE}/lea/account.json");
+        let newer = read(&host, &account).replacen('{', r#"{"asked":[1],"#, 1);
+        host.write(&account, &newer);
         // Not there yet, nor another account of that name
         assert!(bring_back(|_| None, NOW + 60).is_empty());
         assert!(bring_back(|_| Some(1002), NOW + 60).is_empty());

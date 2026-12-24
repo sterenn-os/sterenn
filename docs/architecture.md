@@ -278,12 +278,26 @@ away) carry their format's version: a program that finds a newer one reads what 
 does not write it again (`state_files.rs`). A damaged one is kept beside,
 as `<name>.unreadable`, before a new one is written.
 
+Root's files in `/var/lib/sterenn` are read by an older version too after
+"Go back". What it does with them, and so what a change of format may do:
+
+| File | An older version |
+| --- | --- |
+| `accounts.json` | Reads what it knows, and does not write over a newer `"v"` |
+| `backup/config.json` | Keeps the keys it does not know when a parent changes the set-up |
+| `parental-rules/<user>.json` | Keeps the true-or-false rules it does not know |
+| `parental-controls/`, `parental-aside/<user>/account.json`, `family-link/`, `backup/state.json` | Goes on writing them, without the keys it does not know. A key never changes its meaning, and a new one can be missing |
+| `starts/tried`, `update-hold`, `update-dropped` | Reads the first words of the line, in the order they have today |
+| `starts/good` | Reads a digest alone on each line |
+
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
 `/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
 file, the screen time is kept in an attribute of the file there
 (`parental_usage::LATER`), so a restart does not start the count again, and
-the family check-up says so (`/run/sterenn/parental-alive`). A
+the family check-up says so (`/run/sterenn/parental-alive`). On btrfs, an
+attribute still fits once an account's files leave no room for a new one.
+On ext4, root has room of its own. A
 child can read its own screen time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,

@@ -146,6 +146,15 @@ fn requests_and_answers_are_kept_a_while() {
     // A damaged entry is left out, the others are kept
     let text = r#"{"waiting":[{"kind":"site","name":"a b","unix":1},{"kind":"site","name":"a.org","unix":2}]}"#;
     assert_eq!(Requests::from_json(text).expect("read").waiting.len(), 1);
+    // A newer version's: what is known of it is read, a kind of request that
+    // is not is left out
+    let text = r#"{"waiting":[{"kind":"game","name":"a.org","unix":1},
+        {"kind":"site","name":"a.org","unix":2,"why":"school"}],
+        "answered":[{"kind":"site","name":"b.org","answer":"maybe","unix":3,"day":"2027-04-01"}],
+        "plans":[]}"#;
+    let read = Requests::from_json(text).expect("read");
+    assert_eq!((read.waiting.len(), read.answered.len()), (1, 0));
+    assert_eq!(read.waiting[0].item, site("a.org"));
 }
 
 #[test]
