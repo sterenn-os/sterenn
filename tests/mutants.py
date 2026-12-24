@@ -57,7 +57,9 @@ def main():
         if share < FLOOR:
             print(f"{share:5.1f} %  {file} ({missed[file]} missed of {noticed[file] + missed[file]})")
     total = sum(noticed.values()) + sum(missed.values())
-    share = 100.0 * sum(noticed.values()) / total if total else 100.0
+    if not total:
+        sys.exit("mutants.py: no mutant was tested (cargo mutants first runs the tests on the unchanged code)")
+    share = 100.0 * sum(noticed.values()) / total
     print(f"Root programs and linked computers: {share:.2f} % of {total} mutants noticed (floor {FLOOR:.0f} %)")
     if "--check" in sys.argv[1:] and share < FLOOR:
         sys.exit(1)

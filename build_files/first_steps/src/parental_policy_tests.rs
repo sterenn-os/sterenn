@@ -549,6 +549,8 @@ fn reads_a_process() {
     std::os::unix::fs::symlink(&cwd, dir.join("cwd")).unwrap();
     assert_eq!(process.place("x.py"), Place::Theirs);
     // (in a folder it can write to: its own, whether there or not)
+    std::fs::remove_file(dir.join("cwd")).unwrap();
+    std::os::unix::fs::symlink("/home/lea", dir.join("cwd")).unwrap();
     assert_eq!(process.place("y.py"), Place::Theirs);
     std::fs::remove_file(dir.join("cwd")).unwrap();
     std::os::unix::fs::symlink("/usr", dir.join("cwd")).unwrap();
