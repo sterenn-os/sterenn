@@ -24,6 +24,7 @@ case "$1" in
 esac'
 stub systemctl
 stub grub2-set-bootflag
+stub mount
 stub sleep 'exec /usr/bin/sleep 0.05'
 # "Go back", which sets the version running aside
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
@@ -33,7 +34,7 @@ export HOLD="${T}/update-hold"
 sed -e "s|^STATE=/var/lib/sterenn/starts$|STATE=${T}/starts|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${HOLD}|" \
     -e "s|^HELPER=/usr/libexec/sterenn-updates-helper$|HELPER=${T}/stubs/helper|" \
-    -e "s|^STEADY=15$|STEADY=1|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
+    -e "s|^STEADY=15$|STEADY=1|" -e "s|^ENOUGH=1800$|ENOUGH=\${LEFT:-1800}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
     system_files/usr/libexec/sterenn-start-watch > "${T}/watch"
 chmod +x "${T}/watch"
 if grep -nE '(^|[ ="])/(var|usr/libexec)/' "${T}/watch" | grep -v '^[0-9]*:#'; then
@@ -74,6 +75,7 @@ export BOOTC_STATUS
 SESSION="greeter greetd" start
 check "the login screen is a start that went well" good "sha256:old"
 check "the boot menu stays hidden" logged "grub2-set-bootflag boot_success"
+check "/boot is made writable for it" logged "mount -o remount,rw /boot"
 check "nothing left on the count" test ! -e "${T}/starts/tried"
 SESSION="user greetd" start
 check "noted once" good "sha256:old"
@@ -91,6 +93,13 @@ check "and restarts" logged "systemctl reboot"
 check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
 check "the count starts again" test ! -e "${T}/starts/tried"
 
+# Someone works in a text console: it ends by itself, and the start counts
+rm -f "${HOLD}"
+LEFT=1 SESSION="user login" start
+check "not looked for all day" test "${status}" == 0
+check "that start still counts" tried "sha256:new 1"
+rm -f "${T}/starts/tried"
+
 # A start turned off in its first minute does not count
 rm -f "${HOLD}"
 EARLY=60 start
@@ -101,6 +110,12 @@ SESSION="greeter greetd" start
 check "a new version that went well" good "sha256:old sha256:new"
 start
 check "it is not counted any more" test ! -e "${T}/starts/tried"
+# Its good start could not be noted (a full disk): nothing left on the count
+echo "sha256:old" > "${T}/starts/good"
+mkdir "${T}/starts/good.new"
+SESSION="greeter greetd" start
+check "a good start not noted" test ! -e "${T}/starts/tried"
+rmdir "${T}/starts/good.new"
 
 # Never to a version that did not go well here, that was set aside, that
 # starts next anyway, or that is not there

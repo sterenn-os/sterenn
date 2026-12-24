@@ -171,6 +171,14 @@ impl Status {
         (!on_disk && !self.rollback_queued).then_some(found)
     }
 
+    /// The version that "Go back to it" offers: not the one this computer
+    /// went back from by itself, which would not show its login screen
+    pub fn back_to(&self) -> Option<&Deployment> {
+        self.previous.as_ref().filter(|previous| {
+            !(self.held_by_itself && self.held.as_ref() == Some(&previous.version))
+        })
+    }
+
     /// The channel the next restart follows (switching channel stages the
     /// image of the new one)
     pub fn channel(&self) -> Option<Channel> {
@@ -461,6 +469,19 @@ mod tests {
         .unwrap();
         assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
         assert!(status.held_by_itself);
+        // ... from a version that is not one to go back to, unless the
+        // person left it
+        assert_eq!(status.back_to(), None);
+        let left = Status {
+            held_by_itself: false,
+            ..status.clone()
+        };
+        assert_eq!(left.back_to(), status.previous.as_ref());
+        let older = Status {
+            held: Some("45.20261120".to_owned()),
+            ..status.clone()
+        };
+        assert_eq!(older.back_to(), status.previous.as_ref());
 
         // The version before chosen in the boot menu: the newer one still
         // starts at the next restart, and nothing was set aside (or an

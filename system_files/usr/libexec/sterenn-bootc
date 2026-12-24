@@ -31,10 +31,17 @@ CHECKED=/var/lib/sterenn/update-checked
 # The last line of the error of a check or download that failed, for the
 # Updates app: a standard account cannot read the journal
 ERROR=/run/sterenn/update-error
+# "<version> <image>": the newest version of the channel followed that ran on
+# this computer (refusal, below)
+NEWEST=/var/lib/sterenn/update-newest
+# What sterenn-start-watch notes: the versions that showed their login
+# screen, and the one being tried
+GOOD=/var/lib/sterenn/starts/good
+TRIED=/var/lib/sterenn/starts/tried
 
-# A file of the Updates app that could not be written: a line in the journal,
-# the update goes on
-unwritten() { logger -t sterenn-bootc -p warning -- "Could not write $1: the Updates app shows an earlier state" || true; }
+# A file that could not be written (a full disk): a line in the journal, the
+# update goes on
+unwritten() { logger -t sterenn-bootc -p warning -- "Could not write $1" || true; }
 
 up_to_date() {
     { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || unwritten "${CHECKED}"
@@ -54,7 +61,7 @@ note_error() {
 # A field of bootc's status (jq path), empty when it has none
 status_field() {
     [[ -n "${STATUS:-}" ]] || STATUS="$("${BOOTC}" status --json 2>/dev/null)" || STATUS="{}"
-    jq -r "$1 // empty" <<<"${STATUS}" 2>/dev/null || true
+    jq -r ". as \$status | $1 // empty" <<<"${STATUS}" 2>/dev/null || true
 }
 
 # The version Go back dropped ("<digest> <version>"), while it is still to
@@ -90,22 +97,72 @@ found_digest() {
 # versions with known flaws included, so the registry could serve them as a
 # channel's. A version recalled goes back a few weeks at most. An older one
 # is a person's choice, by its own tag or by a change of channel (`switch`).
+# They are counted from the newest version that ran here, or each step back
+# would allow the next one.
 BACK_DAYS=30
+day_of() { # version
+    [[ "$1" =~ ^[0-9]+\.([0-9]{8}) ]] && date -ud "${BASH_REMATCH[1]}" +%s 2>/dev/null
+}
 refusal() { # image, version found
-    local booted from to
+    local booted channel newest="" of="" from to most
     [[ "$1" =~ ghcr\.io/sterenn-os/[a-z0-9-]+:(stable|testing|latest)$ && -n "$2" ]] || return 0
     if [[ ! "$2" =~ ^[0-9]+\.([0-9]{8})(\.[0-9]+)?$ ]]; then
         echo "$2 is not a version of ${1##*:}"
         return 0
     fi
-    to="${BASH_REMATCH[1]}"
     booted="$(status_field .status.booted.image.version)"
-    [[ "${booted}" =~ ^[0-9]+\.([0-9]{8}) ]] || return 0
-    from="${BASH_REMATCH[1]}"
-    from="$(date -ud "${from}" +%s 2>/dev/null)" && to="$(date -ud "${to}" +%s 2>/dev/null)" || return 0
-    if (( from - to > BACK_DAYS * 86400 )); then
-        echo "$2 is more than ${BACK_DAYS} days older than ${booted}, the version running"
+    from="$(day_of "${booted}")" && to="$(day_of "$2")" || return 0
+    channel="$(status_field .status.booted.image.image.image)"
+    read -r newest of 2>/dev/null < "${NEWEST}" || true
+    [[ "${of}" == "${channel}" ]] && most="$(day_of "${newest}")" || most=0
+    if (( from > most )); then
+        newest="${booted}" most="${from}"
+        { mkdir -p "${NEWEST%/*}" && printf '%s %s\n' "${newest}" "${channel}" > "${NEWEST}"; } \
+            || unwritten "${NEWEST}"
     fi
+    if (( to < from && most - to > BACK_DAYS * 86400 )); then
+        echo "$2 is more than ${BACK_DAYS} days older than ${newest}, which ran on this computer"
+    fi
+}
+
+# Whether the version running has not shown its login screen yet while the
+# computer can still go back to one that did (sterenn-start-watch). Two
+# versions stay on the disk: another one now would take that one's place.
+on_trial() {
+    local tried earlier
+    read -r tried _ 2>/dev/null < "${TRIED}" || return 1
+    [[ -n "${tried}" && "${tried}" == "$(status_field .status.booted.image.imageDigest)" ]] || return 1
+    earlier="$(status_field .status.rollback.image.imageDigest)"
+    [[ -n "${earlier}" && "${earlier}" != "$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" ]] \
+        && grep -qxF -- "${earlier}" "${GOOD}" 2>/dev/null
+}
+
+# A version downloaded from the channel that the channel no longer serves,
+# now that it is back to the one running (a recall): it would start at the
+# next restart
+drop_recalled() { # digest served
+    local staged
+    staged="$(status_field '.status.staged.image | select(.image.image == $status.spec.image.image) | .imageDigest')"
+    [[ -n "${staged}" && "${staged}" != "$1" ]] || return 0
+    if rpm-ostree cleanup --pending >/dev/null; then
+        echo "The version waiting for the restart was recalled: it is dropped" >&2
+        rm -f "${DROPPED}"
+    fi
+}
+
+# The channel can move between the check and the download: the version now
+# waiting for the restart is looked at too, and dropped when refused
+keep_staged() {
+    local version refused
+    STATUS=""
+    version="$(status_field .status.staged.image.version)"
+    [[ -n "${version}" ]] || return 0
+    refused="$(refusal "$(status_field .status.staged.image.image.image)" "${version}")"
+    [[ -n "${refused}" ]] || return 0
+    note_error "error: Version refused: ${refused}"
+    echo "error: Version refused: ${refused}" >&2
+    rpm-ostree cleanup --pending >/dev/null || true
+    return 1
 }
 
 # Notes what a check found for the Updates app, or that it found nothing
@@ -157,6 +214,7 @@ check_upgrade() {
         [[ -z "${digest}" || "$(found_digest "${output}")" == "${digest}" ]] || rm -f "${DROPPED}"
         booted="$(status_field .status.booted.image.imageDigest)"
         if [[ -n "${booted}" && "$(found_digest "${output}")" == "${booted}" ]]; then
+            drop_recalled "${booted}"
             output="No changes in: ${image} (the version found is the one running)"
         fi
     fi
@@ -211,12 +269,20 @@ run_bootc() {
         fi
         rm -f "${errors}"
     fi
+    if [[ "${status}" -eq 0 && "$1" == upgrade ]]; then
+        keep_staged || status=1
+    fi
     # What waits now is the newest: no version is left to find again
     [[ "${status}" -ne 0 ]] || rm -f "${FOUND}" "${DROPPED}"
     [[ "${status}" -ne 0 || "$1" != upgrade ]] || up_to_date
     exit "${status}"
 }
 
+if [[ "${1:-}" == upgrade ]] && on_trial; then
+    # (the words uupd looks for)
+    echo "No changes in: $(status_field .spec.image.image) (this version is being tried, updates go on once it has shown its login screen)"
+    exit 0
+fi
 if [[ "${1:-}" != upgrade || ! -s "${HOLD}" ]]; then
     run_bootc "$@"
 fi

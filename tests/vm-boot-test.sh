@@ -200,6 +200,11 @@ vm "/usr/libexec/sterenn-updates-helper pin testing" 2>/dev/null \
 wait_for 60 "grep -q '^sha256:' /var/lib/sterenn/starts/good" \
     || { echo "::error::sterenn-start-watch did not note that the login screen showed"; errors=1; \
          vm 'journalctl -b --no-pager -u sterenn-start-watch.service; loginctl list-sessions; loginctl show-seat seat0' || true; }
+# and the boot menu stays hidden at the next start (/boot is read-only
+# outside of that unit)
+vm "grub2-editenv list" | grep -qx 'boot_success=1' \
+    || { echo "::error::GRUB's flag of a good start is not set"; errors=1; \
+         vm 'grub2-editenv list; ls -l /boot/grub2; journalctl -b --no-pager -u sterenn-start-watch.service' || true; }
 # A version left behind with "Go back" is not installed again by uupd
 # (through sterenn-bootc), until a newer one is out. The published
 # image of TARGET_IMGREF is an update for this test build: set it aside as

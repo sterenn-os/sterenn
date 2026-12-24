@@ -395,8 +395,11 @@ fi
 
 # 7. An update whose login screen never shows: the updated system, with that
 # screen turned off, as if it had just been installed over ${FROM}
+if [[ "$(vm_booted_digest)" != "${to_digest}" ]]; then
+    vm 'bootc rollback' || fail "bootc rollback failed"
+    vm_reboot
+fi
 if vm 'test -x /usr/libexec/sterenn-start-watch'; then
-    [[ "$(vm_booted_digest)" == "${to_digest}" ]] || { vm 'bootc rollback' && vm_reboot; }
     starts=/var/lib/sterenn/starts
     vm "mkdir -p ${starts} && echo ${from_digest} > ${starts}/good && rm -f ${starts}/tried ${hold} \
         && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
@@ -421,6 +424,12 @@ if vm 'test -x /usr/libexec/sterenn-start-watch'; then
     done
     vm "grep -qx '${to_digest} .* by-itself' ${hold}" \
         || { echo "::error::The version left by itself is not set aside (${hold})"; errors=1; }
+    # Its button would bring the black screen back. (the image gone back to
+    # can be older than this refusal)
+    if vm 'grep -q "never showed its login screen" /usr/libexec/sterenn-updates-helper'; then
+        ! vm '/usr/libexec/sterenn-updates-helper rollback' \
+            || { echo "::error::Go back returns to the version that never showed its login screen"; errors=1; }
+    fi
 else
     log "${TO} does not go back by itself: not checked"
 fi

@@ -9,6 +9,8 @@ Type=exec
 ExecStart=/usr/libexec/sterenn-start-watch
 # The same context and limits as the update check, for the same bootc
 SELinuxContext=system_u:unconfined_r:unconfined_t:s0
+# /boot, read-only, is writable in these alone
+PrivateMounts=yes
 ProtectHome=yes
 ProtectKernelLogs=yes
 ProtectKernelTunables=yes
