@@ -58,12 +58,13 @@ if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] 
 # prints the computers left ($LEFT)
 stub sterenn-family-keys '[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
 [[ "$1" != unlink ]] || echo "${LEFT:-0}"'
-# The firewall, running, with a second zone for the Wi-Fi. An account's
-# full name from GECOS_<name>
+# The firewall, running, with a second zone for the Wi-Fi. FAILING="firewall"
+# when it changes nothing. An account's full name from GECOS_<name>
 stub firewall-cmd 'case "$*" in
     --get-default-zone) echo public ;;
     --get-active-zones) printf "public (default)\n  interfaces: eth0\nhome\n  interfaces: wlan0\ndrop\n  sources: 10.0.0.9\n" ;;
     --get-zones) echo "block drop home public trusted" ;;
+    *-service=*) [[ " ${FAILING:-} " != *" firewall "* ]] ;;
 esac'
 stub getent 'var="GECOS_$2"; [[ "$1" == passwd && -n "${!var:-}" ]] || exit 2
 echo "$2:x:1000:1000:${!var}:/home/$2:/bin/bash"'
@@ -554,7 +555,14 @@ checked="${T}/checked/update-checked"
 BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -e "${checked}" ]]; } \
     && ok || fail "bootc check, up to date: ${output}"
-rm -f "${checked}"
+# (not written: said in the journal, the check stands)
+rm -r "${checked%/*}"
+touch "${checked%/*}"
+BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == *"No changes in: "* ]] \
+    && grep -q "^logger -t sterenn-bootc -p warning -- Could not write ${checked}" "${LOG}"; } \
+    && ok || fail "bootc check, not written: ${output} $(tr '\n' ';' < "${LOG}")"
+rm "${checked%/*}"
 BOOTC_SAYS="Update available for: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
     && ok || fail "bootc check, update found: ${output}"
@@ -912,6 +920,13 @@ run sterenn-parental-helper unlink 0123456789abcdef
     && logged "firewall-cmd --quiet --permanent --zone=block --remove-service=sterenn-family-link" \
     && logged "firewall-cmd --quiet --permanent --zone=trusted --remove-service=sterenn-family-link"; } \
     && ok || fail "unlink, none left: ${output} $(tr '\n' ';' < "${LOG}")"
+# What the firewall or systemd refused: said in the journal, the rest goes on
+FAILING="systemctl firewall" run sterenn-parental-helper unlink 0123456789abcdef
+said="logger -t sterenn-parental-helper -p warning -- Linked computers: could not"
+{ [[ "${status}" == 0 ]] && logged "${said} disable their service" \
+    && logged "${said} remove their port in the firewall's zone home" \
+    && logged "${said} remove their port for good in the firewall's zone home"; } \
+    && ok || fail "unlink, refused: ${output} $(tr '\n' ';' < "${LOG}")"
 # Answering a linked computer's request: signed with the parent's first name
 NAME_1000=marie GECOS_marie="Marie Martin,,," PKEXEC_UID=1000 \
     run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob time 30 today

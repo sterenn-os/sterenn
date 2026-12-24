@@ -105,11 +105,18 @@ check_child() {
 # and in those of the networks the computer is on (not in "block" or
 # "drop"), closed in every zone
 LINK_UNITS=(sterenn-family-link.service sterenn-family-link-apply.path)
+# A line in the journal for what fails without stopping the rest
+warn() { logger -t sterenn-parental-helper -p warning -- "$1" || true; }
+link_units() { # enable or disable
+    systemctl "$1" --now "${LINK_UNITS[@]}" >/dev/null 2>&1 \
+        || warn "Linked computers: could not $1 their service"
+}
 link_port() {
     local how="$1" zone zones
     if ! firewall-cmd --state >/dev/null 2>&1; then
         if [[ "${2:-}" == permanent ]]; then
-            firewall-offline-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null || true
+            firewall-offline-cmd --quiet "--${how}-service=sterenn-family-link" 2>/dev/null \
+                || warn "Linked computers: could not ${how} their port in the firewall, turned off"
         fi
         return 0
     fi
@@ -121,10 +128,12 @@ link_port() {
         zones="$(firewall-cmd --get-zones 2>/dev/null)"
     fi
     for zone in ${zones}; do
-        firewall-cmd --quiet --zone="${zone}" "--${how}-service=sterenn-family-link" 2>/dev/null || true
+        firewall-cmd --quiet --zone="${zone}" "--${how}-service=sterenn-family-link" 2>/dev/null \
+            || warn "Linked computers: could not ${how} their port in the firewall's zone ${zone}"
         if [[ "${2:-}" == permanent ]]; then
             firewall-cmd --quiet --permanent --zone="${zone}" "--${how}-service=sterenn-family-link" \
-                2>/dev/null || true
+                2>/dev/null \
+                || warn "Linked computers: could not ${how} their port for good in the firewall's zone ${zone}"
         fi
     done
 }
@@ -238,7 +247,7 @@ write_rules() {
         # Without ACLs, the child's apps read them through its own group,
         # and the parents after their password
         chgrp "$(id -g "${user}")" "${tmp}" || true
-        logger -t sterenn-parental-helper -p warning "No ACL on ${user}'s rules: the parents need their password to read them" || true
+        warn "No ACL on ${user}'s rules: the parents need their password to read them"
     fi
     # A damaged file is kept beside (Rules::from_file, parental_rules.rs): it
     # may still say what the parents had chosen
@@ -387,7 +396,7 @@ case "${1:-} $#" in
         status=0
         "${KEYS}" link || status=$?
         if (( status == 0 )); then
-            systemctl enable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
+            link_units enable
             link_port add permanent
         elif (( $(linked_count) == 0 )); then
             systemctl stop sterenn-family-link.service || true
@@ -399,7 +408,7 @@ case "${1:-} $#" in
         [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage
         left="$("${KEYS}" unlink "$2")"
         if [[ "${left}" == 0 ]]; then
-            systemctl disable --now "${LINK_UNITS[@]}" >/dev/null 2>&1 || true
+            link_units disable
             link_port remove permanent
         fi
         ;;
