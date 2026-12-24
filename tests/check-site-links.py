@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Checks the links between the pages of the website, and from the image's
-programs to the website: every link to a page or a part ("#updates") leads
-to one that exists, the site's own address in full included. Each entry of
-a language menu has its language's name and leads to the same page in it.
-Every page has the same parts (id) in every language. A guide picture that
-a page describes (an alt text other than "Screenshot: <name>") is described
-as the guide does. Every page a program opens ("?" of Tools and the apps,
-tours, guide launcher, tips of the terminal) exists in every language.
+"""Checks the pages that website/render.py writes. Every link to a page or a
+part ("#updates") leads to one that exists, from the image's programs too
+("?" of Tools and the apps, tours, guide launcher, terminal tips), in every
+language. A language menu's entry has its language's name and leads to the
+same page in it. In every language, a page has the same parts (id) and as
+many list items, links, commands, pictures and titles: a line missing in one
+shows there. Every picture has an alt text, empty when it says no more than
+the text beside it. One described on a page is described as in the guide.
 
-The pages are the ones website/render.py writes. website/build.sh checks
-the images. Run by tests/lint.sh.
+website/build.sh checks the images. Run by tests/lint.sh.
 """
 import re
 import sys
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -32,6 +32,8 @@ LANGUAGE_NAMES = {lang.code: (lang.name, lang.prefix) for lang in render.languag
 ASSETS = re.compile(r"\.(css|js|svg|webp|png|jpe?g|gif|ico|woff2?|xml|txt|json)$")
 # Where the programs of the image write addresses of the site
 PROGRAMS = ["build_files", "system_files"]
+# What a page holds the same number of in every language
+SAME = ("h1", "h2", "h3", "h4", "li", "tr", "pre", "code", "a", "img")
 PROGRAM_FILES = re.compile(r"\.(rs|sh|toml|txt|desktop|json|just|py|policy)$")
 
 
@@ -42,6 +44,10 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.links = []
+        # How many of each tag
+        self.tags = Counter()
+        # The lines of the pictures without an alt attribute
+        self.no_alt = []
         # The guide's pictures: (name, alt text, line)
         self.pictures = []
         # The language menu's entries: (hreflang, href, name, line)
@@ -52,6 +58,9 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        self.tags[tag] += 1
+        if tag == "img" and "alt" not in attrs:
+            self.no_alt.append(self.getpos()[0])
         if attrs.get("id"):
             self.ids.add(attrs["id"])
         picture = re.search(r"img/guide/([a-z0-9-]+)\.webp", attrs.get("src") or "")
@@ -147,9 +156,13 @@ def main():
 
     for name, page in pages.items():
         language = next((lang for lang in LANGUAGES[1:] if name.startswith(lang)), "")
+        errors += [f"{name}:{line}: a picture without an alt text" for line in page.no_alt]
         english = pages.get(name[len(language):]) if language else None
-        if english is None or page.ids == english.ids:
+        if english is None:
             continue
+        for tag in SAME:
+            if page.tags[tag] != english.tags[tag]:
+                errors.append(f"{name}: {page.tags[tag]} <{tag}>, {english.tags[tag]} on the English page")
         for part in sorted(english.ids - page.ids):
             errors.append(f"{name}: no part #{part}, which the English page has")
         for part in sorted(page.ids - english.ids):

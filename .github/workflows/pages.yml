@@ -37,6 +37,7 @@ on:
       - 'tests/vm-lib.sh'
       - 'tests/site-*'
       - '.github/playwright/**'
+      - '.github/pagefind/**'
       - 'Containerfile'
       - 'build_files/release-names'
   # Each stable promotion, weekly or by hand. That workflow only starts on
@@ -75,13 +76,20 @@ jobs:
       contents: read
       actions: read  # download the boot test screenshots
     steps:
-      # The retry helper of this workflow's commit: the checkout below may be
-      # stable's, which can be older
+      # The retry helper and the search tool of this workflow's commit: the
+      # checkout below may be stable's, which can be older
       - name: Checkout the CI scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            .github/pagefind
           persist-credentials: false
+
+      - name: Install Pagefind
+        run: |
+          cp -r .github/pagefind "${RUNNER_TEMP}/pagefind"
+          npm ci --prefix "${RUNNER_TEMP}/pagefind" --ignore-scripts
 
       - name: Install ImageMagick, avifenc and skopeo
         run: |
@@ -156,7 +164,7 @@ jobs:
       # Search in the documentation: a static index, loaded by site.js only
       # when someone searches. The copy buttons are not text to find.
       - name: Build the search index
-        run: npx --yes pagefind@1.5.2 --site _site --exclude-selectors ".copy"
+        run: '"${RUNNER_TEMP}/pagefind/node_modules/.bin/pagefind" --site _site --exclude-selectors ".copy"'
 
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -166,8 +174,9 @@ jobs:
           include-hidden-files: true
 
   # Pull requests, in the site just built: questions asked in each language
-  # find the right part of the guide first (tests/site-search.json), and the
-  # guide opens without the internet
+  # find the right part of the guide first (tests/site-search.json), the
+  # guide opens without the internet, and the pages keep to the
+  # accessibility rules
   search:
     name: Check the guide search
     if: github.event_name == 'pull_request'
@@ -203,6 +212,10 @@ jobs:
       - name: Open the guide without the internet
         if: ${{ !cancelled() }}
         run: NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-offline.js "${RUNNER_TEMP}/site"
+
+      - name: Check the accessibility of the pages
+        if: ${{ !cancelled() }}
+        run: NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-axe.js "${RUNNER_TEMP}/site"
 
   deploy:
     name: Deploy website
