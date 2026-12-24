@@ -51,7 +51,7 @@ jobs:
 
       # The workflows' own security: code injected through ${{ }}, rights and
       # credentials left open, tools not pinned. Findings of medium severity
-      # and above fail the check; offline, as it needs no token then.
+      # and above fail the check. Offline, as it needs no token then.
       - name: zizmor
         uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
         with:
@@ -73,14 +73,15 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes a Cargo file, the rules or this
-      # workflow; the job is skipped quickly otherwise
+      # workflow. The job is skipped quickly otherwise
       - name: Check whether the Rust dependencies changed
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Rust dependencies unchanged, nothing to check"
@@ -127,7 +128,7 @@ jobs:
       RENOVATE_VERSION: "45.28.5"
     steps:
       # Only when the pull request changes the config, or this workflow (a new
-      # Node.js or Renovate version for the validator itself); the job is
+      # Node.js or Renovate version for the validator itself). The job is
       # skipped quickly otherwise
       - name: Check whether the Renovate config changed
         id: changed
@@ -135,7 +136,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qxE '\.github/(renovate\.json5|workflows/lint\.yml)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qxE '\.github/(renovate\.json5|workflows/lint\.yml)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Renovate config and validator unchanged, nothing to check"
@@ -167,7 +169,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes the font or its script; the job is
+      # Only when the pull request changes the font or its script. The job is
       # skipped quickly otherwise
       - name: Check whether the prompt font changed
         id: changed
@@ -175,7 +177,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Prompt font unchanged, nothing to check"
@@ -203,7 +206,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes the theme or its signed file; the
+      # Only when the pull request changes the theme or its signed file. The
       # job is skipped quickly otherwise
       - name: Check whether the Firefox theme changed
         id: changed
@@ -211,7 +214,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Firefox theme unchanged, nothing to check"
@@ -238,14 +242,15 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes the avatars, their pictures or
-      # Playwright; the job is skipped quickly otherwise
+      # Playwright. The job is skipped quickly otherwise
       - name: Check whether the avatars changed
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Avatars unchanged, nothing to check"
@@ -263,7 +268,7 @@ jobs:
         with:
           node-version: 26
 
-      # Subjects centred to half a pixel (branding/avatars/build.py); the
+      # Subjects centered to half a pixel (branding/avatars/build.py). The
       # shaders are drawn by Chromium
       - name: Centring
         if: steps.changed.outputs.changed == 'true'
@@ -284,14 +289,14 @@ jobs:
       pull-requests: read
     steps:
       # Only when the pull request changes the icons' script or our launchers'
-      # icons; the job is skipped quickly otherwise
+      # icons. The job is skipped quickly otherwise
       - name: Check whether the icons changed
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
           if grep -qE '^(branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else

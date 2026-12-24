@@ -610,7 +610,7 @@ impl Application for App {
                 if Rules::unreadable(&user) {
                     return load();
                 }
-                // Shown at once; saved one change at a time (the password
+                // Shown at once. Saved one change at a time (the password
                 // is asked once, then remembered for a few minutes)
                 if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
                     account.rules = Some(rules.clone());
@@ -632,7 +632,7 @@ impl Application for App {
                     }
                     return Task::none();
                 }
-                // Cancelled or failed: show what is saved
+                // Canceled or failed: show what is saved
                 self.pending = None;
                 if let Some(Err(failure)) = result {
                     self.card = Some(Card::new(
@@ -881,8 +881,8 @@ impl Application for App {
         dialog.map(sterenn_apps::space_key::like_enter)
     }
 
-    /// Shift, for a click on a day of the week that adds it; the window
-    /// back in front; back as in a web browser, as in Tools
+    /// Shift, for a click on a day of the week that adds it. The window
+    /// back in front. Back as in a web browser, as in Tools
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
         use cosmic::iced::{Event, event, keyboard, window};
         let keys = event::listen_with(|event, status, _| match event {

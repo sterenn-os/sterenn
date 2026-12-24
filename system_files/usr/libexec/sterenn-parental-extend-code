@@ -2,7 +2,7 @@
 # More screen time given from the child's own session (pkexec, polkit action
 # io.github.sterenn_os.parental.extend-code, no password asked), or what it
 # asked for allowed until midnight, with the parental code or, with --parent,
-# that parent's password, on the standard input; the service checks it (each
+# that parent's password, on the standard input. The service checks it (each
 # with its own tries). --waits <user> prints when each can be typed again.
 #
 #   sterenn-parental-extend-code [--parent <parent>] <user> MINUTES [bedtime|late] | day
@@ -10,7 +10,7 @@
 #
 # Exit status: 0 given, 10 wrong (tries left on the standard output), 11 too
 # many wrong tries (when to try again, unix time), 12 no parental code, 13
-# not a parent with a password; else sterenn-parental-extend's.
+# not a parent with a password, else sterenn-parental-extend's.
 set -euo pipefail
 
 parent=""

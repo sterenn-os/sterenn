@@ -7,7 +7,7 @@
 //   {"t": "end"}
 //
 // and confirm what they got ({"t": "got-list"}, {"t": "ack", "msg": <id>}),
-// then close. A list replaces the one kept for that computer (remote/); an
+// then close. A list replaces the one kept for that computer (remote/). An
 // answer goes to the inbox, where root checks it (family_answers.rs). A
 // computer unlinked here is told so once: a hello, then {"t": "bye"}.
 

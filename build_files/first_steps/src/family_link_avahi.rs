@@ -1,6 +1,6 @@
 // The link service and Avahi (family_link.rs), over D-Bus: a linked
 // computer announces _sterenn-link._tcp under its random link id, which
-// says nothing of the family; the other finds it by that id. While a code
+// says nothing of the family. The other finds it by that id. While a code
 // shows, _sterenn-pair._tcp carries the computer's name and the run's id
 // (TXT "s=<hex>"), for the computer where the code is typed.
 
@@ -252,7 +252,7 @@ fn is_link_local(address: &Ipv6Addr) -> bool {
 async fn browse(bus: &Connection, kind: &str, wait: Duration) -> Vec<String> {
     let mut names = Vec::new();
     // The browsers' signals are asked for before this browser exists, so
-    // none is missed (Avahi 0.8 has no ServiceBrowserPrepare); its own are
+    // none is missed (Avahi 0.8 has no ServiceBrowserPrepare). Its own are
     // picked out by its path
     let Ok(rule) = MatchRule::builder()
         .msg_type(Type::Signal)

@@ -1,5 +1,5 @@
 // Parental controls: the parental code (parental_code.rs). The parent
-// chooses it from the home page (its row under the parents), in a dialog; in the child's "More
+// chooses it from the home page (its row under the parents), in a dialog. In the child's "More
 // time" window, a parent then types it in a step of the same window, or
 // their password (parental_password_view.rs). The service checks it
 // (parental_code_check.rs).
@@ -24,7 +24,7 @@ pub(super) enum CodeMessage {
     Close,
     Done(bool, Outcome),
     /// The child's window: the code typed, confirmed, what the service
-    /// said; back to the amount
+    /// said. Back to the amount
     Typed(String),
     Confirm,
     Checked(Check),
@@ -354,7 +354,7 @@ impl App {
         })
     }
 
-    /// The parent's dialog: the code twice; once one is chosen, removing it
+    /// The parent's dialog: the code twice. Once one is chosen, removing it
     pub(super) fn code_dialog(&self) -> Option<Element<'_, Message>> {
         let (first, second) = self.code.dialog.as_ref()?;
         let space_s = theme::spacing().space_s;

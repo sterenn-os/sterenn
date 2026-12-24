@@ -381,7 +381,7 @@ fn browser_tiles<'a>(app: &App, shown: &[&client::Seen]) -> Element<'a, Message>
             } else {
                 (style::Mark::Add, "Not connected")
             };
-            // (its own icon; the theme's browser where it has none)
+            // (its own icon, the theme's browser where it has none)
             let mut named = widget::icon::from_name(seen.id.clone()).size(32);
             named.fallback = Some(widget::icon::IconFallback::Names(vec![
                 "web-browser".into(),

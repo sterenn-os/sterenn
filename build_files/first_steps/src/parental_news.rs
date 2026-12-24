@@ -9,7 +9,7 @@ use std::os::fd::{AsRawFd, FromRawFd};
 use std::path::Path;
 use std::time::Duration;
 
-/// A folder of its own, so that nothing else changes there; every account
+/// A folder of its own, so that nothing else changes there. Every account
 /// can watch it (it holds no name, only "something changed")
 pub const DIR: &str = "/run/sterenn/parental-news";
 const CHANGED: &str = "changed";

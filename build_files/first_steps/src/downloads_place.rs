@@ -67,7 +67,7 @@ fn check_in(folder: &Path, home: &Path, disks: &Path) -> Result<PathBuf, Refused
 }
 
 /// The folder as the person knows it: "Downloads", "Videos › Films" in
-/// the home folder, "USB › Films" on a disk; `personal` for the home
+/// the home folder, "USB › Films" on a disk. `personal` for the home
 /// folder itself
 pub fn name(folder: &Path, personal: &str) -> String {
     name_in(folder, &home(), &disks(), personal)

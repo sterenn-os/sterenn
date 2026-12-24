@@ -23,7 +23,7 @@ With **Show technical details** on, **Get help** offers an **AI assistant**: ask
 
 It needs an x86_64 computer with 16 GB of memory or more. Homebrew belongs to the first account of the computer, so only that one is offered the assistant, never a child's. The other accounts cannot use its model. **Remove**, on the same page, takes away the model and what the setup installed.
 
-The models, Goose and llmman are under the Apache 2.0 licence. linux-mcp-server is under Apache 2.0 and GPL 3.0.
+The models, Goose and llmman are under the Apache 2.0 license. linux-mcp-server is under Apache 2.0 and GPL 3.0.
 
 ## The terminal {#terminal}
 **Terminal** is in the dock, or [[Ctrl]] + [[Alt]] + [[T]]. Each new terminal shows a welcome message with a tip: `uwelcome toggle` turns it off or on. `fastfetch` shows the system information.

@@ -114,7 +114,7 @@ fn every_screen_hands_what_did_not_work_to_the_window() {
 
 /// A change that cannot be undone in one click asks first, in a dialog
 /// over the window (nothing opens under its row, which pushed the rows
-/// after it down); Cancel, or Escape, takes the question back
+/// after it down). Cancel, or Escape, takes the question back
 #[test]
 fn asks_before_a_change_in_a_dialog() {
     let (mut page, _) = more::Page::new();
@@ -138,7 +138,7 @@ fn asks_before_a_change_in_a_dialog() {
     }
 }
 
-/// Emptying the trash asks first too; Escape takes the question back
+/// Emptying the trash asks first too. Escape takes the question back
 #[test]
 fn asks_before_emptying_the_trash() {
     let (mut page, _) = maintenance::Page::new();
@@ -156,7 +156,7 @@ fn asks_before_emptying_the_trash() {
 
 /// Escape, Alt + Left and the mouse's back button step back: what a
 /// tool has open closes first (the list of apps, the name's field, the
-/// address typed), then the tool; on a theme's page, the search empties
+/// address typed), then the tool. On a theme's page, the search empties
 #[test]
 fn steps_back_one_thing_at_a_time() {
     let (mut page, _) = more::Page::new();

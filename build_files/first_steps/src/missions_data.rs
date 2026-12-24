@@ -1,6 +1,6 @@
 // Explorer's missions: the constellations and their missions, as the window
 // says them to the child (the tour's catalog). Each edition of Sterenn OS
-// brings the constellation of its star; their ids and titles, which the
+// brings the constellation of its star. Their ids and titles, which the
 // parents see too, are in missions_progress.rs. What lights a star is in
 // missions_checks.rs.
 
@@ -25,7 +25,7 @@ pub struct Constellation {
     /// Under a mission's title: "Mission {} of 7 in the Little Bear."
     pub of: &'static str,
     pub missions: &'static [Mission],
-    /// The figure: each star where it is (x towards the east, y towards
+    /// The figure: each star where it is (x toward the east, y toward
     /// the pole, in radians around the figure's middle) and how bright,
     /// in the order of the missions that light them
     pub stars: &'static [(f32, f32, f32)],
@@ -249,7 +249,7 @@ pub const POLARIS: Constellation = Constellation {
     ],
 };
 
-/// The constellations, the edition's first; the others stay when a new
+/// The constellations, the edition's first. The others stay when a new
 /// edition comes
 pub const ALL: &[&Constellation] = &[&POLARIS];
 

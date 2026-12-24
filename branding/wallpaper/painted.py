@@ -104,7 +104,7 @@ def crescent():
     img = two_tone("#122c8c", "#1a3aa6", lean=.25)
     for r, col, k in ((1.02, "#17349a", .34), (.74, "#1c3ca8", .40), (.52, "#2246b8", .46)):
         img = paper(img, circle_sd((c[0] + .04, c[1] + .02), r), col, 44, -10, -26, k, edge=.08)
-    # the lit disc, paler towards its sun, then the night side cut over it
+    # the lit disc, paler toward its sun, then the night side cut over it
     lit = ramp(np.clip(.5 + ((PX - c[0]) * .6 - (PY - c[1]) * .5) / R * .5, 0, 1), [(0, pale[0]), (1, pale[1])])
     img = paper(img, circle_sd((c[0] + .050, c[1] - .012), R), lit, 30, -8, -22, .46)
     img = paper(img, circle_sd((c[0] - .045, c[1] + .020), R * .985), "#152f92", 26, 10, -16, .50)
@@ -199,7 +199,7 @@ def solar_eclipse():
     return one_hue(img, 252, .8, -.012, .74)
 
 
-STAR = (-.4135, -.0208)     # the bursting star, left of centre
+STAR = (-.4135, -.0208)     # the bursting star, left of center
 
 
 def spikes(img, n=34):
@@ -224,7 +224,7 @@ def supernova():
     th = np.arctan2(PY - STAR[1], PX - STAR[0])
     img = ramp(np.clip(d / 1.7, 0, 1), [(0, "#2d4f90"), (.45, "#223d74"), (1, "#192b55")])
     # the wave fronts: each a soft light that swells up to its crest, then
-    # drops into a thin shadow; brighter on one side, each its own
+    # drops into a thin shadow. Brighter on one side, each its own
     prev = .03
     for i in range(5):
         r = .17 * 1.75 ** i

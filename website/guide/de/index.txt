@@ -65,7 +65,7 @@ accessibility | Barrierefreiheit | Größerer Text, Zoom, ein Bildschirmleser, n
 privacy | Datenschutz und Sicherheit | Was Sterenn OS sendet, und wie es Sie schützt.
 - [Was Sterenn OS sendet](privacy/#sends)
 - [Worauf jede App zugreifen darf](privacy/#permissions)
-- [Sicherheitskorrekturen](privacy/#fixes)
+- [Sicherheitsupdates](privacy/#fixes)
 advanced | Für Erfahrene | Das Terminal, ujust-Befehle, Kanäle und Versionen.
 - [ujust-Befehle](advanced/#ujust)
 - [Kommandozeilen-Werkzeuge und Container](advanced/#homebrew)

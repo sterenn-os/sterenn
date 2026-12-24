@@ -8,11 +8,11 @@ and the dark theme, Sterenn OS's default. A light one means a step before it
 left the session in the light theme.
 
 Light: over a quarter of the middle of the screen, where windows open, is
-white or light grey (light windows: 38 % and more; dark ones: 10 % at most,
+white or light gray (light windows: 38 % and more, dark ones: 10 % at most,
 the Settings theme gallery and its light previews).
 
 Usage: tests/check-site-shots.py <screenshot dir>
-Prints the share of each screenshot; exits 1 when one is light.
+Prints the share of each screenshot. Exits 1 when one is light.
 """
 import re
 import sys

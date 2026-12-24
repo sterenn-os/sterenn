@@ -199,7 +199,7 @@ enum Message {
     Finish,
     Origin(Origin),
     Dark(bool),
-    /// Display: Large (true) or Normal; what the screens allow; done
+    /// Display: Large (true) or Normal, what the screens allow, done
     Display(bool),
     DisplayState(Option<bool>),
     DisplayDone(bool, Result<(), String>),
@@ -422,8 +422,8 @@ impl<T: Tour> App<T> {
     }
 
     /// What the suggested button at the bottom of a tour page does (also
-    /// Enter): the next page, installing the apps chosen on the apps page;
-    /// on the last page, "Get started" closes the first steps tour
+    /// Enter): the next page, installing the apps chosen on the apps page.
+    /// On the last page, "Get started" closes the first steps tour
     fn next_message(&self) -> Option<Message> {
         if !matches!(self.mode, Mode::FirstSteps | Mode::Live) {
             return None;
@@ -917,7 +917,7 @@ impl<T: Tour> Application for App<T> {
 
     fn subscription(&self) -> Subscription<Message> {
         // Alt+Left and Alt+Right turn the pages (also used by the CI boot
-        // test), and the mouse's back button as Alt+Left; Enter does what
+        // test), and the mouse's back button as Alt+Left. Enter does what
         // the suggested button does, unless a widget (a focused button, a
         // text field) took it
         let keys = event::listen_with(|event, status, _window| match event {

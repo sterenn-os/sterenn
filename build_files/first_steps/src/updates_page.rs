@@ -131,7 +131,7 @@ pub enum Busy {
     /// switch shows until the change is made
     Switching(bool),
     RollingBack,
-    /// Cancelling the Go back that waits for the restart
+    /// Canceling the Go back that waits for the restart
     Cancelling,
     /// Keeping the version chosen in the boot menu
     Keeping,
@@ -238,7 +238,7 @@ pub enum Message {
     /// Turn the automatic updates on (true) or off
     Automatic(bool),
     /// End of a background command: what it was, and whether it worked
-    /// (None: the password prompt was cancelled)
+    /// (None: the password prompt was canceled)
     Done(Job, Outcome),
     /// The card shown in place of a version that cannot be read
     StatusCard(CardMessage),
@@ -291,8 +291,8 @@ pub struct Page {
 }
 
 /// The parts of the page, each in its own tool (tools.rs): the version and
-/// the update waiting for a restart; going back to the previous version;
-/// the channel and the older versions, for experienced users
+/// the update waiting for a restart. Going back to the previous version.
+/// The channel and the older versions, for experienced users
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Part {
     Main,
@@ -457,7 +457,7 @@ impl Page {
                     .and_then(|status| status.as_ref().ok())
                     .and_then(|status| status.staged.clone());
                 match (&job, result) {
-                    // Cancelled at the password prompt
+                    // Canceled at the password prompt
                     (_, None) => self.busy = None,
                     (_, Some(Err(failure))) => {
                         self.busy = None;
@@ -543,7 +543,7 @@ impl Page {
     }
 
     /// A tool that shows the status was opened (tools.rs): it is read again
-    /// when it is old, as the automatic updates may have changed it; the
+    /// when it is old, as the automatic updates may have changed it. The
     /// page hears back only if it did
     pub fn opened(&mut self) -> Task<Message> {
         // (None: still read since the window opened)

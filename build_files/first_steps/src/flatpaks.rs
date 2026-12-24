@@ -37,14 +37,14 @@ pub fn repo(app: &str) -> Option<&'static Repo> {
     (app == GEFORCE_NOW_APP).then_some(&NVIDIA)
 }
 
-/// Installs apps for everyone. None: a password prompt was dismissed; the
+/// Installs apps for everyone. None: a password prompt was dismissed. The
 /// last failure otherwise.
 pub async fn install(apps: Vec<String>) -> Outcome {
     run(install_steps(&apps)).await
 }
 
 /// Removes apps installed for everyone, and the repository of one that came
-/// from its publisher's. None: a password prompt was dismissed; the last
+/// from its publisher's. None: a password prompt was dismissed. The last
 /// failure otherwise.
 pub async fn uninstall(apps: Vec<String>) -> Outcome {
     if apps.is_empty() {

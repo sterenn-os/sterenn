@@ -19,7 +19,7 @@ fi
 CONFIG=/usr/share/ublue-os/fastfetch.jsonc
 LOGO="/usr/share/ublue-os/fastfetch/sterenn-$(ublue-bling-fastfetch --mode).txt"
 
-# The logo centred beside the report, whose length depends on the computer
+# The logo centered beside the report, whose length depends on the computer
 # (battery, screens, GPUs, apps installed): fastfetch only pads the logo's
 # top, so the report is counted first. Not when options are given, which can
 # change the report.

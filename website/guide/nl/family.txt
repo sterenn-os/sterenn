@@ -34,8 +34,8 @@ Daarna kan de persoon op dezelfde plek het eigen wachtwoord wijzigen, en de afbe
 Is niemand anders beheerder, dan stel je een nieuw wachtwoord in vanaf de USB-stick waarmee Sterenn OS is geïnstalleerd, of vanaf een nieuwe: zie de [installatiegids](../../install/). Is de schijf versleuteld, dan heb je de wachtwoordzin nodig.
 
 1. Steek de USB-stick erin en start de computer ervan op, zoals bij de installatie.
-2. Als het bureaublad van Sterenn OS verschijnt en je toetsenbord geen Amerikaans toetsenbord is, voeg dan eerst de indeling toe: zie [De toetsenbordindeling wijzigen](../look/#keyboard-layout). Open daarna **Terminal** met [[Ctrl]] + [[Alt]] + [[T]]. Typ `sterenn-reset-password` en druk op [[Enter]].
-3. Typ de wachtwoordzin van de schijf als die wordt gevraagd. Kies je account en typ twee keer het nieuwe wachtwoord.
+2. Kies je taal en je toetsenbord op het eerste scherm. Open **Terminal** met [[Ctrl]] + [[Alt]] + [[T]] zodra het bureaublad verschijnt. Typ `sterenn-reset-password` en druk op [[Enter]].
+3. Typ de wachtwoordzin van de schijf als die wordt gevraagd. Kies je account en typ twee keer het nieuwe wachtwoord. De vragen zijn in het Engels: *Passphrase* (de wachtwoordzin van de schijf), *Which system* en *Account* (typ het nummer van het systeem en dan dat van het account), *New password* en *The same password again* (het nieuwe wachtwoord, twee keer).
 4. Herstart de computer en haal de USB-stick eruit. Meld je aan met het nieuwe wachtwoord.
 
 > warn: **Een kind kan hetzelfde doen.** Iedereen die de computer vanaf een USB-stick start, kan een nieuw wachtwoord instellen. Stel een wachtwoord in in het BIOS (UEFI) en zet opstarten vanaf USB uit: zie [Ouderlijk toezicht: wat het niet kan tegenhouden](../parental/#limits).

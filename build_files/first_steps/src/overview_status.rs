@@ -1,8 +1,8 @@
 // Control Center: what needs attention outside the page shown, at the
 // top of The essentials (tools_menu.rs): a card that says it in plain
-// words, with the button that does it and "Later"; with more than one, the
+// words, with the button that does it and "Later". With more than one, the
 // most urgent, the next one named under it. The window lists what needs
-// attention (tools_status.rs); a tool's own row says its warning, with
+// attention (tools_status.rs). A tool's own row says its warning, with
 // "Later" too. "Later" puts a warning aside for a week, the card's and the
 // row's: the row's caption then shows without the warning color (a family
 // that does not want backups is not warned forever).
@@ -387,7 +387,7 @@ mod tests {
         assert_eq!(continued(""), "");
     }
 
-    /// The backups and the disk say what to do, each with its button;
+    /// The backups and the disk say what to do, each with its button.
     /// "Later" puts one warning aside for a while, not the others
     #[test]
     fn says_what_to_do_and_puts_it_aside() {
@@ -469,7 +469,7 @@ mod tests {
         assert!(family_alert(&family(None, None, false)).is_none());
         assert!(family_alert(&family(None, Some(Problem::Gone), false)).is_some());
         assert!(family_alert(&family(Some(BACKUP_DAYS + 2), None, false)).is_some());
-        // A drive without the copies; copies that fail with it plugged in
+        // A drive without the copies. Copies that fail with it plugged in
         assert!(family_alert(&family(Some(1), Some(Problem::Other), false)).is_some());
         let mut failing = family(Some(3), Some(Problem::Failed), false);
         assert!(family_alert(&failing).is_none());

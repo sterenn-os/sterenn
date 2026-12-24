@@ -1,7 +1,7 @@
 // Parental controls: what the rules of a child account allow now (the
 // screen time left, bedtime), from the time used and the more time a
 // parent gave. Used by the service that applies them (parental_daemon.rs),
-// the login check (pam_parental.rs) and the apps that show them; the
+// the login check (pam_parental.rs) and the apps that show them. The
 // rules themselves are parental_rules.rs.
 
 use crate::parental_rules::{LimitEnd, Now, Rules, add_days, extra_path};
@@ -11,13 +11,13 @@ use crate::parental_rules::{LimitEnd, Now, Rules, add_days, extra_path};
 pub struct Grant {
     /// Unix time of the grant
     pub at: i64,
-    /// Minutes; 0: no limit for the rest of the day, bedtime included
+    /// Minutes. 0: no limit for the rest of the day, bedtime included
     pub minutes: u32,
     /// The minutes may also go past the bedtime start (the parent turned
     /// "Keep to bedtime" off)
     pub past_bedtime: bool,
     /// The day it was given on, as the clock read it then
-    /// (parental_usage::day_number); None in lines written before
+    /// (parental_usage::day_number). None in lines written before
     pub day: Option<i64>,
 }
 
@@ -38,7 +38,7 @@ impl Grant {
 
     /// A line of the grants file: "unix minutes [bedtime|late] [YYYY-MM-DD]"
     /// (no "bedtime": a grant from before the choice, which went past
-    /// bedtime, or "no limit today"; no date: a line written before)
+    /// bedtime, or "no limit today", no date: a line written before)
     fn parse(line: &str) -> Option<Grant> {
         let mut parts = line.split_whitespace();
         let at = parts.next()?.parse().ok()?;
@@ -117,7 +117,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .filter(|grant| grant.at <= now.unix)
         .copied()
         .collect();
-    // More time granted today adds to the daily limit; granted less than
+    // More time granted today adds to the daily limit. Granted less than
     // its length ago and allowed past bedtime, it also allows that long past
     // the bedtime start
     let extra_today: u64 = extra
@@ -416,7 +416,7 @@ mod tests {
 
     #[test]
     fn days_of_the_week() {
-        // 2 h, 3 h on Wednesday and at the weekend; bedtime 20:30, 21:30 on
+        // 2 h, 3 h on Wednesday and at the weekend. Bedtime 20:30, 21:30 on
         // Friday and Saturday, until 07:00
         let mut rules = Rules::default();
         rules.limits[2] = 180;
@@ -432,7 +432,7 @@ mod tests {
         assert!(rules.is_bedtime(7, 20 * 60 + 30));
         let v = verdict(&rules, 0, &[], &now(20 * 60, 5));
         assert_eq!(v.remaining, Some(90 * 60));
-        // Saturday's limit used up: back on Sunday when the night ends; on
+        // Saturday's limit used up: back on Sunday when the night ends. On
         // Sunday evening, the school nights' hours again
         let v = verdict(&rules, 180 * 60, &[], &now(18 * 60, 6));
         assert_eq!((v.blocked, v.back_at), (Some(Block::Limit), Some(7 * 60)));

@@ -194,7 +194,7 @@ impl App {
             return self.frame(avatar(account, 64), title, None, content.into());
         }
         let found = self.found_apps();
-        // How many are allowed, or found; and both buttons for those
+        // How many are allowed, or found, and both buttons for those
         let allowed_found = found
             .iter()
             .filter(|app| rules.allowed_apps.contains(&app.id))

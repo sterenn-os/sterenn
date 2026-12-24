@@ -8,7 +8,7 @@ dnf5 group list --hidden | grep -i cosmic || true
 # Comps group used by Fedora COSMIC (spin and Atomic). No COPR is enabled here,
 # so COSMIC packages necessarily come from Fedora (checked in 99-tests.sh).
 # @cosmic-desktop-apps is skipped: on Fedora it pulls KDE/GNOME apps
-# (Okular, Rhythmbox, Nheko...) that we replace with flatpaks, like Bluefin.
+# (Okular, Rhythmbox, Nheko...) that we replace with flatpaks.
 # COSMIC Monitor is the system monitor (Ctrl + Shift + Esc, see the
 # shortcuts in /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts).
 dnf5 -y install \
@@ -54,14 +54,19 @@ dnf5 -y install --skip-unavailable \
     qemu-guest-agent
 
 # Virtual machines (GNOME Boxes, virt-manager). spice-vdagent: clipboard
-# sharing, and the window size sent to the virtual graphics card; it only
+# sharing, and the window size sent to the virtual graphics card. It only
 # starts when a SPICE channel is present. COSMIC does not switch to that size
 # by itself: /usr/libexec/sterenn-vm-display does, with wlr-randr.
 # qemu-guest-agent: lets the host shut the system down cleanly, read its
-# network addresses and sync its clock; it only starts when the virtual
+# network addresses and sync its clock. It only starts when the virtual
 # machine has its channel.
 
 systemctl enable cosmic-greeter.service
+
+# COSMIC's settings service, started without SIGHUP so that it always ends with
+# its session (/usr/libexec/sterenn-settings-daemon says why)
+mv /usr/bin/cosmic-settings-daemon /usr/libexec/cosmic-settings-daemon
+ln -s ../libexec/sterenn-settings-daemon /usr/bin/cosmic-settings-daemon
 
 # COSMIC's first-run assistant (cosmic-initial-setup) does not open: the
 # installer has already set the language, keyboard layout, time zone and the
@@ -121,7 +126,7 @@ done < <(find /usr/share/backgrounds -type f -regextype egrep \
 find /usr/share/backgrounds -mindepth 1 -type d -empty -delete
 # COSMIC Settings lists the wallpapers in folder order (alphabetical in the
 # deployed image): move COSMIC's own wallpapers, where the constellations'
-# go too, after ours ("system76" sorts after "sterenn"; "cosmic" would come
+# go too, after ours ("system76" sorts after "sterenn", "cosmic" would come
 # first).
 if [[ -d /usr/share/backgrounds/cosmic ]]; then
     mv /usr/share/backgrounds/cosmic /usr/share/backgrounds/system76
@@ -149,14 +154,14 @@ wc -l "${PREVIOUS_DEFAULTS}"
 
 # Sterenn OS defaults (wallpaper, theme, dock, extra shortcuts) and boot
 # screen (Plymouth theme)
-# were copied before these packages were installed; apply them again so they
+# were copied before these packages were installed. Apply them again so they
 # win over the packaged files.
 cp -a /ctx/system_files/sterenn/usr/share/cosmic/. /usr/share/cosmic/
 cp -a /ctx/system_files/sterenn/usr/share/plymouth/. /usr/share/plymouth/
 # The left of the top panel: the app library, the launcher (search) and the
 # workspaces buttons, which our dock leaves out (its applets in
 # system_files). On the right, first, a child's time left (parental
-# controls, an applet that shows nothing for other accounts); then the
+# controls, an applet that shows nothing for other accounts), then the
 # status icons as COSMIC packages them.
 PANEL_WINGS=/usr/share/cosmic/com.system76.CosmicPanel.Panel/v1/plugins_wings
 cat "${PANEL_WINGS}"
@@ -199,7 +204,7 @@ curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/cosmic-theme-bu
     "${bundles_base}/archive/${THEME_BUNDLES_COMMIT}.tar.gz"
 tar -xzf /tmp/cosmic-theme-bundles.tar.gz -C "${bundles_src}" --strip-components=1
 rm -f /tmp/cosmic-theme-bundles.tar.gz
-# Their licence files, if the repository has any
+# Their license files, if the repository has any
 find "${bundles_src}" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print \
     -exec install -Dpm 0644 -t /usr/share/licenses/cosmic-theme-bundles {} +
 # Universe only in blue: the other colors have the same wallpaper and icons.

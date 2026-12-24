@@ -1,8 +1,8 @@
 // "Switch user" (/usr/libexec/sterenn-switch-user):
 // - anyone at the computer, in the session on screen (locked or not), may
-//   ask for the login screen of another account (sterenn-switch-user.service);
+//   ask for the login screen of another account (sterenn-switch-user.service),
 // - the login screen (user cosmic-greeter) unlocks the open session of an
-//   account whose password it has just checked, and shows it;
+//   account whose password it has just checked, and shows it,
 // - the login screen does not power off or restart the computer while a
 //   session is open: its account would lose its unsaved work. That account
 //   resumes its session to do it. A child is asked for a parent's password

@@ -15,7 +15,7 @@ fn site(name: &str) -> Item {
     Item::new("site", name).unwrap()
 }
 
-/// Only what was refused lately can be asked for, once; a parent's answer
+/// Only what was refused lately can be asked for, once. A parent's answer
 /// is kept and wakes the service
 #[test]
 fn asks_for_what_was_refused() {
@@ -163,7 +163,7 @@ fn time_rules(host: &sterenn_core::host::Host, user: &str) {
     crate::tests::set_rules(host, user, &rules);
 }
 
-/// More time is asked for with a limit or a bedtime; a parent's answer gives
+/// More time is asked for with a limit or a bedtime. A parent's answer gives
 /// the time chosen, written as sterenn-parental-extend writes it
 #[test]
 fn asks_for_more_time() {
@@ -181,7 +181,7 @@ fn asks_for_more_time() {
     let waiting = Requests::load("lea").waiting;
     assert_eq!(waiting.len(), 1);
     assert_eq!(waiting[0].item.name, "30");
-    // Never for good; another amount than asked is given
+    // Never for good. Another amount than asked is given
     assert_eq!(answer(&args(&["lea", "time", "30", "always"])), 1);
     assert_eq!(answer(&args(&["lea", "time", "60-late", "today"])), 0);
     let extra = "/var/lib/sterenn/parental-controls/lea.extra";

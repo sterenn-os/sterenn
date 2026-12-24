@@ -335,8 +335,8 @@ mod tests {
         );
         // Nothing touched: nothing to do
         assert!(changes(&disks, &switched_on(&disks)).is_empty());
-        // One switched on, one switched off, the two others left alone;
-        // the ones without a switch are never sent, even if "wanted"
+        // One switched on, one switched off, the two others left alone.
+        // The ones without a switch are never sent, even if "wanted"
         let wanted = BTreeSet::from(
             [
                 "AAAA-1111",

@@ -91,7 +91,7 @@ pub enum Group {
     DevTools,
 }
 
-/// The COSMIC settings that travel: (id, key, group); key "*": every key of
+/// The COSMIC settings that travel: (id, key, group). Key "*": every key of
 /// that id. Settings of the machine (screens, scale, the panels' screen)
 /// are not in it.
 const SETTINGS: &[(&str, &str, Group)] = &[
@@ -143,7 +143,7 @@ const CUSTOM_SHORTCUTS: (&str, &str) = ("com.system76.CosmicSettings.Shortcuts",
 /// The wallpaper settings start with it
 const BACKGROUND: &str = "com.system76.CosmicBackground";
 /// The settings at version 2 of COSMIC's config (libcosmic's Theme and
-/// ThemeBuilder); the others are at version 1
+/// ThemeBuilder). The others are at version 1
 const VERSION_2: &[&str] = &[
     "com.system76.CosmicTheme.Dark",
     "com.system76.CosmicTheme.Dark.Builder",
@@ -323,7 +323,7 @@ pub fn documents_folder() -> PathBuf {
     documents()
 }
 
-/// Saves the file in Documents; its path, or why it failed
+/// Saves the file in Documents. Its path, or why it failed
 pub fn save(dev_tools: Vec<&'static str>) -> Result<PathBuf, String> {
     let content = file_content(&own_settings(&cosmic_dir()), &own_apps(), &dev_tools);
     let text = serde_json::to_string_pretty(&content).map_err(|error| error.to_string())?;

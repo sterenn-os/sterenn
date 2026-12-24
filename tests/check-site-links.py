@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Checks the links between the pages of the website, and from the image's
 programs to the website: every link to a page or a part ("#updates") leads
-to one that exists, the site's own address in full included; each entry of
-a language menu has its language's name and leads to the same page in it;
-every page has the same parts (id) in every language; a guide picture that
+to one that exists, the site's own address in full included. Each entry of
+a language menu has its language's name and leads to the same page in it.
+Every page has the same parts (id) in every language. A guide picture that
 a page describes (an alt text other than "Screenshot: <name>") is described
-as the guide does; every page a program opens ("?" of Tools and the apps,
+as the guide does. Every page a program opens ("?" of Tools and the apps,
 tours, guide launcher, tips of the terminal) exists in every language.
 
-The pages are the ones website/render.py writes; website/build.sh checks
+The pages are the ones website/render.py writes. website/build.sh checks
 the images. Run by tests/lint.sh.
 """
 import re
@@ -107,6 +107,8 @@ def main():
         return (path if path in pages else "", part)
 
     def check(where, folder, link):
+        if link.startswith("//"):
+            errors.append(f"{where}: {link} leads to another site, or nowhere")
         found = target(folder, link)
         if found is None:
             return

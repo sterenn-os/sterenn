@@ -1,6 +1,6 @@
 // The phones of this account (Control Center > Your phone), through KDE
 // Connect's daemon on the session bus. busctl, like the system services
-// elsewhere; the first call starts the daemon (D-Bus activation), which
+// elsewhere. The first call starts the daemon (D-Bus activation), which
 // otherwise only runs for an account that linked a phone
 // (sterenn-phone-daemon).
 
@@ -68,7 +68,7 @@ impl State {
     }
 }
 
-/// busctl's answer as JSON ("data" holds the values); Null when there is none
+/// busctl's answer as JSON ("data" holds the values). Null when there is none
 fn busctl(args: &[&str]) -> Result<Value, String> {
     let output = host::program("busctl")
         .args(["--user", "--json=short"])

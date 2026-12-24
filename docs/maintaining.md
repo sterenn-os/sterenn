@@ -33,6 +33,18 @@ them. That issue is the signal to look: nothing else needs watching. It
 closes when a later run passes. A promotion that failed after `stable` moved
 only runs again a week later: once repaired by hand, close its issue.
 
+Two badges of the README follow the project's practices:
+
+- **OpenSSF Scorecard** goes down when a check of `scorecard.yml` finds
+  something new. The Security tab ("Code scanning") names each point with its
+  file and line. Fix it there, or dismiss the alert with its reason when the
+  point does not apply. The checks about people (reviews, contributors) stay
+  low while one person maintains the project.
+- **OpenSSF Best Practices** holds the maintainers' own answers, on
+  [bestpractices.dev](https://www.bestpractices.dev/projects/18523). When a
+  change makes one wrong (a new test, a signing key, a security rule),
+  a maintainer edits that answer in the week, with the link to the change.
+
 ## The weekly stable promotion
 
 `stable` moves on its own on Tuesdays, both images together and to the
@@ -390,7 +402,7 @@ step. The usual causes:
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
-| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code | Fix it. For a false alarm, dismiss the alert with its reason, then re-run "All checks" |
+| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.

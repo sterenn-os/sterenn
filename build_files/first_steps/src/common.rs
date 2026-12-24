@@ -19,7 +19,7 @@ pub struct ToastAsk<M> {
     pub about: Option<&'static str>,
 }
 
-/// Asks the window for a toast; `wrap` is the page's message that carries it
+/// Asks the window for a toast. `wrap` is the page's message that carries it
 pub fn toast<M: Send + 'static>(
     text: String,
     action: Option<(String, M)>,
@@ -134,7 +134,7 @@ pub fn state_icon<'a, M: 'static>(name: &'static str, accent: bool) -> Element<'
 
 /// A control that asks for an administrator's password: a padlock in
 /// front of it on an account that is not one (the tool's header says whose
-/// password, tools_view.rs); the control alone for an administrator
+/// password, tools_view.rs). The control alone for an administrator
 pub fn admin_only<'a, M: 'static>(control: Element<'a, M>) -> Element<'a, M> {
     if crate::system::is_admin() {
         return control;

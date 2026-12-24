@@ -7,7 +7,7 @@
 # finds the tour's pending file or the tour (sterenn-first-steps-autostart).
 set -uo pipefail
 
-# Returns as soon as the notification service is there; past 30 seconds
+# Returns as soon as the notification service is there. Past 30 seconds
 # without one, the board can still open its window
 gdbus wait --session --timeout 30 org.freedesktop.Notifications || true
 

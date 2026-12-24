@@ -2,10 +2,10 @@
 // (downloads_gate.rs), which alone says which browser it is. A browser may
 // only hand over a file, tell how its own downloads go and hear what the
 // window asks of them. Its messages, one JSON object a line ("n" comes back
-// in the answer): hello {version, private}; take {id, link, name, folder,
+// in the answer): hello {version, private}. Take {id, link, name, folder,
 // size} or {link, menu}, answered taken {ok} once the engine has the file,
-// then released {id}, or untake {id}; mirror {items} and erased {ids}: its
-// own downloads; show: its button was pressed; bye: it closes on purpose.
+// then released {id}, or untake {id}. Mirror {items} and erased {ids}: its
+// own downloads. Show: its button was pressed. Bye: it closes on purpose.
 // What a private window does says private: true (protocol 2, extension 1.2).
 // The engine's: act {id, act}, count {running} for the button, settings
 // {take, private} when changed, and a tick while files are on their way or
@@ -217,7 +217,7 @@ fn heard(
                 engine.changed();
                 (engine.settings.take, engine.settings.private)
             };
-            // "window": the button may open it (Downloads allowed here);
+            // "window": the button may open it (Downloads allowed here).
             // "private": private windows' files may come (protocol 2)
             let hello = json!({
                 "type": "hello",
@@ -274,7 +274,7 @@ fn heard(
 
 /// A file the browser hands over. The engine takes it only when the person
 /// lets it, and the site gives it the same file, in parts, with what proves
-/// it will not change; else the browser keeps it.
+/// it will not change, else the browser keeps it.
 fn take(
     shared: &Shared,
     browser: &str,
@@ -367,8 +367,8 @@ fn same_folder(given: &Path, folder: &Path) -> bool {
         }
 }
 
-/// A browser's state word, and its error, as a line's state; None: the
-/// line goes (cancelled in the browser)
+/// A browser's state word, and its error, as a line's state. None: the
+/// line goes (canceled in the browser)
 fn state_of(state: &str, paused: bool, error: &str, retried: bool) -> Option<State> {
     match state {
         "complete" => Some(State::Done),
@@ -430,7 +430,7 @@ impl Engine {
             .map(|item| item.id)
     }
 
-    /// The browser cancelled its own download: the engine's goes on, and
+    /// The browser canceled its own download: the engine's goes on, and
     /// the browser's line for it, if it told about it before, goes (also
     /// when the engine already had that file on its way)
     pub fn release(&mut self, browser: &str, key: u64) {

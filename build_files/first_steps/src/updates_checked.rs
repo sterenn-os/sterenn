@@ -131,7 +131,7 @@ pub fn ended(health: Health, version: &str) -> Health {
     }
 }
 
-/// Failing says more already; turned off says it too, under its own
+/// Failing says more already. Turned off says it too, under its own
 fn decide_ended(health: Health, version: &str, support_end: Option<&str>, today: &str) -> Health {
     let ended = || ended_since(version, support_end, today);
     match health {
@@ -312,7 +312,7 @@ mod tests {
         assert!(timer_off("UnitFileState=masked\nActiveState=inactive\n"));
         assert!(timer_off("UnitFileState=enabled\nActiveState=inactive\n"));
         assert!(!timer_off(""));
-        // The timer's run ended; the Download button's run goes on (no end
+        // The timer's run ended. The Download button's run goes on (no end
         // yet)
         let show = "ExecMainStartTimestamp=@1764471600\nExecMainExitTimestamp=@1764471731\n\n\
                     ExecMainStartTimestamp=@1764500000\nExecMainExitTimestamp=\n";

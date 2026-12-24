@@ -255,8 +255,8 @@ pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Re
     installed
 }
 
-/// Removes developer tools installed with Homebrew (their formulas or cask;
-/// the devcontainer CLI stays, other tools may need it)
+/// Removes developer tools installed with Homebrew (their formulas or cask.
+/// The devcontainer CLI stays, other tools may need it)
 pub async fn brew_remove(formulas: Vec<&'static str>, casks: Vec<String>) -> Result<(), String> {
     if formulas.contains(&GIT_LFS) {
         // While its program is there: Git would fail on a program gone

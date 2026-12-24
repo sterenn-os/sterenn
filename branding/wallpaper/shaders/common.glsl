@@ -9,7 +9,7 @@ vec3 hex(int h) { return srgb(vec3(float((h >> 16) & 255), float((h >> 8) & 255)
 #define CYAN hex(0x5fe3ff)
 
 // hash12 ("Hash without Sine") is published under the MIT
-// licence, aces is a published curve fit: branding/shader-notices.txt
+// license, aces is a published curve fit: branding/shader-notices.txt
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 // Film-like finish: ACES tone map, grade (violet shadows, warm highlights),
 // sRGB encode, blue-noise-ish dither and grain.
@@ -26,7 +26,7 @@ vec4 finish(vec3 col, vec2 frag) {
 }
 
 // The night-blue field of the release wallpapers, lighter around glow (both
-// in frame heights, y up, 0 at the centre).
+// in frame heights, y up, 0 at the center).
 #define FIELD_LOW hex(0x14234a)
 #define FIELD_HIGH hex(0x1a2f63)
 #define FIELD_GLOW hex(0x22407e)

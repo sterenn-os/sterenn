@@ -45,7 +45,7 @@ unsafe extern "C" {
     fn pam_syslog(pamh: *mut c_void, priority: c_int, fmt: *const c_char, ...);
 }
 
-/// The output of a command that ends within `timeout`; None if it could
+/// The output of a command that ends within `timeout`. None if it could
 /// not start or took longer (it is then stopped)
 fn output_within(command: &mut Command, timeout: Duration) -> Option<Output> {
     let mut child = command
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
     _argv: *const *const c_char,
 ) -> c_int {
     let mut user: *const c_char = std::ptr::null();
-    // SAFETY: valid handle from libpam; the user name stays libpam's
+    // SAFETY: valid handle from libpam. The user name stays libpam's
     if unsafe { pam_get_user(pamh, &mut user, std::ptr::null()) } != PAM_SUCCESS || user.is_null() {
         return PAM_IGNORE;
     }
@@ -126,7 +126,7 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
         .to_string_lossy()
         .into_owned();
     let mut service: *const c_void = std::ptr::null();
-    // SAFETY: valid handle from libpam; the name stays libpam's
+    // SAFETY: valid handle from libpam. The name stays libpam's
     let known = unsafe { pam_get_item(pamh, PAM_SERVICE, &mut service) } == PAM_SUCCESS;
     let service = if known && !service.is_null() {
         // SAFETY: a NUL-terminated string from libpam

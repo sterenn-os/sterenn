@@ -29,7 +29,7 @@ if [[ -z "${run}" ]]; then
 fi
 echo "All checks: ${GITHUB_SERVER_URL:-https://github.com}/${GH_REPO}/actions/runs/${run}" >&2
 
-# Up to 6 hours, as the check's own time limit; a failed look is tried again
+# Up to 6 hours, as the check's own time limit. A failed look is tried again
 for _ in $(seq 720); do
     sleep 30
     state="$(gh run view "${run}" --json status,conclusion \

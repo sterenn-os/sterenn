@@ -6,12 +6,12 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use sterenn_apps::system;
+use sterenn_apps::{host, system};
 
 /// The dock's apps (cosmic-app-list's favorites: launcher ids)
 const FAVORITES: &str = "cosmic/com.system76.CosmicAppList/v1/favorites";
 /// The apps taken out of the dock, one "place id" a line (in the state
-/// folder); the place is in the whole dock, the apps taken out included
+/// folder). The place is in the whole dock, the apps taken out included
 const TAKEN_OUT: &str = "sterenn/dock-hidden";
 
 /// Takes the hidden applications out of the account's dock, and puts back
@@ -26,7 +26,7 @@ pub(super) fn follow(hidden: &BTreeSet<String>) {
     let file = system::xdg("XDG_CONFIG_HOME", ".config").join(FAVORITES);
     // The account's dock, else the system's
     let Some(favorites) = std::fs::read_to_string(&file)
-        .or_else(|_| std::fs::read_to_string(Path::new("/usr/share").join(FAVORITES)))
+        .or_else(|_| std::fs::read_to_string(host::file("/usr/share").join(FAVORITES)))
         .ok()
         .and_then(|text| ron::from_str::<Vec<String>>(&text).ok())
     else {
@@ -124,7 +124,7 @@ fn restart_app_list() {
     let Ok(uid) = std::fs::metadata("/proc/self").map(|meta| meta.uid()) else {
         return;
     };
-    let _ = std::process::Command::new("pkill")
+    let _ = host::program("pkill")
         .args(["--uid", &uid.to_string(), "--exact", "cosmic-app-list"])
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -185,6 +185,46 @@ mod tests {
         // A shorter dock: at its end
         let (dock, _) = arrange(&ids(&["firefox"]), &[(4, "store".into())], &BTreeSet::new());
         assert_eq!(dock, ids(&["firefox", "store"]));
+    }
+
+    #[test]
+    fn the_account_s_dock_follows_its_rules() {
+        let host = host::Host::new("parental-dock");
+        host.program("pkill", "");
+        host.write(
+            &format!("/usr/share/{FAVORITES}"),
+            r#"["tools", "firefox", "files", "term"]"#,
+        );
+        let mine = format!("/home/lea/.config/{FAVORITES}");
+        let state = format!("/home/lea/.local/state/{TAKEN_OUT}");
+        let dock = || {
+            let text = std::fs::read_to_string(host.path(&mine)).unwrap();
+            ron::from_str::<Vec<String>>(&text).unwrap()
+        };
+        // Everything allowed: the account keeps the dock of the image
+        follow(&BTreeSet::new());
+        assert!(!host.exists(&mine));
+        follow(&set(&["tools", "term"]));
+        assert_eq!(dock(), ids(&["firefox", "files"]));
+        assert_eq!(
+            std::fs::read_to_string(host.path(&state)).unwrap(),
+            "0 tools\n3 term\n"
+        );
+        assert!(host.calls().is_empty());
+        // The terminal allowed: the app list starts again, for its icon
+        follow(&set(&["tools"]));
+        assert_eq!(dock(), ids(&["firefox", "files", "term"]));
+        assert_eq!(host.calls().len(), 1);
+        assert!(host.calls()[0].ends_with("--exact cosmic-app-list"));
+        // No more rules: nothing left to remember
+        follow(&BTreeSet::new());
+        assert_eq!(dock(), ids(&["tools", "firefox", "files", "term"]));
+        assert!(!host.exists(&state));
+        // A dock this version cannot read is left as it is
+        host.write(&mine, "(1)");
+        follow(&set(&["tools"]));
+        assert_eq!(std::fs::read_to_string(host.path(&mine)).unwrap(), "(1)");
+        assert!(!host.exists(&state));
     }
 
     #[test]

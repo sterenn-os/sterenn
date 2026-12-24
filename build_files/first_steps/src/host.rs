@@ -329,7 +329,7 @@ mod stand_in {
     }
 
     /// A folder standing in for the system, for the test (thread) that made
-    /// it; gone with it
+    /// it. Gone with it
     pub struct Host {
         pub root: PathBuf,
     }

@@ -93,7 +93,7 @@ fn check(status: Status, title: &'static str, caption: String) -> Check {
     }
 }
 
-/// Runs every check (about a second; run off the window's thread)
+/// Runs every check (about a second, run off the window's thread)
 pub fn run() -> Vec<Check> {
     let pci = pci_devices();
     vec![
@@ -140,7 +140,7 @@ fn read(path: impl AsRef<Path>) -> String {
 }
 
 /// A program's output, stopped after 5 seconds (a disk that does not
-/// answer must not freeze the page); None when it fails
+/// answer must not freeze the page). None when it fails
 fn command(program: &str, args: &[&str]) -> Option<String> {
     let output = Command::new("timeout")
         .arg("5")
@@ -363,7 +363,7 @@ const RECOMMENDED_DISK: u64 = 60_000_000_000;
 
 /// The largest internal disk, from lsblk's JSON (DISK_COLUMNS). The USB
 /// stick the live session runs from, removable disks, CD drives, zram and
-/// loop devices are not internal disks. Windows on it: you can keep it;
+/// loop devices are not internal disks. Windows on it: you can keep it.
 /// BitLocker on it: something to do before installing.
 pub fn disk(lsblk: Option<&str>) -> Check {
     let title = "Disk";
@@ -569,7 +569,7 @@ mod tests {
         );
         assert_eq!(disk(Some(&ntfs)).status, Status::Good);
         // Older lsblk: "0"/"1" strings, sizes as strings. A 40 GiB virtual
-        // machine disk works; 32 GB is too small
+        // machine disk works. 32 GB is too small
         let old = r#"{"blockdevices":[{"name":"vda","type":"disk","size":"42949672960","rm":"0","tran":null,"fstype":null}]}"#;
         let small = disk(Some(old));
         assert_eq!(small.status, Status::Warn);

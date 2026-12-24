@@ -51,7 +51,7 @@ pub fn is_space(key: &Key) -> bool {
 }
 
 /// Enter, for a Space pressed alone (not held down: a switch would flip
-/// back and forth; not with a modifier: those are shortcuts), and released
+/// back and forth, not with a modifier: those are shortcuts), and released
 /// (tabs and the menu at the side take Enter as it goes up)
 fn as_enter(event: &Event) -> Option<Event> {
     let enter = Key::Named(key::Named::Enter);
@@ -149,7 +149,7 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
             .operate(tree, layout, renderer, operation);
     }
 
-    // A field being typed in takes Space first (a space in the text); else
+    // A field being typed in takes Space first (a space in the text), else
     // the focused button or tab gets it as Enter
     fn update(
         &mut self,

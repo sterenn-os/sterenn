@@ -6,7 +6,7 @@
 // opens the tool. The essentials, the page Tools opens on, also says what
 // needs attention on the other pages, as the menu has no badges, and starts
 // with a verdict: all is well, or how many things to look at.
-// Devices ends with the pages of COSMIC Settings people look for there;
+// Devices ends with the pages of COSMIC Settings people look for there.
 // Your computer starts with the computer's name.
 
 use super::*;
@@ -304,7 +304,7 @@ impl App {
     }
 
     /// What needs attention on the pages other than The essentials, the
-    /// most urgent first, without what "Later" put aside; None until every
+    /// most urgent first, without what "Later" put aside. None until every
     /// row says something (so that nothing comes and goes as the window
     /// opens)
     fn elsewhere(&self) -> Option<Vec<Alert>> {
@@ -359,7 +359,7 @@ impl App {
     }
 
     /// The card above the rows: apps being installed, wherever the person
-    /// went meanwhile; on The essentials, else, the most urgent thing that
+    /// went meanwhile. On The essentials, else, the most urgent thing that
     /// needs attention on the other pages, or the one just put aside
     /// (whether it asks for something: the page's suggested button)
     fn card(&self, elsewhere: Option<&[Alert]>) -> Option<(Element<'_, Message>, bool)> {

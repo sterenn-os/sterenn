@@ -33,7 +33,7 @@ const FINGERPRINT: &str = "AC0CBBE6848D6A873464AF4E57CF65933B5A7581";
 /// as sites change faster than its monthly releases
 const YT_DLP: &str = "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/";
 /// Deno: the JavaScript runtime yt-dlp prefers, the code it runs has no
-/// access to files or the network. Renovate proposes its new releases; the
+/// access to files or the network. Renovate proposes its new releases. The
 /// checksum and size of the new zip are written here by hand.
 const DENO_VERSION: &str = "2.9.9";
 const DENO_SHA256: &str = "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909";
@@ -216,7 +216,7 @@ pub fn ask(why: Why, most: Duration) -> Result<bool, String> {
 /// and a connection that says nothing would keep the others out
 const ASKED_WITHIN: Duration = Duration::from_secs(5);
 
-/// What was asked on this connection, on one line; None when it did not
+/// What was asked on this connection, on one line. None when it did not
 /// come in time
 fn first_line(mut socket: UnixStream, within: Duration) -> Option<String> {
     let start = Instant::now();
@@ -301,7 +301,7 @@ impl Service {
             .open(folder.join("lock"))
             .map_err(Failed::disk)?;
         use std::os::fd::AsRawFd;
-        // SAFETY: the file is open for the whole call; flock only reads its
+        // SAFETY: the file is open for the whole call. flock only reads its
         // descriptor
         if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX) } != 0 {
             return Err(Failed::disk(std::io::Error::last_os_error()));
@@ -447,7 +447,7 @@ impl Service {
                 let _ = std::fs::remove_file(&archive);
             }
         }
-        // Read by every account; only Deno runs as a program (yt-dlp is
+        // Read by every account, only Deno runs as a program (yt-dlp is
         // read by python3)
         for (path, mode) in [
             (target.join("yt-dlp"), 0o644),
@@ -477,7 +477,7 @@ impl Service {
         Ok(updated)
     }
 
-    /// A file of the release into the work folder, `most` bytes at most;
+    /// A file of the release into the work folder, `most` bytes at most.
     /// `progress`: what came before it and all that is expected, for the
     /// state file the windows follow
     fn fetch(

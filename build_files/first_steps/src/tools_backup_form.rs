@@ -1,6 +1,6 @@
 // Control Center, Protect your files: the set-up, on one page (a form,
 // Cancel and its main button at its foot): where the copies go, who is in
-// them (everyone at first; "Choose…" opens the list) and a password (on at
+// them (everyone at first, "Choose…" opens the list) and a password (on at
 // first). The list of who is in the copy is a dialog, which "Change…" on
 // the page opens too.
 
@@ -127,7 +127,7 @@ fn parse_drives(json: &str) -> Vec<Drive> {
             {
                 continue;
             }
-            // (Files opens drives under /run/media; elsewhere, the system did)
+            // (Files opens drives under /run/media, elsewhere, the system did)
             let startup = part["mountpoints"]
                 .as_array()
                 .into_iter()
@@ -208,7 +208,7 @@ pub struct Form {
 }
 
 impl Form {
-    /// Everyone and a password at first; what was chosen when it is set up
+    /// Everyone and a password at first. What was chosen when it is set up
     /// already (another drive)
     pub fn new(config: Option<&Config>) -> Self {
         Form {
@@ -453,7 +453,7 @@ impl Page {
                                 tr("Opened at every startup by Other disks: choose another drive.")
                             }
                         };
-                        // greyed: it cannot be picked
+                        // grayed: it cannot be picked
                         let faded =
                             crate::style::symbol("drive-harddisk-usb-symbolic", 24).opacity(0.72);
                         drives = drives.add(

@@ -7,7 +7,7 @@
 
 use super::*;
 
-/// The app id in front, for the service (parental_rules::FOCUS); none: the
+/// The app id in front, for the service (parental_rules::FOCUS). None: the
 /// file goes (a new file, renamed over the old one, so that the service
 /// never reads half of it)
 pub(super) fn write_focus(path: &Path, app: Option<&str>) {
@@ -63,7 +63,7 @@ pub(super) fn agent() {
     let sources = home.join(".local/share/flatpak/repo/config");
     let mut sources_seen = None;
     loop {
-        // Rules can be added or removed while the session runs; with what a
+        // Rules can be added or removed while the session runs. With what a
         // parent allowed today
         let rules =
             Rules::load(&user).map(|rules| parental_requests::with_grants_now(&user, rules));
@@ -88,7 +88,7 @@ pub(super) fn agent() {
         });
         let school = verdict.as_ref().is_some_and(|verdict| verdict.school);
         // The applications not allowed, hidden (again every minute: some
-        // may have been installed); the time up, all but those for school
+        // may have been installed). The time up, all but those for school
         let allowed = rules
             .as_ref()
             .map(|r| if school { r.for_school() } else { r.clone() })
@@ -261,7 +261,7 @@ pub(super) fn more_time_launcher(show: bool) {
 }
 
 /// What the child is told when the time is up and the apps for school stay
-/// open: which ones, until when (bedtime; None: the rest of the day)
+/// open: which ones, until when (bedtime, None: the rest of the day)
 pub(super) fn school_body(names: &[String], until: Option<String>) -> String {
     let close = tr("The other apps close in 1 minute.");
     let Some((last, first)) = names.split_last() else {
@@ -375,7 +375,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
             }
         };
         let pid = child.id();
-        // First line: the notification's id; then the action clicked
+        // First line: the notification's id, then the action clicked
         let mut lines = std::io::BufReader::new(child.stdout.take().expect("piped")).lines();
         let id = lines
             .next()
@@ -402,7 +402,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
 }
 
 /// Forgets the warnings that came before the end moved later (more time
-/// given); true when there were some
+/// given). True when there were some
 fn more_time_given(warned: &mut BTreeSet<u64>, remaining: u64) -> bool {
     let before = warned.len();
     warned.retain(|threshold| remaining <= threshold + 30);
@@ -500,7 +500,7 @@ mod tests {
              --action open=Ask for more time Time is up Ask for more time"
         );
         assert_eq!(calls[1], "exe --more-time");
-        // The next one replaces it; the installed program when this one
+        // The next one replaces it. The installed program when this one
         // cannot be started again
         std::fs::remove_file(host.path("/bin/exe")).unwrap();
         host.program("sterenn-parental-controls", "");

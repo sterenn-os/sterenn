@@ -147,7 +147,7 @@ pub(super) struct Row {
     pub(super) button: Option<(&'static str, Action)>,
 }
 
-/// A row whose button turns tiling on or off (Try::Tiling; the view says
+/// A row whose button turns tiling on or off (Try::Tiling, the view says
 /// "Turn off" once it is on)
 pub(super) fn tiling_row(title: &'static str, caption: &'static str) -> Row {
     row_button(title, caption, "Turn on", Action::Try(Try::Tiling))

@@ -2,7 +2,7 @@
 """Keeps personal information out of this public repository: email addresses,
 home folders, phone numbers, picture metadata, and commits not made with a
 noreply address. PERSONAL_TERMS (a secret, one word per line) adds private
-words; a match shows where, never the word.
+words. A match shows where, never the word.
 
 In a pull request's run, its title and description are read from the event's
 file, so that the log never shows them.
@@ -86,7 +86,7 @@ def text_problems(text, terms):
 
 def picture_metadata(data):
     """Whether a PNG, JPEG or WebP picture holds text, EXIF, XMP or IPTC data,
-    content credentials, a colour profile or the time it was made."""
+    content credentials, a color profile or the time it was made."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         position = 8
         while position + 8 <= len(data):
@@ -100,7 +100,7 @@ def picture_metadata(data):
         position = 2
         while position + 4 <= len(data) and data[position] == 0xFF:
             marker = data[position + 1]
-            # EXIF or XMP, colour profile, content credentials, IPTC, comment
+            # EXIF or XMP, color profile, content credentials, IPTC, comment
             if marker in (0xE1, 0xE2, 0xEB, 0xED, 0xFE):
                 return True
             if marker == 0xDA:  # the image itself

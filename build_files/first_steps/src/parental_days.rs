@@ -240,7 +240,7 @@ mod tests {
             day("2026-11-20", 600),
         ];
         archive_in(&dir, &days, "2026-11-21", None).expect("archive");
-        // The month 13 months back is not kept; the one 12 months back is
+        // The month 13 months back is not kept. The one 12 months back is
         let mut months: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
             .flatten()

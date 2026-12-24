@@ -16,8 +16,8 @@ use std::io::{Read, Seek, SeekFrom};
 use std::time::{Duration, SystemTime};
 
 pub const PROGRESS: &str = "/run/sterenn/update-progress.jsonl";
-/// bootc writes an event at least every few seconds while it downloads;
-/// an older file was left by a download that was stopped
+/// bootc writes an event at least every few seconds while it downloads.
+/// An older file was left by a download that was stopped
 const FRESH: Duration = Duration::from_secs(60);
 
 pub const TEXTS: &[&str] = &[

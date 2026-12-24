@@ -7,14 +7,14 @@ Each OP is one of:
   old=new         rename recipe `old` to `new`
   old=new@Group   rename it and put it in [group('Group')]
   name@Group      put it in [group('Group')]
-  -name           hide it from `ujust` ([private]); it still runs
+  -name           hide it from `ujust` ([private]). It still runs
   old=new>public  rename it, but make `ujust old` calls use `public`
                   (for a hidden _name that a public command now wraps)
   ...|Text        (after any of the above) new description, shown by `ujust`
 
 Used on projectbluefin/common's ujust files so that every listed command
 reads verb-object, like Sterenn OS's own (install-, toggle-, reset-,
-check-, show-...). A recipe starts at an unindented "name ...:" line; the
+check-, show-...). A recipe starts at an unindented "name ...:" line. The
 [attribute] and comment lines right above it belong to it. Calls of a renamed
 recipe in any of the files (`ujust old`, `just --justfile ... old`) follow
 the rename. 60-custom.just keeps the old names as hidden aliases. Fails if a

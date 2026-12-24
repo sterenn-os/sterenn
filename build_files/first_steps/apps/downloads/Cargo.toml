@@ -6,7 +6,7 @@ license = "Apache-2.0"
 publish = false
 
 # The Downloads window, which the apps' program starts when run as
-# sterenn-downloads (src/multicall.rs); its engine, which has no window,
+# sterenn-downloads (src/multicall.rs). Its engine, which has no window,
 # is downloads/
 [lib]
 path = "../../src/downloads.rs"

@@ -10,7 +10,7 @@
 - actions: the power menu's suspend and restart icons, like Tela's shutdown.
 
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
-Tela; every other icon still comes from Tela.
+Tela. Every other icon still comes from Tela.
 Usage: python3 build.py  (rewrites build_files/icon_theme/layer/)
        python3 build.py --check  (the launchers' files match this script and
        keep the fullness rule: needs rsvg-convert and python3 with pillow)
@@ -112,7 +112,7 @@ FOLDER_DEFS = (
 # The back panel and its tab, every corner rounded
 FOLDER_BACK = ("M9 9h13.2a3 3 0 0 1 2.4 1.2l2.4 3.1a3 3 0 0 0 2.4 1.2H55a4 4 0 0 1 4 4V52"
                "a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z")
-# The front panel of an open folder, tilted towards the viewer: wider at the top
+# The front panel of an open folder, tilted toward the viewer: wider at the top
 FOLDER_FRONT_OPEN = ("M6.2 25h51.6a2.6 2.6 0 0 1 2.6 2.9l-1.5 24.4a4 4 0 0 1-4 3.7H9.1"
                      "a4 4 0 0 1-4-3.7L3.6 27.9A2.6 2.6 0 0 1 6.2 25z")
 
@@ -222,7 +222,7 @@ def page(name, color):
 
 # Drawn like Tela circle's application icons: a disk in the accent, white
 # symbols, the less important parts in translucent white.
-# The disk darkens slightly towards the bottom, as Tela's lower half does, but
+# The disk darkens slightly toward the bottom, as Tela's lower half does, but
 # in the disk's own fill: a shape laid over the disk would add a second
 # anti-aliased edge (a darker rim) and a seam across the middle.
 def shaded(color, amount=0.1):
@@ -293,7 +293,7 @@ def store(color):
 
 # COSMIC Store: a shop front that fills the whole disk, as the Files folder
 # does. A striped awning across the top, straight stripes ending in a
-# scalloped edge with a soft shadow under it; on the shop front below, a white
+# scalloped edge with a soft shadow under it. On the shop front below, a white
 # install arrow going down into a tray. The Store is not a Sterenn OS app, so
 # it keeps a color of its own (teal) and does not carry the Sterenn OS logo.
 STORE_FRONT = ("#7fe6e2", "#46d0cf", "#2cbcbc")
@@ -505,7 +505,7 @@ TOOLS_MAINTENANCE = tools_symbolic(
 
 
 def computer(x):
-    """A screen 7 px wide with its foot, the screen hollow; x: its left side"""
+    """A screen 7 px wide with its foot, the screen hollow. X: its left side"""
     return (f'<path fill-rule="evenodd" d="M{x + 1} 7h5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-4'
             f'a1 1 0 0 1 1-1zM{x + 2} 9v2h3v-2z" fill="#fff"/>'
             f'<path d="M{x + 1} 15v-1c0-1 1-1 1-1h3s1 0 1 1v1z" fill="#fff"/>')
@@ -578,7 +578,7 @@ DOWNLOADS = tela_app(
 )
 
 # The fullness rule of LAUNCHERS (see above): ink and longer side, in % of
-# the disk; Downloads' planet runs across the disk
+# the disk. Downloads' planet runs across the disk
 INK = (11, 28)
 SPAN = (52, 66)
 SPAN_EXCEPT = {"sterenn-downloads"}
@@ -602,8 +602,8 @@ LAUNCHERS = {
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text
 # editor icons do. From the top: a deeper cap above the folder, with the
-# folder's rounded tab on the left; two sheets of paper nearly as wide as the
-# folder; the front panel across the disk, with a light top edge and a soft
+# folder's rounded tab on the left. Two sheets of paper nearly as wide as the
+# folder. The front panel across the disk, with a light top edge and a soft
 # shadow on the paper. COSMIC Files is not a Sterenn OS app, so like the Store
 # it gets a color of its own (amber), and the accent stays for Sterenn OS's
 # own apps.
@@ -678,7 +678,7 @@ def mozilla_logo(name):
     """The logo's whole file, scaled into the icon, with its notice."""
     file, x, y, radius = MOZILLA_LOGOS[name]
     text = (HERE / "mozilla" / file).read_text()
-    # (an XML declaration can only open a file; the license comment stays)
+    # (an XML declaration can only open a file, the license comment stays)
     logo = re.sub(r"<\?xml.*?\?>", "", text).strip()
     notice = (f"The {name.title()} logo, unchanged, from Mozilla's sources: MPL 2.0 (https://mozilla.org/MPL/2.0/). "
               f"{name.title()} is a trademark of the Mozilla Foundation.")
@@ -706,7 +706,7 @@ DOCK = {
 # Session action symbolic icons, 16x16, in Tela's symbolic gray. They are
 # drawn with strokes, then outlined into plain fills: GTK recolors symbolic
 # icons by forcing their fill, which would fill an unoutlined stroke.
-# (names, path); the first name gets the file, the others are links to it.
+# (names, path). The first name gets the file, the others are links to it.
 ACTIONS = [
     # A crescent moon
     (["system-suspend-symbolic"],
@@ -715,7 +715,7 @@ ACTIONS = [
     (["system-reboot-symbolic", "system-restart-symbolic"],
      "M14.07,6.17 Q16.18,10.68 12.46,14 Q8.74,17.31 4.5,14.71 Q0.25,12.11 1.52,7.29 Q2.65,3.02 6.69,2.4 L6.63,0.84 Q6.63,0.71 6.7,0.6 Q6.8,0.47 6.96,0.44 Q7.12,0.41 7.26,0.5 L10.74,2.88 Q10.8,2.91 10.83,2.96 Q10.94,3.09 10.92,3.26 Q10.9,3.42 10.77,3.52 L7.46,6.14 Q7.35,6.22 7.22,6.23 Q7.06,6.23 6.94,6.12 Q6.82,6.01 6.81,5.84 L6.76,4.43 Q4.2,4.98 3.45,7.8 Q2.57,11.18 5.54,13.01 Q8.52,14.83 11.13,12.51 Q13.74,10.18 12.26,7.01 Q12.09,6.64 12.23,6.25 Q12.37,5.86 12.74,5.68 Q13.12,5.51 13.51,5.65 Q13.9,5.79 14.07,6.17 Z"),
     # The password field's button (libcosmic asks for these two names, which
-    # COSMIC's own theme draws as eyes; Tela draws a list and a red-eye tool):
+    # COSMIC's own theme draws as eyes, Tela draws a list and a red-eye tool):
     # an eye while the password is hidden, a crossed eye while it shows
     (["document-properties-symbolic"],
      "M1.53,9.52 L2.06,10.18 L2.62,10.77 L3.22,11.29 L3.85,11.74 L4.50,12.12 L5.18,12.43 L5.87,12.68 L6.57,12.85 L7.28,12.95 L8,12.99 L8.72,12.95 L9.43,12.85 L10.13,12.68 L10.82,12.43 L11.50,12.12 L12.15,11.74 L12.78,11.29 L13.38,10.77 L13.94,10.18 L14.47,9.52 L14.96,8.80 L15.40,8 L14.96,7.20 L14.47,6.48 L13.94,5.82 L13.38,5.23 L12.78,4.71 L12.15,4.26 L11.50,3.88 L10.82,3.57 L10.13,3.32 L9.43,3.15 L8.72,3.05 L8,3.01 L7.28,3.05 L6.57,3.15 L5.87,3.32 L5.18,3.57 L4.50,3.88 L3.85,4.26 L3.22,4.71 L2.62,5.23 L2.06,5.82 L1.53,6.48 L1.04,7.20 L0.60,8 L1.04,8.80 Z M3.10,6.93 L3.93,6.06 L4.38,5.70 L5.35,5.11 L5.86,4.90 L6.92,4.61 L7.46,4.53 L8.54,4.53 L9.61,4.73 L10.14,4.90 L11.14,5.38 L11.62,5.70 L12.50,6.47 L12.90,6.93 L13.60,8 L13.27,8.56 L12.50,9.53 L12.07,9.94 L11.14,10.62 L10.65,10.89 L9.61,11.27 L8.54,11.47 L7.46,11.47 L6.39,11.27 L5.35,10.89 L4.38,10.30 L3.50,9.53 L2.73,8.56 L2.40,8 Z M10.40,7.88 L10.33,7.42 L10.17,6.97 L9.93,6.57 L9.61,6.22 L9.23,5.94 L8.81,5.74 L8.35,5.63 L7.88,5.60 L7.42,5.67 L6.97,5.83 L6.57,6.07 L6.22,6.39 L5.94,6.77 L5.74,7.19 L5.63,7.65 L5.60,8.12 L5.67,8.58 L5.83,9.03 L6.07,9.43 L6.39,9.78 L6.77,10.06 L7.19,10.26 L7.65,10.37 L8.12,10.40 L8.58,10.33 L9.03,10.17 L9.43,9.93 L9.78,9.61 L10.06,9.23 L10.26,8.81 L10.37,8.35 Z"),
@@ -739,7 +739,7 @@ PLACES_SYMBOLIC = {
 # Rows the icon themes have no symbol for, drawn like Tela's symbols
 # (lines 2 px wide on the 16 px grid). A child's rules in the first steps
 # tour: the time left as the panel's disc shows it, in the ring of a clock
-# face; more time, a plus in the same ring; the protected internet, a
+# face. More time, a plus in the same ring. The protected internet, a
 # shield with a tick. Update's automatic updates: two arrows that follow
 # each other round (Tela's view-refresh is Repair's). A note received on
 # the family board: two ticks (one is the theme's object-select).
@@ -818,7 +818,7 @@ def main():
 
 def fullness(name, icon, size=640):
     """The symbol's ink (white weighted by how white it is, over the disk's
-    own colour) and its longer side, in % of the disk"""
+    own color) and its longer side, in % of the disk"""
     import subprocess
     import tempfile
     from PIL import Image

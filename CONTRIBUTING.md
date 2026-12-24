@@ -70,7 +70,7 @@ Where things are:
   To look at the whole site, `bash website/build.sh /tmp/site` (needs
   ImageMagick and avifenc, from `libavif-tools`) and
   `python3 -m http.server -d /tmp/site`. The screenshots are stable's:
-  `website/fetch-screenshots.sh DIR` (needs `gh`, signed in, and `skopeo`),
+  `website/fetch-screenshots.sh DIR` (needs `skopeo`, and `gh` signed in),
   then build with `SCREENSHOTS_DIR=DIR`. A build without them leaves their
   places out.
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
@@ -168,7 +168,7 @@ of `build_files/first_steps/po/LINGUAS`: French, German, Spanish, Italian,
 Dutch, Polish and Brazilian Portuguese. Any change to one of them goes in
 every language. To add a language, add its code to `po/LINGUAS`, then run
 `python3 tests/check-languages.py`: it lists every place the language is
-still missing. In short:
+still missing.
 
 - Apps (`build_files/first_steps`), one template per program: copy it to
   `<language>.po` in the same folder (for example `nl.po`, or `pt_BR.po` for

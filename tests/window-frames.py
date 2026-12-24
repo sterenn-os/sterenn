@@ -6,7 +6,7 @@ Control Center opened again shows what its tiles said the last time from
 its first frame, so it must not change once shown (unless something changed
 in the meantime). The caller opens the window a moment after this starts.
 Changes are looked for between the top panel (its clock) and the dock (the
-app's running dot); a frame is a new state when more than NOISE pixels
+app's running dot). A frame is a new state when more than NOISE pixels
 changed. The first new state is the window showing. A change after the
 window stood still for STILL ms is "late": people see it change.
 

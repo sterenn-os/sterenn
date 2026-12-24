@@ -370,7 +370,7 @@ fn scripts() {
         code("perl")
     );
     assert_eq!(check("/usr/bin/node", &["node", "-e", "1"]), code("node"));
-    // (a class of its own; here, a name is a file of the child)
+    // (a class of its own, here, a name is a file of the child)
     assert!(check("/usr/bin/java", &["java", "-cp", "/var/home/lea", "Game"]).is_some());
     assert_eq!(
         check("/usr/bin/python3", &["python3", "/nonexistent/x.py"]),
@@ -500,7 +500,7 @@ fn each_interpreter_s_options() {
 }
 
 /// A process read from /proc: its program, its owner's, its command line,
-/// whether it is in a sandbox; and where a file it names is
+/// whether it is in a sandbox, and where a file it names is
 #[test]
 fn reads_a_process() {
     use std::os::unix::fs::MetadataExt;
@@ -525,7 +525,7 @@ fn reads_a_process() {
         processes(me).iter().map(|p| p.pid).collect::<Vec<_>>(),
         [42]
     );
-    // A program removed while running; a sandbox's root
+    // A program removed while running. A sandbox's root
     std::fs::remove_file(dir.join("exe")).unwrap();
     std::os::unix::fs::symlink("/usr/bin/gone (deleted)", dir.join("exe")).unwrap();
     std::fs::remove_file(dir.join("root")).unwrap();
@@ -549,6 +549,8 @@ fn reads_a_process() {
     std::os::unix::fs::symlink(&cwd, dir.join("cwd")).unwrap();
     assert_eq!(process.place("x.py"), Place::Theirs);
     // (in a folder it can write to: its own, whether there or not)
+    std::fs::remove_file(dir.join("cwd")).unwrap();
+    std::os::unix::fs::symlink("/home/lea", dir.join("cwd")).unwrap();
     assert_eq!(process.place("y.py"), Place::Theirs);
     std::fs::remove_file(dir.join("cwd")).unwrap();
     std::os::unix::fs::symlink("/usr", dir.join("cwd")).unwrap();

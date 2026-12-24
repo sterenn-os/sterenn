@@ -3,7 +3,7 @@
 # Podman socket, through a "podman" docker context, so that docker and docker
 # compose work without a Docker daemon, and tell it where Homebrew puts its
 # plugins (docker compose). An existing docker configuration keeps its context
-# and its other settings; `docker context use default` switches back to a real
+# and its other settings. `docker context use default` switches back to a real
 # Docker daemon.
 
 source /usr/lib/ublue/setup-services/libsetup.sh

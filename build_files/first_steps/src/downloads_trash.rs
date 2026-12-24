@@ -15,7 +15,7 @@ fn restore_from(trash: &Path, path: &Path) -> Result<(), String> {
         return Err(format!("{}: already there", path.display()));
     }
     let entries = std::fs::read_dir(trash.join("info")).map_err(|error| error.to_string())?;
-    // (the same file trashed twice: the latest; the dates sort as text)
+    // (the same file trashed twice: the latest, the dates sort as text)
     let mut found: Option<(String, PathBuf)> = None;
     for entry in entries.flatten() {
         let note = entry.path();

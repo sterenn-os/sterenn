@@ -9,7 +9,7 @@ vec3 hex(int h) { return srgb(vec3(float((h >> 16) & 255), float((h >> 8) & 255)
 const vec3 SUN = vec3(-.52, .56, .645);
 
 // hash12, hash13, hash33 ("Hash without Sine"), the distance functions and
-// smin are published under the MIT licence, aces is a published curve fit:
+// smin are published under the MIT license, aces is a published curve fit:
 // branding/shader-notices.txt
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float hash13(vec3 p3) { p3 = fract(p3 * .1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
@@ -181,8 +181,8 @@ float glint(vec2 p, float size) {
   return exp(-r * r / (size * size * .012)) * 2.5 + exp(-r / (size * .3)) * .4 + rays * .8;
 }
 // Colored sky behind the subject, a nebula: SKY_IN around the middle,
-// SKY_OUT towards the edge (both from avatars.json), gas in bright folds and
-// a second hue, lanes of dust, stars of every size. uv in -1..1; amount is
+// SKY_OUT toward the edge (both from avatars.json), gas in bright folds and
+// a second hue, lanes of dust, stars of every size. uv in -1..1. Amount is
 // how much of the nebula shows.
 vec3 deepSky(vec2 uv, float amount) {
   float near = held(uv);

@@ -8,7 +8,7 @@
 //   sterenn-backup closed UID   after a copy opened in Files was closed
 //
 // Control Center asks for the rest through pkexec (one polkit action
-// each, io.github.sterenn_os.backup.policy); each argument is checked again
+// each, io.github.sterenn_os.backup.policy). Each argument is checked again
 // here: sizes, set-up, who, password, now, stop, renew, dates, open, close.
 
 use std::path::{Path, PathBuf};
@@ -101,7 +101,7 @@ enum Ask<'a> {
     Usage,
 }
 
-/// What the arguments ask; `allowed` says whose copies the caller may open
+/// What the arguments ask. `allowed` says whose copies the caller may open
 fn ask<'a>(args: &'a [&'a str], allowed: impl Fn(&str) -> bool) -> Ask<'a> {
     match *args {
         ["run"] => Ask::Run,

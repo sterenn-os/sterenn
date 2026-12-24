@@ -9,7 +9,7 @@ lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 3. **Papel de parede**: **Configurações** abre os papéis de parede: uma imagem do Sterenn OS ou uma de suas fotos.
 4. **Tela**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
 5. **Tema**: **Escuro** ou **Claro**, para todos os aplicativos e a área de trabalho.
-6. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
+6. **Disposição**: **Painel e dock** ou **Barra embaixo**.
 7. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
 
 !shot make-it-yours | Do seu jeito: a sua imagem, o papel de parede, o tamanho da exibição, o tema, escuro ou claro, e duas disposições para escolher. | Do seu jeito, na Central de controle.

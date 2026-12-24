@@ -360,7 +360,7 @@ pub struct App {
 }
 
 impl App {
-    /// The rows shown: without a search, the first ones; with one, its
+    /// The rows shown: without a search, the first ones. With one, its
     /// answers, then the guide
     fn shown(&self) -> Vec<Entry> {
         if self.query.trim().is_empty() {
@@ -485,8 +485,8 @@ impl Application for App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            // Space in the empty search runs the entry selected, as Enter;
-            // once something is typed, it is a space between two words
+            // Space in the empty search runs the entry selected, as Enter.
+            // Once something is typed, it is a space between two words
             Message::Search(query) => {
                 if self.query.is_empty() && !query.is_empty() && query.trim().is_empty() {
                     return self.update(Message::Run(None));
@@ -530,7 +530,7 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Up and down choose; a click elsewhere closes it, like a menu.
+        // Up and down choose. A click elsewhere closes it, like a menu.
         // Without the search (a click took it away), Enter and Space still
         // run the entry selected, unless a button has the keyboard (Tab),
         // and what is typed goes on into the search
@@ -599,7 +599,7 @@ impl Application for App {
         }
         let mut group = None;
         for (i, entry) in shown.iter().enumerate() {
-            // (the first rows in two groups; found ones as they come)
+            // (the first rows in two groups, found ones as they come)
             let this = if matches!(entry, Entry::Found(_)) {
                 "Control Center"
             } else {

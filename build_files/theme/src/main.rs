@@ -1,5 +1,5 @@
 //! Writes the Sterenn OS default COSMIC themes (dark and light), frosted
-//! glass on, to $XDG_CONFIG_HOME/cosmic; the image ships them as system
+//! glass on, to $XDG_CONFIG_HOME/cosmic. The image ships them as system
 //! defaults in /usr/share/cosmic.
 //!
 //! COSMIC apps read the computed theme, not the builder COSMIC Settings
@@ -39,7 +39,7 @@ const BG_DARK: Srgb<u8> = Srgb::new(0x14, 0x1c, 0x2a);
 /// Window background, light theme: a cool, barely blue gray at the lightness
 /// of COSMIC's default light gray (oklch 0.88 0.012).
 const BG_LIGHT: Srgb<u8> = Srgb::new(0xd3, 0xd8, 0xe0);
-/// Tint of buttons and other controls (oklch chroma 0.03, hue of the accent;
+/// Tint of buttons and other controls (oklch chroma 0.03, hue of the accent,
 /// COSMIC only keeps its hue and chroma).
 const NEUTRAL_TINT: Srgb<u8> = Srgb::new(0x5a, 0x64, 0x75);
 
@@ -66,7 +66,7 @@ fn frosted(mut builder: ThemeBuilder) -> ThemeBuilder {
 /// erases the thin arcs of the default wallpaper and the surface looks
 /// plain, not like glass. So:
 /// - "Thickness" Low: the arcs stay visible as soft lines behind windows,
-///   the panel and the dock;
+///   the panel and the dock.
 /// - "Glass opacity" 0.2 in the dark theme (surfaces about 45 % opaque),
 ///   1.0 in the light theme (about 91 %, the most COSMIC allows): thinner,
 ///   it turns mid-blue over the wallpaper and colored text falls below 4.5:1.
@@ -153,7 +153,7 @@ fn computed(builder: &ThemeBuilder) -> Theme {
     theme
 }
 
-/// The icon theme, part of the theme since COSMIC 1.12 (libcosmic 4c853eb;
+/// The icon theme, part of the theme since COSMIC 1.12 (libcosmic 4c853eb,
 /// COSMIC 1.11 read it from com.system76.CosmicTk, still shipped in
 /// system_files for older accounts).
 const ICON_THEME: &str = "sterenn";

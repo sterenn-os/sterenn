@@ -1,6 +1,6 @@
 # cargo-deny: what the Rust programs of the image may depend on
 # (build_files/first_steps and build_files/theme). The Lint workflow runs it
-# when a Cargo file changes; tests/lint.sh too, where cargo-deny is installed.
+# when a Cargo file changes. tests/lint.sh too, where cargo-deny is installed.
 
 [graph]
 # The image is only built for this target
@@ -84,7 +84,7 @@ allow = ["GPL-3.0-only"]
 [bans]
 # libcosmic's tree holds several versions of many crates
 multiple-versions = "allow"
-# A version for every crates.io dependency; ours and libcosmic need none
+# A version for every crates.io dependency. Ours and libcosmic need none
 wildcards = "deny"
 allow-wildcard-paths = true
 

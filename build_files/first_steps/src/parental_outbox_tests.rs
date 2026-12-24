@@ -21,7 +21,7 @@ fn link(host: &sterenn_core::host::Host) {
 }
 
 /// Once linked, the children and their requests are written for the other
-/// computer; never before, and no more once unlinked
+/// computer. Never before, and no more once unlinked
 #[test]
 fn the_list_for_the_linked_computers() {
     let host = family("outbox");

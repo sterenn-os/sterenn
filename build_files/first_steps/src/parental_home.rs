@@ -1,6 +1,6 @@
 // Parental controls: the first page. The children, each with today's screen
-// time, and adding one; the family check-up; the parents and their parental
-// code; the other adults' accounts, to set limits on.
+// time, and adding one. The family check-up. The parents and their parental
+// code. The other adults' accounts, to set limits on.
 
 use super::*;
 use crate::i18n::tr_n;
@@ -30,7 +30,7 @@ impl App {
             .filter(|a| !a.admin && a.rules.is_some())
             .collect();
         // No child yet: a sentence says what the app is for, and adding one
-        // comes first; the check-up after it
+        // comes first. The check-up after it
         let first_run = children.is_empty();
         // One place at the top, always as high: a child's request first,
         // else the check-up. Its points to check wait in the header then.
@@ -117,8 +117,8 @@ impl App {
         )
     }
 
-    /// A child's row: today's screen time, a bar, the state of the rules;
-    /// it opens the child's page
+    /// A child's row: today's screen time, a bar, the state of the rules.
+    /// It opens the child's page
     fn child_row<'a>(&self, account: &'a Account, first: bool) -> Element<'a, Message> {
         let (caption, gauge, over) = today(account, self.now.as_ref());
         // Past the limit with only a warning: "· 25 min over" after the
@@ -180,7 +180,7 @@ impl App {
 
     /// The parents (the administrators), named in the title, and their
     /// parental code: it gives more time in a child's session without
-    /// their password; then the computers linked to this one
+    /// their password, then the computers linked to this one
     fn parents_section(&self) -> Element<'_, Message> {
         let parents: Vec<String> = self
             .accounts

@@ -196,7 +196,7 @@ impl Part {
 /// (downloads_video.rs)
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Video {
-    /// The height asked: "1080", "720", "480", "best"; "sound" for the
+    /// The height asked: "1080", "720", "480", "best". "sound" for the
     /// sound alone
     pub quality: String,
     /// Seconds, when the site tells
@@ -218,7 +218,7 @@ pub mod step {
 }
 
 /// The number of a browser's line once the browser gave it to another of
-/// its downloads (its numbers start again when it restarts; none is 0)
+/// its downloads (its numbers start again when it restarts, none is 0)
 pub const NO_KEY: u64 = 0;
 
 /// A line of the list
@@ -314,7 +314,7 @@ impl Item {
 
     /// The file while it arrives: "name.part", as the browsers do (a
     /// video's is a folder: the video tool's pieces)
-    /// What arrived so far; a private window's file goes under a hidden
+    /// What arrived so far. A private window's file goes under a hidden
     /// name that tells nothing of it (PRIVATE_PART)
     pub fn part_path(&self) -> PathBuf {
         if self.private {
@@ -351,7 +351,7 @@ impl Item {
         site(&self.link)
     }
 
-    /// The line in JSON; `kept` leaves out what only matters now (speed,
+    /// The line in JSON. `kept` leaves out what only matters now (speed,
     /// time left), for the journal
     pub fn to_json(&self, kept: bool) -> Value {
         let mut map = Map::new();
@@ -407,7 +407,7 @@ impl Item {
         Value::Object(map)
     }
 
-    /// A line read back; None when it misses what makes it a line
+    /// A line read back. None when it misses what makes it a line
     pub fn from_json(value: &Value) -> Option<Item> {
         let text = |key: &str| {
             value
@@ -787,7 +787,7 @@ pub fn show_in_folder(path: &Path) {
     }
 }
 
-/// Opens a file with its usual app; a file the system could run is only
+/// Opens a file with its usual app. A file the system could run is only
 /// shown in its folder, never run
 pub fn open_file(path: &Path) {
     if is_program(&path.to_string_lossy()) || !path.is_file() {

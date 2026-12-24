@@ -1,7 +1,7 @@
 // Control Center, Update, with "Show technical details" on
 // (tools_details.rs), behind a "Technical details" button as in Get help:
 // the exact version, with the image it comes from, to copy into a question
-// or a report; and the update log, what the daily update (uupd.service),
+// or a report, and the update log, what the daily update (uupd.service),
 // Check now (sterenn-update-check.service) and Download
 // (uupd-manual.service) did, line by line. The system log is readable by
 // administrators (journald gives the wheel group access): the button is

@@ -109,7 +109,7 @@ fn keeps_the_time_used_while_it_cannot_be_written() {
     let mut applied = Applied::default();
     let mut usage = Usage::default();
     usage.today.seconds = 600;
-    // The first failure is told, the next ones not; the last time kept
+    // The first failure is told, the next ones not. The last time kept
     assert!(applied.note_written("lea", &usage, false));
     usage.today.seconds = 630;
     assert!(!applied.note_written("lea", &usage, false));
@@ -392,7 +392,7 @@ fn reads_a_child_s_sessions() {
     assert!(sessions("lea").is_empty());
 }
 
-/// A child on screen uses its time; one not logged in does not. Each tick
+/// A child on screen uses its time. One not logged in does not. Each tick
 /// writes it for the child and the parents only, applies the web filter,
 /// keeps the children's group and says the service runs.
 #[test]
@@ -496,7 +496,7 @@ fn the_time_up_closes_the_sessions() {
     assert!(!applied.over.contains("lea"));
 }
 
-/// A session that says it is locked while no lock screen runs counts; one
+/// A session that says it is locked while no lock screen runs counts. One
 /// behind another account's does not
 #[test]
 fn a_session_said_locked_still_counts() {
@@ -519,8 +519,8 @@ fn a_session_said_locked_still_counts() {
     assert_eq!(applied.on_screen.get("lea"), Some(&false));
 }
 
-/// An account with rules made an administrator is never held by them;
-/// one deleted loses them, two ticks after
+/// An account with rules made an administrator is never held by them.
+/// One deleted loses them, two ticks after
 #[test]
 fn administrators_and_deleted_accounts() {
     let host = family("admins");
@@ -543,7 +543,7 @@ fn administrators_and_deleted_accounts() {
     assert!(!applied.admins.contains("marie"));
 }
 
-/// The rules of an account removed are erased; those of an account that
+/// The rules of an account removed are erased. Those of an account that
 /// only another version of the system has are set aside
 #[test]
 fn a_missing_account_was_removed_or_not() {
@@ -636,7 +636,7 @@ fn writes_files_for_their_readers_only() {
     write_private(&host.path("/var/x/notes"), "c").unwrap();
     assert_eq!(mode("/var/x/notes"), 0o640);
     assert_eq!(changes(&host), ["chown 0:10 /var/x/notes.tmp"]);
-    // Read by the child through an ACL; without ACLs, through its own group
+    // Read by the child through an ACL. Without ACLs, through its own group
     write_for(&host.path("/var/x/used"), "d", 0o640, ADMINS, Some(1003)).unwrap();
     assert_eq!(mode("/var/x/used"), 0o640);
     host.set_xattrs(false);

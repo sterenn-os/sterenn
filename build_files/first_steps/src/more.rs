@@ -227,7 +227,7 @@ pub enum Message {
     Done(Job, Outcome),
     /// A page of COSMIC Settings ("wallpaper", "displays")
     OpenSettings(&'static str),
-    /// Display: Large (true) or Normal; then how it went
+    /// Display: Large (true) or Normal, then how it went
     Display(bool),
     DisplayDone(bool, Result<(), String>),
     /// Print Settings (system-config-printer): add or set up a printer
@@ -258,7 +258,7 @@ pub enum Message {
     ListDone(usize, Outcome),
     /// A program a button starts did not start
     Failed(Box<Failed<Message>>),
-    /// A toast for the window to show (tools.rs); its button (Undo, Show)
+    /// A toast for the window to show (tools.rs). Its button (Undo, Show)
     /// sends its message back here
     Toast(ToastAsk<Message>),
     /// Change computers (more_transfer.rs)
@@ -386,7 +386,7 @@ impl Page {
         (page, Task::batch([refresh(), restore]))
     }
 
-    /// A change of the desktop's look, said with a button to take it back;
+    /// A change of the desktop's look, said with a button to take it back.
     /// `about`: the setting (one toast for each, tools.rs)
     fn undo_toast(&self, about: &'static str, said: &'static str, undo: Message) -> Task<Message> {
         crate::common::toast_about(
@@ -814,7 +814,7 @@ impl Page {
     /// What Escape or the back button does first on one of these tools
     /// (tools_view.rs): takes the question back, closes the settings file
     /// being taken back, Rename's dialog, the list of apps open (its apps
-    /// keep installing); waits while the others are at work; else goes up
+    /// keep installing). Waits while the others are at work, else goes up
     /// to the page the tool is under
     pub fn back(&self, part: Option<Part>) -> Back<Message> {
         if self.asking.is_some() {
@@ -902,7 +902,7 @@ impl Page {
                     (None, true) => tr("Unknown").to_owned(),
                 };
                 // The model, then its memory, short ("Lenovo IdeaPad Slim
-                // 5, 16 GB"); the model alone when both would not fit on
+                // 5, 16 GB"). The model alone when both would not fit on
                 // the tile (its memory is on the page)
                 let memory = fill(tr("{} GB"), &hw.memory_gb.to_string());
                 if hw.memory_gb > 0 && model.chars().count() + memory.chars().count() <= 30 {

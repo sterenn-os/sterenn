@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "logo"))
 import mark  # noqa: E402
 
 W, H = 5120, 2880
-CX, CY = 3300, 1440              # planet centre
+CX, CY = 3300, 1440              # planet center
 SCALE = 820 / mark.R             # mark units to pixels: a planet 820 px in radius
 PR = mark.R * SCALE
 
@@ -29,7 +29,7 @@ for i, (light, mid, dark) in enumerate(BANDS):
              f'<stop offset=".5" stop-color="{mid}"/><stop offset="1" stop-color="{dark}"/></linearGradient>')
 o += ['<radialGradient id="halo"><stop offset="0" stop-color="#3f86ff" stop-opacity=".45"/>'
       '<stop offset=".45" stop-color="#2a5cff" stop-opacity=".12"/><stop offset="1" stop-color="#2a5cff" stop-opacity="0"/></radialGradient>',
-      # the night side: a shadow growing towards the bottom right
+      # the night side: a shadow growing toward the bottom right
       '<radialGradient id="shade" cx=".3" cy=".25" r="1"><stop offset=".45" stop-color="#020822" stop-opacity="0"/>'
       '<stop offset=".8" stop-color="#020822" stop-opacity=".5"/><stop offset="1" stop-color="#020822" stop-opacity=".8"/></radialGradient>',
       f'<clipPath id="bands"><g transform="translate({CX} {CY}) scale({SCALE:.4f})">'

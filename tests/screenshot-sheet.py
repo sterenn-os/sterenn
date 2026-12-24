@@ -89,7 +89,7 @@ def caption(stem):
 
 def runs(counts, threshold, gap):
     """Groups the indices whose count reaches threshold, joining groups less
-    than gap apart; returns the widest group as (first, last) or None."""
+    than gap apart. Returns the widest group as (first, last) or None."""
     groups = []
     for i, count in enumerate(counts):
         if count < threshold:
@@ -113,7 +113,7 @@ def terminal_zoom(src):
     desktop = Image.open(shots["desktop"]).convert("RGB")
     if terminal.size != desktop.size:
         return None
-    # Changed pixels per column and row; the clock and the dock change too,
+    # Changed pixels per column and row. The clock and the dock change too,
     # but on far fewer pixels than a window
     diff = ImageChops.difference(terminal, desktop).convert("L").point(lambda v: 255 if v > 6 else 0)
     width, height = diff.size

@@ -183,7 +183,7 @@ pub(crate) fn catalogs(folder: &str) -> Vec<(String, Vec<(String, String)>)> {
 }
 
 /// A text as a catalog translates it (English: as it is, without its
-/// context, see i18n::tr); the longest of its forms, for a counted text
+/// context, see i18n::tr). The longest of its forms, for a counted text
 pub(crate) fn in_catalog<'a>(catalog: &'a [(String, String)], text: &'a str) -> &'a str {
     catalog
         .iter()

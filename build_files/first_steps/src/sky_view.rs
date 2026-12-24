@@ -1,5 +1,5 @@
 // Tonight's sky: the window's look (sky.rs). Tonight's page with the chart
-// and the three things to look for; the notebook; a sight's dialog; the
+// and the three things to look for, the notebook, a sight's dialog, the
 // settings.
 
 use crate::sky_chart::{self, Chart};
@@ -226,7 +226,7 @@ pub fn home(app: &App) -> Element<'_, Message> {
 }
 
 /// A sight to look for: its symbol, its name, what it looks like and where,
-/// and one button: Show, then I saw it; once noted, a green tick
+/// and one button: Show, then I saw it. Once noted, a green tick
 fn row<'a>(app: &'a App, sight: &'static Sight) -> Element<'a, Message> {
     let space_s = theme::spacing().space_s;
     let name = tr(sight.name);
@@ -285,7 +285,7 @@ pub fn notebook(app: &App) -> Element<'_, Message> {
         .width(Length::Fill);
     let tile = |sight: &'static Sight| -> Element<'_, Message> {
         let seen = app.notebook.contains_key(sight.id);
-        // The tick once seen; before, only its room (an empty ring read as
+        // The tick once seen. Before, only its room (an empty ring read as
         // a box to tick)
         let mark: Element<'_, Message> = if seen {
             style::done_icon(16)

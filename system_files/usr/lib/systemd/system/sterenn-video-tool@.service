@@ -1,7 +1,7 @@
 # Downloads' video tool: one request from an engine (sterenn-video-tool.socket).
 # Fetches yt-dlp (its list of files signed by its project, checked with
 # gpgv) and Deno (checked against the hash in the image) into
-# /var/lib/sterenn-video-tool, readable by every account; never runs them.
+# /var/lib/sterenn-video-tool, readable by every account. Never runs them.
 [Unit]
 Description=Sterenn OS video tool for Downloads
 After=network-online.target

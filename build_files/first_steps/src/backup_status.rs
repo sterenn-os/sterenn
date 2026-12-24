@@ -61,7 +61,7 @@ pub struct Family {
     pub state: State,
     pub plugged: bool,
     /// The last whole copy: days ago, in days of the calendar, and at what
-    /// time ("18:02"); None: none yet
+    /// time ("18:02"). None: none yet
     pub last: Option<(u64, String)>,
 }
 
@@ -128,8 +128,8 @@ pub struct Local {
     pub clock: String,
 }
 
-/// Moments (seconds since 1970) in local time, with one call to date;
-/// empty when it could not tell
+/// Moments (seconds since 1970) in local time, with one call to date.
+/// Empty when it could not tell
 pub fn local(moments: &[u64]) -> Vec<Local> {
     use std::io::Write;
     let child = Command::new("date")

@@ -55,7 +55,7 @@ impl Job {
     }
 
     /// The same in a terminal, shown on hover with the technical details
-    /// (tools_details::with_command); None when no command does just that
+    /// (tools_details::with_command). None when no command does just that
     pub(super) fn terminal(self) -> Option<&'static str> {
         Some(match self {
             // ujust's toggles flip, as the switches and the theme's choice do
@@ -151,7 +151,7 @@ impl Job {
 /// Installs the apps ticked and removes the ones unticked, as the first
 /// steps tour installs developer tools (devtools.rs): Homebrew for the user,
 /// Flatpak for everyone (flatpaks.rs). None: the password prompt was
-/// dismissed; the last failure otherwise
+/// dismissed. The last failure otherwise
 pub(crate) async fn apply_list(
     list: usize,
     installed: BTreeSet<usize>,
@@ -205,8 +205,8 @@ mod tests {
     use super::*;
 
     /// A list opened before the state is read (the quick menu opens one at
-    /// start) ticks what is installed, so Apply removes nothing unasked;
-    /// what was ticked by hand stays when the state is read again
+    /// start) ticks what is installed, so Apply removes nothing unasked.
+    /// What was ticked by hand stays when the state is read again
     #[test]
     fn a_list_opened_early_ticks_what_is_installed() {
         let n = crate::apps::GAMES;

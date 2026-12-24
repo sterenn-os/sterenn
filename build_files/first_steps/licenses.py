@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Writes THIRD-PARTY.txt: the crates compiled into Sterenn OS's programs,
-each with its licence, and the licence texts they ship. Run in the tour
+each with its license, and the license texts they ship. Run in the tour
 helper stage (Containerfile.helpers) after the build:
 
   python3 licenses.py OUT_FILE
@@ -17,12 +17,12 @@ import textwrap
 from pathlib import Path
 
 TARGET = "x86_64-unknown-linux-gnu"
-# File names (lower case) that hold a licence or a notice
+# File names (lower case) that hold a license or a notice
 PREFIXES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
-# Notices of crates published without a licence file, taken from their
+# Notices of crates published without a license file, taken from their
 # repositories: notices/<crate>.txt
 NOTICES = Path(__file__).parent / "notices"
-# Licences whose terms are met without a copy of the crate's own notice (or
+# Licenses whose terms are met without a copy of the crate's own notice (or
 # whose text another crate already ships, as for Apache-2.0)
 NO_OWN_NOTICE = {"Apache-2.0", "Apache-2.0 WITH LLVM-exception", "Unlicense", "CC0-1.0",
                  "0BSD", "Zlib", "BSL-1.0"}

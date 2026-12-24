@@ -162,7 +162,7 @@ impl Torrents {
     }
 }
 
-/// A parent did not allow torrents, the person said yes to them; not
+/// A parent did not allow torrents, the person said yes to them, not
 /// known yet (a torrent the window was started with): the engine's answer
 /// asks the question, or says a parent did not allow them
 pub fn access(app: &App) -> (bool, bool) {
@@ -273,7 +273,7 @@ pub fn update(app: &mut App, message: TorrentMessage) -> Task<Message> {
     Task::none()
 }
 
-/// "Continue" is kept by the engine, then the links are looked at again;
+/// "Continue" is kept by the engine, then the links are looked at again,
 /// "Not now" leaves the torrents aside
 fn answer(app: &mut App, yes: bool) -> Task<Message> {
     let Some(Dialog::Torrents(Some(mut adding))) = app.dialog.take() else {

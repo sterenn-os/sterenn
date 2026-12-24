@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Packages added by Bluefin (build_files/base/04-packages.sh), minus GNOME-specific ones.
 # Also left out: krb5-workstation and davfs2, whose setuid-root programs (ksu,
-# mount.davfs) serve company Kerberos logins and WebDAV mounts in fstab; COSMIC
+# mount.davfs) serve company Kerberos logins and WebDAV mounts in fstab. COSMIC
 # Files reaches WebDAV shares through gvfs.
 set -euox pipefail
 
@@ -84,7 +84,7 @@ dnf5 -y install "${FEDORA_PACKAGES[@]}"
 # base-main + COSMIC image lacks. Codecs, CUPS, SANE, Liberation and the
 # default Fedora fonts already come with base-main and the COSMIC group, and
 # so do the Gutenprint (older Canon, Epson...), Brother label printer
-# (ptouch-driver) and USB scanner (sane-backends-drivers-scanners) drivers;
+# (ptouch-driver) and USB scanner (sane-backends-drivers-scanners) drivers.
 # 99-tests.sh checks them. Most recent printers and scanners need no driver
 # (IPP Everywhere, eSCL). Fedora has no Epson ESC/P-R driver package.
 EVERYDAY_PACKAGES=(
@@ -108,13 +108,13 @@ EVERYDAY_PACKAGES=(
     cabextract
     # Backups (Déjà Dup) as a package, not the Flatpak: its automatic backups
     # need its monitor running in the session. The package starts it at login
-    # (/etc/xdg/autostart); the Flatpak asks the Background portal for that,
+    # (/etc/xdg/autostart). The Flatpak asks the Background portal for that,
     # and COSMIC has none yet (pop-os/xdg-desktop-portal-cosmic#49), so they
     # never ran. Going back to the Flatpak once COSMIC has it means moving the
     # settings too (dconf /org/gnome/deja-dup/ -> the Flatpak's keyfile).
     deja-dup
     # The family backup (Control Center > Protect your files) copies with
-    # restic (above); fusermount3 opens one of its copies in Files (restic
+    # restic (above). Fusermount3 opens one of its copies in Files (restic
     # mount)
     fuse3
     # Phones and cameras plugged in, in COSMIC Files: Android (MTP), iPhone
@@ -184,7 +184,7 @@ curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "/tmp/${STARSHIP_ASS
 echo "$(tr -d '[:space:]' <"/tmp/${STARSHIP_ASSET}.sha256")  /tmp/${STARSHIP_ASSET}" | sha256sum -c -
 tar -xzf "/tmp/${STARSHIP_ASSET}" -C /tmp starship
 install -m 0755 /tmp/starship /usr/bin/starship
-# Its licence, from the same release (the archive holds the binary only)
+# Its license, from the same release (the archive holds the binary only)
 curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/starship-LICENSE \
     "https://raw.githubusercontent.com/starship/starship/${STARSHIP_VERSION}/LICENSE"
 install -Dpm 0644 /tmp/starship-LICENSE /usr/share/licenses/starship/LICENSE
@@ -194,7 +194,7 @@ starship --version | grep -Fx "starship ${STARSHIP_VERSION#v}"
 # 7-Zip, the official build (updated by Renovate), for the .7z and .rar
 # archives Files extracts (sterenn-tools --extract, in a sandbox). Fedora's
 # 7zip package cannot read RAR: the official one can, under the unRAR
-# licence restriction (License.txt). Not on PATH: Files' helper is its only
+# license restriction (License.txt). Not on PATH: Files' helper is its only
 # user. The release publishes no checksum list: the SHA-256 is the one of
 # the archive checked when the version changed, so a new version (Renovate)
 # needs its new SHA-256 here too.
@@ -214,7 +214,7 @@ install -pm 0644 /usr/share/licenses/glibc/COPYING.LIB /usr/share/licenses/stere
 rm -rf "/tmp/${SEVEN_ZIP_ASSET}" /tmp/7zip
 /usr/libexec/sterenn-7zip/7zz | grep -F "7-Zip (z) ${SEVEN_ZIP_VERSION} "
 
-# Removed packages, as in Bluefin (Firefox comes as a flatpak)
+# Removed packages (Firefox comes as a flatpak)
 EXCLUDED_PACKAGES=(
     fedora-bookmarks
     fedora-chromium-config

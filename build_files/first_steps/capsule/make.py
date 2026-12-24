@@ -10,8 +10,8 @@
   make.py thumbs   the small copies (270 x 180) and the CREDITS file
   make.py          all three
 
-A frame or a small copy holds nothing but pixels: no colour profile (wide
-colour spaces are converted to sRGB first), no EXIF, no comment. A frame
+A frame or a small copy holds nothing but pixels: no color profile (wide
+color spaces are converted to sRGB first), no EXIF, no comment. A frame
 shipped once is never removed or renamed: it may be someone's wallpaper.
 """
 
@@ -39,11 +39,11 @@ W, H = 1920, 1080
 THUMB = (270, 180)
 Image.MAX_IMAGE_PIXELS = None
 
-# How each source is cut, when the centre of the source at full height is
-# not the frame: (cx, cy) the frame's centre in the source and h its height,
-# as fractions of the source; pad: the whole source with the black of space
-# around it; box: keep only a part of the source first; blank: paint a
-# label out with the colour next to it
+# How each source is cut, when the center of the source at full height is
+# not the frame: (cx, cy) the frame's center in the source and h its height,
+# as fractions of the source. Pad: the whole source with the black of space
+# around it. Box: keep only a part of the source first. Blank: paint a
+# label out with the color next to it
 VIEWS = {
     "earthrise": {"cy": 0.60},
     "blue-marble": {"pad": 1, "h": 1.04},
@@ -155,7 +155,7 @@ def frame(slug):
     if left >= -0.5 and top >= -0.5 and left + fw <= sw + 0.5 and top + fh <= sh + 0.5:
         box = (round(left), round(top), round(left + fw), round(top + fh))
         return picture.crop(box).resize((W, H), Image.LANCZOS)
-    # The source does not fill the frame: its own edge colour continues
+    # The source does not fill the frame: its own edge color continues
     scale = H / fh
     small = picture.resize((max(1, round(sw * scale)), max(1, round(sh * scale))), Image.LANCZOS)
     edges = [small.crop((0, 0, 6, small.height)), small.crop((small.width - 6, 0, small.width, small.height))]

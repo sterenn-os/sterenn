@@ -2,7 +2,7 @@
 // receives it into "name.part", notes in the journal only what is surely on
 // the disk, and gives the file its name once whole. A large file comes in
 // parts side by side: two connections first, one more every few seconds
-// while the speed still rises, fewer when the site refuses one; and a
+// while the speed still rises, fewer when the site refuses one, and a
 // connection done with its part takes half of the largest one left.
 
 use crate::downloads_fetch::{self as fetch, Answer, Failure, Range, Take};
@@ -151,7 +151,7 @@ struct Ready {
     url: String,
     validator: String,
     size: Option<u64>,
-    /// Parts kept in the journal (ranges allowed); else one stream
+    /// Parts kept in the journal (ranges allowed), else one stream
     ranged: bool,
     parts: Vec<Part>,
     folder: std::path::PathBuf,
@@ -498,7 +498,7 @@ impl Work<'_> {
     }
 
     /// The connection on `slot` ends early and leaves its stretch to the
-    /// others, never the last one; with `beyond`, only while the download
+    /// others, never the last one. With `beyond`, only while the download
     /// has more connections than it may. Some: how many are left.
     fn leave(&self, slot: &Slot, beyond: bool) -> Option<usize> {
         let _slots = lock(&self.slots);
@@ -621,7 +621,7 @@ enum Ended {
 }
 
 /// One stretch, from where it stopped to its end, which may come closer
-/// while it arrives; a failure says whether bytes came first
+/// while it arrives. A failure says whether bytes came first
 fn stretch(work: &Work, slot: &Slot) -> Result<Ended, (Failure, bool)> {
     let ready = work.ready;
     let first = slot.part();

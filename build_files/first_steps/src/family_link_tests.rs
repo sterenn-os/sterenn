@@ -103,7 +103,7 @@ fn two_linked_computers_exchange_lists_and_answers() {
             Some(sterenn_core::parental_links::computer_name())
         );
     });
-    // Each kept the other's list; B's inbox holds A's answer, with who
+    // Each kept the other's list. B's inbox holds A's answer, with who
     // sent it as TLS proved it
     let kept = |path: &str| std::fs::read_to_string(host.path(path)).unwrap();
     assert_eq!(

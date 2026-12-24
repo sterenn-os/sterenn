@@ -248,7 +248,7 @@ fn left_over(
 }
 
 /// Whether the service stops now: once it had nothing to do (`busy`) for
-/// IDLE_STOP; `idle` says since when
+/// IDLE_STOP. `idle` says since when
 fn stops(busy: bool, idle: &mut Option<Instant>, now: Instant) -> bool {
     match (busy, *idle) {
         (true, _) => *idle = None,

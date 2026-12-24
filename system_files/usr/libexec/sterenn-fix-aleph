@@ -14,7 +14,7 @@ fixed="$(jq --arg version "${version:-unknown}" \
     'with_entries(if .value == null then .value = (if .key == "version" then $version else "" end) else . end)' \
     "${ALEPH}")"
 
-# /sysroot is read-only; the service has its own mount namespace
+# /sysroot is read-only. The service has its own mount namespace
 # (MountFlags=slave), but put it back as it was in any case
 remounted=false
 if findmnt -no OPTIONS /sysroot | tr ',' '\n' | grep -qx ro; then

@@ -1,6 +1,6 @@
 // Sterenn OS parental controls: the service that applies the rules of the
 // child accounts (parental_rules.rs), as root. docs/architecture.md says
-// what it does; each part is explained where it is written.
+// what it does. Each part is explained where it is written.
 //
 //   sterenn-parental-daemon run            the service
 //   sterenn-parental-daemon login-check    the check of each login (PAM)
@@ -120,7 +120,7 @@ fn children() -> Vec<String> {
         .collect()
 }
 
-/// The administrators (group wheel); none when that cannot be read, so that
+/// The administrators (group wheel). None when that cannot be read, so that
 /// the rules still apply
 fn admins() -> BTreeSet<String> {
     host::program("getent")
@@ -140,7 +140,7 @@ fn admins() -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
-/// Whether an account exists; None when that could not be found out
+/// Whether an account exists. None when that could not be found out
 /// (getent's status 2 alone says there is no such account)
 fn account_exists(user: &str) -> Option<bool> {
     let status = host::program("getent")
@@ -359,7 +359,7 @@ const GONE_TICKS: u32 = 2;
 impl Applied {
     /// The sessions to lock for real: those on screen that say they are
     /// locked, at every tick while the lock screen runs. A no-op for a
-    /// session the lock screen locked; one whose owner only set the
+    /// session the lock screen locked. One whose owner only set the
     /// LockedHint, even again right after unlocking, gets the lock screen
     /// within a tick. Each comes with whether it is newly seen, to log it
     /// once. While the lock screen does not run (stopped), the time counts
@@ -413,7 +413,7 @@ impl Applied {
     }
 
     /// Keeps the time used that could not be written for the next turns
-    /// (parental_turn.rs); true at the first failure in a row, to log it
+    /// (parental_turn.rs). True at the first failure in a row, to log it
     fn note_written(&mut self, user: &str, usage: &Usage, written: bool) -> bool {
         if written {
             self.unsaved.remove(user);
@@ -620,7 +620,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         );
         let usage = turn.usage;
         // A day ended: the week's days go in the history too, kept a year
-        // (parental_days.rs; again each day, so a failure is made up for)
+        // (parental_days.rs, again each day, so a failure is made up for)
         if turn.rolled
             && let Err(error) =
                 parental_days::archive(&user, &usage.history, &now.date, gid(ADMINS))
@@ -701,7 +701,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
 /// The group of the child accounts, which polkit and D-Bus rules use: no
 /// network connections of their own (VPN), no time zone change, no direct
 /// systemd-resolved lookups. Its members are the accounts with rules (the
-/// helper adds a new child at once; this also removes former ones).
+/// helper adds a new child at once, this also removes former ones).
 const GROUP: &str = "sterenn-children";
 
 fn sync_group(children: &[String]) {
@@ -786,7 +786,7 @@ fn refusal(user: &str) -> Option<String> {
 }
 
 /// Why the login is refused, and when the child can log in again (`back`,
-/// in minutes after midnight; 0 after a day's limit: any time tomorrow)
+/// in minutes after midnight, 0 after a day's limit: any time tomorrow)
 fn refusal_message(block: Block, back: u32) -> String {
     match block {
         Block::Bedtime => format!(

@@ -116,7 +116,7 @@ use crate::host::Host;
 use crate::tests::{DISK, ID, backup_host, restic_answers, set_up_backup};
 
 /// A computer whose backup is set up (Paul left out, the Family folder in)
-/// on the drive plugged in; the drive holds its copies once mounted
+/// on the drive plugged in. The drive holds its copies once mounted
 fn copy_host(name: &str) -> Host {
     let host = backup_host(name);
     set_up_backup(&host, false);
@@ -495,8 +495,8 @@ fn a_copy_cut_short_says_if_it_was_stopped() {
     assert!(!host.path(MOUNTED).join(".mounted").exists());
 }
 
-/// The Family folder is copied only when chosen; there must be room for
-/// more than the floor; no time left is told before half a minute, nor
+/// The Family folder is copied only when chosen. There must be room for
+/// more than the floor. No time left is told before half a minute, nor
 /// before anything was copied
 #[test]
 fn the_family_folder_room_and_time_left() {

@@ -75,8 +75,8 @@ pub struct Looked {
     /// file of this computer)
     pub link: String,
     pub name: String,
-    /// Each file: its path in the torrent ("Name/sub/file"), its size;
-    /// empty while a magnet link's list has not come
+    /// Each file: its path in the torrent ("Name/sub/file"), its size.
+    /// Empty while a magnet link's list has not come
     pub files: Vec<(String, u64)>,
 }
 

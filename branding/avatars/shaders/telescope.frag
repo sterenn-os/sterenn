@@ -100,7 +100,7 @@ void main() {
     else if (hit.y == 5.) m = Mat(hex(0x9c988f), .55, 0., vec3(0));
     else if (hit.y == 8.) {
       // the dome: pale panels between steel ribs and rings, lit evenly from
-      // below; the wall under it plainer
+      // below. The wall under it plainer
       vec3 q = p - DOME;
       float az = atan(q.x, q.z) / (2. * PI) * 40., el = atan(q.y, length(q.xz)) * 9.;
       float rib = smoothstep(.43, .47, abs(fract(az) - .5)), ring = smoothstep(.42, .47, abs(fract(el) - .5));

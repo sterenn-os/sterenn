@@ -7,7 +7,7 @@
 use super::*;
 use crate::i18n::tr_n;
 
-/// The parent's window: as high as Tools; the child's page is in tabs so
+/// The parent's window: as high as Tools. The child's page is in tabs so
 /// that it fits (the Screen time tab and the history set the height). As
 /// narrow as a third of a 1920-pixel screen: the five tabs still fit, the
 /// widest being German's chosen first one
@@ -19,7 +19,7 @@ pub(super) const SMALL: (f32, f32) = (480.0, 620.0);
 
 impl App {
     /// The page around a content: the way up (App::up), its header (a
-    /// picture, the title and a caption), then the content; it scrolls only
+    /// picture, the title and a caption), then the content. It scrolls only
     /// when the window is made smaller than its default size
     pub(super) fn frame<'a>(
         &'a self,
@@ -50,7 +50,7 @@ impl App {
             ..
         } = theme::spacing();
         let header = style::page_header_with(picture, title, under, action);
-        // (the way up has its own padding; without it, the same space)
+        // (the way up has its own padding, without it, the same space)
         let top = match self.up() {
             Some(up) => style::below_up_link(up, header),
             None => widget::column::with_capacity(2)
@@ -246,7 +246,7 @@ fn mid_sentence(title: String) -> String {
 }
 
 /// A day's tile, or the round button of several days at once: the colors
-/// of a standard button, seen in the light theme too; what is picked is
+/// of a standard button, seen in the light theme too. What is picked is
 /// tinted and outlined in the accent color (style::picked_ground), the
 /// keyboard focus a ring around it
 fn day_style(picked: bool, round: bool) -> theme::Button {
@@ -307,9 +307,9 @@ fn short_duration(minutes: u32) -> String {
 
 /// The child's account: the Family folder that the accounts share
 /// (family_folder.rs), whether the child may add and change files there, or
-/// only open them; whether the child may link a phone (Control Center >
-/// Your phone), a change counting from the child's next login; whether the
-/// child takes part in the family board (board.rs); and the rules removed
+/// only open them. Whether the child may link a phone (Control Center >
+/// Your phone), a change counting from the child's next login. Whether the
+/// child takes part in the family board (board.rs), and the rules removed
 /// once the child has grown up (parental_remove.rs)
 fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
     let switch = |picture: Element<'a, Message>,
@@ -463,7 +463,7 @@ const ERROR_ROOM: f32 = 2.0 + 17.0;
 
 /// Under a time's field: what to type instead of a time that could not be
 /// read, in the warning color, as wide as the field and its buttons (the
-/// tests check that it fits); the same room without it
+/// tests check that it fits). The same room without it
 fn error_room<'a>(wrong: Option<String>) -> Element<'a, Message> {
     style::caption(wrong.unwrap_or_default())
         .class(theme::Text::Custom(|theme| {
@@ -481,7 +481,7 @@ fn error_room<'a>(wrong: Option<String>) -> Element<'a, Message> {
 
 /// A value between a - and a + button. A focused button's ring is drawn
 /// 3 px outside it and a focused field's 2 px outside it: the gap keeps
-/// each ring clear of its neighbour.
+/// each ring clear of its neighbor.
 pub(super) fn stepper<'a>(
     less: impl Into<Element<'a, Message>>,
     field: impl Into<Element<'a, Message>>,
@@ -643,7 +643,7 @@ impl App {
             flip(rules.limit_enabled, |r, v| r.limit_enabled = v),
         ));
         if rules.limit_enabled {
-            // The days, each with its screen time; the days picked are set
+            // The days, each with its screen time. The days picked are set
             // under them
             let tiles = (1..=7).map(|weekday| {
                 let time = short_duration(rules.limits[weekday as usize - 1]);

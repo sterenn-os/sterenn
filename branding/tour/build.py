@@ -141,7 +141,7 @@ def welcome():
 
 def mark():
     """The logo mark (branding/logo/mark.py) as drawn on the tour, in a soft
-    blue glow, centred on (0, 0)."""
+    blue glow, centered on (0, 0)."""
     return (f'<circle r="{58 + 3 * SOFT}" fill="url(#glow)"/>'
             f'{logo_mark.svg()}')
 

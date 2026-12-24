@@ -20,7 +20,7 @@ SHOWN_VERSION="F${VERSION}"
 RELEASE_NAME="$(awk -v fedora="${FEDORA_MAJOR_VERSION}" '$1 == fedora { print $2 }' /ctx/build_files/release-names)"
 [[ -n "${RELEASE_NAME}" ]] || { echo "No release name for Fedora ${FEDORA_MAJOR_VERSION} in build_files/release-names" >&2; exit 1; }
 
-# The image is verified with cosign.pub (see 10-system-files.sh); without it,
+# The image is verified with cosign.pub (see 10-system-files.sh). Without it,
 # bootc cannot verify the signature and the image is referenced as "unverified".
 if [[ -f /etc/pki/containers/sterenn.pub ]]; then
     IMAGE_REF="ostree-image-signed:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
@@ -28,7 +28,7 @@ else
     IMAGE_REF="ostree-unverified-registry:ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
 fi
 
-# "nvidia-open" for the NVIDIA image, as in Bluefin (read by ujust recipes)
+# "nvidia-open" for the NVIDIA image (read by ujust recipes)
 IMAGE_FLAVOR="main"
 if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     IMAGE_FLAVOR="nvidia-open"
@@ -47,10 +47,10 @@ cat > /usr/share/ublue-os/image-info.json <<JSON
 }
 JSON
 
-# Keep ID=fedora (avoids EFI/GRUB path issues); only change the displayed name.
+# Keep ID=fedora (avoids EFI/GRUB path issues), only change the displayed name.
 sed -i "s|^NAME=.*|NAME=\"${IMAGE_PRETTY_NAME}\"|" /usr/lib/os-release
-# PRETTY_NAME: COSMIC Settings (About), fastfetch, the boot menu's entries;
-# VERSION: the live session's readiness report (tour); VERSION_CODENAME:
+# PRETTY_NAME: COSMIC Settings (About), fastfetch, the boot menu's entries.
+# VERSION: the live session's readiness report (tour). VERSION_CODENAME:
 # Control Center (What's inside)
 sed -i "s|^PRETTY_NAME=.*|PRETTY_NAME=\"${IMAGE_PRETTY_NAME} ${RELEASE_NAME} (${SHOWN_VERSION})\"|" /usr/lib/os-release
 sed -i "/^VERSION=/d; /^VERSION_CODENAME=/d" /usr/lib/os-release

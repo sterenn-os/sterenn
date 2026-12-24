@@ -5,7 +5,7 @@
 //       the computers showing a code now (_sterenn-pair._tcp)
 //   {"op": "join", "session": <hex>} -> {"op": "peer"} | {"error": ...}
 //   {"op": "show", "name": <name>, "session": <hex>} -> {"op": "peer"}
-//       announces the code showing here; one unknown computer may connect
+//       announces the code showing here. One unknown computer may connect
 //   {"op": "bye", "id": <link id>, "link_key": <hex>} -> {"op": "told"}
 //       tells a computer just unlinked, when it can be reached now
 // Then the run's {"data": <hex>} lines, both ways, until the socket closes
@@ -30,7 +30,7 @@ use crate::family_link_wire::{read_frame, write_frame};
 const FIND_FOR: Duration = Duration::from_secs(if cfg!(test) { 0 } else { 3 });
 const PLACE_FOR: Duration = Duration::from_secs(5);
 const MOST_FOUND: usize = 16;
-/// A code shows 10 minutes; a little more here, root ends it first
+/// A code shows 10 minutes. A little more here, root ends it first
 const SHOW_FOR: Duration = Duration::from_secs(11 * 60);
 
 pub async fn serve(shared: Arc<Shared>, path: &'static str) {

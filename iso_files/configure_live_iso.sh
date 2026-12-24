@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Titanoboa post-rootfs hook: turns the Sterenn OS image into a live session
-# with the Anaconda installer. It runs inside the live root filesystem only;
-# the installed system is the unmodified ghcr.io image embedded in the ISO.
+# with the Anaconda installer. It runs inside the live root filesystem only.
+# The installed system is the unmodified ghcr.io image embedded in the ISO.
 # Adapted from projectbluefin/iso (iso_files/configure_iso_anaconda.sh).
 
 set -eoux pipefail
@@ -67,7 +67,7 @@ LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
 sed -i "s|^command = \"cosmic-session\"\$|command = \"${live_start}\"|" "${LIVESYS_COSMIC}"
 grep -qx "command = \"${live_start}\"" "${LIVESYS_COSMIC}"
 install -D -m 0755 /app/sterenn-live/sterenn-live-start.sh /usr/libexec/sterenn-live-start
-# Changing the language later restarts the trial session in it; the live
+# Changing the language later restarts the trial session in it. The live
 # user, who has no password, does that and sets the language, the keyboard
 # and apps without a password prompt (live session only)
 install -D -m 0755 /app/sterenn-live/sterenn-live-restart.sh /usr/libexec/sterenn-live-restart
@@ -108,7 +108,7 @@ dnf install -y \
 # offline. The other first-boot apps still come from Flathub at the first
 # boot. The live session uses them too: Firefox is its browser, with the
 # installed system's defaults (sterenn-firefox.conf links them at boot).
-# Translations for the site's languages; flatpak adds the system's own
+# Translations for the site's languages. Flatpak adds the system's own
 # at the next update.
 DOCK=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 dock_flatpaks=()
@@ -292,7 +292,7 @@ EOF
 
 # The dock's flatpaks (above), copied with the ISO's whole Flatpak
 # installation (remotes as in the image) to the installed system's /var,
-# mounted under ANA_INSTALL_PATH. Hard links kept, then labelled for the
+# mounted under ANA_INSTALL_PATH. Hard links kept, then labeled for the
 # installed system's SELinux policy.
 tee /usr/share/anaconda/post-scripts/install-flatpaks.ks <<'EOF'
 %post --erroronfail --nochroot
@@ -310,7 +310,7 @@ EOF
 # NVIDIA image: queue the Universal Blue akmods key (it signs the NVIDIA
 # modules) for enrollment. With Secure Boot on, the firmware's MOK manager asks
 # to confirm it on the first reboot (password "sterennos", the same as
-# `ujust enroll-secure-boot-key`); with Secure Boot off, nothing is queued
+# `ujust enroll-secure-boot-key`). With Secure Boot off, nothing is queued
 # and no blue screen shows up. The password is not a secret: it only
 # confirms, once, at the machine itself, that the key was queued on purpose.
 tee /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks <<'EOF'

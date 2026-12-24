@@ -92,7 +92,7 @@ pub fn waiting_pictures(paths: &[PathBuf]) -> Vec<Picture> {
         .collect()
 }
 
-/// How much of the pixel centred on (x, y) lies inside the disc that fills
+/// How much of the pixel centered on (x, y) lies inside the disc that fills
 /// a square `size` pixels wide (0 to 1): its distance to the edge, so that
 /// the edge is smooth
 fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
@@ -178,7 +178,7 @@ pub fn round_button<'a, M: Clone + 'a>(
     name: String,
     on_press: M,
 ) -> cosmic::Element<'a, M> {
-    // The chosen picture has a ring on its edge; the keyboard focus adds
+    // The chosen picture has a ring on its edge. The keyboard focus adds
     // another one a little outside, as on the tiles (tile_style)
     let ring = move |width: f32, alpha: f32, focused: bool, theme: &cosmic::Theme| {
         let mut style = widget::button::Style::new();

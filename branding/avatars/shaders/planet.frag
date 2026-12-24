@@ -23,7 +23,7 @@ void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = space(uv);
   vec3 L = normalize(SUN + vec3(.0, .05, .1));
-  // the planet's axis, tipped towards the viewer and to the right
+  // the planet's axis, tipped toward the viewer and to the right
   vec3 N = rotZ(radians(-20.)) * rotX(radians(-68.)) * vec3(0, 0, 1);
   float r = length(uv);
   float zs = r < RP ? sqrt(RP * RP - r * r) : -1e3;

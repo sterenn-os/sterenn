@@ -7,7 +7,7 @@ const float R = .70;
 const float DISC = .985;   // radius of the Moon in moon.jpg, in half-widths
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // a clear night; the night side of the Moon hides the stars behind it
+  // a clear night. The night side of the Moon hides the stars behind it
   float r = length(uv);
   vec3 col = mix(SKY_IN, SKY_OUT, smoothstep(-1.1, .9, uv.y)) + fewStars(uv) * smoothstep(R, R + .04, r);
   if (r < R) {

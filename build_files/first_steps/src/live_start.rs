@@ -61,7 +61,7 @@ pub(super) enum Message {
     DisplayState(Option<bool>),
     DisplayDone(bool, Result<(), String>),
     Reader(bool),
-    /// What Continue changed: the screen closes; the error of a restart
+    /// What Continue changed: the screen closes. The error of a restart
     Done(Result<(), String>),
     Card(CardMessage),
 }

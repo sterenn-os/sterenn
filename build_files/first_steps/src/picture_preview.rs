@@ -49,7 +49,7 @@ struct Preview<'a, M> {
 
 #[derive(Default)]
 struct State {
-    /// The picture under the pointer; between two, the last one
+    /// The picture under the pointer. Between two, the last one
     pointed: Option<usize>,
     /// When the pointer came on it, until it shows
     since: Option<Instant>,
@@ -76,7 +76,7 @@ fn cells(layout: Layout<'_>) -> Vec<Rectangle> {
 }
 
 /// The picture under the pointer `at`: between two pictures, still the
-/// one pointed at `before`, so that the big one does not flicker; none
+/// one pointed at `before`, so that the big one does not flicker. None
 /// once the pointer has left the grid
 fn pointed(
     cells: &[Rectangle],
@@ -90,7 +90,7 @@ fn pointed(
 
 /// Where the big picture of `cell` goes in a window of `window`'s size:
 /// over the cell's column, GAP above the grid, or below the grid when the
-/// window has no room above; MARGIN inside the window. None when it fits
+/// window has no room above. MARGIN inside the window. None when it fits
 /// neither above nor below.
 fn place(cell: Rectangle, grid: Rectangle, window: Size, size: f32) -> Option<Rectangle> {
     let x = (cell.center_x() - size / 2.0)
@@ -372,7 +372,7 @@ struct Bubble {
 const HALO: f32 = RIM + SHADOW_BLUR + SHADOW_DROP;
 
 impl<M> overlay::Overlay<M, cosmic::Theme, cosmic::Renderer> for Bubble {
-    // With its ring and shadow, which an overlay's own place clips; nothing
+    // With its ring and shadow, which an overlay's own place clips. Nothing
     // when the window has no room for it
     fn layout(&mut self, _renderer: &cosmic::Renderer, bounds: Size) -> layout::Node {
         match place(self.cell, self.grid, bounds, self.size) {

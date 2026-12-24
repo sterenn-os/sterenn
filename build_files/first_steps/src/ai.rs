@@ -3,10 +3,10 @@
 // account. Goose asks a model served on this computer (llmman), and reads
 // how the computer is doing through read-only tools: it changes nothing.
 // No model is imposed: the person picks one, each saying what it downloads
-// and the memory it needs; a star marks the one that suits the computer's
+// and the memory it needs. A star marks the one that suits the computer's
 // memory and graphics card. /usr/libexec/sterenn-ai-assistant sets it all
-// up in the account, as a user unit that goes on if the window closes;
-// this page reads its progress from the state file it writes.
+// up in the account, as a user unit that goes on if the window closes.
+// This page reads its progress from the state file it writes.
 
 use crate::common::{Standing, fill, label, row_title, standing_icon, state_icon};
 use crate::i18n::tr;
@@ -20,7 +20,7 @@ pub const ASSISTANT: &str = "/usr/libexec/sterenn-ai-assistant";
 
 /// A model to pick: its name, its maker, its reference for llmman (Docker
 /// Hub's ai/ models, 4-bit, by digest: what was tried is what downloads),
-/// its licence, what it downloads, the memory a computer needs to run it beside the desktop and a browser, the billions of
+/// its license, what it downloads, the memory a computer needs to run it beside the desktop and a browser, the billions of
 /// parameters it uses for each word (fewer than its size for a mixture of
 /// experts), and the graphics card memory that holds it whole
 pub struct Model {
@@ -86,7 +86,7 @@ pub const TEXTS: &[&str] = &[
     "Ready, with {}. Nothing you type leaves this computer.",
     "It changes nothing. Its answers can be wrong.",
     "Choose its model",
-    "{} to download, for {} GB of memory. By {}, {} licence.",
+    "{} to download, for {} GB of memory. By {}, {} license.",
     "Needs {} GB of memory: this computer has {} GB.",
     "Slow here: quick with a {} GB graphics card.",
     "Recommended for this computer’s memory ({} GB) and graphics card ({} GB).",
@@ -272,7 +272,7 @@ impl Machine {
 }
 
 /// Up to this many billion parameters for each word, a recent processor
-/// answers at a reading pace; a bigger model wants a graphics card
+/// answers at a reading pace. A bigger model wants a graphics card
 const QUICK_ON_PROCESSOR: u8 = 9;
 
 /// Whether a model answers quickly here: whole on the graphics card, or
@@ -653,7 +653,7 @@ impl Ai {
                 ]
                 .iter()
                 .fold(
-                    tr("{} to download, for {} GB of memory. By {}, {} licence.").to_owned(),
+                    tr("{} to download, for {} GB of memory. By {}, {} license.").to_owned(),
                     |text, value| fill(&text, value),
                 );
                 if quick(model, machine) {

@@ -6,7 +6,7 @@
 # The dock's app list (cosmic-app-list) reads the launchers once, when it
 # starts: a pinned app whose launcher is not there yet keeps a blank icon
 # that opens nothing until the next login. Once such a launcher appears, the
-# applet is stopped; COSMIC's panel starts it again at once, and it reads
+# applet is stopped. COSMIC's panel starts it again at once, and it reads
 # the launchers anew. Goes once cosmic-app-list follows new launchers itself.
 #
 # Runs at every login (/etc/xdg/autostart/io.github.sterenn_os.DockRefresh.desktop)
@@ -20,7 +20,7 @@ uid="$(id -u)"
 config_home="${XDG_CONFIG_HOME:-${HOME}/.config}"
 data_home="${XDG_DATA_HOME:-${HOME}/.local/share}"
 # Where launchers are, as the applet looks for them (the flatpak folders are
-# in XDG_DATA_DIRS in a session; named here too in case they are not)
+# in XDG_DATA_DIRS in a session, named here too in case they are not)
 data_dirs=("${data_home}")
 IFS=: read -r -a system_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 data_dirs+=("${system_dirs[@]}" "${data_home}/flatpak/exports/share" /var/lib/flatpak/exports/share)
@@ -48,7 +48,7 @@ applet_pid() {
     pgrep -o -u "${uid}" -x "${APPLET}"
 }
 
-# When the applet started (seconds since 1970); fails when it does not run
+# When the applet started (seconds since 1970). Fails when it does not run
 applet_start() {
     local pid elapsed
     pid="$(applet_pid)" || return 1

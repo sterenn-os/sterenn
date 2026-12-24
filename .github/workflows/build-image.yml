@@ -169,8 +169,8 @@ jobs:
           sudo git config --system --add safe.directory "${GITHUB_WORKSPACE}"
           # Without the native overlay diff, committing a layer walks the whole
           # image (minutes for each RUN step). Root overlay mounts lose it
-          # with Ubuntu's metacopy=on and the kernel's redirect_dir default;
-          # rootless podman can use neither, so it always had it.
+          # with Ubuntu's metacopy=on and the kernel's redirect_dir default.
+          # Rootless podman can use neither, so it always had it.
           conf=/etc/containers/storage.conf
           [[ -f "${conf}" ]] || sudo cp /usr/share/containers/storage.conf "${conf}"
           sudo sed -i -E 's/,metacopy=on|metacopy=on,?//' "${conf}"
@@ -280,8 +280,8 @@ jobs:
       # every file they own nor the language libraries bundled inside them
       # (with every cataloger: 10,000 entries, 93 MB, 4.5 minutes). Made in
       # the background while the boot test runs (about 4 minutes saved), and
-      # for pull requests only when they change it (see the version job);
-      # attached to the published image by the sign job. Syft itself is
+      # for pull requests only when they change it (see the version job).
+      # Attached to the published image by the sign job. Syft itself is
       # installed before the build (above).
       - name: Start the SBOM
         if: inputs.full == 'true'

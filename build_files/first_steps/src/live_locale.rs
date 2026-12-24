@@ -101,7 +101,7 @@ pub(super) fn language_of(country: &str) -> &'static str {
     }
 }
 
-/// The layout a language is typed with in a country (None: unknown); else
+/// The layout a language is typed with in a country (None: unknown), else
 /// the language's first
 pub(super) fn layout_for(code: &str, country: Option<&str>) -> Layout {
     let local = match (code, country.unwrap_or_default()) {
@@ -144,7 +144,7 @@ fn region_of(layout: Layout) -> Option<&'static str> {
 /// The locale for a language: in the country the person is in when the
 /// system has it (fr_LU), else in the keyboard's country (fr_CH), else the
 /// language's own (fr_FR). `available`: the system's locales as `locale -a`
-/// names them ("fr_CH.utf8"); empty when unknown.
+/// names them ("fr_CH.utf8"). Empty when unknown.
 pub(super) fn locale(
     code: &str,
     country: Option<&str>,

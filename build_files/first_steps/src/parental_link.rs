@@ -1,10 +1,10 @@
 // Parental controls: linking this computer to another one of the home, so
 // that the children's requests show on both (parental_links.rs). A row of
-// the Parents section opens it; the page "Linked computers" lists them,
+// the Parents section opens it. The page "Linked computers" lists them,
 // with Unlink…. Linking runs `sterenn-parental-helper link` (a parent's
 // password): the first computer shows a code, the second finds it and the
 // parent types the code there. The helper prints a line at each step
-// (family_pairing.rs); closing the dialog closes its input, which cancels.
+// (family_pairing.rs). Closing the dialog closes its input, which cancels.
 
 use super::*;
 use parental_checkup::{Level, names, status_icon};
@@ -18,7 +18,7 @@ const EVERY: std::time::Duration = std::time::Duration::from_secs(20);
 const FOLLOW: std::time::Duration = std::time::Duration::from_secs(2);
 /// pkexec: no password given
 const NOT_AUTHORIZED: i32 = 126;
-/// The run cancelled (family_pairing.rs)
+/// The run canceled (family_pairing.rs)
 const CANCELLED: i32 = 5;
 
 #[derive(Clone, Debug)]
@@ -34,7 +34,7 @@ pub(super) enum LinkMessage {
     Join,
     /// "Show a code here instead"
     ShowHere,
-    /// The dialog closed (the run cancelled)
+    /// The dialog closed (the run canceled)
     Close,
     /// "Unlink…", confirmed, done
     Unlink(String),
@@ -90,7 +90,7 @@ pub(super) struct Linking {
 }
 
 impl Linking {
-    /// Closes the dialogs (Escape); not while unlinking
+    /// Closes the dialogs (Escape), not while unlinking
     pub(super) fn close(&mut self) {
         if !self.busy {
             self.step = None;
@@ -721,7 +721,7 @@ impl App {
         Task::none()
     }
 
-    /// The run while it lasts; the linked computers read again now and
+    /// The run while it lasts. The linked computers read again now and
     /// then, in the parent's window, and in the child's after a request
     pub(super) fn link_subscription(&self) -> cosmic::iced::Subscription<Message> {
         let mut subscriptions = Vec::new();

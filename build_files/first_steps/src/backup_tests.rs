@@ -11,7 +11,7 @@ pub(crate) const DISK: &str = "1234-abcd";
 pub(crate) const ID: &str = "5b1e0c5f2a7d4e9b8c3a6f1d0e2b4c7a9f8e6d5c4b3a2f1e0d9c8b7a6f5e4d3c";
 
 /// restic, answering from files of the host: <command>.out on its output,
-/// .err on its errors, .code as its exit code, after running .sh; init
+/// .err on its errors, .code as its exit code, after running .sh. init
 /// makes the folder of copies, as restic would
 const RESTIC: &str = r#"repo=""; sub=""; prev=""
 for a in "$@"; do
@@ -27,8 +27,8 @@ if [ "$sub" = init ] && [ ! -e "$d/init.code" ]; then mkdir -p "$repo" && echo '
 exit "$(cat "$d/$sub.code" 2>/dev/null || echo 0)""#;
 
 /// A computer for the family backup: Marie (an administrator), Paul and
-/// Léa (a child), each with a home; the drive plugged in, empty, with
-/// 500 GB free; restic answering that its copies' id is ID
+/// Léa (a child), each with a home. The drive plugged in, empty, with
+/// 500 GB free. restic answering that its copies' id is ID
 pub(crate) fn backup_host(name: &str) -> Host {
     let host = Host::new(name);
     let passwd = [

@@ -1,6 +1,6 @@
 // Web apps (webapps.rs): their icons. A web app's icon is its site's own
 // (its "apple-touch-icon" or favicon, read by webapp_site.rs), or a round
-// letter when the site has none; framed with the margin that the system's
+// letter when the site has none. Framed with the margin that the system's
 // icons have (a site's logo fills its whole square), at the icon theme's
 // place (webapp_launcher.rs). The popular sites' icons are fetched once
 // into ~/.cache/sterenn/site-icons when the tool opens, from Google's icon
@@ -136,7 +136,7 @@ pub fn install_icon(
 }
 
 /// Writes the site's best icon of at least 48 pixels (or 32 when it has no
-/// larger one) to `png` or `svg`; false when it has none. Its page's icons
+/// larger one) to `png` or `svg`. False when it has none. Its page's icons
 /// first, then the usual icons at the address asked (a site that sends
 /// programs to a sign-in page, or that only answers browsers, has its
 /// icons there), then a grid site's quick ones (quick_candidates).
@@ -187,7 +187,7 @@ pub fn quick_candidates(url: &str) -> Vec<String> {
 }
 
 /// Writes the best of these icons, the first of at least 48 pixels (or the
-/// largest of at least 32), to `png` or `svg`; false when none is
+/// largest of at least 32), to `png` or `svg`. False when none is
 pub fn save_best(candidates: &[String], png: &Path, svg: &Path) -> std::io::Result<bool> {
     let mut small: Option<image::DynamicImage> = None;
     for candidate in candidates {
@@ -247,7 +247,7 @@ pub fn frame_file(icon: &Path, png: &Path, svg: &Path) -> std::io::Result<()> {
 }
 
 /// A 256 pixels icon with the system icons' margin: the picture without its
-/// empty border, at ICON_FILL of the square; a picture that fills its whole
+/// empty border, at ICON_FILL of the square. A picture that fills its whole
 /// square (no transparent corner) gets rounded corners. Framing twice
 /// gives the same icon.
 pub fn framed(picture: &image::DynamicImage) -> image::RgbaImage {

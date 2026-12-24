@@ -71,7 +71,7 @@ impl<T: Tour> App<T> {
             widget::button::suggested(tr("Get started")).on_press(Message::Finish)
         });
 
-        // (A child's first page welcomes it by its first name; a list of
+        // (A child's first page welcomes it by its first name, a list of
         // apps open has its own title, and Back at the bottom returns to the
         // page: one way back, as on every step of the tour)
         let title: Element<'_, Message> = match (&page.body, &self.child, self.sub) {

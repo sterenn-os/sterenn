@@ -59,7 +59,7 @@ dust = gaussian_filter(r1**5 * .9 + r2**10 * .25, 2.5) * np.exp(-((d-60)/(width*
 dust += .55*np.exp(-((d-30)/60)**2) * np.clip(fbm(200/S, 6)*1.6-.3, 0, 1)
 absorb = np.exp(-2.6*dust)
 
-# colours (linear-ish RGB, 0..1)
+# colors (linear-ish RGB, 0..1)
 blue   = np.array([.10, .30, .95], np.float32)
 cyan   = np.array([.30, .80, 1.0], np.float32)
 violet = np.array([.48, .32, 1.0], np.float32)

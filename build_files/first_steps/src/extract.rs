@@ -5,7 +5,7 @@
 // writes the password on our input (an empty line without one), and reads
 // "progress <percent>" lines, then "error <text>" when it fails, in the
 // session's language. Exit 2: a password is needed, or was wrong (Files asks
-// for one again); 1: any other failure. The new folder goes when it fails.
+// for one again). 1: any other failure. The new folder goes when it fails.
 
 use crate::i18n::tr;
 use std::io::{BufRead, Read, Write};
@@ -162,7 +162,7 @@ fn extract(archive: &Path, folder: &Path, password: &str) -> Result<(), Failure>
             eprintln!("{BWRAP}: {error}");
             Failure::Other
         })?;
-    // Asked for only when the archive is encrypted; an empty line is a
+    // Asked for only when the archive is encrypted. An empty line is a
     // wrong password, so 7-Zip never waits
     if let Some(mut input) = child.stdin.take() {
         let _ = writeln!(input, "{password}");

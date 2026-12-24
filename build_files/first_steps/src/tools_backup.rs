@@ -1,5 +1,5 @@
 // Control Center, Protect your files: the family backup. A parent picks a
-// USB drive once (tools_backup_form.rs); every account and the Family
+// USB drive once (tools_backup_form.rs). Every account and the Family
 // folder are then copied to it by themselves, each time it is plugged in
 // (sterenn-backup, backup.rs, as root). Files come back from a copy opened
 // in Files (tools_backup_restore.rs). The Backups app (Déjà Dup) stays for
@@ -69,7 +69,7 @@ pub struct Person {
 }
 
 /// A copy on the drive (restic's snapshot): when it was made, its id,
-/// when as people say it; for one of the drive's other copies, its
+/// when as people say it. For one of the drive's other copies, its
 /// computer and its name (restic's host and tag)
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snapshot {
@@ -251,7 +251,7 @@ impl Page {
     }
 
     /// Back (Escape, Alt + Left): out of a question, then out of the set-up
-    /// or of Get files back; false when the page has nothing to close
+    /// or of Get files back. False when the page has nothing to close
     pub fn back(&mut self) -> bool {
         if self.password.take().is_some() || self.who.take().is_some() {
             return true;
@@ -270,7 +270,7 @@ impl Page {
         )
     }
 
-    /// Asks the helper, in the background; its answer comes back with
+    /// Asks the helper, in the background. Its answer comes back with
     /// what was asked
     fn ask(
         &self,
@@ -519,7 +519,7 @@ impl Page {
     }
 
     /// The accounts whose copies this account may open: an administrator
-    /// everyone's in the copy, another adult their own; and the Family
+    /// everyone's in the copy, another adult their own, and the Family
     /// folder (the helper checks it again)
     fn whose(&self) -> Vec<String> {
         let Some(family) = &self.family else {

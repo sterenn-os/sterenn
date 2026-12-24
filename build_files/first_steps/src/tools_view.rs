@@ -6,14 +6,14 @@
 use super::*;
 
 impl App {
-    /// What did not work, until it is answered; else a tool's own dialog
+    /// What did not work, until it is answered, else a tool's own dialog
     /// (Web apps' question, the question before a change or a restart,
     /// Change computers taking a settings file back)
     pub(super) fn open_dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
             return Some(card.dialog(Message::Card));
         }
-        // (Web apps: the question before one is removed; Free up space:
+        // (Web apps: the question before one is removed, Free up space:
         // the one before the trash is emptied)
         if self.tool == Some(Tool::WebApps)
             && let Some(dialog) = self.webapps.dialog()
@@ -49,8 +49,8 @@ impl App {
 
     /// Escape (once the dialog of what did not work is closed), Alt + Left
     /// and the mouse's back button: one step back. The question before a
-    /// restart first; on a tool, what the tool has open (its question, its
-    /// field, its list), then the page it is under; on a theme's page,
+    /// restart first. On a tool, what the tool has open (its question, its
+    /// field, its list), then the page it is under. On a theme's page,
     /// Rename's dialog, else the search emptied.
     pub(super) fn back(&mut self) -> Task<Message> {
         if self.updates.asking_restart() {
@@ -299,7 +299,7 @@ impl App {
 
     /// Whose password the padlock asks for, by name when one person is the
     /// administrator, said under the purpose of the pages whose controls
-    /// carry one (common::admin_only); None for an administrator
+    /// carry one (common::admin_only). None for an administrator
     pub(super) fn password_line(&self) -> Option<Element<'_, Message>> {
         if system::is_admin() {
             return None;

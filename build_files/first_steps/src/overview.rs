@@ -83,7 +83,7 @@ pub const TEXTS: &[&str] = &[
 const FIRMWARE_STALE: Duration = Duration::from_secs(10 * 60);
 
 /// What a menu's page reads each time it is shown, in a few milliseconds (the
-/// system version comes from the Update tool, updates_page.rs; the devices
+/// system version comes from the Update tool, updates_page.rs, the devices
 /// with a firmware update on their own, as fwupd takes a moment)
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
@@ -126,14 +126,14 @@ fn almost_full(disk: &Disk) -> bool {
 #[derive(Clone, Debug)]
 pub enum Message {
     Facts(Box<Facts>),
-    /// Devices with a firmware update; None: fwupd did not answer
+    /// Devices with a firmware update. None: fwupd did not answer
     Firmware(Option<usize>),
     Search(String),
     /// Enter in the search: opens what it found first
     Submit,
     /// Opens a tool (handled by the window, tools.rs)
     Go(Tool),
-    /// Opens a kind of apps of Install apps, its list (apps::CATEGORIES;
+    /// Opens a kind of apps of Install apps, its list (apps::CATEGORIES,
     /// handled by the window)
     Apps(usize),
     /// Opens Rename's dialog, over Your computer (handled by the window)
@@ -157,7 +157,7 @@ pub enum Message {
 
 pub struct Page {
     facts: Option<Facts>,
-    /// Devices with a firmware update (None inside: fwupd did not answer);
+    /// Devices with a firmware update (None inside: fwupd did not answer).
     /// None: fwupd's answer is not there yet
     firmware: Option<Option<usize>>,
     /// When fwupd was last asked
@@ -354,7 +354,7 @@ impl Page {
     }
 
     /// What Update's row says: the system (from the Update tool,
-    /// updates_page.rs; None while it is read), and the devices with a
+    /// updates_page.rs, None while it is read), and the devices with a
     /// firmware update
     pub fn update_summary(&self, system: Option<Result<System, String>>, details: bool) -> Summary {
         match self.devices_waiting(system.as_ref()) {

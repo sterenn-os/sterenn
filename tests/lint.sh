@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Static checks, run on pull requests (.github/workflows/lint.yml) and by
-# `just lint`; each one below says what it guards. actionlint, zizmor, ruff
+# `just lint`. Each one below says what it guards. actionlint, zizmor, ruff
 # and cargo deny only run when they are installed (the workflow runs them
 # separately).
 set -euo pipefail
@@ -17,7 +17,7 @@ mapfile -t scripts < <(
 echo "shellcheck: ${#scripts[@]} scripts"
 shellcheck --severity=warning "${scripts[@]}"
 
-# Rust: the crate roots (rustfmt follows their modules); no build needed.
+# Rust: the crate roots (rustfmt follows their modules). No build needed.
 # A package may keep its sources next to another's (path = "../src/...").
 mapfile -t crates < <(git ls-files 'build_files/*/Cargo.toml')
 roots=()
@@ -205,7 +205,7 @@ for file in "${src}"/*.rs; do
     fi
 done
 
-# Each capsule's credit, page and licence, as capsules.tsv gives them, are in
+# Each capsule's credit, page and license, as capsules.tsv gives them, are in
 # the CREDITS file the image ships (capsule/make.py thumbs writes it)
 python3 -I - <<'EOF'
 import csv
@@ -285,7 +285,7 @@ python3 -I tests/check-site-pictures.py --list
 # translation is left that no page uses (website/i18n/)
 python3 -I website/render.py --check
 # The website's text takes the named sizes of style.css (--fs-*), so that the
-# pages share one scale; a drawing (svg) keeps its own units
+# pages share one scale. A drawing (svg) keeps its own units
 awk '
     /\{/ { rule = $0 }
     {
@@ -349,7 +349,7 @@ if command -v ruff >/dev/null; then
     ruff check --no-cache .
 fi
 # Licenses, sources and known vulnerabilities of the Rust dependencies
-# (deny.toml); needs the network
+# (deny.toml). Needs the network
 if command -v cargo-deny >/dev/null; then
     for manifest in "${crates[@]}"; do
         # A workspace's members are checked with its root, which has the lock

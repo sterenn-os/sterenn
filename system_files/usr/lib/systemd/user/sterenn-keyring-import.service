@@ -11,7 +11,7 @@ Before=graphical-session-pre.target
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-keyring-import
-# Under a second in practice; the session never waits longer than this
+# Under a second in practice. The session never waits longer than this
 TimeoutStartSec=30
 # Passwords in memory: no core dump, no file for anyone else
 LimitCORE=0

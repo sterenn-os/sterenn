@@ -124,7 +124,7 @@ pub struct Page {
 }
 
 /// The parts of the page, each in its own tool (tools.rs): disk space and
-/// the trash; putting back the apps that come with Sterenn OS; firmware
+/// the trash, putting back the apps that come with Sterenn OS, firmware
 /// updates
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Part {

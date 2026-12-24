@@ -56,10 +56,10 @@ CATALOGS = {
 # Shared texts that may read differently in some programs, on purpose:
 # (text, language): the programs whose translation differs, alike among them
 SHARED_EXCEPTIONS = {
-    # The tour's "Back" goes to the previous step of a wizard (Précédent);
-    # the other apps' goes back to their main page (Retour)
+    # The tour's "Back" goes to the previous step of a wizard (Précédent).
+    # The other apps' goes back to their main page (Retour)
     ("Back", "fr"): {"tour"},
-    # The tour invites to try (imperative); the Tools menus name an action
+    # The tour invites to try (imperative). The Tools menus name an action
     # (infinitive), like every other entry there
     ("Lock the screen", "it"): {"tour"},
     ("Take a screenshot", "it"): {"tour"},
@@ -163,7 +163,7 @@ def rust_unescape(text):
 
 def entries(path):
     """The entries of a .po file, in order: (text, plural text or None,
-    translations, one per form); the header is the entry with no text"""
+    translations, one per form). The header is the entry with no text"""
     found = []
     entry = None
     key = None

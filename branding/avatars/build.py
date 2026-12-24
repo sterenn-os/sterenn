@@ -10,7 +10,7 @@ scaled down, cut to a disc with a thin light edge and written as a 512x512
 PNG to system_files/usr/share/pixmaps/faces. avatars.json gives each its sky.
 
 Usage: python3 avatars/build.py [NAME ...]   (every picture by default)
-       python3 avatars/build.py --check      (only checks the centring, renders no picture)
+       python3 avatars/build.py --check      (only checks the centering, renders no picture)
 Needs python3 with pillow, and node with playwright.
 """
 import json

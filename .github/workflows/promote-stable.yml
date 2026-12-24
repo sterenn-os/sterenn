@@ -356,7 +356,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Copied by digest so the signature still applies; a dated stable tag
+      # Copied by digest so the signature still applies. A dated stable tag
       # too, to make rollbacks to an earlier stable easy
       - name: Promote
         env:

@@ -58,7 +58,7 @@ pub(super) enum Piece<'s> {
 }
 
 /// What may follow a key in the same word ("Super + W." or, in French, a
-/// no-break space and ":"); drawn against the key, never apart
+/// no-break space and ":"). Drawn against the key, never apart
 const PUNCTUATION: [char; 7] = [',', '.', ':', ';', ')', '\u{a0}', '\u{202f}'];
 
 pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
@@ -179,7 +179,7 @@ fn drawn<'a, M: 'a>(
     out
 }
 
-/// A row's title; "A → B" shows A, an arrow and B, and keys as keys
+/// A row's title. "A → B" shows A, an arrow and B, and keys as keys
 pub(super) fn title_line<'a>(title: &'a str) -> Element<'a, Message> {
     let part = |part: &'a str| -> Element<'a, Message> {
         if !pieces(part)
@@ -205,7 +205,7 @@ pub(super) fn title_line<'a>(title: &'a str) -> Element<'a, Message> {
     }
 }
 
-/// A caption where key combinations show as keys; each line of the text is
+/// A caption where key combinations show as keys. Each line of the text is
 /// a line on screen, and long lines wrap between words
 pub(crate) fn with_keys<'a, M: Clone + 'static>(caption: &'a str) -> Element<'a, M> {
     keys_aligned(caption, Alignment::Start)

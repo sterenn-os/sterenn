@@ -12,7 +12,7 @@ const vec3 WINDOW = vec3(.7222, 0., .6917);   // where a slanted face of the cab
 const float PITCH = radians(12.);
 const float RISE = 11.;
 const float SOIL = C.y + S * (PAD.y - .014);
-// Height in the picture of the far plain; where the Earth hangs, how large.
+// Height in the picture of the far plain. Where the Earth hangs, how large.
 const float FAR = -.2;
 const vec3 HOME = vec3(-.6, .5, .175);
 

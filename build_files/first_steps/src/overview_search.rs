@@ -3,7 +3,7 @@
 // pages of COSMIC Settings, in the words people use ("wifi", "printer",
 // "slow"), in the window's language or in English, without minding accents.
 // The best matches first, each as a row that opens it, in place of the
-// page; Enter opens the one chosen, the arrows choose. Last, always: the
+// page. Enter opens the one chosen, the arrows choose. Last, always: the
 // same words in the guide.
 
 use super::*;
@@ -324,7 +324,7 @@ pub(crate) enum Found {
 
 impl Found {
     /// Its symbol (a tool's own, or a plain one: false), its title and what
-    /// it is; the same in the quick menu (quick.rs)
+    /// it is. The same in the quick menu (quick.rs)
     pub(crate) fn texts(self) -> (&'static str, bool, &'static str, String) {
         match self {
             Found::Tool(tool) => {
@@ -682,7 +682,7 @@ impl Page {
     }
 }
 
-/// A result: its symbol, its title and what it is, as one button; the one
+/// A result: its symbol, its title and what it is, as one button. The one
 /// Enter opens with an accent border, the key and an arrow
 fn result_row<'a>(
     icon: Element<'a, Message>,

@@ -7,7 +7,7 @@ use crate::text_width::{catalogs, in_catalog, width};
 
 /// Each tab of a child's page fits once chosen: the page is 640 px wide,
 /// five tabs share it, and a tab keeps 2 px on each side, the 16 px mark
-/// and 4 px after it; the chosen name is semibold, a little wider than the
+/// and 4 px after it. The chosen name is semibold, a little wider than the
 /// table's regular letters. A new tab goes in this list, and its name
 /// needs a short form in each language.
 #[test]

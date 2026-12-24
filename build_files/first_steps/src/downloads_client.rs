@@ -27,7 +27,7 @@ pub struct Snapshot {
     pub tool: Tool,
     /// A parent did not allow the videos of web pages on this account
     pub videos_off: bool,
-    /// Nor torrents; and a child's account, which never sends (Settings
+    /// Nor torrents, and a child's account, which never sends (Settings
     /// does not offer it)
     pub torrents_off: bool,
     pub child: bool,
@@ -67,7 +67,7 @@ pub struct Seen {
     pub seen: u64,
     /// Its extension speaks to the engine now
     pub open: bool,
-    /// Its extension is there (downloads_connect.rs); or it went
+    /// Its extension is there (downloads_connect.rs), or it went
     pub connected: bool,
     pub lost: bool,
     /// Its extension may see private windows
@@ -235,7 +235,7 @@ pub enum Watched {
 }
 
 /// The engine's list, each time it changes, for as long as the window is
-/// open; speaking to the socket starts the engine when it is not running
+/// open. Speaking to the socket starts the engine when it is not running
 pub fn watch() -> impl Stream<Item = Watched> {
     cosmic::iced::stream::channel(4, async move |mut output| {
         loop {
@@ -329,7 +329,7 @@ pub struct Looked {
     pub name: String,
     pub size: Option<u64>,
     pub mime: String,
-    /// "" when it is a file to download; else why not ("page", "missing"...)
+    /// "" when it is a file to download, else why not ("page", "missing"...)
     pub problem: String,
     /// The same file, already in the Downloads folder
     pub duplicate: Option<PathBuf>,
@@ -387,7 +387,7 @@ pub struct TorrentLook {
     pub count: usize,
     /// The line already downloading it
     pub line: Option<u64>,
-    /// "" when it can be downloaded; else why not ("torrent", "off"...)
+    /// "" when it can be downloaded, else why not ("torrent", "off"...)
     pub problem: String,
 }
 
@@ -468,7 +468,7 @@ pub fn torrent_file(link: &str) -> Option<PathBuf> {
 }
 
 /// A path given to the app as one word: its file:// address (a space
-/// would cut it in two in Add links); a link stays as it is
+/// would cut it in two in Add links). A link stays as it is
 pub fn torrent_link(arg: &str) -> String {
     if !arg.starts_with('/') {
         return arg.to_owned();
@@ -521,7 +521,7 @@ pub struct Video {
     pub list: Option<VideoList>,
     /// The link is the list's page itself: only the list is offered
     pub list_only: bool,
-    /// "" when there is a video to save; else why not ("novideo"...)
+    /// "" when there is a video to save, else why not ("novideo"...)
     pub problem: String,
     /// The same video, already in the Downloads folder
     pub duplicate: Option<PathBuf>,
@@ -733,7 +733,7 @@ pub fn source(item: &Item) -> String {
     }
 }
 
-/// A file's icon as COSMIC Files shows it, from its kind and extension; a
+/// A file's icon as COSMIC Files shows it, from its kind and extension. A
 /// folder for a torrent of several files
 pub fn icon_name(item: &Item) -> &'static str {
     if item.torrent.as_ref().is_some_and(|torrent| torrent.folder) {

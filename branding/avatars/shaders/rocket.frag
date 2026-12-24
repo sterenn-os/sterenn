@@ -54,7 +54,7 @@ vec4 flame(vec3 q) {
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   // high up on a clear day: a thin pale line on the horizon, the blue
-  // deepening towards space overhead, the clouds far below lit by the flames
+  // deepening toward space overhead, the clouds far below lit by the flames
   float up = uv.y - HORIZON;
   vec3 haze = hex(0xcfe6ff);
   vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .12, up)), SKY_OUT, smoothstep(.1, 1.4, up));

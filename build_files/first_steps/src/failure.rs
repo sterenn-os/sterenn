@@ -121,7 +121,7 @@ impl<M> Failed<M> {
     }
 }
 
-/// What a command gave: done, cancelled (the password prompt dismissed, or
+/// What a command gave: done, canceled (the password prompt dismissed, or
 /// the password wrong three times: pkexec's 126 and 127), or a failure
 pub type Outcome = Option<Result<(), Failure>>;
 
@@ -130,7 +130,7 @@ pub type Outcome = Option<Result<(), Failure>>;
 /// from a shell that did not find a command (127) or could not run it
 /// (126), or from pkexec without a password prompt to show: those are
 /// failures, with their message. An error output left empty is a script
-/// that hid pkexec's own message: cancelled.
+/// that hid pkexec's own message: canceled.
 pub fn cancelled(code: Option<i32>, error: &str) -> bool {
     matches!(code, Some(126 | 127))
         && (error.trim().is_empty()
@@ -225,7 +225,7 @@ async fn started_within(program: &str, args: Vec<String>, watch: Duration) -> Op
     let said = |log: Option<(std::path::PathBuf, std::fs::File)>| {
         let (path, _) = log?;
         let said = std::fs::read_to_string(&path).ok();
-        // (the program keeps the file it writes to; its name goes)
+        // (the program keeps the file it writes to, its name goes)
         let _ = std::fs::remove_file(&path);
         said
     };
@@ -281,7 +281,7 @@ fn launch_log() -> Option<(std::path::PathBuf, std::fs::File)> {
 
 /// Starts a program from a button (`started`), in the background. The page
 /// hears back only when it did not work, with what its card needs (`title`:
-/// the button's words; `retry`: the button's message) in its message
+/// the button's words, `retry`: the button's message) in its message
 /// `failed`: each message draws the whole window again, so nothing is sent
 /// for a program that started.
 pub fn launch<M: Send + 'static>(

@@ -2,7 +2,7 @@
 # Rebuilds Fedora's cosmic-applets package (all the panel applets, one
 # program) with the Sterenn OS patch, from the same source package and build
 # flags as Fedora. Runs in a Fedora container of the same release as the
-# image; the binary is written to /out and installed by
+# image. The binary is written to /out and installed by
 # build_files/24-applets.sh.
 #
 # power-switch-user.patch adds "Switch user" to the power menu, between

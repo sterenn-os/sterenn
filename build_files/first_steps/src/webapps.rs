@@ -1,6 +1,6 @@
 // Web apps, a tool of Control Center: a site in its own window, with its
 // icon in the app list and in the dock, as on a phone. This file is the
-// page; the rest is in four modules:
+// page. The rest is in four modules:
 //   webapp_launcher.rs  ids, launcher, Firefox profile, dock pin
 //   webapp_folder.rs    the "Web apps" folder of the app list
 //   webapp_icons.rs     icons: fetched, framed, or a round letter
@@ -603,7 +603,7 @@ fn no_answer(url: &str, online: Option<bool>) -> Failure {
     ))
 }
 
-/// Makes a web app: its icon, its profile, its launcher; maybe pins it to
+/// Makes a web app: its icon, its profile, its launcher. Maybe pins it to
 /// the dock. The error is why it could not be made, for the card.
 fn create(name: Option<&str>, url: &str, dock: bool) -> Result<WebApp, Failure> {
     // (a file that could not be written: which one, and why)
@@ -666,7 +666,7 @@ fn remove(id: &str) -> Result<(), Failure> {
     if !valid_id(id) {
         return Ok(());
     }
-    // Gone already counts as removed; the icons are only pictures
+    // Gone already counts as removed. The icons are only pictures
     let gone = |path: &std::path::Path, result: std::io::Result<()>| match result {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
             Err(failure::local(&format!("{}: {error}", path.display())))
@@ -689,10 +689,10 @@ fn remove(id: &str) -> Result<(), Failure> {
 
 /// What web apps made by an older version lack, made once per account
 /// (a number in ~/.local/state/sterenn/web-apps): 2 = the folder's category,
-/// framed icons, the site's own logo when the cache now has it;
-/// 3 = the grid sites without a logo are asked again (a new way to get it);
+/// framed icons, the site's own logo when the cache now has it.
+/// 3 = the grid sites without a logo are asked again (a new way to get it).
 /// 4 = the App Library starts again once, to show a folder written while it
-/// ran; 5 = the grid sites' logos fetched again (quick icons first)
+/// ran. 5 = the grid sites' logos fetched again (quick icons first)
 const WEB_APPS_VERSION: &str = "5";
 
 /// Brings web apps made by an older version up to date: launcher with the

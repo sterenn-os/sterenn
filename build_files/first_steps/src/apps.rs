@@ -96,7 +96,7 @@ pub const CATEGORIES: &[Category] = &[
             ),
             ("Video calls", &[flatpak("Zoom", "us.zoom.Zoom")]),
         ],
-        // (Thunderbird comes with Sterenn OS: ticked and grey, KEPT)
+        // (Thunderbird comes with Sterenn OS: ticked and gray, KEPT)
         recommended: &["Signal"],
         note: "Evolution: for an Outlook or Exchange account from work, calendar included.",
         done: "Your messaging apps are ready.",
@@ -123,7 +123,7 @@ pub const CATEGORIES: &[Category] = &[
                 ],
             ),
         ],
-        // Firefox comes with Sterenn OS: ticked and grey (KEPT)
+        // Firefox comes with Sterenn OS: ticked and gray (KEPT)
         recommended: &["Firefox"],
         note: "Links open in Firefox. To change that: Settings → Applications → Default applications.",
         done: "Your browsers are ready.",
@@ -265,7 +265,7 @@ pub const CATEGORIES: &[Category] = &[
         caption: "VS Code, Docker, Zed, Neovim…",
         icon: "utilities-terminal-symbolic",
         groups: DEV_TOOLS,
-        // As Bluefin's developer mode: Docker and Podman Desktop, with VS Code
+        // Containers, a window to manage them, and an editor
         recommended: &["Docker", "Podman Desktop", "VS Code"],
         note: "Lima: ujust install-dev-tools, in a terminal.",
         done: "The developer tools are ready.",
@@ -351,7 +351,7 @@ pub const THUNDERBIRD_APP: &str = "org.mozilla.thunderbird";
 pub const GEFORCE_NOW_APP: &str = "com.nvidia.geforcenow";
 
 /// Apps that come with Sterenn OS (first-boot apps) and stay: once
-/// installed, their box stays ticked and grey in the lists of Tools too
+/// installed, their box stays ticked and gray in the lists of Tools too
 /// (the web apps run in Firefox), and they do not count as apps the person
 /// chose (the tile still shows its usual caption)
 pub const KEPT: &[&str] = &[FIREFOX_APP, THUNDERBIRD_APP];
@@ -639,7 +639,7 @@ pub fn checklist<'a, M: Clone + 'static>(
             let label = widget::column::with_capacity(2)
                 .push(name)
                 .push_maybe(words.map(|words| dim_caption(words).wrapping(Wrapping::Word)));
-            // 32 px high at least, as every button; 40 with words (more
+            // 32 px high at least, as every button. 40 with words (more
             // when a long name wraps)
             let cell = crate::style::at_least(
                 widget::row::with_capacity(2)
@@ -770,7 +770,7 @@ mod tests {
 
     /// A tile says what is chosen first, then what is already there (its
     /// names after the tick, the whole sentence for a screen reader), else
-    /// a few of its apps; what comes with Sterenn OS is not counted
+    /// a few of its apps. What comes with Sterenn OS is not counted
     #[test]
     fn tiles_say_what_is_there() {
         let games = &CATEGORIES[GAMES];

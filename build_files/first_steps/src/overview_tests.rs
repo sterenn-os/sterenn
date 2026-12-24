@@ -1,6 +1,6 @@
 // overview.rs' tests: the web apps' names and captions, the words under
 // each app of the lists, and the warnings of the card on The essentials, fit
-// in every language; what the rows compare
+// in every language. What the rows compare
 
 use super::*;
 use crate::i18n::tr_n;
@@ -8,8 +8,8 @@ use crate::text_width::{in_catalog, width};
 
 /// The few words under each app of Install apps' lists (and the tour's,
 /// the same texts) fit on one line in every language: the 640 px page
-/// leaves 536 px beside the groups' names, for two columns 12 px apart;
-/// in a column, the checkbox and the spaces around it take 25 px before
+/// leaves 536 px beside the groups' names, for two columns 12 px apart.
+/// In a column, the checkbox and the spaces around it take 25 px before
 /// the words (caption size). Measured on the pages drawn.
 #[test]
 fn app_words_fit() {
@@ -89,7 +89,7 @@ fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
 
 /// A warning of the card on The essentials fits on its lines beside the
 /// card's two buttons, in every language: its title (14 px, semibold) and
-/// its caption (caption size). The card is as wide as the page, 640 px; its
+/// its caption (caption size). The card is as wide as the page, 640 px. Its
 /// padding, border, symbol and spaces take 76 px, a button its label
 /// (14 px text) and 32 px, and 8 px between them. Only the tools of the other pages
 /// warn there (their own rows say the others). A new warning goes in this

@@ -8,7 +8,7 @@
 // service refused lately (a request names one of them, nothing else), and
 // <user>.requests, the requests waiting and the answers of the last two
 // days. What is allowed "today" is added to the rules until midnight
-// (with_grants); a request for more time waits until midnight at most.
+// (with_grants). A request for more time waits until midnight at most.
 
 use std::path::PathBuf;
 
@@ -226,7 +226,7 @@ pub struct Answered {
     /// Given on the child's own screen, with the parental code or a parent's
     /// password (the History tab says it)
     pub here: bool,
-    /// When it was asked (None: allowed without a request); an answer
+    /// When it was asked (None: allowed without a request). An answer
     /// taken back puts the request back as it was
     pub asked: Option<u64>,
     /// The request's id (None: allowed without a request)
@@ -390,7 +390,7 @@ impl Requests {
     }
 
     /// Forgets the requests and answers that are too old, and those dated
-    /// after now (made while the clock was ahead); a request for time ends
+    /// after now (made while the clock was ahead). A request for time ends
     /// at midnight
     pub fn trim(&mut self, unix: u64, today: &str) {
         self.waiting.retain(|asked| {

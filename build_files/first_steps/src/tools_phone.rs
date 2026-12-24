@@ -1,6 +1,6 @@
 // Control Center, Your phone: an Android phone linked once with KDE
 // Connect (its photos, files both ways, its notifications here), an iPhone
-// with LocalSend and a cable. Each account links its own phones; a parent
+// with LocalSend and a cable. Each account links its own phones. A parent
 // can turn it off for a child (Parental controls).
 
 use super::*;
@@ -115,7 +115,7 @@ pub struct Page {
     kind: Option<Kind>,
     /// "Another phone": the setup again, with a phone linked
     adding: bool,
-    /// What KDE Connect knows; None until it answered
+    /// What KDE Connect knows. None until it answered
     state: Option<phone_link::State>,
     reading: bool,
     /// The phone asked from here, until it says yes or no
@@ -174,7 +174,7 @@ impl Page {
         )
     }
 
-    /// Asks KDE Connect something in the background; a card if it fails
+    /// Asks KDE Connect something in the background. A card if it fails
     fn ask(
         &self,
         title: &str,
@@ -416,7 +416,7 @@ impl Page {
     }
 
     /// Back (the up link, Alt + Left): out of a question, then out of
-    /// "Another phone"; false when the page has nothing to close
+    /// "Another phone". False when the page has nothing to close
     pub fn back(&mut self) -> bool {
         if self.unlinking.take().is_some() {
             return true;

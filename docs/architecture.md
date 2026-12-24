@@ -138,7 +138,7 @@ adds on screen. All sources are in `src/`. A lint keeps each file under
 
 A process of an app keeps the app's name: its command line and process
 name are the link's, and only its executable (`/proc/<pid>/exe`) is
-`sterenn-apps`. The parental controls service recognises a child's agent
+`sterenn-apps`. The parental controls service recognizes a child's agent
 by both (`parental_session.rs`).
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
@@ -423,7 +423,7 @@ Its data is built into the program (`sky/`, `sky_data.rs`): `stars.txt`,
 the 1,606 stars down to magnitude 5, and `towns.txt`, about 2,900 towns
 and the countries' names in the site's languages, both from Wikidata (CC0,
 made by `make.py`), and `figures.txt`, the lines of 41 constellations, drawn
-for Sterenn OS. No star catalogue with a licence of its own is used.
+for Sterenn OS. No star catalog with a license of its own is used.
 
 The town is the one chosen in Settings (`~/.config/sterenn/sky.json`, with
 "Tell me on special evenings"), else the town nearest to the place of the
@@ -479,7 +479,7 @@ The pictures are in the image (`/usr/share/sterenn/capsule`, 1920 × 1080,
 with small copies in `thumbs/`): nothing is ever fetched. 44 come from
 NASA (used under its media usage guidelines) and 16 from ESA/Hubble and
 ESA/Webb (CC BY 4.0: their credit, as their page gives it, shows under
-each one, with the licence).
+each one, with the license).
 `capsule/capsules.tsv` lists them with their source, credit and English
 texts. `capsule/make.py` fetches the originals again and cuts the frames,
 the small copies and `/usr/share/licenses/sterenn-capsule/CREDITS`, which
@@ -830,6 +830,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, removes what it installed. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
 | `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it. Nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
+| `sterenn-settings-daemon` | COSMIC's session, under the name `cosmic-settings-daemon` | COSMIC's settings service without SIGHUP, which makes it start again: systemd sends it with SIGTERM when the computer turns off, and the service could then hold the session for 45 seconds. Goes once the service ends when both come together |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |

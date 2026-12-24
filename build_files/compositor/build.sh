@@ -2,7 +2,7 @@
 # Rebuilds Fedora's cosmic-comp package (the COSMIC compositor, also used by
 # the login screen) with the five changes below, from the same source
 # package and build flags as Fedora. Runs in a Fedora container of the same
-# release as the image; the binary is written to /out and installed by
+# release as the image. The binary is written to /out and installed by
 # build_files/23-compositor.sh.
 #
 # Black background: until the wallpaper is drawn, cosmic-comp fills the

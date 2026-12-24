@@ -354,7 +354,7 @@ const MARK: &str = "X-Sterenn-Parental=true";
 
 /// Hides from a child's launcher the applications not allowed (None: all
 /// shown), with launchers of the same id in its own applications
-/// (~/.local/share/applications), which take precedence; their ids
+/// (~/.local/share/applications), which take precedence. Their ids
 pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) -> BTreeSet<String> {
     let hidden: BTreeSet<&str> = match allowed {
         Some(allowed) => apps

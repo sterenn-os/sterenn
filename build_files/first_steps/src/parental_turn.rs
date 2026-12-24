@@ -1,6 +1,6 @@
 // Parental controls' service: what one turn decides for a child, from what
 // tick() read (the time used, whether a session counts, the clock). tick()
-// reads and acts; this only decides, so that it is tested without a system.
+// reads and acts. This only decides, so that it is tested without a system.
 
 use super::*;
 use sterenn_core::parental_rules::{Grant, Verdict};
@@ -34,7 +34,7 @@ pub(super) struct Turn {
     pub school: bool,
 }
 
-/// `clock_set` is asked only when the date went back (Usage::roll);
+/// `clock_set` is asked only when the date went back (Usage::roll).
 /// `focused`, the application in front, only when the time counts
 pub(super) fn turn(
     seen: Seen,

@@ -115,6 +115,7 @@ Command line tools install with Homebrew, and packages made for another Linux di
 - **Download first**, in the menu of a line, puts it before the others.
 - **Don’t slow down the internet**, in **Settings**, keeps calls and games smooth while files arrive.
 - To save the files elsewhere, click **Change…** under **Where files go**, in **Settings**, and choose a folder in your personal folder or on one of your disks. Turn on **Always ask where to save files** to pick the folder in **Add links…** each time. Files from a browser stay in the browser's own folder.
+- In **Settings**, **Keep the computer awake** stops it from going to sleep while a file is downloading. **Clear the list…** removes the finished downloads from the list, and the files stay.
 - **Notifications**, in the side menu, has two switches: **When a download starts** and **When a download finishes**. Several files at once share one notification, and an expired link or a full disk is always told.
 - In Firefox, the Sterenn Download Manager extension comes installed: Firefox's downloads show in the list too, a failed one starts again by itself, and a large file is handed over to **Downloads**, which brings it in parts. Private windows stay out of it, unless you turn on **Private browsing too** in **Browsers**, then allow the extension in private windows on its page in Firefox.
 - The extension's button, in Firefox's toolbar, shows how many files are downloading, and opens **Downloads** when clicked.

@@ -1,5 +1,5 @@
 // Control Center, Update: Check now only looks for a new version
-// (sterenn-update-check.service); the version found shows with a Download
+// (sterenn-update-check.service). The version found shows with a Download
 // button, which starts the update the daily timer runs (uupd-manual.service).
 // The check skips a version left with "Go back", as the automatic update
 // does (sterenn-bootc).

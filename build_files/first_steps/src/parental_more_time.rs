@@ -1,7 +1,7 @@
 // Parental controls: the "more time" window, opened in a child's session by
 // the warning before it closes (parental_agent.rs). A parent gives some more
 // time, or no limit for the day, with their password or the parental code
-// (parental_code_view.rs); the window shows when the session will close.
+// (parental_code_view.rs). The window shows when the session will close.
 // The same choices open from a child's page in the parent's own account
 // ("More time…"), in a dialog over the page, even once the child's session
 // has closed: there, the parent confirms with their own password.
@@ -65,7 +65,7 @@ impl App {
         self.page = Page::MoreTime(user);
     }
 
-    /// Given: the child's window closes; the parent's page goes back to
+    /// Given: the child's window closes. The parent's page goes back to
     /// the child's, and says so
     pub(super) fn more_time_given(&mut self) -> Task<Message> {
         let Page::MoreTime(user) = &self.page else {
@@ -104,7 +104,7 @@ impl App {
     }
 
     /// The buttons of a child's page header: the everyday action, more
-    /// time, when a limit or bedtime applies; then the ⋯ menu
+    /// time, when a limit or bedtime applies, then the ⋯ menu
     /// (parental_remove.rs)
     pub(super) fn header_actions(&self, account: &Account) -> Option<Element<'_, Message>> {
         let rules = account.rules.as_ref()?;
@@ -161,7 +161,7 @@ impl App {
         Task::none()
     }
 
-    /// Give, saying the amount chosen; a spinner while it is given
+    /// Give, saying the amount chosen. A spinner while it is given
     fn give_button(&self) -> Element<'_, Message> {
         if self.busy {
             return style::button_at_work(self.give_label());
@@ -180,7 +180,7 @@ impl App {
         }
     }
 
-    /// The child's time read again once a choice changed; not in the
+    /// The child's time read again once a choice changed, not in the
     /// dialog of a request, which keeps the time it opened with (a linked
     /// computer's child is not on this one)
     pub(super) fn read_child_again(&mut self) {
@@ -190,14 +190,14 @@ impl App {
     }
 
     /// The amounts, bedtime, the time the session will close and how it is
-    /// confirmed; and the time now, said apart (the window's caption, the
+    /// confirmed, and the time now, said apart (the window's caption, the
     /// dialog's body)
     pub(super) fn more_time_choices(&self) -> (Element<'_, Message>, Option<String>) {
         let space_s = theme::spacing().space_s;
         let on = !self.no_limit && !self.busy;
         // The amounts, and no limit for the day: one choice, each as wide
         // as its words (as wide as each other, "Kein Limit" would not fit
-        // next to "15 Min."; the tests check the row fits the window)
+        // next to "15 Min.", the tests check the row fits the window)
         let mut labels: Vec<String> = EXTRA_CHOICES
             .map(|minutes| duration(u64::from(minutes) * 60))
             .to_vec();
@@ -326,7 +326,7 @@ impl App {
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Cancel")).on_press(Message::Close))
             .push(self.give_button());
-        // In the middle of the window; on a small screen or a large scale
+        // In the middle of the window. On a small screen or a large scale
         // the rows scroll, the buttons stay in sight below them
         style::centered_above_buttons(column, buttons, 460.0)
     }

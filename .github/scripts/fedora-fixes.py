@@ -159,7 +159,7 @@ def report(advs, lists, versions, problems, images):
 
 
 def checked(versions, images):
-    """sterenn: stable 45.20261220, testing 45.20261222; sterenn-nvidia: ..."""
+    """sterenn: stable 45.20261220, testing 45.20261222. Sterenn-nvidia: ..."""
     return "; ".join(f"{image}: " + ", ".join(f"{channel} {versions[(image, channel)]}" for channel in CHANNELS)
                      for image in images)
 

@@ -18,7 +18,7 @@ fn the_log_is_read_once_then_emptied() {
     let mut file = open();
     file.write_all(b"query[A] a.org from 10.0.0.1\nquery[A] b.o")
         .expect("write");
-    // The whole lines; the cut one waits
+    // The whole lines. The cut one waits
     let (bytes, offset) = read_log(&mut file, 0);
     assert_eq!(bytes, b"query[A] a.org from 10.0.0.1\n");
     assert_eq!(offset, 29);
@@ -281,7 +281,7 @@ fn a_filter_no_longer_needed_goes() {
     assert_eq!(host.calls().len(), before);
 }
 
-/// A filter that does not start is started again at the next tick; one
+/// A filter that does not start is started again at the next tick. One
 /// whose options cannot be written is not started
 #[test]
 fn starts_a_filter_again_until_it_runs() {

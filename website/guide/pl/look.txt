@@ -9,7 +9,7 @@ lead: Urządź komputer po swojemu: jego wygląd, język i klawiaturę.
 3. **Tapeta**: przycisk **Ustawienia** otwiera tapety: obraz Sterenn OS albo jedno z twoich zdjęć.
 4. **Wyświetlanie**: **Duży** powiększa naraz tekst, wskaźnik i okna.
 5. **Motyw**: **Ciemny** lub **Jasny**, dla każdej aplikacji i pulpitu.
-6. **Układ**: **Panel i dok**, jak na Macu, albo **Pasek na dole**, jak w Windowsie.
+6. **Układ**: **Panel i dok** albo **Pasek na dole**.
 7. **Panel i dok zawsze widoczne**: gdy ta opcja jest wyłączona, chowają się, gdy zakrywa je okno.
 
 !shot make-it-yours | Po swojemu: twój obrazek, tapeta, rozmiar wyświetlania, motyw ciemny lub jasny i dwa układy do wyboru. | Po swojemu, w Centrum sterowania.

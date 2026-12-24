@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 const MOST_DEPTH: usize = 32;
 const MOST_PATH: usize = 4096;
 
-/// A path inside a torrent, part by part; None when it could leave its
+/// A path inside a torrent, part by part. None when it could leave its
 /// folder or is not a name: empty, ".", "..", absolute, a control
 /// character, a part longer than a file system allows
 pub fn checked(path: &str) -> Option<Vec<&str>> {
@@ -89,7 +89,7 @@ fn plain_file(holding: &Path, parts: &[&str]) -> Option<PathBuf> {
 }
 
 /// One file to its new place, which must not exist yet: a hard link (the
-/// same disk), else a copy (copy-on-write on Btrfs); the original goes
+/// same disk), else a copy (copy-on-write on Btrfs). The original goes
 fn move_file(from: &Path, to: &Path) -> io::Result<()> {
     match std::fs::hard_link(from, to) {
         Ok(()) => {

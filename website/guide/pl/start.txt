@@ -38,7 +38,7 @@ Aplikacja **Ustawienia**, z każdym ustawieniem komputera, jest na dole menu **C
 
 Wiele skrótów używa klawisza [[Super]]: na większości klawiatur to klawisz z logo Windows.
 
-> note: **Wolisz jeden pasek na dole, jak w Windowsie?** Wybierz **Pasek na dole** w [Ciemny lub jasny, rozmiar i układ](../look/#look).
+> note: **Wolisz jeden pasek na dole?** Wybierz **Pasek na dole** w [Ciemny lub jasny, rozmiar i układ](../look/#look).
 
 ## Otwórz aplikację {#open-apps | Otwórz aplikację}
 Aplikację można otworzyć na trzy sposoby:

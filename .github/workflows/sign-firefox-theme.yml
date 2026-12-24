@@ -4,7 +4,7 @@
 # builds it, has Mozilla sign it as an unlisted add-on and pushes the signed
 # file to the "firefox-theme-signed" branch: a commit pushed to the pull
 # request's branch from here would not start its checks. The run's summary
-# gives the two commands that take the file into the branch; lint checks
+# gives the two commands that take the file into the branch. Lint checks
 # that the committed file is signed and matches build.py.
 #
 # Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET of the environment

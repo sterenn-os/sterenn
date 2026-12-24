@@ -4,7 +4,7 @@ description: Was tun, wenn der Computer oder der Desktop nicht startet, seit ein
 lead: Die meisten Probleme unter Sterenn OS lassen sich rückgängig machen: Die vorherige Version bleibt installiert, und die Desktop-Einstellungen lassen sich zurücksetzen. Beginnen Sie mit der ersten Lösung jedes Abschnitts.
 
 ## Der Computer startet nicht {#no-boot | Startet nicht}
-Nach einem Update erscheint der Anmeldebildschirm nicht mehr? Warten Sie eine Minute, schalten Sie den Computer aus und wieder ein. Nach zwei misslungenen Starts kehrt der dritte von selbst zur vorherigen Version zurück.
+Nach einem Update erscheint der Anmeldebildschirm nicht mehr? Warten Sie zwei Minuten, schalten Sie den Computer aus und wieder ein. Nach zwei misslungenen Starts kehrt der dritte von selbst zur vorherigen Version zurück.
 
 Immer noch kein Desktop? Starten Sie die vorherige Version selbst.
 

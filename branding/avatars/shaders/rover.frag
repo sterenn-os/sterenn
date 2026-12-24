@@ -129,7 +129,7 @@ void main() {
   KEYC = vec3(1., .9, .76) * 2.4;
   // white light and a blue edge on the rover: it stands out from the dust
   RIMC = hex(0xb4d2ff) * 1.7;
-  // dust in the air: the sky pales towards the horizon
+  // dust in the air: the sky pales toward the horizon
   vec3 mid = vec3(0, SOIL - DUNE, 0) - ro;
   float above = length(mid - rd * dot(mid, rd)) - DUNE;
   vec3 haze = mix(SKY_IN, hex(0xf0a35c), .55) * .8;

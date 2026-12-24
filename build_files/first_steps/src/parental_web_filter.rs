@@ -1,6 +1,6 @@
 // Parental controls' service: the web filter of the child accounts, as the
 // service applies it. Each filtered account has a DNS filter of its own
-// (sterenn-family-dns@<uid>.service; its options are in parental_sites.rs),
+// (sterenn-family-dns@<uid>.service, its options are in parental_sites.rs),
 // nftables sends the account's DNS queries to it and refuses the ways
 // around it, and with "Only allowed sites" the sites it refused are kept
 // for the parents. The child is told when a site is refused, or a site the

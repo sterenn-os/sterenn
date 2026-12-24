@@ -6,7 +6,7 @@ use super::*;
 #[derive(Clone, Debug)]
 pub(super) enum Mode {
     /// The parent's window, maybe on a tab of a child's page, its list of
-    /// applications or adding a child; or "Who uses this computer?" (the
+    /// applications or adding a child, or "Who uses this computer?" (the
     /// family page first)
     Parent {
         user: Option<String>,

@@ -65,7 +65,7 @@ GAME_APPS=(com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris
 
 # Gives the game launchers the folder, or takes it back: the filesystems=
 # list of their system override ([Context], as `flatpak override --system`
-# writes it, which refuses apps not installed yet); other overrides stay
+# writes it, which refuses apps not installed yet). Other overrides stay
 games_access() { # on|off folder
     local app file
     mkdir -p /var/lib/flatpak/overrides
@@ -118,9 +118,9 @@ OTD_SHA256=cc376834980138c49e97fc245ba813a361e46c9e8278413c781075f2902e5d45
 OTD_URL="https://github.com/OpenTabletDriver/OpenTabletDriver/releases/download/v${OTD_VERSION}/opentabletdriver-${OTD_VERSION}_linux-x64_simple.tar.gz"
 
 # ROG Control Center and its service (`ujust install-asus`, Tools' What's
-# inside on an ASUS laptop), as Bluefin's casks install them but for every
-# account: the service under /opt, the app under /usr/local (both writable
-# on an image system), from the same pinned build.
+# inside on an ASUS laptop), for every account: the service under /opt, the
+# app under /usr/local (both writable on an image system), from the same
+# pinned build.
 ASUS_VERSION=6.5.0-4
 ASUS_SHA256=91aa192f9b1861dce9ea3077bd7bf839acf97c5349d26435e699e49785fd21e6
 ASUS_URL="https://github.com/daegalus/linux-app-builds/releases/download/asusctl-${ASUS_VERSION}/asusctl-${ASUS_VERSION%-*}-ubuntu-22.04-amd64.tar.gz"
@@ -247,7 +247,7 @@ column() { lsblk -dno "$2" "$1" 2>/dev/null | sed 's/[[:space:]]*$//'; }
 our_line() { awk -v uuid="UUID=$1" -v mark="${MARK}" '$1 == uuid && $4 ~ mark' "${FSTAB}"; }
 
 # Writes fstab without the lines of this UUID (ours only), plus an optional
-# new line; checks the result before putting it in place
+# new line. Checks the result before putting it in place
 write_fstab() { # uuid [new line]
     local tmp
     tmp="$(mktemp "${FSTAB}.XXXXXX")"
@@ -283,11 +283,11 @@ mount_name() { # label uuid
 
 # Opens an internal data disk at every startup: a line in /etc/fstab (kept
 # by updates) with its UUID, at /var/mnt/<its name>, never in the way of the
-# startup (nofail), shown in Files (x-gvfs-show) and marked as ours; then
+# startup (nofail), shown in Files (x-gvfs-show) and marked as ours, then
 # opens it now. Only internal disks with a data file system, never one the
 # system uses, a removable or an encrypted one, or the partition Windows
 # runs from. A Linux disk that is still empty becomes the user's
-# (PKEXEC_UID); NTFS, exFAT and FAT disks are mounted as theirs. A disk left
+# (PKEXEC_UID). NTFS, exFAT and FAT disks are mounted as theirs. A disk left
 # as it was prints "<UUID> <reason>" (DISK_REASONS in disks.rs).
 disk_on() { # uuid
     local uuid="$1" dev fstype parttype type mounted disk tran options pass mp unit probe

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # NVIDIA proprietary driver, only for the sterenn-nvidia image.
 #
-# Same method as Bluefin (ublue-os/bluefin build_files/base/03-install-kernel-akmods.sh):
+# Follows ublue-os/bluefin build_files/base/03-install-kernel-akmods.sh:
 # the open kernel modules (Turing / GTX 16xx and newer) come prebuilt from
 # ghcr.io/ublue-os/akmods-nvidia-open, built for the exact kernel of
 # base-main and signed with the Universal Blue akmods key. The kernel itself
@@ -35,7 +35,6 @@ AKMODNV_PATH=/tmp/akmods-nvidia-layer/rpms
 find "${AKMODNV_PATH}"
 
 # Fedora's Go build of the container toolkit conflicts with NVIDIA's own
-# (same exclusion as Bluefin)
 dnf5 config-manager setopt excludepkgs=golang-github-nvidia-container-toolkit
 
 # The driver's repositories (negativo17.org) have one server and dnf's own
@@ -56,11 +55,11 @@ done
 # modules into the initramfs and enables the CDI and persistenced services.
 # No 32-bit libraries (MULTILIB=0): Steam and games come as flatpaks.
 # IMAGE_NAME=base: no GNOME/KDE-specific extras.
-# shellcheck disable=SC2097,SC2098 # the path is set above; the script reads it from its environment
+# shellcheck disable=SC2097,SC2098 # the path is set above. The script reads it from its environment
 IMAGE_NAME=base AKMODNV_PATH="${AKMODNV_PATH}" MULTILIB=0 \
     "${AKMODNV_PATH}/ublue-os/nvidia-install.sh"
 
-# Vulkan: only the NVIDIA driver, not nouveau's (as in Bluefin)
+# Vulkan: only the NVIDIA driver, not nouveau's
 rm -f /usr/share/vulkan/icd.d/nouveau_icd.*.json
 # Some CUDA/NVML tools look for the unversioned library
 ln -sf libnvidia-ml.so.1 /usr/lib64/libnvidia-ml.so

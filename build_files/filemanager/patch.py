@@ -5,7 +5,7 @@
   looks them up by the path $HOME gives (/home/<user>), but opens them by
   their real one (/var/home/<user> on Fedora Atomic). The table gets both.
 - Projects, Games (sterenn-games-folder) and the shared Family folder
-  (sterenn-family-folder) get the Sterenn OS icons; Family also its name in
+  (sterenn-family-folder) get the Sterenn OS icons. Family also its name in
   the user's language in the path bar, as a place of its own.
 - The desktop icons no longer panic when the scale changes without a GPU.
 - .7z and .rar archives are extracted too (`sterenn-tools --extract`).
@@ -145,7 +145,7 @@ replace(
 # .7z and .rar: Files offers to extract them (its menu, a double click) and
 # names the new folder without the extension. The official 7-Zip does it,
 # through `sterenn-tools --extract`, which says how far it got and why it
-# failed in the session's language; exit 2 opens the password dialog, as a
+# failed in the session's language. Exit 2 opens the password dialog, as a
 # zip archive's does.
 SEVEN_ZIP_TYPES = """    "application/x-7z-compressed",
     "application/vnd.rar",
@@ -268,7 +268,7 @@ fn sterenn_extract(
 
 # A folder's item count, in the list view's Size column: upstream leaves it
 # in English ("0 items"). The message is added to the languages of Sterenn
-# OS; the others show it in English.
+# OS. The others show it in English.
 ITEMS = {
     "en": "{ $items ->\n    [one] item\n   *[other] items\n}",
     "fr": "{ $items ->\n    [one] élément\n   *[other] éléments\n}",

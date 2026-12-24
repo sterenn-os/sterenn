@@ -1,6 +1,6 @@
 // Tonight's sky: the stars, our figures of the constellations and the
 // towns, read from the files of ../sky (made by sky/make.py from Wikidata,
-// CC0; the figures are our own), and the town of the computer's time zone.
+// CC0. The figures are our own), and the town of the computer's time zone.
 
 use std::sync::OnceLock;
 
@@ -255,7 +255,7 @@ impl Towns {
     }
 
     /// The town of the computer's time zone: the nearest to the place
-    /// tzdata gives it, in its country; London when there is none (UTC)
+    /// tzdata gives it, in its country. London when there is none (UTC)
     pub fn of_time_zone(&self) -> &Town {
         let place = time_zone().and_then(|zone| zone_place(&zone));
         let found = match &place {

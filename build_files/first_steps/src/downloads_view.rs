@@ -399,8 +399,8 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
     }
     let mut content = widget::column::with_capacity(6).spacing(space_m);
     if !under_way.is_empty() {
-        // A closed browser's downloads wait for it, whatever is asked here;
-        // a failed or expired line is neither paused nor resumed
+        // A closed browser's downloads wait for it, whatever is asked here.
+        // A failed or expired line is neither paused nor resumed
         let reachable: Vec<&&Line> = under_way
             .iter()
             .filter(|line| reaches(app, &line.item))

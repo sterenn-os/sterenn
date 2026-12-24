@@ -5,7 +5,7 @@
 # - FlatPark on, no app installed from it: the remote is removed.
 # - Apps installed from FlatPark: the remote stays, so they keep getting
 #   updates, but at the lowest priority, after Flathub and COSMIC.
-# Afterwards the choice is the user's: this does not run again.
+# Afterward the choice is the user's: this does not run again.
 set -euo pipefail
 
 STAMP=/var/lib/sterenn/flatpark-off-done

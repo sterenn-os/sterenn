@@ -4,7 +4,7 @@
 Usage: drop-just-recipes.py FILE RECIPE...
 
 Used on projectbluefin/common's ujust files for Bluefin-only recipes. A recipe
-starts at an unindented "name ...:" line; the comment and [attribute] lines
+starts at an unindented "name ...:" line. The comment and [attribute] lines
 right above it belong to it, and its body is every indented or blank line that
 follows. Aliases pointing to a removed recipe go too. Fails if a recipe is not
 found, so that an upstream rename is noticed at build time.

@@ -6,7 +6,7 @@
 //       bedtime. Exit 20: cannot be asked for, 21: too many waiting, 22: a
 //       parent said no today
 //   answer <user> <kind> <name> today|always|no|undo [here]    from the
-//       helpers; "here": allowed today on the child's screen
+//       helpers. "here": allowed today on the child's screen
 //   answer <user> <kind> <name> today|always|no from <link> <request> <by>
 //       from sterenn-family-keys once it checked the signature: that
 //       request alone, while it waits. Exit 23: it no longer waits
@@ -238,7 +238,7 @@ pub(super) fn answer(args: &[String]) -> i32 {
     let Some(answer) = Answer::parse(word) else {
         return usage();
     };
-    // On the child's screen: only today, and only what it was refused; time
+    // On the child's screen: only today, and only what it was refused. Time
     // is never given for good
     let refused = match item.kind {
         Kind::Time => answer == Answer::Always || (here && answer != Answer::Today),

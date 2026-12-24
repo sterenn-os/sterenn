@@ -2,8 +2,8 @@
 // account's choice: the command that does the same as a row, under it on
 // hover (with_command), the version's number on Update's tile
 // (overview.rs), the exact version and the update log on Update's page
-// (updates_details.rs). Off by default, as most people never need them;
-// kept as an empty file in the account's settings folder.
+// (updates_details.rs). Off by default, as most people never need them.
+// Kept as an empty file in the account's settings folder.
 
 use super::*;
 use std::path::PathBuf;

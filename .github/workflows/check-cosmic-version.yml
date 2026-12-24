@@ -10,7 +10,7 @@ name: Check Fedora and COSMIC versions
 # merges it and starts the main build. A new Fedora release is merged by hand
 # unless FEDORA_AUTOMERGE is true: the build does not test the ISO install.
 # A failed build leaves the pull request open and fails this workflow, which
-# opens a "CI failure" issue; later runs leave both alone until it is fixed.
+# opens a "CI failure" issue. Later runs leave both alone until it is fixed.
 on:
   schedule:
     - cron: '11 5 * * *'  # every day at 05:11 UTC, before the image build (06:17)
@@ -198,7 +198,7 @@ jobs:
           fi
 
           # libcosmic revision locked by cosmic-settings for this release
-          # (upstream tags are epoch-<version>; Fedora writes pre-releases with ~)
+          # (upstream tags are epoch-<version>, Fedora writes pre-releases with ~)
           tag="epoch-${CURRENT//\~/-}"
           lock_url="https://raw.githubusercontent.com/pop-os/cosmic-settings/${tag}/Cargo.lock"
           rev="$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "${lock_url}" \

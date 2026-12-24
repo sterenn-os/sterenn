@@ -1,7 +1,7 @@
 // The computer's name, at the top of Your computer (tools_menu.rs): the
 // name other devices see on the network and in Bluetooth, and Rename…,
 // which opens a dialog over the page, so that nothing on it moves while
-// the name is typed. People type the name they want ("Léa's laptop"); a
+// the name is typed. People type the name they want ("Léa's laptop"). A
 // computer's name on the network only holds letters without accents,
 // digits and dashes, so what will be saved ("Leas-laptop") shows under the
 // field before Save. Save asks for the administrator password once
@@ -83,7 +83,7 @@ fn field_id() -> widget::Id {
 }
 
 /// The ASCII letters of a letter with an accent, or of a ligature, of the
-/// languages written with the Latin alphabet; None for anything else
+/// languages written with the Latin alphabet. None for anything else
 fn plain(c: char) -> Option<&'static str> {
     Some(match c {
         'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => "a",

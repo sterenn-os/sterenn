@@ -396,7 +396,7 @@ impl Page {
         }
     }
 
-    /// Start or Open RustDesk; a spinner in its place while RustDesk is
+    /// Start or Open RustDesk. A spinner in its place while RustDesk is
     /// installed for it, the other one off
     fn button<'a>(&self, role: Role) -> Element<'a, Message> {
         if self.installing == Some(role) {
@@ -461,7 +461,7 @@ fn read() -> Found {
     }
 }
 
-/// Closes RustDesk, its window and the connection with it; done once it no
+/// Closes RustDesk, its window and the connection with it. Done once it no
 /// longer runs (it may have been closed from its own window already)
 fn stop() -> Result<(), String> {
     let killed = std::process::Command::new("flatpak")
@@ -495,7 +495,7 @@ mod tests {
         assert!(!runs(""));
     }
 
-    /// Before: how it works, as the other tools; open: what comes next,
+    /// Before: how it works, as the other tools. Open: what comes next,
     /// one step more (stopping it)
     #[test]
     fn says_what_comes_next() {
@@ -508,7 +508,7 @@ mod tests {
         assert!(BEFORE.iter().any(|(_, line)| line.contains("“Start”")));
     }
 
-    /// Started a moment ago, it shows open before RustDesk is seen; once
+    /// Started a moment ago, it shows open before RustDesk is seen. Once
     /// seen gone, the page shows it closed
     #[test]
     fn shows_open_while_it_starts() {

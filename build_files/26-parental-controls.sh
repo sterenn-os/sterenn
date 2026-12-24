@@ -1,13 +1,13 @@
 #!/usr/bin/bash
 # Parental controls (the Parental controls app, built with the tour in
-# Containerfile.helpers; see build_files/first_steps/src/parental*.rs):
+# Containerfile.helpers, see build_files/first_steps/src/parental*.rs):
 # what its service and its login check need from the system.
 set -euox pipefail
 
-# dnsmasq: the web filter of each child account (sterenn-family-dns@.service;
-# its nftset option fills the addresses allowed with "Only allowed sites");
-# nftables: sends the child accounts' DNS queries to it; acl (setfacl): closes
-# systemd-resolved's socket to them; libnotify (notify-send): the warnings
+# dnsmasq: the web filter of each child account (sterenn-family-dns@.service,
+# its nftset option fills the addresses allowed with "Only allowed sites").
+# nftables: sends the child accounts' DNS queries to it. Acl (setfacl): closes
+# systemd-resolved's socket to them. libnotify (notify-send): the warnings
 # before the session closes
 dnf5 -y install acl dnsmasq libnotify nftables
 
@@ -24,7 +24,7 @@ done
 # A text console and SSH ("login" and "sshd") also refuse a child who may use
 # no terminal. Accounts without rules are not affected.
 # The login screen logs in through greetd with the PAM service named in
-# /etc/greetd/cosmic-greeter.toml ("cosmic-greeter"; "greetd" is greetd's
+# /etc/greetd/cosmic-greeter.toml ("cosmic-greeter", "greetd" is greetd's
 # default, covered too). Fedora ships these PAM files in /usr/lib/pam.d: a
 # copy in /etc/pam.d takes precedence.
 # pam_sterenn_parental.so (build_files/first_steps/src/pam_parental.rs)

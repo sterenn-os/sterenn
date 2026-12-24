@@ -1,7 +1,7 @@
 // Parental controls: the more time given to a child, in their History tab,
 // so that a parent also sees the time given on the child's own screen, with
 // the parental code or a password. The grants file keeps two days
-// (sterenn-parental-extend); the codes typed come from the attempts file
+// (sterenn-parental-extend). The codes typed come from the attempts file
 // (parental_code.rs). Under it, the sites and applications allowed until
 // midnight, from the child's requests (parental_requests.rs).
 
@@ -27,7 +27,7 @@ struct Given {
 
 /// The grants of `user` today and yesterday, newest first (as the guide
 /// says: the file keeps two days, older lines are only those not trimmed
-/// yet; one dated after today was given while the clock was ahead)
+/// yet, one dated after today was given while the clock was ahead)
 fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<Given> {
     let mut given: Vec<Given> = grants
         .iter()
@@ -58,7 +58,7 @@ fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<G
 
 impl App {
     /// The section under the chart, when time was given in the days shown
-    /// (`first` to `last`, day numbers; `today`'s too)
+    /// (`first` to `last`, day numbers, `today`'s too)
     pub(super) fn grants_section<'a>(
         &self,
         account: &Account,

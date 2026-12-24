@@ -52,7 +52,7 @@ pub fn save_days(days: &[String]) -> std::io::Result<()> {
 
 /// Today's capsule, the first time today: a day of its own and a capsule
 /// left. Its place in the list (nothing twice on a day, or once the album
-/// is complete; a last day ahead of today, from a clock that was wrong,
+/// is complete, a last day ahead of today, from a clock that was wrong,
 /// does not hold the next ones back).
 pub fn receive(days: &mut Vec<String>, today: &str, total: usize) -> Option<usize> {
     let new = !days.iter().any(|day| day == today);

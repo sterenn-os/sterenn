@@ -1,5 +1,5 @@
-// The parental rules: files damaged, from an older version or a newer one;
-// their JSON, new children's rules, what the limits, bedtime, sites and
+// The parental rules: files damaged, from an older version or a newer one.
+// Their JSON, new children's rules, what the limits, bedtime, sites and
 // school time give, the time used and what each switch asks of the service.
 
 use super::*;
@@ -116,7 +116,7 @@ fn the_end_is_the_same_minute_whenever_asked() {
 fn the_time_used_up_to_now() {
     let now = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
     let usage = Usage::from_json(r#"{"today": {"date": "2025-12-03", "seconds": 600}}"#);
-    // Written 5 s ago: 5 s more; long ago: a tick at most
+    // Written 5 s ago: 5 s more. Long ago: a tick at most
     assert_eq!(used_at(&usage, Some(1764792240), &now), 605);
     assert_eq!(used_at(&usage, Some(1764790000), &now), 600 + TICK_SECONDS);
     assert_eq!(used_at(&usage, None, &now), 600);
@@ -313,7 +313,7 @@ fn json() {
     let off = Rules::from_file(off).unwrap();
     assert!(!off.limit_enabled && !off.bedtime_enabled && !off.web_filter);
     assert_eq!(Rules::from_file(&family.to_json()), Some(family));
-    // The applications and sites for school; rules from before: off,
+    // The applications and sites for school. Rules from before: off,
     // with the first applications
     let mut school = Rules {
         school_enabled: true,
@@ -324,7 +324,7 @@ fn json() {
     assert_eq!(Rules::from_json(&school.to_json()), Some(school.clone()));
     let old = Rules::from_json("{}").unwrap();
     assert!(!old.school_enabled && old.school_sites.is_empty());
-    // Only a warning once the time is up; rules from before: closed
+    // Only a warning once the time is up. Rules from before: closed
     let mut warn = school.clone();
     warn.set_limit_end(LimitEnd::Warn);
     assert!(warn.warn_only && !warn.school_enabled);

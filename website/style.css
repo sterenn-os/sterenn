@@ -5,7 +5,7 @@
    the characters it holds. Latin comes last: for a character both hold
    (œ), the browser takes the face declared last. Both files keep only the
    features the site uses and the weights from 400 up (the site uses 400
-   to 700; a top under the file's own 900 would round every glyph again):
+   to 700, a top under the file's own 900 would round every glyph again):
      pyftsubset <file> --unicodes='*' --name-IDs='*' --notdef-outline
        --layout-features=calt,ccmp,locl,tnum,kern,mark,mkmk --flavor=woff2
      fonttools varLib.instancer <subset> wght=400:900
@@ -67,7 +67,7 @@
   --surface: light-dark(#fff, #1f305e);
   --text: light-dark(#0a1430, #eef5ff);
   --muted: light-dark(#4a5672, #a9bbdc);
-  /* Hairlines between parts; the edge of a field or a choice */
+  /* Hairlines between parts. The edge of a field or a choice */
   --rule: light-dark(#d9dee8, rgb(143 196 255 / .16));
   --rule-strong: light-dark(#b3bdcf, rgb(143 196 255 / .34));
   --link: light-dark(#1f5ad8, #8fc4ff);
@@ -92,7 +92,7 @@
   --window-drop: drop-shadow(0 2px 6px light-dark(rgb(10 20 48 / .1), rgb(0 0 0 / .2)))
     drop-shadow(0 18px 44px light-dark(rgb(10 20 48 / .2), rgb(0 0 0 / .45)));
   /* Corners: soft on buttons and fields, rounder on panels, frames and
-     tiles; the site has no pill shapes */
+     tiles. The site has no pill shapes */
   --radius: 8px;
   --radius-lg: 20px;
   --radius-xl: 28px;
@@ -137,10 +137,11 @@
 
 * { box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header) + 16px);
-}
+html { scroll-padding-top: calc(var(--header) + 16px); }
+
+/* A link within the page scrolls to its part. The arrival on a page opens
+   there at once (site.js sets the class when the page has loaded) */
+html.loaded { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -285,7 +286,7 @@ kbd {
 }
 
 /* The night switch: only with the script, which knows the mode. In the bar
-   a moon by day and a sun at night; on phones, where the bar has no room,
+   a moon by day and a sun at night. On phones, where the bar has no room,
    a row of the site menu, ticked at night. */
 .top .theme {
   display: none;
@@ -632,8 +633,8 @@ svg.sky .names .lead {
    the wrapper were not there */
 picture { display: contents; }
 
-/* What one can count on, under the desktop: one centred line, two
-   centred lines of two where one does not fit (every language fits one
+/* What one can count on, under the desktop: one centered line, two
+   centered lines of two where one does not fit (every language fits one
    from 1200 px) */
 .trust {
   display: flex;
@@ -703,7 +704,7 @@ picture { display: contents; }
   .split > .body { container-type: inline-size; }
 }
 
-/* The features: a centred title over big tiles, each an app window on
+/* The features: a centered title over big tiles, each an app window on
    one of the wallpapers that come with the system (build.sh makes their
    files), the window rising from the tile's bottom edge. Night in both
    modes, as the desktop is. */
@@ -774,13 +775,13 @@ picture { display: contents; }
   margin: 0 0 12px;
   color: #fff;
   font-size: var(--fs-2xl);
-  line-height: 1.15;
-  letter-spacing: -.025em;
+  line-height: 1.2;
+  letter-spacing: -.02em;
   text-wrap: balance;
 }
 
-.tile.wide h3 { font-size: var(--fs-title); letter-spacing: -.03em; }
-/* Centred text: lines of even length */
+.tile.wide h3 { font-size: var(--fs-title); line-height: 1.15; letter-spacing: -.03em; }
+/* Centered text: lines of even length */
 .tile p { margin: 0 auto; color: rgb(238 245 255 / .9); text-wrap: balance; }
 .tile.wide p { font-size: var(--fs-lead); }
 .tile .see { margin-top: 16px; }
@@ -788,7 +789,7 @@ picture { display: contents; }
 
 /* Each tile's wallpaper, at the size the screen needs, framed so the text
    stays on its calm part. The eclipse does not reach the top of its layer:
-   the colour of its top edge fills the gap the movement would show */
+   the color of its top edge fills the gap the movement would show */
 .sky-aurora { --sky: image-set(url("img/wallpapers/aurora-1920.avif") type("image/avif"), url("img/wallpapers/aurora-1920.webp") type("image/webp")); --sky-at: center 30%; }
 .sky-comet { --sky: image-set(url("img/wallpapers/comet-1920.avif") type("image/avif"), url("img/wallpapers/comet-1920.webp") type("image/webp")); --sky-size: auto 130%; --sky-at: 30% 100%; }
 .sky-solar-eclipse { --sky: image-set(url("img/wallpapers/solar-eclipse-1920.avif") type("image/avif"), url("img/wallpapers/solar-eclipse-1920.webp") type("image/webp")); --sky-size: auto 160%; --sky-at: 62% 64px; --sky-fill: #003a78; }
@@ -1076,8 +1077,8 @@ picture { display: contents; }
 .block h2 {
   margin: 0 0 16px;
   font-size: var(--fs-2xl);
-  line-height: 1.25;
-  letter-spacing: -.018em;
+  line-height: 1.2;
+  letter-spacing: -.02em;
 }
 
 .block h3 {
@@ -1255,7 +1256,6 @@ picture { display: contents; }
 }
 
 .search-open:hover { border-color: var(--text); color: var(--text); }
-.search-open kbd { margin-left: auto; font-size: var(--fs-xs); }
 .search-open[hidden] { display: none; }
 
 .doc-nav .nav-title {
@@ -1315,7 +1315,6 @@ picture { display: contents; }
     padding: 6px 12px;
   }
 
-  .doc-side .search-open kbd { display: none; }
   .js .doc-side .doc-toggle { flex: 1; min-width: 0; }
   .doc-side .doc-nav { order: 2; flex-basis: 100%; }
 
@@ -1511,10 +1510,16 @@ picture { display: contents; }
   box-shadow: var(--window-shadow);
 }
 
-.shot figcaption {
-  margin-top: 12px;
+/* The words under a picture, the same on every page */
+:is(.shot, .mok, .reason) figcaption,
+.gallery figcaption p {
   color: var(--muted);
   font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.shot figcaption {
+  margin-top: 12px;
   text-align: center;
   text-wrap: balance;
 }
@@ -1569,7 +1574,7 @@ picture { display: contents; }
 .pager .next { grid-column: 2; text-align: right; }
 
 /* The smallest phones: one page per line, so a long title fits */
-@media (max-width: 374px) {
+@media (max-width: 380px) {
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager .next { grid-column: 1; }
 }
@@ -1780,12 +1785,7 @@ picture { display: contents; }
   font: 12px var(--mono);
 }
 
-.mok figcaption {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.35;
-}
+.mok figcaption { margin-top: 4px; }
 
 /* Why, Apps, Screenshots and Install: the title on the grid of the page,
    on the left */
@@ -1839,6 +1839,12 @@ picture { display: contents; }
   .more a,
   .topic h2 a { display: inline-flex; align-items: center; min-height: 44px; }
   .more { row-gap: 0; }
+  /* Links inside a list or a line: easier to touch, on the same lines */
+  .crumbs a,
+  .release a,
+  .topic li a,
+  .related li a,
+  .shot .enlarge { padding-block: 4px; }
 }
 
 /* Touch screens: the rows of the guide's menu and the search's Close
@@ -1865,13 +1871,13 @@ picture { display: contents; }
   padding-top: 24px;
   border-top: 1px solid var(--rule);
   font-size: var(--fs-2xl);
-  line-height: 1.25;
-  letter-spacing: -.018em;
+  line-height: 1.2;
+  letter-spacing: -.02em;
 }
 
-.gallery figcaption { margin-top: 14px; }
+.gallery figcaption { margin-top: 12px; }
 .gallery figcaption strong { color: var(--text); font-weight: 600; }
-.gallery figcaption p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-ui); }
+.gallery figcaption p { margin: 2px 0 0; }
 
 .card {
   position: relative;
@@ -2013,8 +2019,8 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .know h2 {
   margin: 0 0 12px;
   font-size: var(--fs-2xl);
-  line-height: 1.15;
-  letter-spacing: -.022em;
+  line-height: 1.2;
+  letter-spacing: -.02em;
 }
 
 .reason p { margin: 0 0 20px; color: var(--muted); }
@@ -2099,7 +2105,6 @@ input:focus-visible + .point {
 .picture img {
   position: absolute;
   inset: 32px;
-  width: auto;
   height: auto;
   max-width: calc(100% - 64px);
   max-height: calc(100% - 64px);
@@ -2109,9 +2114,7 @@ input:focus-visible + .point {
 }
 
 .reason figcaption {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: var(--fs-ui);
+  margin-top: 12px;
   text-align: center;
   text-wrap: balance;
 }
@@ -2176,14 +2179,22 @@ input:focus-visible + .point {
   .reason > input:nth-of-type(10) { grid-row: 11 / 12; }
   .reason > input:nth-of-type(11) { grid-row: 12 / 13; }
   .reason > input:nth-of-type(12) { grid-row: 13 / 14; }
-  .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
-  .reason.plain figure { position: static; align-self: center; }
+  /* (down to 24 px of the line under the part, beside its last points) */
+  .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; margin-bottom: -72px; }
+  .reason.plain figure { position: static; align-self: center; margin-bottom: 0; }
   .reason .picture { max-height: calc(100vh - var(--header) - 100px); }
+  .picture img { width: auto; }
+}
+
+/* A laptop's short screen: the whole picture shows beside the first and the
+   last points too */
+@media (min-width: 900px) and (max-height: 820px) {
+  .reason .picture { width: 100%; max-height: calc(100vh - var(--header) - 170px); }
 }
 
 /* Phones and tablets: each point a row of its own, its picture opening
    under it (the arrow turns down, then up), as wide as the window but never
-   larger than itself; its size is known before it loads. The next point is
+   larger than itself. Its size is known before it loads. The next point is
    right under: no buttons. */
 @media (max-width: 899px) {
   .reason { display: block; padding: 28px 0 64px; }
@@ -2194,7 +2205,7 @@ input:focus-visible + .point {
   .reason .turn,
   .reason .count { display: none; }
   .picture { aspect-ratio: auto; padding: 16px; }
-  .picture img { position: static; display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
+  .picture img { position: static; display: block; max-width: 100%; margin: 0 auto; }
   .reason figure.still { margin-top: 24px; }
   .reason.plain > ul { margin-top: 8px; }
 }
@@ -2248,7 +2259,7 @@ input:focus-visible + .point {
   .reasons article:hover h2 { color: var(--link); }
 }
 
-@media (max-width: 880px) {
+@media (max-width: 899px) {
   .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
 
@@ -2295,8 +2306,12 @@ input:focus-visible + .point {
 /* Page not found */
 .lost {
   max-width: 640px;
-  padding: 120px 24px 160px;
+  padding: 120px 24px 24px;
 }
+
+/* A short page on a tall screen: the footer stays at the bottom */
+.lost-page { display: flex; flex-direction: column; min-height: 100vh; }
+.lost-page > main { flex: 1; width: 100%; }
 
 .lost h1 {
   margin: 0 0 14px;
@@ -2305,9 +2320,9 @@ input:focus-visible + .point {
   letter-spacing: -.025em;
 }
 
-.lost p { margin: 0 0 28px; color: var(--muted); font-size: var(--fs-lead); }
+.lost p { margin: 0 0 28px; color: var(--muted); font-size: var(--fs-lead); line-height: 1.55; }
 /* Three ways on: the download, the guide and its troubleshooting page */
-.lost .lost-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: var(--fs-base); }
+.lost .lost-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 0; font-size: var(--fs-base); }
 .lost .lost-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
 
 /* Footer: night, like the top bar */
@@ -2400,7 +2415,7 @@ input:focus-visible + .point {
   .section { margin-top: 112px; }
 }
 
-@media (max-width: 880px) {
+@media (max-width: 899px) {
   .extras,
   .steps3 { grid-template-columns: 1fr; gap: 12px; }
   .extras { gap: 32px; margin-top: 56px; }
@@ -2411,6 +2426,7 @@ input:focus-visible + .point {
 
 @media (max-width: 560px) {
   main { padding-right: 16px; padding-left: 16px; }
+  .footer-cols { padding-right: 16px; padding-left: 16px; }
   .hero { padding-top: 48px; }
   .hero .actions { margin-top: 28px; }
   .hero-text { padding-bottom: 40px; }
@@ -2442,7 +2458,7 @@ input:focus-visible + .point {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.loaded { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
 

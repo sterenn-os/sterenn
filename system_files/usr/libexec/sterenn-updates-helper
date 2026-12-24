@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # The changes the Updates app makes to the system, run as root through
 # pkexec after an administrator's password (polkit action
-# io.github.sterenn_os.updates.manage). Only the changes of --help; dev and
+# io.github.sterenn_os.updates.manage). Only the changes of --help. Dev and
 # pinned versions stay with `ujust switch-channel` and bootc. Switches go
 # through sterenn-bootc, which records the download progress for the app.
 set -euo pipefail
@@ -122,7 +122,7 @@ case "$1" in
             echo "This version was chosen at startup: keep it, or restart to leave it." >&2
             exit 1
         fi
-        # A second rollback puts the order back; the note goes once it worked
+        # A second rollback puts the order back. The note goes once it worked
         bootc rollback
         rm -f "${HOLD}"
         echo "Going back is cancelled: this version stays."

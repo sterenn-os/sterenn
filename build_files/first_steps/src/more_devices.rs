@@ -6,7 +6,7 @@
 
 use super::*;
 
-/// OpenTabletDriver, installed for every account; its daemon starts in every
+/// OpenTabletDriver, installed for every account. Its daemon starts in every
 /// session (sterenn-opentabletdriver.service)
 pub(super) const OTD: &str = "net.opentabletdriver.OpenTabletDriver";
 /// ROG Control Center, installed for every account by `ujust install-asus`
@@ -116,7 +116,7 @@ pub(super) fn driver_installed() -> bool {
     Path::new("/var/lib/flatpak/app").join(OTD).is_dir()
 }
 
-/// An ASUS laptop (as Bluefin's ASUS setup finds one): Some(whether ROG
+/// An ASUS laptop, by its maker and its kind of case: Some(whether ROG
 /// Control Center is installed)
 pub(super) fn asus() -> Option<bool> {
     let dmi = |name: &str| {
@@ -294,7 +294,7 @@ fn offers_driver(state: &State) -> bool {
     !state.tablet_driver && state.tablets.known.is_empty() && !state.tablets.is_empty()
 }
 
-/// The row: the tablet plugged in; hidden without one, unless
+/// The row: the tablet plugged in. Hidden without one, unless
 /// OpenTabletDriver waits for it
 pub(super) fn summary(state: &State) -> Summary {
     match (state.tablets.name(), state.tablet_driver) {
@@ -336,7 +336,7 @@ mod tests {
         );
     }
 
-    /// A pen marked as a tablet is known (its pad is not one more); a
+    /// A pen marked as a tablet is known (its pad is not one more). A
     /// tablet maker's USB device counts only when no pen was found
     #[test]
     fn tablets_from_sysfs() {

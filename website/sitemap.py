@@ -6,7 +6,7 @@ to crawl again).
 Usage: sitemap.py OUT PAGE...  (PAGE: path of a page in OUT, like fr/why/index.html)
 
 A page keeps the time the live sitemap gives it while its title, description
-and <main> are the same as on the live site; a new or changed page gets the
+and <main> are the same as on the live site. A new or changed page gets the
 time of this build. Without the live site (offline), every page gets it."""
 
 import concurrent.futures

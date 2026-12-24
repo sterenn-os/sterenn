@@ -159,7 +159,7 @@ grep -qE '^Free disk space: [0-9.,]+[KMGT]' <<<"${bug_report}" \
     || { echo "::error::ujust report-bug does not show the free disk space"; errors=1; }
 
 # `ujust switch-channel` reads the channel this system follows (the tag of
-# TARGET_IMGREF, as installed above; latest is another name of testing); switching
+# TARGET_IMGREF, as installed above, latest is another name of testing). Switching
 # itself would download the published image
 channel="$(vm "ujust switch-channel status" 2>&1)" || channel=""
 echo "${channel}"
@@ -223,7 +223,7 @@ if [[ -n "${available}" ]]; then
         || { echo "::error::sterenn-bootc does not offer a newer version after one was set aside"; errors=1; }
     vm "rm -f ${hold}"
     # "Check now" runs the same check in its own unit, sandboxed, and notes
-    # the version found for the Updates app; `ujust check-update` starts
+    # the version found for the Updates app. `ujust check-update` starts
     # that unit and says what it found
     found=/run/sterenn/update-found.json
     vm "rm -f ${found}"
@@ -242,7 +242,7 @@ else
 fi
 
 # FlatPark is off by default. `ujust toggle-flatpark` turns it on at the
-# lowest priority with its filter, and off again; the one-time cleanup for
+# lowest priority with its filter, and off again. The one-time cleanup for
 # systems where older images turned it on removes it when no app uses it.
 flatpark_state() { # --user (the installation COSMIC Store manages) or --system
     vm "flatpak remotes $1 --columns=name,priority,filter" | awk '$1 == "flatpark" {print $2, $3}'

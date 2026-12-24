@@ -71,17 +71,17 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
 - `sterenn-aurora.jpg`: the northern lights, three curtains of light
   folding across a teal night, offered in Settings
 - `sterenn-comet.jpg`: a comet high on the right, its dust tail as wide
-  veils of light fanning out towards the lower left, each with one sharp lit
+  veils of light fanning out toward the lower left, each with one sharp lit
   edge, beside a straight and bluer gas tail, in a royal-blue night,
   offered in Settings
 - `sterenn-crescent.jpg`: a crescent and the wide rings behind it, cut out
   of indigo paper, each layer casting a soft shadow, offered in Settings
-- `sterenn-ringed-planet.jpg`: a matte steel-blue planet towards the lower
+- `sterenn-ringed-planet.jpg`: a matte steel-blue planet toward the lower
   right, lit from the upper left, its rings sweeping across the frame and
   casting their shadow on its cloud bands, offered in Settings
 - `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
   from the same point of the sky, in a night blue, deep overhead and lighter
-  low down, whose fine small stars fade towards the horizon, offered in
+  low down, whose fine small stars fade toward the horizon, offered in
   Settings
 - `sterenn-solar-eclipse.jpg`: a total eclipse, the night disc of the Moon
   in the soft corona of the Sun, the last bead of sunlight on its edge, in
@@ -89,8 +89,8 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
 - `sterenn-star-trails.jpg`: a long exposure in fine lines, the stars
   turning around the pole, set at the place of the release wallpapers' star
   (the Little Bear's stars draw their true arcs, Polaris the small one by
-  the pole), in a slate-grey night, offered in Settings
-- `sterenn-supernova.jpg`: a star bursting left of centre, wave fronts of
+  the pole), in a slate-gray night, offered in Settings
+- `sterenn-supernova.jpg`: a star bursting left of center, wave fronts of
   light spreading out around it and thin spikes of light, in slate blue,
   offered in Settings
 
@@ -109,13 +109,13 @@ Each release is named after a star (`build_files/release-names`) and has its
 own wallpaper, drawn by `wallpaper/release.py` with the same rules so that
 they make a series:
 
-- the release's star sits left of centre, the only star with four thin
+- the release's star sits left of center, the only star with four thin
   rays
 - its constellation is drawn from its stars' real positions, magnitudes and
-  colours (`wallpaper/stars.py`, J2000), as on a sky chart: hair-thin lines
+  colors (`wallpaper/stars.py`, J2000), as on a sky chart: hair-thin lines
   that stop short of the stars, each star sized by its magnitude with a faint
-  glow of its own colour, turned so that the figure unfolds from the star
-  towards the lower right, the same size on every release, clear of the
+  glow of its own color, turned so that the figure unfolds from the star
+  toward the lower right, the same size on every release, clear of the
   panel, the dock and the name, and whole on 4:3 screens
 - circles around the star, as far apart on every release, as orbits, over
   a night-blue field and in the logo's blues
@@ -140,7 +140,7 @@ defaults, `Containerfile.helpers` and the `Justfile`, which lint checks too).
 The previous releases' wallpapers stay in the image for the accounts that
 picked them.
 
-Keep the main elements inside the centre so they survive cropping to 16:10,
+Keep the main elements inside the center so they survive cropping to 16:10,
 4:3 and 21:9. `wallpaper/build.sh` renders them all, and the output is
 deterministic (fixed seeds). Keep the file names: accounts that picked a
 wallpaper in Settings point to its path, and cosmic-bg shows no wallpaper at
@@ -178,22 +178,22 @@ is a sky: none on the supernova.
 
 The painted wallpapers (aurora, comet, crescent, ringed planet, solar
 eclipse, supernova) are drawn with numpy by `wallpaper/painted.py`, with the
-tools of `wallpaper/paint.py`: big simple shapes modelled by light, light
-added as a screen, shadows of a deep blue, never grey. Each is drawn in the
+tools of `wallpaper/paint.py`: big simple shapes modeled by light, light
+added as a screen, shadows of a deep blue, never gray. Each is drawn in the
 brand's blues. Most are then turned to their own hue in OKLCH (`one_hue`).
 
 The line wallpapers (shooting stars, star trails) are drawn as SVG by
 `wallpaper/concept.py`, rendered by `wallpaper/render.js` and laid over their
-own field (`wallpaper/field.py`: a few colours mixed in OKLab, with a soft
+own field (`wallpaper/field.py`: a few colors mixed in OKLab, with a soft
 light) by `wallpaper/compose.py lines`, with a fine grain against banding.
 
 The small stars of the release, painted and shooting-stars wallpapers come
 from `wallpaper/night_sky.py`: a sky scattered with a fixed seed as the real
-one is, few bright stars and many faint ones, more of them towards the Milky
+one is, few bright stars and many faint ones, more of them toward the Milky
 Way, drawn as flat dots sized by magnitude (finer on the shooting stars, and
-thinning out towards their horizon). Each wallpaper shows the part of that
+thinning out toward their horizon). Each wallpaper shows the part of that
 sky its chart names (the release wallpapers, the part around their
-constellation), so no two have the same stars. It uses no star catalogue:
+constellation), so no two have the same stars. It uses no star catalog:
 only the constellations of `wallpaper/stars.py` are real.
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
@@ -390,7 +390,7 @@ its pictures:
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
 | Symbols font (icons of fastfetch and the prompt) | [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) "Symbols Only" release (`build_files/30-packages.sh`) | As its LICENSE, installed in `/usr/share/licenses/nerd-fonts-symbols` |
 | Shell prompt | [Starship](https://github.com/starship/starship) release binary (`build_files/30-packages.sh`) | ISC (its LICENSE installed in `/usr/share/licenses/starship`) |
-| Update tool | [uupd](https://github.com/ublue-os/uupd), built from source (`build_files/uupd/build.sh`) | Apache-2.0 (its licence and its Go modules' installed in `/usr/share/licenses/uupd`) |
+| Update tool | [uupd](https://github.com/ublue-os/uupd), built from source (`build_files/uupd/build.sh`) | Apache-2.0 (its license and its Go modules' installed in `/usr/share/licenses/uupd`) |
 | COSMIC theme bundles: wallpapers, Universe icons, settings | [cosmic-theme-bundles](https://github.com/pop-os/cosmic-theme-bundles) at a pinned commit (`build_files/20-cosmic.sh`) | GPL-3.0 for the code and settings (its `LICENSE.md`), CC BY-SA 4.0 for the wallpapers and icons (its `COPYING`). Both installed in `/usr/share/licenses/cosmic-theme-bundles` |
 | Capsule of the day pictures (`/usr/share/sterenn/capsule`) | 44 from NASA, 16 from ESA/Hubble and ESA/Webb, listed in `build_files/first_steps/capsule/capsules.tsv` | NASA's media usage guidelines, CC BY 4.0 for ESA's. Each picture's credit is in `/usr/share/licenses/sterenn-capsule/CREDITS` |
 | Stars and towns of Tonight's sky (`build_files/first_steps/sky/stars.txt`, `towns.txt`) | [Wikidata](https://www.wikidata.org), through `sky/make.py` | CC0 |
@@ -398,7 +398,7 @@ its pictures:
 | yt-dlp's signing key (`system_files/usr/share/sterenn/video-tool/yt-dlp.asc`) | The public key of [yt-dlp](https://github.com/yt-dlp/yt-dlp)'s releases | A public key, to check its signatures |
 | Shader helpers of the avatars and wallpapers: `hash12`, `hash13`, `hash33`, the distance functions and `smin` (`avatars/shaders/lib.glsl`, `wallpaper/shaders/common.glsl`) | "Hash without Sine" and the distance functions published on Shadertoy | MIT (notices in `shader-notices.txt`). Only the rendered pictures ship |
 
-The crates built into Sterenn OS's programs are listed with their licence
+The crates built into Sterenn OS's programs are listed with their license
 texts in `/usr/share/licenses/sterenn-os/THIRD-PARTY.txt`, written at build
 (`build_files/first_steps/licenses.py`).
 

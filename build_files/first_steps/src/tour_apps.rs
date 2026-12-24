@@ -256,7 +256,7 @@ impl<T: Tour> App<T> {
     }
 
     /// A category's apps by group, each with its checkbox (the installed
-    /// ones ticked and grey: the tour only installs), and what to know (its
+    /// ones ticked and gray: the tour only installs), and what to know (its
     /// title and the way back are the page's, tour_frame.rs)
     pub(super) fn category_list(&self, n: usize) -> Vec<Element<'_, Message>> {
         let category = &CATEGORIES[n];

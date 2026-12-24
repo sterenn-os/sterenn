@@ -3,7 +3,7 @@
 // not typed in front of the child. It gives more time and nothing else.
 //
 // Its hash is readable by root alone (sterenn-parental-helper set-code
-// writes it; the service checks a code typed, parental_daemon.rs). Each code
+// writes it, the service checks a code typed, parental_daemon.rs). Each code
 // typed is noted, so that wrong ones lead to a wait that grows, and the
 // parent sees them (the home page, the family check-up). A parent's password
 // typed instead is noted too, with tries of its own: a child who guessed
@@ -175,7 +175,7 @@ pub fn lock(attempts: &[Attempt], kind: Kind, now: i64) -> Lock {
 }
 
 /// The wrong codes (and passwords) typed since `since` (unix time), and the
-/// last of them; none from before a new code (the parent saw to them)
+/// last of them. None from before a new code (the parent saw to them)
 pub fn wrong_since(attempts: &[Attempt], since: i64) -> Option<(usize, &Attempt)> {
     let after_new = attempts
         .iter()
@@ -274,7 +274,7 @@ mod tests {
         assert_eq!(lock(&attempts, Kind::Password, 150), Lock::Open(2));
         attempts.push(password(150, Outcome::Right));
         assert_eq!(lock(&attempts, Kind::Password, 160), Lock::Open(3));
-        // The code still waits; a new code ends that wait, not a password's
+        // The code still waits. A new code ends that wait, not a password's
         assert_eq!(lock(&attempts, Kind::Code, 160), Lock::Until(120 + 15 * 60));
         for at in [200, 210, 220] {
             attempts.push(password(at, Outcome::Wrong));

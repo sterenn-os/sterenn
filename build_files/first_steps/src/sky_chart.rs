@@ -1,4 +1,4 @@
-// Tonight's sky: the chart, the sky as seen towards one point of the
+// Tonight's sky: the chart, the sky as seen toward one point of the
 // compass (or overhead), and the drawing of one constellation. Its colors
 // are the night's, the wallpapers' blues, in the dark and light themes
 // alike.
@@ -162,7 +162,7 @@ pub struct Scene {
     cards: Vec<(String, Point)>,
     /// A planet: its name, where, its color, where its name starts
     planets: Vec<(String, Point, Color, Point)>,
-    /// Where, the lit part, the angle towards the Sun
+    /// Where, the lit part, the angle toward the Sun
     moon: Option<(Point, f32, f32)>,
     /// The middle of the Moon's name
     moon_name: Point,
@@ -352,7 +352,7 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
     if at.moon.alt > -1.0
         && let Some(point) = to_point(at.moon).filter(|point| inside(*point, 10.0))
     {
-        // Towards the Sun: a point two degrees away on the way to it
+        // Toward the Sun: a point two degrees away on the way to it
         let (m, s) = (vector(at.moon), vector(at.sun));
         let dot_ms: f64 = m.iter().zip(&s).map(|(a, b)| a * b).sum();
         let way: Vec<f64> = s.iter().zip(&m).map(|(s, m)| s - dot_ms * m).collect();

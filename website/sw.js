@@ -1,6 +1,6 @@
 // Keeps the guide readable without the internet. Its pages, pictures and
 // the style they need are fetched from the network as usual, and a copy is
-// kept; offline, the copy answers. A guide page sends the list of its
+// kept. Offline, the copy answers. A guide page sends the list of its
 // language's pages (site.js), kept in the background with their pictures. Nothing else of the
 // site goes through here.
 
@@ -72,7 +72,7 @@ async function keepGuide(urls, avif) {
       // The page's pictures, in the format the browser takes (AVIF offered
       // first, else the img's WebP), unless kept at that version (?v=)
       const page = await response.text();
-      for (const [, offered, src] of page.matchAll(/(<source type="image\/avif"[^>]*>)?<img src="([^"]+)"/g)) {
+      for (const [, offered, src] of page.matchAll(/(<source type="image\/avif"[^>]*>)?<img\b[^>]*?\ssrc="([^"]+)"/g)) {
         const picture = new URL(avif && offered ? src.replace(/\.webp(?=\?|$)/, ".avif") : src, url).href;
         if (!kept(new URL(picture)) || (await cache.match(picture))) continue;
         const image = await fetch(picture);

@@ -3,7 +3,7 @@
 # the same source package and build flags as Fedora, with two changes: the
 # Sterenn OS wallpaper as its built-in background, and user-switch.patch
 # (docs/maintaining.md lists what it changes). Runs in a Fedora container of
-# the same release as the image; the binary is written to /out and installed
+# the same release as the image. The binary is written to /out and installed
 # by build_files/23-greeter.sh.
 #
 # The background: until a user has opened a session once, and on a screen

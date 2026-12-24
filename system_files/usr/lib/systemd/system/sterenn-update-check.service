@@ -1,7 +1,7 @@
 # "Check now" in the Updates app: looks for a new version of the system as
 # the automatic update does first, without downloading it. sterenn-bootc
 # notes what it found for the app. A polkit rule
-# (20-sterenn-update-check.rules) lets any account start it; it is not
+# (20-sterenn-update-check.rules) lets any account start it. It is not
 # enabled.
 [Unit]
 Description=Look for a new version of the system

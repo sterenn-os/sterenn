@@ -473,7 +473,7 @@ mod tests {
             copies: vec![note("a", 1001, None), note("b", 1002, None)],
         }];
         let dir = scratch("state");
-        // Read by 1001, shown to 1002; a receipt from someone else for "b"
+        // Read by 1001, shown to 1002. A receipt from someone else for "b"
         // changes nothing
         let receipt = |id: &str, reader, at, read| Receipt {
             id: id.into(),

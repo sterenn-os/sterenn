@@ -6,7 +6,7 @@
 #   sterenn-parental-extend <user> day
 #   sterenn-parental-extend <user> allow site|app <name>
 #
-# MINUTES: 5 to 240 (4 h), added to today's limit; with "late", given during
+# MINUTES: 5 to 240 (4 h), added to today's limit. With "late", given during
 # bedtime or just before, they also allow that long past it ("bedtime", the
 # default). day: no limit for the rest of the day, bedtime included
 # (parental_rules.rs). allow: what the child was refused and asked for, until

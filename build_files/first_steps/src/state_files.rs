@@ -2,14 +2,14 @@
 // After "Go back", an older program can find a file that a newer version
 // wrote: it reads what it knows and does not write the file again, so that
 // the newer version finds it whole once it is back. A change that an older
-// version would lose takes a new version number; a key it can do without
+// version would lose takes a new version number. A key it can do without
 // does not.
 
 use serde_json::Value;
 use std::path::Path;
 
 /// Whether a state file's content is in a newer format than `known`, by
-/// its version under `key` ("v"; "version" in the downloads' list)
+/// its version under `key` ("v", "version" in the downloads' list)
 pub fn newer(value: &Value, key: &str, known: u64) -> bool {
     value
         .get(key)

@@ -1,10 +1,10 @@
 #!/usr/bin/bash
 # Waits until every other workflow run of a commit has finished, then fails
 # if one of them did not pass. Only the newest run of each workflow counts:
-# a run cancelled by a newer one, or started again, is not a failure. Runs
+# a run canceled by a newer one, or started again, is not a failure. Runs
 # that start in the same second (a push and an edit of the pull request)
-# have no reliable order, so a cancelled run counts only when every run of
-# its workflow was cancelled. The runs of a pull request opened with the
+# have no reliable order, so a canceled run counts only when every run of
+# its workflow was canceled. The runs of a pull request opened with the
 # workflow token do not count: GitHub holds them until a person approves
 # them, and the workflow that opened it starts the checks it needs.
 #
@@ -18,7 +18,7 @@ newest='[.workflow_runs[] | select(.path != ".github/workflows/all-checks.yml")
   | group_by(.workflow_id)
   | map(max_by([.conclusion != "cancelled", .created_at, .id]))'
 
-# The other runs of the same event start with this one; the pause lets the
+# The other runs of the same event start with this one. The pause lets the
 # slowest of them appear before the first look
 sleep 60
 

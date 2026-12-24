@@ -1,7 +1,7 @@
 // Web apps (webapps.rs): what makes one. A web app is Firefox (the Flatpak
 // that comes with Sterenn OS) with a profile of its own and no toolbars:
 //   ~/.local/share/applications/io.github.sterenn_os.WebApp_<host>.desktop
-//       the launcher; `--name <id>` gives the window the launcher's id, so
+//       the launcher. `--name <id>` gives the window the launcher's id, so
 //       the dock shows it as its own app with its own icon
 //   ~/.local/share/icons/hicolor/{256x256,scalable}/apps/<id>.{png,svg}
 //       its icon (webapp_icons.rs)
@@ -73,7 +73,8 @@ pub fn firefox_installed() -> bool {
         })
 }
 
-/// The site's host, without "www." ("https://www.netflix.com/" → netflix.com)
+/// The site's host, without "www." (netflix.com for
+/// "https://www.netflix.com/")
 pub fn host(url: &str) -> Option<&str> {
     let rest = url
         .strip_prefix("https://")
@@ -83,8 +84,8 @@ pub fn host(url: &str) -> Option<&str> {
     Some(host.strip_prefix("www.").unwrap_or(host))
 }
 
-/// The launcher id of a site: one per host ("web.whatsapp.com" →
-/// io.github.sterenn_os.WebApp_web_whatsapp_com). A dot becomes "_" and a
+/// The launcher id of a site: one per host
+/// (io.github.sterenn_os.WebApp_web_whatsapp_com for "web.whatsapp.com"). A dot becomes "_" and a
 /// hyphen "__", so that two hosts never share an id: a host has no "_",
 /// and no "-" next to a dot.
 pub fn app_id(url: &str) -> Option<String> {
@@ -103,7 +104,7 @@ pub fn app_id(url: &str) -> Option<String> {
 }
 
 /// An address as typed ("laposte.fr", "https://www.laposte.fr/colis") made
-/// into a web address; None when it does not look like one. Only characters
+/// into a web address. None when it does not look like one. Only characters
 /// that are safe in a launcher's command line are kept.
 pub fn normalize(typed: &str) -> Option<String> {
     let typed = typed.trim();
@@ -146,7 +147,7 @@ pub fn normalize(typed: &str) -> Option<String> {
 
 /// The launcher: Firefox with the web app's profile, under its own id
 pub fn desktop_entry(id: &str, name: &str, url: &str, profile: &Path) -> String {
-    // (in Exec, % is written %%; the address has no quote nor space)
+    // (in Exec, % is written %%, the address has no quote nor space)
     let name = name.replace(['\n', '\r'], " ");
     format!(
         "[Desktop Entry]\n\
@@ -197,12 +198,12 @@ pub fn write_profile(profile: &Path) -> std::io::Result<()> {
 /// The dock's favorites (cosmic-app-list's favorites: launcher ids)
 const FAVORITES: &str = "cosmic/com.system76.CosmicAppList/v1/favorites";
 
-/// The favorites of a favorites file; None when it is not one
+/// The favorites of a favorites file. None when it is not one
 pub fn favorites(text: &str) -> Option<Vec<String>> {
     ron::from_str(text).ok()
 }
 
-/// Pins a launcher to the dock, or unpins it (the dock's favorites); a
+/// Pins a launcher to the dock, or unpins it (the dock's favorites). A
 /// favorites file this version cannot read is left as it is
 pub fn pin(id: &str, on: bool) {
     let file = crate::system::xdg("XDG_CONFIG_HOME", ".config").join(FAVORITES);

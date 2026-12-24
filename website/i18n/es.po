@@ -120,6 +120,10 @@ msgid "No results"
 msgstr "Sin resultados"
 
 msgctxt "script"
+msgid "The search needs the internet."
+msgstr "La búsqueda necesita internet."
+
+msgctxt "script"
 msgid "Close"
 msgstr "Cerrar"
 
@@ -219,7 +223,7 @@ msgstr "Captura de pantalla: Centro de control"
 msgid "COSMIC, ready to use"
 msgstr "COSMIC, listo para usar"
 
-msgid "Blue theme, frosted glass panels, matching icons and boot screen, out of the box."
+msgid "Blue theme, frosted glass panels, matching icons and boot screen, from the first start."
 msgstr "Tema azul, paneles de cristal esmerilado, iconos y pantalla de arranque a juego, desde la instalación."
 
 msgid "Flathub apps"
@@ -261,8 +265,8 @@ msgstr "AMD o Intel"
 msgid "Most computers"
 msgstr "La mayoría de los ordenadores"
 
-msgid "about <span data-iso-size=\"main\">3.9</span> GB"
-msgstr "unos <span data-iso-size=\"main\">3,9</span>&nbsp;GB"
+msgid "about <span data-iso-size=\"main\">4.2</span> GB"
+msgstr "unos <span data-iso-size=\"main\">4,2</span>&nbsp;GB"
 
 msgid "NVIDIA"
 msgstr "NVIDIA"
@@ -270,8 +274,8 @@ msgstr "NVIDIA"
 msgid "GTX 16xx, RTX 20xx and newer"
 msgstr "GTX 16xx, RTX 20xx y posteriores"
 
-msgid "about <span data-iso-size=\"nvidia\">4.8</span> GB"
-msgstr "unos <span data-iso-size=\"nvidia\">4,8</span>&nbsp;GB"
+msgid "about <span data-iso-size=\"nvidia\">5.1</span> GB"
+msgstr "unos <span data-iso-size=\"nvidia\">5,1</span>&nbsp;GB"
 
 msgid "Download the live ISO"
 msgstr "Descargar la ISO live"
@@ -288,8 +292,8 @@ msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha2
 msgid "On a phone? Download the ISO on the computer you want to install it on."
 msgstr "¿Estás en un móvil? Descarga la ISO en el ordenador donde quieres instalarla."
 
-msgid "Send this page to your computer"
-msgstr "Enviar esta página a tu ordenador"
+msgid "Send this page"
+msgstr "Enviar esta página"
 
 msgid "NVIDIA version: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
 msgstr "Versión NVIDIA: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
@@ -324,8 +328,8 @@ msgstr "# solo si Secure Boot está activado"
 msgid "Copy"
 msgstr "Copiar"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Tras el reinicio, Sterenn OS activa por sí solo la comprobación de firma de sus actualizaciones. <code>stable</code> avanza una vez por semana. Cambia a <code>testing</code> para recibir cada versión diaria, o a <code>dev</code> para cada cambio en cuanto se fusiona."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Tras el reinicio, Sterenn OS activa por sí solo la comprobación de firma de sus actualizaciones. Tus cuentas conservan sus archivos y, si vienes del escritorio GNOME, las contraseñas guardadas por sus aplicaciones. <code>stable</code> avanza una vez por semana. Cambia a <code>testing</code> para recibir cada versión diaria, o a <code>dev</code> para cada cambio en cuanto se fusiona."
 
 msgid "Before you switch"
 msgstr "Antes de cambiar"
@@ -803,7 +807,7 @@ msgstr "Conviene saber"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Por dentro: Fedora, el escritorio COSMIC de los paquetes oficiales de Fedora y un sistema atómico, las mismas bases que Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
 msgstr "Sterenn OS es un proyecto joven: tiene menos usuarios y probadores que Fedora. Si quieres COSMIC tal como lo entrega Fedora, Fedora COSMIC Atomic es una muy buena opción."
 
 msgid "The Sterenn OS apps · Sterenn OS"
@@ -914,8 +918,8 @@ msgstr "«Más tiempo»: el niño lo pide y un padre o una madre lo acepta con s
 msgid "Asking for more time."
 msgstr "La petición de más tiempo."
 
-msgid "“Ask a parent”: the child asks for a blocked site or app, a parent allows it for the day or for good."
-msgstr "«Pedir permiso»: el niño pide un sitio o una aplicación bloqueados y un padre o una madre lo permite por hoy o para siempre."
+msgid "“Ask a parent”: the child asks for a blocked site or app, a parent allows it for the day or for good, even from another computer at home."
+msgstr "«Pedir permiso»: el niño pide un sitio o una aplicación bloqueados y un padre o una madre lo permite por hoy o para siempre, incluso desde otro ordenador de casa."
 
 msgid "Tom asks for a site: scratch.mit.edu, not among the sites allowed on this account, Request sent, then Close and Allow today."
 msgstr "Tom pide un sitio web: scratch.mit.edu, que no está entre los sitios permitidos en esta cuenta, Solicitud enviada, luego Cerrar y Permitir hoy."
@@ -1082,7 +1086,7 @@ msgstr "El tablón de la familia, con una nota de Léa que pregunta si podemos m
 msgid "Family board"
 msgstr "Tablón de la familia"
 
-msgid "A few words for one person or the whole family, shown when they sign in."
+msgid "A few words for one person or the whole family, shown when they log in."
 msgstr "Unas palabras para una persona o para toda la familia, que aparecen al iniciar sesión."
 
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."

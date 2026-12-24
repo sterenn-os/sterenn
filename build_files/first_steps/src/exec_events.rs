@@ -117,7 +117,7 @@ pub fn execs(data: &[u8]) -> Vec<u32> {
 }
 
 /// Sends the id of each process that starts a program, until the receiver
-/// is gone; returns at once when the kernel gives no events
+/// is gone. Returns at once when the kernel gives no events
 pub fn forward(to: std::sync::mpsc::Sender<u32>) {
     match listen() {
         Ok(socket) => forward_from(socket, &to),

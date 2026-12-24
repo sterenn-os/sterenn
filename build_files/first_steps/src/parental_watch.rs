@@ -12,7 +12,7 @@ use sterenn_core::parental_requests::Item;
 /// comes or goes (`changes`)
 const APPS_AGAIN: Duration = Duration::from_secs(60);
 
-/// The thread of the check above; it never returns
+/// The thread of the check above. It never returns
 pub(super) fn watch_apps() {
     const EVERY: Duration = Duration::from_secs(2);
     let (events, started) = std::sync::mpsc::channel();
@@ -21,7 +21,7 @@ pub(super) fn watch_apps() {
     // (the system language was set by run(), before this thread started)
     let mut watching = Watching::new(i18n::locale());
     loop {
-        // The programs started meanwhile, at once; past EVERY the rest wait
+        // The programs started meanwhile, at once. Past EVERY the rest wait
         // for the next turn, so that a burst of programs never holds it up
         let next = Instant::now() + EVERY;
         while let Some(events) = &started {
@@ -142,7 +142,7 @@ impl Watching {
                     parental_apps::Policy::own_only(system, &rules.allowed_apps)
                 };
                 // (with the applications validated, KDE Connect is stopped
-                // however it starts; otherwise it only does not start,
+                // however it starts, otherwise it only does not start,
                 // sterenn-phone-daemon)
                 let policy = if rules.phone || !rules.apps_enabled {
                     policy
@@ -158,7 +158,7 @@ impl Watching {
 
 /// The children whose applications are checked (all of them: the apps
 /// installed for a child alone wait for a parent), with the rules that
-/// apply now: never an administrator; the time up with the applications
+/// apply now: never an administrator. The time up with the applications
 /// for school kept (true)
 fn watched(
     users: Vec<String>,

@@ -1,6 +1,6 @@
 // Where the engine puts each new line's file (downloads_place.rs): the
-// folder the person chose, while it is there, else the Downloads folder;
-// the folder Add links picked, for the lines it adds; a browser's own
+// folder the person chose, while it is there, else the Downloads folder.
+// The folder Add links picked, for the lines it adds. A browser's own
 // folder for the files it hands over. A line keeps its folder.
 
 use crate::downloads_fetch::Failure;
@@ -21,7 +21,7 @@ impl Engine {
             .unwrap_or_else(|| self.folder.clone())
     }
 
-    /// "Change…" in Settings; an empty path goes back to the Downloads
+    /// "Change…" in Settings. An empty path goes back to the Downloads
     /// folder. False when the folder may not take the files.
     pub fn choose(&mut self, folder: &str) -> bool {
         let chosen = if folder.is_empty() {
@@ -39,7 +39,7 @@ impl Engine {
     }
 
     /// The new lines `add` makes go to the folder Add links picked, if
-    /// that folder may take them; lines already on the list keep theirs
+    /// that folder may take them. Lines already on the list keep theirs
     pub fn adding_to<T>(&mut self, folder: Option<&str>, add: impl FnOnce(&mut Engine) -> T) -> T {
         self.picked = folder.and_then(|folder| place::check(Path::new(folder)).ok());
         let added = add(self);

@@ -128,7 +128,7 @@ pub struct Ended {
 }
 
 /// Runs the tool to its end: each JSON line it prints goes to `line`, the
-/// rest is kept for the end; `stop` is asked three times a second, and the
+/// rest is kept for the end. `stop` is asked three times a second, and the
 /// run stops after `seconds` whatever it does
 pub fn drive(
     sandbox: &Sandbox,
@@ -234,8 +234,8 @@ pub fn stop_leftovers() {
 }
 
 /// What bubblewrap gives the run: the system's programs and libraries,
-/// read-only, and what the network needs from /etc; a home of its own in
-/// memory; the tool, read-only; the work folder
+/// read-only, and what the network needs from /etc. A home of its own in
+/// memory. The tool, read-only. The work folder
 fn bwrap_options(sandbox: &Sandbox) -> Vec<String> {
     let mut options: Vec<String> = [
         "--unshare-all",
@@ -308,7 +308,7 @@ fn bwrap_options(sandbox: &Sandbox) -> Vec<String> {
 
 /// yt-dlp itself, with what never changes: no configuration, plugins or
 /// cache of the account, no update of its own (the service updates it), no
-/// command run after a download; Deno when it is there
+/// command run after a download. Deno when it is there
 fn yt_dlp_options(tool: &Path) -> Vec<String> {
     let mut options: Vec<String> = [
         "python3",
@@ -408,9 +408,9 @@ fn op(code: u16, jt: u8, jf: u8, k: u32) -> [u8; 8] {
     bytes
 }
 
-/// The program: another processor's calls end the process; the calls
-/// refused fail with EPERM; socket() only for the network (IPv4, IPv6);
-/// clone() without new namespaces; clone3() says it does not exist, so
+/// The program: another processor's calls end the process. The calls
+/// refused fail with EPERM. socket() only for the network (IPv4, IPv6).
+/// clone() without new namespaces. clone3() says it does not exist, so
 /// that the C library falls back on clone()
 #[cfg(target_arch = "x86_64")]
 pub fn filter() -> Option<Vec<u8>> {

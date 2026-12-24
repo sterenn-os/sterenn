@@ -5,7 +5,7 @@
 # the commit stable was built from (its revision label) and deployed after
 # each stable promotion, weekly or by hand, so its text describes what a new
 # install gets and every screenshot comes from that image
-# (website/fetch-screenshots.sh; the site build fails if one is missing or
+# (website/fetch-screenshots.sh, the site build fails if one is missing or
 # comes from another image). A merge to main only shows on the website once
 # stable has it. Run by hand, it deploys stable's commit again, or a branch
 # made of stable's commit plus website fixes only (input ref), so a fix to
@@ -33,9 +33,9 @@ on:
       # Read by the build too
       - 'system_files/usr/share/backgrounds/sterenn/*.jpg'
       - 'system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg'
-      - 'system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi'
+      - 'system_files/usr/share/sterenn/firefox/*.xpi'
       - 'tests/vm-lib.sh'
-      - 'tests/site-search.*'
+      - 'tests/site-*'
       - '.github/playwright/**'
       - 'Containerfile'
       - 'build_files/release-names'
@@ -64,7 +64,7 @@ jobs:
        github.event.workflow_run.conclusion != 'skipped')
     # Job-level, so a skipped run (image build that published nothing) never
     # cancels or replaces a real one. Pull requests: a new push cancels the
-    # running build. Promotions and runs by hand: they queue; a pending one
+    # running build. Promotions and runs by hand: they queue. A pending one
     # may be replaced by a newer one, which builds the same or a later stable.
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
@@ -165,8 +165,9 @@ jobs:
           # .well-known/security.txt
           include-hidden-files: true
 
-  # Pull requests: questions asked in each language find the right part of
-  # the guide first (tests/site-search.json), in the site just built
+  # Pull requests, in the site just built: questions asked in each language
+  # find the right part of the guide first (tests/site-search.json), and the
+  # guide opens without the internet
   search:
     name: Check the guide search
     if: github.event_name == 'pull_request'
@@ -198,6 +199,10 @@ jobs:
           npm ci --prefix "${RUNNER_TEMP}/node" --ignore-scripts
           "${RUNNER_TEMP}/node/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-search.js "${RUNNER_TEMP}/site" tests/site-search.json
+
+      - name: Open the guide without the internet
+        if: ${{ !cancelled() }}
+        run: NODE_PATH="${RUNNER_TEMP}/node/node_modules" node tests/site-offline.js "${RUNNER_TEMP}/site"
 
   deploy:
     name: Deploy website

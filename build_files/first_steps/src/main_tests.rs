@@ -4,7 +4,7 @@ use super::*;
 
 /// At their default size, in every language: each page of the first
 /// steps tour, whatever the person came from and for the short tour
-/// too; the live session's tour; the keyboard shortcuts and the window
+/// too. The live session's tour. The keyboard shortcuts and the window
 /// that brings your things
 #[test]
 fn everything_fits() {

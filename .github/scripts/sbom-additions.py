@@ -3,7 +3,7 @@
 image's files:
 
 - the Rust crates built into our programs, as THIRD-PARTY.txt lists them
-  (build_files/first_steps/licenses.py);
+  (build_files/first_steps/licenses.py).
 - what the build scripts take from GitHub at a pinned version: a script that
   names X_REPO="https://github.com/..." with X_VERSION or X_COMMIT.
 
@@ -21,7 +21,7 @@ SCRIPTS = Path(__file__).resolve().parents[2] / "build_files"
 LOCK = SCRIPTS / "first_steps/Cargo.lock"
 REPO = re.compile(r'^([A-Z_]+)_REPO="https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?"', re.M)
 CRATE = re.compile(r"^  ([\w-]+) (\d+\.\d+\.\d+\S*): (.+)$")
-# A licence as SPDX writes it, not a sentence that sends to a file
+# A license as SPDX writes it, not a sentence that sends to a file
 LICENCE = re.compile(r"[A-Za-z0-9.+-]+(?: (?:OR|AND|WITH) [A-Za-z0-9.+-]+)*")
 
 

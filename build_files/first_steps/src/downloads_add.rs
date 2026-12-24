@@ -634,7 +634,7 @@ fn what<'a>(adding: &Adding) -> Element<'a, Message> {
 fn summary(adding: &Adding, free: u64) -> (String, u64) {
     let files = adding.files();
     let found = adding.found();
-    // A torrent's files count with the others; a magnet link's size may
+    // A torrent's files count with the others. A magnet link's size may
     // come only once it downloads
     let (torrent_files, torrent_size, size_later) = adding.torrent.coming();
     let files_count = files.len() + torrent_files;

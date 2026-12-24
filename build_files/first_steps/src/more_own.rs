@@ -1,6 +1,6 @@
 // Sterenn's own apps, at the end of Install apps: Tonight's sky and Capsule
 // of the day, each with a switch in a dialog. Switched off, the app leaves
-// this person's apps and says nothing at sign-in (own_apps.rs); its
+// this person's apps and says nothing at sign-in (own_apps.rs). Its
 // notebook or album stays. A child's list of apps is the parents' to
 // choose, in Parental controls: the row is not on a child's page.
 

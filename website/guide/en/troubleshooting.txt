@@ -4,7 +4,7 @@ description: What to do when the computer or the desktop does not start, since a
 lead: Most problems on Sterenn OS can be undone: the previous version stays installed, and the desktop settings can be put back as they were. Start with the first solution of each part.
 
 ## The computer does not start {#no-boot | Does not start}
-After an update, the login screen no longer shows? Wait a minute, turn the computer off, then on again. After two failed starts, the third one goes back to the previous version by itself.
+After an update, the login screen no longer shows? Wait two minutes, turn the computer off, then on again. After two failed starts, the third one goes back to the previous version by itself.
 
 Still no desktop? Start the previous version yourself.
 

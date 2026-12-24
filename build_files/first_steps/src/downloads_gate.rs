@@ -3,7 +3,7 @@
 // with each app ($XDG_RUNTIME_DIR/app/<id>). So `--browsers`, at sign-in,
 // puts the relay (sterenn-downloads-relay) in the own folder of each browser
 // installed, with the card that lets our extension alone start it (native
-// messaging), as "Connect…" does at once (downloads_connect.rs);
+// messaging), as "Connect…" does at once (downloads_connect.rs).
 // systemd keeps a socket in each browser's shared folder
 // (sterenn-downloads-browser@<id>.socket) and starts `--browser`, the gate,
 // for each connection. The gate knows the browser by the socket's place,
@@ -27,7 +27,7 @@ const MOST_MESSAGE: u32 = 256 * 1024;
 const RELAY: &str = "/usr/libexec/sterenn-downloads-relay";
 
 /// The gate of one browser connection, given by systemd as descriptor 0
-/// (sterenn-downloads-browser@.service); returns the exit code
+/// (sterenn-downloads-browser@.service). Returns the exit code
 pub fn gate() -> i32 {
     use std::os::fd::FromRawFd;
     // SAFETY: systemd starts this process for one accepted connection
@@ -117,7 +117,7 @@ fn write_message(to: &mut impl Write, body: &[u8]) -> std::io::Result<()> {
 
 /// At sign-in (sterenn-downloads-browsers.service): the relay, as the
 /// image has it, and its card, for each browser installed that this
-/// account may open; returns the exit code
+/// account may open. Returns the exit code
 pub fn prepare() -> i32 {
     let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else {
         return 1;
@@ -177,7 +177,7 @@ pub fn prepare_browser(home: &Path, browser: &Browser, relay: &[u8]) -> std::io:
 
 /// A Flatpak override of this account, as Firefox's own package has it:
 /// ~/.mozilla in the browser's sandbox is the .mozilla of its own folder,
-/// with the card. No other access; added once.
+/// with the card. No other access. Added once.
 fn keep_mozilla(home: &Path, id: &str) -> std::io::Result<()> {
     let data = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
@@ -328,7 +328,7 @@ mod tests {
         // A newer relay replaces the old one
         prepare_browser(&home, firefox, b"relay 2").unwrap();
         assert_eq!(std::fs::read(&program).unwrap(), b"relay 2");
-        // A fork: its own folder, and Firefox's place in it; never ~/.mozilla
+        // A fork: its own folder, and Firefox's place in it. Never ~/.mozilla
         let waterfox = browsers::browser("net.waterfox.waterfox").unwrap();
         prepare_browser(&home, waterfox, b"relay").unwrap();
         let own = home.join(".var/app/net.waterfox.waterfox");

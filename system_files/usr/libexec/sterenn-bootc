@@ -9,7 +9,7 @@
 #   finds for the Updates app (FOUND), or its error (ERROR).
 # - `upgrade` never installs a version a channel cannot serve (refusal).
 # - Downloads (`upgrade` without --check, `switch`) copy bootc's progress
-#   to /run/sterenn/update-progress.jsonl for the Updates app's bar; uupd
+#   to /run/sterenn/update-progress.jsonl for the Updates app's bar. Uupd
 #   reads the progress itself on fd 3 and gets the same lines.
 set -euo pipefail
 

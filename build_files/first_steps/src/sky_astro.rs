@@ -235,7 +235,7 @@ fn planet(planet: Planet, t: f64) -> (f64, f64) {
     )
 }
 
-/// Altitude and azimuth (from the north, towards the east)
+/// Altitude and azimuth (from the north, toward the east)
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
     pub alt: f64,
@@ -366,7 +366,7 @@ pub fn middle(points: impl Iterator<Item = (f64, f64)>) -> (f64, f64) {
     )
 }
 
-/// Stereographic projection centred on a place of the sky: (x, y) with y
+/// Stereographic projection centered on a place of the sky: (x, y) with y
 /// up, None when the place is too far behind (more than about 107 degrees)
 pub fn project(place: Place, centre: Place) -> Option<(f64, f64)> {
     let d = place.az - centre.az;

@@ -20,8 +20,8 @@ RestartSec=5
 # Its control socket, for root alone (linking)
 RuntimeDirectory=sterenn-family-link
 RuntimeDirectoryMode=0700
-# Its key and what it saw of each computer; the lists of the other
-# computers, for the parents; the answers that came, for root
+# Its key and what it saw of each computer. The lists of the other
+# computers, for the parents. The answers that came, for root
 ReadWritePaths=/var/lib/sterenn/family-link/service /var/lib/sterenn/family-link/remote /var/lib/sterenn/family-link/inbox /var/lib/sterenn/family-link/send
 UMask=0027
 # The home network only: neither the Internet nor a VPN's addresses

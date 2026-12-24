@@ -1,5 +1,5 @@
 # Some time after boot (the first boot after a `bootc switch` to Sterenn OS),
-# then once a day until it succeeds; afterwards each run finds nothing to do.
+# then once a day until it succeeds. Afterward each run finds nothing to do.
 [Unit]
 Description=Turn on the signature check of Sterenn OS updates
 ConditionPathExists=/run/ostree-booted

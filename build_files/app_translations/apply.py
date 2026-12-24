@@ -4,7 +4,7 @@
 Some apps installed from Fedora have a translation that lags behind their
 texts (Déjà Dup's French, Input Remapper's German and Spanish). Each
 <domain>/<language>.po next to this file holds only what the app's own
-translation lacks or gets wrong; at build time it is merged into the app's
+translation lacks or gets wrong. At build time it is merged into the app's
 .mo, and ours wins. The build fails when a text that the app's complete
 translations (REFERENCE) translate is still missing in one of our languages:
 add it to our .po, from the English the error lists. Texts the references

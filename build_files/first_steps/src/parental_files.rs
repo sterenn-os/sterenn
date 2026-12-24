@@ -12,7 +12,7 @@ use std::sync::RwLock;
 
 use crate::parental_rules::{CONFIG_DIR, STATE_DIR};
 
-/// The files handed over by the helper, by path; None: read them on disk
+/// The files handed over by the helper, by path. None: read them on disk
 static GIVEN: RwLock<Option<BTreeMap<PathBuf, String>>> = RwLock::new(None);
 
 /// A file's text

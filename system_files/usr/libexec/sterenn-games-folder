@@ -56,8 +56,8 @@ hide() { # app, folder in the home
 }
 
 # Rewrites a JSON file with a jq program that sees the old and new folders
-# and `moved` (a path under the old folder, under the new one instead);
-# left alone when jq does not understand it or nothing changes
+# and `moved` (a path under the old folder, under the new one instead).
+# Left alone when jq does not understand it or nothing changes
 MOVED='def moved: if type == "string" and (. == $old or startswith($old + "/"))
     then $new + ltrimstr($old) else . end;'
 edit_json() { # file, old folder, new folder, program
@@ -135,7 +135,7 @@ hide com.usebottles.bottles Games/umu
 point_heroic "${games}"
 point_lutris "${games}"
 
-# The empty folders the launchers made before; ~/Games itself only when it
+# The empty folders the launchers made before. ~/Games itself only when it
 # held them, never one the user made
 emptied=
 for dir in "${english}/Heroic" "${english}/umu"; do

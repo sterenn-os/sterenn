@@ -127,7 +127,7 @@ pub fn top(formats: &[Format]) -> Option<u64> {
 }
 
 /// The tool's options for a height: the sharpest not above it, H.264 and
-/// AAC first (an MP4 that plays everywhere), else what comes, in MKV; the
+/// AAC first (an MP4 that plays everywhere), else what comes, in MKV. The
 /// sound alone as the site has it, never converted
 pub fn format_options(quality: &str) -> Vec<String> {
     let sort = match quality {

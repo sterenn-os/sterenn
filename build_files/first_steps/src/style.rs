@@ -71,7 +71,7 @@ pub fn dim_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, co
 
 /// The size of small text (captions, notes, counters, a chart's labels)
 /// and its line height: one step under the 14 px of body text. At 13 px
-/// its small letters are 7 px high on a screen at 100 %; the toolkit's
+/// its small letters are 7 px high on a screen at 100 %. The toolkit's
 /// 12 px caption gives them 6, too few to read sharply.
 pub const CAPTION: f32 = 13.0;
 pub const CAPTION_LINE: f32 = 18.0;
@@ -337,7 +337,7 @@ fn link_class() -> theme::Button {
 
 /// The way up one level, above a page's title, as in COSMIC Settings: a
 /// link naming the page it goes back to. Alt + Left and the mouse's back
-/// button do the same; a wizard's steps keep their Back button instead.
+/// button do the same. A wizard's steps keep their Back button instead.
 pub fn up_link<'a, M: Clone + 'static>(
     parent: impl Into<Cow<'a, str>>,
     on_press: Option<M>,
@@ -453,7 +453,7 @@ pub fn card_row(corners: [f32; 4]) -> theme::Button {
 
 /// Tabs and views to pick (a child's tabs, History's periods): COSMIC's
 /// joined buttons, the chosen one's words in the text color as the others
-/// (the accent measures 4.2:1 on the translucent window); its check mark
+/// (the accent measures 4.2:1 on the translucent window). Its check mark
 /// (`Tabs`) and its lighter ground say which one it is. Each tab is
 /// rounded as the whole, so that the keyboard focus around one is rounded
 /// as everywhere else (COSMIC draws it in the words' color)
@@ -481,7 +481,7 @@ pub fn tabs() -> theme::SegmentedButton {
 /// The side menu of Control Center and Downloads: COSMIC's navigation bar,
 /// with the page shown in the text color as the other entries (the accent
 /// measures 3.7:1 on the translucent window) on a ground tinted with the
-/// accent, as a tile picked (`picked_ground`); under the mouse, a light grey
+/// accent, as a tile picked (`picked_ground`). Under the mouse, a light gray
 /// ground. The sizes are COSMIC's own (`nav_bar`).
 pub fn side_menu<'a, M: Clone + 'static>(
     menu: widget::segmented_button::VerticalSegmentedButton<
@@ -728,7 +728,7 @@ pub fn below_up_link<'a, M: 'a>(
 
 /// The page of a small app (Tonight's sky, Capsule of the day, Explorer's
 /// missions): its title, under the link back up when there is one, then
-/// its content, 640 px wide and centred, scrolled as one page
+/// its content, 640 px wide and centered, scrolled as one page
 pub fn page_frame<'a, M: 'a>(
     up: Option<cosmic::Element<'a, M>>,
     header: cosmic::Element<'a, M>,

@@ -38,7 +38,7 @@ fn exec_events() {
     assert!(execs(&[]).is_empty());
     // Process 0 is no process
     assert!(execs(&event(PROC_EVENT_EXEC, 0)).is_empty());
-    // A message shorter than its header ends the reading; one of a header
+    // A message shorter than its header ends the reading. One of a header
     // alone is passed over
     let header = |length: u32| {
         let mut message = length.to_ne_bytes().to_vec();
@@ -100,7 +100,7 @@ impl Read for Reads {
     }
 }
 
-/// The programs started are passed on; events lost go unnoticed (the
+/// The programs started are passed on. Events lost go unnoticed (the
 /// check every 2 s finds them), any other failure ends it
 #[test]
 fn passes_the_programs_started_on() {

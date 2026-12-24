@@ -2,7 +2,7 @@
 # a star of the season's sky: spring and summer for April releases (even
 # numbers), autumn and winter for October ones (odd). Best known first, a
 # constellation again no sooner than 3 years later. One word, no accents.
-# Read by 40-image-info.sh (os-release) and release-notes.yml; lint refuses a
+# Read by 40-image-info.sh (os-release) and release-notes.yml. Lint refuses a
 # Fedora release without a name.
 45 Polaris
 46 Arcturus

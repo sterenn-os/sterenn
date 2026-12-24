@@ -206,7 +206,7 @@ read_rules() {
           },
           family_folder: (if has("family_folder") then (.family_folder | flag) else true end),
           # Linking a phone and the family board: on unless a parent turned
-          # them off; saving videos from web pages and downloading torrents
+          # them off. Saving videos from web pages and downloading torrents
           # (Downloads): off unless a parent allowed them
           phone: (if has("phone") then (.phone | flag) else true end),
           board: (if has("board") then (.board | flag) else true end),
@@ -242,7 +242,7 @@ write_rules() {
     fi
     mv -f "${tmp}" "${CONFIG_DIR}/${user}.json"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
-    # their own, no time zone change), at once; the service keeps it
+    # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children
     usermod -aG sterenn-children "${user}"
     systemctl start sterenn-parental-controls.service
@@ -300,7 +300,7 @@ case "${1:-} $#" in
         write_rules "$2" "${rules}"
         trap - EXIT
         # The picture, through AccountsService (the login screen and COSMIC
-        # Settings read it there); the account works without it
+        # Settings read it there). The account works without it
         if [[ -n "${picture}" ]]; then
             account="$(busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts \
                 org.freedesktop.Accounts FindUserByName s "$2" 2>/dev/null | cut -d '"' -f 2)" || true
@@ -318,7 +318,7 @@ case "${1:-} $#" in
             exit 1
         fi
         /usr/libexec/sterenn-parental-daemon forget "$2"
-        # At once, as in write_rules; the service drops the web filter of
+        # At once, as in write_rules. The service drops the web filter of
         # the account at its next tick
         if id -nG "$2" 2>/dev/null | tr ' ' '\n' | grep -qx sterenn-children; then
             gpasswd -d "$2" sterenn-children >/dev/null

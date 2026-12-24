@@ -29,7 +29,7 @@ pub fn version_named(version: &str) -> Option<String> {
 }
 
 /// "Version of November 27", or the version's number when it has no date
-/// (as Sterenn OS shows it: F45.1); short, for a tile
+/// (as Sterenn OS shows it: F45.1). Short, for a tile
 pub fn version(version: &str) -> String {
     match version_day(version) {
         Some(day) => fill(tr("Version of {}"), &day),

@@ -15,7 +15,7 @@ PartOf=user@%i.service
 Type=notify
 User=%i
 # Gives the right to run the program, closed to everyone else (its group,
-# fixed in 30-packages.sh and sterenn-torrent.conf); a number, so it holds
+# fixed in 30-packages.sh and sterenn-torrent.conf). A number, so it holds
 # even if that group id was taken on this computer
 SupplementaryGroups=60600
 # The parental rule, checked again as root: the gate is not the only way in

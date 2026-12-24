@@ -4,7 +4,7 @@ description: Que faire si l'ordinateur ou le bureau ne démarre pas, depuis une 
 lead: La plupart des problèmes sur Sterenn OS se réparent : la version précédente reste installée, et les réglages du bureau peuvent être remis comme avant. Commencez par la première solution de chaque partie.
 
 ## L'ordinateur ne démarre pas {#no-boot | Ne démarre pas}
-Après une mise à jour, l'écran de connexion ne s'affiche plus ? Attendez une minute, éteignez l'ordinateur, puis rallumez-le. Après deux démarrages manqués, le troisième revient de lui-même à la version précédente.
+Après une mise à jour, l'écran de connexion ne s'affiche plus ? Attendez deux minutes, éteignez l'ordinateur, puis rallumez-le. Après deux démarrages manqués, le troisième revient de lui-même à la version précédente.
 
 Toujours pas de bureau ? Démarrez vous-même la version précédente.
 

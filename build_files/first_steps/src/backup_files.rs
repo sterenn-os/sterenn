@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
 /// The backup's folder: what was chosen and where the copy stands, that
-/// everyone may read; the password, root's alone
+/// everyone may read. The password, root's alone
 pub const DIR: &str = "/var/lib/sterenn/backup";
 pub const CONFIG: &str = "/var/lib/sterenn/backup/config.json";
 pub const STATE: &str = "/var/lib/sterenn/backup/state.json";
@@ -290,7 +290,7 @@ impl State {
 }
 
 /// The accounts of people (not the system's) in passwd's lines: regular
-/// ids, a home under /home, a shell to log in with; with their uid and home
+/// ids, a home under /home, a shell to log in with. With their uid and home
 pub fn people(passwd: &str) -> Vec<(String, u32, PathBuf)> {
     passwd
         .lines()

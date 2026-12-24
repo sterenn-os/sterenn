@@ -34,7 +34,7 @@ The person can then change their password in the same place, and their picture i
 When no one else is an administrator, a new password is set from the USB stick Sterenn OS was installed with, or from a new one: see the [installation guide](../../install/). If the disk is encrypted, its passphrase is needed.
 
 1. Plug in the USB stick and start the computer from it, as for the installation.
-2. When the Sterenn OS desktop shows, and if your keyboard is not a US one, add its layout first: see [Change the keyboard layout](../look/#keyboard-layout). Then open **Terminal** with [[Ctrl]] + [[Alt]] + [[T]]. Type `sterenn-reset-password`, then press [[Enter]].
+2. Choose your language and your keyboard on the first screen. When the desktop shows, open **Terminal** with [[Ctrl]] + [[Alt]] + [[T]]. Type `sterenn-reset-password`, then press [[Enter]].
 3. Type the disk passphrase if it is asked. Choose your account, then type the new password twice.
 4. Restart the computer and take out the USB stick. Log in with the new password.
 
