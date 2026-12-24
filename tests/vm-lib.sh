@@ -682,8 +682,15 @@ demo_user() {
         desktop_problem "the computer is named '${name}', not sterenn"
         vm 'hostnamectl hostname sterenn' || warn "could not set the computer name"
     fi
+    # Not while it starts: a stop can then last until its limit, which counts
+    # as a failure and starts plymouth-quit.service (OnFailure=), and that
+    # cancels the restart (Conflicts=)
+    wait_for 120 'pgrep -x cosmic-greeter' || { warn "the login screen did not start"; return 1; }
+    sleep 10
     vm 'systemctl restart cosmic-greeter.service' \
-        || { warn "could not restart the login screen"; return 1; }
+        || { warn "could not restart the login screen"
+             vm 'journalctl -b -u cosmic-greeter.service -u plymouth-quit.service --no-pager -n 60' || true
+             return 1; }
     wait_for 120 'pgrep -x cosmic-greeter' || { warn "the login screen did not come back"; return 1; }
     sleep 20
 }
