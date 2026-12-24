@@ -87,7 +87,7 @@ distrobox enter arch
 ```
 
 ## Strumenti per sviluppatori {#dev-tools | Strumenti per sviluppatori}
-In **Installare app**, **Sviluppo** installa editor di codice, linguaggi e container: VS Code, Docker, Zed, Neovim e altro. In un terminale, `ujust install-dev-tools` offre lo stesso in un menu, con Lima. Le schede Arduino, ESP32 e simili funzionano appena vengono collegate.
+In **Installare app**, **Sviluppo** installa editor di codice, container e strumenti Git: VS Code, Docker, Zed, Neovim e altro. In un terminale, `ujust install-dev-tools` offre lo stesso in un menu, con Lima. Le schede Arduino, ESP32 e simili funzionano appena vengono collegate. Git LFS viene configurato per l'account che lo installa: in un altro account, esegui una volta `git lfs install`.
 
 VS Code apre i container di sviluppo con Podman. In un terminale, usa `devcontainer up --docker-path podman`.
 

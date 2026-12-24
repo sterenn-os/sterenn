@@ -87,7 +87,7 @@ distrobox enter arch
 ```
 
 ## Developer tools {#dev-tools | Developer tools}
-In **Install apps**, **Development** installs code editors, languages and containers: VS Code, Docker, Zed, Neovim and more. In a terminal, `ujust install-dev-tools` offers the same from a menu, with Lima. Arduino, ESP32 and similar boards work as soon as they are plugged in.
+In **Install apps**, **Development** installs code editors, containers and Git tools: VS Code, Docker, Zed, Neovim and more. In a terminal, `ujust install-dev-tools` offers the same from a menu, with Lima. Arduino, ESP32 and similar boards work as soon as they are plugged in. Git LFS is set up for the account that installs it: in another account, run `git lfs install` once.
 
 VS Code opens development containers with Podman. In a terminal, use `devcontainer up --docker-path podman`.
 

@@ -409,6 +409,12 @@ cp "${code}" "${T}/commented"
 dev_containers
 { [[ "${status}" == 0 && "${output}" == *"has comments"* ]] && cmp -s "${code}" "${T}/commented"; } \
     && ok || fail "dev containers: settings with comments: ${output}"
+echo '{"editor.fontSize": 15}' > "${code}"
+chmod 400 "${code}"
+dev_containers
+{ [[ "${status}" == 0 && "${output}" == *"read-only"* && "$(ls "${code%/*}")" == settings.json ]] \
+    && jq -e 'has("dev.containers.dockerPath") | not' "${code}" >/dev/null; } \
+    && ok || fail "dev containers: read-only settings: ${output} $(ls "${code%/*}")"
 
 # --- 30-docker-podman.sh: docker over Podman, with Homebrew's plugins --------
 # (the versions already run, from Universal Blue's library: files here)
