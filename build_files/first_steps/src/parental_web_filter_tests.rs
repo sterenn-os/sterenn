@@ -246,9 +246,9 @@ fn tells_the_sites_blocked() {
     assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.refused"));
     asked(&host, &["games.example"]);
     applied.web_filter(filtered(&rules), &now());
-    let told = told(&host);
-    assert_eq!(told.len(), 1);
-    assert!(told[0].contains("games.example"));
+    assert_eq!(told(&host).len(), 1);
+    let words = crate::tests::told(&host, 1);
+    assert!(words[0].contains("games.example"), "{words:?}");
     assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.refused"));
 }
 

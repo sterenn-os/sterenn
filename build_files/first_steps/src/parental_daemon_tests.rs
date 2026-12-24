@@ -224,6 +224,19 @@ pub(crate) fn now() -> Now {
     Now::parse(NOW).unwrap()
 }
 
+/// The words of the notifications a child got, once there are as many
+pub(crate) fn told(host: &Host, count: usize) -> Vec<String> {
+    let told = || -> Vec<String> {
+        std::fs::read_to_string(host.path("/told"))
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_owned)
+            .collect()
+    };
+    sterenn_core::host::wait_for("the notifications", || told().len() >= count);
+    told()
+}
+
 /// A computer with a parent, Marie (1000, an administrator), and two
 /// children with the rules a new child gets, Léa (the tests' own user id)
 /// and Tom (1003), neither logged in. Léa is in the children's group, and
@@ -259,16 +272,14 @@ esac"#
 esac
 exit 0"#,
     );
-    for program in [
-        "timedatectl",
-        "setfacl",
-        "gpasswd",
-        "systemctl",
-        "chcon",
-        "timeout",
-    ] {
+    for program in ["timedatectl", "setfacl", "gpasswd", "systemctl", "chcon"] {
         host.program(program, "exit 0");
     }
+    // (starts the notifications, whose words are on its standard input)
+    host.program(
+        "timeout",
+        r#"printf '%s\n' "$(tr '\n' ' ')" >> "$ROOT/told""#,
+    );
     host.program(
         "nft",
         r#"[ "$1" = "-f" ] && cat > "$ROOT/nft-rules"

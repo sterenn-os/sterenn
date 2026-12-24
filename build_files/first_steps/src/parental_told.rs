@@ -1,7 +1,8 @@
 // The agent of an account with rules (parental_agent.rs): told once, in a
 // notification, that an administrator set rules on the account and what
 // they see. Nobody's time is kept without their knowing, even with every
-// rule off. A new child learns it in the first steps tour instead.
+// rule off. For a new child it comes once the first steps tour is closed,
+// which shows the rules and not what the parents see.
 
 use super::parental_agent::{Shown, Slot, show};
 use sterenn_apps::i18n::tr;
@@ -29,20 +30,16 @@ fn follow_in(slot: &'static Slot, rules: bool, asked: &mut bool) {
         return;
     }
     let seen = slot.lock().unwrap_or_else(|e| e.into_inner()).0.is_some();
-    if (*asked && seen) || (!*asked && system::tour_opens()) {
+    if *asked && seen {
         let _ = told.parent().map(std::fs::create_dir_all);
         if let Err(error) = std::fs::write(&told, "") {
             eprintln!("Could not note that the account was told of its rules: {error}");
         }
-        *asked = true;
-    } else if !*asked {
+    } else if !*asked && !system::tour_opens() {
         *asked = true;
         let shown = Shown {
             title: tr("Parental controls are on for this account").to_owned(),
-            body: tr(
-                "An administrator of this computer sees its screen time and the apps it uses.",
-            )
-            .to_owned(),
+            body: tr("A parent sees your screen time and the apps you use.").to_owned(),
             urgent: false,
             stays: true,
         };
@@ -59,7 +56,7 @@ mod tests {
     fn told_once_while_it_has_rules() {
         static SLOT: Slot = Slot::new((None, None));
         let host = Host::new("parental-told");
-        host.program("notify-send", "echo 7");
+        host.program("sterenn-notify", "echo 7");
         let notices = || host.calls().len();
         let mut asked = false;
         follow_in(&SLOT, false, &mut asked);
@@ -83,19 +80,22 @@ mod tests {
         wait_for("the second notice", || notices() == 2);
     }
 
-    /// A new child: the tour opens, with a page on the rules
+    /// A new child: once the tour is closed
     #[test]
-    fn the_tour_tells_a_new_child() {
+    fn a_new_child_is_told_after_the_tour() {
         static SLOT: Slot = Slot::new((None, None));
         let host = Host::new("parental-told-tour");
+        host.program("sterenn-notify", "echo 7");
         let pending = system::config_dir().join("sterenn/first-steps-pending");
         std::fs::create_dir_all(pending.parent().unwrap()).unwrap();
         std::fs::write(&pending, "").unwrap();
         let mut asked = false;
-        follow_in(&SLOT, true, &mut asked);
+        for _ in 0..2 {
+            follow_in(&SLOT, true, &mut asked);
+        }
+        assert!(host.calls().is_empty() && !asked);
         std::fs::remove_file(&pending).unwrap();
         follow_in(&SLOT, true, &mut asked);
-        follow_in(&SLOT, true, &mut false);
-        assert!(host.calls().is_empty());
+        wait_for("the notice", || host.calls().len() == 1);
     }
 }

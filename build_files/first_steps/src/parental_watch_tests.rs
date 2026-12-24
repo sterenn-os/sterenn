@@ -126,10 +126,6 @@ pub(crate) fn process(host: &sterenn_core::host::Host, pid: u32, exe: &Path, arg
 
 /// What was started without being waited for, once it ran
 fn calls_soon(host: &sterenn_core::host::Host, starting: &str) -> Vec<String> {
-    calls_at_least(host, starting, 1)
-}
-
-fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize) -> Vec<String> {
     let mut calls = Vec::new();
     for _ in 0..200 {
         calls = host
@@ -137,7 +133,7 @@ fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize)
             .into_iter()
             .filter(|call| call.starts_with(starting))
             .collect();
-        if calls.len() >= count {
+        if !calls.is_empty() {
             break;
         }
         std::thread::sleep(Duration::from_millis(10));
@@ -384,12 +380,14 @@ fn tells_the_child_why() {
     let host = crate::tests::family("watch-tell");
     let me = crate::tests::me();
     tell_child("lea", me, &Stop::App("Game".to_owned()), true);
-    calls_soon(&host, "timeout ");
+    crate::tests::told(&host, 1);
     tell_child("lea", me, &Stop::App("Game".to_owned()), false);
-    let told = calls_at_least(&host, "timeout ", 2);
+    let told = crate::tests::told(&host, 2);
     assert_eq!(told.len(), 2);
-    assert!(told.iter().all(|call| call.contains("Game")));
+    assert!(told.iter().all(|words| words.contains("Game")));
     assert_ne!(told[0], told[1]);
+    // (never on the command line)
+    assert!(!host.calls().iter().any(|call| call.contains("Game")));
     assert!(unix_now() > 1_700_000_000);
 }
 
