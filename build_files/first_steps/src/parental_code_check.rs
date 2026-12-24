@@ -245,17 +245,50 @@ fn waits_at(attempts: &[Attempt], now: i64) -> String {
     format!("{} {}", until(Kind::Code), until(Kind::Password))
 }
 
+/// How long a check waits for another one to end
+const OTHER_WITHIN: Duration = Duration::from_secs(10);
+
 /// One check at a time, until the file is dropped: two at once would both
-/// be let in by the count
-fn alone() -> Option<std::fs::File> {
+/// be let in by the count. None when another still holds it after `limit`.
+fn alone(limit: Duration) -> Option<std::fs::File> {
     let _ = std::fs::create_dir_all(parental_rules::state_dir());
     let path = parental_code::attempts_path().with_extension("lock");
-    let Ok(lock) = std::fs::File::create(&path) else {
-        eprintln!("Could not open {}", path.display());
-        return None;
+    let lock = match lock_file(&path) {
+        Ok(lock) => lock,
+        Err(error) => {
+            eprintln!("Could not open {}: {error}", path.display());
+            return None;
+        }
     };
-    lock.lock().ok()?;
+    let started = std::time::Instant::now();
+    while lock.try_lock().is_err() {
+        if started.elapsed() >= limit {
+            eprintln!("Another check of a code or a password has not ended");
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
     Some(lock)
+}
+
+/// The lock's file, which root alone can open: whoever opens it can hold it.
+/// One that others could open is replaced, they may hold it already.
+fn lock_file(path: &std::path::Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    let open = || {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .open(path)
+    };
+    let lock = open()?;
+    if lock.metadata()?.permissions().mode() & 0o077 == 0 {
+        return Ok(lock);
+    }
+    std::fs::remove_file(path)?;
+    open()
 }
 
 /// The tries typed while the clock was ahead, once it is right again
@@ -264,7 +297,8 @@ pub(super) fn date_right(now: i64) {
     if parental_code::dated_right(&parental_code::load(), now).is_none() {
         return;
     }
-    let Some(_lock) = alone() else {
+    // (a check runs: at the next turn)
+    let Some(_lock) = alone(Duration::ZERO) else {
         return;
     };
     if let Some(text) = parental_code::dated_right(&parental_code::load(), now)
@@ -277,7 +311,7 @@ pub(super) fn date_right(now: i64) {
 /// Checks what was typed in that account's session and notes it: right, or
 /// the tries left, or a wait
 fn attempt(user: &str, kind: Kind, right: impl FnOnce() -> bool) -> i32 {
-    let Some(_lock) = alone() else {
+    let Some(_lock) = alone(OTHER_WITHIN) else {
         return 1;
     };
     let now = unix_now();

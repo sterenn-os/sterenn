@@ -179,3 +179,30 @@ fn compares_every_byte() {
     // (two differences never cancel each other)
     assert!(!same(&[1, 1], &[0, 0]));
 }
+
+/// Whoever can open the lock can hold it: root alone, also where an older
+/// version made it for everyone. A held one never holds up the service.
+#[test]
+fn the_lock_is_root_s_alone() {
+    use std::os::unix::fs::PermissionsExt;
+    let host = crate::tests::family("code-lock");
+    let path = parental_code::attempts_path().with_extension("lock");
+    host.write("/var/lib/sterenn/parental-controls/code-attempts.lock", "");
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    let child = std::fs::File::open(&path).unwrap();
+    child.lock().unwrap();
+    let held = alone(Duration::ZERO).expect("the child's hold is on the old file");
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600);
+    // Another check runs: the service goes on, and dates them later
+    let now = unix_now();
+    let ahead = format!("{} lea wrong\n", now + 7200);
+    std::fs::write(parental_code::attempts_path(), &ahead).unwrap();
+    let started = std::time::Instant::now();
+    date_right(now);
+    assert!(started.elapsed() < Duration::from_secs(5));
+    assert_eq!(parental_code::load()[0].at, now + 7200);
+    drop(held);
+    date_right(now);
+    assert_eq!(parental_code::load()[0].at, now);
+}
