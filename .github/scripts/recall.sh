@@ -24,13 +24,7 @@ Until then:
 
 The steps are in docs/maintaining.md, "Recall a stable".
 END
-issues=.github/actions/failure-issue/issue.sh
-number="$("${retry}" "${issues}" number "${title}")"
-if [[ -n "${number}" ]]; then
-    "${retry}" gh issue comment "${number}" --body-file "${body}"
-else
-    "${retry}" "${issues}" open "${title}" "${body}"
-fi
+"${retry}" .github/actions/failure-issue/issue.sh say "${title}" "${body}"
 
 # (none: promoted and recalled the same day, its notes are already replaced)
 releases="$("${retry}" gh release list --limit 20 --json tagName,name)"

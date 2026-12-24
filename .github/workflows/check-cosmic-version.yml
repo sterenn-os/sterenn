@@ -168,7 +168,9 @@ jobs:
             echo "title=${title}"
           } >> "${GITHUB_OUTPUT}"
 
-          if git ls-remote --exit-code --heads origin "${branch}" > /dev/null; then
+          # No answer is not "no such branch": the step stops then
+          tried="$(.github/scripts/retry.sh git ls-remote --heads origin "refs/heads/${branch}")"
+          if [[ -n "${tried}" ]]; then
             # Already tried: a failed update waits for a manual fix (the pull
             # request then builds and is merged like any other). A manual run
             # of this workflow tests and merges the branch again.

@@ -6,7 +6,8 @@
 #
 # - Called by promote-stable.yml each time `stable` moves.
 # - On a pull request that changes it: only a preview in the run summary (the
-#   notes of `testing` against `stable`, the README block).
+#   notes of `testing` against `stable`, the README block), without any right
+#   to write.
 # - By hand: only refreshes the README block from the current `stable` (after
 #   rolling stable back), or, with `rewrite` set to an existing release tag,
 #   writes the notes of that release again.
@@ -66,13 +67,12 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
-      # Starts "All checks" on the README commit
-      actions: write
-      contents: write
+      contents: read
       packages: read
-      # The "Release note" section of each merged pull request, and the
-      # README's own pull request
-      pull-requests: write
+      # The "Release note" section of each merged pull request
+      pull-requests: read
+    outputs:
+      new_sha: ${{ steps.lists.outputs.new_sha }}
 
     steps:
       - name: Checkout
@@ -147,7 +147,7 @@ jobs:
           nvidia_of() {
             local nv evr
             nv="${image}-nvidia:$1"
-            evr="$(cosign verify-attestation --key cosign.pub --type spdxjson \
+            evr="$(.github/scripts/retry.sh cosign verify-attestation --key cosign.pub --type spdxjson \
                      --insecure-ignore-tlog=true "${nv}" 2>/dev/null \
                    | head -n 1 \
                    | jq -r '.payload | @base64d | fromjson | .predicate.packages[]
@@ -188,8 +188,11 @@ jobs:
           pull_of() {
             local pull permission
             pull="$(gh api "repos/${REPO}/pulls/$1")" || return 1
-            permission="$(gh api "repos/${REPO}/collaborators/$(jq -r .user.login <<< "${pull}")/permission" \
-                            --jq .permission 2>/dev/null)" || permission=none
+            if ! permission="$(gh api "repos/${REPO}/collaborators/$(jq -r .user.login <<< "${pull}")/permission" \
+                                 --jq .permission)"; then
+              echo "::warning::Rights of the author of pull request $1 not read: the notes use its title" >&2
+              permission=none
+            fi
             jq -c --arg permission "${permission}" '[.number, $permission, (.body // "")]' <<< "${pull}"
           }
 
@@ -330,15 +333,52 @@ jobs:
             cat "${out}/versions.md"
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Keep the notes for the next job
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: |
+            ${{ runner.temp }}/notes/notes.md
+            ${{ runner.temp }}/notes/versions.md
+            ${{ runner.temp }}/notes/version
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish release notes
+    if: github.event_name != 'pull_request'
+    needs: notes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      # Starts "All checks" on the README commit
+      actions: write
+      contents: write
+      # The README's own pull request
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Fetch the notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes
+
       - name: Publish the release
         # Not when run by hand to refresh the README (no release tag)
-        if: github.event_name != 'pull_request' && (inputs.release_tag != '' || inputs.rewrite != '')
+        if: inputs.release_tag != '' || inputs.rewrite != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || inputs.rewrite }}
           REWRITE: ${{ inputs.rewrite }}
-          TARGET: ${{ steps.lists.outputs.new_sha || github.sha }}
+          TARGET: ${{ needs.notes.outputs.new_sha || github.sha }}
         run: |
           set -euo pipefail
           notes="${RUNNER_TEMP}/notes/notes.md"
@@ -365,7 +405,7 @@ jobs:
       # approval (and build.yml ignores README.md anyway), so "All checks" is
       # started on its branch, then it is merged at the commit that passed.
       - name: Update the README
-        if: github.event_name != 'pull_request' && inputs.rewrite == ''
+        if: inputs.rewrite == ''
         env:
           BRANCH: ${{ github.event.repository.default_branch }}
           RELEASE_TAG: ${{ inputs.release_tag }}
@@ -412,3 +452,13 @@ jobs:
             --subject "${title} (#${pr})" \
             --body "Signed-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           echo "README updated: ${GITHUB_SERVER_URL}/${GH_REPO}/pull/${pr}" >> "${GITHUB_STEP_SUMMARY}"
+
+          # The runs that GitHub held for approval on that commit show as
+          # failed once the pull request is closed: removed, as no job of
+          # theirs ever started
+          held="$(gh api "repos/${GH_REPO}/actions/runs?head_sha=${sha}&event=pull_request&per_page=100" \
+            --jq '.workflow_runs[] | select(.actor.login == "github-actions[bot]").id')" || held=""
+          for run in ${held}; do
+            jobs="$(gh api "repos/${GH_REPO}/actions/runs/${run}/jobs" --jq .total_count)" || continue
+            [[ "${jobs}" != 0 ]] || gh api -X DELETE "repos/${GH_REPO}/actions/runs/${run}" || true
+          done

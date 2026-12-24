@@ -34,21 +34,18 @@ runs:
         title="CI failure: ${GITHUB_WORKFLOW}"
         run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
         issues="${GITHUB_ACTION_PATH}/issue.sh"
-        number="$("${issues}" number "${title}")"
         if [[ "${RESULT}" == "success" ]]; then
+          number="$("${issues}" number "${title}")"
           if [[ -n "${number}" ]]; then
             gh issue close "${number}" --repo "${GITHUB_REPOSITORY}" \
               --comment "Fixed: this run passed: ${run_url}"
           fi
           exit 0
         fi
-        if [[ -n "${number}" ]]; then
-          gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "Failed again${stopped}: ${run_url}"
-        else
-          printf '%s\n' \
-            "The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}" \
-            "" \
-            "This issue closes by itself when a later run passes. If the fault was repaired by hand before that, close it." \
-            > "${RUNNER_TEMP}/failure-issue.md"
-          "${issues}" open "${title}" "${RUNNER_TEMP}/failure-issue.md"
-        fi
+        echo "Failed again${stopped}: ${run_url}" > "${RUNNER_TEMP}/failure-again.md"
+        printf '%s\n' \
+          "The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}" \
+          "" \
+          "This issue closes by itself when a later run passes. If the fault was repaired by hand before that, close it." \
+          > "${RUNNER_TEMP}/failure-issue.md"
+        "${issues}" say "${title}" "${RUNNER_TEMP}/failure-again.md" "${RUNNER_TEMP}/failure-issue.md"
