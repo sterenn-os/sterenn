@@ -17,6 +17,7 @@ use sterenn_core::downloads_list::{self as list, Item, Settings, State};
 use sterenn_core::downloads_place as place;
 use sterenn_core::host;
 use sterenn_core::i18n::{fill, tr, tr_n};
+use sterenn_core::notice;
 use sterenn_core::units;
 
 /// The window, opened by "Show"
@@ -25,8 +26,8 @@ const ICON: &str = "sterenn-downloads";
 /// Files taken this close to one another share their notification
 const TOGETHER: Duration = Duration::from_secs(10);
 
-/// A notification on screen: its number, once notify-send printed it, and
-/// the notify-send that waits for its button (stopped once another
+/// A notification on screen: its number, once it is printed, and the
+/// program that waits for its button (notice.rs, stopped once another
 /// notification takes its place)
 struct Showing {
     number: Option<u32>,
@@ -240,7 +241,7 @@ fn notify(
     actions: &[(&str, &str)],
     then: impl FnOnce(&str) + Send + 'static,
 ) {
-    let mut command = host::program("notify-send");
+    let mut command = host::program(notice::PROGRAM);
     command.args(["--app-name", tr("Downloads"), "--icon", ICON, "--print-id"]);
     let replace = id.and_then(|id| replacing(shown, id));
     if let Some(replace) = replace {
@@ -249,16 +250,14 @@ fn notify(
     for (key, label) in actions {
         command.args(["--action", &format!("{key}={label}")]);
     }
-    command.args(["--wait", "--", title, body]);
-    let child = command
-        .stdin(Stdio::null())
+    command
+        .arg("--wait")
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn();
-    let mut child = match child {
+        .stderr(Stdio::null());
+    let mut child = match notice::start(&mut command, title, body) {
         Ok(child) => child,
         Err(error) => {
-            eprintln!("notify-send: {error}");
+            eprintln!("{}: {error}", notice::PROGRAM);
             return;
         }
     };
@@ -305,7 +304,7 @@ fn lock(shown: &Shown) -> std::sync::MutexGuard<'_, HashMap<u64, Showing>> {
     shown.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The number of the notification to replace, once notify-send printed it
+/// The number of the notification to replace, once it is printed
 /// (files handed over together come a few milliseconds apart), and its
 /// waiter stopped: its button no longer counts
 fn replacing(shown: &Shown, id: u64) -> Option<u32> {
@@ -314,7 +313,7 @@ fn replacing(shown: &Shown, id: u64) -> Option<u32> {
             let shown = lock(shown);
             let showing = shown.get(&id)?;
             if let Some(number) = showing.number {
-                // (busy: its notify-send has already ended)
+                // (busy: its program has already ended)
                 if let Ok(mut waiter) = showing.waiter.try_lock() {
                     let _ = waiter.kill();
                 }
@@ -427,12 +426,28 @@ mod tests {
         item
     }
 
-    const NOTIFY: &str = "notify-send --app-name Downloads --icon sterenn-downloads --print-id";
+    const NOTIFY: &str = "--app-name Downloads --icon sterenn-downloads --print-id";
+
+    /// Notes the words it is given beside its options, in one line
+    const SHOWN: &str = r#"printf '%s | %s\n' "$*" "$(tr '\n' ' ')" >> "$ROOT/shown"; echo 5"#;
+
+    /// The notifications shown, with their words, once there are as many
+    fn shown_soon(host: &host::Host, count: usize) -> Vec<String> {
+        let shown = || -> Vec<String> {
+            std::fs::read_to_string(host.path("/shown"))
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect()
+        };
+        host::wait_for("the notifications", || shown().len() >= count);
+        shown()
+    }
 
     #[test]
     fn tells_what_arrived_and_what_needs_the_person() {
         let host = host::Host::new("engine-notify");
-        host.program("notify-send", "echo 5");
+        host.program("sterenn-notify", SHOWN);
         let (send, events) = std::sync::mpsc::channel();
         // Files arriving together: one notification for all, then what
         // came meanwhile
@@ -456,22 +471,22 @@ mod tests {
             .unwrap();
         drop(send);
         tell(events);
-        // (each notify-send starts on its own: in any order)
-        let mut calls = calls_soon(&host, 4);
+        // (each program starts on its own: in any order)
+        let mut calls = shown_soon(&host, 4);
         calls.sort();
         let mut told = [
-            format!("{NOTIFY} --action show=Show --wait -- Your files arrived a.pdf, b.pdf"),
+            format!("{NOTIFY} --action show=Show --wait | Your files arrived a.pdf, b.pdf"),
             format!(
-                "{NOTIFY} --action show=Show --wait -- film.mkv \
+                "{NOTIFY} --action show=Show --wait | film.mkv \
                      Not enough room on this computer: {} missing.",
                 units::size(4_000_000_000)
             ),
             format!(
-                "{NOTIFY} --action show=Show --wait -- d.iso The link expired. Start the \
+                "{NOTIFY} --action show=Show --wait | d.iso The link expired. Start the \
                      download again from its site: what arrived is kept."
             ),
             format!(
-                "{NOTIFY} --action open=Open --action folder=Show in folder --wait -- e.pdf \
+                "{NOTIFY} --action open=Open --action folder=Show in folder --wait | e.pdf \
                      Arrived in your Downloads folder."
             ),
         ];
@@ -484,24 +499,24 @@ mod tests {
             .map(|n| item(n, &format!("{n}.pdf"), State::Done))
             .collect();
         tell_arrived(&shown, None, &many);
-        let calls = calls_soon(&host, 6);
+        let calls = shown_soon(&host, 6);
         assert!(calls[4..].iter().any(|call| call.ends_with(
-            "--action folder=Show in folder --wait -- setup.exe Arrived in your Downloads folder."
+            "--action folder=Show in folder --wait | setup.exe Arrived in your Downloads folder."
         )));
         assert!(
             calls[4..]
                 .iter()
-                .any(|call| call.ends_with("-- Your files arrived 0.pdf, 1.pdf, 2.pdf, …"))
+                .any(|call| call.ends_with("| Your files arrived 0.pdf, 1.pdf, 2.pdf, …"))
         );
         // The next one of a download replaces its own
         tell_needs_you(&shown, 7, &item(7, "setup.exe", State::Expired));
-        assert!(calls_soon(&host, 7)[6].contains("--replace-id 5"));
+        assert!(shown_soon(&host, 7)[6].contains("--replace-id 5"));
     }
 
     #[test]
     fn tells_files_taken_without_a_burst() {
         let host = host::Host::new("engine-taken");
-        host.program("notify-send", "echo 9");
+        host.program("sterenn-notify", SHOWN);
         let shown = Shown::default();
         let mut slots = HashMap::new();
         let mut taken = None;
@@ -509,9 +524,9 @@ mod tests {
         let a = item(1, "a.iso", State::Running);
         tell_started(&shown, &mut slots, &mut taken, &a);
         assert_eq!(
-            calls_soon(&host, 1)[0],
+            shown_soon(&host, 1)[0],
             format!(
-                "{NOTIFY} --action show=Show --wait -- a.iso \
+                "{NOTIFY} --action show=Show --wait | a.iso \
                      Downloads takes care of it, even if you close the browser."
             )
         );
@@ -524,17 +539,15 @@ mod tests {
                 &item(id, name, State::Running),
             );
         }
-        let calls = calls_soon(&host, 4);
+        let calls = shown_soon(&host, 4);
         assert_eq!(
             calls[1],
             format!(
-                "{NOTIFY} --replace-id 9 --action show=Show --wait -- \
+                "{NOTIFY} --replace-id 5 --action show=Show --wait | \
                      Downloads is taking care of 2 files a.iso, b.iso"
             )
         );
-        assert!(
-            calls[3].ends_with("-- Downloads is taking care of 4 files a.iso, b.iso, c.iso, …")
-        );
+        assert!(calls[3].ends_with("| Downloads is taking care of 4 files a.iso, b.iso, c.iso, …"));
         assert_eq!(slots[&4], 1);
         // Much later: one of its own
         taken.as_mut().unwrap().at = Instant::now().checked_sub(TOGETHER).unwrap();
@@ -544,8 +557,8 @@ mod tests {
             &mut taken,
             &item(5, "e.iso", State::Running),
         );
-        assert!(calls_soon(&host, 5)[4].ends_with(
-            "--print-id --action show=Show --wait -- e.iso \
+        assert!(shown_soon(&host, 5)[4].ends_with(
+            "--print-id --action show=Show --wait | e.iso \
                  Downloads takes care of it, even if you close the browser."
         ));
         // Its arrival takes the place of its start
@@ -557,10 +570,10 @@ mod tests {
         drop(send);
         tell(events);
         assert_eq!(
-            calls_soon(&host, 7)[6],
+            shown_soon(&host, 7)[6],
             format!(
-                "{NOTIFY} --replace-id 9 --action open=Open --action folder=Show in folder \
-                     --wait -- f.iso Arrived in your Downloads folder."
+                "{NOTIFY} --replace-id 5 --action open=Open --action folder=Show in folder \
+                     --wait | f.iso Arrived in your Downloads folder."
             )
         );
     }

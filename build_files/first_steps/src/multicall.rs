@@ -28,10 +28,12 @@ enum App {
 const NAMES: &[(&str, App)] = &[
     ("sterenn-tour", App::Tour),
     ("sterenn-tools", App::Tools),
-    // Control Center on its Updates page, and its session watch: links to
-    // sterenn-tools (build_files/20-cosmic.sh, build_files/50-services.sh)
+    // Control Center on its Updates page, its session watch, and its
+    // notifications for the other programs: links to sterenn-tools
+    // (build_files/20-cosmic.sh, build_files/50-services.sh)
     ("sterenn-updates", App::Tools),
     ("sterenn-session-watch", App::Tools),
+    ("sterenn-notify", App::Tools),
     ("sterenn-parental-controls", App::Parental),
     ("sterenn-sky", App::Sky),
     ("sterenn-capsule", App::Capsule),
@@ -114,6 +116,7 @@ mod tests {
             // folder
             ("/usr/libexec/sterenn-updates", App::Tools),
             ("/usr/libexec/sterenn-session-watch", App::Tools),
+            ("/usr/libexec/sterenn-notify", App::Tools),
             ("sterenn-tour", App::Tour),
         ] {
             assert_eq!(named(path), Some(app), "{path}");

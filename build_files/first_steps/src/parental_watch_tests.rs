@@ -169,7 +169,7 @@ fn stops_a_downloaded_program() {
     let told = calls_soon(&host, "timeout ");
     assert_eq!(told.len(), 1);
     assert!(told[0].starts_with(&format!(
-        "timeout 5 runuser -u lea -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{}/bus notify-send",
+        "timeout 5 runuser -u lea -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{}/bus /usr/libexec/sterenn-notify",
         crate::tests::me()
     )));
     // Started again within 10 s: stopped, the child not told again

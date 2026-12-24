@@ -42,6 +42,7 @@ mod help;
 mod housekeeping;
 mod maintenance;
 mod more;
+mod notify;
 mod overview;
 mod phone_link;
 mod quick;
@@ -117,8 +118,11 @@ fn switch_user_failed() -> i32 {
 
 /// The app, run as sterenn-tools (multicall.rs starts it)
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
-    i18n::init(&i18n::TOOLS);
     let args: Vec<String> = std::env::args().collect();
+    if let Some(code) = notify::command_line(&args) {
+        std::process::exit(code);
+    }
+    i18n::init(&i18n::TOOLS);
     let options = &args[1..];
     if options.iter().any(|arg| arg == "--check") {
         let texts: Vec<&str> = [

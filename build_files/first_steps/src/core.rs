@@ -23,6 +23,7 @@ pub mod i18n;
 pub mod login_sessions;
 pub mod missions_progress;
 pub mod network;
+pub mod notice;
 pub mod parental_apps;
 pub mod parental_aside;
 pub mod parental_code;

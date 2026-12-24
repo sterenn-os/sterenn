@@ -735,6 +735,7 @@ command -v bwrap >/dev/null
 # udev rule asks its helper how much they may keep in memory
 systemctl --global is-enabled sterenn-session-watch.service
 test "$(readlink /usr/libexec/sterenn-session-watch)" = sterenn-tools
+test "$(readlink /usr/libexec/sterenn-notify)" = sterenn-tools
 test -x /usr/bin/gio
 udevadm verify --no-style /usr/lib/udev/rules.d/60-sterenn-usb-cache.rules
 test -x /usr/libexec/sterenn-usb-cache
@@ -845,7 +846,7 @@ grep -q "source" "${licenses}/sterenn-os/README"
 # Each program built here is named there and in THIRD-PARTY.txt. The relay,
 # static, with glibc's license
 for program in /usr/libexec/sterenn-* /usr/lib64/security/pam_sterenn_parental.so; do
-    # A link (each app, sterenn-updates, sterenn-session-watch) is another
+    # A link (each app, sterenn-updates, sterenn-notify...) is another
     # name of the apps' program
     [[ -f "${program}" && ! -L "${program}" && "$(head -c 4 "${program}")" == $'\x7fELF' ]] || continue
     grep -qE -- "${program##*/}[, ]" "${licenses}/sterenn-os/README"

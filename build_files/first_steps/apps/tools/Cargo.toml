@@ -27,6 +27,8 @@ zbus.workspace = true
 # The tests' stand-in for the system (sterenn-core's host.rs)
 [dev-dependencies]
 sterenn-core = { workspace = true, features = ["stand-in"] }
+# (a connection between two ends of the same test)
+zbus = { workspace = true, features = ["p2p"] }
 
 [lints]
 workspace = true

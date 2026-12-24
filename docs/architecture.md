@@ -214,6 +214,7 @@ into memory: it is refused when it would leave less than 1 GB free
 | `sterenn-tools --board` | The family board's own window (`board.rs`, with its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait |
 | `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`). USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks). The notes that arrive on the family board (`watch_board.rs`, below) |
+| `sterenn-notify` (`notify.rs`, a link to `sterenn-tools`) | No window: shows a notification as `notify-send` does, with its title and its body on the standard input (`notice.rs`). The parental controls and Downloads use it: a program's arguments, where `notify-send` takes them, can be read by every account, and those words hold a site refused, a child's request or a file's name |
 | `sterenn-tools --extract ARCHIVE FOLDER` | No window: extracts a .7z or .rar archive for Files (its patch, `build_files/filemanager/patch.py`) with the official 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) in a sandbox that sees only the archive's folder, read only, and the new folder (`extract.rs`). The password comes on its input. It writes its progress, and why it failed in the session's language |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`, run by the boot test) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`, for the tests and the screenshots) |
@@ -608,7 +609,9 @@ changed its pages. It never installs an older one. The engine asks it
 through `/run/sterenn-video-tool.sock`, then runs the tool as the account,
 in a sandbox (`downloads_sandbox.rs`: bubblewrap and a seccomp filter, the
 network and the video's own folder in Downloads, nothing else of the
-account), so the child's web filter holds for it as for the browser.
+account), so the child's web filter holds for it as for the browser. The
+tool reads the page's address on its standard input, as every account can
+read a program's arguments, and the journal keeps a unit's.
 Nothing protected (DRM), no signing in to a site, no cookie. The app names
 no site. A child saves videos only once a parent turned on "Save videos
 from web pages", and the parental service closes the tool's folder with an

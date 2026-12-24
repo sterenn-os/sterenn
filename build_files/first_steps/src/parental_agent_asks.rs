@@ -328,7 +328,10 @@ mod tests {
         );
         assert_eq!(person("marie"), "Marie Dupont");
         assert_eq!(person("paul"), "paul");
-        host.program("notify-send", "echo 3");
+        host.program(
+            "sterenn-notify",
+            "cat >> \"$ROOT/words\"; echo >> \"$ROOT/words\"; echo 3",
+        );
         let told = |count: usize| {
             for _ in 0..500 {
                 let slot = *ASKS.lock().unwrap();
@@ -343,20 +346,20 @@ mod tests {
         tell_refused(&site, "en");
         let calls = told(3);
         assert!(
-            calls[2].ends_with(
-                "--action open=Ask a parent The site scratch.mit.edu is not allowed \
-                 This account only opens the sites a parent allowed."
-            ),
+            calls[2].ends_with("--action open=Ask a parent"),
             "{calls:?}"
         );
         tell_answer(&site, Answer::Today, None, "en");
         let calls = told(4);
-        assert!(
-            calls[3].ends_with(
-                "--replace-id 3 You can open scratch.mit.edu today \
-                 A parent allowed it until midnight."
-            ),
-            "{calls:?}"
+        assert!(calls[3].ends_with("--replace-id 3"), "{calls:?}");
+        // The site is on no command line
+        assert!(!calls.iter().any(|call| call.contains("scratch")));
+        assert_eq!(
+            std::fs::read_to_string(host.path("/words")).unwrap(),
+            "The site scratch.mit.edu is not allowed\n\
+             This account only opens the sites a parent allowed.\n\
+             You can open scratch.mit.edu today\n\
+             A parent allowed it until midnight.\n"
         );
     }
 

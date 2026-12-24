@@ -2459,6 +2459,10 @@ print("arrived" if sorted(streams) == ["audio", "video"] and not runnable else "
 PROBE
     answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} python3 ${PROBES}/video.py" 2>&1)" || true
     sleep 8
+    if vm "journalctl -b -q --no-pager -o cat | grep -E 'http://127[.]0[.]0[.]1:[0-9]+/page/'"; then
+        echo "::error::Downloads, the video of a web page: its address is in the journal"
+        return 1
+    fi
     [[ "${answer}" == arrived ]] && return 0
     if [[ "${answer}" == "no tool: offline" ]]; then
         warning "Downloads: the video tool could not be fetched (no network?)"
@@ -3133,7 +3137,7 @@ time_over_checks() {
     # Back under the limit (a rule that closes the session comes next): the
     # warning goes
     set_used 2700
-    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the time over stays on screen once the time is back under the limit"
 }
 
@@ -3619,9 +3623,12 @@ NOTE
         problem "the test user did not join sterenn-children"
     fi
     # The session tells its account so, in a notification that stays until
-    # it is closed (parental_told.rs): closed here, as by the person
-    local told="pgrep -u ${DEMO_USER} -f -- '^notify-send .*Parental controls are on for this account'"
+    # it is closed (parental_told.rs): closed here, as by the person. Its
+    # words are not in the list of processes, which every account can read
+    local told="pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON} --urgency normal'"
     if wait_for 40 "${told}"; then
+        vm "pgrep -a -f -- 'Parental controls are on for'" 2>/dev/null | grep -v pgrep \
+            && problem "the words of a notification are in the list of processes"
         sleep 3
         screenshot "${SHOTS}/09-parental-told"
         vm "for id in \$(seq 1 60); do runuser -u ${DEMO_USER} -- env ${DEMO_ENV} busctl --user call \
@@ -3750,10 +3757,10 @@ NOTE
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 15" || problem "sterenn-parental-extend failed"
     state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
-    # The warning on screen said the old end: it goes (its notify-send,
+    # The warning on screen said the old end: it goes (its program,
     # which waits on it, ends, other apps' notices, Tonight's sky on a
     # special evening, may still wait on theirs)
-    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"

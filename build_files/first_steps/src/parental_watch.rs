@@ -6,6 +6,7 @@
 // the apps installed for them alone, until a parent allows them.
 
 use super::*;
+use sterenn_core::notice;
 use sterenn_core::parental_requests::Item;
 
 /// The installed applications are read again after this, or as soon as one
@@ -398,14 +399,14 @@ pub(super) fn notify_child(user: &str, uid: u32, title: &str, body: &str) {
     let bus = format!("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus");
     // Not waited for here, and ended after a few seconds: the session's
     // bus is the child's, and checking goes on whatever it does
-    let notify = host::program("timeout")
+    let mut notify = host::program("timeout");
+    notify
         .args(["5", "runuser", "-u", user, "--", "env", &bus])
-        .args(["notify-send", "--app-name", tr("Parental controls")])
-        .args(["--icon", "sterenn-parental-controls", title, body])
+        .args([notice::PROGRAM, "--app-name", tr("Parental controls")])
+        .args(["--icon", "sterenn-parental-controls"])
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn();
-    if let Ok(mut child) = notify {
+        .stderr(Stdio::null());
+    if let Ok(mut child) = notice::start(&mut notify, title, body) {
         std::thread::spawn(move || child.wait());
     }
 }

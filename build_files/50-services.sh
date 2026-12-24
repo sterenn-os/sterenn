@@ -118,6 +118,8 @@ systemctl --global enable sterenn-opentabletdriver.service
 # show Control Center as always open)
 ln -sf sterenn-tools /usr/libexec/sterenn-session-watch
 systemctl --global enable sterenn-session-watch.service
+# The notifications whose words the other accounts must not read
+ln -sf sterenn-tools /usr/libexec/sterenn-notify
 
 # The Family folder in Files' sidebar once the computer has two accounts,
 # and its files kept writable by the family (/usr/libexec/sterenn-family-folder)
