@@ -372,8 +372,10 @@ The project's own artwork (logo, wallpapers, icons drawn by
 `icons/build.py`, the avatars, the prompt font, the Plymouth images, the
 Firefox theme, the tours' pictures, the live session's icons, the website's
 social pictures) is under the repository's Apache-2.0 license, except the
-shader helpers below. Third-party parts shipped in the image or used to draw
-its pictures:
+shader helpers below. `assets.txt` says whose each picture, font and data
+file of the repository is, and the lint refuses one that is not in it
+(`tests/check-assets.py`). Third-party parts shipped in the image or used to
+draw its pictures:
 
 | Part | Source | License |
 |------|--------|---------|

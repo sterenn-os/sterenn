@@ -332,6 +332,10 @@ python3 -I tests/check-site-links.py
 # and the guide name exist
 python3 -I tests/check-doc-names.py
 
+# Every picture, font and data file is ours or credited
+# (branding/assets.txt)
+python3 -I tests/check-assets.py
+
 # Every screenshot the site shows says what it must show (the boot test
 # reads them: tests/check-site-pictures.py)
 python3 -I tests/check-site-pictures.py --list

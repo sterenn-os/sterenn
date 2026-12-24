@@ -1,0 +1,38 @@
+# Whose each picture, font and data file of the repository is
+# (tests/check-assets.py). One line per file or folder: a pattern, then
+# "ours" for what the project draws or writes, under the repository's
+# license, or the words that credit someone else's work in a file:
+#   <pattern>  <file>: <words>
+# A new file needs its line, and someone else's its credit first.
+
+# Drawn by the project
+branding/logo/*                                          ours
+branding/wallpaper/sterenn-logo-scene.jpg                ours
+build_files/downloads_extension/icons/*                  ours
+build_files/first_steps/res/*                            ours
+build_files/first_steps/sky/*.svg                        ours
+iso_files/welcome/*                                      ours
+system_files/usr/share/backgrounds/sterenn/*             ours
+system_files/usr/share/icons/hicolor/*                   ours
+system_files/usr/share/pixmaps/*                         ours
+system_files/usr/share/plymouth/themes/sterenn/*         ours
+system_files/usr/share/sterenn/firefox/*                 ours
+system_files/usr/share/sterenn/tour-welcome.svg          ours
+system_files/usr/share/sterenn/wallpapers/*              ours
+website/og-logo.png                                      ours
+# A text in a .rar, for the boot test
+tests/homework.rar                                       ours
+
+# From others
+branding/avatars/*.jpg                                   branding/README.md: avatars/{name}
+branding/icons/mozilla/*                                 branding/README.md: icons/mozilla/{name}
+build_files/cursor_theme/bibata/*                        branding/README.md: [Bibata](https://github.com/ful1e5/Bibata_Cursor)
+build_files/first_steps/capsule/capsules.tsv             branding/README.md: listed in `build_files/first_steps/capsule/capsules.tsv`
+system_files/usr/share/sterenn/capsule/*                 build_files/first_steps/capsule/capsules.tsv: {stem}
+system_files/usr/share/sterenn/kdeconnect-qr.svg         branding/README.md: `kdeconnect-qr.svg`
+system_files/usr/share/sterenn/localsend-qr.svg          branding/README.md: localsend-qr.svg`
+system_files/usr/share/sterenn/video-tool/yt-dlp.asc     branding/README.md: yt-dlp's signing key
+website/fonts/inter-*                                    branding/README.md: [Inter](https://rsms.me/inter/)
+website/fonts/manrope-*                                  branding/README.md: [Manrope](https://github.com/sharanda/manrope) SemiBold for its titles
+system_files/usr/share/fonts/sterenn/*                   ours
+build_files/icon_theme/layer/*                           ours

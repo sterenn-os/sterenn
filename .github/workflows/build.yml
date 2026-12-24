@@ -64,6 +64,7 @@ on:
       - 'tests/check-update-versions.sh'
       - 'tests/check-release-steps.py'
       - 'tests/check-site-links.py'
+      - 'tests/check-assets.py'
       - 'tests/check-doc-names.py'
       - 'tests/site-*'
       - 'tests/check-translations.py'
