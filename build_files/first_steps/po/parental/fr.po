@@ -330,7 +330,7 @@ msgstr "Seulement les applications courantes au départ."
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Tout se change ensuite, sur la page de l’enfant."
 
-# Beside Next while it is greyed: what it still waits for
+# Beside Next while it is grayed: what it still waits for
 msgid "The name and the password are missing."
 msgstr "Il manque le nom et le mot de passe."
 

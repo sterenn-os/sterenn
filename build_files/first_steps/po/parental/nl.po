@@ -330,7 +330,7 @@ msgstr "Alleen de gewone apps om te beginnen."
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Alles kan daarna worden gewijzigd, op de pagina van het kind."
 
-# Beside Next while it is greyed: what it still waits for
+# Beside Next while it is grayed: what it still waits for
 msgid "The name and the password are missing."
 msgstr "De naam en het wachtwoord ontbreken."
 
