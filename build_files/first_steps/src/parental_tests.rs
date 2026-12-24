@@ -144,6 +144,7 @@ fn everything_fits() {
             name: user.to_owned(),
             admin,
             rules: (!admin).then(Rules::default),
+            damaged: false,
             usage: Usage::default(),
             extra: Vec::new(),
             requests: parental_requests::Requests::default(),
@@ -173,6 +174,21 @@ fn everything_fits() {
         }
         app.page = Page::MoreTime("léa".to_owned());
         fits_check::look(&mut wrong, &app, SIZE, "More time for a child");
+        // The check-up of a family with everything to see to
+        app.page = Page::Checkup;
+        app.apps = Some(Vec::new());
+        app.now = Now::parse("2026-12-17 16 00 4 1797523200");
+        app.facts = Some(parental_checkup::Facts::all_wrong("paul", "léa"));
+        for account in app.accounts.iter_mut().filter(|account| !account.admin) {
+            let date = Some(sterenn_core::parental_usage::Ahead {
+                found: "2026-12-16".to_owned(),
+                seconds: 7800,
+            });
+            account.damaged = true;
+            account.usage.back = date.clone();
+            account.usage.ahead = date;
+        }
+        fits_check::look(&mut wrong, &app, SIZE, "Check-up, everything wrong");
         for (kind, name) in [
             ("site", "example.com"),
             ("app", "org.example.App"),

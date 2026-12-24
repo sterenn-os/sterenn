@@ -11,6 +11,8 @@ pub(super) struct Account {
     pub(super) name: String,
     pub(super) admin: bool,
     pub(super) rules: Option<Rules>,
+    /// The file of the rules is damaged: those of a new child apply
+    pub(super) damaged: bool,
     pub(super) usage: Usage,
     pub(super) extra: Vec<parental_rules::Grant>,
     /// A child's requests waiting, and the answers of the last two days
@@ -77,6 +79,7 @@ pub(super) fn accounts() -> Vec<Account> {
                 } else {
                     Default::default()
                 },
+                damaged: rules.is_some() && Rules::damaged(user),
                 rules,
                 usage: Usage::load(user),
                 extra: parental_rules::load_extra(user),

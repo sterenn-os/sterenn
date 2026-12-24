@@ -11,12 +11,17 @@ use super::*;
 use crate::i18n::tr_n;
 use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
-use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem, last_backup};
+use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem};
 
-/// Control Center, opened on Protect your files
+/// Control Center, opened on Protect your files, or on Free up space
 const BACKUP_PAGE: [&str; 2] = ["--tool", "backup"];
+const SPACE_PAGE: [&str; 2] = ["--tool", "space"];
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
-use sterenn_apps::parental_code;
+
+pub(super) use crate::parental_checkup_facts::Facts;
+use crate::parental_checkup_facts::read_facts;
+
+use sterenn_core::parental_usage::Ahead;
 
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
@@ -27,144 +32,8 @@ pub(super) enum CheckupMessage {
     /// "Block": the terminals a child may open
     BlockTerminals(String),
     OpenBackup,
+    OpenSpace,
     OpenGuide,
-}
-
-/// What is read in the background, as an account that is not root can
-#[derive(Clone, Debug, Default)]
-pub(super) struct Facts {
-    /// The adults' accounts without a password (AccountsService)
-    no_password: BTreeSet<String>,
-    /// The children whose web filter does not run
-    filter_down: BTreeSet<String>,
-    /// The service that counts the screen time and applies the rules is
-    /// stopped
-    service_down: bool,
-    /// The boot menu could not be locked (parental_boot.rs)
-    menu_open: bool,
-    /// The parent's own backup (None: Déjà Dup is not installed)
-    backup: Option<Backup>,
-    /// The family backup, once set up in Control Center
-    family: Option<Family>,
-    /// Wrong parental codes today, when a parent should know: how many,
-    /// when the last one was typed ("17:48"), in whose session
-    wrong_codes: Option<(usize, String, String)>,
-}
-
-/// Reads the facts: `adults` for their password, `filtered` (the children
-/// with a web filter) for their filter
-pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Message> {
-    Task::perform(
-        async move {
-            tokio::task::spawn_blocking(move || {
-                // What the service said at its last tick: nothing yet just
-                // after it started
-                let said = std::fs::read_to_string(parental_rules::ALIVE_PATH)
-                    .ok()
-                    .zip(Now::read())
-                    .and_then(|(text, now)| parental_rules::alive(&text, now.unix))
-                    .unwrap_or_default();
-                Facts {
-                    no_password: adults
-                        .into_iter()
-                        .filter(|user| password_mode(user) == Some(NO_PASSWORD))
-                        .collect(),
-                    filter_down: filtered
-                        .into_iter()
-                        .filter(|user| !said.filter_working || !filter_runs(user))
-                        .collect(),
-                    service_down: said.stuck
-                        || output(
-                            "systemctl",
-                            &["is-active", "sterenn-parental-controls.service"],
-                        )
-                        .is_none(),
-                    menu_open: !said.menu_locked,
-                    backup: last_backup(),
-                    family: Family::read(),
-                    wrong_codes: wrong_codes(),
-                }
-            })
-            .await
-            .unwrap_or_default()
-        },
-        |facts| cosmic::Action::App(Message::Checkup(CheckupMessage::Facts(Box::new(facts)))),
-    )
-}
-
-/// AccountsService's PasswordMode of an account without a password
-const NO_PASSWORD: i32 = 2;
-
-fn output(program: &str, args: &[&str]) -> Option<String> {
-    let output = std::process::Command::new(program)
-        .args(args)
-        .stderr(std::process::Stdio::null())
-        .output()
-        .ok()?;
-    output
-        .status
-        .success()
-        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
-}
-
-fn password_mode(user: &str) -> Option<i32> {
-    // o "/org/freedesktop/Accounts/User1000"
-    let path = output(
-        "busctl",
-        &[
-            "--system",
-            "call",
-            "org.freedesktop.Accounts",
-            "/org/freedesktop/Accounts",
-            "org.freedesktop.Accounts",
-            "FindUserByName",
-            "s",
-            user,
-        ],
-    )?;
-    let path = path.split('"').nth(1)?.to_owned();
-    // i 0
-    let mode = output(
-        "busctl",
-        &[
-            "--system",
-            "get-property",
-            "org.freedesktop.Accounts",
-            &path,
-            "org.freedesktop.Accounts.User",
-            "PasswordMode",
-        ],
-    )?;
-    mode.strip_prefix("i ")?.parse().ok()
-}
-
-fn filter_runs(user: &str) -> bool {
-    let Some(uid) = output("id", &["-u", user]) else {
-        return false;
-    };
-    output(
-        "systemctl",
-        &["is-active", &format!("sterenn-family-dns@{uid}.service")],
-    )
-    .is_some()
-}
-
-/// The wrong codes typed today, from TOLD on (one wait at least), while a
-/// code is chosen
-fn wrong_codes() -> Option<(usize, String, String)> {
-    if !parental_code::has_code() {
-        return None;
-    }
-    let now = Now::read()?;
-    let day_start = now.unix - i64::from(now.minute) * 60;
-    let attempts = parental_code::load();
-    let (count, last) = parental_code::wrong_since(&attempts, day_start)?;
-    if count < parental_code::TOLD {
-        return None;
-    }
-    let minute = i64::from(now.minute) + (last.at - now.unix).div_euclid(60);
-    let time = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
-    Some((count, time, last.user.clone()))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -301,6 +170,7 @@ impl App {
                 return save(user, rules);
             }
             CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
+            CheckupMessage::OpenSpace => process::spawn(TOOLS, &SPACE_PAGE),
             CheckupMessage::OpenGuide => process::spawn("xdg-open", &[&guide_url()]),
         }
         Task::none()
@@ -390,6 +260,13 @@ impl App {
                 tr("The limits are not applied"),
                 tr("Restart the computer. If it lasts, report the problem."),
             )
+        } else if facts.time_unsaved {
+            Point::new(
+                Level::Warn,
+                tr("Screen time is not saved"),
+                tr("The disk may be full: free up some space."),
+            )
+            .action("Open", Message::Checkup(CheckupMessage::OpenSpace))
         } else {
             Point::new(
                 Level::Fine,
@@ -397,6 +274,16 @@ impl App {
                 tr("Screen time is counted and the rules applied."),
             )
         });
+        for (account, _) in children.iter().filter(|(account, _)| account.damaged) {
+            points.push(
+                Point::new(
+                    Level::Warn,
+                    fill(tr("The rules of {} are damaged"), &account.name),
+                    tr("Those of a new child apply instead. Set them again."),
+                )
+                .action("Open", Message::Open(account.user.clone())),
+            );
+        }
         if facts.menu_open {
             points.push(
                 Point::new(
@@ -621,25 +508,37 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
         .as_ref()
         .and_then(|now| parental_rules::day_number(&now.date))
     {
-        let children = app
-            .accounts
-            .iter()
-            .filter(|account| !account.admin && account.rules.is_some())
-            .map(|account| (account.name.as_str(), &account.usage));
-        if let Some((last, used)) = clock_ahead(children, today) {
-            points.push(
-                Point::new(
-                    Level::Warn,
-                    tr("Date moved forward"),
-                    tr("{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.")
-                        .replace("{when}", &parental_history::day_label(last, today))
-                        .replace("{list}", &names(&used)),
-                )
-                .action(
-                    "Open the guide",
-                    Message::Checkup(CheckupMessage::OpenGuide),
+        for (when, title, caption) in [
+            (
+                (|usage: &Usage| usage.ahead.clone()) as fn(&Usage) -> Option<Ahead>,
+                tr("Date moved forward"),
+                tr(
+                    "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
                 ),
-            );
+            ),
+            (
+                |usage| usage.back.clone(),
+                tr("Date moved back"),
+                tr(
+                    "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
+                ),
+            ),
+        ] {
+            let children = app
+                .accounts
+                .iter()
+                .filter(|account| !account.admin && account.rules.is_some())
+                .filter_map(|account| Some((account.name.as_str(), when(&account.usage)?)));
+            let Some((last, used)) = wrong_date(children, today) else {
+                continue;
+            };
+            let caption = caption
+                .replace("{when}", &parental_history::day_label(last, today))
+                .replace("{list}", &names(&used));
+            points.push(Point::new(Level::Warn, title, caption).action(
+                "Open the guide",
+                Message::Checkup(CheckupMessage::OpenGuide),
+            ));
         }
     }
     for computer in &app.linked.computers {
@@ -776,6 +675,12 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
     "{count} today, the last at {time}, in {name}’s session.",
+    "Screen time is not saved",
+    "The disk may be full: free up some space.",
+    "The rules of {} are damaged",
+    "Those of a new child apply instead. Set them again.",
+    "Date moved back",
+    "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
     "Date moved forward",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "Computer start",
@@ -784,58 +689,51 @@ pub(super) const TEXTS: &[&str] = &[
     "{first} and {last}",
 ];
 
-/// The clock found set to a later date in the last week (Usage::roll): the
+/// The clock found set to a wrong date in the last week (Usage::roll): the
 /// last day it was found, and each child with the time used under it, from
 /// 15 minutes on (a clock a few minutes ahead at start, as with a second
 /// system, is not worth a word)
-fn clock_ahead<'a>(
-    children: impl Iterator<Item = (&'a str, &'a Usage)>,
+fn wrong_date<'a>(
+    children: impl Iterator<Item = (&'a str, Ahead)>,
     today: i64,
 ) -> Option<(i64, Vec<String>)> {
-    let ahead: Vec<(i64, String)> = children
-        .filter_map(|(name, usage)| {
-            let ahead = usage.ahead.as_ref()?;
-            let found = parental_rules::day_number(&ahead.found)?;
-            (ahead.seconds >= 15 * 60 && (today - 6..=today).contains(&found))
-                .then(|| (found, format!("{name} {}", duration(ahead.seconds))))
+    let wrong: Vec<(i64, String)> = children
+        .filter_map(|(name, date)| {
+            let found = parental_rules::day_number(&date.found)?;
+            (date.seconds >= 15 * 60 && (today - 6..=today).contains(&found))
+                .then(|| (found, format!("{name} {}", duration(date.seconds))))
         })
         .collect();
-    let last = ahead.iter().map(|(found, _)| *found).max()?;
-    Some((last, ahead.into_iter().map(|(_, used)| used).collect()))
+    let last = wrong.iter().map(|(found, _)| *found).max()?;
+    Some((last, wrong.into_iter().map(|(_, used)| used).collect()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sterenn_core::parental_usage::Ahead;
 
     #[test]
-    fn the_clock_found_ahead() {
+    fn the_clock_found_wrong() {
         let today = parental_rules::day_number("2026-12-06").unwrap();
-        let usage = |found: &str, seconds| Usage {
-            ahead: Some(Ahead {
-                found: found.into(),
-                seconds,
-            }),
-            ..Usage::default()
+        let date = |found: &str, seconds| Ahead {
+            found: found.into(),
+            seconds,
         };
-        let (lea, tom, zoe, max) = (
-            usage("2026-12-05", 7800),
-            usage("2026-12-04", 900),
-            usage("2026-12-06", 899),
-            Usage::default(),
-        );
-        let children = [("Léa", &lea), ("Tom", &tom), ("Zoé", &zoe), ("Max", &max)];
+        let children = [
+            ("Léa", date("2026-12-05", 7800)),
+            ("Tom", date("2026-12-04", 900)),
+            ("Zoé", date("2026-12-06", 899)),
+        ];
         assert_eq!(
-            clock_ahead(children.into_iter(), today),
+            wrong_date(children.into_iter(), today),
             Some((
                 today - 1,
                 vec!["Léa 2 h 10 min".into(), "Tom 15 min".into()]
             ))
         );
         // Found more than a week ago: nothing to say
-        let old = usage("2026-11-29", 7800);
-        assert_eq!(clock_ahead([("Léa", &old)].into_iter(), today), None);
+        let old = [("Léa", date("2026-11-29", 7800))];
+        assert_eq!(wrong_date(old.into_iter(), today), None);
     }
 
     /// The backup's point asks to open it when its drive holds no copies

@@ -2850,9 +2850,9 @@ sites_checks() {
         answer="$(vm "stat -c %C ${env}")" || answer=""
         [[ "${answer}" == *:dnsmasq_var_run_t:* ]] || problem "dnsmasq cannot read the child's filter options (${answer})"
         # What the check-up reads: the service runs, the filter's rules are
-        # in place and the boot menu is locked
+        # in place, the boot menu is locked and the time used is saved
         answer="$(vm "cat /run/sterenn/parental-alive")" || answer=""
-        [[ "${answer}" == *" 1 1" ]] || problem "the service does not tell the check-up that the filter works and the boot menu is locked (${answer})"
+        [[ "${answer}" == *" 1 1 1" ]] || problem "the service does not tell the check-up that the filter works, the boot menu is locked and the time is saved (${answer})"
         vm "pgrep -a dnsmasq" | grep -qF example.org \
             && problem "the child's blocked sites are on dnsmasq's command line"
     fi
@@ -3326,6 +3326,16 @@ PROBE
         echo "Adult site for the child: ${child_answer:-none}, for root: ${root_answer:-none}"
         [[ "${child_answer}" != "${root_answer}" ]] \
             || problem "the web filter does not change what the child account resolves"
+        # The other kinds of sites the guide says it blocks: those partly
+        # for adults, and those that get around filters
+        local site
+        for site in www.reddit.com nordvpn.com; do
+            child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 ${site}" 2>&1 | head -n 1)" || true
+            root_answer="$(vm "getent ahostsv4 ${site}" 2>&1 | head -n 1)" || true
+            echo "${site} for the child: ${child_answer:-none}, for root: ${root_answer:-none}"
+            [[ -z "${root_answer}" || "${child_answer}" != "${root_answer}" ]] \
+                || warning "Parental controls: the family filter lets ${site} through, the guide says it does not"
+        done
         echo "Google for the child: $(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 www.google.com" 2>&1 | head -n 1)"
     fi
 
@@ -3612,7 +3622,7 @@ NOTE
         elif ! grep -q 'result=auth_admin$' <<<"${zone_answer}"; then
             problem "a child's time zone change does not ask a parent: ${zone_answer}"
         fi
-        # ... but it powers off the computer it is at, as before its rules
+        # ... but it powers off the computer it is at, as any account
         if ((power_before == 0)); then
             vm "${power}" > /dev/null 2>&1 \
                 || problem "a child cannot power off the computer it is at"

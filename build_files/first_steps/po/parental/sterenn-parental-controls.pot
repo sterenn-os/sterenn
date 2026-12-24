@@ -94,7 +94,7 @@ msgstr ""
 msgid "Block unsuitable websites"
 msgstr ""
 
-msgid "Adult content, gambling and malicious sites."
+msgid "Adult content and malicious sites."
 msgstr ""
 
 msgid "This week"
@@ -1011,7 +1011,7 @@ msgstr ""
 msgid "Parental controls are on for this account"
 msgstr ""
 
-msgid "An administrator of this computer sees its screen time and the apps it uses."
+msgid "A parent sees your screen time and the apps you use."
 msgstr ""
 
 msgid "Your screen time ends at {}. Your session stays open."
@@ -1343,6 +1343,27 @@ msgstr ""
 
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
+msgstr ""
+
+# Family check-up: the time used cannot be written in its file
+msgid "Screen time is not saved"
+msgstr ""
+
+msgid "The disk may be full: free up some space."
+msgstr ""
+
+# Family check-up: {} is the child whose rules file cannot be read
+msgid "The rules of {} are damaged"
+msgstr ""
+
+msgid "Those of a new child apply instead. Set them again."
+msgstr ""
+
+# Family check-up: the computer's clock was found set to an earlier date
+msgid "Date moved back"
+msgstr ""
+
+msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
 msgstr ""
 
 # Family check-up: the computer's clock was found set to a later date

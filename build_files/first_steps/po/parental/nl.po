@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Ongeschikte websites blokkeren"
 
-msgid "Adult content, gambling and malicious sites."
-msgstr "Inhoud voor volwassenen, gokken en kwaadaardige sites."
+msgid "Adult content and malicious sites."
+msgstr "Inhoud voor volwassenen en kwaadaardige sites."
 
 msgid "This week"
 msgstr "Deze week"
@@ -1010,8 +1010,8 @@ msgstr "Je sessie blijft open. De extra tijd wordt in de geschiedenis genoteerd.
 msgid "Parental controls are on for this account"
 msgstr "Ouderlijk toezicht staat aan voor dit account"
 
-msgid "An administrator of this computer sees its screen time and the apps it uses."
-msgstr "Een beheerder van deze computer ziet de schermtijd en de gebruikte apps."
+msgid "A parent sees your screen time and the apps you use."
+msgstr "Een ouder ziet je schermtijd en de apps die je gebruikt."
 
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Je schermtijd eindigt om {}. Je sessie blijft open."
@@ -1341,6 +1341,27 @@ msgstr "Ontgrendelen…"
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
 msgstr "Wisselend"
+
+# Family check-up: the time used cannot be written in its file
+msgid "Screen time is not saved"
+msgstr "De schermtijd wordt niet opgeslagen"
+
+msgid "The disk may be full: free up some space."
+msgstr "Misschien is de schijf vol: maak ruimte vrij."
+
+# Family check-up: {} is the child whose rules file cannot be read
+msgid "The rules of {} are damaged"
+msgstr "De regels van {} zijn beschadigd"
+
+msgid "Those of a new child apply instead. Set them again."
+msgstr "Die van een nieuw kind gelden nu. Stel ze opnieuw in."
+
+# Family check-up: the computer's clock was found set to an earlier date
+msgid "Date moved back"
+msgstr "Datum teruggezet"
+
+msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
+msgstr "{when} stond de klok van de computer op een eerdere datum. Tijd gebruikt onder die datum: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"

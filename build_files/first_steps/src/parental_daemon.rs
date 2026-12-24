@@ -602,8 +602,14 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     sync_group(&children);
     parental_outbox::tick();
     parental_code_check::date_right(now.unix);
-    let told = parental_rules::tell_alive(now, applied.filter_working(), !applied.menu_open);
-    if let Err(error) = told {
+    applied.unsaved.retain(|user, _| children.contains(user));
+    let said = parental_rules::Alive {
+        stuck: false,
+        filter_working: applied.filter_working(),
+        menu_locked: !applied.menu_open,
+        time_saved: applied.unsaved.is_empty(),
+    };
+    if let Err(error) = parental_rules::tell_alive(now, &said) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }
     applied.lock_boot_menu(!children.is_empty());

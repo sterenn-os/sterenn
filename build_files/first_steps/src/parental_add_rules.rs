@@ -77,7 +77,7 @@ impl App {
                 .push(pill("Recommended", true))
                 .into(),
             tr("Block unsuitable websites"),
-            tr("Adult content, gambling and malicious sites."),
+            tr("Adult content and malicious sites."),
             rules.web_filter,
             |rules, on| rules.web_filter = on,
         );

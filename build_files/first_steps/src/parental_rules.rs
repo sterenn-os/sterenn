@@ -400,6 +400,17 @@ impl Rules {
         Some(rules.unwrap_or_default())
     }
 
+    /// Whether the rules file of an account is damaged: `load` then gives
+    /// the rules of a new child
+    pub fn damaged(user: &str) -> bool {
+        use std::io::ErrorKind::{NotFound, PermissionDenied};
+        valid_user(user)
+            && match crate::parental_files::read(&config_path(user)) {
+                Ok(text) => Rules::from_file(&text).is_none(),
+                Err(error) => !matches!(error.kind(), NotFound | PermissionDenied),
+            }
+    }
+
     /// Whether an account's rules are not for this one to read (another
     /// adult's window, before a parent's password): nothing may be saved
     /// over them, it would erase what is not shown
@@ -520,6 +531,12 @@ pub fn config_path(user: &str) -> PathBuf {
     config_dir().join(format!("{user}.json"))
 }
 
+/// A damaged file of the rules, which the helper keeps when it writes new
+/// ones
+fn damaged_path(user: &str) -> PathBuf {
+    config_dir().join(format!("{user}.damaged"))
+}
+
 pub fn usage_path(user: &str) -> PathBuf {
     state_dir().join(format!("{user}.json"))
 }
@@ -527,28 +544,32 @@ pub fn usage_path(user: &str) -> PathBuf {
 /// How often the service counts the time used and writes it
 pub const TICK_SECONDS: u64 = 15;
 
-/// Where the service says at each tick that it runs, whether the web
-/// filter's rules are in place and whether the boot menu is locked, "<unix
-/// time> <1 or 0> <1 or 0>": the check-up reads it, as `systemctl
-/// is-active` does not see a service stuck in a command
+/// Where the service says at each tick that it runs, then 1 or 0 for the web
+/// filter's rules in place, the boot menu locked and the time used saved,
+/// "<unix time> 1 1 1": the check-up reads it, as `systemctl is-active` does
+/// not see a service stuck in a command
 pub const ALIVE_PATH: &str = "/run/sterenn/parental-alive";
 
 /// Said by the service at each tick (written by root, read by the parents)
-pub fn tell_alive(now: &Now, filter_working: bool, menu_locked: bool) -> std::io::Result<()> {
+pub fn tell_alive(now: &Now, said: &Alive) -> std::io::Result<()> {
     let path = crate::host::file(ALIVE_PATH);
     let tmp = path.with_extension("tmp");
-    let (filter, menu) = (u8::from(filter_working), u8::from(menu_locked));
-    std::fs::write(&tmp, format!("{} {filter} {menu}\n", now.unix))?;
+    let [filter, menu, time] =
+        [said.filter_working, said.menu_locked, said.time_saved].map(u8::from);
+    std::fs::write(&tmp, format!("{} {filter} {menu} {time}\n", now.unix))?;
     std::fs::rename(&tmp, &path)
 }
 
-/// What the service last said there
+/// What the service says there
 #[derive(Debug, PartialEq, Eq)]
 pub struct Alive {
     /// Late by more than four ticks
     pub stuck: bool,
     pub filter_working: bool,
     pub menu_locked: bool,
+    /// False while the time used cannot be written (a full disk): it is
+    /// counted on, until the computer stops
+    pub time_saved: bool,
 }
 
 impl Default for Alive {
@@ -558,6 +579,7 @@ impl Default for Alive {
             stuck: false,
             filter_working: true,
             menu_locked: true,
+            time_saved: true,
         }
     }
 }
@@ -569,6 +591,7 @@ pub fn alive(text: &str, now_unix: i64) -> Option<Alive> {
         stuck: now_unix.saturating_sub(at) > 4 * TICK_SECONDS as i64,
         filter_working: words.next()? == "1",
         menu_locked: words.next()? == "1",
+        time_saved: words.next()? == "1",
     })
 }
 
@@ -617,6 +640,7 @@ pub fn kept(user: &str) -> Vec<PathBuf> {
         crate::missions_progress::summary_path(user),
         crate::parental_apps::own_flatpaks_path(user),
         crate::parental_days::history_dir(user),
+        damaged_path(user),
         config_path(user),
     ]
 }

@@ -41,6 +41,7 @@ mod parental_answer;
 mod parental_apps_page;
 mod parental_ask;
 mod parental_checkup;
+mod parental_checkup_facts;
 mod parental_code_view;
 mod parental_dock;
 mod parental_downloads;
@@ -626,6 +627,9 @@ impl Application for App {
                 self.saving = false;
                 if matches!(result, Some(Ok(()))) {
                     App::saved(&user, &rules);
+                    if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+                        account.damaged = false;
+                    }
                     if let Some((user, rules)) = self.pending.take() {
                         self.saving = true;
                         return save(user, rules);

@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Blocca i siti non adatti"
 
-msgid "Adult content, gambling and malicious sites."
-msgstr "Contenuti per adulti, gioco d’azzardo e siti dannosi."
+msgid "Adult content and malicious sites."
+msgstr "Contenuti per adulti e siti dannosi."
 
 msgid "This week"
 msgstr "Questa settimana"
@@ -1010,8 +1010,8 @@ msgstr "La tua sessione resta aperta. Il tempo in più viene segnato nella crono
 msgid "Parental controls are on for this account"
 msgstr "Il controllo parentale è attivo su questo account"
 
-msgid "An administrator of this computer sees its screen time and the apps it uses."
-msgstr "Un amministratore di questo computer vede il suo tempo di utilizzo e le app usate."
+msgid "A parent sees your screen time and the apps you use."
+msgstr "Un genitore vede il tuo tempo di utilizzo e le app che usi."
 
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Il tuo tempo di utilizzo finisce alle {}. La tua sessione resta aperta."
@@ -1342,6 +1342,27 @@ msgstr "Sblocca…"
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
 msgstr "Variabile"
+
+# Family check-up: the time used cannot be written in its file
+msgid "Screen time is not saved"
+msgstr "Il tempo di utilizzo non viene salvato"
+
+msgid "The disk may be full: free up some space."
+msgstr "Forse il disco è pieno: libera spazio."
+
+# Family check-up: {} is the child whose rules file cannot be read
+msgid "The rules of {} are damaged"
+msgstr "Le regole di {} sono danneggiate"
+
+msgid "Those of a new child apply instead. Set them again."
+msgstr "Valgono quelle di un nuovo bambino. Sceglile di nuovo."
+
+# Family check-up: the computer's clock was found set to an earlier date
+msgid "Date moved back"
+msgstr "Data spostata indietro"
+
+msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
+msgstr "{when}, l’orologio del computer era su una data precedente. Tempo usato con quella data: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
