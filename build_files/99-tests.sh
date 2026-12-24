@@ -1324,6 +1324,16 @@ for action in io.github.sterenn_os.parental.manage io.github.sterenn_os.tools.ma
         org.freedesktop.Flatpak.app-install org.freedesktop.accounts.user-administration; do
     grep -qF "\"${action}\"" "${rules}" || { echo "${action} missing from ${rules}"; exit 1; }
 done
+# ... nor to power off, restart or suspend, at the computer
+sed -n '/var elsewhere = /,/\];/p' "${rules}" > /tmp/polkit-elsewhere
+for action in power-off reboot suspend; do
+    grep -qF "\"org.freedesktop.login1.${action}\"" /tmp/polkit-elsewhere \
+        || { echo "${rules} would ask a child for a password to ${action}"; exit 1; }
+done
+if grep -F 'org.freedesktop.login1.set-reboot-' /tmp/polkit-elsewhere; then
+    echo "${rules} would let a child start in the firmware settings"; exit 1
+fi
+rm /tmp/polkit-elsewhere
 if grep -qF '"org.freedesktop.systemd1.manage-units"' "${rules}"; then
     echo "${rules} would ask a child for a password to switch user"; exit 1
 fi

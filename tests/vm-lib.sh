@@ -3584,6 +3584,10 @@ NOTE
     local zone_answer
     zone_answer="$(vm "${zone}" 2>&1)" || true
     echo "time zone for the test user, not a child: ${zone_answer:-yes}"
+    local power="pkcheck --action-id org.freedesktop.login1.power-off \
+        --process \$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)"
+    local power_before=0
+    vm "${power}" > /dev/null 2>&1 || power_before=1
     demo_rules() { # <more rules, each after a comma>
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
@@ -3594,6 +3598,13 @@ NOTE
             problem "a child can change the time zone without a parent"
         elif ! grep -q 'result=auth_admin$' <<<"${zone_answer}"; then
             problem "a child's time zone change does not ask a parent: ${zone_answer}"
+        fi
+        # ... but it powers off the computer it is at, as before its rules
+        if ((power_before == 0)); then
+            vm "${power}" > /dev/null 2>&1 \
+                || problem "a child cannot power off the computer it is at"
+        else
+            echo "Powering off as a child: not tested, the session is not on screen for polkit"
         fi
     else
         problem "the test user did not join sterenn-children"
