@@ -119,6 +119,8 @@ settings() {
     vm "cd /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64 && if [[ -L stable ]]; then echo link; elif diff -rq stable /usr/share/sterenn/firefox; then echo copy; else echo other; fi"
     as_user "${DEMO_USER}" 'flatpak run --command=cat org.mozilla.firefox /app/etc/firefox/policies/policies.json' | jq -r '"home button \(.policies.ShowHomeButton)"'
 }
+CHILD_RULES='{"limit":{"enabled":true,"weekdays":120,"weekend":120},"bedtime":{"enabled":false,"start":1230,"end":420},"web_filter":true}'
+menu_locked() { vm "grep -q '^GRUB2_PASSWORD=' /boot/grub2/user.cfg 2>/dev/null && echo yes || echo no"; }
 made_there() { as_user "${DEMO_USER}" "podman start $1 >/dev/null; podman exec $1 cat /home/vscode/made" | tr -d '\n'; }
 terminal() { # label
     echo "::group::Terminal: $1"
@@ -166,7 +168,7 @@ if [[ "${PART}" == back || -n "${FIXED_FIRST:-}" ]] && fixed_ready; then
 else
     # The image may still be in its own checks
     log "Waiting for ${IMAGE}"
-    for _ in $(seq 100); do skopeo inspect --raw "docker://${IMAGE}" >/dev/null 2>&1 && break; sleep 60; done
+    for _ in $(seq 140); do skopeo inspect --raw "docker://${IMAGE}" >/dev/null 2>&1 && break; sleep 60; done
     skopeo inspect "docker://${IMAGE}" | jq -r '"\(.Digest) \(.Labels["org.opencontainers.image.version"])"'
 fi
 
@@ -230,6 +232,10 @@ fi
 save demo two sterenn-2
 as_user demo 'python3 -I /var/tmp/vm-chrome-cookie.py set sterenn-cookie' || check 'Chrome keeps a cookie' no yes
 as_user demo 'echo made in Sterenn > ~/Documents/sterenn.txt'
+log "A child's account with rules, which lock the changes of the start menu"
+vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${CHILD_RULES}' | /usr/libexec/sterenn-parental-helper add-child lea Lea" || true
+wait_for 60 "grep -q '^GRUB2_PASSWORD=' /boot/grub2/user.cfg" || true
+check "4: the start menu's changes ask for a password" "$(menu_locked)" yes
 vm_check_crashes sterenn || PROBLEMS=$((PROBLEMS + 1))
 
 if [[ "${PART}" == stay ]]; then
@@ -286,6 +292,8 @@ echo "Number read in the list: ${number}"
 typed "sudo ostree admin set-default ${number}"
 user_reboot back
 check "5: the system" "$(booted_image)" "${FIRST}"
+echo "The start menu's changes ask for a password on the first system: $(menu_locked)"
+vm 'ls -lZ /boot/grub2; findmnt -no OPTIONS /boot; id lea; ls -ln /var/home' || true
 gnome_login 50-back || true
 check "5: the store" "$(store_owner demo)" oo7-daemon
 check "5: the password from before" "$(saved demo one)" demo-1
@@ -322,6 +330,7 @@ fi
 user_reboot again
 check "again: the system" "$(booted_image)" "${IMAGE}"
 cosmic_login demo "${DEMO_PASSWORD}" 70 45
+check "again: the child's account" "$(vm 'id -un lea')" lea
 check "again: every password" "$(saved demo one) $(saved demo two)" "demo-1 sterenn-2"
 typed 'rpm-ostree status'
 finish

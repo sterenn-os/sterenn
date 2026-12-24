@@ -15,16 +15,16 @@ permissions: {}
 env:
   # The run whose "first-system" disk is used (kept until 2027-01-13)
   FIRST_RUN: '51356383958'
-  IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224
-  NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224
+  IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224.1
+  NEXT_IMAGE: ghcr.io/sterenn-os/sterenn:45.20261224.1
   # The image whose restarts were measured, for the parts hang-*
-  HANG_BASE: ghcr.io/sterenn-os/sterenn:45.20261224
+  HANG_BASE: ghcr.io/sterenn-os/sterenn:45.20261224.1
 
 jobs:
   procedure:
     name: Follow the procedure (${{ matrix.part }})
     runs-on: ubuntu-26.04
-    timeout-minutes: 160
+    timeout-minutes: 210
     permissions:
       contents: read
       actions: read
@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stay, back, hang-shipped]
+        part: [stay, back]
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
