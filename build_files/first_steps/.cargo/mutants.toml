@@ -2,7 +2,8 @@
 # .github/workflows/test-measures.yml): the mutants that no unit test can
 # notice, each kind with its reason. A mutant is named by its function, or
 # by its line where the function holds another one like it that a test does
-# notice. tests/mutants.py --exclusions tells which name no mutant any more.
+# notice. The lint tells which name no mutant any more (tests/mutants.py
+# --exclusions): give those their new line.
 
 # The tests' stand-in for the system: the real side only hands its
 # arguments to std and libc
@@ -35,10 +36,10 @@ exclude_re = [
     'family_link_avahi\.rs:\d+:\d+: replace (ask|browse|Group::alive) -> ',
     'family_link_avahi\.rs:\d+:\d+: .* in (browse|Group::alive)$',
     # Only what is logged changes
-    'parental_daemon\.rs:(581:16|673:16): delete ! in tick$',
+    'parental_daemon\.rs:(466:16|558:16): delete ! in tick$',
     'parental_torrents\.rs:\d+:\d+: delete ! in stop_with$',
     'parental_video_tool\.rs:\d+:\d+: delete ! in VideoTool::apply_in$',
-    'parental_web_filter\.rs:243:16: delete ! in Applied::child_filter$',
+    'parental_web_filter\.rs:249:16: delete ! in Applied::child_filter$',
     'family_folder\.rs:\d+:\d+: delete ! in (accounts|Watcher::fix)$',
     '/backup\.rs:\d+:\d+: delete ! in write_in$',
     'family_answers\.rs:\d+:\d+: delete (!|match arm Some\(23\)) in give$',
@@ -69,7 +70,7 @@ exclude_re = [
     # next ends the same
     'family_folder\.rs:\d+:\d+: replace & with [|^] in (make_folder|fix)$',
     'family_board\.rs:\d+:\d+: replace & with [|^] in (folder|sync)$',
-    'parental_usage\.rs:274:31: replace > with >= in Usage::roll$',
+    'parental_usage\.rs:321:31: replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
     # folder (fix() leaves it alone), a file created (scan() fixes it as
@@ -103,6 +104,6 @@ exclude_re = [
     # tested (locker_among, agent_among, language_to_set)
     'parental_lock\.rs:\d+:\d+: replace locker_running -> bool with false$',
     'parental_session\.rs:\d+:\d+: replace agent_running -> bool with false$',
-    'parental_daemon\.rs:(576:50|587:37): replace && with \|\| in tick$',
+    'parental_daemon\.rs:(461:50|472:37): replace && with \|\| in tick$',
     'parental_daemon\.rs:\d+:\d+: replace system_language with \(\)$',
 ]

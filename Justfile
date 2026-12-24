@@ -8,11 +8,6 @@ export image_desc := env_var("IMAGE_DESC")
 export image_keywords := env_var("IMAGE_KEYWORDS")
 export image_logo_url := env_var("IMAGE_LOGO_URL")
 export default_tag := env_var("DEFAULT_TAG")
-export bib_image := env_var("BIB_IMAGE")
-
-alias build-vm := build-qcow2
-alias rebuild-vm := rebuild-qcow2
-alias run-vm := run-vm-qcow2
 
 [private]
 default:
@@ -53,31 +48,6 @@ clean:
     rm -f changelog.md
     rm -f output.env
     rm -rf output/
-
-# Sudo Clean Repo
-[group('Utility')]
-[private]
-sudo-clean:
-    just sudoif just clean
-
-# sudoif bash function
-[group('Utility')]
-[private]
-sudoif command *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    function sudoif(){
-        if [[ "${UID}" -eq 0 ]]; then
-            "$@"
-        elif [[ "$(command -v sudo)" && -n "${SSH_ASKPASS:-}" ]] && [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
-            sudo --askpass "$@" || exit 1
-        elif [[ "$(command -v sudo)" ]]; then
-            sudo "$@" || exit 1
-        else
-            exit 1
-        fi
-    }
-    sudoif {{ command }} {{ args }}
 
 # `just build [image] [tag] [version]`. The version (see the `version`
 # recipe) defaults to the Fedora release and today's date, without looking at
@@ -239,6 +209,7 @@ helpers-keys:
                         system_files/usr/share/applications/documentation.desktop \
                         system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
                         system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
+                        system_files/usr/lib/systemd/system/sterenn-family-link.service \
                         'website/guide/*/start.txt'
                     echo "week $(date -u +%G-W%V)" ;;
                 greeter)
@@ -508,170 +479,6 @@ image_name $target_image=image_name:
 
     echo "${image_name}"
 
-# Copies the image built as the current user into root's Podman storage
-# (podman image scp), or pulls it from the registry when it was not built
-# here. Does nothing when already running as root.
-_rootful_load_image $target_image=image_name $tag=default_tag:
-    #!/usr/bin/env bash
-    set -eoux pipefail
-
-    # Check if already running as root or under sudo
-    if [[ -n "${SUDO_USER:-}" || "${UID}" -eq "0" ]]; then
-        echo "Already root or running under sudo, no need to load image from user podman."
-        exit 0
-    fi
-
-    # Try to resolve the image tag using podman inspect
-    set +e
-    resolved_tag=$(podman inspect -t image "${target_image}:${tag}" | jq -r '.[].RepoTags.[0]')
-    return_code=$?
-    set -e
-
-    USER_IMG_ID=$(podman images --filter reference="${target_image}:${tag}" --format "'{{ '{{.ID}}' }}'")
-
-    if [[ $return_code -eq 0 ]]; then
-        # If the image is found, load it into rootful podman
-        ID=$(just sudoif podman images --filter reference="${target_image}:${tag}" --format "'{{ '{{.ID}}' }}'")
-        if [[ "$ID" != "$USER_IMG_ID" ]]; then
-            # If the image ID is not found or different from user, copy the image from user podman to root podman
-            COPYTMP=$(mktemp -p "${PWD}" -d -t _build_podman_scp.XXXXXXXXXX)
-            just sudoif TMPDIR=${COPYTMP} podman image scp ${UID}@localhost::"${target_image}:${tag}" root@localhost::"${target_image}:${tag}"
-            rm -rf "${COPYTMP}"
-        fi
-    else
-        # If the image is not found, pull it from the repository
-        just sudoif podman pull "${target_image}:${tag}"
-    fi
-
-# Build a bootc bootable image using Bootc Image Builder (BIB)
-# Converts a container image to a bootable image
-# Parameters:
-#   target_image: The name of the image to build (ex. localhost/fedora)
-#   tag: The tag of the image to build (ex. latest)
-#   type: The type of image to build (qcow2 or raw)
-#   config: The configuration file to use for the build (default: disk_config/disk.toml)
-
-# Example: just _rebuild-bib localhost/fedora latest qcow2 disk_config/disk.toml
-_build-bib $target_image $tag $type $config: (_rootful_load_image target_image tag)
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    args="--type ${type} "
-    args+="--use-librepo=True "
-    args+="--rootfs=btrfs"
-
-    BUILDTMP=$(mktemp -p "${PWD}" -d -t _build-bib.XXXXXXXXXX)
-
-    sudo podman run \
-      --rm \
-      -it \
-      --privileged \
-      --pull=newer \
-      --net=host \
-      --security-opt label=type:unconfined_t \
-      -v $(pwd)/${config}:/config.toml:ro \
-      -v $BUILDTMP:/output \
-      -v /var/lib/containers/storage:/var/lib/containers/storage \
-      "${bib_image}" \
-      ${args} \
-      "${target_image}:${tag}"
-
-    mkdir -p output
-    sudo mv -f $BUILDTMP/* output/
-    sudo rmdir $BUILDTMP
-    sudo chown -R $USER:$USER output/
-
-# Podman builds the image from the Containerfile and creates a bootable image
-# Parameters:
-#   target_image: The name of the image to build (ex. localhost/fedora)
-#   tag: The tag of the image to build (ex. latest)
-#   type: The type of image to build (qcow2 or raw)
-#   config: The configuration file to use for the build (default: disk_config/disk.toml)
-
-# Example: just _rebuild-bib localhost/fedora latest qcow2 disk_config/disk.toml
-_rebuild-bib $target_image $tag $type $config: (build target_image tag) && (_build-bib target_image tag type config)
-
-# Build a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-build-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "qcow2" "disk_config/disk.toml")
-
-# Build a RAW virtual machine image
-[group('Build Virtual Machine Image')]
-build-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "raw" "disk_config/disk.toml")
-
-# Rebuild a QCOW2 virtual machine image
-[group('Build Virtual Machine Image')]
-rebuild-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "qcow2" "disk_config/disk.toml")
-
-# Rebuild a RAW virtual machine image
-[group('Build Virtual Machine Image')]
-rebuild-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "raw" "disk_config/disk.toml")
-
-# Run a virtual machine with the specified image type and configuration
-_run-vm $target_image $tag $type $config:
-    #!/usr/bin/env bash
-    set -eoux pipefail
-
-    # Determine the image file based on the type
-    image_file="output/${type}/disk.${type}"
-
-    # Build the image if it does not exist
-    if [[ ! -f "${image_file}" ]]; then
-        just "build-${type}" "$target_image" "$tag"
-    fi
-
-    # Determine an available port to use
-    port=8006
-    while grep -q :${port} <<< $(ss -tunalp); do
-        port=$(( port + 1 ))
-    done
-    echo "Using Port: ${port}"
-    echo "Connect to http://localhost:${port}"
-
-    # Set up the arguments for running the VM
-    run_args=()
-    run_args+=(--rm --privileged)
-    run_args+=(--pull=newer)
-    run_args+=(--publish "127.0.0.1:${port}:8006")
-    run_args+=(--env "CPU_CORES=4")
-    run_args+=(--env "RAM_SIZE=8G")
-    run_args+=(--env "DISK_SIZE=64G")
-    run_args+=(--env "TPM=Y")
-    run_args+=(--env "GPU=Y")
-    run_args+=(--device=/dev/kvm)
-    run_args+=(--volume "${PWD}/${image_file}":"/boot.${type}")
-    run_args+=(docker.io/qemux/qemu)
-
-    # Run the VM and open the browser to connect
-    (sleep 30 && xdg-open http://localhost:"$port") &
-    podman run "${run_args[@]}"
-
-# Run a virtual machine from a QCOW2 image
-[group('Run Virtual Machine')]
-run-vm-qcow2 $target_image=("localhost/" + image_name) $tag=default_tag: && (_run-vm target_image tag "qcow2" "disk_config/disk.toml")
-
-# Run a virtual machine from a RAW image
-[group('Run Virtual Machine')]
-run-vm-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_run-vm target_image tag "raw" "disk_config/disk.toml")
-
-# Run a virtual machine using systemd-vmspawn
-[group('Run Virtual Machine')]
-spawn-vm rebuild="0" type="qcow2" ram="6G":
-    #!/usr/bin/env bash
-
-    set -euo pipefail
-
-    [ "{{ rebuild }}" -eq 1 ] && echo "Rebuilding the ISO" && just build-vm {{ rebuild }} {{ type }}
-
-    systemd-vmspawn \
-      -M "bootc-image" \
-      --console=gui \
-      --cpus=2 \
-      --ram=$(echo {{ ram }}| numfmt --from=iec) \
-      --network-user-mode \
-      --vsock=false --pass-ssh-key=false \
-      -i ./output/**/*.{{ type }}
-
 # The static checks of pull requests (tests/lint.sh, tests/check-personal-info.py)
 lint:
     tests/lint.sh
@@ -687,13 +494,32 @@ coverage:
 # Mutation tests of the root programs' code and of the linked computers'
 # service: the small changes to it that no unit test notices, against a floor
 # of 90 % noticed (needs cargo-mutants, more than an hour with 3 jobs,
-# .cargo/mutants.toml leaves out those no test can notice). Survivors:
+# .cargo/mutants.toml leaves out those no test can notice). With a commit or
+# a branch in `since`, only in what changed since then. Survivors:
 # build_files/first_steps/mutants.out/missed.txt. The crate's copies are in
 # output/, next to system_files, which some tests read.
-mutants jobs="3":
+mutants jobs="3" since="":
+    #!/usr/bin/bash
+    set -euo pipefail
     mkdir -p output
-    cd build_files/first_steps && { env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" cargo mutants -p sterenn-core \
-        -p sterenn-family-keys -p sterenn-family-link -p sterenn-pam-parental -j {{ jobs }} || true; } && python3 -I ../../tests/mutants.py mutants.out/outcomes.json
+    cd build_files/first_steps
+    rm -rf mutants.out
+    packages=(-p sterenn-core -p sterenn-family-keys -p sterenn-family-link -p sterenn-pam-parental)
+    changed=()
+    if [[ -n "{{ since }}" ]]; then
+        # A mutant's file is named from its package's folder (core/../src/...)
+        for folder in core keys link pam; do
+            git diff --relative "{{ since }}" -- . | sed -E "s#^(---|\+\+\+) ([ab])/src/#\1 \2/${folder}/../src/#"
+        done > ../../output/since.diff
+        changed=(--in-diff ../../output/since.diff)
+    fi
+    env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" \
+        cargo mutants "${packages[@]}" "${changed[@]}" -j {{ jobs }} || true
+    if [[ -f mutants.out/outcomes.json ]]; then
+        python3 -I ../../tests/mutants.py mutants.out/outcomes.json
+    else
+        echo "No mutant was tested"
+    fi
 
 # Runs shfmt on all Bash scripts
 format:

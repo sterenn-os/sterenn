@@ -57,7 +57,7 @@ IGNORED = {"gpg-pubkey", "gpg-pubkey-release"}
 # Commits that change what is installed: the image or the live ISO
 # (branding/ holds sources: what the image gets from it is in system_files/)
 IMAGE_PATHS = re.compile(
-    r"^(Containerfile$|build_files/|system_files/|cosign\.pub$|iso_files/|disk_config/)")
+    r"^(Containerfile$|build_files/|system_files/|cosign\.pub$|iso_files/)")
 # ... except the checks run while the image builds, and the apps' unit tests
 CHECK_PATHS = re.compile(
     r"^build_files/(99-tests\.sh$|image-diff/|image-state\.sh$|[^/]*-test\.sh$)"
