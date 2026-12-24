@@ -232,8 +232,8 @@ the installed systems start.
   Once the website links to the new bucket, delete the old one within a few
   days: the 10 GB free tier counts every bucket of the account.
 - The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
-  Renovate rule is paused. Its newer versions work differently. Move only
-  when Bluefin's own ISO build moves, and turn the Renovate rule back on then.
+  Renovate rule is paused: its newer versions no longer have the recipe that
+  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)).
 
 ## COSMIC updates
 
@@ -639,8 +639,9 @@ top.
   `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
   page) with the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` of the
   environment `mozilla`, an addons.mozilla.org API key of the Mozilla account
-  that owns the theme. The environment's required reviewer approves each
-  run, as these workflows run on branches.
+  that owns the theme. These workflows run on branches: keep a required
+  reviewer on that environment, and no copy of its two secrets among those
+  of the repository, which any branch's run can read.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
   theme's id. When Mozilla takes longer than a run waits (40 minutes), run
@@ -675,6 +676,7 @@ top.
 | Universal Blue's image key | Signs the base image and the kernel modules' image | No end date | The build stops at the signature |
 | Fedora's package keys, one per release | Sign the packages | No end date | They come with the new release ("New Fedora release") |
 | Flathub's and NVIDIA's (GeForce NOW) | Sign the apps | See `gpg --show-keys` | `build_files/image-diff` names the new fingerprint, and the build stops |
+| negativo17's (NVIDIA's driver, codecs) and Tailscale's | Sign their packages | See `gpg --show-keys` on the `gpgkey` of their repository files | The build stops at the signature of the packages |
 | Mozilla's certificates of the two signed add-ons | Firefox accepts them | December 2036 | Any new version gets a new one |
 | yt-dlp's key | Signs the tool that fetches videos | No end date | The build stops at its fingerprint (`99-tests.sh`) |
 | Sigstore's roots | Verify the build provenance | Renewed by the Sigstore project | `cosign` and `gh` fetch them |

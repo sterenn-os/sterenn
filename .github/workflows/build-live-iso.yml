@@ -1,7 +1,7 @@
 ---
 # Live ISO: boots into a COSMIC live session, from which the Anaconda installer
 # installs the image embedded in the ISO (no download needed).
-# Built with ublue-os/titanoboa, the same way projectbluefin/iso builds Bluefin's.
+# Built with ublue-os/titanoboa, at a fixed commit (docs/maintaining.md).
 # Each ISO is then installed in a virtual machine (tests/vm-iso-install-test.sh)
 # and only published for download if the installed system starts cleanly.
 name: Build live ISO

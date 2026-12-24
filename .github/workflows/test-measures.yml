@@ -38,7 +38,19 @@ jobs:
         run: |
           .github/scripts/apt-install.sh --no-install-recommends pkg-config \
             libxkbcommon-dev libwayland-dev libcrypt-dev libcurl4-openssl-dev
-          rustup component add llvm-tools
+
+      # Fedora's version, which builds the image: another one counts the
+      # lines otherwise, and the floors are close
+      - name: Rust, as in the image
+        run: |
+          set -euo pipefail
+          fedora="$(sed -n 's/^ARG BASE_TAG="\([0-9]*\)"$/\1/p' Containerfile)"
+          version="$(.github/scripts/retry.sh podman run --rm "registry.fedoraproject.org/fedora:${fedora}" \
+            dnf5 -q repoquery --latest-limit=1 --arch=x86_64 --qf '%{version}\n' rust)"
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::No version of Rust: ${version}"; exit 1; }
+          .github/scripts/retry.sh rustup toolchain install "${version}" --profile minimal --component llvm-tools
+          rustup default "${version}"
+          rustc --version
 
       - name: cargo-llvm-cov
         uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
