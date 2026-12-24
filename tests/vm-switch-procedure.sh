@@ -281,13 +281,18 @@ if [[ "${PART}" == stay ]]; then
     check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
     check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
     vm_check_crashes stay || PROBLEMS=$((PROBLEMS + 1))
+    finish
+    exit
+fi
 
+if [[ "${PART}" == later ]]; then
     log "7. The first system again, much later: none is left on the disk"
     # As after a few updates of Sterenn OS: only the versions of Sterenn OS stay
+    number="$(number_of "${FIRST_NAME}")"
+    typed "sudo ostree admin pin --unpin ${number}" "sudo ostree admin undeploy ${number}" 'rpm-ostree status'
     vm_reboot forgotten
-    number="$(number_of "${FIRST_NAME}" || true)"
-    [[ -z "${number}" ]] || typed "sudo ostree admin undeploy ${number}" 'rpm-ostree status'
-    check "7: the first system is gone" "$(as_user demo 'rpm-ostree status' | grep -c "${FIRST_NAME}" || true)" 0
+    cosmic_login demo "${DEMO_PASSWORD}" 44 40
+    check "7: only Sterenn OS on the disk" "$(status_list | grep -vc sterenn || true) $(status_list | grep -c '^●')" "0 1"
     # The same name as on the PC: the version for developers
     LATER="${LATER_IMAGE:-ghcr.io/ublue-os/bluefin-dx:stable}"
     typed "sudo bootc switch --enforce-container-sigpolicy ${LATER}" | tail -n 25
