@@ -21,7 +21,7 @@ use crate::parental_rules::Rules;
 /// The nftables table of the parental controls (parental_daemon.rs)
 pub const TABLE: &str = "sterenn_parental";
 
-/// CleanBrowsing's family filter: adult content, gambling and malicious
+/// CleanBrowsing's family filter: adult content, malicious
 /// sites. Safe search forced in search engines and YouTube
 pub const FAMILY_SERVERS: &[&str] = &[
     "185.228.168.168",
@@ -316,6 +316,47 @@ pub fn reachable(rules: &Rules) -> BTreeSet<String> {
     sites
 }
 
+/// The best-known public servers of DNS over HTTPS, which would answer in
+/// place of the child's filter
+const ENCRYPTED_DNS: &[&str] = &[
+    "cloudflare-dns.com",
+    "dns.google",
+    "dns.quad9.net",
+    "dns9.quad9.net",
+    "dns10.quad9.net",
+    "dns11.quad9.net",
+    "dns.nextdns.io",
+    "adguard-dns.com",
+    "dns.adguard.com",
+    "dns.controld.com",
+    "freedns.controld.com",
+    "doh.opendns.com",
+    "doh.familyshield.opendns.com",
+    "doh.sandbox.opendns.com",
+    "doh.cleanbrowsing.org",
+    "dns.mullvad.net",
+    "doh.mullvad.net",
+    "dns.sb",
+    "dns0.eu",
+    "joindns4.eu",
+    "ordns.he.net",
+    "openbld.net",
+    "rethinkdns.com",
+    "dns.surfsharkdns.com",
+    "dns.decloudus.com",
+    "doh.libredns.gr",
+    "dns.digitale-gesellschaft.ch",
+    "doh.applied-privacy.net",
+    "dnsforge.de",
+    "uncensoreddns.org",
+    "wikimedia-dns.org",
+    "dns.alidns.com",
+    "dns.pub",
+    "doh.pub",
+    "doh.360.cn",
+    "dns.twnic.tw",
+];
+
 /// The address of a child's filter: 127.100.x.y, from its user id (any
 /// address of 127.0.0.0/8 is the computer's own)
 pub fn address(uid: u32) -> Ipv4Addr {
@@ -337,6 +378,8 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
         // Firefox's canary: "no such name" keeps it from using DNS over
         // HTTPS of its own
         "--address=/use-application-dns.net/".to_owned(),
+        // ... and a browser set to another one does not find it
+        format!("--address=/{}/", ENCRYPTED_DNS.join("/")),
     ];
     let servers: &[&str] = if rules.web_filter {
         FAMILY_SERVERS
@@ -630,7 +673,9 @@ mod tests {
             .unwrap();
         assert!(address.contains("/tiktok.com/") && address.contains("/twitch.tv/"));
         assert!(normal.contains(&"--server=/vikidia.org/127.0.0.53".to_owned()));
-        assert!(!normal.iter().any(|a| a.contains("google")));
+        assert!(!normal.iter().any(|a| a.contains("google.com")));
+        // No other filter by its name
+        assert!(normal.iter().any(|a| a.contains("/dns.quad9.net/")));
         assert!(!normal.iter().any(|a| a.contains("#")));
         // Its queries are logged, to tell the child about a blocked site.
         // Without a list of blocked sites, they are not

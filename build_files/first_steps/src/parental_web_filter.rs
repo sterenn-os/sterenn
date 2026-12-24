@@ -26,20 +26,23 @@ const LOG_MAX: u64 = 1024 * 1024;
 const RESOLVE_SOCKET: &str = "/run/systemd/resolve/io.systemd.Resolve";
 
 /// Public resolvers that answer DNS over HTTPS (port 443): a browser set to
-/// use one of them would skip the family filter. CleanBrowsing, the filter
-/// itself, is not in the list.
+/// use one of them would skip the family filter. CleanBrowsing's too: it has
+/// other filters, and the child's own asks it by plain DNS. The filter does
+/// not give their names either (parental_sites::ENCRYPTED_DNS).
 const DOH_V4: &str = "1.1.1.1, 1.0.0.1, 1.1.1.2, 1.0.0.2, 1.1.1.3, 1.0.0.3, \
     8.8.8.8, 8.8.4.4, 9.9.9.9, 149.112.112.112, 9.9.9.10, 149.112.112.10, \
     9.9.9.11, 149.112.112.11, 94.140.14.14, 94.140.15.15, 94.140.14.140, \
     94.140.14.141, 208.67.222.222, 208.67.220.220, 208.67.222.123, \
     208.67.220.123, 45.90.28.0/24, 45.90.30.0/24, 76.76.2.0/24, 76.76.10.0/24, \
-    194.242.2.0/24, 101.101.101.101, 223.5.5.5, 223.6.6.6";
+    194.242.2.0/24, 101.101.101.101, 223.5.5.5, 223.6.6.6, \
+    185.228.168.0/24, 185.228.169.0/24";
 const DOH_V6: &str = "2606:4700:4700::1111, 2606:4700:4700::1001, \
     2606:4700:4700::1112, 2606:4700:4700::1002, 2606:4700:4700::1113, \
     2606:4700:4700::1003, 2001:4860:4860::8888, 2001:4860:4860::8844, \
     2620:fe::fe, 2620:fe::9, 2620:fe::10, 2620:fe::fe:10, 2620:fe::11, \
     2620:fe::fe:11, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff, 2620:119:35::35, \
-    2620:119:53::53, 2a07:a8c0::/32, 2a07:e340::/32";
+    2620:119:53::53, 2a07:a8c0::/32, 2a07:e340::/32, 2a0d:2a00:1::/48, \
+    2a0d:2a00:2::/48";
 /// Ports of the usual VPN protocols (WireGuard, OpenVPN, IPsec, L2TP,
 /// PPTP), refused to the filtered accounts' own programs. Connections made
 /// by NetworkManager run as root: polkit keeps children from adding them
@@ -50,19 +53,23 @@ const VPN_TCP: &str = "1194, 1723";
 /// The nftables rules for the accounts with a web filter (user id -> its
 /// ids with those of its containers, "Only allowed sites"): their DNS
 /// queries to systemd-resolved's stub go to their filter, and DNS straight
-/// to other servers, DNS over TLS, DNS over HTTPS to the public resolvers
-/// and the usual VPN ports are refused. With "Only allowed sites", every
-/// connection but to the addresses the filter put in the account's sets is
-/// refused too (direct IP addresses, Tor, VPN).
+/// to other servers (another child's filter too), DNS over TLS, DNS over
+/// HTTPS to the public resolvers and the usual VPN ports are refused. With
+/// "Only allowed sites", every connection but to the addresses the filter
+/// put in the account's sets is refused too (direct IP addresses, Tor, VPN).
 fn filter_rules(filters: &BTreeMap<u32, (Ids, bool)>) -> String {
     let all: Vec<Ids> = filters.values().map(|(ids, _)| ids.clone()).collect();
     let set = parental_ids::nft_set(&all);
-    let (mut sets, mut nat, mut only) = (String::new(), String::new(), String::new());
+    let (mut sets, mut nat) = (String::new(), String::new());
+    let (mut own, mut only) = (String::new(), String::new());
     for (&id, (ids, only_allowed)) in filters {
         let address = parental_sites::address(id);
         let ids = ids.nft();
         nat += &format!(
             "        meta skuid {ids} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {address}:53\n"
+        );
+        own += &format!(
+            "        meta skuid {ids} ip daddr != {address} meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject\n"
         );
         if *only_allowed {
             let (v4, v6) = parental_sites::address_sets(id);
@@ -83,8 +90,7 @@ table inet {TABLE} {{
 {nat}    }}
     chain dns_filter {{
         type filter hook output priority filter; policy accept;
-        meta skuid {set} ip daddr != 127.0.0.0/8 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
-        meta skuid {set} ip6 daddr != ::1 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
+{own}        meta skuid {set} ip6 daddr != ::1 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
         meta skuid {set} ip daddr {{ {DOH_V4} }} meta l4proto {{ tcp, udp }} th dport 443 reject
         meta skuid {set} ip6 daddr {{ {DOH_V6} }} meta l4proto {{ tcp, udp }} th dport 443 reject
         meta skuid {set} udp dport {{ {VPN_UDP} }} reject
