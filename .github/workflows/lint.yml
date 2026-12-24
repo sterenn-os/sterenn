@@ -80,7 +80,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Rust dependencies unchanged, nothing to check"
@@ -135,7 +136,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qxE '\.github/(renovate\.json5|workflows/lint\.yml)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qxE '\.github/(renovate\.json5|workflows/lint\.yml)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Renovate config and validator unchanged, nothing to check"
@@ -175,7 +177,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Prompt font unchanged, nothing to check"
@@ -211,7 +214,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Firefox theme unchanged, nothing to check"
@@ -245,7 +249,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/)'; then
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
+          if grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Avatars unchanged, nothing to check"
@@ -291,7 +296,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
           if grep -qE '^(branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-)' <<< "${files}"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
