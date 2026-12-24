@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use crate::accounts_seen::waited;
 use crate::host;
 use crate::parental_rules::{config_path, kept, valid_user};
+use crate::state_files::write_whole;
 
 /// A folder per child, only root's: account.json, and each file kept under
 /// the name of its own folder
@@ -59,7 +60,7 @@ impl Account {
 
     fn write(&self, folder: &Path) -> io::Result<()> {
         let text = json!({"uid": self.uid, "since": self.since}).to_string();
-        fs::write(folder.join("account.json"), text)
+        write_whole(&folder.join("account.json"), &text)
     }
 }
 
@@ -74,12 +75,30 @@ pub fn set_aside(user: &str, uid: Option<u32>, now: i64) -> io::Result<()> {
     Account { uid, since: now }.write(&folder)?;
     for file in kept(user) {
         if let Some(aside) = place(&folder, &file)
-            && fs::symlink_metadata(&file).is_ok()
+            && there(&file)
         {
             replace(&file, &aside)?;
         }
     }
     Ok(())
+}
+
+/// Gives all of it to the account's new name, its rules last for the same
+/// reason. False, and nothing moves, when that name has rules of its own.
+pub fn rename(user: &str, new: &str) -> io::Result<bool> {
+    if there(&config_path(new)) {
+        return Ok(false);
+    }
+    for (from, to) in kept(user).iter().zip(kept(new)) {
+        if there(from) {
+            replace(from, &to)?;
+        }
+    }
+    Ok(true)
+}
+
+fn there(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok()
 }
 
 /// Moves a file or a folder over what is there
@@ -134,12 +153,15 @@ fn one_back(user: &str, uid: Option<u32>, now: i64) -> io::Result<Option<Aside>>
         }
         return Ok(None);
     }
-    // A parent made rules for this account since: those are the ones
-    let anew = fs::symlink_metadata(config_path(user)).is_ok();
+    // A parent made rules for this account since: those are the ones. With
+    // no rules aside, it was cut short before them: those there are the same
+    let ours = config_path(user);
+    let anew = there(&ours) && place(&folder, &ours).is_some_and(|aside| there(&aside));
     if !anew {
         for file in kept(user) {
             if let Some(aside) = place(&folder, &file)
-                && fs::symlink_metadata(&aside).is_ok()
+                && there(&aside)
+                && !there(&file)
             {
                 replace(&aside, &file)?;
             }
@@ -249,6 +271,48 @@ mod tests {
             read(&host, "/var/lib/sterenn/parental-rules/lea.json"),
             "rules"
         );
+    }
+
+    /// Cut short before the rules, and the account is there again: nothing
+    /// is lost, and what it did since stays
+    #[test]
+    fn comes_back_after_a_cut() {
+        let host = child("aside-cut-back");
+        for file in ["lea.json", "lea.history"] {
+            fs::create_dir_all(host.path(&format!("{ASIDE}/lea/parental-controls"))).unwrap();
+            fs::rename(
+                host.path(&format!("/var/lib/sterenn/parental-controls/{file}")),
+                host.path(&format!("{ASIDE}/lea/parental-controls/{file}")),
+            )
+            .unwrap();
+        }
+        host.write("/var/lib/sterenn/parental-controls/lea.json", "time since");
+        let done = bring_back(|_| Some(1001), NOW);
+        assert_eq!(*done[0].1.as_ref().unwrap(), Aside::Back);
+        for (file, text) in [
+            ("parental-rules/lea.json", "rules"),
+            ("parental-controls/lea.json", "time since"),
+            ("parental-controls/lea.history/2026-12.json", "days"),
+        ] {
+            assert_eq!(read(&host, &format!("/var/lib/sterenn/{file}")), text);
+        }
+        assert!(!host.exists(&format!("{ASIDE}/lea")));
+    }
+
+    #[test]
+    fn follows_a_new_name() {
+        let host = child("aside-renamed");
+        assert!(!rename("lea", "tom").unwrap());
+        assert!(rename("lea", "zoe").unwrap());
+        for (file, text) in [
+            ("parental-rules/zoe.json", "rules"),
+            ("parental-controls/zoe.json", "time"),
+            ("parental-controls/zoe.history/2026-12.json", "days"),
+            ("parental-rules/tom.json", "his rules"),
+        ] {
+            assert_eq!(read(&host, &format!("/var/lib/sterenn/{file}")), text);
+        }
+        assert!(kept("lea").iter().all(|file| !there(file)));
     }
 
     #[test]

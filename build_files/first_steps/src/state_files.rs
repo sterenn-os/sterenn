@@ -6,6 +6,7 @@
 // does not.
 
 use serde_json::Value;
+use std::io::Write;
 use std::path::Path;
 
 /// Whether a state file's content is in a newer format than `known`, by
@@ -24,6 +25,20 @@ pub fn newer_on_disk(path: &Path, key: &str, known: u64) -> bool {
         .ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
         .is_some_and(|value| newer(&value, key, known))
+}
+
+/// Writes a file whole: a cut leaves the one before, never an empty one or
+/// a part
+pub fn write_whole(path: &Path, text: &str) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let mut new = path.as_os_str().to_owned();
+    new.push(".tmp");
+    let mut file = std::fs::File::create(&new)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_data()?;
+    std::fs::rename(new, path)
 }
 
 /// `ours`, the content of the settings file at `path` as this version writes
@@ -58,6 +73,24 @@ mod tests {
         std::fs::write(&file, "[1]").unwrap();
         assert_eq!(with_unknown_keys(&file, ours.clone()), ours);
         std::fs::remove_file(&file).unwrap();
+    }
+
+    #[test]
+    fn a_file_is_written_whole() {
+        let dir = std::env::temp_dir().join(format!("sterenn-whole-{}", std::process::id()));
+        let file = dir.join("deep/state.json");
+        for text in ["{\"v\":1}", "{}"] {
+            write_whole(&file, text).unwrap();
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+        }
+        // Nothing is left beside it
+        let count = std::fs::read_dir(dir.join("deep")).unwrap().count();
+        assert_eq!(count, 1);
+        // What it cannot write stays as it was
+        std::fs::create_dir(dir.join("deep/state.json.tmp")).unwrap();
+        assert!(write_whole(&file, "new").is_err());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "{}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

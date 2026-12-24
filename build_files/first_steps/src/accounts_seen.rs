@@ -14,8 +14,11 @@ use serde_json::{Value, json};
 
 use crate::family_board::Person;
 use crate::host;
+use crate::state_files;
 
 const FILE: &str = "/var/lib/sterenn/accounts.json";
+/// The version of its format (state_files.rs)
+const FORMAT: u64 = 1;
 /// How long an account of another version is waited for, in seconds
 const WAIT: i64 = 180 * 24 * 3600;
 
@@ -100,7 +103,7 @@ impl Accounts {
                 (user.clone(), value)
             })
             .collect();
-        json!({"v": 1, "accounts": accounts}).to_string()
+        json!({"v": FORMAT, "accounts": accounts}).to_string()
     }
 
     /// Writes them when they changed since `before`
@@ -109,12 +112,10 @@ impl Accounts {
             return Ok(());
         }
         let path = path();
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
+        if state_files::newer_on_disk(&path, "v", FORMAT) {
+            return Ok(());
         }
-        let tmp = path.with_extension("tmp");
-        std::fs::write(&tmp, self.to_json())?;
-        std::fs::rename(tmp, path)
+        state_files::write_whole(&path, &self.to_json())
     }
 
     /// The same once the accounts of the version that runs are `people`.
@@ -253,6 +254,20 @@ mod tests {
         let mut date = NOW;
         assert!(!waited(&mut date, NOW + WAIT) && waited(&mut date, NOW + WAIT + 1));
         assert_eq!(date, NOW);
+    }
+
+    #[test]
+    fn a_newer_version_s_file_is_not_written_over() {
+        let host = Host::new("accounts-newer");
+        let text = r#"{"v":2,"accounts":{"lea":{"uid":1001,"version":"a"}},"more":1}"#;
+        host.write(FILE, text);
+        let before = Accounts::load();
+        assert_eq!(before.uid("lea"), Some(1001));
+        before
+            .with(&people(&[("tom", 1002)]), NOW)
+            .save(&before)
+            .unwrap();
+        assert_eq!(std::fs::read_to_string(path()).unwrap(), text);
     }
 
     #[test]
