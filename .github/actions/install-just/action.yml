@@ -1,0 +1,27 @@
+name: Install just
+description: >-
+  Installs just, which runs the recipes of the Justfile, at the version below
+  (Renovate updates it). Tried twice: the action asks GitHub's API for the
+  release, which does not always answer. Needs a checkout.
+runs:
+  using: composite
+  steps:
+    - name: Install just
+      id: first
+      continue-on-error: true
+      uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      with:
+        just-version: "1.59.0"
+
+    - name: Wait before the second try
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "::warning::just could not be installed, trying again in 30 s"
+        sleep 30
+
+    - name: Install just again
+      if: steps.first.outcome == 'failure'
+      uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      with:
+        just-version: "1.59.0"
