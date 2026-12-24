@@ -21,6 +21,10 @@ use crate::parental_rules::{Now, Rules};
 use crate::parental_verdict::Grant;
 
 pub const DIR: &str = "/var/lib/sterenn/family-link";
+/// The largest answer kept or read (an inbox file), and the most kept in
+/// the inbox at once: root reads them within a second or two
+pub const LARGEST_ANSWER: usize = 16 * 1024;
+pub const MOST_ANSWERS: usize = 100;
 /// The version of the messages and lists. A newer computer says its own
 pub const VERSION: u64 = 1;
 /// The faces a child's picture is matched against (the system's set)

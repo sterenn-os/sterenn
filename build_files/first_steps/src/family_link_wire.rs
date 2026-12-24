@@ -167,14 +167,18 @@ fn keep(peer: &str, message: &Value) -> Option<Value> {
                 .as_str()
                 .filter(|id| parental_links::valid_id(id))?;
             let text = json!({"peer": peer, "signed": message["signed"]}).to_string();
-            write_new(
-                &parental_links::path("inbox"),
-                &format!("{id}.json"),
-                &text,
-                0o600,
-            )
-            .map_err(|error| eprintln!("Could not keep an answer from {peer}: {error}"))
-            .ok()?;
+            // (not confirmed: an honest computer sends it again later)
+            let inbox = parental_links::path("inbox");
+            let waiting = std::fs::read_dir(&inbox).map_or(0, Iterator::count);
+            if text.len() > parental_links::LARGEST_ANSWER
+                || waiting >= parental_links::MOST_ANSWERS
+            {
+                eprintln!("An answer from {peer} was refused: too large, or too many at once");
+                return None;
+            }
+            write_new(&inbox, &format!("{id}.json"), &text, 0o600)
+                .map_err(|error| eprintln!("Could not keep an answer from {peer}: {error}"))
+                .ok()?;
             Some(json!({"t": "ack", "msg": id}))
         }
         _ => None,

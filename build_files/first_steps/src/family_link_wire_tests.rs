@@ -78,6 +78,15 @@ fn only_the_computer_s_own_list_and_answers_are_kept() {
     .unwrap();
     assert_eq!(kept["peer"], PEER);
     assert_eq!(keep(PEER, &json!({"t": "other"})), None);
+    // Neither one that root would drop as too large, nor more than it takes
+    // at once
+    let large = json!({"t": "answer", "msg": "fedcba9876543210", "signed": "x".repeat(17_000)});
+    assert_eq!(keep(PEER, &large), None);
+    for n in 0..150 {
+        keep(PEER, &answer(&format!("{n:016x}")));
+    }
+    let inbox = host.path("/var/lib/sterenn/family-link/inbox");
+    assert_eq!(std::fs::read_dir(inbox).unwrap().count(), 100);
 }
 
 #[test]

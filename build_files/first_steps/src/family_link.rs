@@ -34,7 +34,8 @@ pub const PORT: u16 = 48621;
 /// own (RuntimeDirectory=, 0700)
 const CONTROL: &str = "/run/sterenn-family-link/control";
 /// Connections handled at once, in all and from one address: a device that
-/// holds some open does not keep the linked computers out
+/// holds some open does not keep the linked computers out. With every place
+/// taken, the oldest one that has not proved who it is makes room
 const AT_ONCE: usize = 24;
 const FROM_ONE: usize = 3;
 /// A connection has this long to prove who it is
@@ -136,43 +137,76 @@ async fn listen() -> std::io::Result<TcpListener> {
     }
 }
 
-/// The connections handled now, by the address each comes from
+/// The connections handled now, the oldest first
 #[derive(Clone, Default)]
-struct Slots(Arc<Mutex<BTreeMap<IpAddr, usize>>>);
+struct Slots(Arc<Mutex<Held>>);
+
+#[derive(Default)]
+struct Held {
+    next: u64,
+    by_age: BTreeMap<u64, Holder>,
+}
+
+struct Holder {
+    from: IpAddr,
+    /// Until it proves who it is: dropped to close the connection
+    unproved: Option<oneshot::Sender<()>>,
+}
 
 /// A connection's place, given back when dropped
 struct Slot {
     slots: Slots,
-    from: IpAddr,
+    number: u64,
 }
 
 impl Slots {
-    fn take(&self, from: IpAddr) -> Option<Slot> {
+    /// A place for a connection, and what ends when another one takes it
+    fn take(&self, from: IpAddr) -> Option<(Slot, oneshot::Receiver<()>)> {
         // (an IPv4 address, as the IPv6 port names it)
         let from = from.to_canonical();
         let mut held = locked(&self.0);
-        if held.values().sum::<usize>() >= AT_ONCE
-            || held.get(&from).is_some_and(|held| *held >= FROM_ONE)
-        {
+        let theirs = held.by_age.values().filter(|holder| holder.from == from);
+        if theirs.count() >= FROM_ONE {
             return None;
         }
-        *held.entry(from).or_default() += 1;
-        Some(Slot {
+        if held.by_age.len() >= AT_ONCE {
+            let oldest = held
+                .by_age
+                .iter()
+                .find(|(_, holder)| holder.unproved.is_some());
+            let number = *oldest?.0;
+            held.by_age.remove(&number);
+        }
+        let (unproved, taken) = oneshot::channel();
+        let number = held.next;
+        held.next += 1;
+        held.by_age.insert(
+            number,
+            Holder {
+                from,
+                unproved: Some(unproved),
+            },
+        );
+        let slot = Slot {
             slots: self.clone(),
-            from,
-        })
+            number,
+        };
+        Some((slot, taken))
+    }
+}
+
+impl Slot {
+    /// A linked computer: its place is its own until it is done
+    fn proved(&self) {
+        if let Some(holder) = locked(&self.slots.0).by_age.get_mut(&self.number) {
+            holder.unproved = None;
+        }
     }
 }
 
 impl Drop for Slot {
     fn drop(&mut self) {
-        let mut held = locked(&self.slots.0);
-        if let Some(count) = held.get_mut(&self.from) {
-            *count -= 1;
-            if *count == 0 {
-                held.remove(&self.from);
-            }
-        }
+        locked(&self.slots.0).by_age.remove(&self.number);
     }
 }
 
@@ -184,24 +218,36 @@ async fn accept(shared: Arc<Shared>, listener: TcpListener) {
             continue;
         };
         // (too many at once: this one is dropped)
-        let Some(slot) = slots.take(from.ip()) else {
+        let Some((slot, taken)) = slots.take(from.ip()) else {
             continue;
         };
-        let shared = shared.clone();
-        tokio::spawn(async move {
-            let _slot = slot;
-            incoming(shared, tcp).await;
-        });
+        tokio::spawn(incoming(shared.clone(), tcp, slot, taken));
     }
 }
 
 /// A connection from another computer: a linked one (its key known), or
 /// the computer where the code showing here is typed
-async fn incoming(shared: Arc<Shared>, tcp: TcpStream) {
-    let handshake = tokio::time::timeout(HANDSHAKE_FOR, shared.tls.acceptor.accept(tcp));
-    let Ok(Ok(mut stream)) = handshake.await else {
-        return;
+async fn incoming(shared: Arc<Shared>, tcp: TcpStream, slot: Slot, taken: oneshot::Receiver<()>) {
+    let proved = tokio::select! {
+        biased;
+        _ = taken => None,
+        linked = linked(&shared, tcp) => linked,
     };
+    if let Some((peer, stream)) = proved {
+        slot.proved();
+        let report = family_link_sync::exchange(&peer, stream).await;
+        let _ = shared.reports.send(report);
+    }
+}
+
+/// The linked computer at the other end, once its key proved it. The
+/// connection of one where the code is typed goes to the linking run
+async fn linked(
+    shared: &Shared,
+    tcp: TcpStream,
+) -> Option<(String, tokio_rustls::server::TlsStream<TcpStream>)> {
+    let handshake = tokio::time::timeout(HANDSHAKE_FOR, shared.tls.acceptor.accept(tcp));
+    let mut stream = handshake.await.ok()?.ok()?;
     let key = stream
         .get_ref()
         .1
@@ -210,9 +256,7 @@ async fn incoming(shared: Arc<Shared>, tcp: TcpStream) {
         .map(|key| key.as_ref().to_vec())
         .unwrap_or_default();
     if let Some(peer) = shared.tls.known.peer(&key) {
-        let report = family_link_sync::exchange(&peer, stream).await;
-        let _ = shared.reports.send(report);
-        return;
+        return Some((peer, stream));
     }
     let first =
         tokio::time::timeout(HANDSHAKE_FOR, family_link_wire::read_frame(&mut stream)).await;
@@ -223,6 +267,7 @@ async fn incoming(shared: Arc<Shared>, tcp: TcpStream) {
     {
         let _ = sender.send(tokio_rustls::TlsStream::Server(stream));
     }
+    None
 }
 
 #[cfg(test)]

@@ -22,8 +22,7 @@ const OLDEST: u64 = 7 * 24 * 3600;
 const AHEAD: u64 = 24 * 3600;
 /// The answers given here are kept for the window this long
 const GIVEN_FOR: u64 = 2 * 24 * 3600;
-/// The largest answer read, and the largest list of a linked computer
-const LARGEST: u64 = 16 * 1024;
+/// The largest list of a linked computer
 const LARGEST_LIST: u64 = 2 * 1024 * 1024;
 /// An answer that the service could not write is given again, this often
 const TRIES: u32 = 3;
@@ -149,7 +148,7 @@ fn waiting_to_leave() -> Vec<(PathBuf, Value)> {
         .filter_map(Result::ok)
         .filter(|file| file.file_name().to_string_lossy().ends_with(".json"))
         .filter_map(|file| {
-            let text = read_shared(&file.path(), LARGEST)?;
+            let text = read_shared(&file.path(), parental_links::LARGEST_ANSWER as u64)?;
             Some((file.path(), serde_json::from_str(&text).ok()?))
         })
         .collect()
@@ -250,8 +249,8 @@ pub(super) fn apply() -> i32 {
         .map(|file| file.path())
         .collect();
     files.sort();
-    for path in files.into_iter().take(100) {
-        match read_shared(&path, LARGEST)
+    for path in files.into_iter().take(parental_links::MOST_ANSWERS) {
+        match read_shared(&path, parental_links::LARGEST_ANSWER as u64)
             .ok_or("not a plain file, or too large")
             .and_then(|text| check(&text, &me, clock))
         {

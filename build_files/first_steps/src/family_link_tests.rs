@@ -127,24 +127,41 @@ fn two_linked_computers_exchange_lists_and_answers() {
 fn one_device_does_not_take_every_place() {
     let slots = Slots::default();
     let from = |address: &str| slots.take(address.parse().unwrap());
-    let mut held: Vec<Slot> = (0..FROM_ONE)
+    let mut held: Vec<_> = (0..FROM_ONE)
         .map(|_| from("192.168.1.66").unwrap())
         .collect();
     assert!(from("192.168.1.66").is_none());
     // (the same device, as the IPv6 port names it)
     assert!(from("::ffff:192.168.1.66").is_none());
-    let other = from("192.168.1.20");
-    assert!(other.is_some());
+    let linked = from("192.168.1.20").unwrap();
+    linked.0.proved();
     // A place is free again once its connection ends
     held.pop();
     held.push(from("192.168.1.66").unwrap());
     for i in 0..AT_ONCE - FROM_ONE - 1 {
         held.push(from(&format!("10.0.0.{i}")).unwrap());
     }
-    assert!(from("10.0.1.1").is_none());
-    drop(held);
-    drop(other);
-    assert!(locked(&slots.0).is_empty());
+    // Every place taken: the oldest one that proved nothing is closed,
+    // never the linked computer
+    let closed = |held: &mut [(Slot, oneshot::Receiver<()>)]| {
+        let over = Err(oneshot::error::TryRecvError::Closed);
+        held.iter_mut()
+            .map(|one| usize::from(one.1.try_recv() == over))
+            .sum::<usize>()
+    };
+    assert_eq!(closed(&mut held), 0);
+    let new = from("10.0.1.1").unwrap();
+    assert_eq!(closed(&mut held), 1);
+    assert_eq!(closed(&mut held[..1]), 1);
+    assert_eq!(locked(&slots.0).by_age.len(), AT_ONCE);
+    // Linked computers only: no place to take
+    for (slot, _) in &held {
+        slot.proved();
+    }
+    new.0.proved();
+    assert!(from("10.0.1.2").is_none());
+    drop((held, linked, new));
+    assert!(locked(&slots.0).by_age.is_empty());
 }
 
 /// A computer of the home, its link service running on a thread of its own
