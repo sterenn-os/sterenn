@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# COSMIC's settings service, which the session starts by its usual name
+# (/usr/bin/cosmic-settings-daemon, a link made by build_files/20-cosmic.sh).
+# SIGHUP makes it start again instead of ending. When the computer turns off
+# or restarts, systemd sends it SIGTERM and SIGHUP together: it could then
+# start again in the session being closed, which waited 45 seconds for it.
+# Nothing else sends it SIGHUP, so it never gets it. This can go once the
+# service no longer starts again when both signals come together.
+exec env --block-signal=HUP /usr/libexec/cosmic-settings-daemon "$@"
