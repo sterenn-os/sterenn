@@ -1161,6 +1161,12 @@ msgstr[2] "{} rzeczy do sprawdzenia"
 msgid "See the check-up"
 msgstr "Zobacz przegląd"
 
+msgid "The boot menu is not locked"
+msgstr "Menu rozruchu nie jest zablokowane"
+
+msgid "Someone could change it to get around the rules."
+msgstr "Ktoś mógłby je zmienić, aby ominąć zasady."
+
 # The parent's account is the only administrator
 msgid "Only one administrator"
 msgstr "Tylko jeden administrator"

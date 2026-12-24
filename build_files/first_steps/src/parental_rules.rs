@@ -527,29 +527,49 @@ pub fn usage_path(user: &str) -> PathBuf {
 /// How often the service counts the time used and writes it
 pub const TICK_SECONDS: u64 = 15;
 
-/// Where the service says at each tick that it runs and whether the web
-/// filter's rules are in place, "<unix time> <1 or 0>": the check-up reads
-/// it, as `systemctl is-active` does not see a service stuck in a command
+/// Where the service says at each tick that it runs, whether the web
+/// filter's rules are in place and whether the boot menu is locked, "<unix
+/// time> <1 or 0> <1 or 0>": the check-up reads it, as `systemctl
+/// is-active` does not see a service stuck in a command
 pub const ALIVE_PATH: &str = "/run/sterenn/parental-alive";
 
 /// Said by the service at each tick (written by root, read by the parents)
-pub fn tell_alive(now: &Now, filter_working: bool) -> std::io::Result<()> {
+pub fn tell_alive(now: &Now, filter_working: bool, menu_locked: bool) -> std::io::Result<()> {
     let path = crate::host::file(ALIVE_PATH);
     let tmp = path.with_extension("tmp");
-    std::fs::write(&tmp, format!("{} {}\n", now.unix, u8::from(filter_working)))?;
+    let (filter, menu) = (u8::from(filter_working), u8::from(menu_locked));
+    std::fs::write(&tmp, format!("{} {filter} {menu}\n", now.unix))?;
     std::fs::rename(&tmp, &path)
 }
 
-/// What the service last said there: whether it is late by more than four
-/// ticks, and whether the filter's rules are in place
-pub fn alive(text: &str, now_unix: i64) -> Option<(bool, bool)> {
+/// What the service last said there
+#[derive(Debug, PartialEq, Eq)]
+pub struct Alive {
+    /// Late by more than four ticks
+    pub stuck: bool,
+    pub filter_working: bool,
+    pub menu_locked: bool,
+}
+
+impl Default for Alive {
+    /// Before it says anything, just after it started: nothing to report
+    fn default() -> Alive {
+        Alive {
+            stuck: false,
+            filter_working: true,
+            menu_locked: true,
+        }
+    }
+}
+
+pub fn alive(text: &str, now_unix: i64) -> Option<Alive> {
     let mut words = text.split_whitespace();
     let at: i64 = words.next()?.parse().ok()?;
-    let filter = words.next()? == "1";
-    Some((
-        now_unix.saturating_sub(at) > 4 * TICK_SECONDS as i64,
-        filter,
-    ))
+    Some(Alive {
+        stuck: now_unix.saturating_sub(at) > 4 * TICK_SECONDS as i64,
+        filter_working: words.next()? == "1",
+        menu_locked: words.next()? == "1",
+    })
 }
 
 /// Seconds a child used today, up to now: the time since the service last

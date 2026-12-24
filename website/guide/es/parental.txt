@@ -169,6 +169,7 @@ Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos ha
 - Dos administradores, para que una contraseña olvidada se pueda cambiar.
 - Una contraseña en la cuenta de cada adulto, para que un niño no pueda abrirla desde la pantalla de inicio de sesión.
 - El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha.
+- El menú de arranque bloqueado, para que nadie pueda cambiarlo y saltarse las reglas.
 - Ninguna terminal entre las aplicaciones que un niño puede usar.
 - El filtro web funcionando para cada niño que lo tiene.
 - Los códigos parentales incorrectos del día.
@@ -209,7 +210,7 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. **Solo sitios permitidos** detiene a los dos. **Aplicaciones validadas por un padre o una madre** impide que se abra Tor Browser, pero no una extensión añadida al navegador.
 - Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
 - Una consola de texto ([[Ctrl]] + [[Alt]] + [[F3]]) sigue los mismos horarios, y solo se abre para un niño que puede usar una terminal.
-- Mientras una cuenta tenga reglas, el menú de arranque sigue iniciando libremente Sterenn OS y su versión anterior, pero cambiar una de sus líneas pide una contraseña que nadie tiene.
+- Mientras una cuenta tenga reglas, el menú de arranque sigue iniciando libremente Sterenn OS y su versión anterior, pero cambiar una de sus líneas pide una contraseña que nadie tiene. Si la revisión familiar dice que el menú no está bloqueado, reinicia el ordenador. Si lo sigue diciendo, puede que otro sistema del menú necesite la contraseña para arrancar: elígela tú, como se explica más abajo.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
 - En los ajustes de arranque del ordenador (BIOS, UEFI) se puede adelantar la fecha: mientras el ordenador siga sin conexión, cada fecha nueva cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar lo indica, con el tiempo usado con esa fecha.
 

@@ -1155,6 +1155,13 @@ msgstr[1] ""
 msgid "See the check-up"
 msgstr ""
 
+# The boot menu, in the family check-up (parental_checkup.rs)
+msgid "The boot menu is not locked"
+msgstr ""
+
+msgid "Someone could change it to get around the rules."
+msgstr ""
+
 # The parent's account is the only administrator
 msgid "Only one administrator"
 msgstr ""

@@ -169,6 +169,7 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - Dois administradores, para que uma senha esquecida possa ser alterada.
 - Uma senha na conta de cada adulto, para que uma criança não possa abri-la na tela de login.
 - O serviço que conta o tempo de tela e aplica as regras, funcionando.
+- O menu de inicialização bloqueado, para que ninguém possa mudá-lo e contornar as regras.
 - Nenhum terminal entre os aplicativos que uma criança pode usar.
 - O filtro da web funcionando para cada criança que o tem.
 - Os códigos dos responsáveis errados do dia.
@@ -209,7 +210,7 @@ Nenhum controle parental substitui a conversa com seu filho. Veja o que o contro
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Um console de texto ([[Ctrl]] + [[Alt]] + [[F3]]) segue os mesmos horários, e só abre para uma criança que pode usar um terminal.
-- Enquanto uma conta tiver regras, o menu de inicialização continua iniciando livremente o Sterenn OS e a versão anterior, mas mudar uma de suas linhas pede uma senha que ninguém tem.
+- Enquanto uma conta tiver regras, o menu de inicialização continua iniciando livremente o Sterenn OS e a versão anterior, mas mudar uma de suas linhas pede uma senha que ninguém tem. Se a verificação da família disser que o menu não está bloqueado, reinicie o computador. Se ela continuar dizendo isso, talvez outro sistema do menu precise da senha para iniciar: escolha-a você mesmo, como explicado abaixo.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
 - Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família avisa, com o tempo usado com essa data.
 

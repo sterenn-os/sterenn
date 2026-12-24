@@ -169,6 +169,7 @@ Na górze strony głównej aplikacji **Kontrola rodzicielska** karta pokazuje, i
 - Dwóch administratorów, żeby dało się zmienić zapomniane hasło.
 - Hasło na koncie każdego dorosłego, żeby dziecko nie mogło go otworzyć z ekranu logowania.
 - Usługa, która liczy czas ekranowy i pilnuje zasad: musi działać.
+- Zablokowane menu rozruchu, żeby nikt nie mógł go zmienić i ominąć zasad.
 - Żadnego terminala wśród aplikacji, których dziecko może używać.
 - Działający filtr stron dla każdego dziecka, które go ma.
 - Błędne kody rodzicielskie z danego dnia.
@@ -209,7 +210,7 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 - Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo rozszerzenie VPN do przeglądarki, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje jedno i drugie. **Aplikacje zatwierdzone przez rodzica** nie pozwala uruchomić Tor Browser, ale nie blokuje rozszerzenia dodanego do przeglądarki.
 - Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
 - Konsola tekstowa ([[Ctrl]] + [[Alt]] + [[F3]]) przestrzega tych samych godzin i otwiera się tylko dziecku, które może używać terminala.
-- Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma.
+- Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma. Jeśli przegląd rodziny mówi, że menu nie jest zablokowane, uruchom komputer ponownie. Jeśli nadal tak mówi, być może inny system w menu potrzebowałby hasła, aby się uruchomić: wybierz je samodzielnie, jak wyjaśniono niżej.
 - Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
 - W ustawieniach uruchamiania komputera (BIOS, UEFI) można przestawić datę do przodu: dopóki komputer jest offline, każda nowa data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny to pokaże, z czasem wykorzystanym pod tą datą.
 

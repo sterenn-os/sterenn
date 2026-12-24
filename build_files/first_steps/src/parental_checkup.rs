@@ -1,11 +1,11 @@
 // Parental controls: the family check-up. What Sterenn OS can check on this
 // computer for the family: two administrators, a password on each adult's
-// account, the service that applies the limits running, no terminal a child
-// can open, the web filters running, the family's backup, the links to
-// other computers, wrong parental codes. Then what it cannot check (the
-// BIOS). The points to check
-// come first, each with its button. The home page shows them at its top, as
-// Tools shows its alerts.
+// account, the service that applies the limits running, the boot menu
+// locked, no terminal a child can open, the web filters running, the
+// family's backup, the links to other computers, wrong parental codes. Then
+// what it cannot check (the BIOS). The points to check come first, each
+// with its button. The home page shows them at its top, as Tools shows its
+// alerts.
 
 use super::*;
 use crate::i18n::tr_n;
@@ -40,6 +40,8 @@ pub(super) struct Facts {
     /// The service that counts the screen time and applies the rules is
     /// stopped
     service_down: bool,
+    /// The boot menu could not be locked (parental_boot.rs)
+    menu_open: bool,
     /// The parent's own backup (None: Déjà Dup is not installed)
     backup: Option<Backup>,
     /// The family backup, once set up in Control Center
@@ -57,11 +59,11 @@ pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Mes
             tokio::task::spawn_blocking(move || {
                 // What the service said at its last tick: nothing yet just
                 // after it started
-                let (stuck, filter_works) = std::fs::read_to_string(parental_rules::ALIVE_PATH)
+                let said = std::fs::read_to_string(parental_rules::ALIVE_PATH)
                     .ok()
                     .zip(Now::read())
                     .and_then(|(text, now)| parental_rules::alive(&text, now.unix))
-                    .unwrap_or((false, true));
+                    .unwrap_or_default();
                 Facts {
                     no_password: adults
                         .into_iter()
@@ -69,14 +71,15 @@ pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Mes
                         .collect(),
                     filter_down: filtered
                         .into_iter()
-                        .filter(|user| !filter_works || !filter_runs(user))
+                        .filter(|user| !said.filter_working || !filter_runs(user))
                         .collect(),
-                    service_down: stuck
+                    service_down: said.stuck
                         || output(
                             "systemctl",
                             &["is-active", "sterenn-parental-controls.service"],
                         )
                         .is_none(),
+                    menu_open: !said.menu_locked,
                     backup: last_backup(),
                     family: Family::read(),
                     wrong_codes: wrong_codes(),
@@ -394,6 +397,19 @@ impl App {
                 tr("Screen time is counted and the rules applied."),
             )
         });
+        if facts.menu_open {
+            points.push(
+                Point::new(
+                    Level::Warn,
+                    tr("The boot menu is not locked"),
+                    tr("Someone could change it to get around the rules."),
+                )
+                .action(
+                    "Open the guide",
+                    Message::Checkup(CheckupMessage::OpenGuide),
+                ),
+            );
+        }
         // A terminal gets around the applications' rules: for the children
         // who have some
         let validated: Vec<&(&Account, &Rules)> = children
@@ -714,6 +730,8 @@ pub(super) const TEXTS: &[&str] = &[
     "The limits are not applied",
     "Limits",
     "Screen time is counted and the rules applied.",
+    "The boot menu is not locked",
+    "Someone could change it to get around the rules.",
     "Only one administrator",
     "If {} forgets their password, no one can change it.",
     "Add…",

@@ -169,6 +169,7 @@ Bovenaan het beginscherm van **Ouderlijk toezicht** toont een kaart hoeveel punt
 - Twee beheerders, zodat een vergeten wachtwoord gewijzigd kan worden.
 - Een wachtwoord op het account van elke volwassene, zodat een kind het niet vanaf het aanmeldscherm kan openen.
 - De dienst die de schermtijd telt en de regels toepast: die moet draaien.
+- Het opstartmenu vergrendeld, zodat niemand het kan wijzigen om de regels te omzeilen.
 - Geen terminal tussen de apps die een kind mag gebruiken.
 - Het webfilter dat draait voor elk kind dat het heeft.
 - De verkeerde oudercodes van de dag.
@@ -209,7 +210,7 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 - Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
 - Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
-- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft.
+- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft. Als de gezinscontrole zegt dat het menu niet vergrendeld is, start de computer dan opnieuw op. Zegt ze het nog steeds, dan heeft een ander systeem in het menu misschien het wachtwoord nodig om te starten: kies het zelf, zoals hieronder uitgelegd.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
 - In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum vooruitzetten: zolang de computer offline blijft, telt elke nieuwe datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole het, met de gebruikte tijd onder die datum.
 

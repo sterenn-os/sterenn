@@ -169,6 +169,7 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 - Zwei Administratoren, damit ein vergessenes Passwort geändert werden kann.
 - Ein Passwort auf dem Konto jedes Erwachsenen, damit ein Kind es nicht über den Anmeldebildschirm öffnen kann.
 - Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft.
+- Das Startmenü ist gesperrt, damit niemand es ändern und so die Regeln umgehen kann.
 - Kein Terminal unter den Apps, die ein Kind benutzen darf.
 - Der Webfilter läuft für jedes Kind, das ihn hat.
 - Die falschen Elterncodes des Tages.
@@ -209,7 +210,7 @@ Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Juge
 - Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt beide. **Von Eltern freigegebene Apps** verhindert, dass der Tor Browser startet, aber keine Erweiterung im Browser.
 - Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.
 - Eine Textkonsole ([[Strg]] + [[Alt]] + [[F3]]) folgt denselben Zeiten und öffnet sich nur für ein Kind, das ein Terminal nutzen darf.
-- Solange ein Konto Regeln hat, startet das Startmenü Sterenn OS und die vorige Version weiterhin frei, aber das Ändern einer seiner Zeilen verlangt ein Passwort, das niemand hat.
+- Solange ein Konto Regeln hat, startet das Startmenü Sterenn OS und die vorige Version weiterhin frei, aber das Ändern einer seiner Zeilen verlangt ein Passwort, das niemand hat. Meldet der Familien-Check, dass das Startmenü nicht gesperrt ist, starten Sie den Computer neu. Meldet er es weiterhin, bräuchte vielleicht ein anderes System im Menü das Passwort zum Starten: Legen Sie es selbst fest, wie unten erklärt.
 - Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
 - In den Starteinstellungen des Computers (BIOS, UEFI) lässt sich das Datum vorstellen: Solange der Computer offline bleibt, zählt jedes neue Datum als neuer Tag. Sobald der Computer wieder online ist und seine Uhr stimmt, zeigt der Familien-Check es an, mit der unter diesem Datum genutzten Zeit.
 

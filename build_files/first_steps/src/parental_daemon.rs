@@ -337,6 +337,8 @@ struct Applied {
     /// Whether an account had rules when the boot menu was last locked or
     /// unlocked
     boot_menu: Option<bool>,
+    /// It could not be locked for them, as the check-up says
+    menu_open: bool,
     /// The sessions on screen seen saying they are locked, logged once
     /// (until they say they are unlocked)
     lock_checked: BTreeSet<String>,
@@ -401,10 +403,14 @@ impl Applied {
             return;
         }
         self.boot_menu = Some(children);
+        self.menu_open = false;
         let change = match parental_boot::to_change(children) {
             Ok(None) => return,
             Ok(Some(change)) => change,
-            Err(error) => return eprintln!("The boot menu is not locked: {error}"),
+            Err(error) => {
+                self.menu_open = children;
+                return eprintln!("The boot menu is not locked: {error}");
+            }
         };
         let (action, done) = match change {
             Change::Lock => ("lock", "asks for a password to edit an entry"),
@@ -412,7 +418,9 @@ impl Applied {
             Change::Unlock => ("unlock", "is no longer locked: no account has rules"),
         };
         let unit = format!("sterenn-boot-menu@{action}.service");
-        if run_quiet("systemctl", &["start", &unit]) {
+        let started = run_quiet("systemctl", &["start", &unit]);
+        self.menu_open = children && !(started && change == Change::Lock);
+        if started {
             println!("The boot menu {done}");
         } else {
             eprintln!("The boot menu stays as it is ({unit} failed)");
@@ -704,7 +712,8 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     sync_group(&children);
     parental_outbox::tick();
     parental_code_check::date_right(now.unix);
-    if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
+    let told = parental_rules::tell_alive(now, applied.filter_working(), !applied.menu_open);
+    if let Err(error) = told {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }
     applied.lock_boot_menu(!children.is_empty());

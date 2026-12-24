@@ -2845,10 +2845,10 @@ sites_checks() {
         # (dnsmasq's SELinux domain reads only its own files in /run)
         answer="$(vm "stat -c %C ${env}")" || answer=""
         [[ "${answer}" == *:dnsmasq_var_run_t:* ]] || problem "dnsmasq cannot read the child's filter options (${answer})"
-        # What the check-up reads: the service runs and the filter's rules
-        # are in place
+        # What the check-up reads: the service runs, the filter's rules are
+        # in place and the boot menu is locked
         answer="$(vm "cat /run/sterenn/parental-alive")" || answer=""
-        [[ "${answer}" == *" 1" ]] || problem "the service does not tell the check-up that the filter works (${answer})"
+        [[ "${answer}" == *" 1 1" ]] || problem "the service does not tell the check-up that the filter works and the boot menu is locked (${answer})"
         vm "pgrep -a dnsmasq" | grep -qF example.org \
             && problem "the child's blocked sites are on dnsmasq's command line"
     fi

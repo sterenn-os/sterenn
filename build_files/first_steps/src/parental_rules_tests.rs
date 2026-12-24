@@ -411,18 +411,32 @@ fn a_newer_version_s_rules() {
 #[test]
 fn what_the_service_said() {
     let now = 1_765_000_000;
-    assert_eq!(alive("1765000000 1\n", now), Some((false, true)));
-    assert_eq!(alive("1764999950 0", now), Some((false, false)));
+    let said = |stuck, filter_working, menu_locked| {
+        Some(Alive {
+            stuck,
+            filter_working,
+            menu_locked,
+        })
+    };
+    assert_eq!(alive("1765000000 1 1\n", now), said(false, true, true));
+    assert_eq!(alive("1764999950 0 1", now), said(false, false, true));
+    assert_eq!(alive("1764999950 1 0", now), said(false, true, false));
     // Late by more than four ticks: stuck
-    assert_eq!(alive("1764999900 1", now), Some((true, true)));
+    assert_eq!(alive("1764999900 1 1", now), said(true, true, true));
     // Clock put back since: not late
-    assert_eq!(alive("1765000300 1", now), Some((false, true)));
-    assert_eq!(alive("", now), None);
-    assert_eq!(alive("soon 1", now), None);
-    assert_eq!(alive("-9223372036854775808 1", now), Some((true, true)));
+    assert_eq!(alive("1765000300 1 1", now), said(false, true, true));
+    for unread in ["", "soon 1 1", "1765000000", "1765000000 1"] {
+        assert_eq!(alive(unread, now), None, "{unread}");
+    }
+    assert_eq!(
+        alive("-9223372036854775808 1 1", now),
+        said(true, true, true)
+    );
     // Four ticks exactly: still on time
     assert_eq!(
-        alive(&format!("{} 1", now - 4 * TICK_SECONDS as i64), now),
-        Some((false, true))
+        alive(&format!("{} 1 1", now - 4 * TICK_SECONDS as i64), now),
+        said(false, true, true)
     );
+    // Nothing said yet: nothing to report
+    assert_eq!(Some(Alive::default()), said(false, true, true));
 }

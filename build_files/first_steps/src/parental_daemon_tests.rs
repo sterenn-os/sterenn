@@ -429,7 +429,7 @@ fn a_tick_counts_and_applies_the_rules() {
     assert!(calls.contains(&"gpasswd -d max sterenn-children".to_owned()));
     assert!(!calls.iter().any(|call| call.contains("gpasswd -a lea")));
     let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
-    assert_eq!(alive, "1797523200 1\n");
+    assert_eq!(alive, "1797523200 1 1\n");
     // The next tick changes only what changed
     let before = host.calls().len();
     tick(&now(), 15, &mut applied);
@@ -465,6 +465,38 @@ fn the_boot_menu_follows_the_rules() {
     }
     tick(&now(), 15, &mut applied);
     assert_eq!((asked("lock"), asked("unlock")), (1, 1));
+}
+
+/// A boot menu that cannot be locked is said to the check-up, from the turn
+/// after the one that tried
+#[test]
+fn the_check_up_knows_an_open_boot_menu() {
+    let said = |host: &host::Host| {
+        let mut applied = Applied::default();
+        tick(&now(), 15, &mut applied);
+        tick(&now(), 15, &mut applied);
+        std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap()
+    };
+    let host = family("boot-menu-open");
+    let grub = "source ${prefix}/user.cfg\nblscfg\n";
+    host.write("/boot/grub2/grub.cfg", grub);
+    assert_eq!(said(&host), "1797523200 1 1\n");
+    // Another system's entry would ask for the password to start
+    host.write("/boot/grub2/custom.cfg", "menuentry 'Other' {\n");
+    assert_eq!(said(&host), "1797523200 1 0\n");
+    // Its unit fails
+    std::fs::remove_file(host.path("/boot/grub2/custom.cfg")).unwrap();
+    host.program(
+        "systemctl",
+        "case \"$2\" in sterenn-boot-menu@*) exit 1 ;; esac",
+    );
+    assert_eq!(said(&host), "1797523200 1 0\n");
+    // An administrator chose the password
+    host.write(
+        "/boot/grub2/user.cfg",
+        "GRUB2_PASSWORD=grub.pbkdf2.sha512.1.A.B\n",
+    );
+    assert_eq!(said(&host), "1797523200 1 1\n");
 }
 
 /// Screen time used up: the child's sessions close, unless a parent chose
@@ -630,7 +662,7 @@ fn no_filter_no_table() {
     tick(&now(), 15, &mut applied);
     assert!(!applied.filter_working());
     let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
-    assert_eq!(alive, "1797523200 0\n");
+    assert_eq!(alive, "1797523200 0 0\n");
     // Once it can, every child's filter is in place
     host.program(
         "nft",
