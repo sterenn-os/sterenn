@@ -441,6 +441,32 @@ fn a_tick_counts_and_applies_the_rules() {
     );
 }
 
+/// The boot menu is locked by its own unit, which can write in /boot, once
+/// for the first rules, and unlocked with the last ones
+#[test]
+fn the_boot_menu_follows_the_rules() {
+    let host = family("boot-menu");
+    let grub = "source ${prefix}/user.cfg\nblscfg\n";
+    host.write("/boot/grub2/grub.cfg", grub);
+    let mut applied = Applied::default();
+    let asked = |action: &str| {
+        let start = format!("systemctl start sterenn-boot-menu@{action}.service");
+        host.calls().iter().filter(|call| **call == start).count()
+    };
+    tick(&now(), 15, &mut applied);
+    tick(&now(), 15, &mut applied);
+    assert_eq!((asked("lock"), asked("unlock")), (1, 0));
+    host.program("mount", "exit 0");
+    let lock = ["boot-menu", "lock"].map(str::to_owned);
+    assert_eq!(command(&lock), 0);
+    for user in ["lea", "tom"] {
+        std::fs::remove_file(host.path(&format!("/var/lib/sterenn/parental-rules/{user}.json")))
+            .unwrap();
+    }
+    tick(&now(), 15, &mut applied);
+    assert_eq!((asked("lock"), asked("unlock")), (1, 1));
+}
+
 /// Screen time used up: the child's sessions close, unless a parent chose
 /// only a warning
 #[test]

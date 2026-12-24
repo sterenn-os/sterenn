@@ -216,7 +216,7 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 > warn: **Zodat de regels standhouden.** Kies een ouderwachtwoord dat het kind niet kent: getypt in de sessie van het kind werkt het maar voor één wijziging. Stel ook een wachtwoord in in het BIOS (UEFI) van de computer, en schakel daar het opstarten vanaf USB uit.
 
 ::: expert
-Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`. Om zelf een regel van het opstartmenu te wijzigen, kies je eerst het wachtwoord ervan met `sudo grub2-setpassword`.
+Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`. Om zelf een regel van het opstartmenu te wijzigen, kies je eerst het wachtwoord ervan met `sudo mount -o remount,rw /boot` en daarna `sudo grub2-setpassword`. Het menu vraagt er dan om, met de naam `root`.
 :::
 
 related:

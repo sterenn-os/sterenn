@@ -507,6 +507,18 @@ else
 fi
 demo_journal
 
+# With a child account, the boot menu is locked, on this disk's own /boot.
+# The starts below show that it still starts by itself.
+child=""
+if vm 'test -e /usr/lib/systemd/system/sterenn-boot-menu@.service'; then
+    child=lea
+    rules='{"limit":{"enabled":false,"weekdays":120,"weekend":120},"bedtime":{"enabled":false,"start":1230,"end":420},"web_filter":true}'
+    vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${rules}' \
+            | /usr/libexec/sterenn-parental-helper add-child ${child} 'Léa'" \
+        || error "sterenn-parental-helper could not add a child"
+    boot_menu_locked || error "The boot menu is not locked, or /boot can be written (above)"
+fi
+
 # 5. The only administrator forgot the password (the guide's steps, family.txt
 # "forgot-password"): sterenn-reset-password in the live session gives a new
 # one, which the installed system's login screen then takes. The ISO is
@@ -531,7 +543,8 @@ vm_start
 vm_wait_ssh no-ssh-live-reset
 vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null \
     || fail "The installed system started instead of the live session"
-reset="$(printf '%s\n' ${ENCRYPT:+"${LUKS_PASSPHRASE}"} "${NEW_PASSWORD}" "${NEW_PASSWORD}" \
+# (the first of the accounts, when there is a child)
+reset="$(printf '%s\n' ${ENCRYPT:+"${LUKS_PASSPHRASE}"} ${child:+1} "${NEW_PASSWORD}" "${NEW_PASSWORD}" \
     | vm sterenn-reset-password 2>&1)" || true
 echo "${reset}"
 grep -q "^Done: ${DEMO_USER} " <<<"${reset}" || error "sterenn-reset-password did not set a new password"

@@ -83,7 +83,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | An answer for today reaches the child's computer on a later day | It is dropped, and the request shows again to the parents | Tested: unit tests (`family_answers.rs`, `parental_links.rs`) |
 | The link service, which talks to the network, is taken over | It has an account of its own and no key that grants anything. Root takes only regular files from its folders, of a limited size, and follows no link there | Tested: unit tests (`family_keys.rs`, `family_answers.rs`) |
 | Someone on another network, in a school or a station, recognizes a linked computer | It announces a fixed number and answers on its port on every network. The handshake refuses anyone but the linked computers | Out of scope beyond that (guide, privacy page) |
-| Someone edits an entry of the boot menu to get a root shell | While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it | Tested: unit tests, update test (the locked menu starts) |
+| Someone edits an entry of the boot menu to get a root shell | While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it | Tested: unit tests, boot test, update and ISO install tests (the locked menu starts) |
 | Someone starts the computer from a USB stick | Another system ignores the rules | Out of scope (guide: firmware password, no USB start) |
 
 ### The system

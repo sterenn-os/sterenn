@@ -4,7 +4,9 @@
 # systems with child accounts: the app's helper starts it with the first one.
 [Unit]
 Description=Sterenn OS parental controls
-ConditionDirectoryNotEmpty=/var/lib/sterenn/parental-rules
+ConditionDirectoryNotEmpty=|/var/lib/sterenn/parental-rules
+# (or to unlock a boot menu that stayed locked after the last rules went)
+ConditionPathExists=|/boot/grub2/user.cfg
 After=systemd-logind.service sterenn-parental-rules-move.service sterenn-family-folder.service
 
 [Service]
@@ -15,8 +17,6 @@ RestartSec=5
 # (/etc/group stays writable), but nothing more
 NoNewPrivileges=yes
 ProtectSystem=true
-# (the boot menu's password, parental_boot.rs)
-ReadWritePaths=-/boot/grub2
 # (Read-only, not hidden: the notifications to a child whose program it
 # stopped go through its session bus, /run/user/<uid>/bus)
 ProtectHome=read-only

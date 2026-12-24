@@ -1280,6 +1280,7 @@ done
 # the password, and the command the guide gives to choose one is there
 grep -rq 'user.cfg' /usr/lib/bootupd/grub2-static
 command -v grub2-setpassword >/dev/null
+systemd-analyze verify sterenn-boot-menu@lock.service sterenn-boot-menu@unlock.service
 # The login screen's PAM module loads (no symbol missing from libpam: a
 # module that does not load refuses every login)
 python3 -c "import ctypes; ctypes.CDLL('libpam.so.0', mode=ctypes.RTLD_GLOBAL); ctypes.CDLL('/usr/lib64/security/pam_sterenn_parental.so').pam_sm_acct_mgmt" \
@@ -1673,6 +1674,7 @@ sterenn-video-tool@0.service 1.5
 sterenn-torrent@1000.service 1.5
 sterenn-torrent-gate@0.service 0.9
 sterenn-family-link.service 1.4
+sterenn-boot-menu@lock.service 2.1
 sterenn-backup.service 2.5
 sterenn-parental-controls.service 3.1
 sterenn-family-dns@lea.service 3.2
