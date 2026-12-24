@@ -6,4 +6,4 @@
 # start again in the session being closed, which waited 45 seconds for it.
 # Nothing else sends it SIGHUP, so it never gets it. This can go once the
 # service no longer starts again when both signals come together.
-exec env --block-signal=HUP /usr/libexec/cosmic-settings-daemon "$@"
+exec /usr/bin/env --block-signal=HUP /usr/libexec/cosmic-settings-daemon "$@"

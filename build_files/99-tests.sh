@@ -984,6 +984,7 @@ test -f /usr/share/sterenn/tour-welcome.svg
 # SIGHUP from it (build_files/20-cosmic.sh)
 [[ "$(realpath /usr/bin/cosmic-settings-daemon)" == /usr/libexec/sterenn-settings-daemon ]]
 test -x /usr/libexec/sterenn-settings-daemon
+/usr/bin/env --block-signal=HUP grep -q '^SigBlk:.*[13579bdf]$' /proc/self/status
 [[ "$(head -c 4 /usr/libexec/cosmic-settings-daemon)" == $'\x7fELF' ]]
 
 # Virtual machines: guest agents, and the screen follows the window size
