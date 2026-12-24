@@ -10,7 +10,7 @@
 #     virtual machine's keyboard, in the layout chosen in the installer
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone;
 #     the hardware clock then counts in local time
-# Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs.
+# Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 
@@ -69,6 +69,15 @@ for f in grub.cfg BOOT.conf; do
 done
 mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.service' \
     || fail "Could not edit grub.cfg in the ISO's EFI partition"
+
+# Who signed the first program that starts: a computer whose firmware knows
+# none of these certificates refuses the USB stick (guide, "The computer does
+# not start")
+mcopy -n -i "${esp}" ::/EFI/BOOT/BOOTX64.EFI "${WORK}/iso/shim.efi" || error "No BOOTX64.EFI in the ISO"
+signers="$(sbverify --list "${WORK}/iso/shim.efi" 2>/dev/null \
+    | sed -n '/^image signature issuers/,/^image signature certificates/s|^ - .*/CN=||p' | sort -u | paste -sd '|' || true)"
+log "The ISO's shim is signed with: ${signers:-unknown}"
+[[ -n "${signers}" ]] || error "The ISO's shim has no signature that could be read"
 
 # The smallest disk the welcome accepts without a red mark
 truncate -s 40G "${WORK}/disk.raw"

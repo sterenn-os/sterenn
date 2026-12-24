@@ -642,6 +642,7 @@
 + unit sterenn-parental-rules-move.service # ours (docs/architecture.md)
 + unit sterenn-root-mount-options.service # ours (docs/architecture.md)
 + unit sterenn-signed-updates.timer # ours (docs/architecture.md)
++ unit sterenn-start-watch.service # ours (docs/architecture.md)
 + unit sterenn-torrent-gate.socket # ours (docs/architecture.md)
 + unit sterenn-user-defaults.service # ours (docs/architecture.md)
 + unit sterenn-video-tool.socket # ours (docs/architecture.md)

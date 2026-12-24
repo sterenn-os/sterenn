@@ -4,7 +4,9 @@ description: Que faire si l'ordinateur ou le bureau ne démarre pas, depuis une 
 lead: La plupart des problèmes sur Sterenn OS se réparent : la version précédente reste installée, et les réglages du bureau peuvent être remis comme avant. Commencez par la première solution de chaque partie.
 
 ## L'ordinateur ne démarre pas {#no-boot | Ne démarre pas}
-Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez la version précédente.
+Après une mise à jour, l'écran de connexion ne s'affiche plus ? Attendez une minute, éteignez l'ordinateur, puis rallumez-le. Après deux démarrages manqués, le troisième revient de lui-même à la version précédente.
+
+Toujours pas de bureau ? Démarrez vous-même la version précédente.
 
 1. Allumez l'ordinateur et appuyez plusieurs fois sur [[Échap]] (ou maintenez [[Maj]]) jusqu'à ce que le menu de démarrage s'affiche.
 2. Choisissez la deuxième entrée, marquée `ostree:1` : c'est la version que vous aviez avant la mise à jour.
@@ -13,6 +15,8 @@ Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez 
 !shot go-back-keep | Revenir en arrière après avoir démarré la version précédente : la version qui reviendrait au prochain redémarrage, et un bouton La garder. | Revenir en arrière, après avoir démarré la version précédente.
 
 La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.
+
+L’ordinateur refuse la clé USB ou Sterenn OS avec un message sur Secure Boot, comme « Secure Boot Violation » ou « Invalid signature » ? Beaucoup d’ordinateurs d’avant 2023 ne connaissent pas le certificat qui signe les systèmes récents. Cherchez une mise à jour du firmware (BIOS) sur le site du fabricant de l’ordinateur. S’il n’y en a pas, désactivez Secure Boot dans les réglages du firmware. Avec Windows sur le même ordinateur, retrouvez d’abord sa clé de récupération BitLocker : Windows peut la demander.
 
 ## Quelque chose ne va pas depuis une mise à jour {#bad-update | Depuis une mise à jour}
 Revenez à la version que vous aviez avant : ouvrez le **Centre de contrôle**, puis **Revenir en arrière** dans **Quand ça ne va pas**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages personnels restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).

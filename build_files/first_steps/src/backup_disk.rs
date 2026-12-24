@@ -10,7 +10,8 @@ use std::process::Stdio;
 use sterenn_core::backup_files::{self, Config, PASSWORD, Problem, REPOSITORY, State};
 
 use crate::{
-    NO_ROOM, NOT_PLUGGED, OTHER_PASSWORD, device, host, mark_disk, restic_with, save, write,
+    NO_ROOM, NOT_PLUGGED, OTHER_PASSWORD, device, host, mark_disk, restic_with, save, save_config,
+    write,
 };
 
 /// Where set-up mounts the drive, and keeps the new password until the
@@ -200,11 +201,7 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
         Ok(id) => id,
         Err(code) => return code,
     };
-    if !kept
-        || !remember(&id)
-        || !write(backup_files::CONFIG, config.to_json().as_bytes(), 0o644)
-        || !mark_disk(disk)
-    {
+    if !kept || !remember(&id) || !save_config(&config) || !mark_disk(disk) {
         return 1;
     }
     // (another drive: its copies start again)

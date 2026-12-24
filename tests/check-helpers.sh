@@ -495,6 +495,12 @@ rm -f "${T}/hold/update-hold"
 FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
     run sterenn-updates-helper rollback
 { [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" ]]; } && ok || fail "failed rollback, no note: ${output}"
+# A full disk (/dev/full) does not stop going back
+ln -s /dev/full "${T}/hold/update-hold.new"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && "${output}" == *"can bring version 45.20261127 back"* ]] && logged "bootc rollback" \
+    && [[ ! -e "${T}/hold/update-hold" && ! -L "${T}/hold/update-hold.new" ]]; } \
+    && ok || fail "rollback on a full disk: ${output}"
 
 # Go back while a new version waits for the restart: the rollback drops it,
 # so it is noted for sterenn-bootc; Cancel finds it again at once
@@ -639,8 +645,8 @@ FAILING=upgrade BOOTC_ERROR="error: Fetching manifest: 503 Service Unavailable" 
 rm -f "${T}/bootc-hold"
 BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:booted)" run sterenn-bootc upgrade --check
 [[ ! -e "${T}/progress/update-error" ]] && ok || fail "bootc check keeps an old error: ${output}"
-FAILING=upgrade BOOTC_ERROR="error: Source image rejected: A signature was required" run sterenn-bootc upgrade --quiet
-{ [[ "${status}" == 1 && "$(cat "${T}/progress/update-error")" == *"Source image rejected"* ]]; } \
+FAILING=upgrade BOOTC_ERROR="error: Creating importer: A signature was required" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 1 && "$(cat "${T}/progress/update-error")" == *"A signature was required" ]]; } \
     && ok || fail "bootc download error not noted: ${output}"
 rm -f "${T}/bootc-dropped" "${T}/progress/update-error"
 

@@ -59,6 +59,9 @@ msgstr "Version {} wird übersprungen"
 msgid "You went back from it: it will not be installed again."
 msgstr "Sie sind von ihr zurückgekehrt: Sie wird nicht wieder installiert."
 
+msgid "It never showed the login screen: this computer went back."
+msgstr "Sie zeigte nie den Anmeldebildschirm: Der Computer hat sie verlassen."
+
 msgid "Get new features early"
 msgstr "Neuerungen früher erhalten"
 
@@ -2995,6 +2998,9 @@ msgstr "Automatische Updates"
 
 msgid "Recommended: security fixes arrive by themselves."
 msgstr "Empfohlen: Sicherheitskorrekturen kommen von selbst."
+
+msgid "They wait for a connection without a data limit."
+msgstr "Sie warten auf eine Verbindung ohne Datenlimit."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualisieren Sie sie selbst in COSMIC Store."

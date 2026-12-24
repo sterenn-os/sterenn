@@ -85,7 +85,7 @@
     ["como imprimir", "imprimir"],
     ["o wi-fi não funciona", "wi-fi"],
     ["a internet não funciona", "internet"],
-    ["instalar um aplicativo", "instalar um aplicativo"],
+    ["instalar um aplicativo", "instalar um aplicativo|instalar os aplicativos"],
     ["a impressora não funciona", "impressora"],
     ["meu filho quer mais tempo", "mais tempo"]
   ]

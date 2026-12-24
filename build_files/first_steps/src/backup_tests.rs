@@ -16,7 +16,7 @@ pub(crate) const ID: &str = "5b1e0c5f2a7d4e9b8c3a6f1d0e2b4c7a9f8e6d5c4b3a2f1e0d9
 const RESTIC: &str = r#"repo=""; sub=""; prev=""
 for a in "$@"; do
   [ "$prev" = "--repo" ] && repo="$a"
-  case "$a" in init|cat|snapshots|backup|forget|check|unlock|mount) [ -z "$sub" ] && sub="$a";; esac
+  case "$a" in init|cat|snapshots|backup|forget|prune|check|unlock|mount) [ -z "$sub" ] && sub="$a";; esac
   prev="$a"
 done
 d="$ROOT/restic"
@@ -90,7 +90,7 @@ pub(crate) fn set_up_backup(host: &Host, protected: bool) -> Config {
         protected,
         computer: "marie-pc_3f9a1c".to_owned(),
     };
-    host.write(backup_files::CONFIG, &config.to_json());
+    host.write(backup_files::CONFIG, &config.to_json().to_string());
     host.write(backup_files::REPOSITORY, ID);
     if protected {
         host.write(PASSWORD, "correct horse");
@@ -337,6 +337,15 @@ fn who_is_in_the_copy_changes_only_once_set_up() {
     assert!(!config.family);
     assert_eq!(config.left_out, ["lea"]);
     assert_eq!(config.disk, DISK);
+    // What a newer version added stays, once back on this one
+    let text = std::fs::read_to_string(host.path(backup_files::CONFIG)).unwrap();
+    host.write(
+        backup_files::CONFIG,
+        &text.replacen('{', r#"{"v":2,"hours":[9],"#, 1),
+    );
+    assert_eq!(who(true, &[]), 0);
+    let text = std::fs::read_to_string(host.path(backup_files::CONFIG)).unwrap();
+    assert!(text.contains(r#""hours":[9]"#) && text.contains(r#""family":true"#));
 }
 
 #[test]

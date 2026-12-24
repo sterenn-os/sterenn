@@ -64,12 +64,24 @@ async fn run_unit(unit: &str) -> Outcome {
     Some(Err(told(&format!("{log}\n{}", error.details))))
 }
 
-/// The failure, with a signature refused told as such: no bug to report,
-/// the image is not ours or not as we signed it (containers' policy:
-/// "Source image rejected")
+/// The words of an image that is not installed: not signed as ours
+/// (containers' signature policy, as skopeo reports it to bootc), or not a
+/// version the channel can serve (sterenn-bootc)
+const REFUSED: &[&str] = &[
+    "a signature was required",
+    "none of the signatures were accepted",
+    "signature verification failed",
+    "signature for identity",
+    "signature for digest",
+    "rejected by policy",
+    "version refused",
+];
+
+/// The failure, with an image refused told as such: no bug to report
 fn told(error: &str) -> Failure {
     let mut told = failure::failure(error);
-    if error.to_lowercase().contains("source image rejected") {
+    let error = error.to_lowercase();
+    if REFUSED.iter().any(|words| error.contains(words)) {
         told.cause = failure::Cause::Known(tr(GENUINE).to_owned());
     }
     told
@@ -246,13 +258,21 @@ mod tests {
     }
 
     #[test]
-    fn a_refused_signature_is_no_bug() {
-        let refused = told(
-            "error: Upgrading: Preparing import: Fetching manifest: failed to invoke method \
-             OpenImage: Source image rejected: A signature was required, but no signature exists",
-        );
-        assert_eq!(refused.cause, failure::Cause::Known(GENUINE.to_owned()));
-        assert!(refused.details.contains("Source image rejected"));
+    fn an_image_refused_is_no_bug() {
+        for reason in [
+            "A signature was required, but no signature exists",
+            "cryptographic signature verification failed: invalid signature when validating ASN.1",
+            "Signature for digest sha256:1a2b does not match",
+            "Running image docker://ghcr.io/sterenn-os/sterenn:stable is rejected by policy.",
+        ] {
+            let error =
+                format!("error: Creating importer: failed to invoke method OpenImage: {reason}");
+            let refused = told(&error);
+            assert_eq!(refused.cause, failure::Cause::Known(GENUINE.to_owned()));
+            assert!(refused.details.contains(reason));
+        }
+        let old = "error: Version refused: 45.20261101 is more than 30 days older than 45.20261220";
+        assert_eq!(told(old).cause, failure::Cause::Known(GENUINE.to_owned()));
         assert_eq!(
             told("error: Fetching manifest: 503 Service Unavailable").cause,
             failure::Cause::Server

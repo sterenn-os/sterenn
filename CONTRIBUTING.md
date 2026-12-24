@@ -156,7 +156,9 @@ still missing. In short:
   `_locales/<code>/` and translate each `message`. Its store listing is in
   `build_files/downloads_chrome/listing.json`. A push that changes the
   extension has Mozilla sign it (`sign-downloads-extension.yml`): raise
-  the `version` of its `manifest.json` each time.
+  the `version` of its `manifest.json` each time. Mozilla only signs from
+  a branch of this repository: from a fork, the lint stays red on this point
+  until a maintainer has committed the signed file.
 - Folder names: the Family folder (`src/family_folder.rs` and
   `build_files/filemanager/patch.py`) and the games folder
   (`system_files/usr/libexec/sterenn-games-folder`).
@@ -188,7 +190,9 @@ still missing. In short:
   `system_files/usr/bin/sterenn-docs` (the Documentation launcher) and of
   `system_files/usr/bin/sterenn-tips`, and a line for it in the `docs`
   checks of `tests/check-scripts.sh`.
-- The live ISO's Flatpak languages in `iso_files/configure_live_iso.sh`, and
+- The live ISO: the language's keyboards and countries
+  (`build_files/first_steps/src/live_locale.rs`), its Flatpak languages in
+  `iso_files/configure_live_iso.sh`, and
   the image tests' locale loops in `build_files/99-tests.sh`.
 
 A translation that is too long for its place is shortened, the layout

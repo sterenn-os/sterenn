@@ -26,9 +26,39 @@ pub fn newer_on_disk(path: &Path, key: &str, known: u64) -> bool {
         .is_some_and(|value| newer(&value, key, known))
 }
 
+/// `ours`, the content of the settings file at `path` as this version writes
+/// it, with the keys it does not know: a newer version's, for the files that
+/// an older one still changes when it is asked to
+pub fn with_unknown_keys(path: &Path, mut ours: Value) -> Value {
+    let there = std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    if let (Some(ours), Some(Value::Object(there))) = (ours.as_object_mut(), there) {
+        for (key, value) in there {
+            ours.entry(key).or_insert(value);
+        }
+    }
+    ours
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_newer_version_added_stays() {
+        let file = std::env::temp_dir().join(format!("sterenn-unknown-{}", std::process::id()));
+        let ours = serde_json::json!({"family": false, "disk": "A1B2"});
+        assert_eq!(with_unknown_keys(&file, ours.clone()), ours);
+        std::fs::write(&file, r#"{"family":true,"v":2,"hours":[9]}"#).unwrap();
+        assert_eq!(
+            with_unknown_keys(&file, ours.clone()),
+            serde_json::json!({"family": false, "disk": "A1B2", "v": 2, "hours": [9]})
+        );
+        std::fs::write(&file, "[1]").unwrap();
+        assert_eq!(with_unknown_keys(&file, ours.clone()), ours);
+        std::fs::remove_file(&file).unwrap();
+    }
 
     #[test]
     fn only_a_higher_version_is_newer() {

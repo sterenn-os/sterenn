@@ -4,7 +4,9 @@ description: Co zrobić, gdy komputer albo pulpit się nie uruchamia, coś nie d
 lead: Większość problemów w Sterenn OS da się cofnąć: poprzednia wersja zostaje zainstalowana, a ustawienia pulpitu można przywrócić. Zacznij od pierwszego rozwiązania w każdej części.
 
 ## Komputer się nie uruchamia {#no-boot | Nie uruchamia się}
-Po aktualizacji komputer nie dochodzi już do pulpitu? Uruchom poprzednią wersję.
+Po aktualizacji ekran logowania już się nie pojawia? Odczekaj minutę, wyłącz komputer i włącz go ponownie. Po dwóch nieudanych uruchomieniach trzecie samo wraca do poprzedniej wersji.
+
+Nadal nie ma pulpitu? Uruchom poprzednią wersję samodzielnie.
 
 1. Włącz komputer i naciśnij kilka razy [[Esc]] (albo przytrzymaj [[Shift]]), aż pojawi się menu rozruchu.
 2. Wybierz drugą pozycję, oznaczoną `ostree:1`: to wersja sprzed aktualizacji.
@@ -13,6 +15,8 @@ Po aktualizacji komputer nie dochodzi już do pulpitu? Uruchom poprzednią wersj
 !shot go-back-keep | Cofnij się po uruchomieniu poprzedniej wersji: wersja, która uruchomiłaby się przy następnym restarcie, i przycisk Zachowaj. | Cofnij się, po uruchomieniu poprzedniej wersji.
 
 Nowa wersja zostaje wtedy odłożona: aktualizacje nie zainstalują jej ponownie i ruszą dalej od następnej, która zwykle naprawia problem.
+
+Komputer odrzuca pendrive lub Sterenn OS z komunikatem o Secure Boot, na przykład „Secure Boot Violation” albo „Invalid signature”? Wiele komputerów sprzed 2023 roku nie zna certyfikatu, którym podpisane są nowsze systemy. Poszukaj aktualizacji BIOS-u na stronie producenta komputera. Jeśli jej nie ma, wyłącz Secure Boot w ustawieniach BIOS/UEFI. Jeśli na tym samym komputerze jest Windows, najpierw znajdź jego klucz odzyskiwania funkcji BitLocker: Windows może o niego poprosić.
 
 ## Coś nie działa od aktualizacji {#bad-update | Od aktualizacji}
 Wróć do wersji sprzed aktualizacji: otwórz **Centrum sterowania**, potem **Cofnij się** w sekcji **Gdy coś nie działa**, kliknij **Wróć do niej**, potem **Uruchom ponownie**. Twoje pliki i własne ustawienia zostają bez zmian. Zobacz [Wróć do poprzedniej wersji](../updates/#go-back).

@@ -557,6 +557,9 @@ msgstr "Welkom"
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
 
+msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
+msgstr "De eerste start downloadt ook de apps, ongeveer 2,3 GB: een verbinding zonder datalimiet is het beste."
+
 msgid "Screenshots · Sterenn OS"
 msgstr "Schermfoto’s · Sterenn OS"
 

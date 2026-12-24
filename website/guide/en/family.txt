@@ -25,6 +25,7 @@ The person can then change their password in the same place, and their picture i
 ## Change or reset a password {#password | Passwords}
 - **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.
 - **Someone forgot theirs**, a child or an adult: a parent opens the same page with their administrator account, clicks the person's name, then **Change password**, and types a new one.
+- **Someone else knows it**: change it too. The old one still opens the previous version, from the boot menu, until the next update takes its place.
 - **You forgot yours, and no one else is an administrator**: a new one is set from the USB stick, see [You forgot your password](#forgot-password). A second adult with an administrator account avoids this.
 
 > warn: **The disk passphrase.** If the disk is encrypted, a passphrase is asked before Sterenn OS starts. Nobody can recover it if it is lost: write it down and keep it somewhere safe.

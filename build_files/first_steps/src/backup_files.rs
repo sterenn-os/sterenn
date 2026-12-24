@@ -132,7 +132,7 @@ impl Config {
         })
     }
 
-    pub fn to_json(&self) -> String {
+    pub fn to_json(&self) -> Value {
         json!({
             "disk": self.disk,
             "name": self.name,
@@ -142,7 +142,6 @@ impl Config {
             "protected": self.protected,
             "computer": self.computer,
         })
-        .to_string()
     }
 
     pub fn includes(&self, user: &str) -> bool {
@@ -348,7 +347,10 @@ mod tests {
             protected: false,
             computer: "marie-pc_3f9a1c".to_owned(),
         };
-        assert_eq!(Config::parse(&config.to_json()), Some(config.clone()));
+        assert_eq!(
+            Config::parse(&config.to_json().to_string()),
+            Some(config.clone())
+        );
         assert!(config.includes("lea") && !config.includes("tom"));
         // (a disk id that is not one: nothing chosen)
         assert_eq!(Config::parse(r#"{"disk": "../sda"}"#), None);

@@ -4,7 +4,9 @@ description: O que fazer se o computador ou a área de trabalho não inicia, des
 lead: A maioria dos problemas no Sterenn OS pode ser desfeita: a versão anterior continua instalada, e as configurações da área de trabalho podem voltar a ser como eram. Comece pela primeira solução de cada parte.
 
 ## O computador não inicia {#no-boot | Não inicia}
-Depois de uma atualização, o computador não chega mais à área de trabalho? Inicie a versão anterior.
+Depois de uma atualização, a tela de login não aparece mais? Espere um minuto, desligue o computador e ligue-o de novo. Depois de duas inicializações que falharam, a terceira volta sozinha para a versão anterior.
+
+Ainda sem área de trabalho? Inicie a versão anterior manualmente.
 
 1. Ligue o computador e pressione [[Esc]] algumas vezes (ou segure [[Shift]]) até o menu de inicialização aparecer.
 2. Escolha a segunda entrada, marcada `ostree:1`: é a versão que você tinha antes da atualização.
@@ -13,6 +15,8 @@ Depois de uma atualização, o computador não chega mais à área de trabalho? 
 !shot go-back-keep | Voltar atrás depois de iniciar a versão anterior: a versão que voltaria na próxima reinicialização, e um botão Mantê-la. | Voltar atrás, depois de iniciar a versão anterior.
 
 A versão nova é então deixada de lado: as atualizações não a instalam de novo e recomeçam com a próxima, que geralmente corrige o problema.
+
+O computador recusa o pendrive ou o Sterenn OS com uma mensagem sobre Secure Boot, como “Secure Boot Violation” ou “Invalid signature”? Muitos computadores anteriores a 2023 não conhecem o certificado que assina os sistemas recentes. Procure uma atualização do firmware (BIOS) no site do fabricante do computador. Se não houver, desative o Secure Boot nas configurações do firmware. Com o Windows no mesmo computador, encontre antes a chave de recuperação do BitLocker: o Windows pode pedi-la.
 
 ## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
 Volte para a versão que você tinha antes: abra a **Central de controle**, depois **Voltar atrás** em **Quando algo dá errado**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e suas configurações pessoais continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).

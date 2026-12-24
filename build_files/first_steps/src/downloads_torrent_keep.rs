@@ -164,7 +164,7 @@ pub fn keep(shared: &Shared) {
             continue;
         }
         checked = Some(Instant::now());
-        let (looking, limits, known, running) = {
+        let (looking, partial, limits, known, running) = {
             let mut engine = shared.lock();
             engine.torrent.tidy();
             let torrents = || {
@@ -183,7 +183,8 @@ pub fn keep(shared: &Shared) {
                 .chain(engine.torrent.looks.keys().cloned())
                 .collect();
             let looking = engine.torrent.looking > 0;
-            (looking, current_limits(&engine), known, running)
+            let limits = current_limits(&engine);
+            (looking, engine.partial, limits, known, running)
         };
         let mut in_service: Vec<String> = Vec::new();
         if up {
@@ -209,7 +210,7 @@ pub fn keep(shared: &Shared) {
                 in_service.push(hash);
             }
         }
-        if !looking {
+        if !looking && !partial {
             let mut present = left_on_disk();
             present.extend(in_service.iter().cloned());
             for hash in left_over(&mut unknown, present, &known, Instant::now()) {
@@ -217,7 +218,7 @@ pub fn keep(shared: &Shared) {
             }
         }
         // The service stays while it has something to do or to clear
-        let clearing = in_service.iter().any(|hash| !known.contains(hash));
+        let clearing = !partial && in_service.iter().any(|hash| !known.contains(hash));
         let busy = !up || looking || !running.is_empty() || clearing;
         if stops(busy, &mut idle, Instant::now()) {
             rpc::stop();

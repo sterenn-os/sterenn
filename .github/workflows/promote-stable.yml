@@ -1,16 +1,14 @@
 ---
 # Moves the `stable` tag to an image already published and tested: once a
-# week, to the daily build from 7 days earlier, so every stable image has
-# spent a week on `testing`. Run by hand, to the newest testing build, or to
-# the tag given, which points `stable` back to a known good image
-# (docs/maintaining.md).
+# week, to the daily build from 7 days earlier. Run by hand, to the newest
+# testing build, or to the tag given, which recalls the version left: its
+# dated tags follow, and an issue holds the weekly run while it is open
+# (docs/maintaining.md, "Recall a stable").
 #
-# sterenn and sterenn-nvidia move together, to the same version. Before they
-# move, each one passes an update test (tests/vm-update-test.sh) and the
-# build and install test of its live ISO (build-live-iso.yml). If anything
-# fails, stable stays where it is. The tags are copied by digest, so the
-# signature made by build.yml stays valid. Then the tested ISOs go online, the
-# release notes are written (release-notes.yml) and the website follows.
+# sterenn and sterenn-nvidia move together, once each one passed an update
+# test and the install test of its live ISO. The tags are copied by digest,
+# so the signature made by build.yml stays valid. Then the tested ISOs go
+# online, the release notes are written and the website follows.
 name: Promote stable image
 
 on:
@@ -21,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       source_tag:
-        description: "Tag to promote, to roll back for example (20261105 or 44.20261105.1). Empty: the newest testing build."
+        description: "Tag to promote, to roll back for example (45.20261220, or 20261220 for the testing build of that day). Empty: the newest testing build."
         required: false
         default: ""
       skip_tests:
@@ -37,6 +35,7 @@ on:
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
   SOAK_DAYS: 7
+  RECALL_ISSUE: "stable was recalled: the weekly promotion waits"
 
 concurrency:
   group: ${{ github.workflow }}
@@ -56,9 +55,13 @@ jobs:
     permissions:
       attestations: read  # build provenance
       contents: read
+      issues: read  # an open recall
       packages: read
     outputs:
       promote: ${{ steps.pick.outputs.promote }}
+      # true when stable goes back to an older version, from this one
+      recall: ${{ steps.pick.outputs.recall }}
+      recalled: ${{ steps.pick.outputs.recalled }}
       version: ${{ steps.pick.outputs.version }}
       revision: ${{ steps.pick.outputs.revision }}
       images: ${{ steps.pick.outputs.images }}
@@ -148,6 +151,8 @@ jobs:
               exit 1
             fi
           fi
+          [[ "${version}" =~ ^[0-9]+\.[0-9]{8}(\.[0-9]+)?$ ]] \
+            || { echo "::error::${tag} is ${version}, a development build: computers would refuse it (sterenn-bootc)"; exit 1; }
           std_digest="$(source_of "${std}" "${tag}" "${version}")" \
             || { echo "::error::No sterenn image of version ${version:-?}"; exit 1; }
           nv_digest="$(source_of "${nv}" "${tag}" "${version}")" \
@@ -158,15 +163,28 @@ jobs:
           # Without a tag given by hand, stable never moves backwards (the
           # weekly run, after a promotion by hand to a newer build), and there
           # is nothing to do when it is already there. A tag given by hand is
-          # promoted as is, so stable can be rolled back.
-          promote=true
+          # promoted as is, so stable can be recalled. The weekly run then
+          # waits: it would promote the bad build again.
+          promote=true recall=false
           stable_version="$(version_of "${std}:stable")"
+          recalls="$(.github/scripts/retry.sh gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            | jq -r --arg title "${RECALL_ISSUE}" '.[] | select(.title == $title).html_url')"
+          day() { date -ud "$(cut -d. -f2 <<< "$1")" +%s; }
           if [[ "${std_stable}" == "${std_digest}" && "${nv_stable}" == "${nv_digest}" ]]; then
             echo "::notice::stable is already ${version}: nothing to do"
             promote=false
-          elif [[ -z "${SOURCE_TAG}" && -n "${stable_version}" && "${version}" != "${stable_version}" \
+          elif [[ -n "${stable_version}" && "${version}" != "${stable_version}" \
                 && "$(printf '%s\n' "${version}" "${stable_version}" | sort -V | tail -n 1)" == "${stable_version}" ]]; then
-            echo "::notice::stable stays where it is: ${version} is older than the current stable (${stable_version})"
+            if [[ -n "${SOURCE_TAG}" ]]; then
+              recall=true
+              (( $(day "${stable_version}") - $(day "${version}") <= 30 * 86400 )) \
+                || echo "::warning::${version} is over 30 days older than ${stable_version}: computers that have it refuse to go back that far (sterenn-bootc)"
+            else
+              echo "::notice::stable stays where it is: ${version} is older than the current stable (${stable_version})"
+              promote=false
+            fi
+          elif [[ "${EVENT}" == schedule && -n "${recalls}" ]]; then
+            echo "::notice::stable stays where it is while its recall is open: ${recalls}"
             promote=false
           fi
 
@@ -188,11 +206,11 @@ jobs:
           }
           images="$(jq -cn \
             --arg std "${std}" --arg std_digest "${std_digest}" --arg std_from "$(from_of "${std}" "${std_stable}")" \
-            --arg std_to "$(to_of "${std}" "${std_digest}")" \
+            --arg std_to "$(to_of "${std}" "${std_digest}")" --arg std_stable "${std_stable}" --arg nv_stable "${nv_stable}" \
             --arg nv "${nv}" --arg nv_digest "${nv_digest}" --arg nv_from "$(from_of "${nv}" "${nv_stable}")" \
             --arg nv_to "$(to_of "${nv}" "${nv_digest}")" \
-            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, from: $std_from, to: $std_to},
-              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, from: $nv_from, to: $nv_to}]')"
+            '[{suffix: "", image: $std, name: ($std | split("/") | last), digest: $std_digest, stable: $std_stable, from: $std_from, to: $std_to},
+              {suffix: "nvidia", image: $nv, name: ($nv | split("/") | last), digest: $nv_digest, stable: $nv_stable, from: $nv_from, to: $nv_to}]')"
           revision="$(label_of "${std}@${std_digest}" org.opencontainers.image.revision)"
           # Built by build-image.yml from that commit of the default branch
           # (its provenance). A warning for a tag given by hand: the images
@@ -214,6 +232,8 @@ jobs:
           jq . <<< "${images}"
           {
             echo "promote=${promote}"
+            echo "recall=${recall}"
+            echo "recalled=${stable_version}"
             echo "version=${version}"
             echo "revision=${revision}"
             echo "images=${images}"
@@ -310,6 +330,8 @@ jobs:
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    # Only main can move stable
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -343,14 +365,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ matrix.image }}
           DIGEST: ${{ matrix.digest }}
+          LEFT: ${{ needs.pick.outputs.recall == 'true' && matrix.stable || '' }}
           RELEASE_TAG: ${{ needs.pick.outputs.release_tag }}
           VERSION: ${{ needs.pick.outputs.version }}
         run: |
           set -euo pipefail
           creds="${GH_ACTOR}:${GH_TOKEN}"
+          tags=(stable "${RELEASE_TAG}")
+          # A recall: the dated tags of the version left follow, or Control
+          # Center would offer it as a past week
+          if [[ -n "${LEFT}" ]]; then
+            for tag in $(skopeo list-tags --retry-times 3 --creds "${creds}" "docker://${IMAGE}" \
+                | jq -r '.Tags[]' | grep -E '^stable-[0-9]{8}$' | sort -r | head -n 9); do
+              [[ "$(skopeo inspect --retry-times 3 --creds "${creds}" --format '{{.Digest}}' "docker://${IMAGE}:${tag}")" != "${LEFT}" ]] \
+                || tags+=("${tag}")
+            done
+          fi
           # A registry error is tried again: the other image's stable may
           # already have moved
-          for tag in stable "${RELEASE_TAG}"; do
+          for tag in "${tags[@]}"; do
             for wait in 5 10 20 40 0; do
               skopeo copy --retry-times 3 --all --preserve-digests \
                 --src-creds "${creds}" --dest-creds "${creds}" \
@@ -466,6 +499,32 @@ jobs:
       release_tag: ${{ needs.pick.outputs.release_tag }}
       highlights: ${{ inputs.highlights }}
 
+  # The release of a version recalled says so, and an issue holds the weekly
+  # run until a person closes it (docs/maintaining.md, "Recall a stable")
+  recall:
+    name: Report the recall
+    needs: [pick, promote, release-notes]
+    if: ${{ !cancelled() && needs.pick.outputs.recall == 'true' && needs.promote.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Mark the release and open the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RECALLED: ${{ needs.pick.outputs.recalled }}
+          VERSION: ${{ needs.pick.outputs.version }}
+        run: .github/scripts/recall.sh "${RECALLED}" "${VERSION}" "${RECALL_ISSUE}"
+
   # In a job of its own, as it writes to the release: the signing key stays
   # out of its reach
   release-files:
@@ -507,7 +566,7 @@ jobs:
   # for a failed promotion (closed by the next one that passes)
   report:
     name: Report the result
-    needs: [pick, update-test, iso, promote, publish-iso, live-iso-later, release-notes, release-files]
+    needs: [pick, update-test, iso, promote, publish-iso, live-iso-later, release-notes, recall, release-files]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 10

@@ -25,6 +25,7 @@ Daarna kan de persoon op dezelfde plek het eigen wachtwoord wijzigen, en de afbe
 ## Een wachtwoord wijzigen of opnieuw instellen {#password | Wachtwoorden}
 - **Je eigen wachtwoord**: open **Instellingen**, dan **Systeem- en gebruikersaccounts**, dan **Gebruikers**. Klik op je naam en dan op **Wachtwoord wijzigen**.
 - **Iemand is het eigen wachtwoord vergeten**, een kind of een volwassene: een ouder opent dezelfde pagina met een beheerdersaccount, klikt op de naam van de persoon, dan op **Wachtwoord wijzigen**, en typt een nieuw wachtwoord.
+- **Iemand anders kent het**: wijzig het dan ook. Het oude opent nog de vorige versie, via het opstartmenu, tot de volgende update die vervangt.
 - **Je bent het jouwe vergeten, en niemand anders is beheerder**: een nieuw wachtwoord stel je in vanaf de USB-stick, zie [Je bent je wachtwoord vergeten](#forgot-password). Een tweede volwassene met een beheerdersaccount voorkomt dit.
 
 > warn: **De wachtwoordzin van de schijf.** Is de schijf versleuteld, dan wordt een wachtwoordzin gevraagd voordat Sterenn OS start. Niemand kan hem terughalen als hij kwijt is: schrijf hem op en bewaar hem op een veilige plek.

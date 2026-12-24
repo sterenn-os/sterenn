@@ -4,7 +4,9 @@ description: Cosa fare se il computer o il desktop non si avvia, dopo un aggiorn
 lead: La maggior parte dei problemi su Sterenn OS si può annullare: la versione precedente resta installata, e le impostazioni del desktop si possono rimettere com'erano. Inizia dalla prima soluzione di ogni sezione.
 
 ## Il computer non si avvia {#no-boot | Non si avvia}
-Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione precedente.
+Dopo un aggiornamento, la schermata di accesso non compare più? Aspetta un minuto, spegni il computer, poi riaccendilo. Dopo due avvii falliti, il terzo torna da solo alla versione precedente.
+
+Ancora nessun desktop? Avvia tu la versione precedente.
 
 1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
 2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.
@@ -13,6 +15,8 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 !shot go-back-keep | Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila. | Tornare indietro, dopo aver avviato la versione precedente.
 
 La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
+
+Il computer rifiuta la chiavetta USB o Sterenn OS con un messaggio su Secure Boot, come «Secure Boot Violation» o «Invalid signature»? Molti computer precedenti al 2023 non conoscono il certificato con cui sono firmati i sistemi recenti. Cerca un aggiornamento del firmware (BIOS) sul sito del produttore del computer. Se non c'è, disattiva Secure Boot nelle impostazioni del firmware. Con Windows sullo stesso computer, trova prima la sua chiave di ripristino di BitLocker: Windows può chiederla.
 
 ## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
 Torna alla versione che avevi prima: apri il **Centro di controllo**, poi **Tornare indietro** in **Quando qualcosa non va**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni personali restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).

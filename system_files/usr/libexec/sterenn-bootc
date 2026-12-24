@@ -2,12 +2,12 @@
 # bootc as uupd runs it (UUPD_BOOTC_BINARY, set in uupd.service.d and
 # uupd-manual.service.d). Every command goes straight to bootc, except:
 # - Automatic updates do not install again a version left with "Go back"
-#   (sterenn-updates-helper notes it in /var/lib/sterenn/update-hold), nor
-#   any version before the restart that goes back. A newer image removes
-#   the note.
+#   (noted in HOLD), nor any version before the restart that goes back. A
+#   newer image removes the note.
 # - `upgrade --check` finds no update in the image already running, finds
 #   again a version that Go back dropped (DROPPED), and notes the one it
 #   finds for the Updates app (FOUND), or its error (ERROR).
+# - `upgrade` never installs a version a channel cannot serve (refusal).
 # - Downloads (`upgrade` without --check, `switch`) copy bootc's progress
 #   to /run/sterenn/update-progress.jsonl for the Updates app's bar; uupd
 #   reads the progress itself on fd 3 and gets the same lines.
@@ -81,6 +81,29 @@ found_digest() {
     echo "${digest}"
 }
 
+# Why the version a channel serves is not installed, nothing when it is.
+# Every image of ours has the same signature, development builds and old
+# versions with known flaws included, so the registry could serve them as a
+# channel's. A version recalled goes back a few weeks at most. An older one
+# is a person's choice, by its own tag or by a change of channel (`switch`).
+BACK_DAYS=30
+refusal() { # image, version found
+    local booted from to
+    [[ "$1" =~ ghcr\.io/sterenn-os/[a-z0-9-]+:(stable|testing|latest)$ && -n "$2" ]] || return 0
+    if [[ ! "$2" =~ ^[0-9]+\.([0-9]{8})(\.[0-9]+)?$ ]]; then
+        echo "$2 is not a version of ${1##*:}"
+        return 0
+    fi
+    to="${BASH_REMATCH[1]}"
+    booted="$(status_field .status.booted.image.version)"
+    [[ "${booted}" =~ ^[0-9]+\.([0-9]{8}) ]] || return 0
+    from="${BASH_REMATCH[1]}"
+    from="$(date -ud "${from}" +%s 2>/dev/null)" && to="$(date -ud "${to}" +%s 2>/dev/null)" || return 0
+    if (( from - to > BACK_DAYS * 86400 )); then
+        echo "$2 is more than ${BACK_DAYS} days older than ${booted}, the version running"
+    fi
+}
+
 # Notes what a check found for the Updates app, or that it found nothing
 note_found() {
     local version digest
@@ -102,15 +125,25 @@ note_found() {
 # version it runs. After Go back dropped a version, that version is the last
 # image pulled: it is still an update.
 check_upgrade() {
-    local output image digest version booted status=0
+    local output image digest version booted refused status=0
     output="$("${BOOTC}" "$@" 2>&1)" || status=$?
     if [[ "${status}" -ne 0 ]]; then
         note_error "${output}"
         printf '%s\n' "${output}"
         return "${status}"
     fi
-    note_error
     image="$(sed -n 's/^\(Update available for\|No changes in\): //p' <<<"${output}" | head -n 1)"
+    if [[ "${output}" == *"Update available for:"* ]]; then
+        refused="$(refusal "${image}" "$(sed -n 's/^  Version: //p' <<<"${output}" | head -n 1)")"
+        if [[ -n "${refused}" ]]; then
+            refused="error: Version refused: ${refused}"
+            note_error "${refused}"
+            rm -f "${FOUND}"
+            printf '%s\n' "${refused}"
+            return 1
+        fi
+    fi
+    note_error
     read -r digest version <<<"$(dropped)" || true
     if [[ "${output}" == *"No changes in:"* && -n "${digest}" ]]; then
         output="$(printf 'Update available for: %s\n  Version: %s\n  Digest: %s' \
@@ -143,6 +176,11 @@ run_bootc() {
     fi
     if [[ "${download}" != true ]]; then
         exec "${BOOTC}" "$@"
+    fi
+    # No download of a version refused (check: already looked at, below)
+    if [[ "$1" == upgrade && -z "${check:-}" ]] && ! output="$(check_upgrade upgrade --check)"; then
+        printf '%s\n' "${output}" >&2
+        exit 1
     fi
     if ! { mkdir -p "${PROGRESS%/*}" && : > "${PROGRESS}"; }; then
         "${BOOTC}" "$@" || status=$?

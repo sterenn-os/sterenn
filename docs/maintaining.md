@@ -16,7 +16,7 @@ together, [architecture.md](architecture.md).
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
-| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from: a notice when one no longer applies |
+| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
@@ -92,15 +92,38 @@ passed go online, then the release notes and the website follow.
   build (a failed run, or a base image that lags). When `stable` lacks one
   for more than 15 days, look at the last promotion. The issue closes on
   its own once no fix needs a person.
-- **To roll `stable` back** after a bad week: run `promote-stable.yml` by hand
-  with `source_tag` set to a known good date tag (for example `20261117`),
-  with "skip tests" ticked if it is urgent. The ISOs people download are
-  rebuilt from the new `stable` afterwards (`build-live-iso.yml`). Then run
-  `release-notes.yml` by hand with no input to refresh the README versions.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
 Tags are copied by digest, so the signature made by the build stays valid.
+
+### Recall a stable
+
+When a `stable` turns out bad, point it back to a good version:
+
+1. Choose the last good `stable` on the releases page, by the version in its
+   title, without the F (`45.20261220`). A date alone (`20261220`) is the
+   testing build of that day, which can be another image. Computers refuse
+   to go back more than 30 days (`sterenn-bootc`).
+2. Run `promote-stable.yml` by hand with that tag as `source_tag`, and
+   "skip tests" ticked if it is urgent. In a few minutes, `stable` and the
+   dated tags of the bad version hold the good one, so Control Center no
+   longer offers it. Computers take the good version with their next daily
+   update.
+3. The same run marks the bad version's release as recalled and opens an
+   issue. **The weekly promotion waits while that issue is open**: it would
+   bring the same fault back.
+4. The website offers the bad ISOs until `build-live-iso.yml`, which the run
+   starts, has replaced them (about an hour and a half). When the fault is
+   in the installer itself, delete both `.iso` files from the R2 bucket
+   first: the download fails instead.
+5. Merge the fix. Then either promote it by hand once it is in `testing`
+   (`source_tag` left empty) and close the issue, or close the issue once
+   a build with the fix is 7 days old.
+
+To rehearse it without changing anything, run the workflow with the current
+`stable`'s own version as `source_tag`: it checks the images, then ends with
+"stable is already".
 
 ### Release notes
 
@@ -248,8 +271,8 @@ changes to COSMIC no longer fitting the new code:
     at each signal of logind, on one connection, and every 30 seconds.
 
   `check-cosmic-patches.yml` tries this patch and the applets' one every
-  Wednesday on the main branch of COSMIC's code: a notice in its run says
-  which one to adapt before the next release.
+  Wednesday on the main branch of COSMIC's code: its issue says which parts
+  to adapt before the next release.
 
   To regenerate it against the new release:
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
@@ -526,7 +549,8 @@ top.
   neither do the jobs that build or test: only the jobs that sign or
   publish what those built (the sign job of `build-image.yml`, the publish
   jobs of `build-live-iso.yml` and `promote-stable.yml`) take that
-  environment.
+  environment. The job that moves `stable` takes it too, so that only `main`
+  can run it.
 - GitHub's secret scanning and push protection are on (repository
   settings, "Advanced Security"): a push holding a known kind of secret is
   refused.
@@ -573,8 +597,10 @@ top.
 Installed systems take only images signed with the key they hold
 (`/etc/pki/containers/sterenn.pub`), so a new key comes in steps:
 
-1. Make the new pair with `cosign generate-key-pair` and keep the private
-   key offline, next to the spare copy of the current one.
+1. In an empty folder, make the new pair with
+   `COSIGN_PASSWORD= cosign generate-key-pair` (the workflows sign with a
+   key that has no password), and keep the private key offline, next to the
+   spare copy of the current one.
 2. Ship both public keys: commit the current one again as
    `cosign-previous.pub` and the new one as `cosign-next.pub`, copy them in
    the Containerfile next to `sterenn.pub`, and give the policy all of them
@@ -588,15 +614,20 @@ Installed systems take only images signed with the key they hold
    a build signed with the new key is 7 days old, `promote-stable.yml`
    promotes builds signed with the old one: point its `cosign verify` lines
    (and those of `build-live-iso.yml` and `release-notes.yml`) at
-   `cosign-previous.pub` meanwhile. `cosign-previous.pub` stays in the
+   `cosign-previous.pub` meanwhile, and the guide's "Check a download" too,
+   as the ISOs online are signed with the old key until then.
+   `cosign-next.pub` is dropped now. `cosign-previous.pub` stays in the
    image, so that systems can still go back to an older `stable-YYYYMMDD`.
-4. Once no `stable-YYYYMMDD` kept for rollbacks is signed with the old key,
-   drop `cosign-previous.pub`.
+4. Every `stable-YYYYMMDD` is kept, so `cosign-previous.pub` stays as long as
+   people may go back to those signed with the old key. Dropping it is a
+   choice, announced in the release notes.
 
 A key that leaked goes straight to step 3, without keeping the leaked key
-in the policy, and with a release note: systems without the new key refuse
-the new images until `cosign.pub` is copied to their
-`/etc/pki/containers/sterenn.pub` by hand.
+in the policy. The `cosign verify` lines stay on `cosign.pub`: run
+`build.yml`, then `promote-stable.yml` by hand with `source_tag` left empty,
+as no older build is signed with the new key. Its release note says that
+systems without the new key refuse the new images until `cosign.pub` is
+copied to their `/etc/pki/containers/sterenn.pub` by hand.
 
 ### Change the other secrets
 

@@ -6,6 +6,8 @@ Before=cosmic-greeter.service display-manager.service
 
 [Service]
 Type=oneshot
+# The login screen waits for it: not for ever
+TimeoutStartSec=2min
 ExecStart=/usr/libexec/sterenn-migrate-defaults
 # Sandboxing its work allows: root, but no kernel, cgroup or realtime
 # changes, and only the usual sockets

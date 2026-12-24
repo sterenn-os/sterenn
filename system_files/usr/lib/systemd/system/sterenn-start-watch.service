@@ -1,0 +1,22 @@
+# Not for a computer set to start without a desktop (multi-user.target)
+[Unit]
+Description=Go back to the earlier version when a new one does not reach the login screen
+Documentation=file:///usr/libexec/sterenn-start-watch
+ConditionPathExists=/run/ostree-booted
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/sterenn-start-watch
+# The same context and limits as the update check, for the same bootc
+SELinuxContext=system_u:unconfined_r:unconfined_t:s0
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=graphical.target

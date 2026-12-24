@@ -10,6 +10,8 @@ lead: Sterenn OS aktualisiert sich im Hintergrund, einmal pro Woche, mit einer v
 
 Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie angetastet.
 
+Bei einer Verbindung mit Datenlimit, etwa der eines Telefons, warten die automatischen Updates auf eine andere. Um trotzdem zu aktualisieren, klicken Sie auf **Jetzt prüfen**, dann auf **Herunterladen**.
+
 ## Ihre Version sehen {#version | Ihre Version}
 Öffnen Sie das **Kontrollzentrum** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt jede Version nach dem Tag, an dem sie gebaut wurde, gefolgt von ihrer Nummer, etwa **Version vom 24. November (F45.20261124)**: Fedora 45, gebaut am 24. November 2026. Eine zweite Version vom selben Tag, für eine dringende Korrektur, endet auf .2: Die Nummer unterscheidet sie.
 
@@ -36,7 +38,7 @@ Sie haben es sich vor dem Neustart anders überlegt? Klicken Sie auf **Abbrechen
 
 !shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, im Kontrollzentrum.
 
-Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
+Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Nach zwei misslungenen Starts kehrt er von selbst zurück. Siehe [Problemlösung](../troubleshooting/#no-boot).
 
 ## Automatische Updates ausschalten {#automatic | Automatische Updates}
 Automatische Updates bringen die Sicherheitskorrekturen: Lassen Sie sie eingeschaltet, außer aus gutem Grund, etwa bei einer zeitweise begrenzten Verbindung.

@@ -116,6 +116,25 @@ pub fn trash_size() -> u64 {
     size_of(&trash().join("files"))
 }
 
+/// Whether the date can be trusted to empty the trash: network time set the
+/// clock, or less than `days` passed since the last run (on a computer
+/// without a network, a clock that jumped ahead waits for the run after)
+fn date_trusted(days: u64) -> bool {
+    let path = xdg("XDG_STATE_HOME", ".local/state").join("sterenn/housekeeping-ran");
+    let last = fs::metadata(&path).and_then(|metadata| metadata.modified());
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(error) = fs::write(&path, "") {
+        eprintln!("{}: {error}", path.display());
+    }
+    parental_rules::clock_set()
+        || last
+            .ok()
+            .and_then(|last| SystemTime::now().duration_since(last).ok())
+            .is_some_and(|elapsed| elapsed < Duration::from_secs(days * 24 * 3600))
+}
+
 /// Deletes what went to the trash more than `days` days ago: each file has
 /// its Trash/info/<name>.trashinfo, written when it was trashed (freedesktop
 /// trash). Returns how many were deleted.
@@ -246,7 +265,7 @@ pub fn run() -> i32 {
         crate::system::xdg("XDG_CACHE_HOME", ".cache").join("sterenn/web-app-icons"),
     );
     backup::check();
-    if trash_auto() {
+    if trash_auto() && date_trusted(TRASH_DAYS) {
         let deleted = purge_trash(TRASH_DAYS);
         if deleted > 0 {
             println!("Deleted {deleted} files trashed more than {TRASH_DAYS} days ago");
@@ -361,6 +380,27 @@ mod tests {
         let error = set_trash_auto(false).unwrap_err();
         assert!(error.contains("keep-trash"), "{error}");
         assert_eq!(command_line(&["--other".to_owned()]), None);
+    }
+
+    #[test]
+    fn a_date_far_ahead_waits_before_the_trash_goes() {
+        let host = host::Host::new("housekeeping-date");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        host.program("timedatectl", "echo yes");
+        assert!(date_trusted(TRASH_DAYS));
+        host.program("timedatectl", "echo no");
+        // The last run was a moment ago, then 40 days ago: a jump
+        assert!(date_trusted(TRASH_DAYS));
+        let ran = host.path("/home/lea/.local/state/sterenn/housekeeping-ran");
+        let when = SystemTime::now() - Duration::from_secs(40 * 24 * 3600);
+        let file = fs::File::options().write(true).open(&ran).unwrap();
+        file.set_modified(when).unwrap();
+        assert!(!date_trusted(TRASH_DAYS));
+        // The run after goes on
+        assert!(date_trusted(TRASH_DAYS));
+        // Never run yet, and no network time
+        fs::remove_file(ran).unwrap();
+        assert!(!date_trusted(TRASH_DAYS));
     }
 
     #[test]

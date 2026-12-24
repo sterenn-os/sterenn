@@ -1,5 +1,6 @@
 // Whether the computer reaches the internet, as NetworkManager sees it:
-// shared by the tour (system.rs) and the error cards (failure.rs)
+// shared by the tour (system.rs) and the error cards (failure.rs), and
+// whether its connection has a data limit (updates_status.rs)
 
 use std::process::Stdio;
 
@@ -26,9 +27,39 @@ fn connectivity(answer: &str) -> Option<bool> {
     }
 }
 
+/// Whether NetworkManager says, or guesses, that the connection has a data
+/// limit, such as a phone's: the automatic updates wait for another one
+pub fn metered() -> bool {
+    let output = crate::host::program("busctl")
+        .args(["get-property", "org.freedesktop.NetworkManager"])
+        .arg("/org/freedesktop/NetworkManager")
+        .args(["org.freedesktop.NetworkManager", "Metered"])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output();
+    // NMMetered: 1 yes, 3 guess-yes
+    output.is_ok_and(|output| matches!(output.stdout.trim_ascii(), b"u 1" | b"u 3"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::connectivity;
+
+    #[test]
+    fn a_connection_with_a_data_limit() {
+        let host = crate::host::Host::new("network-metered");
+        assert!(!super::metered());
+        for (answer, metered) in [
+            ("u 0", false),
+            ("u 1", true),
+            ("u 2", false),
+            ("u 3", true),
+            ("u 4", false),
+        ] {
+            host.program("busctl", &format!("echo {answer}"));
+            assert_eq!(super::metered(), metered, "{answer}");
+        }
+    }
 
     #[test]
     fn connectivity_answers() {

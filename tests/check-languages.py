@@ -56,6 +56,13 @@ LINES = [
     ("Containerfile.helpers", r"^COPY website/guide/{site}/start\.txt "),
     # How each language writes a date in Downloads
     ("build_files/first_steps/src/downloads_words.rs", r'^\s*Some\([^)]*"{code}"[^)]*\) => format!'),
+    # The live session's keyboards and countries
+    ("build_files/first_steps/src/live_locale.rs", r'^\s*"{code}" => &\['),
+    ("build_files/first_steps/src/live_locale.rs", r'^\s*"[A-Z" |]+ => "{code}",'),
+    ("build_files/32-app-translations.sh", r"\bComment\[{code}\]=\w"),
+    # The search of the guide: the little words of a question, and its tests
+    ("website/site.js", r'^\s*"?{cosmic}"?: "[^"]+",'),
+    ("tests/site-search.json", r'^  "{cosmic}": \['),
     # The website's words that differ from the apps' ones
     ("tests/check-translations.py", r'^\s*"{site}": r"'),
 ]

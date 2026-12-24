@@ -90,7 +90,9 @@ The parent's password is the boundary: whoever knows it is a parent.
 
 | Threat | What answers it | Status |
 | --- | --- | --- |
-| A tampered update | Installed systems accept only images signed with `cosign.pub`. A system installed without the check gets it turned on (`sterenn-signed-updates`) | Tested: boot test |
+| A tampered update | Installed systems accept only images signed with `cosign.pub`. A system installed without the check gets it turned on (`sterenn-signed-updates`) | Tested: boot test. The update test offers an image without a signature, which is refused |
+| Someone who can write to the registry, but not sign, points a channel at an old version with known flaws, or at a development build | The same key signs every image, so `sterenn-bootc` also reads the version: a channel only gives a version of `testing`, at most 30 days older than the one running, which leaves room for a recall. An older one is a person's choice, by its date | Tested: `tests/check-update-versions.sh` |
+| Someone who can write to the registry keeps a channel from moving, so that fixes no longer arrive | A weekly check fails when `stable` is over 15 days old. Update says so once no newer version has reached the computer for 8 weeks | Documented (maintaining.md) |
 | A tampered or substituted live ISO | Its checksum is signed with the same key, and GitHub keeps its build provenance. The guide gives the commands | Documented (guide, "Check a download") |
 | An app gains root | Apps never run as root. A few helpers, each behind its own polkit action, accept only the changes they list | Tested: `tests/check-helpers.sh`, and `build_files/99-tests.sh` fails on any new setuid program, polkit or D-Bus rule |
 | A service listens on the network | The firewall is on, and only known services listen | Tested: boot test (network exposure) |
@@ -99,6 +101,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A Fedora security fix reaches users late | Each image build installs the Fedora security fixes its base image lacks, except the kernel's. `testing` is built every day and `stable` moves every week. A daily check (`fedora-fixes.yml`) opens an issue when a fix waits too long | Documented (SECURITY.md) |
 | A flaw in a package Sterenn OS ships unchanged | Fixed by its project, then shipped by the daily build | Out of scope (reported upstream, SECURITY.md) |
 | Someone who knows a parent's password | They are a parent | Out of scope |
+| Someone who knows a parent's old password starts the earlier version, which still accepts it | Each version keeps its own passwords. The next update replaces the earlier version | Out of scope beyond that (guide, "Change or reset a password") |
 
 ### The build and the release
 
@@ -110,7 +113,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A secret committed by mistake | GitHub's secret scanning and push protection | Documented (maintaining.md, "Signing and secrets") |
 | An image not built by this repository's workflows reaches `stable` | `promote-stable.yml` moves `stable` only to images signed with `cosign.pub`. It also checks each image's build provenance (workflow, branch, commit) and stops when it is missing or does not match. Only a tag given by hand can go back to an image from before the provenance, with a warning | Tested: `promote-stable.yml` checks both images' signatures and provenance at each promotion |
 | A cached build stage is altered by another workflow run on `main` | `main`'s image builds use a cached helper stage only when `build-helpers.yml` attested its digest under its cache key, and build any other one again | Tested: each image build of `main` (`.github/actions/helper-stage`) |
-| A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer | Tested: update test, ISO install test |
+| A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer, which goes back by itself when a new version never shows its login screen (`sterenn-start-watch`) | Tested: update test, ISO install test, `tests/check-start-watch.sh` |
 
 ## Changing this document
 

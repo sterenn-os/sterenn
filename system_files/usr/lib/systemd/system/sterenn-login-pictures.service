@@ -9,6 +9,8 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+# The login screen waits for it: not for ever
+TimeoutStartSec=2min
 ExecStart=/usr/libexec/sterenn-login-pictures
 # Sandboxing its work allows: root, but no kernel, cgroup or realtime
 # changes, and only the usual sockets

@@ -16,6 +16,7 @@ systemctl enable \
     sterenn-user-defaults.service \
     sterenn-root-mount-options.service \
     sterenn-signed-updates.timer \
+    sterenn-start-watch.service \
     sterenn-backup.timer \
     flatpak-nuke-fedora.service \
     flatpak-preinstall.service \

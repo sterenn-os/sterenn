@@ -35,7 +35,12 @@ impl Page {
                 state_icon("sterenn-automatic-updates-symbolic", false),
                 two_lines(
                     row_title(tr("Automatic updates")).into(),
-                    tr("Recommended: security fixes arrive by themselves.").to_owned(),
+                    tr(if on && status.metered {
+                        "They wait for a connection without a data limit."
+                    } else {
+                        "Recommended: security fixes arrive by themselves."
+                    })
+                    .to_owned(),
                 ),
                 crate::common::admin_only(toggler.into()),
             ])

@@ -189,6 +189,10 @@ vm "/usr/libexec/sterenn-updates-helper channel dev" 2>/dev/null \
     && { echo "::error::sterenn-updates-helper accepted the dev channel"; errors=1; }
 vm "/usr/libexec/sterenn-updates-helper pin testing" 2>/dev/null \
     && { echo "::error::sterenn-updates-helper pinned something else than a stable-YYYYMMDD tag"; errors=1; }
+# The login screen showed: this version is one to go back to
+wait_for 60 "grep -q '^sha256:' /var/lib/sterenn/starts/good" \
+    || { echo "::error::sterenn-start-watch did not note that the login screen showed"; errors=1; \
+         vm 'journalctl -b --no-pager -u sterenn-start-watch.service; loginctl list-sessions; loginctl show-seat seat0' || true; }
 # A version left behind with "Go back" is not installed again by uupd
 # (through sterenn-bootc), until a newer one is out. The published
 # image of TARGET_IMGREF is an update for this test build: set it aside as

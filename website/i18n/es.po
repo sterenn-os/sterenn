@@ -557,6 +557,9 @@ msgstr "Bienvenida"
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Tras el reinicio, inicia sesión con la cuenta que acabas de crear. Después se abre el recorrido, que te ayuda a configurarlo todo."
 
+msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
+msgstr "El primer arranque también descarga las aplicaciones, unos 2,3 GB: es mejor una conexión sin límite de datos."
+
 msgid "Screenshots · Sterenn OS"
 msgstr "Capturas de pantalla · Sterenn OS"
 

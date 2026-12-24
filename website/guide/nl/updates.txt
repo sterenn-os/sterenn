@@ -10,6 +10,8 @@ lead: Sterenn OS werkt zichzelf bij op de achtergrond, één keer per week, met 
 
 Een update raakt je bestanden, je apps en je instellingen nooit aan.
 
+Op een verbinding met een datalimiet, zoals die van een telefoon, wachten de automatische updates op een andere. Klik op **Nu controleren** en dan op **Downloaden** om toch bij te werken.
+
 ## Je versie bekijken {#version | Je versie}
 Open het **Bedieningspaneel** en dan **Bijwerken**, of de app **Updates**. De pagina noemt elke versie naar de dag waarop ze is gebouwd, gevolgd door haar nummer, zoals **Versie van 24 november (F45.20261124)**: Fedora 45, gebouwd op 24 november 2026. Een tweede versie die dezelfde dag is gebouwd, voor een dringende reparatie, eindigt op .2: aan het nummer zie je het verschil.
 
@@ -36,7 +38,7 @@ Toch van gedachten veranderd voor het herstarten? Klik op **Annuleren**: de comp
 
 !shot go-back | Teruggaan: de versie van voor de laatste update, met een knop Ernaar teruggaan, en hoe het werkt in drie stappen. | Teruggaan, in het Bedieningspaneel.
 
-Accounts, wachtwoorden en wifinetwerken die sinds de update zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je hebt verlaten, wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende, die het probleem meestal oplost. Start de computer niet meer? Zie [Problemen oplossen](../troubleshooting/#no-boot).
+Accounts, wachtwoorden en wifinetwerken die sinds de update zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je hebt verlaten, wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende, die het probleem meestal oplost. Start de computer niet meer? Na twee mislukte starts gaat hij vanzelf terug. Zie [Problemen oplossen](../troubleshooting/#no-boot).
 
 ## Automatische updates uitzetten {#automatic | Automatische updates}
 Automatische updates brengen de beveiligingsupdates: laat ze aan, tenzij je een goede reden hebt, zoals een tijdje een beperkte verbinding.

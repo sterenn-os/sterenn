@@ -124,6 +124,8 @@ fn copy_host(name: &str) -> Host {
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("config"), "{}").unwrap();
     host.write("/var/home/Family/photo.jpg", "1234567");
+    // (nothing old enough to go)
+    restic_answers(&host, "forget", "[]", 0);
     host
 }
 
@@ -217,7 +219,9 @@ fn a_copy_takes_each_account_chosen_then_the_family_folder() {
     }
     assert!(backups[0].contains("--exclude") && backups[0].contains("--iexclude"));
     assert_eq!(restic_calls(&host, "unlock").len(), 1);
-    assert!(restic_calls(&host, "forget")[0].ends_with("--prune"));
+    let forget = restic_calls(&host, "forget");
+    assert!(forget[0].ends_with("--dry-run --json") && forget[1].ends_with("--prune"));
+    assert_eq!(forget.len(), 2);
     let state = crate::state();
     assert!(state.last.is_some() && state.tried.is_some());
     assert_eq!(state.problem, None);
@@ -330,6 +334,7 @@ fn a_copy_that_cannot_end_says_why() {
     assert_eq!(run(), 1);
     assert_eq!(problem(), Some(Problem::Full));
     assert!(restic_calls(&host, "forget")[0].ends_with("--prune"));
+    assert_eq!(restic_calls(&host, "prune").len(), 1);
     assert!(restic_calls(&host, "backup").is_empty());
     std::fs::remove_file(host.path("/free")).unwrap();
     // restic stops on a full drive, on Stop, or when the drive goes
@@ -380,7 +385,7 @@ fn a_backup_without_a_computer_name_gets_one() {
     let host = copy_host("run-name");
     let mut config = crate::config().unwrap();
     config.computer = String::new();
-    host.write(backup_files::CONFIG, &config.to_json());
+    host.write(backup_files::CONFIG, &config.to_json().to_string());
     assert_eq!(run(), 0);
     assert_eq!(crate::config().unwrap().computer, "marie-pc_3f9a1c");
 }
@@ -404,13 +409,58 @@ fn old_copies_take_their_room_back_once_a_week() {
         std::fs::read_to_string(host.path(PRUNED)).unwrap(),
         week_ago
     );
-    restic_answers(&host, "forget", "", 0);
+    restic_answers(&host, "forget", "[]", 0);
     forget(&disk, &config, false);
     assert_ne!(
         std::fs::read_to_string(host.path(PRUNED)).unwrap(),
         week_ago
     );
     assert!(restic_calls(&host, "forget")[3].contains("--keep-daily 7"));
+    // Noted by a clock that was ahead: not known, so again
+    host.write(PRUNED, &(now() + 86_400).to_string());
+    forget(&disk, &config, false);
+    assert!(restic_calls(&host, "forget")[4].ends_with("--prune"));
+}
+
+#[test]
+fn a_copy_made_while_the_clock_is_behind_stays() {
+    let host = copy_host("late-clock");
+    let made = r#"{"message_type":"summary","snapshot_id":"67a660de6bf4"}"#;
+    restic_answers(&host, "backup", made, 0);
+    let remove = |id: &str| format!(r#"[{{"remove":[{{"id":"{id}"}}]}},{{"remove":null}}]"#);
+    let removals = || {
+        let calls = restic_calls(&host, "forget");
+        calls
+            .iter()
+            .filter(|call| !call.contains("--dry-run"))
+            .count()
+    };
+    // The rules would take the copy just made: none goes
+    restic_answers(&host, "forget", &remove("67a660de6bf4bef7a745"), 0);
+    assert_eq!(run(), 0);
+    assert_eq!(removals(), 0);
+    // An answer that says nothing: none either
+    restic_answers(&host, "forget", "", 1);
+    assert_eq!(run(), 0);
+    assert_eq!(removals(), 0);
+    // An older one: as usual
+    restic_answers(&host, "forget", &remove("2427687c9d31"), 0);
+    assert_eq!(run(), 0);
+    assert_eq!(removals(), 1);
+}
+
+#[test]
+fn what_a_copy_cut_short_left_on_the_drive_is_freed() {
+    let host = copy_host("left-behind");
+    host.write("/free", "600000000");
+    host.write("/restic/prune.sh", r#"echo 700000000000 > "$ROOT/free""#);
+    assert_eq!(run(), 0);
+    assert!(restic_calls(&host, "prune")[0].ends_with("prune --max-repack-size=300000000"));
+    assert_eq!(restic_calls(&host, "backup").len(), 3);
+    // Little room, but enough for a copy: the old copies alone go
+    host.write("/free", "2000000000");
+    assert_eq!(run(), 0);
+    assert_eq!(restic_calls(&host, "prune").len(), 1);
 }
 
 #[test]

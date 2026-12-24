@@ -393,6 +393,10 @@ test -f /usr/lib/bootupd/grub2-static/configs.d/12_sterenn-menu-auto-hide.cfg
 test -x /usr/sbin/grub2-set-bootflag
 test -f /usr/lib/systemd/user/grub-boot-success.timer
 systemctl --global is-enabled grub-boot-success.timer
+# Back to the earlier version when a new one does not reach the login screen
+test -x /usr/libexec/sterenn-start-watch
+systemd-analyze verify sterenn-start-watch.service
+systemctl is-enabled sterenn-start-watch.service
 KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1)"
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
@@ -1668,6 +1672,7 @@ sterenn-migrate-defaults.service 7.7
 sterenn-nvidia-flatpak-gl.service 7.7
 sterenn-user-defaults.service 7.7
 sterenn-parental-controls.service 7.8
+sterenn-start-watch.service 7.9
 sterenn-update-check.service 7.9
 sterenn-family-folder.service 8.0
 sterenn-signed-updates.service 8.1

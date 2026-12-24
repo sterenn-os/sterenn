@@ -4,7 +4,9 @@ description: Qué hacer si el ordenador o el escritorio no arrancan, tras una ac
 lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión anterior sigue instalada, y los ajustes del escritorio se pueden dejar como estaban. Empieza por la primera solución de cada apartado.
 
 ## El ordenador no arranca {#no-boot | No arranca}
-¿Después de una actualización, el ordenador ya no llega al escritorio? Arranca la versión anterior.
+¿Después de una actualización, la pantalla de inicio de sesión ya no aparece? Espera un minuto, apaga el ordenador y vuelve a encenderlo. Tras dos arranques fallidos, el tercero vuelve por sí solo a la versión anterior.
+
+¿Sigue sin haber escritorio? Arranca la versión anterior a mano.
 
 1. Enciende el ordenador y pulsa [[Esc]] varias veces (o mantén pulsada [[Mayús]]) hasta que aparezca el menú de arranque.
 2. Elige la segunda entrada, marcada `ostree:1`: es la versión que tenías antes de la actualización.
@@ -13,6 +15,8 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 !shot go-back-keep | Volver atrás tras arrancar la versión anterior: la versión que volvería en el próximo reinicio, y un botón Conservarla. | Volver atrás, tras arrancar la versión anterior.
 
 La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
+
+¿El ordenador rechaza la memoria USB o Sterenn OS con un mensaje sobre Secure Boot, como «Secure Boot Violation» o «Invalid signature»? Muchos ordenadores anteriores a 2023 no conocen el certificado con el que se firman los sistemas recientes. Busca una actualización del firmware (BIOS) en la web del fabricante del ordenador. Si no hay ninguna, desactiva Secure Boot en los ajustes del firmware. Con Windows en el mismo ordenador, busca antes su clave de recuperación de BitLocker: Windows puede pedirla.
 
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
 Vuelve a la versión que tenías antes: abre el **Centro de control**, luego **Volver atrás** en **Cuando algo va mal**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
