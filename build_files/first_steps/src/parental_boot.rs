@@ -62,14 +62,16 @@ pub(super) fn to_change(children: bool) -> std::io::Result<Option<Change>> {
     }
     let config = read("/boot/grub2/grub.cfg")?;
     let freely = starts_freely(&config) && starts_freely(&read("/boot/grub2/custom.cfg")?);
-    if ours {
+    let set = now.contains("GRUB2_PASSWORD=");
+    if ours && (set || !freely) {
         // (another system added since)
         return Ok((!freely).then_some(Change::Unlock));
     }
-    if now.contains("GRUB2_PASSWORD=") {
+    if set {
         return Ok(None);
     }
-    if !now.is_empty() || !config.contains("user.cfg") {
+    // (ours without its password: damaged, written again)
+    if !(now.is_empty() || ours) || !config.contains("user.cfg") {
         return Err(Error::other("its password cannot be set here"));
     }
     if !freely {
@@ -169,6 +171,12 @@ mod tests {
             .unwrap();
         assert_eq!((hash.0.len(), hash.1.len()), (128, 128));
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+        // Damaged, without the password: written again
+        std::fs::write(&path, format!("{OURS}{HELP}")).unwrap();
+        assert_eq!(to_change(true).unwrap(), Some(Change::Lock));
+        assert_eq!(run("lock"), 0);
+        let written = std::fs::read_to_string(&path).unwrap();
+        assert!(written.contains("GRUB2_PASSWORD="));
         // Once is enough, and it goes with the last rules
         assert_eq!(to_change(true).unwrap(), None);
         assert_eq!(run("lock"), 0);
@@ -177,7 +185,7 @@ mod tests {
         assert_eq!(run("unlock"), 0);
         assert!(!host.exists(PASSWORD));
         // /boot is only made writable for a change
-        assert_eq!(host.calls(), ["mount -o remount,rw /boot"; 2]);
+        assert_eq!(host.calls(), ["mount -o remount,rw /boot"; 3]);
     }
 
     /// A /boot that stays read-only is said, and nothing is half written
