@@ -253,14 +253,15 @@ pub fn interpreter(program: &Path) -> Option<Interpreter> {
     }
 }
 
-/// The files a text tool (TOOLS) takes its commands from
+/// The files a text tool (TOOLS) takes its commands from (awk also loads
+/// libraries)
 fn tool_files<'a>(tool: &str, args: &'a [String]) -> Vec<&'a str> {
     // Its options with a file of commands, and those with another value,
     // which can be part of the same word (-nf file, -ffile)
     let (files, values, long) = match tool {
         "sed" => ("f", "el", &["file"][..]),
         "m4" => ("", "BDFHILNRTUlot", &[][..]),
-        _ => ("fEi", "FvelW", &["file", "exec", "include"][..]),
+        _ => ("fEil", "FveW", &["file", "exec", "include", "load"][..]),
     };
     let mut found = Vec::new();
     let mut words = args.iter().skip(1).map(String::as_str);
@@ -276,8 +277,8 @@ fn tool_files<'a>(tool: &str, args: &'a [String]) -> Vec<&'a str> {
                 Some((name, value)) => (name, Some(value)),
                 None => (option, None),
             };
-            // (a long option can be cut short)
-            if name.len() > 1 && long.iter().any(|known| known.starts_with(name)) {
+            // (a long option can be cut short, down to one letter)
+            if long.iter().any(|known| known.starts_with(name)) {
                 found.extend(value.or_else(|| words.next()));
             }
             continue;
