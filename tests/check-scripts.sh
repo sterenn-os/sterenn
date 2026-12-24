@@ -1,16 +1,15 @@
 #!/usr/bin/bash
-# Tests of scripts that run in the person's session (system_files/usr/bin
-# and usr/libexec, iso_files), with the commands they call replaced by stubs
-# that only log their arguments: nothing here touches the machine.
-# - sterenn-docs and sterenn-tips open the documentation in the language of
-#   the session, at a page the website has (website/).
-# - sterenn-switch-user only shows the login screen once the session is
-#   locked, and says so when it could not lock it.
+# Tests of scripts that run in the person's session or at boot
+# (system_files, iso_files), with the commands they call replaced by stubs
+# that only log their arguments: nothing here touches the machine. By lint.sh.
+# - sterenn-docs and sterenn-tips open a page that the website has, in the
+#   language of the session.
+# - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug keeps names and address tokens out of the report.
-# - upload-iso.sh (CI) counts both ISOs of a run at their new size, its
-#   folders given relative or absolute. By lint.sh.
+# - sterenn-parental-rules-move loses no rule on a full disk.
+# - upload-iso.sh (CI) counts both ISOs of a run at their new size.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -537,6 +536,30 @@ for lang in en_US sv_SE; do
         && ! grep -q nofilesystem "${LOG}"; } \
         && ok || fail "games folder in ${lang}: ${output} $(tr '\n' ';' < "${LOG}")"
 done
+
+# --- sterenn-parental-rules-move: the rules of older images, from /etc ------
+sed -e "s|^OLD=.*|OLD=${T}/rules-old|" -e "s|^NEW=.*|NEW=${T}/rules|" \
+    "${LIBEXEC}/sterenn-parental-rules-move" > "${T}/rules-move"
+mkdir -p "${T}/rules-old" "${T}/rules"
+head -c 9000 /dev/zero | tr '\0' ' ' > "${T}/rules-old/lea.json"
+echo old > "${T}/rules-old/paul.json"
+echo new > "${T}/rules/paul.json"
+echo new > "${T}/rules-old/tom.json"
+echo old > "${T}/rules/tom.json"
+touch -d "2 days ago" "${T}/rules-old/paul.json" "${T}/rules/tom.json" "${T}/rules-old/lea.json"
+cp -a "${T}/rules-old/lea.json" "${T}/lea.json"
+# A disk with room for a part of the first file only: nothing is lost
+status=0
+(trap '' XFSZ; ulimit -f 4; bash "${T}/rules-move") >/dev/null 2>&1 || status=$?
+{ [[ "${status}" != 0 && ! -e "${T}/rules/lea.json" ]] && cmp -s "${T}/lea.json" "${T}/rules-old/lea.json"; } \
+    && ok || fail "rules move, disk full (${status}): $(ls -l "${T}/rules" "${T}/rules-old")"
+# Room again: the newer copy of each, with its own date
+status=0
+bash "${T}/rules-move" >/dev/null 2>&1 || status=$?
+{ [[ "${status}" == 0 && ! -e "${T}/rules-old" && "$(cat "${T}/rules/paul.json" "${T}/rules/tom.json")" == $'new\nnew' ]] \
+    && cmp -s "${T}/lea.json" "${T}/rules/lea.json" && [[ ! "${T}/rules/lea.json" -nt "${T}/lea.json" ]] \
+    && [[ "$(find "${T}/rules" -type f | wc -l)" == 3 ]]; } \
+    && ok || fail "rules move, room again (${status}): $(ls -l "${T}/rules")"
 
 # --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
 # The bucket as it was before the promotion of 2026-12-06, the two new ISOs

@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# Moves the parental rules of older images, in /etc, to /var/lib/sterenn
+# (sterenn-parental-rules-move.service). The newer copy of each file wins, so
+# an update made from an older version keeps the rules changed there. A file
+# gets its name only once it is whole on the disk, and the old one goes after:
+# a full disk or a power cut loses none, the next start goes on.
+set -euo pipefail
+shopt -s nullglob dotglob
+
+OLD=/etc/sterenn/parental-controls
+NEW=/var/lib/sterenn/parental-rules
+
+install -d -m 0755 "${NEW}"
+for file in "${OLD}"/*; do
+    [[ -f "${file}" && ! -L "${file}" ]] || continue
+    kept="${NEW}/${file##*/}"
+    if [[ ! -e "${kept}" || "${file}" -nt "${kept}" ]]; then
+        moving="${kept}.moving"
+        cp --preserve=mode,timestamps "${file}" "${moving}"
+        sync "${moving}"
+        mv -T "${moving}" "${kept}"
+        sync "${NEW}"
+    fi
+    rm "${file}"
+done
+rmdir --ignore-fail-on-non-empty "${OLD}"

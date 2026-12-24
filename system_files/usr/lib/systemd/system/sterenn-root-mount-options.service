@@ -14,6 +14,8 @@ ConditionPathExists=/run/ostree-booted
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/libexec/sterenn-root-mount-options
+# The start waits for it: not for ever
+TimeoutStartSec=2min
 # Only the limits that need no private mount namespace, which would keep
 # the remount from the rest of the system
 RestrictRealtime=yes
