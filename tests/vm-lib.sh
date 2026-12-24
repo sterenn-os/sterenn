@@ -695,6 +695,17 @@ demo_user() {
     sleep 20
 }
 
+# While an account has rules, editing an entry of the boot menu asks for a
+# password (parental_boot.rs), and /boot stays read-only for the programs
+# that do not set it. Returns 1 if not.
+boot_menu_locked() {
+    wait_for 60 "grep -q '^GRUB2_PASSWORD=' /boot/grub2/user.cfg" \
+        && ! vm 'touch /boot/grub2/test 2>/dev/null' && return
+    vm 'findmnt -n -T /boot/grub2; ls -lZ /boot/grub2; journalctl -b --no-pager -n 40 \
+        -u "sterenn-boot-menu@*.service" -u sterenn-parental-controls.service' || true
+    return 1
+}
+
 # Logs the test user in with the keyboard, as a person would, and sets
 # DEMO_ENV to the environment of its session, its language included (the
 # apps the tests open speak it, as the ones a person opens). The password is
@@ -3188,6 +3199,7 @@ parental_checks() {
             | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
         || { problem "sterenn-parental-helper could not create a child account"; return 1; }
     vm "id -nG ${PARENTAL_CHILD} | grep -qw wheel" && problem "the child account is an administrator"
+    boot_menu_locked || problem "the boot menu is not locked, or /boot can be written (above)"
     # Its folder is its own: another account cannot open it (the guide says so)
     vm "home=\$(getent passwd ${PARENTAL_CHILD} | cut -d: -f6) \
             && [ \"\$(stat -c %a \"\${home}\")\" = 700 ] \

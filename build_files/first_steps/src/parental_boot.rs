@@ -1,22 +1,32 @@
 // The boot menu's lock, while a child account has rules. Anyone at the
 // keyboard can open the boot menu and edit an entry, which gives root
-// before the rules apply. GRUB then asks for a name and a password to edit
-// an entry or open its command line, and for nothing to start one: neither
-// the usual version nor the earlier one.
+// before the rules apply. GRUB then asks for a name (root) and a password
+// to edit an entry or open its command line, and for nothing to start one.
 //
-// Nobody has that password: the hash is random. A parent who wants to edit
-// entries chooses one with `sudo grub2-setpassword`, which replaces this
-// file (a file that is not ours is never touched).
+// Nobody has that password: the hash is random. An administrator can choose
+// one (guide, parental.txt), and a file that is not ours is never touched.
+//
+// Installed systems mount /boot read-only. The service only looks at what
+// there is to change: sterenn-boot-menu@lock.service, or @unlock.service,
+// changes it, in mounts of its own.
 
-use std::io::{Read, Write};
+use std::io::{Error, ErrorKind, Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use sterenn_core::host;
 
 const FOLDER: &str = "/boot/grub2";
 /// Where GRUB's configuration reads its password from (Fedora's 01_users)
 const PASSWORD: &str = "/boot/grub2/user.cfg";
-const OURS: &str = "# Sterenn OS parental controls: nobody has this password.\n\
-                    # To choose one: sudo grub2-setpassword\n";
+/// The first line of the file when it is ours
+const OURS: &str = "# Sterenn OS parental controls: nobody has this password.\n";
+const HELP: &str = "# To choose one: sudo mount -o remount,rw /boot, then sudo grub2-setpassword\n";
+
+/// What the boot menu still needs
+#[derive(Debug, PartialEq)]
+pub(super) enum Change {
+    Lock,
+    Unlock,
+}
 
 /// Whether GRUB would still start every entry of these configuration files
 /// without a password. Those of the versions of the system (blscfg) always
@@ -25,37 +35,91 @@ const OURS: &str = "# Sterenn OS parental controls: nobody has this password.\n\
 fn starts_freely(config: &str) -> bool {
     config
         .lines()
-        .map(str::trim_start)
-        .filter(|line| line.starts_with("menuentry ") || line.starts_with("submenu "))
+        .filter(|line| !line.trim_start().starts_with('#'))
+        .filter(|line| {
+            line.split(|c: char| c.is_whitespace() || ";{}".contains(c))
+                .any(|word| word == "menuentry" || word == "submenu")
+        })
         .all(|line| line.contains("--unrestricted") || line.contains("uefi-firmware"))
 }
 
-/// Locks the boot menu, or unlocks it once no account has rules. True when
-/// something changed.
-pub(super) fn lock(children: bool) -> std::io::Result<bool> {
-    let read = |path: &str| std::fs::read_to_string(host::file(path)).unwrap_or_default();
-    let now = read(PASSWORD);
+/// A file of GRUB's as text, empty when there is none
+fn read(path: &str) -> std::io::Result<String> {
+    match std::fs::read(host::file(path)) {
+        Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(String::new()),
+        Err(error) => Err(error),
+    }
+}
+
+/// What to change for the menu to be locked while accounts have rules
+/// (`children`), and only then. An error when it cannot be locked.
+pub(super) fn to_change(children: bool) -> std::io::Result<Option<Change>> {
+    let now = read(PASSWORD)?;
     let ours = now.starts_with(OURS);
     if !children {
-        if ours {
-            std::fs::remove_file(host::file(PASSWORD))?;
-        }
-        return Ok(ours);
+        return Ok(ours.then_some(Change::Unlock));
     }
-    let config = read("/boot/grub2/grub.cfg");
+    let config = read("/boot/grub2/grub.cfg")?;
+    let freely = starts_freely(&config) && starts_freely(&read("/boot/grub2/custom.cfg")?);
+    if ours {
+        // (another system added since)
+        return Ok((!freely).then_some(Change::Unlock));
+    }
+    if now.contains("GRUB2_PASSWORD=") {
+        return Ok(None);
+    }
     if !now.is_empty() || !config.contains("user.cfg") {
-        return Ok(false);
+        return Err(Error::other("its password cannot be set here"));
     }
-    if !starts_freely(&config) || !starts_freely(&read("/boot/grub2/custom.cfg")) {
-        return Err(std::io::Error::other(
+    if !freely {
+        return Err(Error::other(
             "it has an entry that would ask for the password to start",
         ));
     }
+    Ok(Some(Change::Lock))
+}
+
+/// `sterenn-parental-daemon boot-menu lock|unlock`, for the unit
+pub(super) fn command(action: Option<&String>) -> i32 {
+    let children = match action.map(String::as_str) {
+        Some("lock") => true,
+        Some("unlock") => false,
+        _ => {
+            eprintln!("Usage: sterenn-parental-daemon boot-menu lock|unlock");
+            return 2;
+        }
+    };
+    match to_change(children).and_then(|change| change.map_or(Ok(()), make)) {
+        Ok(()) => 0,
+        Err(error) => {
+            eprintln!("The boot menu stays as it is: {error}");
+            1
+        }
+    }
+}
+
+/// Writes the password, or takes it away
+fn make(change: Change) -> std::io::Result<()> {
+    let writable = host::program("mount")
+        .args(["-o", "remount,rw", "/boot"])
+        .status()?;
+    if !writable.success() {
+        return Err(Error::other("/boot could not be made writable"));
+    }
+    match change {
+        Change::Lock => write()?,
+        Change::Unlock => std::fs::remove_file(host::file(PASSWORD))?,
+    }
+    std::fs::File::open(host::file(FOLDER))?.sync_all()
+}
+
+/// Whole or not at all, even if the power fails now
+fn write() -> std::io::Result<()> {
     let mut random = [0u8; 128];
     std::fs::File::open("/dev/urandom")?.read_exact(&mut random)?;
     let hex = |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02X}")).collect() };
     let (salt, hash) = random.split_at(64);
-    // Whole or not at all, even if the power fails now
     let new = host::file(&format!("{PASSWORD}.new"));
     let _ = std::fs::remove_file(&new);
     let mut file = std::fs::OpenOptions::new()
@@ -65,14 +129,12 @@ pub(super) fn lock(children: bool) -> std::io::Result<bool> {
         .open(&new)?;
     writeln!(
         file,
-        "{OURS}GRUB2_PASSWORD=grub.pbkdf2.sha512.10000.{}.{}",
+        "{OURS}{HELP}GRUB2_PASSWORD=grub.pbkdf2.sha512.10000.{}.{}",
         hex(salt),
         hex(hash)
     )?;
     file.sync_all()?;
-    std::fs::rename(&new, host::file(PASSWORD))?;
-    std::fs::File::open(host::file(FOLDER))?.sync_all()?;
-    Ok(true)
+    std::fs::rename(&new, host::file(PASSWORD))
 }
 
 #[cfg(test)]
@@ -85,52 +147,100 @@ mod tests {
         blscfg\nmenuentry 'UEFI Firmware Settings' $menuentry_id_option 'uefi-firmware' {\n";
     const DUAL: &str = "source ${prefix}/user.cfg\nblscfg\n  menuentry 'Other' --class os {\n";
 
+    fn run(action: &str) -> i32 {
+        command(Some(&action.to_owned()))
+    }
+
     #[test]
     fn only_while_an_account_has_rules() {
         let host = host::Host::new("boot-lock");
+        host.program("mount", "exit 0");
         host.write("/boot/grub2/grub.cfg", STATIC);
-        assert!(!lock(false).unwrap());
-        assert!(lock(true).unwrap());
+        assert_eq!(to_change(false).unwrap(), None);
+        assert_eq!(to_change(true).unwrap(), Some(Change::Lock));
+        assert_eq!(run("lock"), 0);
         let path = host.path(PASSWORD);
         let written = std::fs::read_to_string(&path).unwrap();
         let hash = written
             .strip_prefix(OURS)
+            .and_then(|text| text.strip_prefix(HELP))
             .and_then(|text| text.strip_prefix("GRUB2_PASSWORD=grub.pbkdf2.sha512.10000."))
             .and_then(|text| text.trim_end().split_once('.'))
             .unwrap();
         assert_eq!((hash.0.len(), hash.1.len()), (128, 128));
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
         // Once is enough, and it goes with the last rules
-        assert!(!lock(true).unwrap());
-        assert!(lock(false).unwrap());
+        assert_eq!(to_change(true).unwrap(), None);
+        assert_eq!(run("lock"), 0);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), written);
+        assert_eq!(to_change(false).unwrap(), Some(Change::Unlock));
+        assert_eq!(run("unlock"), 0);
         assert!(!host.exists(PASSWORD));
+        // /boot is only made writable for a change
+        assert_eq!(host.calls(), ["mount -o remount,rw /boot"; 2]);
+    }
+
+    /// A /boot that stays read-only is said, and nothing is half written
+    #[test]
+    fn says_when_it_cannot_write() {
+        let host = host::Host::new("boot-lock-read-only");
+        host.program("mount", "exit 32");
+        host.write("/boot/grub2/grub.cfg", STATIC);
+        assert_eq!(run("lock"), 1);
+        assert!(!host.exists(PASSWORD));
+        assert_eq!(command(None), 2);
     }
 
     #[test]
     fn leaves_a_password_someone_chose() {
         let host = host::Host::new("boot-lock-own");
         host.write("/boot/grub2/grub.cfg", STATIC);
-        host.write(PASSWORD, "GRUB2_PASSWORD=grub.pbkdf2.sha512.10000.AA.BB\n");
-        assert!(!lock(true).unwrap());
-        assert!(!lock(false).unwrap());
+        let path = host.write(PASSWORD, "");
+        // (whatever the encoding of what comes with it)
+        std::fs::write(
+            &path,
+            b"# cl\xe9\nGRUB2_PASSWORD=grub.pbkdf2.sha512.1.A.B\n",
+        )
+        .unwrap();
+        assert_eq!(to_change(true).unwrap(), None);
+        assert_eq!(to_change(false).unwrap(), None);
+        assert_eq!((run("lock"), run("unlock")), (0, 0));
         assert!(host.exists(PASSWORD));
+        // Their file without a password: left alone, and said
+        std::fs::write(&path, "# mine\n").unwrap();
+        assert!(to_change(true).is_err());
+        assert_eq!(to_change(false).unwrap(), None);
     }
 
-    /// Another system in the menu keeps starting without a password, and a
-    /// computer without this GRUB is left alone
+    /// Another system in the menu keeps starting without a password, also
+    /// one added once the menu is locked. A computer without this GRUB is
+    /// left alone.
     #[test]
     fn never_in_the_way_of_a_start() {
         let host = host::Host::new("boot-lock-dual");
-        assert!(!lock(true).unwrap());
+        host.program("mount", "exit 0");
+        assert!(to_change(true).is_err());
         host.write("/boot/grub2/grub.cfg", DUAL);
-        assert!(lock(true).is_err());
+        assert!(to_change(true).is_err());
+        assert_eq!(run("lock"), 1);
         host.write("/boot/grub2/grub.cfg", STATIC);
-        host.write("/boot/grub2/custom.cfg", "menuentry 'Mine' {\n");
-        assert!(lock(true).is_err());
+        for entry in [
+            "menuentry 'Mine' {\n",
+            "\tmenuentry\t'Mine' {\n",
+            "if true; then menuentry 'Mine' {\n",
+        ] {
+            host.write("/boot/grub2/custom.cfg", entry);
+            assert!(to_change(true).is_err(), "{entry}");
+        }
         host.write(
             "/boot/grub2/custom.cfg",
-            "menuentry 'Mine' --unrestricted {\n",
+            "# menuentry\nmenuentry 'Mine' --unrestricted {\n",
         );
-        assert!(lock(true).unwrap());
+        assert_eq!(run("lock"), 0);
+        assert_eq!(to_change(true).unwrap(), None);
+        host.write("/boot/grub2/custom.cfg", "menuentry 'Mine' {\n");
+        assert_eq!(to_change(true).unwrap(), Some(Change::Unlock));
+        assert_eq!(run("lock"), 0);
+        assert!(!host.exists(PASSWORD));
     }
 }

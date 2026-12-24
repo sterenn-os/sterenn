@@ -9,7 +9,7 @@
 //   sterenn-parental-daemon forget <user>  erases all it keeps about an account
 //   sterenn-parental-daemon code-set | code-check <user> | password-check <user> <parent>
 //   sterenn-parental-daemon code-waits     when a code or a password can be typed again
-//   sterenn-parental-daemon ask | answer ...  a child's requests (parental_asks.rs)
+//   sterenn-parental-daemon ask | answer ... | boot-menu lock|unlock
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
@@ -30,6 +30,7 @@ mod parental_video_tool;
 mod parental_watch;
 mod parental_web_filter;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
+use parental_boot::Change;
 use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
@@ -76,6 +77,7 @@ fn command(args: &[String]) -> i32 {
         Some("code-waits") => parental_code_check::waits(&mut std::io::stdout()),
         Some("ask") => parental_asks::ask(&args[1..]),
         Some("answer") => parental_asks::answer(&args[1..]),
+        Some("boot-menu") => parental_boot::command(args.get(1)),
         Some("refusal") => {
             // The login screen's message when the check gives no reason
             system_language();
@@ -87,7 +89,7 @@ fn command(args: &[String]) -> i32 {
         }
         _ => {
             eprintln!(
-                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | code-waits | ask | answer"
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | code-waits | ask | answer | boot-menu lock|unlock"
             );
             2
         }
@@ -399,11 +401,21 @@ impl Applied {
             return;
         }
         self.boot_menu = Some(children);
-        match parental_boot::lock(children) {
-            Ok(false) => {}
-            Ok(true) if children => println!("The boot menu asks for a password to edit an entry"),
-            Ok(true) => println!("No account has rules: the boot menu is no longer locked"),
-            Err(error) => eprintln!("The boot menu is not locked: {error}"),
+        let change = match parental_boot::to_change(children) {
+            Ok(None) => return,
+            Ok(Some(change)) => change,
+            Err(error) => return eprintln!("The boot menu is not locked: {error}"),
+        };
+        let (action, done) = match change {
+            Change::Lock => ("lock", "asks for a password to edit an entry"),
+            Change::Unlock if children => ("unlock", "is not locked, for another system's entry"),
+            Change::Unlock => ("unlock", "is no longer locked: no account has rules"),
+        };
+        let unit = format!("sterenn-boot-menu@{action}.service");
+        if run_quiet("systemctl", &["start", &unit]) {
+            println!("The boot menu {done}");
+        } else {
+            eprintln!("The boot menu stays as it is ({unit} failed)");
         }
     }
 
@@ -686,7 +698,6 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         *school = schooling;
     }
     applied.forget_locks(&locked);
-    applied.lock_boot_menu(!children.is_empty());
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
     parental_torrents::stop(&no_torrents, &child_uids);
@@ -696,6 +707,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }
+    applied.lock_boot_menu(!children.is_empty());
 }
 
 /// The group of the child accounts, which polkit and D-Bus rules use: no
