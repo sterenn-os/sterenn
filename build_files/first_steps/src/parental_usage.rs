@@ -114,12 +114,18 @@ pub struct Usage {
     /// The last time the clock was found ahead (see roll), for the family
     /// check-up
     pub ahead: Option<Ahead>,
+    /// The last time the date came back from an earlier one that the days
+    /// had gone on from (see roll), for the family check-up
+    pub back: Option<Ahead>,
     /// The clock is behind the day being counted (see roll)
     pub behind_since: Option<Behind>,
-    /// The day that was being counted when the days went on from an earlier
-    /// date (see roll): it goes on if its date comes back
-    pub aside: Option<Day>,
+    /// The days that were being counted when the days went on from an
+    /// earlier date (see roll): each goes on if its date comes back
+    pub aside: Vec<Day>,
 }
+
+/// The most days kept aside, the last ones
+const ASIDE: usize = 8;
 
 /// A clock found behind, while nothing says which date is right
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -128,15 +134,39 @@ pub struct Behind {
     pub counted: String,
     /// The first date seen before it
     pub since: String,
+    /// When it was seen, by that clock (seconds since 1970)
+    pub at: i64,
 }
 
-/// A date found ahead of the real one, once network time set the clock
+/// How long a clock that nothing says is right must run from an earlier
+/// date before that date's days count: moved to a minute before midnight,
+/// it would start a new day at once
+const EARLIER_FOR: i64 = 12 * 3600;
+
+/// A date found wrong, once the right one was there: a later one that
+/// network time set back, or an earlier one
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Ahead {
     /// The real date, when it was found
     pub found: String,
-    /// The time counted under the later dates
+    /// The time counted under the wrong dates
     pub seconds: u64,
+}
+
+impl Ahead {
+    fn from_value(value: &Value) -> Option<Ahead> {
+        Some(Ahead {
+            found: value["found"].as_str()?.to_owned(),
+            seconds: value["seconds"]
+                .as_u64()
+                .unwrap_or(0)
+                .min(u64::from(u32::MAX)),
+        })
+    }
+
+    fn to_value(&self) -> Value {
+        json!({"found": self.found, "seconds": self.seconds})
+    }
 }
 
 impl Usage {
@@ -150,23 +180,22 @@ impl Usage {
                 .flatten()
                 .map(Day::from_value)
                 .collect(),
-            ahead: value["ahead"]["found"].as_str().map(|found| Ahead {
-                found: found.to_owned(),
-                seconds: value["ahead"]["seconds"]
-                    .as_u64()
-                    .unwrap_or(0)
-                    .min(u64::from(u32::MAX)),
-            }),
+            ahead: Ahead::from_value(&value["ahead"]),
+            back: Ahead::from_value(&value["back"]),
             behind_since: value["behind"]["since"].as_str().map(|since| Behind {
                 counted: value["behind"]["counted"]
                     .as_str()
                     .unwrap_or_default()
                     .to_owned(),
                 since: since.to_owned(),
+                at: value["behind"]["at"].as_i64().unwrap_or(0),
             }),
-            aside: value["aside"]
-                .is_object()
-                .then(|| Day::from_value(&value["aside"])),
+            // (one day, not in a list, in the files of the first version)
+            aside: match &value["aside"] {
+                Value::Array(days) => days.iter().map(Day::from_value).collect(),
+                day @ Value::Object(_) => vec![Day::from_value(day)],
+                _ => Vec::new(),
+            },
         }
     }
 
@@ -176,13 +205,17 @@ impl Usage {
             "history": self.history.iter().map(Day::to_value).collect::<Vec<_>>(),
         });
         if let Some(ahead) = &self.ahead {
-            value["ahead"] = json!({"found": ahead.found, "seconds": ahead.seconds});
+            value["ahead"] = ahead.to_value();
+        }
+        if let Some(back) = &self.back {
+            value["back"] = back.to_value();
         }
         if let Some(behind) = &self.behind_since {
-            value["behind"] = json!({"counted": behind.counted, "since": behind.since});
+            value["behind"] =
+                json!({"counted": behind.counted, "since": behind.since, "at": behind.at});
         }
-        if let Some(aside) = &self.aside {
-            value["aside"] = aside.to_value();
+        if !self.aside.is_empty() {
+            value["aside"] = self.aside.iter().map(Day::to_value).collect();
         }
         value.to_string()
     }
@@ -216,8 +249,10 @@ impl Usage {
     /// administrator set the clock (`clock_set`, asked only then), that day
     /// was counted under a date ahead: its time is today's, added to today's
     /// own if the week has it. When nobody did (a computer kept offline) and
-    /// a later date comes, still before that day, the clock works: the days
-    /// go on from there.
+    /// a later date comes, still before that day, half a day after the first
+    /// one (EARLIER_FOR), the clock works: the days go on from there. The
+    /// day left is kept aside, with its time, for when its date comes back:
+    /// the earlier date was then the wrong one.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
         if self.today.date == now.date {
             return false;
@@ -232,6 +267,7 @@ impl Usage {
                     self.behind_since = Some(Behind {
                         counted: self.today.date.clone(),
                         since: now.date.clone(),
+                        at: now.unix,
                     });
                 }
                 return false;
@@ -254,17 +290,28 @@ impl Usage {
                 Some(i) => self.history.remove(i),
                 None => Day::new(now),
             };
-            self.aside = None;
             self.behind_since = None;
             if set {
+                self.aside.clear();
                 self.today.merge(&ahead);
             } else {
-                self.aside = Some(ahead);
+                self.aside.push(ahead);
+                let old = self.aside.len().saturating_sub(ASIDE);
+                self.aside.drain(..old);
             }
             return true;
         }
         if self.clock_went_back(now) {
             return false;
+        }
+        // A day aside whose date is there, or past
+        if self.aside.iter().any(|aside| aside.date <= now.date) {
+            self.back = Some(Ahead {
+                found: now.date.clone(),
+                seconds: self.today.seconds,
+            });
+            // (what was taken for a later date was the right one)
+            self.ahead = None;
         }
         if !self.today.date.is_empty() {
             self.history.push(std::mem::take(&mut self.today));
@@ -275,22 +322,22 @@ impl Usage {
             self.history.drain(..self.history.len() - keep);
         }
         self.behind_since = None;
-        self.today = match self.aside.take() {
-            Some(aside) if aside.date == now.date => aside,
-            aside => {
-                self.aside = aside.filter(|aside| aside.date > now.date);
-                Day::new(now)
-            }
+        self.today = match self.aside.iter().position(|day| day.date == now.date) {
+            Some(i) => self.aside.remove(i),
+            None => Day::new(now),
         };
+        self.aside.retain(|aside| aside.date > now.date);
         true
     }
 
     /// The clock is behind, and it is a day later than the first date seen
-    /// so (see roll)
+    /// so, half a day later at least (see roll)
     fn moved_on(&self, now: &Now) -> bool {
-        self.behind_since
-            .as_ref()
-            .is_some_and(|behind| behind.counted == self.today.date && behind.since < now.date)
+        self.behind_since.as_ref().is_some_and(|behind| {
+            behind.counted == self.today.date
+                && behind.since < now.date
+                && now.unix.saturating_sub(behind.at) >= EARLIER_FOR
+        })
     }
 
     /// The date is one day before the day being counted: the time zone (or
@@ -330,13 +377,25 @@ impl Usage {
         if self.clock_went_back(now) {
             return self.today.seconds;
         }
-        0
+        // (a day aside whose date is there again)
+        let aside = self.aside.iter().find(|day| day.date == now.date);
+        aside.map_or(0, |day| day.seconds)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The start of a day, by a clock that follows its date
+    fn midnight(date: &str) -> Now {
+        Now {
+            date: date.into(),
+            minute: 0,
+            weekday: 3,
+            unix: day_number(date).unwrap() * 24 * 3600,
+        }
+    }
 
     #[test]
     fn damaged_files() {
@@ -494,12 +553,7 @@ mod tests {
     /// today still holds that day's time, then each day counts again
     #[test]
     fn clock_put_right_offline() {
-        let day = |date: &str| Now {
-            date: date.into(),
-            minute: 0,
-            weekday: 3,
-            unix: 0,
-        };
+        let day = midnight;
         let no = || false;
         let mut usage = Usage::default();
         for date in ["2026-12-22", "2027-12-22", "2027-12-23"] {
@@ -528,33 +582,71 @@ mod tests {
         assert_eq!(usage.behind_since, None);
     }
 
-    /// The date moved back in the firmware, then a day later: a new day, but
-    /// the real day's time is there again when its date comes back
+    /// The date moved back in the firmware, to a minute before midnight: the
+    /// day goes on past it, until half a day later. A new day then, but the
+    /// real day's time is there again when its date comes back, however many
+    /// times the date was moved, and the check-up says so.
     #[test]
     fn clock_moved_back_to_start_a_new_day() {
-        let day = |date: &str| Now {
-            date: date.into(),
-            minute: 0,
-            weekday: 3,
-            unix: 0,
+        let at = |date: &str, minute: i64| Now {
+            unix: midnight(date).unix + minute * 60,
+            minute: minute as u32,
+            ..midnight(date)
         };
         let no = || false;
         let mut usage = Usage::default();
-        usage.roll(&day("2026-12-23"), no);
+        usage.roll(&at("2026-12-23", 600), no);
         usage.today.seconds = 7200;
-        assert!(!usage.roll(&day("2026-12-10"), no));
-        assert!(usage.roll(&day("2026-12-11"), no));
-        usage.today.seconds = 600;
-        let mut usage = Usage::from_json(&usage.to_json());
-        assert!(usage.roll(&day("2026-12-23"), no));
-        assert_eq!(usage.used_today(&day("2026-12-23")), 7200);
-        assert_eq!(usage.aside, None);
+        assert!(!usage.roll(&at("2026-12-10", 1439), no));
+        for minute in [0, 1, 718] {
+            let now = at("2026-12-11", minute);
+            assert_eq!(usage.used_today(&now), 7200);
+            assert!(!usage.roll(&now, no), "{minute}");
+        }
+        assert!(usage.roll(&at("2026-12-11", 719), no));
+        usage.today.seconds = 1200;
+        // Moved back again, from the false day
+        assert!(!usage.roll(&at("2026-12-01", 600), no));
+        assert!(usage.roll(&at("2026-12-02", 600), no));
+        usage.today.seconds = 900;
+        let usage = Usage::from_json(&usage.to_json());
+        let dates: Vec<&str> = usage.aside.iter().map(|d| d.date.as_str()).collect();
+        assert_eq!(dates, ["2026-12-23", "2026-12-11"]);
+        let real = at("2026-12-23", 1200);
+        assert_eq!(usage.used_today(&real), 7200);
+        let mut there = usage.clone();
+        assert!(there.roll(&real, no));
+        assert_eq!(there.today.seconds, 7200);
+        assert_eq!((there.aside.len(), &there.ahead), (0, &None));
+        let found = Some(Ahead {
+            found: "2026-12-23".into(),
+            seconds: 900,
+        });
+        assert_eq!(there.back, found);
+        assert_eq!(Usage::from_json(&there.to_json()), there);
         // Or it goes, once its date is past
-        usage.roll(&day("2026-12-10"), no);
-        usage.roll(&day("2026-12-11"), no);
-        assert!(usage.aside.is_some());
-        usage.roll(&day("2026-12-24"), no);
-        assert_eq!((usage.today.seconds, usage.aside.as_ref()), (0, None));
+        let mut past = usage;
+        past.roll(&at("2026-12-24", 600), no);
+        assert_eq!((past.today.seconds, past.aside.len()), (0, 0));
+        assert_eq!(past.back.map(|b| b.found).as_deref(), Some("2026-12-24"));
+    }
+
+    #[test]
+    fn the_days_aside() {
+        // One day, as the first version wrote it, and no more than ASIDE
+        let old = r#"{"today": {"date": "2026-12-11"}, "behind": {"counted": "2026-12-11",
+            "since": "2026-12-01"}, "aside": {"date": "2026-12-23", "seconds": 60}}"#;
+        let mut usage = Usage::from_json(old);
+        assert_eq!(usage.aside.len(), 1);
+        assert_eq!(usage.used_today(&midnight("2026-12-23")), 60);
+        assert!(usage.roll(&midnight("2026-12-02"), || false));
+        let mut usage = Usage::default();
+        for month in (1..=12).rev() {
+            usage.roll(&midnight(&format!("2026-{month:02}-01")), || false);
+            usage.roll(&midnight(&format!("2026-{month:02}-02")), || false);
+        }
+        assert_eq!(usage.aside.len(), ASIDE);
+        assert_eq!(usage.aside[ASIDE - 1].date, "2026-02-02");
     }
 
     #[test]
