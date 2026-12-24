@@ -32,10 +32,10 @@ Until then:
 - [ ] No daily build without the fix is promoted by hand.
 
 The steps are in docs/maintaining.md, \"Recall a stable\"."
-number="$(gh api "repos/${GH_REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
-    | jq -r --arg title "${title}" '[.[] | select(.title == $title).number][0] // empty')"
+issues=.github/actions/failure-issue/issue.sh
+number="$("${issues}" number "${title}")"
 if [[ -n "${number}" ]]; then
     gh issue comment "${number}" --body "${body}"
 else
-    gh issue create --title "${title}" --body "${body}"
+    "${issues}" open "${title}" <(printf '%s\n' "${body}")
 fi

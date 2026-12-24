@@ -21,15 +21,15 @@ R2_WARN_BYTES="${R2_WARN_BYTES:-9500000000}"
 # Opens an issue with this title, or comments on the open one, so the
 # maintainer is notified
 notify() {
-    local title="$1" body number
+    local title="$1" issues="${GITHUB_WORKSPACE}/.github/actions/failure-issue/issue.sh" body number
     body="$2
 
 Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-    number=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
+    number="$("${issues}" number "${title}")"
     if [[ -n "${number}" ]]; then
         gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
     else
-        gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
+        "${issues}" open "${title}" <(printf '%s\n' "${body}")
     fi
 }
 

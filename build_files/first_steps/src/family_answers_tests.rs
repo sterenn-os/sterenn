@@ -103,6 +103,18 @@ fn only_a_linked_computer_s_signed_answer_is_applied() {
         )
         .is_ok()
     );
+    // A week old at most, a day ahead at most
+    for (unix, taken) in [
+        (now - 604_800, true),
+        (now - 604_801, false),
+        (now + 86_400, true),
+        (now + 86_401, false),
+    ] {
+        let answer = signed(&office, &body(id, "no", unix), OFFICE);
+        assert_eq!(check(&answer, ME, clock).is_ok(), taken, "{unix}");
+    }
+    let midnight = signed(&office, &body(id, "today", clock.midnight), OFFICE);
+    assert!(check(&midnight, ME, clock).is_ok());
     // Time is never given for good
     assert_eq!(
         check(
@@ -184,6 +196,20 @@ fn an_answer_is_signed_for_a_request_that_waits() {
             "Marie".into(),
         ])
     };
+    // Two answers given before: the window keeps them for two days
+    let given = |id: &str, ago: u64| Given {
+        id: id.into(),
+        peer: OFFICE.into(),
+        user: "lea".into(),
+        answer: "no".into(),
+        by: "Marie".into(),
+        unix: unix_now() - ago,
+    };
+    write_given(&[
+        given("dddddddddddddddd", 172_860),
+        given("eeeeeeeeeeeeeeee", 172_740),
+    ])
+    .unwrap();
     assert_eq!(sign("cccccccccccccccc", "30", "today"), 23);
     assert_eq!(sign(&id, "30", "always"), 2);
     assert_eq!(sign(&id, "60", "no"), 0);
@@ -194,15 +220,17 @@ fn an_answer_is_signed_for_a_request_that_waits() {
     assert_eq!(sent.len(), 1);
     let file: Value = serde_json::from_str(&std::fs::read_to_string(&sent[0]).unwrap()).unwrap();
     // A refusal leaves after the window's Undo
-    assert!(file["after"].as_u64().unwrap() >= unix_now() + 14);
+    let after = file["after"].as_u64().unwrap();
+    assert!((unix_now() + 5..=unix_now() + 15).contains(&after));
     assert!(host.calls().iter().any(|call| call.contains("chown 0:972")));
     let given = parental_links::load_given();
-    assert_eq!(given.len(), 1);
-    assert_eq!(given[0].answer, "no");
+    let ids: Vec<&str> = given.iter().map(|given| given.id.as_str()).collect();
+    assert_eq!(ids, ["eeeeeeeeeeeeeeee", id.as_str()]);
+    assert_eq!(given[1].answer, "no");
     // Undo before it left: gone, and no longer noted
     assert_eq!(undo(&id), 0);
     assert_eq!(undo(&id), 1);
-    assert!(parental_links::load_given().is_empty());
+    assert_eq!(parental_links::load_given().len(), 1);
 }
 
 /// Whatever the link service leaves in its folders, root neither follows a

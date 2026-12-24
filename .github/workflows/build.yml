@@ -22,6 +22,7 @@ on:
       - 'CODE_OF_CONDUCT.md'
       - 'GOVERNANCE.md'
       - '.gitignore'
+      - '.devcontainer/**'
       - 'deny.toml'
       # Sources of pictures and of the Firefox theme: what the image gets
       # from them is committed under system_files
@@ -31,8 +32,10 @@ on:
       - 'docs/**'
       - 'website/**'
       - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
       - '.github/renovate.json5'
       - '.github/scripts/**'
+      - '.github/actions/failure-issue/**'
       - '.github/workflows/build-live-iso.yml'
       - 'tests/vm-iso-install-test.sh'
       - '.github/workflows/check-app-sources.yml'
@@ -57,6 +60,7 @@ on:
       - 'tests/check-scripts.sh'
       - 'tests/check-start-watch.sh'
       - 'tests/check-update-versions.sh'
+      - 'tests/check-release-steps.py'
       - 'tests/check-site-links.py'
       - 'tests/check-translations.py'
       - 'tests/check-comments.py'
@@ -75,6 +79,8 @@ on:
       - '.github/workflows/share-screenshots.yml'
       - '.github/workflows/scorecard.yml'
       - '.github/workflows/fuzz.yml'
+      - '.github/workflows/devcontainer.yml'
+      - '.github/devcontainer-cli/**'
       - 'tests/fuzz/**'
       - '.github/playwright/**'
       - '.github/workflows/sign-firefox-theme.yml'
@@ -473,9 +479,8 @@ jobs:
           dir="${RUNNER_TEMP}/package-changes"
           title="Package names differ from build_files/image-diff"
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          number="$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open \
-            --search "\"${title}\" in:title" --json number,title \
-            --jq "map(select(.title == \"${title}\")) | .[0].number // empty")"
+          issues=.github/actions/failure-issue/issue.sh
+          number="$("${issues}" number "${title}")"
           if compgen -G "${dir}/*" >/dev/null; then
             body="$(
               echo "This build published \`testing\` although its package names differ from the lists in \`build_files/image-diff\`: ${run_url}"
@@ -488,7 +493,7 @@ jobs:
             if [[ -n "${number}" ]]; then
               gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
             else
-              gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
+              "${issues}" open "${title}" <(printf '%s\n' "${body}")
             fi
           elif [[ "${BUILT}" == success && -n "${number}" ]]; then
             gh issue close "${number}" --repo "${GITHUB_REPOSITORY}" \

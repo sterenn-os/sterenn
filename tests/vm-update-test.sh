@@ -132,7 +132,7 @@ vm 'findmnt -R /boot; systemctl list-units --all --no-legend --plain "*.automoun
 # the old system, so without this it would never apply.
 gpt_auto=/etc/systemd/system-generators/systemd-gpt-auto-generator
 if [[ "$(vm "readlink ${gpt_auto}" || true)" != /dev/null ]]; then
-    echo "::warning::${FROM} predates the /boot automount fix: masking systemd-gpt-auto-generator before the update, as newer images do"
+    warning "${FROM} predates the /boot automount fix: masking systemd-gpt-auto-generator before the update, as newer images do"
     vm "mkdir -p ${gpt_auto%/*} && ln -sf /dev/null ${gpt_auto}"
     vm_reboot
 fi

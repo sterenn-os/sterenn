@@ -3439,7 +3439,7 @@ msgid "Remove the AI assistant?"
 msgstr "De AI-assistent verwijderen?"
 
 msgid "Its tools and its model ({}) are deleted from this computer. You can set it up again later: the model then downloads again."
-msgstr "Zijn hulpmiddelen en zijn model ({}) worden van deze computer gewist. U kunt hem later opnieuw instellen: het model wordt dan opnieuw gedownload."
+msgstr "Zijn hulpmiddelen en zijn model ({}) worden van deze computer gewist. Je kunt hem later opnieuw instellen: het model wordt dan opnieuw gedownload."
 
 msgid "Remove this note?"
 msgstr "Dit briefje verwijderen?"

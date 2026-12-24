@@ -3,7 +3,8 @@ description: >-
   For runs of the default branch (scheduled, pushed or started by hand):
   opens an issue named after the workflow when the run failed, or comments on
   it if it is already open, and closes it once a later run succeeds. One open
-  issue per workflow, so a failure gives one notification and nothing piles up.
+  issue per workflow, assigned to the maintainers (issue.sh), so a failure
+  gives one notification and nothing piles up.
   Needs GH_TOKEN with issues: write.
 inputs:
   result:
@@ -32,9 +33,8 @@ runs:
         fi
         title="CI failure: ${GITHUB_WORKFLOW}"
         run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-        number="$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open \
-          --search "\"${title}\" in:title" --json number,title \
-          --jq "map(select(.title == \"${title}\")) | .[0].number // empty")"
+        issues="${GITHUB_ACTION_PATH}/issue.sh"
+        number="$("${issues}" number "${title}")"
         if [[ "${RESULT}" == "success" ]]; then
           if [[ -n "${number}" ]]; then
             gh issue close "${number}" --repo "${GITHUB_REPOSITORY}" \
@@ -42,12 +42,13 @@ runs:
           fi
           exit 0
         fi
-        body="The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}
-
-        This issue closes by itself when a later run passes."
-        body="$(sed 's/^ *//' <<< "${body}")"
         if [[ -n "${number}" ]]; then
           gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "Failed again${stopped}: ${run_url}"
         else
-          gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
+          printf '%s\n' \
+            "The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}" \
+            "" \
+            "This issue closes by itself when a later run passes. If the fault was repaired by hand before that, close it." \
+            > "${RUNNER_TEMP}/failure-issue.md"
+          "${issues}" open "${title}" "${RUNNER_TEMP}/failure-issue.md"
         fi

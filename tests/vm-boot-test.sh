@@ -24,7 +24,7 @@ SYSTEM_FILES="$(dirname "$0")/../system_files"
 vm_install "${IMAGE}" "${TARGET_IMGREF}"
 # The SBOM of build.yml starts once the image is installed
 if [[ -n "${INSTALLED_MARK:-}" ]]; then
-    touch "${INSTALLED_MARK}" || echo "::warning::Could not write ${INSTALLED_MARK}: the SBOM will not start"
+    touch "${INSTALLED_MARK}" || warning "Could not write ${INSTALLED_MARK}: the SBOM will not start"
 fi
 # A second, empty disk for Other disks (disks_prepare in vm-lib.sh). The
 # SPICE channel of spice-vdagent, as GNOME Boxes and virt-manager give their
@@ -55,14 +55,21 @@ errors=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
 # Startup time and memory in use at the login screen, to follow over time
-# (a virtual machine: compare runs with each other, not with real computers)
+# (a virtual machine: compare runs with each other, not with real computers).
+# The login screen comes 14 to 20 s after the kernel, by the runner's CPU.
+SLOW_LOGIN=25
 boot_time="$(vm "systemd-analyze time" 2>/dev/null | head -n 1 || true)"
 memory="$(vm "free -m" 2>/dev/null | awk '/^Mem/ { print $3 " MB used, " $7 " MB available" }' || true)"
 greeter="$(vm "systemctl show cosmic-greeter.service -P ActiveEnterTimestampMonotonic" 2>/dev/null || true)"
-[[ "${greeter}" =~ ^[0-9]+$ ]] && greeter="$(awk -v us="${greeter}" 'BEGIN { printf "%.1f s", us / 1e6 }')" || greeter=""
+[[ "${greeter}" =~ ^[0-9]+$ ]] || greeter=""
+(( ${greeter:-0} <= SLOW_LOGIN * 1000000 )) \
+    || warning "The login screen started after $(( greeter / 1000000 )) s, ${SLOW_LOGIN} at most expected"
+greeter="${greeter:+$(awk -v us="${greeter}" 'BEGIN { printf "%.1f s", us / 1e6 }')}"
 log "Boot: ${boot_time:-unknown}; login screen started at ${greeter:-unknown} (from power on of the kernel); memory at the login screen: ${memory:-unknown}"
-# What the startup waited for, slowest first
-vm "systemd-analyze critical-chain; systemd-analyze blame | head -n 15" || true
+# What the startup waited for, slowest first, then the steps that only run
+# when they find the image changed
+vm "systemd-analyze critical-chain; systemd-analyze blame | head -n 15; \
+    systemd-analyze blame | grep -E ' (ldconfig|systemd-hwdb-update|systemd-update-done)\.service$'" || true
 vm "bootc status --json" | jq -e --arg ref "${TARGET_IMGREF}" \
     '.status.booted.image.image.image == $ref' >/dev/null \
     || { echo "::error::The booted image is not ${TARGET_IMGREF}"; errors=1; }
@@ -180,7 +187,7 @@ esac
 older="$(vm "/usr/libexec/sterenn-updates --older" 2>&1)" || older=""
 echo "Older stable versions: ${older//$'\n'/ }"
 grep -qE '^stable-[0-9]{8}$' <<<"${older}" \
-    || echo "::warning::sterenn-updates --older lists no older stable version (${older})"
+    || warning "sterenn-updates --older lists no older stable version (${older})"
 # Its root helper only does what it is meant to: no rollback without a
 # previous version, no dev channel (ujust only), no tag other than stable-YYYYMMDD
 vm "/usr/libexec/sterenn-updates-helper rollback" 2>/dev/null \
@@ -231,7 +238,7 @@ if [[ -n "${available}" ]]; then
     grep -q '^A new version is available: ' <<<"${check_update}" \
         || { echo "::error::ujust check-update does not say that a new version is available"; errors=1; }
 else
-    echo "::warning::No update offered for ${TARGET_IMGREF} (${upgrade_check}): the update hold was not tested"
+    warning "No update offered for ${TARGET_IMGREF} (${upgrade_check}): the update hold was not tested"
 fi
 
 # FlatPark is off by default. `ujust toggle-flatpark` turns it on at the

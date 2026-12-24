@@ -20,14 +20,18 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
+| Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
-A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
-signal to look: nothing else needs watching.
+A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
+maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
+them. That issue is the signal to look: nothing else needs watching. It
+closes when a later run passes. A promotion that failed after `stable` moved
+only runs again a week later: once repaired by hand, close its issue.
 
 ## The weekly stable promotion
 
@@ -96,6 +100,8 @@ passed go online, then the release notes and the website follow.
   until the problem is fixed.
 
 Tags are copied by digest, so the signature made by the build stays valid.
+A second promotion on the same day replaces that day's `stable-YYYYMMDD` tag
+and release. The version it replaces keeps its own tag (`45.YYYYMMDD.N`).
 
 ### Recall a stable
 
@@ -374,12 +380,15 @@ step. The usual causes:
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
+| "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
+| "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code | Fix it. For a false alarm, dismiss the alert with its reason, then re-run "All checks" |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
@@ -415,12 +424,16 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 ## Test coverage
 
-Unit tests run at least 80 % of the lines of the apps' windowless code,
-and 90 % of the code the root programs are built from
-(`build_files/first_steps/core`: the parental service, the family folder,
-the family backup and the torrent gate, with the shared library). In that
-code, at least 90 % of the mutants, small changes to the code one at a time,
-make a test fail. `just coverage` and `just mutants` measure both
+Unit tests run at least 90 % of the lines of the code the root programs are
+built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
+service, the family folder, the family backup, the torrent gate and the
+login checks, with the shared library), and 70 % of the apps' other
+windowless code. The tests' own lines do not count. No module goes under
+50 %, or under the share `tests/coverage.py` gives it: what starts programs
+or talks to the network is checked in a virtual machine instead. Of the
+mutants, small changes to the code one at a time, at least 90 % make a test
+fail, in the root programs' code and in the linked computers' service
+(`link`). `just coverage` and `just mutants` measure both
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
 issue under a floor. Before changing a root program, `cargo mutants
@@ -479,10 +492,18 @@ outside this repository:
   none, so `v=DMARC1; p=reject` on `_dmarc` has mail in its name refused.
 - The Google account that holds the domain in Search Console, and the
   account Bing Webmaster Tools signs in with.
+- The GitHub account that owns the project's entry on bestpractices.dev
+  (project 18523, the README's badge). The owner can give others the right
+  to edit it, on the entry's page.
 - The image signing key (see below). Keep a spare copy offline: without it,
   a new maintainer cannot publish updates that installed systems accept.
 - The Mozilla account that signs the Firefox theme and the Downloads
   extension.
+- The Chrome Web Store developer account that owns the Downloads extension's
+  item there.
+
+Keep the recovery codes of each account offline, with the key's spare copy.
+Sigstore needs no account: GitHub's token signs the provenance.
 
 When the maintainer is away, the images keep moving on their own: `testing`
 every day, `stable` every Tuesday once its tests pass, and Renovate's small
@@ -505,6 +526,34 @@ When a piece is lost:
 - The Cloudflare account: the ISOs can go to another bucket (R2 keys,
   `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand). The
   domain goes with the account it is registered in.
+- The Mozilla account: the add-ons already installed keep working. New
+  versions need new ids (`branding/firefox-theme/build.py`,
+  `build_files/downloads_extension/manifest.json`), signed by another
+  account, and Firefox's policy that installs them.
+- The Chrome Web Store account: a new item, with its id in `CHROME_ITEM`.
+  People who had the old one install the new one by hand.
+- The Search Console, Bing or bestpractices.dev account: nothing people use
+  depends on it. Prove the domain again from a new account with a DNS
+  record, or open a new entry and change the README's badge.
+- The Renovate app: pinned versions (Actions, crates, digests, the
+  programs of the build scripts) stay as they are until someone raises them.
+  Fedora's packages still come with every build.
+
+### Without the coding assistant or the project notes
+
+Most changes are written with a coding assistant, which keeps working notes
+outside this repository. Nothing depends on them:
+
+- What runs on its own ("What runs on its own", above) does not use the
+  assistant.
+- What a maintainer needs is in this repository: this page,
+  [architecture.md](architecture.md), [interface.md](interface.md),
+  [threat-model.md](threat-model.md) and the choices already made in
+  [decisions.md](decisions.md). A choice that is only in a conversation or
+  in a note is not one yet.
+- The checks are the same for every change, whoever or whatever wrote it.
+  Without the assistant, features wait, and security fixes and the weekly
+  promotion do not.
 
 After four weeks with an open "CI failure" issue or a vulnerability report
 without an answer, the project counts as paused: an organization owner says
@@ -565,8 +614,10 @@ top.
 - The Firefox theme (`branding/firefox-theme`) is signed by Mozilla: Firefox
   installs only signed add-ons. When a branch changes it,
   `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
-  page) with the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an
-  addons.mozilla.org API key of the Mozilla account that owns the theme.
+  page) with the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` of the
+  environment `mozilla`, an addons.mozilla.org API key of the Mozilla account
+  that owns the theme. The environment's required reviewer approves each
+  run, as these workflows run on branches.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
   theme's id. When Mozilla takes longer than a run waits (40 minutes), run
@@ -591,6 +642,19 @@ top.
   (`downloads_browser_list.rs`) once the store published it: Settings then
   shows Chrome, Brave, Chromium, Edge and Vivaldi, and the guide's Downloads
   section names them.
+
+### Keys and certificates from others
+
+| Whose | What it does here | Ends | If it changes |
+| --- | --- | --- | --- |
+| Microsoft's Secure Boot certificates | A computer's firmware trusts Fedora's boot loader through them | Those of 2011 in June 2026 (a loader they signed still starts, nothing new is signed with them). Those of 2023 in June 2038 | A computer without those of 2023 refuses a loader signed with them only: the guide's "The computer does not start" says what to do |
+| Universal Blue's akmods key | Signs the NVIDIA image's kernel modules | June 2124 | Each NVIDIA computer enrolls the new one (`ujust enroll-secure-boot-key`) |
+| Universal Blue's image key | Signs the base image and the kernel modules' image | No end date | The build stops at the signature |
+| Fedora's package keys, one per release | Sign the packages | No end date | They come with the new release ("New Fedora release") |
+| Flathub's and NVIDIA's (GeForce NOW) | Sign the apps | See `gpg --show-keys` | `build_files/image-diff` names the new fingerprint, and the build stops |
+| Mozilla's certificates of the two signed add-ons | Firefox accepts them | December 2036 | Any new version gets a new one |
+| yt-dlp's key | Signs the tool that fetches videos | No end date | The build stops at its fingerprint (`99-tests.sh`) |
+| Sigstore's roots | Verify the build provenance | Renewed by the Sigstore project | `cosign` and `gh` fetch them |
 
 ### Change the signing key
 
@@ -636,7 +700,7 @@ copied to their `/etc/pki/containers/sterenn.pub` by hand.
   bucket only. Put both values in the environment, run
   `build-live-iso.yml` by hand to prove the upload, then delete the old
   token.
-- Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`, repository secrets): new
+- Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`, environment `mozilla`): new
   credentials in addons.mozilla.org's Developer Hub ("Manage API Keys"),
   which revokes the old ones, then both secrets. The next theme change proves
   them.
@@ -646,9 +710,11 @@ copied to their `/etc/pki/containers/sterenn.pub` by hand.
 `main` takes a change only through a pull request, and only once "All
 checks" (`all-checks.yml`) passed on its last commit. No one can push to it
 directly, force a push or delete it, maintainers included. "All checks"
-waits for every other workflow run of the commit, so it is the only check
-the rule names: the others run only when their files change, and a check
-the rule names but that does not run keeps a pull request waiting forever.
+waits for CodeQL's result and for every other workflow run of the commit, so
+it is the only check the rule names. The others run only when their files
+change, and a check the rule names but that does not run keeps a pull
+request waiting forever. GitHub does not run CodeQL on the pull requests of
+forks, so theirs are merged without its result.
 
 A branch pushed with the workflow token starts no workflow, and the runs of
 a pull request opened with it wait for a person's approval ("All checks"
@@ -706,13 +772,15 @@ most of the image once.
 ## Old images
 
 `clean-images.yml` only lists what it would delete. Run it by hand with
-"delete" ticked to delete versions older than 90 days. It always keeps every
-`stable-YYYYMMDD` image, so users can roll back to any past stable.
+"delete" ticked to delete versions older than 90 days, and those that never
+got their signature after 7. It always keeps every `stable-YYYYMMDD` image, so
+users can roll back to any past stable.
 
 A build of `main` pushes and signs each image under its own tag (the
 version, or `dev-<commit>`) before its twin has passed. When the twin fails,
 that image keeps its own tag although no channel tag moved: nothing
-follows it, and `clean-images.yml` lists it after 90 days. A re-run of the
+follows it, and `clean-images.yml` lists it after 90 days. When the signature
+itself fails, installed systems refuse the image. A re-run of the
 failed jobs within a week moves the channel tags, unless they already hold
 a later commit. The weekly promotion starts from the tags of `sterenn`,
 so a version that only `sterenn-nvidia` has is never promoted.

@@ -2,7 +2,8 @@ name: Publish the virtual machine test results
 description: >-
   Uploads the logs and screenshots of a virtual machine test, makes one tall
   image of the desktop screenshots (uploaded unzipped, so it opens straight in
-  a phone browser) and links it from the run summary. Use with if: always().
+  a phone browser), links it from the run summary and lists the test's
+  warnings there. Use with if: always().
 inputs:
   dir:
     description: Output directory of the test
@@ -63,4 +64,21 @@ runs:
           echo
           echo "[Open the desktop screenshots](${SHEET_URL}) (one image, opens in the browser)."
           echo "Full-size PNGs and logs: artifact \`${NAME}\`."
+        } >> "${GITHUB_STEP_SUMMARY}"
+
+    # What did not fail the test but needs a look (warning in tests/vm-lib.sh)
+    - name: List the warnings in the run summary
+      if: always()
+      shell: bash
+      env:
+        WARNINGS: ${{ inputs.dir }}/warnings.txt
+        TITLE: ${{ inputs.title }}
+      run: |
+        [[ -s "${WARNINGS}" ]] || exit 0
+        {
+          echo "## $(wc -l < "${WARNINGS}") warnings: ${TITLE}"
+          echo
+          echo '```text'
+          head -c 20000 "${WARNINGS}"
+          echo '```'
         } >> "${GITHUB_STEP_SUMMARY}"

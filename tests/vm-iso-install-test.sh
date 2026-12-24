@@ -6,8 +6,8 @@
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
-#   ENCRYPT=1: an encrypted disk, its passphrase typed at start on the
-#     virtual machine's keyboard, in the layout chosen in the installer
+#   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
+#     chosen in the installer. With 4 GB of memory and 2 processors
 #   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone;
 #     the hardware clock then counts in local time
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
@@ -96,7 +96,10 @@ if [[ -n "${WINDOWS:-}" ]]; then
     # shellcheck disable=SC2054 # QEMU options are comma-separated
     windows_disk=(-drive "file=${WORK}/windows.raw,format=raw,if=virtio")
 fi
+# One of the two installs on the smallest computer the website names (4 GB):
+# the live session keeps its changes in memory while the installer runs
 export VM_CDROM="${LIVE_ISO}" VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
+[[ -z "${ENCRYPT:-}" ]] || export VM_MEMORY=4096 VM_CPUS=2
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 vm_start
 vm_wait_ssh no-ssh-live
@@ -130,7 +133,7 @@ fi
 if wait_for 300 'pgrep -x cosmic-panel'; then
     sleep 30
 else
-    echo "::warning::The live session did not start a COSMIC desktop"
+    warning "The live session did not start a COSMIC desktop"
 fi
 screenshot "${SHOTS}/00-live-session"
 # The live session starts as one from the login screen does (start-cosmic,
@@ -190,7 +193,7 @@ if vm 'systemctl cat sterenn-live-timezone.service' >/dev/null 2>&1; then
     live_zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
     case "${live_zone}" in
         "" | UTC | Etc/UTC)
-            echo "::warning::The live session found no time zone: the installer falls back on its own lookup"
+            warning "The live session found no time zone: the installer falls back on its own lookup"
             live_zone=""
             ;;
         *) echo "Time zone of the live session: ${live_zone}" ;;
@@ -307,7 +310,7 @@ minutes=$(( (SECONDS - started) / 60 ))
 log "Install finished in ${minutes} minutes"
 # The website says "about half an hour" (index.html, install/), choices
 # included
-(( minutes <= 30 )) || echo "::warning::The install took ${minutes} minutes: the website says about half an hour"
+(( minutes <= 30 )) || warning "The install took ${minutes} minutes: the website says about half an hour"
 
 # Types the passphrase at the prompt of the encrypted disk, as a person does
 # (on the keyboard: the boot screen asks there). The prompt shows on the
@@ -321,12 +324,24 @@ unlock_disk() {
         if (( asked > typed || (typed == 0 && SECONDS - started > 120) )); then
             (( typed < 3 )) || return 1
             log "Typing the disk passphrase (prompt ${asked} on the serial console)"
+            sleep 2
             type_text "$(tr yz zy <<< "${LUKS_PASSPHRASE}")"
             monitor "sendkey ret"
             typed=$(( asked > typed ? asked : typed + 1 ))
         fi
         sleep 5
     done
+}
+
+# The passphrase opened the disk the first time it was typed: a prompt in
+# another layout would refuse it, and a person would think they forgot it
+# Usage: check_first_try <when>
+check_first_try() {
+    local refused
+    echo "Prompts on the serial console:"
+    grep -ai 'passphrase' "${OUT}/${VM_SERIAL}" | tail -n 5 || true
+    refused="$(vm "journalctl -b -q --no-pager -o short-monotonic -g 'passphrase incorrect|with specified passphrase'" || true)"
+    [[ -z "${refused}" ]] || error "The prompt refused the disk's passphrase $1: ${refused}"
 }
 
 # 3. Boot the installed system as the firmware chooses (the boot entry made by
@@ -384,7 +399,7 @@ if [[ -n "${live_flatpaks}" ]]; then
     # In the language chosen in the installer
     lang="${KS_LANG%%_*}"
     vm "test -d /var/lib/flatpak/runtime/org.mozilla.firefox.Locale/x86_64/stable/active/files/${lang}" \
-        || echo "::warning::Firefox came without its '${lang}' translation"
+        || warning "Firefox came without its '${lang}' translation"
 else
     echo "::notice::The ISO has no flatpaks yet: the dock's apps come with the first boot"
 fi
@@ -401,7 +416,7 @@ if ! vm 'systemctl cat sterenn-root-mount-options.service' >/dev/null 2>&1; then
     echo "::notice::The installed image has no sterenn-root-mount-options.service yet: running the script of this checkout"
     vm 'bash -s' < "$(dirname "$0")/../system_files/usr/libexec/sterenn-root-mount-options" || true
 elif ! compressed && ! vm 'systemctl show -P DefaultDependencies sterenn-root-mount-options.service | grep -qx no'; then
-    echo "::warning::The installed image applies the compression with the other services and lost it: running the script of this checkout"
+    warning "The installed image applies the compression with the other services and lost it: running the script of this checkout"
     vm 'journalctl -b -k --no-pager -o short-monotonic | grep -E "BTRFS.*compression"' || true
     vm 'bash -s' < "$(dirname "$0")/../system_files/usr/libexec/sterenn-root-mount-options" || true
 fi
@@ -414,6 +429,7 @@ fi
 vm 'findmnt -n -o FSTYPE /var/home | grep -qx btrfs' || error "/var/home is not on btrfs"
 if [[ -n "${ENCRYPT:-}" ]]; then
     vm 'lsblk -n -o TYPE | grep -qx crypt' || error "The disk is not encrypted although the installer was asked to"
+    check_first_try "at the first start"
 fi
 vm 'cat /etc/fstab; findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS -R /sysroot; findmnt /; findmnt /var; findmnt /var/home; lsblk -f' || true
 
@@ -434,7 +450,7 @@ if [[ -n "${WINDOWS:-}" ]]; then
     if [[ -n "${live_zone}" ]]; then
         expected_rtc=yes
     else
-        echo "::warning::No time zone from the live session: the clock with Windows beside was not tested"
+        warning "No time zone from the live session: the clock with Windows beside was not tested"
     fi
 fi
 local_rtc="$(vm 'timedatectl show --property=LocalRTC --value' || true)"
@@ -469,7 +485,7 @@ if raw="$(vm 'timeout 300 bootc upgrade --check')"; then
     echo "${raw}"
     found="$(sed -n 's/^  Digest: //p' <<<"${raw}" | head -n 1)"
 else
-    echo "::warning::bootc upgrade --check failed on the installed system"
+    warning "bootc upgrade --check failed on the installed system"
 fi
 if [[ -n "${found}" && "${found}" == "$(vm_booted_digest)" ]]; then
     if vm "grep -q 'the one running' /usr/libexec/sterenn-bootc"; then
@@ -528,6 +544,7 @@ if [[ -n "${ENCRYPT:-}" ]]; then
     unlock_disk || fail "The encrypted disk was not unlocked after the password reset"
 fi
 vm_wait_ssh no-ssh-after-reset
+[[ -z "${ENCRYPT:-}" ]] || check_first_try "after the password reset"
 DEMO_PASSWORD="${NEW_PASSWORD}"
 if demo_user && demo_login 02-login-new-password; then
     log "The new password opens the session"

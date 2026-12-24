@@ -15,6 +15,12 @@ mkdir -p "${OUT}"
 
 log() { echo "::notice::$*"; }
 fail() { echo "::error::$*"; exit 1; }
+# Something to look at that does not fail the test: also listed in the run
+# summary (.github/actions/vm-test-results), as the log is thousands of lines
+warning() {
+    echo "::warning::$*"
+    echo "$*" >> "${OUT}/warnings.txt"
+}
 
 cleanup() {
     if [[ -f "${WORK}/qemu.pid" ]]; then
@@ -277,16 +283,16 @@ login_frames() {
     local output moves
     if ! output="$(python3 -I "${TESTS_DIR}/login-frames.py" "${WORK}/qmp.sock" \
             "${WORK}/frames" "${OUT}/${SHOTS}/$1.png" "$2" "$4" 2>&1)"; then
-        echo "::warning::Login screen ($1): no screenshots: ${output}"
+        warning "Login screen ($1): no screenshots: ${output}"
         return 0
     fi
     echo "${output}"
     moves="$(sed -n 's/^moves //p' <<<"${output}")"
     if (( ${moves:-0} > $3 )); then
-        echo "::warning::Login screen ($1): the panel moved ${moves} times, at most $3 expected"
+        warning "Login screen ($1): the panel moved ${moves} times, at most $3 expected"
     fi
     if [[ "$(sed -n 's/^changed //p' <<<"${output}")" == no ]]; then
-        echo "::warning::Login screen ($1): the action changed nothing on the screen"
+        warning "Login screen ($1): the action changed nothing on the screen"
     fi
 }
 
@@ -359,7 +365,7 @@ vm_check_system() {
     state="$(vm 'timeout 600 systemctl is-system-running --wait' 2> "${OUT}/system-state-${label}.err")" || rc=$?
     if [[ -z "${state}" ]]; then
         # 255: SSH itself failed, 124: still starting after 10 minutes
-        echo "::warning::${label}: no system state, exit code ${rc}: $(tr '\n' ' ' < "${OUT}/system-state-${label}.err")"
+        warning "${label}: no system state, exit code ${rc}: $(tr '\n' ' ' < "${OUT}/system-state-${label}.err")"
     fi
     if (( rc == 124 )); then
         # A slow runner or a stuck unit: what is still queued tells them apart
@@ -396,6 +402,16 @@ vm_check_system() {
     fi
 
     vm_check_secure_boot "${label}" || errors=1
+
+    # SELinux as Fedora sets it, and what it refused since the start
+    local selinux denials
+    selinux="$(vm 'getenforce')" || selinux=""
+    [[ "${selinux}" == Enforcing ]] \
+        || { echo "::${level}::${label}: SELinux is '${selinux}', not Enforcing"; errors=1; }
+    denials="$(vm "journalctl -b -q --no-pager -o cat -g 'avc: +denied'" || true)"
+    log "${label}: SELinux ${selinux:-unknown}, $(grep -c . <<< "${denials}" || true) refusals since the start"
+    sed -nE 's/.*denied +(\{[^}]*\}).* comm="([^"]*)".* tclass=([^ ]*).*/  \2 \1 \3/p' <<< "${denials}" \
+        | sort | uniq -c | sort -rn | head -n 10
 
     vm 'systemctl is-active cosmic-greeter.service' \
         || { echo "::${level}::${label}: cosmic-greeter.service is not active"; errors=1; }
@@ -552,7 +568,7 @@ wait_for() {
         sleep 1
     done
 }
-warn() { echo "::warning::Desktop screenshots: $*"; }
+warn() { warning "Desktop screenshots: $*"; }
 # Usage: still_watch; <start a program>; still_wait
 #   The wait between starting a program and its screenshot: until its window
 #   has opened and the screen stands still (tests/wait-still.py, which says
@@ -643,7 +659,7 @@ account_picture() {
         && busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts/User\$(id -u $1) \
             org.freedesktop.Accounts.User SetIconFile s ${face}" \
         && wait_for 15 "cmp -s ${face} /var/lib/AccountsService/icons/$1" \
-        || echo "::warning::Could not give $1 its picture"
+        || warning "Could not give $1 its picture"
 }
 
 # Creates the test user if needed and shows it on the login screen (the
@@ -1120,7 +1136,7 @@ vm_check_crashes() {
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else
-            echo "::warning::${label}: ${name} crashed (${line})"
+            warning "${label}: ${name} crashed (${line})"
         fi
     done <<< "${crashes}"
     if [[ -n "${crashes}" ]]; then
@@ -1220,17 +1236,17 @@ for user in sys.argv[1:]:
     print(f"{user} {took:.2f} {answer.get('auth_message_type', answer.get('type'))}:"
           f" {answer.get('auth_message', answer.get('description', ''))}")
 PY
-)" || echo "::warning::Login screen: could not time the password prompt: ${timings}"
+)" || warning "Login screen: could not time the password prompt: ${timings}"
     while read -r user took rest; do
         [[ -n "${user}" ]] || continue
         echo "::notice::Login screen: the password prompt for ${user} came after ${took} s (${rest})"
         if awk -v t="${took}" 'BEGIN { exit !(t > 2) }'; then
-            echo "::warning::Login screen: ${took} s before the password prompt for ${user}"
+            warning "Login screen: ${took} s before the password prompt for ${user}"
         fi
     done <<<"${timings}"
     vm 'journalctl -b --no-pager -u fprintd.service | tail -n 6; systemctl unmask --runtime fprintd.service' || true
     vm 'systemctl restart cosmic-greeter.service' || true
-    wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
+    wait_for 120 'pgrep -x cosmic-greeter' || warning "Login screen: it did not come back"
 }
 
 # Writes one of the test user's COSMIC settings the way COSMIC does: a new
@@ -2152,7 +2168,7 @@ switch_user_checks() {
     if [[ -n "${uid}" ]] && ! wait_for 15 "! busctl --system get-property org.freedesktop.Accounts \
             /org/freedesktop/Accounts/User${uid} org.freedesktop.Accounts.User UserName 2>/dev/null \
             | grep -qx 's \"${SWITCH_USER}\"'"; then
-        echo "::warning::Switch user: AccountsService still knows the deleted account"
+        warning "Switch user: AccountsService still knows the deleted account"
     fi
     return "${switch_failed}"
 }
@@ -2214,7 +2230,7 @@ switch_user_steps() {
     done
     if ! x="$(power_button_x "${shot}")"; then
         x=1248
-        echo "::warning::Switch user: the panel's end was not found, power button taken at ${x}"
+        warning "Switch user: the panel's end was not found, power button taken at ${x}"
     fi
     rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
     pointer "${x}" 24 click
@@ -2423,7 +2439,7 @@ PROBE
     sleep 8
     [[ "${answer}" == arrived ]] && return 0
     if [[ "${answer}" == "no tool: offline" ]]; then
-        echo "::warning::Downloads: the video tool could not be fetched (no network?)"
+        warning "Downloads: the video tool could not be fetched (no network?)"
         return 0
     fi
     echo "::error::Downloads, the video of a web page: ${answer:-no answer}"
@@ -2827,7 +2843,7 @@ sites_checks() {
             echo "An allowed site, port 443, for the child: ${answer}"
             [[ "${answer}" == open ]] || problem "an allowed site cannot be reached with Only allowed sites (${answer})"
         else
-            echo "::warning::Parental controls: the allowed site does not resolve (no internet?)"
+            warning "Parental controls: the allowed site does not resolve (no internet?)"
         fi
         if wait_for 40 "grep -q example.net /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused"; then
             answer="$(vm "stat -c '%a %G' /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused")" || answer=""
@@ -2853,7 +2869,7 @@ sites_checks() {
                     if [[ "${online}" == true ]]; then
                         problem "a site a parent allowed for today does not answer for the child"
                     else
-                        echo "::warning::Parental controls: the site allowed today does not resolve (no internet?)"
+                        warning "Parental controls: the site allowed today does not resolve (no internet?)"
                     fi
                 fi
             else
@@ -2876,7 +2892,10 @@ sites_checks() {
             || problem "a site allowed for today stayed in the child's filter once the answers were gone"
     fi
     # (-q: nothing refused prints nothing, not "-- No entries --")
-    vm "journalctl -b -q --no-pager -g 'avc: +denied.*dnsmasq'" | tail -n 5 | sed 's/^/::warning::Parental controls: SELinux: /' || true
+    local denial
+    while IFS= read -r denial; do
+        warning "Parental controls: SELinux: ${denial}"
+    done < <(vm "journalctl -b -q --no-pager -g 'avc: +denied.*dnsmasq'" | tail -n 5)
     # The rules of the other checks again
     vm "printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
         || problem "sterenn-parental-helper set failed"
@@ -3268,7 +3287,7 @@ PROBE
         || problem "the child's DNS queries do not reach the family filter (${canary})"
     child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 example.com" 2>&1 | head -n 1)" || true
     if [[ -z "${child_answer}" ]]; then
-        echo "::warning::Parental controls: the child account resolves nothing (family filter unreachable?)"
+        warning "Parental controls: the child account resolves nothing (family filter unreachable?)"
     else
         child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 pornhub.com" 2>&1 | head -n 1)" || true
         root_answer="$(vm 'getent ahostsv4 pornhub.com' 2>&1 | head -n 1)" || true
@@ -3289,7 +3308,7 @@ PROBE
         vm "pkill -u ${PARENTAL_CHILD} -x game" || true
     fi
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped .*home/${PARENTAL_CHILD}/game'" >/dev/null \
-        || echo "::warning::Parental controls: the service did not log the downloaded program it stopped"
+        || warning "Parental controls: the service did not log the downloaded program it stopped"
     # ... and so are its scripts, code it types, a program it starts through
     # the system's loader, and a program file of its own outside its folders
     # (as a container's programs are: /usr/bin/... in the container), each as
@@ -3883,7 +3902,7 @@ parental_time_up_checks() {
             | /usr/libexec/sterenn-parental-helper set ${gone}" \
         || problem "sterenn-parental-helper set failed for ${gone}"
     vm 'systemctl restart cosmic-greeter.service' || true
-    wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
+    wait_for 120 'pgrep -x cosmic-greeter' || warning "Login screen: it did not come back"
     sleep 20
     screenshot "${SHOTS}/09-login-users"
     # The test user, last of the 8, opens the second page: the left arrow

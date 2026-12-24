@@ -21,7 +21,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A minute long: a run that a newer push stopped would open an issue
+  cancel-in-progress: false
 
 # No rights by default: each job declares the ones it needs
 permissions: {}

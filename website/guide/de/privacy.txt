@@ -66,7 +66,7 @@ Die zweite Zeile verhindert, dass es sich bei jedem Start von selbst einschaltet
 :::
 
 ## Sicherheitskorrekturen {#fixes | Sicherheitskorrekturen}
-- **Das System** bekommt ein getestetes Update pro Woche, am Dienstag. Eine Korrektur von Fedora, Sicherheitskorrekturen eingeschlossen, kommt 8 bis 14 Tage nach ihrem Erscheinen bei Fedora an, und eine dringende Korrektur kann früher kommen.
+- **Das System** bekommt ein getestetes Update pro Woche, am Dienstag. Eine Korrektur von Fedora, Sicherheitskorrekturen eingeschlossen, kommt 8 bis 15 Tage nach ihrem Erscheinen bei Fedora an, und eine dringende Korrektur kann früher kommen.
 - **Firefox, Thunderbird und die anderen Apps** aus COSMIC Store warten nicht: Sie aktualisieren sich jeden Tag.
 - Nur die aktuellen Versionen bekommen Korrekturen. Ein Computer, der auf einer älteren Version bleibt (siehe [Eine ältere Version nutzen](../updates/#older)), bekommt keine mehr: Setzen Sie die Updates so bald wie möglich fort.
 

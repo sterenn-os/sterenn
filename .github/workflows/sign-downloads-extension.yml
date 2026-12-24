@@ -7,8 +7,8 @@
 # branch. Lint checks that the committed file is signed and holds the
 # extension's files (build.py --check).
 #
-# Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, as
-# sign-firefox-theme.yml. Mozilla signs each version once: raise "version"
+# Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET of the environment
+# "mozilla", as sign-firefox-theme.yml. Mozilla signs each version once: raise "version"
 # in the extension's manifest.json with every change.
 name: Sign Downloads extension
 
@@ -20,7 +20,6 @@ on:
       - downloads-extension-signed
     paths:
       - 'build_files/downloads_extension/**'
-      - '.github/workflows/sign-downloads-extension.yml'
   workflow_dispatch:
 
 # No rights by default: each job declares the ones it needs
@@ -40,6 +39,7 @@ jobs:
     name: Sign Downloads extension
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    environment: mozilla
     permissions:
       contents: write  # push the downloads-extension-signed branch
     steps:

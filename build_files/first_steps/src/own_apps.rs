@@ -123,6 +123,13 @@ mod tests {
             std::fs::read_to_string(&own).unwrap(),
             "[Desktop Entry]\nName=Mine\n"
         );
+        // A newer version's list stays as it is, the launcher follows
+        let theirs = r#"{"v":2,"away":["sky"],"since":"2027-04-01"}"#;
+        std::fs::write(&settings, theirs).unwrap();
+        set_away_in(SKY, true, &settings, &launchers).unwrap();
+        set_away_in(SKY, false, &settings, &launchers).unwrap();
+        assert_eq!(std::fs::read_to_string(&settings).unwrap(), theirs);
+        assert!(!launchers.join("io.github.sterenn_os.Sky.desktop").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

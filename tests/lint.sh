@@ -31,6 +31,17 @@ for manifest in "${crates[@]}"; do
     fi
 done
 mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
+# A check that cannot fail, or a test left out without a word, looks like one
+# that passes: `|| true` after a check, `#[ignore]` with no reason
+if git grep -nE '(^|[ /])(check-[a-z-]+\.(sh|py)|shellcheck|actionlint|zizmor|rustfmt|ruff|cargo (test|clippy|deny|fmt)|[^ ]+\.(sh|py) --(check|self-test|lint))( .*)?\|\| *(true|:)( |$|;|\))' \
+    -- '*.sh' '*.yml' Justfile 'Containerfile*'; then
+    echo "A check followed by || true never fails: let it, or say why in a condition"
+    exit 1
+fi
+if git grep -nE '#\[ignore\]' -- '*.rs'; then
+    echo 'Say why the test is left out: #[ignore = "the reason"]'
+    exit 1
+fi
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
 # What runs as root (the parental service, the Family folder, the family
@@ -110,6 +121,27 @@ for package in ${build_packages}; do
     [[ "${doc_packages}" == *" ${package} "* ]] \
         || { echo "CONTRIBUTING.md: the dnf line misses ${package} (Containerfile.helpers)"; exit 1; }
 done
+# So does the development container, which is on the image's Fedora release
+# and has the linters of the Lint workflow and the cargo tools of the Fuzzing
+# and Test measures workflows, at the same versions
+container=.devcontainer/Containerfile
+container_words=" $(grep -v '^ *#' "${container}" | tr -s '[:space:]' ' ') "
+for package in ${build_packages}; do
+    [[ "${container_words}" == *" ${package} "* ]] \
+        || { echo "${container}: ${package} is missing (Containerfile.helpers)"; exit 1; }
+done
+grep -qxF "ARG BASE_TAG=\"${fedora}\"" "${container}" \
+    || { echo "${container}: the image is on Fedora ${fedora} (Containerfile)"; exit 1; }
+for image in $(sed -n 's|^ *uses: docker://\([^ ]*\).*|\1|p' .github/workflows/lint.yml); do
+    grep -qF "${image}" "${container}" \
+        || { echo "${container}: ${image} is missing (.github/workflows/lint.yml)"; exit 1; }
+done
+measure_tools="$(sed -n 's/^ *tool: \(cargo-[^ ]*\)$/\1/p' .github/workflows/test-measures.yml)"
+[[ -n "${measure_tools}" ]] || { echo ".github/workflows/test-measures.yml: no cargo tool found"; exit 1; }
+for tool in "cargo-fuzz@$(sed -n 's/^  CARGO_FUZZ_VERSION: "\(.*\)"$/\1/p' .github/workflows/fuzz.yml)" ${measure_tools}; do
+    [[ "${container_words}" == *" ${tool} "* ]] \
+        || { echo "${container}: ${tool} is missing (.github/workflows)"; exit 1; }
+done
 
 # The image enables a socket for each browser that Downloads knows, and
 # checks it (the apps' tests cannot: the image builds them without these)
@@ -160,7 +192,7 @@ done
 
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the
-# 80 % target. Not these: the list of core's modules (core), texts only
+# floors of tests/coverage.py. Not these: the list of core's modules (core), texts only
 # (parental_texts) and the tests' own measure (text_width).
 untested=" core parental_texts text_width "
 for file in "${src}"/*.rs; do
@@ -232,6 +264,10 @@ tests/check-helpers.sh
 tests/check-start-watch.sh
 tests/check-update-versions.sh
 
+# The steps that only main runs (sign, publish, promote, recall, release),
+# with stand-ins for the registry and GitHub
+tests/check-release-steps.py
+
 # The scripts of the session: the documentation opens in the session
 # language, "Switch user" never shows the login screen over an unlocked
 # session (stubs too)
@@ -288,6 +324,9 @@ done
 
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
+
+# What the image's SBOM gets beside the packages Syft finds
+python3 -I .github/scripts/sbom-additions.py --self-test
 
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test

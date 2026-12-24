@@ -117,22 +117,51 @@ pub fn trash_size() -> u64 {
 }
 
 /// Whether the date can be trusted to empty the trash: network time set the
-/// clock, or less than `days` passed since the last run (on a computer
-/// without a network, a clock that jumped ahead waits for the run after)
+/// clock, or less than `days` passed since the last run. On a computer without
+/// a network, a date that jumped may be wrong: it is trusted once it has held
+/// for `days`, when what was in the trash before is that old anyway.
 fn date_trusted(days: u64) -> bool {
-    let path = xdg("XDG_STATE_HOME", ".local/state").join("sterenn/housekeeping-ran");
-    let last = fs::metadata(&path).and_then(|metadata| metadata.modified());
-    if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
+    let state = xdg("XDG_STATE_HOME", ".local/state").join("sterenn");
+    let limit = Duration::from_secs(days * 24 * 3600);
+    let (ran, jumped) = (
+        state.join("housekeeping-ran"),
+        state.join("housekeeping-date-jumped"),
+    );
+    // How long ago a note was written (an error: it is dated ahead)
+    let age = |path: &Path| {
+        let noted = fs::metadata(path)
+            .and_then(|metadata| metadata.modified())
+            .ok()?;
+        Some(SystemTime::now().duration_since(noted))
+    };
+    let within = |age: &Result<Duration, _>| age.as_ref().is_ok_and(|age| *age < limit);
+    let note = |path: &Path| {
+        let _ = fs::create_dir_all(&state);
+        if let Err(error) = fs::write(path, "") {
+            eprintln!("{}: {error}", path.display());
+        }
+    };
+    let last = age(&ran);
+    note(&ran);
+    if parental_rules::clock_set() {
+        let _ = fs::remove_file(&jumped);
+        return true;
     }
-    if let Err(error) = fs::write(&path, "") {
-        eprintln!("{}: {error}", path.display());
+    let Some(last) = last else {
+        return false;
+    };
+    if !within(&last) {
+        note(&jumped);
+        return false;
     }
-    parental_rules::clock_set()
-        || last
-            .ok()
-            .and_then(|last| SystemTime::now().duration_since(last).ok())
-            .is_some_and(|elapsed| elapsed < Duration::from_secs(days * 24 * 3600))
+    match age(&jumped) {
+        None => true,
+        Some(Ok(held)) if held >= limit => {
+            let _ = fs::remove_file(&jumped);
+            true
+        }
+        Some(_) => false,
+    }
 }
 
 /// Deletes what went to the trash more than `days` days ago: each file has
@@ -391,12 +420,38 @@ mod tests {
         host.program("timedatectl", "echo no");
         // The last run was a moment ago, then 40 days ago: a jump
         assert!(date_trusted(TRASH_DAYS));
-        let ran = host.path("/home/lea/.local/state/sterenn/housekeeping-ran");
-        let when = SystemTime::now() - Duration::from_secs(40 * 24 * 3600);
-        let file = fs::File::options().write(true).open(&ran).unwrap();
-        file.set_modified(when).unwrap();
+        let state = host.path("/home/lea/.local/state/sterenn");
+        let (ran, jumped) = (
+            state.join("housekeeping-ran"),
+            state.join("housekeeping-date-jumped"),
+        );
+        let dated = |path: &Path, days: i64| {
+            let shift = Duration::from_secs(days.unsigned_abs() * 24 * 3600);
+            let when = if days < 0 {
+                SystemTime::now() - shift
+            } else {
+                SystemTime::now() + shift
+            };
+            let file = fs::File::options().write(true).open(path).unwrap();
+            file.set_modified(when).unwrap();
+        };
+        dated(&ran, -40);
         assert!(!date_trusted(TRASH_DAYS));
-        // The run after goes on
+        // The runs after wait too, until the date held as long as the trash
+        assert!(!date_trusted(TRASH_DAYS));
+        dated(&jumped, -29);
+        assert!(!date_trusted(TRASH_DAYS));
+        dated(&jumped, -30);
+        assert!(date_trusted(TRASH_DAYS));
+        assert!(!jumped.exists());
+        // A date set back: the wait starts from there
+        dated(&ran, 60);
+        assert!(!date_trusted(TRASH_DAYS));
+        assert!(!date_trusted(TRASH_DAYS));
+        // Network time ends it at once
+        host.program("timedatectl", "echo yes");
+        assert!(date_trusted(TRASH_DAYS));
+        host.program("timedatectl", "echo no");
         assert!(date_trusted(TRASH_DAYS));
         // Never run yet, and no network time
         fs::remove_file(ran).unwrap();

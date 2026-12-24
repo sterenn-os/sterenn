@@ -424,6 +424,11 @@ jobs:
             "${file}" > "${file}.tmp"
           echo "SBOM before trimming: $(du -h "${file}" | cut -f1)"
           mv "${file}.tmp" "${file}"
+          # The crates built into our programs and what the build scripts
+          # take from GitHub, which Syft does not see
+          root=$(${ROOT_ENV} podman image mount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}")
+          sudo install -m 644 "${root}/usr/share/licenses/sterenn-os/THIRD-PARTY.txt" "${dir}/third-party.txt"
+          python3 -I .github/scripts/sbom-additions.py "${file}" "${dir}/third-party.txt"
           packages=$(jq '.packages | length' "${file}")
           rpms=$(jq '[.packages[] | select(.externalRefs[]?.referenceLocator | startswith("pkg:rpm/"))] | length' "${file}")
           echo "SBOM: ${packages} packages (${rpms} RPMs), $(du -h "${file}" | cut -f1)"

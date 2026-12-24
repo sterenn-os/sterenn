@@ -677,20 +677,23 @@ lint:
     tests/lint.sh
     tests/check-personal-info.py
 
-# Lines of the apps covered by their unit tests, and the modules under their
-# floor: 80 % of the windowless code, 90 % of the root programs' code
-# (needs cargo-llvm-cov; the weekly measure, test-measures.yml, runs it too)
+# Lines of the apps covered by their unit tests, and the modules under the
+# floors of tests/coverage.py (needs cargo-llvm-cov; the weekly measure,
+# test-measures.yml, runs it too)
 coverage:
-    cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --summary-only \
-        --json | python3 -I ../../tests/coverage.py
+    cd build_files/first_steps && cargo llvm-cov --workspace --no-fail-fast --lcov \
+        | python3 -I ../../tests/coverage.py
 
-# Mutation tests of the root programs' code (core/): the small changes to it
-# that no unit test notices, against a floor of 90 % noticed (needs
-# cargo-mutants; about an hour with 3 jobs; .cargo/mutants.toml leaves out
-# those no test can notice). Survivors: build_files/first_steps/mutants.out/missed.txt
+# Mutation tests of the root programs' code and of the linked computers'
+# service: the small changes to it that no unit test notices, against a floor
+# of 90 % noticed (needs cargo-mutants; more than an hour with 3 jobs;
+# .cargo/mutants.toml leaves out those no test can notice). Survivors:
+# build_files/first_steps/mutants.out/missed.txt. The crate's copies are in
+# output/, next to system_files, which some tests read.
 mutants jobs="3":
-    cd build_files/first_steps && { env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core \
-        -j {{ jobs }} || true; } && python3 -I ../../tests/mutants.py mutants.out/outcomes.json
+    mkdir -p output
+    cd build_files/first_steps && { env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" cargo mutants -p sterenn-core \
+        -p sterenn-family-keys -p sterenn-family-link -p sterenn-pam-parental -j {{ jobs }} || true; } && python3 -I ../../tests/mutants.py mutants.out/outcomes.json
 
 # Runs shfmt on all Bash scripts
 format:

@@ -1,0 +1,39 @@
+# Decisions
+
+What the project chose, and why, where the code does not say it. A pull
+request that changes one of these says so. A new decision gets its line
+here, in the pull request that applies it.
+
+## The system
+
+| Decision | Why |
+| --- | --- |
+| Two images, `sterenn` and `sterenn-nvidia`, built from one tree and promoted together | Every edition is one more to test. NVIDIA's driver is the only part that some computers need and others cannot have |
+| The kernel stays Fedora's | Secure Boot works with nothing to do on the standard image |
+| `stable` moves once a week, to a build that spent a week on `testing` | A fault is found on `testing` first. An urgent fix can be promoted sooner ([maintaining.md](maintaining.md#the-weekly-stable-promotion)) |
+| Updates install by themselves, with no notification | Keeping the computer up to date is not a task for a family |
+| Apps are Flatpaks from Flathub. A package only when the app cannot do its work from a Flatpak | They update without the image, and stay apart from the system |
+| A missing COSMIC feature is added with a small patch, and goes once COSMIC has its own | People keep COSMIC as its authors make it ([architecture.md](architecture.md#the-image)) |
+| The code is under Apache-2.0 | Anyone can use, change and share it. A file taken from another project keeps its own license |
+
+## For the people who use it
+
+| Decision | Why |
+| --- | --- |
+| Everything comes in the eight languages of `build_files/first_steps/po/LINGUAS`, in the same change | No language is a second one |
+| No app is ticked beforehand in a list to choose from. The ones we recommend have a star | The choice belongs to the person |
+| No account, no server and no statistics of ours | What a family does on its computer stays there |
+| Accounts are avatars and first names, and an administrator is not marked on the login screen | A child sees people, not rights |
+
+## Parental controls
+
+| Decision | Why |
+| --- | --- |
+| Rules apply to standard accounts, never to an administrator | An administrator can change the rules |
+| Each rule is set on its own. No profile by age | Two children of the same age do not have the same rules |
+| The age of an app is the one its store gives, not rounded to a rating | It is what the parent sees on the app's page |
+
+## Left out on purpose
+
+Looked at, and not planned: Android apps, the mirroring of a phone's screen,
+and wallpapers that change with the hour or the season.

@@ -38,6 +38,18 @@ find "${AKMODNV_PATH}"
 # (same exclusion as Bluefin)
 dnf5 config-manager setopt excludepkgs=golang-github-nvidia-container-toolkit
 
+# The driver's repositories (negativo17.org) have one server and dnf's own
+# tries all come within a second: wait for an answer, 10 minutes at most
+dnf5 -y install "${AKMODNV_PATH}"/ublue-os/ublue-os-nvidia-addons-*.rpm
+for try in {1..10}; do
+    dnf5 --repo='fedora-nvidia*' --repo=nvidia-container-toolkit makecache && break
+    if (( try == 10 )); then
+        echo "The NVIDIA repositories do not answer" >&2
+        exit 1
+    fi
+    sleep 60
+done
+
 # Universal Blue's install script, shipped with the modules: installs the
 # driver, the modules, egl-wayland, libva-nvidia-driver and the container
 # toolkit, checks the module and driver versions match, forces the nvidia

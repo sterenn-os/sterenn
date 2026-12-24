@@ -167,8 +167,7 @@ jobs:
           # waits: it would promote the bad build again.
           promote=true recall=false
           stable_version="$(version_of "${std}:stable")"
-          recalls="$(.github/scripts/retry.sh gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
-            | jq -r --arg title "${RECALL_ISSUE}" '.[] | select(.title == $title).html_url')"
+          recalls="$(.github/scripts/retry.sh .github/actions/failure-issue/issue.sh number "${RECALL_ISSUE}")"
           day() { date -ud "$(cut -d. -f2 <<< "$1")" +%s; }
           if [[ "${std_stable}" == "${std_digest}" && "${nv_stable}" == "${nv_digest}" ]]; then
             echo "::notice::stable is already ${version}: nothing to do"
@@ -184,7 +183,7 @@ jobs:
               promote=false
             fi
           elif [[ "${EVENT}" == schedule && -n "${recalls}" ]]; then
-            echo "::notice::stable stays where it is while its recall is open: ${recalls}"
+            echo "::notice::stable stays where it is while its recall is open: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/issues/${recalls}"
             promote=false
           fi
 
@@ -515,7 +514,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/actions/failure-issue
+            .github/scripts
 
       - name: Mark the release and open the issue
         env:

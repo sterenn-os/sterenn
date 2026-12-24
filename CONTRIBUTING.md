@@ -70,14 +70,16 @@ Where things are:
   To look at the whole site, `bash website/build.sh /tmp/site` (needs
   ImageMagick and avifenc, from `libavif-tools`) and
   `python3 -m http.server -d /tmp/site`. The screenshots are stable's:
-  `website/fetch-screenshots.sh DIR` (needs `gh`), then build with
-  `SCREENSHOTS_DIR=DIR`. A build without them leaves their places out.
+  `website/fetch-screenshots.sh DIR` (needs `gh`, signed in, and `skopeo`),
+  then build with `SCREENSHOTS_DIR=DIR`. A build without them leaves their
+  places out.
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
 
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
 helpers that run as root, what runs on its own and the tests. A new app,
 page or dialog follows [docs/interface.md](docs/interface.md), the rules
-every window of Sterenn OS shares, from its mockup on.
+every window of Sterenn OS shares, from its mockup on. What was already
+decided, and why, is in [docs/decisions.md](docs/decisions.md).
 
 Comments are written for the next person who reads the file. A header says
 in a few lines what the file is for. A comment says why the code is the way
@@ -102,6 +104,37 @@ already made, run `git rebase --signoff origin/main`, then push with
 
 ## Build and test locally
 
+The quickest start is the development container (`.devcontainer/`). It has
+the tools this page names, for the apps, the lint and the website, and those
+of the other checks of pull requests: `cargo deny`, `cargo fuzz`
+(`tests/fuzz`), `just coverage` and `just mutants`, Node.js for the website's
+search and the page checks, `uv` for the scripts of `branding/`. It needs
+Docker or Podman, an editor that opens development containers, 8 GB of
+memory and 30 GB of disk. In VS Code, install the
+[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+extension, open the repository and choose "Reopen in Container". With
+Podman, first set `dev.containers.dockerPath` to `podman` in VS Code's
+settings. From a terminal, with the
+[Dev Container CLI](https://github.com/devcontainers/cli):
+
+```bash
+devcontainer up --workspace-folder .                 # with Podman, add --docker-path podman
+devcontainer exec --workspace-folder . just lint     # here too
+```
+
+What the container builds and downloads stays in a volume when the container
+is built again. Its debug builds keep line numbers only, to take less disk.
+For a debugger, run `sudo dnf install lldb` there and set
+`CARGO_PROFILE_DEV_DEBUG` to `full`.
+
+On a Linux desktop, VS Code shares the screen with the container, so the
+apps open their windows as usual. They show what the container has, not your
+computer, in COSMIC's default colors and without the icons that the image
+build makes: what needs the system is tested by CI. `just build` is for the
+computer itself, not the container.
+
+Without the container, install the tools yourself.
+
 The apps (the tours, Control Center with Updates, Parental controls,
 Tonight's sky, Capsule of the day, Downloads) and their services are one
 Rust workspace in `build_files/first_steps`. On Fedora,
@@ -119,7 +152,7 @@ cargo run --locked --bin sterenn-apps -- sterenn-tools --check   # every text ha
 From the root of the repository:
 
 ```bash
-sudo dnf install just ShellCheck
+sudo dnf install just ShellCheck jq python3-pyyaml
 just lint    # the static checks of pull requests
 just build   # the whole image, with podman
 ```

@@ -1647,11 +1647,14 @@ grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
 
 # How exposed our system services are (systemd-analyze security, from 0.0,
 # the most confined, to 10.0): none may get worse than its score below, so
-# a confinement line cannot go unnoticed (a better score is written in).
-# Template units through one instance. Checked after the list below.
+# a confinement line cannot go unnoticed (a better score is written in, and
+# a new unit gets its line). Template units through one instance. Checked
+# after the list below.
 worse=""
+scored=" "
 while read -r unit most; do
     [[ -e "/usr/lib/systemd/system/${unit/@*./@.}" ]] || continue
+    scored+="${unit/@*./@.} "
     score="$(systemd-analyze security --offline=true --no-pager "${unit}" 2>&1 \
         | sed -nE 's/.*Overall exposure level for [^:]+: ([0-9.]+).*/\1/p')"
     echo "Exposure of ${unit}: ${score:-?} (at most ${most})"
@@ -1662,23 +1665,31 @@ done <<'UNITS'
 sterenn-video-tool@0.service 1.5
 sterenn-torrent@1000.service 1.5
 sterenn-torrent-gate@0.service 0.9
+sterenn-family-link.service 1.4
+sterenn-backup.service 2.5
+sterenn-parental-controls.service 3.1
 sterenn-family-dns@lea.service 3.2
 sterenn-parental-rules-move.service 5.9
 sterenn-switch-user.service 6.9
+sterenn-family-link-apply.service 7.4
+flatpak-nuke-fedora.service 7.7
 sterenn-flatpak-catalog.service 7.7
 sterenn-flatpark-off.service 7.7
 sterenn-login-pictures.service 7.7
 sterenn-migrate-defaults.service 7.7
 sterenn-nvidia-flatpak-gl.service 7.7
 sterenn-user-defaults.service 7.7
-sterenn-parental-controls.service 7.8
 sterenn-start-watch.service 7.9
 sterenn-update-check.service 7.9
 sterenn-family-folder.service 8.0
 sterenn-signed-updates.service 8.1
 sterenn-root-mount-options.service 8.3
+sterenn-backup-daily.service 9.4
 sterenn-login-screen@tty2.service 9.6
 UNITS
+for unit in /usr/lib/systemd/system/sterenn-*.service; do
+    [[ "${scored}" == *" ${unit##*/} "* ]] || worse+=" ${unit##*/} (no score)"
+done
 
 # What the build changed in its base, and Bluefin's files that run or give
 # rights (build.sh, 10-system-files.sh): a change shows here and fails the

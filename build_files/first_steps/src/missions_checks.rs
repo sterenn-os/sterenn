@@ -396,6 +396,22 @@ mod tests {
         done(check, places, mark, || false)
     }
 
+    /// After "Go back": the newer version finds its file whole
+    #[test]
+    fn a_newer_version_s_file_stays() {
+        let _host = sterenn_apps::host::Host::new("missions-newer");
+        let state = State {
+            opened: true,
+            ..State::default()
+        };
+        state.save().unwrap();
+        assert_eq!(State::load(), state);
+        let theirs = r#"{"v":2,"opened":true,"done":{"arcturus-1":5},"stars":3}"#;
+        std::fs::write(State::path(), theirs).unwrap();
+        State::default().save().unwrap();
+        assert_eq!(std::fs::read_to_string(State::path()).unwrap(), theirs);
+    }
+
     #[test]
     fn the_state_file_reads_back() {
         let mut state = State::read("not json");

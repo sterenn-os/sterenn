@@ -66,8 +66,9 @@ How they are chosen:
   used are not enough. `core/`, `pam/` and `keys/` ("The apps", below) accept
   only the crates of their list. `deny.toml` sets the sources and licenses
   allowed for every crate, and refuses one with a known vulnerability.
-- npm packages only sign the browser add-ons and check the website's pages.
-  None of them is in the image.
+- npm packages only sign the browser add-ons, check the website's pages and
+  create the development container in its check. None of them is in the
+  image.
 - The apps people install come from Flathub, and from Homebrew for
   command-line tools. They update separately from the image.
 
@@ -83,7 +84,8 @@ How they are obtained:
 
 How they are tracked:
 
-- Each image has a signed SBOM (SPDX) of all its packages. The build compares
+- Each image has a signed SBOM (SPDX) of all its packages, of the crates built
+  into our programs and of what the build takes from GitHub. The build compares
   what the image adds to its base with the lists in
   `build_files/image-diff/`.
 - Renovate (`.github/renovate.json5`) opens pull requests for new image tags
@@ -892,10 +894,13 @@ service, with SELinux and the unit's sandbox
 | Where | When | What |
 | --- | --- | --- |
 | `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
+| `tests/check-release-steps.py` | Every pull request, `just lint` | The steps that only `main` runs (sign, move the channel tags, promote, recall, release files, README, failure issues), taken from the workflow files and run with stand-ins for the registry and GitHub. A called workflow gets each secret it uses |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form ("Area: Summary" in the imperative mood, at most 72 characters with " (#number)") and a plain description |
 | `tests/check-sign-off.py` | Every pull request ("Sign-off", `sign-off.yml`), its examples in `just lint` | Each commit is signed off (`Signed-off-by:`, the Developer Certificate of Origin) by its author or by the pull request's author |
+| `.github/scripts/codeql-result.sh` | Every pull request but those of forks ("All checks") | CodeQL analyzed the commit and found no problem |
 | `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed: the one check the rule on `main` asks for |
+| `.github/workflows/devcontainer.yml` | Pull requests that change the development container, and every week | `.devcontainer/` builds with Docker and with rootless Podman, and the apps' tests, `just lint`, the website's build, a fuzz target and the coverage measure run in it |
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |

@@ -7,8 +7,8 @@
 # gives the two commands that take the file into the branch; lint checks
 # that the committed file is signed and matches build.py.
 #
-# Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, an API key
-# of the Mozilla account that owns the theme
+# Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET of the environment
+# "mozilla", an API key of the Mozilla account that owns the theme
 # (https://addons.mozilla.org/developers/addon/api/key/). Mozilla signs each
 # version once: raise VERSION in build.py with every change.
 name: Sign Firefox theme
@@ -21,7 +21,6 @@ on:
       - firefox-theme-signed
     paths:
       - 'branding/firefox-theme/**'
-      - '.github/workflows/sign-firefox-theme.yml'
   workflow_dispatch:
 
 # No rights by default: each job declares the ones it needs
@@ -40,6 +39,7 @@ jobs:
     name: Sign Firefox theme
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    environment: mozilla
     permissions:
       contents: write  # push the firefox-theme-signed branch
     steps:

@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+"""Runs the steps that only main can run, taken from the workflow files:
+sign, publish, promote, recall, release files, README, failure issues. The
+registry and GitHub are stand-ins kept in a file, so a fault in these steps
+shows on the pull request that brings it, not at the next promotion.
+
+Also checks that a workflow called by another one gets each secret it uses:
+one that is not passed is empty, and the run only fails once on main.
+
+Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
+"""
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+FLOWS = ROOT / ".github/workflows"
+STD, NV = "ghcr.io/sterenn-os/sterenn", "ghcr.io/sterenn-os/sterenn-nvidia"
+RECALL = "stable was recalled: the weekly promotion waits"
+
+# gh, skopeo, cosign, podman and sleep: one program, under each name
+STAND_IN = r'''#!/usr/bin/env python3
+import json, os, subprocess, sys
+path = os.environ["STATE"]
+state = json.load(open(path))
+name, args = os.path.basename(sys.argv[0]), sys.argv[1:]
+state["calls"].append([name, *args])
+
+def end(text="", code=0):
+    json.dump(state, open(path, "w"))
+    if text != "":
+        query = option("--jq") if name == "gh" else None
+        text = text if isinstance(text, str) else json.dumps(text)
+        if query:
+            text = subprocess.run(["jq", "-rc", query], input=text, capture_output=True, text=True, check=True).stdout
+        print(text.rstrip("\n"), file=sys.stderr if code else sys.stdout)
+    sys.exit(code)
+
+def option(*names):
+    return next((args[i + 1] for i, a in enumerate(args) if a in names), None)
+
+def body():
+    file = option("--body-file", "--notes-file")
+    return open(file).read() if file else option("--body", "--comment") or ""
+
+def digest_of(ref):
+    ref = ref.removeprefix("docker://")
+    if "@" in ref:
+        return ref.split("@")[1]
+    image, tag = ref.rsplit(":", 1)
+    return state["tags"].get(image, {}).get(tag)
+
+if name == "sleep" or args[:2] == ["auth", "setup-git"]:
+    end()
+if name == "cosign":
+    if args[0] == "sign":
+        state["signed"].append(args[-1].split("@")[1])
+    elif args[0] == "verify" and digest_of(args[-1]) not in state["signed"]:
+        end("no signature", 1)
+    end()
+if name == "skopeo":
+    refs = [a for a in args if a.startswith("docker://")]
+    if args[0] == "list-tags":
+        end({"Tags": list(state["tags"][refs[0].removeprefix("docker://")])})
+    if args[0] == "copy":
+        image, tag = refs[1].removeprefix("docker://").rsplit(":", 1)
+        state["tags"][image][tag] = digest_of(refs[0])
+        end()
+    digest = digest_of(refs[0])
+    if not digest:
+        end("manifest unknown", 1)
+    labels, shape = state["images"][digest], option("--format")
+    if "--raw" in args:
+        end(state["manifests"][digest])
+    if shape and "Digest" in shape:
+        end(digest)
+    end(next(v for k, v in labels.items() if k in shape) if shape else {"Labels": labels})
+if name == "gh":
+    what = " ".join(args[:2])
+    if args[0] == "api":
+        where = next(a for a in args[1:] if "/" in a)
+        if "/issues?" in where:
+            assert "creator=github-actions%5Bbot%5D" in where, where
+            end([i for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
+        if "/compare/" in where:
+            end({"status": state["compare"]})
+        if "/actions/runs?" in where:
+            end({"workflow_runs": state["runs"]})
+        if "/attestations/" in where:
+            end({"attestations": [{"bundle": {"of": where.split("/")[-1].split("?")[0]}}]})
+        sys.exit("gh api: nothing for " + where)
+    if what == "issue create":
+        if option("--assignee") in state["unknown_people"]:
+            end("could not assign user", 1)
+        state["issues"].append({"number": 100 + len(state["issues"]), "title": option("--title"), "body": body(),
+                                "user": "bot", "state": "open", "assignee": option("--assignee"), "comments": []})
+        end()
+    if args[0] == "issue":
+        issue = next(i for i in state["issues"] if str(i["number"]) == args[2])
+        if args[1] == "edit":
+            issue["body"] = body()
+        else:
+            issue["comments"].append(body())
+        if args[1] == "close":
+            issue["state"] = "closed"
+        end()
+    if what == "release list":
+        end(state["releases"])
+    if what == "release view":
+        end(state["releases"][0] if args[2].startswith("-")
+            else next(r for r in state["releases"] if r["tagName"] == args[2]))
+    if what == "release edit":
+        next(r for r in state["releases"] if r["tagName"] == args[2])["body"] = body()
+        end()
+    if what == "run list":
+        end([{"databaseId": 7, "createdAt": "2999-01-01T00:00:00Z"}])
+    if what == "run view":
+        end({"status": "completed", "conclusion": state["all_checks"]})
+    if what == "pr list":
+        end(state["pulls"])
+    if what == "pr create":
+        state["pulls"].append({"number": 5, "title": option("--title"), "body": body()})
+    if what == "pr merge":
+        state["merged"] = {"number": int(args[2]), "commit": option("--match-head-commit"), "body": body()}
+    if what in ("pr create", "pr merge", "attestation verify", "release upload", "workflow run"):
+        end()
+sys.exit(f"no stand-in for: {name} {' '.join(args)}")
+'''
+
+problems = []
+checks = 0
+
+
+def check(what, right, seen=""):
+    global checks
+    checks += 1
+    if not right:
+        problems.append(f"{what}{': ' + str(seen)[-1500:] if seen != '' else ''}")
+
+
+class World:
+    """A registry with two images over a few days, a repository and a home
+    for the steps."""
+
+    def __init__(self, folder):
+        self.dir = Path(folder)
+        self.file = self.dir / "state.json"
+        bin_dir = self.dir / "bin"
+        bin_dir.mkdir()
+        for name in ("gh", "skopeo", "cosign", "sleep"):
+            (bin_dir / name).write_text(STAND_IN)
+            (bin_dir / name).chmod(0o755)
+        self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "pulls": [], "unknown_people": [],
+                      "compare": "ahead", "all_checks": "success", "images": {}, "manifests": {}, "tags": {STD: {}, NV: {}},
+                      "releases": [{"tagName": "stable-20261220", "body": "old notes",
+                                    "name": "Sterenn OS Polaris (F45.20261220, stable 2026-12-20)"}]}
+        for day, more in (("20261101", []), ("20261211", ["20261211"]), ("20261220", ["stable", "stable-20261220"]),
+                          ("20261222", ["testing"])):
+            self.publish(f"45.{day}", more)
+        self.publish("45.20261222-dev.abc1234", ["dev"])
+        self.write()
+
+    def publish(self, version, tags):
+        for image in (STD, NV):
+            digest = self.digest(image, version)
+            self.state["manifests"][digest] = f"{image} {version}"
+            self.state["images"][digest] = {"org.opencontainers.image.version": version,
+                                            "org.opencontainers.image.revision": "c" * 40}
+            self.state["tags"][image] |= {tag: digest for tag in [version, *tags]}
+            self.state["signed"].append(digest)
+
+    @staticmethod
+    def digest(image, version):
+        return "sha256:" + hashlib.sha256(f"{image} {version}\n".encode()).hexdigest()
+
+    def write(self):
+        self.file.write_text(json.dumps(self.state))
+
+    def run(self, script, env, cwd=ROOT):
+        """(status, its text, its outputs)"""
+        output = self.dir / "output"
+        output.write_text("")
+        (self.dir / "summary").touch()
+        done = subprocess.run(
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=cwd, text=True, timeout=120,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env={"PATH": f"{self.dir / 'bin'}:{os.environ['PATH']}", "HOME": str(self.dir), "STATE": str(self.file),
+                 # git stays in the copies of this test
+                 "GIT_ALLOW_PROTOCOL": "file",
+                 "RUNNER_TEMP": str(self.dir), "GITHUB_OUTPUT": str(output), "GITHUB_REF_NAME": "main",
+                 "GITHUB_STEP_SUMMARY": str(self.dir / "summary"), "GITHUB_REPOSITORY": "sterenn-os/sterenn",
+                 "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "1", "GITHUB_SHA": "c" * 40,
+                 "GITHUB_WORKFLOW": "Build image", "GITHUB_EVENT_NAME": "schedule",
+                 "GITHUB_ACTION_PATH": str(ROOT / ".github/actions/failure-issue"), "TZ": "UTC", **env})
+        self.state = json.loads(self.file.read_text())
+        return done.returncode, done.stdout, dict(
+            line.split("=", 1) for line in output.read_text().splitlines() if "=" in line)
+
+    def step(self, flow, job, name, env, cwd=ROOT):
+        """Runs a step of a workflow. ENV gives every variable that the step,
+        its job and its workflow compute, and no other."""
+        data = yaml.safe_load((FLOWS / flow).read_text())
+        step = next(s for s in data["jobs"][job]["steps"] if s.get("name") == name)
+        given = {}
+        for part in (data, data["jobs"][job], step):
+            given |= part.get("env") or {}
+        computed = {k for k, v in given.items() if "${{" in str(v)}
+        assert computed == set(env), f"{flow}, {name}: the step computes {sorted(computed)}, not {sorted(env)}"
+        return self.run(step["run"], {k: str(v) for k, v in given.items()} | env, cwd)
+
+    def tag(self, image, tag):
+        return self.state["tags"][image].get(tag, "")
+
+    def called(self, *words):
+        return [c for c in self.state["calls"] if all(w in c for w in words)]
+
+
+def sign(world):
+    env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGE": STD, "DIGEST": "sha256:new", "IMAGE_NAME": "sterenn"}
+    step = ("build-image.yml", "sign", "Sign container image")
+    status, text, _ = world.step(*step, env | {"COSIGN_PRIVATE_KEY": ""})
+    check("no image is signed without the key", status != 0 and "SIGNING_SECRET" in text, text)
+    status, text, _ = world.step(*step, env | {"COSIGN_PRIVATE_KEY": "key"})
+    check("the image is signed by its digest", status == 0 and "sha256:new" in world.state["signed"], text)
+    status, text, _ = world.step("build-image.yml", "sign", "Hand the image over to the publish job",
+                                 env | {"TAGS": "testing latest"})
+    line = (world.dir / "signed/sterenn").read_text()
+    check("the publish job gets the image, its digest and its tags", line == f"{STD} sha256:new testing latest\n", line)
+
+
+def publish(world):
+    env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_ACTOR": "a", "GH_TOKEN": "t", "SUFFIXES": '["", "nvidia"]'}
+    step = ("build.yml", "publish", "Move the tags")
+    signed = world.dir / "signed"
+    signed.mkdir()
+    (signed / "sterenn").write_text(f"{STD} {world.tag(STD, 'testing')} testing latest\n")
+    status, text, _ = world.step(*step, env)
+    check("no tag moves when an image is missing", status != 0 and "1 of 2" in text and not world.called("copy"), text)
+    (signed / "sterenn-nvidia").write_text(f"{NV} sha256:unsigned testing latest\n")
+    status, text, _ = world.step(*step, env)
+    check("no tag moves when an image is not signed", status != 0 and not world.called("copy"), text)
+    world.state["compare"] = "behind"
+    world.state["images"][world.tag(STD, "testing")]["org.opencontainers.image.revision"] = "d" * 40
+    world.write()
+    (signed / "sterenn-nvidia").write_text(f"{NV} {world.tag(NV, '45.20261220')} testing\n")
+    (signed / "sterenn").write_text(f"{STD} {world.tag(STD, '45.20261220')} testing\n")
+    status, text, _ = world.step(*step, env)
+    check("a channel never goes back to an older commit",
+          status == 0 and "it stays there" in text and not world.called("copy"), text)
+    world.state["compare"] = "ahead"
+    world.write()
+    status, text, _ = world.step(*step, env)
+    check("both images move to a newer commit", status == 0 and world.tag(STD, "testing") == world.digest(STD, "45.20261220")
+          and world.tag(NV, "testing") == world.digest(NV, "45.20261220"), text)
+
+
+def pick_env(**more):
+    return {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "SOURCE_TAG": "", "EVENT": "workflow_dispatch", "GH_ACTOR": "a",
+            "GH_TOKEN": "t", "NAME": "sterenn", "DEFAULT_BRANCH": "main", **more}
+
+
+def promote_images(world, picked):
+    for image in json.loads(picked["images"]):
+        status, text, _ = world.step("promote-stable.yml", "promote", "Promote", {
+            "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_ACTOR": "a", "GH_TOKEN": "t", "IMAGE": image["image"],
+            "DIGEST": image["digest"], "LEFT": image["stable"] if picked["recall"] == "true" else "",
+            "RELEASE_TAG": picked["release_tag"], "VERSION": picked["version"]})
+        check(f"{image['name']} is promoted", status == 0, text)
+
+
+def promote(world):
+    pick = ("promote-stable.yml", "pick", "Pick the version to promote")
+    status, text, out = world.step(*pick, pick_env())
+    check("by hand, the newest testing build is picked",
+          status == 0 and (out["promote"], out["recall"], out["version"]) == ("true", "false", "45.20261222"), text)
+    promote_images(world, out)
+    check("both images are stable now", world.tag(STD, "stable") == world.digest(STD, "45.20261222")
+          and world.tag(NV, "stable") == world.digest(NV, "45.20261222") == world.tag(NV, out["release_tag"]), world.state["tags"])
+    status, text, out = world.step(*pick, pick_env())
+    check("nothing to do when stable is there already", status == 0 and out["promote"] == "false", text)
+    status, text, _ = world.step(*pick, pick_env(SOURCE_TAG="dev"))
+    check("a development build is never promoted", status != 0 and "development build" in text, text)
+    status, text, _ = world.step(*pick, pick_env(SOURCE_TAG="45.20260101"))
+    check("a tag that does not exist stops the run", status != 0 and "not found" in text, text)
+
+    # A build that one image has no version of
+    del world.state["tags"][NV]["45.20261211"], world.state["tags"][NV]["20261211"]
+    world.write()
+    status, text, _ = world.step(*pick, pick_env(SOURCE_TAG="45.20261211"))
+    check("both images move or none", status != 0 and "both images move together" in text, text)
+
+
+def recall(world):
+    pick = ("promote-stable.yml", "pick", "Pick the version to promote")
+    world.state["tags"][STD]["stable-20261221"] = world.tag(STD, "stable")
+    world.write()
+    status, text, out = world.step(*pick, pick_env(SOURCE_TAG="45.20261211"))
+    check("an older tag is a recall", status == 0 and (out["recall"], out["recalled"]) == ("true", "45.20261220"), text)
+    check("30 days are not passed", "computers that have it refuse" not in text, text)
+    promote_images(world, out)
+    check("the dated tags of the version left follow",
+          {world.tag(STD, t) for t in ("stable", "stable-20261220", "stable-20261221")} == {world.digest(STD, "45.20261211")},
+          world.state["tags"][STD])
+    for title, user in ((RECALL, "someone"), ("Another issue", "bot")):
+        world.state["issues"].append({"number": 1, "title": title, "user": user, "state": "open", "comments": []})
+    world.write()
+    env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn",
+           "RECALLED": "45.20261220", "VERSION": "45.20261211"}
+    status, text, _ = world.step("promote-stable.yml", "recall", "Mark the release and open the issue", env)
+    issue = world.state["issues"][-1]
+    check("a recall opens its own issue, for the maintainers",
+          status == 0 and issue["title"] == RECALL and issue["user"] == "bot" and issue["assignee"], text)
+    note = world.state["releases"][0]["body"]
+    check("the release left says so", note.startswith("> [!WARNING]") and note.endswith("old notes\n"), note)
+
+    # The weekly run, a week after a newer build
+    today = subprocess.run(["date", "-ud", "-9 days", "+%Y%m%d"], capture_output=True, text=True).stdout.strip()
+    world.publish(f"45.{today}.9", [])
+    for days in range(5, 16):
+        tag = subprocess.run(["date", "-ud", f"-{days} days", "+%Y%m%d"], capture_output=True, text=True).stdout.strip()
+        for image in (STD, NV):
+            world.state["tags"][image][tag] = world.digest(image, f"45.{today}.9")
+    world.write()
+    status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
+    newer = f"45.{today}.9" > "45.20261211"
+    check("the weekly run waits while the recall is open", status == 0 and out["promote"] == "false"
+          and (not newer or "while its recall is open" in text), text)
+    world.state["issues"][-1]["state"] = "closed"
+    world.write()
+    status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
+    check("the weekly run goes on once the issue is closed", status == 0 and out["promote"] == str(newer).lower(), text)
+
+
+def release_files(world):
+    files = world.dir / "iso-files"
+    files.mkdir()
+    script = '.github/scripts/release-files.sh "$1" stable-20261220'.replace("$1", str(files))
+    env = {"GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn", "DEFAULT_BRANCH": "main"}
+    status, text, _ = world.run(script, env)
+    check("no ISO online, nothing to attach", status == 0 and not world.called("upload"), text)
+    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
+        (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
+        (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
+    status, text, _ = world.run(script, env)
+    sent = [Path(f).name for f in (world.called("upload") or [[]])[0] if ".iso" in f]
+    check("each ISO's checksum, signature and provenance are attached",
+          status == 0 and len(sent) == 6 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent, text)
+    provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
+    check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
+
+
+def readme(world):
+    """The README's own pull request, in a copy of the repository."""
+    def git(*args, cwd=world.dir):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+                              cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q", "--bare", "-b", "main", "origin")
+    git("clone", "-q", "origin", "clone")
+    clone = world.dir / "clone"
+    git("checkout", "-q", "-B", "main", cwd=clone)
+    scripts = clone / ".github/scripts"
+    scripts.mkdir(parents=True)
+    for file in (ROOT / ".github/scripts").iterdir():
+        (scripts / file.name).write_bytes(file.read_bytes())
+        (scripts / file.name).chmod(file.stat().st_mode)
+    (clone / "README.md").write_text((ROOT / "README.md").read_text())
+    git("add", ".", cwd=clone)
+    git("commit", "-q", "-m", "first", cwd=clone)
+    git("push", "-q", "origin", "main", cwd=clone)
+    notes = world.dir / "notes"
+    notes.mkdir()
+    (notes / "versions.md").write_text("| Sterenn OS | F45.20261222 |\n")
+    (notes / "version").write_text("45.20261222\n")
+    env = {"IMAGE_NAME": "sterenn", "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "BRANCH": "main",
+           "RELEASE_TAG": "stable-20261223", "GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn"}
+    step = ("release-notes.yml", "notes", "Update the README")
+    world.state["all_checks"] = "failure"
+    world.write()
+    status, text, _ = world.step(*step, env, clone)
+    check("a README whose checks fail is not merged", status != 0 and "merged" not in world.state, text)
+    world.state["all_checks"] = "success"
+    world.write()
+    status, text, _ = world.step(*step, env, clone)
+    head = git("rev-parse", "readme-versions", cwd=world.dir / "origin")
+    merged = world.state.get("merged", {})
+    check("the README is merged at the commit that passed",
+          status == 0 and merged.get("commit") == head and "Signed-off-by:" in merged.get("body", ""), text)
+    check("in one pull request, with the title the checks ask for", [p["title"] for p in world.state["pulls"]]
+          == ["README: Update versions for stable-20261223"], world.state["pulls"])
+    check("the commit is signed off and changes the README alone",
+          "Signed-off-by:" in git("log", "-1", "--format=%b", "readme-versions", cwd=world.dir / "origin")
+          and git("diff", "--name-only", "main", "readme-versions", cwd=world.dir / "origin") == "README.md")
+
+
+def all_checks(world):
+    """What "All checks" counts, the README's pull request included."""
+    script = ".github/scripts/all-checks.sh " + "c" * 40
+
+    def run(name, conclusion, actor="someone", number=1, created="2026-12-23T00:00:00Z"):
+        return {"id": number, "workflow_id": name, "name": name, "path": f".github/workflows/{name}.yml",
+                "status": "completed", "conclusion": conclusion, "actor": {"login": actor}, "created_at": created,
+                "html_url": "https://github.com"}
+    for what, passes, runs in (
+            ("runs that passed", True, [run("lint", "success"), run("build", "skipped")]),
+            ("a run that failed", False, [run("lint", "failure")]),
+            ("a run stopped by a newer one", True, [run("lint", "cancelled", number=2), run("lint", "success")]),
+            ("a run stopped alone", False, [run("lint", "cancelled")]),
+            ("the held runs of a bot's pull request", True, [run("sign-off", "action_required", "github-actions[bot]")]),
+            ("a held run of a person", False, [run("sign-off", "action_required")])):
+        world.state["runs"] = runs
+        world.write()
+        status, text, _ = world.run(script, {"GH_TOKEN": "t"})
+        check(f"All checks, {what}", (status == 0) == passes, text)
+
+
+def failure_issue(world):
+    action = yaml.safe_load((ROOT / ".github/actions/failure-issue/action.yml").read_text())
+    script = action["runs"]["steps"][0]["run"]
+    title = "CI failure: Build image"
+    world.state["issues"].append({"number": 1, "title": title, "user": "someone", "state": "open", "comments": []})
+    world.write()
+
+    def report(result, **env):
+        status, text, _ = world.run(script, {"RESULT": result, "GH_TOKEN": "t", **env})
+        check(f"the report of a run that is {result} works", status == 0, text)
+        return [i for i in world.state["issues"] if i["user"] == "bot"]
+    check("a run that passes opens nothing", report("success") == [])
+    check("a pull request opens nothing", report("cancelled", GITHUB_EVENT_NAME="pull_request") == [])
+    mine = report("failure")
+    check("a failure opens an issue for the maintainers, whoever else used its title",
+          len(mine) == 1 and mine[0]["title"] == title and mine[0]["assignee"], mine)
+    mine = report("cancelled")
+    check("a second one comments on it", len(mine) == 1 and "time limit" in mine[0]["comments"][0], mine)
+    mine = report("success")
+    check("a run that passes closes it, and no other", mine[0]["state"] == "closed"
+          and world.state["issues"][0]["state"] == "open", world.state["issues"])
+    world.state["unknown_people"] = [mine[0]["assignee"]]
+    world.write()
+    mine = report("failure")
+    check("an issue opens even when nobody can be assigned", len(mine) == 2 and not mine[1]["assignee"], mine)
+
+
+def secrets():
+    flows = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
+    # Jobs that a call never runs (their condition): run by hand on main
+    never_called = {("build-live-iso.yml", "publish")}
+
+    def used(name, job):
+        found = re.findall(r"secrets\.([A-Z0-9_]+)", json.dumps(flows[name]["jobs"][job]))
+        return set(found) - {"GITHUB_TOKEN"} if (name, job) not in never_called else set()
+    for name, flow in flows.items():
+        for job, data in flow["jobs"].items():
+            called = str(data.get("uses", "")).removeprefix("./.github/workflows/")
+            if called not in flows:
+                continue
+            needs = set().union(*(used(called, j) for j in flows[called]["jobs"]))
+            # "on" is a boolean for YAML 1.1
+            declared = set((flows[called][True]["workflow_call"] or {}).get("secrets") or {})
+            check(f"{called} declares the secrets it uses", needs <= declared, needs - declared)
+            check(f"{name}, {job}: passes {called} its secrets", needs <= set(data.get("secrets") or {}), needs)
+
+
+def main():
+    for case in (sign, publish, promote, recall, release_files, readme, all_checks, failure_issue):
+        with tempfile.TemporaryDirectory() as folder:
+            case(World(folder))
+    secrets()
+    for problem in problems:
+        print(f"release steps: {problem}")
+    print(f"release steps: {checks} checks, {len(problems)} problem(s) found")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

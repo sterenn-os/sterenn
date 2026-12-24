@@ -192,7 +192,7 @@ jobs:
             sed -i \
               -e "s|^ARG BASE_TAG=\"${BASE_TAG}\"\$|ARG BASE_TAG=\"${TARGET_TAG}\"|" \
               -e "s|^\(ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:\)[^\"]*\"|\1${TARGET_TAG}\"|" \
-              Containerfile
+              Containerfile .devcontainer/Containerfile
             grep -qx "ARG BASE_TAG=\"${TARGET_TAG}\"" Containerfile
             grep -qx "ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:${TARGET_TAG}\"" Containerfile
           fi

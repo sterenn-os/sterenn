@@ -13,8 +13,8 @@ review and merge pull requests, decide what the image ships and when
 ## Members
 
 The people with access to the organization's settings, the repository
-secrets, the `release` environment, the image signing key, the domain and
-the ISO storage.
+secrets, the `release` and `mozilla` environments, the image signing key, the
+domain and the ISO storage.
 
 | Member | Role | Access |
 | --- | --- | --- |

@@ -89,11 +89,103 @@ fn what_the_other_computer_says_of_itself_is_checked() {
         bad[field] = value;
         assert!(about_them(&bad.to_string(), ME).is_none(), "{field}");
     }
-    for _ in 0..50 {
-        let code = new_code();
+}
+
+#[test]
+fn a_code_has_six_random_digits_for_ten_minutes() {
+    let codes: Vec<String> = (0..50).map(|_| new_code()).collect();
+    for code in &codes {
         assert_eq!(code.len(), 6);
         assert!(code.bytes().all(|b| b.is_ascii_digit()));
     }
+    // (each first digit as likely: all fifty under 100000, never)
+    assert!(codes.iter().any(|code| !code.starts_with('0')));
+    assert_eq!(CODE_FOR.as_secs(), 600);
+}
+
+#[test]
+fn this_computer_says_its_name_and_keys() {
+    let host = sterenn_core::host::Host::new("pair-about");
+    let key = SigningKey::from_bytes(&[7; 32]);
+    assert!(about_me(ME, &key).is_none());
+    let link_key = "/var/lib/sterenn/family-link/service/link.pub";
+    host.write(link_key, "not a key");
+    assert!(about_me(ME, &key).is_none());
+    host.write(link_key, &format!("{}\n", "ab".repeat(32)));
+    let about = about_me(ME, &key).unwrap();
+    // The other computer takes it
+    assert!(about_them(&about, OFFICE).is_some());
+}
+
+/// A computer that shows a code it does not know, or that never says the
+/// link is made, is not kept
+#[test]
+fn only_a_computer_that_proves_the_code_is_kept() {
+    for (proves, end) in [(false, End::Wrong), (true, End::Failed)] {
+        let (mine, theirs) = UnixStream::pair().unwrap();
+        let typing = side("proof", "pair-proof", ME, OFFICE, "482915", mine, false);
+        let (_window, lines): (Sender<Option<String>>, _) = std::sync::mpsc::channel();
+        theirs
+            .set_read_timeout(Some(Duration::from_millis(250)))
+            .unwrap();
+        let mut control = Control {
+            stream: theirs,
+            buffer: Vec::new(),
+        };
+        let first = control.next_data(STEP, &lines).unwrap();
+        let about = json!({
+            "id": OFFICE, "name": "Office", "link_key": "ab".repeat(32),
+            "answer_key": hex(SigningKey::from_bytes(&[1; 32]).verifying_key().as_bytes()),
+        })
+        .to_string();
+        let party = Party::new(
+            b"482915",
+            CHANNEL,
+            &[9; 16],
+            about.as_bytes(),
+            random(),
+            false,
+        );
+        let point = hex(&party.point);
+        let said = first["ad"].as_str().unwrap().as_bytes();
+        let keys = party.finish(&bytes(&first["y"]).unwrap(), said).unwrap();
+        let tag = if proves {
+            keys.tag().to_vec()
+        } else {
+            vec![0; 64]
+        };
+        control.send_data(&json!({"y": point, "ad": about, "tag": hex(&tag)}));
+        control.next_data(STEP, &lines).ok();
+        control.send_data(&json!({"done": false}));
+        assert_eq!(typing.join().unwrap(), (end, false), "{proves}");
+    }
+}
+
+#[test]
+fn a_message_is_whole_short_and_in_time() {
+    let (mine, mut theirs) = UnixStream::pair().unwrap();
+    mine.set_read_timeout(Some(Duration::from_millis(50)))
+        .unwrap();
+    let mut control = Control {
+        stream: mine,
+        buffer: Vec::new(),
+    };
+    let (_window, lines): (Sender<Option<String>>, _) = std::sync::mpsc::channel();
+    // Nothing comes
+    let start = Instant::now();
+    assert_eq!(control.next(Duration::from_millis(200), &lines), Err(false));
+    assert!(start.elapsed() >= Duration::from_millis(200));
+    // 100 KB is a message, 300 KB without an end is none
+    let sent = std::thread::spawn(move || {
+        let long = json!({"data": "ab".repeat(50_000)});
+        writeln!(theirs, "{long}").unwrap();
+        let _ = theirs.write_all(&vec![b'a'; 300 * 1024]);
+        theirs
+    });
+    assert!(control.next(STEP, &lines).unwrap()["data"].is_string());
+    assert_eq!(control.next(STEP, &lines), Err(false));
+    drop(control);
+    sent.join().unwrap();
 }
 
 /// A computer where a parent chose Link…: root's run on a thread with its

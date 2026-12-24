@@ -1,47 +1,16 @@
 name: Lint
-# Static checks of pull requests, in about a minute: shellcheck on every shell
-# script and rustfmt on the Rust programs (tests/lint.sh), ruff on the Python
-# scripts, and actionlint and zizmor on the workflows, so a script mistake
-# shows before the image build and its boot test end. The website's links
-# are checked too, with the pages of it the apps open. A change to the Rust
-# dependencies is checked with cargo deny (deny.toml). A change to the Renovate
-# config is also checked: a mistake there makes Renovate stop quietly. So is a
-# change to the prompt font: the committed font must be the one its script
-# builds. So is a change to the Firefox theme: the committed file must be
-# signed by Mozilla and hold what its script builds. So is a change to the
-# avatars: each keeps its subject in the middle. So is a change to the icons:
-# the launchers are their script's and keep its fullness rule.
+# Static checks, about a minute, on every pull request: tests/lint.sh (shell
+# scripts, Rust format, texts, the website's links...), ruff on the Python
+# scripts, actionlint and zizmor on the workflows. The other jobs skip
+# themselves when nothing they read changed: the Rust dependencies (cargo
+# deny, deny.toml), the Renovate config (a mistake there makes Renovate stop
+# quietly), and what is committed next to the script that builds it, which
+# must be that script's: the prompt font, the Firefox theme (signed by
+# Mozilla too), the avatars and the icons.
 on:
   pull_request:
     branches:
       - main
-    paths:
-      - '**.sh'
-      - '**.py'
-      - 'ruff.toml'
-      - 'build_files/**.rs'
-      - 'build_files/**/Cargo.toml'
-      - 'build_files/**/Cargo.lock'
-      # The Downloads extension's sources: the signed copy in system_files
-      # must hold them (tests/lint.sh)
-      - 'build_files/downloads_extension/**'
-      - 'deny.toml'
-      - 'build_files/first_steps/po/**'
-      - 'build_files/app_translations/**'
-      - 'system_files/**'
-      - 'build_files/image-diff/**'
-      - 'tests/**'
-      - 'website/**.html'
-      - 'website/i18n/**'
-      - 'website/guide/**'
-      - '.github/workflows/**'
-      - '.github/actions/**'
-      - '.github/actionlint.yaml'
-      - '.github/renovate.json5'
-      - 'branding/prompt-font/**'
-      - 'branding/firefox-theme/**'
-      - 'branding/avatars/**'
-      - 'branding/icons/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -66,6 +35,7 @@ jobs:
         run: |
           command -v shellcheck >/dev/null || .github/scripts/apt-install.sh shellcheck
           command -v rustfmt >/dev/null || rustup component add rustfmt
+          /usr/bin/python3 -c 'import yaml' 2>/dev/null || .github/scripts/apt-install.sh python3-yaml
           shellcheck --version
           rustfmt --version
           tests/lint.sh

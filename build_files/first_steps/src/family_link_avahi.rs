@@ -89,7 +89,7 @@ impl Announced {
         match self {
             Announced::Avahi(group) => group.alive().await,
             #[cfg(test)]
-            Announced::Table(..) => true,
+            Announced::Table(table, name) => table.knows(name),
         }
     }
 
@@ -339,6 +339,10 @@ pub mod tests {
                 .filter(|(of, _)| of == kind)
                 .map(|(_, name)| name.clone())
                 .collect()
+        }
+
+        pub fn knows(&self, name: &str) -> bool {
+            self.0.lock().unwrap().keys().any(|(_, of)| of == name)
         }
 
         pub fn remove(&self, name: &str) {

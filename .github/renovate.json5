@@ -4,9 +4,8 @@
   "timezone": "Etc/UTC",
 
   // Merge non-major updates once every check of the pull request is green
-  // (image build + VM boot test). Renovate merges them itself:
-  // GitHub's native auto-merge would merge at once, as main has no required
-  // status checks.
+  // (image build + VM boot test). Renovate merges them itself, at the commit
+  // it saw pass.
   "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": false,
@@ -67,8 +66,8 @@
     {
       // Supply chain: a compromised release of an action (or of Starship, or
       // the Bibata cursors) is usually found and pulled within days. Wait 3
-      // days before proposing it, as the build job that runs the actions
-      // holds the image signing key. Only for sources with release dates
+      // days before proposing it: actions also run in the jobs that sign and
+      // publish. Only for sources with release dates
       // (git refs and container digests have none: see below).
       "description": "Releases from GitHub: wait 3 days before updating",
       "matchDatasources": ["github-tags", "github-releases"],
@@ -89,9 +88,9 @@
     {
       // Renovate's own config validator in .github/workflows/lint.yml: new
       // releases come several times a day, so once a week with the actions
-      "description": "Renovate (config validator in the Lint workflow) and Playwright (.github/playwright, the page checks), once a week",
+      "description": "Renovate (config validator in the Lint workflow), Playwright (.github/playwright, the page checks) and the Dev Container CLI (.github/devcontainer-cli, the development container's check), once a week",
       "matchDatasources": ["npm"],
-      "matchPackageNames": ["renovate", "playwright"],
+      "matchPackageNames": ["renovate", "playwright", "@devcontainers/cli"],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-7 * * 1"],
       "minimumReleaseAge": "3 days"
@@ -103,8 +102,22 @@
       "schedule": ["* 0-7 * * 1"]
     },
     {
-      "description": "cargo-fuzz (the version the Fuzzing workflow installs), once a week",
+      "description": "cargo-fuzz (the version the Fuzzing workflow installs and the development container holds), once a week",
       "matchPackageNames": ["cargo-fuzz"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      // In lint.yml and in .devcontainer/Containerfile, where the lint wants
+      // the same versions: every update of one, a major one too, changes
+      // both files in one pull request
+      "description": "The linters of the Lint workflow and of the development container, once a week",
+      "matchPackageNames": [
+        "rhysd/actionlint",
+        "docker.io/rhysd/actionlint",
+        "ghcr.io/zizmorcore/zizmor",
+        "ghcr.io/astral-sh/ruff"
+      ],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-7 * * 1"]
     },
@@ -206,10 +219,10 @@
   // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
   // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
-  // cargo-fuzz at a pinned release in .github/workflows/fuzz.yml,
-  // Deno at a pinned release in build_files/first_steps/src/downloads_tool.rs,
-  // the AI assistant's models at a pinned digest in ai.rs and in the test
-  // that sets it up
+  // cargo-fuzz at a pinned release in .github/workflows/fuzz.yml and in
+  // .devcontainer/Containerfile, Deno at a pinned release in
+  // build_files/first_steps/src/downloads_tool.rs, the AI assistant's models
+  // at a pinned digest in ai.rs and in the test that sets it up
   "customManagers": [
     {
       "customType": "regex",
@@ -316,8 +329,11 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/fuzz\\.yml$/"],
-      "matchStrings": ["CARGO_FUZZ_VERSION: \"(?<currentValue>[^\"]+)\""],
+      "managerFilePatterns": ["/^\\.github/workflows/fuzz\\.yml$/", "/^\\.devcontainer/Containerfile$/"],
+      "matchStrings": [
+        "CARGO_FUZZ_VERSION: \"(?<currentValue>[^\"]+)\"",
+        "cargo-fuzz@(?<currentValue>[0-9.]+)"
+      ],
       "depNameTemplate": "cargo-fuzz",
       "datasourceTemplate": "crate"
     },

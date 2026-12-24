@@ -69,7 +69,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | "Only warn" closes a session anyway | With `warn_only`, the session stays open and the time over is counted for the parents | Tested: boot test (`time_over_checks`) |
 | An update or "Go back" loses the rules or the time used today | Rules and times stay in `/var`, read by every version. An older version keeps the rules it does not know. Those of a child whose account the version that starts does not have are set aside, and come back with the account | Tested: update test, after the update, after going back and in the newer version again |
 | A child changes the clock or the time zone | Both ask a parent's password (polkit). A clock behind does not reset the time used | Tested: boot test (time zone). Unit tests: clock behind (`parental_usage.rs`) |
-| A child moves the date forward in the firmware settings while offline | Each new date counts as a new day. Once online, the family check-up shows it | Out of scope (guide: set a firmware password) |
+| A child changes the date in the firmware settings while offline | Each date later than the one before counts as a new day. Once online, the family check-up shows it | Out of scope (guide: set a firmware password) |
 | A child goes around the web filter with another DNS server, encrypted DNS or a VPN | Per-child nftables rules refuse them. When the filter does not answer, only the exceptions open | Tested: boot test (`parental_checks`) |
 | An app hides its traffic as web browsing (Tor Browser, a VPN extension) | "Only allowed sites" stops both. "Apps validated by a parent" stops Tor Browser, not an extension | Out of scope beyond that (guide) |
 | A child runs a program they downloaded, copied or wrote | With "Apps validated by a parent", the service stops it as it starts | Tested: boot test (`parental_checks`) |
@@ -108,7 +108,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Threat | What answers it | Status |
 | --- | --- | --- |
 | A pull request or a build step publishes or signs an image | Only `main` reaches the signing key and the R2 keys (environment `release`), and only in the jobs that sign or publish, where no build or test step runs. Pull requests build and test only | Documented (maintaining.md, "Signing and secrets") |
-| A change reaches `main` untested | The rule on `main` requires "All checks", which waits for every workflow of the commit | Documented (maintaining.md, "The rule on main") |
+| A change reaches `main` untested | The rule on `main` requires "All checks", which waits for every workflow of the commit and for CodeQL's result | Documented (maintaining.md, "The rule on main") |
 | A compromised action or a workflow with too many rights | Actions are pinned by commit and updated by Renovate. Every workflow starts with no rights. actionlint and zizmor check them | Tested: lint on every pull request, weekly zizmor run |
 | A secret committed by mistake | GitHub's secret scanning and push protection | Documented (maintaining.md, "Signing and secrets") |
 | An image not built by this repository's workflows reaches `stable` | `promote-stable.yml` moves `stable` only to images signed with `cosign.pub`. It also checks each image's build provenance (workflow, branch, commit) and stops when it is missing or does not match. Only a tag given by hand can go back to an image from before the provenance, with a warning | Tested: `promote-stable.yml` checks both images' signatures and provenance at each promotion |

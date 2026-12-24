@@ -79,8 +79,8 @@ jobs:
           set -euo pipefail
           title="COSMIC patches to adapt before its next release"
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          number="$(gh api "repos/${GH_REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
-            | jq -r --arg title "${title}" '[.[] | select(.title == $title).number][0] // empty')"
+          issues=.github/actions/failure-issue/issue.sh
+          number="$("${issues}" number "${title}")"
           if [[ "${RESULT}" == applies ]]; then
             [[ -z "${number}" ]] || gh issue close "${number}" --comment "Every patch applies again: ${run_url}"
             exit 0
@@ -92,5 +92,5 @@ jobs:
           if [[ -n "${number}" ]]; then
             gh issue edit "${number}" --body-file "${REPORT}.issue"
           else
-            gh issue create --title "${title}" --body-file "${REPORT}.issue"
+            "${issues}" open "${title}" "${REPORT}.issue"
           fi
