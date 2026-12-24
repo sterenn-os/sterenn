@@ -69,12 +69,26 @@ session_checks() {
     check 'The service gets no SIGHUP' "$(vm "grep -c '^SigBlk:.*[13579bdf]\$' /proc/${pid}/status || true")" 1
     demo_cosmic_write com.system76.CosmicTk/v1/apply_theme_global true
     sleep 3
+    vm 'ls -l --time-style=+%T /home/demo/.config/cosmic/com.system76.CosmicTheme.Mode/v1 /home/demo/.config/cosmic/com.system76.CosmicTk/v1; uptime' || true
+    for _ in 1 2 3; do
+        demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark false
+        sleep 6
+        echo "Light, try: $(scheme)"
+        demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark true
+        sleep 6
+        echo "Dark, try: $(scheme)"
+    done
     demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark false
-    sleep 5
+    sleep 6
     check 'Light theme, passed on to the other apps' "$(scheme)" prefer-light
     demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark true
-    sleep 5
+    sleep 6
     check 'Dark theme, passed on to the other apps' "$(scheme)" prefer-dark
+    vm 'cat /proc/asound/cards; ls -l /dev/snd; loginctl --no-legend list-sessions' || true
+    as_user demo 'wpctl status | head -n 40' || true
+    if ! grep -q '^Volume' <<<"$(volume)"; then
+        as_user demo 'pactl load-module module-null-sink sink_name=rehearsal; sleep 2; pactl set-default-sink rehearsal; sleep 2; wpctl status | grep -A6 Sinks' || true
+    fi
     before="$(volume)"
     as_user demo 'for i in 1 2 3; do busctl --user call com.system76.CosmicSettingsDaemon /com/system76/CosmicSettingsDaemon com.system76.CosmicSettingsDaemon VolumeDown; done' || true
     sleep 2
