@@ -9,6 +9,7 @@
 // these modules on.
 
 pub mod accounts_seen;
+pub mod acl;
 pub mod backup_files;
 pub mod calendar;
 pub mod downloads_browser_list;

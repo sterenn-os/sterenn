@@ -597,25 +597,6 @@ fn writes_files_for_their_readers_only() {
     assert!(write_root_only(&host.path("/var/x/dir"), "f").is_err());
 }
 
-/// The ACL is the one setfacl writes: `setfacl -m u:1001:r` on files of
-/// these modes, read back with `getfattr -e hex`
-#[test]
-fn acls_as_setfacl_writes_them() {
-    let hex = |acl: Vec<u8>| -> String { acl.iter().map(|byte| format!("{byte:02x}")).collect() };
-    let start = "0200000001000600ffffffff02000400e9030000";
-    for (mode, rest) in [
-        (0o640, "04000400ffffffff10000400ffffffff20000000ffffffff"),
-        (0o600, "04000000ffffffff10000400ffffffff20000000ffffffff"),
-        (0o644, "04000400ffffffff10000400ffffffff20000400ffffffff"),
-    ] {
-        assert_eq!(
-            hex(reader_acl(mode, 1001)),
-            format!("{start}{rest}"),
-            "{mode:o}"
-        );
-    }
-}
-
 /// Files written before the parents' group was used are given to it
 #[test]
 fn protects_the_files_of_earlier_versions() {

@@ -1399,6 +1399,9 @@ msgstr "Le disque de sauvegarde est plein."
 msgid "The backup drive is almost full."
 msgstr "Le disque de sauvegarde est presque plein."
 
+msgid "Files are missing from the last copy."
+msgstr "Il manque des fichiers dans la dernière copie."
+
 msgid "No copy of the family’s files yet."
 msgstr "Pas encore de copie des fichiers de la famille."
 

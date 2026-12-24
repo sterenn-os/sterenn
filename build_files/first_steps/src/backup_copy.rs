@@ -5,13 +5,17 @@
 // for a week, one a week for a month, one a month for a year. Once a
 // month, a twelfth of the copies is read again: in a year, all of them.
 
+use std::collections::BTreeSet;
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Instant;
 
+use sterenn_core::accounts_seen::Accounts;
 use sterenn_core::backup_files::{self, Config, FAMILY, FAMILY_FOLDER, Problem, State};
+use sterenn_core::state_files;
 
+use crate::backup_restore::tag;
 use crate::{backup_disk, host, now, people, restic, save};
 
 /// The copy's own files in /run: Stop pressed, the drive's mount point
@@ -127,7 +131,7 @@ pub(crate) fn excluded_any_case(home: &Path) -> Vec<String> {
 /// One of the account's folders in its language (the Games folder made by
 /// sterenn-games-folder, Downloads), from its user-dirs.dirs
 fn user_folder(home: &Path, key: &str) -> Option<PathBuf> {
-    let dirs = std::fs::read_to_string(home.join(".config/user-dirs.dirs")).ok()?;
+    let dirs = state_files::read_theirs(&home.join(".config/user-dirs.dirs"), 64 * 1024).ok()?;
     let value = dirs
         .lines()
         .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))?
@@ -212,11 +216,12 @@ struct Part {
 /// What the copy takes, in order: the accounts chosen, then the Family
 /// folder
 fn parts(config: &Config) -> Vec<Part> {
+    let accounts = Accounts::load();
     let mut parts: Vec<Part> = people()
         .into_iter()
         .filter(|(user, _, home)| config.includes(user) && home.is_dir())
         .map(|(user, _, home)| Part {
-            tag: backup_files::account_tag(&user),
+            tag: tag(&user, &accounts),
             who: user,
             folder: home.canonicalize().unwrap_or(home),
             bytes: 0,
@@ -317,6 +322,7 @@ pub(crate) fn run() -> u8 {
     let started = Instant::now();
     let mut before = 0;
     let mut made = Vec::new();
+    let mut unread = 0;
     for (n, part) in parts.iter().enumerate() {
         if problem.is_some() {
             break;
@@ -325,7 +331,10 @@ pub(crate) fn run() -> u8 {
         state.index = u32::try_from(n + 1).unwrap_or(u32::MAX);
         save(&state);
         match copy(&disk, &config, part, &mut state, before, started) {
-            Ok(id) => made.extend(id),
+            Ok((id, missing)) => {
+                made.extend(id);
+                unread += missing;
+            }
             Err(found) => {
                 problem = Some(found);
                 break;
@@ -355,6 +364,7 @@ pub(crate) fn run() -> u8 {
     if problem.is_none() {
         state.last = Some(now());
         state.size = state.total;
+        state.unread = unread;
     }
     ended_with(state, problem)
 }
@@ -449,7 +459,8 @@ fn room(disk: &Path, config: &Config, size: u64) -> Option<Problem> {
     (free < backup_files::ROOM_FLOOR).then_some(Problem::Full)
 }
 
-/// One part's copy, telling how far it is: its id on the drive
+/// One part's copy, telling how far it is: its id on the drive, and how
+/// many files this computer's disk could not read
 fn copy(
     disk: &Path,
     config: &Config,
@@ -457,7 +468,7 @@ fn copy(
     state: &mut State,
     before: u64,
     started: Instant,
-) -> Result<Option<String>, Problem> {
+) -> Result<(Option<String>, u32), Problem> {
     let mut command = restic(disk, config);
     command
         .args(["backup", "--json", "--one-file-system", "--exclude-caches"])
@@ -499,7 +510,7 @@ fn copy(
     eprint!("{errors}");
     // (3: a file could not be read, the copy of the rest was made)
     if status.success() || status.code() == Some(3) {
-        return Ok(id);
+        return Ok((id, unread_files(&errors)));
     }
     Err(if host::file(STOPPING).exists() {
         Problem::Stopped
@@ -510,6 +521,28 @@ fn copy(
     } else {
         Problem::Failed
     })
+}
+
+/// How many files the disk could not read, from restic's error lines. Not
+/// those that went meanwhile, nor the folders of other programs' own file
+/// systems, closed to root: the copy misses nothing there.
+fn unread_files(errors: &str) -> u32 {
+    let files: BTreeSet<String> = errors
+        .lines()
+        .filter_map(|line| {
+            let line: serde_json::Value = serde_json::from_str(line).ok()?;
+            let error = line["error"]["message"].as_str()?.to_lowercase();
+            [
+                "input/output error",
+                "structure needs cleaning",
+                "bad message",
+            ]
+            .iter()
+            .any(|words| error.contains(words))
+            .then(|| line["item"].as_str().map(str::to_owned))?
+        })
+        .collect();
+    u32::try_from(files.len()).unwrap_or(u32::MAX)
 }
 
 /// The bytes looked at so far, from one of restic's status lines

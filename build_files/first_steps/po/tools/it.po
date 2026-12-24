@@ -2800,6 +2800,14 @@ msgstr "Il disco del backup è pieno"
 msgid "The backup drive is almost full"
 msgstr "Il disco del backup è quasi pieno"
 
+msgid "{} file could not be copied"
+msgid_plural "{} files could not be copied"
+msgstr[0] "{} file non è stato copiato"
+msgstr[1] "{} file non sono stati copiati"
+
+msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
+msgstr "Il disco di questo computer potrebbe essere guasto. Le copie precedenti forse hanno ancora ciò che manca."
+
 msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
 msgstr "Restano solo {} liberi su «{}»: libera spazio o scegli un disco più grande."
 
@@ -2808,6 +2816,9 @@ msgstr "Il disco del backup è pieno."
 
 msgid "The backup drive is almost full."
 msgstr "Il disco del backup è quasi pieno."
+
+msgid "Files are missing from the last copy."
+msgstr "Nell’ultima copia mancano dei file."
 
 msgid "The backup keeps its password."
 msgstr "Il backup mantiene la sua password."
@@ -2941,6 +2952,9 @@ msgstr "La cartella Famiglia, dal computer «{}»"
 
 msgid "{}’s files, no longer backed up"
 msgstr "File di {}, non più nel backup"
+
+msgid "The files of an earlier account “{}”"
+msgstr "File di un account precedente «{}»"
 
 msgid "The Family folder, no longer backed up"
 msgstr "La cartella Famiglia, non più nel backup"

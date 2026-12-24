@@ -1,9 +1,9 @@
 // The family backup's notifications, in an administrator's session: when
-// its copies are damaged, its drive holds none of them, is full or almost
-// full, when copies fail with the drive plugged in, or the first copy did
-// not end, right after a copy (sterenn-backup-notice.path watches the file
-// each copy writes as it ends), and when the last copy is getting old, at
-// housekeeping's runs.
+// its copies are damaged or miss files, its drive holds none of them, is
+// full or almost full, when copies fail with the drive plugged in, or the
+// first copy did not end, right after a copy (sterenn-backup-notice.path
+// watches the file each copy writes as it ends), and when the last copy is
+// getting old, at housekeeping's runs.
 // The same one comes back after a week while nothing changed. None once
 // the backup is fine again. Not in other sessions: only a parent can
 // choose another drive.
@@ -86,6 +86,10 @@ fn notice(family: &Family) -> Option<(&'static str, String, String)> {
                 name,
             ),
         )),
+        _ if family.incomplete() => {
+            let (title, caption) = crate::tools_backup::files_missing(family);
+            Some(("incomplete", title, caption))
+        }
         _ if family.almost_full() => Some((
             "almost-full",
             tr("The backup drive is almost full").to_owned(),
@@ -174,6 +178,12 @@ mod tests {
         assert_eq!(told(Some(Problem::Stopped), false, None), None);
         // Getting old, the drive away
         assert_eq!(told(None, false, Some(20)), Some("old"));
+        let mut incomplete = family(None, true, Some(0));
+        incomplete.state.unread = 3;
+        assert_eq!(
+            notice(&incomplete).map(|(what, title, _)| (what, title)),
+            Some(("incomplete", "3 files could not be copied".to_owned()))
+        );
         let mut damaged = family(None, true, Some(0));
         damaged.state.damaged = Some(1_800_000_000);
         assert_eq!(notice(&damaged).map(|(what, ..)| what), Some("damaged"));

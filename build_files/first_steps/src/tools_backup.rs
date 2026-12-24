@@ -6,6 +6,7 @@
 // copies on the network or online. The page itself: tools_backup_view.rs.
 
 use super::*;
+use crate::i18n::tr_n;
 use std::collections::BTreeMap;
 use std::time::Duration;
 use sterenn_apps::backup_status::{
@@ -578,6 +579,23 @@ impl Page {
             .sum();
         format!("{line} · {}", crate::units::size(size))
     }
+}
+
+/// "3 files could not be copied", and why
+pub fn files_missing(family: &Family) -> (String, String) {
+    let files = family.state.unread;
+    (
+        fill(
+            tr_n(
+                "{} file could not be copied",
+                "{} files could not be copied",
+                files.into(),
+            ),
+            &files.to_string(),
+        ),
+        tr("This computer’s disk may be failing. Earlier copies may still have what is missing.")
+            .to_owned(),
+    )
 }
 
 /// "12 GB left on “SanDisk Extreme”: free up room on it, or choose a

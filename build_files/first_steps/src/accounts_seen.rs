@@ -17,8 +17,8 @@ use crate::host;
 use crate::state_files;
 
 const FILE: &str = "/var/lib/sterenn/accounts.json";
-/// The version of its format (state_files.rs)
-const FORMAT: u64 = 1;
+/// The version of its format (state_files.rs). 2: `since`
+const FORMAT: u64 = 2;
 /// How long an account of another version is waited for, in seconds
 const WAIT: i64 = 180 * 24 * 3600;
 
@@ -29,6 +29,9 @@ struct Seen {
     version: String,
     /// Since when it is not there, in seconds since 1970
     missing: Option<i64>,
+    /// When this name was last free: later than all that an account of the
+    /// same name, removed since, has left. None: never seen free
+    since: Option<i64>,
 }
 
 /// The accounts seen, by name
@@ -55,6 +58,12 @@ fn path() -> PathBuf {
     host::file(FILE)
 }
 
+/// The same again, read when the first one is damaged: what an account
+/// that waits has left would be erased without them
+fn copy() -> PathBuf {
+    path().with_extension("json.bak")
+}
+
 /// Whether what waits since `since` has waited long enough. A date after
 /// now, or much too old, was read on a wrong clock (or the computer stayed
 /// off): it counts from now.
@@ -69,26 +78,30 @@ pub fn waited(since: &mut i64, now: i64) -> bool {
 
 impl Accounts {
     pub fn load() -> Accounts {
-        std::fs::read_to_string(path())
-            .map(|text| Accounts::from_json(&text))
+        [path(), copy()]
+            .iter()
+            .find_map(|path| Accounts::from_json(&std::fs::read_to_string(path).ok()?))
             .unwrap_or_default()
     }
 
-    fn from_json(text: &str) -> Accounts {
-        let value: Value = serde_json::from_str(text).unwrap_or_default();
-        let accounts = value["accounts"].as_object().into_iter().flatten();
-        Accounts(
+    /// None for a damaged file
+    fn from_json(text: &str) -> Option<Accounts> {
+        let value: Value = serde_json::from_str(text).ok()?;
+        let accounts = value["accounts"].as_object()?;
+        Some(Accounts(
             accounts
+                .iter()
                 .filter_map(|(user, seen)| {
                     let seen = Seen {
                         uid: u32::try_from(seen["uid"].as_u64()?).ok()?,
                         version: seen["version"].as_str()?.to_owned(),
                         missing: seen["missing"].as_i64(),
+                        since: seen["since"].as_i64(),
                     };
                     Some((user.clone(), seen))
                 })
                 .collect(),
-        )
+        ))
     }
 
     fn to_json(&self) -> String {
@@ -99,6 +112,9 @@ impl Accounts {
                 let mut value = json!({"uid": seen.uid, "version": seen.version});
                 if let Some(missing) = seen.missing {
                     value["missing"] = json!(missing);
+                }
+                if let Some(since) = seen.since {
+                    value["since"] = json!(since);
                 }
                 (user.clone(), value)
             })
@@ -115,7 +131,9 @@ impl Accounts {
         if state_files::newer_on_disk(&path, "v", FORMAT) {
             return Ok(());
         }
-        state_files::write_whole(&path, &self.to_json())
+        let text = self.to_json();
+        state_files::write_whole(&path, &text)?;
+        state_files::write_whole(&copy(), &text)
     }
 
     /// The same once the accounts of the version that runs are `people`.
@@ -125,14 +143,27 @@ impl Accounts {
         let version = running();
         let mut accounts = self.0.clone();
         accounts.retain(|user, seen| {
+            let there = people.iter().any(|p| p.user == *user);
+            if !there && seen.missing.is_none() && seen.version == version {
+                // Removed: its name is free
+                seen.since = Some(now);
+            }
             people.iter().all(|p| p.user == *user || p.uid != seen.uid)
                 && !waited(seen.missing.get_or_insert(now), now)
         });
         for person in people {
+            let since = match accounts.get(&person.user) {
+                Some(seen) if seen.uid == person.uid => seen.since,
+                // (the accounts there when this file is first written: not
+                // known)
+                None if self.0.is_empty() => None,
+                _ => Some(now),
+            };
             let seen = Seen {
                 uid: person.uid,
                 version: version.clone(),
                 missing: None,
+                since,
             };
             accounts.insert(person.user.clone(), seen);
         }
@@ -154,6 +185,12 @@ impl Accounts {
             .iter()
             .filter(move |(_, seen)| seen.missing.is_some() && seen.version != version)
             .map(|(user, seen)| (user.as_str(), seen.uid))
+    }
+
+    /// When an account's name was last free, if it was seen: what is older
+    /// under that name is another account's
+    pub fn since(&self, user: &str) -> Option<i64> {
+        self.0.get(user).and_then(|seen| seen.since)
     }
 
     /// The user id of an account, there or not
@@ -239,6 +276,39 @@ mod tests {
         assert_eq!(again.uid("lea"), Some(1002));
     }
 
+    /// Since when each account has its name, whatever the others did with it
+    #[test]
+    fn a_name_given_again() {
+        let host = Host::new("accounts-again");
+        start_version(&host, "", "new");
+        let there = people(&[("marie", 1000), ("lea", 1001)]);
+        let first = Accounts::default().with(&there, NOW);
+        // (there before this was noted: not known)
+        assert_eq!((first.since("marie"), first.since("lea")), (None, None));
+        let same = first.with(&there, NOW + 5);
+        assert_eq!(same, first);
+        let more = people(&[("marie", 1000), ("lea", 1001), ("tom", 1002)]);
+        let made = first.with(&more, NOW + 10);
+        assert_eq!(
+            (made.since("tom"), made.since("lea")),
+            (Some(NOW + 10), None)
+        );
+        // Removed, and made again with the same user id
+        let removed = made.with(&there, NOW + 20).with(&there, NOW + 30);
+        let again = removed.with(&more, NOW + 40);
+        assert_eq!(again.since("tom"), Some(NOW + 20));
+        assert_eq!(again.with(&more, NOW + 50), again);
+        // Another user id
+        let other = people(&[("marie", 1000), ("lea", 1003)]);
+        assert_eq!(again.with(&other, NOW + 60).since("lea"), Some(NOW + 60));
+        // Not there in the version before only: the same account
+        start_version(&host, "new", "old");
+        let old = again.with(&there, NOW + 70);
+        start_version(&host, "old", "new");
+        assert_eq!(old.with(&more, NOW + 80).since("tom"), Some(NOW + 20));
+        assert_eq!(Accounts::from_json(&again.to_json()), Some(again));
+    }
+
     #[test]
     fn a_wrong_clock_does_not_shorten_the_wait() {
         for (since, now) in [
@@ -259,7 +329,7 @@ mod tests {
     #[test]
     fn a_newer_version_s_file_is_not_written_over() {
         let host = Host::new("accounts-newer");
-        let text = r#"{"v":2,"accounts":{"lea":{"uid":1001,"version":"a"}},"more":1}"#;
+        let text = r#"{"v":3,"accounts":{"lea":{"uid":1001,"version":"a"}},"more":1}"#;
         host.write(FILE, text);
         let before = Accounts::load();
         assert_eq!(before.uid("lea"), Some(1001));
@@ -272,7 +342,15 @@ mod tests {
 
     #[test]
     fn damaged_files() {
-        let _host = Host::new("accounts-damaged");
+        let host = Host::new("accounts-damaged");
+        assert_eq!(Accounts::load(), Accounts::default());
+        let accounts = Accounts::default().with(&people(&[("lea", 1001)]), NOW);
+        accounts.save(&Accounts::default()).unwrap();
+        for text in ["", "{", "[1]"] {
+            host.write(FILE, text);
+            assert_eq!(Accounts::load(), accounts, "{text}");
+        }
+        host.write(&format!("{FILE}.bak"), "{");
         assert_eq!(Accounts::load(), Accounts::default());
         for text in [
             "",
@@ -283,7 +361,8 @@ mod tests {
             "{\"accounts\": {\"lea\": {\"uid\": -1, \"version\": \"a\"}}}",
             "{\"accounts\": {\"lea\": {\"uid\": 1001}}}",
         ] {
-            assert_eq!(Accounts::from_json(text), Accounts::default(), "{text}");
+            let read = Accounts::from_json(text).unwrap_or_default();
+            assert_eq!(read, Accounts::default(), "{text}");
         }
     }
 }

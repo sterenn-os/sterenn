@@ -34,22 +34,24 @@ fn copies_are_listed_newest_first() {
     assert_eq!(listed[0].id, "bbbb2222");
     assert_eq!(listed[1].path, "/var/home/lea");
     assert_eq!(listed[1].host, "marie-pc_3f9a1c");
-    assert!(listed[1].tags.contains(&tag("lea")));
-    assert_eq!(tag(FAMILY), "family-folder");
+    assert_eq!(listed[1].tag(), tag("lea", &Accounts::default()));
+    assert_eq!(tag(FAMILY, &Accounts::default()), "family-folder");
 }
 
 #[test]
 fn the_other_copies_are_another_computers_or_of_someone_gone() {
+    let _host = backup_host("own");
     let config = Config {
         disk: "1b2c-3d4e".to_owned(),
         name: "SanDisk".to_owned(),
         capacity: 0,
-        left_out: vec!["tom".to_owned()],
+        left_out: vec!["paul".to_owned()],
         family: true,
         protected: true,
-        computer: "marie-pc_3f9a1c".to_owned(),
+        computer: HERE.to_owned(),
     };
-    let people = ["lea".to_owned(), "tom".to_owned()];
+    let names = ours(&config, &Accounts::default());
+    assert_eq!(names, ["account-marie", "account-lea", FAMILY]);
     let copy = |host: &str, tag: &str| Snapshot {
         time: 0,
         id: "aaaa1111".to_owned(),
@@ -57,13 +59,15 @@ fn the_other_copies_are_another_computers_or_of_someone_gone() {
         path: String::new(),
         tags: vec![tag.to_owned()],
     };
-    assert!(copy("marie-pc_3f9a1c", "account-lea").own(&config, &people));
-    assert!(copy("marie-pc_3f9a1c", FAMILY).own(&config, &people));
-    // Left out, an account removed, another computer
-    assert!(!copy("marie-pc_3f9a1c", "account-tom").own(&config, &people));
-    assert!(!copy("marie-pc_3f9a1c", "account-paul").own(&config, &people));
-    assert!(!copy("old-pc_77aa01", "account-lea").own(&config, &people));
-    assert!(!copy("old-pc_77aa01", FAMILY).own(&config, &people));
+    assert!(copy(HERE, "account-lea").own(&config, &names));
+    assert!(copy(HERE, FAMILY).own(&config, &names));
+    // Left out, an account removed (another now has its name, or none),
+    // another computer
+    assert!(!copy(HERE, "account-paul").own(&config, &names));
+    assert!(!copy(HERE, "account-lea@1797523200").own(&config, &names));
+    assert!(!copy(HERE, "account-zoe").own(&config, &names));
+    assert!(!copy("old-pc_77aa01", "account-lea").own(&config, &names));
+    assert!(!copy("old-pc_77aa01", FAMILY).own(&config, &names));
 }
 
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -240,10 +244,15 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
     host.write("/shown", "bbbb2222/var/home/lea");
     assert_eq!(open("lea", "bbbb2222"), 0);
     let own = host.path(OPEN).join(uid.to_string());
+    // (root's: the links of its person are not followed)
     assert_eq!(
         std::fs::metadata(&own).unwrap().permissions().mode() & 0o777,
         0o700
     );
+    for done in ["chown 0:0", "setxattr system.posix_acl_access"] {
+        let done = format!("{done} {OPEN}/{uid}");
+        assert!(host.calls().contains(&done), "{:?}", host.calls());
+    }
     assert_eq!(
         std::fs::read_to_string(own.join("about")).unwrap(),
         format!("lea\n{}\n", unix_time("2026-12-07T18:00:00Z").unwrap())
@@ -267,6 +276,48 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
     ] {
         assert!(run.contains(&part), "{run}");
     }
+}
+
+/// An account made after another of the same name was removed
+#[test]
+fn a_new_account_does_not_get_the_copies_of_an_old_one() {
+    let (host, _) = restore_host("open-again");
+    host.write(
+        "/var/lib/sterenn/accounts.json",
+        r#"{"v":2,"accounts":{"lea":{"uid":1001,"version":"a","since":1797523200}}}"#,
+    );
+    let old = copy(
+        "2026-12-07T18:00:00Z",
+        "bbbb2222",
+        HERE,
+        "/var/home/lea",
+        "account-lea",
+    );
+    let new = copy(
+        "2026-12-18T18:00:00Z",
+        "cccc3333",
+        HERE,
+        "/var/home/lea",
+        "account-lea@1797523200",
+    );
+    restic_answers(&host, "snapshots", &format!("[{old}]"), 0);
+    assert_eq!(open("lea", "bbbb2222"), NOT_YOURS);
+    host.write("/shown", "bbbb2222/var/home/lea");
+    assert_eq!(open(OTHERS, "bbbb2222"), 0);
+    restic_answers(&host, "snapshots", &format!("[{new}]"), 0);
+    host.write("/shown", "cccc3333/var/home/lea");
+    assert_eq!(open("lea", "cccc3333"), 0);
+    assert_eq!(open(OTHERS, "cccc3333"), NOT_YOURS);
+    // Only hers are asked for, and shown
+    assert!(date_lines("lea").is_ok());
+    let calls = host.calls();
+    assert!(
+        calls
+            .iter()
+            .any(|call| call.ends_with("--tag account-lea@1797523200"))
+    );
+    let mount = "mount --host marie-pc_3f9a1c --tag account-lea@1797523200 --allow-other";
+    assert!(calls.iter().any(|call| call.contains(mount)));
 }
 
 #[test]

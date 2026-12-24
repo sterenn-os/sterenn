@@ -38,6 +38,9 @@ pub const TEXTS: &[&str] = &[
     "Stop",
     "Leave it plugged in during the copy.",
     "The family’s files are protected",
+    "{} file could not be copied",
+    "{} files could not be copied",
+    "This computer’s disk may be failing. Earlier copies may still have what is missing.",
     "The backup drive is almost full",
     "{} left on “{}”: free up room on it, or choose a bigger drive.",
     "Last copy today at {}.",
@@ -360,6 +363,10 @@ impl Page {
                 ),
                 now,
             ),
+            (Some(_), _) if family.incomplete() => {
+                let (title, caption) = super::files_missing(family);
+                (Standing::Warns, title, caption, now)
+            }
             (Some(_), _) if family.almost_full() => (
                 Standing::Warns,
                 tr("The backup drive is almost full").to_owned(),

@@ -91,6 +91,9 @@ fn family_point(family: &Family) -> Point {
             tr("The backup drive is full.").to_owned()
         }
         _ if family.failing() => tr("The last copies did not go through.").to_owned(),
+        Some(days) if days <= BACKUP_DAYS && family.incomplete() => {
+            tr("Files are missing from the last copy.").to_owned()
+        }
         Some(days) if days <= BACKUP_DAYS && family.almost_full() => {
             tr("The backup drive is almost full.").to_owned()
         }
@@ -110,6 +113,7 @@ fn family_point(family: &Family) -> Point {
         && !family.damaged()
         && !matches!(family.state.problem, Some(Problem::Full | Problem::Other))
         && !family.failing()
+        && !family.incomplete()
         && !family.almost_full();
     if fine {
         Point::new(Level::Fine, tr("Backup"), caption)
@@ -662,6 +666,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The backup drive is full.",
     "The backup copies are damaged.",
     "The backup drive is almost full.",
+    "Files are missing from the last copy.",
     "The drive holds no copies of this backup.",
     "The last copies did not go through.",
     "No copy of the family’s files yet.",

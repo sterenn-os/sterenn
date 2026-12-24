@@ -1401,6 +1401,9 @@ msgstr ""
 msgid "The backup drive is almost full."
 msgstr ""
 
+msgid "Files are missing from the last copy."
+msgstr ""
+
 msgid "No copy of the family’s files yet."
 msgstr ""
 

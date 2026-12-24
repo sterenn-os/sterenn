@@ -9,8 +9,9 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
+use sterenn_core::accounts_seen::Accounts;
 use sterenn_core::backup_files::{self, Config, FAMILY, OPEN, OTHERS};
-use sterenn_core::calendar;
+use sterenn_core::{acl, calendar};
 
 use crate::backup_disk::{mount, unmount};
 use crate::{NOT_PLUGGED, NOT_YOURS, host, restic};
@@ -19,11 +20,11 @@ use crate::{NOT_PLUGGED, NOT_YOURS, host, restic};
 const DISK: &str = "/run/sterenn-backup/disk";
 
 /// The name of someone's copies
-fn tag(who: &str) -> String {
+pub(crate) fn tag(who: &str, accounts: &Accounts) -> String {
     if who == FAMILY {
         FAMILY.to_owned()
     } else {
-        backup_files::account_tag(who)
+        backup_files::account_tag(who, accounts.since(who))
     }
 }
 
@@ -53,21 +54,22 @@ impl Snapshot {
         self.tags.first().map_or("", String::as_str)
     }
 
-    /// Whether it is one of the copies this computer makes now: not
-    /// another computer's, nor of someone no longer in the copy
-    fn own(&self, config: &Config, people: &[String]) -> bool {
-        self.host == config.computer
-            && match backup_files::tag_owner(self.tag()) {
-                Some(who) if who == FAMILY => config.family,
-                Some(user) => config.includes(&user) && people.contains(&user),
-                None => false,
-            }
+    /// Whether it is one of the copies this computer makes now (`ours`):
+    /// not another computer's, nor of someone no longer in the copy
+    fn own(&self, config: &Config, ours: &[String]) -> bool {
+        self.host == config.computer && ours.iter().any(|tag| tag == self.tag())
     }
 }
 
-/// The accounts of this computer
-fn people() -> Vec<String> {
-    crate::people().into_iter().map(|(user, ..)| user).collect()
+/// The names of the copies this computer makes now
+fn ours(config: &Config, accounts: &Accounts) -> Vec<String> {
+    crate::people()
+        .into_iter()
+        .map(|(user, ..)| user)
+        .filter(|user| config.includes(user))
+        .chain(config.family.then(|| FAMILY.to_owned()))
+        .map(|who| tag(&who, accounts))
+        .collect()
 }
 
 /// restic's list of copies (snapshots --json)
@@ -166,7 +168,7 @@ fn date_lines(who: &str) -> Result<String, u8> {
     if who != OTHERS {
         command
             .args(["--host", &config.computer])
-            .args(["--tag", &tag(who)]);
+            .args(["--tag", &tag(who, &Accounts::load())]);
     }
     let output = command.output();
     release();
@@ -184,11 +186,11 @@ fn date_lines(who: &str) -> Result<String, u8> {
             .map(|snapshot| format!("{} {}\n", snapshot.time, snapshot.id))
             .collect());
     }
-    let people = people();
+    let ours = ours(&config, &Accounts::load());
     Ok(listed
         .iter()
         .filter(|snapshot| {
-            !snapshot.own(&config, &people) && backup_files::tag_owner(snapshot.tag()).is_some()
+            !snapshot.own(&config, &ours) && backup_files::tag_owner(snapshot.tag()).is_some()
         })
         .map(|snapshot| {
             let (time, id, host) = (snapshot.time, &snapshot.id, &snapshot.host);
@@ -216,12 +218,12 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
         .map(|output| snapshots(&output.stdout))
         .unwrap_or_default();
     // (an id of someone else's copies is refused)
-    let people = people();
+    let accounts = Accounts::load();
     let Some(snapshot) = listed.into_iter().find(|snapshot| {
         if who == OTHERS {
-            !snapshot.own(&config, &people)
+            !snapshot.own(&config, &ours(&config, &accounts))
         } else {
-            snapshot.host == config.computer && snapshot.tags.contains(&tag(who))
+            snapshot.host == config.computer && snapshot.tag() == tag(who, &accounts)
         }
     }) else {
         release();
@@ -246,12 +248,9 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
 /// stopped), bound to the person's session and to the drive. The folder of
 /// the copy chosen, once there
 fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Option<PathBuf> {
-    use std::os::unix::fs::PermissionsExt;
-    let own = host::file(OPEN).join(uid.to_string());
-    let point = own.join("copy");
-    std::fs::create_dir_all(&point).ok()?;
-    std::fs::set_permissions(&own, std::fs::Permissions::from_mode(0o700)).ok()?;
-    std::os::unix::fs::chown(&own, Some(uid), None).ok()?;
+    let point = folder(uid)
+        .inspect_err(|error| eprintln!("The copy's folder: {error}"))
+        .ok()?;
     let device = host::program("systemd-escape")
         .args(["--path", "--suffix=device"])
         .arg(backup_files::disk_path(&config.disk))
@@ -318,6 +317,19 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
     }
     eprintln!("The copy did not open in a minute");
     None
+}
+
+/// The folder a person's copy opens in, in one of its own that they alone
+/// can read. Root's: they could put links in theirs, that root would follow.
+fn folder(uid: u32) -> std::io::Result<PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let own = host::file(OPEN).join(uid.to_string());
+    let point = own.join("copy");
+    std::fs::create_dir_all(&point)?;
+    host::chown(&own, Some(0), Some(0))?;
+    std::fs::set_permissions(&own, std::fs::Permissions::from_mode(0o700))?;
+    host::set_xattr(&own, acl::NAME, &acl::with_account(0o700, uid, 5))?;
+    Ok(point)
 }
 
 /// The caller's open copy closed

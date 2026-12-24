@@ -40,6 +40,7 @@ use parental_who::{
     ADMINS, GROUP, account_exists, admins, children, gid, let_go, own_group, passwd, sync_group,
     uid,
 };
+use sterenn_core::acl;
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::login_sessions::{Session, is_text_login, sessions};
@@ -158,7 +159,7 @@ fn write_for(
     file.sync_data()?;
     host::chown(&tmp, Some(0), gid(group))?;
     if let Some(uid) = reader
-        && host::set_xattr(&tmp, ACL, &reader_acl(mode, uid)).is_err()
+        && host::set_xattr(&tmp, acl::NAME, &acl::with_account(mode, uid, 4)).is_err()
     {
         // No ACLs on this file system: the account reads it through its own
         // group, and the parents after their password
@@ -171,37 +172,11 @@ fn write_for(
 /// account could no longer read it: it stays as it is.
 fn restrict(path: &Path, group: u32, reader: u32) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    if host::set_xattr(path, ACL, &reader_acl(0o640, reader)).is_err() {
+    if host::set_xattr(path, acl::NAME, &acl::with_account(0o640, reader, 4)).is_err() {
         return Ok(());
     }
     host::chown(path, Some(0), Some(group))?;
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o640))
-}
-
-/// Where the kernel keeps a file's ACL
-const ACL: &str = "system.posix_acl_access";
-
-/// The ACL of a file of `mode` that the account `uid` reads too, as the
-/// kernel keeps it (what `setfacl -m u:<uid>:r` writes): the owner, the
-/// account, the group, the mask (the most the account and the group get)
-/// and the others, each a tag, rights and an id, after the version
-fn reader_acl(mode: u32, uid: u32) -> Vec<u8> {
-    const NONE: u32 = u32::MAX;
-    let group = (mode >> 3) & 7;
-    let entries = [
-        (0x01, (mode >> 6) & 7, NONE),
-        (0x02, 4, uid),
-        (0x04, group, NONE),
-        (0x10, group | 4, NONE),
-        (0x20, mode & 7, NONE),
-    ];
-    let mut acl = 2u32.to_le_bytes().to_vec();
-    for (tag, rights, id) in entries {
-        acl.extend_from_slice(&u16::to_le_bytes(tag));
-        acl.extend_from_slice(&(rights as u16).to_le_bytes());
-        acl.extend_from_slice(&id.to_le_bytes());
-    }
-    acl
 }
 
 /// Writes a file readable by root and the parents only

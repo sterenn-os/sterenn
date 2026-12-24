@@ -38,7 +38,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Names a child's account asks for while sites are blocked for them | Memory of `sterenn-parental-daemon` | root | Seconds, never written to the disk |
 | Keys of the linked computers | `/var/lib/sterenn/family-link/` | root | Until unlinked |
 | What a linked computer knows of the children here (name, picture, time rules, today's time, requests) | `/var/lib/sterenn/family-link/remote/` of that computer | Its parents | Until unlinked |
-| The family backup | A USB drive a parent chose, restic copies encrypted with a password unless the parent chose none | Whoever has that password, or the drive when there is none. Each person opens their own copies | One a day for a week, one a week for a month, one a month for a year |
+| The family backup | A USB drive a parent chose, restic copies encrypted with a password unless the parent chose none | Whoever has that password, or the drive when there is none. Each person opens their own copies, an administrator everyone's | One a day for a week, one a week for a month, one a month for a year. Those of a removed account stay on the drive, for an administrator alone: a new account with the same name does not get them |
 | What the computer runs | The signed image (`cosign.pub`, `/etc/containers/policy.json`) | Everyone | Until the next update |
 
 ## What is decided on the computer, and what by others

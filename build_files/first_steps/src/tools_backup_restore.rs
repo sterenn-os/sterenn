@@ -8,6 +8,7 @@
 
 use super::*;
 use cosmic::widget::settings;
+use sterenn_apps::accounts_seen::Accounts;
 
 pub const TEXTS: &[&str] = &[
     "Get files back",
@@ -31,6 +32,7 @@ pub const TEXTS: &[&str] = &[
     "{}’s files, from the computer “{}”",
     "The Family folder, from the computer “{}”",
     "{}’s files, no longer backed up",
+    "The files of an earlier account “{}”",
     "The Family folder, no longer backed up",
 ];
 
@@ -51,6 +53,9 @@ pub struct Restore {
     picked: Option<usize>,
     all: bool,
     pub opening: bool,
+    /// Since when each account has its name, to tell its copies from those
+    /// of one removed that had the same
+    accounts: Accounts,
 }
 
 impl Restore {
@@ -61,7 +66,13 @@ impl Restore {
             picked: None,
             all: false,
             opening: false,
+            accounts: Accounts::load(),
         }
+    }
+
+    /// Whether these copies are not those of the account that has the name
+    fn earlier(&self, who: &str, tag: &str) -> bool {
+        status::backup_files::account_tag(who, self.accounts.since(who)) != tag
     }
 
     /// The drive is not plugged in: its copies are read once it is
@@ -216,7 +227,7 @@ impl Page {
                     let label: Element<'a, Message> = match &copy.from {
                         Some((host, tag)) => common::two_lines(
                             text::body(copy.said.clone()).into(),
-                            self.other_whose(host, tag),
+                            self.other_whose(restore, host, tag),
                         ),
                         None => text::body(copy.said.clone()).width(Length::Fill).into(),
                     };
@@ -264,7 +275,7 @@ impl Page {
 
     /// Whose one of the drive's other copies is: another computer's, or
     /// of someone this computer no longer backs up
-    fn other_whose(&self, host: &str, tag: &str) -> String {
+    fn other_whose(&self, restore: &Restore, host: &str, tag: &str) -> String {
         let who = status::backup_files::tag_owner(tag).unwrap_or_default();
         let here = self
             .family
@@ -274,6 +285,13 @@ impl Page {
         match (who == FAMILY, here) {
             (true, true) => tr("The Family folder, no longer backed up").to_owned(),
             (true, false) => fill(tr("The Family folder, from the computer “{}”"), computer),
+            // (removed since, and another account has the same name)
+            (false, true)
+                if restore.earlier(&who, tag)
+                    && self.people.iter().any(|person| person.login == who) =>
+            {
+                fill(tr("The files of an earlier account “{}”"), &who)
+            }
             (false, true) => fill(tr("{}’s files, no longer backed up"), &self.name_of(&who)),
             (false, false) => fill(
                 &fill(
@@ -306,5 +324,22 @@ impl Page {
                     .on_press_maybe(ready.then_some(super::Message::Restore(Message::Open))),
             )
             .into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_copies_of_an_earlier_account() {
+        let host = sterenn_apps::host::Host::new("restore-earlier");
+        host.write(
+            "/var/lib/sterenn/accounts.json",
+            r#"{"v":2,"accounts":{"lea":{"uid":1001,"version":"a","since":5},"tom":{"uid":1002,"version":"a"}}}"#,
+        );
+        let restore = Restore::new("lea".to_owned());
+        assert!(restore.earlier("lea", "account-lea") && !restore.earlier("lea", "account-lea@5"));
+        assert!(!restore.earlier("tom", "account-tom") && restore.earlier("tom", "account-tom@5"));
     }
 }

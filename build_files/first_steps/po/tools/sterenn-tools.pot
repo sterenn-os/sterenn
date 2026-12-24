@@ -2802,6 +2802,14 @@ msgstr ""
 msgid "The backup drive is almost full"
 msgstr ""
 
+msgid "{} file could not be copied"
+msgid_plural "{} files could not be copied"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
+msgstr ""
+
 msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
 msgstr ""
 
@@ -2809,6 +2817,9 @@ msgid "The backup drive is full."
 msgstr ""
 
 msgid "The backup drive is almost full."
+msgstr ""
+
+msgid "Files are missing from the last copy."
 msgstr ""
 
 msgid "The backup keeps its password."
@@ -2942,6 +2953,9 @@ msgid "The Family folder, from the computer “{}”"
 msgstr ""
 
 msgid "{}’s files, no longer backed up"
+msgstr ""
+
+msgid "The files of an earlier account “{}”"
 msgstr ""
 
 msgid "The Family folder, no longer backed up"
