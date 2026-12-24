@@ -142,6 +142,33 @@ for tool in "cargo-fuzz@$(sed -n 's/^  CARGO_FUZZ_VERSION: "\(.*\)"$/\1/p' .gith
     [[ "${container_words}" == *" ${tool} "* ]] \
         || { echo "${container}: ${tool} is missing (.github/workflows)"; exit 1; }
 done
+# ... the lint's own tools, and Node.js as in the workflows
+node="$(sed -n 's/^ *node-version: //p' .github/workflows/*.yml | sort -u)"
+for package in ShellCheck just python3-pyyaml cargo-deny "nodejs${node}" "nodejs${node}-npm"; do
+    [[ "${container_words}" == *" ${package} "* ]] \
+        || { echo "${container}: ${package} is missing (tests/lint.sh, Node.js of .github/workflows)"; exit 1; }
+done
+# ... and a session in the account made for it, whose cache is the volume
+python3 -I - "${container}" .devcontainer/devcontainer.json <<'EOF'
+import json, re, sys
+container = open(sys.argv[1]).read()
+settings = json.loads(re.sub(r"(?m)^\s*//.*$", "", open(sys.argv[2]).read()))
+account = re.search(r"(?m)^RUN useradd --create-home (\S+)", container)[1]
+cache = f"/home/{account}/.cache"
+wanted = {
+    "remoteUser": account,
+    "build": {"dockerfile": "Containerfile"},
+    "mounts": [{"type": "volume", "source": "sterenn-cache-${devcontainerId}", "target": cache}],
+}
+wrong = [f"{key} is {settings.get(key)}, not {value}" for key, value in wanted.items() if settings.get(key) != value]
+wrong += [f"{path} is not in {cache}" for path in re.findall(r"=(/home/[^\s:]+)", container)
+          if not path.startswith(f"{cache}/")]
+if wrong:
+    sys.exit("\n".join(f"{sys.argv[2]}: {line}" for line in wrong))
+EOF
+mutants_tool="$(grep -m 1 '^cargo-mutants@' <<< "${measure_tools}")"
+grep -qF "tool: ${mutants_tool}" .github/workflows/lint.yml \
+    || { echo ".github/workflows/lint.yml: ${mutants_tool} is missing (test-measures.yml)"; exit 1; }
 
 # The image enables a socket for each browser that Downloads knows, and
 # checks it (the apps' tests cannot: the image builds them without these)
@@ -150,6 +177,30 @@ for id in $(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' build_files/first_steps/src/dow
         grep -qF "${id}" "${script}" || { echo "${script}: no socket for ${id}"; exit 1; }
     done
 done
+
+# The cache key of a helper stage (`just helpers-keys`) holds every file the
+# stage copies: a change to one that is missing would take the stage from the
+# cache, without the tests that read that file
+python3 -I - <<'EOF'
+import fnmatch, re, subprocess, sys
+stages = re.split(r"(?m)^FROM ", open("Containerfile.helpers").read())
+keys = open("Justfile").read().split("\nhelpers-keys:\n")[1]
+tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
+missing = 0
+for stage in stages[1:]:
+    name = re.match(r"\S+ AS (\S+)-build", stage)
+    if not name:
+        continue
+    case = re.search(rf"(?ms)^ +{name[1]}\)$(.*?);;", keys)
+    wanted = re.sub(r"(?m)^\s*#.*$|['\\]", "", case[1]).split() if case else []
+    for copy in re.findall(r"(?m)^COPY (?!--from)((?:.*\\\n)*.*)$", stage):
+        for source in copy.replace("\\\n", " ").split()[:-1]:
+            for path in (f for f in tracked if fnmatch.fnmatch(f, source) or f.startswith(source + "/")):
+                if not any(fnmatch.fnmatch(path, w) or path.startswith(w + "/") for w in wanted):
+                    print(f"Justfile: helpers-keys: {path} is copied by the {name[1]} stage and is not in its key")
+                    missing += 1
+sys.exit(1 if missing else 0)
+EOF
 
 # The NVIDIA image is the standard one with a driver added: what the
 # standard image changes in its base, the NVIDIA one changes too. Pull
@@ -277,6 +328,10 @@ tests/check-scripts.sh
 # the apps open ("?" in Control Center, the tours, the guide launcher)
 python3 -I tests/check-site-links.py
 
+# The files, links, `just` recipes and `ujust` commands that the documents
+# and the guide name exist
+python3 -I tests/check-doc-names.py
+
 # Every screenshot the site shows says what it must show (the boot test
 # reads them: tests/check-site-pictures.py)
 python3 -I tests/check-site-pictures.py --list
@@ -347,6 +402,13 @@ fi
 # The Python scripts' mistakes (ruff.toml)
 if command -v ruff >/dev/null; then
     ruff check --no-cache .
+fi
+# Each mutant that .cargo/mutants.toml excuses still exists: a line named
+# there may have moved. Lists them, builds none
+if command -v cargo-mutants >/dev/null; then
+    read -ra packages <<< "$(sed -n 's/^ *PACKAGES: //p' .github/workflows/test-measures.yml)"
+    (cd build_files/first_steps && cargo mutants --list --no-config "${packages[@]}") \
+        | python3 -I tests/mutants.py --exclusions
 fi
 # Licenses, sources and known vulnerabilities of the Rust dependencies
 # (deny.toml). Needs the network

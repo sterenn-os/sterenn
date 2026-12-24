@@ -77,15 +77,7 @@ jobs:
         with:
           tool: cargo-mutants@27.1.0
 
-      - name: The exclusions still name a mutant
-        if: matrix.shard == 0
-        working-directory: build_files/first_steps
-        run: |
-          # shellcheck disable=SC2086 # one word per package
-          cargo mutants --list --no-config ${PACKAGES} | python3 -I ../../tests/mutants.py --exclusions
-
       - name: Mutants, a fifth of them
-        if: ${{ !cancelled() }}
         working-directory: build_files/first_steps
         env:
           SHARD: ${{ matrix.shard }}

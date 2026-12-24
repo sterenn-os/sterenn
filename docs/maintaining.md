@@ -17,6 +17,7 @@ together, [architecture.md](architecture.md).
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
+| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
@@ -156,8 +157,8 @@ back. A change to the website, the documentation, the
 build or the tests is not listed. The Full Changelog link covers it.
 
 - **Which pull requests are listed**: those that change the image or the
-  live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
-  `disk_config/`), not counting the checks of the image build and the unit
+  live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`),
+  not counting the checks of the image build and the unit
   tests, and whose title does not start with CI, Tests, Docs, Website,
   Build, Lint, Chore or Refactor. Changes to the look alone (avatars,
   wallpapers, icons, themes, sizes, spacing) are not listed either: their
@@ -453,10 +454,11 @@ fail, in the root programs' code and in the linked computers' service
 (`link`). `just coverage` and `just mutants` measure both
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
-issue under a floor. Before changing a root program, `cargo mutants
---in-diff` on the change shows what its tests miss. A mutant no test can
+issue under a floor. After a change to a root program, `just mutants 3 main`
+shows what its tests miss in what changed since `main`. A mutant no test can
 notice (only what is logged changes, an endless loop) goes in
-`build_files/first_steps/.cargo/mutants.toml` with its reason.
+`build_files/first_steps/.cargo/mutants.toml` with its reason. The lint
+fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
 computer's list and answers, the parental controls' files and filter log,

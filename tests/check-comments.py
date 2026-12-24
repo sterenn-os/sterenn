@@ -21,6 +21,7 @@ HISTORY = re.compile(r"\b(formerly|previously|the former|until now|used to be|in
                      r"|(was|were) once|(its|the) earlier (program|name|code)|as before\b(?! a)"
                      r"|(was|were) renamed|renamed from|the old (name|version|code|page|layout|way)"
                      r"|(removed|added|moved|merged|dropped) on 20\d\d"
+                     r"|after (the|a|our) (last )?(review|audit)|the (review|audit) of|reported by"
                      r"|celenn|cosmic[- ]blue)\b"
                      r"|\(#\d{2,5}\b", re.IGNORECASE)
 # A semicolon of a sentence, not of an HTML entity nor of `code`
