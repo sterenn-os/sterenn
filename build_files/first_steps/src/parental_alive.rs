@@ -78,6 +78,15 @@ mod tests {
             let size = socket.recv(&mut word).unwrap();
             assert_eq!(&word[..size], b"WATCHDOG=1");
         }
+        // The applications thread hangs, then turns again
+        let (_, socket) = &sockets[1];
+        socket.set_nonblocking(true).unwrap();
+        *APPS.lock().unwrap() = Instant::now().checked_sub(APPS_WITHIN + Duration::from_secs(1));
+        turned();
+        assert!(socket.recv(&mut word).is_err());
+        apps_turned();
+        turned();
+        assert!(socket.recv(&mut word).is_ok());
         assert!(tell("/nowhere/notify", b"WATCHDOG=1").is_err());
     }
 }

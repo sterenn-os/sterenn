@@ -694,6 +694,13 @@ mod tests {
         assert!(!moved(6, "2026-12-10", 23));
         assert!(!moved(20, "2026-12-11", 1));
         assert!(moved(20, "2026-12-11", 8));
+        // Moved back again meanwhile: it starts at that date
+        let mut usage = Usage::default();
+        usage.roll(&at("2026-12-24", 0), || false);
+        for date in ["2026-12-20", "2026-12-10"] {
+            assert!(!usage.roll(&at(date, 6), || false));
+            assert_eq!(usage.behind_since.as_ref().unwrap().since, date);
+        }
     }
 
     #[test]

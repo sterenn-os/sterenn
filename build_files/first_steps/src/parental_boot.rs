@@ -272,6 +272,11 @@ mod tests {
         assert_eq!(to_change(true).unwrap(), None);
         host.write("/boot/grub2/custom.cfg", "menuentry 'Mine' {\n");
         assert_eq!(to_change(true).unwrap(), Some(Change::Unlock));
+        // (also a file of ours that lost its password)
+        let whole = std::fs::read_to_string(host.path(PASSWORD)).unwrap();
+        host.write(PASSWORD, OURS);
+        assert_eq!(to_change(true).unwrap(), Some(Change::Unlock));
+        host.write(PASSWORD, &whole);
         assert_eq!(run("lock"), 0);
         assert!(!host.exists(PASSWORD));
     }
