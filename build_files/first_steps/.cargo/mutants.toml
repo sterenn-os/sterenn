@@ -55,6 +55,7 @@ exclude_re = [
     'family_folder\.rs:517:34: replace \| with \^ in wanted_mode$',
     'family_folder\.rs:\d+:\d+: replace \| with \^ in (fix|Watcher::add_watch)$',
     'family_board\.rs:\d+:\d+: replace \| with \^ in check$',
+    'state_files\.rs:\d+:\d+: replace \| with \^ in read_theirs$',
     'downloads_torrent_list\.rs:\d+:\d+: replace \| with \^ in base32_hex$',
     'parental_news\.rs:\d+:\d+: replace \| with \^ in Watch::on$',
     'parental_news\.rs:\d+:\d+: replace > with >= in Watch::wait$',
@@ -70,7 +71,8 @@ exclude_re = [
     # next ends the same
     'family_folder\.rs:\d+:\d+: replace & with [|^] in (make_folder|fix)$',
     'family_board\.rs:\d+:\d+: replace & with [|^] in (folder|sync)$',
-    'parental_usage\.rs:321:31: replace > with >= in Usage::roll$',
+    # ... nor a day put aside left at the date just taken out of them
+    'parental_usage\.rs:(321:31|329:46): replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
     # folder (fix() leaves it alone), a file created (scan() fixes it as
@@ -84,6 +86,8 @@ exclude_re = [
     'parental_code\.rs:\d+:\d+: replace \+ with \* in wrong_since$',
     'parental_verdict\.rs:\d+:\d+: replace < with <= in next_bedtime$',
     'missions_progress\.rs:\d+:\d+: replace == with != in figure_of$',
+    # The tests take the largest answer from the code
+    'parental_links\.rs:\d+:\d+: replace \* with [+/]$',
     # The child's missions file holds a few hundred bytes
     'missions_progress\.rs:\d+:\d+: replace \* with \+$',
     # The kernel's events: socket() does not fail, bind() is root's

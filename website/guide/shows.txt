@@ -5,6 +5,7 @@
 # One per line: <screenshot, without its number> <phrase>; <phrase>...
 #   !<phrase>  must not be on the screen (a child shown with no limits)
 #   -          nothing worth reading: the picture shows no text
+#   +<screenshot>  one the site does not show, read all the same
 # Short phrases from one line of the screen: OCR reads a column at a time.
 # Not white text on the accent color (a picked choice, a suggested button):
 # OCR often misses it.
@@ -81,3 +82,10 @@ tools-help               Get help; Read the guide; Ask a question; Report a prob
 tools-remote-help        Get help from someone close; Receive help; Only with someone you know; How it works; Help someone close
 tools-advanced           Advanced; Show technical details; Get new features early
 tools-overview           The essentials; Update; Install apps; Protect your files; Free up space
+
+# Steps of a first start and of a child's day that no page shows
++first-steps-3           Your desktop; All your apps; Control Center; Wi-Fi, sound and shutting down
++parental-tour-3         Apps for you; Ask a parent; All of your files; Your missions
++parental-told           Parental controls are on for this account; A parent sees your screen time
++parental-school         Your screen time is over; You can still use COSMIC Text Editor
++parental-refused        Screen time is over for today; log in again tomorrow

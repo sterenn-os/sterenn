@@ -521,6 +521,11 @@ mutants jobs="3" since="":
         echo "No mutant was tested"
     fi
 
+# Startup time, memory and sizes of main's last builds, from the notices of
+# their boot tests (needs gh, signed in)
+boot-figures count="20":
+    .github/scripts/boot-figures.sh {{ count }}
+
 # Runs shfmt on all Bash scripts
 format:
     #!/usr/bin/env bash

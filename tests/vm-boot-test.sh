@@ -56,15 +56,18 @@ vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
 # Startup time and memory in use at the login screen, to follow over time
 # (a virtual machine: compare runs with each other, not with real computers).
-# The login screen comes 14 to 20 s after the kernel, by the runner's CPU.
+# The login screen comes 14 to 22 s after the kernel, by the runner's CPU,
+# and 22 to 35 s with the NVIDIA drivers. `just boot-figures` lists those of
+# the last builds.
 SLOW_LOGIN=25
+[[ "${IMAGE}" != *-nvidia* ]] || SLOW_LOGIN=37
 boot_time="$(vm "systemd-analyze time" 2>/dev/null | head -n 1 || true)"
 memory="$(vm "free -m" 2>/dev/null | awk '/^Mem/ { print $3 " MB used, " $7 " MB available" }' || true)"
 greeter="$(vm "systemctl show cosmic-greeter.service -P ActiveEnterTimestampMonotonic" 2>/dev/null || true)"
 [[ "${greeter}" =~ ^[0-9]+$ ]] || greeter=""
-(( ${greeter:-0} <= SLOW_LOGIN * 1000000 )) \
-    || warning "The login screen started after $(( greeter / 1000000 )) s, ${SLOW_LOGIN} at most expected"
+slow="$(( ${greeter:-0} > SLOW_LOGIN * 1000000 ))"
 greeter="${greeter:+$(awk -v us="${greeter}" 'BEGIN { printf "%.1f s", us / 1e6 }')}"
+(( slow == 0 )) || warning "The login screen started after ${greeter}, ${SLOW_LOGIN} s at most expected"
 log "Boot: ${boot_time:-unknown}; login screen started at ${greeter:-unknown} (from power on of the kernel); memory at the login screen: ${memory:-unknown}"
 # What the startup waited for, slowest first, then the steps that only run
 # when they find the image changed

@@ -161,6 +161,9 @@ fn a_folder_of_the_account_stays_in_its_home() {
     assert_eq!(dirs(r#"XDG_GAMES_DIR="$HOME/""#), None);
     assert_eq!(dirs(r#"XDG_GAMES_DIR="/var/home/marie""#), None);
     assert_eq!(dirs(r#"XDG_DOWNLOAD_DIR="$HOME/Downloads""#), None);
+    // (after more comments than any system writes there)
+    let long = format!("{}XDG_GAMES_DIR=\"$HOME/Jeux\"", "# Games\n".repeat(1000));
+    assert_eq!(dirs(&long), Some(home.join("Jeux")));
     std::fs::remove_dir_all(&home).unwrap();
 }
 
