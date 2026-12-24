@@ -370,15 +370,22 @@ impl Service {
         // A new nightly may come out between the list and the file: the
         // list once more
         let mut fetched = None;
+        let nightly = work.join("nightly");
         for _ in 0..2 {
-            let sums = self.fetch(&format!("{YT_DLP}SHA2-256SUMS"), work, MOST_LIST, (0, 0))?;
-            let signature = self.fetch(
-                &format!("{YT_DLP}SHA2-256SUMS.sig"),
-                work,
+            empty_folder(&nightly).map_err(Failed::disk)?;
+            let sums = self.fetch(
+                &format!("{YT_DLP}SHA2-256SUMS"),
+                &nightly,
                 MOST_LIST,
                 (0, 0),
             )?;
-            verify_signature(work, &signature, &sums)?;
+            let signature = self.fetch(
+                &format!("{YT_DLP}SHA2-256SUMS.sig"),
+                &nightly,
+                MOST_LIST,
+                (0, 0),
+            )?;
+            verify_signature(&nightly, &signature, &sums)?;
             let listed = listed_hash(
                 &std::fs::read_to_string(&sums).unwrap_or_default(),
                 "yt-dlp",
@@ -391,12 +398,16 @@ impl Service {
                 return Ok(false);
             }
             expected += 3_200_000;
-            let file = self.fetch(&format!("{YT_DLP}yt-dlp"), work, MOST_YT_DLP, (0, expected))?;
+            let file = self.fetch(
+                &format!("{YT_DLP}yt-dlp"),
+                &nightly,
+                MOST_YT_DLP,
+                (0, expected),
+            )?;
             if sha256_of(&file).map_err(Failed::disk)? == listed {
                 fetched = Some(file);
                 break;
             }
-            let _ = std::fs::remove_file(&file);
             expected -= 3_200_000;
         }
         let file =
@@ -543,6 +554,14 @@ impl Service {
             let _ = std::fs::remove_dir_all(path);
         }
     }
+}
+
+/// A folder with nothing in it, whether it was there or not
+fn empty_folder(path: &Path) -> std::io::Result<()> {
+    if path.exists() {
+        std::fs::remove_dir_all(path)?;
+    }
+    std::fs::create_dir(path)
 }
 
 /// The same file in the new folder: a second name for it (Deno weighs
@@ -747,6 +766,19 @@ fn python(script: &str, args: &[&Path]) -> Result<String, Failed> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The second try starts with nothing of the first
+    #[test]
+    fn an_empty_folder() {
+        let folder = std::env::temp_dir().join(format!("sterenn-nightly-{}", std::process::id()));
+        for _ in 0..2 {
+            empty_folder(&folder).unwrap();
+            assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
+            std::fs::create_dir(folder.join("gnupg")).unwrap();
+            std::fs::write(folder.join("SHA2-256SUMS"), "").unwrap();
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 
     /// A connection that says nothing, or never ends its line, is let go
     #[test]

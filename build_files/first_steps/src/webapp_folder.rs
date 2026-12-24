@@ -65,9 +65,16 @@ pub fn groups(text: &str) -> Option<Vec<AppGroup>> {
 /// Library reads them only when it starts, see restart_app_library.
 pub fn update_folder() -> bool {
     let mine = crate::system::xdg("XDG_CONFIG_HOME", ".config").join(GROUPS);
-    let system = std::fs::read_to_string(Path::new("/usr/share").join(GROUPS)).ok();
+    let system = sterenn_apps::host::file("/usr/share").join(GROUPS);
+    let system = std::fs::read_to_string(system).ok();
     let system_folders = system.as_deref().and_then(groups);
-    let own = std::fs::read_to_string(&mine).ok();
+    let mut own = std::fs::read_to_string(&mine).ok();
+    // (empty, as a full disk could leave it: the system's again)
+    let emptied = own.as_ref().is_some_and(|text| text.trim().is_empty())
+        && std::fs::remove_file(&mine).is_ok();
+    if emptied {
+        own = None;
+    }
     let Some(current) = own.clone().or_else(|| system.clone()) else {
         return false;
     };
@@ -83,8 +90,8 @@ pub fn update_folder() -> bool {
     else {
         return false;
     };
-    let changed = updated != current;
-    if changed && !save(&mine, system_folders.as_deref(), &updated) {
+    let changed = updated != current || emptied;
+    if updated != current && !save(&mine, system_folders.as_deref(), &updated) {
         return false;
     }
     // (once this account's folders have them)
@@ -111,7 +118,7 @@ fn save(mine: &Path, system: Option<&[AppGroup]>, updated: &str) -> bool {
     if let Some(dir) = mine.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    std::fs::write(mine, updated).is_ok()
+    crate::system::write_whole(mine, updated).is_ok()
 }
 
 /// This account's folders (a groups file) with the apps that the system's
@@ -314,6 +321,26 @@ mod tests {
         let folders = groups(&system_groups()).expect("the system's groups file");
         assert!(folders.len() > 3);
         assert!(!folders.iter().any(is_web_apps));
+    }
+
+    /// Emptied by a full disk: the system's folders are back
+    #[test]
+    fn an_empty_file_is_no_folders() {
+        let host = sterenn_apps::host::Host::new("webapp-folder-empty");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        host.write(&format!("/usr/share/{GROUPS}"), &system_groups());
+        let mine = format!("/home/lea/.config/{GROUPS}");
+        assert!(!update_folder());
+        host.write(&mine, "");
+        assert!(update_folder() && !host.exists(&mine));
+        assert!(!update_folder());
+        // One of its own stays, and is written whole
+        let own = with_folder(&system_groups(), false, "x").unwrap();
+        host.write(&mine, &own.replacen("name: \"", "name: \"My ", 1));
+        assert!(!update_folder() && host.exists(&mine));
+        assert!(save(&host.path(&mine), None, "[]"));
+        assert_eq!(std::fs::read_to_string(host.path(&mine)).unwrap(), "[]");
+        assert!(!host.exists(&format!("{mine}.tmp")));
     }
 
     #[test]
