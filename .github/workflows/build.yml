@@ -322,6 +322,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             cosign.pub
+            .github/scripts/read-image.sh
             .github/scripts/retry.sh
           sparse-checkout-cone-mode: false
 
@@ -371,18 +372,19 @@ jobs:
           # holds a later commit of main stays, on every image. dev keeps its
           # own build of a commit: a testing build only moves it to a commit
           # that has none (merged by check-cosmic-version.yml, whose merges
-          # start no build of their own).
+          # start no build of their own). No answer from the registry or from
+          # GitHub stops here, before any tag moves.
           stay=" "
           read -r image _ tags < "$(find "${dir}" -type f | sort | head -n 1)"
           for tag in ${tags}; do
-            held="$(skopeo inspect --retry-times 3 --creds "${creds}" "docker://${image}:${tag}" 2>/dev/null \
-              | jq -r '.Labels["org.opencontainers.image.revision"] // empty')" || true
+            held="$(REGISTRY_CREDS="${creds}" .github/scripts/read-image.sh "${image}:${tag}" org.opencontainers.image.revision)"
             [[ -n "${held}" ]] || continue
             if [[ "${held}" == "${GITHUB_SHA}" ]]; then
               [[ "${tag}" != dev || " ${tags} " != *" testing "* ]] || stay+="dev "
               continue
             fi
-            if [[ "$(gh api "repos/${GITHUB_REPOSITORY}/compare/${held}...${GITHUB_SHA}" --jq .status)" == behind ]]; then
+            order="$(.github/scripts/retry.sh gh api "repos/${GITHUB_REPOSITORY}/compare/${held}...${GITHUB_SHA}" --jq .status)"
+            if [[ "${order}" == behind ]]; then
               echo "::warning::${tag} already holds ${held}, a later commit: it stays there"
               stay+="${tag} "
             fi
@@ -423,6 +425,9 @@ jobs:
   # the next build that passes. A build that lost its version to another one
   # (see the version job) is started again, so the change it carries is
   # published: re-running only the failed jobs would reuse the taken version.
+  # A new testing build gets its update test (test-update.yml), which has its
+  # own issue: a change that only fails on a computer that updates shows the
+  # same day, not at the promotion.
   report:
     name: Report the result
     needs: [recent_build, version, helpers, build_push, publish]
@@ -436,6 +441,14 @@ jobs:
       contents: read
       issues: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            .github/scripts
+
       - name: Start a new build of main
         # Not for the daily build: the build that took its version is newer
         if: needs.build_push.outputs.version_taken == 'true' && github.event_name != 'schedule'
@@ -447,11 +460,13 @@ jobs:
           echo "::notice::This build's version was taken by another build: starting a new testing build of ${BRANCH}"
           gh workflow run build.yml --ref "${BRANCH}"
 
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
+      - name: Start the update test
+        if: needs.publish.result == 'success' && needs.version.outputs.channel == 'testing'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: .github/scripts/retry.sh gh workflow run test-update.yml --ref "${BRANCH}" -f from_tag=stable -f to_tag=testing
 
       - name: Report the result
         uses: ./.github/actions/failure-issue

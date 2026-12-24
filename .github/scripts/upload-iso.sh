@@ -5,6 +5,7 @@
 # promote-stable.yml (the ISOs it tested, once stable has moved).
 #
 # Usage: upload-iso.sh <directory> <ISO name, no .iso> [sizes directory]
+#        upload-iso.sh --check <sizes directory>   only fails without room
 # Sizes: a <ISO name>.size file (bytes) per ISO of the run, as the uploads
 # run side by side. Environment: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
 # R2_ACCOUNT_ID, R2_BUCKET (nothing is uploaded without them),
@@ -12,9 +13,11 @@
 # (issues), R2_LIMIT_BYTES and R2_WARN_BYTES.
 set -euo pipefail
 
-dir="$1"
-ISO_NAME="$2"
-sizes="${3:-}"
+if [[ "$1" == --check ]]; then
+    dir=. ISO_NAME="" sizes="$2"
+else
+    dir="$1" ISO_NAME="$2" sizes="${3:-}"
+fi
 R2_LIMIT_BYTES="${R2_LIMIT_BYTES:-10000000000}"
 R2_WARN_BYTES="${R2_WARN_BYTES:-9500000000}"
 
@@ -40,7 +43,7 @@ fi
 # The sizes folder is read after the change of directory below
 if [[ -n "${sizes}" ]]; then
     sizes="$(realpath -m -- "${sizes}")"
-    [[ -e "${sizes}/${ISO_NAME}.size" ]] || { echo "::error::${sizes} holds no size for ${ISO_NAME}"; exit 1; }
+    [[ -z "${ISO_NAME}" || -e "${sizes}/${ISO_NAME}.size" ]] || { echo "::error::${sizes} holds no size for ${ISO_NAME}"; exit 1; }
 fi
 cd "${dir}"
 endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
@@ -59,7 +62,12 @@ if [[ -n "${sizes}" ]]; then
         new=$(jq --arg key "$(basename "${file}" .size).iso" --argjson bytes "${bytes}" '. + {($key): $bytes}' <<< "${new}")
     done
 fi
-new=$(jq --arg key "${ISO_NAME}.iso" --argjson bytes "$(stat -c %s "${ISO_NAME}.iso")" '. + {($key): $bytes}' <<< "${new}")
+if [[ -n "${ISO_NAME}" ]]; then
+    new=$(jq --arg key "${ISO_NAME}.iso" --argjson bytes "$(stat -c %s "${ISO_NAME}.iso")" '. + {($key): $bytes}' <<< "${new}")
+elif [[ "${new}" == "{}" ]]; then
+    echo "::error::${sizes} holds no size"
+    exit 1
+fi
 total=$(aws s3api list-objects-v2 --endpoint-url "${endpoint}" \
     --bucket "${R2_BUCKET}" --output json \
     | jq --argjson new "${new}" \
@@ -70,13 +78,17 @@ total_gb=$(awk -v s="${total}" 'BEGIN { printf "%.2f", s / 1e9 }')
 isos="$(jq -r 'keys | join(", ")' <<< "${new}")"
 echo "R2 bucket after upload: ${total_gb} GB (with ${isos} at their new size)"
 # One issue for the run: the other upload comments on it a little later
-[[ "$(jq -r 'keys[0]' <<< "${new}")" == "${ISO_NAME}.iso" ]] || alert_wait=30
+[[ -z "${ISO_NAME}" || "$(jq -r 'keys[0]' <<< "${new}")" == "${ISO_NAME}.iso" ]] || alert_wait=30
 if (( total > R2_LIMIT_BYTES )); then
     message="Not uploaded to R2: with ${isos} the bucket would hold ${total_gb} GB, over the 10 GB free tier. The previous ISO stays online."
+    [[ -n "${ISO_NAME}" ]] || message+=" stable stays where it is too."
     echo "::error::${message}"
     sleep "${alert_wait:-0}"
     notify "Live ISO not published: R2 bucket over 10 GB" "${message}"
     exit 1
+elif [[ -z "${ISO_NAME}" ]]; then
+    echo "There is room for them"
+    exit 0
 elif (( total > R2_WARN_BYTES )); then
     message="With ${isos} the R2 bucket holds ${total_gb} GB, close to the 10 GB free tier: past it, new ISOs are not published. Find what grew."
     echo "::warning::${message}"

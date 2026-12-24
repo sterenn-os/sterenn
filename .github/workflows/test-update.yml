@@ -1,15 +1,13 @@
 ---
-# Update test on demand: installs one published image in a virtual machine,
-# updates it to another one, reboots, checks the updated system, then rolls
-# back (tests/vm-update-test.sh). promote-stable.yml runs the same test before
-# each promotion, from the current `stable` to the image it is about to
-# promote.
-#
-# Also runs on pull requests that change the test, from `stable` to `testing`:
-# the published images, not the pull request's (its job summary says which),
-# from the stable before when the two are the same image.
-# Not on changes of tests/vm-lib.sh alone: the boot test of every image build
-# runs the same functions, and promote-stable.yml this test.
+# Update test: installs one published image in a virtual machine, updates it
+# to another one, reboots, checks the updated system, then rolls back
+# (tests/vm-update-test.sh), as promote-stable.yml does before a promotion.
+# - Started by build.yml after each new `testing` build, from `stable`: what
+#   only breaks on a computer that updates shows the same day, in an issue.
+# - On pull requests that change the test, from `stable` to `testing`: the
+#   published images, not the pull request's (its job summary says which),
+#   from the stable before when the two are the same image. Not on changes of
+#   tests/vm-lib.sh alone: the boot test of every image build runs it.
 name: Test image updates
 
 on:
@@ -39,7 +37,8 @@ env:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run stopped on main would look like a failure
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # No rights by default: each job declares the ones it needs
 permissions: {}
@@ -171,3 +170,29 @@ jobs:
           dir: ${{ runner.temp }}/update-test
           name: update-test-${{ env.IMAGE_NAME }}
           title: ${{ env.IMAGE_NAME }} ${{ env.FROM_TAG }} → ${{ env.TO_TAG }}
+
+  report:
+    name: Report the result
+    needs: [images, update_test]
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      inputs.from_tag == 'stable' && inputs.to_tag == 'testing'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
