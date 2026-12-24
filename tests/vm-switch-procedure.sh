@@ -281,6 +281,35 @@ if [[ "${PART}" == stay ]]; then
     check "7: nothing is pinned any more" "$(as_user demo 'rpm-ostree status' | grep -c 'Pinned: yes' || true)" 0
     check "7: the running system" "$(booted_image)" "${NEXT_IMAGE}"
     vm_check_crashes stay || PROBLEMS=$((PROBLEMS + 1))
+
+    log "7. The first system again, much later: none is left on the disk"
+    # As after a few updates of Sterenn OS: only the versions of Sterenn OS stay
+    vm_reboot forgotten
+    number="$(number_of "${FIRST_NAME}" || true)"
+    [[ -z "${number}" ]] || typed "sudo ostree admin undeploy ${number}" 'rpm-ostree status'
+    check "7: the first system is gone" "$(as_user demo 'rpm-ostree status' | grep -c "${FIRST_NAME}" || true)" 0
+    # The same name as on the PC: the version for developers
+    LATER="${LATER_IMAGE:-ghcr.io/ublue-os/bluefin-dx:stable}"
+    typed "sudo bootc switch --enforce-container-sigpolicy ${LATER}" | tail -n 25
+    systems later
+    user_reboot later
+    check "7: the system" "$(booted_image)" "${LATER}"
+    vm 'grep -E "^(NAME|VERSION|PRETTY)" /etc/os-release; bootc status | head -n 20; systemctl --failed --no-legend --plain; systemctl is-active gdm cosmic-greeter; systemctl is-enabled gdm cosmic-greeter greetd; readlink /etc/systemd/system/display-manager.service; ls /etc/greetd /etc/gdm; id lea' || true
+    gnome_login 80-later || true
+    check "7: a GNOME session" "$(vm "pgrep -u ${DEMO_USER} -x gnome-shell >/dev/null && echo yes || echo no")" yes
+    check "7: the passwords" "$(saved demo one)" demo-1
+    echo "Passwords kept on Sterenn OS: $(saved demo two), in $(store_owner demo)"
+    check "7: Chrome's cookie" "$(cookie demo)" "['sterenn-cookie']"
+    check "7: Firefox's profile" "$(firefox later-visit 81-later)" first-visit
+    check "7: both documents" "$(as_user demo 'cat ~/Documents/kept.txt ~/Documents/sterenn.txt' | tr '\n' '|')" "kept|made in Sterenn|"
+    typed 'docker context use default' 'docker ps -a' 'command -v docker code devcontainer' 'rpm-ostree status'
+    check "7: the development container" "$(devcontainer podman site)" "success ${SITE}"
+    check "7: the virtual machine" "$(vm 'virsh -c qemu:///system list --all --name' | grep -c system-vm || true)" 1
+    snapshot_state later
+    # What stays of Sterenn OS in the system's settings
+    vm 'ostree admin config-diff | grep -vE "ssh/ssh_host|machine-id" | sort | head -n 150' || true
+    vm 'journalctl -b -p err --no-pager -o short-monotonic | cut -c1-200 | tail -n 40' || true
+    typed 'sudo bootc upgrade' | tail -n 5
     finish
     exit
 fi
