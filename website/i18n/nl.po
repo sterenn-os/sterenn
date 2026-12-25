@@ -10,6 +10,9 @@ msgstr ""
 msgid "Skip to content"
 msgstr "Naar de inhoud"
 
+msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
+msgstr "Het logo van Sterenn OS naast het ouderlijk toezicht, met de schermtijd van een kind voor elke dag."
+
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
 
