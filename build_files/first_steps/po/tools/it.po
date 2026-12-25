@@ -2433,8 +2433,8 @@ msgstr "Aggiungi…"
 msgid "More options"
 msgstr "Altre opzioni"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Il telefono come telecomando, comandi e il resto: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Telecomando, comandi e altro, in KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Apri KDE Connect"
@@ -3042,7 +3042,7 @@ msgid "Only with someone you know"
 msgstr "Solo con qualcuno che conosci"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Nessuna azienda ti chiama per riparare il tuo computer. Se uno sconosciuto ti chiede l’ID o la password, riattacca."
+msgstr "Nessuna azienda chiama per riparare il computer. Se uno sconosciuto chiede l’ID, riattacca."
 
 msgid "Call your helper"
 msgstr "Chiama chi ti aiuta"

@@ -2429,8 +2429,8 @@ msgstr "Dodaj…"
 msgid "More options"
 msgstr "Więcej opcji"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Telefon jako pilot, polecenia i cała reszta: w KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Pilot, polecenia i więcej, w KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Otwórz KDE Connect"
@@ -2692,7 +2692,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Ruszy sama, gdy następnym razem podłączysz dysk."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Przechowuj je w bezpiecznym miejscu: jest potrzebne, aby odzyskać pliki na innym komputerze."
+msgstr "Przechowuj je bezpiecznie: pozwala odzyskać pliki na innym komputerze."
 
 msgid "Last copy today at {}."
 msgstr "Ostatnia kopia dzisiaj o {}."

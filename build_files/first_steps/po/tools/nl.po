@@ -2165,7 +2165,7 @@ msgid "Most tablets work as soon as they are plugged in."
 msgstr "De meeste tablets werken zodra ze aangesloten zijn."
 
 msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Stelt de knoppen van de pen en de tablet in, en stuurt tablets aan die Linux niet kent."
+msgstr "Voor de knoppen van pen en tablet, en tablets die Linux niet kent."
 
 msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
 msgstr "{}. ROG Control Center stelt de ventilatoren, de toetsenbordverlichting en de prestaties in."
@@ -2391,7 +2391,7 @@ msgid "Send files to the phone"
 msgstr "Bestanden naar de telefoon sturen"
 
 msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
-msgstr "Ze komen in de Downloads ervan. Vanaf de telefoon: Delen en dan KDE Connect."
+msgstr "Ze komen in zijn Downloads. Vanaf de telefoon: Delen, KDE Connect."
 
 msgid "Send…"
 msgstr "Versturen…"
@@ -2414,8 +2414,8 @@ msgstr "Toevoegen…"
 msgid "More options"
 msgstr "Meer opties"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "De telefoon als afstandsbediening, opdrachten en de rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Afstandsbediening, opdrachten en meer, in KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "KDE Connect openen"
@@ -2677,7 +2677,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Ze begint vanzelf opnieuw de volgende keer dat de schijf wordt aangesloten."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Bewaar het op een veilige plek: het is nodig om je bestanden terug te halen op een andere computer."
+msgstr "Bewaar het goed: nodig om je bestanden op een andere computer terug te halen."
 
 msgid "Last copy today at {}."
 msgstr "Laatste kopie vandaag om {}."
@@ -3020,7 +3020,7 @@ msgid "Only with someone you know"
 msgstr "Alleen met iemand die je kent"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Geen enkel bedrijf belt je op om je computer te repareren. Vraagt een onbekende naar de ID of het wachtwoord, hang dan op."
+msgstr "Geen bedrijf belt om je computer te repareren. Vraagt een onbekende naar de ID, hang op."
 
 msgid "Call your helper"
 msgstr "Bel je helper"

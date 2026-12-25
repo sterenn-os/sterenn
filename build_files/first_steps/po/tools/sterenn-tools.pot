@@ -2435,7 +2435,7 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
 msgstr ""
 
 msgid "Open KDE Connect"

@@ -51,7 +51,7 @@ pub const TEXTS: &[&str] = &[
     "Another Android phone, or an iPhone.",
     "Add…",
     "More options",
-    "The phone as a remote control, commands and the rest: in KDE Connect.",
+    "Remote control, commands and more, in KDE Connect.",
     "Open KDE Connect",
     "Link “{}”",
     "Accept on the phone. It shows the same code:",
@@ -659,7 +659,7 @@ impl Page {
             .add(row(
                 "emblem-system-symbolic",
                 "More options",
-                "The phone as a remote control, commands and the rest: in KDE Connect.",
+                "Remote control, commands and more, in KDE Connect.",
                 widget::button::standard(tr("Open KDE Connect"))
                     .on_press(Message::OpenKdeConnect)
                     .into(),

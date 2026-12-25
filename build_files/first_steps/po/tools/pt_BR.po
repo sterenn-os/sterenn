@@ -2183,7 +2183,7 @@ msgid "Most tablets work as soon as they are plugged in."
 msgstr "A maioria das mesas funciona assim que é conectada."
 
 msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Configura os botões da caneta e da mesa, e controla mesas que o Linux não conhece."
+msgstr "Para os botões da caneta e da mesa, e mesas que o Linux não conhece."
 
 msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
 msgstr "{}. O ROG Control Center ajusta as ventoinhas, a iluminação do teclado e o desempenho."
@@ -2410,7 +2410,7 @@ msgid "Send files to the phone"
 msgstr "Enviar arquivos para o celular"
 
 msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
-msgstr "Eles chegam nos Downloads dele. Do celular: Compartilhar e depois KDE Connect."
+msgstr "Chegam nos Downloads dele. Do celular: Compartilhar, KDE Connect."
 
 msgid "Send…"
 msgstr "Enviar…"
@@ -2433,8 +2433,8 @@ msgstr "Adicionar…"
 msgid "More options"
 msgstr "Mais opções"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "O celular como controle remoto, comandos e o resto: no KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Controle remoto, comandos e mais, no KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Abrir o KDE Connect"
@@ -2697,7 +2697,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Ela recomeça sozinha na próxima vez que o disco for conectado."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Guarde em lugar seguro: ela serve para recuperar seus arquivos em outro computador."
+msgstr "Guarde bem: ela recupera seus arquivos em outro computador."
 
 msgid "Last copy today at {}."
 msgstr "Última cópia hoje às {}."
@@ -3042,7 +3042,7 @@ msgid "Only with someone you know"
 msgstr "Só com alguém que você conhece"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Nenhuma empresa liga para consertar o seu computador. Se um desconhecido pedir o ID ou a senha, desligue."
+msgstr "Nenhuma empresa liga para consertar o computador. Se um estranho pedir o ID, desligue."
 
 msgid "Call your helper"
 msgstr "Ligue para quem vai ajudar"

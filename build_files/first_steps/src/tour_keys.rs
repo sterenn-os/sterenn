@@ -354,7 +354,7 @@ mod tests {
             "Press Super, type the name of an app, then Enter.",
             "Super + Shift + S, or the Print Screen key.",
             "Or the Print Screen key: the whole screen, a window or an area.",
-            "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter.",
+            "The button next to it, or the Super key (the Windows logo). Then type a name.",
             "Windows key → the Super key",
             "Spotlight → the Super key",
             "Super opens the launcher: type the name of an app.",

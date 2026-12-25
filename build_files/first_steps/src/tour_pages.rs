@@ -91,7 +91,7 @@ impl Try {
             Try::AppLibrary => ("See all your apps", "Super + A"),
             Try::Workspaces => (
                 "See your workspaces",
-                "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next.",
+                "Super + W: one desktop per activity.",
             ),
             Try::Tiling => (
                 "Tile your windows",

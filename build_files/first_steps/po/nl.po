@@ -523,8 +523,8 @@ msgstr "Super + A"
 msgid "See your workspaces"
 msgstr "Je werkbladen bekijken"
 
-msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
-msgstr "Super + W: één bureaublad per activiteit. Super + Ctrl + pijltjes gaat van het ene naar het andere."
+msgid "Super + W: one desktop per activity."
+msgstr "Super + W: één bureaublad per activiteit."
 
 msgid "Windows side by side, without overlap. Super + Y turns it on or off."
 msgstr "Vensters naast elkaar, zonder overlap. Super + Y zet het aan of uit."
@@ -604,8 +604,8 @@ msgstr "De eerste knop van de balk, linksonder. Super + A opent hem ook."
 msgid "Search"
 msgstr "Zoeken"
 
-msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "De knop ernaast, of de toets Super (die met het Windows-logo): typ de naam van een app en dan Enter."
+msgid "The button next to it, or the Super key (the Windows logo). Then type a name."
+msgstr "De knop ernaast of de toets Super (het Windows-logo). Typ dan een naam."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
 msgstr "Het Sterenn OS-pictogram in het dock: updates, back-ups en hulp."
@@ -917,7 +917,7 @@ msgid "Set up"
 msgstr "Instellen"
 
 msgid "Files, photos from a phone, bookmarks and email from before."
-msgstr "Bestanden, foto’s van een telefoon, bladwijzers en e-mail van vroeger."
+msgstr "Bestanden, telefoonfoto’s, bladwijzers en e-mail van vroeger."
 
 msgid "Show me how"
 msgstr "Laat zien hoe"

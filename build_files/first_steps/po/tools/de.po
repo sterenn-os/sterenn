@@ -2183,7 +2183,7 @@ msgid "Most tablets work as soon as they are plugged in."
 msgstr "Die meisten Tabletts funktionieren, sobald sie angeschlossen sind."
 
 msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Stellt die Tasten von Stift und Tablett ein und steuert Tabletts, die Linux nicht kennt."
+msgstr "Für die Tasten von Stift und Tablett, und Tabletts, die Linux nicht kennt."
 
 msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
 msgstr "{}. ROG Control Center steuert Lüfter, Tastaturbeleuchtung und Leistung."
@@ -2433,8 +2433,8 @@ msgstr "Hinzufügen…"
 msgid "More options"
 msgstr "Weitere Optionen"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Das Handy als Fernbedienung, Befehle und der Rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Fernbedienung, Befehle und mehr, in KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "KDE Connect öffnen"

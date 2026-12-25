@@ -2433,8 +2433,8 @@ msgstr "Añadir…"
 msgid "More options"
 msgstr "Más opciones"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "El móvil como mando a distancia, comandos y lo demás: en KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Mando a distancia, comandos y más, en KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Abrir KDE Connect"
@@ -2697,7 +2697,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Vuelve a empezar sola la próxima vez que se conecte el disco."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Guárdala en un lugar seguro: sirve para recuperar tus archivos en otro ordenador."
+msgstr "Guárdala bien: sirve para recuperar tus archivos en otro ordenador."
 
 msgid "Last copy today at {}."
 msgstr "Última copia hoy a las {}."
@@ -3042,7 +3042,7 @@ msgid "Only with someone you know"
 msgstr "Solo con alguien que conoces"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Ninguna empresa te llama para arreglar tu ordenador. Si un desconocido te pide el ID o la contraseña, cuelga."
+msgstr "Ninguna empresa llama para arreglar tu ordenador. Si un desconocido pide el ID, cuelga."
 
 msgid "Call your helper"
 msgstr "Llama a quien te va a ayudar"

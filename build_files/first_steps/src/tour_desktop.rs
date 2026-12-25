@@ -22,7 +22,7 @@ struct Spot {
 }
 
 fn spots() -> [Spot; 4] {
-    const SEARCH: &str = "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter.";
+    const SEARCH: &str = "The button next to it, or the Super key (the Windows logo). Then type a name.";
     // ("panel" and "bar": the words of the layout cards on the page before)
     [
         Spot {

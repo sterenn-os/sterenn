@@ -526,8 +526,8 @@ msgstr "Super + A"
 msgid "See your workspaces"
 msgstr "Ver seus espaços de trabalho"
 
-msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
-msgstr "Super + W: uma área de trabalho por atividade. Super + Ctrl + setas passa de uma para outra."
+msgid "Super + W: one desktop per activity."
+msgstr "Super + W: uma área de trabalho por atividade."
 
 msgid "Windows side by side, without overlap. Super + Y turns it on or off."
 msgstr "Janelas lado a lado, sem sobreposição. Super + Y ativa ou desativa."
@@ -610,8 +610,8 @@ msgstr "O primeiro botão da barra, embaixo à esquerda. Super + A também abre.
 msgid "Search"
 msgstr "Pesquisar"
 
-msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "O botão ao lado, ou a tecla Super (a do logotipo do Windows): digite o nome de um aplicativo e depois Enter."
+msgid "The button next to it, or the Super key (the Windows logo). Then type a name."
+msgstr "O botão ao lado ou a tecla Super (o logotipo do Windows). Depois digite um nome."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
 msgstr "O ícone do Sterenn OS, no dock: atualizações, backups e ajuda."
