@@ -181,3 +181,10 @@ You used Chrome or Edge
 You used Firefox
 Your files are in OneDrive, iCloud or Google Drive?
 Your own password
+On Windows
+On a Mac
+On Linux
+A new edition
+From the USB stick
+The password of an encrypted disk
+No internet?

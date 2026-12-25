@@ -166,6 +166,14 @@ flatpak kill com.rustdesk.RustDesk
 ```
 :::
 
+## Problèmes connus {#known-issues | Problèmes connus}
+Ce que nous savons défectueux, jusqu'à sa correction :
+
+- Revenir à une version d'avant le 24 décembre 2026 efface les règles des comptes d'enfant créés depuis. Remettez-les ensuite.
+- Les applications propres à Sterenn OS ne sont [pas lues à voix haute](../accessibility/#screen-reader) par le lecteur d'écran.
+
+Les [notes de version](https://github.com/sterenn-os/sterenn/releases) disent ce que chaque version change.
+
 ## Obtenir de l'aide {#help | Obtenir de l'aide}
 Ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça ne va pas** :
 

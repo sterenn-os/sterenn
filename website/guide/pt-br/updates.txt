@@ -1,12 +1,13 @@
 title: Atualizações
 head: Atualizações · Guia do Sterenn OS
 description: Como o Sterenn OS se atualiza, ver sua versão, concluir uma atualização, voltar para a versão anterior, versões mais antigas e atualizar os dispositivos.
-lead: O Sterenn OS se atualiza sozinho em segundo plano, uma vez por semana, com uma versão testada antes. Você não precisa fazer nada além de reiniciar de vez em quando.
+lead: O Sterenn OS se atualiza sozinho em segundo plano, cerca de uma vez por semana, com uma versão testada antes. Você não precisa fazer nada além de reiniciar de vez em quando.
 
 ## Como funcionam as atualizações {#how | Como funciona}
-- **O sistema** baixa uma nova versão uma vez por semana, em segundo plano. Ela é verificada e aplicada na próxima vez que o computador inicia, sem interromper você.
+- **O sistema** baixa uma nova versão cerca de uma vez por semana, em segundo plano. Ela é verificada e aplicada na próxima vez que o computador inicia, sem interromper você.
 - **Os aplicativos** da COSMIC Store se atualizam sozinhos todos os dias, assim como o Firefox e o Thunderbird.
 - **A versão anterior** continua instalada: se algo der errado, você volta para ela com um clique, mesmo sem internet.
+- **Uma nova edição**, com um novo nome, chega do mesmo jeito, cerca de duas vezes por ano. Não é preciso reinstalar nada.
 
 Uma atualização nunca mexe nos seus arquivos, nos seus aplicativos nem nas suas configurações.
 

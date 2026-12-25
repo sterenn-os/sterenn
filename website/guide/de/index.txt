@@ -10,6 +10,7 @@ lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirm
 - **Du bist ein Kind oder Jugendlicher?** [Deine Seite](kids/), zum Lesen mit einem Elternteil.
 - **Etwas funktioniert nicht?** Schauen Sie unter [Problemlösung](troubleshooting/) nach oder [holen Sie sich Hilfe](troubleshooting/#help).
 - **Sterenn OS ist noch nicht installiert?** Folgen Sie der [Installationsanleitung](../install/).
+- **Kein Internet?** Einmal in einem Browser geöffnet, bleibt die Anleitung dort lesbar.
 
 ::: topics
 start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und das Kontrollzentrum.

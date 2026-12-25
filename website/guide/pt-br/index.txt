@@ -10,6 +10,7 @@ lead: Respostas passo a passo para o dia a dia, com imagens das telas. Escolha u
 - **É criança ou adolescente?** [Sua página](kids/), para ler com seus pais.
 - **Algo não funciona?** Veja em [Solução de problemas](troubleshooting/) ou [peça ajuda](troubleshooting/#help).
 - **O Sterenn OS ainda não está instalado?** Siga o [guia de instalação](../install/).
+- **Sem internet?** Depois de aberto em um navegador, o guia continua legível nele.
 
 ::: topics
 start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a Central de controle.

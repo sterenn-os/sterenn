@@ -74,7 +74,12 @@ Die zweite Zeile verhindert, dass es sich bei jedem Start von selbst einschaltet
 - Nur die aktuellen Versionen bekommen Korrekturen. Ein Computer, der auf einer älteren Version bleibt (siehe [Eine ältere Version nutzen](../updates/#older)), bekommt keine mehr: Setzen Sie die Updates so bald wie möglich fort.
 
 ## Einen Download prüfen {#verify | Einen Download prüfen}
-Die Prüfsumme jedes Live-ISOs ist mit dem Schlüssel des Projekts signiert, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Laden Sie das ISO, seine Datei `.sha256` und seine Signatur `.sha256.sigstore.json` in denselben Ordner. Die Befehle unten, in diesem Ordner eingegeben, holen den Schlüssel und prüfen alles mit [cosign](https://github.com/sigstore/cosign). Für das NVIDIA-ISO nehmen Sie die Namen `sterenn-nvidia-live-amd64`.
+Ist er vollständig angekommen? Vergleichen Sie seine Prüfsumme mit der in seiner Datei `.sha256`, die sich in einem Texteditor öffnen lässt. Öffnen Sie ein Terminal im Ordner des ISOs und geben Sie ein:
+- **Unter Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`
+- **Auf einem Mac**: `shasum -a 256 sterenn-live-amd64.iso`
+- **Unter Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, das selbst vergleicht
+
+Stammt er wirklich vom Projekt? Die Prüfsumme jedes Live-ISOs ist mit dem Schlüssel des Projekts signiert, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Laden Sie das ISO, seine Datei `.sha256` und seine Signatur `.sha256.sigstore.json` in denselben Ordner. Die Befehle unten, in diesem Ordner eingegeben, holen den Schlüssel und prüfen alles mit [cosign](https://github.com/sigstore/cosign). Für das NVIDIA-ISO nehmen Sie die Namen `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```

@@ -219,7 +219,7 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 > warn: **Żeby zasady działały.** Wybierz hasło rodzica, którego dziecko nie zna: wpisane w sesji dziecka działa tylko na jedną zmianę. Ustaw też hasło w BIOS-ie (UEFI) komputera i wyłącz tam uruchamianie z USB.
 
 ::: expert
-Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`. Aby samodzielnie zmienić wiersz menu rozruchu, najpierw wybierz jego hasło poleceniami `sudo mount -o remount,rw /boot`, a potem `sudo grub2-setpassword`. Menu poprosi o nie razem z nazwą `root`.
+Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`. Aby samodzielnie zmienić wiersz menu rozruchu, najpierw wybierz jego hasło poleceniami `sudo mount -o remount,rw /boot`, `sudo grub2-setpassword` i `sudo mount -o remount,ro /boot`. Menu poprosi o nie razem z nazwą `root` i odczyta klawisze jak na klawiaturze amerykańskiej: użyj liter, które na twojej są w tym samym miejscu. Jeśli je zapomnisz, usuną je pierwsze polecenie, a potem `sudo rm /boot/grub2/user.cfg`.
 :::
 
 related:

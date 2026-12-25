@@ -74,7 +74,12 @@ La seconda riga le impedisce di accendersi da sola a ogni avvio.
 - Solo le versioni attuali ricevono correzioni. Un computer tenuto su una versione più vecchia (vedi [Usare una versione più vecchia](../updates/#older)) non le riceve più: riprendi gli aggiornamenti appena puoi.
 
 ## Verificare un download {#verify | Verificare un download}
-Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella. I comandi qui sotto, digitati in quella cartella, scaricano la chiave e li verificano con [cosign](https://github.com/sigstore/cosign). Per l'ISO NVIDIA, usa i nomi `sterenn-nvidia-live-amd64`.
+È arrivato intero? Confronta il suo checksum con quello del file `.sha256`, che si apre in un editor di testo. Apri un terminale nella cartella dell'ISO e digita:
+- **Su Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`
+- **Su un Mac**: `shasum -a 256 sterenn-live-amd64.iso`
+- **Su Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, che confronta da solo
+
+Viene davvero dal progetto? Il checksum di ogni ISO live è firmato con la chiave del progetto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Scarica l'ISO, il suo file `.sha256` e la sua firma `.sha256.sigstore.json` nella stessa cartella. I comandi qui sotto, digitati in quella cartella, scaricano la chiave e li verificano con [cosign](https://github.com/sigstore/cosign). Per l'ISO NVIDIA, usa i nomi `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```

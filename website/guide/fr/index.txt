@@ -10,6 +10,7 @@ lead: Des réponses pas à pas pour tous les jours, avec des images des écrans.
 - **Tu es un enfant ou un ado ?** [Ta page](kids/), à lire avec un parent.
 - **Quelque chose ne marche pas ?** Voyez le [Dépannage](troubleshooting/), ou [demandez de l'aide](troubleshooting/#help).
 - **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
+- **Pas d'Internet ?** Une fois ouvert dans un navigateur, le guide y reste lisible.
 
 ::: topics
 start | Bien démarrer | Le bureau, vos applications, vos fenêtres et le Centre de contrôle.

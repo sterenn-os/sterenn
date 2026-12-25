@@ -10,6 +10,7 @@ lead: Respuestas paso a paso para el día a día, con imágenes de las pantallas
 - **¿Eres niño o adolescente?** [Tu página](kids/), para leer con tus padres.
 - **¿Algo no funciona?** Mira en [Solución de problemas](troubleshooting/) o [pide ayuda](troubleshooting/#help).
 - **¿Sterenn OS aún no está instalado?** Sigue la [guía de instalación](../install/).
+- **¿Sin internet?** Una vez abierta en un navegador, la guía se puede seguir leyendo en él.
 
 ::: topics
 start | Primeros pasos | El escritorio, tus aplicaciones, tus ventanas y el Centro de control.

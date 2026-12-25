@@ -15,7 +15,7 @@ Nie wszystko to zasady: te aplikacje są zrobione dla ciebie. Znajdziesz je w bi
 - **Misje odkrywcy**: krótkie misje, dzięki którym poznasz komputer, na przykład zmiana tapety albo ratowanie pliku z kosza. Każda zapala gwiazdę gwiazdozbioru.
 - **Niebo dziś wieczorem**: co możesz dziś wieczorem zobaczyć na niebie, Księżyc, planety i gwiazdozbiory. Po powrocie z zewnątrz **Zobaczone** wpisuje to do twojego notatnika.
 - **Kapsuła dnia**: zdjęcie kosmosu na każdy dzień, w którym się logujesz, z dwoma zdaniami o nim. Wszystkie zostają w albumie **Mój album**.
-- **Tablica rodzinna**: kilka słów dla kogoś z rodziny albo dla wszystkich. Liścik zostawiony dla ciebie pojawia się, gdy się logujesz, a jego autor widzi, kiedy do ciebie dotarł i kiedy został przeczytany.
+- **Tablica rodzinna**: kilka słów dla kogoś z rodziny albo dla wszystkich. Liścik zostawiony dla ciebie pojawia się, gdy jesteś przy komputerze, a jego autor widzi, kiedy do ciebie dotarł i kiedy został przeczytany.
 
 !shot missions | Misje odkrywcy: Mała Niedźwiedzica z 3 z 7 gwiazd zapalonymi i jej siedem misji, pierwsze trzy wykonane. | Trzy misje wykonane, trzy gwiazdy zapalone.
 

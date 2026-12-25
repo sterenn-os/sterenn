@@ -15,7 +15,7 @@ Es gibt nicht nur Regeln: Diese Apps sind für dich gemacht. Du findest sie in d
 - **Entdecker-Missionen**: kurze Missionen, mit denen du den Computer kennenlernst, etwa dein Hintergrundbild ändern oder eine Datei aus dem Papierkorb retten. Jede lässt einen Stern eines Sternbilds leuchten.
 - **Der Himmel heute Abend**: was du heute Abend am Himmel sehen kannst, den Mond, die Planeten und die Sternbilder. Zurück von draußen trägt **Hab ich gesehen** es in dein Heft ein.
 - **Die Kapsel des Tages**: ein Bild aus dem Weltall für jeden Tag, an dem du dich anmeldest, mit zwei Sätzen dazu. Alle bleiben in **Mein Album**.
-- **Familien-Pinnwand**: ein paar Worte für jemanden aus der Familie oder für alle. Eine Nachricht für dich erscheint, wenn du dich anmeldest, und wer sie geschrieben hat, sieht, wann sie bei dir angekommen ist und wann du sie gelesen hast.
+- **Familien-Pinnwand**: ein paar Worte für jemanden aus der Familie oder für alle. Eine Nachricht für dich erscheint, sobald du am Bildschirm bist, und wer sie geschrieben hat, sieht, wann sie bei dir angekommen ist und wann du sie gelesen hast.
 
 !shot missions | Entdecker-Missionen: der Kleine Bär mit 3 seiner 7 Sterne leuchtend, und seine sieben Missionen, die ersten drei erledigt. | Drei Missionen erledigt, drei Sterne leuchten.
 

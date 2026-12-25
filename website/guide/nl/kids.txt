@@ -15,7 +15,7 @@ Er zijn niet alleen regels: deze apps zijn voor jou gemaakt. Je vindt ze in de a
 - **Ontdekkersmissies**: korte missies om de computer te leren kennen, zoals je achtergrond wijzigen of een bestand uit de prullenbak redden. Elke missie laat een ster van een sterrenbeeld oplichten.
 - **De hemel vanavond**: wat je vanavond aan de hemel kunt zien, de maan, de planeten en de sterrenbeelden. Terug van buiten zet **Ik heb het gezien** het in je notitieboek.
 - **Capsule van de dag**: een ruimtefoto voor elke dag dat je je aanmeldt, met twee zinnen erover. Ze blijven allemaal in **Mijn album**.
-- **Gezinsprikbord**: een paar woorden voor iemand uit het gezin, of voor iedereen. Een briefje voor jou verschijnt als je je aanmeldt, en wie het schreef, ziet wanneer het bij je aankwam en wanneer je het hebt gelezen.
+- **Gezinsprikbord**: een paar woorden voor iemand uit het gezin, of voor iedereen. Een briefje voor jou verschijnt zodra je achter het scherm zit, en wie het schreef, ziet wanneer het bij je aankwam en wanneer je het hebt gelezen.
 
 !shot missions | Ontdekkersmissies: de Kleine Beer met 3 van zijn 7 sterren aan, en zijn zeven missies, de eerste drie voltooid. | Drie missies voltooid, drie sterren aan.
 

@@ -10,6 +10,7 @@ lead: Odpowiedzi krok po kroku na co dzień, z obrazkami ekranów. Wybierz temat
 - **Jesteś dzieckiem lub nastolatkiem?** [Twoja strona](kids/), do przeczytania z rodzicem.
 - **Coś nie działa?** Zajrzyj do [Rozwiązywania problemów](troubleshooting/) albo [poproś o pomoc](troubleshooting/#help).
 - **Sterenn OS nie jest jeszcze zainstalowany?** Skorzystaj z [instrukcji instalacji](../install/).
+- **Brak internetu?** Raz otwarty w przeglądarce, podręcznik pozostaje w niej dostępny.
 
 ::: topics
 start | Pierwsze kroki | Pulpit, aplikacje, okna i Centrum sterowania.

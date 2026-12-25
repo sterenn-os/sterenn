@@ -74,7 +74,12 @@ De tweede regel voorkomt dat hij bij elke start vanzelf aangaat.
 - Alleen de huidige versies krijgen oplossingen. Een computer die op een oudere versie blijft (zie [Een oudere versie gebruiken](../updates/#older)), krijgt ze niet meer: hervat de updates zo snel mogelijk.
 
 ## Een download controleren {#verify | Een download controleren}
-De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
+Is hij heel aangekomen? Vergelijk de controlesom met die in het bestand `.sha256`, dat je in een teksteditor opent. Open een terminal in de map van de ISO en typ:
+- **Op Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`
+- **Op een Mac**: `shasum -a 256 sterenn-live-amd64.iso`
+- **Op Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, dat zelf vergelijkt
+
+Komt hij echt van het project? De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```

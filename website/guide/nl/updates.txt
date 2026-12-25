@@ -1,12 +1,13 @@
 title: Updates
 head: Updates · Handleiding van Sterenn OS
 description: Hoe Sterenn OS zichzelf bijwerkt, je versie bekijken, een update afronden, teruggaan naar de vorige versie, oudere versies en updates voor apparaten.
-lead: Sterenn OS werkt zichzelf bij op de achtergrond, één keer per week, met een vooraf geteste versie. Je hoeft alleen af en toe te herstarten.
+lead: Sterenn OS werkt zichzelf bij op de achtergrond, ongeveer één keer per week, met een vooraf geteste versie. Je hoeft alleen af en toe te herstarten.
 
 ## Hoe updates werken {#how | Hoe het werkt}
-- **Het systeem** downloadt één keer per week een nieuwe versie, op de achtergrond. Die wordt gecontroleerd en de volgende keer dat de computer start toegepast, zonder je te storen.
+- **Het systeem** downloadt ongeveer één keer per week een nieuwe versie, op de achtergrond. Die wordt gecontroleerd en de volgende keer dat de computer start toegepast, zonder je te storen.
 - **De apps** uit de COSMIC Store werken zichzelf elke dag bij, net als Firefox en Thunderbird.
 - **De vorige versie** blijft geïnstalleerd: gaat er iets mis, dan ga je er met één klik naar terug, zelfs zonder internet.
+- **Een nieuwe editie**, met een nieuwe naam, komt op dezelfde manier, ongeveer twee keer per jaar. Je hoeft niets opnieuw te installeren.
 
 Een update raakt je bestanden, je apps en je instellingen nooit aan.
 

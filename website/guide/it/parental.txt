@@ -219,7 +219,7 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il bambino non conosce: digitata nella sessione del bambino, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
 ::: expert
-Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`. Per modificare tu una riga del menu di avvio, scegli prima la sua password con `sudo mount -o remount,rw /boot` e poi `sudo grub2-setpassword`. Il menu la chiederà con il nome `root`.
+Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`. Per modificare tu una riga del menu di avvio, scegli prima la sua password con `sudo mount -o remount,rw /boot`, poi `sudo grub2-setpassword` e `sudo mount -o remount,ro /boot`. Il menu la chiederà con il nome `root` e leggerà i tuoi tasti come quelli di una tastiera americana: usa lettere che sulla tua sono allo stesso posto. Se la dimentichi, il primo comando e poi `sudo rm /boot/grub2/user.cfg` la tolgono.
 :::
 
 related:

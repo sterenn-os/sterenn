@@ -219,7 +219,7 @@ Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Juge
 > warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
 
 ::: expert
-Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in `/var/lib/sterenn/parental-rules/`, seine Bildschirmzeit in `/var/lib/sterenn/parental-controls/`. Um eine Zeile des Startmenüs selbst zu ändern, legen Sie zuerst dessen Passwort mit `sudo mount -o remount,rw /boot` und dann `sudo grub2-setpassword` fest. Das Menü verlangt es danach zusammen mit dem Namen `root`.
+Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in `/var/lib/sterenn/parental-rules/`, seine Bildschirmzeit in `/var/lib/sterenn/parental-controls/`. Um eine Zeile des Startmenüs selbst zu ändern, legen Sie zuerst dessen Passwort mit `sudo mount -o remount,rw /boot`, dann `sudo grub2-setpassword` und `sudo mount -o remount,ro /boot` fest. Das Menü verlangt es danach zusammen mit dem Namen `root` und liest Ihre Tasten wie die einer US-Tastatur: Nehmen Sie Buchstaben, die auf Ihrer am selben Platz liegen. Wenn Sie es vergessen, entfernen es der erste Befehl und dann `sudo rm /boot/grub2/user.cfg`.
 :::
 
 related:

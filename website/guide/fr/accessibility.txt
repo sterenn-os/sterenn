@@ -27,7 +27,7 @@ Le lecteur d'écran lit à voix haute ce qui a le focus du clavier : boutons, me
 - Appuyez sur [[Super]] + [[Alt]] + [[S]] pour l'activer ou le désactiver, partout.
 - Ou activez **Lecteur d'écran** dans **Paramètres**, **Accessibilité**.
 
-Les applications propres à Sterenn OS, Centre de contrôle, Contrôle parental et la visite Premiers pas, ne sont pas encore lues à voix haute : la boîte à outils avec laquelle elles sont faites ne transmet pas ce qu'elles affichent au lecteur d'écran. Tous leurs boutons, interrupteurs et cases s'atteignent avec [[Tab]], et [[Entrée]] les actionne.
+Les applications propres à Sterenn OS, du Centre de contrôle au Tableau de la famille, ne sont pas encore lues à voix haute : la boîte à outils avec laquelle elles sont faites ne transmet pas ce qu'elles affichent au lecteur d'écran. Tous leurs boutons, interrupteurs et cases s'atteignent avec [[Tab]], et [[Entrée]] les actionne.
 
 ## Contraste et couleurs {#contrast | Contraste et couleurs}
 Dans **Paramètres**, **Accessibilité** :
@@ -51,6 +51,14 @@ Tout peut se faire sans souris :
 - [[Super]] + [[Alt]] + [[Espace]] ouvre le menu rapide, et [[Super]] + [[F1]] montre tous les raccourcis.
 
 Voir [Raccourcis clavier](../start/#shortcuts).
+
+## Avant le bureau {#before | Avant le bureau}
+- **Sur l'écran de connexion**, le premier bouton rond ouvre le lecteur d'écran, la loupe, le contraste élevé et les couleurs inversées.
+- **Depuis la clé USB**, le premier écran, qui demande votre langue, peut activer le lecteur d'écran et tout agrandir.
+- **Le mot de passe d'un disque chiffré** est demandé avant que ces aides puissent démarrer : rien ne lit cet écran à voix haute.
+
+## Ce qui respecte les normes, et ce qui manque {#standards | Les normes}
+Ce site est fait pour respecter la norme WCAG 2.2, niveau AA : un outil vérifie ses pages à chaque changement, en clair et en sombre. Les applications propres à Sterenn OS n'y sont pas encore, car elles ne sont pas lues à voix haute. Quelque chose vous gêne ? [Dites-le-nous](../troubleshooting/#report).
 
 related:
 - [Raccourcis clavier](../start/#shortcuts)

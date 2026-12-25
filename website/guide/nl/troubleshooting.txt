@@ -166,6 +166,14 @@ flatpak kill com.rustdesk.RustDesk
 ```
 :::
 
+## Bekende problemen {#known-issues | Bekende problemen}
+Wat nog niet goed gaat, tot het is opgelost:
+
+- Teruggaan naar een versie van vóór 24 december 2026 wist de regels van de kinderaccounts die sindsdien zijn gemaakt. Stel ze daarna opnieuw in.
+- De eigen apps van Sterenn OS worden door de schermlezer [niet voorgelezen](../accessibility/#screen-reader).
+
+De [release-opmerkingen](https://github.com/sterenn-os/sterenn/releases) zeggen wat elke versie verandert.
+
 ## Hulp krijgen {#help | Hulp krijgen}
 Open het **Bedieningspaneel** en dan **Hulp krijgen** onder **Als er iets mis is**:
 

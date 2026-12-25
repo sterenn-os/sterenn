@@ -166,6 +166,14 @@ flatpak kill com.rustdesk.RustDesk
 ```
 :::
 
+## Bekannte Probleme {#known-issues | Bekannte Probleme}
+Was noch nicht stimmt, bis es behoben ist:
+
+- Die Rückkehr zu einer Version von vor dem 24. Dezember 2026 löscht die Regeln der seitdem angelegten Kinderkonten. Legen Sie sie danach neu fest.
+- Die eigenen Apps von Sterenn OS werden vom Bildschirmleser [nicht vorgelesen](../accessibility/#screen-reader).
+
+Die [Versionshinweise](https://github.com/sterenn-os/sterenn/releases) sagen, was jede Version ändert.
+
 ## Hilfe erhalten {#help | Hilfe erhalten}
 Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**:
 

@@ -15,7 +15,7 @@ Nem tudo são regras: estes aplicativos são feitos para você. Você os encontr
 - **Missões do explorador**: missões curtas para aprender a usar o computador, como trocar o seu papel de parede ou resgatar um arquivo da lixeira. Cada uma acende uma estrela de uma constelação.
 - **O céu desta noite**: o que você pode ver no céu esta noite, a Lua, os planetas e as constelações. De volta lá de fora, **Eu vi** guarda isso no seu caderno.
 - **A cápsula do dia**: uma imagem do espaço a cada dia em que você entra, com duas frases sobre ela. Todas ficam em **Meu álbum**.
-- **Mural da família**: algumas palavras para alguém da família, ou para todos. Um recado deixado para você aparece quando você entra, e quem o escreveu vê quando ele chegou até você e quando você o leu.
+- **Mural da família**: algumas palavras para alguém da família, ou para todos. Um recado deixado para você aparece quando você está diante da tela, e quem o escreveu vê quando ele chegou até você e quando você o leu.
 
 !shot missions | Missões do explorador: a Ursa Menor com 3 das suas 7 estrelas acesas, e as suas sete missões, as três primeiras concluídas. | Três missões concluídas, três estrelas acesas.
 

@@ -10,6 +10,7 @@ lead: Stapsgewijze antwoorden voor elke dag, met afbeeldingen van de schermen. K
 - **Ben je een kind of een tiener?** [Jouw pagina](kids/), om samen met een ouder te lezen.
 - **Werkt er iets niet?** Kijk bij [Problemen oplossen](troubleshooting/), of [vraag hulp](troubleshooting/#help).
 - **Is Sterenn OS nog niet geïnstalleerd?** Volg de [installatiegids](../install/).
+- **Geen internet?** Eenmaal geopend in een browser blijft de handleiding daar leesbaar.
 
 ::: topics
 start | Aan de slag | Het bureaublad, je apps, je vensters en het Bedieningspaneel.

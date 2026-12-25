@@ -27,7 +27,7 @@ Czytnik ekranu czyta na głos to, co ma fokus klawiatury: przyciski, menu, tekst
 - Naciśnij [[Super]] + [[Alt]] + [[S]], aby go włączyć lub wyłączyć, wszędzie.
 - Albo włącz **Czytnik ekranu** w aplikacji **Ustawienia**, w sekcji **Dostępność**.
 
-Własne aplikacje Sterenn OS, Centrum sterowania, Kontrola rodzicielska i przewodnik Pierwsze kroki, nie są jeszcze czytane na głos: zestaw narzędzi, w którym je zbudowano, nie przekazuje czytnikowi ekranu tego, co pokazują. Do wszystkich ich przycisków, przełączników i pól dojdziesz klawiszem [[Tab]], a [[Enter]] je naciska.
+Własne aplikacje Sterenn OS, od Centrum sterowania po Tablicę rodzinną, nie są jeszcze czytane na głos: zestaw narzędzi, w którym je zbudowano, nie przekazuje czytnikowi ekranu tego, co pokazują. Do wszystkich ich przycisków, przełączników i pól dojdziesz klawiszem [[Tab]], a [[Enter]] je naciska.
 
 ## Kontrast i kolory {#contrast | Kontrast i kolory}
 W aplikacji **Ustawienia**, w sekcji **Dostępność**:
@@ -51,6 +51,14 @@ Wszystko da się zrobić bez myszy:
 - [[Super]] + [[Alt]] + [[Spacja]] otwiera szybkie menu, a [[Super]] + [[F1]] pokazuje wszystkie skróty.
 
 Zobacz [Skróty klawiszowe](../start/#shortcuts).
+
+## Zanim pojawi się pulpit {#before | Przed pulpitem}
+- **Na ekranie logowania** pierwszy okrągły przycisk otwiera czytnik ekranu, lupę, wysoki kontrast i odwrócone kolory.
+- **Z pendrive'a** pierwszy ekran, który pyta o język, może włączyć czytnik ekranu i wszystko powiększyć.
+- **Hasło zaszyfrowanego dysku** trzeba podać, zanim te ułatwienia mogą się uruchomić: nic nie czyta tego ekranu na głos.
+
+## Co spełnia normy, a czego brakuje {#standards | Normy}
+Ta strona ma spełniać normę WCAG 2.2 na poziomie AA: narzędzie sprawdza jej podstrony przy każdej zmianie, w jasnym i ciemnym wyglądzie. Własne aplikacje Sterenn OS jeszcze jej nie spełniają, bo nie są czytane na głos. Coś ci przeszkadza? [Napisz nam](../troubleshooting/#report).
 
 related:
 - [Skróty klawiszowe](../start/#shortcuts)

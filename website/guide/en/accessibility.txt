@@ -27,7 +27,7 @@ The screen reader reads aloud what is under the keyboard focus: buttons, menus, 
 - Press [[Super]] + [[Alt]] + [[S]] to turn it on or off, anywhere.
 - Or turn on **Screen reader** in **Settings**, **Accessibility**.
 
-Sterenn OS's own apps, Control Center, Parental controls and the first steps tour, are not read aloud yet: the toolkit they are built with does not pass what they show to the screen reader. All their buttons, switches and boxes can be reached with [[Tab]], and [[Enter]] presses them.
+Sterenn OS's own apps, from Control Center to the family board, are not read aloud yet: the toolkit they are built with does not pass what they show to the screen reader. All their buttons, switches and boxes can be reached with [[Tab]], and [[Enter]] presses them.
 
 ## Contrast and colors {#contrast | Contrast and colors}
 In **Settings**, **Accessibility**:
@@ -51,6 +51,14 @@ Everything can be done without a mouse:
 - [[Super]] + [[Alt]] + [[Space]] opens the quick menu, and [[Super]] + [[F1]] shows every shortcut.
 
 See [Keyboard shortcuts](../start/#shortcuts).
+
+## Before the desktop {#before | Before the desktop}
+- **On the login screen**, the first round button opens the screen reader, the magnifier, the high contrast and the inverted colors.
+- **From the USB stick**, the first screen, which asks for your language, can turn on the screen reader and make everything bigger.
+- **The password of an encrypted disk** is asked before any of these aids can start: nothing reads that screen aloud.
+
+## What meets the standards, and what does not {#standards | What meets the standards}
+This website is made to meet the WCAG 2.2 standard, level AA: a tool checks its pages at each change, in light and dark. Sterenn OS's own apps do not meet it yet, as they are not read aloud. Something is in your way? [Tell us](../troubleshooting/#report).
 
 related:
 - [Keyboard shortcuts](../start/#shortcuts)

@@ -15,7 +15,7 @@ Il n'y a pas que des règles : ces applications sont faites pour toi. Tu les tro
 - **Missions de l'explorateur** : de courtes missions pour apprendre l'ordinateur, comme changer ton fond d'écran ou sauver un fichier de la corbeille. Chacune allume une étoile d'une constellation.
 - **Le ciel de ce soir** : ce que tu peux voir dans le ciel ce soir, la Lune, les planètes et les constellations. De retour de dehors, **Je l'ai vu** le range dans ton carnet.
 - **La capsule du jour** : une image de l'espace pour chaque jour où tu te connectes, avec deux phrases sur elle. Elles restent toutes dans **Mon album**.
-- **Tableau de la famille** : quelques mots pour quelqu'un de la famille, ou pour tout le monde. Un mot laissé pour toi s'affiche quand tu ouvres ta session, et la personne qui l'a écrit voit quand il t'est parvenu, puis quand tu l'as lu.
+- **Tableau de la famille** : quelques mots pour quelqu'un de la famille, ou pour tout le monde. Un mot laissé pour toi s'affiche dès que tu es devant l'écran, et la personne qui l'a écrit voit quand il t'est parvenu, puis quand tu l'as lu.
 
 !shot missions | Missions de l'explorateur : la Petite Ourse avec 3 de ses 7 étoiles allumées, et ses sept missions, les trois premières terminées. | Trois missions terminées, trois étoiles allumées.
 
