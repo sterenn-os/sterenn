@@ -5,9 +5,9 @@
 // sees (family_folder.rs, as root), so that what /var keeps for one is
 // erased when it was removed, not when another version starts.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::MetadataExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
@@ -32,26 +32,44 @@ struct Seen {
     /// When this name was last free: later than all that an account of the
     /// same name, removed since, has left. None: never seen free
     since: Option<i64>,
+    /// Its home folder (see folder_id): the same one under another name is
+    /// the same account, renamed. None: not known
+    home: Option<String>,
+    /// The names it had before
+    was: BTreeSet<String>,
+}
+
+impl Seen {
+    /// Whether an account there now is this one, whatever it is called
+    fn is(&self, person: &Person) -> bool {
+        self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
+    }
 }
 
 /// The accounts seen, by name
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Accounts(BTreeMap<String, Seen>);
 
 /// The version that runs, told by its /etc: a folder of its own, made with
 /// the version
 fn running() -> String {
-    std::fs::metadata(host::file("/etc")).map_or_else(
-        |_| String::new(),
-        |etc| {
-            let made = etc
-                .created()
-                .ok()
-                .and_then(|made| made.duration_since(UNIX_EPOCH).ok())
-                .map_or(0, |made| made.as_secs());
-            format!("{}-{made}", etc.ino())
-        },
-    )
+    folder_id(&host::file("/etc")).unwrap_or_default()
+}
+
+/// A folder, whatever its name: its number and when it was made
+fn folder_id(path: &Path) -> Option<String> {
+    let number = std::fs::metadata(path).ok()?.ino();
+    Some(format!("{number}-{}", made(path).unwrap_or(0)))
+}
+
+/// When a folder was made, in seconds since 1970
+fn made(path: &Path) -> Option<i64> {
+    let made = std::fs::metadata(path).ok()?.created().ok()?;
+    i64::try_from(made.duration_since(UNIX_EPOCH).ok()?.as_secs()).ok()
+}
+
+fn home_id(person: &Person) -> Option<String> {
+    folder_id(&host::file(&person.home))
 }
 
 fn path() -> PathBuf {
@@ -97,6 +115,13 @@ impl Accounts {
                         version: seen["version"].as_str()?.to_owned(),
                         missing: seen["missing"].as_i64(),
                         since: seen["since"].as_i64(),
+                        home: seen["home"].as_str().map(str::to_owned),
+                        was: seen["was"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|name| Some(name.as_str()?.to_owned()))
+                            .collect(),
                     };
                     Some((user.clone(), seen))
                 })
@@ -115,6 +140,12 @@ impl Accounts {
                 }
                 if let Some(since) = seen.since {
                     value["since"] = json!(since);
+                }
+                if let Some(home) = &seen.home {
+                    value["home"] = json!(home);
+                }
+                if !seen.was.is_empty() {
+                    value["was"] = json!(seen.was);
                 }
                 (user.clone(), value)
             })
@@ -153,22 +184,57 @@ impl Accounts {
                 && !waited(seen.missing.get_or_insert(now), now)
         });
         for person in people {
-            let since = match accounts.get(&person.user) {
-                Some(seen) if seen.uid == person.uid => seen.since,
+            let known = accounts
+                .get(&person.user)
+                .filter(|seen| seen.uid == person.uid);
+            let since = match known {
+                // A home folder made while it was not there: another
+                // account's, whose removal was not seen
+                Some(seen) => seen.since.or_else(|| {
+                    let missing = self.0.get(&person.user)?.missing?;
+                    (missing < made(&host::file(&person.home))?).then_some(missing)
+                }),
                 // (the accounts there when this file is first written: not
                 // known)
                 None if self.0.is_empty() => None,
                 _ => Some(now),
             };
+            let mut was = known.map(|seen| seen.was.clone()).unwrap_or_default();
+            for (user, seen) in self.0.iter().filter(|(_, seen)| seen.is(person)) {
+                was.insert(user.clone());
+                was.extend(seen.was.iter().cloned());
+            }
             let seen = Seen {
                 uid: person.uid,
                 version: version.clone(),
                 missing: None,
                 since,
+                home: home_id(person),
+                was,
             };
             accounts.insert(person.user.clone(), seen);
         }
+        // A name is no longer a former one once an account has it
+        let names: BTreeSet<String> = accounts.keys().cloned().collect();
+        for seen in accounts.values_mut() {
+            seen.was.retain(|name| !names.contains(name));
+        }
         Accounts(accounts)
+    }
+
+    /// What an account that is not there now is called since an
+    /// administrator renamed it, among `people`
+    pub fn renamed<'a>(&self, user: &str, people: &'a [Person]) -> Option<&'a str> {
+        people
+            .iter()
+            .find(|person| match self.0.get(user) {
+                Some(seen) => seen.is(person),
+                None => self
+                    .0
+                    .get(&person.user)
+                    .is_some_and(|now| now.uid == person.uid && now.was.contains(user)),
+            })
+            .map(|person| person.user.as_str())
     }
 
     /// Whether an account that is not there now was removed from the
@@ -230,6 +296,7 @@ mod tests {
                 user: (*user).to_owned(),
                 uid: *uid,
                 gid: *uid,
+                home: format!("/home/{user}"),
             })
             .collect()
     }
@@ -315,6 +382,87 @@ mod tests {
         start_version(&host, "old", "new");
         assert_eq!(old.with(&more, NOW + 80).since("tom"), Some(NOW + 20));
         assert_eq!(Accounts::from_json(&again.to_json()), Some(again));
+    }
+
+    /// An account removed before its removal could be dated, then made again
+    /// with the same user id: its home folder is newer than its absence
+    #[test]
+    fn an_account_made_again_is_another_one() {
+        let host = Host::new("accounts-anew");
+        start_version(&host, "", "new");
+        let there = people(&[("tom", 1002)]);
+        let noted = |missing: i64| {
+            let text = format!(
+                r#"{{"v":2,"accounts":{{"tom":{{"uid":1002,"version":"a","missing":{missing}}}}}}}"#
+            );
+            Accounts::from_json(&text).unwrap()
+        };
+        std::fs::create_dir_all(host.path("/home/tom")).unwrap();
+        let now = made(&host.path("/home/tom")).unwrap();
+        assert_eq!(
+            noted(now - 60).with(&there, now).since("tom"),
+            Some(now - 60)
+        );
+        // Not there in another version alone: the same folder as before
+        assert_eq!(noted(now + 60).with(&there, now + 90).since("tom"), None);
+        // An account that was there all along, on a clock set back
+        let same = noted(now).with(&there, now);
+        assert_eq!(same.with(&there, now - 600).since("tom"), None);
+    }
+
+    /// Renamed by an administrator, once or more, its home folder moved or
+    /// not: the same account
+    #[test]
+    fn follows_an_account_renamed() {
+        let host = Host::new("accounts-renamed");
+        start_version(&host, "", "new");
+        for user in ["marie", "lea"] {
+            std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
+        }
+        let called = |name: &str, home: &str| {
+            let mut people = people(&[("marie", 1000), (name, 1001)]);
+            people[1].home = home.to_owned();
+            people
+        };
+        let lea = called("lea", "/home/lea");
+        let zoe = called("zoe", "/home/lea");
+        let first = Accounts::default().with(&lea, NOW);
+        // Not noted yet, then noted
+        assert_eq!(first.renamed("lea", &zoe), Some("zoe"));
+        let second = first.with(&zoe, NOW + 10);
+        assert_eq!(second.renamed("lea", &zoe), Some("zoe"));
+        assert_eq!(second.renamed("tom", &zoe), None);
+        // Again, with its folder
+        std::fs::rename(host.path("/home/lea"), host.path("/home/eva")).unwrap();
+        let eva = called("eva", "/home/eva");
+        let third = second.with(&eva, NOW + 20);
+        assert_eq!(third.renamed("lea", &eva), Some("eva"));
+        assert_eq!(third.renamed("zoe", &eva), Some("eva"));
+        assert_eq!(Accounts::from_json(&third.to_json()), Some(third.clone()));
+        // Its first name back
+        let back = called("lea", "/home/eva");
+        let fourth = third.with(&back, NOW + 30);
+        assert_eq!(fourth.renamed("eva", &back), Some("lea"));
+        // The version before still has the name in between
+        start_version(&host, "new", "old");
+        let old = called("zoe", "/home/eva");
+        assert_eq!(
+            fourth.with(&old, NOW + 40).renamed("lea", &old),
+            Some("zoe")
+        );
+        // A former name given to another account is that account's
+        start_version(&host, "old", "new");
+        let mut more = called("eva", "/home/eva");
+        more.extend(people(&[("zoe", 1002)]));
+        let given = third.with(&more, NOW + 50);
+        let left = given.with(&eva, NOW + 60);
+        assert_eq!(left.renamed("zoe", &eva), None);
+        assert_eq!(left.renamed("lea", &eva), Some("eva"));
+        // Removed, and its user id given to an account of its own
+        std::fs::create_dir_all(host.path("/home/tom")).unwrap();
+        let tom = called("tom", "/home/tom");
+        assert_eq!(first.renamed("lea", &tom), None);
+        assert_eq!(first.with(&tom, NOW + 70).renamed("lea", &tom), None);
     }
 
     #[test]

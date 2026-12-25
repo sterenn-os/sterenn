@@ -271,8 +271,10 @@ version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
 (`parental_aside.rs`), its box on the family board and its torrents where
 they are. A child's account that
-got a new name keeps its rules and times: the service gives them the name of
-the account with the same user id (`parental_who.rs`).
+got a new name keeps its rules and times, however many times it changes:
+the service gives them to the account with the same user id and the same
+home folder, even moved (`parental_who.rs`). `accounts.json` keeps that
+folder's number and the account's former names.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in

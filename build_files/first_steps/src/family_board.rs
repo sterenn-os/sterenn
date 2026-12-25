@@ -472,6 +472,8 @@ pub struct Person {
     pub user: String,
     pub uid: u32,
     pub gid: u32,
+    /// Its home folder
+    pub home: String,
 }
 
 /// The accounts of people (not the system's), from the passwd database:
@@ -496,6 +498,7 @@ pub fn people(passwd: &str) -> Vec<Person> {
                 user: user.to_owned(),
                 uid,
                 gid,
+                home: home.to_owned(),
             })
         })
         .collect()

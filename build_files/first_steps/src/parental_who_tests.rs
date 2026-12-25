@@ -81,3 +81,57 @@ fn rules_follow_a_new_name() {
     let_go("alex", &now());
     assert!(host.exists(&rules("tom")) && !host.exists(&rules("alex")) && aside("alex"));
 }
+
+/// Renamed twice, given its first name back, or renamed with its home
+/// folder: the rules follow the account
+#[test]
+fn rules_follow_every_new_name() {
+    let host = family("who-renamed-again");
+    let rules = |user: &str| host.exists(&format!("/var/lib/sterenn/parental-rules/{user}.json"));
+    let passwd = |name: &str, home: &str| {
+        let line = format!("{name}:x:1004:1004::/home/{home}:/bin/bash");
+        host.program(
+            "getent",
+            &format!("case \"$*\" in passwd) echo '{line}';; *) exit 2;; esac"),
+        );
+        family_board::people(&line)
+    };
+    // (noted by the Family folder's service)
+    let note = |people: &[family_board::Person], later: i64| {
+        let before = Accounts::load();
+        before
+            .with(people, now().unix + later)
+            .save(&before)
+            .unwrap();
+    };
+    std::fs::create_dir_all(host.path("/home/alex")).unwrap();
+    note(&passwd("alex", "alex"), 0);
+    set_rules(&host, "alex", &Rules::default());
+    let mut old = "alex";
+    for (name, home, moved) in [
+        ("max", "alex", false),
+        ("nina", "alex", false),
+        ("alex", "alex", false),
+        ("paul", "paul", true),
+        ("alex", "alex", true),
+    ] {
+        if moved {
+            let from = if home == "alex" { "paul" } else { "alex" };
+            std::fs::rename(
+                host.path(&format!("/home/{from}")),
+                host.path(&format!("/home/{home}")),
+            )
+            .unwrap();
+        }
+        note(&passwd(name, home), 60);
+        let_go(old, &now());
+        assert!(rules(name) && !rules(old), "{old} is {name} now");
+        old = name;
+    }
+    // Removed, then its user id is another account's: not the rules
+    std::fs::remove_dir_all(host.path("/home/alex")).unwrap();
+    std::fs::create_dir_all(host.path("/home/max")).unwrap();
+    note(&passwd("max", "max"), 120);
+    let_go("alex", &now());
+    assert!(!rules("max") && !rules("alex"));
+}
