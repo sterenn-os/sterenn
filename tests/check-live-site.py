@@ -71,8 +71,10 @@ def wanted(address):
 
 
 def certificate(host):
+    tls = ssl.create_default_context()
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.create_connection((host, 443), timeout=30) as plain:
-        with ssl.create_default_context().wrap_socket(plain, server_hostname=host) as secure:
+        with tls.wrap_socket(plain, server_hostname=host) as secure:
             end = ssl.cert_time_to_seconds(secure.getpeercert()["notAfter"])
     days = int((end - time.time()) / 86400)
     print(f"{host}: certificate for {days} days")
