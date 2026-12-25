@@ -35,8 +35,10 @@ stub mount
 stub logger 'echo "$*" >&2'
 stub sleep 'exec /usr/bin/sleep 0.05'
 # "Go back", which sets the version running aside
+# ($FAILING: helper, or unknown when nothing says whether it went back)
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
-echo "sha256:new 45.20261127" > "${HOLD}"'
+echo "sha256:new 45.20261127" > "${HOLD}"
+[[ "${FAILING:-}" != unknown ]] || exit 1'
 
 export HOLD="${T}/update-hold"
 # (tries of 0.2 seconds)
@@ -105,7 +107,24 @@ start
 check "the third start goes back" logged "helper rollback"
 check "and restarts" logged "systemctl reboot"
 check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
+never_shown() { [[ "$(tr '\n' ' ' < "${T}/starts/never-shown")" == "$1 " ]]; }
+check "Go back does not return to it" never_shown "sha256:new 45.20261127"
 check "the count starts again" test ! -e "${T}/starts/tried"
+
+# Noted as long as it is on the disk, the next one left by itself too
+echo "sha256:gone 45.20261120" >> "${T}/starts/never-shown"
+three="$(jq '.status.otherDeployments = [{image: {imageDigest: "sha256:third"}}]' <<<"${BOOTC_STATUS}")"
+echo "sha256:third 45.20261125" >> "${T}/starts/never-shown"
+echo "sha256:new 2" > "${T}/starts/tried"
+BOOTC_STATUS="${three}" start
+check "the versions left by themselves" never_shown "sha256:third 45.20261125 sha256:new 45.20261127"
+rm -f "${HOLD}"
+SESSION="greeter greetd" BOOTC_STATUS="${three}" start
+check "one of them went well since" never_shown "sha256:third 45.20261125"
+echo "sha256:old" > "${T}/starts/good"
+SESSION="greeter greetd" start
+check "none is on the disk any more" test ! -e "${T}/starts/never-shown"
+echo "sha256:old" > "${T}/starts/good"
 
 # bootc writes another line first, leaves a program behind, never ends or fails
 rm -f "${HOLD}"
@@ -178,12 +197,18 @@ FAILING=helper start
 check "going back was tried" logged "helper rollback"
 check "no restart when it failed" test -z "$(grep "systemctl reboot" "${LOG}")"
 check "that start counts" tried "sha256:new 3"
+rm -f "${HOLD}"
+FAILING=unknown start
+check "the Update page can say why, should it go back" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
+check "and that start counts" tried "sha256:new 4"
+rm -f "${HOLD}"
 
 # Turned off as systemd does it: a signal to the program, then one to all it
 # started since. "closing" makes what it starts then last long enough
 turned_off() {
     local pid
     echo "sha256:new 1" > "${T}/starts/tried"
+    rm -f "${HOLD}"
     rm -f "${T}/closing"
     PATH="${T}/stubs:${PATH}" "${T}/watch" > /dev/null 2>&1 &
     pid=$!
@@ -203,6 +228,20 @@ EARLY=0 turned_off
 check "a start of more than a minute counts" tried "sha256:new 2"
 EARLY=60 turned_off
 check "one turned off in its first minute does not" tried "sha256:new 1"
+# Turned off just after the count is written
+cat > "${T}/stubs/mv" <<'STUB'
+#!/usr/bin/bash
+/usr/bin/mv "$@"
+if [[ "$*" == *starts/tried && ! -e "$0.done" ]]; then
+    touch "$0.done"
+    kill -TERM "${PPID}"
+fi
+STUB
+chmod +x "${T}/stubs/mv"
+echo "sha256:new 1" > "${T}/starts/tried"
+EARLY=60 start
+check "nor one turned off as it is counted" tried "sha256:new 1"
+rm -f "${T}/stubs/mv"
 
 echo "start watch: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

@@ -13,6 +13,10 @@
 /// The version left behind by the last rollback: "<digest> <version>", and
 /// "by-itself" when this computer went back from it (sterenn-start-watch)
 const HOLD: &str = "/var/lib/sterenn/update-hold";
+/// The versions this computer went back from by itself, until they leave
+/// the disk: "<digest> <version>" a line (sterenn-start-watch). HOLD is
+/// removed as soon as a newer version is found
+const NEVER_SHOWN: &str = "/var/lib/sterenn/starts/never-shown";
 /// The new version the last check found, not downloaded yet
 const FOUND: &str = "/run/sterenn/update-found.json";
 const VENDOR: &str = "ghcr.io/sterenn-os/";
@@ -190,6 +194,25 @@ impl Status {
         })
     }
 
+    /// Sets the previous version aside when it is one of NEVER_SHOWN
+    fn leave_out(&mut self, never_shown: &str) {
+        let Some(previous) = &self.previous else {
+            return;
+        };
+        let left = never_shown.lines().any(|line| {
+            let (digest, version) = line.split_once(' ').unwrap_or((line, ""));
+            if previous.digest.is_empty() {
+                version == previous.version
+            } else {
+                digest == previous.digest
+            }
+        });
+        if left && !self.rollback_queued {
+            self.held = Some(previous.version.clone());
+            self.held_by_itself = true;
+        }
+    }
+
     /// The version that did not show its login screen here, until a newer
     /// one is found: this computer went back from it by itself
     pub fn went_back_from(&self) -> Option<&str> {
@@ -260,6 +283,7 @@ pub fn read_status() -> Result<Status, String> {
         }
     };
     let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
+    status.leave_out(&std::fs::read_to_string(NEVER_SHOWN).unwrap_or_default());
     status.health = crate::updates_checked::health();
     status.metered = crate::network::metered();
     let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON").unwrap_or_else(|| FOUND.into());
@@ -323,7 +347,11 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let rollback_queued = deployments.first().is_some_and(|d| !d.booted && !d.staged);
     let mut hold = hold.unwrap_or_default().split_whitespace().skip(1);
     let held = hold.next().map(str::to_owned);
-    let started_by_hand = rollback_queued && held.as_deref() != Some(booted.version.as_str());
+    let running = held.as_deref() == Some(booted.version.as_str());
+    let started_by_hand = rollback_queued && !running;
+    // The one running, which stays: nothing is set aside (sterenn-bootc
+    // removes the note at its next check)
+    let held = held.filter(|_| rollback_queued || !running);
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
@@ -570,6 +598,37 @@ mod tests {
             assert_eq!(status.booted.version, "45.20261126");
             assert_eq!(status.previous.as_ref().unwrap().version, "45.20261128.1");
         }
+
+        // Left by itself, then a newer one was found, which removed the
+        // note: still not one to go back to while it is on the disk
+        let versions = json(&[
+            ("45.20261126", &stable, true, false),
+            ("45.20261128.1", &stable, false, false),
+        ]);
+        let mut status = parse_status(&versions, None).unwrap();
+        status.leave_out("sha256:9 45.20261120\n");
+        assert_eq!(status.back_to(), status.previous.as_ref());
+        status.leave_out("sha256:9 45.20261120\nsha256:1234 45.20261128.1\n");
+        assert_eq!(status.back_to(), None);
+        assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
+        // (by its digest when rpm-ostree gives it)
+        let mut status = parse_status(&versions, None).unwrap();
+        status.previous.as_mut().unwrap().digest = "sha256:5678".to_owned();
+        status.leave_out("sha256:1234 45.20261128.1\n");
+        assert!(status.back_to().is_some() && status.held.is_none());
+
+        // The one set aside runs, chosen in the boot menu and kept, or the
+        // return to the other one failed: nothing is set aside
+        let status = parse_status(
+            &json(&[
+                ("45.20261128.1", &stable, true, false),
+                ("45.20261126", &stable, false, false),
+            ]),
+            Some("sha256:1234 45.20261128.1 by-itself\n"),
+        )
+        .unwrap();
+        assert_eq!(status.held, None);
+        assert_eq!(status.back_to(), status.previous.as_ref());
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();

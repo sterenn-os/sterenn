@@ -166,6 +166,7 @@ copy sterenn-tools-helper \
 copy sterenn-updates-helper \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/hold/update-hold|" \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
+    -e "s|^NEVER_SHOWN=/var/lib/sterenn/starts/never-shown$|NEVER_SHOWN=${T}/hold/never-shown|" \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" -e "s|^ROLLBACK_SECONDS=90$|ROLLBACK_SECONDS=1|" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
@@ -550,6 +551,12 @@ FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable s
     run sterenn-updates-helper cancel-rollback
 { [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
     && ok || fail "cancel-rollback failed, note kept: ${output}"
+# (nor when nothing says whether it worked: 2 is for a wrong use)
+HANGING="done" SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && -s "${T}/hold/update-hold" ]]; } \
+    && ok || fail "cancel-rollback, then no status: ${status}, ${output}"
+rm -f "${T}/turned"
 rm -f "${T}/hold/update-hold"
 # The previous version chosen in the boot menu, then kept: the other one is
 # set aside
@@ -585,6 +592,15 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" 
 echo "sha256:previous 45.20261126" > "${T}/hold/update-hold"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to a version left by hand: ${output}"
+# ... nor once a newer version was found, which removes the note
+echo "sha256:previous 45.20261126" > "${T}/hold/never-shown"
+rm -f "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "${output}" == "Version 45.20261126 never showed"* ]] && ! logged "bootc rollback"; } \
+    && ok || fail "rollback to a version left by itself, a newer one found: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:other)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to another version: ${output}"
+rm -f "${T}/hold/never-shown"
 rm -f "${T}/hold/update-hold"
 
 # Go back while a new version waits for the restart: the rollback drops it,

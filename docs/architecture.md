@@ -909,6 +909,7 @@ version" is also what a change of format may count on.
 | `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
 | `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
 | `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
+| `starts/never-shown` | The versions left by themselves, still on the disk | Reads the first two words of each line. An older version does not know the file | "Go back" can offer such a version again |
 | `update-checked`, `flatpark-off-done` | Marks: only their date or their presence counts | The same | The next check, or the next start, makes them again |
 
 `/var/lib/sterenn-video-tool` and `/var/lib/sterenn-torrent` belong to the

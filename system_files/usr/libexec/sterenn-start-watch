@@ -15,6 +15,9 @@ STATE=/var/lib/sterenn/starts
 GOOD="${STATE}/good"
 # "<digest> <starts>": the version being tried, and its starts so far
 TRIED="${STATE}/tried"
+# "<digest> <version>" a line: the versions on the disk this computer went
+# back from by itself. "Go back" does not return to them.
+NEVER_SHOWN="${STATE}/never-shown"
 HOLD=/var/lib/sterenn/update-hold
 HELPER=/usr/libexec/sterenn-updates-helper
 BOOTC=/usr/libexec/sterenn-bootc
@@ -40,6 +43,14 @@ jq -e .status.booted <<<"${STATUS}" >/dev/null 2>&1 || STATUS="{}"
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 
+# The lines of a note whose version (the first word) is on the disk, but one
+on_disk() { # file, digest left out
+    local digests
+    digests="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image.imageDigest // empty' \
+        <<<"${STATUS}" | grep -vxF -- "$2")" || true
+    awk 'NR == FNR { there[$1]; next } $1 in there' <(printf '%s\n' "${digests:-none}") "$1" 2>/dev/null || true
+}
+
 # Seconds since the start, which the date of the computer does not change
 uptime() { local up; read -r up _ < /proc/uptime; echo "${up%.*}"; }
 
@@ -51,33 +62,26 @@ counted=false
 # Goes back to the earlier version, unless it was set aside too or it is
 # the one that starts next anyway
 go_back() {
-    local earlier held version
+    local earlier held version others back=true
     earlier="$(digest_of rollback)"
     went_well "${earlier}" || return 1
     [[ "$(jq -r '.status.rollbackQueued' <<<"${STATUS}")" == false ]] || return 1
     held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
     [[ "${held}" != "${earlier}" ]] || return 1
-    "${HELPER}" rollback || return 1
-    rm -f "${TRIED}"
-    # The word the Update page reads to say why
+    "${HELPER}" rollback || back=false
+    # The word the Update page reads to say why. When nothing says whether
+    # it went back, the note is there too
     read -r held version _ 2>/dev/null < "${HOLD}" || held=""
-    [[ "${held}" != "${running}" ]] || write "${HOLD}" "${held} ${version} by-itself" || true
+    if [[ "${held}" == "${running}" ]]; then
+        write "${HOLD}" "${held} ${version} by-itself" || true
+        others="$(on_disk "${NEVER_SHOWN}" "${running}")"
+        write "${NEVER_SHOWN}" "${others:+${others}$'\n'}${held} ${version}" || true
+    fi
+    [[ "${back}" == true ]] || return 1
+    rm -f "${TRIED}"
     echo "This version did not reach the login screen ${FAILED} times: the earlier one starts now."
     systemctl reboot
 }
-
-if [[ -n "${running}" ]] && ! went_well "${running}"; then
-    read -r tried starts _ 2>/dev/null < "${TRIED}" || true
-    [[ "${tried:-}" == "${running}" && "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
-    if ((starts >= FAILED)) && go_back; then
-        exit 0
-    fi
-    if write "${TRIED}" "${running} $((starts + 1))"; then
-        counted=true
-    else
-        echo "This start could not be counted." >&2
-    fi
-fi
 
 # Turned off or restarted before the login screen: in the first minute, the
 # start is taken off the count. systemd sends its signal to every program of
@@ -91,6 +95,20 @@ turned_off() {
     exit 0
 }
 trap turned_off TERM
+
+if [[ -n "${running}" ]] && ! went_well "${running}"; then
+    read -r tried starts _ 2>/dev/null < "${TRIED}" || true
+    [[ "${tried:-}" == "${running}" && "${starts:-}" =~ ^[0-9]+$ ]] || starts=0
+    if ((starts >= FAILED)) && go_back; then
+        exit 0
+    fi
+    # (first: turned off meanwhile, it is taken off all the same)
+    counted=true
+    if ! write "${TRIED}" "${running} $((starts + 1))"; then
+        counted=false
+        echo "This start could not be counted." >&2
+    fi
+fi
 
 # The session on screen, when it is the login screen or someone's desktop
 # (a text console is neither)
@@ -129,9 +147,14 @@ done
 mount -o remount,rw /boot 2>/dev/null || true
 grub2-set-bootflag boot_success || echo "The boot menu shows at the next start." >&2
 if [[ -n "${running}" ]] && ! went_well "${running}"; then
-    kept="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image.imageDigest // empty' \
-        <<<"${STATUS}" | grep -xF -f "${GOOD}" 2>/dev/null)" || kept=""
+    kept="$(on_disk "${GOOD}" "${running}")"
     write "${GOOD}" "${kept:+${kept}$'\n'}${running}" || echo "This start could not be noted." >&2
     # Noted or not (a full disk), this version is not one to go back from
     rm -f "${TRIED}"
+    kept="$(on_disk "${NEVER_SHOWN}" "${running}")"
+    if [[ -z "${kept}" ]]; then
+        rm -f "${NEVER_SHOWN}"
+    else
+        write "${NEVER_SHOWN}" "${kept}" || true
+    fi
 fi

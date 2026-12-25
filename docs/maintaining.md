@@ -452,7 +452,9 @@ earlier version, if that one went well on this computer, and sets the new
 one aside.
 
 - **What it leaves**: in `/var/lib/sterenn/starts`, `good` (the versions that
-  went well) and `tried` (the one being tried, and its starts so far). In
+  went well), `tried` (the one being tried, and its starts so far) and
+  `never-shown` (the versions left by themselves, while they are on the
+  disk: "Go back" does not return to them). In
   `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
 - **What happened**: `journalctl -u sterenn-start-watch`
   (with each time bootc did not answer), and
