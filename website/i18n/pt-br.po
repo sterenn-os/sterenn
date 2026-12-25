@@ -825,7 +825,7 @@ msgstr "Bom saber"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Por dentro: o Fedora, o desktop COSMIC dos pacotes oficiais do Fedora e um sistema atômico, as mesmas bases do Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "O Sterenn OS é um projeto jovem: tem menos usuários e testadores que o Fedora. Se você quer o COSMIC do jeito que o Fedora entrega, o Fedora COSMIC Atomic é uma ótima escolha."
 
 msgid "The Sterenn OS apps · Sterenn OS"

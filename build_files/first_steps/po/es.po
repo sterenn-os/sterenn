@@ -82,7 +82,7 @@ msgid "Keyboard: {}"
 msgstr "Teclado: {}"
 
 msgid "Change"
-msgstr "Cambiar"
+msgstr "Modificar"
 
 msgid "You can install it at any time: Install Sterenn OS is the first icon of the dock."
 msgstr "Puedes instalarlo en cualquier momento: Instalar Sterenn OS es el primer icono del dock."

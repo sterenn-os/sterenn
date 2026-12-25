@@ -85,7 +85,7 @@ Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en 
 Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pour prendre soin de l'ordinateur, sans terminal. Il s'ouvre sur **L'essentiel** : les mises à jour, protéger vos fichiers, le contrôle parental sur le compte d'un parent et libérer de l'espace. Les mises à jour se font toutes seules, et leur ligne vous dit quand l'une a besoin de vous. Sous le titre de la page, une phrase dit si tout va bien, ou combien de points demandent votre attention. Le menu à gauche ouvre le reste :
 
 - **Installer des applications** : les applications, les applications web, les polices Microsoft.
-- **À votre goût** : votre image, le thème, la disposition.
+- **À son goût** : votre image, le thème, la disposition.
 - **Appareils** : imprimer et numériser, votre téléphone, une tablette graphique, puis les pages des Paramètres pour les écrans, le son, le Bluetooth, la souris et le clavier.
 - **Votre ordinateur** : son nom, ce qu'il y a dedans, la batterie, le pilote NVIDIA quand il a besoin de vous, les autres disques, changer d'ordinateur.
 - **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide, revoir les premiers pas.

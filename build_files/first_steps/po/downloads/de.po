@@ -348,8 +348,10 @@ msgstr "{} frei"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Startet, sobald die Website wieder erreichbar ist: {}"
 
-msgid "And {} more links left aside."
-msgstr "Und {} weitere Links übergangen."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "Und {} weiterer Link übergangen."
+msgstr[1] "Und {} weitere Links übergangen."
 
 msgid "Download"
 msgstr "Herunterladen"

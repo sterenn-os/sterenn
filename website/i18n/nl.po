@@ -592,7 +592,7 @@ msgid "A fresh Sterenn OS install, its look untouched, with a family set up: par
 msgstr "Een nieuwe installatie van Sterenn OS, de stijl onaangeroerd, met een gezin ingesteld: ouderlijk toezicht, zoals ouders en kinderen het zien, de rondleiding, het Bedieningspaneel, de thema’s en de terminal."
 
 msgid "Click a screenshot to see the whole screen (1920×1080). On a phone or a tablet, tap it to see its window alone, then Zoom for its real size."
-msgstr "Klik op een schermfoto om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte."
+msgstr "Klik op een schermfoto om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte. De schermfoto’s zijn in het Engels. Sterenn OS spreekt ook Nederlands."
 
 msgid "For the family"
 msgstr "Voor het gezin"
@@ -825,7 +825,7 @@ msgstr "Goed om te weten"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Onder de motorkap: Fedora, het COSMIC-bureaublad uit de officiële pakketten van Fedora, en een atomisch systeem, dezelfde basis als Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS is een jong project: het heeft minder gebruikers en testers dan Fedora. Wil je COSMIC zoals Fedora het levert, dan is Fedora COSMIC Atomic een heel goede keuze."
 
 msgid "The Sterenn OS apps · Sterenn OS"

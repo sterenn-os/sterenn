@@ -145,8 +145,11 @@ FAMILIAR_MODULES = [
     "tour_child", "missions", "missions_data", "missions_progress", "missions_view",
     "parental_agent", "parental_ask", "parental_told",
 ]
+# Read by adults and by children: neither the formal "you" nor the familiar one
+SHARED_MODULES = ["quick", "board", "board_view"]
 POLITE = {"de": r"\b\w+en Sie\b|\bIhnen\b", "fr": r"\b(?:[Vv]ous|[Vv]otre|[Vv]os)\b"}
 FAMILIAR = {"de": r"\b(?:[Dd]u|[Dd]ich|[Dd]ir|[Dd]eine?[nmrs]?)\b", "fr": r"\b(?:[Tt]u|[Tt]oi|[Tt]es|[Tt]on)\b"}
+ANY_YOU = {"de": rf"{POLITE['de']}|\bIhr\w*\b|{FAMILIAR['de']}", "fr": rf"{POLITE['fr']}|{FAMILIAR['fr']}"}
 # British spellings: the English texts are in American English
 BRITISH = re.compile(
     r"\b(?:(?:colou|favou|behaviou|neighbou|honou|humou|flavou)r\w*|(?:cent|met|lit|theat|fib)res?|centred"
@@ -298,10 +301,16 @@ for po in sorted(CRATE.glob("po/**/*.po*")):
         if po.suffix == ".pot" and STRAIGHT_APOSTROPHE.search(text):
             print(f"{po.relative_to(CRATE)}: straight apostrophe, use ’: {text!r}")
             errors += 1
-said_to_children = set()
-for name in FAMILIAR_MODULES:
-    source = (CRATE / f"src/{name}.rs").read_text()
-    said_to_children |= {rust_unescape(text) for text in STRING.findall(source)}
+
+
+def said_by(modules):
+    """The texts written in these modules"""
+    sources = [(CRATE / f"src/{name}.rs").read_text() for name in modules]
+    return {rust_unescape(text) for source in sources for text in STRING.findall(source)}
+
+
+said_to_children = said_by(FAMILIAR_MODULES)
+said_to_everyone = said_by(SHARED_MODULES)
 languages = sorted(po.stem for po in CRATE.glob("po/*.po"))
 for lang in languages:
     catalogs = {
@@ -327,6 +336,9 @@ for lang in languages:
             familiar = name in FAMILIAR_PROGRAMS or text in said_to_children
             for problem in wording(where, lang, text, translation, familiar=familiar):
                 print(problem)
+                errors += 1
+            if text in said_to_everyone and re.search(ANY_YOU.get(lang, "$^"), translation):
+                print(f"{where}: a child reads it too, say it without a “you”: {translation!r}")
                 errors += 1
             most = ONE_LINE.get(text) if name == "tools" else None
             if most and len(translation.replace("{}", "99")) > most:
@@ -422,6 +434,9 @@ for po in sorted((SITE / "i18n").glob("*.po")):
         print(f"website: a British spelling: {text!r}")
         errors += 1
     for text, translation in pairs(texts):
+        if lang == "fr" and FRENCH_SPACE.search(translation):
+            print(f"{po.relative_to(ROOT)}: breakable space, use a no-break space: {translation!r}")
+            errors += 1
         for problem in wording(po.relative_to(ROOT), lang, text, translation):
             print(problem)
             errors += 1

@@ -27,6 +27,7 @@ pub const TEXTS: &[&str] = &[
     "Files: {} · {} in all",
     "{} free",
     "Starts once the connection to the site is back: {}",
+    "And {} more link left aside.",
     "And {} more links left aside.",
     "Download",
     "Looking for a video on this page…",
@@ -868,9 +869,14 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
             control = control.push(warning(words.clone()));
         }
         if aside.len() > SHOWN_ASIDE {
+            let more = aside.len() - SHOWN_ASIDE;
             control = control.push(warning(fill(
-                tr("And {} more links left aside."),
-                &(aside.len() - SHOWN_ASIDE).to_string(),
+                tr_n(
+                    "And {} more link left aside.",
+                    "And {} more links left aside.",
+                    more as u64,
+                ),
+                &more.to_string(),
             )));
         }
     }

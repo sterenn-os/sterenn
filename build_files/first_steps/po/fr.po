@@ -82,7 +82,7 @@ msgid "Keyboard: {}"
 msgstr "Clavier : {}"
 
 msgid "Change"
-msgstr "Changer"
+msgstr "Modifier"
 
 msgid "You can install it at any time: Install Sterenn OS is the first icon of the dock."
 msgstr "Vous pouvez l’installer à tout moment : Installer Sterenn OS est la première icône du dock."
@@ -366,7 +366,7 @@ msgid "Wallpaper"
 msgstr "Fond d’écran"
 
 msgid "Your picture"
-msgstr "Votre image"
+msgstr "Image du compte"
 
 msgid "Layout"
 msgstr "Disposition"
@@ -590,7 +590,7 @@ msgid "Where do you come from? The tour adapts to you."
 msgstr "D’où venez-vous ? La visite s’adapte à vous."
 
 msgid "Make it yours"
-msgstr "À votre goût"
+msgstr "À son goût"
 
 msgid "Your desktop"
 msgstr "Votre bureau"
@@ -962,7 +962,7 @@ msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew n’est pas prêt : pour l’instant, Flathub seul."
 
 msgid "Homebrew belongs to another account: only apps from Flathub here."
-msgstr "Homebrew est à un autre compte : ici, Flathub seul."
+msgstr "Homebrew est à un autre compte : ici, Flathub seul."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"

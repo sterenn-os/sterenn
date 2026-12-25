@@ -917,7 +917,7 @@ msgid "Set up"
 msgstr "Instellen"
 
 msgid "Files, photos from a phone, bookmarks and email from before."
-msgstr "Bestanden, foto’s, bladwijzers en e-mail van vroeger."
+msgstr "Bestanden, foto’s van een telefoon, bladwijzers en e-mail van vroeger."
 
 msgid "Show me how"
 msgstr "Laat zien hoe"

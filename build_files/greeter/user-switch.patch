@@ -11,7 +11,7 @@ index 0d9c17e..62d5f4c 100644
 +switch-user = Benutzer wechseln
 +session-open = Sitzung bereits geöffnet
 +password-for = Passwort für { $name }
-+power-sessions-open = Eine Sitzung ist noch offen. Setze sie fort, um den Computer auszuschalten oder neu zu starten.
++power-sessions-open = Eine Sitzung ist noch offen. Vor dem Ausschalten oder Neustarten muss sie fortgesetzt werden.
 diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
 index fa77b09..0399f50 100644
 --- a/i18n/en/cosmic_greeter.ftl

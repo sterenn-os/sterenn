@@ -366,7 +366,7 @@ msgid "Wallpaper"
 msgstr "Hintergrundbild"
 
 msgid "Your picture"
-msgstr "Ihr Bild"
+msgstr "Kontobild"
 
 msgid "Layout"
 msgstr "Anordnung"
@@ -590,7 +590,7 @@ msgid "Where do you come from? The tour adapts to you."
 msgstr "Woher kommen Sie? Die Tour passt sich Ihnen an."
 
 msgid "Make it yours"
-msgstr "Nach Ihrem Geschmack"
+msgstr "Nach eigenem Geschmack"
 
 msgid "Your desktop"
 msgstr "Ihr Desktop"
@@ -1621,7 +1621,7 @@ msgid "Put a file in a folder"
 msgstr "Lege eine Datei in einen Ordner"
 
 msgid "Rescue a file from the trash"
-msgstr "Rette eine Datei aus dem Papierkorb"
+msgstr "Hol eine Datei aus dem Papierkorb"
 
 msgid "Lock your session"
 msgstr "Sperre deine Sitzung"

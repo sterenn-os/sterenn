@@ -10,7 +10,7 @@ Die Einstellungen dieser Seite finden Sie unter **Einstellungen**, **Barrierefre
 ## Alles größer machen {#bigger | Größer}
 **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal. **Normal** macht es rückgängig.
 
-1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Nach eigenem Geschmack**.
 2. Klicken Sie neben **Anzeige** auf **Groß**.
 
 Dieselbe Wahl gibt es auf der ersten Seite der Tour „Erste Schritte“. Auf einem kleinen Bildschirm heißt die Zeile stattdessen **Bildschirmskalierung**: Klicken Sie auf die Schaltfläche **Einstellungen**. Für feinere Stufen öffnen Sie die **Einstellungen**, dann **Bildschirme**, und ändern die **Skalierung**.

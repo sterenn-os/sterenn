@@ -1023,7 +1023,7 @@ msgid "Install apps"
 msgstr "Apps installieren"
 
 msgid "Make it yours"
-msgstr "Nach Ihrem Geschmack"
+msgstr "Nach eigenem Geschmack"
 
 msgid "NVIDIA driver"
 msgstr "NVIDIA-Treiber"
@@ -1080,7 +1080,7 @@ msgid "System, apps and devices"
 msgstr "System, Apps und Geräte"
 
 msgid "Your picture, theme and layout"
-msgstr "Ihr Bild, Design und Anordnung"
+msgstr "Bild, Design und Anordnung"
 
 msgid "Back to the previous version"
 msgstr "Zurück zur vorherigen Version"
@@ -1296,7 +1296,7 @@ msgid "Quick menu"
 msgstr "Schnellmenü"
 
 msgid "What do you want to do?"
-msgstr "Was möchten Sie tun?"
+msgstr "Was soll passieren?"
 
 msgid "Nothing in Control Center."
 msgstr "Nichts im Kontrollzentrum."
@@ -1320,7 +1320,7 @@ msgid "Lock the screen"
 msgstr "Bildschirm sperren"
 
 msgid "Your windows stay open"
-msgstr "Ihre Fenster bleiben geöffnet"
+msgstr "Die Fenster bleiben geöffnet"
 
 
 msgid "Shift"
@@ -2102,13 +2102,13 @@ msgid "On the login screen"
 msgstr "Auf dem Anmeldebildschirm"
 
 msgid "Your picture"
-msgstr "Ihr Bild"
+msgstr "Kontobild"
 
 msgid "A photo of your own"
 msgstr "Ein eigenes Foto"
 
 msgid "In Settings, click your picture, then pick a file."
-msgstr "Klicken Sie in den Einstellungen auf Ihr Bild und wählen Sie dann eine Datei."
+msgstr "In den Einstellungen auf das Bild klicken, dann eine Datei wählen."
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "Bild, Avatar, Profilbild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"
@@ -3239,7 +3239,7 @@ msgid "Their note"
 msgstr "Die Nachricht"
 
 msgid "Your reply"
-msgstr "Ihre Antwort"
+msgstr "Antwort"
 
 msgid "Reply"
 msgstr "Antworten"
@@ -3313,7 +3313,7 @@ msgid "Log out…"
 msgstr "Abmelden…"
 
 msgid "Closes your apps and your session"
-msgstr "Schließt Ihre Apps und Ihre Sitzung"
+msgstr "Schließt die Apps und die Sitzung"
 
 msgid "Sleep"
 msgstr "Bereitschaft"
@@ -3472,7 +3472,7 @@ msgid "It also goes from the boards where it has not been read."
 msgstr "Sie verschwindet auch von den Pinnwänden, an denen sie noch nicht gelesen wurde."
 
 msgid "It only goes from your own board."
-msgstr "Sie verschwindet nur von Ihrer Pinnwand."
+msgstr "Sie verschwindet nur von dieser Pinnwand."
 
 msgid "Trial session"
 msgstr "Testsitzung"

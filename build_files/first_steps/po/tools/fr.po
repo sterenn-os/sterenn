@@ -14,7 +14,7 @@ msgid "One tested update a week."
 msgstr "Une mise à jour testée par semaine."
 
 msgid "The one running now."
-msgstr "Celle que vous utilisez en ce moment."
+msgstr "Celle utilisée en ce moment."
 
 msgid "Daily updates, sooner but less tested."
 msgstr "Une mise à jour par jour, plus tôt mais moins éprouvée."
@@ -489,7 +489,7 @@ msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew n’est pas prêt : pour l’instant, Flathub seul."
 
 msgid "Homebrew belongs to another account: only apps from Flathub here."
-msgstr "Homebrew est à un autre compte : ici, Flathub seul."
+msgstr "Homebrew est à un autre compte : ici, Flathub seul."
 
 msgid "The developer tools are ready."
 msgstr "Les outils développeur sont prêts."
@@ -742,7 +742,7 @@ msgid "Save my settings"
 msgstr "Enregistrer mes réglages"
 
 msgid "Look, shortcuts and apps, in a file in Documents."
-msgstr "Apparence, raccourcis et applications, dans Documents."
+msgstr "Apparence, raccourcis et applications, dans un fichier du dossier Documents."
 
 msgid "Restore my settings"
 msgstr "Reprendre mes réglages"
@@ -1023,7 +1023,7 @@ msgid "Install apps"
 msgstr "Installer des applications"
 
 msgid "Make it yours"
-msgstr "À votre goût"
+msgstr "À son goût"
 
 msgid "NVIDIA driver"
 msgstr "Pilote NVIDIA"
@@ -1080,7 +1080,7 @@ msgid "System, apps and devices"
 msgstr "Système, applications et appareils"
 
 msgid "Your picture, theme and layout"
-msgstr "Votre image, thème et disposition"
+msgstr "Image, thème et disposition"
 
 msgid "Back to the previous version"
 msgstr "Retour à la version précédente"
@@ -1296,7 +1296,7 @@ msgid "Quick menu"
 msgstr "Menu rapide"
 
 msgid "What do you want to do?"
-msgstr "Que voulez-vous faire ?"
+msgstr "Que faire ?"
 
 msgid "Nothing in Control Center."
 msgstr "Rien dans le Centre de contrôle."
@@ -1320,7 +1320,7 @@ msgid "Lock the screen"
 msgstr "Verrouiller l’écran"
 
 msgid "Your windows stay open"
-msgstr "Vos fenêtres restent ouvertes"
+msgstr "Les fenêtres restent ouvertes"
 
 
 msgid "Shift"
@@ -2102,13 +2102,13 @@ msgid "On the login screen"
 msgstr "Sur l’écran de connexion"
 
 msgid "Your picture"
-msgstr "Votre image"
+msgstr "Image du compte"
 
 msgid "A photo of your own"
 msgstr "Une photo à vous"
 
 msgid "In Settings, click your picture, then pick a file."
-msgstr "Dans les Paramètres, cliquez sur votre image, puis choisissez un fichier."
+msgstr "Dans les Paramètres, cliquer sur l’image, puis choisir un fichier."
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "image, avatar, image de profil, image de l’utilisateur, écran de connexion, écran de verrouillage, visage, icône"
@@ -3239,7 +3239,7 @@ msgid "Their note"
 msgstr "Son mot"
 
 msgid "Your reply"
-msgstr "Votre réponse"
+msgstr "Réponse"
 
 msgid "Reply"
 msgstr "Répondre"
@@ -3313,7 +3313,7 @@ msgid "Log out…"
 msgstr "Se déconnecter…"
 
 msgid "Closes your apps and your session"
-msgstr "Ferme vos applications et votre session"
+msgstr "Ferme les applications et la session"
 
 msgid "Sleep"
 msgstr "Mettre en veille"
@@ -3472,7 +3472,7 @@ msgid "It also goes from the boards where it has not been read."
 msgstr "Il disparaît aussi des tableaux où il n’a pas été lu."
 
 msgid "It only goes from your own board."
-msgstr "Il disparaît seulement de votre tableau."
+msgstr "Il disparaît seulement de ce tableau."
 
 msgid "Trial session"
 msgstr "Session d’essai"

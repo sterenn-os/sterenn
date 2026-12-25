@@ -1362,7 +1362,7 @@ msgid "Date moved back"
 msgstr "Datum zurückgestellt"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
-msgstr "{when}: Die Uhr des Computers stand auf einem früheren Datum. Unter diesem Datum genutzte Zeit: {list}"
+msgstr "{when}: Die Uhr des Computers stand auf einem früheren Datum. Unter diesem Datum genutzte Zeit: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
@@ -1604,7 +1604,7 @@ msgid "Put a file in a folder"
 msgstr "Lege eine Datei in einen Ordner"
 
 msgid "Rescue a file from the trash"
-msgstr "Rette eine Datei aus dem Papierkorb"
+msgstr "Hol eine Datei aus dem Papierkorb"
 
 msgid "Lock your session"
 msgstr "Sperre deine Sitzung"

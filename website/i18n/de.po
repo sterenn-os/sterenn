@@ -685,10 +685,10 @@ msgid "The Sterenn OS tour, at the first login of a new account."
 msgstr "Die Sterenn-OS-Tour, bei der ersten Anmeldung eines neuen Kontos."
 
 msgid "Screenshot: Make it yours"
-msgstr "Screenshot: Nach Ihrem Geschmack"
+msgstr "Screenshot: Nach eigenem Geschmack"
 
 msgid "Make it yours"
-msgstr "Nach Ihrem Geschmack"
+msgstr "Nach eigenem Geschmack"
 
 msgid "Theme, layout, wallpaper and account picture, right from the tour."
 msgstr "Design, Anordnung, Hintergrundbild und Kontobild, gleich in der Tour."
@@ -825,7 +825,7 @@ msgstr "Gut zu wissen"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Unter der Haube: Fedora, der COSMIC-Desktop aus den offiziellen Fedora-Paketen und ein atomares System, dieselben Grundlagen wie bei Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS ist ein junges Projekt: Es hat weniger Nutzer und Tester als Fedora. Wenn Sie COSMIC so möchten, wie Fedora es ausliefert, ist Fedora COSMIC Atomic eine sehr gute Wahl."
 
 msgid "The Sterenn OS apps · Sterenn OS"

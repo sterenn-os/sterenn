@@ -348,8 +348,10 @@ msgstr "{} vrij"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Begint zodra de verbinding met de site terug is: {}"
 
-msgid "And {} more links left aside."
-msgstr "Nog {} links opzijgezet."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "Nog {} link opzijgezet."
+msgstr[1] "Nog {} links opzijgezet."
 
 msgid "Download"
 msgstr "Downloaden"

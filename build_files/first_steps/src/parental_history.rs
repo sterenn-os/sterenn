@@ -228,6 +228,15 @@ pub(super) fn time_by_app(
     (apps, rest)
 }
 
+/// "18:00", "18 h", or "6 PM"
+fn hour_label(hour: u32) -> String {
+    if hours::twelve_hours() {
+        hours::clock(hour * 60).replace(":00", "")
+    } else {
+        fill(tr("{}:00"), &hour.to_string())
+    }
+}
+
 /// The color of a bar
 #[derive(Clone, Copy)]
 enum Fill {
@@ -355,8 +364,13 @@ impl App {
         let period = self.history.period();
         let at = self.history.at.unwrap_or(today).clamp(first_known, today);
         let (first, last) = range(period, at);
-        let seconds = |number: i64| days.get(&number).map_or(0, |day| day.seconds);
-        let over = |number: i64| days.get(&number).map_or(0, |day| day.over.min(day.seconds));
+        // (whole minutes, as shown: the days add up to the total)
+        let minutes = |seconds: u64| seconds / 60 * 60;
+        let seconds = |number: i64| days.get(&number).map_or(0, |day| minutes(day.seconds));
+        let over = |number: i64| {
+            days.get(&number)
+                .map_or(0, |day| minutes(day.over.min(day.seconds)))
+        };
 
         // The bars: the hours of a day, or the days of a week or a month
         let slots: Vec<Slot> = match period {
@@ -370,7 +384,7 @@ impl App {
                             .and_then(|hours| hours.get(hour as usize).copied())
                             .unwrap_or(0),
                         label: if hour % 6 == 0 {
-                            fill(tr("{}:00"), &hour.to_string())
+                            hour_label(hour)
                         } else {
                             String::new()
                         },
