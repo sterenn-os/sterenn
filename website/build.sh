@@ -239,6 +239,13 @@ for page in "${all_pages[@]}"; do
     size="$(identify -format 'width="%w" height="%h"' "${out}/img/guide/${image}.webp")"
     sed -i -E "s#(<img( [a-z-]+=\"[^\"]*\")* src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
+  # The home page's windows have a size that changes with the apps
+  while read -r window; do
+    file="${out}/img/screenshots/${window}.webp"
+    [[ -f "${file}" ]] || continue
+    size="$(identify -format 'width="%w" height="%h"' "${file}")"
+    sed -i -E "s#(src=\"[./]*img/screenshots/${window}\.webp[^\"]*\") width=\"[0-9]+\" height=\"[0-9]+\"#\1 ${size}#g" "${out}/${page}"
+  done < <(grep -oE 'src="[./]*img/screenshots/[a-z0-9-]+-(win|pop)\.webp' "${out}/${page}" | sed -E 's#.*/|\.webp##g')
   # Each of these pictures comes in AVIF too (crop.sh): offered first, the
   # browsers that read it take it, the others the WebP. A window gets the
   # class win (style.css)
@@ -274,6 +281,12 @@ for path in sys.argv[1:]:
             sys.exit(f"::error file=website/build.sh::{path}: structured data with a value left to fill in")
 ' "${all_pages[@]/#/${out}/}"
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
+# A page never shows with the style or the script of the build before, which
+# browsers keep for ten minutes: their address changes with them
+for file in style.css site.js; do
+  sum="$(sha256sum "${out}/${file}" | cut -c 1-8)"
+  sed -i -E "s#((href|src)=\"[./]*${file//./\\.})\"#\1?v=${sum}\"#" "${all_pages[@]/#/${out}/}" "${src}/404.html"
+done
 # The page for an address that has none: one for the whole site, kept out of
 # the sitemap
 cp "${src}/404.html" "${out}/404.html"

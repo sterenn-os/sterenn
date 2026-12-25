@@ -22,8 +22,8 @@
     </section>
 
     <ul class="trust">
-      <li>Signed images</li>
-      <li>One-click rollback</li>
+      <li>Every update verified</li>
+      <li>Go back in one click</li>
       <li>Every release tested before it ships</li>
       <li>Free and open source</li>
     </ul>
@@ -31,7 +31,7 @@
     <section class="section features" aria-labelledby="features">
       <div class="features-head">
         <h2 id="features">Everything you need, without a terminal</h2>
-        <p class="intro">Fedora, the COSMIC desktop from the official packages and an atomic system, plus tools made for families and for people new to Linux.</p>
+        <p class="intro">Tools made for families and for people new to Linux, on a system that updates itself and can go back to the version before.</p>
       </div>
 
       <div class="tiles">
@@ -39,7 +39,7 @@
           <div class="side">
             <h3 id="ch-parental">Built-in parental controls</h3>
             <p>Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees.</p>
-            <p class="see"><a href="apps/#parental">See how it works</a></p>
+            <p class="see"><a href="apps/#parental" aria-describedby="ch-parental">See how it works</a></p>
           </div>
           <div class="window duo">
             <!-- shot:parental-controls-child -->
@@ -55,7 +55,7 @@
           <div class="side">
             <h3 id="ch-tour">A guided tour at first login</h3>
             <p>Coming from Windows or a Mac? The tour adapts to you: layout, wallpaper and software for what you do.</p>
-            <p class="see"><a href="apps/#tour">See how it works</a></p>
+            <p class="see"><a href="apps/#tour" aria-describedby="ch-tour">See how it works</a></p>
           </div>
           <div class="window">
             <!-- shot:first-steps-1 -->
@@ -68,7 +68,7 @@
           <div class="side">
             <h3 id="ch-updates">Safe updates</h3>
             <p>Downloaded in the background, applied at the next start. The previous version stays there if something goes wrong.</p>
-            <p class="see"><a href="apps/#updates">See how it works</a></p>
+            <p class="see"><a href="apps/#updates" aria-describedby="ch-updates">See how it works</a></p>
           </div>
           <div class="window">
             <!-- shot:updates -->
@@ -81,7 +81,7 @@
           <div class="side">
             <h3 id="ch-tools">System tools for everyone</h3>
             <p>Updates, disk space, backups, repairs and help, in one place.</p>
-            <p class="see"><a href="apps/#control-center">See how it works</a></p>
+            <p class="see"><a href="apps/#control-center" aria-describedby="ch-tools">See how it works</a></p>
           </div>
           <div class="window">
             <!-- shot:tools-overview -->
@@ -155,7 +155,7 @@ sudo systemctl reboot</code></pre>
             </div>
             <p>After the reboot, Sterenn OS turns on the signature check of its
             updates by itself. Your accounts keep their files and, if you come from
-            the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves once a week. Switch to
+            the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to
             <code>testing</code> to get every daily build, or <code>dev</code> for
             every change as soon as it is merged.</p>
           </div>
@@ -197,6 +197,10 @@ sudo systemctl reboot</code></pre>
         <details>
           <summary>What if an update breaks something?</summary>
           <p>Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, Control Center goes back to the previous version in one click.</p>
+        </details>
+        <details>
+          <summary>Will a new version have to be reinstalled?</summary>
+          <p>No. A new edition, with a new name, arrives as an ordinary update, about twice a year. Your files, your apps and your settings stay.</p>
         </details>
         <details>
           <summary>Where can I get help?</summary>

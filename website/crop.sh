@@ -131,7 +131,8 @@ webp_window() {
 #   The app window along its border, round corners included (webp_window).
 #   Its empty bottom is left out: the window ends 40 px below the last line
 #   of text, and its own bottom edge (border and round corners) is blended
-#   in there.
+#   in there. Whole when less than 100 px would go: a row of buttons, dark
+#   on blue, can be there.
 cut_window() {
   local box w h x y
   box="$(window_box "$1")"
@@ -150,7 +151,7 @@ cut_window() {
   (( last >= 80 )) || { rm -f "${window}"; return 1; }
   keep=$(( last + 40 ))
   local status=0
-  if (( keep + edge >= h )); then
+  if (( h - keep < 100 )); then
     webp_window "${window}" "$2" || status=1
   else
     webp_window "${window}" -crop "${w}x${keep}+0+0" +repage \

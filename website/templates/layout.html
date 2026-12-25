@@ -19,6 +19,7 @@
   <meta property="og:site_name" content="Sterenn OS">
   <meta name="twitter:card" content="summary_large_image">
   {{ search }}
+  <link rel="alternate" type="application/atom+xml" title="Sterenn OS" href="https://github.com/sterenn-os/sterenn/releases.atom">
   <link rel="icon" href="../img/sterenn-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,16 +37,16 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <nav class="top">
+    <nav class="top" aria-label="Main menu">
       <a class="brand" href="../"><img src="../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
-      <span class="links">
+      <div class="links">
         <a class="text" data-msgctxt="menu" href="../why/">Why</a>
         <a class="text" data-msgctxt="menu" href="../apps/">Apps</a>
         <a class="text" data-msgctxt="menu" href="../screenshots/">Screenshots</a>
         <a class="text" data-msgctxt="menu" href="../install/">Install</a>
         <a class="text" data-msgctxt="menu" href="../docs/">Guide</a>
-      </span>
-      <span class="tools">
+      </div>
+      <div class="tools">
         <details class="lang">
           <summary class="icon" title="Language" aria-label="{{ code }}, language: {{ language }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">{{ code }}</span></summary>
           <ul>
@@ -66,7 +67,7 @@
             <li class="theme-item"><button class="theme" type="button" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9z"/></svg>Night mode</button></li>
           </ul>
         </details>
-      </span>
+      </div>
     </nav>
   </header>
 

@@ -13,6 +13,9 @@ msgstr "Pular para o conteúdo"
 msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
 msgstr "O logotipo do Sterenn OS ao lado do controle parental, com o tempo de tela de uma criança para cada dia."
 
+msgid "Main menu"
+msgstr "Menu principal"
+
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
 
@@ -163,11 +166,11 @@ msgstr "Gratuito · AMD, Intel e NVIDIA · Experimente sem instalar"
 msgid "A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom."
 msgstr "Um céu azul-escuro com uma constelação, uma barra fina no alto e uma fileira de ícones de aplicativos embaixo."
 
-msgid "Signed images"
-msgstr "Imagens assinadas"
+msgid "Every update verified"
+msgstr "Cada atualização verificada"
 
-msgid "One-click rollback"
-msgstr "Reversão com um clique"
+msgid "Go back in one click"
+msgstr "Volte atrás com um clique"
 
 msgid "Every release tested before it ships"
 msgstr "Cada versão testada antes do lançamento"
@@ -178,8 +181,8 @@ msgstr "Livre e gratuito"
 msgid "Everything you need, without a terminal"
 msgstr "Tudo o que você precisa, sem terminal"
 
-msgid "Fedora, the COSMIC desktop from the official packages and an atomic system, plus tools made for families and for people new to Linux."
-msgstr "Fedora, o desktop COSMIC dos pacotes oficiais e um sistema atômico, com ferramentas pensadas para a família e para quem está conhecendo o Linux."
+msgid "Tools made for families and for people new to Linux, on a system that updates itself and can go back to the version before."
+msgstr "Ferramentas pensadas para a família e para quem está conhecendo o Linux, em um sistema que se atualiza sozinho e pode voltar à versão anterior."
 
 msgid "Built-in parental controls"
 msgstr "Um controle parental integrado"
@@ -331,8 +334,8 @@ msgstr "# só se o Secure Boot estiver ativado"
 msgid "Copy"
 msgstr "Copiar"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Depois da reinicialização, o Sterenn OS ativa sozinho a verificação de assinatura das suas atualizações. Suas contas mantêm os arquivos e, se você vem da área de trabalho GNOME, as senhas salvas pelos aplicativos. <code>stable</code> avança uma vez por semana. Mude para <code>testing</code> para receber cada versão diária, ou para <code>dev</code> para cada mudança assim que ela for integrada."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Depois da reinicialização, o Sterenn OS ativa sozinho a verificação de assinatura das suas atualizações. Suas contas mantêm os arquivos e, se você vem da área de trabalho GNOME, as senhas salvas pelos aplicativos. <code>stable</code> avança cerca de uma vez por semana. Mude para <code>testing</code> para receber cada versão diária, ou para <code>dev</code> para cada mudança assim que ela for integrada."
 
 msgid "Before you switch"
 msgstr "Antes de mudar"
@@ -384,6 +387,12 @@ msgstr "E se uma atualização quebrar algo?"
 
 msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, Control Center goes back to the previous version in one click."
 msgstr "Cada atualização é testada antes de chegar até você e só é aplicada na próxima reinicialização. Se algo der errado, a Central de controle volta para a versão anterior com um clique."
+
+msgid "Will a new version have to be reinstalled?"
+msgstr "Será preciso reinstalar a cada nova versão?"
+
+msgid "No. A new edition, with a new name, arrives as an ordinary update, about twice a year. Your files, your apps and your settings stay."
+msgstr "Não. Uma nova edição, com um novo nome, chega como uma atualização comum, cerca de duas vezes por ano. Seus arquivos, aplicativos e configurações ficam."
 
 msgid "Where can I get help?"
 msgstr "Onde encontro ajuda?"
@@ -560,6 +569,12 @@ msgstr "Perdeu a tela? A área de trabalho inicia mesmo assim, sem o driver da N
 
 msgid "Welcome"
 msgstr "Boas-vindas"
+
+msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
+msgstr "Com o Sterenn OS instalado, o guia apresenta a área de trabalho e responde às dúvidas do dia a dia."
+
+msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../docs/start/\">Primeiros passos</a> <a class=\"button\" href=\"../apps/\">Ver os apps</a>"
 
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Depois do reinício, entre com a conta que você acabou de criar. Em seguida abre o tour, que ajuda a configurar tudo."
@@ -1089,8 +1104,8 @@ msgstr "O mural da família, com um recado de Léa perguntando se podemos olhar 
 msgid "Family board"
 msgstr "Mural da família"
 
-msgid "A few words for one person or the whole family, shown when they log in."
-msgstr "Algumas palavras para uma pessoa ou para toda a família, que aparecem quando ela entra."
+msgid "A few words for one person or the whole family, shown once they are at the screen."
+msgstr "Algumas palavras para uma pessoa ou para toda a família, que aparecem quando ela está diante da tela."
 
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
 msgstr "Seu celular: um Pixel 8 conectado, depois as fotos do celular, o envio de arquivos e as notificações dele."
@@ -1184,6 +1199,12 @@ msgstr "em inglês"
 
 msgid "On this page"
 msgstr "Nesta página"
+
+msgid "You are offline"
+msgstr "Você está sem conexão"
+
+msgid "The page you asked for needs the internet. The guide is still here."
+msgstr "A página pedida precisa da internet. O guia continua aqui."
 
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "As imagens mostram o Sterenn OS em inglês. O texto dá os nomes dos botões como você os vê em português."

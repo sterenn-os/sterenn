@@ -13,6 +13,9 @@ msgstr "Naar de inhoud"
 msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
 msgstr "Het logo van Sterenn OS naast het ouderlijk toezicht, met de schermtijd van een kind voor elke dag."
 
+msgid "Main menu"
+msgstr "Hoofdmenu"
+
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
 
@@ -163,10 +166,10 @@ msgstr "Gratis · AMD, Intel en NVIDIA · Uitproberen zonder te installeren"
 msgid "A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom."
 msgstr "Een donkerblauwe hemel met een sterrenbeeld, een smalle balk bovenaan en een rij app-pictogrammen onderaan."
 
-msgid "Signed images"
-msgstr "Ondertekende images"
+msgid "Every update verified"
+msgstr "Elke update gecontroleerd"
 
-msgid "One-click rollback"
+msgid "Go back in one click"
 msgstr "Met één klik terug"
 
 msgid "Every release tested before it ships"
@@ -178,8 +181,8 @@ msgstr "Gratis en open source"
 msgid "Everything you need, without a terminal"
 msgstr "Alles wat je nodig hebt, zonder terminal"
 
-msgid "Fedora, the COSMIC desktop from the official packages and an atomic system, plus tools made for families and for people new to Linux."
-msgstr "Fedora, het COSMIC-bureaublad uit de officiële pakketten en een atomisch systeem, plus programma’s gemaakt voor gezinnen en voor wie nieuw is met Linux."
+msgid "Tools made for families and for people new to Linux, on a system that updates itself and can go back to the version before."
+msgstr "Programma’s gemaakt voor gezinnen en voor wie nieuw is met Linux, op een systeem dat zichzelf bijwerkt en terug kan naar de vorige versie."
 
 msgid "Built-in parental controls"
 msgstr "Ingebouwd ouderlijk toezicht"
@@ -331,8 +334,8 @@ msgstr "# alleen als Secure Boot aan staat"
 msgid "Copy"
 msgstr "Kopiëren"
 
-msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
-msgstr "Na de herstart zet Sterenn OS zelf de controle van de handtekening van zijn updates aan. Je accounts houden hun bestanden en, als je van het GNOME-bureaublad komt, de wachtwoorden die hun apps hebben bewaard. <code>stable</code> gaat één keer per week vooruit. Stap over op <code>testing</code> voor elke dagelijkse build, of op <code>dev</code> voor elke wijziging zodra ze is samengevoegd."
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. Your accounts keep their files and, if you come from the GNOME desktop, the passwords saved by their apps. <code>stable</code> moves about once a week. Switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Na de herstart zet Sterenn OS zelf de controle van de handtekening van zijn updates aan. Je accounts houden hun bestanden en, als je van het GNOME-bureaublad komt, de wachtwoorden die hun apps hebben bewaard. <code>stable</code> gaat ongeveer één keer per week vooruit. Stap over op <code>testing</code> voor elke dagelijkse build, of op <code>dev</code> voor elke wijziging zodra ze is samengevoegd."
 
 msgid "Before you switch"
 msgstr "Voor je overstapt"
@@ -384,6 +387,12 @@ msgstr "En als een update iets kapotmaakt?"
 
 msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, Control Center goes back to the previous version in one click."
 msgstr "Elke update wordt getest voor hij bij jou komt en wordt pas bij de volgende herstart toegepast. Gaat er iets mis, dan gaat het Bedieningspaneel met één klik terug naar de vorige versie."
+
+msgid "Will a new version have to be reinstalled?"
+msgstr "Moet ik bij een nieuwe versie opnieuw installeren?"
+
+msgid "No. A new edition, with a new name, arrives as an ordinary update, about twice a year. Your files, your apps and your settings stay."
+msgstr "Nee. Een nieuwe editie, met een nieuwe naam, komt als een gewone update, ongeveer twee keer per jaar. Je bestanden, apps en instellingen blijven."
 
 msgid "Where can I get help?"
 msgstr "Waar vind ik hulp?"
@@ -560,6 +569,12 @@ msgstr "Gemist? Het bureaublad start toch, zonder het NVIDIA-stuurprogramma. Ope
 
 msgid "Welcome"
 msgstr "Welkom"
+
+msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
+msgstr "Is Sterenn OS geïnstalleerd, dan laat de handleiding het bureaublad zien en beantwoordt ze de vragen van elke dag."
+
+msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../docs/start/\">Aan de slag</a> <a class=\"button\" href=\"../apps/\">De apps bekijken</a>"
 
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
@@ -1089,8 +1104,8 @@ msgstr "Het gezinsprikbord, met een briefje van Léa die vraagt of we vanavond n
 msgid "Family board"
 msgstr "Gezinsprikbord"
 
-msgid "A few words for one person or the whole family, shown when they log in."
-msgstr "Een paar woorden voor één persoon of het hele gezin, zichtbaar bij het aanmelden."
+msgid "A few words for one person or the whole family, shown once they are at the screen."
+msgstr "Een paar woorden voor één persoon of het hele gezin, zichtbaar zodra ze achter het scherm zitten."
 
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
 msgstr "Je telefoon: een Pixel 8 verbonden, dan de foto’s van de telefoon, er bestanden naartoe sturen en de meldingen."
@@ -1184,6 +1199,12 @@ msgstr "in het Engels"
 
 msgid "On this page"
 msgstr "Op deze pagina"
+
+msgid "You are offline"
+msgstr "Je bent offline"
+
+msgid "The page you asked for needs the internet. The guide is still here."
+msgstr "De gevraagde pagina heeft internet nodig. De handleiding is er nog."
 
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "De afbeeldingen tonen Sterenn OS in het Engels. De tekst noemt de knoppen zoals je ze in je eigen taal ziet."
