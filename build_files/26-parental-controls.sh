@@ -7,8 +7,8 @@ set -euox pipefail
 # dnsmasq: the web filter of each child account (sterenn-family-dns@.service,
 # its nftset option fills the addresses allowed with "Only allowed sites").
 # nftables: sends the child accounts' DNS queries to it. Acl (setfacl): closes
-# systemd-resolved's socket to them. libnotify (notify-send): the warnings
-# before the session closes
+# systemd-resolved's socket to them. libnotify (notify-send): the
+# notifications of our apps
 dnf5 -y install acl dnsmasq libnotify nftables
 
 # SELinux: dnsmasq may fill those nftables sets (Fedora's policy only lets

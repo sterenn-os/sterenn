@@ -214,6 +214,7 @@ into memory: it is refused when it would leave less than 1 GB free
 | `sterenn-tools --board` | The family board's own window (`board.rs`, with its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait |
 | `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`). USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks). The notes that arrive on the family board (`watch_board.rs`, below) |
+| `sterenn-notify` (`notify.rs`, a link to `sterenn-tools`) | No window: shows a notification as `notify-send` does, with the same options (`--app-name` `--icon` `--urgency` `--expire-time` `--replace-id` `--action` `--print-id` `--wait`), its title and its body on the standard input (`notice.rs`). The parental controls and Downloads use it: a program's arguments, where `notify-send` takes them, can be read by every account, and those words hold a site refused, a child's request or a file's name |
 | `sterenn-tools --extract ARCHIVE FOLDER` | No window: extracts a .7z or .rar archive for Files (its patch, `build_files/filemanager/patch.py`) with the official 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) in a sandbox that sees only the archive's folder, read only, and the new folder (`extract.rs`). The password comes on its input. It writes its progress, and why it failed in the session's language |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`, run by the boot test) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`, for the tests and the screenshots) |
@@ -239,7 +240,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, has the boot menu's entries locked while an account has rules (`parental_boot.rs`) |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, has the boot menu's entries locked while an account has rules (`parental_boot.rs`). It tells systemd at each turn that it runs (`parental_alive.rs`), and is started again after three minutes without a word. What it asks the system about the accounts is kept until `/etc/passwd` or `/etc/group` changes (`parental_who.rs`) |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used, and a text console or SSH to a child who may use no terminal |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
@@ -265,7 +266,9 @@ the last update does not exist in the version before it.
 account removed from one that another version has. What `/var` keeps for the
 second waits for it, half a year at most: a child's rules and times in
 `/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
-the family board and its torrents where they are.
+the family board and its torrents where they are. A child's account that
+got a new name keeps its rules and times: the service gives them the name of
+the account with the same user id (`parental_who.rs`).
 
 The apps' own state files (the downloads' list, the
 capsule album, the board, the missions, the sky's notebook, the apps put
@@ -276,7 +279,8 @@ What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
 `/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
 file, the screen time is kept in an attribute of the file there
-(`parental_usage::LATER`), so a restart does not start the count again. A
+(`parental_usage::LATER`), so a restart does not start the count again, and
+the family check-up says so (`/run/sterenn/parental-alive`). A
 child can read its own screen time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
@@ -608,7 +612,9 @@ changed its pages. It never installs an older one. The engine asks it
 through `/run/sterenn-video-tool.sock`, then runs the tool as the account,
 in a sandbox (`downloads_sandbox.rs`: bubblewrap and a seccomp filter, the
 network and the video's own folder in Downloads, nothing else of the
-account), so the child's web filter holds for it as for the browser.
+account), so the child's web filter holds for it as for the browser. The
+tool reads the page's address on its standard input, as every account can
+read a program's arguments, and the journal keeps a unit's.
 Nothing protected (DRM), no signing in to a site, no cookie. The app names
 no site. A child saves videos only once a parent turned on "Save videos
 from web pages", and the parental service closes the tool's folder with an
@@ -785,7 +791,7 @@ section that describes it.
 | `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, refuses a development build or a version over 30 days older than the one running on `stable` and `testing`, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`, also `ujust check-update`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format, and the first steps tour to an account that comes from another system |
-| `sterenn-parental-controls.service` | Always, once a child account exists (or to unlock the boot menu) | The parental rules (above) |
+| `sterenn-parental-controls.service` | Always, once a child account exists, or when the boot menu has a password (`/boot/grub2/user.cfg`): the service unlocks the menu if it locked it, and leaves a password an administrator chose | The parental rules (above) |
 | `sterenn-family-link.service` | Always, once a computer is linked, and while a code shows | The link between the linked computers (above) |
 | `sterenn-family-link-apply.path`, `.service` | When a linked computer's answer arrives | Checks and gives it (`sterenn-family-keys apply`, above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |

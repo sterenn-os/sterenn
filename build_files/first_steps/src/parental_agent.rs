@@ -318,13 +318,13 @@ pub(super) struct Button {
     pub(super) args: Vec<String>,
 }
 
-/// The notification shown in one place: its id, and the notify-send
-/// waiting on it
+/// The notification shown in one place: its id, and the program waiting on
+/// it (notice.rs)
 pub(super) type Slot = std::sync::Mutex<(Option<u32>, Option<u32>)>;
 
 /// Shows a notification in its slot: it replaces the one shown there in
-/// place (no pile of them), and the notify-send waiting for a click on the
-/// old one is stopped
+/// place (no pile of them), and the program waiting for a click on the old
+/// one is stopped
 pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     let (id, waiting) = {
         let shown = slot.lock().unwrap_or_else(|e| e.into_inner());
@@ -335,7 +335,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     }
     let replace = id.map(|id| id.to_string());
     // (made here: the thread below starts them)
-    let mut notify_send = host::program("notify-send");
+    let mut notify = host::program(notice::PROGRAM);
     let mut window = sterenn_apps::this_app(host::program("/proc/self/exe"));
     let mut installed = host::program("/usr/libexec/sterenn-parental-controls");
     std::thread::spawn(move || {
@@ -362,15 +362,11 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
         if let Some(replace) = &replace {
             args.extend(["--replace-id", replace]);
         }
-        args.extend([shown.title.as_str(), shown.body.as_str()]);
-        let child = notify_send
-            .args(&args)
-            .stdout(std::process::Stdio::piped())
-            .spawn();
-        let mut child = match child {
+        notify.args(&args).stdout(std::process::Stdio::piped());
+        let mut child = match notice::start(&mut notify, &shown.title, &shown.body) {
             Ok(child) => child,
             Err(error) => {
-                eprintln!("notify-send: {error}");
+                eprintln!("{}: {error}", notice::PROGRAM);
                 return;
             }
         };
@@ -409,7 +405,8 @@ fn more_time_given(warned: &mut BTreeSet<u64>, remaining: u64) -> bool {
     warned.len() < before
 }
 
-/// Closes the warning shown, if any (its notify-send then ends by itself)
+/// Closes the warning shown, if any (the program waiting on it then ends by
+/// itself)
 fn close_warning() {
     let id = SHOWN.lock().unwrap_or_else(|e| e.into_inner()).0.take();
     let Some(id) = id else {
@@ -489,15 +486,19 @@ mod tests {
     fn a_notification_and_its_button() {
         static TOLD: Slot = Slot::new((None, None));
         let host = host::Host::new("agent-notify");
-        host.program("notify-send", "echo 7; echo open");
+        host.program("sterenn-notify", "cat > \"$ROOT/words\"; echo 7; echo open");
         host.program("exe", "");
         notify_in(&TOLD, "Time is up", "Ask for more time");
         let calls = calls_soon(&host, 2);
         assert_eq!(
             calls[0],
-            "notify-send --app-name Parental controls --icon sterenn-parental-controls \
+            "sterenn-notify --app-name Parental controls --icon sterenn-parental-controls \
              --urgency critical --print-id --wait --expire-time 0 \
-             --action open=Ask for more time Time is up Ask for more time"
+             --action open=Ask for more time"
+        );
+        assert_eq!(
+            std::fs::read_to_string(host.path("/words")).unwrap(),
+            "Time is up\nAsk for more time"
         );
         assert_eq!(calls[1], "exe --more-time");
         // The next one replaces it. The installed program when this one
@@ -509,12 +510,12 @@ mod tests {
         assert!(calls[2].contains("--replace-id 7"), "{calls:?}");
         assert_eq!(calls[3], "sterenn-parental-controls --more-time");
         // One still waiting for a click is stopped first
-        host.program("notify-send", "echo 8; sleep 1");
+        host.program("sterenn-notify", "echo 8; sleep 1");
         host.program("kill", "");
         notify_in(&TOLD, "Time is up", "Waiting");
         host::wait_for("the notice", || TOLD.lock().unwrap().1.is_some());
         let pid = TOLD.lock().unwrap().1.unwrap();
-        host.program("notify-send", "");
+        host.program("sterenn-notify", "");
         notify_in(&TOLD, "Time is up", "Last");
         assert!(calls_soon(&host, 7).contains(&format!("kill {pid}")));
     }

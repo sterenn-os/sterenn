@@ -2459,6 +2459,10 @@ print("arrived" if sorted(streams) == ["audio", "video"] and not runnable else "
 PROBE
     answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} python3 ${PROBES}/video.py" 2>&1)" || true
     sleep 8
+    if vm "journalctl -b -q --no-pager -o cat | grep -E 'http://127[.]0[.]0[.]1:[0-9]+/page/'"; then
+        echo "::error::Downloads, the video of a web page: its address is in the journal"
+        return 1
+    fi
     [[ "${answer}" == arrived ]] && return 0
     if [[ "${answer}" == "no tool: offline" ]]; then
         warning "Downloads: the video tool could not be fetched (no network?)"
@@ -2845,10 +2849,10 @@ sites_checks() {
         # (dnsmasq's SELinux domain reads only its own files in /run)
         answer="$(vm "stat -c %C ${env}")" || answer=""
         [[ "${answer}" == *:dnsmasq_var_run_t:* ]] || problem "dnsmasq cannot read the child's filter options (${answer})"
-        # What the check-up reads: the service runs and the filter's rules
-        # are in place
+        # What the check-up reads: the service runs, the filter's rules are
+        # in place, the boot menu is locked and the time used is saved
         answer="$(vm "cat /run/sterenn/parental-alive")" || answer=""
-        [[ "${answer}" == *" 1" ]] || problem "the service does not tell the check-up that the filter works (${answer})"
+        [[ "${answer}" == *" 1 1 1" ]] || problem "the service does not tell the check-up that the filter works, the boot menu is locked and the time is saved (${answer})"
         vm "pgrep -a dnsmasq" | grep -qF example.org \
             && problem "the child's blocked sites are on dnsmasq's command line"
     fi
@@ -3133,7 +3137,7 @@ time_over_checks() {
     # Back under the limit (a rule that closes the session comes next): the
     # warning goes
     set_used 2700
-    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the time over stays on screen once the time is back under the limit"
 }
 
@@ -3229,6 +3233,11 @@ parental_checks() {
     fi
     wait_for 30 'systemctl is-active sterenn-parental-controls.service' \
         || problem "sterenn-parental-controls.service did not start"
+    # It tells systemd that it turns, every 15 s (parental_alive.rs)
+    wait_for 40 'told="$(systemctl show -P WatchdogTimestampMonotonic sterenn-parental-controls.service)"; \
+        started="$(systemctl show -P ExecMainStartTimestampMonotonic sterenn-parental-controls.service)"; \
+        ((told > started + 5000000))' \
+        || problem "sterenn-parental-controls.service does not tell systemd that it runs"
     # A week of screen time for the chart, and the apps used (half Firefox,
     # a fifth Pinta, a tenth Files)
     apps() {
@@ -3317,6 +3326,16 @@ PROBE
         echo "Adult site for the child: ${child_answer:-none}, for root: ${root_answer:-none}"
         [[ "${child_answer}" != "${root_answer}" ]] \
             || problem "the web filter does not change what the child account resolves"
+        # The other kinds of sites the guide says it blocks: those partly
+        # for adults, and those that get around filters
+        local site
+        for site in www.reddit.com nordvpn.com; do
+            child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 ${site}" 2>&1 | head -n 1)" || true
+            root_answer="$(vm "getent ahostsv4 ${site}" 2>&1 | head -n 1)" || true
+            echo "${site} for the child: ${child_answer:-none}, for root: ${root_answer:-none}"
+            [[ -z "${root_answer}" || "${child_answer}" != "${root_answer}" ]] \
+                || warning "Parental controls: the family filter lets ${site} through, the guide says it does not"
+        done
         echo "Google for the child: $(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 www.google.com" 2>&1 | head -n 1)"
     fi
 
@@ -3338,7 +3357,8 @@ PROBE
     # it starts
     vm "printf '#!/usr/bin/bash\nsleep 300\n' > /home/${PARENTAL_CHILD}/game.sh \
         && printf 'import time\ntime.sleep(300)\n' > /home/${PARENTAL_CHILD}/game.py \
-        && chown ${PARENTAL_CHILD}: /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py \
+        && printf 'BEGIN { while (1); }\n' > /home/${PARENTAL_CHILD}/game.awk \
+        && chown ${PARENTAL_CHILD}: /home/${PARENTAL_CHILD}/game.{sh,py,awk} \
         && chmod 0755 /home/${PARENTAL_CHILD}/game.sh \
         && install -o ${PARENTAL_CHILD} -m 0755 /usr/bin/sleep ${PROBES}/nap" \
         || problem "could not write the child's scripts"
@@ -3355,6 +3375,9 @@ PROBE
     }
     stopped "a shell script of the child" 'game\.sh' "/home/${PARENTAL_CHILD}/game.sh"
     stopped "a Python script of the child" 'game\.py' "python3 /home/${PARENTAL_CHILD}/game.py"
+    stopped "a script of the child given to Python to read" 'dev/stdin' \
+        "sh -c 'python3 /dev/stdin < /home/${PARENTAL_CHILD}/game.py'"
+    stopped "an awk script of the child" 'game\.awk' "awk -f /home/${PARENTAL_CHILD}/game.awk"
     stopped "Python code the child typed" 'time\.sleep' "python3 -c 'import time; time.sleep(300)'"
     stopped "a program the child owns, outside its folders" 'nap 300' "${PROBES}/nap 300"
     if [[ -n "${loader}" ]]; then
@@ -3365,11 +3388,11 @@ PROBE
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped .*, at its start\\)'" >/dev/null \
         || problem "the service stopped nothing as it started (the kernel's exec events)"
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped '" | tail -n 8 || true
-    vm "rm -f /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py ${PROBES}/nap" || true
+    vm "rm -f /home/${PARENTAL_CHILD}/game.{sh,py,awk} ${PROBES}/nap" || true
     # It tells the child what it stopped through runuser (parental_watch.rs),
     # which must still work within the service's limits (its [Service] lines)
     vm "mapfile -t limits < <(sed -n '/^\\[Service\\]/,/^\\[/p' /usr/lib/systemd/system/sterenn-parental-controls.service \
-            | grep -E '^[A-Z][A-Za-z]*=' | grep -vE '^(ExecStart|Restart|RestartSec)=') \
+            | grep -E '^[A-Z][A-Za-z]*=' | grep -vE '^(ExecStart|Restart|RestartSec|WatchdogSec)=') \
         && systemd-run --quiet --wait --pipe --collect \"\${limits[@]/#/--property=}\" \
             timeout 5 runuser -u ${PARENTAL_CHILD} -- env LANG=C true" \
         || problem "runuser fails within the service's limits: a child would not be told what it stopped"
@@ -3584,6 +3607,10 @@ NOTE
     local zone_answer
     zone_answer="$(vm "${zone}" 2>&1)" || true
     echo "time zone for the test user, not a child: ${zone_answer:-yes}"
+    local power="pkcheck --action-id org.freedesktop.login1.power-off \
+        --process \$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)"
+    local power_before=0
+    vm "${power}" > /dev/null 2>&1 || power_before=1
     demo_rules() { # <more rules, each after a comma>
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
@@ -3595,13 +3622,23 @@ NOTE
         elif ! grep -q 'result=auth_admin$' <<<"${zone_answer}"; then
             problem "a child's time zone change does not ask a parent: ${zone_answer}"
         fi
+        # ... but it powers off the computer it is at, as any account
+        if ((power_before == 0)); then
+            vm "${power}" > /dev/null 2>&1 \
+                || problem "a child cannot power off the computer it is at"
+        else
+            echo "Powering off as a child: not tested, the session is not on screen for polkit"
+        fi
     else
         problem "the test user did not join sterenn-children"
     fi
     # The session tells its account so, in a notification that stays until
-    # it is closed (parental_told.rs): closed here, as by the person
-    local told="pgrep -u ${DEMO_USER} -f -- '^notify-send .*Parental controls are on for this account'"
+    # it is closed (parental_told.rs): closed here, as by the person. Its
+    # words are not in the list of processes, which every account can read
+    local told="pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON} --urgency normal'"
     if wait_for 40 "${told}"; then
+        vm "pgrep -a -f -- 'Parental controls are on for'" 2>/dev/null | grep -v pgrep \
+            && problem "the words of a notification are in the list of processes"
         sleep 3
         screenshot "${SHOTS}/09-parental-told"
         vm "for id in \$(seq 1 60); do runuser -u ${DEMO_USER} -- env ${DEMO_ENV} busctl --user call \
@@ -3730,10 +3767,10 @@ NOTE
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 15" || problem "sterenn-parental-extend failed"
     state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
-    # The warning on screen said the old end: it goes (its notify-send,
+    # The warning on screen said the old end: it goes (its program,
     # which waits on it, ends, other apps' notices, Tonight's sky on a
     # special evening, may still wait on theirs)
-    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-notify .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
@@ -3747,6 +3784,8 @@ NOTE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    [[ "$(vm 'stat -c "%a %U" /var/lib/sterenn/parental-controls/code-attempts.lock')" == "600 root" ]] \
+        || problem "another account can hold the lock of the parental code"
     # Or a parent's password, the parent chosen in the window: checked by
     # the service against the account's own. A system account, so no list
     # or login screen shows it.

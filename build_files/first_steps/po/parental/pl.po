@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Blokuj nieodpowiednie strony"
 
-msgid "Adult content, gambling and malicious sites."
-msgstr "Treści dla dorosłych, hazard i złośliwe strony."
+msgid "Adult content and malicious sites."
+msgstr "Treści dla dorosłych i złośliwe strony."
 
 msgid "This week"
 msgstr "Ten tydzień"
@@ -1013,8 +1013,8 @@ msgstr "Twoja sesja zostaje otwarta. Dodatkowy czas jest zapisywany w historii."
 msgid "Parental controls are on for this account"
 msgstr "Kontrola rodzicielska jest włączona na tym koncie"
 
-msgid "An administrator of this computer sees its screen time and the apps it uses."
-msgstr "Administrator tego komputera widzi czas ekranowy i używane aplikacje."
+msgid "A parent sees your screen time and the apps you use."
+msgstr "Rodzic widzi twój czas ekranowy i aplikacje, których używasz."
 
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Twój czas ekranowy kończy się o {}. Sesja zostaje otwarta."
@@ -1160,6 +1160,12 @@ msgstr[2] "{} rzeczy do sprawdzenia"
 
 msgid "See the check-up"
 msgstr "Zobacz przegląd"
+
+msgid "The boot menu is not locked"
+msgstr "Menu rozruchu nie jest zablokowane"
+
+msgid "Someone could change it to get around the rules."
+msgstr "Ktoś mógłby je zmienić, aby ominąć zasady."
 
 # The parent's account is the only administrator
 msgid "Only one administrator"
@@ -1344,6 +1350,27 @@ msgstr "Odblokuj…"
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
 msgstr "Różnie"
+
+# Family check-up: the time used cannot be written in its file
+msgid "Screen time is not saved"
+msgstr "Czas ekranowy nie jest zapisywany"
+
+msgid "The disk may be full: free up some space."
+msgstr "Dysk może być pełny: zwolnij miejsce."
+
+# Family check-up: {} is the child whose rules file cannot be read
+msgid "The rules of {} are damaged"
+msgstr "Zasady ({}) są uszkodzone"
+
+msgid "Those of a new child apply instead. Set them again."
+msgstr "Działają zasady nowego dziecka. Ustaw je ponownie."
+
+# Family check-up: the computer's clock was found set to an earlier date
+msgid "Date moved back"
+msgstr "Data przestawiona do tyłu"
+
+msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
+msgstr "{when} zegar komputera był ustawiony na wcześniejszą datę. Czas użyty pod tą datą: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"

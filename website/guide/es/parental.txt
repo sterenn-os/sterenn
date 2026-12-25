@@ -55,9 +55,9 @@ El niño recibe un aviso antes de que se cierre la sesión, como con el tiempo d
 ## Elegir los sitios web {#websites | Sitios web}
 La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegadores y todas las aplicaciones.
 
-- **Bloquear sitios web inapropiados** está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.
+- **Bloquear sitios web inapropiados** está activado desde el principio: los sitios con contenido para adultos, aunque sea en parte como Reddit, los sitios maliciosos y los que se saltan los filtros (VPN, proxies) quedan bloqueados, y la búsqueda segura es obligatoria.
 - **Bloquear las redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
-- **Otros sitios bloqueados** añade tus propios sitios. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
+- **Otros sitios bloqueados** añade tus propios sitios, como las apuestas o los chats con una IA, que el filtro no cubre. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
 - **Vídeos y torrents**, desactivado al principio: **Modificar…** deja que el niño guarde los vídeos de los sitios que puede abrir, y descargue torrents, con **Descargas**. El filtro web no puede comprobar los torrents, que vienen de los ordenadores de otras personas: siguen desactivados con **Solo sitios permitidos**.
 - **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
@@ -145,9 +145,9 @@ El niño recibe tu respuesta. **Deshacer**, justo después de **Rechazar**, vuel
 
 El código sirve una vez, durante 10 minutos. Un código incorrecto no vincula nada: vuelve a empezar en los dos ordenadores.
 
-Después, las solicitudes de cada niño aparecen en los dos ordenadores, con el nombre del ordenador del que vienen. Cada padre o madre responde con su propia contraseña, y el código parental solo sirve en la pantalla del niño. Las reglas y el tiempo de uso se quedan en el ordenador del niño, que aplica la respuesta en cuanto está encendido: si está apagado, la recibe al arrancar.
+Después, las solicitudes de cada niño aparecen en los dos ordenadores, con el nombre del ordenador del que vienen. Cada padre o madre responde con su propia contraseña, y el código parental solo sirve en la pantalla del niño. Las reglas y el tiempo de uso se quedan en el ordenador del niño, que aplica la respuesta en cuanto está encendido: si está apagado, la recibe al arrancar. Cada ordenador cuenta su propio tiempo de pantalla.
 
-Para ver los ordenadores vinculados, haz clic en **Gestionar…** junto a **Ordenador vinculado**. **Desvincular…** olvida uno al momento, aunque esté apagado. El otro dice entonces que se ha desvinculado, y lo desvinculas también allí.
+Para ver los ordenadores vinculados, haz clic en **Gestionar…** junto a **Ordenador vinculado**. **Desvincular…** olvida uno al momento, aunque esté apagado. El otro dice que se ha desvinculado si está encendido en ese momento. Desvincúlalo también allí.
 
 > note: **Conviene saberlo.** Los ordenadores solo hablan dentro de la red de casa, cifrados, y nada pasa por internet. Un ordenador vinculado solo recibe los nombres y las imágenes de los niños, su tiempo de uso del día y sus solicitudes: ni su historial ni sus otras reglas.
 
@@ -168,11 +168,13 @@ Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos ha
 
 - Dos administradores, para que una contraseña olvidada se pueda cambiar.
 - Una contraseña en la cuenta de cada adulto, para que un niño no pueda abrirla desde la pantalla de inicio de sesión.
-- El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha.
+- El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha, con espacio en el disco para guardar el tiempo.
+- Las reglas de cada niño: si su archivo está dañado, se aplican las de un niño nuevo hasta que vuelvas a elegirlas.
+- El menú de arranque bloqueado, para que nadie pueda cambiarlo y saltarse las reglas.
 - Ninguna terminal entre las aplicaciones que un niño puede usar.
 - El filtro web funcionando para cada niño que lo tiene.
 - Los códigos parentales incorrectos del día.
-- Una fecha adelantada en la última semana, con el tiempo usado con esa fecha.
+- Una fecha adelantada o atrasada en la última semana, con el tiempo usado con esa fecha.
 
 !shot parental-checkup | La revisión familiar: primero los puntos que revisar, cada uno con su botón, luego lo que está en orden y el arranque del ordenador. | La revisión familiar.
 
@@ -204,14 +206,15 @@ La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro y s
 ## Lo que el control parental no puede impedir {#limits | Los límites}
 Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el control parental de Sterenn OS, y lo que no.
 
-- El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre. Si el ordenador arranca con el reloj atrasado (pila agotada), el tiempo ya usado se mantiene.
+- El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre. Si el ordenador arranca con el reloj atrasado (pila agotada), el tiempo ya usado se mantiene, y no empieza un día nuevo hasta pasadas 12 horas.
 - El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. **Solo sitios permitidos** detiene a los dos. **Aplicaciones validadas por un padre o una madre** impide que se abra Tor Browser, pero no una extensión añadida al navegador.
 - Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
 - Una consola de texto ([[Ctrl]] + [[Alt]] + [[F3]]) sigue los mismos horarios, y solo se abre para un niño que puede usar una terminal.
-- Mientras una cuenta tenga reglas, el menú de arranque sigue iniciando libremente Sterenn OS y su versión anterior, pero cambiar una de sus líneas pide una contraseña que nadie tiene.
+- Mientras una cuenta tenga reglas, el menú de arranque sigue iniciando libremente Sterenn OS y su versión anterior, pero cambiar una de sus líneas pide una contraseña que nadie tiene. Si la revisión familiar dice que el menú no está bloqueado, reinicia el ordenador. Si lo sigue diciendo, puede que otro sistema del menú necesite la contraseña para arrancar: elígela tú, como se explica más abajo.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
-- En los ajustes de arranque del ordenador (BIOS, UEFI) se puede adelantar la fecha: mientras el ordenador siga sin conexión, cada fecha nueva cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar lo indica, con el tiempo usado con esa fecha.
+- En los ajustes de arranque del ordenador (BIOS, UEFI) se puede cambiar la fecha: mientras el ordenador siga sin conexión, cada fecha posterior cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar indica la fecha equivocada, con el tiempo usado con ella.
+- Cada ordenador cuenta su propio tiempo de pantalla: un niño con una cuenta en dos ordenadores tiene su tiempo en los dos. Repártelo entre ellos.
 
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.
 

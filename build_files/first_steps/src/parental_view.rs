@@ -769,7 +769,7 @@ impl App {
                                 .push(pill("Recommended", true)),
                         )
                         .push(
-                            style::dim_caption(tr("Adult content, gambling and malicious sites."))
+                            style::dim_caption(tr("Adult content and malicious sites."))
                                 .wrapping(Wrapping::Word),
                         )
                         .width(Length::Fill)

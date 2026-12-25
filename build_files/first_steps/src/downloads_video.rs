@@ -183,7 +183,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
     };
     // The video (the first of a list's link) with its picture, and its
     // list beside it, without each video's details
-    let mut video_options = strings(&[
+    let video_options = strings(&[
         "--no-playlist",
         "-I",
         "1",
@@ -196,18 +196,8 @@ pub fn look(shared: &Shared, link: &str) -> Value {
         "thumb.%(ext)s",
         "-O",
         "%()j",
-        "--",
     ]);
-    video_options.push(link.to_owned());
-    let mut list_options = strings(&[
-        "--yes-playlist",
-        "--flat-playlist",
-        "-I",
-        "1:100",
-        "-J",
-        "--",
-    ]);
-    list_options.push(link.to_owned());
+    let list_options = strings(&["--yes-playlist", "--flat-playlist", "-I", "1:100", "-J"]);
     let never = || false;
     let ((info_value, ended), entries) = std::thread::scope(|scope| {
         let list = scope.spawn(|| {
@@ -217,7 +207,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
                 work: &list_work,
             };
             let mut line = |text: &str| out = serde_json::from_str::<Value>(text).ok();
-            drive(&sandbox, &list_options, LOOK_TIME, &mut line, &never);
+            drive(&sandbox, link, &list_options, LOOK_TIME, &mut line, &never);
             out
         });
         let mut out = None;
@@ -230,7 +220,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
                 out = serde_json::from_str::<Value>(text).ok();
             }
         };
-        let ended = drive(&sandbox, &video_options, LOOK_TIME, &mut line, &never);
+        let ended = drive(&sandbox, link, &video_options, LOOK_TIME, &mut line, &never);
         ((out, ended), list.join().ok().flatten())
     });
     let _ = std::fs::remove_dir_all(&list_work);
@@ -490,10 +480,10 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
     if child {
         options.extend(strings(&["--age-limit", CHILD_AGE]));
     }
-    options.push("--".into());
-    options.push(link);
     let title = Mutex::new(String::new());
-    let ended = receive(shared, id, job, &folder, &work, &options, size, &title);
+    let ended = receive(
+        shared, id, job, &folder, &work, &link, &options, size, &title,
+    );
     set_step(shared, id, "");
     if job.asked() != GO {
         return Err(Failure::Stopped);
@@ -515,8 +505,14 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
             arrive(shared, id, &work, &downloads, &wanted, child, &ended.said)
         }
         _ => {
-            eprintln!("Video {id}: {}", ended.said.lines().last().unwrap_or(""));
-            match info::classify(&ended.said, child) {
+            let why = info::classify(&ended.said, child);
+            // (the tool's own words name the video, which the journal would
+            // keep: only what comes from the sandbox is told)
+            match ended.said.lines().last() {
+                Some(last) if !ended.said.contains("ERROR: ") => eprintln!("Video {id}: {last}"),
+                _ => eprintln!("Video {id}: {why:?}"),
+            }
+            match why {
                 GaveUp::Offline => Err(Failure::Offline),
                 GaveUp::Slow => Err(Failure::Slow(SLOW_DOWN)),
                 GaveUp::Full => Err(Failure::Full),
@@ -617,6 +613,7 @@ fn receive(
     job: &Job,
     tool: &Path,
     work: &Path,
+    link: &str,
     options: &[String],
     size: Option<u64>,
     title: &Mutex<String>,
@@ -724,7 +721,7 @@ fn receive(
     };
     let sandbox = Sandbox { tool, work };
     // Hours for a long video on a slow connection
-    drive(&sandbox, options, 12 * 3600, &mut line, &stop)
+    drive(&sandbox, link, options, 12 * 3600, &mut line, &stop)
 }
 
 /// The tool ended well: its one file gets its name in the Downloads folder

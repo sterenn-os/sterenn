@@ -227,7 +227,7 @@ read_rules() {
 
 # Writes the rules of an account (as read_rules printed them) and applies them
 write_rules() {
-    local user="$1" rules="$2" tmp="${CONFIG_DIR}/$1.json.tmp"
+    local user="$1" rules="$2" file="${CONFIG_DIR}/$1.json" tmp="${CONFIG_DIR}/$1.json.tmp"
     install -d -m 0755 "${CONFIG_DIR}"
     (umask 077 && printf '%s\n' "${rules}" > "${tmp}")
     # Read by the parents and by that child's own apps, not by the other
@@ -240,7 +240,13 @@ write_rules() {
         chgrp "$(id -g "${user}")" "${tmp}" || true
         logger -t sterenn-parental-helper -p warning "No ACL on ${user}'s rules: the parents need their password to read them" || true
     fi
-    mv -f "${tmp}" "${CONFIG_DIR}/${user}.json"
+    # A damaged file is kept beside (Rules::from_file, parental_rules.rs): it
+    # may still say what the parents had chosen
+    if [[ -s "${file}" ]] && ! jq -e '[.limit.enabled, .bedtime.enabled] | all(type == "boolean")' \
+        "${file}" >/dev/null 2>&1; then
+        cp -p "${file}" "${CONFIG_DIR}/${user}.damaged" || true
+    fi
+    mv -f "${tmp}" "${file}"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
     # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children

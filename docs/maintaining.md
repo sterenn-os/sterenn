@@ -603,9 +603,13 @@ top.
   saves there (its digest and cache key), and `main`'s image builds use a
   cached stage only when that attestation checks out
   (`.github/actions/helper-stage`). Any other stage is built again in the
-  image build, with a warning. They do not restore the compiled Rust
-  dependencies either (restored by prefix, for pull requests only), so a
-  COSMIC program built for `main` takes a few minutes more.
+  image build, with a warning. A stage built twice from the same inputs
+  gives the same files, so what an image holds does not depend on the cache:
+  keep dates and random names out of what a stage builds. The "Attest the
+  stages built" jobs list the digests to compare. Image builds of `main` do
+  not restore the compiled Rust dependencies either (restored by prefix, for
+  pull requests only), so a COSMIC program built for `main` takes a few
+  minutes more.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and

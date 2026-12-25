@@ -18,6 +18,7 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 mod exec_events;
+mod parental_alive;
 mod parental_asks;
 mod parental_boot;
 mod parental_code_check;
@@ -29,17 +30,20 @@ mod parental_turn;
 mod parental_video_tool;
 mod parental_watch;
 mod parental_web_filter;
+mod parental_who;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
 use parental_boot::Change;
 use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
-use sterenn_core::accounts_seen::Accounts;
+use parental_who::{
+    ADMINS, GROUP, account_exists, admins, children, gid, let_go, own_group, passwd, sync_group,
+    uid,
+};
 use sterenn_core::host;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::login_sessions::{Session, is_text_login, sessions};
 use sterenn_core::parental_apps;
-use sterenn_core::parental_aside;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
 use sterenn_core::parental_links;
@@ -96,12 +100,6 @@ fn command(args: &[String]) -> i32 {
     }
 }
 
-/// The user id of an account
-fn uid(user: &str) -> Option<u32> {
-    let output = host::program("id").args(["-u", user]).output().ok()?;
-    String::from_utf8_lossy(&output.stdout).trim().parse().ok()
-}
-
 /// Whether an account's screen time counts now: one of its sessions is on
 /// screen and not locked, or says it is locked while no lock screen holds
 /// it (a child can set the LockedHint itself, and stop the lock screen, and
@@ -110,51 +108,6 @@ fn counts(sessions: &[Session], locker: bool) -> bool {
     sessions
         .iter()
         .any(|s| s.shown && !(s.locked && s.desktop && locker))
-}
-
-/// The accounts with rules that are not administrators: the children the
-/// rules apply to
-fn children() -> Vec<String> {
-    let admins = admins();
-    parental_rules::children()
-        .into_iter()
-        .filter(|user| !admins.contains(user))
-        .collect()
-}
-
-/// The administrators (group wheel). None when that cannot be read, so that
-/// the rules still apply
-fn admins() -> BTreeSet<String> {
-    host::program("getent")
-        .args(["group", ADMINS])
-        .output()
-        .map(|output| {
-            String::from_utf8_lossy(&output.stdout)
-                .trim()
-                .rsplit(':')
-                .next()
-                .unwrap_or_default()
-                .split(',')
-                .filter(|member| !member.is_empty())
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-/// Whether an account exists. None when that could not be found out
-/// (getent's status 2 alone says there is no such account)
-fn account_exists(user: &str) -> Option<bool> {
-    let status = host::program("getent")
-        .args(["passwd", user])
-        .stdout(Stdio::null())
-        .status()
-        .ok()?;
-    match status.code()? {
-        0 => Some(true),
-        2 => Some(false),
-        _ => None,
-    }
 }
 
 /// Writes a file only root reads, all at once
@@ -173,28 +126,6 @@ fn write_root_only(path: &Path, text: &str) -> std::io::Result<()> {
         .open(&tmp)?
         .write_all(text.as_bytes())?;
     std::fs::rename(tmp, path)
-}
-
-/// The id of a group
-fn gid(group: &str) -> Option<u32> {
-    let output = host::program("getent")
-        .args(["group", group])
-        .output()
-        .ok()?;
-    String::from_utf8_lossy(&output.stdout)
-        .split(':')
-        .nth(2)?
-        .parse()
-        .ok()
-}
-
-/// The group of an account's own files
-fn own_group(uid: u32) -> Option<u32> {
-    let output = host::program("id")
-        .args(["-g", &uid.to_string()])
-        .output()
-        .ok()?;
-    String::from_utf8_lossy(&output.stdout).trim().parse().ok()
 }
 
 /// Writes a file with this mode and group, all at once. `reader`: an
@@ -273,9 +204,6 @@ fn reader_acl(mode: u32, uid: u32) -> Vec<u8> {
     acl
 }
 
-/// The administrators' group: the parents
-const ADMINS: &str = "wheel";
-
 /// Writes a file readable by root and the parents only
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     write_for(path, text, 0o640, ADMINS, None)
@@ -337,6 +265,8 @@ struct Applied {
     /// Whether an account had rules when the boot menu was last locked or
     /// unlocked
     boot_menu: Option<bool>,
+    /// It could not be locked for them, as the check-up says
+    menu_open: bool,
     /// The sessions on screen seen saying they are locked, logged once
     /// (until they say they are unlocked)
     lock_checked: BTreeSet<String>,
@@ -353,10 +283,6 @@ struct Applied {
     /// The children closed out of Downloads' video tool
     video_tool: parental_video_tool::VideoTool,
 }
-
-/// Ticks in a row an account with rules must be missing before its rules
-/// are let go (let_go)
-const GONE_TICKS: u32 = 2;
 
 impl Applied {
     /// The sessions to lock for real: those on screen that say they are
@@ -401,10 +327,14 @@ impl Applied {
             return;
         }
         self.boot_menu = Some(children);
+        self.menu_open = false;
         let change = match parental_boot::to_change(children) {
             Ok(None) => return,
             Ok(Some(change)) => change,
-            Err(error) => return eprintln!("The boot menu is not locked: {error}"),
+            Err(error) => {
+                self.menu_open = children;
+                return eprintln!("The boot menu is not locked: {error}");
+            }
         };
         let (action, done) = match change {
             Change::Lock => ("lock", "asks for a password to edit an entry"),
@@ -412,7 +342,9 @@ impl Applied {
             Change::Unlock => ("unlock", "is no longer locked: no account has rules"),
         };
         let unit = format!("sterenn-boot-menu@{action}.service");
-        if run_quiet("systemctl", &["start", &unit]) {
+        let started = run_quiet("systemctl", &["start", &unit]);
+        self.menu_open = children && !(started && change == Change::Lock);
+        if started {
             println!("The boot menu {done}");
         } else {
             eprintln!("The boot menu stays as it is ({unit} failed)");
@@ -434,22 +366,6 @@ impl Applied {
         self.unsaved
             .insert(user.to_owned(), usage.clone())
             .is_none()
-    }
-
-    /// Counts a tick for an account with rules: true once it has not
-    /// existed for GONE_TICKS ticks in a row (`exists`: see account_exists)
-    fn gone(&mut self, user: &str, exists: Option<bool>) -> bool {
-        if exists != Some(false) {
-            self.missing.remove(user);
-            return false;
-        }
-        let ticks = self.missing.entry(user.to_owned()).or_default();
-        *ticks += 1;
-        if *ticks < GONE_TICKS {
-            return false;
-        }
-        self.missing.remove(user);
-        true
     }
 }
 
@@ -479,6 +395,7 @@ fn run() {
             }
             None => eprintln!("Could not read the time: no rules applied"),
         }
+        parental_alive::turned();
         parental_asks::wait(TICK);
     }
 }
@@ -520,25 +437,6 @@ fn protect_usage() {
         if let Err(error) = parental_days::restrict_history(&user, Some(group)) {
             eprintln!("{user}: could not protect the history: {error}");
         }
-    }
-}
-
-/// Erases the rules of an account removed (in COSMIC Settings): one made
-/// later with the same name must not get them. Those of an account that
-/// only another version of the system has are set aside (parental_aside.rs).
-fn let_go(user: &str, now: &Now) {
-    let seen = Accounts::load();
-    let (done, what) = if seen.removed(user) {
-        (parental_rules::forget(user), "erased")
-    } else {
-        (
-            parental_aside::set_aside(user, seen.uid(user), now.unix),
-            "set aside",
-        )
-    };
-    match done {
-        Ok(()) => println!("{user}: no such account now, its rules are {what}"),
-        Err(error) => eprintln!("{user}: its rules could not be {what}: {error}"),
     }
 }
 
@@ -704,49 +602,17 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     sync_group(&children);
     parental_outbox::tick();
     parental_code_check::date_right(now.unix);
-    if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
+    applied.unsaved.retain(|user, _| children.contains(user));
+    let said = parental_rules::Alive {
+        stuck: false,
+        filter_working: applied.filter_working(),
+        menu_locked: !applied.menu_open,
+        time_saved: applied.unsaved.is_empty(),
+    };
+    if let Err(error) = parental_rules::tell_alive(now, &said) {
         eprintln!("Could not tell the check-up that the service runs: {error}");
     }
     applied.lock_boot_menu(!children.is_empty());
-}
-
-/// The group of the child accounts, which polkit and D-Bus rules use: no
-/// network connections of their own (VPN), no time zone change, no direct
-/// systemd-resolved lookups. Its members are the accounts with rules (the
-/// helper adds a new child at once, this also removes former ones).
-const GROUP: &str = "sterenn-children";
-
-fn sync_group(children: &[String]) {
-    let Ok(output) = host::program("getent").args(["group", GROUP]).output() else {
-        return;
-    };
-    if !output.status.success() {
-        eprintln!("No {GROUP} group (systemd-sysusers)");
-        return;
-    }
-    let line = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-    let members: BTreeSet<&str> = line
-        .rsplit(':')
-        .next()
-        .unwrap_or_default()
-        .split(',')
-        .filter(|member| !member.is_empty())
-        .collect();
-    for child in children {
-        if !members.contains(child.as_str())
-            && uid(child).is_some()
-            && run_quiet("gpasswd", &["-a", child, GROUP])
-        {
-            println!("{child}: added to {GROUP}");
-        }
-    }
-    for member in members {
-        if !children.iter().any(|child| child == member)
-            && run_quiet("gpasswd", &["-d", member, GROUP])
-        {
-            println!("{member}: removed from {GROUP}");
-        }
-    }
 }
 
 /// The language of the system (/etc/locale.conf), for the login check: PAM

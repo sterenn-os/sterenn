@@ -10,8 +10,9 @@ RequiresMountsFor=/boot/grub2
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-parental-daemon boot-menu %i
-# The parental controls wait for it
+# The parental controls wait for it, and for its end
 TimeoutStartSec=30
+TimeoutStopSec=5
 PrivateMounts=yes
 # Root, to mount and to write in /boot/grub2, but nothing more
 CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE

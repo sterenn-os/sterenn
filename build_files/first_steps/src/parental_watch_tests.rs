@@ -126,10 +126,6 @@ pub(crate) fn process(host: &sterenn_core::host::Host, pid: u32, exe: &Path, arg
 
 /// What was started without being waited for, once it ran
 fn calls_soon(host: &sterenn_core::host::Host, starting: &str) -> Vec<String> {
-    calls_at_least(host, starting, 1)
-}
-
-fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize) -> Vec<String> {
     let mut calls = Vec::new();
     for _ in 0..200 {
         calls = host
@@ -137,7 +133,7 @@ fn calls_at_least(host: &sterenn_core::host::Host, starting: &str, count: usize)
             .into_iter()
             .filter(|call| call.starts_with(starting))
             .collect();
-        if calls.len() >= count {
+        if !calls.is_empty() {
             break;
         }
         std::thread::sleep(Duration::from_millis(10));
@@ -169,7 +165,7 @@ fn stops_a_downloaded_program() {
     let told = calls_soon(&host, "timeout ");
     assert_eq!(told.len(), 1);
     assert!(told[0].starts_with(&format!(
-        "timeout 5 runuser -u lea -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{}/bus notify-send",
+        "timeout 5 runuser -u lea -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{}/bus /usr/libexec/sterenn-notify",
         crate::tests::me()
     )));
     // Started again within 10 s: stopped, the child not told again
@@ -384,11 +380,38 @@ fn tells_the_child_why() {
     let host = crate::tests::family("watch-tell");
     let me = crate::tests::me();
     tell_child("lea", me, &Stop::App("Game".to_owned()), true);
-    calls_soon(&host, "timeout ");
+    crate::tests::told(&host, 1);
     tell_child("lea", me, &Stop::App("Game".to_owned()), false);
-    let told = calls_at_least(&host, "timeout ", 2);
+    let told = crate::tests::told(&host, 2);
     assert_eq!(told.len(), 2);
-    assert!(told.iter().all(|call| call.contains("Game")));
+    assert!(told.iter().all(|words| words.contains("Game")));
     assert_ne!(told[0], told[1]);
+    // (never on the command line)
+    assert!(!host.calls().iter().any(|call| call.contains("Game")));
     assert!(unix_now() > 1_700_000_000);
+}
+
+/// With no child logged in, every program is looked for once a minute only
+#[test]
+fn looks_seldom_while_nobody_is_in() {
+    let host = crate::tests::family("watch-nobody");
+    let mut watching = Watching::new("en".into());
+    let looked = |watching: &mut Watching| {
+        watching.watcher.scanned = Some(Instant::now() - Duration::from_secs(2));
+        watching.turn();
+        watching
+            .watcher
+            .scanned
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(1))
+    };
+    // Where systemd keeps them cannot be read: as if someone was in
+    assert!(looked(&mut watching));
+    std::fs::create_dir_all(host.path(SLICES)).unwrap();
+    assert!(!looked(&mut watching));
+    watching.watcher.scanned = Some(Instant::now() - SCAN_AGAIN - Duration::from_secs(1));
+    watching.turn();
+    assert!(watching.watcher.scanned.unwrap().elapsed() < SCAN_AGAIN);
+    // Tom logs in
+    std::fs::create_dir_all(host.path(&format!("{SLICES}/user-1003.slice"))).unwrap();
+    assert!(looked(&mut watching));
 }

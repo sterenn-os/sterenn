@@ -6,6 +6,10 @@ use std::os::unix::fs::PermissionsExt;
 use sterenn_core::host::Host;
 use sterenn_core::login_sessions::session;
 
+#[path = "parental_family_tests.rs"]
+mod stand_in;
+pub(crate) use stand_in::*;
+
 /// Screen time only counts for the session on screen, not locked by
 /// the lock screen
 #[test]
@@ -150,6 +154,9 @@ fn a_full_disk_gives_no_time_back() {
         assert_eq!(Usage::load("tom").today.seconds, 15 * restart);
     }
     assert_eq!((in_file("lea"), in_file("tom")), (600, 0));
+    // The check-up says so
+    let alive = || std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
+    assert!(alive().ends_with(" 0\n"));
     assert_eq!(refusal("lea"), None);
     let mut applied = Applied::default();
     tick(&now(), 7200, &mut applied);
@@ -163,6 +170,7 @@ fn a_full_disk_gives_no_time_back() {
     assert_eq!(in_file("lea"), 600 + 45 + 7200);
     assert_eq!(Usage::load("lea").today.seconds, in_file("lea"));
     assert!(applied.unsaved.is_empty());
+    assert!(alive().ends_with(" 1\n"));
 }
 
 /// The rules of an account are let go only once it is known not to exist,
@@ -208,137 +216,6 @@ fn locks_for_real_while_the_lock_screen_runs() {
     let mut applied = Applied::default();
     let others = [test_session(false, true), test_session(true, false)];
     assert!(applied.sessions_to_lock(&others, true).is_empty());
-}
-
-/// The user id the tests run as: Léa's, so that the processes and files
-/// the tests make are hers
-pub(crate) fn me() -> u32 {
-    use std::os::unix::fs::MetadataExt;
-    std::fs::metadata("/proc/self").map_or(0, |meta| meta.uid())
-}
-
-/// 2026-12-17, a Thursday, 16:00
-pub(crate) const NOW: &str = "2026-12-17 16 00 4 1797523200";
-
-pub(crate) fn now() -> Now {
-    Now::parse(NOW).unwrap()
-}
-
-/// A computer with a parent, Marie (1000, an administrator), and two
-/// children with the rules a new child gets, Léa (the tests' own user id)
-/// and Tom (1003), neither logged in. Léa is in the children's group, and
-/// so is Max, a child no more.
-pub(crate) fn family(name: &str) -> Host {
-    let host = Host::new(name);
-    let me = me();
-    host.program(
-        "id",
-        &format!(
-            "case \"$2\" in marie) echo 1000;; lea) echo {me};; tom) echo 1003;; *) exit 1;; esac"
-        ),
-    );
-    host.program(
-        "getent",
-        &format!(
-            r#"case "$1 $2" in
-  "group wheel") echo "wheel:x:10:marie";;
-  "group sterenn-children") echo "sterenn-children:x:980:lea,max";;
-  "passwd marie") echo "marie:x:1000:1000::/home/marie:/bin/bash";;
-  "passwd lea") echo "lea:x:{me}:{me}::/home/lea:/bin/bash";;
-  "passwd tom") echo "tom:x:1003:1003::/home/tom:/bin/bash";;
-  *) exit 2;;
-esac"#
-        ),
-    );
-    host.program("date", &format!("echo '{NOW}'"));
-    host.program(
-        "loginctl",
-        r#"case "$1" in
-  show-user) cat "$ROOT/sessions/$2" 2>/dev/null;;
-  show-session) cat "$ROOT/sessions/session-$2" 2>/dev/null;;
-esac
-exit 0"#,
-    );
-    for program in [
-        "timedatectl",
-        "setfacl",
-        "gpasswd",
-        "systemctl",
-        "chcon",
-        "timeout",
-    ] {
-        host.program(program, "exit 0");
-    }
-    host.program(
-        "nft",
-        r#"[ "$1" = "-f" ] && cat > "$ROOT/nft-rules"
-[ "$1" = "list" ] && [ ! -e "$ROOT/nft-rules" ] && exit 1
-exit 0"#,
-    );
-    for user in ["lea", "tom"] {
-        set_rules(&host, user, &Rules::default());
-    }
-    std::fs::create_dir_all(host.path("/home/lea")).unwrap();
-    host
-}
-
-pub(crate) fn set_rules(host: &Host, user: &str, rules: &Rules) {
-    host.write(
-        &format!("/var/lib/sterenn/parental-rules/{user}.json"),
-        &rules.to_json(),
-    );
-}
-
-/// The time a child used today
-pub(crate) fn set_used(host: &Host, user: &str, seconds: u64) {
-    let mut usage = Usage::default();
-    usage.today.date = "2026-12-17".to_owned();
-    usage.today.seconds = seconds;
-    host.write(
-        &format!("/var/lib/sterenn/parental-controls/{user}.json"),
-        &usage.to_json(),
-    );
-}
-
-/// A child logged in, its session on screen (or behind another account's),
-/// saying it is locked or not
-pub(crate) fn logged_in(host: &Host, user: &str, shown: bool, locked: bool) {
-    host.write(&format!("/sessions/{user}"), "3\n");
-    host.write(
-        "/sessions/session-3",
-        &format!(
-            "State={}\nLockedHint={}\nClass=user\n",
-            if shown { "active" } else { "online" },
-            if locked { "yes" } else { "no" }
-        ),
-    );
-}
-
-/// The programs started that change something: not those only asked
-fn changes(host: &Host) -> Vec<String> {
-    host.calls()
-        .into_iter()
-        .filter(|call| {
-            ![
-                "id ",
-                "getent ",
-                "date ",
-                "loginctl show-",
-                "nft list",
-                "systemctl is-active",
-            ]
-            .iter()
-            .any(|asked| call.starts_with(asked))
-        })
-        .collect()
-}
-
-fn used(host: &Host, user: &str) -> u64 {
-    let text = std::fs::read_to_string(
-        host.path(&format!("/var/lib/sterenn/parental-controls/{user}.json")),
-    )
-    .unwrap_or_default();
-    Usage::from_json(&text).used_today(&now())
 }
 
 #[test]
@@ -429,7 +306,7 @@ fn a_tick_counts_and_applies_the_rules() {
     assert!(calls.contains(&"gpasswd -d max sterenn-children".to_owned()));
     assert!(!calls.iter().any(|call| call.contains("gpasswd -a lea")));
     let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
-    assert_eq!(alive, "1797523200 1\n");
+    assert_eq!(alive, "1797523200 1 1 1\n");
     // The next tick changes only what changed
     let before = host.calls().len();
     tick(&now(), 15, &mut applied);
@@ -465,6 +342,38 @@ fn the_boot_menu_follows_the_rules() {
     }
     tick(&now(), 15, &mut applied);
     assert_eq!((asked("lock"), asked("unlock")), (1, 1));
+}
+
+/// A boot menu that cannot be locked is said to the check-up, from the turn
+/// after the one that tried
+#[test]
+fn the_check_up_knows_an_open_boot_menu() {
+    let said = |host: &host::Host| {
+        let mut applied = Applied::default();
+        tick(&now(), 15, &mut applied);
+        tick(&now(), 15, &mut applied);
+        std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap()
+    };
+    let host = family("boot-menu-open");
+    let grub = "source ${prefix}/user.cfg\nblscfg\n";
+    host.write("/boot/grub2/grub.cfg", grub);
+    assert_eq!(said(&host), "1797523200 1 1 1\n");
+    // Another system's entry would ask for the password to start
+    host.write("/boot/grub2/custom.cfg", "menuentry 'Other' {\n");
+    assert_eq!(said(&host), "1797523200 1 0 1\n");
+    // Its unit fails
+    std::fs::remove_file(host.path("/boot/grub2/custom.cfg")).unwrap();
+    host.program(
+        "systemctl",
+        "case \"$2\" in sterenn-boot-menu@*) exit 1 ;; esac",
+    );
+    assert_eq!(said(&host), "1797523200 1 0 1\n");
+    // An administrator chose the password
+    host.write(
+        "/boot/grub2/user.cfg",
+        "GRUB2_PASSWORD=grub.pbkdf2.sha512.1.A.B\n",
+    );
+    assert_eq!(said(&host), "1797523200 1 1 1\n");
 }
 
 /// Screen time used up: the child's sessions close, unless a parent chose
@@ -573,7 +482,7 @@ fn administrators_and_deleted_accounts() {
 /// only another version of the system has are set aside
 #[test]
 fn a_missing_account_was_removed_or_not() {
-    use sterenn_core::accounts_seen::start_version;
+    use sterenn_core::accounts_seen::{Accounts, start_version};
     use sterenn_core::family_board::Person;
     let host = family("missing");
     let rules = |user: &str| format!("/var/lib/sterenn/parental-rules/{user}.json");
@@ -584,7 +493,7 @@ fn a_missing_account_was_removed_or_not() {
             set_rules(&host, user, &Rules::default());
         }
         let mut applied = Applied::default();
-        for _ in 0..GONE_TICKS {
+        for _ in 0..parental_who::GONE_TICKS {
             tick(&now(), 15, &mut applied);
         }
         for user in users {
@@ -630,7 +539,7 @@ fn no_filter_no_table() {
     tick(&now(), 15, &mut applied);
     assert!(!applied.filter_working());
     let alive = std::fs::read_to_string(host.path("/run/sterenn/parental-alive")).unwrap();
-    assert_eq!(alive, "1797523200 0\n");
+    assert_eq!(alive, "1797523200 0 0 1\n");
     // Once it can, every child's filter is in place
     host.program(
         "nft",
@@ -848,7 +757,10 @@ fn a_text_console_only_with_a_terminal_allowed() {
 fn forgets_an_account() {
     let host = family("forget");
     set_used(&host, "lea", 60);
+    let damaged = "/var/lib/sterenn/parental-rules/lea.damaged";
+    host.write(damaged, "{");
     assert_eq!(forget(Some(&"lea".to_owned())), 0);
+    assert!(!host.exists(damaged));
     assert!(!host.exists("/var/lib/sterenn/parental-rules/lea.json"));
     assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.json"));
     // Nothing kept: nothing to do

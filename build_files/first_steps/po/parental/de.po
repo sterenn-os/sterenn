@@ -93,8 +93,8 @@ msgstr "Internet"
 msgid "Block unsuitable websites"
 msgstr "Ungeeignete Websites sperren"
 
-msgid "Adult content, gambling and malicious sites."
-msgstr "Inhalte für Erwachsene, Glücksspiel und schädliche Websites."
+msgid "Adult content and malicious sites."
+msgstr "Inhalte für Erwachsene und schädliche Websites."
 
 msgid "This week"
 msgstr "Diese Woche"
@@ -1010,8 +1010,8 @@ msgstr "Deine Sitzung bleibt offen. Die zusätzliche Zeit wird im Verlauf festge
 msgid "Parental controls are on for this account"
 msgstr "Der Jugendschutz ist für dieses Konto aktiv"
 
-msgid "An administrator of this computer sees its screen time and the apps it uses."
-msgstr "Ein Administrator dieses Computers sieht die Bildschirmzeit und die benutzten Apps."
+msgid "A parent sees your screen time and the apps you use."
+msgstr "Ein Elternteil sieht deine Bildschirmzeit und die Apps, die du benutzt."
 
 msgid "Your screen time ends at {}. Your session stays open."
 msgstr "Deine Bildschirmzeit endet um {}. Deine Sitzung bleibt offen."
@@ -1153,6 +1153,12 @@ msgstr[1] "{} Punkte zu prüfen"
 
 msgid "See the check-up"
 msgstr "Check ansehen"
+
+msgid "The boot menu is not locked"
+msgstr "Das Startmenü ist nicht gesperrt"
+
+msgid "Someone could change it to get around the rules."
+msgstr "Jemand könnte es ändern, um die Regeln zu umgehen."
 
 # The parent's account is the only administrator
 msgid "Only one administrator"
@@ -1336,6 +1342,27 @@ msgstr "Entsperren…"
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
 msgstr "Unterschiedlich"
+
+# Family check-up: the time used cannot be written in its file
+msgid "Screen time is not saved"
+msgstr "Die Bildschirmzeit wird nicht gespeichert"
+
+msgid "The disk may be full: free up some space."
+msgstr "Vielleicht ist die Festplatte voll: Schaffen Sie Platz."
+
+# Family check-up: {} is the child whose rules file cannot be read
+msgid "The rules of {} are damaged"
+msgstr "Die Regeln von {} sind beschädigt"
+
+msgid "Those of a new child apply instead. Set them again."
+msgstr "Es gelten die eines neuen Kindes. Legen Sie sie neu fest."
+
+# Family check-up: the computer's clock was found set to an earlier date
+msgid "Date moved back"
+msgstr "Datum zurückgestellt"
+
+msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
+msgstr "{when}: Die Uhr des Computers stand auf einem früheren Datum. Unter diesem Datum genutzte Zeit: {list}"
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"

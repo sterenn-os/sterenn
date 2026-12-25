@@ -54,6 +54,8 @@ children_rules_hold() {
     # The next restarts show that the locked menu starts by itself
     if vm 'test -e /usr/lib/systemd/system/sterenn-boot-menu@.service'; then
         boot_menu_locked || problem "the boot menu is not locked, or /boot can be written (above)"
+    else
+        echo "The boot menu's lock is not tested ${when}: this version does not have it"
     fi
     grep -q '^tom: .*allowed 3600s' <<<"${status}" || problem "Tom's hour a day was not kept"
     # The time used counts from midnight: past it, Tom starts a new day

@@ -15,7 +15,7 @@ Non ci sono solo regole: queste app sono fatte per te. Le trovi nella libreria d
 - **Missioni dell'esploratore**: brevi missioni per imparare a usare il computer, come cambiare il tuo sfondo o salvare un file dal cestino. Ognuna accende una stella di una costellazione.
 - **Il cielo di stasera**: cosa puoi vedere nel cielo stasera, la Luna, i pianeti e le costellazioni. Di ritorno da fuori, **L'ho visto** lo mette nel tuo quaderno.
 - **La capsula del giorno**: un'immagine dello spazio per ogni giorno in cui accedi, con due frasi su di essa. Restano tutte in **Il mio album**.
-- **Bacheca di famiglia**: qualche parola per qualcuno della famiglia, o per tutti. Un messaggio lasciato per te appare quando accedi, e chi l'ha scritto vede quando l'hai letto.
+- **Bacheca di famiglia**: qualche parola per qualcuno della famiglia, o per tutti. Un messaggio lasciato per te appare quando accedi, e chi l'ha scritto vede quando ti è arrivato e quando l'hai letto.
 
 !shot missions | Missioni dell'esploratore: l'Orsa Minore con 3 delle sue 7 stelle accese, e le sue sette missioni, le prime tre completate. | Tre missioni completate, tre stelle accese.
 

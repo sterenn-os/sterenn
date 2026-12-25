@@ -55,7 +55,7 @@ fn filters_only_the_chosen_accounts() {
         .map(str::trim)
         .filter(|line| line.contains("reject") || line.contains("dnat"))
         .collect();
-    assert_eq!(acting.len(), 8);
+    assert_eq!(acting.len(), 9);
     for line in &acting {
         assert!(
             [
@@ -84,9 +84,13 @@ fn filters_only_the_chosen_accounts() {
             .iter()
             .any(|line| line.starts_with(&start) && line.ends_with(&to));
         assert!(redirected, "child {id}");
+        // (a brother's filter may let more through)
+        let refused = format!(
+            "meta skuid {id} ip daddr != {} meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject",
+            parental_sites::address(id)
+        );
+        assert!(acting.contains(&refused.as_str()), "child {id}");
     }
-    assert!(rules.contains("ip daddr != 127.0.0.0/8"));
-    assert!(rules.contains("th dport { 53, 853 } reject"));
     // Without "Only allowed sites", no other address is refused
     assert!(!rules.contains("@allowed"));
     // One account
@@ -114,7 +118,7 @@ fn filters_only_the_chosen_accounts() {
     filters.insert(1003, (Ids::parse(subuid, "tom", 1003), false));
     let with_ids = filter_rules(&filters);
     assert!(with_ids.contains(
-        "meta skuid { 1001, 1002, 1003, 524288-589823, 589824-655359 } ip daddr != 127.0.0.0/8"
+        "meta skuid { 1001, 1002, 1003, 524288-589823, 589824-655359 } ip6 daddr != ::1"
     ));
     assert!(with_ids.contains(&format!(
         "meta skuid {{ 1002, 589824-655359 }} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {}:53\n",
@@ -127,8 +131,7 @@ fn filters_only_the_chosen_accounts() {
 }
 
 /// The lists of public resolvers and VPN ports are well formed (one
-/// mistake and nftables refuses the whole table: no filter at all), and
-/// the filter itself (CleanBrowsing) is not refused
+/// mistake and nftables refuses the whole table: no filter at all)
 #[test]
 fn lists_addresses_nftables_accepts() {
     for address in DOH_V4.split(", ") {
@@ -138,7 +141,6 @@ fn lists_addresses_nftables_accepts() {
             prefix.parse::<u8>().is_ok_and(|bits| bits <= 32),
             "{address}"
         );
-        assert!(!ip.starts_with("185.228."), "{address} is the filter's own");
     }
     for address in DOH_V6.split(", ") {
         let (ip, prefix) = address.split_once('/').unwrap_or((address, "128"));
@@ -146,10 +148,6 @@ fn lists_addresses_nftables_accepts() {
         assert!(
             prefix.parse::<u8>().is_ok_and(|bits| bits <= 128),
             "{address}"
-        );
-        assert!(
-            !ip.starts_with("2a0d:2a00:"),
-            "{address} is the filter's own"
         );
     }
     for port in VPN_UDP.split(", ").chain(VPN_TCP.split(", ")) {
@@ -248,9 +246,9 @@ fn tells_the_sites_blocked() {
     assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.refused"));
     asked(&host, &["games.example"]);
     applied.web_filter(filtered(&rules), &now());
-    let told = told(&host);
-    assert_eq!(told.len(), 1);
-    assert!(told[0].contains("games.example"));
+    assert_eq!(told(&host).len(), 1);
+    let words = crate::tests::told(&host, 1);
+    assert!(words[0].contains("games.example"), "{words:?}");
     assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.refused"));
 }
 

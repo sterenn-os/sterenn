@@ -55,9 +55,9 @@ Het kind wordt gewaarschuwd voordat de sessie sluit, net als bij de schermtijd. 
 ## De websites kiezen {#websites | Websites}
 Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elke app.
 
-- **Ongeschikte websites blokkeren** staat vanaf het begin aan: inhoud voor volwassenen, gokken en kwaadaardige sites worden geblokkeerd, en veilig zoeken wordt afgedwongen.
+- **Ongeschikte websites blokkeren** staat vanaf het begin aan: sites met inhoud voor volwassenen, ook als het maar een deel is zoals bij Reddit, kwaadaardige sites en sites die filters omzeilen (vpn’s, proxy’s) worden geblokkeerd, en veilig zoeken wordt afgedwongen.
 - **Sociale netwerken blokkeren** blokkeert TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit en andere, websites en apps.
-- **Andere geblokkeerde sites** voegt je eigen sites toe. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
+- **Andere geblokkeerde sites** voegt je eigen sites toe, zoals gokken of chats met een AI, die het filter niet dekt. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
 - **Uitzonderingen op het filter** laat een site door die het filter per vergissing blokkeert.
 - **Video’s en torrents**, eerst uit: met **Wijzigen…** mag het kind met **Downloads** de video’s opslaan van de sites die het kan openen, en torrents downloaden. Het webfilter kan torrents niet controleren, want die komen van de computers van andere mensen: met **Alleen toegestane sites** blijven ze uit.
 - **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Een bericht laat het kind weten wanneer een site niet op je lijst staat.
@@ -145,9 +145,9 @@ De kinderen hebben hun eigen computer, en jij zit aan een andere? Koppel ze: de 
 
 De code werkt één keer, 10 minuten lang. Een verkeerde code koppelt niets: begin op beide computers opnieuw.
 
-Daarna verschijnen de verzoeken van elk kind op beide computers, met de naam van de computer waar ze vandaan komen. Elke ouder antwoordt met het eigen wachtwoord, en de oudercode werkt alleen op het scherm van het kind. De regels en de schermtijd blijven op de computer van het kind, die het antwoord toepast zodra hij aan staat: staat hij uit, dan krijgt hij het bij het opstarten.
+Daarna verschijnen de verzoeken van elk kind op beide computers, met de naam van de computer waar ze vandaan komen. Elke ouder antwoordt met het eigen wachtwoord, en de oudercode werkt alleen op het scherm van het kind. De regels en de schermtijd blijven op de computer van het kind, die het antwoord toepast zodra hij aan staat: staat hij uit, dan krijgt hij het bij het opstarten. Elke computer telt zijn eigen schermtijd.
 
-Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat. De andere zegt dan dat hij ontkoppeld is, en je ontkoppelt hem daar ook.
+Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat. De andere zegt dat hij ontkoppeld is als hij op dat moment aan staat. Ontkoppel hem daar ook.
 
 > note: **Goed om te weten.** De computers praten alleen binnen het thuisnetwerk met elkaar, versleuteld, en niets gaat via internet. Een gekoppelde computer krijgt alleen de namen en afbeeldingen van de kinderen, hun schermtijd van de dag en hun verzoeken: niet hun geschiedenis, en niet hun andere regels.
 
@@ -168,11 +168,13 @@ Bovenaan het beginscherm van **Ouderlijk toezicht** toont een kaart hoeveel punt
 
 - Twee beheerders, zodat een vergeten wachtwoord gewijzigd kan worden.
 - Een wachtwoord op het account van elke volwassene, zodat een kind het niet vanaf het aanmeldscherm kan openen.
-- De dienst die de schermtijd telt en de regels toepast: die moet draaien.
+- De dienst die de schermtijd telt en de regels toepast: die moet draaien, met ruimte op de schijf om de tijd op te slaan.
+- De regels van elk kind: is hun bestand beschadigd, dan gelden die van een nieuw kind tot je ze opnieuw instelt.
+- Het opstartmenu vergrendeld, zodat niemand het kan wijzigen om de regels te omzeilen.
 - Geen terminal tussen de apps die een kind mag gebruiken.
 - Het webfilter dat draait voor elk kind dat het heeft.
 - De verkeerde oudercodes van de dag.
-- Een datum die de afgelopen week vooruit is gezet, met de gebruikte tijd eronder.
+- Een datum die de afgelopen week vooruit of terug is gezet, met de gebruikte tijd eronder.
 
 !shot parental-checkup | De gezinscontrole: de punten om eerst te controleren, elk met zijn knop, dan wat in orde is en het opstarten van de computer. | De gezinscontrole.
 
@@ -204,14 +206,15 @@ Het account wordt een standaardaccount, zonder tijdslimiet, zonder filter en zon
 ## Wat ouderlijk toezicht niet kan tegenhouden {#limits | De grenzen}
 Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het ouderlijk toezicht van Sterenn OS dekt, en wat niet.
 
-- Schermtijd, bedtijd en de toegestane apps werken zonder internet: de computer controleert ze zelf. Een kind kan de klok of de tijdzone niet wijzigen zonder het wachtwoord van een ouder. Start de computer met een klok die achterloopt (een lege batterij), dan blijft de al gebruikte tijd geteld.
+- Schermtijd, bedtijd en de toegestane apps werken zonder internet: de computer controleert ze zelf. Een kind kan de klok of de tijdzone niet wijzigen zonder het wachtwoord van een ouder. Start de computer met een klok die achterloopt (een lege batterij), dan blijft de al gebruikte tijd geteld en begint er 12 uur lang geen nieuwe dag.
 - Het filter weigert de gewone manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
 - Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
 - Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
-- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft.
+- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft. Als de gezinscontrole zegt dat het menu niet vergrendeld is, start de computer dan opnieuw op. Zegt ze het nog steeds, dan heeft een ander systeem in het menu misschien het wachtwoord nodig om te starten: kies het zelf, zoals hieronder uitgelegd.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
-- In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum vooruitzetten: zolang de computer offline blijft, telt elke nieuwe datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole het, met de gebruikte tijd onder die datum.
+- In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum wijzigen: zolang de computer offline blijft, telt elke latere datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole de verkeerde datum, met de gebruikte tijd eronder.
+- Elke computer telt zijn eigen schermtijd: een kind met een account op twee computers heeft zijn tijd op allebei. Verdeel die over de twee.
 
 > warn: **Zodat de regels standhouden.** Kies een ouderwachtwoord dat het kind niet kent: getypt in de sessie van het kind werkt het maar voor één wijziging. Stel ook een wachtwoord in in het BIOS (UEFI) van de computer, en schakel daar het opstarten vanaf USB uit.
 

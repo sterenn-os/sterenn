@@ -55,9 +55,9 @@ L'enfant est prévenu avant que sa session se ferme, comme pour le temps d'écra
 ## Choisir les sites {#websites | Sites}
 L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigateurs et toutes les applications.
 
-- **Bloquer les sites inadaptés** est activé dès le départ : les contenus pour adultes, les jeux d'argent et les sites malveillants sont bloqués, et la recherche sécurisée est imposée.
+- **Bloquer les sites inadaptés** est activé dès le départ : les sites avec des contenus pour adultes, même en partie comme Reddit, les sites malveillants et ceux qui contournent les filtres (VPN, proxys) sont bloqués, et la recherche sécurisée est imposée.
 - **Bloquer les réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
-- **Autres sites bloqués** ajoute vos propres sites. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
+- **Autres sites bloqués** ajoute vos propres sites, comme les jeux d'argent ou les discussions avec une IA, que le filtre ne couvre pas. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
 - **Vidéos et torrents**, désactivé au départ : **Modifier…** permet à l'enfant d'enregistrer les vidéos des sites qu'il peut ouvrir, et de télécharger des torrents, avec **Téléchargements**. Le filtre web ne peut pas vérifier les torrents, qui viennent des ordinateurs d'autres personnes : ils restent désactivés avec **Seulement les sites autorisés**.
 - **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Un message prévient l'enfant quand un site n'est pas dans votre liste.
@@ -145,9 +145,9 @@ Les enfants ont leur propre ordinateur, et vous êtes sur un autre ? Liez les de
 
 Le code ne sert qu'une fois, pendant 10 minutes. Un mauvais code ne lie rien : recommencez sur les deux ordinateurs.
 
-Ensuite, les demandes de chaque enfant s'affichent sur les deux ordinateurs, avec le nom de l'ordinateur d'où elles viennent. Chaque parent répond avec son propre mot de passe, et le code parental ne sert que sur l'écran de l'enfant. Les règles et le temps d'écran restent sur l'ordinateur de l'enfant, qui applique la réponse dès qu'il est allumé : s'il est éteint, il la reçoit à son démarrage.
+Ensuite, les demandes de chaque enfant s'affichent sur les deux ordinateurs, avec le nom de l'ordinateur d'où elles viennent. Chaque parent répond avec son propre mot de passe, et le code parental ne sert que sur l'écran de l'enfant. Les règles et le temps d'écran restent sur l'ordinateur de l'enfant, qui applique la réponse dès qu'il est allumé : s'il est éteint, il la reçoit à son démarrage. Chaque ordinateur compte son propre temps d'écran.
 
-Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint. L'autre dit alors qu'il a été délié, et vous le déliez aussi là-bas.
+Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint. L'autre dit qu'il a été délié s'il est allumé à ce moment-là. Déliez-le aussi là-bas.
 
 > note: **Bon à savoir.** Les ordinateurs ne se parlent qu'à l'intérieur du réseau de la maison, de façon chiffrée, et rien ne passe par internet. Un ordinateur lié ne reçoit que les prénoms et les images des enfants, leur temps d'écran du jour et leurs demandes : ni leur historique, ni leurs autres règles.
 
@@ -168,11 +168,13 @@ En haut de l'accueil de **Contrôle parental**, une carte indique combien de poi
 
 - Deux administrateurs, pour qu'un mot de passe oublié puisse être changé.
 - Un mot de passe sur le compte de chaque adulte, pour qu'un enfant ne puisse pas l'ouvrir depuis l'écran de connexion.
-- Le service qui compte le temps d'écran et applique les règles, en marche.
+- Le service qui compte le temps d'écran et applique les règles, en marche, avec de la place sur le disque pour enregistrer le temps.
+- Les règles de chaque enfant : si leur fichier est endommagé, celles d'un nouvel enfant s'appliquent jusqu'à ce que vous les choisissiez à nouveau.
+- Le menu de démarrage verrouillé, pour que personne ne puisse le modifier et contourner les règles.
 - Aucun terminal parmi les applications qu'un enfant peut utiliser.
 - Le filtre web qui fonctionne pour chaque enfant qui l'a.
 - Les codes parentaux erronés du jour.
-- Une date avancée dans la semaine, avec le temps utilisé sous cette date.
+- Une date avancée ou reculée dans la semaine, avec le temps utilisé sous cette date.
 
 !shot parental-checkup | Le bilan de la famille : les points à vérifier d'abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l'ordinateur. | Le bilan de la famille.
 
@@ -204,14 +206,15 @@ Le compte devient un compte standard, sans limite de temps, sans filtre et sans 
 ## Ce que le contrôle parental ne peut pas empêcher {#limits | Les limites}
 Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que couvre le contrôle parental de Sterenn OS, et ce qu'il ne couvre pas.
 
-- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté.
+- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté, et aucun nouveau jour ne commence avant 12 heures.
 - Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
 - Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou une extension VPN de navigateur, passe le filtre. **Seulement les sites autorisés** arrête les deux. **Applications validées par un parent** empêche Tor Browser de s'ouvrir, mais pas une extension ajoutée au navigateur.
 - Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.
 - Une console texte ([[Ctrl]] + [[Alt]] + [[F3]]) suit les mêmes horaires, et ne s'ouvre que pour un enfant qui a droit à un terminal.
-- Tant qu'un compte a des règles, le menu de démarrage lance toujours librement Sterenn OS et sa version précédente, mais modifier une de ses lignes demande un mot de passe que personne n'a.
+- Tant qu'un compte a des règles, le menu de démarrage lance toujours librement Sterenn OS et sa version précédente, mais modifier une de ses lignes demande un mot de passe que personne n'a. Si le bilan de la famille dit que le menu n'est pas verrouillé, redémarrez l'ordinateur. S'il le dit encore, un autre système du menu a peut-être besoin du mot de passe pour démarrer : choisissez-le vous-même, comme expliqué plus bas.
 - Quelqu'un qui a l'ordinateur en main peut le démarrer depuis une clé USB, avec un autre système.
-- Dans les réglages de démarrage de l'ordinateur (BIOS, UEFI), on peut avancer la date : tant que l'ordinateur reste hors ligne, chaque nouvelle date compte comme un nouveau jour. Une fois l'ordinateur en ligne et son horloge remise à l'heure, le bilan de la famille le signale, avec le temps utilisé sous cette date.
+- Dans les réglages de démarrage de l'ordinateur (BIOS, UEFI), on peut changer la date : tant que l'ordinateur reste hors ligne, chaque date plus tardive compte comme un nouveau jour. Une fois l'ordinateur en ligne et son horloge remise à l'heure, le bilan de la famille signale la mauvaise date, avec le temps utilisé sous cette date.
+- Chaque ordinateur compte son propre temps d'écran : un enfant qui a un compte sur deux ordinateurs a son temps sur les deux. Répartissez-le entre eux.
 
 > warn: **Pour que les règles tiennent.** Choisissez un mot de passe de parent que l'enfant ne connaît pas : tapé dans la session de l'enfant, il ne vaut que pour une seule modification. Mettez aussi un mot de passe dans le BIOS (UEFI) de l'ordinateur, et désactivez-y le démarrage depuis USB.
 

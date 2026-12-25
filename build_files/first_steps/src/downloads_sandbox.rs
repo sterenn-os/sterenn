@@ -41,8 +41,15 @@ pub struct Run {
 }
 
 impl Run {
-    /// Starts yt-dlp with these options (the link comes last, after "--")
-    pub fn start(sandbox: &Sandbox, options: &[String], limits: Limits) -> std::io::Result<Run> {
+    /// Starts yt-dlp with these options, for one link. It reads the link on
+    /// its standard input: every account can read a program's arguments,
+    /// and systemd writes a unit's in the journal
+    pub fn start(
+        sandbox: &Sandbox,
+        link: &str,
+        options: &[String],
+        limits: Limits,
+    ) -> std::io::Result<Run> {
         let filter = filter_file()?;
         let mut inner: Vec<String> = vec![
             "/bin/sh".into(),
@@ -54,6 +61,7 @@ impl Run {
         inner.extend(bwrap_options(sandbox));
         inner.extend(yt_dlp_options(sandbox.tool));
         inner.extend(options.iter().cloned());
+        inner.extend(["--batch-file".into(), "-".into()]);
         let (mut command, unit) = if under_systemd() {
             let unit = format!(
                 "{UNIT}-{}-{}",
@@ -63,6 +71,7 @@ impl Run {
             let mut command = Command::new("systemd-run");
             command.args(["--user", "--quiet", "--collect", "--pipe", "--wait"]);
             command.arg(format!("--unit={unit}"));
+            command.arg("--description=Sterenn OS video download");
             for property in [
                 "MemoryMax=3G".to_owned(),
                 "TasksMax=256".to_owned(),
@@ -83,7 +92,7 @@ impl Run {
         command
             .env_clear()
             .env("PATH", "/usr/bin")
-            .stdin(Stdio::null())
+            .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
@@ -92,7 +101,11 @@ impl Run {
         if let Some(bus) = std::env::var_os("DBUS_SESSION_BUS_ADDRESS") {
             command.env("DBUS_SESSION_BUS_ADDRESS", bus);
         }
-        let child = command.spawn()?;
+        let mut child = command.spawn()?;
+        if let Some(mut input) = child.stdin.take() {
+            // (one that ended already has said why)
+            let _ = writeln!(input, "{link}");
+        }
         Ok(Run { child, unit })
     }
 
@@ -127,17 +140,18 @@ pub struct Ended {
     pub stopped: bool,
 }
 
-/// Runs the tool to its end: each JSON line it prints goes to `line`, the
+/// Runs the tool on a link to its end: each JSON line it prints goes to `line`, the
 /// rest is kept for the end. `stop` is asked three times a second, and the
 /// run stops after `seconds` whatever it does
 pub fn drive(
     sandbox: &Sandbox,
+    link: &str,
     options: &[String],
     seconds: u64,
     line: &mut (dyn FnMut(&str) + Send),
     stop: &dyn Fn() -> bool,
 ) -> Ended {
-    let mut run = match Run::start(sandbox, options, Limits { seconds }) {
+    let mut run = match Run::start(sandbox, link, options, Limits { seconds }) {
         Ok(run) => run,
         Err(error) => {
             return Ended {
