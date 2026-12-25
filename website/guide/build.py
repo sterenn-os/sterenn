@@ -51,6 +51,9 @@ TEXTS = dict(
     enlarge="Enlarge the image", previous="Previous", next="Next",
     pager="Previous and next pages", describes="This guide describes Sterenn OS {}.",
     report="Report a problem with this page", english="in English", toc="On this page",
+    # The guide's first page, opened offline in place of one not kept (sw.js)
+    offline="You are offline",
+    kept="The page you asked for needs the internet. The guide is still here.",
     # Only in the other languages: the pictures stay in English
     shots="The pictures show Sterenn OS in English. The text gives the names "
           "of the buttons as you see them in your language.")
@@ -171,6 +174,9 @@ class Page:
                     f'{IND}  <li aria-current="page">{inline(self.nav, lang)}</li>',
                     f"{IND}</ol>"]
         out.append(f"{IND}<h1>{inline(self.title, lang)}</h1>")
+        if self.name == "index":
+            out.append(f'{IND}<p class="note" id="offline" data-pagefind-ignore>'
+                       f'<strong>{w["offline"]}.</strong> {w["kept"]}</p>')
         if "lead" in self.meta:
             out.append(f'{IND}<p class="lead">{inline(self.meta["lead"], lang)}</p>')
         # The pictures are in English in every language (one boot test)
@@ -257,7 +263,7 @@ class Page:
             # The link has its own words: around the image, it would be named
             # by the whole description. build.sh drops the figure while the
             # image does not exist.
-            enlarge = f'<a class="enlarge" href="{src}">{WORDS[lang]["enlarge"]}</a>'
+            enlarge = f'<a class="enlarge" href="{src}" aria-describedby="shot-{name}">{WORDS[lang]["enlarge"]}</a>'
             load = ' fetchpriority="high"' if self.first_shot else ' loading="lazy"'
             self.first_shot = False
             if name in SMALLER:
@@ -267,7 +273,7 @@ class Page:
             out += [f"{IND}<!-- shot:{name} -->",
                     f'{IND}<figure class="shot">',
                     f'{IND}  <img src="{src}"{load} alt="{attr(alt, lang)}">',
-                    f"{IND}  <figcaption>{inline(caption, lang)} {enlarge}</figcaption>",
+                    f'{IND}  <figcaption><span id="shot-{name}">{inline(caption, lang)}</span> {enlarge}</figcaption>',
                     f"{IND}</figure>",
                     f"{IND}<!-- /shot -->"]
             return i + 1

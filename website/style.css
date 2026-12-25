@@ -1735,6 +1735,14 @@ picture { display: contents; }
   background: var(--note-bg);
 }
 
+/* Only for who comes to the guide's first page offline (sw.js) */
+#offline:not(:target) { display: none; }
+/* (the page stays at its top, title included) */
+#offline { scroll-margin-top: 100vh; }
+
+/* The Copy button needs the script */
+html:not(.js) .copy { display: none; }
+
 .note.warn {
   border-left-color: var(--warn-edge);
   background: var(--warn-bg);
@@ -2600,7 +2608,11 @@ input:focus-visible + .point {
   .sky,
   .reason .turn,
   .reason .count,
+  .enlarge,
   .button { display: none !important; }
+
+  /* The picture of each point, not only the one chosen */
+  .reason .point ~ figure { display: block !important; }
 
   .doc-layout { display: block; }
   .hero { padding-top: 0; border-image: none; }

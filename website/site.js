@@ -661,6 +661,10 @@ if (shotLinks.length && window.HTMLDialogElement) {
 // been open, the browser keeps the pages of its language and what they need
 const guideNav = document.getElementById("doc-nav");
 if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
+  // The format of the pictures to keep: the one this browser picks here
+  const formats = document.createElement("picture");
+  formats.innerHTML = '<source type="image/avif" srcset="data:image/avif,"><img alt="" src="data:image/webp,">';
+  const picked = formats.querySelector("img");
   addEventListener("load", () => {
     navigator.serviceWorker.register(new URL("sw.js", siteRoot), { scope: siteRoot.pathname })
       .then(() => navigator.serviceWorker.ready)
@@ -670,10 +674,7 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
         if (navigator.connection?.saveData) return;
         const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
         const used = performance.getEntriesByType("resource").map((entry) => entry.name);
-        // The format this browser took for the page's pictures, kept the
-        // same way (WebP when the page has none)
-        const shown = [...document.querySelectorAll("picture img")].find((img) => img.currentSrc);
-        const avif = /\.avif(\?|$)/.test(shown?.currentSrc ?? "");
+        const avif = picked.currentSrc.startsWith("data:image/avif");
         registration.active?.postMessage({ guide: [...new Set([...used, ...pages])], avif });
       })
       .catch(() => {});
