@@ -954,8 +954,12 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
-        # Its list changes with each letter (a crash fails vm_check_crashes)
-        if [[ "${name}" == 06-quick-menu ]]; then
+        # Its list changes with each letter (a crash fails vm_check_crashes).
+        # A branch's update test (START_WATCH) runs published images, without
+        # the branch's apps: its boot test types in them
+        if [[ "${name}" == 06-quick-menu && -n "${START_WATCH:-}" ]]; then
+            echo "::notice::Published image tested from a branch: nothing typed in the quick menu"
+        elif [[ "${name}" == 06-quick-menu ]]; then
             type_text wifi
             sleep 2
         fi
