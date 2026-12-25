@@ -11,16 +11,16 @@ msgid "Updates"
 msgstr ""
 
 
-msgid "One tested update a week"
+msgid "One tested update a week."
 msgstr ""
 
 msgid "The one running now."
 msgstr ""
 
-msgid "Daily updates, sooner but less tested"
+msgid "Daily updates, sooner but less tested."
 msgstr ""
 
-msgid "dev channel: every change, for testers"
+msgid "dev channel: every change, for testers."
 msgstr ""
 
 msgid "This system stays on this version: it does not update by itself."
@@ -489,6 +489,9 @@ msgstr ""
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr ""
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr ""
+
 msgid "The developer tools are ready."
 msgstr ""
 
@@ -592,7 +595,7 @@ msgstr ""
 msgid "Light theme"
 msgstr ""
 
-msgid "Undo"
+msgid "Undo (Ctrl + Z)"
 msgstr ""
 
 msgid "The panel and dock hide when a window covers them."
@@ -1370,7 +1373,7 @@ msgstr ""
 msgid "Your browsers are ready."
 msgstr ""
 
-msgid "This computer’s name on the network and in Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
 msgstr ""
 
 msgid "Rename…"

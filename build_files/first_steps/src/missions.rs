@@ -624,7 +624,7 @@ impl Application for Missions {
                     return self.update(Message::Page(Page::Home));
                 }
             }
-            Message::Keys(key) => return page_keys::scroll(key),
+            Message::Keys(key) => return page_keys::scroll(key, Message::Keys),
             Message::Failed(failed) => self.cards.push(Card::from(*failed)),
             Message::Save => self.save(),
             Message::Card(message) => {

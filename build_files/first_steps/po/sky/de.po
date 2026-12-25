@@ -891,6 +891,9 @@ msgstr "Abbrechen"
 msgid "Undo"
 msgstr "Rückgängig"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
+
 msgid "Removed from your notebook."
 msgstr "Aus deinem Heft entfernt."
 

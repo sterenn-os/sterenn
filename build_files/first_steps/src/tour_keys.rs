@@ -315,14 +315,14 @@ mod tests {
         );
         // The screenshot key, alone
         assert_eq!(
-            pieces("Super + Shift + S, or the Print Screen key"),
+            pieces("Super + Shift + S, or the Print Screen key."),
             vec![
                 Keys(vec!["Super", "Shift", "S"]),
                 Word(","),
                 Word("or"),
                 Word("the"),
                 Keys(vec!["Print Screen"]),
-                Word("key")
+                Word("key.")
             ]
         );
         assert_eq!(
@@ -352,12 +352,12 @@ mod tests {
         const NAMED: &[&str] = &[
             "Super is the key with the Windows logo on most keyboards.",
             "Press Super, type the name of an app, then Enter.",
-            "Super + Shift + S, or the Print Screen key",
-            "Or the Print Screen key: the whole screen, a window or an area",
+            "Super + Shift + S, or the Print Screen key.",
+            "Or the Print Screen key: the whole screen, a window or an area.",
             "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter.",
             "Windows key → the Super key",
             "Spotlight → the Super key",
-            "Super opens the launcher: type the name of an app",
+            "Super opens the launcher: type the name of an app.",
             "Command key → Ctrl, most of the time",
             "Escape closes this window.",
             // Missions: the steps and the keys' labels

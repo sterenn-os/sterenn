@@ -16,7 +16,7 @@ use cosmic::iced::{Alignment, Length, Limits};
 use cosmic::widget::{self, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use failure::{Card, CardAction, CardMessage, Failed};
-use sterenn_apps::toasts::{TO_REACH, Toasts};
+use sterenn_apps::toasts::{TO_REACH, Toasts, UNDO, to_read};
 
 /// The first steps tour, opened again from When something is wrong
 const TOUR: &str = "/usr/libexec/sterenn-tour";
@@ -354,10 +354,11 @@ impl App {
         ask: ToastAsk<M>,
         wrap: fn(M) -> Message,
     ) -> Task<Message> {
-        let mut toast = widget::toaster::Toast::new(ask.text);
+        let read = to_read(&ask.text);
+        let mut toast = widget::toaster::Toast::new(ask.text).duration(read);
         if let Some((label, message)) = ask.action {
             let action = move |id| Message::ToastAction(id, Box::new(wrap((*message).clone())));
-            toast = if label == tr("Undo") {
+            toast = if label == tr(UNDO) {
                 self.toasts.with_undo(toast, action)
             } else {
                 toast.action(label, action).duration(TO_REACH)
@@ -495,7 +496,7 @@ impl App {
                 ])
             }
             Message::Back => self.on_escape(),
-            Message::Page(key) => page_keys::scroll(key),
+            Message::Page(key) => page_keys::scroll(key, Message::Page),
             Message::Docs(tool) => {
                 let path = tool.map_or("docs/", Tool::docs);
                 failure::launch(

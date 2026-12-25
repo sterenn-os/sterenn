@@ -618,5 +618,5 @@ msgstr "Voici le centre de la Voie lactée, notre galaxie, vu par trois télesco
 msgid "Wallpaper changed."
 msgstr "Fond d’écran changé."
 
-msgid "Undo"
-msgstr "Annuler"
+msgid "Undo (Ctrl + Z)"
+msgstr "Annuler (Ctrl + Z)"

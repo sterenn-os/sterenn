@@ -42,6 +42,9 @@ msgstr "Uit de lijst verwijderd."
 msgid "Undo"
 msgstr "Ongedaan maken"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Naar de prullenbak verplaatst."
 

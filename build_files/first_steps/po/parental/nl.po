@@ -43,8 +43,8 @@ msgstr "Een kinderaccount toevoegen"
 msgid "Each child gets an account with their own limits."
 msgstr "Elk kind krijgt een account met eigen limieten."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Met eigen bestanden, en limieten die meteen klaar zijn"
+msgid "With their own files, and limits ready from the start."
+msgstr "Met eigen bestanden, en limieten die meteen klaar zijn."
 
 msgid "Add…"
 msgstr "Toevoegen…"
@@ -66,8 +66,8 @@ msgstr "Schermtijd: {}"
 msgid "For example 45 or 1:20."
 msgstr "Bijvoorbeeld 45 of 1:20."
 
-msgid "For example 20:45."
-msgstr "Bijvoorbeeld 20:45."
+msgid "For example {}."
+msgstr "Bijvoorbeeld {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Waarschuwingen 10, 5 en 1 minuut voor het einde."
@@ -475,8 +475,8 @@ msgstr "Alles toestaan"
 msgid "Block all"
 msgstr "Alles blokkeren"
 
-msgid "Undo"
-msgstr "Ongedaan maken"
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} van de {total} toegestaan"
@@ -1693,8 +1693,8 @@ msgstr "Ontkoppelen…"
 msgid "Link another computer"
 msgstr "Nog een computer koppelen"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Een Sterenn OS-computer thuis, op hetzelfde netwerk"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Een Sterenn OS-computer thuis, op hetzelfde netwerk."
 
 msgid "The requests of their children come here."
 msgstr "De verzoeken van de kinderen daar komen hier binnen."

@@ -42,6 +42,9 @@ msgstr "Aus der Liste entfernt."
 msgid "Undo"
 msgstr "Rückgängig"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
+
 msgid "Moved to the trash."
 msgstr "In den Papierkorb verschoben."
 

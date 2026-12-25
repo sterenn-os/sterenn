@@ -169,9 +169,21 @@ impl Field {
     }
 
     /// What was typed: a duration (45, 45 min, 1 h, 1h20, 1:20) or a time
-    /// of day (20:45, 20h45, 20.45, 2045, 20), whatever the language
+    /// of day (20:45, 20h45, 20.45, 2045, 20, 8:45 pm), whatever the
+    /// language
     pub(super) fn parse(self, typed: &str) -> Option<u32> {
         let typed = typed.trim().to_lowercase();
+        // "8:45 pm", "8:45 p.m."
+        let half = [("am", false), ("pm", true), ("a.m.", false), ("p.m.", true)]
+            .into_iter()
+            .filter(|_| self.is_clock())
+            .find_map(|(mark, after)| Some((typed.strip_suffix(mark)?.trim_end(), after)));
+        if let Some((typed, after)) = half {
+            let time = self.parse(typed)?;
+            return (60..13 * 60)
+                .contains(&time)
+                .then(|| time % (12 * 60) + if after { 12 * 60 } else { 0 });
+        }
         // Groups of digits, of letters, and separators, in order
         let mut tokens: Vec<String> = Vec::new();
         for c in typed.chars() {
@@ -244,13 +256,13 @@ impl App {
             None => {
                 // As wide as the field and its buttons (the tests check it)
                 let instead = if field.is_clock() {
-                    tr("For example 20:45.")
+                    fill(tr("For example {}."), &parental_rules::clock(20 * 60 + 45))
                 } else {
-                    tr("For example 45 or 1:20.")
+                    tr("For example 45 or 1:20.").to_owned()
                 };
                 self.wrong = self
                     .rules_owner()
-                    .map(|user| (user.to_owned(), field, instead.to_owned()));
+                    .map(|user| (user.to_owned(), field, instead));
             }
         }
         Task::none()

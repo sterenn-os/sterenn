@@ -20,6 +20,7 @@ pub mod downloads_torrent_list;
 pub mod family_board;
 pub mod family_messages;
 pub mod host;
+pub mod hours;
 pub mod i18n;
 pub mod login_sessions;
 pub mod missions_progress;

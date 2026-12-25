@@ -289,7 +289,9 @@ pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) 
 /// folder: a new account. `test` is the test's full name, as cargo prints
 /// it. `check` returns what is wrong, as lines.
 pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
-    if std::env::var_os(CHILD).is_some() {
+    if let Some(code) = std::env::var_os(CHILD) {
+        // (the longer hours of US English)
+        sterenn_apps::hours::set_twelve(code == "en");
         let wrong = check();
         assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
         return;

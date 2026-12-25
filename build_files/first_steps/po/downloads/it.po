@@ -42,6 +42,9 @@ msgstr "Rimosso dall’elenco."
 msgid "Undo"
 msgstr "Annulla"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Annulla (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Spostato nel cestino."
 

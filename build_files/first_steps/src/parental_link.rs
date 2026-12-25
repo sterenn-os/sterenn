@@ -312,7 +312,7 @@ impl App {
             settings::item_row(vec![
                 two_lines(
                     tr("Link another computer").to_owned(),
-                    tr("A Sterenn OS computer at home, on the same network").to_owned(),
+                    tr("A Sterenn OS computer at home, on the same network.").to_owned(),
                 ),
                 widget::button::standard(tr("Link…"))
                     .on_press_maybe(free.then_some(Message::Link(LinkMessage::Start)))
@@ -757,7 +757,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Linked computers",
     "Unlink…",
     "Link another computer",
-    "A Sterenn OS computer at home, on the same network",
+    "A Sterenn OS computer at home, on the same network.",
     "The requests of their children come here.",
     "The limits and rules stay on each child’s computer.",
     "{}’s requests also show on these computers.",

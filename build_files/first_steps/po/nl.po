@@ -532,8 +532,8 @@ msgstr "Vensters naast elkaar, zonder overlap. Super + Y zet het aan of uit."
 msgid "Take a screenshot"
 msgstr "Een schermafbeelding maken"
 
-msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Shift + S, of de toets Print Screen"
+msgid "Super + Shift + S, or the Print Screen key."
+msgstr "Super + Shift + S, of de toets Print Screen."
 
 msgid "Desktop"
 msgstr "Bureaublad"
@@ -607,8 +607,8 @@ msgstr "Zoeken"
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr "De knop ernaast, of de toets Super (die met het Windows-logo): typ de naam van een app en dan Enter."
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
-msgstr "Het Sterenn OS-pictogram in het dock: updates, back-ups en hulp"
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
+msgstr "Het Sterenn OS-pictogram in het dock: updates, back-ups en hulp."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "Het Sterenn OS-pictogram, de eerste app in de balk: updates, back-ups, printers en hulp."
@@ -682,26 +682,26 @@ msgstr "Je bent klaar"
 msgid "Windows key → the Super key"
 msgstr "Windows-toets → de toets Super"
 
-msgid "It opens the launcher, like the Start menu: type the name of an app"
-msgstr "Hij opent de starter, zoals het Startmenu: typ de naam van een app"
+msgid "It opens the launcher, like the Start menu: type the name of an app."
+msgstr "Hij opent de starter, zoals het Startmenu: typ de naam van een app."
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr "Microsoft Store → COSMIC Store"
 
-msgid "Apps install and update from there"
-msgstr "Apps worden daar geïnstalleerd en bijgewerkt"
+msgid "Apps install and update from there."
+msgstr "Apps worden daar geïnstalleerd en bijgewerkt."
 
 msgid "File Explorer → Files"
 msgstr "Verkenner → Bestanden"
 
-msgid "Super + E opens it, as on Windows"
-msgstr "Super + E opent het, zoals op Windows"
+msgid "Super + E opens it, as on Windows."
+msgstr "Super + E opent het, zoals op Windows."
 
 msgid "Same as on Windows"
 msgstr "Hetzelfde als op Windows"
 
-msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
-msgstr "Alt + Tab, Ctrl + C en Ctrl + V, Super + Shift + S voor een schermafbeelding, Ctrl + Shift + Esc voor taakbeheer"
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager."
+msgstr "Alt + Tab, Ctrl + C en Ctrl + V, Super + Shift + S voor een schermafbeelding, Ctrl + Shift + Esc voor taakbeheer."
 
 msgid "Your bearings from the phone"
 msgstr "Je vertrouwde plekjes van de telefoon"
@@ -709,8 +709,8 @@ msgstr "Je vertrouwde plekjes van de telefoon"
 msgid "App drawer → All your apps"
 msgstr "App-lade → Al je apps"
 
-msgid "The grid of all your apps: Super + A"
-msgstr "Het raster met al je apps: Super + A"
+msgid "The grid of all your apps: Super + A."
+msgstr "Het raster met al je apps: Super + A."
 
 msgid "Play Store, App Store → COSMIC Store"
 msgstr "Play Store, App Store → COSMIC Store"
@@ -718,20 +718,20 @@ msgstr "Play Store, App Store → COSMIC Store"
 msgid "Recent apps → Super + W"
 msgstr "Recente apps → Super + W"
 
-msgid "Your open windows at a glance, to go from one to another"
-msgstr "Je open vensters in één oogopslag, om van het ene naar het andere te gaan"
+msgid "Your open windows at a glance, to go from one to another."
+msgstr "Je open vensters in één oogopslag, om van het ene naar het andere te gaan."
 
 msgid "Gallery and files → Files"
 msgstr "Galerij en bestanden → Bestanden"
 
-msgid "Photos, documents and downloads, sorted in folders: Super + E"
-msgstr "Foto’s, documenten en downloads, in mappen gesorteerd: Super + E"
+msgid "Photos, documents and downloads, sorted in folders: Super + E."
+msgstr "Foto’s, documenten en downloads, in mappen gesorteerd: Super + E."
 
 msgid "Screenshot → Super + Shift + S"
 msgstr "Schermafbeelding → Super + Shift + S"
 
-msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Of de toets Print Screen: het hele scherm, een venster of een gebied"
+msgid "Or the Print Screen key: the whole screen, a window or an area."
+msgstr "Of de toets Print Screen: het hele scherm, een venster of een gebied."
 
 msgid "Closing an app → the cross of its window"
 msgstr "Een app sluiten → het kruisje van het venster"
@@ -742,14 +742,14 @@ msgstr "Rechtsboven. Op een computer blijft een app open tot je hem sluit."
 msgid "Command key → Ctrl, most of the time"
 msgstr "Command-toets → meestal Ctrl"
 
-msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
-msgstr "Kopiëren, plakken, opslaan: Ctrl + C, Ctrl + V, Ctrl + S"
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S."
+msgstr "Kopiëren, plakken, opslaan: Ctrl + C, Ctrl + V, Ctrl + S."
 
 msgid "Spotlight → the Super key"
 msgstr "Spotlight → de toets Super"
 
-msgid "Super opens the launcher: type the name of an app"
-msgstr "Super opent de starter: typ de naam van een app"
+msgid "Super opens the launcher: type the name of an app."
+msgstr "Super opent de starter: typ de naam van een app."
 
 msgid "App Store → COSMIC Store"
 msgstr "App Store → COSMIC Store"
@@ -757,14 +757,14 @@ msgstr "App Store → COSMIC Store"
 msgid "Finder → Files"
 msgstr "Finder → Bestanden"
 
-msgid "Super + E opens it"
-msgstr "Super + E opent het"
+msgid "Super + E opens it."
+msgstr "Super + E opent het."
 
 msgid "Mission Control → Super + W"
 msgstr "Mission Control → Super + W"
 
-msgid "Your windows and workspaces at a glance"
-msgstr "Je vensters en werkbladen in één oogopslag"
+msgid "Your windows and workspaces at a glance."
+msgstr "Je vensters en werkbladen in één oogopslag."
 
 msgid "Chosen: {}"
 msgstr "Gekozen: {}"
@@ -805,14 +805,14 @@ msgstr "Ondertekend, alleen-lezen, zonder dnf. De vorige versie is één klik we
 msgid "Apps → COSMIC Store"
 msgstr "Apps → COSMIC Store"
 
-msgid "Flatpak apps from Flathub, kept apart from the system"
-msgstr "Flatpak-apps van Flathub, los van het systeem gehouden"
+msgid "Flatpak apps from Flathub, kept apart from the system."
+msgstr "Flatpak-apps van Flathub, los van het systeem gehouden."
 
 msgid "Packages from other distributions → DistroShelf"
 msgstr "Pakketten van andere distributies → DistroShelf"
 
-msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
-msgstr "Arch, Debian, Ubuntu… in een container die je persoonlijke map deelt, in een paar klikken ingesteld"
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks."
+msgstr "Arch, Debian, Ubuntu… in een container die je persoonlijke map deelt, in een paar klikken ingesteld."
 
 msgid "Open DistroShelf"
 msgstr "DistroShelf openen"
@@ -820,8 +820,8 @@ msgstr "DistroShelf openen"
 msgid "If you like the terminal"
 msgstr "Als je van de terminal houdt"
 
-msgid "ujust for the system’s recipes, brew for command line tools"
-msgstr "ujust voor systeemrecepten, brew voor hulpmiddelen"
+msgid "ujust for the system’s recipes, brew for command line tools."
+msgstr "ujust voor systeemrecepten, brew voor hulpmiddelen."
 
 msgid "“{}” did not work"
 msgstr "‘{}’ is niet gelukt"
@@ -916,8 +916,8 @@ msgstr "Een account voor iedereen, met limieten voor kinderen."
 msgid "Set up"
 msgstr "Instellen"
 
-msgid "Files, photos from a phone, bookmarks and email from before"
-msgstr "Bestanden, foto’s, bladwijzers en e-mail van vroeger"
+msgid "Files, photos from a phone, bookmarks and email from before."
+msgstr "Bestanden, foto’s, bladwijzers en e-mail van vroeger."
 
 msgid "Show me how"
 msgstr "Laat zien hoe"
@@ -943,8 +943,8 @@ msgstr "Wat hier anders is, en je hulpmiddelen."
 msgid "From another Sterenn OS computer"
 msgstr "Vanaf een andere Sterenn OS-computer"
 
-msgid "Your settings and apps, saved there with “Change computers”"
-msgstr "Instellingen en apps, bewaard met ‘Van computer wisselen’"
+msgid "Your settings and apps, saved there with “Change computers”."
+msgstr "Instellingen en apps, bewaard met ‘Van computer wisselen’."
 
 msgid "Restore…"
 msgstr "Terugzetten…"
@@ -954,6 +954,9 @@ msgstr "Aangevinkt en grijs: al geïnstalleerd."
 
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew is nog niet klaar: nu alleen apps van Flathub."
+
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew is van een ander account: hier alleen apps van Flathub."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
@@ -1357,8 +1360,8 @@ msgid "Then, your session stays open, and your parents see the extra time."
 msgstr "Daarna blijft je sessie open, en je ouders zien de extra tijd."
 
 # Your phone (tools_phone.rs)
-msgid "Android or iPhone, with or without a cable"
-msgstr "Android of iPhone, met of zonder kabel"
+msgid "Android or iPhone, with or without a cable."
+msgstr "Android of iPhone, met of zonder kabel."
 
 msgid "Get the photos"
 msgstr "De foto’s ophalen"

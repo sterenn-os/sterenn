@@ -41,6 +41,9 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+msgid "Undo (Ctrl + Z)"
+msgstr ""
+
 msgid "Moved to the trash."
 msgstr ""
 

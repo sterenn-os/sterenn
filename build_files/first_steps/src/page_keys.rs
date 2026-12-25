@@ -5,7 +5,8 @@
 //! web browser too (`is_back`).
 
 use cosmic::iced::advanced::widget::Operation;
-use cosmic::iced::advanced::widget::operation::{Focusable, Scrollable};
+use cosmic::iced::advanced::widget::operation::focusable::find_focused;
+use cosmic::iced::advanced::widget::operation::{Focusable, Outcome, Scrollable};
 use cosmic::iced::widget::Id;
 use cosmic::iced::widget::scrollable::{AbsoluteOffset, RelativeOffset, scroll_by, snap_to};
 use cosmic::iced::{Event, Rectangle, Subscription, Task, Vector, event, keyboard, mouse};
@@ -32,6 +33,8 @@ pub enum PageKey {
     End,
     /// Tab: the focus moved
     Focus,
+    /// The page moved to the control that has the focus
+    Moved,
 }
 
 /// The keys, for an app's subscription
@@ -62,8 +65,12 @@ pub fn keys() -> Subscription<PageKey> {
     })
 }
 
-/// Moves the scroll area of the page shown
-pub fn scroll<T: Send + 'static>(key: PageKey) -> Task<T> {
+/// Moves the scroll area of the page shown. `message` is the app's message
+/// for a key.
+pub fn scroll<M: 'static, T: From<M> + Send + 'static>(
+    key: PageKey,
+    message: fn(PageKey) -> M,
+) -> Task<T> {
     let id = Id::new(PAGE);
     let step = |y| scroll_by(id.clone(), AbsoluteOffset { x: 0.0, y });
     let to = |y| {
@@ -80,9 +87,19 @@ pub fn scroll<T: Send + 'static>(key: PageKey) -> Task<T> {
         PageKey::Down => step(STEP),
         PageKey::Home => to(0.0),
         PageKey::End => to(1.0),
+        // The window draws again with a message only, not after an operation
         PageKey::Focus => Task::future(tokio::time::sleep(FOCUS_MOVES))
-            .then(|()| cosmic::iced::advanced::widget::operate(InView::default()).discard()),
+            .then(|()| cosmic::iced::advanced::widget::operate(InView::default()))
+            .map(move |()| message(PageKey::Moved).into()),
+        PageKey::Moved => Task::none(),
     }
+}
+
+/// The control Tab reached, once the focus moved to it
+pub fn reached<T: Send + 'static>(message: fn(Id) -> T) -> Task<T> {
+    Task::future(tokio::time::sleep(FOCUS_MOVES))
+        .then(|()| cosmic::iced::advanced::widget::operate(find_focused()))
+        .map(message)
 }
 
 /// Scrolls each scroll area just enough to show the focused control in it
@@ -91,6 +108,7 @@ struct InView {
     /// The focused control met so far, and in the part just gone through
     focused: Option<Rectangle>,
     inside: Option<Rectangle>,
+    moved: bool,
 }
 
 impl Operation for InView {
@@ -122,9 +140,18 @@ impl Operation for InView {
         let by = into_view(control, bounds, content_bounds, translation.y);
         if by != 0.0 {
             state.scroll_by(AbsoluteOffset { x: 0.0, y: by }, bounds, content_bounds);
+            self.moved = true;
         }
         // Where it now shows, for a scroll area around this one
         self.focused = Some(control + Vector::new(0.0, -(translation.y + by)));
+    }
+
+    fn finish(&self) -> Outcome<()> {
+        if self.moved {
+            Outcome::Some(())
+        } else {
+            Outcome::None
+        }
     }
 }
 

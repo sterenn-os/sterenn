@@ -61,7 +61,7 @@ impl App {
                         tr(if first_run {
                             "Each child gets an account with their own limits."
                         } else {
-                            "With their own files, and limits ready from the start"
+                            "With their own files, and limits ready from the start."
                         })
                         .to_owned(),
                     ),

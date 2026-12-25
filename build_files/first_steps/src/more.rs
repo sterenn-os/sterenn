@@ -24,6 +24,7 @@ use cosmic::{Element, cosmic_theme, theme};
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Stdio;
+use sterenn_apps::toasts::UNDO;
 
 #[path = "more_transfer.rs"]
 mod transfer_view;
@@ -168,7 +169,7 @@ pub const TEXTS: &[&str] = &[
     "Light theme",
     "Large display",
     "Normal display",
-    "Undo",
+    "Undo (Ctrl + Z)",
     "Layout",
     "Panel and dock",
     "Bar at the bottom",
@@ -392,7 +393,7 @@ impl Page {
         crate::common::toast_about(
             Some(about),
             tr(said).to_owned(),
-            Some((tr("Undo").to_owned(), undo)),
+            Some((tr(UNDO).to_owned(), undo)),
             Message::Toast,
         )
     }

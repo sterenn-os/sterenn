@@ -74,6 +74,7 @@ fn main() -> ExitCode {
 }
 
 fn run(app: App) -> Result<(), Box<dyn Error>> {
+    sterenn_core::hours::follow_session();
     match app {
         App::Tour => sterenn_tour::main(),
         App::Tools => sterenn_tools::main(),

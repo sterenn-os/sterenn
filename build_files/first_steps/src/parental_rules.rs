@@ -779,10 +779,7 @@ pub fn clean_app_id(text: &str) -> Option<String> {
     .then(|| id.to_owned())
 }
 
-/// "20:30"
-pub fn clock(minute: u32) -> String {
-    format!("{:02}:{:02}", minute / 60, minute % 60)
-}
+pub use crate::hours::clock;
 
 #[cfg(test)]
 #[path = "parental_rules_tests.rs"]

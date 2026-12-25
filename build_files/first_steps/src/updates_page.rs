@@ -56,9 +56,9 @@ pub const TEXTS: &[&str] = &[
     "Updates",
     "The one running now.",
     "A new version is ready",
-    "One tested update a week",
-    "Daily updates, sooner but less tested",
-    "dev channel: every change, for testers",
+    "One tested update a week.",
+    "Daily updates, sooner but less tested.",
+    "dev channel: every change, for testers.",
     "This system stays on this version: it does not update by itself.",
     "Check now",
     "Checking…",
@@ -440,12 +440,7 @@ impl Page {
                     Message::ShowOlder,
                 ));
             }
-            Message::Older(Ok(tags)) => {
-                if tags.is_empty() {
-                    return self.toast("No older version found.");
-                }
-                self.older = Some(tags);
-            }
+            Message::Older(Ok(tags)) => self.older = Some(tags),
             Message::Pin(tag) => {
                 self.older = None;
                 return self.start(Job::Pin(tag));
@@ -675,9 +670,9 @@ impl Page {
         let mut section = settings::section();
 
         let channel_text = match status.booted.channel() {
-            Some(Channel::Stable) => tr("One tested update a week"),
-            Some(Channel::Testing) => tr("Daily updates, sooner but less tested"),
-            Some(Channel::Dev) => tr("dev channel: every change, for testers"),
+            Some(Channel::Stable) => tr("One tested update a week."),
+            Some(Channel::Testing) => tr("Daily updates, sooner but less tested."),
+            Some(Channel::Dev) => tr("dev channel: every change, for testers."),
             Some(Channel::Pinned) | None => {
                 tr("This system stays on this version: it does not update by itself.")
             }

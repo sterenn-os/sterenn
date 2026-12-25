@@ -891,6 +891,9 @@ msgstr "Annulla"
 msgid "Undo"
 msgstr "Annulla"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Annulla (Ctrl + Z)"
+
 msgid "Removed from your notebook."
 msgstr "Tolto dal tuo quaderno."
 

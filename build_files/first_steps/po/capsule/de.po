@@ -618,5 +618,5 @@ msgstr "Das ist das Zentrum der Milchstraße, unserer eigenen Galaxie, von drei 
 msgid "Wallpaper changed."
 msgstr "Hintergrundbild geändert."
 
-msgid "Undo"
-msgstr "Rückgängig"
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"

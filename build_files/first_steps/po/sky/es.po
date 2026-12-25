@@ -891,6 +891,9 @@ msgstr "Cancelar"
 msgid "Undo"
 msgstr "Deshacer"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Deshacer (Ctrl + Z)"
+
 msgid "Removed from your notebook."
 msgstr "Quitado de tu cuaderno."
 

@@ -43,8 +43,8 @@ msgstr "Kinderkonto hinzufügen"
 msgid "Each child gets an account with their own limits."
 msgstr "Jedes Kind bekommt ein Konto mit eigenen Limits."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Mit eigenen Dateien und Limits, die von Anfang an bereitstehen"
+msgid "With their own files, and limits ready from the start."
+msgstr "Mit eigenen Dateien und Limits, die von Anfang an bereitstehen."
 
 msgid "Add…"
 msgstr "Hinzufügen…"
@@ -66,8 +66,8 @@ msgstr "Bildschirmzeit: {}"
 msgid "For example 45 or 1:20."
 msgstr "Zum Beispiel 45 oder 1:20."
 
-msgid "For example 20:45."
-msgstr "Zum Beispiel 20:45."
+msgid "For example {}."
+msgstr "Zum Beispiel {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Hinweise 10, 5 und 1 Minute vor dem Ende."
@@ -475,8 +475,8 @@ msgstr "Alle erlauben"
 msgid "Block all"
 msgstr "Alle sperren"
 
-msgid "Undo"
-msgstr "Rückgängig"
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} von {total} erlaubt"
@@ -1696,8 +1696,8 @@ msgstr "Trennen…"
 msgid "Link another computer"
 msgstr "Weiteren Computer verknüpfen"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Ein Sterenn-OS-Computer zu Hause, im selben Netzwerk"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Ein Sterenn-OS-Computer zu Hause, im selben Netzwerk."
 
 msgid "The requests of their children come here."
 msgstr "Die Anfragen der Kinder dort kommen hierher."

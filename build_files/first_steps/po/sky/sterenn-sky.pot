@@ -907,6 +907,9 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+msgid "Undo (Ctrl + Z)"
+msgstr ""
+
 msgid "Removed from your notebook."
 msgstr ""
 

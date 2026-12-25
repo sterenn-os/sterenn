@@ -42,6 +42,9 @@ msgstr "Quitado de la lista."
 msgid "Undo"
 msgstr "Deshacer"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Deshacer (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Movido a la papelera."
 

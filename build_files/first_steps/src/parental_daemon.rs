@@ -63,6 +63,7 @@ static SCHOOL: std::sync::Mutex<BTreeSet<String>> = std::sync::Mutex::new(BTreeS
 fn main() {
     // The texts of the login check are the app's (po/parental)
     i18n::init(&i18n::PARENTAL);
+    sterenn_core::hours::follow_session();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("run") {
         run();

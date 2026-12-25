@@ -126,7 +126,8 @@ fn now() -> u64 {
 pub struct Local {
     /// Days since 1970-01-01 here, to count days between two moments
     pub day: i64,
-    /// 1 (Monday) to 7, the month 1 to 12, the day of the month, "18:02"
+    /// 1 (Monday) to 7, the month 1 to 12, the day of the month, the hour
+    /// (hours.rs)
     pub weekday: u32,
     pub month: u32,
     pub mday: u32,
@@ -178,7 +179,7 @@ fn parse_local(line: &str) -> Option<Local> {
         weekday: weekday.parse().ok()?,
         month,
         mday,
-        clock: clock.to_owned(),
+        clock: crate::hours::read(clock)?,
     })
 }
 

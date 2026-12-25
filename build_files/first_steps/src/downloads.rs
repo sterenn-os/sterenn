@@ -58,6 +58,7 @@ pub const TEXTS: &[&str] = &[
     "Search a file or a site",
     "Removed from the list.",
     "Undo",
+    "Undo (Ctrl + Z)",
     "Moved to the trash.",
     "Address copied.",
     "The downloads could not be reached.",
@@ -633,7 +634,7 @@ impl Application for App {
             self.select(page);
             self.menu = None;
         }
-        page_keys::scroll(PageKey::Home)
+        page_keys::scroll(PageKey::Home, Message::Keys)
     }
 
     fn header_center(&self) -> Vec<Element<'_, Message>> {
@@ -766,7 +767,7 @@ impl App {
                 self.query.clear();
                 self.menu = None;
                 self.select(Page::All);
-                return page_keys::scroll(PageKey::Home);
+                return page_keys::scroll(PageKey::Home, Message::Keys);
             }
             Message::AddLinks(text) => return downloads_add::open(self, &text),
             Message::Paste => {
@@ -899,7 +900,7 @@ impl App {
                 return App::ask(downloads_client::command("restore", id));
             }
             Message::CloseToast(id) => self.toasts.remove(id),
-            Message::Keys(key) => return page_keys::scroll(key),
+            Message::Keys(key) => return page_keys::scroll(key, Message::Keys),
             // Back: what Escape closes first, then the list of everything
             Message::Back => {
                 if self.menu.is_none()

@@ -77,6 +77,7 @@ pub const TEXTS: &[&str] = &[
     "Show",
     "Removed from your notebook.",
     "Undo",
+    "Undo (Ctrl + Z)",
 ];
 
 /// The app, run as sterenn-sky (multicall.rs starts it)
@@ -754,7 +755,7 @@ impl Application for App {
                     self.tonight();
                 }
             }
-            Message::Keys(key) => return page_keys::scroll(key),
+            Message::Keys(key) => return page_keys::scroll(key, Message::Keys),
         }
         Task::none()
     }

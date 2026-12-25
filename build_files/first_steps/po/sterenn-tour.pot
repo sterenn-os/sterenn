@@ -535,7 +535,7 @@ msgstr ""
 msgid "Take a screenshot"
 msgstr ""
 
-msgid "Super + Shift + S, or the Print Screen key"
+msgid "Super + Shift + S, or the Print Screen key."
 msgstr ""
 
 msgid "Desktop"
@@ -613,7 +613,7 @@ msgstr ""
 msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr ""
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
 msgstr ""
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
@@ -688,25 +688,25 @@ msgstr ""
 msgid "Windows key → the Super key"
 msgstr ""
 
-msgid "It opens the launcher, like the Start menu: type the name of an app"
+msgid "It opens the launcher, like the Start menu: type the name of an app."
 msgstr ""
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr ""
 
-msgid "Apps install and update from there"
+msgid "Apps install and update from there."
 msgstr ""
 
 msgid "File Explorer → Files"
 msgstr ""
 
-msgid "Super + E opens it, as on Windows"
+msgid "Super + E opens it, as on Windows."
 msgstr ""
 
 msgid "Same as on Windows"
 msgstr ""
 
-msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager."
 msgstr ""
 
 msgid "Your bearings from the phone"
@@ -715,7 +715,7 @@ msgstr ""
 msgid "App drawer → All your apps"
 msgstr ""
 
-msgid "The grid of all your apps: Super + A"
+msgid "The grid of all your apps: Super + A."
 msgstr ""
 
 msgid "Play Store, App Store → COSMIC Store"
@@ -724,19 +724,19 @@ msgstr ""
 msgid "Recent apps → Super + W"
 msgstr ""
 
-msgid "Your open windows at a glance, to go from one to another"
+msgid "Your open windows at a glance, to go from one to another."
 msgstr ""
 
 msgid "Gallery and files → Files"
 msgstr ""
 
-msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgid "Photos, documents and downloads, sorted in folders: Super + E."
 msgstr ""
 
 msgid "Screenshot → Super + Shift + S"
 msgstr ""
 
-msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgid "Or the Print Screen key: the whole screen, a window or an area."
 msgstr ""
 
 msgid "Closing an app → the cross of its window"
@@ -748,13 +748,13 @@ msgstr ""
 msgid "Command key → Ctrl, most of the time"
 msgstr ""
 
-msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S."
 msgstr ""
 
 msgid "Spotlight → the Super key"
 msgstr ""
 
-msgid "Super opens the launcher: type the name of an app"
+msgid "Super opens the launcher: type the name of an app."
 msgstr ""
 
 msgid "App Store → COSMIC Store"
@@ -763,13 +763,13 @@ msgstr ""
 msgid "Finder → Files"
 msgstr ""
 
-msgid "Super + E opens it"
+msgid "Super + E opens it."
 msgstr ""
 
 msgid "Mission Control → Super + W"
 msgstr ""
 
-msgid "Your windows and workspaces at a glance"
+msgid "Your windows and workspaces at a glance."
 msgstr ""
 
 msgid "Chosen: {}"
@@ -811,13 +811,13 @@ msgstr ""
 msgid "Apps → COSMIC Store"
 msgstr ""
 
-msgid "Flatpak apps from Flathub, kept apart from the system"
+msgid "Flatpak apps from Flathub, kept apart from the system."
 msgstr ""
 
 msgid "Packages from other distributions → DistroShelf"
 msgstr ""
 
-msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks."
 msgstr ""
 
 msgid "Open DistroShelf"
@@ -826,7 +826,7 @@ msgstr ""
 msgid "If you like the terminal"
 msgstr ""
 
-msgid "ujust for the system’s recipes, brew for command line tools"
+msgid "ujust for the system’s recipes, brew for command line tools."
 msgstr ""
 
 msgid "“{}” did not work"
@@ -922,7 +922,7 @@ msgstr ""
 msgid "Set up"
 msgstr ""
 
-msgid "Files, photos from a phone, bookmarks and email from before"
+msgid "Files, photos from a phone, bookmarks and email from before."
 msgstr ""
 
 msgid "Show me how"
@@ -949,7 +949,7 @@ msgstr ""
 msgid "From another Sterenn OS computer"
 msgstr ""
 
-msgid "Your settings and apps, saved there with “Change computers”"
+msgid "Your settings and apps, saved there with “Change computers”."
 msgstr ""
 
 msgid "Restore…"
@@ -959,6 +959,9 @@ msgid "Ticked and gray: already installed."
 msgstr ""
 
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
+msgstr ""
+
+msgid "Homebrew belongs to another account: only apps from Flathub here."
 msgstr ""
 
 msgid "LibreOffice, OnlyOffice…"
@@ -1364,7 +1367,7 @@ msgstr ""
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable"
+msgid "Android or iPhone, with or without a cable."
 msgstr ""
 
 msgid "Get the photos"

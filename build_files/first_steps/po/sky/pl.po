@@ -891,6 +891,9 @@ msgstr "Anuluj"
 msgid "Undo"
 msgstr "Cofnij"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"
+
 msgid "Removed from your notebook."
 msgstr "Usunięto z twojego notatnika."
 

@@ -47,7 +47,7 @@ pub const TEXTS: &[&str] = &[
     "A new picture of space is waiting in your album.",
     "Set as wallpaper",
     "Wallpaper changed.",
-    "Undo",
+    "Undo (Ctrl + Z)",
 ];
 
 /// The app, run as sterenn-capsule (multicall.rs starts it)
@@ -422,7 +422,7 @@ impl Application for App {
             Message::Close => self.settings = false,
             Message::Back => return self.back(),
             Message::Focused => self.wallpaper = system::current_wallpaper(),
-            Message::Keys(key) => return page_keys::scroll(key),
+            Message::Keys(key) => return page_keys::scroll(key, Message::Keys),
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
                     return Task::none();

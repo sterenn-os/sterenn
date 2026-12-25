@@ -891,6 +891,9 @@ msgstr "Annuleren"
 msgid "Undo"
 msgstr "Ongedaan maken"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
+
 msgid "Removed from your notebook."
 msgstr "Uit je notitieboek gehaald."
 

@@ -160,12 +160,6 @@ impl Page {
         self.read
     }
 
-    /// Whether Start asks for an administrator's password: only to install
-    /// RustDesk (the padlock line under the page's purpose)
-    pub fn asks_root(&self) -> bool {
-        !self.found.installed
-    }
-
     /// Its row on When something is wrong: its own caption, or what runs
     /// while RustDesk is installed
     pub fn summary(&self) -> Summary {

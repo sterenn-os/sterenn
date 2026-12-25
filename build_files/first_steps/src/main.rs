@@ -25,6 +25,7 @@ use std::time::Duration;
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
+use sterenn_apps::toasts::to_read;
 use sterenn_apps::{
     apps, devtools, display_size, failure, flatpaks, hardware, i18n, layout, process, style,
     system, toggle, units, web_apps,
@@ -358,7 +359,7 @@ impl<T: Tour> App<T> {
 
     fn toast(&mut self, message: &'static str) -> Task<Message> {
         self.toasts
-            .push(widget::toaster::Toast::new(tr(message)))
+            .push(widget::toaster::Toast::new(tr(message)).duration(to_read(tr(message))))
             .map(cosmic::Action::App)
     }
 
@@ -611,7 +612,7 @@ impl<T: Tour> Application for App<T> {
             }
             // (Not under the dialog of something that did not work)
             Message::Enter if !self.cards.is_empty() => {}
-            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key),
+            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key, Message::Keys),
             Message::Enter => {
                 if let Some(message) = self.next_message() {
                     return self.update(message);

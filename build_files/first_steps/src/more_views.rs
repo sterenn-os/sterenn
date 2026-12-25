@@ -427,7 +427,7 @@ impl Page {
             notes.push(tr(apps::KEPT_NOTE));
         }
         if n == DEVELOPMENT && !state.brew {
-            notes.push(tr(apps::NO_BREW));
+            notes.push(tr(apps::no_brew()));
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }

@@ -10,17 +10,17 @@ msgid "Updates"
 msgstr "Updates"
 
 
-msgid "One tested update a week"
-msgstr "Ein getestetes Update pro Woche"
+msgid "One tested update a week."
+msgstr "Ein getestetes Update pro Woche."
 
 msgid "The one running now."
 msgstr "Die, die Sie gerade verwenden."
 
-msgid "Daily updates, sooner but less tested"
-msgstr "Tägliche Updates, früher, aber weniger getestet"
+msgid "Daily updates, sooner but less tested."
+msgstr "Tägliche Updates, früher, aber weniger getestet."
 
-msgid "dev channel: every change, for testers"
-msgstr "dev-Kanal: jede Änderung, für Tester"
+msgid "dev channel: every change, for testers."
+msgstr "dev-Kanal: jede Änderung, für Tester."
 
 msgid "This system stays on this version: it does not update by itself."
 msgstr "Dieses System bleibt bei dieser Version: Es aktualisiert sich nicht selbst."
@@ -488,6 +488,9 @@ msgstr "Weitere Werkzeuge"
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew ist noch nicht bereit: nur Apps von Flathub."
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew gehört einem anderen Konto: hier nur Apps von Flathub."
+
 msgid "The developer tools are ready."
 msgstr "Die Entwicklerwerkzeuge sind bereit."
 
@@ -591,8 +594,8 @@ msgstr "Nichts gefunden."
 msgid "Light theme"
 msgstr "Helles Design"
 
-msgid "Undo"
-msgstr "Rückgängig"
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Leiste und Dock verschwinden, wenn ein Fenster sie verdeckt."
@@ -1368,8 +1371,8 @@ msgstr "Zu entfernen: {}."
 msgid "Your browsers are ready."
 msgstr "Ihre Browser sind bereit."
 
-msgid "This computer’s name on the network and in Bluetooth"
-msgstr "Der Name dieses Computers im Netzwerk und per Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
+msgstr "Der Name dieses Computers im Netzwerk und per Bluetooth."
 
 msgid "Rename…"
 msgstr "Umbenennen…"

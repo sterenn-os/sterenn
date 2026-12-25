@@ -99,7 +99,7 @@ impl Try {
             ),
             Try::Screenshot => (
                 "Take a screenshot",
-                "Super + Shift + S, or the Print Screen key",
+                "Super + Shift + S, or the Print Screen key.",
             ),
         }
     }
@@ -274,19 +274,19 @@ pub(super) fn linux_rows() -> Vec<Row> {
         ),
         row_button(
             "Apps → COSMIC Store",
-            "Flatpak apps from Flathub, kept apart from the system",
+            "Flatpak apps from Flathub, kept apart from the system.",
             "Open COSMIC Store",
             Action::Launch(&["cosmic-store"]),
         ),
         row_button(
             "Packages from other distributions → DistroShelf",
-            "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks",
+            "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks.",
             "Open DistroShelf",
             Action::Launch(DISTROSHELF),
         ),
         row_button(
             "If you like the terminal",
-            "ujust for the system’s recipes, brew for command line tools",
+            "ujust for the system’s recipes, brew for command line tools.",
             "Sterenn OS guide",
             Action::Guide("docs/"),
         ),
@@ -312,29 +312,29 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
         Some(Origin::Mac) => vec![
             row(
                 "Command key → Ctrl, most of the time",
-                "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S",
+                "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S.",
             ),
             row_button(
                 "Spotlight → the Super key",
-                "Super opens the launcher: type the name of an app",
+                "Super opens the launcher: type the name of an app.",
                 "Try",
                 Action::Try(Try::Launcher),
             ),
             row_button(
                 "App Store → COSMIC Store",
-                "Apps install and update from there",
+                "Apps install and update from there.",
                 "Open",
                 Action::Launch(&["cosmic-store"]),
             ),
             row_button(
                 "Finder → Files",
-                "Super + E opens it",
+                "Super + E opens it.",
                 "Try",
                 Action::Launch(&["cosmic-files"]),
             ),
             row_button(
                 "Mission Control → Super + W",
-                "Your windows and workspaces at a glance",
+                "Your windows and workspaces at a glance.",
                 "Try",
                 Action::Try(Try::Workspaces),
             ),
@@ -343,25 +343,25 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
         Some(Origin::Windows) => vec![
             row_button(
                 "Windows key → the Super key",
-                "It opens the launcher, like the Start menu: type the name of an app",
+                "It opens the launcher, like the Start menu: type the name of an app.",
                 "Try",
                 Action::Try(Try::Launcher),
             ),
             row_button(
                 "Task View → Super + W",
-                "Your windows and workspaces at a glance",
+                "Your windows and workspaces at a glance.",
                 "Try",
                 Action::Try(Try::Workspaces),
             ),
             row_button(
                 "Microsoft Store → COSMIC Store",
-                "Apps install and update from there",
+                "Apps install and update from there.",
                 "Open",
                 Action::Launch(&["cosmic-store"]),
             ),
             row_button(
                 "File Explorer → Files",
-                "Super + E opens it, as on Windows",
+                "Super + E opens it, as on Windows.",
                 "Try",
                 Action::Launch(&["cosmic-files"]),
             ),
@@ -370,38 +370,38 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
             // A reminder: nothing to try
             row(
                 "Same as on Windows",
-                "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager",
+                "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager.",
             ),
         ],
         // (also for a first computer: the phone is what most people know)
         Some(Origin::Phone) => vec![
             row_button(
                 "App drawer → All your apps",
-                "The grid of all your apps: Super + A",
+                "The grid of all your apps: Super + A.",
                 "Try",
                 Action::Try(Try::AppLibrary),
             ),
             row_button(
                 "Play Store, App Store → COSMIC Store",
-                "Apps install and update from there",
+                "Apps install and update from there.",
                 "Open",
                 Action::Launch(&["cosmic-store"]),
             ),
             row_button(
                 "Recent apps → Super + W",
-                "Your open windows at a glance, to go from one to another",
+                "Your open windows at a glance, to go from one to another.",
                 "Try",
                 Action::Try(Try::Workspaces),
             ),
             row_button(
                 "Gallery and files → Files",
-                "Photos, documents and downloads, sorted in folders: Super + E",
+                "Photos, documents and downloads, sorted in folders: Super + E.",
                 "Try",
                 Action::Launch(&["cosmic-files"]),
             ),
             row_button(
                 "Screenshot → Super + Shift + S",
-                "Or the Print Screen key: the whole screen, a window or an area",
+                "Or the Print Screen key: the whole screen, a window or an area.",
                 "Try",
                 Action::Try(Try::Screenshot),
             ),
@@ -484,13 +484,13 @@ pub(super) fn belongings_rows() -> Vec<Row> {
         ),
         row_button(
             "Photos from a phone",
-            "Android or iPhone, with or without a cable",
+            "Android or iPhone, with or without a cable.",
             "Get the photos",
             Action::Launch(&[TOOLS, "--tool", "phone"]),
         ),
         row_button(
             "From another Sterenn OS computer",
-            "Your settings and apps, saved there with “Change computers”",
+            "Your settings and apps, saved there with “Change computers”.",
             "Restore…",
             Action::Launch(&[TOOLS, "--restore"]),
         ),
@@ -686,7 +686,7 @@ pub(super) const TEXTS: &[&str] = &[
     "An account for each person, with limits for children.",
     "Set up",
     "Bring your things",
-    "Files, photos from a phone, bookmarks and email from before",
+    "Files, photos from a phone, bookmarks and email from before.",
     "Show me how",
     "Protect your files",
     "An automatic copy of your files.",

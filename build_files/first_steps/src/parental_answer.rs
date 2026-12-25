@@ -622,7 +622,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Cancel",
     "Allow {what} for {name}?",
     "Request refused: {what} for {name}.",
-    "Undo",
+    "Undo (Ctrl + Z)",
     "{what} allowed for {name} until midnight.",
     "{what} allowed for {name}.",
     "A child’s request",

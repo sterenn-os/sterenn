@@ -672,7 +672,7 @@ impl Board {
                     self.front = front;
                 }
             }
-            Message::Page(key) => return page_keys::scroll(key),
+            Message::Page(key) => return page_keys::scroll(key, Message::Page),
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
                     return Task::none();

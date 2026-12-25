@@ -5,12 +5,12 @@
 use crate::App;
 use crate::downloads_client::{self as client, Line, When};
 use crate::downloads_menu::reaches;
-use sterenn_apps::calendar;
 use sterenn_apps::downloads_browser_list as browser_list;
 use sterenn_apps::downloads_list::{self as list, Item, Problem, State, step};
 use sterenn_apps::downloads_torrent_list::step as torrent_step;
 use sterenn_apps::i18n::{fill, tr, tr_n};
 use sterenn_apps::units;
+use sterenn_apps::{calendar, hours};
 
 pub const TEXTS: &[&str] = &[
     "{}%",
@@ -308,7 +308,7 @@ pub(crate) fn moment(app: &App, ended: u64, headed: bool) -> String {
     let local = ended as i64 + app.offset;
     let day = local.div_euclid(86_400);
     let minutes = local.rem_euclid(86_400) / 60;
-    let time = format!("{:02}:{:02}", minutes / 60, minutes % 60);
+    let time = hours::clock(minutes as u32);
     let headed = headed && app.query.trim().is_empty();
     match client::when(ended, list::now(), app.offset) {
         When::Today | When::Yesterday if headed => time,
@@ -326,10 +326,9 @@ pub(crate) fn arrived(app: &App, ended: u64) -> String {
     match client::when(ended, list::now(), app.offset) {
         When::Today | When::Yesterday => moment(app, ended, false),
         _ => format!(
-            "{} · {:02}:{:02}",
+            "{} · {}",
             date(app, local.div_euclid(86_400)),
-            minutes / 60,
-            minutes % 60
+            hours::clock(minutes as u32)
         ),
     }
 }
@@ -354,7 +353,7 @@ pub(crate) fn date(app: &App, day: i64) -> String {
 pub(crate) fn checked(app: &App, at: u64) -> String {
     let local = at as i64 + app.offset;
     let minutes = local.rem_euclid(86_400) / 60;
-    let time = format!("{:02}:{:02}", minutes / 60, minutes % 60);
+    let time = hours::clock(minutes as u32);
     match client::when(at, list::now(), app.offset) {
         When::Today => fill(tr("checked today at {}"), &time),
         When::Yesterday => fill(tr("checked yesterday at {}"), &time),

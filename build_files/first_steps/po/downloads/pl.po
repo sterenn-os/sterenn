@@ -42,6 +42,9 @@ msgstr "Usunięto z listy."
 msgid "Undo"
 msgstr "Cofnij"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Przeniesiono do kosza."
 

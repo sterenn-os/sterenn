@@ -69,9 +69,14 @@ fn more_time_choices_fit() {
 fn time_errors_fit() {
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs("po/parental") {
-        for text in ["For example 45 or 1:20.", "For example 20:45."] {
-            let shown = in_catalog(catalog, text);
-            let px = width(shown, sterenn_apps::style::CAPTION);
+        for text in ["For example 45 or 1:20.", "For example {}."] {
+            let hour = if lang == "en" {
+                "8:45\u{a0}PM"
+            } else {
+                "20:45"
+            };
+            let shown = in_catalog(catalog, text).replace("{}", hour);
+            let px = width(&shown, sterenn_apps::style::CAPTION);
             if px > STEPPER_WIDTH {
                 too_long.push(format!(
                     "{lang}: {shown} ({px:.0} px of {STEPPER_WIDTH:.0})"

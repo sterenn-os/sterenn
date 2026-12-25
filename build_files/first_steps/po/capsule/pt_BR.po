@@ -618,5 +618,5 @@ msgstr "Este é o centro da Via Láctea, a nossa galáxia, visto por três teles
 msgid "Wallpaper changed."
 msgstr "Papel de parede alterado."
 
-msgid "Undo"
-msgstr "Desfazer"
+msgid "Undo (Ctrl + Z)"
+msgstr "Desfazer (Ctrl + Z)"

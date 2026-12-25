@@ -132,6 +132,17 @@ pub fn state_icon<'a, M: 'static>(name: &'static str, accent: bool) -> Element<'
     }
 }
 
+thread_local! {
+    /// Whether a control with a padlock was drawn since the last look
+    static PADLOCK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a control with a padlock (`admin_only`) was drawn since the last
+/// call
+pub fn padlock_drawn() -> bool {
+    PADLOCK.replace(false)
+}
+
 /// A control that asks for an administrator's password: a padlock in
 /// front of it on an account that is not one (the tool's header says whose
 /// password, tools_view.rs). The control alone for an administrator
@@ -139,6 +150,7 @@ pub fn admin_only<'a, M: 'static>(control: Element<'a, M>) -> Element<'a, M> {
     if crate::system::is_admin() {
         return control;
     }
+    PADLOCK.set(true);
     widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xxs)
         .align_y(cosmic::iced::Alignment::Center)

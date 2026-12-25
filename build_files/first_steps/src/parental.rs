@@ -18,7 +18,7 @@ use cosmic::widget::{self, segmented_button, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use sterenn_apps::toasts::Toasts;
+use sterenn_apps::toasts::{Toasts, to_read};
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
@@ -280,7 +280,7 @@ impl App {
 
     fn toast(&mut self, message: &'static str) -> Task<Message> {
         self.toasts
-            .push(widget::toaster::Toast::new(tr(message)))
+            .push(widget::toaster::Toast::new(tr(message)).duration(to_read(tr(message))))
             .map(cosmic::Action::App)
     }
 
@@ -562,7 +562,7 @@ impl Application for App {
             }
             Message::Back => return self.back(),
             Message::Access(message) => return self.access_update(message),
-            Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
+            Message::Page(key) => return sterenn_apps::page_keys::scroll(key, Message::Page),
             Message::Tab(entity) => {
                 self.tabs.choose(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {

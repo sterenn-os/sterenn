@@ -30,7 +30,7 @@ const MAX_LENGTH: usize = 30;
 const NOTE_HEIGHT: f32 = 36.0;
 
 pub const TEXTS: &[&str] = &[
-    "This computer’s name on the network and in Bluetooth",
+    "This computer’s name on the network and in Bluetooth.",
     "Rename…",
     "Rename this computer",
     "Type its new name.",

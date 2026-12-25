@@ -618,5 +618,5 @@ msgstr ""
 msgid "Wallpaper changed."
 msgstr ""
 
-msgid "Undo"
+msgid "Undo (Ctrl + Z)"
 msgstr ""

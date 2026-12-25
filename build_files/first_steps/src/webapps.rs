@@ -251,11 +251,13 @@ impl Page {
 
     fn add(&mut self, name: Option<&'static str>, url: String) -> Task<Message> {
         if !firefox_installed() {
-            return toast(
-                tr("Firefox is missing. Put it back in Repair.").to_owned(),
-                None,
-                Message::Toast,
-            );
+            let site = name.unwrap_or_else(|| host(&url).unwrap_or(&url));
+            self.failed = Some(Failed::new(
+                fill(tr("Add {}"), site),
+                failure::known(tr("Firefox is missing. Put it back in Repair.").to_owned()),
+                Message::Add(name, url.clone()),
+            ));
+            return Task::none();
         }
         if self.adding.contains(&url) {
             return Task::none();

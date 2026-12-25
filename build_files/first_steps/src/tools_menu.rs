@@ -289,7 +289,7 @@ impl App {
                 widget::column::with_capacity(2)
                     .push(common::row_title(self.more.computer_name()).ellipsize(ONE_LINE))
                     .push(
-                        dim_caption(tr("This computer’s name on the network and in Bluetooth"))
+                        dim_caption(tr("This computer’s name on the network and in Bluetooth."))
                             .ellipsize(ONE_LINE),
                     )
                     .width(Length::Fill),

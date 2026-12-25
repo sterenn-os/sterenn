@@ -126,6 +126,7 @@ name = "sterenn-apps"
 path = "src/multicall.rs"
 
 [dependencies]
+sterenn-core.workspace = true
 sterenn-capsule.workspace = true
 sterenn-downloads.workspace = true
 sterenn-parental-controls.workspace = true

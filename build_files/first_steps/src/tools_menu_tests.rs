@@ -126,7 +126,7 @@ fn row_captions_fit() {
         ("{} apps removed. Put them back?", "12", &["Later"]),
         // (the computer's name, at the top of Your computer)
         (
-            "This computer’s name on the network and in Bluetooth",
+            "This computer’s name on the network and in Bluetooth.",
             "",
             &["Rename…"],
         ),

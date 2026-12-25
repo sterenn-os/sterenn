@@ -66,10 +66,10 @@ impl Here {
         (unix + self.offset - DAY / 2).div_euclid(DAY)
     }
 
-    /// "20:30" by the clock
+    /// The hour by the clock
     pub fn clock(&self, unix: i64) -> String {
         let minute = (unix + self.offset).rem_euclid(DAY) / 60;
-        format!("{:02}:{:02}", minute / 60, minute % 60)
+        sterenn_apps::hours::clock(minute as u32)
     }
 
     /// Noon of a day, by the Sun at this longitude
