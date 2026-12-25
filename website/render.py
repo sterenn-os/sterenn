@@ -19,8 +19,8 @@ gets translated (long comment: the rules every template follows):
 - Each text between two block tags, with its inline tags (a, strong, code,
   kbd, span...): a paragraph, a title, a list item, a caption. A tag around
   the whole text stays out of it, so a link's address is not translated.
-- The alt, title, aria-label and placeholder attributes, and the page's
-  description.
+- The alt, title, aria-label and placeholder attributes, the page's
+  description, and what the picture of its link preview shows.
 - Never what is in <pre> (but its # comments), <script>, <style>, <svg> or
   an element with translate="no", nor a text with no letter in it.
 A text's msgid is the English, its spaces reduced to one. The same English
@@ -60,7 +60,7 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
         "source", "track", "wbr"}
 KEEP = {"pre", "script", "style", "svg"}
 TEXT_ATTR = re.compile(r'(\s(?:alt|title|aria-label|placeholder)=")([^"]*)(")')
-DESCRIPTION = re.compile(r'(<meta name="description" content=")([^"]*)(")')
+META = re.compile(r'(<meta (?:name="description"|property="og:image:alt") content=")([^"]*)(")')
 SLOT = re.compile(r"\{\{ (\w+) \}\}")
 LETTER = re.compile(r"[^\W\d_]")
 # Spaces between words (a no-break space is part of the text)
@@ -151,7 +151,7 @@ class Tokens(HTMLParser):
 
 def attributes(raw, context=None):
     """A tag with its text attributes as Text"""
-    pattern = DESCRIPTION if raw.startswith('<meta name="description"') else TEXT_ATTR
+    pattern = META if raw.startswith("<meta ") else TEXT_ATTR
     pieces, end = [], 0
     for m in pattern.finditer(raw):
         if not has_text(m[2]):

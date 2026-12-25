@@ -13,6 +13,9 @@ here, in the pull request that applies it.
 | `stable` moves once a week, to a build that spent a week on `testing` | A fault is found on `testing` first. An urgent fix can be promoted sooner ([maintaining.md](maintaining.md#the-weekly-stable-promotion)) |
 | Updates install by themselves, with no notification | Keeping the computer up to date is not a task for a family |
 | Apps are Flatpaks from Flathub. A package only when the app cannot do its work from a Flatpak | They update without the image, and stay apart from the system |
+| Tailscale comes with the image, and its service runs from the first start. It joins no network until someone signs in | Reaching a computer of the family from outside then takes one sign-in, and nothing to install. The guide says how to sign in, and how to turn the service off |
+| The programs of the AI assistant come from Homebrew, at the versions of the day | They are for whoever asks for them, outside the image. Homebrew keeps no older version to stay at. The models are checked by their digest |
+| COSMIC Store's home, the names in COSMIC's own menus, the weather on Firefox's new tab and the base's `ujust` commands stay as their authors make them | A change of ours there would have to be made again at each of their versions |
 | A missing COSMIC feature is added with a small patch, and goes once COSMIC has its own | People keep COSMIC as its authors make it ([architecture.md](architecture.md#the-image)) |
 | The code is under Apache-2.0 | Anyone can use, change and share it. A file taken from another project keeps its own license |
 

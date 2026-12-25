@@ -252,26 +252,42 @@ run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
 [[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
 
 # --- sterenn-report-bug: no account or person's name in the report ---------
-sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|" \
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|" \
     "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
+mkdir -p "${T}/family-link/remote"
+echo '{"name": "Salon Dupond", "children": [{"user": "zoe", "name": "Zoé"}, {"user": "max", "name": "Max"}]}' \
+    > "${T}/family-link/remote/0123456789abcdef.json"
+stub uname 'echo attic-pc'
 chmod +x "${T}/sterenn-report-bug"
 stub system-info 'echo "Image: test"'
 stub getent 'printf "%s\n" "root:x:0:0:root:/root:/bin/bash" \
     "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash" \
     "tom:x:1002:1002:Tom:/home/tom:/bin/bash"'
 run HOME=/home/marie \
-    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by MARIE; Tom's tomatoes; /root kept; https://jo:pw@files.example.org/r.pdf?token=SECRET#k" \
+    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by MARIE; Tom's tomatoes; on attic-pc; Zoe and Zoé (computer Salon-Dupond); /root kept; https://jo:pw@files.example.org/r.pdf?token=SECRET#k" \
     "${T}/sterenn-report-bug" url
 report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")"
 { [[ "${status}" == 0 && "${report}" == *"/root kept"* && "${report}" == *"<user>'s tomatoes"* ]] \
     && [[ "${report}" == *"https://files.example.org/r.pdf"* ]] \
-    && ! grep -qiE "lea|léa|marie|dupont|\btom\b|secret|pw@" <<<"${report}"; } \
+    && ! grep -qiE "lea|léa|marie|dupon|\btom\b|zo[eé]|salon|attic|secret|pw@" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name or a token: ${report}"
+
+# --- sterenn-system-info: a unit's name can hold an account's or a drive's --
+mkdir -p "${T}/units/system" "${T}/units/user"
+touch "${T}/units/system/user@.service" "${T}/units/system/uupd.service"
+sed "s|^units=.*|units=${T}/units|" "${LIBEXEC}/sterenn-system-info" > "${T}/sterenn-system-info"
+stub systemctl '[[ " $* " != *" --system "* ]] || printf "%s loaded failed failed A unit\n" \
+    user@1001.service uupd.service "run-media-lea-PHOTOS\\x20LEA.mount"'
+run bash "${T}/sterenn-system-info"
+{ grep -qxF "Failed system services: user@.service uupd.service (1 not from the system)" <<<"${output}" \
+    && grep -qxF "Failed user services: none" <<<"${output}"; } \
+    && ok || fail "system-info: $(grep Failed <<<"${output}")"
+stub systemctl
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own. Llmman's API answers through curl's stub:
 # a download in two parts, or an error when FAILING names it, and nothing
-# without the account's key
+# without the account's key. The kernel's list of open ports is a file too
 AI="${LIBEXEC}/sterenn-ai-assistant"
 mkdir -p "${T}/brew/bin" "${T}/ai-home"
 printf '#!/usr/bin/bash\necho "brew $*" >> "${LOG}"\n%s\n' \
@@ -286,7 +302,7 @@ stub curl 'url="" body="" header=""
 while (( $# )); do case "$1" in
     -d) body="$2"; shift ;; -H) header="$(cat "${2#@}")"; shift ;; http*) url="$1" ;;
 esac; shift; done
-[[ "${header}" == "Authorization: Bearer $(cat "${HOME}/.local/state/sterenn-ai/key")" ]] || exit 22
+[[ "${header}" == "Authorization: Bearer $(cat "${XDG_RUNTIME_DIR}/sterenn-ai/key")" ]] || exit 22
 echo "api ${url##*/} ${body}" >> "${LOG}"
 case "${url##*/}" in
     pull)
@@ -300,9 +316,20 @@ esac'
 ai() { # [VAR=value...] args...
     local env=()
     while [[ "$1" == *=* ]]; do env+=("$1"); shift; done
-    run HOME="${T}/ai-home" STERENN_BREW_PREFIX="${T}/brew" "${env[@]}" "${AI}" "$@"
+    run HOME="${T}/ai-home" XDG_RUNTIME_DIR="${T}/ai-run" STERENN_PROC_NET="${T}/net" \
+        STERENN_BREW_PREFIX="${T}/brew" "${env[@]}" "${AI}" "$@"
 }
+# Usage: listens <user id>, on the model server's port
+listens() {
+    printf '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid\n%s\n%s\n' \
+        "   0: 0100007F:0277 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1" \
+        "   1: 0100007F:441A 00000000:0000 0A 00000000:00000000 00:00000000 00000000  $1        0 2" \
+        > "${T}/net/tcp"
+}
+mkdir -p "${T}/net"
+listens "${UID}"
 state="${T}/ai-home/.local/state/sterenn-ai"
+key_file="${T}/ai-run/sterenn-ai/key"
 qwen="qwen3.5:9b-q4_K_M@sha256:$(printf '0%.0s' {1..64})"
 # Nothing installed yet: the three tools, the model server, the model
 : > "${T}/brewed"
@@ -310,14 +337,15 @@ ai setup "${qwen}"
 { [[ "${status}" == 0 ]] && logged "brew install llmmanorg/tap/llmman" \
     && logged "brew install ublue-os/tap/linux-mcp-server" \
     && logged "brew install --cask ublue-os/tap/goose-linux" \
-    && logged "systemctl --user enable --now sterenn-llmman.service" \
+    && logged "systemctl --user enable sterenn-llmman.service" \
+    && logged "systemctl --user restart sterenn-llmman.service" \
     && grep -qxF "step=ready" "${state}/state" \
     && [[ "$(< "${state}/model")" == "${qwen}" ]]; } \
     && ok || fail "ai setup: ${output} $(tr '\n' ';' < "${LOG}")"
-# (a key only this account reads, the same each time)
-key="$(< "${state}/key")"
-[[ "${key}" =~ ^[0-9a-f]{64}$ && "$(stat -c %a "${state}/key")" == 600 ]] \
-    && ok || fail "ai setup: the model server's key ($(stat -c %a "${state}/key"))"
+# (a key only this account reads, the same until the person logs out)
+key="$(< "${key_file}")"
+[[ "${key}" =~ ^[0-9a-f]{64}$ && "$(stat -c %a "${key_file}")" == 600 ]] \
+    && ok || fail "ai setup: the model server's key ($(stat -c %a "${key_file}"))"
 # (the download's progress: its two parts summed, then ready)
 grep -q '"keep_alive":0' "${LOG}" && ok || fail "ai setup: the model was not started once"
 # Another model: the one before goes. What Homebrew already had stays
@@ -348,7 +376,9 @@ ai open
 config="${T}/ai-home/.local/share/sterenn-ai/goose/config/config.yaml"
 { [[ "${status}" == 0 ]] && logged "goose-desktop root=${T}/ai-home/.local/share/sterenn-ai/goose keyring=1 key=${key}" \
     && grep -qxF "GOOSE_MODEL: granite4.2:8b-q4_K_M" "${config}" \
+    && logged "systemctl --user start sterenn-llmman.service" \
     && grep -qxF "OPENAI_HOST: http://127.0.0.1:17434" "${config}" \
+    && grep -qxF "      LINUX_MCP_HOST_MODE: local-only" "${config}" \
     && python3 -I -c 'import sys
 text = open(sys.argv[1]).read()
 developer = text.split("  developer:")[1].split("\n  linux-mcp-server:")[0]
@@ -359,15 +389,34 @@ sys.exit("enabled: false" not in developer or "- FIXED" not in text)' "${config}
 ai serve
 logged "llmman serve host=http://127.0.0.1:17434 shell=0 history=1 key=${key}" \
     && ok || fail "ai serve: ${output} $(tr '\n' ';' < "${LOG}")"
-rm "${state}/key"
+rm "${key_file}"
+echo "an older version's" > "${state}/key"
 ai serve
-new="$(< "${state}/key")"
-{ [[ "${new}" != "${key}" ]] && logged "llmman serve host=http://127.0.0.1:17434 shell=0 history=1 key=${new}"; } \
+new="$(< "${key_file}")"
+{ [[ "${new}" != "${key}" && ! -e "${state}/key" ]] \
+    && logged "llmman serve host=http://127.0.0.1:17434 shell=0 history=1 key=${new}"; } \
     && ok || fail "ai serve without a key: ${output} $(tr '\n' ';' < "${LOG}")"
-: > "${state}/key.new" && echo "not a key" > "${state}/key"
+# A damaged key: another one, which the server is started again with
+echo "not a key" > "${key_file}"
+ai open
+key="$(< "${key_file}")"
+{ [[ "${status}" == 0 && "${key}" =~ ^[0-9a-f]{64}$ ]] && grep -q "^goose-desktop .*key=${key}$" "${LOG}" \
+    && logged "systemctl --user restart sterenn-llmman.service"; } \
+    && ok || fail "ai open with a damaged key: ${output} $(tr '\n' ';' < "${LOG}")"
+# A program of another account holds the port: it never gets the key, and
+# the key changes, as Goose may have given it
+listens 4242
+for asked in "setup granite4.2:8b-q4_K_M" open; do
+    # shellcheck disable=SC2086 # the command's words
+    ai ${asked}
+    { [[ "${status}" == 1 ]] && ! grep -q "^api\|^goose" "${LOG}"; } \
+        && ok || fail "ai ${asked} with the port taken: ${output} $(tr '\n' ';' < "${LOG}")"
+done
+grep -qxF "error=server" "${state}/state" && ok || fail "ai setup with the port taken: $(tr '\n' ';' < "${state}/state")"
 ai serve
-{ [[ "${status}" == 1 ]] && ! grep -q "^llmman" "${LOG}"; } && ok || fail "ai serve with a damaged key"
-rm "${state}/key"
+{ [[ "${status}" == 1 && ! -e "${key_file}" ]] && ! grep -q "^llmman" "${LOG}"; } \
+    && ok || fail "ai serve with the port taken: ${output} $(tr '\n' ';' < "${LOG}")"
+listens "${UID}"
 # Remove: the model, the server, and only what setup installed
 printf '%s\n' "formula llmman" "cask goose-linux" > "${state}/installed"
 mkdir -p "${T}/ai-home/.local/share/llmman/store"
@@ -376,7 +425,7 @@ ai remove
     && logged "systemctl --user disable --now sterenn-llmman.service" \
     && logged "brew uninstall --formula llmman" && logged "brew uninstall --cask goose-linux" \
     && ! grep -q "brew uninstall --formula linux-mcp-server" "${LOG}" \
-    && [[ ! -e "${state}" && ! -e "${T}/ai-home/.local/share/llmman" \
+    && [[ ! -e "${state}" && ! -e "${key_file}" && ! -e "${T}/ai-home/.local/share/llmman" \
         && ! -e "${T}/ai-home/.local/share/sterenn-ai" ]]; } \
     && ok || fail "ai remove: ${output} $(tr '\n' ';' < "${LOG}")"
 

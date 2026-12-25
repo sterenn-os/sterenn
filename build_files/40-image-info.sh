@@ -5,6 +5,7 @@ set -euox pipefail
 IMAGE_PRETTY_NAME="Sterenn OS"
 # One repository for all the images (sterenn-nvidia included)
 HOME_URL="https://github.com/${IMAGE_VENDOR}/sterenn"
+GUIDE_URL="https://sterenn-os.org/docs/"
 VERSION="${VERSION:-${FEDORA_MAJOR_VERSION}.$(date +%Y%m%d)}"
 # The version as people read it: F (Fedora) before the release number, as
 # Bluefin names its releases, so that it does not read as a string of
@@ -63,6 +64,10 @@ echo "VARIANT_ID=${IMAGE_NAME}" >> /usr/lib/os-release
 sed -i "s|^HOME_URL=.*|HOME_URL=\"${HOME_URL}\"|" /usr/lib/os-release
 sed -i "s|^SUPPORT_URL=.*|SUPPORT_URL=\"${HOME_URL}/issues\"|" /usr/lib/os-release
 sed -i "s|^BUG_REPORT_URL=.*|BUG_REPORT_URL=\"${HOME_URL}/issues\"|" /usr/lib/os-release
+# The guide and its privacy page, in place of Fedora's
+sed -i "/^DOCUMENTATION_URL=/d; /^PRIVACY_POLICY_URL=/d" /usr/lib/os-release
+echo "DOCUMENTATION_URL=\"${GUIDE_URL}\"" >> /usr/lib/os-release
+echo "PRIVACY_POLICY_URL=\"${GUIDE_URL}privacy/\"" >> /usr/lib/os-release
 # Logo shown by COSMIC Settings (About) and fetch tools: an icon name
 sed -i "/^LOGO=/d" /usr/lib/os-release
 echo "LOGO=sterenn-logo" >> /usr/lib/os-release

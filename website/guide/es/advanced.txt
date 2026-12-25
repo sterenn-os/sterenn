@@ -14,7 +14,7 @@ En el **Centro de control**, **Avanzado**, abajo del menú, reúne lo que result
 - **FlatPark** añade a COSMIC Store aplicaciones de fuera de Flathub. Están menos revisadas: viene desactivado.
 
 ## Un asistente de IA en este ordenador {#ai-assistant | Asistente de IA}
-Con **Mostrar los detalles técnicos** activado, **Obtener ayuda** ofrece un **Asistente de IA**: pregúntale qué falla, con tus palabras. Funciona en este ordenador, así que nada de lo que escribes sale de él. Lee los registros, los servicios y la red del ordenador con herramientas de solo lectura, y no cambia nada. Sus respuestas pueden ser erróneas: comprueba un comando antes de ejecutarlo.
+Con **Mostrar los detalles técnicos** activado, **Obtener ayuda** ofrece un **Asistente de IA**: pregúntale qué falla, con tus palabras. Funciona en este ordenador, así que nada de lo que escribes sale de él. Lee los registros, los servicios y la red del ordenador, y los archivos que tu cuenta puede leer, con herramientas de solo lectura, y no cambia nada. Sus respuestas pueden ser erróneas: comprueba un comando antes de ejecutarlo.
 
 1. Abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal**, y haz clic en **Configurar…** junto a **Asistente de IA**.
 2. Elige un modelo. Cada uno dice lo que descarga y la memoria que necesita, y una estrella marca el que conviene a este ordenador, según su memoria y su tarjeta gráfica. Sin una tarjeta gráfica que acelere la IA, trabaja el procesador: un modelo más ligero responde más rápido.

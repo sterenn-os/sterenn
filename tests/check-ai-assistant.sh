@@ -25,8 +25,8 @@ fail() { echo "::error::AI assistant: $*"; tail -n 40 "${work}/server.log" 2>/de
 # Goose's command line reads the same settings
 export HOME="${work}/home" ASSISTANT work
 unset XDG_STATE_HOME XDG_DATA_HOME XDG_CONFIG_HOME
-export STERENN_BREW_PREFIX="${work}/brew" LLMMAN_CONTEXT_LENGTH=32768
-mkdir -p "${HOME}" "${work}/brew/bin" "${work}/stubs"
+export STERENN_BREW_PREFIX="${work}/brew" LLMMAN_CONTEXT_LENGTH=32768 XDG_RUNTIME_DIR="${work}/run"
+mkdir -p "${HOME}" "${XDG_RUNTIME_DIR}" "${work}/brew/bin" "${work}/stubs"
 for program in brew llmman linux-mcp-server; do
     printf '#!/usr/bin/bash\nexec %s/bin/%s "$@"\n' "${BREW_PREFIX}" "${program}" > "${work}/brew/bin/${program}"
 done
@@ -43,7 +43,7 @@ cat > "${work}/stubs/systemctl" <<'EOS'
 #!/usr/bin/bash
 case "$*" in
     *disable*) kill "$(< "${work}/server")" ;;
-    *enable* | *start*)
+    *start*)
         kill -0 "$(cat "${work}/server" 2>/dev/null)" 2>/dev/null && exit 0
         setsid "${ASSISTANT}" serve > "${work}/server.log" 2>&1 &
         echo $! > "${work}/server" ;;
@@ -76,5 +76,5 @@ done
 "${answered}" || fail "no answer from the model"
 
 "${ASSISTANT}" remove || fail "it could not be removed"
-[[ ! -e "${HOME}/.local/state/sterenn-ai" ]] || fail "Remove left its files"
+[[ ! -e "${HOME}/.local/state/sterenn-ai" && ! -e "${XDG_RUNTIME_DIR}/sterenn-ai" ]] || fail "Remove left its files"
 echo "The AI assistant works"

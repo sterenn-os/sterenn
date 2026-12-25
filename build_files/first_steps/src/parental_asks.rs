@@ -152,7 +152,8 @@ pub(super) fn ask(args: &[String]) -> i32 {
     match requests.ask(item.clone(), unix, &now.date) {
         Ok(new) => {
             if new {
-                println!("{user} asks for {} {}", item.kind.name(), item.name);
+                // (not what for: the journal outlives the account)
+                println!("{user} asks for one {}", item.kind.name());
             }
             let saved = save(&user, uid, &requests);
             parental_outbox::write_now();
@@ -276,9 +277,8 @@ pub(super) fn answer(args: &[String]) -> i32 {
         None => requests.answer(item.clone(), answer, here, unix, &now.date),
     }
     println!(
-        "{user}: {} {} {}",
+        "{user}: one {} {}",
         item.kind.name(),
-        item.name,
         match answer {
             Answer::Today => "allowed today",
             Answer::Always => "allowed",

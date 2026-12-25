@@ -14,7 +14,7 @@ In het **Bedieningspaneel** verzamelt **Geavanceerd**, onderaan het menu, wat ha
 - **FlatPark** voegt apps van buiten Flathub toe aan COSMIC Store. Die worden minder gecontroleerd: het staat standaard uit.
 
 ## Een AI-assistent op deze computer {#ai-assistant | AI-assistent}
-Met **Technische details tonen** aan biedt **Hulp krijgen** een **AI-assistent** aan: vraag hem in je eigen woorden wat er misgaat. Hij draait op deze computer, dus niets wat je typt verlaat hem. Hij leest de logboeken, de diensten en het netwerk van de computer met tools die alleen kunnen lezen, en verandert niets. Zijn antwoorden kunnen fout zijn: controleer een opdracht voordat je hem uitvoert.
+Met **Technische details tonen** aan biedt **Hulp krijgen** een **AI-assistent** aan: vraag hem in je eigen woorden wat er misgaat. Hij draait op deze computer, dus niets wat je typt verlaat hem. Hij leest de logboeken, de diensten en het netwerk van de computer, en de bestanden die je account kan lezen, met tools die alleen kunnen lezen, en verandert niets. Zijn antwoorden kunnen fout zijn: controleer een opdracht voordat je hem uitvoert.
 
 1. Open het **Bedieningspaneel**, dan **Hulp krijgen** onder **Als er iets mis is**, en klik op **Instellen…** naast **AI-assistent**.
 2. Kies een model. Bij elk model staat wat het downloadt en hoeveel geheugen het nodig heeft, en een ster wijst het model aan dat bij deze computer past, volgens zijn geheugen en zijn videokaart. Zonder videokaart die AI versnelt, doet de processor het werk: een lichter model antwoordt sneller.

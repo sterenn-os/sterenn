@@ -98,7 +98,22 @@ fi
 # Session and system state
 line "Session" "${XDG_CURRENT_DESKTOP:-none} ${XDG_SESSION_TYPE:-}"
 line "Language" "${LANG:-unset}"
-failed="$(timeout 10 systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | xargs)"
-line "Failed system services" "${failed:-none}"
-failed_user="$(timeout 10 systemctl --user --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | xargs)"
-line "Failed user services" "${failed_user:-none}"
+# The units that failed: the image's own by their name, without what follows
+# "@" (an account's number), the others as a number (a drive's mount has the
+# drive's name)
+units=/usr/lib/systemd
+failed() { # system|user
+    local unit others=0 names=()
+    while read -r unit _; do
+        [[ "${unit}" != *@* ]] || unit="${unit%%@*}@.${unit##*.}"
+        if [[ -e "${units}/$1/${unit}" ]]; then
+            names+=("${unit}")
+        else
+            others=$((others + 1))
+        fi
+    done < <(timeout 10 systemctl "--$1" --failed --no-legend --plain 2>/dev/null)
+    (( others == 0 )) || names+=("(${others} not from the system)")
+    echo "${names[*]:-none}"
+}
+line "Failed system services" "$(failed system)"
+line "Failed user services" "$(failed user)"

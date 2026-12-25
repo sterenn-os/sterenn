@@ -31,8 +31,9 @@ together, [architecture.md](architecture.md).
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
 them. That issue is the signal to look: nothing else needs watching. It
-closes when a later run passes. A promotion that failed after `stable` moved
-only runs again a week later: once repaired by hand, close its issue.
+closes when a later run passes. A run of another branch, started by hand,
+opens and closes none. A promotion that failed after `stable` moved only runs
+again a week later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
@@ -40,7 +41,12 @@ Two badges of the README follow the project's practices:
   something new. The Security tab ("Code scanning") names each point with its
   file and line. Fix it there, or dismiss the alert with its reason when the
   point does not apply. The checks about people (reviews, contributors) stay
-  low while one person maintains the project.
+  low while one person maintains the project. "Vulnerabilities" also counts
+  notices that are no known flaw, such as a crate no longer maintained: the
+  ones we looked at are in `osv-scanner.toml`, beside the `Cargo.lock` of the
+  apps, with their reason. The six of `web-ext`, the tool that packs our
+  Firefox add-ons, still count: `tests/check-npm-audit.py` says why we accept
+  them.
 - **OpenSSF Best Practices** holds the maintainers' own answers, on
   [bestpractices.dev](https://www.bestpractices.dev/projects/18523). When a
   change makes one wrong (a new test, a signing key, a security rule),

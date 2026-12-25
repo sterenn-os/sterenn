@@ -265,7 +265,8 @@ the last update does not exist in the version before it.
 `/var/lib/sterenn/accounts.json` (`accounts_seen.rs`), which tells an
 account removed from one that another version has, and since when each
 account has its name. `accounts.json.bak` holds the same, read when the
-first one is damaged. What `/var` keeps for the
+first one is damaged. Both name accounts that are gone, so only
+administrators read them. What `/var` keeps for the
 second waits for it, half a year at most: a child's rules and times in
 `/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
 the family board and its torrents where they are. A child's account that
@@ -835,7 +836,7 @@ section that describes it.
 | `sterenn-keyring-import.service` (user) | At login, in an account with keyrings of oo7 (`~/.local/share/keyrings/v1`), as it comes from another system | Copies their passwords into gnome-keyring, the Secret Service here, before the apps that open by themselves (`sterenn-keyring-import`, "Saved passwords" below) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language. Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
-| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history. Every account reaches that port, so it answers only who has the key kept in this account's profile (`~/.local/state/sterenn-ai/key`) |
+| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history. Every account reaches that port, so it answers only who has the key of this login (`$XDG_RUNTIME_DIR/sterenn-ai/key`). It does not start, and the key changes, while another account's program listens there |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
@@ -857,7 +858,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
-| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, removes what it installed. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
+| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, on this computer alone, removes what it installed. Before it uses the key, it looks at whose program listens on the port. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
 | `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it. Nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-settings-daemon` | COSMIC's session, under the name `cosmic-settings-daemon` | COSMIC's settings service without SIGHUP, which makes it start again: systemd sends it with SIGTERM when the computer turns off, and the service could then hold the session for 45 seconds. Goes once the service ends when both come together |

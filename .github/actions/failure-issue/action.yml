@@ -9,9 +9,8 @@ description: >-
 inputs:
   result:
     description: >-
-      failure, success, cancelled (a failure outside pull requests: a job
-      stopped by its time limit ends so), or anything else to do nothing
-      (e.g. a skipped run)
+      failure, success, cancelled (a failure: a job stopped by its time limit
+      ends so), or anything else to do nothing (e.g. a skipped run)
     required: true
 runs:
   using: composite
@@ -20,10 +19,15 @@ runs:
       shell: bash
       env:
         RESULT: ${{ inputs.result }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
         set -euo pipefail
+        if [[ "${GITHUB_REF}" != "refs/heads/${DEFAULT_BRANCH:?}" ]]; then
+          echo "Not a run of ${DEFAULT_BRANCH}: nothing to report"
+          exit 0
+        fi
         stopped=""
-        if [[ "${RESULT}" == cancelled && "${GITHUB_EVENT_NAME}" != pull_request ]]; then
+        if [[ "${RESULT}" == cancelled ]]; then
           RESULT=failure
           stopped=" (stopped: a time limit, or cancelled)"
         fi

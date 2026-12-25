@@ -8,20 +8,21 @@ No account, no advertising, no tracking. What the system contacts on its own:
 
 - **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off. Once GeForce NOW is installed, NVIDIA's app repository too. The app list of COSMIC Store is also refreshed 2 minutes after each start.
 - **AppImages and containers**, once you add some: the AppImages added with Gear Lever and the Distrobox containers are updated every day, from where they came from.
+- **Framework laptops**: at the first login, Framework's tool and wallpapers come from Homebrew.
 - **Firmware**: once a day, the list of firmware updates from the LVFS, the service where computer makers publish them, so that Control Center can say when a device has one. Nothing about your devices is sent.
 - **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
 - **Internet check**: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.
 - **Clock**: the time is set from the public time servers of the NTP pool.
-- **Installation**: from the USB stick, the computer asks Fedora's location service which time zone its internet address is in, to set the clock and suggest that time zone in the installer. The installed system no longer asks.
+- **Installation**: from the USB stick, the computer asks Fedora's location service for the country and the time zone of its internet address, to list your languages first, set the clock and suggest that time zone in the installer. The installed system no longer asks.
 - **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. As it does by default, Firefox still asks Mozilla for updates of its add-ons, its settings and its lists of trackers, asks Google for its lists of dangerous sites, and loads a test page from Mozilla to notice a network that wants you to sign in. What you type in the address bar goes to the search engine as you type, to suggest searches.
 - **uBlock Origin**, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.
 - **Thunderbird**, the mail app, sends Mozilla technical and usage data, as it does by default. To stop it: in Thunderbird's settings, under Privacy & Security, untick the sending of technical and interaction data.
-- **Downloads**: only once a person agrees to save videos from web pages, the computer fetches the free tools this needs, yt-dlp and Deno, from their projects on GitHub, then looks for a newer yt-dlp at most once a day while videos are saved. The video itself comes from its own site, like any download. For a torrent, the computer finds the other computers that share it through its trackers and other torrent users, and connects to them: they see its Internet address. It sends them nothing unless you turn on **Also send torrent pieces**, and accepts no connection from them. In Firefox and the browsers based on it, the Sterenn Download Manager extension asks sterenn-os.org once a day whether it has a newer version: like any visit to a site, this shows the computer's internet address.
+- **Downloads**: only once a person agrees to save videos from web pages, the computer fetches the free tools this needs, yt-dlp and Deno, from their projects on GitHub, then looks for a newer yt-dlp once a day while videos are saved, and up to once an hour when a site no longer works with it. The video itself comes from its own site, like any download. For a torrent, the computer finds the other computers that share it through its trackers and other torrent users, and connects to them: they see its Internet address. It sends them nothing unless you turn on **Also send torrent pieces**, and accepts no connection from them. In Firefox and the browsers based on it, the Sterenn Download Manager extension asks sterenn-os.org once a day whether it has a newer version, and so does Firefox's Sterenn OS theme: like any visit to a site, this shows the computer's internet address.
 - **Web apps**: when this tool opens, the logos of the sites it offers are fetched from Google's icon service, once for each account. A logo that service does not have is asked for again the next day, never from the site itself. For a site you add, only that site is asked for its name and logo.
 - **Get help from someone close**, only while the help lasts: RustDesk's public servers put the two computers in touch and see their internet addresses. What passes between them is encrypted from end to end. The first time, RustDesk comes from Flathub.
 - **AI assistant**, once you set it up: Goose, llmman and linux-mcp-server come from Homebrew, and the model you pick from Docker Hub. The model then runs on the computer itself: nothing you type leaves it.
 - **Your phone**, once one is linked: KDE Connect announces the computer on your local network and answers the linked phone there. Before that, it answers only while you look for a phone to link.
-- **Linked computers**, once a parent links two of them: they send each other the children's names and pictures, their screen time of the day, their requests and the answers, encrypted, on your home network. Nothing goes through the internet. This computer announces itself with a fixed number on every network it joins, and answers only the linked computers there.
+- **Linked computers**, once a parent links two of them: they send each other the computer's name, the children's names and pictures, their time limits and bedtime, their screen time of the day, their requests and the answers, encrypted, on your home network. Nothing goes through the internet. This computer announces itself with a fixed number on every network it joins, and answers only the linked computers there.
 - **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk. With **Only allowed sites**, the sites it refused are kept for a day, for the parents to add them.
 - **Accounts with parental controls**: nothing else leaves the computer. Its administrators see the screen time and the apps used, kept for a year. A person whose account gets rules is told so by a notification.
 - **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
@@ -42,7 +43,7 @@ sudo systemctl disable --now tailscaled.service
 Apps from COSMIC Store run apart from the system, and only reach what they are allowed to: your files, your camera, the network…
 
 - **Flatseal**, in the App Library, shows and changes what each app may access.
-- **The firewall** is on, and blocks connections from outside that nothing asked for, remote login (SSH) included. The **Firewall** app changes its settings: to reach the computer over SSH at home, put your home network in its **home** zone.
+- **The firewall** is on, and blocks connections from outside that nothing asked for, remote login (SSH) included. Two apps can be reached from your local network, only while they run: LocalSend (port 53317) and KDE Connect (ports 1714 to 1764). The **Firewall** app changes its settings: to reach the computer over SSH at home, put your home network in its **home** zone.
 - **The system itself** is read-only: apps cannot change it, and an update replaces it as a whole.
 
 ## Use a VPN {#vpn | VPN}
@@ -63,6 +64,8 @@ nmcli connection import type wireguard file home.conf
 nmcli connection modify home connection.autoconnect no
 ```
 The second line keeps it from turning on by itself at each start.
+
+**Tailscale**, which links your own computers and phones through a private network, is already installed: `sudo tailscale up` signs this computer in to your account.
 :::
 
 ## Security fixes {#fixes | Security fixes}
