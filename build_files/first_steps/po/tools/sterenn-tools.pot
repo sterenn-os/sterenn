@@ -48,10 +48,10 @@ msgstr ""
 msgid "Go back to it"
 msgstr ""
 
-msgid "Back to {} at the next restart"
+msgid "To {}. Your files stay."
 msgstr ""
 
-msgid "Your files stay. Updates start again with the next version."
+msgid "Going back at the next restart"
 msgstr ""
 
 msgid "Version {} is set aside"
@@ -599,6 +599,9 @@ msgid "Undo (Ctrl + Z)"
 msgstr ""
 
 msgid "The panel and dock hide when a window covers them."
+msgstr ""
+
+msgid "The panel and dock always stay visible."
 msgstr ""
 
 msgid "Bitwarden, Secrets, KeePassXC"
@@ -1877,7 +1880,7 @@ msgstr ""
 msgid "The one you left will not be installed again."
 msgstr ""
 
-msgid "Back to the version of {} at the next restart"
+msgid "To the version of {}. Your files stay."
 msgstr ""
 
 msgid "The version of {} is set aside"
@@ -2054,7 +2057,7 @@ msgstr ""
 msgid "Turn them back on"
 msgstr ""
 
-msgid "Update problem"
+msgid "No more security fixes"
 msgstr ""
 
 msgid "The last check that went through was {} day ago."
@@ -2247,7 +2250,7 @@ msgstr ""
 msgid "To download: {} ({})."
 msgstr ""
 
-msgid "In use."
+msgid "In use. Pick another model to change."
 msgstr ""
 
 msgid "Pick a model."
@@ -2292,7 +2295,7 @@ msgstr ""
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr ""
 
-msgid "The model server did not start."
+msgid "The model server did not start. Restart the computer, then try again."
 msgstr ""
 
 msgid "The download did not finish. Check the connection, then try again."

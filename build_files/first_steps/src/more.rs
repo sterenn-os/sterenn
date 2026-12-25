@@ -175,6 +175,7 @@ pub const TEXTS: &[&str] = &[
     "Bar at the bottom",
     "{}, current choice",
     "Panel and dock always visible",
+    "The panel and dock always stay visible.",
     "The panel and dock hide when a window covers them.",
     "Open {}",
     "Document Scanner",
@@ -591,7 +592,7 @@ impl Page {
                 return self.undo_toast(
                     "bars",
                     if visible {
-                        "Panel and dock always visible"
+                        "The panel and dock always stay visible."
                     } else {
                         "The panel and dock hide when a window covers them."
                     },

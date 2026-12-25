@@ -122,7 +122,7 @@ flatpak kill org.example.App
 - **Le disque est presque plein ?** Voir [Libérer de l'espace](../files/#free-up-space).
 
 ## Tout est trop petit à l'écran {#too-small | Trop petit}
-Ouvrez le **Centre de contrôle**, puis **À son goût**, et cliquez sur **Grand** à côté de **Affichage** : le texte, le pointeur et les fenêtres s'agrandissent d'un coup. [Tout agrandir](../accessibility/#bigger) dit aussi comment aller par pas plus fins.
+Ouvrez le **Centre de contrôle**, puis **Personnalisation**, et cliquez sur **Grand** à côté de **Affichage** : le texte, le pointeur et les fenêtres s'agrandissent d'un coup. [Tout agrandir](../accessibility/#bigger) dit aussi comment aller par pas plus fins.
 
 ## Les mises à jour ne s'installent pas {#no-updates | Mises à jour}
 1. Vérifiez que l'ordinateur est connecté à Internet.

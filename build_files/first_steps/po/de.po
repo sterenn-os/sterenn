@@ -366,7 +366,7 @@ msgid "Wallpaper"
 msgstr "Hintergrundbild"
 
 msgid "Your picture"
-msgstr "Kontobild"
+msgstr "Profilbild"
 
 msgid "Layout"
 msgstr "Anordnung"

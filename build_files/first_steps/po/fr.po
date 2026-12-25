@@ -366,7 +366,7 @@ msgid "Wallpaper"
 msgstr "Fond d’écran"
 
 msgid "Your picture"
-msgstr "Image du compte"
+msgstr "Image de profil"
 
 msgid "Layout"
 msgstr "Disposition"
@@ -590,7 +590,7 @@ msgid "Where do you come from? The tour adapts to you."
 msgstr "D’où venez-vous ? La visite s’adapte à vous."
 
 msgid "Make it yours"
-msgstr "À son goût"
+msgstr "Personnalisation"
 
 msgid "Your desktop"
 msgstr "Votre bureau"

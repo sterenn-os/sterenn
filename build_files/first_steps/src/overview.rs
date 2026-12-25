@@ -384,8 +384,13 @@ impl Page {
                 health: Health::Off(None),
                 ..
             })) => Summary::Warns(tr("Automatic updates are off").to_owned()),
+            // (the page's title for it, shorter)
+            Some(Ok(System {
+                health: Health::Ended(_) | Health::Off(Some(_)),
+                ..
+            })) => Summary::Warns(tr("No more security fixes").to_owned()),
             Some(Ok(system)) if system.health.warns() => {
-                Summary::Warns(tr("Update problem").to_owned())
+                Summary::Warns(tr("Updates are not going through").to_owned())
             }
             // No check went through lately: the page's own words, not "Up
             // to date" (updates_health.rs)

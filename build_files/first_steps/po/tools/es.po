@@ -47,11 +47,11 @@ msgstr "Reiniciar"
 msgid "Go back to it"
 msgstr "Volver a esta"
 
-msgid "Back to {} at the next restart"
-msgstr "Vuelta a {} en el próximo reinicio"
+msgid "To {}. Your files stay."
+msgstr "A {}. Tus archivos se quedan."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Tus archivos se quedan. Las actualizaciones se reanudan con la próxima versión."
+msgid "Going back at the next restart"
+msgstr "Vuelta en el próximo reinicio"
 
 msgid "Version {} is set aside"
 msgstr "La versión {} queda apartada"
@@ -599,6 +599,9 @@ msgstr "Deshacer (Ctrl + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "El panel y el dock se ocultan cuando una ventana los cubre."
+
+msgid "The panel and dock always stay visible."
+msgstr "El panel y el dock siempre quedan visibles."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1875,8 +1878,8 @@ msgstr "Las actualizaciones vuelven con la siguiente versión"
 msgid "The one you left will not be installed again."
 msgstr "La que dejaste no se volverá a instalar."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Vuelta a la versión del {} en el próximo reinicio"
+msgid "To the version of {}. Your files stay."
+msgstr "A la versión del {}. Tus archivos se quedan."
 
 msgid "The version of {} is set aside"
 msgstr "La versión del {} queda apartada"
@@ -2052,8 +2055,8 @@ msgstr "Las correcciones de seguridad ya no llegan solas."
 msgid "Turn them back on"
 msgstr "Volver a activarlas"
 
-msgid "Update problem"
-msgstr "Problema de actualización"
+msgid "No more security fixes"
+msgstr "Sin más correcciones de seguridad"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2245,8 +2248,8 @@ msgstr "Para descargar: {} ({}) y el asistente."
 msgid "To download: {} ({})."
 msgstr "Para descargar: {} ({})."
 
-msgid "In use."
-msgstr "En uso."
+msgid "In use. Pick another model to change."
+msgstr "En uso. Elige otro modelo para cambiar."
 
 msgid "Pick a model."
 msgstr "Elige un modelo."
@@ -2290,8 +2293,8 @@ msgstr "Goose solo funciona en ordenadores x86_64."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew no pudo instalar las herramientas del asistente. Comprueba la conexión y vuelve a intentarlo."
 
-msgid "The model server did not start."
-msgstr "El servidor de modelos no se inició."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "El servidor de modelos no se inició. Reinicia el ordenador y vuelve a intentarlo."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "La descarga no terminó. Comprueba la conexión y vuelve a intentarlo."

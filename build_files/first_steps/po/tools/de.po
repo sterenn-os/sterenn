@@ -47,11 +47,11 @@ msgstr "Neu starten"
 msgid "Go back to it"
 msgstr "Zu dieser zurück"
 
-msgid "Back to {} at the next restart"
-msgstr "Zurück zu {} beim nächsten Neustart"
+msgid "To {}. Your files stay."
+msgstr "Zu {}. Ihre Dateien bleiben."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Ihre Dateien bleiben. Die Updates gehen mit der nächsten Version weiter."
+msgid "Going back at the next restart"
+msgstr "Rückkehr beim nächsten Neustart"
 
 msgid "Version {} is set aside"
 msgstr "Version {} wird übersprungen"
@@ -599,6 +599,9 @@ msgstr "Rückgängig (Strg + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Leiste und Dock verschwinden, wenn ein Fenster sie verdeckt."
+
+msgid "The panel and dock always stay visible."
+msgstr "Leiste und Dock bleiben immer sichtbar."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1875,8 +1878,8 @@ msgstr "Updates gehen mit der nächsten Version weiter"
 msgid "The one you left will not be installed again."
 msgstr "Die verlassene Version wird nicht erneut installiert."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Zurück zur Version vom {} beim nächsten Neustart"
+msgid "To the version of {}. Your files stay."
+msgstr "Zur Version vom {}. Ihre Dateien bleiben."
 
 msgid "The version of {} is set aside"
 msgstr "Die Version vom {} wird übersprungen"
@@ -2052,8 +2055,8 @@ msgstr "Sicherheitskorrekturen kommen nicht mehr von selbst."
 msgid "Turn them back on"
 msgstr "Wieder einschalten"
 
-msgid "Update problem"
-msgstr "Problem mit Updates"
+msgid "No more security fixes"
+msgstr "Keine Sicherheitsupdates mehr"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2102,7 +2105,7 @@ msgid "On the login screen"
 msgstr "Auf dem Anmeldebildschirm"
 
 msgid "Your picture"
-msgstr "Kontobild"
+msgstr "Profilbild"
 
 msgid "A photo of your own"
 msgstr "Ein eigenes Foto"
@@ -2245,8 +2248,8 @@ msgstr "Herunterzuladen: {} ({}) und der Assistent."
 msgid "To download: {} ({})."
 msgstr "Herunterzuladen: {} ({})."
 
-msgid "In use."
-msgstr "In Gebrauch."
+msgid "In use. Pick another model to change."
+msgstr "In Gebrauch. Wählen Sie zum Wechseln ein anderes Modell."
 
 msgid "Pick a model."
 msgstr "Wählen Sie ein Modell."
@@ -2290,8 +2293,8 @@ msgstr "Goose läuft nur auf x86_64-Computern."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew konnte die Werkzeuge des Assistenten nicht installieren. Prüfen Sie die Verbindung und versuchen Sie es erneut."
 
-msgid "The model server did not start."
-msgstr "Der Modellserver ist nicht gestartet."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "Der Modellserver ist nicht gestartet. Starten Sie den Computer neu und versuchen Sie es noch einmal."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Der Download wurde nicht abgeschlossen. Prüfen Sie die Verbindung und versuchen Sie es erneut."

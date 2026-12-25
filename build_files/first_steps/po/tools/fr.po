@@ -47,11 +47,11 @@ msgstr "Redémarrer"
 msgid "Go back to it"
 msgstr "Revenir à celle-ci"
 
-msgid "Back to {} at the next restart"
-msgstr "Retour à {} au prochain redémarrage"
+msgid "To {}. Your files stay."
+msgstr "À {}. Vos fichiers restent."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Vos fichiers restent. Les mises à jour reprennent avec la version suivante."
+msgid "Going back at the next restart"
+msgstr "Retour au prochain redémarrage"
 
 msgid "Version {} is set aside"
 msgstr "La version {} est mise de côté"
@@ -600,6 +600,9 @@ msgstr "Annuler (Ctrl + Z)"
 msgid "The panel and dock hide when a window covers them."
 msgstr "Le panneau et le dock se cachent quand une fenêtre les recouvre."
 
+msgid "The panel and dock always stay visible."
+msgstr "Le panneau et le dock restent toujours visibles."
+
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -1023,7 +1026,7 @@ msgid "Install apps"
 msgstr "Installer des applications"
 
 msgid "Make it yours"
-msgstr "À son goût"
+msgstr "Personnalisation"
 
 msgid "NVIDIA driver"
 msgstr "Pilote NVIDIA"
@@ -1875,8 +1878,8 @@ msgstr "Les mises à jour reprennent avec la version suivante"
 msgid "The one you left will not be installed again."
 msgstr "Celle que vous avez quittée ne sera pas réinstallée."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Retour à la version du {} au prochain redémarrage"
+msgid "To the version of {}. Your files stay."
+msgstr "À la version du {}. Vos fichiers restent."
 
 msgid "The version of {} is set aside"
 msgstr "La version du {} est mise de côté"
@@ -2052,8 +2055,8 @@ msgstr "Les correctifs de sécurité n’arrivent plus d’eux-mêmes."
 msgid "Turn them back on"
 msgstr "Les réactiver"
 
-msgid "Update problem"
-msgstr "Problème de mise à jour"
+msgid "No more security fixes"
+msgstr "Plus de correctifs de sécurité"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2102,7 +2105,7 @@ msgid "On the login screen"
 msgstr "Sur l’écran de connexion"
 
 msgid "Your picture"
-msgstr "Image du compte"
+msgstr "Image de profil"
 
 msgid "A photo of your own"
 msgstr "Une photo à vous"
@@ -2245,8 +2248,8 @@ msgstr "À télécharger : {} ({}) et l’assistant."
 msgid "To download: {} ({})."
 msgstr "À télécharger : {} ({})."
 
-msgid "In use."
-msgstr "Utilisé."
+msgid "In use. Pick another model to change."
+msgstr "Utilisé. Choisissez un autre modèle pour changer."
 
 msgid "Pick a model."
 msgstr "Choisissez un modèle."
@@ -2290,8 +2293,8 @@ msgstr "Goose ne fonctionne que sur les ordinateurs x86_64."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew n’a pas pu installer les outils de l’assistant. Vérifiez la connexion, puis réessayez."
 
-msgid "The model server did not start."
-msgstr "Le serveur de modèles n’a pas démarré."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "Le serveur de modèles n’a pas démarré. Redémarrez l’ordinateur, puis réessayez."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Le téléchargement n’est pas allé au bout. Vérifiez la connexion, puis réessayez."

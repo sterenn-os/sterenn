@@ -5,7 +5,7 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 
 ## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
 1. Öffnen Sie das **Kontrollzentrum** und dann **Nach eigenem Geschmack**.
-2. **Kontobild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
+2. **Profilbild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
 3. **Hintergrundbild**: **Einstellungen** öffnet die Hintergrundbilder: ein Bild von Sterenn OS oder eines Ihrer Fotos.
 4. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
 5. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
@@ -23,7 +23,7 @@ Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Re
 ## Ihr Bild ändern {#picture | Ihr Bild}
 Ihr Bild erscheint auf dem Anmelde- und dem Sperrbildschirm.
 
-1. Öffnen Sie das **Kontrollzentrum**, dann **Nach eigenem Geschmack**, und klicken Sie neben **Kontobild** auf **Ändern…**. Ihr Bild oben links im Kontrollzentrum öffnet es ebenfalls.
+1. Öffnen Sie das **Kontrollzentrum**, dann **Nach eigenem Geschmack**, und klicken Sie neben **Profilbild** auf **Ändern…**. Ihr Bild oben links im Kontrollzentrum öffnet es ebenfalls.
 2. Klicken Sie auf das Bild, das Ihnen gefällt: Es ändert sich sofort.
 3. Für ein Foto klicken Sie neben **Ein eigenes Foto** auf **Öffnen**. Klicken Sie in den **Einstellungen** auf Ihr Bild und wählen Sie dann eine Datei.
 

@@ -691,7 +691,7 @@ msgid "Make it yours"
 msgstr "Nach eigenem Geschmack"
 
 msgid "Theme, layout, wallpaper and account picture, right from the tour."
-msgstr "Design, Anordnung, Hintergrundbild und Kontobild, gleich in der Tour."
+msgstr "Design, Anordnung, Hintergrundbild und Profilbild, gleich in der Tour."
 
 msgid "Screenshot: Install apps"
 msgstr "Screenshot: Apps installieren"
@@ -862,13 +862,13 @@ msgid "The first page: where do you come from?"
 msgstr "Die erste Seite: Woher kommen Sie?"
 
 msgid "The desktop layout, the wallpaper and the account picture."
-msgstr "Die Anordnung des Desktops, das Hintergrundbild und das Kontobild."
+msgstr "Die Anordnung des Desktops, das Hintergrundbild und das Profilbild."
 
 msgid "Screenshot: Tour, make it yours"
 msgstr "Screenshot: Tour, nach Ihrem Geschmack"
 
 msgid "Theme, layout, wallpaper and account picture."
-msgstr "Design, Anordnung, Hintergrundbild und Kontobild."
+msgstr "Design, Anordnung, Hintergrundbild und Profilbild."
 
 msgid "Software for what you do: office, games, graphics, video, development."
 msgstr "Software je nach Nutzung: Büro, Spiele, Grafik, Video, Entwicklung."

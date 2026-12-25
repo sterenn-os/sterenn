@@ -685,10 +685,10 @@ msgid "The Sterenn OS tour, at the first login of a new account."
 msgstr "La visite de Sterenn OS, à la première connexion d’un nouveau compte."
 
 msgid "Screenshot: Make it yours"
-msgstr "Capture d’écran&nbsp;: À son goût"
+msgstr "Capture d’écran&nbsp;: Personnalisation"
 
 msgid "Make it yours"
-msgstr "À son goût"
+msgstr "Personnalisation"
 
 msgid "Theme, layout, wallpaper and account picture, right from the tour."
 msgstr "Thème, disposition, fond d’écran et image du compte, dès la visite."

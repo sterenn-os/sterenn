@@ -45,11 +45,11 @@ msgstr "Herstarten"
 msgid "Go back to it"
 msgstr "Ernaar teruggaan"
 
-msgid "Back to {} at the next restart"
-msgstr "Terug naar {} bij de volgende herstart"
+msgid "To {}. Your files stay."
+msgstr "Naar {}. Je bestanden blijven."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Je bestanden blijven. De updates gaan verder met de volgende versie."
+msgid "Going back at the next restart"
+msgstr "Terug bij de volgende herstart"
 
 msgid "Version {} is set aside"
 msgstr "Versie {} is opzijgezet"
@@ -597,6 +597,9 @@ msgstr "Ongedaan maken (Ctrl + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Het paneel en het dock verdwijnen als een venster ze bedekt."
+
+msgid "The panel and dock always stay visible."
+msgstr "Paneel en dock blijven altijd zichtbaar."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1858,8 +1861,8 @@ msgstr "De updates gaan verder met de volgende versie"
 msgid "The one you left will not be installed again."
 msgstr "De versie die je verliet wordt niet opnieuw geïnstalleerd."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Terug naar de versie van {} bij de volgende herstart"
+msgid "To the version of {}. Your files stay."
+msgstr "Naar de versie van {}. Je bestanden blijven."
 
 msgid "The version of {} is set aside"
 msgstr "De versie van {} is opzijgezet"
@@ -2035,8 +2038,8 @@ msgstr "Beveiligingsupdates komen niet meer vanzelf."
 msgid "Turn them back on"
 msgstr "Weer aanzetten"
 
-msgid "Update problem"
-msgstr "Updateprobleem"
+msgid "No more security fixes"
+msgstr "Geen beveiligingsupdates meer"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2227,8 +2230,8 @@ msgstr "Te downloaden: {} ({}) en de assistent."
 msgid "To download: {} ({})."
 msgstr "Te downloaden: {} ({})."
 
-msgid "In use."
-msgstr "In gebruik."
+msgid "In use. Pick another model to change."
+msgstr "In gebruik. Kies een ander model om te wisselen."
 
 msgid "Pick a model."
 msgstr "Kies een model."
@@ -2272,8 +2275,8 @@ msgstr "Goose werkt alleen op x86_64-computers."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew kon de hulpmiddelen van de assistent niet installeren. Controleer de verbinding en probeer het opnieuw."
 
-msgid "The model server did not start."
-msgstr "De modelserver is niet gestart."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "De modelserver is niet gestart. Start de computer opnieuw op en probeer het nog eens."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Het downloaden is niet voltooid. Controleer de verbinding en probeer het opnieuw."

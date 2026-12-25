@@ -10,7 +10,7 @@ Les réglages de cette page sont dans **Paramètres**, **Accessibilité**. Le bo
 ## Tout agrandir {#bigger | Plus grand}
 **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup. **Normal** revient en arrière.
 
-1. Ouvrez le **Centre de contrôle**, puis **À son goût**.
+1. Ouvrez le **Centre de contrôle**, puis **Personnalisation**.
 2. À côté de **Affichage**, cliquez sur **Grand**.
 
 Le même choix est sur la première page de la visite Premiers pas. Sur un petit écran, la ligne est **Échelle de l'écran** à la place : cliquez sur son bouton **Paramètres**. Pour des pas plus fins, ouvrez **Paramètres**, puis **Écrans**, et changez l'**Échelle**.
