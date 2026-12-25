@@ -2053,7 +2053,7 @@ msgid "Turn them back on"
 msgstr "Les réactiver"
 
 msgid "No more security fixes"
-msgstr "Plus de correctifs de sécurité"
+msgstr "Fin des correctifs de sécurité"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."

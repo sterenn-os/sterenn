@@ -519,10 +519,10 @@ msgid "The session will close at {}."
 msgstr "La session se fermera à {}."
 
 msgid "No limit until tomorrow at {}."
-msgstr "Plus de limite jusqu’à demain à {}."
+msgstr "Aucune limite jusqu’à demain à {}."
 
 msgid "No limit for the rest of the day."
-msgstr "Plus de limite pour le reste de la journée."
+msgstr "Aucune limite pour le reste de la journée."
 
 msgid "Give {}"
 msgstr "Donner {}"
@@ -1297,7 +1297,7 @@ msgid "More time given"
 msgstr "Temps en plus donné"
 
 msgid "No limit for the rest of the day"
-msgstr "Plus de limite pour le reste de la journée"
+msgstr "Aucune limite pour le reste de la journée"
 
 msgid "More time given|{} more"
 msgstr "{} de plus"
