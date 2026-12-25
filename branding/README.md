@@ -379,8 +379,8 @@ draw its pictures:
 
 | Part | Source | License |
 |------|--------|---------|
-| Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) SemiBold | SIL Open Font License 1.1 |
-| Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
+| Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) SemiBold | SIL Open Font License 1.1 |
+| Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) Regular | SIL Open Font License 1.1 |
 | The Moon in the avatars (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
 | Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
@@ -412,7 +412,7 @@ Control Center's phone page (`kdeconnect-qr.svg`) to
 correction M, a border of 2 modules, SVG path output.
 
 The website uses the [Inter](https://rsms.me/inter/) font for its text and
-[Manrope](https://github.com/sharanda/manrope) SemiBold for its titles
+[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) SemiBold for its titles
 (`website/fonts/`, not in the image), both under the SIL Open Font License
 1.1, whose texts `OFL.txt` (Inter) and `OFL-Manrope.txt` are published with
 them.
