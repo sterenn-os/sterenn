@@ -265,6 +265,7 @@ refused sterenn-parental-helper answer bob web scratch.mit.edu today
 refused sterenn-parental-helper answer bob site "a b.org" today
 refused sterenn-parental-helper answer bob site "x.org;id" today
 refused sterenn-parental-helper answer bob app ../x today
+refused sterenn-parental-helper answer bob app -x today
 refused sterenn-parental-helper answer Bob site scratch.mit.edu today
 refused sterenn-parental-helper answer bob site scratch.mit.edu today here
 refused sterenn-parental-helper answer bob time 30 always
