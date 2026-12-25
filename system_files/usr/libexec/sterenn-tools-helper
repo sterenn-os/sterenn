@@ -263,22 +263,26 @@ asus_off() {
 # One column of lsblk for a device ("" when empty)
 column() { lsblk -dno "$2" "$1" 2>/dev/null | sed 's/[[:space:]]*$//'; }
 
+# fstab's lines. A system may have none: systemd finds its partitions
+fstab() { [[ ! -e "${FSTAB}" ]] || cat "${FSTAB}"; }
+
 # Our line for this UUID in fstab, if any
-our_line() { awk -v uuid="UUID=$1" -v mark="${MARK}" '$1 == uuid && $4 ~ mark' "${FSTAB}"; }
+our_line() { fstab | awk -v uuid="UUID=$1" -v mark="${MARK}" '$1 == uuid && $4 ~ mark'; }
 
 # Writes fstab without the lines of this UUID (ours only), plus an optional
 # new line. Checks the result before putting it in place. The one before
 # stays as fstab.sterenn.bak
 write_fstab() { # uuid [new line]
     local text new
-    text="$(awk -v uuid="UUID=$1" -v mark="${MARK}" '!($1 == uuid && $4 ~ mark)' "${FSTAB}")" || return 1
+    text="$(fstab | awk -v uuid="UUID=$1" -v mark="${MARK}" '!($1 == uuid && $4 ~ mark)')" || return 1
     [[ -z "${2:-}" ]] || text+="${text:+$'\n'}$2"
     new="$(beside "${FSTAB}" "${text}")" || return 1
     # A problem fstab already had is not ours to block on. (a link takes no
     # room on the disk, a copy does)
     if { ! findmnt --verify --tab-file "${new}" >/dev/null 2>&1 \
-        && findmnt --verify --tab-file "${FSTAB}" >/dev/null 2>&1; } \
-        || ! ln -f "${FSTAB}" "${FSTAB}.sterenn.bak" || ! mv -f "${new}" "${FSTAB}"; then
+        && { [[ ! -e "${FSTAB}" ]] || findmnt --verify --tab-file "${FSTAB}" >/dev/null 2>&1; }; } \
+        || { [[ -e "${FSTAB}" ]] && ! ln -f "${FSTAB}" "${FSTAB}.sterenn.bak"; } \
+        || ! mv -f "${new}" "${FSTAB}"; then
         rm -f "${new}"
         return 1
     fi
@@ -320,7 +324,7 @@ disk_on() { # uuid
     dev="$(readlink -f "/dev/disk/by-uuid/${uuid}" 2>/dev/null)" || dev=""
     [[ -b "${dev}" ]] || { echo "${uuid} not-found"; return 1; }
     # Already in fstab by the person or the installer: theirs, not ours
-    if awk -v uuid="UUID=${uuid}" -v dev="${dev}" '$1 == uuid || $1 == dev' "${FSTAB}" | grep -q .; then
+    if [[ -n "$(fstab | awk -v uuid="UUID=${uuid}" -v dev="${dev}" '$1 == uuid || $1 == dev')" ]]; then
         echo "${uuid} in-fstab"; return 1
     fi
     type="$(column "${dev}" TYPE)"

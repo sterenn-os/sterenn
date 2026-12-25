@@ -350,6 +350,22 @@ printf 'UUID=0000-1111 / ext4 defaults 0 1\n' > "${T}/fstab"
 run sterenn-tools-helper disks 1234-ABCD=on
 [[ "${status}" == 1 && "${output}" == "1234-ABCD not-found" ]] && ok || fail "missing disk: ${output}"
 
+# A system without fstab: the first line makes it, readable by everyone
+rm "${T}/fstab"
+run sterenn-tools-helper disks 1234-ABCD=on
+[[ "${status}" == 1 && "${output}" == "1234-ABCD not-found" ]] && ok || fail "missing disk, no fstab: ${output}"
+run sterenn-tools-helper disks 1234-ABCD=off
+[[ "${status}" == 0 && -z "${output}" && ! -e "${T}/fstab" ]] && ok || fail "disk off, no fstab: ${output}"
+(
+    PATH="${STUBS}:${PATH}"
+    # shellcheck source=/dev/null
+    source <(sed -n '/^beside() {/,/^}/p; /^fstab() {/p; /^write_fstab() {/,/^}/p' "${T}/sterenn-tools-helper")
+    # shellcheck disable=SC2034 # read by write_fstab
+    FSTAB="${T}/fstab" MARK=x-sterenn-disk
+    write_fstab 1234-ABCD "UUID=1234-ABCD /mnt/Games ext4 x-sterenn-disk 0 2"
+) && [[ "$(cat "${T}/fstab")" == "UUID=1234-ABCD /mnt/Games ext4 x-sterenn-disk 0 2" ]] \
+    && [[ "$(stat -c %a "${T}/fstab")" == 644 && ! -e "${T}/fstab.sterenn.bak" ]] && ok || fail "first fstab line"
+
 # Turning off our line only: the other lines stay, a copy is kept
 mkdir -p "${T}/mnt/Games" "${T}/overrides"
 cat > "${T}/fstab" <<'EOF'
