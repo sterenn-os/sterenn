@@ -25,7 +25,7 @@ const CANCELLED: i32 = 5;
 pub(super) enum LinkMessage {
     /// "Link…": a new run
     Start,
-    /// "Manage…": the page of the linked computers
+    /// "Manage": the page of the linked computers
     Open,
     /// What the run says
     Run(RunEvent),
@@ -212,28 +212,28 @@ impl App {
     /// link no longer works
     fn computer_words(&self, title: String, computer: &Computer) -> Element<'_, Message> {
         match computer.trouble() {
-            Some(said) => two_lines_warned(title, said.to_owned()),
+            Some(said) => two_lines_warned(title, said),
             None => two_lines(title, self.computer_caption(computer)),
         }
     }
 
     /// The row while a link no longer works: which computer, why, and what
     /// settles it
-    fn broken_row(&self, computer: &Computer, said: &str) -> Element<'_, Message> {
+    fn broken_row(&self, computer: &Computer, said: String) -> Element<'_, Message> {
         let one = self.linked.computers.len() == 1;
         let (button, message) = if one && computer.refused {
-            (tr("Unlink…"), LinkMessage::Unlink(computer.id.clone()))
+            let unlink = LinkMessage::Unlink(computer.id.clone());
+            (tr("Unlink…"), Message::Link(unlink))
+        } else if one {
+            (tr("Update"), Message::Checkup(CheckupMessage::OpenUpdate))
         } else {
-            (tr("Manage…"), LinkMessage::Open)
+            (tr("Manage"), Message::Link(LinkMessage::Open))
         };
         settings::item_row(vec![
             status_icon(Level::Warn, 20),
-            two_lines_warned(
-                fill(tr("Linked computer: {}"), &computer.name),
-                said.to_owned(),
-            ),
+            two_lines_warned(fill(tr("Linked computer: {}"), &computer.name), said),
             widget::button::standard(button)
-                .on_press_maybe((!self.busy).then_some(Message::Link(message)))
+                .on_press_maybe((!self.busy).then_some(message))
                 .into(),
         ])
         .spacing(theme::spacing().space_s)
@@ -265,13 +265,13 @@ impl App {
             [one] => (
                 fill(tr("Linked computer: {}"), &one.name),
                 self.computer_caption(one),
-                tr("Manage…"),
+                tr("Manage"),
                 LinkMessage::Open,
             ),
             several => (
                 tr("Linked computers").to_owned(),
                 computers_quoted(&several.iter().collect::<Vec<_>>()),
-                tr("Manage…"),
+                tr("Manage"),
                 LinkMessage::Open,
             ),
         };
@@ -299,6 +299,13 @@ impl App {
                         None => style::symbol("computer-symbolic", 24).into(),
                     },
                     self.computer_words(computer.name.clone(), computer),
+                    if computer.newer && !computer.refused {
+                        widget::button::standard(tr("Update"))
+                            .on_press(Message::Checkup(CheckupMessage::OpenUpdate))
+                            .into()
+                    } else {
+                        widget::space::horizontal().width(0).into()
+                    },
                     widget::button::standard(tr("Unlink…"))
                         .on_press_maybe(
                             free.then(|| Message::Link(LinkMessage::Unlink(computer.id.clone()))),
@@ -753,7 +760,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Answer from another computer",
     "The children’s requests also show on the linked computer.",
     "Linked computer: {}",
-    "Manage…",
+    "Manage",
     "Linked computers",
     "Unlink…",
     "Link another computer",
@@ -791,7 +798,8 @@ pub(super) const TEXTS: &[&str] = &[
     // When a linked computer was last seen (parental_linked.rs)
     "Not seen yet",
     "Unlinked on that computer. Unlink it here too.",
-    "This computer needs an update to stay linked.",
+    "Update this computer to keep the link with “{}”.",
+    "Update",
     "Seen just now",
     "Seen today at {}",
     "Seen yesterday at {}",

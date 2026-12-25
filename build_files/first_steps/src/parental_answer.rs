@@ -68,10 +68,9 @@ struct Pending<'a> {
 /// When a request was made: "Today at 16:42", "Yesterday at 18:05", else
 /// the day of the week
 fn asked_when(unix: u64, now: &Now) -> String {
-    let minute =
-        i64::from(now.minute) + (i64::try_from(unix).unwrap_or(now.unix) - now.unix).div_euclid(60);
-    let day = minute.div_euclid(24 * 60);
-    let clock = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
+    let at = i64::try_from(unix).unwrap_or(now.unix);
+    let day = now.minute_of(at).div_euclid(24 * 60);
+    let clock = now.clock_of(at);
     match day {
         0.. => fill(tr("Today at {}"), &clock),
         -1 => fill(tr("Yesterday at {}"), &clock),
@@ -633,8 +632,10 @@ pub(super) const TEXTS: &[&str] = &[
     "A parent must allow it first.",
     "You can open {} today",
     "A parent allowed it until midnight.",
+    "{name} allowed it until midnight.",
     "You can open {}",
     "A parent allowed it.",
+    "{name} allowed it.",
     "A parent said no to {}",
     "{name} gave you {what}",
     "A parent gave you {}",
@@ -668,5 +669,12 @@ mod tests {
         assert_eq!(asked_when(at(24 * 60), &now), "Yesterday at 18:00");
         // Before yesterday: the day of the week (Saturday)
         assert_eq!(asked_when(at(3 * 24 * 60), &now), "Saturday");
+        // Asked at 17:59:50, read at 18:00:45: still 17:59
+        let later = Now {
+            unix: now.unix + 45,
+            ..now.clone()
+        };
+        assert_eq!(asked_when(at(0) - 10, &later), "Today at 17:59");
+        assert_eq!(asked_when(at(0) + 10, &later), "Today at 18:00");
     }
 }

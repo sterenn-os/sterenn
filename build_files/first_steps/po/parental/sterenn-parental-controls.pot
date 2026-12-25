@@ -1442,6 +1442,9 @@ msgstr ""
 msgid "Not allowed on this account yet."
 msgstr ""
 
+msgid "Answered at {}."
+msgstr ""
+
 msgid "Request sent"
 msgstr ""
 
@@ -1546,10 +1549,16 @@ msgstr ""
 msgid "A parent allowed it until midnight."
 msgstr ""
 
+msgid "{name} allowed it until midnight."
+msgstr ""
+
 msgid "You can open {}"
 msgstr ""
 
 msgid "A parent allowed it."
+msgstr ""
+
+msgid "{name} allowed it."
 msgstr ""
 
 msgid "A parent said no to {}"
@@ -1686,7 +1695,10 @@ msgstr ""
 msgid "Linked computer: {}"
 msgstr ""
 
-msgid "Manage…"
+msgid "Manage"
+msgstr ""
+
+msgid "Update"
 msgstr ""
 
 msgid "Linked computers"
@@ -1874,5 +1886,5 @@ msgstr ""
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr ""
 
-msgid "This computer needs an update to stay linked."
+msgid "Update this computer to keep the link with “{}”."
 msgstr ""

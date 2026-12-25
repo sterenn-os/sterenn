@@ -1440,6 +1440,9 @@ msgstr "Gehört nicht zu den erlaubten Websites."
 msgid "Not allowed on this account yet."
 msgstr "Auf diesem Konto noch nicht erlaubt."
 
+msgid "Answered at {}."
+msgstr "Antwort um {}."
+
 msgid "Request sent"
 msgstr "Anfrage gesendet"
 
@@ -1544,11 +1547,17 @@ msgstr "Du kannst {} heute öffnen"
 msgid "A parent allowed it until midnight."
 msgstr "Ein Elternteil hat es bis Mitternacht erlaubt."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} hat es bis Mitternacht erlaubt."
+
 msgid "You can open {}"
 msgstr "Du kannst {} öffnen"
 
 msgid "A parent allowed it."
 msgstr "Ein Elternteil hat es erlaubt."
+
+msgid "{name} allowed it."
+msgstr "{name} hat es erlaubt."
 
 msgid "A parent said no to {}"
 msgstr "Ein Elternteil hat {} nicht erlaubt"
@@ -1684,8 +1693,11 @@ msgstr "Die Anfragen der Kinder erscheinen auch auf dem verknüpften Computer."
 msgid "Linked computer: {}"
 msgstr "Verknüpfter Computer: {}"
 
-msgid "Manage…"
-msgstr "Verwalten…"
+msgid "Manage"
+msgstr "Verwalten"
+
+msgid "Update"
+msgstr "Aktualisieren"
 
 msgid "Linked computers"
 msgstr "Verknüpfte Computer"
@@ -1872,5 +1884,5 @@ msgstr "Nach der Schlafenszeit"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Auf dem anderen Computer getrennt. Trennen Sie ihn auch hier."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Dieser Computer braucht ein Update, um verknüpft zu bleiben."
+msgid "Update this computer to keep the link with “{}”."
+msgstr "Aktualisieren Sie diesen Computer, um mit „{}“ verbunden zu bleiben."

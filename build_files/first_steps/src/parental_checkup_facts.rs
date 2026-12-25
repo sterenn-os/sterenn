@@ -157,7 +157,5 @@ fn wrong_codes() -> Option<(usize, String, String)> {
     if count < parental_code::TOLD {
         return None;
     }
-    let minute = i64::from(now.minute) + (last.at - now.unix).div_euclid(60);
-    let time = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
-    Some((count, time, last.user.clone()))
+    Some((count, now.clock_of(last.at), last.user.clone()))
 }

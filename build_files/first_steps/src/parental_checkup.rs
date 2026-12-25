@@ -13,9 +13,10 @@ use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem};
 
-/// Control Center, opened on Protect your files, or on Free up space
+/// Control Center, opened on Protect your files, Free up space or Update
 const BACKUP_PAGE: [&str; 2] = ["--tool", "backup"];
 const SPACE_PAGE: [&str; 2] = ["--tool", "space"];
+const UPDATE_PAGE: [&str; 2] = ["--tool", "update"];
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
 
 pub(super) use crate::parental_checkup_facts::Facts;
@@ -36,6 +37,7 @@ pub(super) enum CheckupMessage {
     BlockTerminals(String),
     OpenBackup,
     OpenSpace,
+    OpenUpdate,
     /// A part of the guide's page on parental controls
     OpenGuide(&'static str),
 }
@@ -170,6 +172,7 @@ impl App {
             }
             CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
             CheckupMessage::OpenSpace => process::spawn(TOOLS, &SPACE_PAGE),
+            CheckupMessage::OpenUpdate => process::spawn(TOOLS, &UPDATE_PAGE),
             CheckupMessage::OpenGuide(part) => sterenn_apps::open_guide(part),
         }
         Task::none()
@@ -549,11 +552,11 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             points.push(if computer.refused {
                 point.action("Unlink…", unlink)
             } else {
-                point.action("Manage…", manage)
+                point.action("Update", Message::Checkup(CheckupMessage::OpenUpdate))
             });
         } else if app.now.as_ref().is_some_and(|now| computer.silent(now)) {
             let said = format!("{}.", tr("Not seen for more than a week"));
-            points.push(Point::new(Level::Info, title, said).action("Manage…", manage));
+            points.push(Point::new(Level::Info, title, said).action("Manage", manage));
         }
     }
     if let Some((count, time, user)) = &facts.wrong_codes {

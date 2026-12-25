@@ -88,7 +88,7 @@ static DOCK: std::sync::LazyLock<Vec<(String, String)>> = std::sync::LazyLock::n
         .into_iter()
         .take(DOCK_MAX)
         .map(|id| {
-            let icon = tour_child::launcher(&id)
+            let icon = sterenn_apps::parental_apps::launcher_file(&id)
                 .and_then(|path| std::fs::read_to_string(path).ok())
                 .and_then(|entry| {
                     entry

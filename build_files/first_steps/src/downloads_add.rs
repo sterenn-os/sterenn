@@ -640,10 +640,13 @@ fn summary(adding: &Adding, free: u64) -> (String, u64) {
     let (torrent_files, torrent_size, size_later) = adding.torrent.coming();
     let files_count = files.len() + torrent_files;
     let files_size: u64 = files.iter().filter_map(|look| look.size).sum::<u64>() + torrent_size;
+    let size_unknown = files.iter().any(|look| look.size.is_none());
     let mut parts = Vec::new();
     let mut size = files_size;
     if found.is_empty() {
-        if !size_later {
+        if size_unknown || files_size == 0 && !size_later {
+            parts.push(fill(tr("Files: {}"), &files_count.to_string()));
+        } else if !size_later {
             parts.push(
                 tr("Files: {} · {} in all")
                     .replacen("{}", &files_count.to_string(), 1)

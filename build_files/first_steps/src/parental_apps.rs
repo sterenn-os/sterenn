@@ -227,6 +227,14 @@ pub fn own_flatpaks_path(user: &str) -> PathBuf {
     crate::parental_rules::state_dir().join(format!("{user}.own-flatpaks"))
 }
 
+/// The launcher (.desktop file) of an app, where the system keeps them
+pub fn launcher_file(id: &str) -> Option<PathBuf> {
+    APP_DIRS
+        .iter()
+        .map(|dir| crate::host::file(dir).join(format!("{id}.desktop")))
+        .find(|path| path.is_file())
+}
+
 /// The apps installed for one child's account alone, with that account, as
 /// the service listed them: their app id, a name made of it, a plain
 /// symbol, no description. Those the system has too are left out.

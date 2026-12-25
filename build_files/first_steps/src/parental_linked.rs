@@ -27,11 +27,14 @@ pub(super) struct Computer {
 impl Computer {
     /// Why the link no longer works, for a parent to settle (None: it
     /// does, or the computer is only off or away)
-    pub(super) fn trouble(&self) -> Option<&'static str> {
+    pub(super) fn trouble(&self) -> Option<String> {
         if self.refused {
-            Some(tr("Unlinked on that computer. Unlink it here too."))
+            Some(tr("Unlinked on that computer. Unlink it here too.").to_owned())
         } else if self.newer {
-            Some(tr("This computer needs an update to stay linked."))
+            Some(fill(
+                tr("Update this computer to keep the link with “{}”."),
+                &self.name,
+            ))
         } else {
             None
         }
@@ -190,9 +193,8 @@ pub(super) fn seen_words(seen: Option<u64>, now: &Now) -> String {
     if ago < 120 {
         return tr("Seen just now").to_owned();
     }
-    let minute = i64::from(now.minute) - ago.div_euclid(60);
-    let day = minute.div_euclid(24 * 60);
-    let clock = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
+    let day = now.minute_of(now.unix - ago).div_euclid(24 * 60);
+    let clock = now.clock_of(now.unix - ago);
     match day {
         0.. => fill(tr("Seen today at {}"), &clock),
         -1 => fill(tr("Seen yesterday at {}"), &clock),
@@ -245,7 +247,11 @@ mod tests {
                 .trouble()
                 .is_some_and(|said| said.starts_with("Unlinked"))
         );
-        assert!(newer.trouble().is_some_and(|said| said.contains("update")));
+        assert!(
+            newer
+                .trouble()
+                .is_some_and(|said| said.starts_with("Update"))
+        );
         assert_eq!(linked.working(), [away]);
         assert!(away.silent(&now()) && !refused.silent(&now()));
         assert!(!computer(false, false, Some(week)).silent(&now()));

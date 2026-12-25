@@ -609,7 +609,7 @@ impl Board {
     fn write(&mut self) -> Task<Message> {
         self.page = Page::Write;
         self.problem = None;
-        cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(view::NOTE))
+        focus_note()
     }
 
     fn show(&mut self, tab: Tab) {
@@ -647,6 +647,7 @@ impl Board {
             Message::To(to) => {
                 self.to = Some(to);
                 self.problem = None;
+                return focus_note();
             }
             Message::Edit(action) => self.edit(action),
             Message::Leave => self.leave(),
@@ -791,6 +792,11 @@ fn changes(login: &std::sync::Arc<str>) -> impl Stream<Item = Message> + use<> {
             }
         }
     })
+}
+
+/// Puts the keyboard in the note
+fn focus_note() -> Task<Message> {
+    cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(view::NOTE))
 }
 
 impl Application for Board {

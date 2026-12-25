@@ -1437,6 +1437,9 @@ msgstr "Staat niet bij de toegestane sites."
 msgid "Not allowed on this account yet."
 msgstr "Nog niet toegestaan op dit account."
 
+msgid "Answered at {}."
+msgstr "Antwoord om {}."
+
 msgid "Request sent"
 msgstr "Verzoek verstuurd"
 
@@ -1541,11 +1544,17 @@ msgstr "Je mag {} vandaag openen"
 msgid "A parent allowed it until midnight."
 msgstr "Een ouder heeft het toegestaan tot middernacht."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} heeft het toegestaan tot middernacht."
+
 msgid "You can open {}"
 msgstr "Je mag {} openen"
 
 msgid "A parent allowed it."
 msgstr "Een ouder heeft het toegestaan."
+
+msgid "{name} allowed it."
+msgstr "{name} heeft het toegestaan."
 
 msgid "A parent said no to {}"
 msgstr "Een ouder heeft nee gezegd tegen {}"
@@ -1681,8 +1690,11 @@ msgstr "De verzoeken van de kinderen verschijnen ook op de gekoppelde computer."
 msgid "Linked computer: {}"
 msgstr "Gekoppelde computer: {}"
 
-msgid "Manage…"
-msgstr "Beheren…"
+msgid "Manage"
+msgstr "Beheren"
+
+msgid "Update"
+msgstr "Bijwerken"
 
 msgid "Linked computers"
 msgstr "Gekoppelde computers"
@@ -1869,5 +1881,5 @@ msgstr "Na bedtijd"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Ontkoppeld op die computer. Ontkoppel hem hier ook."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Deze computer heeft een update nodig om gekoppeld te blijven."
+msgid "Update this computer to keep the link with “{}”."
+msgstr "Werk deze computer bij om gekoppeld te blijven met ‘{}’."

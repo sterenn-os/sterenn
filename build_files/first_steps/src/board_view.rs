@@ -22,7 +22,7 @@ pub const NOTE: &str = "board-note";
 /// The pictures next to the notes
 const FACE: u16 = 40;
 /// The choices of who a note is for, at most this many on a line
-const ON_A_LINE: usize = 5;
+const ON_A_LINE: usize = 4;
 /// The start of a note answered, at most this many characters: one line
 const QUOTED: usize = 24;
 
@@ -83,7 +83,7 @@ fn note_row(note: Row<'_>) -> Element<'_, Message> {
     }
     lines = lines
         .push(gap())
-        .push(text::body(note.words).wrapping(Wrapping::Word));
+        .push(text::body(note.words).wrapping(Wrapping::WordOrGlyph));
     if let Some(stands) = note.stands {
         lines = lines.push(gap()).push(stands);
     }
@@ -431,7 +431,7 @@ fn write(board: &Board) -> Element<'_, Message> {
         tr("Write a note"),
         Some(tr("It shows once the person is at the screen.").to_owned()),
     );
-    // The whole family first, then each person, five on a line
+    // The whole family first, then each person
     let choices: Vec<(To, Option<&Person>, String)> =
         std::iter::once((To::All, None, tr("The whole family").to_owned()))
             .chain(
@@ -471,7 +471,9 @@ fn write(board: &Board) -> Element<'_, Message> {
             .width(Length::Fixed(72.0))
             .into()
     };
-    let lines = choices.chunks(ON_A_LINE).map(|line| {
+    // (lines of the same length: five choices are three and two)
+    let lines = choices.len().div_ceil(ON_A_LINE);
+    let lines = choices.chunks(choices.len().div_ceil(lines)).map(|line| {
         line.iter()
             .fold(
                 widget::row::with_capacity(line.len()).spacing(space_s),
@@ -562,7 +564,7 @@ fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
             answered.note.all,
         )))
         .push(widget::space::vertical().height(space_xxs))
-        .push(text::body(&answered.note.text).wrapping(Wrapping::Word))
+        .push(text::body(&answered.note.text).wrapping(Wrapping::WordOrGlyph))
         .width(Length::Fill);
     let content = widget::column::with_capacity(2)
         .spacing(space_m)

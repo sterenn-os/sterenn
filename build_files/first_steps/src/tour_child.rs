@@ -227,14 +227,6 @@ fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> 
         .collect()
 }
 
-/// The launcher (.desktop file) of an app, where the system keeps them
-pub(super) fn launcher(id: &str) -> Option<PathBuf> {
-    parental_apps::APP_DIRS
-        .iter()
-        .map(|dir| Path::new(dir).join(format!("{id}.desktop")))
-        .find(|path| path.is_file())
-}
-
 /// "1 h 20 min", "2 h", "25 min"
 fn duration(seconds: u64) -> String {
     let minutes = seconds.div_ceil(60);
@@ -575,7 +567,7 @@ impl<T: Tour> App<T> {
         let Some(app) = self.child.as_ref().and_then(|child| child.apps.get(i)) else {
             return Task::none();
         };
-        let Some(path) = launcher(&app.id) else {
+        let Some(path) = parental_apps::launcher_file(&app.id) else {
             return Task::none();
         };
         failure::launch(
