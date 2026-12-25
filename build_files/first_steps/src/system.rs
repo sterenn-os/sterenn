@@ -108,7 +108,7 @@ pub fn tour_forget(name: &str) {
 pub fn tour_write(name: &str, value: &str) {
     let dir = config_dir().join("sterenn");
     if let Err(error) =
-        std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join(name), value))
+        std::fs::create_dir_all(&dir).and_then(|()| write_whole(&dir.join(name), value))
     {
         eprintln!("Could not save {name}: {error}");
     }
@@ -383,8 +383,15 @@ pub fn current_avatar() -> Option<PathBuf> {
 /// password is the one pkexec asks for, and the parents' account (the
 /// tour and Control Center offer them the parental controls)
 pub fn is_admin() -> bool {
-    static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ADMIN.get_or_init(in_wheel)
+}
+
+static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// For the tests of the windows, which show both kinds of accounts: what
+/// `is_admin` answers from now on. It opens nothing: polkit asks the system.
+pub fn show_as_admin(admin: bool) {
+    let _ = ADMIN.set(admin);
 }
 
 /// Asked each time (is_admin keeps the first answer)
@@ -660,7 +667,7 @@ fn battery() -> Option<(String, bool)> {
     Some((device, enabled))
 }
 
-/// Charging stops at 80 % (or the laptop maker's value) when on
+/// Charging stops at 80% (or the laptop maker's value) when on
 pub fn set_battery_limit(device: &str, on: bool) -> Result<(), String> {
     busctl(&[
         "call",

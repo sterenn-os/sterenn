@@ -93,6 +93,17 @@ def typographic(text, lang):
     return text
 
 
+# Screens that only speak English, quoted as they are on the translated pages:
+# the blue Secure Boot screen and the repair of a forgotten password
+ENGLISH_ONLY = re.compile(r"<(b|em|strong)>(Enroll MOK|Continue|Yes|Reboot|Passphrase|Which system"
+                          r"|Account|New password|The same password again)</\1>")
+
+
+def in_english(text):
+    """A translated page's HTML, its English words marked for screen readers"""
+    return ENGLISH_ONLY.sub(r'<\1 lang="en">\2</\1>', text)
+
+
 def inline(text, lang, strong_first=False):
     """A line of text with its inline markup, as HTML"""
     out = []
@@ -114,7 +125,7 @@ def inline(text, lang, strong_first=False):
             part = re.sub(r"^\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
         part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", part)
         part = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", part)
-        out.append(part)
+        out.append(part if lang == "en" else in_english(part))
     return "".join(out)
 
 

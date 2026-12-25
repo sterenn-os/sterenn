@@ -188,7 +188,7 @@ fn place_launcher(child: bool, system: Option<&str>, own: &Path) -> std::io::Res
                 if let Some(dir) = own.parent() {
                     std::fs::create_dir_all(dir)?;
                 }
-                std::fs::write(own, wanted)?;
+                crate::system::write_whole(own, wanted)?;
             }
             Ok(())
         }
@@ -624,7 +624,7 @@ impl Application for Missions {
                     return self.update(Message::Page(Page::Home));
                 }
             }
-            Message::Keys(key) => return page_keys::scroll(key),
+            Message::Keys(key) => return page_keys::scroll(key, Message::Keys),
             Message::Failed(failed) => self.cards.push(Card::from(*failed)),
             Message::Save => self.save(),
             Message::Card(message) => {

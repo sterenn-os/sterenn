@@ -147,7 +147,7 @@ De code werkt één keer, 10 minuten lang. Een verkeerde code koppelt niets: beg
 
 Daarna verschijnen de verzoeken van elk kind op beide computers, met de naam van de computer waar ze vandaan komen. Elke ouder antwoordt met het eigen wachtwoord, en de oudercode werkt alleen op het scherm van het kind. De regels en de schermtijd blijven op de computer van het kind, die het antwoord toepast zodra hij aan staat: staat hij uit, dan krijgt hij het bij het opstarten. Elke computer telt zijn eigen schermtijd.
 
-Om de gekoppelde computers te zien, klik je op **Beheren…** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat. De andere zegt dat hij ontkoppeld is als hij op dat moment aan staat. Ontkoppel hem daar ook.
+Om de gekoppelde computers te zien, klik je op **Beheren** naast **Gekoppelde computer**. **Ontkoppelen…** vergeet er meteen een, ook als hij uit staat. De andere zegt dat hij ontkoppeld is als hij op dat moment aan staat. Ontkoppel hem daar ook.
 
 > note: **Goed om te weten.** De computers praten alleen binnen het thuisnetwerk met elkaar, versleuteld, en niets gaat via internet. Een gekoppelde computer krijgt alleen de namen en afbeeldingen van de kinderen, hun schermtijd van de dag en hun verzoeken: niet hun geschiedenis, en niet hun andere regels.
 

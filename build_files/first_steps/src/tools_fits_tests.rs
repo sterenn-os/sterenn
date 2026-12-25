@@ -47,6 +47,7 @@ fn everything_fits() {
             let (app, _) = App::init(Core::default(), start);
             fits_check::look(&mut wrong, &app, SIZE, &format!("{tool:?}"));
         }
+        update_states(&mut wrong);
         // The lists of Install apps, Homebrew not set up yet
         let start = tools_start::Start {
             tool: Some(Tool::Apps),
@@ -60,4 +61,101 @@ fn everything_fits() {
         }
         wrong
     });
+}
+
+/// Update, Go back and the first page in the states they can take
+fn update_states(wrong: &mut Vec<String>) {
+    use crate::updates_checked::{Ended, Health};
+    use crate::updates_status::{Status, parse_found, parse_status};
+    let version = |day: u8, booted: bool| {
+        serde_json::json!({
+            "version": format!("45.202612{day}.1"),
+            "container-image-reference":
+                "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable",
+            "booted": booted,
+        })
+    };
+    let two = serde_json::json!({"deployments": [version(17, true), version(10, false)]});
+    let usual = parse_status(&two.to_string(), None).expect("a status");
+    let mut newer = usual.booted.clone();
+    newer.version = "45.20261224.1".to_owned();
+    let states = [
+        ("up to date", usual.clone()),
+        (
+            "a newer version",
+            Status {
+                found: parse_found(r#"{"version": "45.20261224.1"}"#),
+                metered: true,
+                ..usual.clone()
+            },
+        ),
+        (
+            "an earlier version of the same day",
+            Status {
+                found: parse_found(r#"{"version": "45.20261217"}"#),
+                ..usual.clone()
+            },
+        ),
+        (
+            "an update waits",
+            Status {
+                staged: Some(newer.clone()),
+                ..usual.clone()
+            },
+        ),
+        (
+            "going back",
+            Status {
+                rollback_queued: true,
+                held: Some(usual.booted.version.clone()),
+                ..usual.clone()
+            },
+        ),
+        (
+            "chosen at startup",
+            Status {
+                rollback_queued: true,
+                started_by_hand: true,
+                ..usual.clone()
+            },
+        ),
+        (
+            "went back by itself",
+            Status {
+                held: Some(newer.version.clone()),
+                held_by_itself: true,
+                ..usual.clone()
+            },
+        ),
+        (
+            "failing",
+            Status {
+                health: Health::Failing(None),
+                ..usual.clone()
+            },
+        ),
+        (
+            "too old",
+            Status {
+                health: Health::Ended(Ended::Weeks(9)),
+                ..usual.clone()
+            },
+        ),
+        (
+            "turned off",
+            Status {
+                health: Health::Off(Some(Ended::Support(5, 13))),
+                ..usual
+            },
+        ),
+    ];
+    for tool in [None, Some(Tool::Update), Some(Tool::Rollback)] {
+        let start = tools_start::Start { tool, then: None };
+        let (mut app, _) = App::init(Core::default(), start);
+        for (state, status) in &states {
+            let read = updates_page::Message::Status(Box::new(Ok(status.clone())));
+            let _ = app.update(Message::Updates(read));
+            fits_check::look(wrong, &app, SIZE, &format!("{tool:?}, {state}"));
+        }
+    }
 }

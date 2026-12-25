@@ -179,11 +179,7 @@ pub(super) fn read_waits(user: String) -> Task<Message> {
 
 /// The hour and minute of a unix time, today's time zone
 fn clock_at(unix: i64) -> String {
-    let Some(now) = Now::read() else {
-        return String::new();
-    };
-    let minutes = i64::from(now.minute) + (unix - now.unix).div_euclid(60);
-    parental_rules::clock(minutes.rem_euclid(24 * 60) as u32)
+    Now::read().map_or_else(String::new, |now| now.clock_of(unix))
 }
 
 impl App {

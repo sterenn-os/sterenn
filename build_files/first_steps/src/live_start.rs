@@ -472,7 +472,7 @@ impl Application for LanguageScreen {
                 self.touched = true;
                 return self.pick(chosen);
             }
-            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key),
+            Message::Keys(key) => return sterenn_apps::page_keys::scroll(key, Message::Keys),
             Message::Arrow(_) if self.accessibility || self.asking || self.layouts => {}
             Message::Arrow(step) => {
                 let shown = self.shown();

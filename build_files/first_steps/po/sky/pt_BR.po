@@ -148,7 +148,7 @@ msgid "In the north-west"
 msgstr "A noroeste"
 
 msgid "High overhead"
-msgstr "Bem alto no céu"
+msgstr "Bem alto"
 
 msgid "{place}, all evening."
 msgstr "{place}, a noite toda."
@@ -157,7 +157,7 @@ msgid "{place}, until {}."
 msgstr "{place}, até {}."
 
 msgid "{place}, from {}."
-msgstr "{place}, a partir de {}."
+msgstr "{place}, desde as {}."
 
 msgid "The sky stays too light tonight to see the stars."
 msgstr "O céu fica claro demais esta noite para ver as estrelas."
@@ -307,7 +307,7 @@ msgid "The gibbous Moon"
 msgstr "A Lua gibosa"
 
 msgid "Almost round, one edge still in shadow."
-msgstr "Quase redonda, com uma borda ainda na sombra."
+msgstr "Quase redonda, com uma borda na sombra."
 
 msgid "Between the half Moon and the full Moon, the lit part grows every evening. Gibbous means bulging."
 msgstr "Entre a meia-lua e a Lua cheia, a parte iluminada cresce a cada noite. Gibosa quer dizer abaulada."
@@ -342,7 +342,7 @@ msgstr "O planeta mais próximo do Sol nunca se afasta muito dele. Ele só apare
 msgid "Venus"
 msgstr "Vênus"
 
-msgid "The brightest point of the sky after the Moon."
+msgid "The brightest point after the Moon."
 msgstr "O ponto mais brilhante do céu depois da Lua."
 
 msgid "Venus is wrapped in clouds that send back the sunlight. People call it the evening star, yet it is a planet about as big as the Earth."
@@ -361,7 +361,7 @@ msgid "Jupiter"
 msgstr "Júpiter"
 
 msgid "A very bright, steady, cream-white point."
-msgstr "Um ponto muito brilhante e firme, branco-creme."
+msgstr "Um ponto brilhante e firme, branco-creme."
 
 msgid "The biggest planet: more than a thousand Earths would fit inside. Binoculars held steady show up to four of its moons, in a line."
 msgstr "O maior planeta: mais de mil Terras caberiam dentro dele. Um binóculo bem firme mostra até quatro de suas luas, em fila."
@@ -433,7 +433,7 @@ msgid "Betelgeuse"
 msgstr "Betelgeuse"
 
 msgid "An orange-red star, the shoulder of Orion."
-msgstr "Uma estrela vermelho-alaranjada, o ombro de Órion."
+msgstr "Uma estrela avermelhada, o ombro de Órion."
 
 msgid "Betelgeuse is a red supergiant, so big that it would swallow the orbit of Mars. One day it will explode as a supernova."
 msgstr "Betelgeuse é uma supergigante vermelha, tão grande que engoliria a órbita de Marte. Um dia, ela vai explodir como uma supernova."
@@ -442,7 +442,7 @@ msgid "Procyon"
 msgstr "Prócion"
 
 msgid "A bright white star, alone near Orion."
-msgstr "Uma estrela branca e brilhante, sozinha perto de Órion."
+msgstr "Uma estrela branca, sozinha perto de Órion."
 
 msgid "Procyon is the star of the Little Dog. With Sirius and Betelgeuse it draws a big triangle with almost equal sides."
 msgstr "Prócion é a estrela do Cão Menor. Com Sirius e Betelgeuse, ela desenha um grande triângulo de lados quase iguais."
@@ -459,8 +459,8 @@ msgstr "Aldebarã é uma estrela gigante na ponta de um V de estrelas mais fraca
 msgid "Altair"
 msgstr "Altair"
 
-msgid "A bright white star between two fainter ones."
-msgstr "Uma estrela branca e brilhante entre duas mais fracas."
+msgid "A white star between two fainter ones."
+msgstr "Uma estrela branca entre duas mais fracas."
 
 msgid "Altair spins so fast, one turn in about nine hours, that it is flattened like a squashed ball. It is one corner of the Summer Triangle."
 msgstr "Altair gira tão rápido, uma volta em umas nove horas, que é achatada como uma bola amassada. É um canto do Triângulo de Verão."
@@ -468,7 +468,7 @@ msgstr "Altair gira tão rápido, uma volta em umas nove horas, que é achatada 
 msgid "Deneb"
 msgstr "Deneb"
 
-msgid "The tail of the Swan, at the top of a big cross."
+msgid "The tail of the Swan, atop a big cross."
 msgstr "A cauda do Cisne, no alto de uma grande cruz."
 
 msgid "Deneb is one of the most distant stars seen with the naked eye, well over a thousand light-years away. It still looks bright: it shines like tens of thousands of Suns."
@@ -477,8 +477,8 @@ msgstr "Deneb é uma das estrelas mais distantes vistas a olho nu, a bem mais de
 msgid "Spica"
 msgstr "Espiga"
 
-msgid "A blue-white star, alone in its part of the sky."
-msgstr "Uma estrela branco-azulada, sozinha na sua parte do céu."
+msgid "A blue-white star, all alone."
+msgstr "Uma estrela branco-azulada, bem sozinha."
 
 msgid "Follow the curve of the Great Bear’s tail to Arcturus, then keep going: the next bright star is Spica, the ear of wheat in the Maiden’s hand."
 msgstr "Siga a curva da cauda da Ursa Maior até Arcturus e continue: a próxima estrela brilhante é Espiga, a espiga de trigo na mão da Virgem."
@@ -487,7 +487,7 @@ msgid "Antares"
 msgstr "Antares"
 
 msgid "A red star, the heart of the Scorpion."
-msgstr "Uma estrela vermelha, o coração do Escorpião."
+msgstr "Uma estrela vermelha, coração do Escorpião."
 
 msgid "Its name means rival of Mars, because of its color. Antares is a red supergiant, hundreds of times wider than the Sun."
 msgstr "Seu nome quer dizer rival de Marte, por causa da sua cor. Antares é uma supergigante vermelha, centenas de vezes mais larga que o Sol."
@@ -495,8 +495,8 @@ msgstr "Seu nome quer dizer rival de Marte, por causa da sua cor. Antares é uma
 msgid "Regulus"
 msgstr "Régulo"
 
-msgid "The star at the foot of a backwards question mark."
-msgstr "A estrela no pé de um ponto de interrogação ao contrário."
+msgid "At the foot of a backwards question mark."
+msgstr "No pé de uma interrogação ao contrário."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Régulo é o coração do Leão. Seu nome quer dizer pequeno rei."
@@ -505,7 +505,7 @@ msgid "Pollux"
 msgstr "Pólux"
 
 msgid "The brighter of the Twins, slightly orange."
-msgstr "A mais brilhante dos Gêmeos, um pouco alaranjada."
+msgstr "A mais brilhante dos Gêmeos, alaranjada."
 
 msgid "Pollux is one of the two heads of the Twins. A planet heavier than Jupiter turns around it."
 msgstr "Pólux é uma das duas cabeças dos Gêmeos. Um planeta mais pesado que Júpiter gira ao redor dela."
@@ -522,8 +522,8 @@ msgstr "Castor é a outra cabeça dos Gêmeos. Parece uma só estrela, mas são 
 msgid "Fomalhaut"
 msgstr "Fomalhaut"
 
-msgid "A lonely bright star in an empty part of the sky."
-msgstr "Uma estrela brilhante e solitária, numa parte vazia do céu."
+msgid "A lonely bright star in an empty sky."
+msgstr "Uma estrela solitária num céu vazio."
 
 msgid "Fomalhaut is the mouth of the Southern Fish. It is a young star, surrounded by a huge ring of dust."
 msgstr "Fomalhaut é a boca do Peixe Austral. É uma estrela jovem, cercada por um enorme anel de poeira."
@@ -531,8 +531,8 @@ msgstr "Fomalhaut é a boca do Peixe Austral. É uma estrela jovem, cercada por 
 msgid "Mizar and Alcor"
 msgstr "Mizar e Alcor"
 
-msgid "Two stars very close together, in the Great Bear’s tail."
-msgstr "Duas estrelas bem juntinhas, na cauda da Ursa Maior."
+msgid "A close pair in the Great Bear’s tail."
+msgstr "Duas estrelas juntinhas na Ursa Maior."
 
 msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
 msgstr "Um velho teste de visão: ao lado de Mizar, a estrela do meio da cauda, você consegue ver a pequena Alcor?"
@@ -550,7 +550,7 @@ msgid "Alpha Centauri"
 msgstr "Alfa Centauri"
 
 msgid "A very bright star, one of the two Pointers."
-msgstr "Uma estrela muito brilhante, uma das duas Guardas."
+msgstr "Muito brilhante, uma das duas Guardas."
 
 msgid "The closest stars to the Sun: their light takes a little more than four years to reach us. With its neighbor Beta, it points to the Southern Cross."
 msgstr "As estrelas mais próximas do Sol: sua luz leva pouco mais de quatro anos para chegar até nós. Com sua vizinha Beta, ela aponta para o Cruzeiro do Sul."
@@ -558,8 +558,8 @@ msgstr "As estrelas mais próximas do Sol: sua luz leva pouco mais de quatro ano
 msgid "Achernar"
 msgstr "Achernar"
 
-msgid "A bright blue-white star, far from the others."
-msgstr "Uma estrela brilhante, branco-azulada, longe das outras."
+msgid "A blue-white star, far from the others."
+msgstr "Uma estrela branco-azulada, isolada."
 
 msgid "Its name means the end of the river: it closes the long constellation of the River. It spins so fast that it is one of the flattest stars we know."
 msgstr "Seu nome quer dizer o fim do rio: ela fecha a longa constelação de Erídano. Gira tão rápido que é uma das estrelas mais achatadas que conhecemos."
@@ -738,8 +738,8 @@ msgstr "Metade homem, metade cavalo. Suas duas estrelas mais brilhantes, as Guar
 msgid "The Pleiades"
 msgstr "As Plêiades"
 
-msgid "A tiny cluster of stars, like a small saucepan."
-msgstr "Um aglomerado bem pequeno de estrelas, como uma panelinha."
+msgid "A tiny cluster, like a small saucepan."
+msgstr "Um aglomerado, como uma panelinha."
 
 msgid "A family of young blue stars born together. Most people count six of them: how many can you see?"
 msgstr "Uma família de jovens estrelas azuis que nasceram juntas. A maioria das pessoas conta seis: quantas você consegue ver?"
@@ -757,7 +757,7 @@ msgid "The Orion Nebula"
 msgstr "A Nebulosa de Órion"
 
 msgid "A small misty patch in Orion’s sword."
-msgstr "Uma pequena mancha enevoada na espada de Órion."
+msgstr "Uma manchinha na espada de Órion."
 
 msgid "A cloud of gas where stars are being born right now. Binoculars show it well."
 msgstr "Uma nuvem de gás onde estrelas estão nascendo agora mesmo. Um binóculo mostra bem."
@@ -766,7 +766,7 @@ msgid "The Andromeda Galaxy"
 msgstr "A Galáxia de Andrômeda"
 
 msgid "A faint, long misty patch: it needs a dark sky."
-msgstr "Uma mancha enevoada, fraca e comprida: precisa de um céu escuro."
+msgstr "Uma mancha enevoada, se o céu está escuro."
 
 msgid "One of the most distant things you can see without a telescope: another galaxy, with hundreds of billions of suns. Its light traveled two and a half million years."
 msgstr "Uma das coisas mais distantes que você pode ver sem telescópio: outra galáxia, com centenas de bilhões de sóis. Sua luz viajou dois milhões e meio de anos."
@@ -774,8 +774,8 @@ msgstr "Uma das coisas mais distantes que você pode ver sem telescópio: outra 
 msgid "The Milky Way"
 msgstr "A Via Láctea"
 
-msgid "A pale band of light across the sky, far from the lamps."
-msgstr "Uma faixa pálida de luz atravessando o céu, longe das luzes da cidade."
+msgid "A pale band of light, far from the lamps."
+msgstr "Uma faixa pálida de luz, longe das cidades."
 
 msgid "Our own galaxy, seen from the inside. Its glow is the light of billions of stars too far away to be seen one by one."
 msgstr "A nossa própria galáxia, vista de dentro. Seu brilho é a luz de bilhões de estrelas distantes demais para serem vistas uma a uma."
@@ -792,8 +792,8 @@ msgstr "Vega, Deneb e Altair são as estrelas mais brilhantes de três constela�
 msgid "The Large Magellanic Cloud"
 msgstr "A Grande Nuvem de Magalhães"
 
-msgid "A pale patch, like a piece torn off the Milky Way."
-msgstr "Uma mancha pálida, como um pedaço arrancado da Via Láctea."
+msgid "A pale patch, like a bit of Milky Way."
+msgstr "Uma mancha, como um pedaço da Via Láctea."
 
 msgid "A small galaxy that keeps ours company. It is named after Magellan, whose crew described it on their voyage around the world."
 msgstr "Uma pequena galáxia que faz companhia à nossa. Ela leva o nome de Magalhães, cuja tripulação a descreveu na viagem ao redor do mundo."
@@ -846,8 +846,8 @@ msgstr "Todo ano por volta de 14 de dezembro, a Terra atravessa a poeira deixada
 msgid "The Moon next to a planet"
 msgstr "A Lua perto de um planeta"
 
-msgid "The two brightest lights of the evening, side by side."
-msgstr "As duas luzes mais brilhantes da noite, lado a lado."
+msgid "The two brightest lights, side by side."
+msgstr "As duas luzes mais brilhantes, lado a lado."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "A Lua dá a volta no céu em um mês e passa por cada planeta no caminho. Eles só parecem perto: o planeta está mais de cem vezes mais longe."
@@ -890,6 +890,9 @@ msgstr "Cancelar"
 
 msgid "Undo"
 msgstr "Desfazer"
+
+msgid "Undo (Ctrl + Z)"
+msgstr "Desfazer (Ctrl + Z)"
 
 msgid "Removed from your notebook."
 msgstr "Removido do seu caderno."

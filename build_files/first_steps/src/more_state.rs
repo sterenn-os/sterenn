@@ -273,7 +273,7 @@ pub fn read_state() -> State {
                 installed
             })
             .collect(),
-        brew: Path::new(devtools::BREW).exists(),
+        brew: devtools::brew_is_ours(),
         storage: crate::maintenance::disk(),
         version: crate::edition::image_version(),
         release: crate::edition::release_name(),

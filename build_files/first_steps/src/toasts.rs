@@ -12,8 +12,16 @@ use cosmic::{Element, Task};
 use crate::i18n::tr;
 
 /// How long a toast with a button stays: the time to read it, then to reach
-/// its button (one with no button: 5 seconds)
+/// its button
 pub const TO_REACH: Duration = Duration::from_secs(30);
+
+/// The Undo button of a toast, with the key that does the same
+pub const UNDO: &str = "Undo (Ctrl + Z)";
+
+/// How long a toast with no button stays: twice as long for a long text
+pub fn to_read(text: &str) -> Duration {
+    Duration::from_secs(if text.chars().count() > 40 { 10 } else { 5 })
+}
 
 pub struct Toasts<M> {
     shown: toaster::Toasts<M>,
@@ -34,7 +42,7 @@ impl<M: Clone + Send + 'static> Toasts<M> {
     pub fn with_undo(&self, toast: Toast<M>, undo: impl Fn(ToastId) -> M + 'static) -> Toast<M> {
         let drawn = Rc::clone(&self.undo);
         toast
-            .action(tr("Undo").to_owned(), move |id| {
+            .action(tr(UNDO).to_owned(), move |id| {
                 let message = undo(id);
                 drawn.borrow_mut().push(message.clone());
                 message

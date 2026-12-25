@@ -298,7 +298,7 @@ msgid "The half Moon"
 msgstr "De halve maan"
 
 msgid "Half of the disc, cut by a straight line."
-msgstr "De helft van de schijf, afgesneden door een rechte lijn."
+msgstr "De halve schijf, recht afgesneden."
 
 msgid "About a week after the new Moon, half of the disc we see is lit. Along the straight edge, the craters cast long shadows."
 msgstr "Ongeveer een week na nieuwe maan is de helft van de schijf die wij zien verlicht. Langs de rechte rand werpen de kraters lange schaduwen."
@@ -325,7 +325,7 @@ msgid "Earthshine"
 msgstr "Asgrauw licht"
 
 msgid "The dark part of the crescent glows faintly."
-msgstr "Het donkere deel van de sikkel gloeit zwak."
+msgstr "Het donkere deel van de sikkel gloeit."
 
 msgid "The dark part of a thin crescent is not black: it is lit by sunlight that bounced off the Earth."
 msgstr "Het donkere deel van een dunne sikkel is niet zwart: het wordt verlicht door zonlicht dat door de aarde wordt teruggekaatst."
@@ -334,7 +334,7 @@ msgid "Mercury"
 msgstr "Mercurius"
 
 msgid "A small point, low where the Sun has set."
-msgstr "Een klein puntje, laag waar de zon is ondergegaan."
+msgstr "Een puntje, laag waar de zon onderging."
 
 msgid "The planet closest to the Sun never strays far from it. It shows only a few weeks a year, low in the twilight."
 msgstr "De planeet die het dichtst bij de zon staat, komt er nooit ver van af. Ze is maar een paar weken per jaar te zien, laag in de schemering."
@@ -342,7 +342,7 @@ msgstr "De planeet die het dichtst bij de zon staat, komt er nooit ver van af. Z
 msgid "Venus"
 msgstr "Venus"
 
-msgid "The brightest point of the sky after the Moon."
+msgid "The brightest point after the Moon."
 msgstr "Het helderste punt aan de hemel na de maan."
 
 msgid "Venus is wrapped in clouds that send back the sunlight. People call it the evening star, yet it is a planet about as big as the Earth."
@@ -433,7 +433,7 @@ msgid "Betelgeuse"
 msgstr "Betelgeuze"
 
 msgid "An orange-red star, the shoulder of Orion."
-msgstr "Een oranjerode ster, de schouder van Orion."
+msgstr "Een rossige ster, de schouder van Orion."
 
 msgid "Betelgeuse is a red supergiant, so big that it would swallow the orbit of Mars. One day it will explode as a supernova."
 msgstr "Betelgeuze is een rode superreus, zo groot dat hij de baan van Mars zou opslokken. Ooit ontploft hij als supernova."
@@ -459,8 +459,8 @@ msgstr "Aldebaran is een reuzenster aan het eind van een V van zwakkere sterren.
 msgid "Altair"
 msgstr "Altaïr"
 
-msgid "A bright white star between two fainter ones."
-msgstr "Een heldere witte ster tussen twee zwakkere."
+msgid "A white star between two fainter ones."
+msgstr "Een witte ster tussen twee zwakkere."
 
 msgid "Altair spins so fast, one turn in about nine hours, that it is flattened like a squashed ball. It is one corner of the Summer Triangle."
 msgstr "Altaïr draait zo snel, één keer rond in ongeveer negen uur, dat hij afgeplat is als een ingedeukte bal. Hij is een hoek van de Zomerdriehoek."
@@ -468,8 +468,8 @@ msgstr "Altaïr draait zo snel, één keer rond in ongeveer negen uur, dat hij a
 msgid "Deneb"
 msgstr "Deneb"
 
-msgid "The tail of the Swan, at the top of a big cross."
-msgstr "De staart van de Zwaan, bovenaan een groot kruis."
+msgid "The tail of the Swan, atop a big cross."
+msgstr "De staart van de Zwaan, top van het kruis."
 
 msgid "Deneb is one of the most distant stars seen with the naked eye, well over a thousand light-years away. It still looks bright: it shines like tens of thousands of Suns."
 msgstr "Deneb is een van de verste sterren die je met het blote oog ziet, ruim duizend lichtjaar ver. Toch lijkt hij helder: hij schijnt als tienduizenden zonnen."
@@ -477,8 +477,8 @@ msgstr "Deneb is een van de verste sterren die je met het blote oog ziet, ruim d
 msgid "Spica"
 msgstr "Spica"
 
-msgid "A blue-white star, alone in its part of the sky."
-msgstr "Een blauwwitte ster, alleen in haar deel van de hemel."
+msgid "A blue-white star, all alone."
+msgstr "Een blauwwitte ster, helemaal alleen."
 
 msgid "Follow the curve of the Great Bear’s tail to Arcturus, then keep going: the next bright star is Spica, the ear of wheat in the Maiden’s hand."
 msgstr "Volg de boog van de staart van de Grote Beer tot Arcturus en ga dan verder: de volgende heldere ster is Spica, de korenaar in de hand van de Maagd."
@@ -495,8 +495,8 @@ msgstr "Zijn naam betekent rivaal van Mars, door zijn kleur. Antares is een rode
 msgid "Regulus"
 msgstr "Regulus"
 
-msgid "The star at the foot of a backwards question mark."
-msgstr "De ster aan de voet van een omgekeerd vraagteken."
+msgid "At the foot of a backwards question mark."
+msgstr "Onder aan een omgekeerd vraagteken."
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
 msgstr "Regulus is het hart van de Leeuw. Zijn naam betekent kleine koning."
@@ -505,7 +505,7 @@ msgid "Pollux"
 msgstr "Pollux"
 
 msgid "The brighter of the Twins, slightly orange."
-msgstr "De helderste van de Tweelingen, een beetje oranje."
+msgstr "De helderste van de Tweelingen, oranje."
 
 msgid "Pollux is one of the two heads of the Twins. A planet heavier than Jupiter turns around it."
 msgstr "Pollux is een van de twee hoofden van de Tweelingen. Er draait een planeet omheen die zwaarder is dan Jupiter."
@@ -522,8 +522,8 @@ msgstr "Castor is het andere hoofd van de Tweelingen. Hij lijkt één ster, maar
 msgid "Fomalhaut"
 msgstr "Fomalhaut"
 
-msgid "A lonely bright star in an empty part of the sky."
-msgstr "Een eenzame heldere ster in een leeg deel van de hemel."
+msgid "A lonely bright star in an empty sky."
+msgstr "Een eenzame ster in een lege hemel."
 
 msgid "Fomalhaut is the mouth of the Southern Fish. It is a young star, surrounded by a huge ring of dust."
 msgstr "Fomalhaut is de mond van de Zuidervis. Het is een jonge ster, omringd door een enorme ring van stof."
@@ -531,8 +531,8 @@ msgstr "Fomalhaut is de mond van de Zuidervis. Het is een jonge ster, omringd do
 msgid "Mizar and Alcor"
 msgstr "Mizar en Alcor"
 
-msgid "Two stars very close together, in the Great Bear’s tail."
-msgstr "Twee sterren heel dicht bij elkaar, in de staart van de Grote Beer."
+msgid "A close pair in the Great Bear’s tail."
+msgstr "Twee sterren vlak naast elkaar."
 
 msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
 msgstr "Een oude oogtest: zie je naast Mizar, de middelste ster van de staart, het kleine Alcor?"
@@ -550,7 +550,7 @@ msgid "Alpha Centauri"
 msgstr "Alpha Centauri"
 
 msgid "A very bright star, one of the two Pointers."
-msgstr "Een heel heldere ster, een van de twee Wijzers."
+msgstr "Heel helder, een van de twee Wijzers."
 
 msgid "The closest stars to the Sun: their light takes a little more than four years to reach us. With its neighbor Beta, it points to the Southern Cross."
 msgstr "De sterren die het dichtst bij de zon staan: hun licht doet er iets meer dan vier jaar over om ons te bereiken. Samen met zijn buur Bèta wijst hij naar het Zuiderkruis."
@@ -558,8 +558,8 @@ msgstr "De sterren die het dichtst bij de zon staan: hun licht doet er iets meer
 msgid "Achernar"
 msgstr "Achernar"
 
-msgid "A bright blue-white star, far from the others."
-msgstr "Een heldere blauwwitte ster, ver van de andere."
+msgid "A blue-white star, far from the others."
+msgstr "Een blauwwitte ster, ver van de andere."
 
 msgid "Its name means the end of the river: it closes the long constellation of the River. It spins so fast that it is one of the flattest stars we know."
 msgstr "Zijn naam betekent het einde van de rivier: hij sluit het lange sterrenbeeld Eridanus af. Hij draait zo snel dat hij een van de platste sterren is die we kennen."
@@ -738,8 +738,8 @@ msgstr "Half mens, half paard. De twee helderste sterren, de Wijzers, wijzen de 
 msgid "The Pleiades"
 msgstr "De Pleiaden"
 
-msgid "A tiny cluster of stars, like a small saucepan."
-msgstr "Een piepklein sterrenhoopje, als een kleine steelpan."
+msgid "A tiny cluster, like a small saucepan."
+msgstr "Een piepklein hoopje, als een steelpan."
 
 msgid "A family of young blue stars born together. Most people count six of them: how many can you see?"
 msgstr "Een familie jonge blauwe sterren die samen geboren zijn. De meeste mensen tellen er zes: hoeveel zie jij er?"
@@ -757,7 +757,7 @@ msgid "The Orion Nebula"
 msgstr "De Orionnevel"
 
 msgid "A small misty patch in Orion’s sword."
-msgstr "Een klein wazig vlekje in het zwaard van Orion."
+msgstr "Een wazig vlekje in het zwaard van Orion."
 
 msgid "A cloud of gas where stars are being born right now. Binoculars show it well."
 msgstr "Een gaswolk waar op dit moment sterren worden geboren. Een verrekijker toont hem goed."
@@ -766,7 +766,7 @@ msgid "The Andromeda Galaxy"
 msgstr "Het Andromedastelsel"
 
 msgid "A faint, long misty patch: it needs a dark sky."
-msgstr "Een zwak, langgerekt wazig vlekje: je hebt een donkere hemel nodig."
+msgstr "Een wazig vlekje, bij een donkere hemel."
 
 msgid "One of the most distant things you can see without a telescope: another galaxy, with hundreds of billions of suns. Its light traveled two and a half million years."
 msgstr "Een van de verste dingen die je zonder telescoop kunt zien: een ander sterrenstelsel, met honderden miljarden zonnen. Het licht ervan reisde twee en een half miljoen jaar."
@@ -774,8 +774,8 @@ msgstr "Een van de verste dingen die je zonder telescoop kunt zien: een ander st
 msgid "The Milky Way"
 msgstr "De Melkweg"
 
-msgid "A pale band of light across the sky, far from the lamps."
-msgstr "Een bleke band van licht over de hemel, ver van de lampen."
+msgid "A pale band of light, far from the lamps."
+msgstr "Een bleke band van licht, ver van lampen."
 
 msgid "Our own galaxy, seen from the inside. Its glow is the light of billions of stars too far away to be seen one by one."
 msgstr "Ons eigen sterrenstelsel, van binnenuit gezien. De gloed is het licht van miljarden sterren die te ver zijn om één voor één te zien."
@@ -792,8 +792,8 @@ msgstr "Wega, Deneb en Altaïr zijn de helderste sterren van drie sterrenbeelden
 msgid "The Large Magellanic Cloud"
 msgstr "De Grote Magelhaense Wolk"
 
-msgid "A pale patch, like a piece torn off the Milky Way."
-msgstr "Een bleke vlek, als een stuk dat van de Melkweg is afgescheurd."
+msgid "A pale patch, like a bit of Milky Way."
+msgstr "Een bleke vlek, als een stukje Melkweg."
 
 msgid "A small galaxy that keeps ours company. It is named after Magellan, whose crew described it on their voyage around the world."
 msgstr "Een klein sterrenstelsel dat het onze gezelschap houdt. Het is genoemd naar Magelhaes, wiens bemanning het beschreef tijdens hun reis rond de wereld."
@@ -846,8 +846,8 @@ msgstr "Elk jaar rond 14 december kruist de aarde het stof dat een planetoïde a
 msgid "The Moon next to a planet"
 msgstr "De maan naast een planeet"
 
-msgid "The two brightest lights of the evening, side by side."
-msgstr "De twee helderste lichten van de avond, naast elkaar."
+msgid "The two brightest lights, side by side."
+msgstr "De twee helderste lichten, naast elkaar."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
 msgstr "De maan gaat in een maand rond de hemel en passeert onderweg elke planeet. Ze lijken alleen dicht bij elkaar: de planeet staat meer dan honderd keer verder weg."
@@ -890,6 +890,9 @@ msgstr "Annuleren"
 
 msgid "Undo"
 msgstr "Ongedaan maken"
+
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
 
 msgid "Removed from your notebook."
 msgstr "Uit je notitieboek gehaald."

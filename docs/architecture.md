@@ -266,10 +266,11 @@ the last update does not exist in the version before it.
 account removed from one that another version has, and since when each
 account has its name. `accounts.json.bak` holds the same, read when the
 first one is damaged. Both name accounts that are gone, so only
-administrators read them. What `/var` keeps for the
-second waits for it, half a year at most: a child's rules and times in
-`/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
-the family board and its torrents where they are. A child's account that
+administrators read them. What `/var` holds for an account of another
+version stays there until that version runs again, for half a year at most:
+a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
+(`parental_aside.rs`), its box on the family board and its torrents where
+they are. A child's account that
 got a new name keeps its rules and times: the service gives them the name of
 the account with the same user id (`parental_who.rs`).
 
@@ -588,16 +589,22 @@ the site publishes the image's signed file at each stable
 (`website/extensions.py`).
 
 Private windows stay out unless the person turns on **Private browsing
-too** and allows the extension there in the browser (protocol 2, extension
-1.2: the hello says whether it is allowed, the engine's answer whether the
-person wants them, a settings message tells a change). Their lines are
-marked private: never saved in the list's file, no notification, gone once
-done (`downloads_private.rs`). A file the engine downloads for one has a
-hidden part file, deleted at the next start if left. The extension's
-button, pinned to the toolbar, counts the files downloading now (the gate
-sends the count while the browser listens) and opens the window: the gate
-starts it, and a window already open comes to the front instead (one window
-per account, libcosmic's single instance over D-Bus).
+too** and allows the extension there in the browser. Both sides tell each
+other (protocol 2, extension 1.2):
+
+- The extension's first message says whether the browser allows it there.
+- The engine's answer says whether the person wants these downloads.
+- A settings message tells the extension when that choice changes.
+
+The lines of these downloads are marked private: never saved in the list's
+file, no notification, gone once done (`downloads_private.rs`). A file the
+engine downloads for one has a hidden part file, deleted at the next start
+if left.
+
+The extension's button, pinned to the toolbar, counts the files downloading
+now (the gate sends the count while the browser listens) and opens the
+window: the gate starts it, and a window already open comes to the front
+instead (one window per account, libcosmic's single instance over D-Bus).
 
 The video of a web page comes through Add links too, never from a browser
 (`downloads_video.rs`, `downloads_video_info.rs`), with yt-dlp, which the

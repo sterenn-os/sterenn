@@ -1630,6 +1630,43 @@ window_size_checks() {
     return "${failed}"
 }
 
+# panel_seen: whether the top panel is drawn, looked for up to four times
+# (its program can run without anything on the screen)
+panel_seen() {
+    local try shot seen
+    for try in 1 2 3 4; do
+        (( try == 1 )) || sleep 4
+        pointer 960 0
+        sleep 1
+        screenshot panel
+        for shot in "${OUT}/panel.png" "${OUT}/panel.ppm"; do
+            [[ -s "${shot}" ]] && break
+        done
+        seen=0
+        power_button_x "${shot}" >/dev/null && seen=1
+        rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
+        if (( seen )); then
+            park_pointer
+            return 0
+        fi
+    done
+    return 1
+}
+
+# The panel after the resizes. One that is gone is started again, as
+# cosmic-session does once it stops, for the checks and the pictures to come.
+# Returns 1 when even a new one does not show.
+panel_after_sizes_checks() {
+    panel_seen && return 0
+    warning "Window size: the panel is no longer drawn once the screen changed its size (cosmic-panel is started again)"
+    screenshot panel-gone
+    vm "pkill -u ${DEMO_USER} -x cosmic-panel" || true
+    wait_for 30 "pgrep -u ${DEMO_USER} -x cosmic-panel" && panel_seen && return 0
+    echo "::error::Window size: the panel does not show, even started again"
+    vm "journalctl -b --no-pager -o cat _UID=\$(id -u ${DEMO_USER}) | grep -i panel | tail -n 20" || true
+    return 1
+}
+
 # The login screen follows the window too: its session runs the SPICE agent
 # and sterenn-vm-display (sterenn-greeter-session). The window is resized,
 # then the screen is given another mode, as the login screen does with the

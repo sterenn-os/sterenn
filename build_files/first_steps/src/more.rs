@@ -24,6 +24,7 @@ use cosmic::{Element, cosmic_theme, theme};
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Stdio;
+use sterenn_apps::toasts::UNDO;
 
 #[path = "more_transfer.rs"]
 mod transfer_view;
@@ -89,7 +90,7 @@ pub const TEXTS: &[&str] = &[
     // Computer
     "Settings",
     "Printers and scanners",
-    "Most printers just work: turn yours on and print.",
+    "Most printers need no setup: turn yours on and print.",
     "They show in the print window of every app.",
     "It shows in the print window of every app.",
     "{} (default)",
@@ -168,12 +169,13 @@ pub const TEXTS: &[&str] = &[
     "Light theme",
     "Large display",
     "Normal display",
-    "Undo",
+    "Undo (Ctrl + Z)",
     "Layout",
     "Panel and dock",
     "Bar at the bottom",
     "{}, current choice",
     "Panel and dock always visible",
+    "The panel and dock always stay visible.",
     "The panel and dock hide when a window covers them.",
     "Open {}",
     "Document Scanner",
@@ -392,7 +394,7 @@ impl Page {
         crate::common::toast_about(
             Some(about),
             tr(said).to_owned(),
-            Some((tr("Undo").to_owned(), undo)),
+            Some((tr(UNDO).to_owned(), undo)),
             Message::Toast,
         )
     }
@@ -590,7 +592,7 @@ impl Page {
                 return self.undo_toast(
                     "bars",
                     if visible {
-                        "Panel and dock always visible"
+                        "The panel and dock always stay visible."
                     } else {
                         "The panel and dock hide when a window covers them."
                     },

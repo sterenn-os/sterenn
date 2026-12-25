@@ -228,6 +228,41 @@ pub(super) fn time_by_app(
     (apps, rest)
 }
 
+/// "18:00", "18 h", or "6 PM"
+fn hour_label(hour: u32) -> String {
+    if hours::twelve_hours() {
+        hours::clock(hour * 60).replace(":00", "")
+    } else {
+        fill(tr("{}:00"), &hour.to_string())
+    }
+}
+
+/// The hours under a day's 24 bars: every six hours, each in the room of
+/// three bars ("18:00" is wider than one), the first from the left edge
+fn hour_labels<'a>() -> Element<'a, Message> {
+    let mut labels = widget::row::with_capacity(8);
+    for (bars, hour) in [
+        (2, Some(0)),
+        (3, None),
+        (3, Some(6)),
+        (3, None),
+        (3, Some(12)),
+        (3, None),
+        (3, Some(18)),
+        (4, None),
+    ] {
+        let label = hour.map(hour_label).unwrap_or_default();
+        let label = widget::container(style::caption(label).wrapping(Wrapping::None))
+            .width(Length::FillPortion(bars));
+        labels = labels.push(if hour == Some(0) {
+            label
+        } else {
+            label.align_x(Alignment::Center)
+        });
+    }
+    labels.into()
+}
+
 /// The color of a bar
 #[derive(Clone, Copy)]
 enum Fill {
@@ -355,8 +390,13 @@ impl App {
         let period = self.history.period();
         let at = self.history.at.unwrap_or(today).clamp(first_known, today);
         let (first, last) = range(period, at);
-        let seconds = |number: i64| days.get(&number).map_or(0, |day| day.seconds);
-        let over = |number: i64| days.get(&number).map_or(0, |day| day.over.min(day.seconds));
+        // (whole minutes, as shown: the days add up to the total)
+        let minutes = |seconds: u64| seconds / 60 * 60;
+        let seconds = |number: i64| days.get(&number).map_or(0, |day| minutes(day.seconds));
+        let over = |number: i64| {
+            days.get(&number)
+                .map_or(0, |day| minutes(day.over.min(day.seconds)))
+        };
 
         // The bars: the hours of a day, or the days of a week or a month
         let slots: Vec<Slot> = match period {
@@ -369,11 +409,7 @@ impl App {
                             .as_ref()
                             .and_then(|hours| hours.get(hour as usize).copied())
                             .unwrap_or(0),
-                        label: if hour % 6 == 0 {
-                            fill(tr("{}:00"), &hour.to_string())
-                        } else {
-                            String::new()
-                        },
+                        label: String::new(),
                         open: None,
                         today: false,
                     })
@@ -480,6 +516,12 @@ impl App {
                 .center_x(Length::Fill),
             );
         }
+
+        let labels = if period == Period::Day {
+            hour_labels()
+        } else {
+            labels.into()
+        };
 
         // Under the chart: the total, and a day's limit or the average,
         // then the time past the limit with only a warning

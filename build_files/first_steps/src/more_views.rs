@@ -427,7 +427,7 @@ impl Page {
             notes.push(tr(apps::KEPT_NOTE));
         }
         if n == DEVELOPMENT && !state.brew {
-            notes.push(tr(apps::NO_BREW));
+            notes.push(tr(apps::no_brew()));
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }
@@ -647,7 +647,7 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
     let (title, caption) = if state.printers.is_empty() {
         (
             tr("No printer added yet.").trim_end_matches('.').to_owned(),
-            tr("Most printers just work: turn yours on and print."),
+            tr("Most printers need no setup: turn yours on and print."),
         )
     } else {
         (

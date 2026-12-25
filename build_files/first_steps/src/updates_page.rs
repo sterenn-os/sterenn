@@ -16,7 +16,7 @@ use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outco
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
 use crate::updates_status::{
-    Channel, Deployment, Status, Summary, read_status, shown_version, stable_tags,
+    Channel, Deployment, Status, Summary, is_before, read_status, shown_version, stable_tags,
 };
 use cosmic::app::Task;
 use cosmic::iced::{Alignment, Length, Subscription};
@@ -35,7 +35,7 @@ pub use details::TEXTS as DETAILS_TEXTS;
 // Whether updates go through, the first row's words and the alert's
 #[path = "updates_health.rs"]
 mod health;
-pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert};
+pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert, went_back};
 // The question before a restart
 #[path = "updates_restart.rs"]
 mod restart;
@@ -56,20 +56,21 @@ pub const TEXTS: &[&str] = &[
     "Updates",
     "The one running now.",
     "A new version is ready",
-    "One tested update a week",
-    "Daily updates, sooner but less tested",
-    "dev channel: every change, for testers",
+    "An earlier version is ready",
+    "One tested update a week.",
+    "Daily updates, sooner but less tested.",
+    "dev channel: every change, for testers.",
     "This system stays on this version: it does not update by itself.",
     "Check now",
     "Checking…",
     "You are up to date.",
-    "Downloaded and checked. It takes effect at the next restart.",
+    "It starts at the next restart.",
     "Restart",
     "Go back to it",
-    "Back to {} at the next restart",
-    "Your files stay. Updates start again with the next version.",
+    "To {}.",
+    "Going back at the next restart",
     "Version {} is set aside",
-    "Back to the version of {} at the next restart",
+    "To the version of {}.",
     "The version of {} is set aside",
     "Accounts, passwords and Wi-Fi go back to how they were.",
     "You went back from it: it will not be installed again.",
@@ -100,15 +101,14 @@ pub const TEXTS: &[&str] = &[
     "No previous version",
     "This computer has only ever run this version.",
     "Takes effect at the next restart",
-    "Downloaded and checked. You can restart now or later.",
+    "You can restart now or later.",
     "You started the version of {}",
     "You started version {}",
-    "Chosen at startup. At the next restart, the version of {} starts again.",
-    "Chosen at startup. At the next restart, version {} starts again.",
+    "The version of {} starts again at the next restart.",
+    "Version {} starts again at the next restart.",
     "Keep the version of {}",
     "Keep version {}",
-    "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
-    "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
+    "Updates go on with the next version.",
     "Keep it",
     "Automatic updates",
     "Recommended: security fixes arrive by themselves.",
@@ -440,12 +440,7 @@ impl Page {
                     Message::ShowOlder,
                 ));
             }
-            Message::Older(Ok(tags)) => {
-                if tags.is_empty() {
-                    return self.toast("No older version found.");
-                }
-                self.older = Some(tags);
-            }
+            Message::Older(Ok(tags)) => self.older = Some(tags),
             Message::Pin(tag) => {
                 self.older = None;
                 return self.start(Job::Pin(tag));
@@ -585,6 +580,7 @@ impl Page {
                 paused: status.channel() == Some(Channel::Pinned),
                 staged: status.staged.as_ref().map(|d| d.version.clone()),
                 version: status.booted.version.clone(),
+                went_back_from: status.went_back_from().map(str::to_owned),
                 health: status.health.clone(),
             }),
             Err(error) => Err(error.clone()),
@@ -675,9 +671,9 @@ impl Page {
         let mut section = settings::section();
 
         let channel_text = match status.booted.channel() {
-            Some(Channel::Stable) => tr("One tested update a week"),
-            Some(Channel::Testing) => tr("Daily updates, sooner but less tested"),
-            Some(Channel::Dev) => tr("dev channel: every change, for testers"),
+            Some(Channel::Stable) => tr("One tested update a week."),
+            Some(Channel::Testing) => tr("Daily updates, sooner but less tested."),
+            Some(Channel::Dev) => tr("dev channel: every change, for testers."),
             Some(Channel::Pinned) | None => {
                 tr("This system stays on this version: it does not update by itself.")
             }
@@ -728,11 +724,19 @@ impl Page {
                     settings::item_row(vec![
                         state_icon("software-update-available-symbolic", true),
                         status_text(
-                            tr("A new version is ready").to_owned(),
+                            tr(if is_before(&staged.version, &status.booted.version) {
+                                "An earlier version is ready"
+                            } else {
+                                "A new version is ready"
+                            })
+                            .to_owned(),
                             format!(
                                 "{}. {}",
-                                crate::when::version_full(&staged.version),
-                                tr("Downloaded and checked. It takes effect at the next restart.")
+                                crate::when::version_beside(
+                                    &staged.version,
+                                    &status.booted.version
+                                ),
+                                tr("It starts at the next restart.")
                             ),
                         ),
                         widget::button::suggested(tr("Restart"))

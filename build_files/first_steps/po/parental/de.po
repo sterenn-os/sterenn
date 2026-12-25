@@ -43,8 +43,8 @@ msgstr "Kinderkonto hinzufügen"
 msgid "Each child gets an account with their own limits."
 msgstr "Jedes Kind bekommt ein Konto mit eigenen Limits."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Mit eigenen Dateien und Limits, die von Anfang an bereitstehen"
+msgid "With their own files, and limits ready from the start."
+msgstr "Mit eigenen Dateien und Limits, die von Anfang an bereitstehen."
 
 msgid "Add…"
 msgstr "Hinzufügen…"
@@ -66,8 +66,8 @@ msgstr "Bildschirmzeit: {}"
 msgid "For example 45 or 1:20."
 msgstr "Zum Beispiel 45 oder 1:20."
 
-msgid "For example 20:45."
-msgstr "Zum Beispiel 20:45."
+msgid "For example {}."
+msgstr "Zum Beispiel {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Hinweise 10, 5 und 1 Minute vor dem Ende."
@@ -475,8 +475,8 @@ msgstr "Alle erlauben"
 msgid "Block all"
 msgstr "Alle sperren"
 
-msgid "Undo"
-msgstr "Rückgängig"
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} von {total} erlaubt"
@@ -923,6 +923,9 @@ msgstr "Deine Apps schließen sich in 1 Minute."
 msgid "{first} and {last}"
 msgstr "{first} und {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} und noch {count}"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Du kannst {apps} noch bis {time} benutzen."
 
@@ -1252,7 +1255,7 @@ msgid "Computer start"
 msgstr "Start des Computers"
 
 msgid "Set a BIOS password and block starting from USB."
-msgstr "Legen Sie ein BIOS-Passwort fest und sperren Sie den Start von USB."
+msgstr "BIOS-Passwort festlegen, Start von USB sperren."
 
 msgid "Open the guide"
 msgstr "Anleitung öffnen"
@@ -1362,7 +1365,7 @@ msgid "Date moved back"
 msgstr "Datum zurückgestellt"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
-msgstr "{when}: Die Uhr des Computers stand auf einem früheren Datum. Unter diesem Datum genutzte Zeit: {list}"
+msgstr "{when}: Die Uhr des Computers stand auf einem früheren Datum. Unter diesem Datum genutzte Zeit: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
@@ -1440,6 +1443,9 @@ msgstr "Gehört nicht zu den erlaubten Websites."
 msgid "Not allowed on this account yet."
 msgstr "Auf diesem Konto noch nicht erlaubt."
 
+msgid "Answered at {}."
+msgstr "Antwort um {}."
+
 msgid "Request sent"
 msgstr "Anfrage gesendet"
 
@@ -1486,8 +1492,8 @@ msgstr "App"
 # After a request: how many more wait after it
 msgid "then {} more request"
 msgid_plural "then {} more requests"
-msgstr[0] "danach {} weitere Anfrage"
-msgstr[1] "danach {} weitere Anfragen"
+msgstr[0] "danach noch {}"
+msgstr[1] "danach noch {}"
 
 msgid "Refuse"
 msgstr "Ablehnen"
@@ -1544,11 +1550,17 @@ msgstr "Du kannst {} heute öffnen"
 msgid "A parent allowed it until midnight."
 msgstr "Ein Elternteil hat es bis Mitternacht erlaubt."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} hat es bis Mitternacht erlaubt."
+
 msgid "You can open {}"
 msgstr "Du kannst {} öffnen"
 
 msgid "A parent allowed it."
 msgstr "Ein Elternteil hat es erlaubt."
+
+msgid "{name} allowed it."
+msgstr "{name} hat es erlaubt."
 
 msgid "A parent said no to {}"
 msgstr "Ein Elternteil hat {} nicht erlaubt"
@@ -1604,7 +1616,7 @@ msgid "Put a file in a folder"
 msgstr "Lege eine Datei in einen Ordner"
 
 msgid "Rescue a file from the trash"
-msgstr "Rette eine Datei aus dem Papierkorb"
+msgstr "Hol eine Datei aus dem Papierkorb"
 
 msgid "Lock your session"
 msgstr "Sperre deine Sitzung"
@@ -1670,7 +1682,7 @@ msgid "Requests from another computer"
 msgstr "Anfragen von einem anderen Computer"
 
 msgid "Link a child’s computer to answer their requests here."
-msgstr "Verknüpfen Sie den Computer eines Kindes, um seine Anfragen hier zu beantworten."
+msgstr "Den Computer eines Kindes verknüpfen und hier antworten."
 
 msgid "Link…"
 msgstr "Verknüpfen…"
@@ -1684,8 +1696,11 @@ msgstr "Die Anfragen der Kinder erscheinen auch auf dem verknüpften Computer."
 msgid "Linked computer: {}"
 msgstr "Verknüpfter Computer: {}"
 
-msgid "Manage…"
-msgstr "Verwalten…"
+msgid "Manage"
+msgstr "Verwalten"
+
+msgid "Update"
+msgstr "Aktualisieren"
 
 msgid "Linked computers"
 msgstr "Verknüpfte Computer"
@@ -1696,8 +1711,8 @@ msgstr "Trennen…"
 msgid "Link another computer"
 msgstr "Weiteren Computer verknüpfen"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Ein Sterenn-OS-Computer zu Hause, im selben Netzwerk"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Ein Sterenn-OS-Computer zu Hause, im selben Netzwerk."
 
 msgid "The requests of their children come here."
 msgstr "Die Anfragen der Kinder dort kommen hierher."
@@ -1765,11 +1780,11 @@ msgstr "„{}“ und dieser Computer sind verknüpft."
 msgid "Computers linked"
 msgstr "Computer verknüpft"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "Die Anfragen seiner Kinder kommen nicht mehr hierher. Dieser Computer vergisst ihn sofort, auch wenn er ausgeschaltet ist."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "Die Anfragen seiner Kinder kommen nicht mehr hierher. Dieser Computer vergisst ihn sofort, auch wenn der andere ausgeschaltet ist."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "Auf die Anfragen von {} lässt sich von dort nicht mehr antworten. Dieser Computer vergisst ihn sofort, auch wenn er ausgeschaltet ist."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "Auf die Anfragen von {} lässt sich von dort nicht mehr antworten. Dieser Computer vergisst ihn sofort, auch wenn der andere ausgeschaltet ist."
 
 msgid "Unlink"
 msgstr "Trennen"
@@ -1819,10 +1834,10 @@ msgid "Request waiting"
 msgstr "Anfrage wartet"
 
 msgid "{} is off or away. The request goes as soon as it is back."
-msgstr "{} ist aus oder nicht zu Hause. Die Anfrage geht los, sobald er zurück ist."
+msgstr "{} ist aus oder nicht zu Hause. Die Anfrage wird gesendet, sobald er zurück ist."
 
 msgid "{} are off or away. The request goes as soon as one of them is back."
-msgstr "{} sind aus oder nicht zu Hause. Die Anfrage geht los, sobald einer davon zurück ist."
+msgstr "{} sind aus oder nicht zu Hause. Die Anfrage wird gesendet, sobald einer davon zurück ist."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "Ist ein Elternteil da? Mit dem Elterncode oder dem eigenen Passwort lässt sich diese Zeit geben."
@@ -1872,5 +1887,5 @@ msgstr "Nach der Schlafenszeit"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Auf dem anderen Computer getrennt. Trennen Sie ihn auch hier."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Dieser Computer braucht ein Update, um verknüpft zu bleiben."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Sterenn OS hier aktualisieren, um verbunden zu bleiben."

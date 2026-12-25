@@ -618,5 +618,5 @@ msgstr "Este es el centro de la Vía Láctea, nuestra galaxia, visto por tres te
 msgid "Wallpaper changed."
 msgstr "Fondo de pantalla cambiado."
 
-msgid "Undo"
-msgstr "Deshacer"
+msgid "Undo (Ctrl + Z)"
+msgstr "Deshacer (Ctrl + Z)"

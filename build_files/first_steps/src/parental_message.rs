@@ -126,6 +126,9 @@ pub(super) enum Message {
     Link(parental_link::LinkMessage),
     /// "Ask" in the child's More time window: the request goes to a parent
     AskTime,
+    /// "Try again" and "Open" in the window of a request
+    AskAgain,
+    OpenAsked,
 }
 
 /// What a card's "Try again" does again

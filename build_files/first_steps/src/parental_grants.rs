@@ -32,7 +32,7 @@ fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<G
     let mut given: Vec<Given> = grants
         .iter()
         .map(|grant| {
-            let minute = i64::from(now.minute) + grant.at.saturating_sub(now.unix).div_euclid(60);
+            let minute = now.minute_of(grant.at);
             // The day it was given on, when the file says it (the clock
             // may have changed since)
             let day = grant
@@ -41,7 +41,7 @@ fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<G
                 .map_or(minute.div_euclid(24 * 60), |(day, today)| day - today);
             Given {
                 day,
-                clock: parental_rules::clock(minute.rem_euclid(24 * 60) as u32),
+                clock: now.clock_of(grant.at),
                 minutes: grant.minutes,
                 typed: attempts.iter().any(|attempt| {
                     attempt.user == user
@@ -129,9 +129,7 @@ impl App {
                 if !(first..=last).contains(&day) || day < today - 1 {
                     return None;
                 }
-                let minute = i64::from(now.minute)
-                    + (i64::try_from(answered.unix).ok()? - now.unix).div_euclid(60);
-                let clock = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
+                let clock = now.clock_of(i64::try_from(answered.unix).ok()?);
                 let when = fill(
                     tr(if day == today {
                         "Today at {}"

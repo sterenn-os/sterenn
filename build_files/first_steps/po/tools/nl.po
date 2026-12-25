@@ -9,17 +9,17 @@ msgstr ""
 msgid "Updates"
 msgstr "Updates"
 
-msgid "One tested update a week"
-msgstr "Eén geteste update per week"
+msgid "One tested update a week."
+msgstr "Eén geteste update per week."
 
 msgid "The one running now."
 msgstr "Die je nu gebruikt."
 
-msgid "Daily updates, sooner but less tested"
-msgstr "Dagelijkse updates, sneller maar minder getest"
+msgid "Daily updates, sooner but less tested."
+msgstr "Dagelijkse updates, sneller maar minder getest."
 
-msgid "dev channel: every change, for testers"
-msgstr "dev-kanaal: elke wijziging, voor testers"
+msgid "dev channel: every change, for testers."
+msgstr "dev-kanaal: elke wijziging, voor testers."
 
 msgid "This system stays on this version: it does not update by itself."
 msgstr "Dit systeem blijft op deze versie: het werkt zichzelf niet bij."
@@ -33,11 +33,14 @@ msgstr "Controleren…"
 msgid "You are up to date."
 msgstr "Je bent up-to-date."
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Gedownload en gecontroleerd. Het werkt vanaf de volgende herstart."
+msgid "It starts at the next restart."
+msgstr "Ze start bij de volgende herstart."
 
 msgid "A new version is ready"
 msgstr "Er is een nieuwe versie klaar"
+
+msgid "An earlier version is ready"
+msgstr "Er is een eerdere versie klaar"
 
 msgid "Restart"
 msgstr "Herstarten"
@@ -45,11 +48,11 @@ msgstr "Herstarten"
 msgid "Go back to it"
 msgstr "Ernaar teruggaan"
 
-msgid "Back to {} at the next restart"
-msgstr "Terug naar {} bij de volgende herstart"
+msgid "To {}."
+msgstr "Naar {}."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Je bestanden blijven. De updates gaan verder met de volgende versie."
+msgid "Going back at the next restart"
+msgstr "Terug bij de volgende herstart"
 
 msgid "Version {} is set aside"
 msgstr "Versie {} is opzijgezet"
@@ -486,6 +489,9 @@ msgstr "Andere hulpmiddelen"
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew is nog niet klaar: nu alleen apps van Flathub."
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew is van een ander account: hier alleen apps van Flathub."
+
 msgid "The developer tools are ready."
 msgstr "De ontwikkelhulpmiddelen zijn klaar."
 
@@ -589,11 +595,14 @@ msgstr "Niets gevonden."
 msgid "Light theme"
 msgstr "Licht thema"
 
-msgid "Undo"
-msgstr "Ongedaan maken"
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Het paneel en het dock verdwijnen als een venster ze bedekt."
+
+msgid "The panel and dock always stay visible."
+msgstr "Paneel en dock blijven altijd zichtbaar."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1184,8 +1193,8 @@ msgstr "Deze computer heeft alleen deze versie gekend."
 msgid "Takes effect at the next restart"
 msgstr "Werkt vanaf de volgende herstart"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Gedownload en gecontroleerd. Je kunt nu of later herstarten."
+msgid "You can restart now or later."
+msgstr "Je kunt nu of later herstarten."
 
 msgid "Add"
 msgstr "Toevoegen"
@@ -1359,8 +1368,8 @@ msgstr "Te verwijderen: {}."
 msgid "Your browsers are ready."
 msgstr "Je browsers zijn klaar."
 
-msgid "This computer’s name on the network and in Bluetooth"
-msgstr "De naam van deze computer op het netwerk en in Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
+msgstr "De naam van deze computer op het netwerk en in Bluetooth."
 
 msgid "Rename…"
 msgstr "Hernoemen…"
@@ -1702,7 +1711,7 @@ msgstr "Hoe het werkt"
 msgid "Add or set up"
 msgstr "Toevoegen of instellen"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Meestal is aanzetten en afdrukken genoeg."
 
 msgid "They show in the print window of every app."
@@ -1855,14 +1864,14 @@ msgstr "De updates gaan verder met de volgende versie"
 msgid "The one you left will not be installed again."
 msgstr "De versie die je verliet wordt niet opnieuw geïnstalleerd."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Terug naar de versie van {} bij de volgende herstart"
+msgid "To the version of {}."
+msgstr "Naar de versie van {}."
 
 msgid "The version of {} is set aside"
 msgstr "De versie van {} is opzijgezet"
 
 msgid "Accounts, passwords and Wi-Fi go back to how they were."
-msgstr "Accounts, wachtwoorden en wifi worden weer zoals toen."
+msgstr "Ook accounts, wachtwoorden en wifi gaan terug."
 
 msgid "Your computer is up to date"
 msgstr "Je computer is up-to-date"
@@ -1984,11 +1993,11 @@ msgstr "Je hebt de versie van {} gestart"
 msgid "You started version {}"
 msgstr "Je hebt versie {} gestart"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Gekozen bij het opstarten. Bij de volgende herstart start de versie van {} weer."
+msgid "The version of {} starts again at the next restart."
+msgstr "Bij de volgende herstart start weer de versie van {}."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Gekozen bij het opstarten. Bij de volgende herstart start versie {} weer."
+msgid "Version {} starts again at the next restart."
+msgstr "Bij de volgende herstart start weer versie {}."
 
 msgid "Keep the version of {}"
 msgstr "De versie van {} houden"
@@ -1996,11 +2005,8 @@ msgstr "De versie van {} houden"
 msgid "Keep version {}"
 msgstr "Versie {} houden"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Ze start vanaf nu elke keer. De versie van {} is opzijgezet: de updates gaan verder met de volgende."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Ze start vanaf nu elke keer. Versie {} is opzijgezet: de updates gaan verder met de volgende."
+msgid "Updates go on with the next version."
+msgstr "De updates gaan verder met de volgende."
 
 msgid "Keep it"
 msgstr "Houden"
@@ -2032,8 +2038,8 @@ msgstr "Beveiligingsupdates komen niet meer vanzelf."
 msgid "Turn them back on"
 msgstr "Weer aanzetten"
 
-msgid "Update problem"
-msgstr "Updateprobleem"
+msgid "No more security fixes"
+msgstr "Geen beveiligingsupdates meer"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2056,14 +2062,17 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "{} dag niet gecontroleerd"
 msgstr[1] "{} dagen niet gecontroleerd"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "De update kon niet als echt worden bevestigd. Er is niets geïnstalleerd."
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Download ze nu, of laat de automatische update het doen."
+msgid "It also arrives by itself."
+msgstr "Ze komt ook vanzelf."
 
 msgid "A new version is available"
 msgstr "Er is een nieuwe versie beschikbaar"
+
+msgid "An earlier version is available"
+msgstr "Er is een eerdere versie beschikbaar"
 
 msgid "Download"
 msgstr "Downloaden"
@@ -2159,7 +2168,7 @@ msgid "Most tablets work as soon as they are plugged in."
 msgstr "De meeste tablets werken zodra ze aangesloten zijn."
 
 msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Stelt de knoppen van de pen en de tablet in, en stuurt tablets aan die Linux niet kent."
+msgstr "Voor de knoppen van pen en tablet, en tablets die Linux niet kent."
 
 msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
 msgstr "{}. ROG Control Center stelt de ventilatoren, de toetsenbordverlichting en de prestaties in."
@@ -2224,8 +2233,8 @@ msgstr "Te downloaden: {} ({}) en de assistent."
 msgid "To download: {} ({})."
 msgstr "Te downloaden: {} ({})."
 
-msgid "In use."
-msgstr "In gebruik."
+msgid "In use. Pick another model to change."
+msgstr "In gebruik. Kies een ander model om te wisselen."
 
 msgid "Pick a model."
 msgstr "Kies een model."
@@ -2269,8 +2278,8 @@ msgstr "Goose werkt alleen op x86_64-computers."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew kon de hulpmiddelen van de assistent niet installeren. Controleer de verbinding en probeer het opnieuw."
 
-msgid "The model server did not start."
-msgstr "De modelserver is niet gestart."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "De modelserver is niet gestart. Start de computer opnieuw op en probeer het nog eens."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Het downloaden is niet voltooid. Controleer de verbinding en probeer het opnieuw."
@@ -2385,7 +2394,7 @@ msgid "Send files to the phone"
 msgstr "Bestanden naar de telefoon sturen"
 
 msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
-msgstr "Ze komen in de Downloads ervan. Vanaf de telefoon: Delen en dan KDE Connect."
+msgstr "Ze komen in zijn Downloads. Vanaf de telefoon: Delen, KDE Connect."
 
 msgid "Send…"
 msgstr "Versturen…"
@@ -2408,8 +2417,8 @@ msgstr "Toevoegen…"
 msgid "More options"
 msgstr "Meer opties"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "De telefoon als afstandsbediening, opdrachten en de rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Afstandsbediening, opdrachten en meer, in KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "KDE Connect openen"
@@ -2671,7 +2680,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Ze begint vanzelf opnieuw de volgende keer dat de schijf wordt aangesloten."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Bewaar het op een veilige plek: het is nodig om je bestanden terug te halen op een andere computer."
+msgstr "Bewaar het goed: nodig om je bestanden op een andere computer terug te halen."
 
 msgid "Last copy today at {}."
 msgstr "Laatste kopie vandaag om {}."
@@ -2986,11 +2995,11 @@ msgstr "Ze wachten op een verbinding zonder datalimiet."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Werk ze zelf bij in COSMIC Store."
 
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Download ze wanneer je wilt. Ze start bij de volgende herstart."
-
 msgid "Automatic updates are off"
 msgstr "Automatische updates staan uit"
+
+msgid "A version did not start"
+msgstr "Een versie startte niet op"
 
 msgid "Get help from someone close"
 msgstr "Hulp krijgen van iemand die je kent"
@@ -3014,7 +3023,7 @@ msgid "Only with someone you know"
 msgstr "Alleen met iemand die je kent"
 
 msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
-msgstr "Geen enkel bedrijf belt je op om je computer te repareren. Vraagt een onbekende naar de ID of het wachtwoord, hang dan op."
+msgstr "Geen bedrijf belt om je computer te repareren. Vraagt een onbekende naar de ID, hang op."
 
 msgid "Call your helper"
 msgstr "Bel je helper"
@@ -3134,7 +3143,7 @@ msgid "Reply…"
 msgstr "Antwoorden…"
 
 msgid "Mark as read"
-msgstr "Gelezen"
+msgstr "Afvinken"
 
 msgid "To the whole family."
 msgstr "Aan het hele gezin."
@@ -3208,10 +3217,10 @@ msgid "Reply to {}"
 msgstr "Antwoorden aan {}"
 
 msgid "Their note will be marked as read."
-msgstr "Het briefje wordt als gelezen gemarkeerd."
+msgstr "Het ontvangen briefje wordt als gelezen gemarkeerd."
 
 msgid "Their note"
-msgstr "Het briefje"
+msgstr "Het ontvangen briefje"
 
 msgid "Your reply"
 msgstr "Je antwoord"

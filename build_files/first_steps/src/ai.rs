@@ -93,7 +93,8 @@ pub const TEXTS: &[&str] = &[
     "Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI.",
     "To download: {} ({}) and the assistant.",
     "To download: {} ({}).",
-    "In use.",
+    "In use. Pick another model to change.",
+    "Show",
     "Pick a model.",
     "Installing the assistant",
     "Goose, llmman and the read-only tools, with Homebrew.",
@@ -108,7 +109,7 @@ pub const TEXTS: &[&str] = &[
     "Homebrew is not set up yet.",
     "Goose runs on x86_64 computers only.",
     "Homebrew could not install the assistant’s tools. Check the connection, then try again.",
-    "The model server did not start.",
+    "The model server did not start. Restart the computer, then try again.",
     "The download did not finish. Check the connection, then try again.",
     "The model did not start: this computer may not have the memory it needs.",
     "The setup stopped before the end.",
@@ -517,7 +518,7 @@ impl Ai {
                         .into(),
                 ],
             ),
-            _ => (
+            status => (
                 // One line, so that the page never grows: the progress,
                 // what went wrong, or what it is
                 match (&self.status, self.progress()) {
@@ -529,14 +530,23 @@ impl Ai {
                     _ => tr("An AI on this computer. Nothing you type leaves it.").to_owned(),
                 },
                 vec![
-                    widget::button::standard(tr("Set up…"))
-                        .on_press(Message::Open)
-                        .into(),
+                    // (once started, its page is where it goes on)
+                    widget::button::standard(tr(if *status == Status::None {
+                        "Set up…"
+                    } else {
+                        "Show"
+                    }))
+                    .on_press(Message::Open)
+                    .into(),
                 ],
             ),
         };
+        let mut icon = state_icon("chat-symbolic", false);
+        if matches!(self.status, Status::Failed { .. }) {
+            icon = crate::style::warned(icon);
+        }
         settings::item_row(vec![
-            state_icon("chat-symbolic", false),
+            icon,
             label(tr("AI assistant"), caption),
             widget::row::with_children(controls)
                 .spacing(space_xs)
@@ -607,7 +617,7 @@ impl Ai {
                         "install" => {
                             "Homebrew could not install the assistant’s tools. Check the connection, then try again."
                         }
-                        "server" => "The model server did not start.",
+                        "server" => "The model server did not start. Restart the computer, then try again.",
                         "start" => {
                             "The model did not start: this computer may not have the memory it needs."
                         }
@@ -719,7 +729,7 @@ impl Ai {
         let used = |model: &Model| in_use.is_some_and(|known| known.name == model.name);
         let chosen = self.chosen.map(|n| &MODELS[n]);
         let what = match chosen {
-            Some(model) if used(model) => tr("In use.").to_owned(),
+            Some(model) if used(model) => tr("In use. Pick another model to change.").to_owned(),
             Some(model) => fill(
                 &fill(
                     tr(if in_use.is_some() {

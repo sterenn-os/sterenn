@@ -62,7 +62,7 @@ Gli **spazi di lavoro** sono desktop separati, uno per attività: il lavoro su u
 ## Il menu rapido {#quick-menu}
 Premi [[Super]] + [[Alt]] + [[Spazio]] da qualsiasi punto, poi scrivi cosa vuoi fare: «stampante», «wifi», «backup»… Il menu rapido trova lo strumento o l'impostazione giusta, oppure cerca nella guida: scegli con le frecce, poi premi [[Invio]]. Prima che tu scriva, propone ciò che si fa più spesso, come cambiare utente o spegnere. Premi di nuovo la scorciatoia, o [[Esc]], per chiuderlo.
 
-!shot quick-menu | Il menu rapido: un campo di ricerca, quattro azioni rapide come Bloccare lo schermo e Cambia utente, quattro strumenti come Installare app e Aggiornare, e un pulsante per il Centro di controllo. | Il menu rapido.
+!shot quick-menu | Il menu rapido: un campo di ricerca, quattro azioni rapide come Blocca lo schermo e Cambia utente, quattro strumenti come Installare app e Aggiornare, e un pulsante per il Centro di controllo. | Il menu rapido.
 
 ## Scorciatoie da tastiera {#shortcuts}
 Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le più utili:

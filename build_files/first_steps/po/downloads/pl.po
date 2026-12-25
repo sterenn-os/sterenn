@@ -42,6 +42,9 @@ msgstr "Usunięto z listy."
 msgid "Undo"
 msgstr "Cofnij"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Przeniesiono do kosza."
 
@@ -345,8 +348,11 @@ msgstr "Wolne: {}"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Rozpocznie się, gdy wróci połączenie ze stroną: {}"
 
-msgid "And {} more links left aside."
-msgstr "Pozostałe pominięte linki: {}."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "I jeszcze {} pominięty link."
+msgstr[1] "I jeszcze {} pominięte linki."
+msgstr[2] "I jeszcze {} pominiętych linków."
 
 msgid "Download"
 msgstr "Pobierz"
@@ -490,7 +496,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Wybierz folder w swoim folderze osobistym lub na jednym ze swoich dysków."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} niedostępny: pliki trafiają do folderu Pobrane."
+msgstr "Nie znaleziono: {}. Na razie pliki trafiają do folderu Pobrane."
 
 msgid "Choose where downloads go"
 msgstr "Wybierz, gdzie trafiają pobrane pliki"

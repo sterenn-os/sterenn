@@ -86,7 +86,9 @@ fn row_captions_fit() {
         ("Ready at the next restart.", "", &["Restart"]),
         ("A new version is available", "", &["Download"]),
         ("Updates are paused", "", &["Later"]),
-        ("Update problem", "", &["Check now", "Later"]),
+        ("No more security fixes", "", &["Check now", "Later"]),
+        ("Updates are not going through", "", &["Check now", "Later"]),
+        ("A version did not start", "", &["Check now", "Later"]),
         ("Automatic updates are off", "", &["Check now", "Later"]),
         ("One device has an update.", "", &["Open", "Later"]),
         ("{} devices have an update.", "12", &["Open", "Later"]),
@@ -126,7 +128,7 @@ fn row_captions_fit() {
         ("{} apps removed. Put them back?", "12", &["Later"]),
         // (the computer's name, at the top of Your computer)
         (
-            "This computer’s name on the network and in Bluetooth",
+            "This computer’s name on the network and in Bluetooth.",
             "",
             &["Rename…"],
         ),

@@ -38,8 +38,8 @@ pub struct Category {
     /// The apps with a star: the ones most used on Linux for that need, all
     /// free of charge (never ticked for the person)
     pub recommended: &'static [&'static str],
-    /// Said under the list, when it has something to add (Tools says how
-    /// the list works first)
+    /// The line under the list, when there is something to add. In Tools,
+    /// a line on how the list works comes before it
     pub note: &'static str,
     /// Said once the apps are installed (Tools)
     pub done: &'static str,
@@ -386,8 +386,10 @@ pub const WEB_APPS_TITLE: &str = "Web apps";
 pub const WEB_APPS_CAPTION: &str = "WhatsApp, Netflix, Gmail…";
 pub const WEB_APPS_ICON: &str = "web-browser-symbolic";
 
-/// Said under the developer tools while Homebrew is not there
-pub const NO_BREW: &str = "Homebrew is not ready yet: only apps from Flathub for now.";
+/// Said under the developer tools while Homebrew is not there, or is
+/// another account's (devtools.rs)
+const NO_BREW: &str = "Homebrew is not ready yet: only apps from Flathub for now.";
+const NOT_OUR_BREW: &str = "Homebrew belongs to another account: only apps from Flathub here.";
 
 impl Category {
     /// Its apps, numbered in the order of the groups
@@ -414,6 +416,7 @@ pub fn texts() -> Vec<&'static str> {
         "Recommended",
         STAR_NOTE,
         NO_BREW,
+        NOT_OUR_BREW,
         WEB_APPS_TITLE,
         WEB_APPS_CAPTION,
     ];
@@ -720,9 +723,19 @@ pub fn notes<'a, M: 'static>(notes: &[&str]) -> Element<'a, M> {
         .into()
 }
 
-/// Whether an app can be installed now: Homebrew's need Homebrew
+/// Why this account cannot install Homebrew's tools
+pub fn no_brew() -> &'static str {
+    if std::path::Path::new(devtools::BREW).exists() {
+        NOT_OUR_BREW
+    } else {
+        NO_BREW
+    }
+}
+
+/// Whether this account can install an app now: Homebrew's need a Homebrew
+/// of its own
 pub fn available(tool: &DevTool) -> bool {
-    matches!(tool.kind, ToolKind::Flatpak(_)) || std::path::Path::new(devtools::BREW).exists()
+    matches!(tool.kind, ToolKind::Flatpak(_)) || devtools::brew_is_ours()
 }
 
 #[cfg(test)]

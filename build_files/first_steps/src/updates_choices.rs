@@ -117,8 +117,8 @@ impl Page {
                         row_title(tr("Takes effect at the next restart")).into(),
                         format!(
                             "{}. {}",
-                            crate::when::version_full(&staged.version),
-                            tr("Downloaded and checked. You can restart now or later.")
+                            crate::when::version(&staged.version),
+                            tr("You can restart now or later.")
                         ),
                     ),
                     widget::button::suggested(tr("Restart"))
@@ -163,8 +163,23 @@ impl Page {
             .spacing(space_s)
             .into(),
         ];
-        let tags = self.older.as_deref().unwrap_or_default();
-        for tag in tags.iter().filter(|tag| Some(tag.as_str()) != current) {
+        let mut tags = self
+            .older
+            .iter()
+            .flatten()
+            .filter(|tag| Some(tag.as_str()) != current)
+            .peekable();
+        if self.older.is_some() && tags.peek().is_none() {
+            rows.push(
+                settings::item_row(vec![
+                    widget::space::horizontal().width(24).into(),
+                    crate::common::dim_caption(tr("No older version found.")).into(),
+                ])
+                .spacing(space_s)
+                .into(),
+            );
+        }
+        for tag in tags {
             rows.push(
                 settings::item_row(vec![
                     // In line with the title above, its symbol's place kept

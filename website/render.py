@@ -593,6 +593,8 @@ def render(langs):
             text = fill(translate(template(name), lang), release_slots(), where)
             title, description, main = page_parts(text, where)
             main = relink(main, at, lang, f"/{lang.prefix}{at.lstrip('/')}")
+            if lang.prefix:
+                main = guide().in_english(main)
             out[f"{lang.prefix}{at.lstrip('/')}index.html"] = page(lang, langs, at, title, description, main)
         for at, title, description, main in guide().build(lang):
             main = relink(main, at, lang, f"/{lang.prefix}{at.lstrip('/')}")

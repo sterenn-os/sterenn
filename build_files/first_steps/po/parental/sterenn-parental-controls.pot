@@ -44,7 +44,7 @@ msgstr ""
 msgid "Each child gets an account with their own limits."
 msgstr ""
 
-msgid "With their own files, and limits ready from the start"
+msgid "With their own files, and limits ready from the start."
 msgstr ""
 
 msgid "Add…"
@@ -67,7 +67,7 @@ msgstr ""
 msgid "For example 45 or 1:20."
 msgstr ""
 
-msgid "For example 20:45."
+msgid "For example {}."
 msgstr ""
 
 msgid "Warnings 10, 5 and 1 minute before the end."
@@ -476,7 +476,7 @@ msgstr ""
 msgid "Block all"
 msgstr ""
 
-msgid "Undo"
+msgid "Undo (Ctrl + Z)"
 msgstr ""
 
 msgid "{allowed} allowed out of {total}"
@@ -922,6 +922,9 @@ msgid "Your apps close in 1 minute."
 msgstr ""
 
 msgid "{first} and {last}"
+msgstr ""
+
+msgid "{first} and {count} more"
 msgstr ""
 
 msgid "You can still use {apps} until {time}."
@@ -1442,6 +1445,9 @@ msgstr ""
 msgid "Not allowed on this account yet."
 msgstr ""
 
+msgid "Answered at {}."
+msgstr ""
+
 msgid "Request sent"
 msgstr ""
 
@@ -1546,10 +1552,16 @@ msgstr ""
 msgid "A parent allowed it until midnight."
 msgstr ""
 
+msgid "{name} allowed it until midnight."
+msgstr ""
+
 msgid "You can open {}"
 msgstr ""
 
 msgid "A parent allowed it."
+msgstr ""
+
+msgid "{name} allowed it."
 msgstr ""
 
 msgid "A parent said no to {}"
@@ -1686,7 +1698,10 @@ msgstr ""
 msgid "Linked computer: {}"
 msgstr ""
 
-msgid "Manage…"
+msgid "Manage"
+msgstr ""
+
+msgid "Update"
 msgstr ""
 
 msgid "Linked computers"
@@ -1698,7 +1713,7 @@ msgstr ""
 msgid "Link another computer"
 msgstr ""
 
-msgid "A Sterenn OS computer at home, on the same network"
+msgid "A Sterenn OS computer at home, on the same network."
 msgstr ""
 
 msgid "The requests of their children come here."
@@ -1767,10 +1782,10 @@ msgstr ""
 msgid "Computers linked"
 msgstr ""
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
 msgstr ""
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
 msgstr ""
 
 msgid "Unlink"
@@ -1874,5 +1889,5 @@ msgstr ""
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr ""
 
-msgid "This computer needs an update to stay linked."
+msgid "Update Sterenn OS here to keep the link."
 msgstr ""

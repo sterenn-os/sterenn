@@ -43,7 +43,7 @@ msgid "Language"
 msgstr "Langue"
 
 msgid "{{ code }}, language: {{ language }}"
-msgstr "{{ code }}, langue : {{ language }}"
+msgstr "{{ code }}, langue : {{ language }}"
 
 msgid "Night mode"
 msgstr "Mode nuit"
@@ -149,7 +149,7 @@ msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Un Linux simple et sûr, pour toute la famille"
 
 msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built on the Universal Blue base and inspired by Bluefin."
-msgstr "Sterenn OS : un Linux simple et sûr pour toute la famille. Image indépendante avec le bureau COSMIC, construite sur la base Universal Blue, inspirée de Bluefin."
+msgstr "Sterenn OS : un Linux simple et sûr pour toute la famille. Image indépendante avec le bureau COSMIC, construite sur la base Universal Blue, inspirée de Bluefin."
 
 msgid "Release notes"
 msgstr "Notes de version"
@@ -187,8 +187,8 @@ msgstr "Des outils pensés pour la famille et pour qui découvre Linux, sur un s
 msgid "Built-in parental controls"
 msgstr "Un contrôle parental intégré"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Temps d’écran, heure du coucher, filtre web familial, et du temps en plus ou un site bloqué quand un parent accepte."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Temps d’écran, heure du coucher et filtre web familial. Un parent peut accorder du temps en plus ou un site bloqué."
 
 msgid "See how it works"
 msgstr "Voir comment ça marche"
@@ -389,7 +389,7 @@ msgid "Each update is tested before it reaches you and only applies at the next 
 msgstr "Chaque mise à jour est testée avant de vous arriver et ne s’applique qu’au redémarrage suivant. En cas de problème, le Centre de contrôle revient à la version précédente en un clic."
 
 msgid "Will a new version have to be reinstalled?"
-msgstr "Faudra-t-il réinstaller à chaque nouvelle version ?"
+msgstr "Faudra-t-il réinstaller à chaque nouvelle version ?"
 
 msgid "No. A new edition, with a new name, arrives as an ordinary update, about twice a year. Your files, your apps and your settings stay."
 msgstr "Non. Une nouvelle édition, avec un nouveau nom, arrive comme une mise à jour ordinaire, environ deux fois par an. Vos fichiers, vos applications et vos réglages restent."
@@ -404,7 +404,7 @@ msgid "Install · Sterenn OS"
 msgstr "Installer · Sterenn OS"
 
 msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA."
-msgstr "Installer Sterenn OS pas à pas : clé USB, menu de démarrage, à côté de Windows ou à sa place, NVIDIA."
+msgstr "Installer Sterenn OS pas à pas : clé USB, menu de démarrage, à côté de Windows ou à sa place, NVIDIA."
 
 msgid "Install Sterenn OS, step by step"
 msgstr "Installer Sterenn OS, pas à pas"
@@ -586,7 +586,7 @@ msgid "Screenshots · Sterenn OS"
 msgstr "Captures d’écran · Sterenn OS"
 
 msgid "Sterenn OS in pictures: parental controls, the first steps, updates and the desktop."
-msgstr "Sterenn OS en images : le contrôle parental, les premiers pas, les mises à jour et le bureau."
+msgstr "Sterenn OS en images : le contrôle parental, les premiers pas, les mises à jour et le bureau."
 
 msgid "A fresh Sterenn OS install, its look untouched, with a family set up: parental controls, as parents and children see them, the welcome tour, Control Center, the themes and the terminal."
 msgstr "Une installation neuve de Sterenn OS, à l’apparence d’origine, avec une famille déjà configurée&nbsp;: le contrôle parental, côté parents et côté enfants, la visite d’accueil, le Centre de contrôle, les thèmes et le terminal."
@@ -654,7 +654,7 @@ msgstr "Capture d’écran&nbsp;: Plus de temps"
 msgid "More time"
 msgstr "Plus de temps"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "L’enfant demande, un parent accepte avec son mot de passe ou un code parental."
 
 msgid "Screenshot: Your rules"
@@ -685,10 +685,10 @@ msgid "The Sterenn OS tour, at the first login of a new account."
 msgstr "La visite de Sterenn OS, à la première connexion d’un nouveau compte."
 
 msgid "Screenshot: Make it yours"
-msgstr "Capture d’écran&nbsp;: À votre goût"
+msgstr "Capture d’écran&nbsp;: Personnalisation"
 
 msgid "Make it yours"
-msgstr "À votre goût"
+msgstr "Personnalisation"
 
 msgid "Theme, layout, wallpaper and account picture, right from the tour."
 msgstr "Thème, disposition, fond d’écran et image du compte, dès la visite."
@@ -763,10 +763,10 @@ msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a>
 msgstr "<a class=\"button primary\" href=\"../#download\">Télécharger Sterenn OS</a> <a class=\"button\" href=\"../apps/\">Voir les applications</a>"
 
 msgid "Why Sterenn OS? · Sterenn OS"
-msgstr "Pourquoi Sterenn OS ? · Sterenn OS"
+msgstr "Pourquoi Sterenn OS ? · Sterenn OS"
 
 msgid "What Sterenn OS adds to Fedora COSMIC Atomic: a guided tour, parental controls, system tools without a terminal, ready-to-use software and safe updates."
-msgstr "Ce que Sterenn OS ajoute à Fedora COSMIC Atomic : visite guidée, contrôle parental, outils sans terminal, logiciels prêts à l’emploi et mises à jour sûres."
+msgstr "Ce que Sterenn OS ajoute à Fedora COSMIC Atomic : visite guidée, contrôle parental, outils sans terminal, logiciels prêts à l’emploi et mises à jour sûres."
 
 msgid "A Linux made for families and for people new to Linux: what you need every day works without a terminal."
 msgstr "Un Linux pensé pour les familles et pour qui découvre Linux&nbsp;: tout ce qui sert au quotidien fonctionne sans terminal."
@@ -825,20 +825,20 @@ msgstr "À savoir"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Sous le capot&nbsp;: Fedora, le bureau COSMIC des paquets officiels de Fedora, et un système atomique, les mêmes fondations que Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS est un projet jeune&nbsp;: il a moins d’utilisateurs et de testeurs que Fedora. Si vous voulez COSMIC tel que Fedora le livre, Fedora COSMIC Atomic est un très bon choix."
 
 msgid "The Sterenn OS apps · Sterenn OS"
 msgstr "Les applications de Sterenn OS · Sterenn OS"
 
 msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget, downloads, apps for the family and a few handy extras."
-msgstr "Les applications faites pour Sterenn OS : visite guidée, contrôle parental, Centre de contrôle, mises à jour qu’on oublie, téléchargements, applications pour la famille et quelques petits plus pratiques."
+msgstr "Les applications faites pour Sterenn OS : visite guidée, contrôle parental, Centre de contrôle, mises à jour qu’on oublie, téléchargements, applications pour la famille et quelques petits plus pratiques."
 
 msgid "The Sterenn OS apps"
 msgstr "Les applications de Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS a ses propres applications, faites pour lui. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS a ses propres applications. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
 
 msgid "Welcome tour"
 msgstr "Visite guidée"
@@ -930,7 +930,7 @@ msgstr "L’onglet Internet de Léa&nbsp;: Bloquer les sites inadaptés est acti
 msgid "A child’s Internet tab."
 msgstr "L’onglet Internet d’un enfant."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "«&nbsp;Plus de temps&nbsp;»&nbsp;: l’enfant demande, un parent accepte avec son mot de passe ou un code parental."
 
 msgid "Asking for more time."
@@ -996,7 +996,7 @@ msgstr "Revenir en arrière, dans le Centre de contrôle."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Une copie des fichiers de toute la famille sur un disque USB, refaite à chaque branchement."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Protéger vos fichiers une fois en place&nbsp;: les fichiers de la famille sont protégés, puis les lignes pour retrouver des fichiers, voir ce qui est sauvegardé, où vont les copies et le mot de passe de la sauvegarde."
 
 msgid "Protect your files, in Control Center."

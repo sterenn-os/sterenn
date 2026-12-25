@@ -42,6 +42,9 @@ msgstr "Rimosso dall’elenco."
 msgid "Undo"
 msgstr "Annulla"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Annulla (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Spostato nel cestino."
 
@@ -345,8 +348,10 @@ msgstr "{} liberi"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Partirà quando tornerà la connessione al sito: {}"
 
-msgid "And {} more links left aside."
-msgstr "E altri {} link lasciati da parte."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "E {} altro link lasciato da parte."
+msgstr[1] "E altri {} link lasciati da parte."
 
 msgid "Download"
 msgstr "Scarica"

@@ -10,17 +10,17 @@ msgid "Updates"
 msgstr "Updates"
 
 
-msgid "One tested update a week"
-msgstr "Ein getestetes Update pro Woche"
+msgid "One tested update a week."
+msgstr "Ein getestetes Update pro Woche."
 
 msgid "The one running now."
 msgstr "Die, die Sie gerade verwenden."
 
-msgid "Daily updates, sooner but less tested"
-msgstr "Tägliche Updates, früher, aber weniger getestet"
+msgid "Daily updates, sooner but less tested."
+msgstr "Tägliche Updates, früher, aber weniger getestet."
 
-msgid "dev channel: every change, for testers"
-msgstr "dev-Kanal: jede Änderung, für Tester"
+msgid "dev channel: every change, for testers."
+msgstr "dev-Kanal: jede Änderung, für Tester."
 
 msgid "This system stays on this version: it does not update by itself."
 msgstr "Dieses System bleibt bei dieser Version: Es aktualisiert sich nicht selbst."
@@ -35,11 +35,14 @@ msgid "You are up to date."
 msgstr "Das System ist aktuell."
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Heruntergeladen und geprüft. Sie wird beim nächsten Neustart wirksam."
+msgid "It starts at the next restart."
+msgstr "Sie startet beim nächsten Neustart."
 
 msgid "A new version is ready"
 msgstr "Eine neue Version ist bereit"
+
+msgid "An earlier version is ready"
+msgstr "Eine frühere Version ist bereit"
 
 msgid "Restart"
 msgstr "Neu starten"
@@ -47,11 +50,11 @@ msgstr "Neu starten"
 msgid "Go back to it"
 msgstr "Zu dieser zurück"
 
-msgid "Back to {} at the next restart"
-msgstr "Zurück zu {} beim nächsten Neustart"
+msgid "To {}."
+msgstr "Zu {}."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Ihre Dateien bleiben. Die Updates gehen mit der nächsten Version weiter."
+msgid "Going back at the next restart"
+msgstr "Rückkehr beim nächsten Neustart"
 
 msgid "Version {} is set aside"
 msgstr "Version {} wird übersprungen"
@@ -60,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Sie sind von ihr zurückgekehrt: Sie wird nicht wieder installiert."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Sie zeigte nie den Anmeldebildschirm: Der Computer hat sie verlassen."
+msgstr "Sie zeigte nie den Anmeldebildschirm: Dieser Computer nutzt wieder die vorherige."
 
 msgid "Get new features early"
 msgstr "Neuerungen früher erhalten"
@@ -488,6 +491,9 @@ msgstr "Weitere Werkzeuge"
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew ist noch nicht bereit: nur Apps von Flathub."
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew gehört einem anderen Konto: hier nur Apps von Flathub."
+
 msgid "The developer tools are ready."
 msgstr "Die Entwicklerwerkzeuge sind bereit."
 
@@ -591,11 +597,14 @@ msgstr "Nichts gefunden."
 msgid "Light theme"
 msgstr "Helles Design"
 
-msgid "Undo"
-msgstr "Rückgängig"
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Leiste und Dock verschwinden, wenn ein Fenster sie verdeckt."
+
+msgid "The panel and dock always stay visible."
+msgstr "Leiste und Dock bleiben immer sichtbar."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1020,7 +1029,7 @@ msgid "Install apps"
 msgstr "Apps installieren"
 
 msgid "Make it yours"
-msgstr "Nach Ihrem Geschmack"
+msgstr "Nach eigenem Geschmack"
 
 msgid "NVIDIA driver"
 msgstr "NVIDIA-Treiber"
@@ -1077,7 +1086,7 @@ msgid "System, apps and devices"
 msgstr "System, Apps und Geräte"
 
 msgid "Your picture, theme and layout"
-msgstr "Ihr Bild, Design und Anordnung"
+msgstr "Bild, Design und Anordnung"
 
 msgid "Back to the previous version"
 msgstr "Zurück zur vorherigen Version"
@@ -1189,8 +1198,8 @@ msgstr "Dieser Computer lief bisher nur mit dieser Version."
 msgid "Takes effect at the next restart"
 msgstr "Wird beim nächsten Neustart wirksam"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Heruntergeladen und geprüft. Sie können jetzt oder später neu starten."
+msgid "You can restart now or later."
+msgstr "Sie können jetzt oder später neu starten."
 
 
 msgid "Add"
@@ -1293,7 +1302,7 @@ msgid "Quick menu"
 msgstr "Schnellmenü"
 
 msgid "What do you want to do?"
-msgstr "Was möchten Sie tun?"
+msgstr "Was soll passieren?"
 
 msgid "Nothing in Control Center."
 msgstr "Nichts im Kontrollzentrum."
@@ -1317,7 +1326,7 @@ msgid "Lock the screen"
 msgstr "Bildschirm sperren"
 
 msgid "Your windows stay open"
-msgstr "Ihre Fenster bleiben geöffnet"
+msgstr "Die Fenster bleiben geöffnet"
 
 
 msgid "Shift"
@@ -1368,8 +1377,8 @@ msgstr "Zu entfernen: {}."
 msgid "Your browsers are ready."
 msgstr "Ihre Browser sind bereit."
 
-msgid "This computer’s name on the network and in Bluetooth"
-msgstr "Der Name dieses Computers im Netzwerk und per Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
+msgstr "Der Name dieses Computers im Netzwerk und per Bluetooth."
 
 msgid "Rename…"
 msgstr "Umbenennen…"
@@ -1494,7 +1503,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Einmal erlauben, beim Neustart dem blauen Bildschirm folgen."
+msgstr "Erlauben, dann beim Neustart am blauen Bildschirm bestätigen."
 
 msgid "A disk did not open at startup"
 msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"
@@ -1714,7 +1723,7 @@ msgstr "So funktioniert es"
 msgid "Add or set up"
 msgstr "Hinzufügen oder einrichten"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Einschalten und drucken, meist genügt das."
 
 msgid "They show in the print window of every app."
@@ -1872,8 +1881,8 @@ msgstr "Updates gehen mit der nächsten Version weiter"
 msgid "The one you left will not be installed again."
 msgstr "Die verlassene Version wird nicht erneut installiert."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Zurück zur Version vom {} beim nächsten Neustart"
+msgid "To the version of {}."
+msgstr "Zur Version vom {}."
 
 msgid "The version of {} is set aside"
 msgstr "Die Version vom {} wird übersprungen"
@@ -2001,11 +2010,11 @@ msgstr "Sie haben die Version vom {} gestartet"
 msgid "You started version {}"
 msgstr "Sie haben Version {} gestartet"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Beim Start ausgewählt. Beim nächsten Neustart startet wieder die Version vom {}."
+msgid "The version of {} starts again at the next restart."
+msgstr "Beim nächsten Neustart startet wieder die Version vom {}."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Beim Start ausgewählt. Beim nächsten Neustart startet wieder Version {}."
+msgid "Version {} starts again at the next restart."
+msgstr "Beim nächsten Neustart startet wieder Version {}."
 
 msgid "Keep the version of {}"
 msgstr "Version vom {} behalten"
@@ -2013,11 +2022,8 @@ msgstr "Version vom {} behalten"
 msgid "Keep version {}"
 msgstr "Version {} behalten"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Sie startet ab jetzt jedes Mal. Die Version vom {} wird übersprungen: Die Updates gehen mit der nächsten weiter."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Sie startet ab jetzt jedes Mal. Version {} wird übersprungen: Die Updates gehen mit der nächsten weiter."
+msgid "Updates go on with the next version."
+msgstr "Updates gehen mit der nächsten Version weiter."
 
 msgid "Keep it"
 msgstr "Behalten"
@@ -2049,8 +2055,8 @@ msgstr "Sicherheitskorrekturen kommen nicht mehr von selbst."
 msgid "Turn them back on"
 msgstr "Wieder einschalten"
 
-msgid "Update problem"
-msgstr "Problem mit Updates"
+msgid "No more security fixes"
+msgstr "Keine Sicherheitsupdates mehr"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2073,15 +2079,18 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "Seit {} Tag nicht geprüft"
 msgstr[1] "Seit {} Tagen nicht geprüft"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "Die Echtheit des Updates konnte nicht geprüft werden. Nichts wurde installiert."
 
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update."
+msgid "It also arrives by itself."
+msgstr "Sie kommt auch von selbst."
 
 msgid "A new version is available"
 msgstr "Eine neue Version ist verfügbar"
+
+msgid "An earlier version is available"
+msgstr "Eine frühere Version ist verfügbar"
 
 msgid "Download"
 msgstr "Herunterladen"
@@ -2099,13 +2108,13 @@ msgid "On the login screen"
 msgstr "Auf dem Anmeldebildschirm"
 
 msgid "Your picture"
-msgstr "Ihr Bild"
+msgstr "Profilbild"
 
 msgid "A photo of your own"
 msgstr "Ein eigenes Foto"
 
 msgid "In Settings, click your picture, then pick a file."
-msgstr "Klicken Sie in den Einstellungen auf Ihr Bild und wählen Sie dann eine Datei."
+msgstr "In den Einstellungen auf das Bild klicken, dann eine Datei wählen."
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "Bild, Avatar, Profilbild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"
@@ -2177,7 +2186,7 @@ msgid "Most tablets work as soon as they are plugged in."
 msgstr "Die meisten Tabletts funktionieren, sobald sie angeschlossen sind."
 
 msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Stellt die Tasten von Stift und Tablett ein und steuert Tabletts, die Linux nicht kennt."
+msgstr "Für die Tasten von Stift und Tablett, und Tabletts, die Linux nicht kennt."
 
 msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
 msgstr "{}. ROG Control Center steuert Lüfter, Tastaturbeleuchtung und Leistung."
@@ -2213,7 +2222,7 @@ msgid "Set up…"
 msgstr "Einrichten…"
 
 msgid "Ready, with {}. Nothing you type leaves this computer."
-msgstr "Bereit, mit {}. Eingaben bleiben hier."
+msgstr "Bereit, mit {}. Ihre Eingaben verlassen diesen Computer nicht."
 
 msgid "It changes nothing. Its answers can be wrong."
 msgstr "Er ändert nichts. Seine Antworten können falsch sein."
@@ -2242,8 +2251,8 @@ msgstr "Herunterzuladen: {} ({}) und der Assistent."
 msgid "To download: {} ({})."
 msgstr "Herunterzuladen: {} ({})."
 
-msgid "In use."
-msgstr "In Gebrauch."
+msgid "In use. Pick another model to change."
+msgstr "In Gebrauch. Wählen Sie zum Wechseln ein anderes Modell."
 
 msgid "Pick a model."
 msgstr "Wählen Sie ein Modell."
@@ -2287,8 +2296,8 @@ msgstr "Goose läuft nur auf x86_64-Computern."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew konnte die Werkzeuge des Assistenten nicht installieren. Prüfen Sie die Verbindung und versuchen Sie es erneut."
 
-msgid "The model server did not start."
-msgstr "Der Modellserver ist nicht gestartet."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "Der Modellserver ist nicht gestartet. Starten Sie den Computer neu und versuchen Sie es noch einmal."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Der Download wurde nicht abgeschlossen. Prüfen Sie die Verbindung und versuchen Sie es erneut."
@@ -2380,7 +2389,7 @@ msgid "Unlock it and allow access."
 msgstr "Entsperren Sie es und erlauben Sie den Zugriff."
 
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
-msgstr "Ein iPhone behält seine Benachrichtigungen für sich: Sie können hier nicht erscheinen."
+msgstr "Ein iPhone gibt seine Benachrichtigungen nicht weiter. Hier erscheinen sie nicht."
 
 msgid "Connected. Battery {}%."
 msgstr "Verbunden. Akku bei {} %."
@@ -2427,8 +2436,8 @@ msgstr "Hinzufügen…"
 msgid "More options"
 msgstr "Weitere Optionen"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Das Handy als Fernbedienung, Befehle und der Rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Fernbedienung, Befehle und mehr, in KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "KDE Connect öffnen"
@@ -3007,11 +3016,11 @@ msgstr "Sie warten auf eine Verbindung ohne Datenlimit."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualisieren Sie sie selbst in COSMIC Store."
 
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Laden Sie sie herunter, wann Sie möchten. Sie startet beim nächsten Neustart."
-
 msgid "Automatic updates are off"
 msgstr "Automatische Updates ausgeschaltet"
+
+msgid "A version did not start"
+msgstr "Eine Version ist nicht gestartet"
 
 
 msgid "Get help from someone close"
@@ -3156,7 +3165,7 @@ msgid "Reply…"
 msgstr "Antworten…"
 
 msgid "Mark as read"
-msgstr "Gelesen"
+msgstr "Abhaken"
 
 msgid "To the whole family."
 msgstr "An die ganze Familie."
@@ -3230,13 +3239,13 @@ msgid "Reply to {}"
 msgstr "{} antworten"
 
 msgid "Their note will be marked as read."
-msgstr "Die Nachricht wird als gelesen markiert."
+msgstr "Die erhaltene Nachricht wird als gelesen markiert."
 
 msgid "Their note"
-msgstr "Die Nachricht"
+msgstr "Die erhaltene Nachricht"
 
 msgid "Your reply"
-msgstr "Ihre Antwort"
+msgstr "Antwort"
 
 msgid "Reply"
 msgstr "Antworten"
@@ -3310,7 +3319,7 @@ msgid "Log out…"
 msgstr "Abmelden…"
 
 msgid "Closes your apps and your session"
-msgstr "Schließt Ihre Apps und Ihre Sitzung"
+msgstr "Schließt die Apps und die Sitzung"
 
 msgid "Sleep"
 msgstr "Bereitschaft"
@@ -3469,7 +3478,7 @@ msgid "It also goes from the boards where it has not been read."
 msgstr "Sie verschwindet auch von den Pinnwänden, an denen sie noch nicht gelesen wurde."
 
 msgid "It only goes from your own board."
-msgstr "Sie verschwindet nur von Ihrer Pinnwand."
+msgstr "Sie verschwindet nur von dieser Pinnwand."
 
 msgid "Trial session"
 msgstr "Testsitzung"

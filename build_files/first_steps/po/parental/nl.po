@@ -43,8 +43,8 @@ msgstr "Een kinderaccount toevoegen"
 msgid "Each child gets an account with their own limits."
 msgstr "Elk kind krijgt een account met eigen limieten."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Met eigen bestanden, en limieten die meteen klaar zijn"
+msgid "With their own files, and limits ready from the start."
+msgstr "Met eigen bestanden, en limieten die meteen klaar zijn."
 
 msgid "Add…"
 msgstr "Toevoegen…"
@@ -66,8 +66,8 @@ msgstr "Schermtijd: {}"
 msgid "For example 45 or 1:20."
 msgstr "Bijvoorbeeld 45 of 1:20."
 
-msgid "For example 20:45."
-msgstr "Bijvoorbeeld 20:45."
+msgid "For example {}."
+msgstr "Bijvoorbeeld {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Waarschuwingen 10, 5 en 1 minuut voor het einde."
@@ -475,8 +475,8 @@ msgstr "Alles toestaan"
 msgid "Block all"
 msgstr "Alles blokkeren"
 
-msgid "Undo"
-msgstr "Ongedaan maken"
+msgid "Undo (Ctrl + Z)"
+msgstr "Ongedaan maken (Ctrl + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} van de {total} toegestaan"
@@ -923,6 +923,9 @@ msgstr "Je apps sluiten over 1 minuut."
 msgid "{first} and {last}"
 msgstr "{first} en {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} en nog {count}"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Je kunt {apps} nog gebruiken tot {time}."
 
@@ -1158,7 +1161,7 @@ msgid "The boot menu is not locked"
 msgstr "Het opstartmenu is niet vergrendeld"
 
 msgid "Someone could change it to get around the rules."
-msgstr "Iemand zou het kunnen wijzigen om de regels te omzeilen."
+msgstr "Zo kan iemand de regels omzeilen."
 
 # The parent's account is the only administrator
 msgid "Only one administrator"
@@ -1251,7 +1254,7 @@ msgid "Computer start"
 msgstr "Opstarten van de computer"
 
 msgid "Set a BIOS password and block starting from USB."
-msgstr "Stel een BIOS-wachtwoord in en blokkeer opstarten via usb."
+msgstr "BIOS-wachtwoord instellen, usb-start blokkeren."
 
 msgid "Open the guide"
 msgstr "De handleiding openen"
@@ -1361,7 +1364,7 @@ msgid "Date moved back"
 msgstr "Datum teruggezet"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
-msgstr "{when} stond de klok van de computer op een eerdere datum. Tijd gebruikt onder die datum: {list}."
+msgstr "{when} stond de klok op een eerdere datum. Tijd onder die datum: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
@@ -1369,7 +1372,7 @@ msgstr "Datum vooruitgezet"
 
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
-msgstr "{when} stond de klok van de computer op een latere datum. Tijd gebruikt onder die datum: {list}."
+msgstr "{when} stond de klok op een latere datum. Tijd onder die datum: {list}."
 
 # Linking a phone (parental_view.rs)
 msgid "Link a phone"
@@ -1436,6 +1439,9 @@ msgstr "Staat niet bij de toegestane sites."
 
 msgid "Not allowed on this account yet."
 msgstr "Nog niet toegestaan op dit account."
+
+msgid "Answered at {}."
+msgstr "Antwoord om {}."
 
 msgid "Request sent"
 msgstr "Verzoek verstuurd"
@@ -1541,11 +1547,17 @@ msgstr "Je mag {} vandaag openen"
 msgid "A parent allowed it until midnight."
 msgstr "Een ouder heeft het toegestaan tot middernacht."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} heeft het toegestaan tot middernacht."
+
 msgid "You can open {}"
 msgstr "Je mag {} openen"
 
 msgid "A parent allowed it."
 msgstr "Een ouder heeft het toegestaan."
+
+msgid "{name} allowed it."
+msgstr "{name} heeft het toegestaan."
 
 msgid "A parent said no to {}"
 msgstr "Een ouder heeft nee gezegd tegen {}"
@@ -1681,8 +1693,11 @@ msgstr "De verzoeken van de kinderen verschijnen ook op de gekoppelde computer."
 msgid "Linked computer: {}"
 msgstr "Gekoppelde computer: {}"
 
-msgid "Manage…"
-msgstr "Beheren…"
+msgid "Manage"
+msgstr "Beheren"
+
+msgid "Update"
+msgstr "Bijwerken"
 
 msgid "Linked computers"
 msgstr "Gekoppelde computers"
@@ -1693,8 +1708,8 @@ msgstr "Ontkoppelen…"
 msgid "Link another computer"
 msgstr "Nog een computer koppelen"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Een Sterenn OS-computer thuis, op hetzelfde netwerk"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Een Sterenn OS-computer thuis, op hetzelfde netwerk."
 
 msgid "The requests of their children come here."
 msgstr "De verzoeken van de kinderen daar komen hier binnen."
@@ -1730,10 +1745,10 @@ msgid "Link"
 msgstr "Koppelen"
 
 msgid "“{}” is waiting to be linked. Type the code shown on its screen."
-msgstr "‘{}’ wacht om gekoppeld te worden. Typ de code die op het scherm staat."
+msgstr "‘{}’ wacht om gekoppeld te worden. Typ de code die daar op het scherm staat."
 
 msgid "{} are waiting to be linked. Type the code shown on the one to link."
-msgstr "{} wachten om gekoppeld te worden. Typ de code op het scherm van de computer die je wilt koppelen."
+msgstr "{} wachten om gekoppeld te worden. Typ de code die op de te koppelen computer staat."
 
 msgid "Show a code here instead"
 msgstr "Hier een code tonen"
@@ -1762,11 +1777,11 @@ msgstr "‘{}’ en deze computer zijn gekoppeld."
 msgid "Computers linked"
 msgstr "Computers gekoppeld"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als hij uit staat."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als de andere uit staat."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "Op de verzoeken van {} kan daar niet meer geantwoord worden. Deze computer vergeet hem meteen, ook als hij uit staat."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "Op de verzoeken van {} kan daar niet meer geantwoord worden. Deze computer vergeet hem meteen, ook als de andere uit staat."
 
 msgid "Unlink"
 msgstr "Ontkoppelen"
@@ -1816,10 +1831,10 @@ msgid "Request waiting"
 msgstr "Verzoek wacht"
 
 msgid "{} is off or away. The request goes as soon as it is back."
-msgstr "{} staat uit of is niet thuis. Het verzoek gaat zodra hij terug is."
+msgstr "{} staat uit of is niet thuis. Het verzoek wordt verstuurd zodra hij terug is."
 
 msgid "{} are off or away. The request goes as soon as one of them is back."
-msgstr "{} staan uit of zijn niet thuis. Het verzoek gaat zodra er een terug is."
+msgstr "{} staan uit of zijn niet thuis. Het verzoek wordt verstuurd zodra er één terug is."
 
 msgid "Is a parent here? They can give this time with the parental code or their password."
 msgstr "Is er een ouder in de buurt? Die kan deze tijd geven met de oudercode of het eigen wachtwoord."
@@ -1869,5 +1884,5 @@ msgstr "Na bedtijd"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Ontkoppeld op die computer. Ontkoppel hem hier ook."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Deze computer heeft een update nodig om gekoppeld te blijven."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Werk Sterenn OS hier bij om gekoppeld te blijven."

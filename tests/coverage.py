@@ -3,10 +3,10 @@
 `cargo llvm-cov` on standard input, against three floors:
 
 - the code the root programs are built from (core/: the shared library and
-  the programs it builds, keys/, pam/), 90 %.
-- the rest of the windowless code, 70 %: a module is windowless when it names
+  the programs it builds, keys/, pam/), 90%.
+- the rest of the windowless code, 70%: a module is windowless when it names
   nothing of the toolkit (cosmic::, iced::, Element<, widget::).
-- each of these modules on its own, 50 %, or the share LOW gives it.
+- each of these modules on its own, 50%, or the share LOW gives it.
 
 The tests' own lines are left out: the test files (*_tests.rs) and the
 #[cfg(test)] modules. Prints the modules under their floor, the lowest first,

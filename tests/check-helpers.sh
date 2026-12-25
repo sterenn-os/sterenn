@@ -331,7 +331,7 @@ run sterenn-tools-helper tablet-driver off
     && logged "udevadm trigger --action=add --subsystem-match=hid"; } && ok || fail "tablet driver off: ${output}"
 
 # ROG Control Center: the service from /opt, the app for every account, the
-# battery limit kept (none here: 100 %)
+# battery limit kept (none here: 100%)
 CORRUPT=1 run sterenn-tools-helper asus on
 { [[ "${status}" != 0 && ! -e "${T}/opt/sterenn-asusctl" ]] && ! grep -q '^systemctl' "${LOG}"; } \
     && ok || fail "asus from a corrupt download: ${output}"
@@ -854,7 +854,7 @@ run sterenn-parental-helper install-apps edu.mit.Scratch net.supertuxkart.SuperT
     && logged "flatpak install --system --noninteractive -y flathub edu.mit.Scratch net.supertuxkart.SuperTuxKart"; } \
     && ok || fail "install-apps: ${output} ($(tr '\n' ';' < "${LOG}"))"
 # Only the apps that "Add a child account" offers (KIDS_APPS of
-# parental_kids.rs), no more, no less
+# parental_kids.rs)
 app_list="$(sed -n '/^pub(super) const KIDS_APPS/,/^];/p' build_files/first_steps/src/parental_kids.rs \
     | grep -oE '"[a-z0-9]+(\.[A-Za-z0-9]+){2,}"' | tr -d '"' | sort)"
 helper_list="$(sed -n '/^KIDS_APPS=(/,/)/p' "${LIBEXEC}/sterenn-parental-helper" \

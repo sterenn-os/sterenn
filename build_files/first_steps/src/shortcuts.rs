@@ -12,7 +12,7 @@ pub const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("Super", "Open the launcher"),
             ("Super + A", "See all your apps"),
-            ("Super + W", "See your windows and workspaces"),
+            ("Super + W", "Windows and workspaces"),
             ("Super + Shift + S", "Take a screenshot"),
             ("Super + Escape", "Lock the screen"),
             ("Super + Ctrl + Escape", "Switch user"),
@@ -36,8 +36,8 @@ pub const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
         "Workspaces",
         &[
             ("Super + 1 … 9", "Go to a workspace"),
-            ("Super + Shift + 1 … 9", "Move the window there"),
-            ("Super + Ctrl + ←→", "Next or previous workspace"),
+            ("Super + Shift + 1 … 9", "Send the window"),
+            ("Super + Ctrl + ←→", "Next or previous"),
         ],
     ),
     (

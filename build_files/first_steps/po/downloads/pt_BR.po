@@ -42,6 +42,9 @@ msgstr "Removido da lista."
 msgid "Undo"
 msgstr "Desfazer"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Desfazer (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Movido para a lixeira."
 
@@ -322,7 +325,7 @@ msgid "Found by kind, by day, by name"
 msgstr "Por tipo, por dia, por nome"
 
 msgid "The menu sorts them by kind. Search by name or site."
-msgstr "O menu organiza por tipo. Pesquise por nome ou site."
+msgstr "O menu os organiza por tipo. Pesquise por nome ou site."
 
 msgid "Downloads are not available right now."
 msgstr "Os downloads não estão disponíveis agora."
@@ -345,8 +348,10 @@ msgstr "{} livres"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Começa quando a conexão com o site voltar: {}"
 
-msgid "And {} more links left aside."
-msgstr "E mais {} links deixados de lado."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "E mais {} link deixado de lado."
+msgstr[1] "E mais {} links deixados de lado."
 
 msgid "Download"
 msgstr "Baixar"
@@ -489,7 +494,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Escolha uma pasta da sua pasta pessoal ou de um dos seus discos."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} não encontrada: os arquivos vão para Downloads."
+msgstr "{} não encontrada: Downloads a substitui por enquanto."
 
 msgid "Choose where downloads go"
 msgstr "Escolher para onde vão os downloads"

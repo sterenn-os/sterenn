@@ -68,6 +68,18 @@ fn everything_fits() {
         fits_check::look(&mut wrong, &app, SIZE, "Notes sent");
         let _ = app.handle(Message::Write);
         fits_check::look(&mut wrong, &app, SIZE, "Write a note");
+        // (families of five and six: the choices take two lines)
+        let person = app.people[0].clone();
+        for more in ["Alexandra", "Ève"] {
+            app.people.push(Person {
+                user: more.to_lowercase(),
+                uid: 1002 + app.people.len() as u32,
+                name: more.to_owned(),
+                ..person.clone()
+            });
+            let page = format!("Write a note, {} at home", app.people.len() + 1);
+            fits_check::look(&mut wrong, &app, SIZE, &page);
+        }
         app.back();
         // (the longest note, answered)
         app.notes[0].text = "Mot ".repeat(35).trim_end().to_owned();

@@ -39,7 +39,7 @@ Sie haben es sich vor dem Neustart anders überlegt? Klicken Sie auf **Abbrechen
 
 !shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, im Kontrollzentrum.
 
-Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Anmeldebildschirm erscheint nicht mehr? Nach zwei misslungenen Starts kehrt der Computer von selbst zurück. Siehe [Problemlösung](../troubleshooting/#no-boot).
+Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Anmeldebildschirm erscheint nicht mehr? Nach zwei misslungenen Starts kehrt der Computer von selbst zurück, und **Aktualisieren** nennt die Version, die nicht gestartet ist. Siehe [Problemlösung](../troubleshooting/#no-boot).
 
 ## Automatische Updates ausschalten {#automatic | Automatische Updates}
 Automatische Updates bringen die Sicherheitskorrekturen: Lassen Sie sie eingeschaltet, außer aus gutem Grund, etwa bei einer zeitweise begrenzten Verbindung.

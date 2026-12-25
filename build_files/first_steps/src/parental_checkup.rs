@@ -13,9 +13,10 @@ use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem};
 
-/// Control Center, opened on Protect your files, or on Free up space
+/// Control Center, opened on Protect your files, Free up space or Update
 const BACKUP_PAGE: [&str; 2] = ["--tool", "backup"];
 const SPACE_PAGE: [&str; 2] = ["--tool", "space"];
+const UPDATE_PAGE: [&str; 2] = ["--tool", "update"];
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
 
 pub(super) use crate::parental_checkup_facts::Facts;
@@ -36,6 +37,7 @@ pub(super) enum CheckupMessage {
     BlockTerminals(String),
     OpenBackup,
     OpenSpace,
+    OpenUpdate,
     /// A part of the guide's page on parental controls
     OpenGuide(&'static str),
 }
@@ -137,6 +139,9 @@ pub(super) fn names(names: &[String]) -> String {
     }
 }
 
+/// The characters that fit on the line of the first page's summary
+const SUMMARY: usize = 58;
+
 impl App {
     pub(super) fn checkup_update(&mut self, message: CheckupMessage) -> Task<Message> {
         match message {
@@ -170,6 +175,7 @@ impl App {
             }
             CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
             CheckupMessage::OpenSpace => process::spawn(TOOLS, &SPACE_PAGE),
+            CheckupMessage::OpenUpdate => process::spawn(TOOLS, &UPDATE_PAGE),
             CheckupMessage::OpenGuide(part) => sterenn_apps::open_guide(part),
         }
         Task::none()
@@ -356,15 +362,20 @@ impl App {
     }
 
     /// While a request takes the top of the home page: its points to
-    /// check, at the end of the header (None: nothing to check)
+    /// check, or the way to the check-up, at the end of the header (None:
+    /// not known yet)
     pub(super) fn checkup_button(&self) -> Option<Element<'_, Message>> {
-        let count = self
-            .points()
+        let points = self.points();
+        let count = points
             .iter()
             .filter(|point| point.level == Level::Warn)
             .count();
         if count == 0 {
-            return None;
+            return (!points.is_empty()).then(|| {
+                widget::button::standard(tr("See the check-up"))
+                    .on_press(Message::Checkup(CheckupMessage::Open))
+                    .into()
+            });
         }
         let said = fill(
             tr_n("{} point to check", "{} points to check", count as u64),
@@ -412,7 +423,14 @@ impl App {
                 tr_n("{} point to check", "{} points to check", count as u64),
                 &count.to_string(),
             );
+            // All of them on a line, or the first and how many others
             let titles: Vec<&str> = warned.iter().map(|point| point.title.as_str()).collect();
+            let mut caption = titles.join(" · ");
+            if count > 1 && caption.chars().count() > SUMMARY {
+                caption = tr("{first} and {count} more")
+                    .replace("{count}", &(count - 1).to_string())
+                    .replace("{first}", titles[0]);
+            }
             style::status_card(
                 widget::row::with_capacity(3)
                     .spacing(space_s)
@@ -421,7 +439,7 @@ impl App {
                     .push(
                         widget::column::with_capacity(2)
                             .push(style::row_title(said))
-                            .push(style::dim_caption(titles.join(" · ")).ellipsize(ONE_LINE))
+                            .push(style::dim_caption(caption).ellipsize(ONE_LINE))
                             .width(Length::Fill),
                     )
                     .push(widget::button::standard(tr("See the check-up")).on_press(open)),
@@ -549,11 +567,11 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             points.push(if computer.refused {
                 point.action("Unlink…", unlink)
             } else {
-                point.action("Manage…", manage)
+                point.action("Update", Message::Checkup(CheckupMessage::OpenUpdate))
             });
         } else if app.now.as_ref().is_some_and(|now| computer.silent(now)) {
             let said = format!("{}.", tr("Not seen for more than a week"));
-            points.push(Point::new(Level::Info, title, said).action("Manage…", manage));
+            points.push(Point::new(Level::Info, title, said).action("Manage", manage));
         }
     }
     if let Some((count, time, user)) = &facts.wrong_codes {
@@ -687,6 +705,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Set a BIOS password and block starting from USB.",
     "Open the guide",
     "{first} and {last}",
+    "{first} and {count} more",
 ];
 
 /// The clock found set to a wrong date in the last week (Usage::roll): the

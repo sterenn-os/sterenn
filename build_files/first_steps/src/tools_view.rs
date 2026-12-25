@@ -222,30 +222,24 @@ impl App {
                 style::up_link(tr(parent), Some(up))
             }),
         };
+        // (until what it shows is read: its header only)
+        common::padlock_drawn();
+        let rows = if self.ready(tool) {
+            self.tool_view(tool)
+        } else {
+            widget::space::vertical().height(Length::Shrink).into()
+        };
+        let foot = (tool == Tool::Backup)
+            .then(|| self.backup.foot())
+            .flatten()
+            .map(|foot| foot.map(Message::Backup));
         // A child or a standard account: the controls that need root ask
         // for someone else's password, and carry a padlock
         // (common::admin_only), said under the purpose of the pages that
-        // show such controls (Install apps: its lists of apps, not its
-        // tiles)
-        let asks_root = match tool {
-            Tool::Apps => list.is_some(),
-            // (only to install RustDesk)
-            Tool::RemoteHelp => self.remote.asks_root(),
-            _ => matches!(
-                tool,
-                Tool::Update
-                    | Tool::Backup
-                    | Tool::Space
-                    | Tool::Tablet
-                    | Tool::Inside
-                    | Tool::Disks
-                    | Tool::Nvidia
-                    | Tool::Rollback
-                    | Tool::Repair
-                    | Tool::Advanced
-            ),
-        };
-        let password = asks_root.then(|| self.password_line()).flatten();
+        // show one
+        let password = common::padlock_drawn()
+            .then(|| self.password_line())
+            .flatten();
         // (not on Get help itself: the page is the help, its first row
         // opens the guide)
         let help = (tool != Tool::Help).then(|| {
@@ -269,12 +263,6 @@ impl App {
         };
         let header =
             crate::style::page_header_with(picture, tr(title), under, help.map(Element::from));
-        // (until what it shows is read: its header only)
-        let rows = if self.ready(tool) {
-            self.tool_view(tool)
-        } else {
-            widget::space::vertical().height(Length::Shrink).into()
-        };
         // (nothing under the rows: the footer's own margin keeps them apart
         // from it, and a page that fits in the window never scrolls for
         // an empty space)
@@ -285,16 +273,7 @@ impl App {
             })
             .push(widget::space::vertical().height(space_m))
             .push(rows);
-        if tool == Tool::Backup
-            && let Some(foot) = self.backup.foot()
-        {
-            return frame(
-                body.into(),
-                Some(foot.map(Message::Backup)),
-                tools_menu::PAGE_WIDTH,
-            );
-        }
-        frame(body.into(), None, tools_menu::PAGE_WIDTH)
+        frame(body.into(), foot, tools_menu::PAGE_WIDTH)
     }
 
     /// Whose password the padlock asks for, by name when one person is the

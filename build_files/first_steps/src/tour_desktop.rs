@@ -22,7 +22,8 @@ struct Spot {
 }
 
 fn spots() -> [Spot; 4] {
-    const SEARCH: &str = "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter.";
+    const SEARCH: &str =
+        "The button next to it, or the Super key (the Windows logo). Then type a name.";
     // ("panel" and "bar": the words of the layout cards on the page before)
     [
         Spot {
@@ -42,7 +43,7 @@ fn spots() -> [Spot; 4] {
         Spot {
             icon: "sterenn-tools",
             title: "Control Center",
-            top: "The Sterenn OS icon, first in the dock: updates, backups and help",
+            top: "The Sterenn OS icon, first in the dock: updates, backups and help.",
             bottom: "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help.",
             button: Some(("Open", Action::Launch(&[TOOLS]))),
         },
@@ -88,7 +89,7 @@ static DOCK: std::sync::LazyLock<Vec<(String, String)>> = std::sync::LazyLock::n
         .into_iter()
         .take(DOCK_MAX)
         .map(|id| {
-            let icon = tour_child::launcher(&id)
+            let icon = sterenn_apps::parental_apps::launcher_file(&id)
                 .and_then(|path| std::fs::read_to_string(path).ok())
                 .and_then(|entry| {
                     entry

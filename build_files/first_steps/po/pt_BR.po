@@ -526,8 +526,8 @@ msgstr "Super + A"
 msgid "See your workspaces"
 msgstr "Ver seus espaços de trabalho"
 
-msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
-msgstr "Super + W: uma área de trabalho por atividade. Super + Ctrl + setas passa de uma para outra."
+msgid "Super + W: one desktop per activity."
+msgstr "Super + W: uma área de trabalho por atividade."
 
 msgid "Windows side by side, without overlap. Super + Y turns it on or off."
 msgstr "Janelas lado a lado, sem sobreposição. Super + Y ativa ou desativa."
@@ -535,14 +535,14 @@ msgstr "Janelas lado a lado, sem sobreposição. Super + Y ativa ou desativa."
 msgid "Take a screenshot"
 msgstr "Fazer uma captura de tela"
 
-msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Shift + S, ou a tecla Print Screen"
+msgid "Super + Shift + S, or the Print Screen key."
+msgstr "Super + Shift + S, ou a tecla Print Screen."
 
 msgid "Desktop"
 msgstr "Área de trabalho"
 
-msgid "See your windows and workspaces"
-msgstr "Ver suas janelas e espaços de trabalho"
+msgid "Windows and workspaces"
+msgstr "Janelas e espaços de trabalho"
 
 msgid "Lock the screen"
 msgstr "Bloquear a tela"
@@ -610,11 +610,11 @@ msgstr "O primeiro botão da barra, embaixo à esquerda. Super + A também abre.
 msgid "Search"
 msgstr "Pesquisar"
 
-msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "O botão ao lado, ou a tecla Super (a do logotipo do Windows): digite o nome de um aplicativo e depois Enter."
+msgid "The button next to it, or the Super key (the Windows logo). Then type a name."
+msgstr "O botão ao lado ou a tecla Super (o logotipo do Windows). Depois digite um nome."
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
-msgstr "O ícone do Sterenn OS, no dock: atualizações, backups e ajuda"
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
+msgstr "O ícone do Sterenn OS, primeiro do dock: atualizações, backups e ajuda."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "O ícone do Sterenn OS, o primeiro aplicativo da barra: atualizações, backups, impressoras e ajuda."
@@ -677,7 +677,7 @@ msgid "An app cannot see a folder or a USB drive?"
 msgstr "Um aplicativo não vê uma pasta ou um pendrive?"
 
 msgid "Apps only see what they need. Flatseal lets them see more."
-msgstr "Aplicativos só veem o necessário. O Flatseal mostra mais a eles."
+msgstr "Aplicativos só veem o necessário. O Flatseal dá mais acesso a eles."
 
 msgid "Open Flatseal"
 msgstr "Abrir o Flatseal"
@@ -688,26 +688,26 @@ msgstr "Tudo pronto"
 msgid "Windows key → the Super key"
 msgstr "Tecla Windows → a tecla Super"
 
-msgid "It opens the launcher, like the Start menu: type the name of an app"
-msgstr "Ela abre o lançador, como o menu Iniciar: digite o nome de um aplicativo"
+msgid "It opens the launcher, like the Start menu: type the name of an app."
+msgstr "Ela abre o lançador, como o menu Iniciar: digite o nome de um aplicativo."
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr "Microsoft Store → COSMIC Store"
 
-msgid "Apps install and update from there"
-msgstr "Os aplicativos são instalados e atualizados por lá"
+msgid "Apps install and update from there."
+msgstr "Os aplicativos são instalados e atualizados por lá."
 
 msgid "File Explorer → Files"
 msgstr "Explorador de Arquivos → Arquivos"
 
-msgid "Super + E opens it, as on Windows"
-msgstr "Super + E o abre, como no Windows"
+msgid "Super + E opens it, as on Windows."
+msgstr "Super + E o abre, como no Windows."
 
 msgid "Same as on Windows"
 msgstr "Igual ao Windows"
 
-msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
-msgstr "Alt + Tab, Ctrl + C e Ctrl + V, Super + Shift + S para uma captura de tela, Ctrl + Shift + Esc para o gerenciador de tarefas"
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager."
+msgstr "Alt + Tab, Ctrl + C e Ctrl + V, Super + Shift + S para uma captura de tela, Ctrl + Shift + Esc para o gerenciador de tarefas."
 
 msgid "Your bearings from the phone"
 msgstr "Suas referências do celular"
@@ -715,8 +715,8 @@ msgstr "Suas referências do celular"
 msgid "App drawer → All your apps"
 msgstr "Gaveta de aplicativos → Todos os seus aplicativos"
 
-msgid "The grid of all your apps: Super + A"
-msgstr "A grade de todos os seus aplicativos: Super + A"
+msgid "The grid of all your apps: Super + A."
+msgstr "A grade de todos os seus aplicativos: Super + A."
 
 msgid "Play Store, App Store → COSMIC Store"
 msgstr "Play Store, App Store → COSMIC Store"
@@ -724,20 +724,20 @@ msgstr "Play Store, App Store → COSMIC Store"
 msgid "Recent apps → Super + W"
 msgstr "Apps recentes → Super + W"
 
-msgid "Your open windows at a glance, to go from one to another"
-msgstr "Suas janelas abertas num relance, para passar de uma para outra"
+msgid "Your open windows at a glance, to go from one to another."
+msgstr "Suas janelas abertas num relance, para passar de uma para outra."
 
 msgid "Gallery and files → Files"
 msgstr "Galeria e arquivos → Arquivos"
 
-msgid "Photos, documents and downloads, sorted in folders: Super + E"
-msgstr "Fotos, documentos e downloads, organizados em pastas: Super + E"
+msgid "Photos, documents and downloads, sorted in folders: Super + E."
+msgstr "Fotos, documentos e downloads, organizados em pastas: Super + E."
 
 msgid "Screenshot → Super + Shift + S"
 msgstr "Captura de tela → Super + Shift + S"
 
-msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Ou a tecla Print Screen: a tela inteira, uma janela ou uma área"
+msgid "Or the Print Screen key: the whole screen, a window or an area."
+msgstr "Ou a tecla Print Screen: a tela inteira, uma janela ou uma área."
 
 msgid "Closing an app → the cross of its window"
 msgstr "Fechar um aplicativo → o X da janela"
@@ -748,14 +748,14 @@ msgstr "No canto superior direito. No computador, um aplicativo fica aberto até
 msgid "Command key → Ctrl, most of the time"
 msgstr "Tecla Command → Ctrl, na maioria das vezes"
 
-msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
-msgstr "Copiar, colar, salvar: Ctrl + C, Ctrl + V, Ctrl + S"
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S."
+msgstr "Copiar, colar, salvar: Ctrl + C, Ctrl + V, Ctrl + S."
 
 msgid "Spotlight → the Super key"
 msgstr "Spotlight → a tecla Super"
 
-msgid "Super opens the launcher: type the name of an app"
-msgstr "Super abre o lançador: digite o nome de um aplicativo"
+msgid "Super opens the launcher: type the name of an app."
+msgstr "Super abre o lançador: digite o nome de um aplicativo."
 
 msgid "App Store → COSMIC Store"
 msgstr "App Store → COSMIC Store"
@@ -763,14 +763,14 @@ msgstr "App Store → COSMIC Store"
 msgid "Finder → Files"
 msgstr "Finder → Arquivos"
 
-msgid "Super + E opens it"
-msgstr "Super + E o abre"
+msgid "Super + E opens it."
+msgstr "Super + E o abre."
 
 msgid "Mission Control → Super + W"
 msgstr "Mission Control → Super + W"
 
-msgid "Your windows and workspaces at a glance"
-msgstr "Suas janelas e espaços de trabalho num relance"
+msgid "Your windows and workspaces at a glance."
+msgstr "Suas janelas e espaços de trabalho num relance."
 
 msgid "Chosen: {}"
 msgstr "Escolhidos: {}"
@@ -811,14 +811,14 @@ msgstr "Assinado, somente leitura, sem dnf. A versão anterior está a um clique
 msgid "Apps → COSMIC Store"
 msgstr "Aplicativos → COSMIC Store"
 
-msgid "Flatpak apps from Flathub, kept apart from the system"
-msgstr "Aplicativos Flatpak do Flathub, separados do sistema"
+msgid "Flatpak apps from Flathub, kept apart from the system."
+msgstr "Aplicativos Flatpak do Flathub, separados do sistema."
 
 msgid "Packages from other distributions → DistroShelf"
 msgstr "Pacotes de outras distribuições → DistroShelf"
 
-msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
-msgstr "Arch, Debian, Ubuntu… em um contêiner que compartilha sua pasta pessoal, pronto em poucos cliques"
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks."
+msgstr "Arch, Debian, Ubuntu… em um contêiner que compartilha sua pasta pessoal, pronto em poucos cliques."
 
 msgid "Open DistroShelf"
 msgstr "Abrir o DistroShelf"
@@ -826,8 +826,8 @@ msgstr "Abrir o DistroShelf"
 msgid "If you like the terminal"
 msgstr "Se você gosta do terminal"
 
-msgid "ujust for the system’s recipes, brew for command line tools"
-msgstr "ujust para as receitas do sistema, brew para as ferramentas"
+msgid "ujust for the system’s recipes, brew for command line tools."
+msgstr "ujust para as receitas do sistema, brew para as ferramentas."
 
 msgid "“{}” did not work"
 msgstr "“{}” não funcionou"
@@ -922,8 +922,8 @@ msgstr "Uma conta para cada pessoa, com limites para as crianças."
 msgid "Set up"
 msgstr "Configurar"
 
-msgid "Files, photos from a phone, bookmarks and email from before"
-msgstr "Arquivos, fotos do celular, favoritos e e-mail de antes"
+msgid "Files, photos from a phone, bookmarks and email from before."
+msgstr "Arquivos, fotos do celular, favoritos e e-mail de antes."
 
 msgid "Show me how"
 msgstr "Ver como"
@@ -949,8 +949,8 @@ msgstr "O que muda aqui, e suas ferramentas."
 msgid "From another Sterenn OS computer"
 msgstr "De outro computador Sterenn OS"
 
-msgid "Your settings and apps, saved there with “Change computers”"
-msgstr "Suas configurações e aplicativos, salvos lá com “Trocar de computador”"
+msgid "Your settings and apps, saved there with “Change computers”."
+msgstr "Configurações e aplicativos, salvos lá com “Trocar de computador”."
 
 msgid "Restore…"
 msgstr "Recuperar…"
@@ -960,6 +960,9 @@ msgstr "Marcado e cinza: já instalado."
 
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "O Homebrew não está pronto: por ora, só apps do Flathub."
+
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "O Homebrew é de outra conta: aqui, só apps do Flathub."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
@@ -1084,11 +1087,11 @@ msgstr "Ir para a janela ao lado"
 msgid "Move the window"
 msgstr "Mover a janela"
 
-msgid "Move the window there"
-msgstr "Mover a janela para lá"
+msgid "Send the window"
+msgstr "Enviar a janela"
 
-msgid "Next or previous workspace"
-msgstr "Espaço de trabalho seguinte ou anterior"
+msgid "Next or previous"
+msgstr "Seguinte ou anterior"
 
 msgid "Web browser"
 msgstr "Navegador"
@@ -1241,7 +1244,7 @@ msgstr "Hoje você ainda tem {}."
 msgid "No computer from {} to {}"
 msgstr "Sem computador das {} às {}"
 
-msgid "Your session closes by itself. Save your work before."
+msgid "Your session closes by itself. Save your work first."
 msgstr "Sua sessão fecha sozinha. Salve seu trabalho antes."
 
 msgid "Need more time?"
@@ -1364,8 +1367,8 @@ msgstr "Depois, sua sessão continua aberta, e seus responsáveis veem o tempo a
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable"
-msgstr "Android ou iPhone, com ou sem cabo"
+msgid "Android or iPhone, with or without a cable."
+msgstr "Android ou iPhone, com ou sem cabo."
 
 msgid "Get the photos"
 msgstr "Pegar as fotos"

@@ -18,13 +18,13 @@ use cosmic::widget::{self, segmented_button, settings, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use sterenn_apps::toasts::Toasts;
+use sterenn_apps::toasts::{Toasts, to_read};
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, host, i18n, notice, parental_apps, parental_code, parental_requests, parental_rules,
-    parental_sites, process, style, units,
+    failure, host, hours, i18n, notice, parental_apps, parental_code, parental_requests,
+    parental_rules, parental_sites, process, style, units,
 };
 
 #[cfg(test)]
@@ -153,7 +153,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         parental_password_view::keep_private();
     }
     let (size, narrowest) = match mode {
-        Mode::MoreTime | Mode::Ask(_) => (SMALL, 440.0),
+        Mode::MoreTime | Mode::Ask(_) => (SMALL, SMALL.0),
         Mode::Parent { .. } => (SIZE, 640.0),
     };
     let settings = Settings::default()
@@ -280,7 +280,7 @@ impl App {
 
     fn toast(&mut self, message: &'static str) -> Task<Message> {
         self.toasts
-            .push(widget::toaster::Toast::new(tr(message)))
+            .push(widget::toaster::Toast::new(tr(message)).duration(to_read(tr(message))))
             .map(cosmic::Action::App)
     }
 
@@ -562,7 +562,7 @@ impl Application for App {
             }
             Message::Back => return self.back(),
             Message::Access(message) => return self.access_update(message),
-            Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
+            Message::Page(key) => return sterenn_apps::page_keys::scroll(key, Message::Page),
             Message::Tab(entity) => {
                 self.tabs.choose(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
@@ -784,9 +784,11 @@ impl Application for App {
                 self.search.clear();
                 self.page = Page::Apps(user);
                 self.group_apps();
+                let typing = widget::text_input::focus(parental_apps_page::search_id());
                 if self.apps.is_none() {
-                    return load_apps();
+                    return Task::batch([load_apps(), typing]);
                 }
+                return typing;
             }
             Message::OpenSchoolApps(user) => {
                 self.search.clear();
@@ -851,6 +853,8 @@ impl Application for App {
             Message::Answer(message) => return self.answer_update(message),
             Message::Link(message) => return self.link_update(message),
             Message::AskTime => return self.ask_time(),
+            Message::AskAgain => return self.ask_again(),
+            Message::OpenAsked => return self.open_asked(),
             Message::Enter => return self.enter(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
@@ -911,6 +915,11 @@ impl Application for App {
 
     fn on_escape(&mut self) -> Task<Message> {
         self.back()
+    }
+
+    /// Ctrl + F: the search of the list of applications
+    fn on_search(&mut self) -> Task<Message> {
+        widget::text_input::focus(parental_apps_page::search_id())
     }
 
     /// Closing the window ends the app (lib.rs, quit)

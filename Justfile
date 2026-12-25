@@ -494,7 +494,7 @@ coverage:
 
 # Mutation tests of the root programs' code and of the linked computers'
 # service: the small changes to it that no unit test notices, against a floor
-# of 90 % noticed (needs cargo-mutants, more than an hour with 3 jobs,
+# of 90% noticed (needs cargo-mutants, more than an hour with 3 jobs,
 # .cargo/mutants.toml leaves out those no test can notice). With a commit or
 # a branch in `since`, only in what changed since then. Survivors:
 # build_files/first_steps/mutants.out/missed.txt. The crate's copies are in

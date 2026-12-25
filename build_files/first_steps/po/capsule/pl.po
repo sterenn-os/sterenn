@@ -618,5 +618,5 @@ msgstr "To środek Drogi Mlecznej, naszej galaktyki, widziany przez trzy telesko
 msgid "Wallpaper changed."
 msgstr "Tapeta zmieniona."
 
-msgid "Undo"
-msgstr "Cofnij"
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"

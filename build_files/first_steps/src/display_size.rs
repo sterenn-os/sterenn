@@ -1,7 +1,7 @@
 // "Display: Normal | Large", on the tour's welcome page (tour_view.rs) and
 // in Tools' "Make it yours" (more_views.rs). Large makes the text, the
 // pointer and the windows bigger at once: the scale of the main screen goes
-// up one step of COSMIC Settings' Displays (25 %), the other screens' in
+// up one step of COSMIC Settings' Displays (25%), the other screens' in
 // proportion, and their positions too, so that they still touch. Normal
 // takes it back. Applied with cosmic-randr, which COSMIC keeps like a change
 // made in Settings.
@@ -322,7 +322,7 @@ output "HDMI-A-1" enabled=#false {
 
     #[test]
     fn one_step_for_the_main_screen() {
-        // 1920 x 1080 at 100 %: 125 %, 1536 x 864 points
+        // 1920 x 1080 at 100%: 125%, 1536 x 864 points
         assert_eq!(factor(&screens(KDL)), Some(1.25));
         // 1366 x 768: too small for Large
         let small = KDL.replace(
@@ -401,7 +401,7 @@ echo 'No such output' >&2; exit 1"#,
         let outputs = parse(&large);
         assert_eq!((outputs[0].scale, outputs[0].x), (1.25, 0));
         // The other screen in proportion, still touching the first: 1920
-        // points at 100 % were 1536 at 125 %
+        // points at 100% were 1536 at 125%
         assert_eq!((outputs[1].scale, outputs[1].x), (1.875, 1536));
         // The screen turned off, and every other line, as they were
         assert_eq!(outputs[2], parse(KDL)[2]);

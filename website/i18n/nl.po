@@ -187,8 +187,8 @@ msgstr "Programma’s gemaakt voor gezinnen en voor wie nieuw is met Linux, op e
 msgid "Built-in parental controls"
 msgstr "Ingebouwd ouderlijk toezicht"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Schermtijd, bedtijd, een webfilter voor het gezin, en meer tijd of een geblokkeerde site als een ouder akkoord gaat."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Schermtijd, bedtijd en een webfilter voor het gezin. Een ouder kan meer tijd of een geblokkeerde site toestaan."
 
 msgid "See how it works"
 msgstr "Bekijk hoe het werkt"
@@ -368,7 +368,7 @@ msgid "Are my files safe?"
 msgstr "Zijn mijn bestanden veilig?"
 
 msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family’s files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
-msgstr "Installeren naast Windows raakt de bestanden van Windows niet aan, maar <a href=\"install/#backup\">maak er toch eerst een back-up van</a>. Eenmaal geïnstalleerd kopieert het Bedieningspaneel zelf de bestanden van het hele gezin naar een USB-schijf, en Déjà Dup-reservekopieën kan ze in een cloudaccount bewaren."
+msgstr "Installeren naast Windows raakt de bestanden van Windows niet aan, maar <a href=\"install/#backup\">maak er toch eerst een back-up van</a>. Na de installatie kopieert het Bedieningspaneel zelf de bestanden van het hele gezin naar een USB-schijf. Met Déjà Dup-reservekopieën kun je ze in een cloudaccount bewaren."
 
 msgid "Do my Windows programs work?"
 msgstr "Werken mijn Windows-programma’s?"
@@ -592,7 +592,7 @@ msgid "A fresh Sterenn OS install, its look untouched, with a family set up: par
 msgstr "Een nieuwe installatie van Sterenn OS, de stijl onaangeroerd, met een gezin ingesteld: ouderlijk toezicht, zoals ouders en kinderen het zien, de rondleiding, het Bedieningspaneel, de thema’s en de terminal."
 
 msgid "Click a screenshot to see the whole screen (1920×1080). On a phone or a tablet, tap it to see its window alone, then Zoom for its real size."
-msgstr "Klik op een schermfoto om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte."
+msgstr "Klik op een schermfoto om het hele scherm te zien (1920×1080). Op een telefoon of tablet tik je erop om alleen het venster te zien, en dan op Zoomen voor de echte grootte. De schermfoto’s zijn in het Engels. Sterenn OS spreekt ook Nederlands."
 
 msgid "For the family"
 msgstr "Voor het gezin"
@@ -654,8 +654,8 @@ msgstr "Schermfoto: Meer tijd"
 msgid "More time"
 msgstr "Meer tijd"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
-msgstr "Het kind vraagt, een ouder gaat akkoord met een wachtwoord of de oudercode."
+msgid "The child asks, and a parent approves with their password or the parental code."
+msgstr "Het kind vraagt, een ouder keurt het goed met een wachtwoord of de oudercode."
 
 msgid "Screenshot: Your rules"
 msgstr "Schermfoto: Jouw regels"
@@ -754,7 +754,7 @@ msgid "Advanced"
 msgstr "Geavanceerd"
 
 msgid "Advanced settings have their own page, with no command to remember."
-msgstr "Geavanceerde instellingen hebben een eigen pagina, zonder opdracht om te onthouden."
+msgstr "Geavanceerde instellingen hebben een eigen pagina, zonder opdrachten die je moet onthouden."
 
 msgid "Try it from a USB stick: nothing changes on the computer until you start the installation."
 msgstr "Probeer het vanaf een USB-stick: er verandert niets op de computer tot je de installatie start."
@@ -787,7 +787,7 @@ msgid "Made for families"
 msgstr "Gemaakt voor gezinnen"
 
 msgid "Each child has their own account, with screen time, a bedtime, approved apps and a web filter. They ask for more time, a parent agrees."
-msgstr "Elk kind heeft een eigen account, met schermtijd, een bedtijd, goedgekeurde apps en een webfilter. Het vraagt om meer tijd, een ouder gaat akkoord."
+msgstr "Elk kind heeft een eigen account, met schermtijd, een bedtijd, goedgekeurde apps en een webfilter. Het vraagt om meer tijd, een ouder keurt het goed."
 
 msgid "No terminal needed"
 msgstr "Geen terminal nodig"
@@ -825,7 +825,7 @@ msgstr "Goed om te weten"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Onder de motorkap: Fedora, het COSMIC-bureaublad uit de officiële pakketten van Fedora, en een atomisch systeem, dezelfde basis als Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS is een jong project: het heeft minder gebruikers en testers dan Fedora. Wil je COSMIC zoals Fedora het levert, dan is Fedora COSMIC Atomic een heel goede keuze."
 
 msgid "The Sterenn OS apps · Sterenn OS"
@@ -837,8 +837,8 @@ msgstr "De apps gemaakt voor Sterenn OS: een rondleiding, ouderlijk toezicht, he
 msgid "The Sterenn OS apps"
 msgstr "De apps van Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS heeft eigen apps, ervoor gemaakt. Ze zorgen voor het gezin, de computer en je eerste stappen, in gewone woorden en zonder terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS heeft eigen apps. Ze zorgen voor het gezin, de computer en je eerste stappen, in gewone woorden en zonder terminal."
 
 msgid "Welcome tour"
 msgstr "Rondleiding"
@@ -930,8 +930,8 @@ msgstr "Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan,
 msgid "A child’s Internet tab."
 msgstr "Het tabblad Internet van een kind."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
-msgstr "‘Meer tijd’: het kind vraagt, een ouder gaat akkoord met een wachtwoord of de oudercode."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
+msgstr "‘Meer tijd’: het kind vraagt, een ouder keurt het goed met een wachtwoord of de oudercode."
 
 msgid "Asking for more time."
 msgstr "Om meer tijd vragen."
@@ -996,7 +996,7 @@ msgstr "Teruggaan, in het Bedieningspaneel."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Een kopie van de bestanden van het hele gezin op een USB-schijf, telkens opnieuw gemaakt als die wordt aangesloten."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Je bestanden beschermen, eenmaal ingesteld: de bestanden van het gezin zijn beschermd, dan de rijen om bestanden terug te halen, om te zien wat wordt bewaard, waar de kopieën heen gaan en het wachtwoord van de back-up."
 
 msgid "Protect your files, in Control Center."
@@ -1066,7 +1066,7 @@ msgid "Downloads in the guide"
 msgstr "Downloads in de handleiding"
 
 msgid "Downloads: five files that arrived today, yesterday and this week, each with Open, and the kinds of files in the side menu."
-msgstr "Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met Openen, en de soorten bestanden in het zijmenu."
+msgstr "Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met de knop Openen, en de soorten bestanden in het zijmenu."
 
 msgid "Every file that arrived, sorted by day."
 msgstr "Elk bestand dat aankwam, per dag gesorteerd."

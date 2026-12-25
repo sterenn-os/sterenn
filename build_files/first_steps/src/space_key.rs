@@ -3,11 +3,12 @@
 // boxes, which libcosmic's widgets only follow for Enter. Each window wraps
 // its page and its dialog in it, Control Center its menu and its account
 // button too (docs/interface.md). COSMIC's own buttons of the header bar
-// (close, minimize) keep Enter only. Ctrl + Z, too, once no field took it:
-// what a toast's Undo button does (toasts.rs).
+// (close, minimize) keep Enter only. Ctrl + Z, too, unless a field has the
+// keyboard: what a toast's Undo button does (toasts.rs).
 
 use cosmic::iced::core::keyboard::{self, Key, Location, key};
-use cosmic::iced::core::widget::{Operation, Tree, tree};
+use cosmic::iced::core::widget::operation::{Focusable, TextInput};
+use cosmic::iced::core::widget::{Id, Operation, Tree, tree};
 use cosmic::iced::core::{
     Clipboard, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout,
     mouse, overlay, renderer,
@@ -43,6 +44,38 @@ pub fn is_undo(event: &Event) -> bool {
             ..
         }) if *modifiers == keyboard::Modifiers::CTRL && key.to_latin(*physical_key) == Some('z')
     )
+}
+
+/// Whether a text field has the keyboard
+#[derive(Default)]
+struct Typing {
+    focused: Option<Rectangle>,
+    field: Option<Rectangle>,
+}
+
+impl Typing {
+    fn is_on(&self) -> bool {
+        self.focused.is_some() && self.focused == self.field
+    }
+}
+
+impl Operation for Typing {
+    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
+        operate(self);
+    }
+
+    fn focusable(&mut self, _id: Option<&Id>, bounds: Rectangle, state: &mut dyn Focusable) {
+        if state.is_focused() {
+            self.focused = Some(bounds);
+        }
+    }
+
+    // (each field says that it is one just after its focus)
+    fn text_input(&mut self, _id: Option<&Id>, bounds: Rectangle, _state: &mut dyn TextInput) {
+        if self.focused == Some(bounds) {
+            self.field = Some(bounds);
+        }
+    }
 }
 
 /// The space bar (a character for winit, not a named key)
@@ -169,7 +202,12 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
             return;
         }
         if is_undo(event) {
-            if let Some(undo) = self.undo.take() {
+            // A field takes no Ctrl + Z itself, yet it is not for a setting
+            let mut typing = Typing::default();
+            self.operate(tree, layout, renderer, &mut typing);
+            if !typing.is_on()
+                && let Some(undo) = self.undo.take()
+            {
                 shell.publish(undo);
                 shell.capture_event();
             }

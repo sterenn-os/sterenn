@@ -69,9 +69,14 @@ fn more_time_choices_fit() {
 fn time_errors_fit() {
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs("po/parental") {
-        for text in ["For example 45 or 1:20.", "For example 20:45."] {
-            let shown = in_catalog(catalog, text);
-            let px = width(shown, sterenn_apps::style::CAPTION);
+        for text in ["For example 45 or 1:20.", "For example {}."] {
+            let hour = if lang == "en" {
+                "8:45\u{a0}PM"
+            } else {
+                "20:45"
+            };
+            let shown = in_catalog(catalog, text).replace("{}", hour);
+            let px = width(&shown, sterenn_apps::style::CAPTION);
             if px > STEPPER_WIDTH {
                 too_long.push(format!(
                     "{lang}: {shown} ({px:.0} px of {STEPPER_WIDTH:.0})"
@@ -84,6 +89,24 @@ fn time_errors_fit() {
         "time errors cut:\n{}",
         too_long.join("\n")
     );
+}
+
+/// What a parent who is there can do fits in its room, at the bottom of the
+/// child's window (about 5% of each line is lost where it breaks)
+#[test]
+fn the_note_for_a_parent_fits_in_its_room() {
+    let room = parental_ask::HERE_LINES * (SMALL.0 - 55.0) * 0.95;
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs("po/parental") {
+        for text in parental_ask::TEXTS {
+            let shown = in_catalog(catalog, text);
+            let px = width(shown, sterenn_apps::style::CAPTION);
+            if text.starts_with("Is a parent here?") && px > room {
+                too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
+            }
+        }
+    }
+    assert!(too_long.is_empty(), "too long:\n{}", too_long.join("\n"));
 }
 
 fn parent(family: bool, add: bool, checkup: bool) -> Mode {
@@ -114,10 +137,12 @@ fn everything_fits() {
             ("More time", Mode::MoreTime, SMALL),
         ];
         for (what, mode, size) in windows {
-            let (app, _) = App::init(Core::default(), mode);
+            let (mut app, _) = App::init(Core::default(), mode);
+            app.accounts_read = true;
             fits_check::look(&mut wrong, &app, size, what);
         }
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+        app.accounts_read = true;
         app.page = Page::Links;
         app.linked.computers = ["Office", "Paul’s laptop"]
             .iter()
@@ -135,6 +160,14 @@ fn everything_fits() {
         fits_check::look(&mut wrong, &app, SIZE, "Linked computers");
         app.page = Page::Home;
         fits_check::look(&mut wrong, &app, SIZE, "Home, a link that broke");
+        for computer in &mut app.linked.computers {
+            (computer.refused, computer.newer) = (false, true);
+        }
+        app.page = Page::Links;
+        fits_check::look(&mut wrong, &app, SIZE, "Linked computers, an update to do");
+        app.linked.computers.truncate(1);
+        app.page = Page::Home;
+        fits_check::look(&mut wrong, &app, SIZE, "Home, an update to do");
         app.link_dialogs(|app, what| {
             fits_check::look(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
         });
@@ -162,7 +195,18 @@ fn everything_fits() {
         ]
         .map(account)
         .to_vec();
+        app.now = Now::parse("2026-12-17 16 00 4 1797523200");
+        app.apps = Some(Vec::new());
+        app.facts = Some(parental_checkup::Facts::all_wrong("paul", "léa"));
+        let family = app.accounts.clone();
         fits_check::look(&mut wrong, &app, SIZE, "Home, three children");
+        // Two and an adult on a standard account (from four children on, the
+        // page scrolls)
+        app.accounts.truncate(4);
+        app.accounts[1].admin = false;
+        app.accounts[1].rules = None;
+        fits_check::look(&mut wrong, &app, SIZE, "Home, another adult");
+        app.accounts = family;
         app.page = Page::Family;
         fits_check::look(&mut wrong, &app, SIZE, "The family");
         app.page = Page::Child("léa".to_owned());
@@ -174,11 +218,10 @@ fn everything_fits() {
         }
         app.page = Page::MoreTime("léa".to_owned());
         fits_check::look(&mut wrong, &app, SIZE, "More time for a child");
-        // The check-up of a family with everything to see to
+        // The check-up of a child with everything to see to: the only one
+        // that may scroll
         app.page = Page::Checkup;
-        app.apps = Some(Vec::new());
-        app.now = Now::parse("2026-12-17 16 00 4 1797523200");
-        app.facts = Some(parental_checkup::Facts::all_wrong("paul", "léa"));
+        app.accounts.truncate(3);
         for account in app.accounts.iter_mut().filter(|account| !account.admin) {
             let date = Some(sterenn_core::parental_usage::Ahead {
                 found: "2026-12-16".to_owned(),
@@ -188,7 +231,10 @@ fn everything_fits() {
             account.usage.back = date.clone();
             account.usage.ahead = date;
         }
-        fits_check::look(&mut wrong, &app, SIZE, "Check-up, everything wrong");
+        let mut all_wrong = Vec::new();
+        fits_check::look(&mut all_wrong, &app, SIZE, "Check-up, everything wrong");
+        all_wrong.retain(|line| !line.contains("the page scrolls"));
+        wrong.append(&mut all_wrong);
         for (kind, name) in [
             ("site", "example.com"),
             ("app", "org.example.App"),

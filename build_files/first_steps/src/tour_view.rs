@@ -668,7 +668,7 @@ impl<T: Tour> App<T> {
             row_disc("folder-symbolic"),
             two_lines(
                 text::heading(tr("Bring your things")).into(),
-                tr("Files, photos from a phone, bookmarks and email from before"),
+                tr("Files, photos from a phone, bookmarks and email from before."),
             ),
             action_button(
                 "Show me how",

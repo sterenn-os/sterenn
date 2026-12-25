@@ -15,6 +15,9 @@ use parental_requests::{Answer, Answered, Item, Kind, Time};
 /// refused lately
 const ASK: &str = "/usr/libexec/sterenn-parental-ask";
 
+/// The lines of "Is a parent here?…" at the bottom of the window
+pub(super) const HERE_LINES: f32 = 2.0;
+
 /// What became of the child's request
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Delivery {
@@ -67,6 +70,35 @@ pub(super) fn send(item: &Item) -> Task<Message> {
         },
         |sent| cosmic::Action::App(Message::Sent(sent)),
     )
+}
+
+/// Who allowed a site or an app: a parent's name when it is known
+pub(super) fn allowed_by(by: Option<&str>, today: bool) -> String {
+    let (named, unnamed) = if today {
+        (
+            "{name} allowed it until midnight.",
+            "A parent allowed it until midnight.",
+        )
+    } else {
+        ("{name} allowed it.", "A parent allowed it.")
+    };
+    match by {
+        Some(by) => tr(named).replace("{name}", by),
+        None => tr(unnamed).to_owned(),
+    }
+}
+
+/// Opens what a parent allowed: the site in the browser, or the app
+fn open(item: &Item) {
+    match item.kind {
+        Kind::Site => process::spawn("xdg-open", &[&format!("https://{}", item.name)]),
+        Kind::App => {
+            if let Some(path) = parental_apps::launcher_file(&item.name) {
+                process::spawn("gio", &["launch", &path.to_string_lossy()]);
+            }
+        }
+        Kind::Time => {}
+    }
 }
 
 /// The first letter as a capital ("A day without a limit")
@@ -132,6 +164,23 @@ impl App {
         self.sent = Delivery::Sending;
         self.mode = Mode::Ask(item.clone());
         send(&item)
+    }
+
+    /// "Try again", once the request could not be sent
+    pub(super) fn ask_again(&mut self) -> Task<Message> {
+        let Mode::Ask(item) = &self.mode else {
+            return Task::none();
+        };
+        self.sent = Delivery::Sending;
+        send(item)
+    }
+
+    /// "Open", once a parent allowed it: the window has nothing left to say
+    pub(super) fn open_asked(&mut self) -> Task<Message> {
+        if let Mode::Ask(item) = &self.mode {
+            open(item);
+        }
+        self.more_time_close()
     }
 
     /// The row of the More time window under the choices: asking, when no
@@ -242,15 +291,15 @@ impl App {
                     fill(tr("A parent gave you {}"), &given),
                     tr("For today only.").to_owned(),
                 ),
-                (Answer::Today, ..) => (
+                (Answer::Today, _, by) => (
                     Level::Fine,
                     fill(tr("You can open {} today"), &what),
-                    tr("A parent allowed it until midnight.").to_owned(),
+                    allowed_by(by, true),
                 ),
-                (Answer::Always, ..) => (
+                (Answer::Always, _, by) => (
                     Level::Fine,
                     fill(tr("You can open {}"), &what),
-                    tr("A parent allowed it.").to_owned(),
+                    allowed_by(by, false),
                 ),
             });
         }
@@ -315,27 +364,31 @@ impl App {
             return self.code_step(picture, &name);
         }
         let time = item.kind == Kind::Time;
-        let (title, why) = match item.kind {
-            Kind::Site => (
-                tr("{} asks for a site"),
-                tr("Not among the sites allowed on this account.").to_owned(),
-            ),
-            Kind::App => (
-                tr("{} asks for an app"),
-                tr("Not allowed on this account yet.").to_owned(),
-            ),
+        let answered = self.followed(item).1;
+        let title = tr(match item.kind {
+            Kind::Site => "{} asks for a site",
+            Kind::App => "{} asks for an app",
+            Kind::Time => "{} asks for more time",
+        });
+        // Why it is asked, until the answer
+        let why = match (answered, item.kind) {
+            (Some(answered), _) => {
+                let at = i64::try_from(answered.unix).unwrap_or(0);
+                self.now.as_ref().map_or_else(String::new, |now| {
+                    fill(tr("Answered at {}."), &now.clock_of(at))
+                })
+            }
+            (None, Kind::Site) => tr("Not among the sites allowed on this account.").to_owned(),
+            (None, Kind::App) => tr("Not allowed on this account yet.").to_owned(),
             // Once given: when the session would close
-            Kind::Time => (
-                tr("{} asks for more time"),
-                self.child
-                    .as_ref()
-                    .and_then(|child| {
-                        let (now, after) =
-                            child.texts(self.no_limit, self.extra, self.keep_bedtime);
-                        after.or(now)
-                    })
-                    .unwrap_or_default(),
-            ),
+            (None, Kind::Time) => self
+                .child
+                .as_ref()
+                .and_then(|child| {
+                    let (now, after) = child.texts(self.no_limit, self.extra, self.keep_bedtime);
+                    after.or(now)
+                })
+                .unwrap_or_default(),
         };
         let (what, icon) = self.asked_item(item);
         let mut what_line = widget::row::with_capacity(2)
@@ -360,7 +413,6 @@ impl App {
             .spacing(space_s),
         );
         let words = self.delivery_words(item);
-        let answered = self.followed(item).1.is_some();
         let sent: Element<'_, Message> = match words {
             // (as high as what comes in its place)
             None => widget::progress_bar::indeterminate_circular()
@@ -411,14 +463,22 @@ impl App {
             .push(card)
             .push(sent)
             .push(widget::space::vertical().height(space_xxs))
-            .push_maybe((!answered).then(|| {
-                style::dim_caption(here)
-                    .wrapping(Wrapping::Word)
-                    .center()
-                    .width(Length::Fill)
-            }));
-        let allow: Option<Element<'_, Message>> = if answered {
-            None
+            // (its room stays once it leaves: nothing moves)
+            .push(
+                widget::container(answered.is_none().then(|| {
+                    style::dim_caption(here)
+                        .wrapping(Wrapping::Word)
+                        .center()
+                        .width(Length::Fill)
+                }))
+                .height(Length::Fixed(HERE_LINES * style::CAPTION_LINE)),
+            );
+        let allow: Option<Element<'_, Message>> = if let Some(answered) = answered {
+            (!time && answered.answer != Answer::No).then(|| {
+                widget::button::suggested(tr("Open"))
+                    .on_press(Message::OpenAsked)
+                    .into()
+            })
         } else {
             let label = if time {
                 self.give_label()
@@ -438,6 +498,10 @@ impl App {
             .padding([space_s, space_m, space_m, space_m])
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Close")).on_press(Message::Close))
+            .push_maybe(
+                (self.sent == Delivery::Failed)
+                    .then(|| widget::button::standard(tr("Try again")).on_press(Message::AskAgain)),
+            )
             .push_maybe(allow);
         style::centered_above_buttons(column, buttons, 460.0)
     }
@@ -462,6 +526,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{} asks for an app",
     "Not among the sites allowed on this account.",
     "Not allowed on this account yet.",
+    "Answered at {}.",
     "Request sent",
     "A parent will see it when they log in.",
     "Too many requests are waiting",

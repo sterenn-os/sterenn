@@ -43,8 +43,8 @@ msgstr "Adicionar uma conta infantil"
 msgid "Each child gets an account with their own limits."
 msgstr "Cada criança tem uma conta com seus limites."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Com seus próprios arquivos e limites prontos desde o início"
+msgid "With their own files, and limits ready from the start."
+msgstr "Com seus próprios arquivos e limites prontos desde o início."
 
 msgid "Add…"
 msgstr "Adicionar…"
@@ -66,8 +66,8 @@ msgstr "Tempo de tela: {}"
 msgid "For example 45 or 1:20."
 msgstr "Por exemplo, 45 ou 1:20."
 
-msgid "For example 20:45."
-msgstr "Por exemplo, 20:45."
+msgid "For example {}."
+msgstr "Por exemplo, {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Avisos 10, 5 e 1 minuto antes do fim."
@@ -475,8 +475,8 @@ msgstr "Permitir todos"
 msgid "Block all"
 msgstr "Bloquear todos"
 
-msgid "Undo"
-msgstr "Desfazer"
+msgid "Undo (Ctrl + Z)"
+msgstr "Desfazer (Ctrl + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} permitidos de {total}"
@@ -922,6 +922,9 @@ msgstr "Seus apps fecham em 1 minuto."
 
 msgid "{first} and {last}"
 msgstr "{first} e {last}"
+
+msgid "{first} and {count} more"
+msgstr "{first} e mais {count}"
 
 msgid "You can still use {apps} until {time}."
 msgstr "Você ainda pode usar {apps} até as {time}."
@@ -1440,6 +1443,9 @@ msgstr "Não está entre os sites permitidos nesta conta."
 msgid "Not allowed on this account yet."
 msgstr "Ainda não permitido nesta conta."
 
+msgid "Answered at {}."
+msgstr "Resposta recebida às {}."
+
 msgid "Request sent"
 msgstr "Pedido enviado"
 
@@ -1544,11 +1550,17 @@ msgstr "Você pode abrir {} hoje"
 msgid "A parent allowed it until midnight."
 msgstr "Um responsável permitiu até a meia-noite."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} permitiu até a meia-noite."
+
 msgid "You can open {}"
 msgstr "Você já pode abrir {}"
 
 msgid "A parent allowed it."
 msgstr "Um responsável permitiu."
+
+msgid "{name} allowed it."
+msgstr "{name} permitiu."
 
 msgid "A parent said no to {}"
 msgstr "Um responsável disse não para {}"
@@ -1684,8 +1696,11 @@ msgstr "Os pedidos das crianças também aparecem no computador vinculado."
 msgid "Linked computer: {}"
 msgstr "Computador vinculado: {}"
 
-msgid "Manage…"
-msgstr "Gerenciar…"
+msgid "Manage"
+msgstr "Gerenciar"
+
+msgid "Update"
+msgstr "Atualizar"
 
 msgid "Linked computers"
 msgstr "Computadores vinculados"
@@ -1696,8 +1711,8 @@ msgstr "Desvincular…"
 msgid "Link another computer"
 msgstr "Vincular outro computador"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Um computador Sterenn OS da casa, na mesma rede"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Um computador Sterenn OS da casa, na mesma rede."
 
 msgid "The requests of their children come here."
 msgstr "Os pedidos das crianças de lá chegam aqui."
@@ -1739,7 +1754,7 @@ msgid "{} are waiting to be linked. Type the code shown on the one to link."
 msgstr "{} estão esperando para ser vinculados. Digite o código mostrado no que você quer vincular."
 
 msgid "Show a code here instead"
-msgstr "Mostrar um código aqui"
+msgstr "Mostrar um código aqui em vez disso"
 
 msgid "Both computers must be on the same network."
 msgstr "Os dois computadores precisam estar na mesma rede."
@@ -1765,11 +1780,11 @@ msgstr "“{}” e este computador estão vinculados."
 msgid "Computers linked"
 msgstr "Computadores vinculados"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "Os pedidos das crianças de lá não chegarão mais aqui. Este computador o esquece na hora, mesmo que ele esteja desligado."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "Os pedidos das crianças de lá não chegarão mais aqui. Este computador o esquece na hora, mesmo que o outro esteja desligado."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "Não será mais possível responder de lá aos pedidos de {}. Este computador o esquece na hora, mesmo que ele esteja desligado."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "Não será mais possível responder de lá aos pedidos de {}. Este computador o esquece na hora, mesmo que o outro esteja desligado."
 
 msgid "Unlink"
 msgstr "Desvincular"
@@ -1872,5 +1887,5 @@ msgstr "Depois da hora de dormir"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Desvinculado naquele computador. Desvincule-o aqui também."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Este computador precisa de uma atualização para continuar vinculado."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Atualize o Sterenn OS aqui para manter o vínculo."

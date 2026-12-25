@@ -147,7 +147,7 @@ Le code ne sert qu'une fois, pendant 10 minutes. Un mauvais code ne lie rien : r
 
 Ensuite, les demandes de chaque enfant s'affichent sur les deux ordinateurs, avec le nom de l'ordinateur d'où elles viennent. Chaque parent répond avec son propre mot de passe, et le code parental ne sert que sur l'écran de l'enfant. Les règles et le temps d'écran restent sur l'ordinateur de l'enfant, qui applique la réponse dès qu'il est allumé : s'il est éteint, il la reçoit à son démarrage. Chaque ordinateur compte son propre temps d'écran.
 
-Pour voir les ordinateurs liés, cliquez sur **Gérer…** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint. L'autre dit qu'il a été délié s'il est allumé à ce moment-là. Déliez-le aussi là-bas.
+Pour voir les ordinateurs liés, cliquez sur **Gérer** à côté de **Ordinateur lié**. **Délier…** en oublie un tout de suite, même s'il est éteint. L'autre dit qu'il a été délié s'il est allumé à ce moment-là. Déliez-le aussi là-bas.
 
 > note: **Bon à savoir.** Les ordinateurs ne se parlent qu'à l'intérieur du réseau de la maison, de façon chiffrée, et rien ne passe par internet. Un ordinateur lié ne reçoit que les prénoms et les images des enfants, leur temps d'écran du jour et leurs demandes : ni leur historique, ni leurs autres règles.
 

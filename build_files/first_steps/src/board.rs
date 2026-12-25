@@ -609,7 +609,7 @@ impl Board {
     fn write(&mut self) -> Task<Message> {
         self.page = Page::Write;
         self.problem = None;
-        cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(view::NOTE))
+        focus_note()
     }
 
     fn show(&mut self, tab: Tab) {
@@ -647,6 +647,7 @@ impl Board {
             Message::To(to) => {
                 self.to = Some(to);
                 self.problem = None;
+                return focus_note();
             }
             Message::Edit(action) => self.edit(action),
             Message::Leave => self.leave(),
@@ -672,7 +673,7 @@ impl Board {
                     self.front = front;
                 }
             }
-            Message::Page(key) => return page_keys::scroll(key),
+            Message::Page(key) => return page_keys::scroll(key, Message::Page),
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
                     return Task::none();
@@ -793,6 +794,11 @@ fn changes(login: &std::sync::Arc<str>) -> impl Stream<Item = Message> + use<> {
     })
 }
 
+/// Puts the keyboard in the note
+fn focus_note() -> Task<Message> {
+    cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(view::NOTE))
+}
+
 impl Application for Board {
     type Executor = executor::Default;
     type Flags = Flags;
@@ -849,6 +855,7 @@ impl Application for Board {
             Some(id) => app.set_window_title(tr("Family board").to_owned(), id),
             None => Task::none(),
         };
+        app.set_header_title(tr("Family board").to_owned());
         (app, title)
     }
 

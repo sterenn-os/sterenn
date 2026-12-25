@@ -54,7 +54,7 @@ FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))? )?fn (\w+)", re.M)
 # keyboard does not reach, a removal at once): (file, the rule's word). A
 # line goes once its window follows the rule. The list never grows.
 NOT_YET: set[tuple[str, str]] = set()
-ERROR_TOAST = re.compile(r'\btoast\((?:[^;]{0,160}?)\btr\("[^"]*(?:could not|couldn’t|failed|cannot|did not work)')
+ERROR_TOAST = re.compile(r'\btoast\((?:[^;]{0,160}?)\btr\("[^"]*(?:could not|couldn’t|failed|cannot|did not work|is missing|not found|not available)')
 REMOVE = re.compile(r'\bbutton::(?:standard|text|custom|suggested)\(\s*(?:text::\w+\()?tr\("(?:Remove|Delete)"\)')
 HANDLERS = {path.name: path.read_text() for path in SRC.glob("*.rs")}
 

@@ -783,7 +783,7 @@ fn watch<'scope, 'env>(work: &'env Work<'env>, scope: &'scope Scope<'scope, 'env
         }
         let most = work.refused.swap(usize::MAX, Ordering::Relaxed);
         if most != usize::MAX {
-            // The site said no to one more: as many as worked then, no more
+            // The site refused one more connection: keep to the number that worked
             work.site_most.fetch_min(most, Ordering::Relaxed);
             work.shared.lock().site_refused(&work.site, most);
             trial = None;

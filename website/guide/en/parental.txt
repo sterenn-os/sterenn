@@ -147,7 +147,7 @@ The code works once, for 10 minutes. A wrong code links nothing: start again on 
 
 Then each child's requests show on both computers, with the name of the computer they come from. Each parent answers with their own password, and the parental code only works on the child's screen. The rules and the screen time stay on the child's computer, which applies the answer as soon as it is on: when it is off, it gets the answer as it starts. Each computer counts its own screen time.
 
-To see the linked computers, click **Manage…** next to **Linked computer**. **Unlink…** forgets one at once, even if it is off. The other one says that it was unlinked if it is on at that moment. Unlink it there too.
+To see the linked computers, click **Manage** next to **Linked computer**. **Unlink…** forgets one at once, even if it is off. The other one says that it was unlinked if it is on at that moment. Unlink it there too.
 
 > note: **Good to know.** The computers only talk inside the home network, encrypted, and nothing goes through the internet. A linked computer only receives the children's names and pictures, their screen time of the day and their requests: not their history, nor their other rules.
 

@@ -14,7 +14,7 @@ Your files, your apps and your settings are never touched by an update.
 On a connection with a data limit, such as a phone's, automatic updates wait for another one. To update anyway, click **Check now**, then **Download**.
 
 ## See your version {#version | Your version}
-Open **Control Center**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **Version of November 24 (F45.20261124)**: Fedora 45, built on 24 November 2026. A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
+Open **Control Center**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **Version of November 24 (F45.20261124)**: Fedora 45, built on November 24, 2026. A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
 
 !shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Control Center: a new version is ready.
 
@@ -39,7 +39,7 @@ Changed your mind before restarting? Click **Cancel**: the computer stays on the
 
 !shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Control Center.
 
-Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The login screen no longer shows? The computer goes back by itself after two failed starts. See [Troubleshooting](../troubleshooting/#no-boot).
+Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The login screen no longer shows? The computer goes back by itself after two failed starts, and **Update** says which version did not start. See [Troubleshooting](../troubleshooting/#no-boot).
 
 ## Turn off automatic updates {#automatic | Automatic updates}
 Automatic updates bring the security fixes: leave them on unless you have a good reason, such as a limited connection for a while.

@@ -187,8 +187,8 @@ msgstr "Strumenti pensati per la famiglia e per chi scopre Linux, su un sistema 
 msgid "Built-in parental controls"
 msgstr "Un controllo parentale integrato"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Tempo davanti allo schermo, ora di andare a letto, filtro web per la famiglia e più tempo o un sito bloccato quando un genitore è d’accordo."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Tempo davanti allo schermo, ora di andare a letto e filtro web per la famiglia. Un genitore può concedere più tempo o un sito bloccato."
 
 msgid "See how it works"
 msgstr "Scopri come funziona"
@@ -654,7 +654,7 @@ msgstr "Screenshot: Più tempo"
 msgid "More time"
 msgstr "Più tempo"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "Il bambino chiede, un genitore accetta con la propria password o un codice genitori."
 
 msgid "Screenshot: Your rules"
@@ -664,7 +664,7 @@ msgid "Your rules"
 msgstr "Le tue regole"
 
 msgid "The child’s own tour explains their rules in plain words."
-msgstr "Il tour tutto suo del bambino gli spiega le sue regole in parole semplici."
+msgstr "Un tour fatto per il bambino gli spiega le sue regole in parole semplici."
 
 msgid "Screenshot: Family folder"
 msgstr "Screenshot: Cartella Famiglia"
@@ -825,7 +825,7 @@ msgstr "Da sapere"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Sotto il cofano: Fedora, il desktop COSMIC dai pacchetti ufficiali di Fedora e un sistema atomico, le stesse basi di Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS è un progetto giovane: ha meno utenti e tester di Fedora. Se vuoi COSMIC così come lo distribuisce Fedora, Fedora COSMIC Atomic è un’ottima scelta."
 
 msgid "The Sterenn OS apps · Sterenn OS"
@@ -837,8 +837,8 @@ msgstr "Le app fatte per Sterenn OS: un tour guidato, il controllo parentale, il
 msgid "The Sterenn OS apps"
 msgstr "Le app di Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS ha app tutte sue, fatte apposta. Si occupano della famiglia, del computer e dei tuoi primi passi, con parole semplici e senza terminale."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS ha le sue app. Si occupano della famiglia, del computer e dei tuoi primi passi, con parole semplici e senza terminale."
 
 msgid "Welcome tour"
 msgstr "Tour guidato"
@@ -930,7 +930,7 @@ msgstr "La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Bloc
 msgid "A child’s Internet tab."
 msgstr "La scheda Internet di un bambino."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "«Più tempo»: il bambino chiede, un genitore accetta con la propria password o un codice genitori."
 
 msgid "Asking for more time."
@@ -940,7 +940,7 @@ msgid "“Ask a parent”: the child asks for a blocked site or app, a parent al
 msgstr "«Chiedi a un genitore»: il bambino chiede un sito o un’app bloccati, un genitore lo consente per oggi o per sempre, anche da un altro computer di casa."
 
 msgid "Tom asks for a site: scratch.mit.edu, not among the sites allowed on this account, Request sent, then Close and Allow today."
-msgstr "Tom chiede un sito: scratch.mit.edu, che non è tra i siti consentiti su questo account, Richiesta inviata, poi Chiudi e Consenti oggi."
+msgstr "Tom chiede il sito scratch.mit.edu, che non è tra quelli consentiti su questo account. Sotto, Richiesta inviata e i pulsanti Chiudi e Consenti oggi."
 
 msgid "A child asks for a site."
 msgstr "Un bambino chiede un sito."
@@ -970,7 +970,7 @@ msgid "Children discover their rules in plain words, in a tour of their own."
 msgstr "Il bambino scopre le sue regole in parole semplici, in un tour tutto suo."
 
 msgid "The child’s own tour: their rules, in plain words."
-msgstr "Il tour tutto suo del bambino: le sue regole, in parole semplici."
+msgstr "Il tour per il bambino: le sue regole, in parole semplici."
 
 msgid "<a href=\"../docs/parental/\">Parental controls in the guide</a> <a href=\"../docs/parental/#limits\">What it cannot stop</a>"
 msgstr "<a href=\"../docs/parental/\">Il controllo parentale nella guida</a> <a href=\"../docs/parental/#limits\">Cosa non può impedire</a>"
@@ -996,7 +996,7 @@ msgstr "Tornare indietro, nel Centro di controllo."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Una copia dei file di tutta la famiglia su un disco USB, rifatta a ogni collegamento."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup."
 
 msgid "Protect your files, in Control Center."
@@ -1117,7 +1117,7 @@ msgid "Its photos, your files and its notifications, over your Wi-Fi."
 msgstr "Le sue foto, i tuoi file e le sue notifiche, tramite il tuo Wi-Fi."
 
 msgid "The quick menu: a search field, four quick actions such as Lock the screen and Switch user, four tools such as Install apps and Update, and a button to Control Center."
-msgstr "Il menu rapido: un campo di ricerca, quattro azioni rapide come Bloccare lo schermo e Cambia utente, quattro strumenti come Installare app e Aggiornare, e un pulsante per il Centro di controllo."
+msgstr "Il menu rapido: un campo di ricerca, quattro azioni rapide come Blocca lo schermo e Cambia utente, quattro strumenti come Installare app e Aggiornare, e un pulsante per il Centro di controllo."
 
 msgid "Quick menu"
 msgstr "Menu rapido"

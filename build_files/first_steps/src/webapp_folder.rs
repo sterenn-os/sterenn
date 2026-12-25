@@ -101,7 +101,7 @@ pub fn update_folder() -> bool {
         if let Some(dir) = known_file.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        let _ = std::fs::write(&known_file, ids.join("\n") + "\n");
+        let _ = crate::system::write_whole(&known_file, ids.join("\n") + "\n");
     }
     changed
 }

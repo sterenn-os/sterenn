@@ -9,17 +9,17 @@ msgstr ""
 msgid "Updates"
 msgstr "Aktualizacje"
 
-msgid "One tested update a week"
-msgstr "Jedna sprawdzona aktualizacja na tydzień"
+msgid "One tested update a week."
+msgstr "Jedna sprawdzona aktualizacja na tydzień."
 
 msgid "The one running now."
 msgstr "Ta, której teraz używasz."
 
-msgid "Daily updates, sooner but less tested"
-msgstr "Codzienne aktualizacje, wcześniej, ale mniej sprawdzone"
+msgid "Daily updates, sooner but less tested."
+msgstr "Codzienne aktualizacje: wcześniej, ale słabiej sprawdzone."
 
-msgid "dev channel: every change, for testers"
-msgstr "Kanał dev: każda zmiana, dla testerów"
+msgid "dev channel: every change, for testers."
+msgstr "Kanał dev: każda zmiana, dla testerów."
 
 msgid "This system stays on this version: it does not update by itself."
 msgstr "Ten system zostaje przy tej wersji: nie aktualizuje się sam."
@@ -33,11 +33,14 @@ msgstr "Sprawdzanie…"
 msgid "You are up to date."
 msgstr "System jest aktualny."
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Pobrana i sprawdzona. Zadziała od następnego uruchomienia."
+msgid "It starts at the next restart."
+msgstr "Uruchomi się przy następnym starcie."
 
 msgid "A new version is ready"
 msgstr "Nowa wersja jest gotowa"
+
+msgid "An earlier version is ready"
+msgstr "Wcześniejsza wersja jest gotowa"
 
 msgid "Restart"
 msgstr "Uruchom ponownie"
@@ -45,11 +48,11 @@ msgstr "Uruchom ponownie"
 msgid "Go back to it"
 msgstr "Wróć do niej"
 
-msgid "Back to {} at the next restart"
-msgstr "Powrót do {} przy następnym uruchomieniu"
+msgid "To {}."
+msgstr "Do {}."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Twoje pliki zostają. Aktualizacje ruszą znowu od następnej wersji."
+msgid "Going back at the next restart"
+msgstr "Powrót przy następnym uruchomieniu"
 
 msgid "Version {} is set aside"
 msgstr "Wersja {} jest odłożona"
@@ -64,7 +67,7 @@ msgid "Get new features early"
 msgstr "Otrzymuj nowości wcześniej"
 
 msgid "An update every day, sooner but less tested."
-msgstr "Aktualizacja codziennie, wcześniej, ale mniej sprawdzona."
+msgstr "Aktualizacja codziennie: wcześniej, ale słabiej sprawdzona."
 
 msgid "The dev channel, chosen in a terminal."
 msgstr "Kanał dev, wybrany w terminalu."
@@ -489,6 +492,9 @@ msgstr "Inne narzędzia"
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew nie jest jeszcze gotowy: na razie tylko aplikacje z Flathub."
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew należy do innego konta: tutaj tylko aplikacje z Flathub."
+
 msgid "The developer tools are ready."
 msgstr "Narzędzia programistyczne są gotowe."
 
@@ -594,11 +600,14 @@ msgstr "Nic nie znaleziono."
 msgid "Light theme"
 msgstr "Jasny motyw"
 
-msgid "Undo"
-msgstr "Cofnij"
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Panel i dok chowają się, gdy zakrywa je okno."
+
+msgid "The panel and dock always stay visible."
+msgstr "Panel i dok są zawsze widoczne."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -1194,8 +1203,8 @@ msgstr "Na tym komputerze działała tylko ta wersja."
 msgid "Takes effect at the next restart"
 msgstr "Działa od następnego uruchomienia"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Pobrana i sprawdzona. Możesz uruchomić ponownie teraz lub później."
+msgid "You can restart now or later."
+msgstr "Możesz uruchomić ponownie teraz lub później."
 
 msgid "Add"
 msgstr "Dodaj"
@@ -1369,8 +1378,8 @@ msgstr "Do usunięcia: {}."
 msgid "Your browsers are ready."
 msgstr "Przeglądarki są gotowe."
 
-msgid "This computer’s name on the network and in Bluetooth"
-msgstr "Nazwa tego komputera w sieci i w Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
+msgstr "Nazwa tego komputera w sieci i w Bluetooth."
 
 msgid "Rename…"
 msgstr "Zmień nazwę…"
@@ -1714,7 +1723,7 @@ msgstr "Jak to działa"
 msgid "Add or set up"
 msgstr "Dodaj lub skonfiguruj"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Zwykle wystarczy ją włączyć i drukować."
 
 msgid "They show in the print window of every app."
@@ -1867,8 +1876,8 @@ msgstr "Aktualizacje ruszą znowu od następnej wersji"
 msgid "The one you left will not be installed again."
 msgstr "Ta, którą opuszczasz, nie zostanie ponownie zainstalowana."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Powrót do wersji z {} przy następnym uruchomieniu"
+msgid "To the version of {}."
+msgstr "Do wersji z {}."
 
 msgid "The version of {} is set aside"
 msgstr "Wersja z {} jest odłożona"
@@ -1996,11 +2005,11 @@ msgstr "Uruchomiono wersję z {}"
 msgid "You started version {}"
 msgstr "Uruchomiono wersję {}"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Wybrana przy uruchamianiu. Przy następnym starcie wróci wersja z {}."
+msgid "The version of {} starts again at the next restart."
+msgstr "Przy następnym starcie wróci wersja z {}."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Wybrana przy uruchamianiu. Przy następnym starcie wróci wersja {}."
+msgid "Version {} starts again at the next restart."
+msgstr "Przy następnym starcie wróci wersja {}."
 
 msgid "Keep the version of {}"
 msgstr "Zachowaj wersję z {}"
@@ -2008,11 +2017,8 @@ msgstr "Zachowaj wersję z {}"
 msgid "Keep version {}"
 msgstr "Zachowaj wersję {}"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Od teraz uruchamia się za każdym razem. Wersja z {} jest odłożona: aktualizacje ruszą znowu od następnej."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Od teraz uruchamia się za każdym razem. Wersja {} jest odłożona: aktualizacje ruszą znowu od następnej."
+msgid "Updates go on with the next version."
+msgstr "Aktualizacje ruszą od następnej."
 
 msgid "Keep it"
 msgstr "Zachowaj"
@@ -2044,8 +2050,8 @@ msgstr "Poprawki bezpieczeństwa nie przychodzą już same."
 msgid "Turn them back on"
 msgstr "Włącz je ponownie"
 
-msgid "Update problem"
-msgstr "Problem z aktualizacją"
+msgid "No more security fixes"
+msgstr "Koniec poprawek bezpieczeństwa"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2071,14 +2077,17 @@ msgstr[0] "Nie sprawdzano od {} dnia"
 msgstr[1] "Nie sprawdzano od {} dni"
 msgstr[2] "Nie sprawdzano od {} dni"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "Nie udało się potwierdzić autentyczności aktualizacji. Nic nie zainstalowano."
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Pobierz ją teraz albo pozwól, by zrobiła to automatyczna aktualizacja."
+msgid "It also arrives by itself."
+msgstr "Przyjdzie też sama."
 
 msgid "A new version is available"
 msgstr "Dostępna jest nowa wersja"
+
+msgid "An earlier version is available"
+msgstr "Dostępna jest wcześniejsza wersja"
 
 msgid "Download"
 msgstr "Pobierz"
@@ -2239,8 +2248,8 @@ msgstr "Do pobrania: {} ({}) i asystent."
 msgid "To download: {} ({})."
 msgstr "Do pobrania: {} ({})."
 
-msgid "In use."
-msgstr "W użyciu."
+msgid "In use. Pick another model to change."
+msgstr "W użyciu. Aby zmienić, wybierz inny model."
 
 msgid "Pick a model."
 msgstr "Wybierz model."
@@ -2284,8 +2293,8 @@ msgstr "Goose działa tylko na komputerach x86_64."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew nie mógł zainstalować narzędzi asystenta. Sprawdź połączenie i spróbuj ponownie."
 
-msgid "The model server did not start."
-msgstr "Serwer modeli się nie uruchomił."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "Serwer modeli się nie uruchomił. Uruchom ponownie komputer i spróbuj jeszcze raz."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Pobieranie się nie zakończyło. Sprawdź połączenie i spróbuj ponownie."
@@ -2423,8 +2432,8 @@ msgstr "Dodaj…"
 msgid "More options"
 msgstr "Więcej opcji"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Telefon jako pilot, polecenia i cała reszta: w KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Pilot, polecenia i więcej, w KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Otwórz KDE Connect"
@@ -2686,7 +2695,7 @@ msgid "It starts again by itself the next time the drive is plugged in."
 msgstr "Ruszy sama, gdy następnym razem podłączysz dysk."
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
-msgstr "Przechowuj je w bezpiecznym miejscu: jest potrzebne, aby odzyskać pliki na innym komputerze."
+msgstr "Przechowuj je bezpiecznie: pozwala odzyskać pliki na innym komputerze."
 
 msgid "Last copy today at {}."
 msgstr "Ostatnia kopia dzisiaj o {}."
@@ -3004,11 +3013,11 @@ msgstr "Czekają na połączenie bez limitu danych."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualizuj je samodzielnie w Sklepie COSMIC."
 
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Pobierz ją, kiedy chcesz. Uruchomi się przy następnym starcie."
-
 msgid "Automatic updates are off"
 msgstr "Automatyczne aktualizacje wyłączone"
+
+msgid "A version did not start"
+msgstr "Jedna wersja się nie uruchomiła"
 
 msgid "Get help from someone close"
 msgstr "Pomoc od bliskiej osoby"
@@ -3152,7 +3161,7 @@ msgid "Reply…"
 msgstr "Odpowiedz…"
 
 msgid "Mark as read"
-msgstr "Przeczytane"
+msgstr "Odhacz"
 
 msgid "To the whole family."
 msgstr "Do całej rodziny."

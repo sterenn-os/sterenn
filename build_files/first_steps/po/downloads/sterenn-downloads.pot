@@ -41,6 +41,9 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+msgid "Undo (Ctrl + Z)"
+msgstr ""
+
 msgid "Moved to the trash."
 msgstr ""
 
@@ -344,8 +347,10 @@ msgstr ""
 msgid "Starts once the connection to the site is back: {}"
 msgstr ""
 
-msgid "And {} more links left aside."
-msgstr ""
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Download"
 msgstr ""

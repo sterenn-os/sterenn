@@ -43,8 +43,8 @@ msgstr "Ajouter un compte enfant"
 msgid "Each child gets an account with their own limits."
 msgstr "Chaque enfant a son compte, avec ses limites."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Avec ses propres fichiers, et des limites prêtes dès le départ"
+msgid "With their own files, and limits ready from the start."
+msgstr "Avec ses propres fichiers, et des limites prêtes dès le départ."
 
 msgid "Add…"
 msgstr "Ajouter…"
@@ -66,8 +66,8 @@ msgstr "Temps d’écran : {}"
 msgid "For example 45 or 1:20."
 msgstr "Par exemple 45 ou 1:20."
 
-msgid "For example 20:45."
-msgstr "Par exemple 20:45."
+msgid "For example {}."
+msgstr "Par exemple {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Avertissements 10, 5 et 1 min avant la fin."
@@ -475,8 +475,8 @@ msgstr "Tout autoriser"
 msgid "Block all"
 msgstr "Tout bloquer"
 
-msgid "Undo"
-msgstr "Annuler"
+msgid "Undo (Ctrl + Z)"
+msgstr "Annuler (Ctrl + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} autorisées sur {total}"
@@ -519,10 +519,10 @@ msgid "The session will close at {}."
 msgstr "La session se fermera à {}."
 
 msgid "No limit until tomorrow at {}."
-msgstr "Plus de limite jusqu’à demain à {}."
+msgstr "Aucune limite jusqu’à demain à {}."
 
 msgid "No limit for the rest of the day."
-msgstr "Plus de limite pour le reste de la journée."
+msgstr "Aucune limite pour le reste de la journée."
 
 msgid "Give {}"
 msgstr "Donner {}"
@@ -923,6 +923,9 @@ msgstr "Tes applis se ferment dans 1 minute."
 msgid "{first} and {last}"
 msgstr "{first} et {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} et {count} de plus"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Tu peux encore utiliser {apps} jusqu’à {time}."
 
@@ -1294,7 +1297,7 @@ msgid "More time given"
 msgstr "Temps en plus donné"
 
 msgid "No limit for the rest of the day"
-msgstr "Plus de limite pour le reste de la journée"
+msgstr "Aucune limite pour le reste de la journée"
 
 msgid "More time given|{} more"
 msgstr "{} de plus"
@@ -1440,6 +1443,9 @@ msgstr "N’est pas dans les sites autorisés sur ce compte."
 msgid "Not allowed on this account yet."
 msgstr "Pas encore autorisée sur ce compte."
 
+msgid "Answered at {}."
+msgstr "Réponse reçue à {}."
+
 msgid "Request sent"
 msgstr "Demande envoyée"
 
@@ -1544,11 +1550,17 @@ msgstr "Tu peux ouvrir {} aujourd’hui"
 msgid "A parent allowed it until midnight."
 msgstr "Un parent l’a autorisé jusqu’à minuit."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} l’a autorisé jusqu’à minuit."
+
 msgid "You can open {}"
 msgstr "Tu peux ouvrir {}"
 
 msgid "A parent allowed it."
 msgstr "Un parent l’a autorisé."
+
+msgid "{name} allowed it."
+msgstr "{name} l’a autorisé."
 
 msgid "A parent said no to {}"
 msgstr "Un parent a dit non pour {}"
@@ -1684,8 +1696,11 @@ msgstr "Les demandes des enfants s’affichent aussi sur l’ordinateur lié."
 msgid "Linked computer: {}"
 msgstr "Ordinateur lié : {}"
 
-msgid "Manage…"
-msgstr "Gérer…"
+msgid "Manage"
+msgstr "Gérer"
+
+msgid "Update"
+msgstr "Mettre à jour"
 
 msgid "Linked computers"
 msgstr "Ordinateurs liés"
@@ -1696,8 +1711,8 @@ msgstr "Délier…"
 msgid "Link another computer"
 msgstr "Lier un autre ordinateur"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Un ordinateur Sterenn OS de la maison, sur le même réseau"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Un ordinateur Sterenn OS de la maison, sur le même réseau."
 
 msgid "The requests of their children come here."
 msgstr "Les demandes de leurs enfants arrivent ici."
@@ -1765,11 +1780,11 @@ msgstr "« {} » et cet ordinateur sont liés."
 msgid "Computers linked"
 msgstr "Ordinateurs liés"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même si l’autre est éteint."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "On ne pourra plus répondre de là-bas aux demandes faites par {}. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "On ne pourra plus répondre de là-bas aux demandes faites par {}. Cet ordinateur l’oublie tout de suite, même si l’autre est éteint."
 
 msgid "Unlink"
 msgstr "Délier"
@@ -1872,5 +1887,5 @@ msgstr "Après l’heure du coucher"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Délié sur cet ordinateur-là. Déliez-le ici aussi."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Cet ordinateur doit être mis à jour pour rester lié."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Mettez à jour Sterenn OS ici pour garder le lien."

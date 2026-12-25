@@ -42,6 +42,9 @@ msgstr "Retiré de la liste."
 msgid "Undo"
 msgstr "Annuler"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Annuler (Ctrl + Z)"
+
 msgid "Moved to the trash."
 msgstr "Mis à la corbeille."
 
@@ -345,8 +348,10 @@ msgstr "{} libres"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Commencera au retour de la connexion au site : {}"
 
-msgid "And {} more links left aside."
-msgstr "Et {} autres liens laissés de côté."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "Et {} autre lien laissé de côté."
+msgstr[1] "Et {} autres liens laissés de côté."
 
 msgid "Download"
 msgstr "Télécharger"
@@ -489,7 +494,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Choisissez un dossier de votre dossier personnel ou d’un de vos disques."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} est introuvable : les fichiers vont dans Téléchargements."
+msgstr "{} introuvable : Téléchargements sert pour l’instant."
 
 msgid "Choose where downloads go"
 msgstr "Choisir où vont les téléchargements"

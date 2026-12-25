@@ -82,7 +82,7 @@ msgid "Keyboard: {}"
 msgstr "Clavier : {}"
 
 msgid "Change"
-msgstr "Changer"
+msgstr "Modifier"
 
 msgid "You can install it at any time: Install Sterenn OS is the first icon of the dock."
 msgstr "Vous pouvez l’installer à tout moment : Installer Sterenn OS est la première icône du dock."
@@ -366,7 +366,7 @@ msgid "Wallpaper"
 msgstr "Fond d’écran"
 
 msgid "Your picture"
-msgstr "Votre image"
+msgstr "Image de profil"
 
 msgid "Layout"
 msgstr "Disposition"
@@ -526,8 +526,8 @@ msgstr "Super + A"
 msgid "See your workspaces"
 msgstr "Voir vos espaces de travail"
 
-msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
-msgstr "Super + W : un bureau par activité. Super + Ctrl + flèches pour changer."
+msgid "Super + W: one desktop per activity."
+msgstr "Super + W : un bureau par activité."
 
 msgid "Windows side by side, without overlap. Super + Y turns it on or off."
 msgstr "Fenêtres côte à côte, sans superposition. Super + Y pour basculer."
@@ -535,14 +535,14 @@ msgstr "Fenêtres côte à côte, sans superposition. Super + Y pour basculer."
 msgid "Take a screenshot"
 msgstr "Faire une capture d’écran"
 
-msgid "Super + Shift + S, or the Print Screen key"
-msgstr "Super + Maj + S, ou la touche Impr. écran"
+msgid "Super + Shift + S, or the Print Screen key."
+msgstr "Super + Maj + S, ou la touche Impr. écran."
 
 msgid "Desktop"
 msgstr "Bureau"
 
-msgid "See your windows and workspaces"
-msgstr "Voir vos fenêtres et espaces de travail"
+msgid "Windows and workspaces"
+msgstr "Fenêtres et espaces de travail"
 
 msgid "Lock the screen"
 msgstr "Verrouiller l’écran"
@@ -590,7 +590,7 @@ msgid "Where do you come from? The tour adapts to you."
 msgstr "D’où venez-vous ? La visite s’adapte à vous."
 
 msgid "Make it yours"
-msgstr "À votre goût"
+msgstr "Personnalisation"
 
 msgid "Your desktop"
 msgstr "Votre bureau"
@@ -610,11 +610,11 @@ msgstr "Le premier bouton de la barre, en bas à gauche. Super + A l’ouvre aus
 msgid "Search"
 msgstr "Rechercher"
 
-msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
-msgstr "Le bouton juste à côté, ou la touche Super (celle au logo Windows) : tapez le nom d’une application, puis Entrée."
+msgid "The button next to it, or the Super key (the Windows logo). Then type a name."
+msgstr "Le bouton à côté, ou la touche Super (le logo Windows). Puis tapez un nom."
 
-msgid "The Sterenn OS icon, first in the dock: updates, backups and help"
-msgstr "L’icône Sterenn OS, dans le dock : mises à jour, sauvegardes et aide"
+msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
+msgstr "L’icône Sterenn OS, dans le dock : mises à jour, sauvegardes et aide."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "L’icône Sterenn OS, la première application de la barre : mises à jour, sauvegardes, imprimantes et aide."
@@ -644,7 +644,7 @@ msgid "Files from an old disk"
 msgstr "Les fichiers d’un ancien disque"
 
 msgid "Plug it in: Files shows it on the left. Windows partitions too."
-msgstr "Branchez-le : il apparaît dans Fichiers. Partitions Windows aussi."
+msgstr "Branchez-le : à gauche dans Fichiers. Les partitions Windows aussi."
 
 msgid "Open Files"
 msgstr "Ouvrir Fichiers"
@@ -688,26 +688,26 @@ msgstr "Tout est prêt"
 msgid "Windows key → the Super key"
 msgstr "Touche Windows → la touche Super"
 
-msgid "It opens the launcher, like the Start menu: type the name of an app"
-msgstr "Elle ouvre le lanceur, comme le menu Démarrer : tapez le nom d’une application"
+msgid "It opens the launcher, like the Start menu: type the name of an app."
+msgstr "Elle ouvre le lanceur, comme le menu Démarrer : tapez le nom d’une application."
 
 msgid "Microsoft Store → COSMIC Store"
 msgstr "Microsoft Store → COSMIC Store"
 
-msgid "Apps install and update from there"
-msgstr "Les applications s’installent et se mettent à jour de là"
+msgid "Apps install and update from there."
+msgstr "Les applications s’installent et se mettent à jour de là."
 
 msgid "File Explorer → Files"
 msgstr "Explorateur de fichiers → Fichiers"
 
-msgid "Super + E opens it, as on Windows"
-msgstr "Super + E l’ouvre, comme sous Windows"
+msgid "Super + E opens it, as on Windows."
+msgstr "Super + E l’ouvre, comme sous Windows."
 
 msgid "Same as on Windows"
 msgstr "Comme sous Windows"
 
-msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
-msgstr "Alt + Tab, Ctrl + C et Ctrl + V, Super + Maj + S pour une capture d’écran, Ctrl + Maj + Échap pour le gestionnaire des tâches"
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager."
+msgstr "Alt + Tab, Ctrl + C et Ctrl + V, Super + Maj + S pour une capture d’écran, Ctrl + Maj + Échap pour le gestionnaire des tâches."
 
 msgid "Your bearings from the phone"
 msgstr "Vos repères du téléphone"
@@ -715,8 +715,8 @@ msgstr "Vos repères du téléphone"
 msgid "App drawer → All your apps"
 msgstr "Tiroir d’applications → Toutes vos applications"
 
-msgid "The grid of all your apps: Super + A"
-msgstr "La grille de toutes vos applications : Super + A"
+msgid "The grid of all your apps: Super + A."
+msgstr "La grille de toutes vos applications : Super + A."
 
 msgid "Play Store, App Store → COSMIC Store"
 msgstr "Play Store, App Store → COSMIC Store"
@@ -724,20 +724,20 @@ msgstr "Play Store, App Store → COSMIC Store"
 msgid "Recent apps → Super + W"
 msgstr "Applications récentes → Super + W"
 
-msgid "Your open windows at a glance, to go from one to another"
-msgstr "Vos fenêtres ouvertes d’un coup d’œil, pour passer de l’une à l’autre"
+msgid "Your open windows at a glance, to go from one to another."
+msgstr "Vos fenêtres ouvertes d’un coup d’œil, pour passer de l’une à l’autre."
 
 msgid "Gallery and files → Files"
 msgstr "Galerie et fichiers → Fichiers"
 
-msgid "Photos, documents and downloads, sorted in folders: Super + E"
-msgstr "Photos, documents et téléchargements, rangés dans des dossiers : Super + E"
+msgid "Photos, documents and downloads, sorted in folders: Super + E."
+msgstr "Photos, documents et téléchargements, rangés dans des dossiers : Super + E."
 
 msgid "Screenshot → Super + Shift + S"
 msgstr "Capture d’écran → Super + Maj + S"
 
-msgid "Or the Print Screen key: the whole screen, a window or an area"
-msgstr "Ou la touche Impr. écran : tout l’écran, une fenêtre ou une zone"
+msgid "Or the Print Screen key: the whole screen, a window or an area."
+msgstr "Ou la touche Impr. écran : tout l’écran, une fenêtre ou une zone."
 
 msgid "Closing an app → the cross of its window"
 msgstr "Fermer une application → la croix de sa fenêtre"
@@ -748,14 +748,14 @@ msgstr "En haut à droite. Sur un ordinateur, une application reste ouverte tant
 msgid "Command key → Ctrl, most of the time"
 msgstr "Touche Commande → Ctrl, la plupart du temps"
 
-msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
-msgstr "Copier, coller, enregistrer : Ctrl + C, Ctrl + V, Ctrl + S"
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S."
+msgstr "Copier, coller, enregistrer : Ctrl + C, Ctrl + V, Ctrl + S."
 
 msgid "Spotlight → the Super key"
 msgstr "Spotlight → la touche Super"
 
-msgid "Super opens the launcher: type the name of an app"
-msgstr "Super ouvre le lanceur : tapez le nom d’une application"
+msgid "Super opens the launcher: type the name of an app."
+msgstr "Super ouvre le lanceur : tapez le nom d’une application."
 
 msgid "App Store → COSMIC Store"
 msgstr "App Store → COSMIC Store"
@@ -763,14 +763,14 @@ msgstr "App Store → COSMIC Store"
 msgid "Finder → Files"
 msgstr "Finder → Fichiers"
 
-msgid "Super + E opens it"
-msgstr "Super + E l’ouvre"
+msgid "Super + E opens it."
+msgstr "Super + E l’ouvre."
 
 msgid "Mission Control → Super + W"
 msgstr "Mission Control → Super + W"
 
-msgid "Your windows and workspaces at a glance"
-msgstr "Vos fenêtres et espaces de travail d’un coup d’œil"
+msgid "Your windows and workspaces at a glance."
+msgstr "Vos fenêtres et espaces de travail d’un coup d’œil."
 
 msgid "Chosen: {}"
 msgstr "Votre choix : {}"
@@ -811,14 +811,14 @@ msgstr "Signé, en lecture seule, sans dnf. La version d’avant est à un clic.
 msgid "Apps → COSMIC Store"
 msgstr "Applications → COSMIC Store"
 
-msgid "Flatpak apps from Flathub, kept apart from the system"
-msgstr "Les applications Flatpak de Flathub, à l’écart du système"
+msgid "Flatpak apps from Flathub, kept apart from the system."
+msgstr "Les applications Flatpak de Flathub, à l’écart du système."
 
 msgid "Packages from other distributions → DistroShelf"
 msgstr "Paquets d’autres distributions → DistroShelf"
 
-msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
-msgstr "Arch, Debian, Ubuntu… dans un conteneur qui partage votre dossier personnel, prêt en quelques clics"
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks."
+msgstr "Arch, Debian, Ubuntu… dans un conteneur qui partage votre dossier personnel, prêt en quelques clics."
 
 msgid "Open DistroShelf"
 msgstr "Ouvrir DistroShelf"
@@ -826,8 +826,8 @@ msgstr "Ouvrir DistroShelf"
 msgid "If you like the terminal"
 msgstr "Si vous aimez le terminal"
 
-msgid "ujust for the system’s recipes, brew for command line tools"
-msgstr "ujust pour les recettes du système, brew pour les outils"
+msgid "ujust for the system’s recipes, brew for command line tools."
+msgstr "ujust pour les recettes du système, brew pour les outils."
 
 msgid "“{}” did not work"
 msgstr "« {} » n’a pas abouti"
@@ -922,8 +922,8 @@ msgstr "Un compte pour chacun, avec des limites pour les enfants."
 msgid "Set up"
 msgstr "Mettre en place"
 
-msgid "Files, photos from a phone, bookmarks and email from before"
-msgstr "Fichiers, photos du téléphone, favoris et e-mails d’avant"
+msgid "Files, photos from a phone, bookmarks and email from before."
+msgstr "Fichiers, photos du téléphone, favoris et e-mails d’avant."
 
 msgid "Show me how"
 msgstr "Voir comment"
@@ -949,8 +949,8 @@ msgstr "Ce qui change ici, et vos outils."
 msgid "From another Sterenn OS computer"
 msgstr "Depuis un autre ordinateur Sterenn OS"
 
-msgid "Your settings and apps, saved there with “Change computers”"
-msgstr "Réglages et applications, enregistrés avec « Changer d’ordinateur »"
+msgid "Your settings and apps, saved there with “Change computers”."
+msgstr "Réglages et applications, enregistrés avec « Changer d’ordinateur »."
 
 msgid "Restore…"
 msgstr "Reprendre…"
@@ -960,6 +960,9 @@ msgstr "Coché et grisé : déjà installé."
 
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew n’est pas prêt : pour l’instant, Flathub seul."
+
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew est à un autre compte : ici, Flathub seul."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
@@ -1084,11 +1087,11 @@ msgstr "Aller à la fenêtre voisine"
 msgid "Move the window"
 msgstr "Déplacer la fenêtre"
 
-msgid "Move the window there"
+msgid "Send the window"
 msgstr "Y envoyer la fenêtre"
 
-msgid "Next or previous workspace"
-msgstr "Espace de travail suivant ou précédent"
+msgid "Next or previous"
+msgstr "Suivant ou précédent"
 
 msgid "Web browser"
 msgstr "Navigateur web"
@@ -1241,7 +1244,7 @@ msgstr "Aujourd’hui, il te reste {}."
 msgid "No computer from {} to {}"
 msgstr "Pas d’ordinateur de {} à {}"
 
-msgid "Your session closes by itself. Save your work before."
+msgid "Your session closes by itself. Save your work first."
 msgstr "Ta session se ferme seule. Enregistre avant."
 
 msgid "Need more time?"
@@ -1364,8 +1367,8 @@ msgstr "Ensuite, ta session reste ouverte, et tes parents voient le temps en plu
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable"
-msgstr "Android ou iPhone, avec ou sans câble"
+msgid "Android or iPhone, with or without a cable."
+msgstr "Android ou iPhone, avec ou sans câble."
 
 msgid "Get the photos"
 msgstr "Récupérer les photos"

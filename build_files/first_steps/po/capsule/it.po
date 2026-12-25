@@ -618,5 +618,5 @@ msgstr "Questo è il centro della Via Lattea, la nostra galassia, visto da tre t
 msgid "Wallpaper changed."
 msgstr "Sfondo cambiato."
 
-msgid "Undo"
-msgstr "Annulla"
+msgid "Undo (Ctrl + Z)"
+msgstr "Annulla (Ctrl + Z)"

@@ -187,8 +187,8 @@ msgstr "Narzędzia stworzone dla rodzin i dla osób, które dopiero poznają Lin
 msgid "Built-in parental controls"
 msgstr "Wbudowana kontrola rodzicielska"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Czas ekranowy, pora snu, rodzinny filtr stron oraz więcej czasu lub zablokowana strona, gdy rodzic się zgodzi."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Czas ekranowy, pora snu i rodzinny filtr stron. Rodzic może przyznać więcej czasu lub zezwolić na zablokowaną stronę."
 
 msgid "See how it works"
 msgstr "Zobacz, jak to działa"
@@ -592,7 +592,7 @@ msgid "A fresh Sterenn OS install, its look untouched, with a family set up: par
 msgstr "Świeża instalacja Sterenn OS z nietkniętym wyglądem i ustawioną rodziną: kontrola rodzicielska oczami rodziców i dzieci, przewodnik powitalny, Centrum sterowania, motywy i terminal."
 
 msgid "Click a screenshot to see the whole screen (1920×1080). On a phone or a tablet, tap it to see its window alone, then Zoom for its real size."
-msgstr "Kliknij zrzut ekranu, aby zobaczyć cały ekran (1920×1080). Na telefonie lub tablecie stuknij go, aby zobaczyć samo okno, a potem Powiększ, aby zobaczyć je w rzeczywistym rozmiarze."
+msgstr "Kliknij zrzut ekranu, aby zobaczyć cały ekran (1920×1080). Na telefonie lub tablecie stuknij go, aby zobaczyć samo okno, a potem Powiększ, aby zobaczyć je w rzeczywistym rozmiarze. Zrzuty ekranu są po angielsku. Sterenn OS mówi też po polsku."
 
 msgid "For the family"
 msgstr "Dla rodziny"
@@ -654,8 +654,8 @@ msgstr "Zrzut ekranu: Więcej czasu"
 msgid "More time"
 msgstr "Więcej czasu"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
-msgstr "Dziecko prosi, rodzic zgadza się hasłem lub kodem rodzicielskim."
+msgid "The child asks, and a parent approves with their password or the parental code."
+msgstr "Dziecko prosi, a rodzic wyraża zgodę hasłem lub kodem rodzicielskim."
 
 msgid "Screenshot: Your rules"
 msgstr "Zrzut ekranu: Twoje zasady"
@@ -825,7 +825,7 @@ msgstr "Dobrze wiedzieć"
 msgid "Under the hood: Fedora, the COSMIC desktop from Fedora’s official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
 msgstr "Pod maską: Fedora, pulpit COSMIC z oficjalnych pakietów Fedory i system atomowy, te same fundamenty co Fedora COSMIC Atomic."
 
-msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a good choice."
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS to młody projekt: ma mniej użytkowników i testerów niż Fedora. Jeśli chcesz COSMIC w takiej postaci, w jakiej dostarcza go Fedora, Fedora COSMIC Atomic to bardzo dobry wybór."
 
 msgid "The Sterenn OS apps · Sterenn OS"
@@ -837,8 +837,8 @@ msgstr "Aplikacje stworzone dla Sterenn OS: przewodnik powitalny, kontrola rodzi
 msgid "The Sterenn OS apps"
 msgstr "Aplikacje Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS ma własne aplikacje, stworzone specjalnie dla niego. Dbają o rodzinę, komputer i twoje pierwsze kroki, prostymi słowami i bez terminala."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS ma własne aplikacje. Dbają o rodzinę, komputer i twoje pierwsze kroki, prostymi słowami i bez terminala."
 
 msgid "Welcome tour"
 msgstr "Przewodnik powitalny"
@@ -930,8 +930,8 @@ msgstr "Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem
 msgid "A child’s Internet tab."
 msgstr "Karta Internet dziecka."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
-msgstr "„Więcej czasu”: dziecko prosi, rodzic zgadza się hasłem lub kodem rodzicielskim."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
+msgstr "„Więcej czasu”: dziecko prosi, a rodzic wyraża zgodę hasłem lub kodem rodzicielskim."
 
 msgid "Asking for more time."
 msgstr "Prośba o więcej czasu."
@@ -996,7 +996,7 @@ msgstr "Cofnij się, w Centrum sterowania."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Kopia plików całej rodziny na dysku USB, odnawiana przy każdym podłączeniu."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Chroń swoje pliki po skonfigurowaniu: pliki rodziny są chronione, potem wiersze do odzyskiwania plików, sprawdzania, co jest kopiowane, gdzie trafiają kopie, i hasło kopii zapasowej."
 
 msgid "Protect your files, in Control Center."

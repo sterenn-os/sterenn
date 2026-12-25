@@ -525,20 +525,24 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 ## Test coverage
 
-Unit tests run at least 90 % of the lines of the code the root programs are
+Unit tests run at least 90% of the lines of the code the root programs are
 built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
 service, the family folder, the family backup, the torrent gate and the
-login checks, with the shared library), and 70 % of the apps' other
+login checks, with the shared library), and 70% of the apps' other
 windowless code. The tests' own lines do not count. No module goes under
-50 %, or under the share `tests/coverage.py` gives it: what starts programs
-or talks to the network is checked in a virtual machine instead. Of the
-mutants, small changes to the code one at a time, at least 90 % make a test
-fail, in the root programs' code and in the linked computers' service
-(`link`). `just coverage` and `just mutants` measure both
-(`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
+50%, or under the share `tests/coverage.py` gives it: what starts programs
+or talks to the network is checked in a virtual machine instead.
+
+Mutants are small changes to the code, made one at a time. At least 90% of
+them make a test fail, in the root programs' code and in the linked
+computers' service (`link`).
+
+`just coverage` and `just mutants` measure both (`tests/coverage.py`,
+`tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
-issue under a floor. After a change to a root program, `just mutants 3 main`
-shows what its tests miss in what changed since `main`. A mutant no test can
+issue when a measure falls below its floor. After a change to a root
+program, `just mutants 3 main` shows what its tests miss in what changed
+since `main`. A mutant no test can
 notice (only what is logged changes, an endless loop) goes in
 `build_files/first_steps/.cargo/mutants.toml` with its reason. The lint
 fails when a line of that file names no mutant any more.
@@ -675,11 +679,10 @@ outside this repository. Nothing depends on them:
 - What a maintainer needs is in this repository: this page,
   [architecture.md](architecture.md), [interface.md](interface.md),
   [threat-model.md](threat-model.md) and the choices already made in
-  [decisions.md](decisions.md). A choice that is only in a conversation or
-  in a note is not one yet.
+  [decisions.md](decisions.md). A choice counts once it is written there.
 - The checks are the same for every change, whoever or whatever wrote it.
-  Without the assistant, features wait, and security fixes and the weekly
-  promotion do not.
+  Without the assistant, new features can wait. Security fixes and the
+  weekly promotion go on.
 
 After four weeks with an open "CI failure" issue or a vulnerability report
 without an answer, the project counts as paused: an organization owner says

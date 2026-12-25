@@ -42,6 +42,9 @@ msgstr "Aus der Liste entfernt."
 msgid "Undo"
 msgstr "Rückgängig"
 
+msgid "Undo (Ctrl + Z)"
+msgstr "Rückgängig (Strg + Z)"
+
 msgid "Moved to the trash."
 msgstr "In den Papierkorb verschoben."
 
@@ -304,7 +307,7 @@ msgid "A link from elsewhere"
 msgstr "Ein Link von woanders"
 
 msgid "Use Add links…, or paste or drop one here."
-msgstr "„Links hinzufügen…“, oder einen Link hier einfügen oder ablegen."
+msgstr "„Links hinzufügen…“ wählen oder einen Link hier einfügen oder ablegen."
 
 msgid "A cut no longer loses a download"
 msgstr "Eine Unterbrechung kostet keinen Download mehr"
@@ -322,7 +325,7 @@ msgid "Found by kind, by day, by name"
 msgstr "Nach Art, Tag und Name zu finden"
 
 msgid "The menu sorts them by kind. Search by name or site."
-msgstr "Das Menü ordnet nach Art. Suchen Sie nach Name oder Website."
+msgstr "Das Menü ordnet sie nach Art. Suchen Sie nach Name oder Website."
 
 msgid "Downloads are not available right now."
 msgstr "Downloads sind gerade nicht verfügbar."
@@ -345,8 +348,10 @@ msgstr "{} frei"
 msgid "Starts once the connection to the site is back: {}"
 msgstr "Startet, sobald die Website wieder erreichbar ist: {}"
 
-msgid "And {} more links left aside."
-msgstr "Und {} weitere Links übergangen."
+msgid "And {} more link left aside."
+msgid_plural "And {} more links left aside."
+msgstr[0] "Und {} weiterer Link übergangen."
+msgstr[1] "Und {} weitere Links übergangen."
 
 msgid "Download"
 msgstr "Herunterladen"

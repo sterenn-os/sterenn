@@ -211,7 +211,7 @@ fn parse_checked(checked: &str, today: &str) -> Option<Checked> {
     Some(Checked {
         month: date.get(5..7)?.parse().ok()?,
         day: date.get(8..10)?.parse().ok()?,
-        time: time.get(..5)?.to_owned(),
+        time: sterenn_apps::hours::read(time)?,
         days_ago: day_number(today)? - day_number(date)?,
     })
 }

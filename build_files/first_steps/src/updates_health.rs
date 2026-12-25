@@ -19,7 +19,6 @@ pub const TEXTS: &[&str] = &[
     "Automatic updates are turned off",
     "Security fixes no longer arrive by themselves.",
     "Turn them back on",
-    "Update problem",
     "The last check that went through was {} day ago.",
     "The last check that went through was {} days ago.",
     "This version no longer gets security fixes",
@@ -38,7 +37,14 @@ impl Page {
         status: &'a Status,
         space_s: u16,
     ) -> Element<'a, Message> {
-        let (standing, title, said) = words(&status.health);
+        let (standing, title, said) = match status.went_back_from() {
+            // (what keeps updates from coming first)
+            Some(version) if !status.health.warns() => {
+                let (title, caption) = went_back(version);
+                (Standing::Warns, title, Some(tr(caption).to_owned()))
+            }
+            _ => words(&status.health),
+        };
         settings::item_row(vec![
             standing_icon(standing),
             status_text(title, said.unwrap_or_default()),
@@ -88,6 +94,14 @@ impl Page {
                 .into(),
         )
     }
+}
+
+/// A version that did not start here, in the words of Go back's page
+pub fn went_back(version: &str) -> (String, &'static str) {
+    (
+        rollback::set_aside(version),
+        "It never showed the login screen: this computer went back.",
+    )
 }
 
 /// The row's symbol, title and words after the version

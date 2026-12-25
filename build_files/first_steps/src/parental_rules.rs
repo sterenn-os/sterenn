@@ -744,6 +744,18 @@ impl Now {
         })
     }
 
+    /// The minutes from midnight today to a moment, below 0 before today
+    /// (today's time zone offset assumed). Both sides lose their seconds,
+    /// or the hour shown would be one minute early at times.
+    pub fn minute_of(&self, unix: i64) -> i64 {
+        i64::from(self.minute).saturating_add(unix.div_euclid(60) - self.unix.div_euclid(60))
+    }
+
+    /// The hour of a moment, as `clock` shows it
+    pub fn clock_of(&self, unix: i64) -> String {
+        clock(self.minute_of(unix).rem_euclid(24 * 60) as u32)
+    }
+
     /// When this day began (seconds since 1970)
     pub fn midnight(&self) -> i64 {
         self.unix - i64::from(self.minute) * 60 - self.unix.rem_euclid(60)
@@ -779,10 +791,7 @@ pub fn clean_app_id(text: &str) -> Option<String> {
     .then(|| id.to_owned())
 }
 
-/// "20:30"
-pub fn clock(minute: u32) -> String {
-    format!("{:02}:{:02}", minute / 60, minute % 60)
-}
+pub use crate::hours::clock;
 
 #[cfg(test)]
 #[path = "parental_rules_tests.rs"]

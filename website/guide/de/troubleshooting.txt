@@ -122,7 +122,7 @@ flatpak kill org.example.App
 - **Die Festplatte ist fast voll?** Siehe [Speicherplatz freigeben](../files/#free-up-space).
 
 ## Alles ist zu klein auf dem Bildschirm {#too-small | Zu klein}
-Öffnen Sie das **Kontrollzentrum**, dann **Nach Ihrem Geschmack**, und klicken Sie neben **Anzeige** auf **Groß**: Text, Mauszeiger und Fenster werden auf einmal größer. [Alles größer machen](../accessibility/#bigger) zeigt auch, wie es in feineren Stufen geht.
+Öffnen Sie das **Kontrollzentrum**, dann **Nach eigenem Geschmack**, und klicken Sie neben **Anzeige** auf **Groß**: Text, Mauszeiger und Fenster werden auf einmal größer. [Alles größer machen](../accessibility/#bigger) zeigt auch, wie es in feineren Stufen geht.
 
 ## Updates installieren sich nicht {#no-updates | Updates}
 1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.

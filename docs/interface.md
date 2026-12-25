@@ -81,15 +81,15 @@ Few sizes, so that the windows of the product line up:
 | Window | Default size |
 | --- | --- |
 | Control Center | 1000 × 760 |
-| Parental controls | 760 × 760, as high as Tools |
+| Parental controls | 760 × 800, the first page of a family of three children fits |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
 | The family board | 480 × 760, as high as Control Center |
-| Tonight's sky | 760 × 760, as Parental controls |
-| Explorer's missions | 760 × 760, as Parental controls |
-| Capsule of the day | 760 × 760, as Parental controls |
-| Language and keyboard (live session) | 760 × 760, as Parental controls |
+| Tonight's sky | 760 × 760, as wide as Parental controls |
+| Explorer's missions | 760 × 760, as wide as Parental controls |
+| Capsule of the day | 760 × 760, as wide as Parental controls |
+| Language and keyboard (live session) | 760 × 760, as wide as Parental controls |
 | Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
@@ -406,15 +406,15 @@ Few sizes, so that the windows of the product line up:
   | `text::title3` | A page header's title (`style::page_header`) | 24 / 36 px | Bold | Text |
   | `style::row_title` | A row's, a tile's, a section's title | 14 / 21 px | Bold | Text |
   | `text::body` | Sentences, fields, buttons, menus | 14 / 21 px | Regular | Text |
-  | `style::dim_title`, `style::dim_text` | A title or words that cannot be picked | 14 / 21 px | Bold, regular | Text at 80 % |
-  | `style::dim_caption` | A row's caption, a note, a counter, a chart's labels | 13 / 18 px | Regular | Text at 80 % |
+  | `style::dim_title`, `style::dim_text` | A title or words that cannot be picked | 14 / 21 px | Bold, regular | Text at 80% |
+  | `style::dim_caption` | A row's caption, a note, a counter, a chart's labels | 13 / 18 px | Regular | Text at 80% |
   | `style::caption` | Small text that must stand out (in a state's color, a picked label) | 13 / 18 px | Regular | Text or a state's color |
   | `style::caption_heading` | A small group's title, the picked one of small labels | 13 / 18 px | Semibold | Text |
   | `style::keycap`, `style::between_keys` | A key's name in its box, "+" and "/" between keys | 12 / 17 px | Regular | Text |
   | `text::monotext` | A command to copy | 14 / 20 px | Monospace | Text |
 
   Small text is 13 px: at 12 px its small letters are 6 px high on a
-  screen at 100 %, too few to be sharp. Dimmed text keeps 80 % of the
+  screen at 100%, too few to be sharp. Dimmed text keeps 80% of the
   text color, so that its thin strokes stay dark enough on rows and
   tiles. Technical logs (monospace, 12 px) are the only smaller text.
 - Colors come from the COSMIC theme, in dark and in light, and the accent
@@ -427,11 +427,18 @@ Few sizes, so that the windows of the product line up:
   something to know: it is in the theme's yellow (`style::over_color`),
   the same on the parental home, a child's page, the history and the
   child's panel. In the light theme, where yellow words cannot be read,
-  it is a dark amber mixed from the theme's oranges.
+  it is a dark amber mixed from the theme's oranges. The warning color of
+  the light theme (`WARNING_LIGHT` in `build_files/theme`) is an amber
+  told apart from its red, for people who do not see colors well too.
+- An hour goes through `sterenn_core::hours`: `clock` shows it in the 12 or
+  24-hour format of the session, `read` takes it as people type it in
+  either. A column of hours is wide enough for "12:00 AM".
 - A text shown on one line fits in every language. The tests of each window
-  measure the texts it shows (`fits_check.rs`), and those of Tools' menu
-  and alerts, the ones that only show at times (`tools_menu_tests.rs`,
-  `overview_tests.rs`).
+  measure the texts it shows (`fits_check.rs`), for an administrator and
+  for another account. A page with several states is measured in each
+  (`update_states` in `tools_fits_tests.rs`). The tests of Tools' menu and
+  alerts measure the texts that only show at times
+  (`tools_menu_tests.rs`, `overview_tests.rs`).
 - Downloads names no website: its texts, examples and pictures say "a web
   page" or "its site", never a video service or a store, and so do the
   guide and the website about it. Only an address the person gave it is
@@ -471,7 +478,8 @@ Few sizes, so that the windows of the product line up:
 - An SVG filter in a picture of `system_files`.
 - A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol
   goes.
-- A toast whose text says something failed ("could not", "failed").
+- A toast whose text says something failed ("could not", "failed", "is
+  missing").
 - A menu over the page (`widget::popover`) in a file that never gives the
   focus to anything.
 - A Remove or Delete button whose message neither opens a dialog nor

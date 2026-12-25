@@ -343,6 +343,9 @@ pub enum Message {
     /// The chosen entry (None: the one selected)
     Run(Option<usize>),
     Toolbox,
+    /// Tab was pressed, then the control it reached
+    Tab,
+    Reached(widget::Id),
     /// The window took the keyboard: into the search
     Focused,
     /// Typed while the search did not have the keyboard
@@ -355,6 +358,8 @@ pub struct App {
     query: String,
     /// The selected entry among those shown
     selected: usize,
+    /// Tab went to the button under them: no entry is marked
+    on_button: bool,
     /// The rows before anything is typed
     first: Vec<Entry>,
 }
@@ -397,7 +402,7 @@ impl App {
         if let Some(keys) = keys {
             row = row.push(key_combo(keys));
         }
-        let selected = i == self.selected;
+        let selected = i == self.selected && !self.on_button;
         row.padding([0, space_s])
             .height(Length::Fill)
             .apply(widget::button::custom)
@@ -409,6 +414,7 @@ impl App {
             .padding(0)
             .width(Length::Fill)
             .height(Length::Fixed(46.0))
+            .id(row_id(i))
             .name(title)
             .description(caption)
             .on_press(Message::Run(Some(i)))
@@ -442,6 +448,11 @@ fn search_id() -> widget::Id {
     widget::Id::new("quick-search")
 }
 
+/// The row of an entry
+fn row_id(i: usize) -> widget::Id {
+    widget::Id::new(format!("entry-{i}"))
+}
+
 impl Application for App {
     type Executor = executor::Default;
     type Flags = ();
@@ -463,6 +474,7 @@ impl Application for App {
             core,
             query: String::new(),
             selected: 0,
+            on_button: false,
             first: first_rows(child, child && has_an_end()),
         };
         let title = match app.core.main_window_id() {
@@ -493,12 +505,28 @@ impl Application for App {
                 }
                 self.query = query;
                 self.selected = 0;
+                self.on_button = false;
                 Task::none()
             }
             Message::Focused => widget::text_input::focus(search_id()),
+            Message::Tab => {
+                sterenn_apps::page_keys::reached(|id| cosmic::Action::App(Message::Reached(id)))
+            }
+            // One mark in the menu: the entry Tab is on is the one selected
+            Message::Reached(id) => {
+                match (0..self.shown().len()).find(|i| row_id(*i) == id) {
+                    Some(row) => {
+                        self.selected = row;
+                        self.on_button = false;
+                    }
+                    None => self.on_button = id != search_id(),
+                }
+                Task::none()
+            }
             Message::Typed(text) => {
                 self.query.push_str(&text);
                 self.selected = 0;
+                self.on_button = false;
                 Task::batch([
                     widget::text_input::focus(search_id()),
                     widget::text_input::move_cursor_to_end(search_id()),
@@ -509,7 +537,9 @@ impl Application for App {
                 if count > 0 {
                     self.selected = self.selected.saturating_add_signed(step).min(count - 1);
                 }
-                Task::none()
+                self.on_button = false;
+                // (from an entry Tab was on)
+                widget::text_input::focus(search_id())
             }
             Message::Run(i) => {
                 let shown = self.shown();
@@ -543,6 +573,10 @@ impl Application for App {
                 key: Key::Named(Named::ArrowUp),
                 ..
             }) => Some(Message::Move(-1)),
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Named(Named::Tab),
+                ..
+            }) => Some(Message::Tab),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key,
                 modifiers,

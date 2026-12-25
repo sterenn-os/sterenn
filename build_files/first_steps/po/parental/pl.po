@@ -43,8 +43,8 @@ msgstr "Dodaj konto dziecka"
 msgid "Each child gets an account with their own limits."
 msgstr "Każde dziecko ma konto z własnymi limitami."
 
-msgid "With their own files, and limits ready from the start"
-msgstr "Z własnymi plikami i limitami gotowymi od początku"
+msgid "With their own files, and limits ready from the start."
+msgstr "Z własnymi plikami i limitami gotowymi od początku."
 
 msgid "Add…"
 msgstr "Dodaj…"
@@ -66,8 +66,8 @@ msgstr "Czas ekranowy: {}"
 msgid "For example 45 or 1:20."
 msgstr "Na przykład 45 lub 1:20."
 
-msgid "For example 20:45."
-msgstr "Na przykład 20:45."
+msgid "For example {}."
+msgstr "Na przykład {}."
 
 msgid "Warnings 10, 5 and 1 minute before the end."
 msgstr "Ostrzeżenia 10, 5 i 1 minutę przed końcem."
@@ -476,8 +476,8 @@ msgstr "Zezwól na wszystkie"
 msgid "Block all"
 msgstr "Zablokuj wszystkie"
 
-msgid "Undo"
-msgstr "Cofnij"
+msgid "Undo (Ctrl + Z)"
+msgstr "Cofnij (Ctrl + Z)"
 
 msgid "{allowed} allowed out of {total}"
 msgstr "Dozwolone: {allowed} z {total}"
@@ -925,6 +925,9 @@ msgstr "Twoje aplikacje zamkną się za 1 minutę."
 
 msgid "{first} and {last}"
 msgstr "{first} i {last}"
+
+msgid "{first} and {count} more"
+msgstr "{first} i jeszcze {count}"
 
 msgid "You can still use {apps} until {time}."
 msgstr "Możesz jeszcze używać {apps} do {time}."
@@ -1447,6 +1450,9 @@ msgstr "Nie ma jej wśród stron dozwolonych na tym koncie."
 msgid "Not allowed on this account yet."
 msgstr "Jeszcze niedozwolona na tym koncie."
 
+msgid "Answered at {}."
+msgstr "Odpowiedź o {}."
+
 msgid "Request sent"
 msgstr "Prośba wysłana"
 
@@ -1552,11 +1558,17 @@ msgstr "Możesz dziś otworzyć {}"
 msgid "A parent allowed it until midnight."
 msgstr "Rodzic zezwolił na to do północy."
 
+msgid "{name} allowed it until midnight."
+msgstr "{name} zezwala na to do północy."
+
 msgid "You can open {}"
 msgstr "Możesz otworzyć {}"
 
 msgid "A parent allowed it."
 msgstr "Rodzic na to zezwolił."
+
+msgid "{name} allowed it."
+msgstr "{name} na to zezwala."
 
 msgid "A parent said no to {}"
 msgstr "Rodzic powiedział „nie”: {}"
@@ -1693,8 +1705,11 @@ msgstr "Prośby dzieci pojawiają się też na połączonym komputerze."
 msgid "Linked computer: {}"
 msgstr "Połączony komputer: {}"
 
-msgid "Manage…"
-msgstr "Zarządzaj…"
+msgid "Manage"
+msgstr "Zarządzaj"
+
+msgid "Update"
+msgstr "Aktualizuj"
 
 msgid "Linked computers"
 msgstr "Połączone komputery"
@@ -1705,8 +1720,8 @@ msgstr "Rozłącz…"
 msgid "Link another computer"
 msgstr "Połącz inny komputer"
 
-msgid "A Sterenn OS computer at home, on the same network"
-msgstr "Komputer z Sterenn OS w domu, w tej samej sieci"
+msgid "A Sterenn OS computer at home, on the same network."
+msgstr "Komputer z Sterenn OS w domu, w tej samej sieci."
 
 msgid "The requests of their children come here."
 msgstr "Prośby dzieci z tych komputerów trafiają tutaj."
@@ -1774,10 +1789,10 @@ msgstr "„{}” i ten komputer są połączone."
 msgid "Computers linked"
 msgstr "Komputery połączone"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
 msgstr "Prośby dzieci z tamtego komputera przestaną tu trafiać. Ten komputer zapomina go od razu, nawet jeśli tamten jest wyłączony."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
 msgstr "Na prośby dzieci ({}) nie będzie można już stamtąd odpowiadać. Ten komputer zapomina go od razu, nawet jeśli tamten jest wyłączony."
 
 msgid "Unlink"
@@ -1882,5 +1897,5 @@ msgstr "Po porze snu"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Rozłączony na tamtym komputerze. Rozłącz go też tutaj."
 
-msgid "This computer needs an update to stay linked."
-msgstr "Ten komputer wymaga aktualizacji, aby pozostać połączonym."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Zaktualizuj tu Sterenn OS, aby zachować połączenie."

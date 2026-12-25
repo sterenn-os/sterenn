@@ -27,6 +27,7 @@ pub const TEXTS: &[&str] = &[
     "Files: {} · {} in all",
     "{} free",
     "Starts once the connection to the site is back: {}",
+    "And {} more link left aside.",
     "And {} more links left aside.",
     "Download",
     "Looking for a video on this page…",
@@ -639,10 +640,13 @@ fn summary(adding: &Adding, free: u64) -> (String, u64) {
     let (torrent_files, torrent_size, size_later) = adding.torrent.coming();
     let files_count = files.len() + torrent_files;
     let files_size: u64 = files.iter().filter_map(|look| look.size).sum::<u64>() + torrent_size;
+    let size_unknown = files.iter().any(|look| look.size.is_none());
     let mut parts = Vec::new();
     let mut size = files_size;
     if found.is_empty() {
-        if !size_later {
+        if size_unknown || files_size == 0 && !size_later {
+            parts.push(fill(tr("Files: {}"), &files_count.to_string()));
+        } else if !size_later {
             parts.push(
                 tr("Files: {} · {} in all")
                     .replacen("{}", &files_count.to_string(), 1)
@@ -868,9 +872,14 @@ pub fn dialog<'a>(app: &'a App, adding: &'a Adding) -> Element<'a, Message> {
             control = control.push(warning(words.clone()));
         }
         if aside.len() > SHOWN_ASIDE {
+            let more = aside.len() - SHOWN_ASIDE;
             control = control.push(warning(fill(
-                tr("And {} more links left aside."),
-                &(aside.len() - SHOWN_ASIDE).to_string(),
+                tr_n(
+                    "And {} more link left aside.",
+                    "And {} more links left aside.",
+                    more as u64,
+                ),
+                &more.to_string(),
             )));
         }
     }

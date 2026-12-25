@@ -109,7 +109,7 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 1. Kopieer de link van het bestand op de site.
 2. Open **Downloads**, klik op **Links toevoegen…**, plak de link en klik dan op **Downloaden**. Je kunt meerdere links plakken, één per regel.
 
-!shot downloads | Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met Openen, en de soorten bestanden in het zijmenu. | De bestanden van de laatste dagen.
+!shot downloads | Downloads: vijf bestanden die vandaag, gisteren en deze week zijn aangekomen, elk met de knop Openen, en de soorten bestanden in het zijmenu. | De bestanden van de laatste dagen.
 
 - Een groot bestand komt in meerdere delen tegelijk binnen, zoveel als de site toestaat: vaak sneller. Er komen twee grote bestanden tegelijk binnen, de andere wachten op hun beurt.
 - **Eerst downloaden**, in het menu van een regel, zet hem vóór de andere.

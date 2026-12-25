@@ -117,9 +117,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .filter(|grant| grant.at <= now.unix)
         .copied()
         .collect();
-    // More time granted today adds to the daily limit. Granted less than
-    // its length ago and allowed past bedtime, it also allows that long past
-    // the bedtime start
+    // More time granted today adds to the daily limit
     let extra_today: u64 = extra
         .iter()
         .filter(|grant| grant.today(now))
@@ -143,17 +141,31 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
                 .map_or(at, end_after)
         }
     };
+    // Time allowed past bedtime puts the next bedtime off by as long, or
+    // lasts that long when granted during those hours. Granted again, it
+    // adds up
+    let mut late: Vec<&Grant> = extra
+        .iter()
+        .filter(|grant| grant.past_bedtime && grant.minutes > 0)
+        .collect();
+    late.sort_by_key(|grant| grant.at);
+    let late_until = late.iter().fold(i64::MIN, |until, grant| {
+        let from = if bedtime_at(grant.at) {
+            grant.at
+        } else {
+            next_bedtime(rules, now, grant.at)
+                .filter(|start| start - grant.at < 24 * 3600)
+                .unwrap_or(grant.at)
+        };
+        until
+            .max(from)
+            .saturating_add(i64::from(grant.minutes) * 60)
+    });
     let override_until = extra
         .iter()
-        .filter_map(|grant| {
-            if grant.minutes == 0 {
-                Some(until_morning(grant.at))
-            } else {
-                grant
-                    .past_bedtime
-                    .then_some(grant.at.saturating_add(i64::from(grant.minutes) * 60))
-            }
-        })
+        .filter(|grant| grant.minutes == 0)
+        .map(|grant| until_morning(grant.at))
+        .chain([late_until])
         .max()
         .filter(|until| *until > now.unix);
 
@@ -231,22 +243,13 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
 /// The minute after midnight of a unix time, today's time zone offset
 /// assumed
 fn minute_at(now: &Now, unix: i64) -> u32 {
-    let delta = unix.div_euclid(60) - now.unix.div_euclid(60);
-    i64::from(now.minute)
-        .saturating_add(delta)
-        .rem_euclid(24 * 60) as u32
+    now.minute_of(unix).rem_euclid(24 * 60) as u32
 }
 
 /// The day of the week of a unix time (1 = Monday ... 7 = Sunday), today's
 /// time zone offset assumed
 fn weekday_at(now: &Now, unix: i64) -> u32 {
-    let delta = unix.div_euclid(60) - now.unix.div_euclid(60);
-    add_days(
-        now.weekday,
-        i64::from(now.minute)
-            .saturating_add(delta)
-            .div_euclid(24 * 60),
-    )
+    add_days(now.weekday, now.minute_of(unix).div_euclid(24 * 60))
 }
 
 /// When the next bedtime hours start, at `at` (unix time) or after it, in
@@ -504,7 +507,23 @@ mod tests {
         let v = verdict(&rules, 0, &[Grant::new(n.unix, 30, false)], &n);
         assert_eq!(v.remaining, Some(5 * 60));
         let v = verdict(&rules, 0, &[Grant::new(n.unix, 30, true)], &n);
-        assert_eq!(v.remaining, Some(30 * 60));
+        assert_eq!(v.remaining, Some(35 * 60));
+        // ... an hour before it as well, and twice is twice as long
+        let hour_before = Grant::new(n.unix - 55 * 60, 30, true);
+        let v = verdict(&rules, 0, &[hour_before], &n);
+        assert_eq!(v.remaining, Some(35 * 60));
+        let during = now(20 * 60 + 40, 5);
+        let twice = [hour_before, Grant::new(during.unix, 30, true)];
+        let v = verdict(&rules, 0, &twice, &during);
+        assert_eq!(v.remaining, Some(50 * 60));
+        // ... for one night only
+        let next = Now {
+            unix: during.unix + 24 * 3600,
+            weekday: 6,
+            ..during
+        };
+        let v = verdict(&rules, 0, &twice, &next);
+        assert_eq!(v.blocked, Some(Block::Bedtime));
         // Grants file lines, old ones included
         assert_eq!(
             Grant::parse("100 30 bedtime"),

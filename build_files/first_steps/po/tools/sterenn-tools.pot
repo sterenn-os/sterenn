@@ -11,16 +11,16 @@ msgid "Updates"
 msgstr ""
 
 
-msgid "One tested update a week"
+msgid "One tested update a week."
 msgstr ""
 
 msgid "The one running now."
 msgstr ""
 
-msgid "Daily updates, sooner but less tested"
+msgid "Daily updates, sooner but less tested."
 msgstr ""
 
-msgid "dev channel: every change, for testers"
+msgid "dev channel: every change, for testers."
 msgstr ""
 
 msgid "This system stays on this version: it does not update by itself."
@@ -36,10 +36,13 @@ msgid "You are up to date."
 msgstr ""
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
+msgid "It starts at the next restart."
 msgstr ""
 
 msgid "A new version is ready"
+msgstr ""
+
+msgid "An earlier version is ready"
 msgstr ""
 
 msgid "Restart"
@@ -48,10 +51,10 @@ msgstr ""
 msgid "Go back to it"
 msgstr ""
 
-msgid "Back to {} at the next restart"
+msgid "To {}."
 msgstr ""
 
-msgid "Your files stay. Updates start again with the next version."
+msgid "Going back at the next restart"
 msgstr ""
 
 msgid "Version {} is set aside"
@@ -489,6 +492,9 @@ msgstr ""
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr ""
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr ""
+
 msgid "The developer tools are ready."
 msgstr ""
 
@@ -592,10 +598,13 @@ msgstr ""
 msgid "Light theme"
 msgstr ""
 
-msgid "Undo"
+msgid "Undo (Ctrl + Z)"
 msgstr ""
 
 msgid "The panel and dock hide when a window covers them."
+msgstr ""
+
+msgid "The panel and dock always stay visible."
 msgstr ""
 
 msgid "Bitwarden, Secrets, KeePassXC"
@@ -1191,7 +1200,7 @@ msgstr ""
 msgid "Takes effect at the next restart"
 msgstr ""
 
-msgid "Downloaded and checked. You can restart now or later."
+msgid "You can restart now or later."
 msgstr ""
 
 
@@ -1370,7 +1379,7 @@ msgstr ""
 msgid "Your browsers are ready."
 msgstr ""
 
-msgid "This computer’s name on the network and in Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
 msgstr ""
 
 msgid "Rename…"
@@ -1716,7 +1725,7 @@ msgstr ""
 msgid "Add or set up"
 msgstr ""
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr ""
 
 msgid "They show in the print window of every app."
@@ -1874,7 +1883,7 @@ msgstr ""
 msgid "The one you left will not be installed again."
 msgstr ""
 
-msgid "Back to the version of {} at the next restart"
+msgid "To the version of {}."
 msgstr ""
 
 msgid "The version of {} is set aside"
@@ -2003,10 +2012,10 @@ msgstr ""
 msgid "You started version {}"
 msgstr ""
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgid "The version of {} starts again at the next restart."
 msgstr ""
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
+msgid "Version {} starts again at the next restart."
 msgstr ""
 
 msgid "Keep the version of {}"
@@ -2015,10 +2024,7 @@ msgstr ""
 msgid "Keep version {}"
 msgstr ""
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr ""
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgid "Updates go on with the next version."
 msgstr ""
 
 msgid "Keep it"
@@ -2051,7 +2057,7 @@ msgstr ""
 msgid "Turn them back on"
 msgstr ""
 
-msgid "Update problem"
+msgid "No more security fixes"
 msgstr ""
 
 msgid "The last check that went through was {} day ago."
@@ -2075,14 +2081,17 @@ msgid_plural "Not checked for {} days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr ""
 
 
-msgid "Download it now, or let the automatic update do it."
+msgid "It also arrives by itself."
 msgstr ""
 
 msgid "A new version is available"
+msgstr ""
+
+msgid "An earlier version is available"
 msgstr ""
 
 msgid "Download"
@@ -2244,7 +2253,7 @@ msgstr ""
 msgid "To download: {} ({})."
 msgstr ""
 
-msgid "In use."
+msgid "In use. Pick another model to change."
 msgstr ""
 
 msgid "Pick a model."
@@ -2289,7 +2298,7 @@ msgstr ""
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr ""
 
-msgid "The model server did not start."
+msgid "The model server did not start. Restart the computer, then try again."
 msgstr ""
 
 msgid "The download did not finish. Check the connection, then try again."
@@ -2429,7 +2438,7 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
 msgstr ""
 
 msgid "Open KDE Connect"
@@ -3009,10 +3018,10 @@ msgstr ""
 msgid "Update them yourself in COSMIC Store."
 msgstr ""
 
-msgid "Download it when you want. It starts at the next restart."
+msgid "Automatic updates are off"
 msgstr ""
 
-msgid "Automatic updates are off"
+msgid "A version did not start"
 msgstr ""
 
 

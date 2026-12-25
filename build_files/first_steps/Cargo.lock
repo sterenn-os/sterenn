@@ -4969,6 +4969,7 @@ name = "sterenn-apps"
 version = "0.1.0"
 dependencies = [
  "sterenn-capsule",
+ "sterenn-core",
  "sterenn-downloads",
  "sterenn-parental-controls",
  "sterenn-sky",

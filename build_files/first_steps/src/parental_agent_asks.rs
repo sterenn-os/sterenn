@@ -174,26 +174,26 @@ fn tell_answer(item: &Item, answer: Answer, by: Option<&str>, lang: &str) {
                     .replace("{what}", &what),
                 None => fill(tr("A parent gave you {}"), &what),
             },
-            tr("For today only."),
+            tr("For today only.").to_owned(),
         ),
         Answer::Today => (
             fill(tr("You can open {} today"), &what),
-            tr("A parent allowed it until midnight."),
+            parental_ask::allowed_by(by, true),
         ),
         Answer::Always => (
             fill(tr("You can open {}"), &what),
-            tr("A parent allowed it."),
+            parental_ask::allowed_by(by, false),
         ),
         Answer::No => (
             fill(tr("A parent said no to {}"), &what),
-            tr("You can ask again tomorrow."),
+            tr("You can ask again tomorrow.").to_owned(),
         ),
     };
     show(
         &ASKS,
         Shown {
             title,
-            body: body.to_owned(),
+            body,
             urgent: false,
             stays: true,
         },

@@ -147,7 +147,7 @@ Der Code gilt einmal, 10 Minuten lang. Ein falscher Code verknüpft nichts: Begi
 
 Danach erscheinen die Anfragen jedes Kindes auf beiden Computern, mit dem Namen des Computers, von dem sie kommen. Jedes Elternteil antwortet mit dem eigenen Passwort, und der Elterncode gilt nur auf dem Bildschirm des Kindes. Regeln und Bildschirmzeit bleiben auf dem Computer des Kindes, der die Antwort anwendet, sobald er eingeschaltet ist: Ist er aus, bekommt er sie beim Start. Jeder Computer zählt seine eigene Bildschirmzeit.
 
-Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten…**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist. Der andere sagt, dass er getrennt wurde, wenn er in diesem Moment eingeschaltet ist. Trennen Sie ihn auch dort.
+Um die verknüpften Computer zu sehen, klicken Sie neben **Verknüpfter Computer** auf **Verwalten**. **Trennen…** vergisst einen sofort, auch wenn er ausgeschaltet ist. Der andere sagt, dass er getrennt wurde, wenn er in diesem Moment eingeschaltet ist. Trennen Sie ihn auch dort.
 
 > note: **Gut zu wissen.** Die Computer sprechen nur innerhalb des Heimnetzwerks miteinander, verschlüsselt, und nichts geht über das Internet. Ein verknüpfter Computer bekommt nur die Namen und Bilder der Kinder, ihre Bildschirmzeit des Tages und ihre Anfragen: weder ihren Verlauf noch ihre anderen Regeln.
 

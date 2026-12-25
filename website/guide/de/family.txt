@@ -66,7 +66,7 @@ Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste ei
 
 !shot family-board | Die Familien-Pinnwand, mit einer Nachricht von Léa, die fragt, ob wir heute Abend den Mond anschauen. | Eine Nachricht von Léa an der Familien-Pinnwand.
 
-- Drücken Sie **Gelesen**, wenn Sie eine Nachricht gelesen haben. **Antworten…** erledigt das auch, und Ihre Antwort zitiert die Nachricht. Gelesene Nachrichten bleiben noch 30 Tage an der Pinnwand.
+- Drücken Sie **Abhaken**, wenn Sie eine Nachricht gelesen haben. **Antworten…** erledigt das auch, und Ihre Antwort zitiert die Nachricht. Gelesene Nachrichten bleiben noch 30 Tage an der Pinnwand.
 - Die Nachrichten verlassen nie den Computer, und Eltern lesen die Nachrichten zwischen anderen Konten nicht.
 - Schalten Sie **Pinnwand bei der Anmeldung öffnen** aus, um stattdessen eine Benachrichtigung zu erhalten.
 - Ein Kind, dessen Eltern **Familien-Pinnwand** im Jugendschutz ausgeschaltet haben, bekommt und hinterlässt keine Nachrichten. Die vorhandenen kommen zurück, sobald die Eltern sie wieder einschalten.

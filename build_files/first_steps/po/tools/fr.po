@@ -10,17 +10,17 @@ msgid "Updates"
 msgstr "Mises à jour"
 
 
-msgid "One tested update a week"
-msgstr "Une mise à jour testée par semaine"
+msgid "One tested update a week."
+msgstr "Une mise à jour testée par semaine."
 
 msgid "The one running now."
-msgstr "Celle que vous utilisez en ce moment."
+msgstr "Version actuelle."
 
-msgid "Daily updates, sooner but less tested"
-msgstr "Une mise à jour par jour, plus tôt mais moins éprouvée"
+msgid "Daily updates, sooner but less tested."
+msgstr "Une mise à jour par jour, plus tôt mais moins éprouvée."
 
-msgid "dev channel: every change, for testers"
-msgstr "Canal dev : chaque modification, pour les testeurs"
+msgid "dev channel: every change, for testers."
+msgstr "Canal dev : chaque modification, pour les testeurs."
 
 msgid "This system stays on this version: it does not update by itself."
 msgstr "Ce système reste sur cette version : il ne se met pas à jour tout seul."
@@ -35,11 +35,14 @@ msgid "You are up to date."
 msgstr "Le système est à jour."
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Téléchargée et vérifiée. Elle prend effet au prochain redémarrage."
+msgid "It starts at the next restart."
+msgstr "Elle démarre au prochain redémarrage."
 
 msgid "A new version is ready"
 msgstr "Une nouvelle version est prête"
+
+msgid "An earlier version is ready"
+msgstr "Une version antérieure est prête"
 
 msgid "Restart"
 msgstr "Redémarrer"
@@ -47,11 +50,11 @@ msgstr "Redémarrer"
 msgid "Go back to it"
 msgstr "Revenir à celle-ci"
 
-msgid "Back to {} at the next restart"
-msgstr "Retour à {} au prochain redémarrage"
+msgid "To {}."
+msgstr "À {}."
 
-msgid "Your files stay. Updates start again with the next version."
-msgstr "Vos fichiers restent. Les mises à jour reprennent avec la version suivante."
+msgid "Going back at the next restart"
+msgstr "Retour au prochain redémarrage"
 
 msgid "Version {} is set aside"
 msgstr "La version {} est mise de côté"
@@ -60,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Vous l’avez quittée : elle ne sera pas réinstallée."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Elle n’affichait pas l’écran de connexion : l’ordinateur l’a quittée."
+msgstr "Elle n’a jamais affiché l’écran de connexion : cet ordinateur est revenu en arrière."
 
 msgid "Get new features early"
 msgstr "Recevoir les nouveautés en avance"
@@ -488,6 +491,9 @@ msgstr "Autres outils"
 msgid "Homebrew is not ready yet: only apps from Flathub for now."
 msgstr "Homebrew n’est pas prêt : pour l’instant, Flathub seul."
 
+msgid "Homebrew belongs to another account: only apps from Flathub here."
+msgstr "Homebrew est à un autre compte : ici, Flathub seul."
+
 msgid "The developer tools are ready."
 msgstr "Les outils développeur sont prêts."
 
@@ -591,11 +597,14 @@ msgstr "Rien trouvé."
 msgid "Light theme"
 msgstr "Thème clair"
 
-msgid "Undo"
-msgstr "Annuler"
+msgid "Undo (Ctrl + Z)"
+msgstr "Annuler (Ctrl + Z)"
 
 msgid "The panel and dock hide when a window covers them."
 msgstr "Le panneau et le dock se cachent quand une fenêtre les recouvre."
+
+msgid "The panel and dock always stay visible."
+msgstr "Le panneau et le dock restent toujours visibles."
 
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
@@ -739,7 +748,7 @@ msgid "Save my settings"
 msgstr "Enregistrer mes réglages"
 
 msgid "Look, shortcuts and apps, in a file in Documents."
-msgstr "Apparence, raccourcis et applications, dans Documents."
+msgstr "Apparence, raccourcis et applications, dans un fichier du dossier Documents."
 
 msgid "Restore my settings"
 msgstr "Reprendre mes réglages"
@@ -1020,7 +1029,7 @@ msgid "Install apps"
 msgstr "Installer des applications"
 
 msgid "Make it yours"
-msgstr "À votre goût"
+msgstr "Personnalisation"
 
 msgid "NVIDIA driver"
 msgstr "Pilote NVIDIA"
@@ -1077,7 +1086,7 @@ msgid "System, apps and devices"
 msgstr "Système, applications et appareils"
 
 msgid "Your picture, theme and layout"
-msgstr "Votre image, thème et disposition"
+msgstr "Image, thème et disposition"
 
 msgid "Back to the previous version"
 msgstr "Retour à la version précédente"
@@ -1189,8 +1198,8 @@ msgstr "Cet ordinateur n’a encore connu que cette version."
 msgid "Takes effect at the next restart"
 msgstr "Prend effet au prochain redémarrage"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Téléchargée et vérifiée. Vous pouvez redémarrer maintenant ou plus tard."
+msgid "You can restart now or later."
+msgstr "Vous pouvez redémarrer maintenant ou plus tard."
 
 
 msgid "Add"
@@ -1293,7 +1302,7 @@ msgid "Quick menu"
 msgstr "Menu rapide"
 
 msgid "What do you want to do?"
-msgstr "Que voulez-vous faire ?"
+msgstr "Que faire ?"
 
 msgid "Nothing in Control Center."
 msgstr "Rien dans le Centre de contrôle."
@@ -1317,7 +1326,7 @@ msgid "Lock the screen"
 msgstr "Verrouiller l’écran"
 
 msgid "Your windows stay open"
-msgstr "Vos fenêtres restent ouvertes"
+msgstr "Les fenêtres restent ouvertes"
 
 
 msgid "Shift"
@@ -1368,8 +1377,8 @@ msgstr "À retirer : {}."
 msgid "Your browsers are ready."
 msgstr "Vos navigateurs sont prêts."
 
-msgid "This computer’s name on the network and in Bluetooth"
-msgstr "Le nom de cet ordinateur sur le réseau et en Bluetooth"
+msgid "This computer’s name on the network and in Bluetooth."
+msgstr "Le nom de cet ordinateur sur le réseau et en Bluetooth."
 
 msgid "Rename…"
 msgstr "Renommer…"
@@ -1468,7 +1477,7 @@ msgid "The disk is almost full: {} free"
 msgstr "Le disque est presque plein : {} libres"
 
 msgid "Free up space removes what is unused. Your files stay."
-msgstr "Libérer de l’espace supprime l’inutile. Vos fichiers restent."
+msgstr "« Libérer de l’espace » supprime ce qui ne sert plus. Vos fichiers restent."
 
 msgid "This computer stays on the version you chose, without updates."
 msgstr "Cet ordinateur reste sur la version choisie, sans mises à jour."
@@ -1714,7 +1723,7 @@ msgstr "Comment ça marche"
 msgid "Add or set up"
 msgstr "Ajouter ou régler"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Souvent, il suffit de l’allumer et d’imprimer."
 
 msgid "They show in the print window of every app."
@@ -1872,8 +1881,8 @@ msgstr "Les mises à jour reprennent avec la version suivante"
 msgid "The one you left will not be installed again."
 msgstr "Celle que vous avez quittée ne sera pas réinstallée."
 
-msgid "Back to the version of {} at the next restart"
-msgstr "Retour à la version du {} au prochain redémarrage"
+msgid "To the version of {}."
+msgstr "À la version du {}."
 
 msgid "The version of {} is set aside"
 msgstr "La version du {} est mise de côté"
@@ -2001,11 +2010,11 @@ msgstr "Vous avez démarré la version du {}"
 msgid "You started version {}"
 msgstr "Vous avez démarré la version {}"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Choisie au démarrage. Au prochain redémarrage, la version du {} revient."
+msgid "The version of {} starts again at the next restart."
+msgstr "La version du {} revient au prochain redémarrage."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Choisie au démarrage. Au prochain redémarrage, la version {} revient."
+msgid "Version {} starts again at the next restart."
+msgstr "La version {} revient au prochain redémarrage."
 
 msgid "Keep the version of {}"
 msgstr "Garder la version du {}"
@@ -2013,11 +2022,8 @@ msgstr "Garder la version du {}"
 msgid "Keep version {}"
 msgstr "Garder la version {}"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Désormais, elle démarre à chaque fois. La version du {} est mise de côté : les mises à jour reprennent avec la suivante."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Désormais, elle démarre à chaque fois. La version {} est mise de côté : les mises à jour reprennent avec la suivante."
+msgid "Updates go on with the next version."
+msgstr "Les mises à jour reprennent avec la suivante."
 
 msgid "Keep it"
 msgstr "La garder"
@@ -2049,8 +2055,8 @@ msgstr "Les correctifs de sécurité n’arrivent plus d’eux-mêmes."
 msgid "Turn them back on"
 msgstr "Les réactiver"
 
-msgid "Update problem"
-msgstr "Problème de mise à jour"
+msgid "No more security fixes"
+msgstr "Fin des correctifs de sécurité"
 
 msgid "The last check that went through was {} day ago."
 msgid_plural "The last check that went through was {} days ago."
@@ -2073,15 +2079,18 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "Pas vérifié depuis {} jour"
 msgstr[1] "Pas vérifié depuis {} jours"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "L’authenticité de la mise à jour n’a pas pu être vérifiée. Rien n’a été installé."
 
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger."
+msgid "It also arrives by itself."
+msgstr "Elle arrive aussi d’elle-même."
 
 msgid "A new version is available"
 msgstr "Une nouvelle version est disponible"
+
+msgid "An earlier version is available"
+msgstr "Une version antérieure est disponible"
 
 msgid "Download"
 msgstr "Télécharger"
@@ -2099,13 +2108,13 @@ msgid "On the login screen"
 msgstr "Sur l’écran de connexion"
 
 msgid "Your picture"
-msgstr "Votre image"
+msgstr "Image de profil"
 
 msgid "A photo of your own"
 msgstr "Une photo à vous"
 
 msgid "In Settings, click your picture, then pick a file."
-msgstr "Dans les Paramètres, cliquez sur votre image, puis choisissez un fichier."
+msgstr "Dans les Paramètres, cliquer sur l’image, puis choisir un fichier."
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "image, avatar, image de profil, image de l’utilisateur, écran de connexion, écran de verrouillage, visage, icône"
@@ -2242,8 +2251,8 @@ msgstr "À télécharger : {} ({}) et l’assistant."
 msgid "To download: {} ({})."
 msgstr "À télécharger : {} ({})."
 
-msgid "In use."
-msgstr "Utilisé."
+msgid "In use. Pick another model to change."
+msgstr "Utilisé. Choisissez un autre modèle pour changer."
 
 msgid "Pick a model."
 msgstr "Choisissez un modèle."
@@ -2287,8 +2296,8 @@ msgstr "Goose ne fonctionne que sur les ordinateurs x86_64."
 msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
 msgstr "Homebrew n’a pas pu installer les outils de l’assistant. Vérifiez la connexion, puis réessayez."
 
-msgid "The model server did not start."
-msgstr "Le serveur de modèles n’a pas démarré."
+msgid "The model server did not start. Restart the computer, then try again."
+msgstr "Le serveur de modèles n’a pas démarré. Redémarrez l’ordinateur, puis réessayez."
 
 msgid "The download did not finish. Check the connection, then try again."
 msgstr "Le téléchargement n’est pas allé au bout. Vérifiez la connexion, puis réessayez."
@@ -2427,8 +2436,8 @@ msgstr "Ajouter…"
 msgid "More options"
 msgstr "Plus d’options"
 
-msgid "The phone as a remote control, commands and the rest: in KDE Connect."
-msgstr "Le téléphone en télécommande, des commandes et le reste : dans KDE Connect."
+msgid "Remote control, commands and more, in KDE Connect."
+msgstr "Télécommande, commandes et plus, dans KDE Connect."
 
 msgid "Open KDE Connect"
 msgstr "Ouvrir KDE Connect"
@@ -3007,11 +3016,11 @@ msgstr "Elles attendent une connexion sans limite de données."
 msgid "Update them yourself in COSMIC Store."
 msgstr "Mettez-les à jour vous-même dans COSMIC Store."
 
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Téléchargez-la quand vous voulez. Elle démarre au prochain redémarrage."
-
 msgid "Automatic updates are off"
 msgstr "Mises à jour automatiques coupées"
+
+msgid "A version did not start"
+msgstr "Une version n’a pas démarré"
 
 
 msgid "Get help from someone close"
@@ -3236,7 +3245,7 @@ msgid "Their note"
 msgstr "Son mot"
 
 msgid "Your reply"
-msgstr "Votre réponse"
+msgstr "Réponse"
 
 msgid "Reply"
 msgstr "Répondre"
@@ -3310,7 +3319,7 @@ msgid "Log out…"
 msgstr "Se déconnecter…"
 
 msgid "Closes your apps and your session"
-msgstr "Ferme vos applications et votre session"
+msgstr "Ferme les applications et la session"
 
 msgid "Sleep"
 msgstr "Mettre en veille"
@@ -3445,7 +3454,7 @@ msgid "The family backup does not work"
 msgstr "La sauvegarde de la famille ne fonctionne pas"
 
 msgid "Try Back up now in Protect your files."
-msgstr "Voir « Sauvegarder maintenant » dans « Protéger vos fichiers »."
+msgstr "Relancez la sauvegarde dans « Protéger vos fichiers »."
 
 msgid "The drive holds no copies of this backup."
 msgstr "Le disque ne contient aucune copie de cette sauvegarde."
@@ -3469,7 +3478,7 @@ msgid "It also goes from the boards where it has not been read."
 msgstr "Il disparaît aussi des tableaux où il n’a pas été lu."
 
 msgid "It only goes from your own board."
-msgstr "Il disparaît seulement de votre tableau."
+msgstr "Il disparaît seulement de ce tableau."
 
 msgid "Trial session"
 msgstr "Session d’essai"

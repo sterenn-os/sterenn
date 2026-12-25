@@ -651,7 +651,7 @@ fn a_torrent_arrives_in_the_downloads_folder() {
     assert_eq!(set["files_unwanted"], json!([1]));
     assert_eq!(set["honors_session_limits"], true);
     assert_eq!(set["peer_limit"], 40);
-    // Stopped at 100 %, and gone from the service with what it held
+    // Stopped at 100%, and gone from the service with what it held
     let methods = service.methods();
     let stopped = methods.iter().rposition(|method| method == "torrent_stop");
     let removed = methods

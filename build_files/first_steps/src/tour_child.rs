@@ -86,7 +86,7 @@ const WARN_UNTIL_BEDTIME: &str =
 const WARN_DAY: &str = "Then, your session stays open, and your parents see the extra time.";
 const AND: &str = "{first} and {last}";
 const BEDTIME: &str = "No computer from {} to {}";
-const BEDTIME_CAPTION: &str = "Your session closes by itself. Save your work before.";
+const BEDTIME_CAPTION: &str = "Your session closes by itself. Save your work first.";
 const BEDTIME_WEEKEND: &str = "Friday and Saturday: from {}.";
 const BEDTIME_SCHOOL_ONLY: &str = "Not on Friday and Saturday evenings.";
 const BEDTIME_WEEKEND_ONLY: &str = "Only on Friday and Saturday evenings.";
@@ -225,14 +225,6 @@ fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> 
         })
         .take(APPS_SHOWN)
         .collect()
-}
-
-/// The launcher (.desktop file) of an app, where the system keeps them
-pub(super) fn launcher(id: &str) -> Option<PathBuf> {
-    parental_apps::APP_DIRS
-        .iter()
-        .map(|dir| Path::new(dir).join(format!("{id}.desktop")))
-        .find(|path| path.is_file())
 }
 
 /// "1 h 20 min", "2 h", "25 min"
@@ -575,7 +567,7 @@ impl<T: Tour> App<T> {
         let Some(app) = self.child.as_ref().and_then(|child| child.apps.get(i)) else {
             return Task::none();
         };
-        let Some(path) = launcher(&app.id) else {
+        let Some(path) = parental_apps::launcher_file(&app.id) else {
             return Task::none();
         };
         failure::launch(

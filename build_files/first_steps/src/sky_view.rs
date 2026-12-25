@@ -73,9 +73,21 @@ pub const TOWN: &str = "sky-town";
 const NOTEBOOK_SVG: &[u8] = include_bytes!("../sky/notebook.svg");
 const METEOR_SVG: &[u8] = include_bytes!("../sky/meteor.svg");
 const PLANET_SVG: &[u8] = include_bytes!("../sky/planet.svg");
-const HALF_MOON_SVG: &[u8] = include_bytes!("../sky/moon-half.svg");
-const GIBBOUS_MOON_SVG: &[u8] = include_bytes!("../sky/moon-gibbous.svg");
-const FULL_MOON_SVG: &[u8] = include_bytes!("../sky/moon-full.svg");
+/// A phase's symbol in the dark theme, then in the light one: symbols take
+/// the text's color, and the lit part of the Moon is the light one in both
+type Phases = [&'static [u8]; 2];
+const HALF_MOON_SVG: Phases = [
+    include_bytes!("../sky/moon-half.svg"),
+    include_bytes!("../sky/moon-half-light.svg"),
+];
+const GIBBOUS_MOON_SVG: Phases = [
+    include_bytes!("../sky/moon-gibbous.svg"),
+    include_bytes!("../sky/moon-gibbous-light.svg"),
+];
+const FULL_MOON_SVG: Phases = [
+    include_bytes!("../sky/moon-full.svg"),
+    include_bytes!("../sky/moon-full-light.svg"),
+];
 
 pub fn tab_name(tab: Tab) -> &'static str {
     match tab {
@@ -94,14 +106,18 @@ fn svg_symbol<'a>(bytes: &'static [u8], size: u16) -> Element<'a, Message> {
         .into()
 }
 
+fn moon_symbol<'a>([dark, light]: Phases) -> Element<'a, Message> {
+    svg_symbol(if theme::is_dark() { dark } else { light }, 24)
+}
+
 /// A sight's symbol at the start of its row
 fn symbol_of<'a>(app: &App, sight: &Sight) -> Element<'a, Message> {
     match sight.kind {
         Kind::Shower(..) => svg_symbol(METEOR_SVG, 24),
         Kind::Planet(_) => svg_symbol(PLANET_SVG, 24),
-        Kind::Moon(Phase::Half) => svg_symbol(HALF_MOON_SVG, 24),
-        Kind::Moon(Phase::Gibbous) => svg_symbol(GIBBOUS_MOON_SVG, 24),
-        Kind::Moon(Phase::Full) => svg_symbol(FULL_MOON_SVG, 24),
+        Kind::Moon(Phase::Half) => moon_symbol(HALF_MOON_SVG),
+        Kind::Moon(Phase::Gibbous) => moon_symbol(GIBBOUS_MOON_SVG),
+        Kind::Moon(Phase::Full) => moon_symbol(FULL_MOON_SVG),
         Kind::Moon(Phase::Crescent) | Kind::Earthshine | Kind::MoonNearPlanet => {
             style::symbol("weather-clear-night-symbolic", 24).into()
         }
@@ -135,7 +151,7 @@ fn place_words(towards: Towards) -> &'static str {
 
 /// "In the south-west, until 00:30.": where it is at its highest, and
 /// when
-fn where_and_when(app: &App, seen: &Seen) -> String {
+pub fn where_and_when(app: &App, seen: &Seen) -> String {
     let place = place_words(sky_tonight::towards(seen.best));
     let text = if seen.from_dusk && seen.to_end {
         tr("{place}, all evening.").to_owned()
@@ -173,7 +189,16 @@ pub fn home(app: &App) -> Element<'_, Message> {
                 .name(tr("Earlier"))
                 .on_press_maybe((app.hour > 0).then_some(Message::Hour(-1))),
         )
-        .push(text::body(clock).center().width(48))
+        // (room for "12:00 AM", so the arrows stay in place)
+        .push(
+            text::body(clock)
+                .center()
+                .width(if sterenn_apps::hours::twelve_hours() {
+                    64
+                } else {
+                    48
+                }),
+        )
         .push(
             widget::button::icon(widget::icon::from_name("go-next-symbolic"))
                 .name(tr("Later"))
