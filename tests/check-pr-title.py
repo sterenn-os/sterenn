@@ -44,7 +44,7 @@ VERBS = {
 }
 COMPARISON = re.compile(
     r"\bother (?:distros?|distributions?|systems?)\b"
-    r"|\b(?:like|as in|as does|as do) (?:Ubuntu|Linux Mint|Mint|Pop!_OS|Bluefin|Aurora|Bazzite"
+    r"|\b(?:like|as in|as does|as do|as \w+ as|than(?: in| on)?) (?:Ubuntu|Linux Mint|Mint|Pop!_OS|Bluefin|Aurora|Bazzite"
     r"|elementary OS|Zorin OS|Fedora Workstation|Windows|macOS|ChromeOS)\b",
     re.IGNORECASE,
 )
@@ -88,6 +88,10 @@ def problems(title: str, number: int = 999) -> list[str]:
             found.append(f"the summary starts with \"{first}\": say what the change does, with a verb (\"Add …\")")
         elif first not in BASE and (first.endswith(("ed", "ing")) or third_person(first)):
             found.append(f"\"{first}\": the imperative (\"Add\", not \"Added\", \"Adding\" or \"Adds\")")
+    if ";" in title:
+        found.append("no semicolon: one change, or a comma")
+    if INTERNAL.search(title):
+        found.append(f"\"{INTERNAL.search(title)[0]}\": words any developer understands")
     if COMPARISON.search(title):
         found.append("say what the change does, without comparing Sterenn OS with other systems")
     return found
@@ -126,6 +130,9 @@ def self_test() -> None:
         "Website: Adding a 404 page",
         "Release notes: List changes like other distributions",
         "Dock: Zoom like macOS",
+        "Updates: Make them as simple as Linux Mint",
+        "Apps: Fix the toasts; clean up",
+        "Apps: Finish lot D",
         "Small fixes.",
         "Parental controls: Add a way to ask a parent for more time before bedtime and at night",
         "Tools: Show the version (#12)",

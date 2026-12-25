@@ -6,7 +6,7 @@ body:
     id: page
     attributes:
       label: Page
-      description: The address of the page; the guide's "Report a problem with this page" link fills it in.
+      description: The address of the page. The guide's "Report a problem with this page" link fills it in.
       placeholder: https://sterenn-os.org/docs/...
     validations:
       required: true
