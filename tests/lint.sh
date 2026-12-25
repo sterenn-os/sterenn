@@ -334,9 +334,12 @@ tests/check-scripts.sh
 # the apps open ("?" in Control Center, the tours, the guide launcher)
 python3 -I tests/check-site-links.py
 # ... and the guide's copy for a computer without internet can be made: the
-# image build does it (10-system-files.sh)
+# image build does it (10-system-files.sh), from the files of the repository
+# that the Containerfile gives it
 one_page="$(mktemp -d)"
-python3 -I website/guide/one_page.py "${one_page}"
+sed -n '/^FROM scratch AS ctx$/,/^FROM /{/^COPY --/d; s/^COPY \([^ ]*\) .*/\1/p}' Containerfile \
+    | xargs cp -r --parents -t "${one_page}"
+python3 -I "${one_page}/website/guide/one_page.py" "${one_page}/out"
 rm -rf "${one_page}"
 
 # The files, links, `just` recipes and `ujust` commands that the documents

@@ -30,7 +30,9 @@ COPY --from=common /system_files/bluefin /system_files/common-bluefin
 COPY --from=brew /system_files /system_files/brew
 # Our own files, applied last so they take precedence
 COPY system_files /system_files/sterenn
-# The guide, for the copy on the computer (10-system-files.sh)
+# The guide, for the copy on the computer (10-system-files.sh), and this
+# file, which says of which release it speaks (website/guide/build.py)
+COPY Containerfile /Containerfile
 COPY website/render.py /website/render.py
 COPY website/i18n /website/i18n
 COPY website/guide /website/guide
