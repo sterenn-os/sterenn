@@ -26,10 +26,12 @@ channel.
 Images are signed with [cosign.pub](cosign.pub), and installed systems refuse
 an update without that signature. The checksum of each live ISO is signed
 with the same key. GitHub also keeps the build provenance of each image and
-ISO (SLSA provenance): the workflow, commit and run that built it. The
-commands that check them are in the website's guide, "Privacy and security",
-"Check a download":
+ISO: the workflow, commit and run that built it. The commands that check them
+are in the website's guide, "Privacy and security", "Check a download":
 [sterenn-os.org/docs/privacy/#verify](https://sterenn-os.org/docs/privacy/#verify).
+The way images and ISOs are built meets
+[SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics):
+[docs/maintaining.md](docs/maintaining.md#signing-and-secrets) says how.
 
 ## Reporting a vulnerability
 

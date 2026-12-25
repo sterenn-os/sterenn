@@ -107,6 +107,7 @@ gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
 gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/sterenn \
   --signer-workflow sterenn-os/sterenn/.github/workflows/build-image.yml
 ```
+La construction des ISO et des images répond au niveau [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
 :::
 
 ## Signaler un problème de sécurité {#report | Signaler un problème de sécurité}

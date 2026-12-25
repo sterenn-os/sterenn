@@ -726,6 +726,12 @@ top.
   not restore the compiled Rust dependencies either (restored by prefix, for
   pull requests only), so a COSMIC program built for `main` takes a few
   minutes more.
+- The README's badge says that these builds meet
+  [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics)
+  (specification v1.2). It rests on the three points above, and on builds
+  that only run on GitHub's own runners: no build step can forge the
+  provenance, the provenance names every input, and the cache cannot change
+  what is built. A change that breaks one of them takes the badge down.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and
