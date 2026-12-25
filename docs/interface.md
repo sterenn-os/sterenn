@@ -427,11 +427,18 @@ Few sizes, so that the windows of the product line up:
   something to know: it is in the theme's yellow (`style::over_color`),
   the same on the parental home, a child's page, the history and the
   child's panel. In the light theme, where yellow words cannot be read,
-  it is a dark amber mixed from the theme's oranges.
+  it is a dark amber mixed from the theme's oranges. The warning color of
+  the light theme (`WARNING_LIGHT` in `build_files/theme`) is an amber
+  told apart from its red, for people who do not see colors well too.
+- An hour goes through `sterenn_core::hours`: `clock` shows it in the 12 or
+  24-hour format of the session, `read` takes it as people type it in
+  either. A column of hours is wide enough for "12:00 AM".
 - A text shown on one line fits in every language. The tests of each window
-  measure the texts it shows (`fits_check.rs`), and those of Tools' menu
-  and alerts, the ones that only show at times (`tools_menu_tests.rs`,
-  `overview_tests.rs`).
+  measure the texts it shows (`fits_check.rs`), for an administrator and
+  for another account. A page with several states is measured in each
+  (`update_states` in `tools_fits_tests.rs`). The tests of Tools' menu and
+  alerts measure the texts that only show at times
+  (`tools_menu_tests.rs`, `overview_tests.rs`).
 - Downloads names no website: its texts, examples and pictures say "a web
   page" or "its site", never a video service or a store, and so do the
   guide and the website about it. Only an address the person gave it is
@@ -471,7 +478,8 @@ Few sizes, so that the windows of the product line up:
 - An SVG filter in a picture of `system_files`.
 - A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol
   goes.
-- A toast whose text says something failed ("could not", "failed").
+- A toast whose text says something failed ("could not", "failed", "is
+  missing").
 - A menu over the page (`widget::popover`) in a file that never gives the
   focus to anything.
 - A Remove or Delete button whose message neither opens a dialog nor
