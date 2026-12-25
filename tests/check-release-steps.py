@@ -550,11 +550,13 @@ def failure_issue(world):
     world.write()
 
     def report(result, **env):
-        status, text, _ = world.run(script, {"RESULT": result, "GH_TOKEN": "t", **env})
+        status, text, _ = world.run(script, {"RESULT": result, "GH_TOKEN": "t", "DEFAULT_BRANCH": "main",
+                                             "GITHUB_REF": "refs/heads/main", **env})
         check(f"the report of a run that is {result} works", status == 0, text)
         return [i for i in world.state["issues"] if i["user"] == "bot"]
     check("a run that passes opens nothing", report("success") == [])
-    check("a pull request opens nothing", report("cancelled", GITHUB_EVENT_NAME="pull_request") == [])
+    for ref in ("refs/pull/7/merge", "refs/heads/work"):
+        check(f"a failure on {ref} opens nothing", report("failure", GITHUB_REF=ref) == [])
     mine = report("failure")
     check("a failure opens an issue for the maintainers, whoever else used its title",
           len(mine) == 1 and mine[0]["title"] == title and mine[0]["assignee"], mine)
@@ -564,6 +566,8 @@ def failure_issue(world):
     world.write()
     mine = report("failure")
     check("... and assigns it again when nobody is", len(mine[0]["comments"]) == 2 and mine[0]["assignee"], mine)
+    mine = report("success", GITHUB_REF="refs/heads/work")
+    check("a run of a branch closes nothing", mine[0]["state"] == "open", mine)
     mine = report("success")
     check("a run that passes closes it, and no other", mine[0]["state"] == "closed"
           and world.state["issues"][0]["state"] == "open", world.state["issues"])

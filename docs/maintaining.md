@@ -31,8 +31,9 @@ together, [architecture.md](architecture.md).
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
 them. That issue is the signal to look: nothing else needs watching. It
-closes when a later run passes. A promotion that failed after `stable` moved
-only runs again a week later: once repaired by hand, close its issue.
+closes when a later run passes. A run of another branch, started by hand,
+opens and closes none. A promotion that failed after `stable` moved only runs
+again a week later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
