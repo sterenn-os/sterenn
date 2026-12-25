@@ -121,6 +121,9 @@ flatpak kill org.example.App
 - **Reinicia** de vez en cuando: así también terminan las actualizaciones.
 - **¿El disco está casi lleno?** Consulta [Liberar espacio](../files/#free-up-space).
 
+## Todo se ve demasiado pequeño {#too-small | Demasiado pequeño}
+Abre el **Centro de control**, luego **A tu gusto**, y haz clic en **Grande** junto a **Pantalla**: el texto, el puntero y las ventanas se agrandan a la vez. [Hacerlo todo más grande](../accessibility/#bigger) explica también cómo ir por pasos más finos.
+
 ## Las actualizaciones no se instalan {#no-updates | Actualizaciones}
 1. Comprueba que el ordenador está conectado a internet.
 2. Abre el **Centro de control**, luego **Actualizar**, y haz clic en **Comprobar ahora**, y luego en **Descargar** si aparece una nueva versión.

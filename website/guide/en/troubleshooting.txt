@@ -121,6 +121,9 @@ flatpak kill org.example.App
 - **Restart** once in a while: it also finishes the updates.
 - **The disk is almost full?** See [Free up space](../files/#free-up-space).
 
+## Everything is too small {#too-small | Too small}
+Open **Control Center**, then **Make it yours**, and click **Large** next to **Display**: the text, the pointer and the windows get bigger at once. [Make everything bigger](../accessibility/#bigger) also says how to go by finer steps.
+
 ## Updates do not install {#no-updates | Updates}
 1. Check that the computer is connected to the internet.
 2. Open **Control Center**, then **Update**, and click **Check now**, then **Download** if a new version shows.

@@ -296,7 +296,6 @@ if (searchButton) {
   let pagefind;
   let dialog;
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const plain = (text) => (text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const words = (text) => (text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   // The little words of a question ("how do I", "mot de passe", "does not
   // work"): a page needs every word typed, so the search is made again
@@ -315,8 +314,9 @@ if (searchButton) {
   // With no match, Pagefind tries shorter and shorter prefixes, down to one
   // letter: a typo then finds the "X" of a list, "polaczenie" finds "polu".
   // A page counts when a word it marks, in its excerpt or in one of its
-  // parts, starts like a word asked, accents aside ("dźwięk" for "dzwiek").
-  const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  // parts, starts like a word asked, accents aside ("dźwięk" for "dzwiek",
+  // "größer" for "grosser").
+  const fold = (text) => (text ?? "").toLowerCase().normalize("NFD").replaceAll("ß", "ss").replaceAll("ł", "l").replace(/[^\p{L}\p{N}]/gu, "");
   const close = (query, data, whole = false) => {
     const asked = words(query).filter((word) => !little.has(word));
     const starts = (asked.length ? asked : words(query))
@@ -332,14 +332,14 @@ if (searchButton) {
   // longer words found tell more ("Bildschirmzeit" rather than "Kinder").
   const near = (a, b) => b.length >= 4 && a.startsWith(b) && a.length - b.length <= 2;
   const titleMatch = (title, asked, typed) => {
-    const own = words(title);
-    const found = asked.reduce((sum, word) => {
+    const own = words(title).map(fold);
+    const found = asked.map(fold).reduce((sum, word) => {
       if (own.some((w) => w === word || near(w, word))) return sum + 1 + word.length / 100;
       if (own.some((w) => (word.length >= 3 && w.startsWith(word)) || near(word, w))) return sum + 0.5;
-      return sum + (word.length >= 4 && plain(title).includes(word) ? 0.5 : 0);
+      return sum + (word.length >= 4 && fold(title).includes(word) ? 0.5 : 0);
     }, 0);
     // Then the little words it holds ("Pas de son" for "pas de son")
-    return found && found + typed.filter((word) => little.has(word) && own.includes(word)).length / 1000;
+    return found && found + typed.filter((word) => little.has(word) && own.includes(fold(word))).length / 1000;
   };
   const weight = (sub) => (sub.weighted_locations ?? []).reduce((sum, at) => sum + (at.balanced_score ?? at.weight ?? 0), 0);
   // The parts of the first pages, as one list: those whose title answers
@@ -394,19 +394,20 @@ if (searchButton) {
     }
     return all;
   };
-  // Polish: a word typed without "ł" (haslo) is tried with it (hasło), as
-  // the index folds the other letters with an accent but not this one
-  const withStroke = (query) => {
-    let all = [""];
-    for (const c of query) all = c === "l" ? all.flatMap((s) => [`${s}l`, `${s}ł`]) : all.map((s) => s + c);
-    return all.slice(1, 16);
+  // The index folds the letters with an accent, but not two of them: a word
+  // typed without "ł" in Polish (haslo) or with "ss" in German (grosser) is
+  // tried with it (hasło, großer)
+  const [usual, special] = { pl: ["l", "ł"], de: ["ss", "ß"] }[document.documentElement.lang] ?? [];
+  const spelled = (query) => {
+    const [first, ...rest] = query.split(usual);
+    return rest.reduce((all, part) => all.flatMap((s) => [`${s}${usual}${part}`, `${s}${special}${part}`]).slice(0, 16), [first]).slice(1);
   };
   const results = async (query) => {
     const found = await pagefind.debouncedSearch(query, {}, 150);
     if (found === null) return null;
     let items = await ranked(query, await pages(query, found));
-    if (!items.some((one) => one.match) && document.documentElement.lang === "pl" && query.toLowerCase().includes("l")) {
-      for (const other of withStroke(query.toLowerCase())) {
+    if (usual && !items.some((one) => one.match)) {
+      for (const other of spelled(query.toLowerCase())) {
         const found = await ranked(other, await pages(other, await pagefind.search(other)));
         if (found.length && (found.some((one) => one.match) || !items.length)) items = found;
         if (found.some((one) => one.match)) break;

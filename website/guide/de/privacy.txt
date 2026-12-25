@@ -73,6 +73,11 @@ Die zweite Zeile verhindert, dass es sich bei jedem Start von selbst einschaltet
 - **Firefox, Thunderbird und die anderen Apps** aus COSMIC Store warten nicht: Sie aktualisieren sich jeden Tag.
 - Nur die aktuellen Versionen bekommen Korrekturen. Ein Computer, der auf einer älteren Version bleibt (siehe [Eine ältere Version nutzen](../updates/#older)), bekommt keine mehr: Setzen Sie die Updates so bald wie möglich fort.
 
+## Brauchen Sie einen Virenschutz (Antivirus)? {#antivirus | Virenschutz}
+Nein. Apps kommen aus COSMIC Store, nicht aus Dateien aus dem Internet, und keine kann die Dateien des Systems ändern. Für Windows gemachte Programme, auch Viren, starten hier nicht von selbst.
+
+Am besten schützt Sie dasselbe wie überall: Lassen Sie die Updates installieren, und geben Sie nie ein Passwort weiter, nur weil eine Seite, eine Nachricht oder ein Anruf danach fragt.
+
 ## Einen Download prüfen {#verify | Einen Download prüfen}
 Ist er vollständig angekommen? Vergleichen Sie seine Prüfsumme mit der in seiner Datei `.sha256`, die sich in einem Texteditor öffnen lässt. Öffnen Sie ein Terminal im Ordner des ISOs und geben Sie ein:
 - **Unter Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`

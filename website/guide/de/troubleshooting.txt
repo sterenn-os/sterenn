@@ -121,6 +121,9 @@ flatpak kill org.example.App
 - **Starten Sie ab und zu neu**: Das schließt auch die Updates ab.
 - **Die Festplatte ist fast voll?** Siehe [Speicherplatz freigeben](../files/#free-up-space).
 
+## Alles ist zu klein auf dem Bildschirm {#too-small | Zu klein}
+Öffnen Sie das **Kontrollzentrum**, dann **Nach Ihrem Geschmack**, und klicken Sie neben **Anzeige** auf **Groß**: Text, Mauszeiger und Fenster werden auf einmal größer. [Alles größer machen](../accessibility/#bigger) zeigt auch, wie es in feineren Stufen geht.
+
 ## Updates installieren sich nicht {#no-updates | Updates}
 1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.
 2. Öffnen Sie das **Kontrollzentrum**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**, dann auf **Herunterladen**, wenn eine neue Version erscheint.

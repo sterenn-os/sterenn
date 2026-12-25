@@ -73,6 +73,11 @@ Drugi wiersz sprawia, że VPN nie włącza się sam przy każdym uruchomieniu.
 - **Firefox, Thunderbird i inne aplikacje** ze Sklepu COSMIC nie czekają: aktualizują się codziennie.
 - Poprawki dostają tylko bieżące wersje. Komputer zostawiony na starszej wersji (zobacz [Użyj starszej wersji](../updates/#older)) już ich nie dostaje: wznów aktualizacje, jak tylko możesz.
 
+## Czy potrzebny jest antywirus? {#antivirus | Antywirus}
+Nie. Aplikacje pochodzą ze Sklepu COSMIC, a nie z plików znalezionych w sieci, i żadna nie może zmienić plików systemu. Programy przeznaczone dla Windows, w tym wirusy, same się tu nie uruchamiają.
+
+Najlepiej chroni to samo, co wszędzie: pozwól instalować aktualizacje i nigdy nie podawaj hasła dlatego, że prosi o nie strona, wiadomość albo ktoś przez telefon.
+
 ## Sprawdź pobrany plik {#verify | Sprawdź pobrany plik}
 Czy plik dotarł w całości? Porównaj jego sumę kontrolną z tą w pliku `.sha256`, który otwiera się w edytorze tekstu. Otwórz terminal w folderze z ISO i wpisz:
 - **W systemie Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`

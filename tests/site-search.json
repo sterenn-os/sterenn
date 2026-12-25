@@ -10,7 +10,11 @@
     ["my child needs more time", "more time"],
     ["printer not working", "printer"],
     ["how do I update", "update"],
-    ["how do I make a backup", "backup|protect"]
+    ["how do I make a backup", "backup|protect"],
+    ["do I need an antivirus", "antivirus"],
+    ["boot menu password", "boot menu"],
+    ["the screen is too small", "too small"],
+    ["block a website", "block"]
   ],
   "fr": [
     ["j'ai oublié mon mot de passe", "oublié votre mot de passe"],
@@ -23,7 +27,11 @@
     ["faire une sauvegarde", "sauvegarde|protéger"],
     ["l'imprimante ne marche pas", "imprimante"],
     ["mon enfant veut plus de temps", "plus de temps"],
-    ["comment mettre à jour", "mise|mettre"]
+    ["comment mettre à jour", "mise|mettre"],
+    ["antivirus", "antivirus"],
+    ["mot de passe du menu de démarrage", "menu de démarrage"],
+    ["l'écran est trop petit", "trop petit"],
+    ["bloquer un site", "bloquer"]
   ],
   "de": [
     ["Ich habe mein Passwort vergessen", "passwort vergessen"],
@@ -36,7 +44,11 @@
     ["Wie mache ich ein Backup", "dateien schützen|sicherung"],
     ["Der Drucker funktioniert nicht", "drucker"],
     ["Mein Kind braucht mehr Zeit", "mehr zeit"],
-    ["Wie aktualisiere ich den Computer", "aktualisieren|update"]
+    ["Wie aktualisiere ich den Computer", "aktualisieren|update"],
+    ["Virenschutz", "virenschutz"],
+    ["Webseite sperren", "websites"],
+    ["grosser", "größer"],
+    ["Alles ist zu klein", "zu klein"]
   ],
   "es": [
     ["olvidé mi contraseña", "contraseña"],
@@ -47,7 +59,11 @@
     ["instalar una aplicación", "instalar una aplicación"],
     ["tiempo de pantalla de mi hijo", "tiempo de pantalla"],
     ["la impresora no funciona", "impresora"],
-    ["mi hijo quiere más tiempo", "más tiempo"]
+    ["mi hijo quiere más tiempo", "más tiempo"],
+    ["antivirus", "antivirus"],
+    ["contraseña del menú de arranque", "menú de arranque"],
+    ["bloquear un sitio", "sitios"],
+    ["la pantalla es demasiado pequeña", "pequeño"]
   ],
   "it": [
     ["ho dimenticato la password", "password"],
@@ -57,7 +73,9 @@
     ["internet non funziona", "internet"],
     ["installare un'app", "installare"],
     ["la stampante non funziona", "stampante"],
-    ["mio figlio vuole più tempo", "più tempo"]
+    ["mio figlio vuole più tempo", "più tempo"],
+    ["antivirus", "antivirus"],
+    ["bloccare un sito", "siti"]
   ],
   "nl": [
     ["wachtwoord vergeten", "wachtwoord"],
@@ -67,7 +85,9 @@
     ["internet werkt niet", "internet"],
     ["een app installeren", "app installeren"],
     ["printer werkt niet", "printer"],
-    ["mijn kind wil meer tijd", "meer tijd"]
+    ["mijn kind wil meer tijd", "meer tijd"],
+    ["antivirus", "antivirus"],
+    ["website blokkeren", "websites"]
   ],
   "pl": [
     ["zapomniałem hasła", "hasł"],
@@ -77,7 +97,9 @@
     ["internet nie działa", "internet"],
     ["zainstaluj aplikację", "zainstaluj"],
     ["drukarka nie działa", "drukarka"],
-    ["dziecko chce więcej czasu", "więcej czasu"]
+    ["dziecko chce więcej czasu", "więcej czasu"],
+    ["antywirus", "antywirus"],
+    ["zablokuj strone", "strony"]
   ],
   "pt-BR": [
     ["esqueci minha senha", "senha"],
@@ -87,6 +109,8 @@
     ["a internet não funciona", "internet"],
     ["instalar um aplicativo", "instalar um aplicativo|instalar os aplicativos"],
     ["a impressora não funciona", "impressora"],
-    ["meu filho quer mais tempo", "mais tempo"]
+    ["meu filho quer mais tempo", "mais tempo"],
+    ["antivirus", "antivírus"],
+    ["bloquear um site", "sites"]
   ]
 }
