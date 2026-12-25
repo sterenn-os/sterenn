@@ -330,6 +330,7 @@ fn group<'a>(
 
 fn home(board: &Board) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
+        space_xxs,
         space_xs,
         space_s,
         space_m,
@@ -351,7 +352,7 @@ fn home(board: &Board) -> Element<'_, Message> {
     let without = board.without();
     let mut content = widget::column::with_capacity(3)
         .spacing(space_m)
-        .padding([space_s, space_m, 0, space_m])
+        .padding([space_xxs, space_m, 0, space_m])
         .push(header);
     if let Some(without) = without {
         content = content.push(plain(match without {
@@ -495,7 +496,7 @@ fn write(board: &Board) -> Element<'_, Message> {
     let words = words_field(board, tr("The note"), left);
     let content = widget::column::with_capacity(2)
         .spacing(space_m)
-        .padding([space_s, space_m, 0, space_m])
+        .padding([space_xxs, space_m, 0, space_m])
         .push(header)
         .push(settings::section().add(whom).add(words));
     style::above_buttons(content, leave_buttons(tr("Leave the note")), 480.0)
@@ -544,10 +545,7 @@ fn leave_buttons<'a>(leave: &'a str) -> Element<'a, Message> {
 /// The page where a note is answered, its words before the person's eyes
 fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
     let cosmic_theme::Spacing {
-        space_xxs,
-        space_s,
-        space_m,
-        ..
+        space_xxs, space_m, ..
     } = theme::spacing();
     let person = board.person(answered.note.from);
     let name = person.map_or("", |person| &person.name);
@@ -568,7 +566,7 @@ fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
         .width(Length::Fill);
     let content = widget::column::with_capacity(2)
         .spacing(space_m)
-        .padding([space_s, space_m, 0, space_m])
+        .padding([space_xxs, space_m, 0, space_m])
         .push(header)
         .push(settings::section().add(theirs).add(words_field(
             board,

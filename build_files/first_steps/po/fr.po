@@ -541,8 +541,8 @@ msgstr "Super + Maj + S, ou la touche Impr. écran."
 msgid "Desktop"
 msgstr "Bureau"
 
-msgid "See your windows and workspaces"
-msgstr "Voir vos fenêtres et espaces de travail"
+msgid "Windows and workspaces"
+msgstr "Fenêtres et espaces de travail"
 
 msgid "Lock the screen"
 msgstr "Verrouiller l’écran"
@@ -1087,11 +1087,11 @@ msgstr "Aller à la fenêtre voisine"
 msgid "Move the window"
 msgstr "Déplacer la fenêtre"
 
-msgid "Move the window there"
+msgid "Send the window"
 msgstr "Y envoyer la fenêtre"
 
-msgid "Next or previous workspace"
-msgstr "Espace de travail suivant ou précédent"
+msgid "Next or previous"
+msgstr "Suivant ou précédent"
 
 msgid "Web browser"
 msgstr "Navigateur web"

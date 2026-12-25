@@ -382,10 +382,13 @@ impl App {
         };
         let dialog = widget::dialog().title(tr("Link a computer"));
         let dialog = match step {
+            // About as tall as the code's field with its line, which often
+            // comes next: the dialog then keeps its size
             Step::Starting => dialog
                 .control(
                     widget::container(waiting("Looking for a computer showing a code…"))
-                        .center_x(Length::Fill),
+                        .center_x(Length::Fill)
+                        .center_y(Length::Fixed(112.0)),
                 )
                 .secondary_action(cancel),
             Step::Show(code) => {

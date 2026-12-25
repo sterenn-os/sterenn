@@ -541,8 +541,8 @@ msgstr "Super + Mayús + S, o la tecla Impr Pant."
 msgid "Desktop"
 msgstr "Escritorio"
 
-msgid "See your windows and workspaces"
-msgstr "Ver tus ventanas y espacios de trabajo"
+msgid "Windows and workspaces"
+msgstr "Ventanas y espacios de trabajo"
 
 msgid "Lock the screen"
 msgstr "Bloquear la pantalla"
@@ -1087,11 +1087,11 @@ msgstr "Ir a la ventana de al lado"
 msgid "Move the window"
 msgstr "Mover la ventana"
 
-msgid "Move the window there"
-msgstr "Mover la ventana allí"
+msgid "Send the window"
+msgstr "Enviar la ventana"
 
-msgid "Next or previous workspace"
-msgstr "Espacio de trabajo siguiente o anterior"
+msgid "Next or previous"
+msgstr "Siguiente o anterior"
 
 msgid "Web browser"
 msgstr "Navegador web"

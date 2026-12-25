@@ -541,7 +541,7 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-msgid "See your windows and workspaces"
+msgid "Windows and workspaces"
 msgstr ""
 
 msgid "Lock the screen"
@@ -1087,10 +1087,10 @@ msgstr ""
 msgid "Move the window"
 msgstr ""
 
-msgid "Move the window there"
+msgid "Send the window"
 msgstr ""
 
-msgid "Next or previous workspace"
+msgid "Next or previous"
 msgstr ""
 
 msgid "Web browser"

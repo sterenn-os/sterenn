@@ -541,8 +541,8 @@ msgstr "Super + Shift + S, ou a tecla Print Screen."
 msgid "Desktop"
 msgstr "Área de trabalho"
 
-msgid "See your windows and workspaces"
-msgstr "Ver suas janelas e espaços de trabalho"
+msgid "Windows and workspaces"
+msgstr "Janelas e espaços de trabalho"
 
 msgid "Lock the screen"
 msgstr "Bloquear a tela"
@@ -1087,11 +1087,11 @@ msgstr "Ir para a janela ao lado"
 msgid "Move the window"
 msgstr "Mover a janela"
 
-msgid "Move the window there"
-msgstr "Mover a janela para lá"
+msgid "Send the window"
+msgstr "Enviar a janela"
 
-msgid "Next or previous workspace"
-msgstr "Espaço de trabalho seguinte ou anterior"
+msgid "Next or previous"
+msgstr "Seguinte ou anterior"
 
 msgid "Web browser"
 msgstr "Navegador"

@@ -153,7 +153,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         parental_password_view::keep_private();
     }
     let (size, narrowest) = match mode {
-        Mode::MoreTime | Mode::Ask(_) => (SMALL, 440.0),
+        Mode::MoreTime | Mode::Ask(_) => (SMALL, SMALL.0),
         Mode::Parent { .. } => (SIZE, 640.0),
     };
     let settings = Settings::default()

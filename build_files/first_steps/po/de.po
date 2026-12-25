@@ -541,8 +541,8 @@ msgstr "Super + Umschalt + S oder die Taste Druck."
 msgid "Desktop"
 msgstr "Desktop"
 
-msgid "See your windows and workspaces"
-msgstr "Fenster und Arbeitsflächen sehen"
+msgid "Windows and workspaces"
+msgstr "Fenster und Arbeitsflächen"
 
 msgid "Lock the screen"
 msgstr "Bildschirm sperren"
@@ -1087,10 +1087,10 @@ msgstr "Zum benachbarten Fenster wechseln"
 msgid "Move the window"
 msgstr "Fenster verschieben"
 
-msgid "Move the window there"
-msgstr "Dorthin verschieben"
+msgid "Send the window"
+msgstr "Fenster senden"
 
-msgid "Next or previous workspace"
+msgid "Next or previous"
 msgstr "Nächste oder vorherige"
 
 msgid "Web browser"

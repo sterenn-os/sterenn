@@ -538,8 +538,8 @@ msgstr "Super + Shift + S, of de toets Print Screen."
 msgid "Desktop"
 msgstr "Bureaublad"
 
-msgid "See your windows and workspaces"
-msgstr "Je vensters en werkbladen bekijken"
+msgid "Windows and workspaces"
+msgstr "Vensters en werkbladen"
 
 msgid "Lock the screen"
 msgstr "Het scherm vergrendelen"
@@ -1081,11 +1081,11 @@ msgstr "Naar een venster ernaast gaan"
 msgid "Move the window"
 msgstr "Het venster verplaatsen"
 
-msgid "Move the window there"
-msgstr "Het venster daarheen verplaatsen"
+msgid "Send the window"
+msgstr "Het venster sturen"
 
-msgid "Next or previous workspace"
-msgstr "Volgend of vorig werkblad"
+msgid "Next or previous"
+msgstr "Volgende of vorige"
 
 msgid "Web browser"
 msgstr "Webbrowser"

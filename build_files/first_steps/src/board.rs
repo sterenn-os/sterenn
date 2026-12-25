@@ -855,6 +855,7 @@ impl Application for Board {
             Some(id) => app.set_window_title(tr("Family board").to_owned(), id),
             None => Task::none(),
         };
+        app.set_header_title(tr("Family board").to_owned());
         (app, title)
     }
 

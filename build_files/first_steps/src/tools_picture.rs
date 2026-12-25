@@ -195,7 +195,15 @@ impl Page {
                 (button, picture.big.clone())
             })
             .collect();
-        let grid = widget::container(style::picture_rows(pictures, style::PICTURE_GAP))
+        // The room of the two rows while they are read
+        let rows = if self.pictures.is_empty() && !self.read {
+            widget::container(widget::progress_bar::indeterminate_circular())
+                .center_y(2 * style::PICTURE + style::PICTURE_GAP)
+                .into()
+        } else {
+            style::picture_rows(pictures, style::PICTURE_GAP)
+        };
+        let grid = widget::container(rows)
             .center_x(Length::Fill)
             .padding([space_s, 0]);
         let own = widget::settings::item_row(vec![

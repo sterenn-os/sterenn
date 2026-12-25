@@ -540,8 +540,8 @@ msgstr "Super + Shift + S albo klawisz Print Screen."
 msgid "Desktop"
 msgstr "Pulpit"
 
-msgid "See your windows and workspaces"
-msgstr "Zobacz okna i obszary robocze"
+msgid "Windows and workspaces"
+msgstr "Okna i obszary robocze"
 
 msgid "Lock the screen"
 msgstr "Zablokuj ekran"
@@ -1083,11 +1083,11 @@ msgstr "Przejdź do sąsiedniego okna"
 msgid "Move the window"
 msgstr "Przenieś okno"
 
-msgid "Move the window there"
-msgstr "Przenieś tam okno"
+msgid "Send the window"
+msgstr "Wyślij okno"
 
-msgid "Next or previous workspace"
-msgstr "Następny lub poprzedni obszar roboczy"
+msgid "Next or previous"
+msgstr "Następny lub poprzedni"
 
 msgid "Web browser"
 msgstr "Przeglądarka internetowa"

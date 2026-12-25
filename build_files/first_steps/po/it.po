@@ -541,8 +541,8 @@ msgstr "Super + Maiusc + S, o il tasto Stamp."
 msgid "Desktop"
 msgstr "Desktop"
 
-msgid "See your windows and workspaces"
-msgstr "Vedi finestre e spazi di lavoro"
+msgid "Windows and workspaces"
+msgstr "Finestre e spazi di lavoro"
 
 msgid "Lock the screen"
 msgstr "Blocca lo schermo"
@@ -1087,11 +1087,11 @@ msgstr "Vai alla finestra vicina"
 msgid "Move the window"
 msgstr "Sposta la finestra"
 
-msgid "Move the window there"
-msgstr "Sposta lì la finestra"
+msgid "Send the window"
+msgstr "Invia la finestra"
 
-msgid "Next or previous workspace"
-msgstr "Spazio di lavoro successivo o precedente"
+msgid "Next or previous"
+msgstr "Successivo o precedente"
 
 msgid "Web browser"
 msgstr "Browser web"
