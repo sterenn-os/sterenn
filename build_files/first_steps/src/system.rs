@@ -151,7 +151,7 @@ pub fn tour_opens() -> bool {
     }
     let uid = std::fs::metadata("/proc/self").map_or(u32::MAX, |metadata| metadata.uid());
     let me = std::process::id().to_string();
-    std::fs::read_dir("/proc")
+    std::fs::read_dir(host::file("/proc"))
         .into_iter()
         .flatten()
         .flatten()

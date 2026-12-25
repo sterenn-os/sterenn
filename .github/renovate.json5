@@ -88,9 +88,9 @@
     {
       // Renovate's own config validator in .github/workflows/lint.yml: new
       // releases come several times a day, so once a week with the actions
-      "description": "Renovate (config validator in the Lint workflow), Playwright (.github/playwright, the page checks) and the Dev Container CLI (.github/devcontainer-cli, the development container's check), once a week",
+      "description": "Renovate (config validator in the Lint workflow), Playwright and axe (.github/playwright, the page checks), Pagefind (.github/pagefind, the website's search) and the Dev Container CLI (.github/devcontainer-cli, the development container's check), once a week",
       "matchDatasources": ["npm"],
-      "matchPackageNames": ["renovate", "playwright", "@devcontainers/cli"],
+      "matchPackageNames": ["renovate", "playwright", "axe-core", "pagefind", "@devcontainers/cli"],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-7 * * 1"],
       "minimumReleaseAge": "3 days"
@@ -102,10 +102,11 @@
       "schedule": ["* 0-7 * * 1"]
     },
     {
-      "description": "cargo-fuzz (the version the Fuzzing workflow installs and the development container holds), once a week",
-      "matchPackageNames": ["cargo-fuzz"],
+      "description": "cargo-fuzz, cargo-llvm-cov and cargo-mutants (the versions the Fuzzing and Test measures workflows install and the development container holds), once a week",
+      "matchPackageNames": ["cargo-fuzz", "cargo-llvm-cov", "cargo-mutants"],
       "groupName": "GitHub Actions",
-      "schedule": ["* 0-7 * * 1"]
+      "schedule": ["* 0-7 * * 1"],
+      "minimumReleaseAge": "3 days"
     },
     {
       // In lint.yml and in .devcontainer/Containerfile, where the lint wants
@@ -167,6 +168,7 @@
       "automerge": false
     },
     {
+      "description": "The AI assistant's models: never another size",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ai/**"],
       "matchUpdateTypes": ["major", "minor", "patch"],
@@ -175,6 +177,7 @@
     {
       // Major versions can break the build: open the pull request, a human
       // merges it.
+      "description": "Major versions: never merged by Renovate",
       "matchUpdateTypes": ["major"],
       "automerge": false
     },
@@ -201,6 +204,7 @@
       // updates the version recorded in bibata.sh, and the pull request must
       // be completed by hand with the new sources. Its last release is from
       // 2024 and it is not expected to change: do not list it as abandoned.
+      "description": "Bibata cursors, never merged by Renovate",
       "matchDepNames": ["ful1e5/Bibata_Cursor"],
       "automerge": false,
       "abandonmentThreshold": null,
@@ -219,8 +223,8 @@
   // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
   // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
-  // cargo-fuzz at a pinned release in .github/workflows/fuzz.yml and in
-  // .devcontainer/Containerfile, Deno at a pinned release in
+  // cargo-fuzz, cargo-llvm-cov and cargo-mutants at a pinned release in
+  // fuzz.yml, lint.yml, test-measures.yml and .devcontainer/Containerfile, Deno at a pinned release in
   // build_files/first_steps/src/downloads_tool.rs, the AI assistant's models
   // at a pinned digest in ai.rs and in the test that sets it up
   "customManagers": [
@@ -238,7 +242,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml$/"],
+      "managerFilePatterns": ["/^\\.github/actions/install-just/action\\.yml$/"],
       "matchStrings": ["just-version: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "casey/just",
       "datasourceTemplate": "github-releases"
@@ -329,12 +333,15 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/fuzz\\.yml$/", "/^\\.devcontainer/Containerfile$/"],
-      "matchStrings": [
-        "CARGO_FUZZ_VERSION: \"(?<currentValue>[^\"]+)\"",
-        "cargo-fuzz@(?<currentValue>[0-9.]+)"
-      ],
+      "managerFilePatterns": ["/^\\.github/workflows/fuzz\\.yml$/"],
+      "matchStrings": ["CARGO_FUZZ_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "cargo-fuzz",
+      "datasourceTemplate": "crate"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/(?:lint|test-measures)\\.yml$/", "/^\\.devcontainer/Containerfile$/"],
+      "matchStrings": ["(?<depName>cargo-(?:fuzz|llvm-cov|mutants))@(?<currentValue>[0-9.]+)"],
       "datasourceTemplate": "crate"
     },
     {

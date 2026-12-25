@@ -16,6 +16,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -90,13 +92,21 @@ if name == "gh":
     what = " ".join(args[:2])
     if args[0] == "api":
         where = next(a for a in args[1:] if "/" in a)
+        if option("-X") == "DELETE":
+            state["runs"] = [r for r in state["runs"] if str(r["id"]) != where.split("/")[-1]]
+            end()
+        if where.endswith("/jobs"):
+            end({"total_count": next(r.get("jobs", 0) for r in state["runs"] if str(r["id"]) == where.split("/")[-2])})
         if "/issues?" in where:
             assert "creator=github-actions%5Bbot%5D" in where, where
-            end([i for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
+            end([i | {"assignees": [i["assignee"]] if i.get("assignee") else []}
+                 for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
         if "/compare/" in where:
             end({"status": state["compare"]})
         if "/actions/runs?" in where:
             end({"workflow_runs": state["runs"]})
+        if "/check-runs?" in where:
+            end({"check_runs": state["codeql"]})
         if "/actions/artifacts?" in where:
             end({"artifacts": state["artifacts"]})
         if "/actions/runs/" in where:
@@ -113,7 +123,8 @@ if name == "gh":
     if args[0] == "issue":
         issue = next(i for i in state["issues"] if str(i["number"]) == args[2])
         if args[1] == "edit":
-            issue["body"] = body()
+            issue["assignee"] = option("--add-assignee") or issue["assignee"]
+            issue["body"] = body() or issue["body"]
         else:
             issue["comments"].append(body())
         if args[1] == "close":
@@ -147,11 +158,13 @@ sys.exit(f"no stand-in for: {name} {' '.join(args)}")
 
 problems = []
 checks = 0
+counting = threading.Lock()
 
 
 def check(what, right, seen=""):
     global checks
-    checks += 1
+    with counting:
+        checks += 1
     if not right:
         problems.append(f"{what}{': ' + str(seen)[-1500:] if seen != '' else ''}")
 
@@ -438,7 +451,7 @@ def readme(world):
     git("checkout", "-q", "-B", "main", cwd=clone)
     scripts = clone / ".github/scripts"
     scripts.mkdir(parents=True)
-    for file in (ROOT / ".github/scripts").iterdir():
+    for file in (f for f in (ROOT / ".github/scripts").iterdir() if f.is_file()):
         (scripts / file.name).write_bytes(file.read_bytes())
         (scripts / file.name).chmod(file.stat().st_mode)
     (clone / "README.md").write_text((ROOT / "README.md").read_text())
@@ -451,14 +464,19 @@ def readme(world):
     (notes / "version").write_text("45.20261222\n")
     env = {"IMAGE_NAME": "sterenn", "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "BRANCH": "main",
            "RELEASE_TAG": "stable-20261223", "GH_TOKEN": "t", "GH_REPO": "sterenn-os/sterenn"}
-    step = ("release-notes.yml", "notes", "Update the README")
+    step = ("release-notes.yml", "publish", "Update the README")
     world.state["all_checks"] = "failure"
     world.write()
     status, text, _ = world.step(*step, env, clone)
     check("a README whose checks fail is not merged", status != 0 and "merged" not in world.state, text)
     world.state["all_checks"] = "success"
+    # The runs GitHub held on the bot's pull request, one approved since, and
+    # a person's
+    world.state["runs"] = [{"id": number, "actor": {"login": actor}, "jobs": jobs} for number, actor, jobs in (
+        (1, "github-actions[bot]", 0), (2, "github-actions[bot]", 0), (3, "github-actions[bot]", 1), (4, "someone", 0))]
     world.write()
     status, text, _ = world.step(*step, env, clone)
+    check("the runs that never started do not stay as failures", [r["id"] for r in world.state["runs"]] == [3, 4], text)
     head = git("rev-parse", "readme-versions", cwd=world.dir / "origin")
     merged = world.state.get("merged", {})
     check("the README is merged at the commit that passed",
@@ -499,6 +517,31 @@ def all_checks(world):
         check(f"All checks, {what}", (status == 0) == passes, text)
 
 
+def codeql(world):
+    """Which results of CodeQL let a pull request in."""
+    script = ".github/scripts/codeql-result.sh " + "c" * 40
+
+    def run(status, conclusion, title=""):
+        world.state["runs"] = [] if status is None else [
+            {"id": 1, "path": "dynamic/github-code-scanning/codeql", "status": status, "created_at": "2026-12-23T00:00:00Z"}]
+        world.state["codeql"] = [] if conclusion == "none" else [
+            {"app": {"slug": "github-advanced-security"}, "conclusion": conclusion, "html_url": "https://github.com",
+             "output": {"title": title}}]
+        world.write()
+        return world.run(script, {"GH_TOKEN": "t"})[:2]
+    for what, passes, says, seen in (
+            ("an analysis that found nothing", True, "CodeQL: success", ("completed", "success")),
+            ("an analysis that found a problem", False, "1 new alert", ("completed", "failure", "1 new alert")),
+            ("an analysis without its result", False, "no result", ("completed", "none")),
+            ("a language without a result", False, "neutral", ("completed", "neutral")),
+            ("an analysis that never started", False, "did not start", (None, "none")),
+            ("an analysis that never ends, with an early result", False, "did not finish", ("in_progress", "success"))):
+        status, text = run(*seen)
+        check(f"CodeQL, {what}", (status == 0) == passes and says in text, text)
+    world.state["down"] = ["/actions/runs?"]
+    check("CodeQL, no answer from GitHub", run("completed", "success")[0] != 0)
+
+
 def failure_issue(world):
     action = yaml.safe_load((ROOT / ".github/actions/failure-issue/action.yml").read_text())
     script = action["runs"]["steps"][0]["run"]
@@ -517,6 +560,10 @@ def failure_issue(world):
           len(mine) == 1 and mine[0]["title"] == title and mine[0]["assignee"], mine)
     mine = report("cancelled")
     check("a second one comments on it", len(mine) == 1 and "time limit" in mine[0]["comments"][0], mine)
+    world.state["issues"][-1]["assignee"] = None
+    world.write()
+    mine = report("failure")
+    check("... and assigns it again when nobody is", len(mine[0]["comments"]) == 2 and mine[0]["assignee"], mine)
     mine = report("success")
     check("a run that passes closes it, and no other", mine[0]["state"] == "closed"
           and world.state["issues"][0]["state"] == "open", world.state["issues"])
@@ -547,9 +594,13 @@ def secrets():
 
 
 def main():
-    for case in (sign, publish, update_test, promote, recall, release_files, site_shots, readme, all_checks, failure_issue):
+    def run(case):
         with tempfile.TemporaryDirectory() as folder:
             case(World(folder))
+    # Side by side: each has a world of its own
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
+                            all_checks, codeql, failure_issue)))
     secrets()
     for problem in problems:
         print(f"release steps: {problem}")

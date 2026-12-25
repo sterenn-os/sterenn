@@ -97,9 +97,9 @@ fn a_kind_of_apps_opens_its_list() {
     assert!(matches!(games.message(), Message::Apps(crate::apps::GAMES)));
 }
 
-/// What people type in French (the review of the toolbox, 30 Nov 2026)
-/// leads first where they want to go: a tool, or a page of COSMIC
-/// Settings. Where two places fit, the first one of them.
+/// What people type in French to find a setting leads first where they want
+/// to go: a tool, or a page of COSMIC Settings. Where two places fit, the
+/// first one of them.
 #[test]
 fn everyday_words_lead_to_the_right_place() {
     let french = translator("fr");

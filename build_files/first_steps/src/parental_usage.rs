@@ -647,6 +647,60 @@ mod tests {
         }
         assert_eq!(usage.aside.len(), ASIDE);
         assert_eq!(usage.aside[ASIDE - 1].date, "2026-02-02");
+        // Those still ahead wait for their date
+        let day = |date: &str, seconds| Day {
+            date: date.into(),
+            seconds,
+            ..Default::default()
+        };
+        let mut usage = Usage {
+            today: day("2026-12-01", 5),
+            aside: vec![day("2026-12-03", 30), day("2026-12-05", 50)],
+            ..Default::default()
+        };
+        for (date, seconds, left) in [
+            ("2026-12-02", 0, 2),
+            ("2026-12-04", 0, 1),
+            ("2026-12-05", 50, 0),
+        ] {
+            assert!(usage.roll(&midnight(date), || false));
+            assert_eq!((usage.today.seconds, usage.aside.len()), (seconds, left));
+        }
+    }
+
+    /// A clock behind the day counted is believed from the next day on, and
+    /// not before half a day
+    #[test]
+    fn a_clock_behind_moves_on() {
+        let at = |date: &str, hours: i64| Now {
+            unix: midnight(date).unix + hours * 3600,
+            ..midnight(date)
+        };
+        let moved = |found: i64, date: &str, hours: i64| {
+            let usage = Usage {
+                today: Day {
+                    date: "2026-12-24".into(),
+                    ..Default::default()
+                },
+                behind_since: Some(Behind {
+                    counted: "2026-12-24".into(),
+                    since: "2026-12-10".into(),
+                    at: at("2026-12-10", found).unix,
+                }),
+                ..Default::default()
+            };
+            usage.moved_on(&at(date, hours))
+        };
+        assert!(!moved(6, "2026-12-10", 23));
+        assert!(!moved(20, "2026-12-11", 1));
+        assert!(moved(20, "2026-12-11", 8));
+        // Moved back again meanwhile: it starts at that date
+        let mut usage = Usage::default();
+        usage.roll(&at("2026-12-24", 0), || false);
+        for date in ["2026-12-20", "2026-12-10"] {
+            assert!(!usage.roll(&at(date, 6), || false));
+            assert_eq!(usage.behind_since.as_ref().unwrap().since, date);
+        }
     }
 
     #[test]

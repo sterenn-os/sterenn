@@ -51,7 +51,7 @@ pub(crate) fn family(name: &str) -> Host {
   "group wheel") echo "wheel:x:10:marie";;
   "group sterenn-children") echo "sterenn-children:x:980:lea,max";;
   "passwd marie") echo "marie:x:1000:1000::/home/marie:/bin/bash";;
-  "passwd lea") echo "lea:x:{me}:{me}::/home/lea:/bin/bash";;
+  "passwd lea") echo "lea:x:{me}:{me}:Léa Martin,,,:/home/lea:/bin/bash";;
   "passwd tom") echo "tom:x:1003:1003::/home/tom:/bin/bash";;
   *) exit 2;;
 esac"#

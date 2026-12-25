@@ -5,8 +5,13 @@ description: >-
   <dir>/<stage> while its own inputs do not change (`just helpers-keys`),
   built and saved otherwise (helper-stage). Used by the image build
   (build-image.yml) and by build-helpers.yml, which fills the cache (build.yml
-  before the images, helpers-cache.yml right after a merge). Keep the list in line with `just helper-stages`. Needs just.
+  before the images, helpers-cache.yml right after a merge), one job for each
+  stage. Keep the list in line with `just helper-stages`. Needs just.
 inputs:
+  only:
+    description: The one stage to look at (default, all of them)
+    required: false
+    default: ''
   dir:
     description: Directory of the helper stage outputs
     required: true
@@ -47,6 +52,7 @@ runs:
         done < "${KEYS}"
 
     - name: Helper stage theme
+      if: inputs.only == '' || inputs.only == 'theme'
       uses: ./.github/actions/helper-stage
       with:
         stage: theme
@@ -59,6 +65,7 @@ runs:
         cargo-weekly: 'true'
 
     - name: Helper stage tour
+      if: inputs.only == '' || inputs.only == 'tour'
       uses: ./.github/actions/helper-stage
       with:
         stage: tour
@@ -71,6 +78,7 @@ runs:
         cargo-weekly: 'true'
 
     - name: Helper stage greeter
+      if: inputs.only == '' || inputs.only == 'greeter'
       uses: ./.github/actions/helper-stage
       with:
         stage: greeter
@@ -82,6 +90,7 @@ runs:
         cargo-lock: build_files/cosmic-version
 
     - name: Helper stage compositor
+      if: inputs.only == '' || inputs.only == 'compositor'
       uses: ./.github/actions/helper-stage
       with:
         stage: compositor
@@ -93,6 +102,7 @@ runs:
         cargo-lock: build_files/cosmic-version
 
     - name: Helper stage store
+      if: inputs.only == '' || inputs.only == 'store'
       uses: ./.github/actions/helper-stage
       with:
         stage: store
@@ -104,6 +114,7 @@ runs:
         cargo-lock: build_files/cosmic-version
 
     - name: Helper stage filemanager
+      if: inputs.only == '' || inputs.only == 'filemanager'
       uses: ./.github/actions/helper-stage
       with:
         stage: filemanager
@@ -115,6 +126,7 @@ runs:
         cargo-lock: build_files/cosmic-version
 
     - name: Helper stage applets
+      if: inputs.only == '' || inputs.only == 'applets'
       uses: ./.github/actions/helper-stage
       with:
         stage: applets
@@ -126,6 +138,7 @@ runs:
         cargo-lock: build_files/cosmic-version
 
     - name: Helper stage plymouth
+      if: inputs.only == '' || inputs.only == 'plymouth'
       uses: ./.github/actions/helper-stage
       with:
         stage: plymouth
@@ -135,6 +148,7 @@ runs:
         verify: ${{ inputs.verify }}
 
     - name: Helper stage icons
+      if: inputs.only == '' || inputs.only == 'icons'
       uses: ./.github/actions/helper-stage
       with:
         stage: icons
@@ -144,6 +158,7 @@ runs:
         verify: ${{ inputs.verify }}
 
     - name: Helper stage cursors
+      if: inputs.only == '' || inputs.only == 'cursors'
       uses: ./.github/actions/helper-stage
       with:
         stage: cursors
@@ -153,6 +168,7 @@ runs:
         verify: ${{ inputs.verify }}
 
     - name: Helper stage uupd
+      if: inputs.only == '' || inputs.only == 'uupd'
       uses: ./.github/actions/helper-stage
       with:
         stage: uupd

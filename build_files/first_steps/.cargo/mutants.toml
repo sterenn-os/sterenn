@@ -2,7 +2,8 @@
 # .github/workflows/test-measures.yml): the mutants that no unit test can
 # notice, each kind with its reason. A mutant is named by its function, or
 # by its line where the function holds another one like it that a test does
-# notice. tests/mutants.py --exclusions tells which name no mutant any more.
+# notice. The lint tells which name no mutant any more (tests/mutants.py
+# --exclusions): give those their new line.
 
 # The tests' stand-in for the system: the real side only hands its
 # arguments to std and libc
@@ -35,10 +36,10 @@ exclude_re = [
     'family_link_avahi\.rs:\d+:\d+: replace (ask|browse|Group::alive) -> ',
     'family_link_avahi\.rs:\d+:\d+: .* in (browse|Group::alive)$',
     # Only what is logged changes
-    'parental_daemon\.rs:(581:16|673:16): delete ! in tick$',
+    'parental_daemon\.rs:(466:16|558:16): delete ! in tick$',
     'parental_torrents\.rs:\d+:\d+: delete ! in stop_with$',
     'parental_video_tool\.rs:\d+:\d+: delete ! in VideoTool::apply_in$',
-    'parental_web_filter\.rs:243:16: delete ! in Applied::child_filter$',
+    'parental_web_filter\.rs:249:16: delete ! in Applied::child_filter$',
     'family_folder\.rs:\d+:\d+: delete ! in (accounts|Watcher::fix)$',
     '/backup\.rs:\d+:\d+: delete ! in write_in$',
     'family_answers\.rs:\d+:\d+: delete (!|match arm Some\(23\)) in give$',
@@ -49,11 +50,15 @@ exclude_re = [
     'parental_asks\.rs:\d+:\d+: replace < with <= in wait_with$',
     'parental_session\.rs:\d+:\d+: replace > with >= in focused_app$',
     'parental_watch\.rs:\d+:\d+: replace > with >= in Watching::turn$',
+    'parental_alive\.rs:\d+:\d+: replace > with >= in turned$',
+    'parental_who\.rs:\d+:\d+: replace > with >= in ask$',
+    'family_link_wire\.rs:\d+:\d+: replace > with >= in keep$',
     'parental_watch\.rs:\d+:\d+: replace < with <= in Watcher::(scan|decide)$',
     'parental_web_filter\.rs:\d+:\d+: replace < with <= in read_log$',
     'family_folder\.rs:517:34: replace \| with \^ in wanted_mode$',
     'family_folder\.rs:\d+:\d+: replace \| with \^ in (fix|Watcher::add_watch)$',
     'family_board\.rs:\d+:\d+: replace \| with \^ in check$',
+    'state_files\.rs:\d+:\d+: replace \| with \^ in read_theirs$',
     'downloads_torrent_list\.rs:\d+:\d+: replace \| with \^ in base32_hex$',
     'parental_news\.rs:\d+:\d+: replace \| with \^ in Watch::on$',
     'parental_news\.rs:\d+:\d+: replace > with >= in Watch::wait$',
@@ -69,7 +74,8 @@ exclude_re = [
     # next ends the same
     'family_folder\.rs:\d+:\d+: replace & with [|^] in (make_folder|fix)$',
     'family_board\.rs:\d+:\d+: replace & with [|^] in (folder|sync)$',
-    'parental_usage\.rs:274:31: replace > with >= in Usage::roll$',
+    # ... nor a day put aside left at the date just taken out of them
+    'parental_usage\.rs:(321:31|329:46): replace > with >= in Usage::roll$',
     # Cases that the code before leaves out: another error than a missing
     # folder (creating it fails the same way), what is neither a file nor a
     # folder (fix() leaves it alone), a file created (scan() fixes it as
@@ -83,6 +89,8 @@ exclude_re = [
     'parental_code\.rs:\d+:\d+: replace \+ with \* in wrong_since$',
     'parental_verdict\.rs:\d+:\d+: replace < with <= in next_bedtime$',
     'missions_progress\.rs:\d+:\d+: replace == with != in figure_of$',
+    # The tests take the largest answer from the code
+    'parental_links\.rs:\d+:\d+: replace \* with [+/]$',
     # The child's missions file holds a few hundred bytes
     'missions_progress\.rs:\d+:\d+: replace \* with \+$',
     # The kernel's events: socket() does not fail, bind() is root's
@@ -103,6 +111,6 @@ exclude_re = [
     # tested (locker_among, agent_among, language_to_set)
     'parental_lock\.rs:\d+:\d+: replace locker_running -> bool with false$',
     'parental_session\.rs:\d+:\d+: replace agent_running -> bool with false$',
-    'parental_daemon\.rs:(576:50|587:37): replace && with \|\| in tick$',
+    'parental_daemon\.rs:(461:50|472:37): replace && with \|\| in tick$',
     'parental_daemon\.rs:\d+:\d+: replace system_language with \(\)$',
 ]

@@ -24,16 +24,10 @@ R2_WARN_BYTES="${R2_WARN_BYTES:-9500000000}"
 # Opens an issue with this title, or comments on the open one, so the
 # maintainer is notified
 notify() {
-    local title="$1" issues="${GITHUB_WORKSPACE}/.github/actions/failure-issue/issue.sh" body number
-    body="$2
-
-Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-    number="$("${issues}" number "${title}")"
-    if [[ -n "${number}" ]]; then
-        gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
-    else
-        "${issues}" open "${title}" <(printf '%s\n' "${body}")
-    fi
+    local body
+    body="$(mktemp)"
+    printf '%s\n\nRun: %s\n' "$2" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > "${body}"
+    "${GITHUB_WORKSPACE}/.github/actions/failure-issue/issue.sh" say "$1" "${body}"
 }
 
 if [[ -z "${AWS_ACCESS_KEY_ID:-}" || -z "${AWS_SECRET_ACCESS_KEY:-}" || -z "${R2_ACCOUNT_ID:-}" || -z "${R2_BUCKET:-}" ]]; then

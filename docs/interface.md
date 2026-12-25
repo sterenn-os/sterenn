@@ -307,9 +307,9 @@ Few sizes, so that the windows of the product line up:
   puts a warning aside, is `style::quiet_button`: as big as a standard
   button, its words in the text color, no ground until the mouse is over
   it.
-- A greyed main button says, beside it, what it still waits for (Create:
+- A grayed main button says, beside it, what it still waits for (Create:
   the name, the password).
-- A button whose work is under way keeps its place and its size, greyed,
+- A button whose work is under way keeps its place and its size, grayed,
   with a 16 px spinner instead of its words (`style::button_at_work`).
 - Words in the accent color itself are not readable enough on the
   translucent window (4.2:1 over the default wallpaper), and an account

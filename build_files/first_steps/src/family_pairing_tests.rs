@@ -197,7 +197,8 @@ fn computer(
 ) -> (std::path::PathBuf, std::thread::JoinHandle<End>) {
     let (socket, place) = std::sync::mpsc::channel();
     let run = std::thread::spawn(move || {
-        let host = sterenn_core::host::Host::new(&format!("{name}-run"));
+        // (its socket's path must stay under 108 bytes: a short name)
+        let host = sterenn_core::host::Host::new(name);
         host.write(
             "/etc/machine-info",
             &format!("PRETTY_HOSTNAME=\"{name}\"\n"),
@@ -286,12 +287,12 @@ fn link_services(
 fn two_computers_meet_through_their_link_services() {
     let (_office_window, office_lines) = std::sync::mpsc::channel();
     let (laptop_window, laptop_lines) = std::sync::mpsc::channel();
-    let (office_socket, office) = computer("pair-run-office", office_lines);
+    let (office_socket, office) = computer("pair-office", office_lines);
     let (joining, laptop_socket) = std::sync::mpsc::channel();
     let (told, hear) = std::sync::mpsc::channel();
     let services = link_services(office_socket, laptop_socket, told);
     assert_eq!(hear.recv(), Ok("shown"));
-    let (socket, laptop) = computer("pair-run-laptop", laptop_lines);
+    let (socket, laptop) = computer("pair-laptop", laptop_lines);
     joining.send(socket).unwrap();
     // The laptop finds the office showing its code, and a code is typed
     // there (not the one shown, which only the office's window sees). The
@@ -322,7 +323,7 @@ fn two_computers_meet_through_their_link_services() {
 #[test]
 fn closing_the_window_while_the_code_shows_cancels() {
     let (window, lines) = std::sync::mpsc::channel();
-    let (socket, office) = computer("pair-run-cancel", lines);
+    let (socket, office) = computer("pair-cancel", lines);
     let (nobody_else, nobody) = std::sync::mpsc::channel();
     let (told, hear) = std::sync::mpsc::channel();
     let services = link_services(socket, nobody, told);
@@ -363,7 +364,7 @@ fn one_that_found(
 #[test]
 fn a_code_can_show_here_whatever_was_found() {
     let (window, lines) = std::sync::mpsc::channel();
-    let (socket, office) = computer("pair-run-show", lines);
+    let (socket, office) = computer("pair-show", lines);
     let found = json!([{"session": "ee".repeat(16), "name": "Nobody"}]);
     let (told, hear) = std::sync::mpsc::channel();
     let service = one_that_found(socket, found, told);
@@ -378,7 +379,7 @@ fn a_code_can_show_here_whatever_was_found() {
     let asked = service.join().unwrap();
     assert_eq!(asked.len(), 2);
     assert_eq!(asked[1]["op"], "show");
-    assert_eq!(asked[1]["name"], "pair-run-show");
+    assert_eq!(asked[1]["name"], "pair-show");
 }
 
 #[test]

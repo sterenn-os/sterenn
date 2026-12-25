@@ -1,0 +1,8 @@
+{
+  "name": "sterenn-site-search",
+  "private": true,
+  "description": "Pagefind, which builds the search index of the website (pages.yml): installed with npm ci from package-lock.json",
+  "dependencies": {
+    "pagefind": "1.5.2"
+  }
+}

@@ -87,7 +87,7 @@ distrobox enter arch
 ```
 
 ## Herramientas de desarrollo {#dev-tools | Herramientas de desarrollo}
-En **Instalar aplicaciones**, **Desarrollo** instala editores de código, lenguajes y contenedores: VS Code, Docker, Zed, Neovim y más. En una terminal, `ujust install-dev-tools` ofrece lo mismo en un menú, con Lima. Las placas Arduino, ESP32 y similares funcionan en cuanto se conectan.
+En **Instalar aplicaciones**, **Desarrollo** instala editores de código, contenedores y herramientas de Git: VS Code, Docker, Zed, Neovim y más. En una terminal, `ujust install-dev-tools` ofrece lo mismo en un menú, con Lima. Las placas Arduino, ESP32 y similares funcionan en cuanto se conectan. Git LFS queda configurado para la cuenta que lo instala: en otra cuenta, ejecuta una vez `git lfs install`.
 
 VS Code abre los contenedores de desarrollo con Podman. En una terminal, usa `devcontainer up --docker-path podman`.
 

@@ -32,6 +32,13 @@ fn remembers_the_accounts() {
     assert!(!admins().contains("tom"));
     host.write("/etc/group", "wheel, with tom");
     assert!(admins().contains("tom"));
+    // The accounts of a directory change no file: asked again after a while
+    host.program("getent", "echo wheel:x:10:marie");
+    assert!(admins().contains("tom"));
+    KNOWN.with_borrow_mut(|known| {
+        known.since = Instant::now().checked_sub(AGAIN + Duration::from_secs(1));
+    });
+    assert!(!admins().contains("tom"));
 }
 
 #[test]

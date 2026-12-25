@@ -17,15 +17,16 @@ together, [architecture.md](architecture.md).
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
+| Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
-| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
+| Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test or `sterenn-start-watch`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch` in place of theirs) |
-| By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
+| By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
@@ -156,8 +157,8 @@ back. A change to the website, the documentation, the
 build or the tests is not listed. The Full Changelog link covers it.
 
 - **Which pull requests are listed**: those that change the image or the
-  live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`,
-  `disk_config/`), not counting the checks of the image build and the unit
+  live ISO (`Containerfile`, `build_files/`, `system_files/`, `iso_files/`),
+  not counting the checks of the image build and the unit
   tests, and whose title does not start with CI, Tests, Docs, Website,
   Build, Lint, Chore or Refactor. Changes to the look alone (avatars,
   wallpapers, icons, themes, sizes, spacing) are not listed either: their
@@ -231,8 +232,8 @@ the installed systems start.
   Once the website links to the new bucket, delete the old one within a few
   days: the 10 GB free tier counts every bucket of the account.
 - The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
-  Renovate rule is paused. Its newer versions work differently. Move only
-  when Bluefin's own ISO build moves, and turn the Renovate rule back on then.
+  Renovate rule is paused: its newer versions no longer have the recipe that
+  `build-live-iso.yml` runs ([decisions.md](decisions.md#how-it-is-built)).
 
 ## COSMIC updates
 
@@ -453,14 +454,15 @@ fail, in the root programs' code and in the linked computers' service
 (`link`). `just coverage` and `just mutants` measure both
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
-issue under a floor. Before changing a root program, `cargo mutants
---in-diff` on the change shows what its tests miss. A mutant no test can
+issue under a floor. After a change to a root program, `just mutants 3 main`
+shows what its tests miss in what changed since `main`. A mutant no test can
 notice (only what is logged changes, an endless loop) goes in
-`build_files/first_steps/.cargo/mutants.toml` with its reason.
+`build_files/first_steps/.cargo/mutants.toml` with its reason. The lint
+fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
-computer's list and answers, the parental controls' files and filter log,
-the links given to Downloads) is fuzzed as well:
+computer's messages, list and answers, the parental controls' files and
+filter log, the links given to Downloads) is fuzzed as well:
 [tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
 failure.
 
@@ -637,8 +639,9 @@ top.
   `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
   page) with the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` of the
   environment `mozilla`, an addons.mozilla.org API key of the Mozilla account
-  that owns the theme. The environment's required reviewer approves each
-  run, as these workflows run on branches.
+  that owns the theme. These workflows run on branches: keep a required
+  reviewer on that environment, and no copy of its two secrets among those
+  of the repository, which any branch's run can read.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
   theme's id. When Mozilla takes longer than a run waits (40 minutes), run
@@ -673,6 +676,7 @@ top.
 | Universal Blue's image key | Signs the base image and the kernel modules' image | No end date | The build stops at the signature |
 | Fedora's package keys, one per release | Sign the packages | No end date | They come with the new release ("New Fedora release") |
 | Flathub's and NVIDIA's (GeForce NOW) | Sign the apps | See `gpg --show-keys` | `build_files/image-diff` names the new fingerprint, and the build stops |
+| negativo17's (NVIDIA's driver, codecs) and Tailscale's | Sign their packages | See `gpg --show-keys` on the `gpgkey` of their repository files | The build stops at the signature of the packages |
 | Mozilla's certificates of the two signed add-ons | Firefox accepts them | December 2036 | Any new version gets a new one |
 | yt-dlp's key | Signs the tool that fetches videos | No end date | The build stops at its fingerprint (`99-tests.sh`) |
 | Sigstore's roots | Verify the build provenance | Renewed by the Sigstore project | `cosign` and `gh` fetch them |
@@ -789,6 +793,15 @@ Measured on published images: a build that added one rpm downloads about
 about 200 MB instead of 550 MB. A change to the packing itself (chunkah's
 version, these steps, the number of layers) makes the next update download
 most of the image once.
+
+## Boot figures
+
+The boot test of each build says in its run when the login screen came, the
+memory used there, and how much the first start downloads and takes on the
+disk. `just boot-figures` lists the last builds of `main` side by side. It is
+a virtual machine on a shared computer: only a change that lasts means
+something. A login screen slower than the limit of `tests/vm-boot-test.sh`
+gives a warning.
 
 ## Old images
 

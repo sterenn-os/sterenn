@@ -203,6 +203,11 @@ fn the_lock_is_root_s_alone() {
     assert!(started.elapsed() < Duration::from_secs(5));
     assert_eq!(parental_code::load()[0].at, now + 7200);
     drop(held);
-    date_right(now);
-    assert_eq!(parental_code::load()[0].at, now);
+    // (a program that another test starts holds it too until it runs)
+    let dated = (0..100).any(|_| {
+        date_right(now);
+        std::thread::sleep(Duration::from_millis(20));
+        parental_code::load()[0].at == now
+    });
+    assert!(dated);
 }

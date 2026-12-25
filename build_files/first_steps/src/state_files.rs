@@ -151,6 +151,13 @@ mod tests {
             assert_eq!(std::fs::read_to_string(&aside).unwrap(), text);
             assert!(!file.exists());
         }
+        // (a read that fails: here a folder in its place. A file that is not
+        // there is never handed to `read`)
+        std::fs::remove_file(&aside).unwrap();
+        std::fs::create_dir(&file).unwrap();
+        assert_eq!(read_or_set_aside(&file, 1, days), None);
+        assert!(aside.is_dir() && !file.exists());
+        assert_eq!(read_or_set_aside(&file, 1, |_| Some(0)), None);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

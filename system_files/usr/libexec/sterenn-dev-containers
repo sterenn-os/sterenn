@@ -4,7 +4,7 @@
 # they give the container the account's own user (--userns=keep-id), without
 # which the container may not write in the project's folder.
 # Settings that already name a command stay as they are, and so does a file
-# that jq cannot read (settings may have comments).
+# that jq cannot read (settings may have comments) or that is read-only.
 # Run after an install by Install apps, the tour and `ujust
 # install-dev-tools`, and once in each account (40-dev-containers.sh).
 set -euo pipefail
@@ -25,9 +25,16 @@ use_podman() {
         return 0
     fi
     ! jq -e 'has("dev.containers.dockerPath")' "${file}" >/dev/null || return 0
-    cp --preserve=mode "${file}" "${file}.new"
-    jq --indent 4 '."dev.containers.dockerPath" = "podman"' "${file}" > "${file}.new"
-    mv "${file}.new" "${file}"
+    if [[ "$(stat -c %A "${file}")" != ??w* ]]; then
+        echo "${file} is read-only: set \"dev.containers.dockerPath\" to \"podman\" there for development containers." >&2
+        return 0
+    fi
+    if ! { cp --preserve=mode "${file}" "${file}.new" \
+        && jq --indent 4 '."dev.containers.dockerPath" = "podman"' "${file}" > "${file}.new" \
+        && mv "${file}.new" "${file}"; }; then
+        rm -f "${file}.new"
+        return 1
+    fi
 }
 
 use_podman visual-studio-code-linux Code

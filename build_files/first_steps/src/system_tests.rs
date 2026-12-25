@@ -193,6 +193,12 @@ fn reads_and_writes_settings() {
     write_whole(&file, "a").unwrap();
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "a");
     assert!(!host.exists("/settings/.whole.txt.tmp"));
+    // The tour opens at a first start, or is open: seen in the processes
+    assert!(!tour_opens());
+    host.write("/proc/4321/cmdline", "/usr/libexec/sterenn-tour\0");
+    assert!(tour_opens());
+    host.write("/proc/4321/cmdline", "/usr/libexec/sterenn-tools\0");
+    assert!(!tour_opens());
     host.write("/settings/sterenn/first-steps-pending", "");
     assert!(tour_opens());
 }

@@ -766,10 +766,12 @@ pub const FOCUS: &str = ".local/state/sterenn/parental-focus";
 pub const FOCUS_FRESH: u64 = 30;
 
 /// A Wayland app id as kept: letters, digits, dots, dashes, underscores, at
-/// most 128 of them (anything else from the child's file is ignored)
+/// most 128 of them (anything else from the child's file is ignored). A
+/// command line would read one that begins with a dash as an option
 pub fn clean_app_id(text: &str) -> Option<String> {
     let id = text.trim();
     (!id.is_empty()
+        && !id.starts_with('-')
         && id.len() <= 128
         && id
             .chars()

@@ -43,6 +43,7 @@ RAW_STRING = re.compile(r'r(#+)".*?"\1', re.S)
 
 
 def percent(covered, count):
+    """A module without a line of its own has nothing to cover"""
     return 100.0 * covered / count if count else 100.0
 
 
@@ -96,9 +97,12 @@ def files_of(report):
 def main():
     root = root_files()
     totals = {"root": [0, 0], "windowless": [0, 0], "all": [0, 0]}
-    rows, low = [], []
+    rows, low, gone = [], [], 0
     for path, lines in files_of(sys.stdin):
-        if path.name.endswith("_tests.rs") or not path.exists():
+        if not path.exists():
+            gone += 1
+            continue
+        if path.name.endswith("_tests.rs"):
             continue
         text = path.read_text(encoding="utf-8")
         tests = test_lines(text)
@@ -113,8 +117,11 @@ def main():
             rows.append((share, path.stem, len(ours), kind))
         if kind and share < LOW.get(path.stem, MODULE_FLOOR):
             low.append(path.stem)
-    if not totals["root"][1]:
-        sys.exit("coverage.py: no line of the root programs in this report")
+    if gone:
+        print(f"Left out: {gone} files of the report that are not in this copy of the repository")
+    for kind, what in (("root", "the root programs"), ("windowless", "the other windowless code")):
+        if not totals[kind][1]:
+            sys.exit(f"coverage.py: no line of {what} in this report")
     for share, name, count, kind in sorted(rows):
         print(f"{share:5.1f} %  {name} ({count} lines, {kind})")
     short = bool(low)

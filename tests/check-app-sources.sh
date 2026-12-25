@@ -6,7 +6,7 @@
 # Reads the image's files, not this checkout's (most install recipes and
 # Brewfiles come from projectbluefin/common and ublue-os/brew): the
 # first-boot apps, the Brewfiles, and the app ids, formulas and casks of the
-# ujust recipes. A Flatpak at its end of life is only a warning.
+# ujust recipes. A Flatpak or its runtime at its end of life only warns.
 #
 # Usage: tests/check-app-sources.sh <folder with the image's /usr/share>
 # Needs: flatpak with the flathub remote (--user), brew.
@@ -35,6 +35,11 @@ echo "Flatpak refs to check: $(wc -l < flatpaks.txt)"
 
 flatpak remote-ls --user --all --columns=application flathub | sort -u > flathub.txt
 [[ -s flathub.txt ]] || { echo "::error::Could not list Flathub"; exit 1; }
+# What Flathub says of the end of life of an app or a runtime
+end_of_life() {
+    grep -iE '^ *end-of-life' <<<"$1" | head -n 2 | xargs
+}
+: > runtimes.txt
 while IFS= read -r ref; do
     if ! grep -qxF "${ref}" flathub.txt; then
         problem "Flathub has no ${ref}"
@@ -42,11 +47,17 @@ while IFS= read -r ref; do
     fi
     # Apps only (extensions and runtimes have several branches)
     info="$(flatpak remote-info --user flathub "app/${ref}/x86_64/stable" 2>/dev/null)" || continue
-    if grep -qiE '^ *end-of-life' <<<"${info}"; then
-        # Still installs (with a notice): a warning, the app should be replaced
-        echo "::warning::${ref} is end-of-life on Flathub: $(grep -iE '^ *end-of-life' <<<"${info}" | head -n 2 | xargs)"
-    fi
+    ended="$(end_of_life "${info}")"
+    # Still installs (with a notice): a warning, the app should be replaced
+    [[ -z "${ended}" ]] || echo "::warning::${ref} is end-of-life on Flathub: ${ended}"
+    sed -n "s|^ *Runtime: *\\([^ ]*\\).*|\\1 ${ref}|p" <<<"${info}" >> runtimes.txt
 done < flatpaks.txt
+echo "Runtimes of these apps: $(cut -d ' ' -f 1 runtimes.txt | sort -u | wc -l)"
+while IFS= read -r runtime; do
+    info="$(flatpak remote-info --user flathub "runtime/${runtime}" 2>/dev/null)" || continue
+    ended="$(end_of_life "${info}")"
+    [[ -z "${ended}" ]] || echo "::warning::The runtime ${runtime} of $(sed -n "s|^${runtime} ||p" runtimes.txt | xargs) is end-of-life on Flathub: ${ended}"
+done < <(cut -d ' ' -f 1 runtimes.txt | sort -u)
 
 # Homebrew: taps first, so their formulas and casks are known
 { echo ublue-os/tap; sed -n 's/^tap "\([^"]*\)".*/\1/p' "${brewfiles[@]}" 2>/dev/null; } | sort -u > taps.txt

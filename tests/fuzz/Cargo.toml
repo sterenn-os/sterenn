@@ -14,7 +14,15 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 serde_json = "1"
-sterenn-core = { path = "../../build_files/first_steps/core" }
+# With the stand-in for the system: a target that needs a computer with its
+# files makes one of its own
+sterenn-core = { path = "../../build_files/first_steps/core", features = ["stand-in"] }
+# What the programs whose sources two targets include use
+curve25519-dalek = "5"
+ed25519-dalek = "3"
+hmac = "0.13"
+sha2 = "0.11"
+tokio = { version = "1", features = ["io-util", "macros", "rt", "sync", "time"] }
 
 [workspace]
 members = ["."]
@@ -50,6 +58,20 @@ bench = false
 [[bin]]
 name = "download_links"
 path = "fuzz_targets/download_links.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "link_answers"
+path = "fuzz_targets/link_answers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "link_exchange"
+path = "fuzz_targets/link_exchange.rs"
 test = false
 doc = false
 bench = false

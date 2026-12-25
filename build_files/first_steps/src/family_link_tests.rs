@@ -176,7 +176,8 @@ impl Computer {
         let (stop, stopped) = oneshot::channel();
         let (send, place) = std::sync::mpsc::channel();
         let running = std::thread::spawn(move || {
-            let host = Host::new(&format!("link-computer-{id}"));
+            // (its socket's path must stay under 108 bytes: a short name)
+            let host = Host::new(&format!("link-{}", &id[..4]));
             for dir in ["remote", "inbox", "send", "service"] {
                 std::fs::create_dir_all(host.path(&format!("{}/{dir}", parental_links::DIR)))
                     .unwrap();

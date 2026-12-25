@@ -1,0 +1,84 @@
+name: Check the published site
+# Every week, looks at the website and the downloads as they are online
+# (tests/check-live-site.py): certificates, pages, search, browser
+# extensions, live ISOs against their signed checksum, links to other sites.
+# A failure opens a "CI failure" issue.
+on:
+  schedule:
+    - cron: '13 5 * * 3'
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/check-live-site.py'
+      - '.github/workflows/check-site.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  check:
+    name: Look at the published site
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.6'
+
+      # As the install page tells (the checksums are compared below)
+      - name: Signatures of the ISOs' checksums
+        run: |
+          set -euo pipefail
+          for iso in sterenn-live-amd64.iso sterenn-nvidia-live-amd64.iso; do
+            for file in "${iso}.sha256" "${iso}.sha256.sigstore.json"; do
+              curl -fsS --retry 5 --retry-delay 10 --retry-all-errors \
+                -o "${RUNNER_TEMP}/${file}" "https://download.sterenn-os.org/${file}"
+            done
+            cosign verify-blob --key cosign.pub \
+              --bundle "${RUNNER_TEMP}/${iso}.sha256.sigstore.json" "${RUNNER_TEMP}/${iso}.sha256"
+          done
+
+      # Whole ISOs once a week, read without keeping them
+      - name: Pages, extensions, ISOs and links
+        if: ${{ !cancelled() }}
+        env:
+          ISOS: ${{ github.event_name != 'pull_request' && '--isos' || '' }}
+        run: python3 -I tests/check-live-site.py ${ISOS:+"${ISOS}"}
+
+  report:
+    name: Report the result
+    needs: check
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.check.result }}

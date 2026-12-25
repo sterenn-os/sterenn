@@ -7,7 +7,8 @@ back what the captions, the alt texts and the lines beside it say, and the
 phrases it must not show. The boot test reads its screenshots with tesseract
 and compares: a picture that shows a child with no limits under "A child's
 settings", or a test build's version, fails the image build before it can
-reach the site at the next stable.
+reach the site at the next stable. A few screens that the site does not show
+are read too (a + before their name there).
 
 Usage: tests/check-site-pictures.py <screenshot dir>
        tests/check-site-pictures.py --list   (the list alone, without OCR)
@@ -40,12 +41,16 @@ def site_shots():
 
 
 def read_list():
-    """{screenshot: (phrases it shows, phrases it must not show)}, errors"""
-    shows, errors = {}, []
+    """{screenshot: (phrases it shows, phrases it must not show)}, those that
+    the site does not show, errors"""
+    shows, others, errors = {}, [], []
     for number, line in enumerate(SHOWS.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
         name, _, rest = line.partition(" ")
+        if name.startswith("+"):
+            name = name[1:]
+            others.append(name)
         if name in shows:
             errors.append(f"shows.txt:{number}: {name} twice")
         phrases = [p.strip() for p in rest.split(";") if p.strip()]
@@ -54,7 +59,7 @@ def read_list():
         phrases = [p for p in phrases if p != "-"]
         shows[name] = ([p for p in phrases if not p.startswith("!")],
                        [p[1:].strip() for p in phrases if p.startswith("!")])
-    return shows, errors
+    return shows, others, errors
 
 
 def words(text):
@@ -95,14 +100,15 @@ def ocr(path, mode="3", scale=2):
 
 
 def main():
-    shows, errors = read_list()
-    names = site_shots()
+    shows, others, errors = read_list()
+    names = [*site_shots(), *others]
     for name in names:
         if name not in shows:
             errors.append(f"shows.txt: no line for {name}, a screenshot the site shows")
     for name in shows:
         if name not in names:
-            errors.append(f"shows.txt: {name} is not a screenshot the site shows")
+            errors.append(f"shows.txt: {name} is not a screenshot the site shows (+{name} to read it all the same)")
+    errors += [f"shows.txt: +{name}: the site shows it, without the +" for name in others if names.count(name) > 1]
     if errors or sys.argv[1:] == ["--list"]:
         print("\n".join(errors) or f"shows.txt: {len(shows)} screenshots, each with its line")
         return 1 if errors else 0

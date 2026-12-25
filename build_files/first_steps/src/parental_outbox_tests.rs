@@ -53,6 +53,7 @@ fn the_list_for_the_linked_computers() {
         .iter()
         .find(|child| child.user == "lea")
         .unwrap();
+    assert_eq!(lea.name, "Léa Martin");
     assert_eq!(lea.picture.as_deref(), Some("rocket.png"));
     assert!(lea.rules.limit_enabled);
     // Readable by the link service alone, not by the children

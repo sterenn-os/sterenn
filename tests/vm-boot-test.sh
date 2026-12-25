@@ -56,15 +56,18 @@ vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
 # Startup time and memory in use at the login screen, to follow over time
 # (a virtual machine: compare runs with each other, not with real computers).
-# The login screen comes 14 to 20 s after the kernel, by the runner's CPU.
+# The login screen comes 14 to 22 s after the kernel, by the runner's CPU,
+# and 22 to 35 s with the NVIDIA drivers. `just boot-figures` lists those of
+# the last builds.
 SLOW_LOGIN=25
+[[ "${IMAGE}" != *-nvidia* ]] || SLOW_LOGIN=37
 boot_time="$(vm "systemd-analyze time" 2>/dev/null | head -n 1 || true)"
 memory="$(vm "free -m" 2>/dev/null | awk '/^Mem/ { print $3 " MB used, " $7 " MB available" }' || true)"
 greeter="$(vm "systemctl show cosmic-greeter.service -P ActiveEnterTimestampMonotonic" 2>/dev/null || true)"
 [[ "${greeter}" =~ ^[0-9]+$ ]] || greeter=""
-(( ${greeter:-0} <= SLOW_LOGIN * 1000000 )) \
-    || warning "The login screen started after $(( greeter / 1000000 )) s, ${SLOW_LOGIN} at most expected"
+slow="$(( ${greeter:-0} > SLOW_LOGIN * 1000000 ))"
 greeter="${greeter:+$(awk -v us="${greeter}" 'BEGIN { printf "%.1f s", us / 1e6 }')}"
+(( slow == 0 )) || warning "The login screen started after ${greeter}, ${SLOW_LOGIN} s at most expected"
 log "Boot: ${boot_time:-unknown}; login screen started at ${greeter:-unknown} (from power on of the kernel); memory at the login screen: ${memory:-unknown}"
 # What the startup waited for, slowest first, then the steps that only run
 # when they find the image changed
@@ -211,6 +214,12 @@ vm "grub2-editenv list" | grep -qx 'boot_success=1' \
 # the Updates app's helper would, then pretend another version was.
 hold=/var/lib/sterenn/update-hold checked=/var/lib/sterenn/update-checked
 upgrade_check="$(vm "bootc upgrade --check" 2>&1)" || upgrade_check=""
+# While a check runs, bootc can say that it waits before its answer: the
+# answer must stay readable for the programs that ask it (vm_status)
+answer="$(vm 'bootc upgrade --check > /dev/null 2>&1 & sleep 0.5; bootc status --json; wait')" || answer=""
+log "bootc's status during a check starts with: $(head -n 1 <<<"${answer}" | cut -c 1-60)"
+sed -n '/^{/,$p' <<<"${answer}" | jq -e .status.booted >/dev/null \
+    || { echo "::error::bootc's status cannot be read during a check"; errors=1; }
 available="$(sed -n 's/^  Digest: //p' <<<"${upgrade_check}" | head -n 1)"
 if [[ -n "${available}" ]]; then
     vm "mkdir -p ${hold%/*} && echo '${available} 44.test' > ${hold}"
@@ -283,6 +292,7 @@ if (( errors == 0 )) && [[ "${BOOT_TEST:-full}" == short ]]; then
     vm_check_crashes boot || errors=1
     demo_journal
 elif (( errors == 0 )); then
+    image_facts
     # The login screen follows the virtual machine's window, as the desktop
     # does (window_size_checks, later)
     login_screen_size_checks || errors=1

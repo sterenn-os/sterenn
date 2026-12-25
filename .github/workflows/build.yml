@@ -1,9 +1,9 @@
 ---
 name: Build container image
 # Builds the image, boot-tests it and publishes it. Channels (tags installed
-# systems follow), as in Fedora CoreOS: dev gets every change merged to main,
-# testing one build a day with Fedora's package updates, stable a testing
-# build a week old (promote-stable.yml). Triggers, without duplicate builds:
+# systems follow): dev gets every change merged to main, testing one build a
+# day with Fedora's package updates, stable a testing build a week old
+# (promote-stable.yml). Triggers, without duplicate builds:
 #   - pull requests: build and boot test, nothing is published,
 #   - pushes to main (merged pull requests, Renovate base image updates): dev,
 #   - every day: testing, unless it was built by hand in the last hours,
@@ -40,6 +40,8 @@ on:
       - 'tests/vm-iso-install-test.sh'
       - '.github/workflows/check-app-sources.yml'
       - 'tests/check-app-sources.sh'
+      - '.github/workflows/check-site.yml'
+      - 'tests/check-live-site.py'
       - 'tests/check-ai-assistant.sh'
       - '.github/workflows/fedora-fixes.yml'
       - '.github/workflows/check-cosmic-version.yml'
@@ -62,6 +64,8 @@ on:
       - 'tests/check-update-versions.sh'
       - 'tests/check-release-steps.py'
       - 'tests/check-site-links.py'
+      - 'tests/check-assets.py'
+      - 'tests/check-doc-names.py'
       - 'tests/site-*'
       - 'tests/check-translations.py'
       - 'tests/check-comments.py'
@@ -84,6 +88,7 @@ on:
       - '.github/devcontainer-cli/**'
       - 'tests/fuzz/**'
       - '.github/playwright/**'
+      - '.github/pagefind/**'
       - '.github/workflows/sign-firefox-theme.yml'
   schedule:
     # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):
@@ -222,9 +227,7 @@ jobs:
           echo "full=${full}" >> "${GITHUB_OUTPUT}"
 
       - name: Install just
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
-        with:
-          just-version: "1.59.0"
+        uses: ./.github/actions/install-just
 
       # testing: the next free version of the day (`just version`). dev and
       # pull requests: the date and commit, never published as a version tag.
@@ -506,11 +509,8 @@ jobs:
               echo
               echo "Check each package (the dnf transaction in the build log), then write in \`build_files/image-diff/<image>.txt\` the list that image's build log prints. This issue closes after a build of main that matches the lists."
             )"
-            if [[ -n "${number}" ]]; then
-              gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
-            else
-              "${issues}" open "${title}" <(printf '%s\n' "${body}")
-            fi
+            printf '%s\n' "${body}" > "${RUNNER_TEMP}/package-changes.md"
+            "${issues}" say "${title}" "${RUNNER_TEMP}/package-changes.md"
           elif [[ "${BUILT}" == success && -n "${number}" ]]; then
             gh issue close "${number}" --repo "${GITHUB_REPOSITORY}" \
               --comment "The packages match the lists again: ${run_url}"

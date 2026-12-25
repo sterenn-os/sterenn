@@ -9,6 +9,7 @@
   (the guide's lines too), is not twice as long, says one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
 - The website uses the apps' word for a thing. No text has a ";".
+- The English texts have no British spelling.
 Run by tests/lint.sh."""
 
 import pathlib
@@ -30,6 +31,8 @@ PROGRAMS = {
     "src/downloads_engine.rs": "po/downloads/sterenn-downloads.pot",
 }
 TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
+# Any text of a source file
+STRING = re.compile(r'"((?:[^"\\]|\\.)*)"', re.S)
 # A counted text: tr_n("{} app", "{} apps", n), its two English texts
 TR_N = re.compile(r'\btr_n\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,', re.S)
 # A module declaration, with the file named by #[path = "..."] when it has one
@@ -135,10 +138,23 @@ FORMAL = {
     "pt_BR": r"\b[Oo] senhor\b|\b[Aa] senhora\b",
 }
 # German and French have both: Sie / vous, and du / tu in the windows a child
-# opens. Never both in one text, and never the first in these programs
+# opens. Never both in one text, and never the first in these programs, nor
+# in what these modules of the others say to a child
 FAMILIAR_PROGRAMS = {"sky", "capsule"}
+FAMILIAR_MODULES = [
+    "tour_child", "missions", "missions_data", "missions_progress", "missions_view",
+    "parental_agent", "parental_ask", "parental_told",
+]
 POLITE = {"de": r"\b\w+en Sie\b|\bIhnen\b", "fr": r"\b(?:[Vv]ous|[Vv]otre|[Vv]os)\b"}
 FAMILIAR = {"de": r"\b(?:[Dd]u|[Dd]ich|[Dd]ir|[Dd]eine?[nmrs]?)\b", "fr": r"\b(?:[Tt]u|[Tt]oi|[Tt]es|[Tt]on)\b"}
+# British spellings: the English texts are in American English
+BRITISH = re.compile(
+    r"\b(?:(?:colou|favou|behaviou|neighbou|honou|humou|flavou)r\w*|(?:cent|met|lit|theat|fib)res?|centred"
+    r"|\w*(?:organ|recogn|custom|personal|synchron|optim|summar|minim|maxim|initial|normal|real|visual)is(?:e[ds]?|ing|ation)"
+    r"|(?:analy|paraly)s(?:e[ds]|ing)|(?:cancel|travel|label|model|signal)l(?:ed|ing)|catalogues?|programmes?"
+    r"|licences?|defences?|grey\w*|tyres?|whilst|jewellery|artefacts?|learnt|spelt)\b",
+    re.IGNORECASE,
+)
 # The quick menu's captions, on one line: a longer one is cut with "…".
 # The most characters that fit in every language ({} counted as 2). Tools
 # tiles are measured with the font, overview.rs's tile_captions_fit
@@ -276,9 +292,16 @@ for po in sorted(CRATE.glob("po/**/*.po*")):
         if po.suffix == ".pot" and semicolon(text):
             print(f"{po.relative_to(CRATE)}: a “;”, make it two sentences: {text!r}")
             errors += 1
+        if po.suffix == ".pot" and BRITISH.search(text):
+            print(f"{po.relative_to(CRATE)}: a British spelling: {text!r}")
+            errors += 1
         if po.suffix == ".pot" and STRAIGHT_APOSTROPHE.search(text):
             print(f"{po.relative_to(CRATE)}: straight apostrophe, use ’: {text!r}")
             errors += 1
+said_to_children = set()
+for name in FAMILIAR_MODULES:
+    source = (CRATE / f"src/{name}.rs").read_text()
+    said_to_children |= {rust_unescape(text) for text in STRING.findall(source)}
 languages = sorted(po.stem for po in CRATE.glob("po/*.po"))
 for lang in languages:
     catalogs = {
@@ -301,7 +324,8 @@ for lang in languages:
             if translation and sorted(FILLED.findall(text)) != sorted(FILLED.findall(translation)):
                 print(f"{where}: not the same {{}} as {text!r}: {translation!r}")
                 errors += 1
-            for problem in wording(where, lang, text, translation, familiar=name in FAMILIAR_PROGRAMS):
+            familiar = name in FAMILIAR_PROGRAMS or text in said_to_children
+            for problem in wording(where, lang, text, translation, familiar=familiar):
                 print(problem)
                 errors += 1
             most = ONE_LINE.get(text) if name == "tools" else None
@@ -393,7 +417,11 @@ import render  # noqa: E402
 
 for po in sorted((SITE / "i18n").glob("*.po")):
     lang = po.stem.replace("-br", "_BR")
-    for text, translation in pairs(translations(po)):
+    texts = translations(po)
+    for text in filter(BRITISH.search, texts if lang == "fr" else []):
+        print(f"website: a British spelling: {text!r}")
+        errors += 1
+    for text, translation in pairs(texts):
         for problem in wording(po.relative_to(ROOT), lang, text, translation):
             print(problem)
             errors += 1
@@ -405,6 +433,9 @@ def guide_lines(page):
 
 
 for page in sorted((SITE / "guide/en").glob("*.txt")):
+    for line in filter(BRITISH.search, page.read_text().split("\n")):
+        print(f"{page.relative_to(ROOT)}: a British spelling: {line[:200]!r}")
+        errors += 1
     for line in filter(semicolon, guide_lines(page)):
         print(f"{page.relative_to(ROOT)}: a “;”, make it two sentences: {line[:200]!r}")
         errors += 1
