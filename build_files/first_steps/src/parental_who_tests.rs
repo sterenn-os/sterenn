@@ -129,8 +129,9 @@ fn rules_follow_every_new_name() {
         old = name;
     }
     // Removed, then its user id is another account's: not the rules
-    std::fs::remove_dir_all(host.path("/home/alex")).unwrap();
+    // (its folder is made first: the number of a removed one can serve again)
     std::fs::create_dir_all(host.path("/home/tom")).unwrap();
+    std::fs::remove_dir_all(host.path("/home/alex")).unwrap();
     note(&passwd("max", "tom"), 120);
     let_go("alex", &now());
     assert!(!rules("max") && !rules("alex"));
