@@ -32,7 +32,7 @@ const FONTS: &str = "STERENN_FITS_FONTS";
 /// their values
 const TWO_LINES: &[&str] = &[
     "Security fixes no longer arrive by themselves.",
-    "Update this computer to keep the link with “{}”.",
+    "Update Sterenn OS here to keep the link.",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
 ];

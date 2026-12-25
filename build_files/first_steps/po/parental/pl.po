@@ -1897,5 +1897,5 @@ msgstr "Po porze snu"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Rozłączony na tamtym komputerze. Rozłącz go też tutaj."
 
-msgid "Update this computer to keep the link with “{}”."
-msgstr "Zaktualizuj ten komputer, aby zachować połączenie z „{}”."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Zaktualizuj tu Sterenn OS, aby zachować połączenie."

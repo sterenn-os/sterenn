@@ -1887,5 +1887,5 @@ msgstr "Pasada la hora de dormir"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Desvinculado en ese ordenador. Desvincúlalo también aquí."
 
-msgid "Update this computer to keep the link with “{}”."
-msgstr "Actualiza este ordenador para mantener el vínculo con «{}»."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Actualiza Sterenn OS aquí para mantener el vínculo."

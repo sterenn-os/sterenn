@@ -147,7 +147,7 @@ Kod działa raz, przez 10 minut. Zły kod niczego nie łączy: zacznij od nowa n
 
 Potem prośby każdego dziecka pojawiają się na obu komputerach, z nazwą komputera, z którego przychodzą. Każdy rodzic odpowiada własnym hasłem, a kod rodzicielski działa tylko na ekranie dziecka. Zasady i czas ekranowy zostają na komputerze dziecka, który stosuje odpowiedź, gdy tylko jest włączony: wyłączony dostaje ją przy starcie. Każdy komputer liczy własny czas ekranowy.
 
-Aby zobaczyć połączone komputery, kliknij **Zarządzaj…** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony. Drugi pokazuje, że został rozłączony, jeśli jest w tej chwili włączony. Rozłącz go także tam.
+Aby zobaczyć połączone komputery, kliknij **Zarządzaj** obok pozycji **Połączony komputer**. **Rozłącz…** od razu zapomina jeden z nich, nawet jeśli jest wyłączony. Drugi pokazuje, że został rozłączony, jeśli jest w tej chwili włączony. Rozłącz go także tam.
 
 > note: **Warto wiedzieć.** Komputery rozmawiają tylko w domowej sieci, w sposób zaszyfrowany, i nic nie przechodzi przez internet. Połączony komputer dostaje tylko imiona i obrazki dzieci, ich czas ekranowy z danego dnia i ich prośby: ani historii, ani innych zasad.
 

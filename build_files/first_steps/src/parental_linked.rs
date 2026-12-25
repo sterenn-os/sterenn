@@ -31,10 +31,7 @@ impl Computer {
         if self.refused {
             Some(tr("Unlinked on that computer. Unlink it here too.").to_owned())
         } else if self.newer {
-            Some(fill(
-                tr("Update this computer to keep the link with “{}”."),
-                &self.name,
-            ))
+            Some(tr("Update Sterenn OS here to keep the link.").to_owned())
         } else {
             None
         }

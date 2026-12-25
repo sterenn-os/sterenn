@@ -1884,5 +1884,5 @@ msgstr "Na bedtijd"
 msgid "Unlinked on that computer. Unlink it here too."
 msgstr "Ontkoppeld op die computer. Ontkoppel hem hier ook."
 
-msgid "Update this computer to keep the link with “{}”."
-msgstr "Werk deze computer bij om gekoppeld te blijven met ‘{}’."
+msgid "Update Sterenn OS here to keep the link."
+msgstr "Werk Sterenn OS hier bij om gekoppeld te blijven."

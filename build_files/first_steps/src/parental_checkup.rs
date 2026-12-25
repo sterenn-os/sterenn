@@ -139,6 +139,9 @@ pub(super) fn names(names: &[String]) -> String {
     }
 }
 
+/// The characters that fit on the line of the first page's summary
+const SUMMARY: usize = 58;
+
 impl App {
     pub(super) fn checkup_update(&mut self, message: CheckupMessage) -> Task<Message> {
         match message {
@@ -415,14 +418,14 @@ impl App {
                 tr_n("{} point to check", "{} points to check", count as u64),
                 &count.to_string(),
             );
-            // The first one in full, then how many others
-            let first = &warned[0].title;
-            let caption = match count - 1 {
-                0 => first.clone(),
-                others => tr("{first} and {count} more")
-                    .replace("{count}", &others.to_string())
-                    .replace("{first}", first),
-            };
+            // All of them on a line, or the first and how many others
+            let titles: Vec<&str> = warned.iter().map(|point| point.title.as_str()).collect();
+            let mut caption = titles.join(" · ");
+            if count > 1 && caption.chars().count() > SUMMARY {
+                caption = tr("{first} and {count} more")
+                    .replace("{count}", &(count - 1).to_string())
+                    .replace("{first}", titles[0]);
+            }
             style::status_card(
                 widget::row::with_capacity(3)
                     .spacing(space_s)

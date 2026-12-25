@@ -147,7 +147,7 @@ Il codice vale una volta, per 10 minuti. Un codice sbagliato non collega nulla: 
 
 Poi le richieste di ogni bambino compaiono su entrambi i computer, con il nome del computer da cui arrivano. Ogni genitore risponde con la propria password, e il codice genitori vale solo sullo schermo del bambino. Le regole e il tempo d'uso restano sul computer del bambino, che applica la risposta appena è acceso: se è spento, la riceve all'avvio. Ogni computer conta il proprio tempo di utilizzo.
 
-Per vedere i computer collegati, fai clic su **Gestisci…** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento. L'altro dice che è stato scollegato se è acceso in quel momento. Scollegalo anche lì.
+Per vedere i computer collegati, fai clic su **Gestisci** accanto a **Computer collegato**. **Scollega…** ne dimentica uno subito, anche se è spento. L'altro dice che è stato scollegato se è acceso in quel momento. Scollegalo anche lì.
 
 > note: **Buono a sapersi.** I computer si parlano solo dentro la rete di casa, in modo cifrato, e niente passa da internet. Un computer collegato riceve solo i nomi e le immagini dei bambini, il loro tempo d'uso del giorno e le loro richieste: né la cronologia, né le altre regole.
 

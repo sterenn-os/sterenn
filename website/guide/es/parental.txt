@@ -147,7 +147,7 @@ El código sirve una vez, durante 10 minutos. Un código incorrecto no vincula n
 
 Después, las solicitudes de cada niño aparecen en los dos ordenadores, con el nombre del ordenador del que vienen. Cada padre o madre responde con su propia contraseña, y el código parental solo sirve en la pantalla del niño. Las reglas y el tiempo de uso se quedan en el ordenador del niño, que aplica la respuesta en cuanto está encendido: si está apagado, la recibe al arrancar. Cada ordenador cuenta su propio tiempo de pantalla.
 
-Para ver los ordenadores vinculados, haz clic en **Gestionar…** junto a **Ordenador vinculado**. **Desvincular…** olvida uno al momento, aunque esté apagado. El otro dice que se ha desvinculado si está encendido en ese momento. Desvincúlalo también allí.
+Para ver los ordenadores vinculados, haz clic en **Gestionar** junto a **Ordenador vinculado**. **Desvincular…** olvida uno al momento, aunque esté apagado. El otro dice que se ha desvinculado si está encendido en ese momento. Desvincúlalo también allí.
 
 > note: **Conviene saberlo.** Los ordenadores solo hablan dentro de la red de casa, cifrados, y nada pasa por internet. Un ordenador vinculado solo recibe los nombres y las imágenes de los niños, su tiempo de uso del día y sus solicitudes: ni su historial ni sus otras reglas.
 

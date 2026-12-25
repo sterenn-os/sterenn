@@ -798,7 +798,7 @@ pub(super) const TEXTS: &[&str] = &[
     // When a linked computer was last seen (parental_linked.rs)
     "Not seen yet",
     "Unlinked on that computer. Unlink it here too.",
-    "Update this computer to keep the link with “{}”.",
+    "Update Sterenn OS here to keep the link.",
     "Update",
     "Seen just now",
     "Seen today at {}",
