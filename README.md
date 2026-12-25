@@ -10,7 +10,7 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 [Guide](https://sterenn-os.org/docs/) ·
 [Why Sterenn OS](https://sterenn-os.org/why/)
 
-[![Build](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml?query=branch%3Amain)
+[![Build](https://img.shields.io/github/actions/workflow/status/sterenn-os/sterenn/build.yml?branch=main&label=Build)](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml?query=branch%3Amain)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-4f8dff)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18523/badge)](https://www.bestpractices.dev/projects/18523)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn/badge)](https://scorecard.dev/viewer/?uri=github.com/sterenn-os/sterenn)
