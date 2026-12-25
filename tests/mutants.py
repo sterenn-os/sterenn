@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The share of the mutants of the root programs' code (core/, keys/, pam/)
 and of the linked computers' service (link/) that the unit tests notice, from
-the outcomes.json files of cargo mutants, against a floor of 90 %. A mutant is
+the outcomes.json files of cargo mutants, against a floor of 90%. A mutant is
 a small change to the code. A test notices it when it fails or never ends.
 Those that do not build, or that .cargo/mutants.toml excludes, do not count.
 

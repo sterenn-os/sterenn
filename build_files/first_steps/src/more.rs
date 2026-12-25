@@ -90,7 +90,7 @@ pub const TEXTS: &[&str] = &[
     // Computer
     "Settings",
     "Printers and scanners",
-    "Most printers just work: turn yours on and print.",
+    "Most printers need no setup: turn yours on and print.",
     "They show in the print window of every app.",
     "It shows in the print window of every app.",
     "{} (default)",

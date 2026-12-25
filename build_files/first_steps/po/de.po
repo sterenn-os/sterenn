@@ -1244,7 +1244,7 @@ msgstr "Heute hast du noch {} übrig."
 msgid "No computer from {} to {}"
 msgstr "Kein Computer von {} bis {}"
 
-msgid "Your session closes by itself. Save your work before."
+msgid "Your session closes by itself. Save your work first."
 msgstr "Deine Sitzung schließt sich von selbst. Speichere vorher."
 
 msgid "Need more time?"

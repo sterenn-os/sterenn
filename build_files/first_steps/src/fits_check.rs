@@ -119,7 +119,7 @@ const LINES: &[(f32, f32)] = &[
 ];
 
 /// How wide `words` are on one line. In the regular weight: a title, in
-/// semibold, is about 5 % wider.
+/// semibold, is about 5% wider.
 fn width_of(words: &str, size: f32) -> f32 {
     type Drawn = <cosmic::Renderer as cosmic::iced::advanced::text::Renderer>::Paragraph;
     Drawn::with_text(Text {

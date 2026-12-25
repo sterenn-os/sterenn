@@ -33,7 +33,7 @@ pub(super) async fn download() -> Outcome {
     run_unit("uupd-manual.service").await
 }
 
-const GENUINE: &str = "The update could not be checked as genuine. Nothing was installed.";
+const GENUINE: &str = "The update could not be verified. Nothing was installed.";
 
 /// Starts a service and waits for its end. systemctl only says that it
 /// failed: the details are the end of its log (readable by administrators),

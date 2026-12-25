@@ -1777,11 +1777,11 @@ msgstr "‘{}’ en deze computer zijn gekoppeld."
 msgid "Computers linked"
 msgstr "Computers gekoppeld"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als hij uit staat."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "De verzoeken van de kinderen daar komen hier niet meer binnen. Deze computer vergeet hem meteen, ook als de andere uit staat."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "Op de verzoeken van {} kan daar niet meer geantwoord worden. Deze computer vergeet hem meteen, ook als hij uit staat."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "Op de verzoeken van {} kan daar niet meer geantwoord worden. Deze computer vergeet hem meteen, ook als de andere uit staat."
 
 msgid "Unlink"
 msgstr "Ontkoppelen"

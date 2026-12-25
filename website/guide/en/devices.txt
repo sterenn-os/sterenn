@@ -57,7 +57,7 @@ Other devices see the computer under its name, on the network and in Bluetooth: 
 1. Open **Control Center**, then **Your computer**: the computer's name is at the top.
 2. Click **Rename…**, type the name you want, then click **Save**.
 
-!shot computer-name | Your computer, with the window that renames the computer over it: a new name typed, and what will be saved under it. | Renaming the computer, from the top of Your computer.
+!shot computer-name | Your computer, with the window that renames the computer open. A new name is typed, and the name that will be saved shows under it. | Renaming the computer, from the top of Your computer.
 
 Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`.
 

@@ -406,15 +406,15 @@ Few sizes, so that the windows of the product line up:
   | `text::title3` | A page header's title (`style::page_header`) | 24 / 36 px | Bold | Text |
   | `style::row_title` | A row's, a tile's, a section's title | 14 / 21 px | Bold | Text |
   | `text::body` | Sentences, fields, buttons, menus | 14 / 21 px | Regular | Text |
-  | `style::dim_title`, `style::dim_text` | A title or words that cannot be picked | 14 / 21 px | Bold, regular | Text at 80 % |
-  | `style::dim_caption` | A row's caption, a note, a counter, a chart's labels | 13 / 18 px | Regular | Text at 80 % |
+  | `style::dim_title`, `style::dim_text` | A title or words that cannot be picked | 14 / 21 px | Bold, regular | Text at 80% |
+  | `style::dim_caption` | A row's caption, a note, a counter, a chart's labels | 13 / 18 px | Regular | Text at 80% |
   | `style::caption` | Small text that must stand out (in a state's color, a picked label) | 13 / 18 px | Regular | Text or a state's color |
   | `style::caption_heading` | A small group's title, the picked one of small labels | 13 / 18 px | Semibold | Text |
   | `style::keycap`, `style::between_keys` | A key's name in its box, "+" and "/" between keys | 12 / 17 px | Regular | Text |
   | `text::monotext` | A command to copy | 14 / 20 px | Monospace | Text |
 
   Small text is 13 px: at 12 px its small letters are 6 px high on a
-  screen at 100 %, too few to be sharp. Dimmed text keeps 80 % of the
+  screen at 100%, too few to be sharp. Dimmed text keeps 80% of the
   text color, so that its thin strokes stay dark enough on rows and
   tiles. Technical logs (monospace, 12 px) are the only smaller text.
 - Colors come from the COSMIC theme, in dark and in light, and the accent

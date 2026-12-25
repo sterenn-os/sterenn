@@ -1323,7 +1323,7 @@ msgid "Every key on one page"
 msgstr "Tutti i tasti in una pagina"
 
 msgid "Lock the screen"
-msgstr "Bloccare lo schermo"
+msgstr "Blocca lo schermo"
 
 msgid "Your windows stay open"
 msgstr "Le finestre restano aperte"
@@ -1723,7 +1723,7 @@ msgstr "Come funziona"
 msgid "Add or set up"
 msgstr "Aggiungi o configura"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Di solito basta accenderla e stampare."
 
 msgid "They show in the print window of every app."
@@ -2079,7 +2079,7 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "Non controllato da {} giorno"
 msgstr[1] "Non controllato da {} giorni"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "Non è stato possibile verificare l’autenticità dell’aggiornamento. Non è stato installato nulla."
 
 

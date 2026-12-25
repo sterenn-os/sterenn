@@ -667,7 +667,7 @@ fn battery() -> Option<(String, bool)> {
     Some((device, enabled))
 }
 
-/// Charging stops at 80 % (or the laptop maker's value) when on
+/// Charging stops at 80% (or the laptop maker's value) when on
 pub fn set_battery_limit(device: &str, on: bool) -> Result<(), String> {
     busctl(&[
         "call",

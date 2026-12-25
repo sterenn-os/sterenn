@@ -1723,7 +1723,7 @@ msgstr "So funktioniert es"
 msgid "Add or set up"
 msgstr "Hinzufügen oder einrichten"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Einschalten und drucken, meist genügt das."
 
 msgid "They show in the print window of every app."
@@ -2079,7 +2079,7 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "Seit {} Tag nicht geprüft"
 msgstr[1] "Seit {} Tagen nicht geprüft"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "Die Echtheit des Updates konnte nicht geprüft werden. Nichts wurde installiert."
 
 
@@ -2389,7 +2389,7 @@ msgid "Unlock it and allow access."
 msgstr "Entsperren Sie es und erlauben Sie den Zugriff."
 
 msgid "An iPhone keeps its notifications to itself: they cannot show here."
-msgstr "Ein iPhone behält seine Benachrichtigungen für sich: Sie können hier nicht erscheinen."
+msgstr "Ein iPhone gibt seine Benachrichtigungen nicht weiter. Hier erscheinen sie nicht."
 
 msgid "Connected. Battery {}%."
 msgstr "Verbunden. Akku bei {} %."

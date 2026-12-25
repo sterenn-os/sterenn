@@ -126,7 +126,7 @@ Nella finestra **Più tempo per**, il bambino può anche inviare la richiesta: *
 ## Quando un bambino chiede un sito o un'app {#ask | Una richiesta}
 Quando il computer rifiuta un sito che non è tra i **Siti consentiti**, o un'app che non hai spuntato, il suo messaggio propone **Chiedi a un genitore**. Il bambino ci fa clic: la richiesta parte, senza password.
 
-!shot parental-ask | Tom chiede un sito: scratch.mit.edu, che non è tra i siti consentiti su questo account, Richiesta inviata, poi Chiudi e Consenti oggi. | La richiesta del bambino, sul suo schermo.
+!shot parental-ask | Tom chiede il sito scratch.mit.edu, che non è tra quelli consentiti su questo account. Sotto, Richiesta inviata e i pulsanti Chiudi e Consenti oggi. | La richiesta del bambino, sul suo schermo.
 
 - Sei accanto al bambino? Nella stessa finestra, **Consenti oggi** apre il sito o l'app fino a mezzanotte, con il codice genitori o la tua password.
 - Altrimenti, la richiesta ti aspetta. In alto in **Controllo parentale**, una scheda mostra la più vecchia: fai clic su **Rifiuta**, o su **Consenti…** poi **Oggi** (fino a mezzanotte) o **Sempre** (il sito o l'app si aggiunge agli elenchi del bambino). La richiesta successiva prende allora il suo posto. Anche il **Centro di controllo** le mostra, sulla riga **Controllo parentale**, e una notifica ti avvisa quando accedi.

@@ -92,7 +92,7 @@ fn time_errors_fit() {
 }
 
 /// What a parent who is there can do fits in its room, at the bottom of the
-/// child's window (about 5 % of each line is lost where it breaks)
+/// child's window (about 5% of each line is lost where it breaks)
 #[test]
 fn the_note_for_a_parent_fits_in_its_room() {
     let room = parental_ask::HERE_LINES * (SMALL.0 - 55.0) * 0.95;

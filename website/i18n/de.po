@@ -187,8 +187,8 @@ msgstr "Werkzeuge für Familien und für alle, die Linux gerade entdecken, auf e
 msgid "Built-in parental controls"
 msgstr "Integrierter Jugendschutz"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Bildschirmzeit, Schlafenszeit, Familien-Webfilter und mehr Zeit oder eine gesperrte Website, wenn ein Elternteil zustimmt."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Bildschirmzeit, Schlafenszeit und Familien-Webfilter. Ein Elternteil kann mehr Zeit oder eine gesperrte Website erlauben."
 
 msgid "See how it works"
 msgstr "So funktioniert es"
@@ -654,7 +654,7 @@ msgstr "Screenshot: Mehr Zeit"
 msgid "More time"
 msgstr "Mehr Zeit"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "Das Kind fragt, ein Elternteil stimmt mit seinem Passwort oder einem Elterncode zu."
 
 msgid "Screenshot: Your rules"
@@ -837,8 +837,8 @@ msgstr "Die Apps für Sterenn OS: eine Einführungstour, Jugendschutz, das Kontr
 msgid "The Sterenn OS apps"
 msgstr "Die Apps von Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS bringt eigene Apps mit, eigens dafür gemacht. Sie kümmern sich um die Familie, den Computer und Ihre ersten Schritte, in einfachen Worten und ohne Terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS bringt eigene Apps mit. Sie kümmern sich um die Familie, den Computer und Ihre ersten Schritte, in einfachen Worten und ohne Terminal."
 
 msgid "Welcome tour"
 msgstr "Einführungstour"
@@ -930,7 +930,7 @@ msgstr "Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingescha
 msgid "A child’s Internet tab."
 msgstr "Der Reiter Internet eines Kindes."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "„Mehr Zeit“: Das Kind fragt, ein Elternteil stimmt mit seinem Passwort oder einem Elterncode zu."
 
 msgid "Asking for more time."
@@ -996,7 +996,7 @@ msgstr "Zurückgehen, im Kontrollzentrum."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, bei jedem Anschließen erneuert."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Dateien schützen nach dem Einrichten: Die Dateien der Familie sind geschützt, darunter die Zeilen, um Dateien zurückzuholen und um zu sehen, was gesichert wird, wohin die Kopien gehen und das Passwort der Sicherung."
 
 msgid "Protect your files, in Control Center."

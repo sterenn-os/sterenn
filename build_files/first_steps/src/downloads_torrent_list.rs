@@ -21,7 +21,7 @@ pub mod step {
     pub const NOSOURCE: &str = "nosource";
     /// After a restart, what is already here is checked
     pub const CHECK: &str = "check";
-    /// At 100 %: the files are checked and moved (as a video's last step)
+    /// At 100%: the files are checked and moved (as a video's last step)
     pub const FINISH: &str = crate::downloads_list::step::FINISH;
 }
 

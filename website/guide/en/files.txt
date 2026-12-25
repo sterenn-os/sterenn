@@ -18,7 +18,7 @@ A copy of the whole family's files on a USB drive, made again by itself each tim
 2. Open **Control Center**, then **Protect your files**, and click **Set up**. It asks for a parent's password.
 3. Everything is chosen for you: every account, the Family folder, and a password that protects the copies. Check, then click **Start the first copy**.
 
-!shot backup | Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup. | Protect your files, in Control Center.
+!shot backup | Protect your files, once set up. The family's files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup. | Protect your files, in Control Center.
 
 Then there is nothing more to do. Each time the drive is plugged in or the computer starts with it, even with no one logged in, the copy is made again, and once a day while it stays plugged in. When the last copy gets old, the **Protect your files** line of **The essentials** tells you. Once a month, part of the copies is read again: if they are damaged, a parent is told, and **Start a new backup** makes them again.
 

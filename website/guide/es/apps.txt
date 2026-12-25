@@ -96,7 +96,7 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 ## La cápsula del día {#capsule | La cápsula del día}
 **La cápsula del día**, en la biblioteca de aplicaciones, trae una imagen del espacio por cada día que inicias sesión, con dos frases que un niño puede leer: la Tierra vista desde arriba, los planetas, las nebulosas y las galaxias, los cohetes y las personas que vuelan en ellos. Cada una se queda en **Mi álbum**, sesenta en total.
 
-!shot capsule | La cápsula del día: una imagen del espacio, su título y dos frases sobre ella, con Poner de fondo de pantalla y Mi álbum. | La cápsula del día.
+!shot capsule | La cápsula del día: una imagen del espacio, su título y dos frases sobre ella, con los botones Poner de fondo de pantalla y Mi álbum. | La cápsula del día.
 
 - **Poner de fondo de pantalla** pone la imagen en tu escritorio.
 - En la cuenta de un niño, una notificación avisa cuando hay una cápsula nueva. Activa o desactiva **Avisarme cuando haya una cápsula nueva** en **Configuración…**.

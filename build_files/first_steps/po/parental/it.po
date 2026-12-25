@@ -1780,11 +1780,11 @@ msgstr "«{}» e questo computer sono collegati."
 msgid "Computers linked"
 msgstr "Computer collegati"
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "Le richieste dei suoi bambini non arriveranno più qui. Questo computer lo dimentica subito, anche se è spento."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
+msgstr "Le richieste dei suoi bambini non arriveranno più qui. Questo computer lo dimentica subito, anche se l’altro è spento."
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "Non si potrà più rispondere da lì alle richieste di {}. Questo computer lo dimentica subito, anche se è spento."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
+msgstr "Non si potrà più rispondere da lì alle richieste di {}. Questo computer lo dimentica subito, anche se l’altro è spento."
 
 msgid "Unlink"
 msgstr "Scollega"

@@ -187,8 +187,8 @@ msgstr "Herramientas pensadas para la familia y para quien descubre Linux, en un
 msgid "Built-in parental controls"
 msgstr "Un control parental integrado"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Tiempo de pantalla, hora de dormir, filtro web familiar y más tiempo o un sitio bloqueado cuando lo acepta un padre o una madre."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Tiempo de pantalla, hora de dormir y filtro web familiar. Un padre o una madre puede permitir más tiempo o un sitio bloqueado."
 
 msgid "See how it works"
 msgstr "Ver cómo funciona"
@@ -654,7 +654,7 @@ msgstr "Captura de pantalla: Más tiempo"
 msgid "More time"
 msgstr "Más tiempo"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "El niño lo pide y un adulto lo acepta con su contraseña o un código parental."
 
 msgid "Screenshot: Your rules"
@@ -837,8 +837,8 @@ msgstr "Las aplicaciones hechas para Sterenn OS: un recorrido guiado, control pa
 msgid "The Sterenn OS apps"
 msgstr "Las aplicaciones de Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS trae aplicaciones propias, hechas para él. Se ocupan de la familia, del ordenador y de tus primeros pasos, con palabras sencillas y sin terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS trae aplicaciones propias. Se ocupan de la familia, del ordenador y de tus primeros pasos, con palabras sencillas y sin terminal."
 
 msgid "Welcome tour"
 msgstr "Recorrido guiado"
@@ -930,7 +930,7 @@ msgstr "La pestaña Internet de Léa: Bloquear sitios web inapropiados está act
 msgid "A child’s Internet tab."
 msgstr "La pestaña Internet de un niño."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "«Más tiempo»: el niño lo pide y un padre o una madre lo acepta con su contraseña o un código parental."
 
 msgid "Asking for more time."
@@ -996,7 +996,7 @@ msgstr "Volver atrás, en el Centro de control."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Una copia de los archivos de toda la familia en un disco USB, rehecha cada vez que se conecta."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Proteger tus archivos una vez configurado: los archivos de la familia están protegidos, y debajo las líneas para recuperar archivos, ver lo que se copia, adónde van las copias y la contraseña de la copia."
 
 msgid "Protect your files, in Control Center."
@@ -1090,7 +1090,7 @@ msgid "What to see in the sky this evening from your town, hour by hour."
 msgstr "Lo que se ve en el cielo esta noche desde tu ciudad, hora a hora."
 
 msgid "Capsule of the day: a picture of space, its title and two sentences about it, with Set as wallpaper and My album."
-msgstr "La cápsula del día: una imagen del espacio, su título y dos frases sobre ella, con Poner de fondo de pantalla y Mi álbum."
+msgstr "La cápsula del día: una imagen del espacio, su título y dos frases sobre ella, con los botones Poner de fondo de pantalla y Mi álbum."
 
 msgid "Capsule of the day"
 msgstr "La cápsula del día"

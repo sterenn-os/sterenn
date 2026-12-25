@@ -71,7 +71,7 @@ pub fn dim_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, co
 
 /// The size of small text (captions, notes, counters, a chart's labels)
 /// and its line height: one step under the 14 px of body text. At 13 px
-/// its small letters are 7 px high on a screen at 100 %. The toolkit's
+/// its small letters are 7 px high on a screen at 100%. The toolkit's
 /// 12 px caption gives them 6, too few to read sharply.
 pub const CAPTION: f32 = 13.0;
 pub const CAPTION_LINE: f32 = 18.0;
@@ -128,7 +128,7 @@ pub fn dim_text<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cos
     text::body(words).class(theme::Text::Custom(dimmed))
 }
 
-/// Dimmed text: the text's color at 80 %, which keeps the thin strokes of
+/// Dimmed text: the text's color at 80%, which keeps the thin strokes of
 /// small text dark enough to read on rows and tiles
 fn dimmed(theme: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
     let mut color = theme.cosmic().on_bg_color();

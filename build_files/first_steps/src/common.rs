@@ -245,9 +245,9 @@ where
     .and_then(cosmic::iced::Task::done)
 }
 
-/// What `read` gives, looked at again every `every` in the background and
-/// sent only when it differs from what was sent last: a page that shows
-/// where something stands redraws only when it moved
+/// Calls `read` again at each `every` in the background, and sends what it
+/// gives only when that changed: a page that shows where something stands
+/// redraws only then
 pub fn changes<T>(every: std::time::Duration, read: fn() -> T) -> cosmic::iced::Subscription<T>
 where
     T: Clone + PartialEq + Send + 'static,

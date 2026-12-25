@@ -187,8 +187,8 @@ msgstr "Ferramentas pensadas para a família e para quem está conhecendo o Linu
 msgid "Built-in parental controls"
 msgstr "Um controle parental integrado"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Tempo de tela, hora de dormir, filtro web para a família e mais tempo ou um site bloqueado quando um responsável concorda."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Tempo de tela, hora de dormir e filtro web para a família. Um responsável pode liberar mais tempo ou um site bloqueado."
 
 msgid "See how it works"
 msgstr "Veja como funciona"
@@ -654,7 +654,7 @@ msgstr "Captura de tela: Mais tempo"
 msgid "More time"
 msgstr "Mais tempo"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "A criança pede, um responsável aceita com a própria senha ou um código dos responsáveis."
 
 msgid "Screenshot: Your rules"
@@ -837,8 +837,8 @@ msgstr "Os apps feitos para o Sterenn OS: um tour guiado, controle parental, a C
 msgid "The Sterenn OS apps"
 msgstr "Os apps do Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "O Sterenn OS traz apps próprios, feitos para ele. Eles cuidam da família, do computador e dos seus primeiros passos, com palavras simples e sem terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "O Sterenn OS traz apps próprios. Eles cuidam da família, do computador e dos seus primeiros passos, com palavras simples e sem terminal."
 
 msgid "Welcome tour"
 msgstr "Tour guiado"
@@ -930,7 +930,7 @@ msgstr "A aba Internet de Léa: Bloquear sites inadequados está ativado, depois
 msgid "A child’s Internet tab."
 msgstr "A aba Internet de uma criança."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "“Mais tempo”: a criança pede, um responsável aceita com a própria senha ou um código dos responsáveis."
 
 msgid "Asking for more time."
@@ -996,7 +996,7 @@ msgstr "Voltar atrás, na Central de controle."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Uma cópia dos arquivos de toda a família em um disco USB, refeita sempre que ele é conectado."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "“Proteja seus arquivos” depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup."
 
 msgid "Protect your files, in Control Center."

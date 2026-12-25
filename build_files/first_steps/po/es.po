@@ -497,7 +497,7 @@ msgid "Your bearings from Windows"
 msgstr "Tus referencias de Windows"
 
 msgid "Your bearings from the Mac"
-msgstr "Tus referencias del Mac"
+msgstr "Lo que ya conoces del Mac"
 
 msgid "Tablet, phone"
 msgstr "Tableta, móvil"
@@ -1244,7 +1244,7 @@ msgstr "Hoy aún tienes {}."
 msgid "No computer from {} to {}"
 msgstr "Sin ordenador de {} a {}"
 
-msgid "Your session closes by itself. Save your work before."
+msgid "Your session closes by itself. Save your work first."
 msgstr "Tu sesión se cierra sola. Guarda tu trabajo antes."
 
 msgid "Need more time?"

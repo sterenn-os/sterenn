@@ -24,7 +24,7 @@ mod backup;
 pub const TRASH_DAYS: u64 = 30;
 /// Under this, the disk is critical: warned at once, even after a warning
 const CRITICAL: u64 = 1_000_000_000;
-/// The disk is almost full under 10 % free, at most 20 GB (a 1 TB disk is
+/// The disk is almost full under 10% free, at most 20 GB (a 1 TB disk is
 /// not almost full with 90 GB left)
 const LOW_SHARE: u64 = 10;
 const LOW_MAX: u64 = 20_000_000_000;

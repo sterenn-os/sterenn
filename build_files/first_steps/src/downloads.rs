@@ -140,7 +140,8 @@ pub enum Dialog {
     /// Saving the videos of web pages, asked once: from Add links (back to
     /// it after the answer) or from Settings
     Videos(Option<Box<Adding>>),
-    /// Torrents, asked once, from Add links (back to it after the answer)
+    /// The question about torrents, asked once: opened from Add links,
+    /// which comes back after the answer
     Torrents(Option<Box<Adding>>),
     /// Some of the files or videos are already here (the torrents come
     /// with the others)

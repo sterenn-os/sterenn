@@ -187,8 +187,8 @@ msgstr "Des outils pensés pour la famille et pour qui découvre Linux, sur un s
 msgid "Built-in parental controls"
 msgstr "Un contrôle parental intégré"
 
-msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
-msgstr "Temps d’écran, heure du coucher, filtre web familial, et du temps en plus ou un site bloqué quand un parent accepte."
+msgid "Screen time, bedtime and a family web filter. A parent can allow more time or a blocked site."
+msgstr "Temps d’écran, heure du coucher et filtre web familial. Un parent peut accorder du temps en plus ou un site bloqué."
 
 msgid "See how it works"
 msgstr "Voir comment ça marche"
@@ -654,7 +654,7 @@ msgstr "Capture d’écran&nbsp;: Plus de temps"
 msgid "More time"
 msgstr "Plus de temps"
 
-msgid "The child asks, a parent agrees with their password or a parental code."
+msgid "The child asks, and a parent approves with their password or the parental code."
 msgstr "L’enfant demande, un parent accepte avec son mot de passe ou un code parental."
 
 msgid "Screenshot: Your rules"
@@ -837,8 +837,8 @@ msgstr "Les applications faites pour Sterenn OS : visite guidée, contrôle par
 msgid "The Sterenn OS apps"
 msgstr "Les applications de Sterenn OS"
 
-msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
-msgstr "Sterenn OS a ses propres applications, faites pour lui. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
+msgid "Sterenn OS comes with its own apps. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS a ses propres applications. Elles s’occupent de la famille, de l’ordinateur et de vos premiers pas, avec des mots simples et sans terminal."
 
 msgid "Welcome tour"
 msgstr "Visite guidée"
@@ -930,7 +930,7 @@ msgstr "L’onglet Internet de Léa&nbsp;: Bloquer les sites inadaptés est acti
 msgid "A child’s Internet tab."
 msgstr "L’onglet Internet d’un enfant."
 
-msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgid "“More time”: the child asks, and a parent approves with their password or the parental code."
 msgstr "«&nbsp;Plus de temps&nbsp;»&nbsp;: l’enfant demande, un parent accepte avec son mot de passe ou un code parental."
 
 msgid "Asking for more time."
@@ -996,7 +996,7 @@ msgstr "Revenir en arrière, dans le Centre de contrôle."
 msgid "A copy of the whole family’s files on a USB drive, made again each time it is plugged in."
 msgstr "Une copie des fichiers de toute la famille sur un disque USB, refaite à chaque branchement."
 
-msgid "Protect your files once set up: the family’s files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgid "Protect your files, once set up. The family’s files are protected, and rows under that lead to getting files back, what is backed up, where the copies go and the password of the backup."
 msgstr "Protéger vos fichiers une fois en place&nbsp;: les fichiers de la famille sont protégés, puis les lignes pour retrouver des fichiers, voir ce qui est sauvegardé, où vont les copies et le mot de passe de la sauvegarde."
 
 msgid "Protect your files, in Control Center."

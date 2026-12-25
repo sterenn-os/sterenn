@@ -850,7 +850,7 @@ msgid "The two brightest lights, side by side."
 msgstr "Les deux points les plus vifs, côte à côte."
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
-msgstr "La Lune fait le tour du ciel en un mois et croise chaque planète en chemin. Elles ne semblent que proches : la planète est plus de cent fois plus loin."
+msgstr "La Lune fait le tour du ciel en un mois et croise chaque planète en chemin. Elles ont seulement l’air proches : la planète est plus de cent fois plus loin."
 
 msgid "“{}” did not work"
 msgstr "« {} » n’a pas abouti"

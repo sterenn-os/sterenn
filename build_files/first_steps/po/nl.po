@@ -671,7 +671,7 @@ msgid "An app cannot see a folder or a USB drive?"
 msgstr "Ziet een app een map of usb-stick niet?"
 
 msgid "Apps only see what they need. Flatseal lets them see more."
-msgstr "Apps zien alleen wat nodig is. Flatseal laat ze meer zien."
+msgstr "Apps zien alleen wat nodig is. Met Flatseal geef je ze meer toegang."
 
 msgid "Open Flatseal"
 msgstr "Flatseal openen"
@@ -1238,7 +1238,7 @@ msgstr "Vandaag heb je nog {}."
 msgid "No computer from {} to {}"
 msgstr "Geen computer van {} tot {}"
 
-msgid "Your session closes by itself. Save your work before."
+msgid "Your session closes by itself. Save your work first."
 msgstr "Je sessie sluit vanzelf. Sla je werk eerst op."
 
 msgid "Need more time?"

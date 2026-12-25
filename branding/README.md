@@ -263,8 +263,8 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
 - our launchers' icons (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg`),
   in the style of the dock buttons: an accent disk, white symbols, the less
   important parts in translucent white. So that none looks fuller than the
-  others, a symbol covers 11 to 28 % of the disk and its longer side spans
-  52 to 66 % of it (but the planet of Downloads, an edge across the disk).
+  others, a symbol covers 11 to 28% of the disk and its longer side spans
+  52 to 66% of it (but the planet of Downloads, an edge across the disk).
   `python3 branding/icons/build.py --check` measures each icon and refuses
   one outside the rule (the lint runs it when the icons change). Control
   Center's is the logo mark itself, which fills its disk.

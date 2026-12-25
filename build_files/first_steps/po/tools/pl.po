@@ -1723,7 +1723,7 @@ msgstr "Jak to działa"
 msgid "Add or set up"
 msgstr "Dodaj lub skonfiguruj"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Zwykle wystarczy ją włączyć i drukować."
 
 msgid "They show in the print window of every app."
@@ -2077,7 +2077,7 @@ msgstr[0] "Nie sprawdzano od {} dnia"
 msgstr[1] "Nie sprawdzano od {} dni"
 msgstr[2] "Nie sprawdzano od {} dni"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "Nie udało się potwierdzić autentyczności aktualizacji. Nic nie zainstalowano."
 
 msgid "It also arrives by itself."

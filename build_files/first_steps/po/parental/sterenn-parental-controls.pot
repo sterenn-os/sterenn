@@ -1782,10 +1782,10 @@ msgstr ""
 msgid "Computers linked"
 msgstr ""
 
-msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
+msgid "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off."
 msgstr ""
 
-msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
+msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off."
 msgstr ""
 
 msgid "Unlink"

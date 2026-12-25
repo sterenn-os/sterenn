@@ -38,8 +38,8 @@ pub struct Category {
     /// The apps with a star: the ones most used on Linux for that need, all
     /// free of charge (never ticked for the person)
     pub recommended: &'static [&'static str],
-    /// Said under the list, when it has something to add (Tools says how
-    /// the list works first)
+    /// The line under the list, when there is something to add. In Tools,
+    /// a line on how the list works comes before it
     pub note: &'static str,
     /// Said once the apps are installed (Tools)
     pub done: &'static str,

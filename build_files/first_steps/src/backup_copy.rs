@@ -425,7 +425,7 @@ fn read_again(disk: &Path, config: &Config, part: u32) -> Option<bool> {
     said.contains("repository contains errors").then_some(false)
 }
 
-/// A try that ended: where it stands written, the windows told
+/// Ends a try: writes how it went, then tells the windows
 fn ended_with(mut state: State, problem: Option<Problem>) -> u8 {
     state.copying = false;
     state.checking = false;

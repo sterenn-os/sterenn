@@ -1711,7 +1711,7 @@ msgstr "Hoe het werkt"
 msgid "Add or set up"
 msgstr "Toevoegen of instellen"
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr "Meestal is aanzetten en afdrukken genoeg."
 
 msgid "They show in the print window of every app."
@@ -1871,7 +1871,7 @@ msgid "The version of {} is set aside"
 msgstr "De versie van {} is opzijgezet"
 
 msgid "Accounts, passwords and Wi-Fi go back to how they were."
-msgstr "Accounts, wachtwoorden en wifi worden weer zoals toen."
+msgstr "Ook accounts, wachtwoorden en wifi gaan terug."
 
 msgid "Your computer is up to date"
 msgstr "Je computer is up-to-date"
@@ -2062,7 +2062,7 @@ msgid_plural "Not checked for {} days"
 msgstr[0] "{} dag niet gecontroleerd"
 msgstr[1] "{} dagen niet gecontroleerd"
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr "De update kon niet als echt worden bevestigd. Er is niets geïnstalleerd."
 
 msgid "It also arrives by itself."

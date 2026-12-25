@@ -38,7 +38,7 @@ SHARE = 0.6
 # A row moved by a fraction of a pixel may show one pixel up or down
 SLACK = 1
 # The action changed the screen when this share of the right half of the
-# panel changed by more than STEP (another name and selection: about 1 %)
+# panel changed by more than STEP (another name and selection: about 1%)
 CHANGED = 0.002
 
 

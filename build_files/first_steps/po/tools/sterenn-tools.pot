@@ -1725,7 +1725,7 @@ msgstr ""
 msgid "Add or set up"
 msgstr ""
 
-msgid "Most printers just work: turn yours on and print."
+msgid "Most printers need no setup: turn yours on and print."
 msgstr ""
 
 msgid "They show in the print window of every app."
@@ -2081,7 +2081,7 @@ msgid_plural "Not checked for {} days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "The update could not be checked as genuine. Nothing was installed."
+msgid "The update could not be verified. Nothing was installed."
 msgstr ""
 
 

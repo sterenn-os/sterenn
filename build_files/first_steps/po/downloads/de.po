@@ -307,7 +307,7 @@ msgid "A link from elsewhere"
 msgstr "Ein Link von woanders"
 
 msgid "Use Add links…, or paste or drop one here."
-msgstr "„Links hinzufügen…“, oder einen Link hier einfügen oder ablegen."
+msgstr "„Links hinzufügen…“ wählen oder einen Link hier einfügen oder ablegen."
 
 msgid "A cut no longer loses a download"
 msgstr "Eine Unterbrechung kostet keinen Download mehr"

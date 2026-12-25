@@ -534,11 +534,11 @@ impl App {
             .map_or("", |computer| computer.name.as_str());
         let ours = self.our_children();
         let body = if ours.is_empty() {
-            tr("Its children’s requests no longer come here. This computer forgets it at once, even if it is off.").to_owned()
+            tr("Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off.").to_owned()
         } else {
             fill(
                 tr(
-                    "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off.",
+                    "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off.",
                 ),
                 &names(&ours),
             )
@@ -793,8 +793,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Computers linked",
     "Close",
     "Code",
-    "Its children’s requests no longer come here. This computer forgets it at once, even if it is off.",
-    "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off.",
+    "Its children’s requests no longer come here. This computer forgets it at once, even if the other one is off.",
+    "{}’s requests can no longer be answered from there. This computer forgets it at once, even if the other one is off.",
     "Unlink",
     "Unlink “{}”?",
     "“{}” is no longer linked.",

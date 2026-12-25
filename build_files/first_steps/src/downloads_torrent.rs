@@ -812,7 +812,7 @@ fn list_arrived(shared: &Shared, id: u64, hash: &str) -> Result<(), Failure> {
     Ok(())
 }
 
-/// At 100 %: the torrent stops (nothing is sent once it arrived), its
+/// At 100%: the torrent stops (nothing is sent once it arrived), its
 /// files asked for move into the Downloads folder, and it leaves the
 /// service with whatever was left out
 fn finish(shared: &Shared, id: u64, hash: &str, downloads: &Path) -> Result<(), Failure> {
