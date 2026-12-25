@@ -240,6 +240,12 @@ for mode in ${modes}; do
     grep -qE -- "[\` ]${mode}([\` ]|$)" docs/architecture.md \
         || { echo "docs/architecture.md: the mode ${mode} is in none of its tables"; exit 1; }
 done
+# and so is what the programs keep in /var/lib/sterenn
+for name in $(git grep -hoE '/var/lib/sterenn/[a-z][a-z-]*' -- 'system_files/usr' \
+    "${src}/*.rs" ":!${src}/*_tests.rs" | sed 's|.*/||' | sort -u); do
+    grep -qE "^\\| .*\`([a-z-]+/)?${name}([\`/.]|$)" docs/architecture.md \
+        || { echo "docs/architecture.md: /var/lib/sterenn/${name} is in none of its tables"; exit 1; }
+done
 
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the

@@ -273,24 +273,6 @@ the family board and its torrents where they are. A child's account that
 got a new name keeps its rules and times: the service gives them the name of
 the account with the same user id (`parental_who.rs`).
 
-The apps' own state files (the downloads' list, the
-capsule album, the board, the missions, the sky's notebook, the apps put
-away) carry their format's version: a program that finds a newer one reads what it knows and
-does not write it again (`state_files.rs`). A damaged one is kept beside,
-as `<name>.unreadable`, before a new one is written.
-
-Root's files in `/var/lib/sterenn` are read by an older version too after
-"Go back". What it does with them, and so what a change of format may do:
-
-| File | An older version |
-| --- | --- |
-| `accounts.json` | Reads what it knows, and does not write over a newer `"v"` |
-| `backup/config.json` | Keeps the keys it does not know when a parent changes the set-up |
-| `parental-rules/<user>.json` | Keeps the true-or-false rules it does not know |
-| `parental-controls/`, `parental-aside/<user>/account.json`, `family-link/`, `backup/state.json` | Goes on writing them, without the keys it does not know. A key never changes its meaning, and a new one can be missing |
-| `starts/tried`, `update-hold`, `update-dropped`, `update-newest` | Reads the first words of the line, in the order they have today |
-| `starts/good` | Reads a digest alone on each line |
-
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
 `/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
@@ -891,6 +873,55 @@ Variables the programs read, for the tests and the screenshots:
 The lint also fails when a command-line mode of the programs (an option
 their parsers compare, a subcommand of the service or of the Family folder)
 is in none of the tables above.
+
+## The files it keeps
+
+What the programs write to read it again later. `/var` and the home folders
+are the same for every version of the system, so after "Go back" an older
+program finds the files of a newer one. What nothing can make again is
+written beside, then renamed: a power cut or a full disk leaves the file
+before.
+
+For the whole computer, written by root in `/var/lib/sterenn/`. "An older
+version" is also what a change of format may count on.
+[threat-model.md](threat-model.md) says who reads what is kept about a child.
+
+| File | For | An older version | Damaged or missing |
+| --- | --- | --- | --- |
+| `parental-rules/<user>.json` | A child's rules | Keeps the true-or-false rules it does not know | The rules of a new child apply, the check-up says so, and the next save keeps the damaged file as `<user>.damaged`. Missing: no limits |
+| `parental-rules/code.hash` | The parental code's hash, root's alone | Reads it whole | No code is right: a parent types their password or chooses a new code |
+| `parental-controls/` | What the service keeps of each child, and the wrong codes typed (`code-attempts`) | Goes on writing them, without the keys it does not know. A key never changes its meaning, and a new one can be missing | Counts start again. A damaged month of the history stays as `<month>.json.unreadable` |
+| `parental-aside/<user>/` | The two folders above, for an account that the running version does not have | The same | The name is enough to give the files back |
+| `accounts.json`, `accounts.json.bak` | The accounts of each version installed | Reads what it knows, and does not write over a newer `"v"` | The copy is read. Without it, the accounts are noted again |
+| `board/<user>/`, `board-off/` | The family board's boxes, a file a note, and the boards that a parent turned off | Reads what it knows of a note, whatever its `"v"` | The note is erased |
+| `family-link/` | The linked computers ("Linked computers", above) | As `parental-controls/`. A message of a newer version is refused, and the check-up asks for an update | That computer has to be linked again. With the signing key damaged (`answer.key`, kept as `answer.key.unreadable`), all of them |
+| `backup/config.json` | The family backup's set-up | Keeps the keys it does not know when a parent changes the set-up | Protect your files and the check-up ask to set it up again. The copies stay on the drive |
+| `backup/state.json`, `ended`, `pruned` | Where the copy stands | As `parental-controls/` | The next copy writes them |
+| `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
+| `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
+| `update-checked`, `flatpark-off-done` | Marks: only their date or their presence counts | The same | The next check, or the next start, makes them again |
+
+`/var/lib/sterenn-video-tool` and `/var/lib/sterenn-torrent` belong to the
+services of Downloads. `/boot/grub2/user.cfg`, the boot menu's password, is
+the only file kept outside `/var` and the home folders. What is in
+`/run/sterenn` goes at each restart.
+
+The files of an account carry the version of their format. A program that
+finds a newer one reads what it knows and does not write it again
+(`state_files.rs`).
+
+| File, in the home folder | For | Damaged |
+| --- | --- | --- |
+| `.local/state/sterenn-downloads/list.json` | The downloads' list | Kept beside, as `<name>.unreadable`, and a new one starts |
+| `.local/state/sterenn/capsule.json`, `.config/sterenn/capsule.json` | The capsule's album, and its choices | Kept beside, as `<name>.unreadable`, and a new one starts |
+| `.local/share/sterenn/sky/notebook.json`, `.config/sterenn/sky.json` | The sky's notebook, and its choices | Kept beside, as `<name>.unreadable`, and a new one starts |
+| `.local/state/sterenn/missions.json` | The missions done | Kept beside, as `<name>.unreadable`, and a new one starts |
+| `.local/state/sterenn/board-sent.json`, `board-received.json`, `board-announced` | The board's notes, on the account's side | Starts again |
+| `.config/sterenn/own-apps.json` | The apps put away | No app is put away |
+
+The other files there are marks: a warning already given, a tour not seen
+yet.
 
 ## Saved passwords
 
