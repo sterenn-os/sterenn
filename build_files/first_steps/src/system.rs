@@ -383,8 +383,15 @@ pub fn current_avatar() -> Option<PathBuf> {
 /// password is the one pkexec asks for, and the parents' account (the
 /// tour and Control Center offer them the parental controls)
 pub fn is_admin() -> bool {
-    static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ADMIN.get_or_init(in_wheel)
+}
+
+static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// For the tests of the windows, which show both kinds of accounts: what
+/// `is_admin` answers from now on. It opens nothing: polkit asks the system.
+pub fn show_as_admin(admin: bool) {
+    let _ = ADMIN.set(admin);
 }
 
 /// Asked each time (is_admin keeps the first answer)

@@ -924,6 +924,9 @@ msgstr ""
 msgid "{first} and {last}"
 msgstr ""
 
+msgid "{first} and {count} more"
+msgstr ""
+
 msgid "You can still use {apps} until {time}."
 msgstr ""
 

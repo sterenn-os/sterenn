@@ -923,6 +923,9 @@ msgstr "Je apps sluiten over 1 minuut."
 msgid "{first} and {last}"
 msgstr "{first} en {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} en nog {count}"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Je kunt {apps} nog gebruiken tot {time}."
 
@@ -1158,7 +1161,7 @@ msgid "The boot menu is not locked"
 msgstr "Het opstartmenu is niet vergrendeld"
 
 msgid "Someone could change it to get around the rules."
-msgstr "Iemand zou het kunnen wijzigen om de regels te omzeilen."
+msgstr "Zo kan iemand de regels omzeilen."
 
 # The parent's account is the only administrator
 msgid "Only one administrator"
@@ -1251,7 +1254,7 @@ msgid "Computer start"
 msgstr "Opstarten van de computer"
 
 msgid "Set a BIOS password and block starting from USB."
-msgstr "Stel een BIOS-wachtwoord in en blokkeer opstarten via usb."
+msgstr "BIOS-wachtwoord instellen, usb-start blokkeren."
 
 msgid "Open the guide"
 msgstr "De handleiding openen"
@@ -1361,7 +1364,7 @@ msgid "Date moved back"
 msgstr "Datum teruggezet"
 
 msgid "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}."
-msgstr "{when} stond de klok van de computer op een eerdere datum. Tijd gebruikt onder die datum: {list}."
+msgstr "{when} stond de klok op een eerdere datum. Tijd onder die datum: {list}."
 
 # Family check-up: the computer's clock was found set to a later date
 msgid "Date moved forward"
@@ -1369,7 +1372,7 @@ msgstr "Datum vooruitgezet"
 
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
-msgstr "{when} stond de klok van de computer op een latere datum. Tijd gebruikt onder die datum: {list}."
+msgstr "{when} stond de klok op een latere datum. Tijd onder die datum: {list}."
 
 # Linking a phone (parental_view.rs)
 msgid "Link a phone"

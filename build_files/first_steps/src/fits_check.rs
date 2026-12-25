@@ -21,14 +21,37 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
-/// Set in the processes `each_language` starts: the language, and the
-/// folder of the fonts
+/// Set in the processes `each_language` starts: the language, whether the
+/// account is an administrator's, and the folder of the fonts
 const CHILD: &str = "STERENN_FITS_LANGUAGE";
+const ADMIN: &str = "STERENN_FITS_ADMIN";
 const FONTS: &str = "STERENN_FITS_FONTS";
 
 /// The captions that keep two lines: what they say is worth it (safety,
-/// a state that the person reads once)
-const TWO_LINES: &[&str] = &[];
+/// a state that the person reads once). As in the code, with the places of
+/// their values
+const TWO_LINES: &[&str] = &[
+    "Update this computer to keep the link with “{}”.",
+    "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
+    "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
+];
+
+/// Whether `words` is one of them, in the language shown
+fn keeps_two_lines(words: &str) -> bool {
+    TWO_LINES.iter().any(|text| {
+        let mut rest = words;
+        sterenn_apps::i18n::tr(text)
+            .split('{')
+            .map(|part| part.split_once('}').map_or(part, |(_, after)| after))
+            .all(|part| match rest.split_once(part) {
+                Some((_, after)) => {
+                    rest = after;
+                    true
+                }
+                None => false,
+            })
+    })
+}
 
 /// libcosmic's folder of Open Sans, from cargo's list of the packages built
 /// for this computer
@@ -170,7 +193,7 @@ impl Operation for Find {
             && title.height < 1.5 * line
             && (title.x - bounds.x).abs() < 0.1
             && bounds.y - (title.y + title.height) < 4.0
-            && !TWO_LINES.contains(&words)
+            && !(is(2.0 * line) && keeps_two_lines(words))
         {
             self.wrong.push(format!(
                 "“{words}” takes {:.0} lines ({:.0} px in {:.0})",
@@ -284,14 +307,15 @@ pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) 
     found
 }
 
-/// Runs `check` once in each language of the apps, each in a process of
-/// its own (the language is chosen once for a process), in an empty home
-/// folder: a new account. `test` is the test's full name, as cargo prints
+/// Runs `check` in each language of the apps, for an administrator and for
+/// another account, each time in a process of its own (both are chosen once
+/// for a process), in an empty home folder: a new account. `test` is the test's full name, as cargo prints
 /// it. `check` returns what is wrong, as lines.
 pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
     if let Some(code) = std::env::var_os(CHILD) {
         // (the longer hours of US English)
         sterenn_apps::hours::set_twelve(code == "en");
+        sterenn_apps::system::show_as_admin(std::env::var_os(ADMIN).is_some());
         let wrong = check();
         assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
         return;
@@ -302,14 +326,18 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
     let codes = std::iter::once("en").chain(sterenn_apps::i18n::LANGUAGES.iter().map(|l| l.code));
     // (every language at the same time)
     let mut runs = Vec::new();
-    for code in codes {
+    for (code, admin) in codes.flat_map(|code| [(code, true), (code, false)]) {
         let home = std::env::temp_dir().join(format!(
-            "fits-{}-{code}-{}",
+            "fits-{}-{code}-{admin}-{}",
             test.replace("::", "-"),
             std::process::id()
         ));
         std::fs::create_dir_all(&home).expect("a home folder");
-        let run = Command::new(&me)
+        let mut run = Command::new(&me);
+        if admin {
+            run.env(ADMIN, "1");
+        }
+        let run = run
             .args([test, "--exact", "--nocapture", "--test-threads=1"])
             .env(CHILD, code)
             .env(FONTS, &fonts)
@@ -325,9 +353,9 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
             .stderr(Stdio::piped())
             .spawn()
             .expect("the test program runs");
-        runs.push((code, home, run));
+        runs.push((code, admin, home, run));
     }
-    for (code, home, run) in runs {
+    for (code, admin, home, run) in runs {
         let run = run.wait_with_output().expect("the test program's answer");
         let _ = std::fs::remove_dir_all(&home);
         if !run.status.success() {
@@ -340,7 +368,8 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         .any(|sign| line.contains(sign))
                 })
                 .collect();
-            failed.push(format!("{code}:\n{}", lines.join("\n")));
+            let account = if admin { ", administrator" } else { "" };
+            failed.push(format!("{code}{account}:\n{}", lines.join("\n")));
         }
     }
     assert!(

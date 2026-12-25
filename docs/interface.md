@@ -81,15 +81,15 @@ Few sizes, so that the windows of the product line up:
 | Window | Default size |
 | --- | --- |
 | Control Center | 1000 × 760 |
-| Parental controls | 760 × 760, as high as Tools |
+| Parental controls | 760 × 800, the first page of a family of three children fits |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
 | The family board | 480 × 760, as high as Control Center |
-| Tonight's sky | 760 × 760, as Parental controls |
-| Explorer's missions | 760 × 760, as Parental controls |
-| Capsule of the day | 760 × 760, as Parental controls |
-| Language and keyboard (live session) | 760 × 760, as Parental controls |
+| Tonight's sky | 760 × 760, as wide as Parental controls |
+| Explorer's missions | 760 × 760, as wide as Parental controls |
+| Capsule of the day | 760 × 760, as wide as Parental controls |
+| Language and keyboard (live session) | 760 × 760, as wide as Parental controls |
 | Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |

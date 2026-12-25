@@ -923,6 +923,9 @@ msgstr "Deine Apps schließen sich in 1 Minute."
 msgid "{first} and {last}"
 msgstr "{first} und {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} und noch {count}"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Du kannst {apps} noch bis {time} benutzen."
 
@@ -1252,7 +1255,7 @@ msgid "Computer start"
 msgstr "Start des Computers"
 
 msgid "Set a BIOS password and block starting from USB."
-msgstr "Legen Sie ein BIOS-Passwort fest und sperren Sie den Start von USB."
+msgstr "BIOS-Passwort festlegen, Start von USB sperren."
 
 msgid "Open the guide"
 msgstr "Anleitung öffnen"
@@ -1679,7 +1682,7 @@ msgid "Requests from another computer"
 msgstr "Anfragen von einem anderen Computer"
 
 msgid "Link a child’s computer to answer their requests here."
-msgstr "Verknüpfen Sie den Computer eines Kindes, um seine Anfragen hier zu beantworten."
+msgstr "Den Computer eines Kindes verknüpfen und hier antworten."
 
 msgid "Link…"
 msgstr "Verknüpfen…"

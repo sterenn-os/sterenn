@@ -923,6 +923,9 @@ msgstr "Le tue app si chiudono tra 1 minuto."
 msgid "{first} and {last}"
 msgstr "{first} e {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} e {count} in più"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Puoi ancora usare {apps} fino alle {time}."
 
@@ -1187,7 +1190,7 @@ msgid "{} have no password"
 msgstr "{} non hanno una password"
 
 msgid "A child can open this account from the login screen."
-msgstr "Un bambino può aprire questo account dalla schermata di accesso."
+msgstr "Un bambino può aprirlo dalla schermata di accesso."
 
 msgid "A child can open these accounts from the login screen."
 msgstr "Un bambino può aprire questi account dalla schermata di accesso."

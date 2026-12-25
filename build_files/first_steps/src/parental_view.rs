@@ -7,11 +7,10 @@
 use super::*;
 use crate::i18n::tr_n;
 
-/// The parent's window: as high as Tools. The child's page is in tabs so
-/// that it fits (the Screen time tab and the history set the height). As
-/// narrow as a third of a 1920-pixel screen: the five tabs still fit, the
+/// The parent's window: high enough for the first page of a family of
+/// three children. The child's page is in tabs so that it fits. As narrow as a third of a 1920-pixel screen: the five tabs still fit, the
 /// widest being German's chosen first one
-pub(super) const SIZE: (f32, f32) = (760.0, 760.0);
+pub(super) const SIZE: (f32, f32) = (760.0, 800.0);
 /// A child's small windows: the child's picture, the title, the amounts,
 /// bedtime, when the session closes and the buttons (wide enough for the
 /// amounts in German, "15 Min." to "Kein Limit")

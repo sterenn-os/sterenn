@@ -415,7 +415,14 @@ impl App {
                 tr_n("{} point to check", "{} points to check", count as u64),
                 &count.to_string(),
             );
-            let titles: Vec<&str> = warned.iter().map(|point| point.title.as_str()).collect();
+            // The first one in full, then how many others
+            let first = &warned[0].title;
+            let caption = match count - 1 {
+                0 => first.clone(),
+                others => tr("{first} and {count} more")
+                    .replace("{count}", &others.to_string())
+                    .replace("{first}", first),
+            };
             style::status_card(
                 widget::row::with_capacity(3)
                     .spacing(space_s)
@@ -424,7 +431,7 @@ impl App {
                     .push(
                         widget::column::with_capacity(2)
                             .push(style::row_title(said))
-                            .push(style::dim_caption(titles.join(" · ")).ellipsize(ONE_LINE))
+                            .push(style::dim_caption(caption).ellipsize(ONE_LINE))
                             .width(Length::Fill),
                     )
                     .push(widget::button::standard(tr("See the check-up")).on_press(open)),
@@ -690,6 +697,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Set a BIOS password and block starting from USB.",
     "Open the guide",
     "{first} and {last}",
+    "{first} and {count} more",
 ];
 
 /// The clock found set to a wrong date in the last week (Usage::roll): the

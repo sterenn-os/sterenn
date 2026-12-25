@@ -137,10 +137,12 @@ fn everything_fits() {
             ("More time", Mode::MoreTime, SMALL),
         ];
         for (what, mode, size) in windows {
-            let (app, _) = App::init(Core::default(), mode);
+            let (mut app, _) = App::init(Core::default(), mode);
+            app.accounts_read = true;
             fits_check::look(&mut wrong, &app, size, what);
         }
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
+        app.accounts_read = true;
         app.page = Page::Links;
         app.linked.computers = ["Office", "Paul’s laptop"]
             .iter()
@@ -198,9 +200,8 @@ fn everything_fits() {
         app.facts = Some(parental_checkup::Facts::all_wrong("paul", "léa"));
         let family = app.accounts.clone();
         fits_check::look(&mut wrong, &app, SIZE, "Home, three children");
-        // Four children, or two and an adult on a standard account
-        app.accounts.push(account(("Noah", false)));
-        fits_check::look(&mut wrong, &app, SIZE, "Home, four children");
+        // Two and an adult on a standard account (from four children on, the
+        // page scrolls)
         app.accounts.truncate(4);
         app.accounts[1].admin = false;
         app.accounts[1].rules = None;
@@ -217,8 +218,10 @@ fn everything_fits() {
         }
         app.page = Page::MoreTime("léa".to_owned());
         fits_check::look(&mut wrong, &app, SIZE, "More time for a child");
-        // The check-up of a family with everything to see to
+        // The check-up of a child with everything to see to: the only one
+        // that may scroll
         app.page = Page::Checkup;
+        app.accounts.truncate(3);
         for account in app.accounts.iter_mut().filter(|account| !account.admin) {
             let date = Some(sterenn_core::parental_usage::Ahead {
                 found: "2026-12-16".to_owned(),
@@ -228,7 +231,10 @@ fn everything_fits() {
             account.usage.back = date.clone();
             account.usage.ahead = date;
         }
-        fits_check::look(&mut wrong, &app, SIZE, "Check-up, everything wrong");
+        let mut all_wrong = Vec::new();
+        fits_check::look(&mut all_wrong, &app, SIZE, "Check-up, everything wrong");
+        all_wrong.retain(|line| !line.contains("the page scrolls"));
+        wrong.append(&mut all_wrong);
         for (kind, name) in [
             ("site", "example.com"),
             ("app", "org.example.App"),

@@ -923,6 +923,9 @@ msgstr "Seus apps fecham em 1 minuto."
 msgid "{first} and {last}"
 msgstr "{first} e {last}"
 
+msgid "{first} and {count} more"
+msgstr "{first} e mais {count}"
+
 msgid "You can still use {apps} until {time}."
 msgstr "Você ainda pode usar {apps} até as {time}."
 
