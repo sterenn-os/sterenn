@@ -265,7 +265,8 @@ the last update does not exist in the version before it.
 `/var/lib/sterenn/accounts.json` (`accounts_seen.rs`), which tells an
 account removed from one that another version has, and since when each
 account has its name. `accounts.json.bak` holds the same, read when the
-first one is damaged. What `/var` keeps for the
+first one is damaged. Both name accounts that are gone, so only
+administrators read them. What `/var` keeps for the
 second waits for it, half a year at most: a child's rules and times in
 `/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
 the family board and its torrents where they are. A child's account that

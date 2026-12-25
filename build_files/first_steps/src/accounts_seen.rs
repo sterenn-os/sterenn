@@ -132,8 +132,9 @@ impl Accounts {
             return Ok(());
         }
         let text = self.to_json();
-        state_files::write_whole(&path, &text)?;
-        state_files::write_whole(&copy(), &text)
+        // (it names the accounts removed: not for everyone)
+        state_files::write_for_admins(&path, &text)?;
+        state_files::write_for_admins(&copy(), &text)
     }
 
     /// The same once the accounts of the version that runs are `people`.
@@ -219,6 +220,7 @@ pub fn start_version(host: &host::Host, running: &str, name: &str) {
 mod tests {
     use super::*;
     use crate::host::Host;
+    use std::os::unix::fs::PermissionsExt;
 
     const NOW: i64 = 1_797_523_200;
 
@@ -240,6 +242,12 @@ mod tests {
         let new = before.with(&people(&[("marie", 1000), ("lea", 1001)]), NOW);
         new.save(&before).unwrap();
         assert_eq!(Accounts::load(), new);
+        for file in [path(), copy()] {
+            let mode = std::fs::metadata(file).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o640);
+        }
+        let given = |call: &&String| call.starts_with("chown -:10 ");
+        assert_eq!(host.calls().iter().filter(given).count(), 2);
         // The version before, without Léa
         start_version(&host, "new", "old");
         let old = new.with(&people(&[("marie", 1000)]), NOW + 60);

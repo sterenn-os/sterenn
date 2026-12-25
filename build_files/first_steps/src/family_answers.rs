@@ -305,7 +305,7 @@ fn give(received: &Received) {
             .status()
             .is_ok_and(|status| status.success());
         if !added {
-            println!("{user}: {kind} {name} could not be added to the rules");
+            println!("{user}: one {kind} could not be added to the rules");
         }
     }
 }

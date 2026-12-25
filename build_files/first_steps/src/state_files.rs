@@ -81,12 +81,33 @@ pub fn read_theirs(path: &Path, most: u64) -> std::io::Result<String> {
 /// Writes a file whole: a cut leaves the one before, never an empty one or
 /// a part
 pub fn write_whole(path: &Path, text: &str) -> std::io::Result<()> {
+    write_ready(path, text, |_| Ok(()))
+}
+
+/// The same for root and the administrators alone
+pub fn write_for_admins(path: &Path, text: &str) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    // (the number Fedora gives to the group wheel)
+    const WHEEL: u32 = 10;
+    write_ready(path, text, |file| {
+        crate::host::fchown(file, None, Some(WHEEL))?;
+        file.set_permissions(std::fs::Permissions::from_mode(0o640))
+    })
+}
+
+/// Writes a file whole, once `ready` made it ready
+fn write_ready(
+    path: &Path,
+    text: &str,
+    ready: impl FnOnce(&std::fs::File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
     let mut new = path.as_os_str().to_owned();
     new.push(".tmp");
     let mut file = std::fs::File::create(&new)?;
+    ready(&file)?;
     file.write_all(text.as_bytes())?;
     file.sync_data()?;
     std::fs::rename(new, path)
