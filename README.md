@@ -12,8 +12,8 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/sterenn-os/sterenn/build.yml?branch=main&label=Build)](https://github.com/sterenn-os/sterenn/actions/workflows/build.yml?query=branch%3Amain)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-4f8dff)](LICENSE)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18523/badge)](https://www.bestpractices.dev/projects/18523)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sterenn-os/sterenn/badge)](https://scorecard.dev/viewer/?uri=github.com/sterenn-os/sterenn)
+[![OpenSSF Best Practices](https://img.shields.io/cii/level/18523?label=OpenSSF%20Best%20Practices)](https://www.bestpractices.dev/projects/18523)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/sterenn-os/sterenn?label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/sterenn-os/sterenn)
 [![SLSA Build Level 3](https://img.shields.io/badge/SLSA-Build%20Level%203-4f8dff)](https://sterenn-os.org/docs/privacy/#verify)
 
 ## Versions
