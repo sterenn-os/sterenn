@@ -2,7 +2,8 @@
 // (family_answers.rs): as it came, then signed with the key of that
 // computer, since random bytes never carry a good signature. An answer that
 // passes is for this computer, from that one, of these days, and its words
-// are fit for the parental service's command line
+// are fit for the parental service: its command line, and the one line of
+// its standard input
 #![no_main]
 #![allow(dead_code)]
 
@@ -51,7 +52,12 @@ libfuzzer_sys::fuzz_target!(|data: &[u8]| {
             assert!(answer.to == ME && answer.from == OFFICE);
             assert!(answer.unix + 7 * DAY >= NOW && answer.unix <= NOW + DAY);
             assert!(valid_id(&answer.id) && valid_user(&answer.words.user));
-            for word in answer.words.item.args() {
+            let item = &answer.words.item;
+            let [kind, name] = item.args();
+            assert_eq!(name, "-", "the name is for the standard input");
+            let line = item.line();
+            let name = line.strip_suffix('\n').expect("a whole line");
+            for word in [&kind, name] {
                 assert!(
                     !word.is_empty() && !word.starts_with('-') && !word.contains(char::is_control)
                 );
