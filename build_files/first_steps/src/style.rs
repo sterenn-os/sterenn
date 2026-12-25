@@ -410,7 +410,7 @@ pub fn quiet_button<'a, M: Clone + 'static>(
 }
 
 /// Time past a limit that only warns: something to know, not to fix, so
-/// in the theme's yellow rather than its warning orange. Yellow words
+/// in the theme's yellow rather than its warning color. Yellow words
 /// cannot be read on the light theme's rows, and its dark yellow looks
 /// khaki: there, its dark amber lit with a third of its orange (4.8:1 on
 /// the rows)

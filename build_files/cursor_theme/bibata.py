@@ -4,12 +4,12 @@
 Usage: bibata.py SOURCE_DIR OUTPUT_DIR VERSION
 
 SOURCE_DIR holds the Bibata_Cursor sources (build_files/cursor_theme/bibata,
-see its README). Its SVGs use placeholder colors, replaced here by ours; its
+see its README). Its SVGs use placeholder colors, replaced here by ours. Its
 configs/normal/x.build.toml gives the sizes, hotspots, frame delays and alias
 names of each cursor. Upstream renders the SVGs with cbmp (Node.js and a
-headless browser) and builds the cursors with clickgen (ctgen); rsvg-convert
-and xcursorgen do the same job with Fedora packages, rendering each size from
-the SVG instead of scaling down one bitmap.
+headless browser) and builds the cursors with clickgen (ctgen). Here,
+rsvg-convert and xcursorgen do the same job with Fedora packages, rendering
+each size from the SVG instead of scaling down one bitmap.
 """
 
 import os

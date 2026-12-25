@@ -232,14 +232,16 @@ A translation that is too long for its place is shortened, the layout
 stays. The apps' tests measure the tightest places (tabs, chips, captions)
 in every language.
 
-A new text in an app goes through `tr("…")` and into its program's
-template and every `.po` file. The pull request lint fails if a `tr("…")`
-text is missing from its template (`tests/check-translations.py`), and the
-image build fails if an app text or a tip is missing in a language, and
-if a new version of Déjà Dup or Input Remapper brings texts that their
-translation and `build_files/app_translations` leave in English. The
-website build fails if a translated page lacks a section, a command, a
-screenshot or a language link of the English one.
+A new text in an app goes in four places: `tr("…")` where it shows, the
+`TEXTS` list of its module (`parental_texts.rs` for the parental controls),
+its program's template and every `.po` file. The pull request lint fails if a
+`tr("…")` text is missing from its template (`tests/check-translations.py`).
+The image build fails if a text of a template is in no `TEXTS` list, if an app
+text or a tip is missing in a language, and if a new version of Déjà Dup or
+Input Remapper brings texts that their translation and
+`build_files/app_translations` leave in English. The website build fails if a
+translated page lacks a section, a command, a screenshot or a language link of
+the English one.
 
 Proposing new COSMIC defaults: see [docs/cosmic-defaults.md](docs/cosmic-defaults.md).
 Running the project (stable promotions, COSMIC and Fedora updates, CI

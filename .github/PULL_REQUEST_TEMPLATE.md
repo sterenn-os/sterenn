@@ -9,5 +9,8 @@
 
 <!-- What you ran, what you saw, and what is not tested yet. -->
 
-<!-- When the title does not say what changes for people who use Sterenn OS,
-add a "Release note" section (docs/maintaining.md, Release notes). -->
+## Release note
+
+<!-- What will people who use Sterenn OS see? One line for each change, as in
+docs/maintaining.md (Release notes). "none" when they see nothing. Remove this
+section when the title says it all. -->
