@@ -7,17 +7,17 @@ msgstr ""
 "X-Language-Name: Nederlands\n"
 "X-Locale: nl_NL\n"
 
-msgid "Skip to content"
-msgstr "Naar de inhoud"
-
 msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
 msgstr "Het logo van Sterenn OS naast het ouderlijk toezicht, met de schermtijd van een kind voor elke dag."
 
-msgid "Main menu"
-msgstr "Hoofdmenu"
-
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
+
+msgid "Skip to content"
+msgstr "Naar de inhoud"
+
+msgid "Main menu"
+msgstr "Hoofdmenu"
 
 msgctxt "menu"
 msgid "Why"
@@ -570,17 +570,17 @@ msgstr "Gemist? Het bureaublad start toch, zonder het NVIDIA-stuurprogramma. Ope
 msgid "Welcome"
 msgstr "Welkom"
 
-msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
-msgstr "Is Sterenn OS geïnstalleerd, dan laat de handleiding het bureaublad zien en beantwoordt ze de vragen van elke dag."
-
-msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
-msgstr "<a class=\"button primary\" href=\"../docs/start/\">Aan de slag</a> <a class=\"button\" href=\"../apps/\">De apps bekijken</a>"
-
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Meld je na de herstart aan met het account dat je net hebt gemaakt. De rondleiding opent dan en helpt je alles in te stellen."
 
 msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
 msgstr "De eerste start downloadt ook de apps, ongeveer 2,3 GB: een verbinding zonder datalimiet is het beste."
+
+msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
+msgstr "Is Sterenn OS geïnstalleerd, dan laat de handleiding het bureaublad zien en beantwoordt ze de vragen van elke dag."
+
+msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../docs/start/\">Aan de slag</a> <a class=\"button\" href=\"../apps/\">De apps bekijken</a>"
 
 msgid "Screenshots · Sterenn OS"
 msgstr "Schermfoto’s · Sterenn OS"
@@ -1205,6 +1205,18 @@ msgstr "Je bent offline"
 
 msgid "The page you asked for needs the internet. The guide is still here."
 msgstr "De gevraagde pagina heeft internet nodig. De handleiding is er nog."
+
+msgid "This copy of the guide comes with Sterenn OS and needs no internet. The website has the pictures and the latest changes."
+msgstr "Dit exemplaar van de handleiding wordt met Sterenn OS meegeleverd en heeft geen internet nodig. De website heeft de afbeeldingen en de laatste wijzigingen."
+
+msgid "Open the guide on the website"
+msgstr "De handleiding op de website openen"
+
+msgid "Search the guide"
+msgstr "Zoeken in de handleiding"
+
+msgid "No results"
+msgstr "Geen resultaten"
 
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "De afbeeldingen tonen Sterenn OS in het Engels. De tekst noemt de knoppen zoals je ze in je eigen taal ziet."

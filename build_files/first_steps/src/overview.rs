@@ -39,7 +39,7 @@ mod status;
 #[cfg(test)]
 pub(crate) use search::search_in;
 pub use search::texts as search_texts;
-pub(crate) use search::{Found, guide_url, keys_hint, plain_icon, search};
+pub(crate) use search::{Found, guide_page, keys_hint, plain_icon, search};
 #[cfg(test)]
 pub use status::BUTTONS as ALERT_BUTTONS;
 pub use status::{Alert, TEXTS as STATUS_TEXTS, held_card, working_card};
@@ -315,8 +315,8 @@ impl Page {
             }
             Message::Guide(query) => {
                 return failure::launch(
-                    "xdg-open",
-                    &[&search::guide_url(&query)],
+                    sterenn_apps::GUIDE,
+                    &[&search::guide_page(&query)],
                     fill(tr("Search “{}” in the guide"), &query),
                     Message::Guide(query.clone()),
                     Message::Failed,
@@ -324,8 +324,8 @@ impl Page {
             }
             Message::Docs => {
                 return failure::launch(
-                    "xdg-open",
-                    &[&crate::common::site_url("docs/")],
+                    sterenn_apps::GUIDE,
+                    &["docs/"],
                     tr("Open the guide"),
                     Message::Docs,
                     Message::Failed,

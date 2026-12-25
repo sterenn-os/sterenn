@@ -54,6 +54,10 @@ TEXTS = dict(
     # The guide's first page, opened offline in place of one not kept (sw.js)
     offline="You are offline",
     kept="The page you asked for needs the internet. The guide is still here.",
+    # The guide that comes with the computer (one_page.py)
+    carried="This copy of the guide comes with Sterenn OS and needs no internet. "
+            "The website has the pictures and the latest changes.",
+    online="Open the guide on the website", find="Search the guide", nothing="No results",
     # Only in the other languages: the pictures stay in English
     shots="The pictures show Sterenn OS in English. The text gives the names "
           "of the buttons as you see them in your language.")

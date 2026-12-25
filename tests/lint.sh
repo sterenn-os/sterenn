@@ -327,6 +327,11 @@ tests/check-scripts.sh
 # The website's links lead to pages and parts that exist, and so do the pages
 # the apps open ("?" in Control Center, the tours, the guide launcher)
 python3 -I tests/check-site-links.py
+# ... and the guide's copy for a computer without internet can be made: the
+# image build does it (10-system-files.sh)
+one_page="$(mktemp -d)"
+python3 -I website/guide/one_page.py "${one_page}"
+rm -rf "${one_page}"
 
 # The files, links, `just` recipes and `ujust` commands that the documents
 # and the guide name exist

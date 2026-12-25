@@ -863,7 +863,8 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-settings-daemon` | COSMIC's session, under the name `cosmic-settings-daemon` | COSMIC's settings service without SIGHUP, which makes it start again: systemd sends it with SIGTERM when the computer turns off, and the service could then hold the session for 45 seconds. Goes once the service ends when both come together |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
-| `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
+| `sterenn-docs` | The guide launcher, the "?" and the guide links of the apps | The page of the guide in the session's language: the website's, or the image's copy (`/usr/share/sterenn/guide`) when the website does not answer |
+| `sterenn-tips` | The terminal's welcome | A tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
 | `sterenn-live-start` (`iso_files/live/`) | greetd's first session, in the live session | The language screen (`sterenn-tour --live-start`), then the desktop in the language chosen. The desktop in the system's language when the screen fails |
@@ -957,7 +958,7 @@ others in their folder).
 | `website/templates/` | One page each, in English, the frame of every page (`layout.html`) and the page for an address that has none (`404.html`) |
 | `website/i18n/` | One translation file per language: the texts of the templates and the words around the guide |
 | `website/render.py` | Every page in every language, from the templates and the translations. `--check` (lint) wants every text translated |
-| `website/guide/` | The guide: its pages' texts, one folder per language, and `build.py`, which turns them into pages, and the pictures the pages show (`images.txt`) |
+| `website/guide/` | The guide: its pages' texts, one folder per language, `build.py`, which turns them into pages, `one_page.py`, which makes the image's copy of them (one file per language, without pictures, when the image is built), and the pictures the pages show (`images.txt`) |
 | `website/build.sh` | The site: the pages, the screenshots cut for them in WebP and AVIF (`crop.sh`, `fetch-screenshots.sh`), the logo, the sitemap |
 | `website/sitemap.py` | The sitemap: each page with the time its text last changed, compared with the site online |
 | `website/` (the rest) | Files copied as they are: the style, the scripts, the font |

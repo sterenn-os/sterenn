@@ -17,7 +17,6 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 
-const DOCS: &str = "/usr/bin/sterenn-docs";
 const QUESTIONS: &str = "https://github.com/sterenn-os/sterenn/discussions/categories/q-a";
 const SYSTEM_INFO: &str = "/usr/libexec/sterenn-system-info";
 
@@ -98,7 +97,7 @@ impl Page {
         match message {
             Message::Docs => {
                 return failure::launch(
-                    DOCS,
+                    sterenn_apps::GUIDE,
                     &[],
                     tr("Read the guide"),
                     Message::Docs,

@@ -10,7 +10,7 @@ lead: Des réponses pas à pas pour tous les jours, avec des images des écrans.
 - **Tu es un enfant ou un ado ?** [Ta page](kids/), à lire avec un parent.
 - **Quelque chose ne marche pas ?** Voyez le [Dépannage](troubleshooting/), ou [demandez de l'aide](troubleshooting/#help).
 - **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
-- **Pas d'Internet ?** Une fois ouvert dans un navigateur, le guide y reste lisible.
+- **Pas d'Internet ?** Sterenn OS a une copie du guide, qui s'ouvre alors. Tout autre navigateur qui a déjà ouvert le guide le garde aussi.
 
 ::: topics
 start | Bien démarrer | Le bureau, vos applications, vos fenêtres et le Centre de contrôle.
@@ -35,7 +35,7 @@ family | Partager l'ordinateur | Un compte pour chaque personne, et un dossier p
 parental | Contrôle parental | Temps d'écran, heure du coucher, sites et applications, pour chaque enfant.
 - [Ajouter un compte enfant](parental/#add-child)
 - [Choisir le temps d'écran de chaque jour](parental/#screen-time)
-- [Choisir les sites](parental/#websites)
+- [Choisir ou bloquer les sites](parental/#websites)
 - [Donner plus de temps](parental/#more-time)
 kids | Pour les enfants et les ados | Ton temps d'écran, demander plus de temps, et ce que tes parents voient.
 - [Ton temps d'écran](kids/#time)

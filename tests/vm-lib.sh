@@ -1469,6 +1469,16 @@ firefox_shot() {
             <<<"${navbar}" >/dev/null 2>&1; then
         desktop_problem "Firefox's Home button is not right after Reload: ${navbar}"
     fi
+    # The guide without the internet: the copy that comes with the system, on
+    # the part asked. Firefox's history keeps the file's name.
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemd-run --user --quiet --collect \
+        --setenv=https_proxy=http://127.0.0.1:9 sterenn-docs 'docs/kids/#for-you'" || true
+    if wait_for 30 "grep -rqaF /guide.html /home/${DEMO_USER}/.var/app/${FIREFOX}"; then
+        sleep 3
+        screenshot "${SHOTS}/06-guide-copy"
+    else
+        desktop_problem "Firefox did not open the guide's copy without the internet"
+    fi
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} flatpak kill ${FIREFOX}" || true
     sleep 3
 }

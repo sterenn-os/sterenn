@@ -52,7 +52,7 @@ At night, the child's session closes and the login screen refuses it until the m
 
 The child is warned before the session closes, as for screen time. Remind them to save their work.
 
-## Choose the websites {#websites | Websites}
+## Choose or block websites {#websites | Websites}
 The **Internet** tab sets what the child can open, in every browser and every app.
 
 - **Block unsuitable websites** is on from the start: sites with adult content, even in part such as Reddit, malicious sites and those that get around filters (VPNs, proxies) are blocked, and safe search is forced.
@@ -60,7 +60,7 @@ The **Internet** tab sets what the child can open, in every browser and every ap
 - **Other blocked sites** adds sites of your own, such as gambling or chats with an AI, which the filter does not cover. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
 - **Videos and torrents**, off from the start: **Change…** lets the child save the videos of the sites they can open, and download torrents, with **Downloads**. The website filter cannot check torrents, which come from other people's computers: they stay off with **Only allowed sites**.
-- **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. A message tells the child when a site is not on your list.
+- **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. This guide always opens. A message tells the child when another site is not on your list.
 
 !shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites. | A child's Internet tab.
 
@@ -211,7 +211,6 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 - An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Apps validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
 - A text console ([[Ctrl]] + [[Alt]] + [[F3]]) follows the same hours, and only opens for a child who may use a terminal.
-- While an account has rules, the boot menu still starts Sterenn OS and its earlier version freely, but changing one of its lines asks for a password that nobody has. If the family check-up says that the menu is not locked, restart the computer. If it still says so, another system in the menu may need the password to start: choose it yourself, as explained below.
 - Someone with the computer in hand can start it from a USB stick, with another system.
 - In the computer's startup settings (BIOS, UEFI), someone can change the date: as long as the computer stays offline, each later date counts as a new day. Once the computer is back online and its clock set right, the family check-up shows the wrong date, with the time used under it.
 - Each computer counts its own screen time: a child with an account on two computers gets their time on both. Share it out between them.
@@ -219,7 +218,16 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 > warn: **For the rules to hold.** Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.
 
 ::: expert
-The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/var/lib/sterenn/parental-rules/`, their screen time in `/var/lib/sterenn/parental-controls/`. To change a line of the boot menu yourself, first choose its password with `sudo mount -o remount,rw /boot` then `sudo grub2-setpassword` and `sudo mount -o remount,ro /boot`. The menu then asks for it with the name `root`, and reads your keys as those of a US keyboard: take letters that are at the same place on yours. If you forget it, the first command then `sudo rm /boot/grub2/user.cfg` removes it.
+The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/var/lib/sterenn/parental-rules/`, their screen time in `/var/lib/sterenn/parental-controls/`.
+:::
+
+## The boot menu's password {#boot-menu | Boot menu}
+While an account has rules, the boot menu still starts Sterenn OS and its earlier version freely, but changing one of its lines asks for a password that nobody has. This keeps a child from changing how the computer starts to get around their rules.
+
+If the family check-up says that the menu is not locked, restart the computer. If it still says so, another system in the menu may need the password to start: choose it yourself, as explained below.
+
+::: expert
+To change a line of the boot menu yourself, first choose its password with `sudo mount -o remount,rw /boot` then `sudo grub2-setpassword` and `sudo mount -o remount,ro /boot`. The menu then asks for it with the name `root`, and reads your keys as those of a US keyboard: take letters that are at the same place on yours. If you forget it, the first command then `sudo rm /boot/grub2/user.cfg` removes it.
 :::
 
 related:

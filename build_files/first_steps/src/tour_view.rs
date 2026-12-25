@@ -716,7 +716,7 @@ impl<T: Tour> App<T> {
             )
             .push(style::web_link(
                 tr("Sterenn OS guide"),
-                Message::Run("Sterenn OS guide", Action::OpenUri(docs_url())),
+                Message::Run("Sterenn OS guide", Action::Guide("docs/")),
             ))
             .apply(widget::container)
             .center_x(Length::Fill);

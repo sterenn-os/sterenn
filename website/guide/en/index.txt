@@ -10,7 +10,7 @@ lead: Step-by-step answers for everyday use, with pictures of the screens. Pick 
 - **A child or a teen?** [Your page](kids/), to read with a parent.
 - **Something does not work?** Look in [Troubleshooting](troubleshooting/), or [get help](troubleshooting/#help).
 - **Sterenn OS is not installed yet?** Follow the [installation guide](../install/).
-- **No internet?** Once opened in a browser, the guide stays readable there.
+- **No internet?** Sterenn OS has a copy of the guide, which opens then. Any other browser that opened the guide once keeps it too.
 
 ::: topics
 start | Getting started | The desktop, your apps, your windows and Control Center.
@@ -35,7 +35,7 @@ family | Sharing the computer | One account for each person, and a folder for th
 parental | Parental controls | Screen time, bedtime, websites and apps, for each child.
 - [Add a child account](parental/#add-child)
 - [Choose the screen time of each day](parental/#screen-time)
-- [Choose the websites](parental/#websites)
+- [Choose or block websites](parental/#websites)
 - [Give more time](parental/#more-time)
 kids | For children and teens | Your screen time, asking for more, and what parents can see.
 - [Your screen time](kids/#time)

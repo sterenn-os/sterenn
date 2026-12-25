@@ -8,8 +8,9 @@ name: Build container image
 #   - pushes to main (merged pull requests, Renovate base image updates): dev,
 #   - every day: testing, unless it was built by hand in the last hours,
 #   - by hand: testing from main, nothing published from another branch.
-# Changes that do not end up in the image (website, docs, other workflows,
-# Renovate config) do not start a build.
+# Changes that do not end up in the image (docs, other workflows, Renovate
+# config) do not start a build, nor does the website, whose guide the next
+# build takes.
 on:
   pull_request:
     branches:

@@ -52,7 +52,7 @@ Elke dag van de week heeft zijn eigen hoeveelheid tijd.
 
 Het kind wordt gewaarschuwd voordat de sessie sluit, net als bij de schermtijd. Herinner het eraan zijn werk op te slaan.
 
-## De websites kiezen {#websites | Websites}
+## Websites kiezen of blokkeren {#websites | Websites}
 Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elke app.
 
 - **Ongeschikte websites blokkeren** staat vanaf het begin aan: sites met inhoud voor volwassenen, ook als het maar een deel is zoals bij Reddit, kwaadaardige sites en sites die filters omzeilen (vpn’s, proxy’s) worden geblokkeerd, en veilig zoeken wordt afgedwongen.
@@ -60,7 +60,7 @@ Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elk
 - **Andere geblokkeerde sites** voegt je eigen sites toe, zoals gokken of chats met een AI, die het filter niet dekt. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
 - **Uitzonderingen op het filter** laat een site door die het filter per vergissing blokkeert.
 - **Video’s en torrents**, eerst uit: met **Wijzigen…** mag het kind met **Downloads** de video’s opslaan van de sites die het kan openen, en torrents downloaden. Het webfilter kan torrents niet controleren, want die komen van de computers van andere mensen: met **Alleen toegestane sites** blijven ze uit.
-- **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Een bericht laat het kind weten wanneer een site niet op je lijst staat.
+- **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Deze handleiding opent altijd. Een bericht laat het kind weten wanneer een andere site niet op je lijst staat.
 
 !shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
 
@@ -211,7 +211,6 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 - Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
 - Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
-- Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft. Als de gezinscontrole zegt dat het menu niet vergrendeld is, start de computer dan opnieuw op. Zegt ze het nog steeds, dan heeft een ander systeem in het menu misschien het wachtwoord nodig om te starten: kies het zelf, zoals hieronder uitgelegd.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.
 - In de opstartinstellingen van de computer (BIOS, UEFI) kan iemand de datum wijzigen: zolang de computer offline blijft, telt elke latere datum als een nieuwe dag. Is de computer weer online en staat zijn klok goed, dan toont de gezinscontrole de verkeerde datum, met de gebruikte tijd eronder.
 - Elke computer telt zijn eigen schermtijd: een kind met een account op twee computers heeft zijn tijd op allebei. Verdeel die over de twee.
@@ -219,7 +218,16 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 > warn: **Zodat de regels standhouden.** Kies een ouderwachtwoord dat het kind niet kent: getypt in de sessie van het kind werkt het maar voor één wijziging. Stel ook een wachtwoord in in het BIOS (UEFI) van de computer, en schakel daar het opstarten vanaf USB uit.
 
 ::: expert
-Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`. Om zelf een regel van het opstartmenu te wijzigen, kies je eerst het wachtwoord ervan met `sudo mount -o remount,rw /boot`, daarna `sudo grub2-setpassword` en `sudo mount -o remount,ro /boot`. Het menu vraagt er dan om, met de naam `root`, en leest je toetsen als die van een Amerikaans toetsenbord: neem letters die op het jouwe op dezelfde plaats zitten. Ben je het vergeten, dan halen de eerste opdracht en daarna `sudo rm /boot/grub2/user.cfg` het weg.
+Het webfilter gebruikt het gezinsfilter van CleanBrowsing: om sites te blokkeren, worden de namen van de sites die op het account van het kind worden geopend ernaartoe gestuurd in plaats van naar de gewone DNS-server. De regels van elk kind staan in `/var/lib/sterenn/parental-rules/`, hun schermtijd in `/var/lib/sterenn/parental-controls/`.
+:::
+
+## Het wachtwoord van het opstartmenu {#boot-menu | Opstartmenu}
+Zolang een account regels heeft, start het opstartmenu Sterenn OS en de vorige versie nog steeds vrij, maar een regel ervan wijzigen vraagt een wachtwoord dat niemand heeft. Zo kan een kind het opstarten niet veranderen om zijn regels te omzeilen.
+
+Als de gezinscontrole zegt dat het menu niet vergrendeld is, start de computer dan opnieuw op. Zegt ze het nog steeds, dan heeft een ander systeem in het menu misschien het wachtwoord nodig om te starten: kies het zelf, zoals hieronder uitgelegd.
+
+::: expert
+Om zelf een regel van het opstartmenu te wijzigen, kies je eerst het wachtwoord ervan met `sudo mount -o remount,rw /boot`, daarna `sudo grub2-setpassword` en `sudo mount -o remount,ro /boot`. Het menu vraagt er dan om, met de naam `root`, en leest je toetsen als die van een Amerikaans toetsenbord: neem letters die op het jouwe op dezelfde plaats zitten. Ben je het vergeten, dan halen de eerste opdracht en daarna `sudo rm /boot/grub2/user.cfg` het weg.
 :::
 
 related:

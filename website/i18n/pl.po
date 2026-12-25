@@ -7,17 +7,17 @@ msgstr ""
 "X-Language-Name: Polski\n"
 "X-Locale: pl_PL\n"
 
-msgid "Skip to content"
-msgstr "Przejdź do treści"
-
 msgid "The Sterenn OS logo beside the Parental controls, with a child’s screen time for each day."
 msgstr "Logo Sterenn OS obok kontroli rodzicielskiej, z czasem ekranowym dziecka na każdy dzień."
 
-msgid "Main menu"
-msgstr "Menu główne"
-
 msgid "Sterenn OS"
 msgstr "Sterenn OS"
+
+msgid "Skip to content"
+msgstr "Przejdź do treści"
+
+msgid "Main menu"
+msgstr "Menu główne"
 
 msgctxt "menu"
 msgid "Why"
@@ -570,17 +570,17 @@ msgstr "Przegapione? Pulpit i tak się uruchomi, bez sterownika NVIDIA. Otwórz 
 msgid "Welcome"
 msgstr "Powitanie"
 
-msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
-msgstr "Po zainstalowaniu Sterenn OS podręcznik pokazuje pulpit i odpowiada na codzienne pytania."
-
-msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
-msgstr "<a class=\"button primary\" href=\"../docs/start/\">Pierwsze kroki</a> <a class=\"button\" href=\"../apps/\">Zobacz aplikacje</a>"
-
 msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
 msgstr "Po ponownym uruchomieniu zaloguj się na właśnie utworzone konto. Wtedy otworzy się przewodnik, który pomoże ci wszystko ustawić."
 
 msgid "The first start also downloads the apps, about 2.3 GB: a connection without a data limit is best."
 msgstr "Pierwsze uruchomienie pobiera też aplikacje, około 2,3 GB: najlepiej użyć połączenia bez limitu danych."
+
+msgid "Once Sterenn OS is installed, the guide shows the desktop and answers everyday questions."
+msgstr "Po zainstalowaniu Sterenn OS podręcznik pokazuje pulpit i odpowiada na codzienne pytania."
+
+msgid "<a class=\"button primary\" href=\"../docs/start/\">Getting started</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../docs/start/\">Pierwsze kroki</a> <a class=\"button\" href=\"../apps/\">Zobacz aplikacje</a>"
 
 msgid "Screenshots · Sterenn OS"
 msgstr "Zrzuty ekranu · Sterenn OS"
@@ -1205,6 +1205,18 @@ msgstr "Brak połączenia z internetem"
 
 msgid "The page you asked for needs the internet. The guide is still here."
 msgstr "Ta strona wymaga internetu. Podręcznik jest nadal dostępny."
+
+msgid "This copy of the guide comes with Sterenn OS and needs no internet. The website has the pictures and the latest changes."
+msgstr "Ta kopia podręcznika jest dołączona do Sterenn OS i nie potrzebuje internetu. Na stronie internetowej są obrazy i najnowsze zmiany."
+
+msgid "Open the guide on the website"
+msgstr "Otwórz podręcznik na stronie internetowej"
+
+msgid "Search the guide"
+msgstr "Szukaj w podręczniku"
+
+msgid "No results"
+msgstr "Brak wyników"
 
 msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
 msgstr "Obrazki pokazują Sterenn OS po angielsku. Tekst podaje nazwy przycisków tak, jak widzisz je w swoim języku."

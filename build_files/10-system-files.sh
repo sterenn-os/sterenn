@@ -346,6 +346,10 @@ for mode in Dark Light; do
         "/usr/share/cosmic/com.system76.CosmicThemeBundle.sterenn-${mode,,}.Background/v1/base"
 done
 
+# The guide as it is now, one page per language, for a computer without
+# internet (sterenn-docs)
+python3 -I /ctx/website/guide/one_page.py /usr/share/sterenn/guide
+
 # No Homebrew usage statistics (brew sends them unless told not to), for
 # every shell: brew reads /etc/homebrew/brew.env itself. Appended, as the
 # brew image may ship its own settings in that file.

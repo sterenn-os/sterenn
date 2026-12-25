@@ -10,7 +10,7 @@ lead: Odpowiedzi krok po kroku na co dzień, z obrazkami ekranów. Wybierz temat
 - **Jesteś dzieckiem lub nastolatkiem?** [Twoja strona](kids/), do przeczytania z rodzicem.
 - **Coś nie działa?** Zajrzyj do [Rozwiązywania problemów](troubleshooting/) albo [poproś o pomoc](troubleshooting/#help).
 - **Sterenn OS nie jest jeszcze zainstalowany?** Skorzystaj z [instrukcji instalacji](../install/).
-- **Brak internetu?** Raz otwarty w przeglądarce, podręcznik pozostaje w niej dostępny.
+- **Brak internetu?** Sterenn OS ma kopię podręcznika, która wtedy się otwiera. Każda inna przeglądarka, w której podręcznik był już otwarty, też go przechowuje.
 
 ::: topics
 start | Pierwsze kroki | Pulpit, aplikacje, okna i Centrum sterowania.
@@ -35,7 +35,7 @@ family | Wspólny komputer | Konto dla każdej osoby i folder dla całej rodziny
 parental | Kontrola rodzicielska | Czas ekranowy, pora snu, strony i aplikacje dla każdego dziecka.
 - [Dodaj konto dziecka](parental/#add-child)
 - [Wybierz czas ekranowy na każdy dzień](parental/#screen-time)
-- [Wybierz strony](parental/#websites)
+- [Wybierz lub zablokuj strony](parental/#websites)
 - [Daj więcej czasu](parental/#more-time)
 kids | Dla dzieci i nastolatków | Twój czas ekranowy, prośba o więcej i to, co widzą rodzice.
 - [Twój czas ekranowy](kids/#time)

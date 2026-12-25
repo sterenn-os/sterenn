@@ -142,6 +142,11 @@ test ! -e /usr/share/applications/io.projectbluefin.Report.desktop
 grep -q '^Exec=/usr/bin/sterenn-docs$' /usr/share/applications/documentation.desktop
 grep -qx 'Icon=sterenn-docs' /usr/share/applications/documentation.desktop
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-docs.svg
+# The guide's copy, in each language that sterenn-docs opens, whole
+for folder in en $(sed -n 's/.*folder="\([a-z-]*\)\/".*/\1/p' /usr/bin/sterenn-docs); do
+    grep -q '^</html>$' "/usr/share/sterenn/guide/${folder}.html"
+    grep -q '^<article id="troubleshooting">$' "/usr/share/sterenn/guide/${folder}.html"
+done
 # No ChairLift (Bluefin's Control Center) or its helpers
 if compgen -G '/usr/share/applications/*chairlift*' >/dev/null \
     || compgen -G '/usr/share/polkit-1/actions/*chairlift*' >/dev/null \

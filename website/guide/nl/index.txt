@@ -10,7 +10,7 @@ lead: Stapsgewijze antwoorden voor elke dag, met afbeeldingen van de schermen. K
 - **Ben je een kind of een tiener?** [Jouw pagina](kids/), om samen met een ouder te lezen.
 - **Werkt er iets niet?** Kijk bij [Problemen oplossen](troubleshooting/), of [vraag hulp](troubleshooting/#help).
 - **Is Sterenn OS nog niet geïnstalleerd?** Volg de [installatiegids](../install/).
-- **Geen internet?** Eenmaal geopend in een browser blijft de handleiding daar leesbaar.
+- **Geen internet?** Sterenn OS heeft een kopie van de handleiding, die dan opent. Ook elke andere browser die de handleiding al eens heeft geopend, bewaart haar.
 
 ::: topics
 start | Aan de slag | Het bureaublad, je apps, je vensters en het Bedieningspaneel.
@@ -35,7 +35,7 @@ family | De computer delen | Een account voor iedereen, en een map voor het hele
 parental | Ouderlijk toezicht | Schermtijd, bedtijd, websites en apps, voor elk kind.
 - [Een kinderaccount toevoegen](parental/#add-child)
 - [De schermtijd van elke dag kiezen](parental/#screen-time)
-- [De websites kiezen](parental/#websites)
+- [Websites kiezen of blokkeren](parental/#websites)
 - [Meer tijd geven](parental/#more-time)
 kids | Voor kinderen en tieners | Je schermtijd, om meer vragen, en wat ouders kunnen zien.
 - [Je schermtijd](kids/#time)
