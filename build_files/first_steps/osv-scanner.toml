@@ -1,0 +1,44 @@
+# The notices about our crates that the OpenSSF Scorecard leaves out: none
+# is a known vulnerability, each comes with libcosmic and waits for it to
+# move. A vulnerability still counts, here and for cargo-deny (deny.toml).
+# Remove a line once its crate is gone from Cargo.lock.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0253"
+reason = "lru: only when dropping a key panics. The one cache that uses it (cryoglyph) has plain values as keys"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0186"
+reason = "memmap2 0.8: xkbcommon calls none of the functions concerned. memmap2 0.9 is at a fixed version"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0374"
+reason = "basic-toml: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+reason = "chrono: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+reason = "paste: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0206"
+reason = "rustybuzz: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0192"
+reason = "ttf-parser: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+reason = "zbus_names: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+reason = "zvariant: no longer maintained, no known flaw"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+reason = "zvariant_derive: no longer maintained, no known flaw"
