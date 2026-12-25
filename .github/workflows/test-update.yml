@@ -4,9 +4,10 @@
 # (tests/vm-update-test.sh), as promote-stable.yml does before a promotion.
 # - Started by build.yml after each new `testing` build, from `stable`: what
 #   only breaks on a computer that updates shows the same day, in an issue.
-# - On pull requests that change the test or sterenn-start-watch, from `stable`
-#   to `testing`: the published images (its job summary says which), with the
-#   pull request's sterenn-start-watch alone. From the stable before when the
+# - On pull requests that change the test or the programs that go back by
+#   themselves, from `stable` to `testing`: the published images (its job
+#   summary says which), with the pull request's sterenn-start-watch,
+#   sterenn-updates-helper and sterenn-bootc alone. From the stable before when the
 #   two are the same image. Not on changes of tests/vm-lib.sh alone: the boot
 #   test of every image build runs it.
 name: Test image updates
@@ -17,6 +18,8 @@ on:
       - main
     paths:
       - 'system_files/usr/libexec/sterenn-start-watch'
+      - 'system_files/usr/libexec/sterenn-updates-helper'
+      - 'system_files/usr/libexec/sterenn-bootc'
       - 'tests/vm-update-test.sh'
       - 'tests/vm-terminal-checks.sh'
       - 'tests/vm-banner-check.sh'
@@ -33,6 +36,10 @@ on:
         description: "Tag updated to (e.g. testing, dev or 20261113)"
         required: true
         default: testing
+      returns:
+        description: "How many times the computer goes back by itself (up to 6)"
+        required: true
+        default: "1"
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
@@ -73,7 +80,7 @@ jobs:
     name: Update ${{ matrix.image_suffix && format('{0} ', matrix.image_suffix) || '' }}${{ inputs.from_tag || 'stable' }} to ${{ inputs.to_tag || 'testing' }}
     needs: images
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     strategy:
       fail-fast: false
       matrix:
@@ -94,19 +101,27 @@ jobs:
 
       - name: Check the tags
         id: tags
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           image="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}"
           echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          # Nothing for a tag that does not exist. A registry that does not
+          # answer stops the run: it would else pass without a test
           inspect() {
-            skopeo inspect --retry-times 3 --format '{{index .Labels "org.opencontainers.image.version"}} {{.Digest}}' \
-              "docker://${image}:$1" 2>/dev/null
+            local digest version
+            digest="$(.github/scripts/read-image.sh "${image}:$1" digest)" || return 1
+            [[ -n "${digest}" ]] || return 0
+            version="$(.github/scripts/read-image.sh "${image}@${digest}" org.opencontainers.image.version)" || return 1
+            echo "${version:-unknown} ${digest}"
           }
           from="${FROM_TAG}"
           tested=()
           digests=()
           for tag in "${FROM_TAG}" "${TO_TAG}"; do
-            if ! found="$(inspect "${tag}")"; then
+            found="$(inspect "${tag}")"
+            if [[ -z "${found}" ]]; then
               # e.g. no stable sterenn-nvidia yet
               echo "::notice::${image}:${tag} does not exist, skipping"
               echo "skip=true" >> "${GITHUB_OUTPUT}"
@@ -121,9 +136,11 @@ jobs:
           # (stable-YYYYMMDD, newest first), so that the test tests something
           if [[ "${digests[0]}" == "${digests[1]}" ]]; then
             from=""
-            for tag in $(skopeo list-tags --retry-times 3 "docker://${image}" \
-                | jq -r '.Tags[] | select(test("^stable-[0-9]{8}$"))' | sort -r); do
-              found="$(inspect "${tag}")" || continue
+            tags="$(skopeo list-tags --retry-times 3 "docker://${image}" \
+              | jq -r '.Tags[] | select(test("^stable-[0-9]{8}$"))' | sort -r)"
+            for tag in ${tags}; do
+              found="$(inspect "${tag}")"
+              [[ -n "${found}" ]] || continue
               read -r version digest <<< "${found}"
               [[ "${digest}" != "${digests[1]}" ]] || continue
               from="${tag}"
@@ -141,8 +158,8 @@ jobs:
           echo "from=${from}" >> "${GITHUB_OUTPUT}"
           {
             echo "Update tested: ${tested[0]} to ${tested[1]}, as published."
-            if [[ "${GITHUB_EVENT_NAME}" == pull_request ]]; then
-              echo "This pull request changes the test, not these images. Only its sterenn-start-watch replaces theirs."
+            if [[ "${GITHUB_REF}" != "refs/heads/${DEFAULT_BRANCH}" ]]; then
+              echo "This branch changes the test, not these images. Only its programs that go back by themselves replace theirs."
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
@@ -156,14 +173,15 @@ jobs:
 
       - name: Update test
         if: steps.tags.outputs.skip == 'false'
-        timeout-minutes: 90
+        timeout-minutes: 150
         env:
           IMAGE: ${{ steps.tags.outputs.image }}
           FROM: ${{ steps.tags.outputs.from }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
-          # What a pull request can test of itself in a published image
-          START_WATCH: ${{ github.event_name == 'pull_request' && 'system_files/usr/libexec/sterenn-start-watch' || '' }}
+          # What a branch can test of itself in a published image
+          START_WATCH: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && 'system_files/usr/libexec' || '' }}
+          RETURNS: ${{ inputs.returns || '1' }}
         run: |
           tests/vm-update-test.sh "${IMAGE}:${FROM}" "${IMAGE}:${TO_TAG}" "${RUNNER_TEMP}/update-test"
 

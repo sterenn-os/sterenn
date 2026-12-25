@@ -731,11 +731,15 @@ impl App {
     fn handle(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Watched(Watched::List(snapshot)) => {
+                let entries = downloads_menu::labels(self);
                 self.snapshot = Some(*snapshot);
                 self.lost = false;
                 self.lost_card = None;
-                // A line removed by the engine takes its menu and details along
-                if self.menu.is_some_and(|id| self.line(id).is_none()) {
+                // A line removed by the engine takes its menu and details
+                // along. So does one whose menu changes, as when its download
+                // ends: libcosmic loses the state of buttons with an id when
+                // their list changes, and the window ends
+                if downloads_menu::labels(self) != entries {
                     self.menu = None;
                 }
                 if self.details.is_some_and(|id| self.line(id).is_none()) {

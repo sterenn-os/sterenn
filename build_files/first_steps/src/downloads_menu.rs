@@ -124,6 +124,13 @@ pub(crate) fn reaches(app: &App, item: &Item) -> bool {
                 .is_some_and(|snapshot| snapshot.reaches(&item.browser)))
 }
 
+/// The words of the open menu, None when none is open or its line is gone
+pub(crate) fn labels(app: &App) -> Option<Vec<Option<&'static str>>> {
+    let line = app.line(app.menu?)?;
+    let entries = menu_entries(app, line).into_iter();
+    Some(entries.map(|entry| entry.map(|(label, _)| label)).collect())
+}
+
 /// The entries of a line's menu (None: a separator)
 fn menu_entries(app: &App, line: &Line) -> Vec<Option<(&'static str, Message)>> {
     let id = line.item.id;

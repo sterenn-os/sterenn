@@ -414,7 +414,6 @@ impl App {
             .padding(0)
             .width(Length::Fill)
             .height(Length::Fixed(46.0))
-            .id(row_id(i))
             .name(title)
             .description(caption)
             .on_press(Message::Run(Some(i)))
@@ -446,11 +445,6 @@ fn key_combo<'a>(keys: &'static str) -> Element<'a, Message> {
 
 fn search_id() -> widget::Id {
     widget::Id::new("quick-search")
-}
-
-/// The row of an entry
-fn row_id(i: usize) -> widget::Id {
-    widget::Id::new(format!("entry-{i}"))
 }
 
 impl Application for App {
@@ -512,15 +506,11 @@ impl Application for App {
             Message::Tab => {
                 sterenn_apps::page_keys::reached(|id| cosmic::Action::App(Message::Reached(id)))
             }
-            // One mark in the menu: the entry Tab is on is the one selected
+            // One mark in the menu: the ring of the control Tab is on. (the
+            // entries have no id: libcosmic loses the state of buttons with
+            // one when their list changes, and the window ends)
             Message::Reached(id) => {
-                match (0..self.shown().len()).find(|i| row_id(*i) == id) {
-                    Some(row) => {
-                        self.selected = row;
-                        self.on_button = false;
-                    }
-                    None => self.on_button = id != search_id(),
-                }
+                self.on_button = id != search_id();
                 Task::none()
             }
             Message::Typed(text) => {

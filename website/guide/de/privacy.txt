@@ -115,6 +115,8 @@ Sie haben ein Sicherheitsproblem in Sterenn OS gefunden? Melden Sie es vertrauli
 ## Diese Website {#website | Diese Website}
 Die Website setzt keine Cookies, führt keine Besuchsstatistik und lädt nichts von anderen Websites. Ihre Seiten liefert GitHub Pages aus, die ISO-Dateien Cloudflare: Wie jeder Hoster sehen sie die Internetadresse jedes Besuchs. Das Projekt sieht nur Summen: wie viele Downloads, und aus welchen Ländern. Ihr Browser behält nur drei Dinge: die für den Download gewählte Grafikkarte, das helle oder dunkle Aussehen, wenn Sie es geändert haben, und eine Kopie der Anleitung in Ihrer Sprache, um sie offline zu lesen.
 
+Eine Frage zum Projekt oder zu Ihren Daten? Schreiben Sie an [contact@sterenn-os.org](mailto:contact@sterenn-os.org). Dafür brauchen Sie kein Konto.
+
 related:
 - [Jugendschutz: was er nicht verhindern kann](../parental/#limits)
 - [Die Festplatte verschlüsseln](../files/#encryption)

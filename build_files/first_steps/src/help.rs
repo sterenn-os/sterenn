@@ -186,9 +186,14 @@ impl Page {
                 retry,
                 Message::Failed,
             ),
-            Some(ai::Run::Goose) => {
-                failure::launch(ai::ASSISTANT, &["open"], tr("Open"), retry, Message::Failed)
-            }
+            Some(ai::Run::Goose) => failure::launch_within(
+                ai::OPEN_WATCH,
+                ai::ASSISTANT,
+                &["open"],
+                tr("Open"),
+                retry,
+                Message::Failed,
+            ),
             Some(ai::Run::Remove) => Task::perform(
                 failure::run(ai::ASSISTANT, vec!["remove".into()], None),
                 move |outcome| {

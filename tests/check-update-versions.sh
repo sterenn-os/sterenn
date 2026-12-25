@@ -137,6 +137,16 @@ BOOTC_STATUS="$(status_json "ghcr.io/${stable}" "")"
 expect "nothing waits" "!" "rpm-ostree"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing sha256:testing)"
 expect "another channel's version waits" "!" "rpm-ostree"
+BOOTC_STATUS="$(jq '.spec.image.image = "ghcr.io/sterenn-os/sterenn:testing"' <<<"${BOOTC_STATUS}")"
+expect "the version of the channel just chosen waits" "!" "rpm-ostree"
+
+# uupd reads the versions through it: bootc's answer alone
+: > "${LOG}"
+for format in "--json" "--format=json"; do
+    # shellcheck disable=SC2015 # both count
+    [[ "$(bash "${T}/sterenn-bootc" status "${format}" | jq -r .status.booted.image.imageDigest)" == sha256:booted ]] \
+        && pass=$((pass + 1)) || { echo "FAIL: status ${format} is not JSON alone" >&2; failures=$((failures + 1)); }
+done
 
 # Nothing is downloaded over the version to go back to while the one running
 # has not shown its login screen

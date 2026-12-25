@@ -17,11 +17,13 @@ GOOD="${STATE}/good"
 TRIED="${STATE}/tried"
 HOLD=/var/lib/sterenn/update-hold
 HELPER=/usr/libexec/sterenn-updates-helper
+BOOTC=/usr/libexec/sterenn-bootc
 FAILED=2
 STEADY=15
 FIRST_MINUTE=60
-# Not looked for any longer: someone works in a text console
-ENOUGH=1800
+# Looks at the screen, one every 5 seconds: then someone works in a text
+# console. (not a time: a computer asleep is not looked at)
+ENOUGH=360
 
 # Writes a file, whole or not at all, on the disk before the next step
 write() { # file text
@@ -30,18 +32,10 @@ write() { # file text
     return 1
 }
 
-# What bootc says of the versions on the disk, asked again when it fails.
-# While another program looks at them too, it first writes that it waits, on
-# the same output: only its answer, which starts with {, is kept.
-STATUS="{}"
-for ((tries = 1; tries <= 6; tries++)); do
-    answer="$(bootc status --json | sed -e '/^{/,$b' -e 'w /dev/stderr' -e d)" || answer=""
-    if jq -e .status.booted <<<"${answer}" >/dev/null 2>&1; then
-        STATUS="${answer}"
-        break
-    fi
-    sleep 5
-done
+# What bootc says of the versions on the disk (asked again when it does not
+# answer: sterenn-bootc)
+STATUS="$("${BOOTC}" status --json)" || STATUS="{}"
+jq -e .status.booted <<<"${STATUS}" >/dev/null 2>&1 || STATUS="{}"
 [[ "${STATUS}" != "{}" ]] || echo "bootc did not say which version runs: this start is not counted." >&2
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
@@ -111,7 +105,7 @@ on_screen() {
 shown=""
 steady=false
 since="$(uptime)"
-while (($(uptime) - began < ENOUGH)); do
+for ((look = 0; look < ENOUGH; look++)); do
     now="$(on_screen)"
     if [[ -z "${now}" || "${now}" != "${shown}" ]]; then
         shown="${now}"

@@ -25,7 +25,7 @@ together, [architecture.md](architecture.md).
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
-| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test or `sterenn-start-watch`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch` in place of theirs) |
+| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test, `sterenn-start-watch`, `sterenn-updates-helper` or `sterenn-bootc`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's three programs in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
@@ -454,7 +454,8 @@ one aside.
 - **What it leaves**: in `/var/lib/sterenn/starts`, `good` (the versions that
   went well) and `tried` (the one being tried, and its starts so far). In
   `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
-- **What happened**: `journalctl -u sterenn-start-watch`, and
+- **What happened**: `journalctl -u sterenn-start-watch -t sterenn-bootc`
+  (bootc does not always answer: each try that failed is there), and
   `journalctl --list-boots` for the starts that failed (`-b -1`, `-b -2`).
 - **To try that version again**: choose it in the boot menu. To let the
   updates install it again, delete `/var/lib/sterenn/update-hold`. They go

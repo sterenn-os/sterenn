@@ -115,6 +115,8 @@ Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en pr
 ## Ce site {#website | Ce site}
 Le site ne dépose aucun cookie, ne tient aucune statistique de visites et ne charge rien depuis d'autres sites. Ses pages sont servies par GitHub Pages et les fichiers ISO par Cloudflare : comme tout hébergeur, ils voient l'adresse internet de chaque visite. Le projet ne voit que des totaux : combien de téléchargements, et depuis quels pays. Votre navigateur ne garde que trois choses : la carte graphique choisie pour le téléchargement, l'apparence claire ou sombre si vous l'avez changée, et une copie du guide dans votre langue, pour le lire hors ligne.
 
+Une question sur le projet ou sur vos données ? Écrivez à [contact@sterenn-os.org](mailto:contact@sterenn-os.org). Aucun compte n'est nécessaire.
+
 related:
 - [Contrôle parental : ce qu'il ne peut pas empêcher](../parental/#limits)
 - [Chiffrer le disque](../files/#encryption)

@@ -53,6 +53,8 @@ const MOST_CLIENTS: usize = 16;
 const IDLE: Duration = Duration::from_secs(30);
 /// The engine's beat while a file arrives
 const TICK: Duration = Duration::from_millis(500);
+/// How often the list is kept while it changes
+const SAVED_EVERY: Duration = Duration::from_secs(2);
 /// How often the parental rules are read again
 const RULES: Duration = Duration::from_secs(30);
 
@@ -250,7 +252,7 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
         }
         shared.limiter.rate.store(engine.rate(), Ordering::Relaxed);
         awake.want(engine.settings.awake && !engine.jobs.is_empty());
-        if saved.elapsed() >= Duration::from_secs(2) {
+        if saved.elapsed() >= SAVED_EVERY {
             saved = now;
             if let Err(error) = engine.save() {
                 eprintln!("Downloads engine: the list could not be kept: {error}");
@@ -283,6 +285,13 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
                 TICK
             }
             next => pause(next, idle.map(|since| IDLE.saturating_sub(since.elapsed()))),
+        };
+        // The list is kept soon after its last change: a file that just
+        // arrived would else be fetched again at the next sign-in
+        let pause = if engine.unsaved() {
+            pause.min(SAVED_EVERY)
+        } else {
+            pause
         };
         if pause > TICK {
             // (the guard is let go only inside the wait: no change is missed)

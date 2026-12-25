@@ -36,7 +36,9 @@ commands that check them are in the website's guide, "Privacy and security",
 Please do not open a public issue. Report it privately with GitHub's
 [private vulnerability reporting](https://github.com/sterenn-os/sterenn/security/advisories/new)
 (Security tab, "Report a vulnerability"). Say what is affected, how to
-reproduce it and the image version (`sudo bootc status`).
+reproduce it and the image version (`sudo bootc status`). Without a GitHub
+account, write to [contact@sterenn-os.org](mailto:contact@sterenn-os.org): first
+say only that you found a problem, as mail is not encrypted from end to end.
 
 You should get an answer within a week. Fixed images are built and signed by
 CI, and the advisory is published once installed systems can update.

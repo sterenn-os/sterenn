@@ -26,8 +26,10 @@ open_issue() { # <title> <file>
 }
 
 say() { # <title> <file> <file of a new one>
-    local number people
-    read -r number people <<< "$(find_issue "$1" '"\(.number) \(.assignees | length)"')" || true
+    local found number people
+    # (on its own: it stops here when GitHub does not answer)
+    found="$(find_issue "$1" '"\(.number) \(.assignees | length)"')"
+    read -r number people <<< "${found}" || true
     if [[ -z "${number}" ]]; then
         open_issue "$1" "$3"
         return

@@ -291,11 +291,23 @@ pub fn launch<M: Send + 'static>(
     retry: M,
     failed: fn(Box<Failed<M>>) -> M,
 ) -> cosmic::app::Task<M> {
+    launch_within(LAUNCH_WATCH, program, args, title, retry, failed)
+}
+
+/// `launch`, for a program that can take longer to say that it does not work
+pub fn launch_within<M: Send + 'static>(
+    watch: Duration,
+    program: &str,
+    args: &[&str],
+    title: impl Into<String>,
+    retry: M,
+    failed: fn(Box<Failed<M>>) -> M,
+) -> cosmic::app::Task<M> {
     let program = program.to_owned();
     let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
     let title = title.into();
     cosmic::iced::Task::future(async move {
-        let failure = started(&program, args).await?;
+        let failure = started_within(&program, args, watch).await?;
         let failed = failed(Box::new(Failed::new(title, failure, retry)));
         Some(cosmic::Action::App(failed))
     })

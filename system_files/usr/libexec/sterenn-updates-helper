@@ -48,8 +48,23 @@ case "${1:-} ${2:-} $#" in
     "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
     *) usage ;;
 esac
-# (without the line that says it waits for another program, on the same output)
-status="$(bootc status --json | sed -n '/^{/,$p')"
+BOOTC=/usr/libexec/sterenn-bootc
+ROLLBACK_SECONDS=90
+status="$("${BOOTC}" status --json)"
+
+# bootc rollback, which sometimes never ends. Each one changes which version
+# starts next, so it is asked again only when that did not change.
+turn_back() {
+    local before now try
+    before="$(jq -r '.status.rollbackQueued // false' <<<"${status}")"
+    for try in 1 2; do
+        if timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
+        now="$("${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')" || return 1
+        [[ "${now}" == "${before}" ]] || return 0
+        echo "bootc rollback did not work (try ${try})." >&2
+    done
+    return 1
+}
 
 # Writes a note, whole or not at all: false when it could not. A full disk
 # does not stop going back: the next update then brings the version left again.
@@ -61,7 +76,7 @@ write_note() { # file line
     fi
 }
 
-# Goes back to the other version (bootc rollback) and sets the one left
+# Goes back to the other version (turn_back) and sets the one left
 # aside, so that the automatic updates do not install it again
 # (/usr/libexec/sterenn-bootc). The note is written first: a rollback
 # without it would let the next update bring that version back. If the
@@ -73,7 +88,7 @@ rollback_and_hold() { # digest version
     # A new version waiting for the restart is dropped by the rollback
     waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
     [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}" || true
-    if ! bootc rollback; then
+    if ! turn_back; then
         if [[ -n "${before}" ]]; then write_note "${HOLD}" "${before}" || true; else rm -f "${HOLD}"; fi
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
@@ -131,7 +146,7 @@ case "$1" in
             exit 1
         fi
         # A second rollback puts the order back. The note goes once it worked
-        bootc rollback
+        turn_back
         rm -f "${HOLD}"
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again

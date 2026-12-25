@@ -102,6 +102,9 @@ msgstr "Een probleem melden"
 msgid "Discussions"
 msgstr "Discussies"
 
+msgid "Contact"
+msgstr "Contact"
+
 msgid "Built on <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic and the <a href=\"https://universal-blue.org/\">Universal Blue</a> base images, and inspired by <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by Fedora, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
 msgstr "Gebouwd op <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic en de basisimages van <a href=\"https://universal-blue.org/\">Universal Blue</a>, en geïnspireerd door <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is een onafhankelijk project, niet verbonden aan of gesteund door Fedora, Universal Blue, Bluefin of <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Andere namen en logo’s zijn handelsmerken van hun eigenaars."
 

@@ -115,6 +115,8 @@ gh attestation verify oci://ghcr.io/sterenn-os/sterenn:stable --repo sterenn-os/
 ## Este sitio {#website | Este sitio}
 El sitio no usa cookies, no lleva estadísticas de visitas y no carga nada de otros sitios. Sus páginas las sirve GitHub Pages, y los archivos ISO, Cloudflare: como cualquier alojamiento, ven la dirección de internet de cada visita. El proyecto solo ve totales: cuántas descargas, y desde qué países. Tu navegador solo guarda tres cosas: la tarjeta gráfica elegida para la descarga, el aspecto claro u oscuro si lo cambiaste y una copia de la guía en tu idioma, para leerla sin conexión.
 
+¿Una pregunta sobre el proyecto o tu privacidad? Escribe a [contact@sterenn-os.org](mailto:contact@sterenn-os.org). No hace falta ninguna cuenta.
+
 related:
 - [Control parental: lo que no puede impedir](../parental/#limits)
 - [Cifrar el disco](../files/#encryption)

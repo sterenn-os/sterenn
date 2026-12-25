@@ -238,6 +238,11 @@ impl Engine {
         self.dirty = true;
     }
 
+    /// Whether the list changed since it was last kept
+    pub fn unsaved(&self) -> bool {
+        self.dirty && !self.frozen
+    }
+
     /// The journal, written whole then put in place in one step, readable
     /// by the account only, and the mark that brings the engine back at
     /// the next sign-in while something is still to come (not over a newer list)

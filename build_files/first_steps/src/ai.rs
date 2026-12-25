@@ -17,6 +17,8 @@ use cosmic::{Element, theme};
 use std::path::{Path, PathBuf};
 
 pub const ASSISTANT: &str = "/usr/libexec/sterenn-ai-assistant";
+/// `open` first waits for the model server, for 60 tries of up to 3 seconds
+pub const OPEN_WATCH: std::time::Duration = std::time::Duration::from_secs(190);
 
 /// A model to pick: its name, its maker, its reference for llmman (Docker
 /// Hub's ai/ models, 4-bit, by digest: what was tried is what downloads),

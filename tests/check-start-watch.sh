@@ -15,9 +15,12 @@ stub() { # name [body]
     printf '#!/usr/bin/bash\necho "%s $*" >> "${LOG}"\n%s\n' "$1" "${2:-}" > "${T}/stubs/$1"
     chmod +x "${T}/stubs/$1"
 }
-# $BUSY: another program holds the lock on the versions, which bootc says
-# first. $BROKEN: how many times it fails before its answer
-stub bootc '[[ -z "${BROKEN:-}" ]] || (($(grep -c "^bootc" "${LOG}") > BROKEN)) || { echo "error: no lock" >&2; exit 1; }
+# $BUSY: a line before its answer. $BROKEN: how many times it fails before
+# its answer. $SILENT: how many times it never ends. $LEAVES: it answers and
+# leaves a program behind, which keeps its output open
+stub bootc '(($(grep -c "^bootc" "${LOG}") > ${SILENT:-0})) || exec /usr/bin/sleep 30
+[[ -z "${LEAVES:-}" ]] || /usr/bin/sleep 5 &
+[[ -z "${BROKEN:-}" ]] || (($(grep -c "^bootc" "${LOG}") > BROKEN)) || { echo "error: no lock" >&2; exit 1; }
 [[ -z "${BUSY:-}" ]] || echo "${BUSY}"
 printf "%s\n" "${BOOTC_STATUS}"'
 # $SESSION: the class and the PAM service of what is on screen (none: black)
@@ -29,16 +32,22 @@ esac'
 stub systemctl
 stub grub2-set-bootflag
 stub mount
+stub logger 'echo "$*" >&2'
 stub sleep 'exec /usr/bin/sleep 0.05'
 # "Go back", which sets the version running aside
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
 echo "sha256:new 45.20261127" > "${HOLD}"'
 
 export HOLD="${T}/update-hold"
+# (tries of 0.2 seconds)
+sed -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${T}/stubs/bootc|" -e "s|^STATUS_SECONDS=30$|STATUS_SECONDS=0.2|" \
+    system_files/usr/libexec/sterenn-bootc > "${T}/sterenn-bootc"
+chmod +x "${T}/sterenn-bootc"
 sed -e "s|^STATE=/var/lib/sterenn/starts$|STATE=${T}/starts|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${HOLD}|" \
     -e "s|^HELPER=/usr/libexec/sterenn-updates-helper$|HELPER=${T}/stubs/helper|" \
-    -e "s|^STEADY=15$|STEADY=1|" -e "s|^ENOUGH=1800$|ENOUGH=\${LEFT:-1800}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
+    -e "s|^BOOTC=/usr/libexec/sterenn-bootc$|BOOTC=${T}/sterenn-bootc|" \
+    -e "s|^STEADY=15$|STEADY=1|" -e "s|^ENOUGH=360$|ENOUGH=\${LEFT:-360}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
     system_files/usr/libexec/sterenn-start-watch > "${T}/watch"
 chmod +x "${T}/watch"
 if grep -nE '(^|[ ="])/(var|usr/libexec)/' "${T}/watch" | grep -v '^[0-9]*:#'; then
@@ -97,12 +106,21 @@ check "and restarts" logged "systemctl reboot"
 check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
 check "the count starts again" test ! -e "${T}/starts/tried"
 
-# Another program looks at the versions during a start, or bootc fails
+# bootc writes another line first, leaves a program behind, never ends or fails
 rm -f "${HOLD}"
-export BUSY BROKEN
+export BUSY BROKEN SILENT LEAVES
 BUSY="Waiting for sysroot lock..." start
 check "counted when bootc waits first" tried "sha256:new 1"
-check "what bootc waits for is in the journal" grep -q "Waiting for sysroot lock" <<<"${output}"
+rm -f "${T}/starts/tried"
+LEAVES=1 start
+check "counted when bootc leaves a program behind" tried "sha256:new 1"
+SILENT=2 start
+check "asked again when bootc never ends" tried "sha256:new 2"
+check "and the journal says so" grep -q "try 2: no answer (exit 124)" <<<"${output}"
+SILENT=1 start
+check "goes back all the same" logged "systemctl reboot"
+rm -f "${HOLD}"
+echo "sha256:new 1" > "${T}/starts/tried"
 BROKEN=2 start
 check "asked again when bootc fails" tried "sha256:new 2"
 echo "sha256:new 1" > "${T}/starts/tried"

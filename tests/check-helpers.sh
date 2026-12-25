@@ -35,7 +35,7 @@ stub() { # name [body]
     chmod +x "${STUBS}/$1"
 }
 for name in flatpak rpm-ostree umount mount chown chgrp groupadd usermod \
-    userdel sterenn-bootc hostnamectl gpasswd logger modprobe udevadm pkill upower; do
+    userdel hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
 stub setfacl '[[ " ${FAILING:-} " != *" setfacl "* ]]'
@@ -81,11 +81,21 @@ stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
 # on its error output). FAILING="rollback" or "upgrade"
 stub bootc 'case "$1" in
     status) printf "%s\n" "Waiting for sysroot lock..." "${BOOTC_STATUS}" ;;
-    rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
+    rollback)
+        # HANGING: the first one never ends, "done" once its work is done
+        if [[ -n "${HANGING:-}" ]] && (($(grep -cx "bootc rollback" "${LOG}") == 1)); then
+            [[ "${HANGING}" != done ]] || touch "${T}/turned"
+            exec sleep 30
+        fi
+        [[ " ${FAILING:-} " != *" rollback "* ]] ;;
     upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"
         [[ -z "${BOOTC_ERROR:-}" ]] || echo "${BOOTC_ERROR}" >&2
         [[ " ${FAILING:-} " != *" upgrade "* ]] ;;
 esac'
+# The same answer through sterenn-bootc, with the versions the other way round
+# once a rollback did its work without ending
+stub sterenn-bootc '[[ "$1" == status ]] || exit 0
+if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
 # Accounts: uid from UID_<name> (none: no such account), groups from
@@ -155,7 +165,7 @@ copy sterenn-tools-helper \
 copy sterenn-updates-helper \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/hold/update-hold|" \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
-    -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" \
+    -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" -e "s|^ROLLBACK_SECONDS=90$|ROLLBACK_SECONDS=1|" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
@@ -458,7 +468,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 # dropped, stable is not downloaded again
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing "" false ghcr.io/sterenn-os/sterenn:stable)" \
     run sterenn-updates-helper channel stable
-{ [[ "${status}" == 0 ]] && logged "rpm-ostree cleanup --pending" && ! grep -q sterenn-bootc "${LOG}"; } \
+{ [[ "${status}" == 0 ]] && logged "rpm-ostree cleanup --pending" && ! grep -q "sterenn-bootc switch" "${LOG}"; } \
     && ok || fail "channel turned back before the restart: ${output}"
 # Running testing, nothing waiting: switching to stable downloads it
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing "" false ghcr.io/sterenn-os/sterenn:testing)" \
@@ -471,7 +481,7 @@ logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/st
 for image in ghcr.io/sterenn-os-evil/sterenn:stable quay.io/other/image:stable \
     ghcr.io/sterenn-os/sterenn@sha256:0000 ghcr.io/sterenn-os/sterenn ""; do
     BOOTC_STATUS="$(status_json "${image}")" run sterenn-updates-helper channel stable
-    { [[ "${status}" == 1 ]] && ! grep -q sterenn-bootc "${LOG}"; } && ok || fail "image ${image:-none} followed: ${output}"
+    { [[ "${status}" == 1 ]] && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "image ${image:-none} followed: ${output}"
 done
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper edition nvidia
 { logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:stable" \
@@ -479,7 +489,7 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 SECURE_BOOT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" run sterenn-updates-helper edition nvidia
 logged "mokutil --import ${T}/key.der" && ok || fail "driver key not queued with Secure Boot: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run sterenn-updates-helper edition nvidia
-{ [[ "${status}" == 0 ]] && ! grep -q sterenn-bootc "${LOG}"; } && ok || fail "nvidia again: ${output}"
+{ [[ "${status}" == 0 ]] && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "nvidia again: ${output}"
 # The automatic updates turned back on, even when masked
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic on
 { [[ "${status}" == 0 ]] && logged "systemctl unmask uupd.timer" && logged "systemctl enable --now uupd.timer"; } \
@@ -498,6 +508,16 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" run sterenn-upd
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
 { logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
     && ok || fail "rollback: ${output}"
+# bootc never ends: asked once more, unless its work is done, which a second
+# rollback would undo
+for hanging in yes:2 done:1; do
+    HANGING="${hanging%:*}" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+        run sterenn-updates-helper rollback
+    { [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+        && (($(grep -cx "bootc rollback" "${LOG}") == ${hanging#*:})); } \
+        && ok || fail "rollback that never ends (${hanging}): ${output}"
+    rm -f "${T}/turned"
+done
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper rollback
 { [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
