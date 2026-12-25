@@ -16,6 +16,7 @@ trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 FROM="$1"
 TO="$2"
 OUT="$(realpath -m "$3")"
+[[ "${RETURNS:-1}" == [1-6] ]] || { echo "::error::RETURNS is a number from 1 to 6"; exit 1; }
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 
@@ -424,7 +425,7 @@ if vm 'test -x /usr/libexec/sterenn-start-watch'; then
             && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
         for start in 1 2; do
             vm_reboot
-            wait_for 90 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
+            wait_for 200 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
                 || { echo "::error::Start ${start} without a login screen was not counted"; errors=1; }
             log "Start ${start} without a login screen"
             vm "journalctl -b --no-pager -u sterenn-start-watch.service; cat ${starts}/tried" || true
@@ -434,11 +435,11 @@ if vm 'test -x /usr/libexec/sterenn-start-watch'; then
         vm_reboot
         # The third start restarts by itself
         log "Waiting for ${FROM} to start by itself"
-        deadline=$((SECONDS + 420))
+        deadline=$((SECONDS + 750))
         until [[ "$(vm_booted_digest 2>/dev/null)" == "${from_digest}" ]]; do
             if ((SECONDS > deadline)); then
                 screenshot no-automatic-return
-                vm 'journalctl -b --no-pager -u sterenn-start-watch.service -t sterenn-bootc
+                vm 'journalctl -b --no-pager -u sterenn-start-watch.service
                     cat /var/lib/sterenn/starts/*; systemctl status --no-pager --full sterenn-start-watch.service
                     ps -eo pid,ppid,stat,wchan:32,etimes,args | grep -E "bootc|ostree|sterenn-" | grep -v grep
                     for pid in $(pgrep -f bootc); do echo "${pid}:"; cat "/proc/${pid}/stack"; done

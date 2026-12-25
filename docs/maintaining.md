@@ -454,7 +454,7 @@ one aside.
 - **What it leaves**: in `/var/lib/sterenn/starts`, `good` (the versions that
   went well) and `tried` (the one being tried, and its starts so far). In
   `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
-- **What happened**: `journalctl -u sterenn-start-watch -t sterenn-bootc`
+- **What happened**: `journalctl -u sterenn-start-watch`
   (bootc does not always answer: each try that failed is there), and
   `journalctl --list-boots` for the starts that failed (`-b -1`, `-b -2`).
 - **To try that version again**: choose it in the boot menu. To let the

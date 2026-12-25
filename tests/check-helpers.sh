@@ -93,8 +93,9 @@ stub bootc 'case "$1" in
         [[ " ${FAILING:-} " != *" upgrade "* ]] ;;
 esac'
 # The same answer through sterenn-bootc, with the versions the other way round
-# once a rollback did its work without ending
+# once a rollback did its work without ending, or none with SILENT=1
 stub sterenn-bootc '[[ "$1" == status ]] || exit 0
+[[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1
 if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
@@ -518,6 +519,13 @@ for hanging in yes:2 done:1; do
         && ok || fail "rollback that never ends (${hanging}): ${output}"
     rm -f "${T}/turned"
 done
+# Nothing says whether it did: the version left stays set aside
+HANGING=done SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+    && (($(grep -cx "bootc rollback" "${LOG}") == 1)); } \
+    && ok || fail "rollback, then no status: ${output}"
+rm -f "${T}/turned"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper rollback
 { [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback

@@ -53,13 +53,17 @@ ROLLBACK_SECONDS=90
 status="$("${BOOTC}" status --json)"
 
 # bootc rollback, which sometimes never ends. Each one changes which version
-# starts next, so it is asked again only when that did not change.
+# starts next, so it is asked again only when that did not change. Returns 2
+# when nothing says whether it did.
 turn_back() {
     local before now try
     before="$(jq -r '.status.rollbackQueued // false' <<<"${status}")"
     for try in 1 2; do
         if timeout -k 5 "${ROLLBACK_SECONDS}" bootc rollback; then return 0; fi
-        now="$("${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')" || return 1
+        if ! now="$("${BOOTC}" status --json | jq -r '.status.rollbackQueued // false')"; then
+            echo "bootc does not say which version starts next." >&2
+            return 2
+        fi
         [[ "${now}" == "${before}" ]] || return 0
         echo "bootc rollback did not work (try ${try})." >&2
     done
@@ -80,15 +84,18 @@ write_note() { # file line
 # aside, so that the automatic updates do not install it again
 # (/usr/libexec/sterenn-bootc). The note is written first: a rollback
 # without it would let the next update bring that version back. If the
-# rollback fails, the note goes back to what it was.
+# rollback fails, the note goes back to what it was. It stays when nothing
+# says whether it did.
 rollback_and_hold() { # digest version
-    local before="" waiting aside=false
+    local before="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
     if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2"; then aside=true; fi
     # A new version waiting for the restart is dropped by the rollback
     waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
     [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}" || true
-    if ! turn_back; then
+    turn_back || code=$?
+    ((code != 2)) || exit 1
+    if ((code != 0)); then
         if [[ -n "${before}" ]]; then write_note "${HOLD}" "${before}" || true; else rm -f "${HOLD}"; fi
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1

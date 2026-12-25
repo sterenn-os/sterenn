@@ -61,16 +61,18 @@ note_error() {
 # What bootc says of the versions on the disk, for the image's other programs
 # too (`status --json`). It sometimes never answers, so
 # each try has STATUS_SECONDS. It writes to a file: a pipe would also wait for
-# any program it leaves behind. Lines before the answer, which starts with {,
+# any program it leaves behind. (in /run when it can: anyone can fill /tmp)
+# Lines before the answer, which starts with {,
 # are left out.
 STATUS_SECONDS=30
 STATUS_TRIES=5
 read_status() {
     local file answer try code
-    file="$(mktemp)" || return 1
+    file="$(mktemp -p /run 2>/dev/null || mktemp)" || return 1
     for ((try = 1; try <= STATUS_TRIES; try++)); do
         code=0
-        timeout -k 5 "${STATUS_SECONDS}" "${BOOTC}" status --json > "${file}" 2>/dev/null || code=$?
+        # (in braces: bash says "Killed" on the error output, which uupd reads too)
+        { timeout -k 5 "${STATUS_SECONDS}" "${BOOTC}" status --json > "${file}"; } 2>/dev/null || code=$?
         answer="$(sed -n '/^{/,$p' "${file}")"
         if [[ "${code}" -eq 0 ]] && jq -e .status <<<"${answer}" >/dev/null 2>&1; then
             rm -f "${file}"
