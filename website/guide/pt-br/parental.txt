@@ -141,7 +141,7 @@ A criança fica sabendo da sua resposta. **Desfazer**, logo depois de **Recusar*
 As crianças têm o próprio computador, e você está em outro? Vincule os dois: os pedidos das crianças também aparecem no seu, e você responde de lá. Os dois computadores precisam ter Sterenn OS e estar na mesma rede, em casa.
 
 1. Em um dos dois, no **Controle parental**, clique em **Vincular…** abaixo do nome dos responsáveis, ao lado de **Responder de outro computador** (**Pedidos de outro computador** em um computador sem crianças), e digite sua senha. O computador mostra um código de 6 algarismos.
-2. No outro, faça o mesmo: ele encontra o primeiro computador e pede o código. Digite-o e clique em **Vincular**. Se ele citar um computador que não é seu, clique em **Mostrar um código aqui**.
+2. No outro, faça o mesmo: ele encontra o primeiro computador e pede o código. Digite-o e clique em **Vincular**. Se ele citar um computador que não é seu, clique em **Mostrar um código aqui em vez disso**.
 
 O código vale uma vez, por 10 minutos. Um código errado não vincula nada: recomece nos dois computadores.
 

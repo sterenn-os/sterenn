@@ -63,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Vous l’avez quittée : elle ne sera pas réinstallée."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Elle n’affichait pas l’écran de connexion : l’ordinateur l’a quittée."
+msgstr "Elle n’a jamais affiché l’écran de connexion : cet ordinateur est revenu en arrière."
 
 msgid "Get new features early"
 msgstr "Recevoir les nouveautés en avance"
@@ -1477,7 +1477,7 @@ msgid "The disk is almost full: {} free"
 msgstr "Le disque est presque plein : {} libres"
 
 msgid "Free up space removes what is unused. Your files stay."
-msgstr "Libérer de l’espace supprime l’inutile. Vos fichiers restent."
+msgstr "« Libérer de l’espace » supprime ce qui ne sert plus. Vos fichiers restent."
 
 msgid "This computer stays on the version you chose, without updates."
 msgstr "Cet ordinateur reste sur la version choisie, sans mises à jour."
@@ -3454,7 +3454,7 @@ msgid "The family backup does not work"
 msgstr "La sauvegarde de la famille ne fonctionne pas"
 
 msgid "Try Back up now in Protect your files."
-msgstr "Voir « Sauvegarder maintenant » dans « Protéger vos fichiers »."
+msgstr "Relancez la sauvegarde dans « Protéger vos fichiers »."
 
 msgid "The drive holds no copies of this backup."
 msgstr "Le disque ne contient aucune copie de cette sauvegarde."

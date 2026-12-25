@@ -494,7 +494,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Choisissez un dossier de votre dossier personnel ou d’un de vos disques."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} est introuvable : les fichiers vont dans Téléchargements."
+msgstr "{} introuvable : Téléchargements sert pour l’instant."
 
 msgid "Choose where downloads go"
 msgstr "Choisir où vont les téléchargements"

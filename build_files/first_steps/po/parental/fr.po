@@ -1781,10 +1781,10 @@ msgid "Computers linked"
 msgstr "Ordinateurs liés"
 
 msgid "Its children’s requests no longer come here. This computer forgets it at once, even if it is off."
-msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
+msgstr "Les demandes de ses enfants n’arriveront plus ici. Cet ordinateur l’oublie tout de suite, même si l’autre est éteint."
 
 msgid "{}’s requests can no longer be answered from there. This computer forgets it at once, even if it is off."
-msgstr "On ne pourra plus répondre de là-bas aux demandes faites par {}. Cet ordinateur l’oublie tout de suite, même s’il est éteint."
+msgstr "On ne pourra plus répondre de là-bas aux demandes faites par {}. Cet ordinateur l’oublie tout de suite, même si l’autre est éteint."
 
 msgid "Unlink"
 msgstr "Délier"

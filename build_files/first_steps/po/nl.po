@@ -821,7 +821,7 @@ msgid "If you like the terminal"
 msgstr "Als je van de terminal houdt"
 
 msgid "ujust for the system’s recipes, brew for command line tools."
-msgstr "ujust voor systeemrecepten, brew voor hulpmiddelen."
+msgstr "ujust voor systeemrecepten, brew voor terminaltools."
 
 msgid "“{}” did not work"
 msgstr "‘{}’ is niet gelukt"
@@ -1686,7 +1686,7 @@ msgid "In the bar that shows, press “Capture”."
 msgstr "Druk in de balk die verschijnt op ‘Opnemen’."
 
 msgid "A clear name helps to find a file again."
-msgstr "Zo vind je het snel terug."
+msgstr "Een duidelijke naam vind je snel terug."
 
 msgid "It lights up by itself as soon as the file is called Saturn."
 msgstr "Ze gaat vanzelf aan zodra het bestand Saturnus heet."

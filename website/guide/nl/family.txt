@@ -66,7 +66,7 @@ Zodra de computer twee accounts heeft, toont **Bestanden** een map **Familie** i
 
 !shot family-board | Het gezinsprikbord, met een briefje van Léa die vraagt of we vanavond naar de maan kunnen kijken. | Een briefje van Léa op het gezinsprikbord.
 
-- Druk op **Gelezen** als je een briefje hebt gelezen. **Antwoorden…** doet dat ook, en je antwoord citeert het briefje. Gelezen briefjes blijven nog 30 dagen op het prikbord.
+- Druk op **Afvinken** als je een briefje hebt gelezen. **Antwoorden…** doet dat ook, en je antwoord citeert het briefje. Gelezen briefjes blijven nog 30 dagen op het prikbord.
 - Briefjes verlaten de computer nooit, en ouders lezen de briefjes tussen andere accounts niet.
 - Zet **Het prikbord openen als ik me aanmeld** uit om in plaats daarvan een melding te krijgen.
 - Een kind bij wie een ouder **Gezinsprikbord** heeft uitgezet in Ouderlijk toezicht, krijgt en schrijft geen briefjes. De briefjes die er al waren, komen terug zodra een ouder het weer aanzet.

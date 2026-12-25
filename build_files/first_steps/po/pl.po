@@ -673,7 +673,7 @@ msgid "An app cannot see a folder or a USB drive?"
 msgstr "Aplikacja nie widzi folderu lub pendrive’a?"
 
 msgid "Apps only see what they need. Flatseal lets them see more."
-msgstr "Aplikacje widzą tylko to, co muszą. Flatseal pokazuje im więcej."
+msgstr "Aplikacje widzą tylko to, co muszą. Flatseal daje szerszy dostęp."
 
 msgid "Open Flatseal"
 msgstr "Otwórz Flatseal"

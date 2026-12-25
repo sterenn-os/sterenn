@@ -66,7 +66,7 @@ Gdy komputer ma dwa konta, aplikacja **Pliki** pokazuje na pasku bocznym folder 
 
 !shot family-board | Tablica rodzinna z liścikiem od Léi, która pyta, czy możemy dziś wieczorem popatrzeć na Księżyc. | Liścik od Léi na tablicy rodzinnej.
 
-- Po przeczytaniu liściku naciśnij **Przeczytane**. **Odpowiedz…** też to robi, a odpowiedź cytuje liścik. Przeczytane liściki zostają na tablicy przez 30 dni.
+- Po przeczytaniu liściku naciśnij **Odhacz**. **Odpowiedz…** też to robi, a odpowiedź cytuje liścik. Przeczytane liściki zostają na tablicy przez 30 dni.
 - Liściki nigdy nie opuszczają komputera, a rodzice nie czytają liścików między innymi kontami.
 - Wyłącz **Otwieraj tablicę, gdy się loguję**, aby zamiast tego dostać powiadomienie.
 - Dziecko, któremu rodzic wyłączył **Tablica rodzinna** w Kontroli rodzicielskiej, nie dostaje ani nie zostawia liścików. Te, które już tam były, wracają po ponownym włączeniu.

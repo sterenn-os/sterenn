@@ -16,7 +16,7 @@ msgid "The one running now."
 msgstr "Ta, której teraz używasz."
 
 msgid "Daily updates, sooner but less tested."
-msgstr "Codzienne aktualizacje, wcześniej, ale mniej sprawdzone."
+msgstr "Codzienne aktualizacje: wcześniej, ale słabiej sprawdzone."
 
 msgid "dev channel: every change, for testers."
 msgstr "Kanał dev: każda zmiana, dla testerów."
@@ -67,7 +67,7 @@ msgid "Get new features early"
 msgstr "Otrzymuj nowości wcześniej"
 
 msgid "An update every day, sooner but less tested."
-msgstr "Aktualizacja codziennie, wcześniej, ale mniej sprawdzona."
+msgstr "Aktualizacja codziennie: wcześniej, ale słabiej sprawdzona."
 
 msgid "The dev channel, chosen in a terminal."
 msgstr "Kanał dev, wybrany w terminalu."
@@ -3161,7 +3161,7 @@ msgid "Reply…"
 msgstr "Odpowiedz…"
 
 msgid "Mark as read"
-msgstr "Przeczytane"
+msgstr "Odhacz"
 
 msgid "To the whole family."
 msgstr "Do całej rodziny."

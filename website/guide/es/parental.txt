@@ -141,7 +141,7 @@ El niño recibe tu respuesta. **Deshacer**, justo después de **Rechazar**, vuel
 ¿Los niños tienen su propio ordenador y tú estás en otro? Vincula los dos: las solicitudes de los niños también aparecen en el tuyo, y respondes desde allí. Los dos ordenadores necesitan Sterenn OS y la misma red, en casa.
 
 1. En uno de los dos, en **Control parental**, haz clic en **Vincular…** bajo el nombre de los padres, junto a **Responder desde otro ordenador** (**Solicitudes de otro ordenador** en un ordenador sin niños), y escribe tu contraseña. El ordenador muestra un código de 6 cifras.
-2. En el otro, haz lo mismo: encuentra el primer ordenador y pide el código. Escríbelo y haz clic en **Vincular**. Si nombra un ordenador que no es tuyo, haz clic en **Mostrar un código aquí**.
+2. En el otro, haz lo mismo: encuentra el primer ordenador y pide el código. Escríbelo y haz clic en **Vincular**. Si nombra un ordenador que no es tuyo, haz clic en **Mejor mostrar un código aquí**.
 
 El código sirve una vez, durante 10 minutos. Un código incorrecto no vincula nada: vuelve a empezar en los dos ordenadores.
 

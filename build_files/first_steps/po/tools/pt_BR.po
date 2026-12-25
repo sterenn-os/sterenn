@@ -63,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Você voltou à versão anterior: esta não será instalada de novo."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Ela nunca mostrou a tela de login: o computador voltou atrás."
+msgstr "Ela nunca mostrou a tela de login: este computador voltou à anterior."
 
 msgid "Get new features early"
 msgstr "Receber as novidades antes"

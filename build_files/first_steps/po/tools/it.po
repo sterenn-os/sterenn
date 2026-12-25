@@ -63,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Sei tornato indietro da questa versione: non verrà reinstallata."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Non mostrava la schermata di accesso: il computer è tornato indietro."
+msgstr "Non ha mai mostrato la schermata di accesso: questo computer è tornato indietro."
 
 msgid "Get new features early"
 msgstr "Ricevi le novità in anticipo"
@@ -3069,7 +3069,7 @@ msgid "Help someone close"
 msgstr "Aiutare una persona cara"
 
 msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "Sei tu ad aiutare? RustDesk ti mostra il suo schermo."
+msgstr "Sei tu ad aiutare? RustDesk ti mostra lo schermo dell’altra persona."
 
 msgid "Open RustDesk"
 msgstr "Apri RustDesk"

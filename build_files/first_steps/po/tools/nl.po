@@ -3143,7 +3143,7 @@ msgid "Reply…"
 msgstr "Antwoorden…"
 
 msgid "Mark as read"
-msgstr "Gelezen"
+msgstr "Afvinken"
 
 msgid "To the whole family."
 msgstr "Aan het hele gezin."
@@ -3217,10 +3217,10 @@ msgid "Reply to {}"
 msgstr "Antwoorden aan {}"
 
 msgid "Their note will be marked as read."
-msgstr "Het briefje wordt als gelezen gemarkeerd."
+msgstr "Het ontvangen briefje wordt als gelezen gemarkeerd."
 
 msgid "Their note"
-msgstr "Het briefje"
+msgstr "Het ontvangen briefje"
 
 msgid "Your reply"
 msgstr "Je antwoord"

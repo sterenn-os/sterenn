@@ -644,7 +644,7 @@ msgid "Files from an old disk"
 msgstr "Les fichiers d’un ancien disque"
 
 msgid "Plug it in: Files shows it on the left. Windows partitions too."
-msgstr "Branchez-le : il apparaît dans Fichiers. Partitions Windows aussi."
+msgstr "Branchez-le : à gauche dans Fichiers. Les partitions Windows aussi."
 
 msgid "Open Files"
 msgstr "Ouvrir Fichiers"

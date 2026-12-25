@@ -1754,7 +1754,7 @@ msgid "{} are waiting to be linked. Type the code shown on the one to link."
 msgstr "{} esperan a ser vinculados. Escribe el código que aparece en el que quieres vincular."
 
 msgid "Show a code here instead"
-msgstr "Mostrar un código aquí"
+msgstr "Mejor mostrar un código aquí"
 
 msgid "Both computers must be on the same network."
 msgstr "Los dos ordenadores deben estar en la misma red."

@@ -325,7 +325,7 @@ msgid "Found by kind, by day, by name"
 msgstr "Nach Art, Tag und Name zu finden"
 
 msgid "The menu sorts them by kind. Search by name or site."
-msgstr "Das Menü ordnet nach Art. Suchen Sie nach Name oder Website."
+msgstr "Das Menü ordnet sie nach Art. Suchen Sie nach Name oder Website."
 
 msgid "Downloads are not available right now."
 msgstr "Downloads sind gerade nicht verfügbar."

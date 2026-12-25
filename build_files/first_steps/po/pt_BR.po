@@ -614,7 +614,7 @@ msgid "The button next to it, or the Super key (the Windows logo). Then type a n
 msgstr "O botão ao lado ou a tecla Super (o logotipo do Windows). Depois digite um nome."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
-msgstr "O ícone do Sterenn OS, no dock: atualizações, backups e ajuda."
+msgstr "O ícone do Sterenn OS, primeiro do dock: atualizações, backups e ajuda."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "O ícone do Sterenn OS, o primeiro aplicativo da barra: atualizações, backups, impressoras e ajuda."
@@ -677,7 +677,7 @@ msgid "An app cannot see a folder or a USB drive?"
 msgstr "Um aplicativo não vê uma pasta ou um pendrive?"
 
 msgid "Apps only see what they need. Flatseal lets them see more."
-msgstr "Aplicativos só veem o necessário. O Flatseal mostra mais a eles."
+msgstr "Aplicativos só veem o necessário. O Flatseal dá mais acesso a eles."
 
 msgid "Open Flatseal"
 msgstr "Abrir o Flatseal"

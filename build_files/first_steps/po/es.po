@@ -614,7 +614,7 @@ msgid "The button next to it, or the Super key (the Windows logo). Then type a n
 msgstr "El botón de al lado o la tecla Super (el logotipo de Windows). Luego escribe un nombre."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
-msgstr "El icono de Sterenn OS, en el dock: actualizaciones, copias y ayuda."
+msgstr "El icono de Sterenn OS, primero del dock: actualizaciones, copias y ayuda."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "El icono de Sterenn OS, la primera aplicación de la barra: actualizaciones, copias de seguridad, impresoras y ayuda."
@@ -644,7 +644,7 @@ msgid "Files from an old disk"
 msgstr "Archivos de un disco antiguo"
 
 msgid "Plug it in: Files shows it on the left. Windows partitions too."
-msgstr "Conéctalo: aparece en Archivos. También las particiones Windows."
+msgstr "Conéctalo: aparece en Archivos. También las particiones de Windows."
 
 msgid "Open Files"
 msgstr "Abrir Archivos"
@@ -677,7 +677,7 @@ msgid "An app cannot see a folder or a USB drive?"
 msgstr "¿Una aplicación no ve una carpeta o una memoria USB?"
 
 msgid "Apps only see what they need. Flatseal lets them see more."
-msgstr "Las aplicaciones solo ven lo necesario. Flatseal les muestra más."
+msgstr "Las aplicaciones solo ven lo necesario. Flatseal les da más acceso."
 
 msgid "Open Flatseal"
 msgstr "Abrir Flatseal"
@@ -1251,7 +1251,7 @@ msgid "Need more time?"
 msgstr "¿Necesitas más tiempo?"
 
 msgid "A message warns you before the end. Then ask a parent."
-msgstr "Un mensaje te avisa antes del final. Entonces avisa a tus padres."
+msgstr "Un mensaje te avisa antes del final. Entonces pregunta a tus padres."
 
 msgid "See how"
 msgstr "Ver cómo"

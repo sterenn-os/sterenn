@@ -614,7 +614,7 @@ msgid "The button next to it, or the Super key (the Windows logo). Then type a n
 msgstr "Der Knopf daneben oder die Taste Super (Windows-Logo). Dann einen Namen tippen."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups and help."
-msgstr "Das Symbol von Sterenn OS im Dock: Updates, Sicherungen, Hilfe."
+msgstr "Das Symbol von Sterenn OS, vorne im Dock: Updates, Sicherungen, Hilfe."
 
 msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
 msgstr "Das Symbol von Sterenn OS, die erste App der Leiste: Updates, Sicherungen, Drucker und Hilfe."
@@ -644,7 +644,7 @@ msgid "Files from an old disk"
 msgstr "Dateien von einer alten Festplatte"
 
 msgid "Plug it in: Files shows it on the left. Windows partitions too."
-msgstr "Anschließen: Dateien zeigt sie links. Windows-Partitionen auch."
+msgstr "Anschließen: Erscheint links in „Dateien“. Auch Windows-Partitionen."
 
 msgid "Open Files"
 msgstr "Dateien öffnen"
@@ -1589,7 +1589,7 @@ msgid "The Little Bear"
 msgstr "Der Kleine Bär"
 
 msgid "7 missions to feel at home. Each one lights a star."
-msgstr "7 Missionen zum Wohlfühlen. Jede lässt einen Stern leuchten."
+msgstr "7 Missionen zum Einleben. Jede lässt einen Stern leuchten."
 
 msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
 msgstr "Der Kleine Bär ist vollständig. Polaris, an der Spitze seines Schwanzes, zeigt immer nach Norden."

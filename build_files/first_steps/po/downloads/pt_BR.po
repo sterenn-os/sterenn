@@ -325,7 +325,7 @@ msgid "Found by kind, by day, by name"
 msgstr "Por tipo, por dia, por nome"
 
 msgid "The menu sorts them by kind. Search by name or site."
-msgstr "O menu organiza por tipo. Pesquise por nome ou site."
+msgstr "O menu os organiza por tipo. Pesquise por nome ou site."
 
 msgid "Downloads are not available right now."
 msgstr "Os downloads não estão disponíveis agora."
@@ -494,7 +494,7 @@ msgid "Choose a folder in your personal folder or on one of your disks."
 msgstr "Escolha uma pasta da sua pasta pessoal ou de um dos seus discos."
 
 msgid "{} is not found: files go to Downloads for now."
-msgstr "{} não encontrada: os arquivos vão para Downloads."
+msgstr "{} não encontrada: Downloads a substitui por enquanto."
 
 msgid "Choose where downloads go"
 msgstr "Escolher para onde vão os downloads"

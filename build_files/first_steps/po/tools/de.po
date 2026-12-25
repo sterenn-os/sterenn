@@ -63,7 +63,7 @@ msgid "You went back from it: it will not be installed again."
 msgstr "Sie sind von ihr zurückgekehrt: Sie wird nicht wieder installiert."
 
 msgid "It never showed the login screen: this computer went back."
-msgstr "Sie zeigte nie den Anmeldebildschirm: Der Computer hat sie verlassen."
+msgstr "Sie zeigte nie den Anmeldebildschirm: Dieser Computer nutzt wieder die vorherige."
 
 msgid "Get new features early"
 msgstr "Neuerungen früher erhalten"
@@ -1503,7 +1503,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Einmal erlauben, beim Neustart dem blauen Bildschirm folgen."
+msgstr "Erlauben, dann beim Neustart am blauen Bildschirm bestätigen."
 
 msgid "A disk did not open at startup"
 msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"
@@ -2222,7 +2222,7 @@ msgid "Set up…"
 msgstr "Einrichten…"
 
 msgid "Ready, with {}. Nothing you type leaves this computer."
-msgstr "Bereit, mit {}. Eingaben bleiben hier."
+msgstr "Bereit, mit {}. Ihre Eingaben verlassen diesen Computer nicht."
 
 msgid "It changes nothing. Its answers can be wrong."
 msgstr "Er ändert nichts. Seine Antworten können falsch sein."
@@ -3165,7 +3165,7 @@ msgid "Reply…"
 msgstr "Antworten…"
 
 msgid "Mark as read"
-msgstr "Gelesen"
+msgstr "Abhaken"
 
 msgid "To the whole family."
 msgstr "An die ganze Familie."
@@ -3239,10 +3239,10 @@ msgid "Reply to {}"
 msgstr "{} antworten"
 
 msgid "Their note will be marked as read."
-msgstr "Die Nachricht wird als gelesen markiert."
+msgstr "Die erhaltene Nachricht wird als gelesen markiert."
 
 msgid "Their note"
-msgstr "Die Nachricht"
+msgstr "Die erhaltene Nachricht"
 
 msgid "Your reply"
 msgstr "Antwort"
