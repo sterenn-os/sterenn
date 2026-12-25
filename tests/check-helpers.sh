@@ -520,7 +520,7 @@ for hanging in yes:2 done:1; do
     rm -f "${T}/turned"
 done
 # Nothing says whether it did: the version left stays set aside
-HANGING=done SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+HANGING="done" SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
     run sterenn-updates-helper rollback
 { [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
     && (($(grep -cx "bootc rollback" "${LOG}") == 1)); } \
