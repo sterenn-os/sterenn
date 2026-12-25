@@ -382,7 +382,10 @@ pub struct App {
 impl App {
     /// Tonight, from the place and the clock
     fn tonight(&mut self) {
-        let now = now();
+        self.evening_of(now());
+    }
+
+    fn evening_of(&mut self, now: i64) {
         self.day = evening_day(&self.here, now);
         self.evening = self.here.evening(self.day);
         self.hours = self.here.hours(self.day);
@@ -816,12 +819,14 @@ mod fits_tests {
     use super::*;
 
     /// At the default size, in every language: each view of tonight's sky,
-    /// a sight, each part of a full notebook, and Settings
+    /// a sight, each part of a full notebook, and Settings. Always the same
+    /// evening, for the same answer whatever the date
     #[test]
     fn everything_fits() {
         fits_check::each_language("fits_tests::everything_fits", || {
             i18n::init(&i18n::SKY);
             let (mut app, _) = App::init(Core::default(), None);
+            app.evening_of(1_798_135_200); // 2026-12-24, 18:00 UTC
             let mut wrong = Vec::new();
             let views: Vec<_> = app.views.iter().collect();
             for view in views {
