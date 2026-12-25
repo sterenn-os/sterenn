@@ -338,9 +338,13 @@ elif (( errors == 0 )); then
     if vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null 2>&1; then
         display_checks || errors=1
         window_size_checks || errors=1
-        panel_after_sizes_checks || errors=1
     fi
     vm_check_crashes boot || errors=1
+    # After the crash check: applets dump their core when the panel they
+    # belong to is stopped
+    if vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null 2>&1; then
+        panel_after_sizes_checks || errors=1
+    fi
     # Last: it closes the test user's session
     if vm "id ${DEMO_USER}" >/dev/null 2>&1; then
         parental_time_up_checks || errors=1
