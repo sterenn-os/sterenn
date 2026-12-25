@@ -411,7 +411,8 @@ fn a_child_of_another_version_keeps_everything() {
     // The parental controls' service sets her rules aside there
     start_version(&host, "new", "old");
     host.write("/passwd", &PASSWD[..PASSWD.find("lea:").unwrap()]);
-    parental_aside::set_aside("lea", Accounts::load().uid("lea"), 1_797_523_200).unwrap();
+    let now = unix_time().unwrap();
+    parental_aside::set_aside("lea", Accounts::load().uid("lea"), now).unwrap();
     assert_eq!(command(Some("sync")), 0);
     assert!(!host.exists(rules_file) && host.exists(torrents));
     assert!(!host.calls().iter().any(|call| call.contains("start")));
