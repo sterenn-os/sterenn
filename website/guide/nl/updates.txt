@@ -39,7 +39,7 @@ Toch van gedachten veranderd voor het herstarten? Klik op **Annuleren**: de comp
 
 !shot go-back | Teruggaan: de versie van voor de laatste update, met een knop Ernaar teruggaan, en hoe het werkt in drie stappen. | Teruggaan, in het Bedieningspaneel.
 
-Accounts, wachtwoorden en wifinetwerken die sinds de update zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je hebt verlaten, wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende, die het probleem meestal oplost. Verschijnt het aanmeldscherm niet meer? Na twee mislukte starts gaat de computer vanzelf terug. Zie [Problemen oplossen](../troubleshooting/#no-boot).
+Accounts, wachtwoorden en wifinetwerken die sinds de update zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je hebt verlaten, wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende, die het probleem meestal oplost. Verschijnt het aanmeldscherm niet meer? Na twee mislukte starts gaat de computer vanzelf terug, en **Bijwerken** zegt welke versie niet opstartte. Zie [Problemen oplossen](../troubleshooting/#no-boot).
 
 ## Automatische updates uitzetten {#automatic | Automatische updates}
 Automatische updates brengen de beveiligingsupdates: laat ze aan, tenzij je een goede reden hebt, zoals een tijdje een beperkte verbinding.

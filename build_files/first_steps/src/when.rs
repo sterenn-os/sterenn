@@ -40,6 +40,19 @@ pub fn version(version: &str) -> String {
     }
 }
 
+/// The same beside the version running: its number when both came out the
+/// same day, which would not tell them apart
+pub fn version_beside(version: &str, running: &str) -> String {
+    if version_day(version) == version_day(running) {
+        fill(
+            tr("Version {}"),
+            &crate::updates_status::shown_version(version),
+        )
+    } else {
+        self::version(version)
+    }
+}
+
 /// Go back's row: when to use it, with the day of the version it goes back
 /// to (None: a version without a date)
 pub fn back_to(version: &str) -> Option<String> {
@@ -70,6 +83,14 @@ mod tests {
                 "Version of December 3 (F45.20261203.2)"
             );
             assert_eq!(version_full("45.1"), "Version F45.1");
+            assert_eq!(
+                version_beside("45.20261127", "45.20261127.1"),
+                "Version F45.20261127"
+            );
+            assert_eq!(
+                version_beside("45.20261127", "45.20261201"),
+                "Version of November 27"
+            );
         }
         assert!(version_day("45.20261327.1").is_none());
         assert!(version_day("45.2026112").is_none());

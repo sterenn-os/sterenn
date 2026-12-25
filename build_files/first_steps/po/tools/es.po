@@ -41,6 +41,9 @@ msgstr "Arranca en el próximo reinicio."
 msgid "A new version is ready"
 msgstr "Hay una nueva versión lista"
 
+msgid "An earlier version is ready"
+msgstr "Hay una versión anterior lista"
+
 msgid "Restart"
 msgstr "Reiniciar"
 
@@ -2086,6 +2089,9 @@ msgstr "También llega sola."
 msgid "A new version is available"
 msgstr "Hay una nueva versión disponible"
 
+msgid "An earlier version is available"
+msgstr "Hay una versión anterior disponible"
+
 msgid "Download"
 msgstr "Descargar"
 
@@ -3012,6 +3018,9 @@ msgstr "Actualízalas tú en COSMIC Store."
 
 msgid "Automatic updates are off"
 msgstr "Actualizaciones automáticas desactivadas"
+
+msgid "A version did not start"
+msgstr "Una versión no arrancó"
 
 
 msgid "Get help from someone close"

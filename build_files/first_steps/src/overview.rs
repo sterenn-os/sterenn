@@ -50,6 +50,7 @@ pub const TEXTS: &[&str] = &[
     "Ready at the next restart.",
     "Updates are paused",
     "Automatic updates are off",
+    "A version did not start",
     "The version could not be read.",
     "One device has an update.",
     "{} device has an update.",
@@ -392,6 +393,10 @@ impl Page {
             Some(Ok(system)) if system.health.warns() => {
                 Summary::Warns(tr("Updates are not going through").to_owned())
             }
+            Some(Ok(System {
+                went_back_from: Some(_),
+                ..
+            })) => Summary::Warns(tr("A version did not start").to_owned()),
             // No check went through lately: the page's own words, not "Up
             // to date" (updates_health.rs)
             Some(Ok(System {
@@ -425,7 +430,11 @@ impl Page {
     /// row's button then opens their updates (tools_menu.rs).
     pub fn devices_waiting(&self, system: Option<&Result<System, String>>) -> Option<usize> {
         let system = system?.as_ref().ok()?;
-        if system.paused || system.staged.is_some() || system.health.warns() {
+        if system.paused
+            || system.staged.is_some()
+            || system.health.warns()
+            || system.went_back_from.is_some()
+        {
             return None;
         }
         self.firmware.flatten().filter(|devices| *devices > 0)

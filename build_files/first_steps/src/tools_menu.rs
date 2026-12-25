@@ -483,7 +483,7 @@ impl App {
     /// (tools.rs, summary: nothing runs, no new version of the system)
     fn devices_warn(&self) -> bool {
         self.updates.working().is_none()
-            && !self.updates.found()
+            && self.updates.found().is_none()
             && self
                 .overview
                 .devices_waiting(self.updates.system().as_ref())

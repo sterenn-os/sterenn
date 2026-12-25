@@ -16,7 +16,7 @@ use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outco
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
 use crate::updates_status::{
-    Channel, Deployment, Status, Summary, read_status, shown_version, stable_tags,
+    Channel, Deployment, Status, Summary, is_before, read_status, shown_version, stable_tags,
 };
 use cosmic::app::Task;
 use cosmic::iced::{Alignment, Length, Subscription};
@@ -35,7 +35,7 @@ pub use details::TEXTS as DETAILS_TEXTS;
 // Whether updates go through, the first row's words and the alert's
 #[path = "updates_health.rs"]
 mod health;
-pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert};
+pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert, went_back};
 // The question before a restart
 #[path = "updates_restart.rs"]
 mod restart;
@@ -56,6 +56,7 @@ pub const TEXTS: &[&str] = &[
     "Updates",
     "The one running now.",
     "A new version is ready",
+    "An earlier version is ready",
     "One tested update a week.",
     "Daily updates, sooner but less tested.",
     "dev channel: every change, for testers.",
@@ -579,6 +580,7 @@ impl Page {
                 paused: status.channel() == Some(Channel::Pinned),
                 staged: status.staged.as_ref().map(|d| d.version.clone()),
                 version: status.booted.version.clone(),
+                went_back_from: status.went_back_from().map(str::to_owned),
                 health: status.health.clone(),
             }),
             Err(error) => Err(error.clone()),
@@ -722,10 +724,18 @@ impl Page {
                     settings::item_row(vec![
                         state_icon("software-update-available-symbolic", true),
                         status_text(
-                            tr("A new version is ready").to_owned(),
+                            tr(if is_before(&staged.version, &status.booted.version) {
+                                "An earlier version is ready"
+                            } else {
+                                "A new version is ready"
+                            })
+                            .to_owned(),
                             format!(
                                 "{}. {}",
-                                crate::when::version(&staged.version),
+                                crate::when::version_beside(
+                                    &staged.version,
+                                    &status.booted.version
+                                ),
                                 tr("It starts at the next restart.")
                             ),
                         ),

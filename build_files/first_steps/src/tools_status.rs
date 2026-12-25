@@ -41,12 +41,12 @@ impl App {
             // (what Check now and Download do, said where they were pressed)
             Tool::Update => match self.updates.working() {
                 Some(caption) => Summary::Working(caption),
-                None if self.updates.found() => {
-                    Summary::Says(tr("A new version is available").to_owned())
-                }
-                None => self
-                    .overview
-                    .update_summary(self.updates.system(), self.details),
+                None => match self.updates.found() {
+                    Some(found) => Summary::Says(found.to_owned()),
+                    None => self
+                        .overview
+                        .update_summary(self.updates.system(), self.details),
+                },
             },
             Tool::Space if self.maintenance.cleaning() => {
                 Summary::Working(tr("Cleaning up…").to_owned())
@@ -192,6 +192,13 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                     )
                 })
             }
+            Some(Ok(updates_status::Summary {
+                went_back_from: Some(version),
+                ..
+            })) => {
+                let (title, caption) = updates_page::went_back(&version);
+                Some((2, open(title, caption)))
+            }
             Some(Ok(_)) => match known.devices {
                 Some(1) => Some((
                     6,
@@ -293,6 +300,7 @@ mod tests {
             version: "45.20261127".to_owned(),
             staged: None,
             paused,
+            went_back_from: None,
             health: Default::default(),
         }))
     }
@@ -395,6 +403,27 @@ mod tests {
         assert_eq!(
             with(Health::Off(None)).1.title,
             "Automatic updates are turned off"
+        );
+        // A version that did not start here, in the words of Go back's page
+        let (rank, went_back) = alert_for(
+            Tool::Update,
+            "",
+            Known {
+                system: Some(Ok(updates_status::Summary {
+                    went_back_from: Some("45.20261224".to_owned()),
+                    ..system(false).unwrap().unwrap()
+                })),
+                devices: Some(1),
+                ..known()
+            },
+        );
+        assert_eq!(rank, 2);
+        assert_eq!(
+            (went_back.title.as_str(), went_back.caption.as_str()),
+            (
+                "The version of December 24 (F45.20261224) is set aside",
+                "It never showed the login screen: this computer went back."
+            )
         );
         // Fine or not checked yet: only the tile's own caption, if it warns
         assert_eq!(with(Health::NotYet).0, 7);

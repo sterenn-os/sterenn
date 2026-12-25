@@ -260,6 +260,7 @@ fn update_row_says_what_its_page_says() {
             version: "45.20261203.2".to_owned(),
             staged: staged.map(str::to_owned),
             paused: false,
+            went_back_from: None,
             health,
         }))
     };
@@ -305,6 +306,16 @@ fn update_row_says_what_its_page_says() {
     let off = system(Health::Off(None), None);
     assert_eq!(page.devices_waiting(off.as_ref()), None);
     assert!(matches!(page.update_summary(off, false), Summary::Warns(_)));
+    // A version that did not start here, before the devices and "Up to date"
+    let went_back = Some(Ok(System {
+        went_back_from: Some("45.20261208.1".to_owned()),
+        ..system(Health::Checked(checked(0)), None).unwrap().unwrap()
+    }));
+    assert_eq!(page.devices_waiting(went_back.as_ref()), None);
+    assert_eq!(
+        page.update_summary(went_back, false),
+        Summary::Warns(tr("A version did not start").to_owned())
+    );
     // fwupd did not answer: nothing about the devices
     page.firmware = Some(None);
     assert_eq!(

@@ -42,6 +42,9 @@ msgstr ""
 msgid "A new version is ready"
 msgstr ""
 
+msgid "An earlier version is ready"
+msgstr ""
+
 msgid "Restart"
 msgstr ""
 
@@ -2088,6 +2091,9 @@ msgstr ""
 msgid "A new version is available"
 msgstr ""
 
+msgid "An earlier version is available"
+msgstr ""
+
 msgid "Download"
 msgstr ""
 
@@ -3013,6 +3019,9 @@ msgid "Update them yourself in COSMIC Store."
 msgstr ""
 
 msgid "Automatic updates are off"
+msgstr ""
+
+msgid "A version did not start"
 msgstr ""
 
 

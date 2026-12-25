@@ -39,6 +39,9 @@ msgstr "Ze start bij de volgende herstart."
 msgid "A new version is ready"
 msgstr "Er is een nieuwe versie klaar"
 
+msgid "An earlier version is ready"
+msgstr "Er is een eerdere versie klaar"
+
 msgid "Restart"
 msgstr "Herstarten"
 
@@ -2068,6 +2071,9 @@ msgstr "Ze komt ook vanzelf."
 msgid "A new version is available"
 msgstr "Er is een nieuwe versie beschikbaar"
 
+msgid "An earlier version is available"
+msgstr "Er is een eerdere versie beschikbaar"
+
 msgid "Download"
 msgstr "Downloaden"
 
@@ -2991,6 +2997,9 @@ msgstr "Werk ze zelf bij in COSMIC Store."
 
 msgid "Automatic updates are off"
 msgstr "Automatische updates staan uit"
+
+msgid "A version did not start"
+msgstr "Een versie startte niet op"
 
 msgid "Get help from someone close"
 msgstr "Hulp krijgen van iemand die je kent"

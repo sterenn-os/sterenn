@@ -15,7 +15,7 @@ fn back_to(version: &str) -> String {
 }
 
 /// "The version of 28 November is set aside"
-fn set_aside(version: &str) -> String {
+pub(super) fn set_aside(version: &str) -> String {
     match crate::when::version_named(version) {
         Some(named) => fill(tr("The version of {} is set aside"), &named),
         None => fill(tr("Version {} is set aside"), &shown_version(version)),

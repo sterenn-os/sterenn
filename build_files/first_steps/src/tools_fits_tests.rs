@@ -90,6 +90,13 @@ fn update_states(wrong: &mut Vec<String>) {
             },
         ),
         (
+            "an earlier version of the same day",
+            Status {
+                found: parse_found(r#"{"version": "45.20261217"}"#),
+                ..usual.clone()
+            },
+        ),
+        (
             "an update waits",
             Status {
                 staged: Some(newer.clone()),

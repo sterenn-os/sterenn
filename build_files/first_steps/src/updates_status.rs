@@ -66,6 +66,17 @@ pub fn shown_version(version: &str) -> String {
     }
 }
 
+/// Whether a version came out before another one, by their numbers
+/// (45.20261130, then 45.20261130.1). Not when one of them has none.
+pub fn is_before(version: &str, other: &str) -> bool {
+    let numbers = |version: &str| -> Option<Vec<u64>> {
+        version.split('.').map(|part| part.parse().ok()).collect()
+    };
+    numbers(version)
+        .zip(numbers(other))
+        .is_some_and(|(version, other)| version < other)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Channel {
     Stable,
@@ -179,6 +190,17 @@ impl Status {
         })
     }
 
+    /// The version that did not show its login screen here, until a newer
+    /// one is found: this computer went back from it by itself
+    pub fn went_back_from(&self) -> Option<&str> {
+        let held = self.held.as_deref().filter(|_| self.held_by_itself)?;
+        (held != self.booted.version
+            && self.staged.is_none()
+            && self.new_version().is_none()
+            && !self.rollback_queued)
+            .then_some(held)
+    }
+
     /// The channel the next restart follows (switching channel stages the
     /// image of the new one)
     pub fn channel(&self) -> Option<Channel> {
@@ -216,6 +238,8 @@ pub struct Summary {
     pub staged: Option<String>,
     /// On a version of its own, without updates
     pub paused: bool,
+    /// The version that did not start here (Status::went_back_from)
+    pub went_back_from: Option<String>,
     pub health: crate::updates_checked::Health,
 }
 
@@ -383,6 +407,52 @@ fn is_stable_tag(tag: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tells_an_earlier_version_from_a_newer_one() {
+        assert!(is_before("45.20261224", "45.20261224.1"));
+        assert!(is_before("45.20261224.2", "45.20261224.10"));
+        assert!(is_before("45.20261231", "46.20261101"));
+        assert!(!is_before("45.20261224", "45.20261224"));
+        assert!(!is_before("45.20261224.1", "45.20261224"));
+        assert!(!is_before("dev-abc1234", "45.20261224"));
+    }
+
+    /// Said until something newer is found, waits or runs
+    #[test]
+    fn a_version_that_did_not_start_is_said_until_the_next_one() {
+        let version = |version: &str| Deployment {
+            version: version.to_owned(),
+            ..Deployment::default()
+        };
+        let status = Status {
+            booted: version("45.20261217"),
+            held: Some("45.20261224".to_owned()),
+            held_by_itself: true,
+            ..Status::default()
+        };
+        assert_eq!(status.went_back_from(), Some("45.20261224"));
+        for later in [
+            Status {
+                held_by_itself: false,
+                ..status.clone()
+            },
+            Status {
+                booted: version("45.20261224"),
+                ..status.clone()
+            },
+            Status {
+                staged: Some(version("45.20261231")),
+                ..status.clone()
+            },
+            Status {
+                found: parse_found(r#"{"version": "45.20261231"}"#),
+                ..status.clone()
+            },
+        ] {
+            assert_eq!(later.went_back_from(), None, "{later:?}");
+        }
+    }
 
     const IMAGE: &str = "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn";
 

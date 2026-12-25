@@ -39,7 +39,7 @@ Zmiana zdania przed ponownym uruchomieniem? Kliknij **Anuluj**: komputer zostaje
 
 !shot go-back | Cofnij się: wersja sprzed ostatniej aktualizacji z przyciskiem Wróć do niej i opis działania w trzech krokach. | Cofnij się, w Centrum sterowania.
 
-Konta, hasła i sieci Wi-Fi zmienione od aktualizacji wracają do poprzedniego stanu. Opuszczona wersja nie zostanie zainstalowana ponownie: aktualizacje ruszą od następnej, która zwykle naprawia problem. Ekran logowania już się nie pojawia? Po dwóch nieudanych uruchomieniach komputer sam wraca do poprzedniej wersji. Zobacz [Rozwiązywanie problemów](../troubleshooting/#no-boot).
+Konta, hasła i sieci Wi-Fi zmienione od aktualizacji wracają do poprzedniego stanu. Opuszczona wersja nie zostanie zainstalowana ponownie: aktualizacje ruszą od następnej, która zwykle naprawia problem. Ekran logowania już się nie pojawia? Po dwóch nieudanych uruchomieniach komputer sam wraca do poprzedniej wersji, a **Aktualizuj** mówi, która wersja się nie uruchomiła. Zobacz [Rozwiązywanie problemów](../troubleshooting/#no-boot).
 
 ## Wyłącz automatyczne aktualizacje {#automatic | Automatyczne aktualizacje}
 Automatyczne aktualizacje przynoszą poprawki bezpieczeństwa: zostaw je włączone, chyba że masz dobry powód, na przykład przez jakiś czas ograniczone połączenie.

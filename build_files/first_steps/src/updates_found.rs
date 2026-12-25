@@ -13,6 +13,7 @@ const ERROR: &str = "/run/sterenn/update-error";
 pub const TEXTS: &[&str] = &[
     GENUINE,
     "A new version is available",
+    "An earlier version is available",
     "It also arrives by itself.",
     "Download",
     "You are up to date. The version of {} stays set aside.",
@@ -108,6 +109,16 @@ pub(super) fn up_to_date(status: &Status) -> String {
     }
 }
 
+/// The version found, beside the one running: an earlier one when the last
+/// was recalled, or on another channel
+fn available(found: &str, running: &str) -> &'static str {
+    tr(if is_before(found, running) {
+        "An earlier version is available"
+    } else {
+        "A new version is available"
+    })
+}
+
 impl Page {
     /// The version found and its Download button, until it is on the disk
     pub(super) fn found_row<'a>(
@@ -120,10 +131,10 @@ impl Page {
             state_icon("software-update-available-symbolic", true),
             // (when it starts is said once it is downloaded)
             status_text(
-                tr("A new version is available").to_owned(),
+                available(&found.version, &status.booted.version).to_owned(),
                 format!(
                     "{}. {}",
-                    crate::when::version(&found.version),
+                    crate::when::version_beside(&found.version, &status.booted.version),
                     // (turned off, nothing downloads it by itself)
                     if status.health.off() {
                         tr("It starts at the next restart.")
@@ -227,13 +238,12 @@ impl Page {
         }
     }
 
-    /// A new version was found and is not downloaded yet (Update's row
-    /// says it, unless one already waits for its restart)
-    pub fn found(&self) -> bool {
-        self.status
-            .as_ref()
-            .and_then(|status| status.as_ref().ok())
-            .is_some_and(|status| status.staged.is_none() && status.new_version().is_some())
+    /// What Update's row says of a version found and not downloaded yet
+    /// (None: none, or one already waits for its restart)
+    pub fn found(&self) -> Option<&'static str> {
+        let status = self.status.as_ref()?.as_ref().ok()?;
+        let found = status.new_version().filter(|_| status.staged.is_none())?;
+        Some(available(&found.version, &status.booted.version))
     }
 }
 
