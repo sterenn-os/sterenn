@@ -25,9 +25,10 @@ esac
 info="$(/usr/libexec/sterenn-system-info)"
 if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
     # The error may name the home folder or an account, a child's first
-    # name among them: hide every person's account and name, the report is
-    # public. Names of 2 letters or more, as whole words in any case ("Jo",
-    # not the "jo" of "jobs")
+    # name among them: hide every person's account and name, this computer's
+    # name, and those a linked computer sent. The report is public. Names of
+    # 2 letters or more, as whole words in any case ("Jo", not the "jo" of
+    # "jobs")
     export LC_ALL=C.UTF-8
     error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}"/'~'}"
     # An address keeps only where it leads: a user in it, or what follows
@@ -35,26 +36,32 @@ if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
     error="$(sed -E -e 's|(://)[^/[:space:]@]*@|\1|g' \
         -e 's|(://[^[:space:]?#]*)[?#][^[:space:]]*|\1|g' <<<"${error}")"
     declare -A hidden=()
+    hide() { # what to show instead, then names
+        local word shown="$1" names="${*:2}"
+        for word in ${names//[^[:alnum:]]/ }; do
+            if (( ${#word} >= 2 )); then
+                hidden["${word,,}"]="${shown}"
+            fi
+        done
+    }
+    while read -r name; do
+        # (the system's own names, that a computer has until it gets one)
+        [[ "${name,,}" =~ ^(sterenn|fedora|localhost)$ ]] || hide "<name>" "${name}"
+    done < <(uname -n
+        cat /etc/hostname 2>/dev/null
+        # (only parents can read these lists)
+        jq -r '.name, (.children[]? | .user, .name) | strings' /var/lib/sterenn/family-link/remote/*.json 2>/dev/null)
     while IFS=: read -r name _ uid _ gecos _; do
         if ! [[ "${uid}" =~ ^[0-9]+$ ]] || (( uid < 1000 || uid >= 60000 )); then
             continue
         fi
-        words="${name} ${gecos%%,*}"
-        for word in ${words//[^[:alnum:]]/ }; do
-            if (( ${#word} >= 2 )); then
-                hidden["${word,,}"]=1
-            fi
-        done
+        hide "<user>" "${name}" "${gecos%%,*}"
     done < <(getent passwd)
     shown=""
     while [[ "${error}" =~ ^([^[:alnum:]]*)([[:alnum:]]+) ]]; do
         word="${BASH_REMATCH[2]}"
         shown+="${BASH_REMATCH[1]}"
-        if [[ -n "${hidden["${word,,}"]:-}" ]]; then
-            shown+="<user>"
-        else
-            shown+="${word}"
-        fi
+        shown+="${hidden["${word,,}"]:-${word}}"
         error="${error:${#BASH_REMATCH[0]}}"
     done
     error="${shown}${error}"
