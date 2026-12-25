@@ -51,6 +51,7 @@ pub const TEXTS: &[&str] = &[
     "Updates are paused",
     "Automatic updates are off",
     "A version did not start",
+    "No more security fixes",
     "The version could not be read.",
     "One device has an update.",
     "{} device has an update.",

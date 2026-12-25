@@ -19,7 +19,6 @@ pub const TEXTS: &[&str] = &[
     "Automatic updates are turned off",
     "Security fixes no longer arrive by themselves.",
     "Turn them back on",
-    "Update problem",
     "The last check that went through was {} day ago.",
     "The last check that went through was {} days ago.",
     "This version no longer gets security fixes",
