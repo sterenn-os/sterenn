@@ -214,6 +214,12 @@ vm "grub2-editenv list" | grep -qx 'boot_success=1' \
 # the Updates app's helper would, then pretend another version was.
 hold=/var/lib/sterenn/update-hold checked=/var/lib/sterenn/update-checked
 upgrade_check="$(vm "bootc upgrade --check" 2>&1)" || upgrade_check=""
+# While a check runs, bootc can say that it waits before its answer: the
+# answer must stay readable for the programs that ask it (vm_status)
+answer="$(vm 'bootc upgrade --check > /dev/null 2>&1 & sleep 0.5; bootc status --json; wait')" || answer=""
+log "bootc's status during a check starts with: $(head -n 1 <<<"${answer}" | cut -c 1-60)"
+sed -n '/^{/,$p' <<<"${answer}" | jq -e .status.booted >/dev/null \
+    || { echo "::error::bootc's status cannot be read during a check"; errors=1; }
 available="$(sed -n 's/^  Digest: //p' <<<"${upgrade_check}" | head -n 1)"
 if [[ -n "${available}" ]]; then
     vm "mkdir -p ${hold%/*} && echo '${available} 44.test' > ${hold}"
