@@ -69,9 +69,10 @@ better as an app they install, or as a page of the guide.
 
 ## Left out on purpose
 
-Looked at, and not planned: Android apps, the mirroring of a phone's screen,
-computers with an ARM processor, a launcher that restarts in Windows, and
-wallpapers that change with the hour or the season.
+Looked at, and not planned: an account for guests, Android apps, the
+mirroring of a phone's screen, computers with an ARM processor, a launcher
+that restarts in Windows, and wallpapers that change with the hour or the
+season.
 
 Waited for from COSMIC, and not made here meanwhile: night light, live
 captions, fingerprint reading in the settings, the permissions of apps, and
