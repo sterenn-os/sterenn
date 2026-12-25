@@ -358,7 +358,7 @@ pub fn remember_windows(uuid: &str) {
             let _ = std::fs::create_dir_all(parent);
         }
         let text: String = known.into_iter().map(|uuid| uuid + "\n").collect();
-        let _ = std::fs::write(file, text);
+        let _ = crate::system::write_whole(&file, text);
     }
 }
 

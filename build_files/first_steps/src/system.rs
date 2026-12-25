@@ -108,7 +108,7 @@ pub fn tour_forget(name: &str) {
 pub fn tour_write(name: &str, value: &str) {
     let dir = config_dir().join("sterenn");
     if let Err(error) =
-        std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join(name), value))
+        std::fs::create_dir_all(&dir).and_then(|()| write_whole(&dir.join(name), value))
     {
         eprintln!("Could not save {name}: {error}");
     }

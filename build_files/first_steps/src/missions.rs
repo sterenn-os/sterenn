@@ -188,7 +188,7 @@ fn place_launcher(child: bool, system: Option<&str>, own: &Path) -> std::io::Res
                 if let Some(dir) = own.parent() {
                     std::fs::create_dir_all(dir)?;
                 }
-                std::fs::write(own, wanted)?;
+                crate::system::write_whole(own, wanted)?;
             }
             Ok(())
         }

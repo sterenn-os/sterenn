@@ -405,13 +405,16 @@ pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) -> BTr
         );
         if let Err(error) = std::fs::write(&path, entry) {
             eprintln!("{}: {error}", path.display());
+            let _ = std::fs::remove_file(&path);
         }
     }
     hidden.into_iter().map(str::to_owned).collect()
 }
 
+/// Written by `hide`, or empty: a power cut before the disk had its words
 fn is_ours(path: &Path) -> bool {
-    std::fs::read_to_string(path).is_ok_and(|text| text.lines().any(|line| line.trim() == MARK))
+    std::fs::read_to_string(path)
+        .is_ok_and(|text| text.is_empty() || text.lines().any(|line| line.trim() == MARK))
 }
 
 #[cfg(test)]
@@ -494,6 +497,10 @@ mod tests {
         assert!(hide(&dir, &apps, None).is_empty());
         assert!(!dir.join("b.desktop").exists());
         assert!(dir.join("mine.desktop").exists());
+        // Emptied by a power cut
+        std::fs::write(dir.join("b.desktop"), "").unwrap();
+        assert!(hide(&dir, &apps, None).is_empty());
+        assert!(!dir.join("b.desktop").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

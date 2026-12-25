@@ -255,7 +255,7 @@ pub(super) fn more_time_launcher(show: bool) {
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    if let Err(error) = std::fs::write(&path, entry) {
+    if let Err(error) = sterenn_apps::system::write_whole(&path, entry) {
         eprintln!("{}: {error}", path.display());
     }
 }
