@@ -363,6 +363,9 @@ grep -qE '^SUPPORT_END="?[0-9]{4}-[0-9]{2}-[0-9]{2}"?$' /usr/lib/os-release
 # Links to the repository, also from sterenn-nvidia
 grep -qx 'HOME_URL="https://github.com/sterenn-os/sterenn"' /usr/lib/os-release
 grep -qx 'BUG_REPORT_URL="https://github.com/sterenn-os/sterenn/issues"' /usr/lib/os-release
+# The guide and its privacy page
+grep -qx 'DOCUMENTATION_URL="https://sterenn-os.org/docs/"' /usr/lib/os-release
+grep -qx 'PRIVACY_POLICY_URL="https://sterenn-os.org/docs/privacy/"' /usr/lib/os-release
 # The live ISO installer matches its profile on VARIANT_ID
 grep -qE '^VARIANT_ID=sterenn(-nvidia)?$' /usr/lib/os-release
 # The computer's name until the person picks one, which NetworkManager
