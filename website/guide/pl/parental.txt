@@ -52,7 +52,7 @@ W nocy sesja dziecka się zamyka, a ekran logowania nie wpuszcza go aż do rana.
 
 Dziecko dostaje ostrzeżenie przed zamknięciem sesji, tak jak przy czasie ekranowym. Przypomnij mu, żeby zapisało swoją pracę.
 
-## Wybierz strony {#websites | Strony}
+## Wybierz lub zablokuj strony {#websites | Strony}
 Karta **Internet** ustala, co dziecko może otwierać, w każdej przeglądarce i każdej aplikacji.
 
 - **Blokuj nieodpowiednie strony** jest włączone od początku: strony z treściami dla dorosłych, nawet częściowo jak Reddit, złośliwe strony i te, które omijają filtry (VPN, proxy), są blokowane, a bezpieczne wyszukiwanie wymuszone.
@@ -60,7 +60,7 @@ Karta **Internet** ustala, co dziecko może otwierać, w każdej przeglądarce i
 - **Inne zablokowane strony** dodaje twoje własne strony, na przykład z hazardem albo z czatem z AI, których filtr nie obejmuje. Komunikat mówi dziecku, gdy próbuje otworzyć zablokowaną przez ciebie stronę.
 - **Wyjątki filtra** przepuszczają stronę, którą filtr zablokował przez pomyłkę.
 - Pozycja **Filmy i torrenty**, na początku wyłączona: przycisk **Zmień…** pozwala dziecku zapisywać w aplikacji **Pobrane** filmy ze stron, które może otworzyć, i pobierać torrenty. Filtr stron nie może sprawdzić torrentów, które pochodzą z komputerów innych osób: przy opcji **Tylko dozwolone strony** pozostają wyłączone.
-- **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Komunikat mówi dziecku, gdy strony nie ma na twojej liście.
+- **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Ten podręcznik otwiera się zawsze. Komunikat mówi dziecku, gdy innej strony nie ma na twojej liście.
 
 !shot parental-internet | Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem Blokuj sieci społecznościowe, Inne zablokowane strony, Wyjątki filtra, Filmy i torrenty i, dla najmłodszych, Tylko dozwolone strony. | Karta Internet dziecka.
 
@@ -211,7 +211,6 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 - Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo rozszerzenie VPN do przeglądarki, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje jedno i drugie. **Aplikacje zatwierdzone przez rodzica** nie pozwala uruchomić Tor Browser, ale nie blokuje rozszerzenia dodanego do przeglądarki.
 - Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
 - Konsola tekstowa ([[Ctrl]] + [[Alt]] + [[F3]]) przestrzega tych samych godzin i otwiera się tylko dziecku, które może używać terminala.
-- Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma. Jeśli przegląd rodziny mówi, że menu nie jest zablokowane, uruchom komputer ponownie. Jeśli nadal tak mówi, być może inny system w menu potrzebowałby hasła, aby się uruchomić: wybierz je samodzielnie, jak wyjaśniono niżej.
 - Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
 - W ustawieniach uruchamiania komputera (BIOS, UEFI) można zmienić datę: dopóki komputer jest offline, każda późniejsza data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny pokaże błędną datę, z czasem wykorzystanym pod nią.
 - Każdy komputer liczy własny czas ekranowy: dziecko z kontem na dwóch komputerach ma swój czas na obu. Podziel go między nie.
@@ -219,7 +218,16 @@ Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikac
 > warn: **Żeby zasady działały.** Wybierz hasło rodzica, którego dziecko nie zna: wpisane w sesji dziecka działa tylko na jedną zmianę. Ustaw też hasło w BIOS-ie (UEFI) komputera i wyłącz tam uruchamianie z USB.
 
 ::: expert
-Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`. Aby samodzielnie zmienić wiersz menu rozruchu, najpierw wybierz jego hasło poleceniami `sudo mount -o remount,rw /boot`, a potem `sudo grub2-setpassword`. Menu poprosi o nie razem z nazwą `root`.
+Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`.
+:::
+
+## Hasło menu rozruchu {#boot-menu | Menu rozruchu}
+Dopóki jakieś konto ma zasady, menu rozruchu nadal swobodnie uruchamia Sterenn OS i jego poprzednią wersję, ale zmiana jednego z jego wierszy wymaga hasła, którego nikt nie ma. Dzięki temu dziecko nie zmieni uruchamiania, aby obejść swoje zasady.
+
+Jeśli przegląd rodziny mówi, że menu nie jest zablokowane, uruchom komputer ponownie. Jeśli nadal tak mówi, być może inny system w menu potrzebowałby hasła, aby się uruchomić: wybierz je samodzielnie, jak wyjaśniono niżej.
+
+::: expert
+Aby samodzielnie zmienić wiersz menu rozruchu, najpierw wybierz jego hasło poleceniami `sudo mount -o remount,rw /boot`, `sudo grub2-setpassword` i `sudo mount -o remount,ro /boot`. Menu poprosi o nie razem z nazwą `root` i odczyta klawisze jak na klawiaturze amerykańskiej: użyj liter, które na twojej są w tym samym miejscu. Jeśli je zapomnisz, usuną je pierwsze polecenie, a potem `sudo rm /boot/grub2/user.cfg`.
 :::
 
 related:

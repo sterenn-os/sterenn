@@ -27,7 +27,7 @@ O leitor de tela lê em voz alta o que está com o foco do teclado: botões, men
 - Pressione [[Super]] + [[Alt]] + [[S]] para ligá-lo ou desligá-lo, em qualquer lugar.
 - Ou ative **Leitor de tela** em **Configurações**, **Acessibilidade**.
 
-Os aplicativos próprios do Sterenn OS, Central de controle, Controle parental e o tour Primeiros passos, ainda não são lidos em voz alta: o kit de ferramentas com que são feitos não passa o que mostram ao leitor de tela. Todos os botões, chaves e caixas deles são alcançados com [[Tab]], e [[Enter]] os pressiona.
+Os aplicativos próprios do Sterenn OS, da Central de controle ao Mural da família, ainda não são lidos em voz alta: o kit de ferramentas com que são feitos não passa o que mostram ao leitor de tela. Todos os botões, chaves e caixas deles são alcançados com [[Tab]], e [[Enter]] os pressiona.
 
 ## Contraste e cores {#contrast | Contraste e cores}
 Em **Configurações**, **Acessibilidade**:
@@ -51,6 +51,14 @@ Dá para fazer tudo sem mouse:
 - [[Super]] + [[Alt]] + [[Espaço]] abre o menu rápido, e [[Super]] + [[F1]] mostra todos os atalhos.
 
 Veja [Atalhos de teclado](../start/#shortcuts).
+
+## Antes da área de trabalho {#before | Antes da área de trabalho}
+- **Na tela de login**, o primeiro botão redondo abre o leitor de tela, a lupa, o alto contraste e as cores invertidas.
+- **Pelo pendrive**, a primeira tela, que pergunta o seu idioma, pode ligar o leitor de tela e aumentar tudo.
+- **A senha de um disco criptografado** é pedida antes que essas ajudas possam iniciar: nada lê essa tela em voz alta.
+
+## O que segue as normas e o que falta {#standards | As normas}
+Este site é feito para seguir a norma WCAG 2.2, nível AA: uma ferramenta verifica as páginas a cada mudança, no claro e no escuro. Os aplicativos próprios do Sterenn OS ainda não a seguem, porque não são lidos em voz alta. Algo atrapalha você? [Conte para nós](../troubleshooting/#report).
 
 related:
 - [Atalhos de teclado](../start/#shortcuts)

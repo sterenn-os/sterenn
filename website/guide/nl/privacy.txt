@@ -73,8 +73,18 @@ De tweede regel voorkomt dat hij bij elke start vanzelf aangaat.
 - **Firefox, Thunderbird en de andere apps** uit COSMIC Store wachten niet: ze worden elke dag bijgewerkt.
 - Alleen de huidige versies krijgen oplossingen. Een computer die op een oudere versie blijft (zie [Een oudere versie gebruiken](../updates/#older)), krijgt ze niet meer: hervat de updates zo snel mogelijk.
 
+## Heb je een antivirus nodig? {#antivirus | Antivirus}
+Nee. Apps komen uit COSMIC Store, niet uit bestanden van het web, en geen enkele kan de bestanden van het systeem wijzigen. Programma's voor Windows, ook virussen, starten hier niet vanzelf.
+
+Wat je het best beschermt, is hetzelfde als overal: laat de updates installeren, en geef nooit een wachtwoord omdat een pagina, een bericht of een beller erom vraagt.
+
 ## Een download controleren {#verify | Een download controleren}
-De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
+Is hij heel aangekomen? Vergelijk de controlesom met die in het bestand `.sha256`, dat je in een teksteditor opent. Open een terminal in de map van de ISO en typ:
+- **Op Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`
+- **Op een Mac**: `shasum -a 256 sterenn-live-amd64.iso`
+- **Op Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, dat zelf vergelijkt
+
+Komt hij echt van het project? De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map. De opdrachten hieronder, getypt in die map, halen de sleutel op en controleren alles met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```

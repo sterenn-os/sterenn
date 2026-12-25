@@ -499,8 +499,8 @@ impl App {
             Message::Docs(tool) => {
                 let path = tool.map_or("docs/", Tool::docs);
                 failure::launch(
-                    "xdg-open",
-                    &[&common::site_url(path)],
+                    sterenn_apps::GUIDE,
+                    &[path],
                     tr("Help on this tool"),
                     Message::Docs(tool),
                     Message::Failed,

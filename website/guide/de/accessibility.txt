@@ -27,7 +27,7 @@ Der Bildschirmleser liest vor, was den Tastaturfokus hat: Schaltflächen, Menüs
 - Drücken Sie [[Super]] + [[Alt]] + [[S]], um ihn ein- oder auszuschalten, überall.
 - Oder schalten Sie **Bildschirmleser** unter **Einstellungen**, **Barrierefreiheit** ein.
 
-Die eigenen Apps von Sterenn OS, Kontrollzentrum, Jugendschutz und die Tour Erste Schritte, werden noch nicht vorgelesen: Das Toolkit, mit dem sie gebaut sind, gibt ihren Inhalt nicht an den Bildschirmleser weiter. Alle ihre Schaltflächen, Schalter und Kästchen erreichen Sie mit [[Tab]], und [[Eingabe]] betätigt sie.
+Die eigenen Apps von Sterenn OS, vom Kontrollzentrum bis zur Familien-Pinnwand, werden noch nicht vorgelesen: Das Toolkit, mit dem sie gebaut sind, gibt ihren Inhalt nicht an den Bildschirmleser weiter. Alle ihre Schaltflächen, Schalter und Kästchen erreichen Sie mit [[Tab]], und [[Eingabe]] betätigt sie.
 
 ## Kontrast und Farben {#contrast | Kontrast und Farben}
 Unter **Einstellungen**, **Barrierefreiheit**:
@@ -51,6 +51,14 @@ Alles geht auch ohne Maus:
 - [[Super]] + [[Alt]] + [[Leertaste]] öffnet das Schnellmenü, und [[Super]] + [[F1]] zeigt alle Tastenkürzel.
 
 Siehe [Tastenkürzel](../start/#shortcuts).
+
+## Vor dem Desktop {#before | Vor dem Desktop}
+- **Auf dem Anmeldebildschirm** öffnet die erste runde Schaltfläche den Bildschirmleser, die Lupe, den hohen Kontrast und die umgekehrten Farben.
+- **Vom USB-Stick** aus kann der erste Bildschirm, der nach Ihrer Sprache fragt, den Bildschirmleser einschalten und alles vergrößern.
+- **Das Passwort einer verschlüsselten Festplatte** wird abgefragt, bevor diese Hilfen starten können: Diesen Bildschirm liest nichts vor.
+
+## Was den Normen entspricht und was fehlt {#standards | Die Normen}
+Diese Website soll der Norm WCAG 2.2, Stufe AA, entsprechen: Ein Werkzeug prüft ihre Seiten bei jeder Änderung, hell und dunkel. Die eigenen Apps von Sterenn OS entsprechen ihr noch nicht, weil sie nicht vorgelesen werden. Etwas behindert Sie? [Sagen Sie es uns](../troubleshooting/#report).
 
 related:
 - [Tastenkürzel](../start/#shortcuts)

@@ -8,8 +8,8 @@ Each directory is a tree of settings, with the paths of `/usr/share/cosmic`
 (and `gsettings/<schema>/<key>` for GSettings values, as `gsettings get`
 prints them). The build hashes them into
 `/usr/share/sterenn/previous-defaults.list`, together with Fedora's
-packaged COSMIC defaults and the earlier default themes
-(`build_files/theme`, variants `stock` and `frosted`).
+packaged COSMIC defaults and the earlier default themes (`build_files/theme`,
+the variants that `Containerfile.helpers` builds in `/out/previous`).
 
 - `upstream`: built-in defaults of COSMIC and GNOME that no package ships as a
   file (COSMIC's own icon theme, GTK's Adwaita icons and cursors).

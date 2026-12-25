@@ -3,22 +3,23 @@
 ## Supported versions
 
 Only the current images get security fixes: `ghcr.io/sterenn-os/sterenn`
-and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also `latest`) and `dev`.
-Older tags are not updated: `sudo bootc upgrade` (or the automatic updates)
-moves an installed system to the current image.
+and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also
+`latest`) and `dev`. Older tags are not updated: `sudo bootc upgrade` (or the
+automatic updates) moves an installed system to the current image.
 
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
 security fixes included, even those the Universal Blue base image does not
 have yet (except the kernel's, which come with it), and `stable` moves every
 Tuesday to a build that has spent a week on `testing`, so a Fedora fix
 usually reaches `stable` 8 to 15 days after Fedora ships it. The maintainer
-can also promote a newer build sooner, once it passed its tests. A failed build or promotion makes it later: a
-weekly check opens an issue when `stable` is more than 15 days old. A daily
-check lists the Fedora security fixes that `stable` and `testing` lack, in
-both editions, and opens an issue when `stable` has lacked one for more than
-15 days or when an important one is already in `testing`, which can then be
-promoted to `stable` sooner. Flatpak apps (Firefox, Thunderbird...) update
-every day from Flathub, whatever the channel.
+can also promote a newer build sooner, once it passed its tests. A failed
+build or promotion makes it later: a weekly check opens an issue when `stable`
+is more than 15 days old. A daily check lists the Fedora security fixes that
+`stable` and `testing` lack, in both editions, and opens an issue when
+`stable` has lacked one for more than 15 days or when an important one is
+already in `testing`, which can then be promoted to `stable` sooner. Flatpak
+apps (Firefox, Thunderbird...) update every day from Flathub, whatever the
+channel.
 
 ## Verifying what you install
 

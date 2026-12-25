@@ -1,8 +1,17 @@
 #!/usr/bin/bash
-# Open the Sterenn OS documentation in the browser, in the language of the
-# session when the site has it, in English otherwise (used by the
-# guide launcher).
+# Opens a page of the guide in the browser, in the language of the session
+# when the guide has it, in English otherwise (the guide launcher, the "?" of
+# the apps). The website's page, with its pictures, or the copy that comes
+# with the system when the website does not answer: no internet, or a filter
+# that refuses it. The copy is one file per language
+# (website/guide/one_page.py).
+#
+# Usage: sterenn-docs [docs/PAGE/[#PART] | docs/?search=WORDS]
 set -euo pipefail
+
+SITE="https://sterenn-os.org/"
+COPIES="${STERENN_GUIDE_DIR:-/usr/share/sterenn/guide}"
+page="${1:-docs/}"
 
 # The site's folder of a language, from the messages locale as gettext reads
 # it: LANGUAGE (a list), LC_ALL, LC_MESSAGES, LANG
@@ -23,4 +32,29 @@ for name in "${names[@]}"; do
     esac
     break
 done
-exec xdg-open "https://sterenn-os.org/${folder}docs/"
+address="${SITE}${folder}${page}"
+
+copy="${folder%/}"
+copy="${COPIES}/${copy:-en}.html"
+if [[ ! -r "${copy}" ]] || curl -fsI --max-time 3 -o /dev/null "${SITE}"; then
+    exec xdg-open "${address}"
+fi
+
+# Where the page is in the copy: docs/kids/#for-you is #kids-for-you
+[[ "${page}" =~ ^docs/(([a-z]+)/)?(\?search=([A-Za-z0-9%._~-]+)|#([a-z0-9-]+))?$ ]] || page=docs/
+if [[ -n "${BASH_REMATCH[4]:-}" ]]; then
+    part="search=${BASH_REMATCH[4]}"
+else
+    part="${BASH_REMATCH[2]:-index}${BASH_REMATCH[5]:+-${BASH_REMATCH[5]}}"
+fi
+
+# Firefox is a Flatpak: it reads the files of the home folder, not the
+# system's, and an address cannot name a part of them. So the account's own
+# copy goes to that part by itself.
+own="${XDG_CACHE_HOME:-${HOME}/.cache}/sterenn/guide.html"
+if ! mkdir -p "${own%/*}" \
+    || ! sed "s|^</body>|<script>location.replace(\"#${part}\")</script>\n&|" "${copy}" > "${own}"; then
+    # (a full disk)
+    own="${copy}"
+fi
+exec xdg-open "${own}"

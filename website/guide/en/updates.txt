@@ -1,12 +1,13 @@
 title: Updates
 head: Updates · Sterenn OS guide
 description: How Sterenn OS updates itself, seeing your version, finishing an update, going back to the previous version, older versions and device updates.
-lead: Sterenn OS updates itself in the background, once a week, with a version tested beforehand. You have nothing to do but restart from time to time.
+lead: Sterenn OS updates itself in the background, about once a week, with a version tested beforehand. You have nothing to do but restart from time to time.
 
 ## How updates work {#how | How it works}
-- **The system** downloads a new version once a week, in the background. It is checked, then applied the next time the computer starts, without interrupting you.
+- **The system** downloads a new version about once a week, in the background. It is checked, then applied the next time the computer starts, without interrupting you.
 - **The apps** from COSMIC Store update by themselves every day, and so do Firefox and Thunderbird.
 - **The previous version** stays installed: if something goes wrong, you go back to it in one click, even without the internet.
+- **A new edition**, with a new name, arrives the same way, about twice a year. There is nothing to reinstall.
 
 Your files, your apps and your settings are never touched by an update.
 

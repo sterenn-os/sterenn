@@ -23,6 +23,9 @@ use crate::parental_checkup_facts::read_facts;
 
 use sterenn_core::parental_usage::Ahead;
 
+// The parts of the guide the points lead to
+const LIMITS: &str = "docs/parental/#limits";
+const BOOT_MENU: &str = "docs/parental/#boot-menu";
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
 #[derive(Clone, Debug)]
@@ -33,7 +36,8 @@ pub(super) enum CheckupMessage {
     BlockTerminals(String),
     OpenBackup,
     OpenSpace,
-    OpenGuide,
+    /// A part of the guide's page on parental controls
+    OpenGuide(&'static str),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -133,15 +137,6 @@ pub(super) fn names(names: &[String]) -> String {
     }
 }
 
-/// The guide's page on what parental controls cannot stop, in the
-/// session's language
-fn guide_url() -> String {
-    format!(
-        "https://sterenn-os.org/{}docs/parental/#limits",
-        i18n::site_folder()
-    )
-}
-
 impl App {
     pub(super) fn checkup_update(&mut self, message: CheckupMessage) -> Task<Message> {
         match message {
@@ -175,7 +170,7 @@ impl App {
             }
             CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
             CheckupMessage::OpenSpace => process::spawn(TOOLS, &SPACE_PAGE),
-            CheckupMessage::OpenGuide => process::spawn("xdg-open", &[&guide_url()]),
+            CheckupMessage::OpenGuide(part) => sterenn_apps::open_guide(part),
         }
         Task::none()
     }
@@ -297,7 +292,7 @@ impl App {
                 )
                 .action(
                     "Open the guide",
-                    Message::Checkup(CheckupMessage::OpenGuide),
+                    Message::Checkup(CheckupMessage::OpenGuide(BOOT_MENU)),
                 ),
             );
         }
@@ -453,7 +448,7 @@ impl App {
             if let Some((label, message)) = point.action {
                 let ready = !self.saving && !self.busy;
                 // The guide opens in the browser: the mark of an outside link
-                let button = if matches!(message, Message::Checkup(CheckupMessage::OpenGuide)) {
+                let button = if matches!(message, Message::Checkup(CheckupMessage::OpenGuide(_))) {
                     style::web_button(tr(label))
                 } else {
                     widget::button::standard(tr(label))
@@ -541,7 +536,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                 .replace("{list}", &names(&used));
             points.push(Point::new(Level::Warn, title, caption).action(
                 "Open the guide",
-                Message::Checkup(CheckupMessage::OpenGuide),
+                Message::Checkup(CheckupMessage::OpenGuide(LIMITS)),
             ));
         }
     }
@@ -585,7 +580,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
         )
         .action(
             "Open the guide",
-            Message::Checkup(CheckupMessage::OpenGuide),
+            Message::Checkup(CheckupMessage::OpenGuide(LIMITS)),
         ),
     );
     // Stable: the points to check first, then in their order
@@ -783,10 +778,5 @@ mod tests {
             names(&["Léa".into(), "Tom".into(), "Zoé".into()]),
             "Léa, Tom and Zoé"
         );
-    }
-
-    #[test]
-    fn the_guide_is_in_the_session_language() {
-        assert!(guide_url().ends_with("docs/parental/#limits"));
     }
 }

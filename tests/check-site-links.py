@@ -183,8 +183,8 @@ def main():
                               f"“{described[picture]}”")
 
     # The programs: addresses written in full, and the pages the apps open
-    # in the session language (site_url("docs/#updates") in Tools, the
-    # tours' docs_url() and install_url())
+    # in the session language (open_guide("docs/kids/#for-you"), the tours'
+    # install_url())
     opened = 0
     files = [
         path

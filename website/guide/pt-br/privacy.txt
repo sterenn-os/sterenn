@@ -73,8 +73,18 @@ A segunda linha evita que ela ligue sozinha a cada inicialização.
 - **Firefox, Thunderbird e os outros aplicativos** da COSMIC Store não esperam: eles se atualizam todos os dias.
 - Só as versões atuais recebem correções. Um computador mantido numa versão mais antiga (veja [Usar uma versão mais antiga](../updates/#older)) deixa de recebê-las: retome as atualizações assim que puder.
 
+## É preciso um antivírus? {#antivirus | Antivírus}
+Não. Os aplicativos vêm da COSMIC Store, não de arquivos achados na web, e nenhum pode mudar os arquivos do sistema. Os programas feitos para Windows, vírus incluídos, não rodam sozinhos aqui.
+
+O que mais protege é o mesmo de qualquer lugar: deixe as atualizações serem instaladas, e nunca dê uma senha porque uma página, uma mensagem ou uma ligação a pede.
+
 ## Verificar um download {#verify | Verificar um download}
-O checksum de cada ISO live é assinado com a chave do projeto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Baixe a ISO, o arquivo `.sha256` dela e a assinatura `.sha256.sigstore.json` na mesma pasta. Os comandos abaixo, digitados nessa pasta, baixam a chave e verificam tudo com o [cosign](https://github.com/sigstore/cosign). Para a ISO NVIDIA, use os nomes `sterenn-nvidia-live-amd64`.
+Ele chegou inteiro? Compare o checksum dele com o do arquivo `.sha256`, que abre em um editor de texto. Abra um terminal na pasta da ISO e digite:
+- **No Windows**: `certutil -hashfile sterenn-live-amd64.iso SHA256`
+- **Em um Mac**: `shasum -a 256 sterenn-live-amd64.iso`
+- **No Linux**: `sha256sum -c sterenn-live-amd64.iso.sha256`, que compara sozinho
+
+Ele vem mesmo do projeto? O checksum de cada ISO live é assinado com a chave do projeto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Baixe a ISO, o arquivo `.sha256` dela e a assinatura `.sha256.sigstore.json` na mesma pasta. Os comandos abaixo, digitados nessa pasta, baixam a chave e verificam tudo com o [cosign](https://github.com/sigstore/cosign). Para a ISO NVIDIA, use os nomes `sterenn-nvidia-live-amd64`.
 
 ::: expert
 ```

@@ -27,7 +27,7 @@ El lector de pantalla lee en voz alta lo que tiene el foco del teclado: botones,
 - Pulsa [[Super]] + [[Alt]] + [[S]] para activarlo o desactivarlo, en cualquier sitio.
 - O activa **Lector de pantalla** en **Configuración**, **Accesibilidad**.
 
-Las aplicaciones propias de Sterenn OS, Centro de control, Control parental y el recorrido Primeros pasos, aún no se leen en voz alta: el kit de herramientas con el que están hechas no pasa lo que muestran al lector de pantalla. Todos sus botones, interruptores y casillas se alcanzan con [[Tab]], e [[Intro]] los pulsa.
+Las aplicaciones propias de Sterenn OS, del Centro de control al Tablón de la familia, aún no se leen en voz alta: el kit de herramientas con el que están hechas no pasa lo que muestran al lector de pantalla. Todos sus botones, interruptores y casillas se alcanzan con [[Tab]], e [[Intro]] los pulsa.
 
 ## Contraste y colores {#contrast | Contraste y colores}
 En **Configuración**, **Accesibilidad**:
@@ -51,6 +51,14 @@ Todo se puede hacer sin ratón:
 - [[Super]] + [[Alt]] + [[Espacio]] abre el menú rápido, y [[Super]] + [[F1]] muestra todos los atajos.
 
 Consulta [Atajos de teclado](../start/#shortcuts).
+
+## Antes del escritorio {#before | Antes del escritorio}
+- **En la pantalla de inicio**, el primer botón redondo abre el lector de pantalla, la lupa, el contraste alto y los colores invertidos.
+- **Desde la memoria USB**, la primera pantalla, que pregunta tu idioma, puede activar el lector de pantalla y hacerlo todo más grande.
+- **La contraseña de un disco cifrado** se pide antes de que estas ayudas puedan arrancar: nada lee esa pantalla en voz alta.
+
+## Qué cumple las normas y qué falta {#standards | Las normas}
+Este sitio está hecho para cumplir la norma WCAG 2.2, nivel AA: una herramienta revisa sus páginas en cada cambio, en claro y en oscuro. Las aplicaciones propias de Sterenn OS aún no la cumplen, porque no se leen en voz alta. ¿Algo te lo pone difícil? [Cuéntanoslo](../troubleshooting/#report).
 
 related:
 - [Atajos de teclado](../start/#shortcuts)

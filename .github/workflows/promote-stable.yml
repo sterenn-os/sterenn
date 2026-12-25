@@ -23,7 +23,7 @@ on:
         required: false
         default: ""
       skip_tests:
-        description: "Promote without the update and ISO tests (e.g. to roll stable back quickly); the ISOs are rebuilt afterwards"
+        description: "Promote without the update and ISO tests (e.g. to roll stable back quickly). The ISOs are rebuilt afterwards."
         type: boolean
         required: false
         default: false

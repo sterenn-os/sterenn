@@ -1,12 +1,13 @@
 title: Mises à jour
 head: Mises à jour · Guide de Sterenn OS
 description: Comment Sterenn OS se met à jour, voir votre version, terminer une mise à jour, revenir à la version précédente ou plus ancienne, mettre à jour les appareils.
-lead: Sterenn OS se met à jour en arrière-plan, une fois par semaine, avec une version testée avant. Vous n'avez rien d'autre à faire que redémarrer de temps en temps.
+lead: Sterenn OS se met à jour en arrière-plan, environ une fois par semaine, avec une version testée avant. Vous n'avez rien d'autre à faire que redémarrer de temps en temps.
 
 ## Comment marchent les mises à jour {#how | Comment ça marche}
-- **Le système** télécharge une nouvelle version une fois par semaine, en arrière-plan. Elle est vérifiée, puis appliquée au prochain démarrage de l'ordinateur, sans vous interrompre.
+- **Le système** télécharge une nouvelle version environ une fois par semaine, en arrière-plan. Elle est vérifiée, puis appliquée au prochain démarrage de l'ordinateur, sans vous interrompre.
 - **Les applications** de COSMIC Store se mettent à jour toutes seules chaque jour, tout comme Firefox et Thunderbird.
 - **La version précédente** reste installée : si quelque chose ne va pas, vous y revenez en un clic, même sans Internet.
+- **Une nouvelle édition**, avec un nouveau nom, arrive de la même façon, environ deux fois par an. Il n'y a rien à réinstaller.
 
 Vos fichiers, vos applications et vos réglages ne sont jamais touchés par une mise à jour.
 

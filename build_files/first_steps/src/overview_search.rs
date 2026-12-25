@@ -596,8 +596,8 @@ fn encoded(text: &str) -> String {
 }
 
 /// The guide, its search open on these words (website/site.js)
-pub(crate) fn guide_url(query: &str) -> String {
-    crate::common::site_url(&format!("docs/?search={}", encoded(query.trim())))
+pub(crate) fn guide_page(query: &str) -> String {
+    format!("docs/?search={}", encoded(query.trim()))
 }
 
 impl Page {

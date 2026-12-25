@@ -7,9 +7,9 @@ IMAGE_PRETTY_NAME="Sterenn OS"
 HOME_URL="https://github.com/${IMAGE_VENDOR}/sterenn"
 GUIDE_URL="https://sterenn-os.org/docs/"
 VERSION="${VERSION:-${FEDORA_MAJOR_VERSION}.$(date +%Y%m%d)}"
-# The version as people read it: F (Fedora) before the release number, as
-# Bluefin names its releases, so that it does not read as a string of
-# digits: F45.20261130.1. The machine identifiers keep the number alone:
+# The version as people read it: F (Fedora) before the release number, so
+# that it does not read as a string of digits: F45.20261130.1. The machine
+# identifiers keep the number alone:
 # IMAGE_VERSION (lower case only, as os-release asks), the image tags and
 # its version label (bootc status, rpm-ostree status, the CI's comparisons).
 # Control Center (updates_status.rs, shown_version), the bug report's details

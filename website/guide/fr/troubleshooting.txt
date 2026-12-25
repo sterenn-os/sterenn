@@ -121,6 +121,9 @@ flatpak kill org.example.App
 - **Redémarrez** de temps en temps : cela termine aussi les mises à jour.
 - **Le disque est presque plein ?** Voir [Libérer de l'espace](../files/#free-up-space).
 
+## Tout est trop petit à l'écran {#too-small | Trop petit}
+Ouvrez le **Centre de contrôle**, puis **À votre goût**, et cliquez sur **Grand** à côté de **Affichage** : le texte, le pointeur et les fenêtres s'agrandissent d'un coup. [Tout agrandir](../accessibility/#bigger) dit aussi comment aller par pas plus fins.
+
 ## Les mises à jour ne s'installent pas {#no-updates | Mises à jour}
 1. Vérifiez que l'ordinateur est connecté à Internet.
 2. Ouvrez le **Centre de contrôle**, puis **Mettre à jour**, et cliquez sur **Vérifier maintenant**, puis sur **Télécharger** si une nouvelle version s'affiche.
@@ -165,6 +168,14 @@ flatpak run com.rustdesk.RustDesk
 flatpak kill com.rustdesk.RustDesk
 ```
 :::
+
+## Problèmes connus {#known-issues | Problèmes connus}
+Ce que nous savons défectueux, jusqu'à sa correction :
+
+- Revenir à une version d'avant le 24 décembre 2026 efface les règles des comptes d'enfant créés depuis. Remettez-les ensuite.
+- Les applications propres à Sterenn OS ne sont [pas lues à voix haute](../accessibility/#screen-reader) par le lecteur d'écran.
+
+Les [notes de version](https://github.com/sterenn-os/sterenn/releases) disent ce que chaque version change.
 
 ## Obtenir de l'aide {#help | Obtenir de l'aide}
 Ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça ne va pas** :

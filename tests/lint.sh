@@ -240,6 +240,12 @@ for mode in ${modes}; do
     grep -qE -- "[\` ]${mode}([\` ]|$)" docs/architecture.md \
         || { echo "docs/architecture.md: the mode ${mode} is in none of its tables"; exit 1; }
 done
+# and so is what the programs keep in /var/lib/sterenn
+for name in $(git grep -hoE '/var/lib/sterenn/[a-z][a-z-]*' -- 'system_files/usr' \
+    "${src}/*.rs" ":!${src}/*_tests.rs" | sed 's|.*/||' | sort -u); do
+    grep -qE "^\\| .*\`([a-z-]+/)?${name}([\`/.]|$)" docs/architecture.md \
+        || { echo "docs/architecture.md: /var/lib/sterenn/${name} is in none of its tables"; exit 1; }
+done
 
 # Every module of the apps that draws no window has unit tests, in it or
 # beside it (<name>_tests.rs), which `just coverage` measures against the
@@ -327,6 +333,14 @@ tests/check-scripts.sh
 # The website's links lead to pages and parts that exist, and so do the pages
 # the apps open ("?" in Control Center, the tours, the guide launcher)
 python3 -I tests/check-site-links.py
+# ... and the guide's copy for a computer without internet can be made: the
+# image build does it (10-system-files.sh), from the files of the repository
+# that the Containerfile gives it
+one_page="$(mktemp -d)"
+sed -n '/^FROM scratch AS ctx$/,/^FROM /{/^COPY --/d; s/^COPY \([^ ]*\) .*/\1/p}' Containerfile \
+    | xargs cp -r --parents -t "${one_page}"
+python3 -I "${one_page}/website/guide/one_page.py" "${one_page}/out"
+rm -rf "${one_page}"
 
 # The files, links, `just` recipes and `ujust` commands that the documents
 # and the guide name exist

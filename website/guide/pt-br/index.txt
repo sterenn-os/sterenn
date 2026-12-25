@@ -10,6 +10,7 @@ lead: Respostas passo a passo para o dia a dia, com imagens das telas. Escolha u
 - **É criança ou adolescente?** [Sua página](kids/), para ler com seus pais.
 - **Algo não funciona?** Veja em [Solução de problemas](troubleshooting/) ou [peça ajuda](troubleshooting/#help).
 - **O Sterenn OS ainda não está instalado?** Siga o [guia de instalação](../install/).
+- **Sem internet?** O Sterenn OS tem uma cópia do guia, que se abre nesse caso. Qualquer outro navegador que já abriu o guia também o guarda.
 
 ::: topics
 start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a Central de controle.
@@ -34,7 +35,7 @@ family | Compartilhar o computador | Uma conta para cada pessoa, e uma pasta par
 parental | Controle parental | Tempo de tela, hora de dormir, sites e aplicativos, para cada criança.
 - [Adicionar uma conta de criança](parental/#add-child)
 - [Escolher o tempo de tela de cada dia](parental/#screen-time)
-- [Escolher os sites](parental/#websites)
+- [Escolher ou bloquear os sites](parental/#websites)
 - [Dar mais tempo](parental/#more-time)
 kids | Para crianças e adolescentes | Seu tempo de tela, pedir mais tempo, e o que seus pais veem.
 - [Seu tempo de tela](kids/#time)

@@ -65,11 +65,14 @@ pub fn this_app(mut program: std::process::Command) -> std::process::Command {
     program
 }
 
-/// A page of the guide in the session language ("docs/apps/#capsule"), from
-/// a window's "?" (style::help_button)
+/// Opens a page of the guide in the session language ("docs/apps/#capsule",
+/// the guide's home without one), from the website or from the computer when
+/// there is no internet
+pub const GUIDE: &str = "/usr/bin/sterenn-docs";
+
+/// A page of the guide, from a window's "?" (style::help_button)
 pub fn open_guide(page: &str) {
-    let address = format!("https://sterenn-os.org/{}{page}", i18n::site_folder());
-    process::spawn("xdg-open", &[&address]);
+    process::spawn(GUIDE, &[page]);
 }
 
 /// The closed window is the app's own: it ends there (on_close_requested)

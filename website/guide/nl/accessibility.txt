@@ -27,7 +27,7 @@ De schermlezer leest voor wat de toetsenbordfocus heeft: knoppen, menu’s, teks
 - Druk op [[Super]] + [[Alt]] + [[S]] om hem aan of uit te zetten, overal.
 - Of zet **Schermlezer** aan in **Instellingen**, **Toegankelijkheid**.
 
-De eigen apps van Sterenn OS, het Bedieningspaneel, Ouderlijk toezicht en de rondleiding Eerste stappen, worden nog niet voorgelezen: de toolkit waarmee ze gemaakt zijn, geeft wat ze tonen niet door aan de schermlezer. Al hun knoppen, schakelaars en vakjes bereik je met [[Tab]], en [[Enter]] drukt ze in.
+De eigen apps van Sterenn OS, van het Bedieningspaneel tot het Gezinsprikbord, worden nog niet voorgelezen: de toolkit waarmee ze gemaakt zijn, geeft wat ze tonen niet door aan de schermlezer. Al hun knoppen, schakelaars en vakjes bereik je met [[Tab]], en [[Enter]] drukt ze in.
 
 ## Contrast en kleuren {#contrast | Contrast en kleuren}
 In **Instellingen**, **Toegankelijkheid**:
@@ -51,6 +51,14 @@ Alles kan zonder muis:
 - [[Super]] + [[Alt]] + [[Spatie]] opent het snelmenu, en [[Super]] + [[F1]] toont alle sneltoetsen.
 
 Zie [Sneltoetsen](../start/#shortcuts).
+
+## Vóór het bureaublad {#before | Vóór het bureaublad}
+- **Op het aanmeldscherm** opent de eerste ronde knop de schermlezer, het vergrootglas, het hoge contrast en de omgekeerde kleuren.
+- **Vanaf de USB-stick** kan het eerste scherm, dat je taal vraagt, de schermlezer aanzetten en alles groter maken.
+- **Het wachtwoord van een versleutelde schijf** wordt gevraagd voordat deze hulpmiddelen kunnen starten: niets leest dat scherm voor.
+
+## Wat aan de normen voldoet en wat nog niet {#standards | De normen}
+Deze website is gemaakt om aan de norm WCAG 2.2, niveau AA, te voldoen: een hulpmiddel controleert de pagina's bij elke wijziging, licht en donker. De eigen apps van Sterenn OS voldoen er nog niet aan, omdat ze niet worden voorgelezen. Zit iets je in de weg? [Laat het ons weten](../troubleshooting/#report).
 
 related:
 - [Sneltoetsen](../start/#shortcuts)

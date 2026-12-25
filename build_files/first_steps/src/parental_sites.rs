@@ -94,9 +94,11 @@ pub const SOCIAL: &[&str] = &[
     "licdn.com",
 ];
 
-/// With "Only allowed sites", always allowed: the fonts and libraries many
-/// sites load from elsewhere, so that the allowed sites show in full
+/// With "Only allowed sites", always allowed: the guide, which the "?" of
+/// the apps opens, then the fonts and libraries many sites load from
+/// elsewhere, so that the allowed sites show in full
 const TECHNICAL: &[&str] = &[
+    "sterenn-os.org",
     "fonts.googleapis.com",
     "fonts.gstatic.com",
     "ajax.googleapis.com",
@@ -300,7 +302,8 @@ pub fn closed(rules: &Rules, name: &str) -> bool {
 }
 
 /// What a child may reach with "Only allowed sites": the allowed sites,
-/// the other addresses they need, and the usual fonts and libraries
+/// the other addresses they need, our guide, and the usual fonts and
+/// libraries
 pub fn reachable(rules: &Rules) -> BTreeSet<String> {
     let mut sites = rules.allowed_sites.clone();
     for (site, others) in COMPANIONS {

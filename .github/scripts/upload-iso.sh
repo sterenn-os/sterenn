@@ -102,11 +102,14 @@ fi
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
 cosign verify-blob --key "${GITHUB_WORKSPACE}/cosign.pub" \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
-# ISO first, then its signed checksum
+# ISO first, then its signed checksum, which browsers save instead of
+# showing it
 aws s3 cp --endpoint-url "${endpoint}" --no-progress \
     "${ISO_NAME}.iso" "s3://${R2_BUCKET}/${ISO_NAME}.iso"
 aws s3 cp --endpoint-url "${endpoint}" --no-progress \
+    --content-type application/json --content-disposition attachment \
     "${ISO_NAME}.iso.sha256.sigstore.json" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256.sigstore.json"
 aws s3 cp --endpoint-url "${endpoint}" --no-progress \
+    --content-type text/plain --content-disposition attachment \
     "${ISO_NAME}.iso.sha256" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256"
 echo "${ISO_NAME}.iso is online"

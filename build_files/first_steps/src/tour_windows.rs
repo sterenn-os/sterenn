@@ -97,7 +97,7 @@ impl<T: Tour> App<T> {
                     tr("See the equivalents of Windows programs"),
                     Message::Run(
                         "See the equivalents of Windows programs",
-                        Action::OpenUri(format!("{}apps/#alternatives", docs_url())),
+                        Action::Guide("docs/apps/#alternatives"),
                     ),
                 )
             }));

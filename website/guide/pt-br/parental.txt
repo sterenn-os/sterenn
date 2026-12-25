@@ -52,7 +52,7 @@ Cada dia da semana tem o próprio tempo.
 
 A criança é avisada antes de a sessão se fechar, como no tempo de tela. Lembre-a de salvar o trabalho.
 
-## Escolher os sites {#websites | Sites}
+## Escolher ou bloquear os sites {#websites | Sites}
 A aba **Internet** define o que a criança pode abrir, em todos os navegadores e todos os aplicativos.
 
 - **Bloquear sites inadequados** fica ativado desde o início: sites com conteúdo adulto, mesmo em parte como o Reddit, sites maliciosos e os que contornam filtros (VPNs, proxies) são bloqueados, e a busca segura é obrigatória.
@@ -60,7 +60,7 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 - **Outros sites bloqueados** adiciona sites de sua escolha, como apostas ou conversas com uma IA, que o filtro não cobre. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
 - **Vídeos e torrents**, desligado no início: **Alterar…** deixa a criança salvar os vídeos dos sites que ela pode abrir, e baixar torrents, com o **Downloads**. O filtro da web não consegue verificar torrents, que vêm dos computadores de outras pessoas: eles ficam desligados com **Só sites permitidos**.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Este guia sempre se abre. Uma mensagem avisa a criança quando outro site não está na sua lista.
 
 !shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Outros sites bloqueados, Exceções ao filtro, Vídeos e torrents e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
 
@@ -211,7 +211,6 @@ Nenhum controle parental substitui a conversa com seu filho. Veja o que o contro
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Um console de texto ([[Ctrl]] + [[Alt]] + [[F3]]) segue os mesmos horários, e só abre para uma criança que pode usar um terminal.
-- Enquanto uma conta tiver regras, o menu de inicialização continua iniciando livremente o Sterenn OS e a versão anterior, mas mudar uma de suas linhas pede uma senha que ninguém tem. Se a verificação da família disser que o menu não está bloqueado, reinicie o computador. Se ela continuar dizendo isso, talvez outro sistema do menu precise da senha para iniciar: escolha-a você mesmo, como explicado abaixo.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
 - Nas configurações de inicialização do computador (BIOS, UEFI), dá para mudar a data: enquanto o computador ficar sem internet, cada data posterior conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família mostra a data errada, com o tempo usado com ela.
 - Cada computador conta o próprio tempo de tela: uma criança com conta em dois computadores tem o tempo dela nos dois. Divida-o entre eles.
@@ -219,7 +218,16 @@ Nenhum controle parental substitui a conversa com seu filho. Veja o que o contro
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.
 
 ::: expert
-O filtro da web usa o filtro familiar do CleanBrowsing: para bloquear sites, os nomes dos sites abertos na conta da criança são enviados a ele em vez do servidor DNS de sempre. As regras de cada criança ficam em `/var/lib/sterenn/parental-rules/`, o tempo de tela em `/var/lib/sterenn/parental-controls/`. Para mudar você mesmo uma linha do menu de inicialização, escolha antes a senha dele com `sudo mount -o remount,rw /boot` e depois `sudo grub2-setpassword`. O menu a pede em seguida com o nome `root`.
+O filtro da web usa o filtro familiar do CleanBrowsing: para bloquear sites, os nomes dos sites abertos na conta da criança são enviados a ele em vez do servidor DNS de sempre. As regras de cada criança ficam em `/var/lib/sterenn/parental-rules/`, o tempo de tela em `/var/lib/sterenn/parental-controls/`.
+:::
+
+## A senha do menu de inicialização {#boot-menu | Menu de inicialização}
+Enquanto uma conta tiver regras, o menu de inicialização continua iniciando livremente o Sterenn OS e a versão anterior, mas mudar uma de suas linhas pede uma senha que ninguém tem. Assim, uma criança não consegue mudar a inicialização para contornar as regras dela.
+
+Se a verificação da família disser que o menu não está bloqueado, reinicie o computador. Se ela continuar dizendo isso, talvez outro sistema do menu precise da senha para iniciar: escolha-a você mesmo, como explicado abaixo.
+
+::: expert
+Para mudar você mesmo uma linha do menu de inicialização, escolha antes a senha dele com `sudo mount -o remount,rw /boot`, depois `sudo grub2-setpassword` e `sudo mount -o remount,ro /boot`. O menu a pede em seguida com o nome `root` e lê suas teclas como as de um teclado americano: use letras que ficam no mesmo lugar no seu. Se você a esquecer, o primeiro comando e depois `sudo rm /boot/grub2/user.cfg` a removem.
 :::
 
 related:

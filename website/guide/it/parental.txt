@@ -52,7 +52,7 @@ Di notte, la sessione del bambino si chiude e la schermata di accesso la rifiuta
 
 Il bambino viene avvisato prima che la sessione si chiuda, come per il tempo di utilizzo. Ricordagli di salvare il suo lavoro.
 
-## Scegliere i siti web {#websites | Siti web}
+## Scegliere o bloccare i siti web {#websites | Siti web}
 La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e in ogni app.
 
 - **Blocca i siti non adatti** è attivo fin dall'inizio: i siti con contenuti per adulti, anche solo in parte come Reddit, i siti malevoli e quelli che aggirano i filtri (VPN, proxy) sono bloccati, e la ricerca sicura è imposta.
@@ -60,7 +60,7 @@ La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e
 - **Altri siti bloccati** aggiunge siti a tua scelta, come il gioco d'azzardo o le chat con un'IA, che il filtro non copre. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
 - **Video e torrent**, disattivato all'inizio: **Modifica…** permette al bambino di salvare i video dei siti che può aprire, e di scaricare torrent, con **Download**. Il filtro web non può controllare i torrent, che arrivano dai computer di altre persone: restano disattivati con **Solo siti consentiti**.
-- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
+- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Questa guida si apre sempre. Un messaggio avvisa il bambino quando un altro sito non è nel tuo elenco.
 
 !shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro, Video e torrent e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
@@ -211,7 +211,6 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** li ferma entrambi. **App approvate da un genitore** impedisce a Tor Browser di aprirsi, ma non a un'estensione aggiunta al browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
 - Una console di testo ([[Ctrl]] + [[Alt]] + [[F3]]) segue gli stessi orari, e si apre solo per un bambino che può usare un terminale.
-- Finché un account ha delle regole, il menu di avvio fa partire liberamente Sterenn OS e la sua versione precedente, ma modificare una delle sue righe chiede una password che nessuno ha. Se il check-up della famiglia dice che il menu non è bloccato, riavvia il computer. Se lo dice ancora, forse un altro sistema del menu avrebbe bisogno della password per avviarsi: sceglila tu, come spiegato più sotto.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
 - Nelle impostazioni di avvio del computer (BIOS, UEFI) si può cambiare la data: finché il computer resta offline, ogni data successiva conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia segnala la data sbagliata, con il tempo usato con quella data.
 - Ogni computer conta il proprio tempo di utilizzo: un bambino con un account su due computer ha il suo tempo su entrambi. Dividilo tra i due.
@@ -219,7 +218,16 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il bambino non conosce: digitata nella sessione del bambino, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
 ::: expert
-Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`. Per modificare tu una riga del menu di avvio, scegli prima la sua password con `sudo mount -o remount,rw /boot` e poi `sudo grub2-setpassword`. Il menu la chiederà con il nome `root`.
+Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del bambino vengono inviati a lui invece che al solito server DNS. Le regole di ogni bambino sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
+:::
+
+## La password del menu di avvio {#boot-menu | Menu di avvio}
+Finché un account ha delle regole, il menu di avvio fa partire liberamente Sterenn OS e la sua versione precedente, ma modificare una delle sue righe chiede una password che nessuno ha. Così un bambino non può cambiare l'avvio per aggirare le sue regole.
+
+Se il check-up della famiglia dice che il menu non è bloccato, riavvia il computer. Se lo dice ancora, forse un altro sistema del menu avrebbe bisogno della password per avviarsi: sceglila tu, come spiegato più sotto.
+
+::: expert
+Per modificare tu una riga del menu di avvio, scegli prima la sua password con `sudo mount -o remount,rw /boot`, poi `sudo grub2-setpassword` e `sudo mount -o remount,ro /boot`. Il menu la chiederà con il nome `root` e leggerà i tuoi tasti come quelli di una tastiera americana: usa lettere che sulla tua sono allo stesso posto. Se la dimentichi, il primo comando e poi `sudo rm /boot/grub2/user.cfg` la tolgono.
 :::
 
 related:

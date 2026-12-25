@@ -254,7 +254,7 @@ impl Entry {
             Entry::Found(Found::Name) => spawn(TOOLS, &["--found", NAME_OPTION]),
             Entry::Found(Found::Apps(n)) => spawn(TOOLS, &["--found", &apps_option(n)]),
             Entry::Found(Found::Cosmic(_, page)) => spawn("cosmic-settings", &[page]),
-            Entry::Guide => spawn("xdg-open", &[&crate::overview::guide_url(query)]),
+            Entry::Guide => spawn(sterenn_apps::GUIDE, &[&crate::overview::guide_page(query)]),
         }
     }
 }

@@ -10,6 +10,7 @@ lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirm
 - **Du bist ein Kind oder Jugendlicher?** [Deine Seite](kids/), zum Lesen mit einem Elternteil.
 - **Etwas funktioniert nicht?** Schauen Sie unter [Problemlösung](troubleshooting/) nach oder [holen Sie sich Hilfe](troubleshooting/#help).
 - **Sterenn OS ist noch nicht installiert?** Folgen Sie der [Installationsanleitung](../install/).
+- **Kein Internet?** Sterenn OS hat eine Kopie der Anleitung, die sich dann öffnet. Auch jeder andere Browser, der die Anleitung einmal geöffnet hat, behält sie.
 
 ::: topics
 start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und das Kontrollzentrum.
@@ -34,7 +35,7 @@ family | Den Computer teilen | Ein Konto für jede Person und ein Ordner für di
 parental | Jugendschutz | Bildschirmzeit, Schlafenszeit, Websites und Apps, für jedes Kind.
 - [Ein Kinderkonto hinzufügen](parental/#add-child)
 - [Die Bildschirmzeit jedes Tages wählen](parental/#screen-time)
-- [Die Websites wählen](parental/#websites)
+- [Websites wählen oder sperren](parental/#websites)
 - [Mehr Zeit geben](parental/#more-time)
 kids | Für Kinder und Jugendliche | Deine Bildschirmzeit, um mehr Zeit bitten, und was deine Eltern sehen.
 - [Deine Bildschirmzeit](kids/#time)

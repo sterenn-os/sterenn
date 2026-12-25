@@ -121,6 +121,9 @@ flatpak kill org.example.App
 - **Herstart** zo nu en dan: dat rondt ook de updates af.
 - **Is de schijf bijna vol?** Zie [Ruimte vrijmaken](../files/#free-up-space).
 
+## Alles is te klein op het scherm {#too-small | Te klein}
+Open het **Bedieningspaneel**, dan **Maak het van jou**, en klik naast **Weergave** op **Groot**: de tekst, de aanwijzer en de vensters worden in één keer groter. [Alles groter maken](../accessibility/#bigger) legt ook uit hoe je fijnere stappen neemt.
+
 ## Updates installeren niet {#no-updates | Updates}
 1. Kijk of de computer met internet verbonden is.
 2. Open het **Bedieningspaneel**, dan **Bijwerken**, en klik op **Nu controleren**, en dan op **Downloaden** als er een nieuwe versie verschijnt.
@@ -165,6 +168,14 @@ flatpak run com.rustdesk.RustDesk
 flatpak kill com.rustdesk.RustDesk
 ```
 :::
+
+## Bekende problemen {#known-issues | Bekende problemen}
+Wat nog niet goed gaat, tot het is opgelost:
+
+- Teruggaan naar een versie van vóór 24 december 2026 wist de regels van de kinderaccounts die sindsdien zijn gemaakt. Stel ze daarna opnieuw in.
+- De eigen apps van Sterenn OS worden door de schermlezer [niet voorgelezen](../accessibility/#screen-reader).
+
+De [release-opmerkingen](https://github.com/sterenn-os/sterenn/releases) zeggen wat elke versie verandert.
 
 ## Hulp krijgen {#help | Hulp krijgen}
 Open het **Bedieningspaneel** en dan **Hulp krijgen** onder **Als er iets mis is**:

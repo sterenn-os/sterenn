@@ -133,6 +133,8 @@ pub(super) enum Action {
     /// A program and its arguments
     Launch(&'static [&'static str]),
     OpenUri(String),
+    /// A page of the guide ("docs/")
+    Guide(&'static str),
     Install,
     /// A "Try it" button in a row: does the real thing (Message::Try)
     Try(Try),
@@ -239,12 +241,8 @@ impl Page {
     }
 }
 
-/// The Sterenn OS site in the session language
-pub(super) fn docs_url() -> String {
-    format!("{SITE}{}docs/", crate::i18n::site_folder())
-}
-
-/// The install guide, at one of its steps ("disk") or at the top ("")
+/// The install guide on the website, at one of its steps ("disk") or at the
+/// top ("")
 pub(super) fn install_url(step: &str) -> String {
     let anchor = if step.is_empty() {
         String::new()
@@ -290,7 +288,7 @@ pub(super) fn linux_rows() -> Vec<Row> {
             "If you like the terminal",
             "ujust for the system’s recipes, brew for command line tools",
             "Sterenn OS guide",
-            Action::OpenUri(docs_url()),
+            Action::Guide("docs/"),
         ),
     ]
 }

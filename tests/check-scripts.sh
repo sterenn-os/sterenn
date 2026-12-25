@@ -3,7 +3,8 @@
 # (system_files, iso_files), with the commands they call replaced by stubs
 # that only log their arguments: nothing here touches the machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has, in the
-#   language of the session.
+#   language of the session. When the website does not answer, sterenn-docs
+#   opens the same part in the computer's copy.
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
@@ -93,6 +94,42 @@ docs "it/" LANGUAGE=ja:it LANG=fr_FR.UTF-8
 docs "es/" LC_ALL=es_ES.UTF-8 LC_MESSAGES=de_DE.UTF-8 LANG=fr_FR.UTF-8
 docs "de/" LC_MESSAGES=de_DE.UTF-8 LANG=fr_FR.UTF-8
 docs "" LC_MESSAGES=en_GB.UTF-8 LANG=fr_FR.UTF-8
+# The apps' pages: the website's, or without it the same part of the copy on
+# the computer, in the account's own folder (a Flatpak browser reads no other)
+python3 -I website/guide/one_page.py "${T}/guide"
+ALSO=(STERENN_GUIDE_DIR="${T}/guide" XDG_CACHE_HOME="${T}/cache" LANG=fr_FR.UTF-8)
+stub curl
+run "${ALSO[@]}" "${BIN}/sterenn-docs" "docs/kids/#for-you"
+if [[ "${status}" == 0 ]] && logged "xdg-open ${SITE}fr/docs/kids/#for-you"; then ok
+else fail "sterenn-docs with a page: $(tr '\n' ';' < "${LOG}")"; fi
+stub curl "exit 6"
+in_copy() { # page, the part it must open
+    rm -rf "${T}/cache"
+    run "${ALSO[@]}" "${BIN}/sterenn-docs" "$1"
+    if [[ "${status}" == 0 ]] && logged "xdg-open ${T}/cache/sterenn/guide.html" \
+        && grep -qF "location.replace(\"#$2\")" "${T}/cache/sterenn/guide.html" \
+        && grep -q '<html lang="fr">' "${T}/cache/sterenn/guide.html" \
+        && { [[ "$2" == search=* ]] || grep -qF " id=\"$2\"" "${T}/cache/sterenn/guide.html"; }; then ok
+    else fail "sterenn-docs $1 without the website: status ${status}, $(tr '\n' ';' < "${LOG}"), not at #$2"; fi
+}
+in_copy "docs/" index
+in_copy "docs/kids/" kids
+in_copy "docs/?search=mise%20%C3%A0%20jour" search=mise%20%C3%A0%20jour
+# (never words of the address in the page)
+in_copy 'docs/?search=")</script><b>' index
+while read -r page; do
+    part="${page#docs/}"
+    in_copy "${page}" "${part%%/*}-${page#*#}"
+done < <(grep -rhoE '"docs/[a-z]+/#[a-z0-9-]+"' build_files/first_steps/src | tr -d '"' | sort -u)
+# No copy (an image without it), or a full disk: the website's page, the
+# system's own copy
+run "${ALSO[@]}" STERENN_GUIDE_DIR="${T}/none" "${BIN}/sterenn-docs"
+if [[ "${status}" == 0 ]] && logged "xdg-open ${SITE}fr/docs/"; then ok
+else fail "sterenn-docs without a copy: $(tr '\n' ';' < "${LOG}")"; fi
+run "${ALSO[@]}" XDG_CACHE_HOME=/dev/null "${BIN}/sterenn-docs"
+if [[ "${status}" == 0 ]] && logged "xdg-open ${T}/guide/fr.html"; then ok
+else fail "sterenn-docs with a full disk: $(tr '\n' ';' < "${LOG}")"; fi
+
 # Every language of the tips has its documentation: no tip sends to the
 # English pages while the site has the language
 for tips in system_files/usr/share/sterenn/tips/*.txt; do

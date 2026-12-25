@@ -75,6 +75,14 @@ passed go online, then the release notes and the website follow.
 - **Before a promotion**, merge or hold the pull requests in progress: the
   website and README screenshots are taken from the new `stable`, so they
   show whatever it contains.
+- **A review before each promotion**: someone who did not write the changes,
+  a person or a coding assistant started afresh, reads everything merged
+  since the last commit reviewed. What runs as root, the children's rules,
+  the updates and the publishing are also tried, not only read. A flaw that
+  can lose files, get around a child's rules or give rights to someone who
+  should not have them is fixed first. Note the commit reviewed: the next
+  review starts there. For the weekly promotion, do it while the build
+  spends its week on `testing`, and freeze `stable` (below) if it must wait.
 - **The website follows `stable`**, as the live ISOs do: `pages.yml` builds
   it from the commit `stable` was built from and deploys it only after a
   promotion. A website change merged to `main` therefore goes online with
@@ -143,15 +151,39 @@ When a `stable` turns out bad, point it back to a good version:
    bring the same fault back.
 4. The website offers the bad ISOs until `build-live-iso.yml`, which the run
    starts, has replaced them (about an hour and a half). When the fault is
-   in the installer itself, delete both `.iso` files from the R2 bucket
-   first: the download fails instead.
+   in the installer itself, delete both `.iso` files first, on Cloudflare's
+   dashboard (R2, the bucket that `R2_BUCKET` names): the download fails
+   instead.
 5. Merge the fix. Then either promote it by hand once it is in `testing`
    (`source_tag` left empty) and close the issue, or close the issue once
    a build with the fix is 7 days old.
 
+A version signed with an earlier key ("Change the signing key") stops the
+run at its signature. Point the image's `cosign verify` lines of
+`promote-stable.yml`, `build-live-iso.yml` and `release-notes.yml` at
+`cosign-previous.pub` first, through a pull request, and back once `stable`
+has left that version.
+
 To rehearse it without changing anything, run the workflow with the current
 `stable`'s own version as `source_tag`: it checks the images, then ends with
 "stable is already".
+
+### Withdraw the offline guide
+
+A browser that opened the guide keeps a copy of it, and a small program that
+answers with this copy when there is no internet (`website/sw.js`). If that
+program goes wrong, taking the file away does not stop it: the browser goes
+on with the one it has. Publish this in its place as `website/sw.js`, take
+the registration out of `website/site.js`, and leave both online for a few
+months. A visitor is rid of it at the next page they open.
+
+```js
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(
+  caches.delete("guide").then(() => self.registration.unregister())));
+```
+
+`tests/site-offline.js` runs these lines at each change of the website.
 
 ### Release notes
 
@@ -191,9 +223,9 @@ build or the tests is not listed. The Full Changelog link covers it.
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
   Changed ("Added:", "Removed:", "Deprecated:", "Fix:", "Security:",
-  "Known issue:"), then "Area: text". `none` leaves the pull request out. It is read only
-  for authors who can write to the repository. A note changed after the
-  merge reaches the release once it is written again (below).
+  "Known issue:"), then "Area: text". `none` leaves the pull request out. It
+  is read only for authors who can write to the repository. A note changed
+  after the merge reaches the release once it is written again (below).
 
   ```markdown
   ## Release note
@@ -201,6 +233,9 @@ build or the tests is not listed. The Full Changelog link covers it.
   - Fix: Virtual machines: VS Code opens with 3D acceleration turned on
   ```
 
+- **A "Known issue:" that people can meet** also goes in the guide, in every
+  language, under "Known issues" (`website/guide/*/troubleshooting.txt`).
+  The change that fixes it takes it out.
 - **Highlights**: a few lines written for users, at the top of the notes,
   for a version that deserves them. Give them in the `highlights` input
   when running `promote-stable.yml` by hand (Markdown, for example
@@ -386,6 +421,47 @@ Each release also brings its own star, before its pull request merges:
   texts in the tour's catalog in every language. Without one, children
   keep the newest constellation there is.
 
+## On an installed computer
+
+Two parts of the system act at the start of a computer, before anyone is
+there to see. Each says in the journal what it did.
+
+### The boot menu's lock
+
+While an account has rules, editing an entry of the boot menu asks for a
+password that nobody has. The parental service looks at what there is to
+change and starts `sterenn-boot-menu@lock.service` or
+`sterenn-boot-menu@unlock.service`, which alone write in `/boot`
+(`parental_boot.rs`).
+
+- **What it leaves**: `/boot/grub2/user.cfg`. Its first line says when the
+  file is ours. One that holds an administrator's own password is never
+  touched.
+- **What happened**: `journalctl -b -u sterenn-parental-controls -u
+  'sterenn-boot-menu@*'`. "The boot menu is not locked" comes with its
+  reason, and the family check-up says it to the parents.
+- **To open it by hand**: `sudo systemctl start sterenn-boot-menu@unlock`.
+  The lock comes back at the next start while an account has rules. The guide
+  tells how to choose a password instead ("Parental controls").
+
+### The return to the earlier version
+
+`sterenn-start-watch.service` counts the starts of a version that has never
+shown its login screen. After two in a row, the next start goes back to the
+earlier version, if that one went well on this computer, and sets the new
+one aside.
+
+- **What it leaves**: in `/var/lib/sterenn/starts`, `good` (the versions that
+  went well) and `tried` (the one being tried, and its starts so far). In
+  `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
+- **What happened**: `journalctl -u sterenn-start-watch`, and
+  `journalctl --list-boots` for the starts that failed (`-b -1`, `-b -2`).
+- **To try that version again**: choose it in the boot menu. To let the
+  updates install it again, delete `/var/lib/sterenn/update-hold`. They go
+  on by themselves with the version after it.
+- **When several computers say so**, the fault is in the version: recall it
+  ("Recall a stable").
+
 ## When CI fails
 
 Open the failed run from the issue or the pull request, then the first red
@@ -396,6 +472,7 @@ step. The usual causes:
 | "Update stable to testing": the staged update is not the expected digest | A build published a new `testing` during the test | Re-run the failed job once |
 | Image build stops at `just helpers-keys` | Fedora ships a new COSMIC before the update pull request | Wait for the daily `check-cosmic-version.yml` run, or run it by hand |
 | `--check`: "Not in po/…" | An app text missing from its template or from a language | Add it to the `.pot` and every `.po` (see CONTRIBUTING.md) |
+| `--check`: "No longer used, remove it" | A text of a template that no `TEXTS` list names: a new one missing from the list of its module, or one that no code shows any longer | Add it to its module's `TEXTS`, or take it out of the `.pot` and of every `.po` |
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
@@ -501,6 +578,30 @@ message or a comment: they are all public.
 
 A flaw in a package Sterenn OS ships unchanged goes to its project instead
 (SECURITY.md, "Scope"). The fix then arrives with the daily build.
+
+### A flaw the project finds itself
+
+Until `stable` has the fix, the pull request says what changes, not what was
+possible. After that, a flaw of a published `stable` that a child, another
+account, a program or someone on the network could have used is told, whoever
+found it:
+
+- Add a "Security:" line to the "Release note" of the merged pull request,
+  one sentence on what was possible, then write the release again
+  (`release-notes.yml`, `rewrite`).
+- When it gave rights over the computer, someone else's files or a way around
+  a child's rules, publish an advisory too (step 5 above).
+
+### The regular full review
+
+Beside the review before each promotion, the whole repository is read again
+at regular intervals, and after a large change: what runs as root, the
+children's rules, privacy, updates, the build and the release, then the
+apps, the texts, the website and these documents. Each finding has a proof
+(a file and its line, or a command and its output) and a severity, and the
+threat model is compared with the code row by row. The report stays private
+while it names flaws not fixed yet. The rules it holds the code to are those
+of this folder: a rule it lacks is added here.
 
 ## Continuity
 
@@ -705,12 +806,19 @@ Installed systems take only images signed with the key they hold
    the old key. Wait until that `stable` is four weeks old, so that
    computers started rarely get it too.
 3. Put the new private key in `SIGNING_SECRET` (environment `release`) and
-   its public key in `cosign.pub`. The next build is signed with it. Until
-   a build signed with the new key is 7 days old, `promote-stable.yml`
-   promotes builds signed with the old one: point its `cosign verify` lines
-   (and those of `build-live-iso.yml` and `release-notes.yml`) at
-   `cosign-previous.pub` meanwhile, and the guide's "Check a download" too,
-   as the ISOs online are signed with the old key until then.
+   its public key in `cosign.pub`. The next build is signed with it, and so
+   are the ISOs published from now on. `stable` and the builds of the week
+   before keep their old signature. Until a build signed with the new key is
+   promoted, 7 days later:
+   - The image's `cosign verify` lines of `promote-stable.yml`,
+     `build-live-iso.yml` and `release-notes.yml` name
+     `cosign-previous.pub`.
+   - So do the guide's commands for an image ("Check a download"), online
+     right away ("A website fix sooner", above). Its commands for an ISO keep
+     `cosign.pub`.
+   - Run `build-live-iso.yml` by hand once, so that the ISOs online have
+     their checksum signed with the new key.
+
    `cosign-next.pub` is dropped now. `cosign-previous.pub` stays in the
    image, so that systems can still go back to an older `stable-YYYYMMDD`.
 4. Every `stable-YYYYMMDD` is kept, so `cosign-previous.pub` stays as long as
@@ -720,9 +828,11 @@ Installed systems take only images signed with the key they hold
 A key that leaked goes straight to step 3, without keeping the leaked key
 in the policy. The `cosign verify` lines stay on `cosign.pub`: run
 `build.yml`, then `promote-stable.yml` by hand with `source_tag` left empty,
-as no older build is signed with the new key. Its release note says that
-systems without the new key refuse the new images until `cosign.pub` is
-copied to their `/etc/pki/containers/sterenn.pub` by hand.
+as no older build is signed with the new key, and "skip tests" ticked, as the
+update test starts from a `stable` that refuses the new key. The ISOs are
+built again after it. Its release note says that systems without the new key
+refuse the new images until `cosign.pub` is copied to their
+`/etc/pki/containers/sterenn.pub` by hand.
 
 ### Change the other secrets
 

@@ -405,6 +405,7 @@ impl<T: Tour> App<T> {
         match &action {
             Action::Launch(command) => self.launch(title, command, retry),
             Action::OpenUri(uri) => self.launch(title, &["xdg-open", uri], retry),
+            Action::Guide(page) => self.launch(title, &[sterenn_apps::GUIDE, page], retry),
             Action::Install => match installer() {
                 Some(desktop) => {
                     let args = vec!["launch".to_owned(), desktop.to_owned()];
