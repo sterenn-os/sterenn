@@ -70,7 +70,7 @@ log "Boot: ${boot_time:-unknown}; login screen started at ${greeter:-unknown} (f
 # when they find the image changed
 vm "systemd-analyze critical-chain; systemd-analyze blame | head -n 15; \
     systemd-analyze blame | grep -E ' (ldconfig|systemd-hwdb-update|systemd-update-done)\.service$'" || true
-vm "bootc status --json" | jq -e --arg ref "${TARGET_IMGREF}" \
+vm_status | jq -e --arg ref "${TARGET_IMGREF}" \
     '.status.booted.image.image.image == $ref' >/dev/null \
     || { echo "::error::The booted image is not ${TARGET_IMGREF}"; errors=1; }
 # `bootc install` here, like a manual `bootc switch`, records the image

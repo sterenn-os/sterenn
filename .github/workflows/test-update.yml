@@ -4,10 +4,11 @@
 # (tests/vm-update-test.sh), as promote-stable.yml does before a promotion.
 # - Started by build.yml after each new `testing` build, from `stable`: what
 #   only breaks on a computer that updates shows the same day, in an issue.
-# - On pull requests that change the test, from `stable` to `testing`: the
-#   published images, not the pull request's (its job summary says which),
-#   from the stable before when the two are the same image. Not on changes of
-#   tests/vm-lib.sh alone: the boot test of every image build runs it.
+# - On pull requests that change the test or sterenn-start-watch, from `stable`
+#   to `testing`: the published images (its job summary says which), with the
+#   pull request's sterenn-start-watch alone. From the stable before when the
+#   two are the same image. Not on changes of tests/vm-lib.sh alone: the boot
+#   test of every image build runs it.
 name: Test image updates
 
 on:
@@ -15,6 +16,7 @@ on:
     branches:
       - main
     paths:
+      - 'system_files/usr/libexec/sterenn-start-watch'
       - 'tests/vm-update-test.sh'
       - 'tests/vm-terminal-checks.sh'
       - 'tests/vm-banner-check.sh'
@@ -140,7 +142,7 @@ jobs:
           {
             echo "Update tested: ${tested[0]} to ${tested[1]}, as published."
             if [[ "${GITHUB_EVENT_NAME}" == pull_request ]]; then
-              echo "This pull request changes the test, not these images."
+              echo "This pull request changes the test, not these images. Only its sterenn-start-watch replaces theirs."
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
 
@@ -160,6 +162,8 @@ jobs:
           FROM: ${{ steps.tags.outputs.from }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
+          # What a pull request can test of itself in a published image
+          START_WATCH: ${{ github.event_name == 'pull_request' && 'system_files/usr/libexec/sterenn-start-watch' || '' }}
         run: |
           tests/vm-update-test.sh "${IMAGE}:${FROM}" "${IMAGE}:${TO_TAG}" "${RUNNER_TEMP}/update-test"
 

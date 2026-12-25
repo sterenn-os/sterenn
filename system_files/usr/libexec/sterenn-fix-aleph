@@ -9,7 +9,8 @@ ALEPH=/sysroot/.bootc-aleph.json
 [[ -f "${ALEPH}" ]] || exit 0
 jq -e 'type == "object" and any(.[]; . == null)' "${ALEPH}" >/dev/null || exit 0
 
-version="$(bootc status --json 2>/dev/null | jq -r '.status.booted.image.version // empty' || true)"
+# (without the line that says it waits for another program, on the same output)
+version="$(bootc status --json 2>/dev/null | sed -n '/^{/,$p' | jq -r '.status.booted.image.version // empty' || true)"
 fixed="$(jq --arg version "${version:-unknown}" \
     'with_entries(if .value == null then .value = (if .key == "version" then $version else "" end) else . end)' \
     "${ALEPH}")"

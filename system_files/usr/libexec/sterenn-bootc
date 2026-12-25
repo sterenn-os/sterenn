@@ -58,9 +58,11 @@ note_error() {
         && chmod 0644 "${ERROR}"; } || unwritten "${ERROR}"
 }
 
-# A field of bootc's status (jq path), empty when it has none
+# A field of bootc's status (jq path), empty when it has none. While another
+# program looks at the versions on the disk too, bootc first writes that it
+# waits, on the same output: only its answer, which starts with {, is kept.
 status_field() {
-    [[ -n "${STATUS:-}" ]] || STATUS="$("${BOOTC}" status --json 2>/dev/null)" || STATUS="{}"
+    [[ -n "${STATUS:-}" ]] || STATUS="$("${BOOTC}" status --json 2>/dev/null | sed -n '/^{/,$p')" || STATUS="{}"
     jq -r ". as \$status | $1 // empty" <<<"${STATUS}" 2>/dev/null || true
 }
 

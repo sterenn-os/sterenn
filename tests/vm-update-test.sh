@@ -233,7 +233,7 @@ if [[ "${progress}" == true ]]; then
         errors=1
     fi
 fi
-staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
 [[ "${staged}" == "${to_digest}" ]] || fail "The staged update is '${staged}', not ${to_digest}"
 # People reboot long after the update is staged, by which time idle
 # automounts (2 minutes) have expired: wait as long before rebooting
@@ -318,7 +318,7 @@ if ! vm "timeout 1800 systemctl start uupd.service"; then
     echo "::error::The automatic update of ${TO} (uupd.service) failed, see its log above"
     errors=1
 fi
-staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
 if [[ "${staged}" != "${from_now}" ]]; then
     vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 40' || true
     echo "::error::The updater of ${TO} staged '${staged}', not ${from_now}"
@@ -335,7 +335,7 @@ log "An image without a signature: $(tail -n 1 <<<"${refused}")"
 vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
         && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
     || fail "bootc could not point the system at ${TO} again"
-[[ -z "$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')" ]] \
+[[ -z "$(vm_status | jq -r '.status.staged.image.imageDigest // empty')" ]] \
     || { echo "::error::A version is still staged before going back"; errors=1; }
 
 # 5. Back to the old image as Go back does it (sterenn-updates-helper,
@@ -345,7 +345,7 @@ hold=/var/lib/sterenn/update-hold
 log "Going back, then cancelling"
 vm '/usr/libexec/sterenn-updates-helper rollback && /usr/libexec/sterenn-updates-helper cancel-rollback' \
     || { echo "::error::Go back then Cancel (sterenn-updates-helper) failed"; errors=1; }
-[[ "$(vm 'bootc status --json' | jq -r '.status.rollbackQueued')" == false ]] \
+[[ "$(vm_status | jq -r '.status.rollbackQueued')" == false ]] \
     || { echo "::error::Cancel left the previous version queued for the next restart"; errors=1; }
 vm "test ! -s ${hold}" || { echo "::error::Cancel left a version set aside"; errors=1; }
 log "Going back"
@@ -369,7 +369,7 @@ log "Update check after going back: $(tail -n 1 <<<"${check}")"
 if [[ "${check}" != *"No changes in:"* ]]; then
     log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
 fi
-staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
 [[ -z "${staged}" ]] \
     || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
 vm "grep -q '^${to_digest} ' ${hold}" \
@@ -401,12 +401,22 @@ if [[ "$(vm_booted_digest)" != "${to_digest}" ]]; then
 fi
 if vm 'test -x /usr/libexec/sterenn-start-watch'; then
     starts=/var/lib/sterenn/starts
+    # A pull request tests its own copy of the program: the images are older
+    if [[ -n "${START_WATCH:-}" ]]; then
+        unit=/etc/systemd/system/sterenn-start-watch.service.d
+        vm "mkdir -p ${unit} && cat > /etc/sterenn-start-watch && chmod 0755 /etc/sterenn-start-watch \
+            && chcon -t bin_t /etc/sterenn-start-watch \
+            && printf '[Service]\nExecStart=\nExecStart=/etc/sterenn-start-watch\n' > ${unit}/test.conf" \
+            < "${START_WATCH}" || fail "${START_WATCH} could not be copied"
+    fi
     vm "mkdir -p ${starts} && echo ${from_digest} > ${starts}/good && rm -f ${starts}/tried ${hold} \
         && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
     for start in 1 2; do
         vm_reboot
-        wait_for 60 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
+        wait_for 90 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
             || { echo "::error::Start ${start} without a login screen was not counted"; errors=1; }
+        log "Start ${start} without a login screen"
+        vm "journalctl -b --no-pager -u sterenn-start-watch.service; cat ${starts}/tried" || true
         # Turned off in its first minute, a start does not count
         sleep 70
     done

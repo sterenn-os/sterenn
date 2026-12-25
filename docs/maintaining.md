@@ -24,7 +24,7 @@ together, [architecture.md](architecture.md).
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
-| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
+| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test or `sterenn-start-watch`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch` in place of theirs) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the

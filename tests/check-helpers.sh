@@ -76,10 +76,11 @@ stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1. The driver key never enrolled
 stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
 [[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
-# bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
+# bootc status prints $BOOTC_STATUS, after the line it writes when another
+# program holds the lock on the versions, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
 # on its error output). FAILING="rollback" or "upgrade"
 stub bootc 'case "$1" in
-    status) printf "%s\n" "${BOOTC_STATUS}" ;;
+    status) printf "%s\n" "Waiting for sysroot lock..." "${BOOTC_STATUS}" ;;
     rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
     upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"
         [[ -z "${BOOTC_ERROR:-}" ]] || echo "${BOOTC_ERROR}" >&2

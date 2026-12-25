@@ -15,7 +15,11 @@ stub() { # name [body]
     printf '#!/usr/bin/bash\necho "%s $*" >> "${LOG}"\n%s\n' "$1" "${2:-}" > "${T}/stubs/$1"
     chmod +x "${T}/stubs/$1"
 }
-stub bootc 'printf "%s\n" "${BOOTC_STATUS}"'
+# $BUSY: another program holds the lock on the versions, which bootc says
+# first. $BROKEN: how many times it fails before its answer
+stub bootc '[[ -z "${BROKEN:-}" ]] || (($(grep -c "^bootc" "${LOG}") > BROKEN)) || { echo "error: no lock" >&2; exit 1; }
+[[ -z "${BUSY:-}" ]] || echo "${BUSY}"
+printf "%s\n" "${BOOTC_STATUS}"'
 # $SESSION: the class and the PAM service of what is on screen (none: black)
 stub loginctl 'read -r class service <<<"${SESSION:-}"
 case "$1" in
@@ -93,8 +97,21 @@ check "and restarts" logged "systemctl reboot"
 check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
 check "the count starts again" test ! -e "${T}/starts/tried"
 
-# Someone works in a text console: it ends by itself, and the start counts
+# Another program looks at the versions during a start, or bootc fails
 rm -f "${HOLD}"
+export BUSY BROKEN
+BUSY="Waiting for sysroot lock..." start
+check "counted when bootc waits first" tried "sha256:new 1"
+check "what bootc waits for is in the journal" grep -q "Waiting for sysroot lock" <<<"${output}"
+BROKEN=2 start
+check "asked again when bootc fails" tried "sha256:new 2"
+echo "sha256:new 1" > "${T}/starts/tried"
+BROKEN=99 start
+check "nothing changes without an answer" tried "sha256:new 1"
+check "and the journal says so" grep -q "not counted" <<<"${output}"
+rm -f "${T}/starts/tried"
+
+# Someone works in a text console: it ends by itself, and the start counts
 LEFT=1 SESSION="user login" start
 check "not looked for all day" test "${status}" == 0
 check "that start still counts" tried "sha256:new 1"

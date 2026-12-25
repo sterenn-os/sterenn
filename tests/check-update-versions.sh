@@ -15,6 +15,8 @@ cat > "${T}/bootc" <<'STUB'
 echo "bootc $*" >> "${LOG}"
 case "$1" in
     status)
+        # What it says when another program holds the lock on the versions
+        echo "Waiting for sysroot lock..."
         if [[ -n "${BOOTC_AFTER:-}" ]] && grep -q "upgrade --quiet" "${LOG}"; then
             printf '%s\n' "${BOOTC_AFTER}"
         else

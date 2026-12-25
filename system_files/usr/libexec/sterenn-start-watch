@@ -30,7 +30,19 @@ write() { # file text
     return 1
 }
 
-STATUS="$(bootc status --json 2>/dev/null)" || STATUS="{}"
+# What bootc says of the versions on the disk, asked again when it fails.
+# While another program looks at them too, it first writes that it waits, on
+# the same output: only its answer, which starts with {, is kept.
+STATUS="{}"
+for ((tries = 1; tries <= 6; tries++)); do
+    answer="$(bootc status --json | sed -e '/^{/,$b' -e 'w /dev/stderr' -e d)" || answer=""
+    if jq -e .status.booted <<<"${answer}" >/dev/null 2>&1; then
+        STATUS="${answer}"
+        break
+    fi
+    sleep 5
+done
+[[ "${STATUS}" != "{}" ]] || echo "bootc did not say which version runs: this start is not counted." >&2
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 

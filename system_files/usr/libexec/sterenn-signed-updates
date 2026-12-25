@@ -17,7 +17,8 @@ VENDOR="ghcr.io/sterenn-os"
 dry_run=false
 [[ "${1:-}" == --dry-run ]] && dry_run=true
 
-spec="$(bootc status --json | jq -c '.spec.image // {}')"
+# (without the line that says it waits for another program, on the same output)
+spec="$(bootc status --json | sed -n '/^{/,$p' | jq -c '.spec.image // {}')"
 image="$(jq -r '.image // empty' <<<"${spec}")"
 transport="$(jq -r '.transport // empty' <<<"${spec}")"
 signature="$(jq -r '.signature // empty' <<<"${spec}")"
