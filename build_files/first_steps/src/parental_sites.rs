@@ -758,7 +758,12 @@ mod tests {
         for (kind, more, lists) in [
             ("blocked", "", 1),
             ("exceptions", "", 1),
-            ("allowed", r#","only_allowed":true"#, 3),
+            // One for each server and one for the firewall
+            (
+                "allowed",
+                r#","only_allowed":true"#,
+                FAMILY_SERVERS.len() + 1,
+            ),
         ] {
             let args = dnsmasq_args(
                 &rules(&format!(
