@@ -151,7 +151,7 @@ fn place_words(towards: Towards) -> &'static str {
 
 /// "In the south-west, until 00:30.": where it is at its highest, and
 /// when
-fn where_and_when(app: &App, seen: &Seen) -> String {
+pub fn where_and_when(app: &App, seen: &Seen) -> String {
     let place = place_words(sky_tonight::towards(seen.best));
     let text = if seen.from_dusk && seen.to_end {
         tr("{place}, all evening.").to_owned()

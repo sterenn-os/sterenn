@@ -819,6 +819,31 @@ mod fits_check;
 mod fits_tests {
     use super::*;
 
+    /// The row of every sight on the evenings of a year, seen from the north
+    /// and from the south: each wording once
+    fn a_year(app: &mut App, wrong: &mut Vec<String>) {
+        let from = app.day;
+        let mut met = std::collections::HashSet::new();
+        app.edition = Some("UMi");
+        for (lat, lon, offset) in [(49.6, 6.1, 3600), (-33.9, 151.2, 36_000)] {
+            app.here = Here { lat, lon, offset };
+            for day in from..from + 366 {
+                app.evening = app.here.evening(day);
+                let new = |sight: &&Sight| {
+                    sky_tonight::seen(sight, &app.evening).is_some_and(|seen| {
+                        let words = sky_view::where_and_when(app, &seen);
+                        met.insert((sight.id, words.replace(char::is_numeric, "0")))
+                    })
+                };
+                let new: Vec<_> = sky_sights::SIGHTS.iter().filter(new).collect();
+                for rows in new.chunks(3) {
+                    app.rows = rows.to_vec();
+                    fits_check::look(wrong, app, SIZE, "Another evening");
+                }
+            }
+        }
+    }
+
     /// At the default size, in every language: each view of tonight's sky,
     /// a sight, each part of a full notebook, and Settings. Always the same
     /// evening, for the same answer whatever the date
@@ -849,6 +874,10 @@ mod fits_tests {
             }
             let _ = app.update(Message::Settings);
             fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            app.dialog = None;
+            app.notebook.clear();
+            let _ = app.update(Message::Page(Page::Home));
+            a_year(&mut app, &mut wrong);
             wrong
         });
     }

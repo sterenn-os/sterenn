@@ -358,7 +358,7 @@ msgstr ""
 msgid "Venus"
 msgstr ""
 
-msgid "The brightest point of the sky after the Moon."
+msgid "The brightest point after the Moon."
 msgstr ""
 
 msgid "Venus is wrapped in clouds that send back the sunlight. People call it the evening star, yet it is a planet about as big as the Earth."
@@ -475,7 +475,7 @@ msgstr ""
 msgid "Altair"
 msgstr ""
 
-msgid "A bright white star between two fainter ones."
+msgid "A white star between two fainter ones."
 msgstr ""
 
 msgid "Altair spins so fast, one turn in about nine hours, that it is flattened like a squashed ball. It is one corner of the Summer Triangle."
@@ -484,7 +484,7 @@ msgstr ""
 msgid "Deneb"
 msgstr ""
 
-msgid "The tail of the Swan, at the top of a big cross."
+msgid "The tail of the Swan, atop a big cross."
 msgstr ""
 
 msgid "Deneb is one of the most distant stars seen with the naked eye, well over a thousand light-years away. It still looks bright: it shines like tens of thousands of Suns."
@@ -493,7 +493,7 @@ msgstr ""
 msgid "Spica"
 msgstr ""
 
-msgid "A blue-white star, alone in its part of the sky."
+msgid "A blue-white star, all alone."
 msgstr ""
 
 msgid "Follow the curve of the Great Bear’s tail to Arcturus, then keep going: the next bright star is Spica, the ear of wheat in the Maiden’s hand."
@@ -511,7 +511,7 @@ msgstr ""
 msgid "Regulus"
 msgstr ""
 
-msgid "The star at the foot of a backwards question mark."
+msgid "At the foot of a backwards question mark."
 msgstr ""
 
 msgid "Regulus is the heart of the Lion. Its name means little king."
@@ -538,7 +538,7 @@ msgstr ""
 msgid "Fomalhaut"
 msgstr ""
 
-msgid "A lonely bright star in an empty part of the sky."
+msgid "A lonely bright star in an empty sky."
 msgstr ""
 
 msgid "Fomalhaut is the mouth of the Southern Fish. It is a young star, surrounded by a huge ring of dust."
@@ -547,7 +547,7 @@ msgstr ""
 msgid "Mizar and Alcor"
 msgstr ""
 
-msgid "Two stars very close together, in the Great Bear’s tail."
+msgid "A close pair in the Great Bear’s tail."
 msgstr ""
 
 msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
@@ -574,7 +574,7 @@ msgstr ""
 msgid "Achernar"
 msgstr ""
 
-msgid "A bright blue-white star, far from the others."
+msgid "A blue-white star, far from the others."
 msgstr ""
 
 msgid "Its name means the end of the river: it closes the long constellation of the River. It spins so fast that it is one of the flattest stars we know."
@@ -754,7 +754,7 @@ msgstr ""
 msgid "The Pleiades"
 msgstr ""
 
-msgid "A tiny cluster of stars, like a small saucepan."
+msgid "A tiny cluster, like a small saucepan."
 msgstr ""
 
 msgid "A family of young blue stars born together. Most people count six of them: how many can you see?"
@@ -790,7 +790,7 @@ msgstr ""
 msgid "The Milky Way"
 msgstr ""
 
-msgid "A pale band of light across the sky, far from the lamps."
+msgid "A pale band of light, far from the lamps."
 msgstr ""
 
 msgid "Our own galaxy, seen from the inside. Its glow is the light of billions of stars too far away to be seen one by one."
@@ -808,7 +808,7 @@ msgstr ""
 msgid "The Large Magellanic Cloud"
 msgstr ""
 
-msgid "A pale patch, like a piece torn off the Milky Way."
+msgid "A pale patch, like a bit of Milky Way."
 msgstr ""
 
 msgid "A small galaxy that keeps ours company. It is named after Magellan, whose crew described it on their voyage around the world."
@@ -862,7 +862,7 @@ msgstr ""
 msgid "The Moon next to a planet"
 msgstr ""
 
-msgid "The two brightest lights of the evening, side by side."
+msgid "The two brightest lights, side by side."
 msgstr ""
 
 msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
