@@ -256,7 +256,7 @@ pub fn read_status() -> Result<Status, String> {
 }
 
 /// sterenn-bootc's note: {"version": "45.20261208", "digest": "sha256:..."}
-fn parse_found(json: &str) -> Option<Found> {
+pub fn parse_found(json: &str) -> Option<Found> {
     let value: serde_json::Value = serde_json::from_str(json).ok()?;
     let field = |key: &str| value[key].as_str().unwrap_or_default().to_owned();
     let digest = field("digest");
@@ -270,7 +270,7 @@ fn parse_found(json: &str) -> Option<Found> {
 
 /// The status from rpm-ostree's JSON and from the note the last rollback
 /// left ("<digest of the version left behind> <its version>")
-fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
+pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let value: serde_json::Value = serde_json::from_str(json).map_err(|error| error.to_string())?;
     let deployments: Vec<Deployment> = value["deployments"]
         .as_array()

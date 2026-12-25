@@ -6,11 +6,11 @@
 
 use super::*;
 
-/// "To the version of 27 November. Your files stay."
+/// "To the version of 27 November."
 fn back_to(version: &str) -> String {
-    match crate::when::version_named(version) {
-        Some(named) => fill(tr("To the version of {}. Your files stay."), &named),
-        None => fill(tr("To {}. Your files stay."), &shown_version(version)),
+    match crate::when::version_day(version) {
+        Some(day) => fill(tr("To the version of {}."), &day),
+        None => fill(tr("To {}."), &shown_version(version)),
     }
 }
 
@@ -35,11 +35,11 @@ fn started(version: &str) -> String {
 fn starts_again(version: &str) -> String {
     match crate::when::version_named(version) {
         Some(named) => fill(
-            tr("Chosen at startup. At the next restart, the version of {} starts again."),
+            tr("The version of {} starts again at the next restart."),
             &named,
         ),
         None => fill(
-            tr("Chosen at startup. At the next restart, version {} starts again."),
+            tr("Version {} starts again at the next restart."),
             &shown_version(version),
         ),
     }
@@ -50,24 +50,6 @@ fn keep(version: &str) -> String {
     match crate::when::version_named(version) {
         Some(named) => fill(tr("Keep the version of {}"), &named),
         None => fill(tr("Keep version {}"), &shown_version(version)),
-    }
-}
-
-/// What keeping it does to the other version
-fn kept(other: &str) -> String {
-    match crate::when::version_named(other) {
-        Some(named) => fill(
-            tr(
-                "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
-            ),
-            &named,
-        ),
-        None => fill(
-            tr(
-                "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
-            ),
-            &shown_version(other),
-        ),
     }
 }
 
@@ -138,7 +120,7 @@ impl Page {
                 state_icon("object-select-symbolic", false),
                 two_lines(
                     row_title(keep(&status.booted.version)).into(),
-                    kept(&previous.version),
+                    tr("Updates go on with the next version.").to_owned(),
                 ),
                 button,
             ])
@@ -223,10 +205,7 @@ mod tests {
 
     #[test]
     fn a_version_is_named_by_its_day_and_number() {
-        assert_eq!(
-            back_to("45.20261127.1"),
-            "To the version of November 27 (F45.20261127.1). Your files stay."
-        );
+        assert_eq!(back_to("45.20261127.1"), "To the version of November 27.");
         assert_eq!(
             set_aside("45.20261128"),
             "The version of November 28 (F45.20261128) is set aside"
@@ -235,13 +214,9 @@ mod tests {
 
     #[test]
     fn a_version_without_a_day_keeps_its_number() {
-        assert_eq!(back_to("45.1"), "To F45.1. Your files stay.");
+        assert_eq!(back_to("45.1"), "To F45.1.");
         assert_eq!(set_aside("dev-abc1234"), "Version dev-abc1234 is set aside");
         assert_eq!(keep("45.1"), "Keep version F45.1");
-        assert_eq!(
-            kept("45.1"),
-            "It starts every time from now on. Version F45.1 is set aside: updates start again with the next one."
-        );
     }
 
     /// The previous version chosen in the boot menu: the one running, and
@@ -254,15 +229,11 @@ mod tests {
         );
         assert_eq!(
             starts_again("45.20261201"),
-            "Chosen at startup. At the next restart, the version of December 1 (F45.20261201) starts again."
+            "The version of December 1 (F45.20261201) starts again at the next restart."
         );
         assert_eq!(
             keep("45.20261117"),
             "Keep the version of November 17 (F45.20261117)"
-        );
-        assert_eq!(
-            kept("45.20261201"),
-            "It starts every time from now on. The version of December 1 (F45.20261201) is set aside: updates start again with the next one."
         );
         assert_eq!(started("45.1"), "You started version F45.1");
     }

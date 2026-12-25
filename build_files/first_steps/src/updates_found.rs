@@ -13,9 +13,8 @@ const ERROR: &str = "/run/sterenn/update-error";
 pub const TEXTS: &[&str] = &[
     GENUINE,
     "A new version is available",
-    "Download it now, or let the automatic update do it.",
+    "It also arrives by itself.",
     "Download",
-    "Download it when you want. It starts at the next restart.",
     "You are up to date. The version of {} stays set aside.",
     "You are up to date. Version {} stays set aside.",
 ];
@@ -124,12 +123,12 @@ impl Page {
                 tr("A new version is available").to_owned(),
                 format!(
                     "{}. {}",
-                    crate::when::version_full(&found.version),
+                    crate::when::version(&found.version),
                     // (turned off, nothing downloads it by itself)
                     if status.health.off() {
-                        tr("Download it when you want. It starts at the next restart.")
+                        tr("It starts at the next restart.")
                     } else {
-                        tr("Download it now, or let the automatic update do it.")
+                        tr("It also arrives by itself.")
                     }
                 ),
             ),

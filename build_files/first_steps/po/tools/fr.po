@@ -14,7 +14,7 @@ msgid "One tested update a week."
 msgstr "Une mise à jour testée par semaine."
 
 msgid "The one running now."
-msgstr "Celle utilisée en ce moment."
+msgstr "Version actuelle."
 
 msgid "Daily updates, sooner but less tested."
 msgstr "Une mise à jour par jour, plus tôt mais moins éprouvée."
@@ -35,8 +35,8 @@ msgid "You are up to date."
 msgstr "Le système est à jour."
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Téléchargée et vérifiée. Elle prend effet au prochain redémarrage."
+msgid "It starts at the next restart."
+msgstr "Elle démarre au prochain redémarrage."
 
 msgid "A new version is ready"
 msgstr "Une nouvelle version est prête"
@@ -47,8 +47,8 @@ msgstr "Redémarrer"
 msgid "Go back to it"
 msgstr "Revenir à celle-ci"
 
-msgid "To {}. Your files stay."
-msgstr "À {}. Vos fichiers restent."
+msgid "To {}."
+msgstr "À {}."
 
 msgid "Going back at the next restart"
 msgstr "Retour au prochain redémarrage"
@@ -1195,8 +1195,8 @@ msgstr "Cet ordinateur n’a encore connu que cette version."
 msgid "Takes effect at the next restart"
 msgstr "Prend effet au prochain redémarrage"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Téléchargée et vérifiée. Vous pouvez redémarrer maintenant ou plus tard."
+msgid "You can restart now or later."
+msgstr "Vous pouvez redémarrer maintenant ou plus tard."
 
 
 msgid "Add"
@@ -1878,8 +1878,8 @@ msgstr "Les mises à jour reprennent avec la version suivante"
 msgid "The one you left will not be installed again."
 msgstr "Celle que vous avez quittée ne sera pas réinstallée."
 
-msgid "To the version of {}. Your files stay."
-msgstr "À la version du {}. Vos fichiers restent."
+msgid "To the version of {}."
+msgstr "À la version du {}."
 
 msgid "The version of {} is set aside"
 msgstr "La version du {} est mise de côté"
@@ -2007,11 +2007,11 @@ msgstr "Vous avez démarré la version du {}"
 msgid "You started version {}"
 msgstr "Vous avez démarré la version {}"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Choisie au démarrage. Au prochain redémarrage, la version du {} revient."
+msgid "The version of {} starts again at the next restart."
+msgstr "La version du {} revient au prochain redémarrage."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Choisie au démarrage. Au prochain redémarrage, la version {} revient."
+msgid "Version {} starts again at the next restart."
+msgstr "La version {} revient au prochain redémarrage."
 
 msgid "Keep the version of {}"
 msgstr "Garder la version du {}"
@@ -2019,11 +2019,8 @@ msgstr "Garder la version du {}"
 msgid "Keep version {}"
 msgstr "Garder la version {}"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Désormais, elle démarre à chaque fois. La version du {} est mise de côté : les mises à jour reprennent avec la suivante."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Désormais, elle démarre à chaque fois. La version {} est mise de côté : les mises à jour reprennent avec la suivante."
+msgid "Updates go on with the next version."
+msgstr "Les mises à jour reprennent avec la suivante."
 
 msgid "Keep it"
 msgstr "La garder"
@@ -2083,8 +2080,8 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "L’authenticité de la mise à jour n’a pas pu être vérifiée. Rien n’a été installé."
 
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger."
+msgid "It also arrives by itself."
+msgstr "Elle arrive aussi d’elle-même."
 
 msgid "A new version is available"
 msgstr "Une nouvelle version est disponible"
@@ -3012,9 +3009,6 @@ msgstr "Elles attendent une connexion sans limite de données."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Mettez-les à jour vous-même dans COSMIC Store."
-
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Téléchargez-la quand vous voulez. Elle démarre au prochain redémarrage."
 
 msgid "Automatic updates are off"
 msgstr "Mises à jour automatiques coupées"

@@ -35,8 +35,8 @@ msgid "You are up to date."
 msgstr "Das System ist aktuell."
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Heruntergeladen und geprüft. Sie wird beim nächsten Neustart wirksam."
+msgid "It starts at the next restart."
+msgstr "Sie startet beim nächsten Neustart."
 
 msgid "A new version is ready"
 msgstr "Eine neue Version ist bereit"
@@ -47,8 +47,8 @@ msgstr "Neu starten"
 msgid "Go back to it"
 msgstr "Zu dieser zurück"
 
-msgid "To {}. Your files stay."
-msgstr "Zu {}. Ihre Dateien bleiben."
+msgid "To {}."
+msgstr "Zu {}."
 
 msgid "Going back at the next restart"
 msgstr "Rückkehr beim nächsten Neustart"
@@ -1195,8 +1195,8 @@ msgstr "Dieser Computer lief bisher nur mit dieser Version."
 msgid "Takes effect at the next restart"
 msgstr "Wird beim nächsten Neustart wirksam"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Heruntergeladen und geprüft. Sie können jetzt oder später neu starten."
+msgid "You can restart now or later."
+msgstr "Sie können jetzt oder später neu starten."
 
 
 msgid "Add"
@@ -1878,8 +1878,8 @@ msgstr "Updates gehen mit der nächsten Version weiter"
 msgid "The one you left will not be installed again."
 msgstr "Die verlassene Version wird nicht erneut installiert."
 
-msgid "To the version of {}. Your files stay."
-msgstr "Zur Version vom {}. Ihre Dateien bleiben."
+msgid "To the version of {}."
+msgstr "Zur Version vom {}."
 
 msgid "The version of {} is set aside"
 msgstr "Die Version vom {} wird übersprungen"
@@ -2007,11 +2007,11 @@ msgstr "Sie haben die Version vom {} gestartet"
 msgid "You started version {}"
 msgstr "Sie haben Version {} gestartet"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Beim Start ausgewählt. Beim nächsten Neustart startet wieder die Version vom {}."
+msgid "The version of {} starts again at the next restart."
+msgstr "Beim nächsten Neustart startet wieder die Version vom {}."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Beim Start ausgewählt. Beim nächsten Neustart startet wieder Version {}."
+msgid "Version {} starts again at the next restart."
+msgstr "Beim nächsten Neustart startet wieder Version {}."
 
 msgid "Keep the version of {}"
 msgstr "Version vom {} behalten"
@@ -2019,11 +2019,8 @@ msgstr "Version vom {} behalten"
 msgid "Keep version {}"
 msgstr "Version {} behalten"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Sie startet ab jetzt jedes Mal. Die Version vom {} wird übersprungen: Die Updates gehen mit der nächsten weiter."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Sie startet ab jetzt jedes Mal. Version {} wird übersprungen: Die Updates gehen mit der nächsten weiter."
+msgid "Updates go on with the next version."
+msgstr "Updates gehen mit der nächsten Version weiter."
 
 msgid "Keep it"
 msgstr "Behalten"
@@ -2083,8 +2080,8 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "Die Echtheit des Updates konnte nicht geprüft werden. Nichts wurde installiert."
 
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update."
+msgid "It also arrives by itself."
+msgstr "Sie kommt auch von selbst."
 
 msgid "A new version is available"
 msgstr "Eine neue Version ist verfügbar"
@@ -3012,9 +3009,6 @@ msgstr "Sie warten auf eine Verbindung ohne Datenlimit."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Aktualisieren Sie sie selbst in COSMIC Store."
-
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Laden Sie sie herunter, wann Sie möchten. Sie startet beim nächsten Neustart."
 
 msgid "Automatic updates are off"
 msgstr "Automatische Updates ausgeschaltet"

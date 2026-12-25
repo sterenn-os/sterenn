@@ -36,7 +36,7 @@ msgid "You are up to date."
 msgstr ""
 
 
-msgid "Downloaded and checked. It takes effect at the next restart."
+msgid "It starts at the next restart."
 msgstr ""
 
 msgid "A new version is ready"
@@ -48,7 +48,7 @@ msgstr ""
 msgid "Go back to it"
 msgstr ""
 
-msgid "To {}. Your files stay."
+msgid "To {}."
 msgstr ""
 
 msgid "Going back at the next restart"
@@ -1197,7 +1197,7 @@ msgstr ""
 msgid "Takes effect at the next restart"
 msgstr ""
 
-msgid "Downloaded and checked. You can restart now or later."
+msgid "You can restart now or later."
 msgstr ""
 
 
@@ -1880,7 +1880,7 @@ msgstr ""
 msgid "The one you left will not be installed again."
 msgstr ""
 
-msgid "To the version of {}. Your files stay."
+msgid "To the version of {}."
 msgstr ""
 
 msgid "The version of {} is set aside"
@@ -2009,10 +2009,10 @@ msgstr ""
 msgid "You started version {}"
 msgstr ""
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgid "The version of {} starts again at the next restart."
 msgstr ""
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
+msgid "Version {} starts again at the next restart."
 msgstr ""
 
 msgid "Keep the version of {}"
@@ -2021,10 +2021,7 @@ msgstr ""
 msgid "Keep version {}"
 msgstr ""
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr ""
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgid "Updates go on with the next version."
 msgstr ""
 
 msgid "Keep it"
@@ -2085,7 +2082,7 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr ""
 
 
-msgid "Download it now, or let the automatic update do it."
+msgid "It also arrives by itself."
 msgstr ""
 
 msgid "A new version is available"
@@ -3013,9 +3010,6 @@ msgid "They wait for a connection without a data limit."
 msgstr ""
 
 msgid "Update them yourself in COSMIC Store."
-msgstr ""
-
-msgid "Download it when you want. It starts at the next restart."
 msgstr ""
 
 msgid "Automatic updates are off"

@@ -117,8 +117,8 @@ impl Page {
                         row_title(tr("Takes effect at the next restart")).into(),
                         format!(
                             "{}. {}",
-                            crate::when::version_full(&staged.version),
-                            tr("Downloaded and checked. You can restart now or later.")
+                            crate::when::version(&staged.version),
+                            tr("You can restart now or later.")
                         ),
                     ),
                     widget::button::suggested(tr("Restart"))

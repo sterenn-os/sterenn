@@ -33,8 +33,8 @@ msgstr "Controleren…"
 msgid "You are up to date."
 msgstr "Je bent up-to-date."
 
-msgid "Downloaded and checked. It takes effect at the next restart."
-msgstr "Gedownload en gecontroleerd. Het werkt vanaf de volgende herstart."
+msgid "It starts at the next restart."
+msgstr "Ze start bij de volgende herstart."
 
 msgid "A new version is ready"
 msgstr "Er is een nieuwe versie klaar"
@@ -45,8 +45,8 @@ msgstr "Herstarten"
 msgid "Go back to it"
 msgstr "Ernaar teruggaan"
 
-msgid "To {}. Your files stay."
-msgstr "Naar {}. Je bestanden blijven."
+msgid "To {}."
+msgstr "Naar {}."
 
 msgid "Going back at the next restart"
 msgstr "Terug bij de volgende herstart"
@@ -1190,8 +1190,8 @@ msgstr "Deze computer heeft alleen deze versie gekend."
 msgid "Takes effect at the next restart"
 msgstr "Werkt vanaf de volgende herstart"
 
-msgid "Downloaded and checked. You can restart now or later."
-msgstr "Gedownload en gecontroleerd. Je kunt nu of later herstarten."
+msgid "You can restart now or later."
+msgstr "Je kunt nu of later herstarten."
 
 msgid "Add"
 msgstr "Toevoegen"
@@ -1861,8 +1861,8 @@ msgstr "De updates gaan verder met de volgende versie"
 msgid "The one you left will not be installed again."
 msgstr "De versie die je verliet wordt niet opnieuw geïnstalleerd."
 
-msgid "To the version of {}. Your files stay."
-msgstr "Naar de versie van {}. Je bestanden blijven."
+msgid "To the version of {}."
+msgstr "Naar de versie van {}."
 
 msgid "The version of {} is set aside"
 msgstr "De versie van {} is opzijgezet"
@@ -1990,11 +1990,11 @@ msgstr "Je hebt de versie van {} gestart"
 msgid "You started version {}"
 msgstr "Je hebt versie {} gestart"
 
-msgid "Chosen at startup. At the next restart, the version of {} starts again."
-msgstr "Gekozen bij het opstarten. Bij de volgende herstart start de versie van {} weer."
+msgid "The version of {} starts again at the next restart."
+msgstr "Bij de volgende herstart start weer de versie van {}."
 
-msgid "Chosen at startup. At the next restart, version {} starts again."
-msgstr "Gekozen bij het opstarten. Bij de volgende herstart start versie {} weer."
+msgid "Version {} starts again at the next restart."
+msgstr "Bij de volgende herstart start weer versie {}."
 
 msgid "Keep the version of {}"
 msgstr "De versie van {} houden"
@@ -2002,11 +2002,8 @@ msgstr "De versie van {} houden"
 msgid "Keep version {}"
 msgstr "Versie {} houden"
 
-msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
-msgstr "Ze start vanaf nu elke keer. De versie van {} is opzijgezet: de updates gaan verder met de volgende."
-
-msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
-msgstr "Ze start vanaf nu elke keer. Versie {} is opzijgezet: de updates gaan verder met de volgende."
+msgid "Updates go on with the next version."
+msgstr "De updates gaan verder met de volgende."
 
 msgid "Keep it"
 msgstr "Houden"
@@ -2065,8 +2062,8 @@ msgstr[1] "{} dagen niet gecontroleerd"
 msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "De update kon niet als echt worden bevestigd. Er is niets geïnstalleerd."
 
-msgid "Download it now, or let the automatic update do it."
-msgstr "Download ze nu, of laat de automatische update het doen."
+msgid "It also arrives by itself."
+msgstr "Ze komt ook vanzelf."
 
 msgid "A new version is available"
 msgstr "Er is een nieuwe versie beschikbaar"
@@ -2991,9 +2988,6 @@ msgstr "Ze wachten op een verbinding zonder datalimiet."
 
 msgid "Update them yourself in COSMIC Store."
 msgstr "Werk ze zelf bij in COSMIC Store."
-
-msgid "Download it when you want. It starts at the next restart."
-msgstr "Download ze wanneer je wilt. Ze start bij de volgende herstart."
 
 msgid "Automatic updates are off"
 msgstr "Automatische updates staan uit"
