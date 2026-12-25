@@ -80,8 +80,11 @@ if [[ -n "${running}" ]] && ! went_well "${running}"; then
 fi
 
 # Turned off or restarted before the login screen: in the first minute, the
-# start is taken off the count
+# start is taken off the count. systemd sends its signal to every program of
+# the service, the ones started here too: without its first line, one stopped
+# halfway would give no time, and any start would be taken off
 turned_off() {
+    trap '' TERM
     if [[ "${counted}" == true ]] && (($(uptime) - began < FIRST_MINUTE)); then
         write "${TRIED}" "${running} ${starts}" || true
     fi

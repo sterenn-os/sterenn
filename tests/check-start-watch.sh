@@ -47,6 +47,7 @@ sed -e "s|^STATE=/var/lib/sterenn/starts$|STATE=${T}/starts|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${HOLD}|" \
     -e "s|^HELPER=/usr/libexec/sterenn-updates-helper$|HELPER=${T}/stubs/helper|" \
     -e "s|^BOOTC=/usr/libexec/sterenn-bootc$|BOOTC=${T}/sterenn-bootc|" \
+    -e "s|^uptime() { |&[[ ! -e '${T}/closing' ]] \|\| /usr/bin/sleep 0.6; |" \
     -e "s|^STEADY=15$|STEADY=1|" -e "s|^ENOUGH=360$|ENOUGH=\${LEFT:-360}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
     system_files/usr/libexec/sterenn-start-watch > "${T}/watch"
 chmod +x "${T}/watch"
@@ -177,6 +178,31 @@ FAILING=helper start
 check "going back was tried" logged "helper rollback"
 check "no restart when it failed" test -z "$(grep "systemctl reboot" "${LOG}")"
 check "that start counts" tried "sha256:new 3"
+
+# Turned off as systemd does it: a signal to the program, then one to all it
+# started since. "closing" makes what it starts then last long enough
+turned_off() {
+    local pid
+    echo "sha256:new 1" > "${T}/starts/tried"
+    rm -f "${T}/closing"
+    PATH="${T}/stubs:${PATH}" "${T}/watch" > /dev/null 2>&1 &
+    pid=$!
+    for ((i = 0; i < 50; i++)); do
+        ! tried "sha256:new 2" || break
+        sleep 0.1
+    done
+    sleep 0.5
+    touch "${T}/closing"
+    kill -TERM "${pid}"
+    sleep 0.3
+    pkill -TERM -P "${pid}" || true
+    wait "${pid}" || true
+    rm -f "${T}/closing"
+}
+EARLY=0 turned_off
+check "a start of more than a minute counts" tried "sha256:new 2"
+EARLY=60 turned_off
+check "one turned off in its first minute does not" tried "sha256:new 1"
 
 echo "start watch: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

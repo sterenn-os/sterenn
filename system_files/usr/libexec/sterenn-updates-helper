@@ -52,7 +52,7 @@ BOOTC=/usr/libexec/sterenn-bootc
 ROLLBACK_SECONDS=90
 status="$("${BOOTC}" status --json)"
 
-# bootc rollback, which sometimes never ends. Each one changes which version
+# bootc rollback, stopped when it never ends. Each one changes which version
 # starts next, so it is asked again only when that did not change. Returns 2
 # when nothing says whether it did.
 turn_back() {

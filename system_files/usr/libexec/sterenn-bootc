@@ -59,11 +59,10 @@ note_error() {
 }
 
 # What bootc says of the versions on the disk, for the image's other programs
-# too (`status --json`). It sometimes never answers, so
-# each try has STATUS_SECONDS. It writes to a file: a pipe would also wait for
-# any program it leaves behind. (in /run when it can: anyone can fill /tmp)
-# Lines before the answer, which starts with {,
-# are left out.
+# too (`status --json`). Each try has STATUS_SECONDS, in case bootc never
+# answers. It writes to a file: a pipe would also wait for any program it
+# leaves behind. (in /run when it can: anyone can fill /tmp) Lines before the
+# answer, which starts with {, are left out.
 STATUS_SECONDS=30
 STATUS_TRIES=5
 read_status() {
