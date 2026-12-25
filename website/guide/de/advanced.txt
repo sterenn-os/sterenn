@@ -14,7 +14,7 @@ Im **Kontrollzentrum** bündelt **Erweitert**, unten im Menü, was nützlich ist
 - **FlatPark** fügt COSMIC Store Apps von außerhalb von Flathub hinzu. Sie sind weniger geprüft: Es ist standardmäßig ausgeschaltet.
 
 ## Ein KI-Assistent auf diesem Computer {#ai-assistant | KI-Assistent}
-Mit **Technische Details anzeigen** bietet **Hilfe erhalten** einen **KI-Assistent** an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, Dienste und das Netzwerk des Computers mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.
+Mit **Technische Details anzeigen** bietet **Hilfe erhalten** einen **KI-Assistent** an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, die Dienste und das Netzwerk des Computers sowie die Dateien, die Ihr Konto lesen kann, mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.
 
 1. Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**, und klicken Sie neben **KI-Assistent** auf **Einrichten…**.
 2. Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt, nach seinem Arbeitsspeicher und seiner Grafikkarte. Ohne Grafikkarte, die KI beschleunigt, arbeitet der Prozessor: Ein leichteres Modell antwortet schneller.

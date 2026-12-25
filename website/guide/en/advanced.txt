@@ -14,7 +14,7 @@ In **Control Center**, **Advanced**, at the bottom of the menu, gathers what is 
 - **FlatPark** adds apps from outside Flathub to COSMIC Store. They are less checked: it is off by default.
 
 ## An AI assistant on this computer {#ai-assistant | AI assistant}
-With **Show technical details** on, **Get help** offers an **AI assistant**: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.
+With **Show technical details** on, **Get help** offers an **AI assistant**: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network, and the files your account can read, through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.
 
 1. Open **Control Center**, then **Get help** in **When something is wrong**, and click **Set up…** next to **AI assistant**.
 2. Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer, by its memory and its graphics card. Without a graphics card that speeds up AI, the processor does the work: a lighter model answers faster.

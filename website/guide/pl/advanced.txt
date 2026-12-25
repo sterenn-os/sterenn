@@ -14,7 +14,7 @@ W **Centrum sterowania** pozycja **Zaawansowane**, na dole menu, zbiera to, co p
 - **FlatPark** dodaje do Sklepu COSMIC aplikacje spoza Flathuba. Są słabiej sprawdzane: domyślnie jest wyłączony.
 
 ## Asystent AI na tym komputerze {#ai-assistant | Asystent AI}
-Gdy **Pokaż szczegóły techniczne** jest włączone, strona **Uzyskaj pomoc** proponuje pozycję **Asystent AI**: zapytaj asystenta własnymi słowami, co nie działa. Działa na tym komputerze, więc nic, co wpiszesz, go nie opuszcza. Czyta dzienniki, usługi i sieć komputera narzędziami tylko do odczytu i niczego nie zmienia. Jego odpowiedzi mogą być błędne: sprawdź polecenie, zanim je uruchomisz.
+Gdy **Pokaż szczegóły techniczne** jest włączone, strona **Uzyskaj pomoc** proponuje pozycję **Asystent AI**: zapytaj asystenta własnymi słowami, co nie działa. Działa na tym komputerze, więc nic, co wpiszesz, go nie opuszcza. Czyta dzienniki, usługi i sieć komputera oraz pliki, które może odczytać twoje konto, narzędziami tylko do odczytu i niczego nie zmienia. Jego odpowiedzi mogą być błędne: sprawdź polecenie, zanim je uruchomisz.
 
 1. Otwórz **Centrum sterowania**, potem **Uzyskaj pomoc** w sekcji **Gdy coś nie działa**, i kliknij **Skonfiguruj…** obok pozycji **Asystent AI**.
 2. Wybierz model. Przy każdym widać, ile pobiera i ile pamięci potrzebuje, a gwiazdka oznacza ten, który pasuje do tego komputera, według jego pamięci i karty graficznej. Bez karty graficznej przyspieszającej AI pracę wykonuje procesor: lżejszy model odpowiada szybciej.

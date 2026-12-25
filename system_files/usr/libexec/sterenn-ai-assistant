@@ -22,8 +22,10 @@ STATE="${STATE_DIR}/state"
 # The model in use, and what setup installed (removed with the assistant)
 MODEL_FILE="${STATE_DIR}/model"
 INSTALLED="${STATE_DIR}/installed"
-KEY_FILE="${STATE_DIR}/key"
+KEY_FILE="${XDG_RUNTIME_DIR:-/run/user/${UID}}/sterenn-ai/key"
 PROFILE="${XDG_DATA_HOME:-${HOME}/.local/share}/sterenn-ai/goose"
+# The kernel's lists of open ports
+NET="${STERENN_PROC_NET:-/proc/net}"
 export HOMEBREW_NO_ENV_HINTS=1
 
 # The state, written whole: Tools never reads half of it
@@ -39,21 +41,40 @@ die() { # what failed, then the words for the log
     exit 1
 }
 
-# The key of the model server, made once: every account of the computer
-# reaches its port, only this one may use it
+# The key of the model server, new at each login: every account of the
+# computer reaches its port, only this one may use it. Sets key=, false when
+# there was none
 read_key() {
-    if [[ ! -s "${KEY_FILE}" ]]; then
-        mkdir -p "${STATE_DIR}"
-        (umask 077 && od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "${KEY_FILE}.new")
-        mv -f "${KEY_FILE}.new" "${KEY_FILE}"
+    key="$(cat "${KEY_FILE}" 2> /dev/null || true)"
+    if [[ "${key}" =~ ^[0-9a-f]{64}$ ]]; then
+        return 0
     fi
-    key="$(< "${KEY_FILE}")"
-    [[ "${key}" =~ ^[0-9a-f]{64}$ ]] || die server "The model server has no key."
+    key="$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')"
+    mkdir -p "${KEY_FILE%/*}"
+    (umask 077 && printf '%s\n' "${key}" > "${KEY_FILE}.new")
+    mv -f "${KEY_FILE}.new" "${KEY_FILE}"
+    return 1
 }
 
-# Asks llmman, with the key: not among curl's arguments, which the other
-# accounts can read
+# Who listens on the server's port (441A), which any account can take while
+# it is free: "ours", "other", or nothing when nobody does
+listener() {
+    cat "${NET}/tcp" "${NET}/tcp6" 2> /dev/null | awk -v me="${UID}" '
+        $4 == "0A" && $2 ~ /:441A$/ { who = $8 == me && who != "other" ? "ours" : "other" }
+        END { print who }'
+}
+
+# The server started, again when it cannot have the key
+start_server() {
+    local action=start
+    read_key || action=restart
+    systemctl --user "${action}" "${UNIT}"
+}
+
+# Asks llmman, with the key: never another account's program, and not among
+# curl's arguments, which the other accounts can read
 ask() { # path, then curl's options
+    [[ "$(listener)" == ours ]] || return 1
     curl -H @<(printf 'Authorization: Bearer %s' "${key}") "${@:2}" "${HOST}$1"
 }
 
@@ -61,6 +82,10 @@ ask() { # path, then curl's options
 wait_for_server() {
     local _
     for _ in $(seq 60); do
+        if [[ "$(listener)" == other ]]; then
+            echo "A program of another account uses the model server's port." >&2
+            return 1
+        fi
         if ask /api/version -sf --max-time 2 > /dev/null; then
             return 0
         fi
@@ -127,8 +152,7 @@ setup() {
             die install "brew install --cask goose-linux did not work."
         echo "cask goose-linux" >> "${INSTALLED}"
     fi
-    read_key
-    systemctl --user enable --now "${UNIT}" || die server "The model server did not start."
+    { systemctl --user enable "${UNIT}" && start_server; } || die server "The model server did not start."
     wait_for_server || die server "The model server does not answer."
     say step=model "model=${model}"
     pull "${model}" || die download "The download of ${model} did not finish."
@@ -183,13 +207,17 @@ extensions:
     bundled: false
     cmd: ${BREW_PREFIX}/bin/linux-mcp-server
     enabled: true
-    envs: {}
+    envs:
+      LINUX_MCP_HOST_MODE: local-only
     name: linux-mcp-server
     timeout: 300
     type: stdio
 EOF
-    systemctl --user start "${UNIT}" || true
-    read_key
+    # Goose gives the key to whoever listens there
+    if ! start_server || ! wait_for_server; then
+        echo "The model server does not answer." >&2
+        exit 1
+    fi
     GOOSE_PATH_ROOT="${PROFILE}" GOOSE_DISABLE_KEYRING=1 GOOSE_TELEMETRY_ENABLED=false \
         OPENAI_API_KEY="${key}" \
         exec "${BREW_PREFIX}/bin/goose-desktop"
@@ -198,13 +226,21 @@ EOF
 # llmman, open to the holders of the key only, without the terminal its web
 # page can give
 serve() {
-    read_key
+    # Goose may have given the key to the program that took the port meanwhile
+    if [[ "$(listener)" == other ]]; then
+        echo "A program of another account uses the model server's port." >&2
+        rm -f "${KEY_FILE}"
+        exit 1
+    fi
+    # (where an older version keeps it)
+    rm -f "${STATE_DIR}/key"
+    read_key || true
     LLMMAN_HOST="${HOST}" LLMMAN_NOHISTORY=1 LLMMAN_SHELL=0 LLMMAN_API_KEYS="${key}" \
         exec "${BREW_PREFIX}/bin/llmman" serve
 }
 
 remove() {
-    if [[ -f "${MODEL_FILE}" ]] && read_key && systemctl --user start "${UNIT}" && wait_for_server; then
+    if [[ -f "${MODEL_FILE}" ]] && start_server && wait_for_server; then
         ask /api/delete -sf -X DELETE -d "$(json_model "$(< "${MODEL_FILE}")")}" > /dev/null || true
     fi
     systemctl --user disable --now "${UNIT}" 2> /dev/null || true
@@ -221,7 +257,7 @@ remove() {
             fi
         done < "${INSTALLED}"
     fi
-    rm -rf "${STATE_DIR}" "${PROFILE%/goose}"
+    rm -rf "${STATE_DIR}" "${KEY_FILE%/*}" "${PROFILE%/goose}"
 }
 
 case "${1:-} $#" in
