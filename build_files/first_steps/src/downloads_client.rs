@@ -290,6 +290,36 @@ pub fn watch() -> impl Stream<Item = Watched> {
     })
 }
 
+/// The engine and the socket that starts it, which systemd leaves off once
+/// the engine failed several times in a row
+const UNITS: [&str; 2] = ["sterenn-downloads.service", "sterenn-downloads.socket"];
+
+async fn systemctl(args: &[&str]) -> String {
+    let output = tokio::process::Command::new("systemctl")
+        .arg("--user")
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .await;
+    match output {
+        Ok(output) => String::from_utf8_lossy(&output.stdout).into_owned(),
+        Err(error) => error.to_string(),
+    }
+}
+
+/// How systemd sees them, for the report of the problem
+pub async fn state() -> String {
+    let shown = "--property=Id,ActiveState,SubState,Result";
+    systemctl(&["show", shown, UNITS[0], UNITS[1]]).await
+}
+
+/// "Try again" once the engine was lost: the socket listens again, and the
+/// next try of `watch` starts the engine
+pub async fn restart() {
+    systemctl(&["reset-failed", UNITS[0], UNITS[1]]).await;
+    systemctl(&["restart", UNITS[1]]).await;
+}
+
 /// One request to the engine, and its answer
 pub async fn ask(request: Value) -> Result<Value, String> {
     // Looking at links waits for the sites: up to a minute

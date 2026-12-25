@@ -30,8 +30,11 @@ const ACCENT_TEXT_DARK: Srgb<u8> = Srgb::new(0x8a, 0xb4, 0xff);
 
 /// Warnings of the dark theme: the amber of COSMIC's palette. Its own warning
 /// color (#ffa37d) is nearly its error color (#ffa09a): a word or a mark in
-/// one could be taken for the other, by anyone. The light theme's differ.
+/// one could be taken for the other, by anyone.
 const WARNING_DARK: Srgb<u8> = Srgb::new(0xff, 0xad, 0x00);
+/// Warnings of the light theme: a dark amber. COSMIC's (#792c00) and its
+/// error color (#890418) are the same for someone who does not see green.
+const WARNING_LIGHT: Srgb<u8> = Srgb::new(0x8a, 0x4b, 0x00);
 
 /// Window background, dark theme: night blue at the lightness of COSMIC's
 /// default dark gray (oklch 0.225 0.03, hue of the accent).
@@ -128,10 +131,13 @@ fn sterenn(
 /// The Sterenn OS themes of this image, dark then light
 fn current() -> [ThemeBuilder; 2] {
     let [dark, light] = salmon_warnings();
-    [dark.warning(WARNING_DARK.into_format()), light]
+    [
+        dark.warning(WARNING_DARK.into_format()),
+        light.warning(WARNING_LIGHT.into_format()),
+    ]
 }
 
-/// The same with the warnings in COSMIC's own color, as in earlier images
+/// The same with the warnings in COSMIC's own colors, as in earlier images
 fn salmon_warnings() -> [ThemeBuilder; 2] {
     let [dark, light] = sterenn(
         ACCENT_DARK,
@@ -276,7 +282,7 @@ fn write_pair([dark, light]: [ThemeBuilder; 2]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cosmic_theme::palette::{FromColor, Oklab, Srgba};
+    use cosmic_theme::palette::{Clamp, FromColor, LinSrgb, Oklab, Srgba};
 
     /// WCAG 2.1 contrast ratio of two colors (their alpha left out)
     fn contrast(a: Srgba, b: Srgba) -> f32 {
@@ -308,11 +314,24 @@ mod tests {
         ((a.l - b.l).powi(2) + (a.a - b.a).powi(2) + (a.b - b.b).powi(2)).sqrt()
     }
 
+    /// The color as someone who does not see green sees it (deuteranopia,
+    /// Machado, Oliveira and Fernandes 2009, on linear light)
+    fn without_green(color: Srgba) -> Srgba {
+        let linear = color.color.into_linear();
+        let (r, g, b) = (linear.red, linear.green, linear.blue);
+        let seen = LinSrgb::new(
+            0.367_322 * r + 0.860_646 * g - 0.227_968 * b,
+            0.280_085 * r + 0.672_501 * g + 0.047_413 * b,
+            -0.011_820 * r + 0.042_940 * g + 0.968_881 * b,
+        );
+        Srgba::from(Srgb::from_linear(seen.clamp()))
+    }
+
     /// What asks for something, what failed and what went well are told
     /// apart by their color too (their marks and words say it as well)
     #[test]
     fn states_look_different() {
-        for (theme, least) in themes().iter().zip([0.1, 0.05]) {
+        for (theme, least) in themes().iter().zip([0.1, 0.1]) {
             let colors = [
                 theme.warning_color(),
                 theme.destructive_color(),
@@ -322,6 +341,10 @@ mod tests {
                 let far = apart(colors[a], colors[b]);
                 assert!(far >= least, "{}: {a} and {b}: {far:.3}", theme.name);
             }
+            // (what failed and what went well have marks that differ)
+            let [warning, error, _] = colors.map(without_green);
+            let far = apart(warning, error);
+            assert!(far >= 0.07, "{}, without green: {far:.3}", theme.name);
         }
     }
 
@@ -352,6 +375,7 @@ mod tests {
         // what COSMIC derives
         assert_eq!(rgb(dark.accent_text_color()), ACCENT_TEXT_DARK);
         assert_eq!(rgb(dark.warning_color()), WARNING_DARK);
+        assert_eq!(rgb(light.warning_color()), WARNING_LIGHT);
         let [_, light_builder] = current();
         assert_eq!(light.accent_text, light_builder.build().accent_text);
         for theme in [&dark, &light] {

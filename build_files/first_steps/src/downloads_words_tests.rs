@@ -34,6 +34,7 @@ fn window(items: Vec<Item>, free: u64) -> App {
         sort: Sort::Newest,
         snapshot: Some(snapshot),
         lost: false,
+        lost_card: None,
         menu: None,
         menu_at: 0,
         details: None,

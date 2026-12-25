@@ -216,6 +216,11 @@ pub enum Message {
     CloseToast(widget::ToastId),
     Keys(PageKey),
     Card(CardMessage),
+    /// The engine is lost with nothing to show: how systemd sees it, what
+    /// is done in the page's card, "Try again"
+    Lost(String),
+    LostCard(CardMessage),
+    Restart,
     /// Alt + Left, the mouse's back button
     Back,
 }
@@ -229,6 +234,8 @@ pub struct App {
     /// The engine's list (None until it answered)
     pub(crate) snapshot: Option<Snapshot>,
     pub(crate) lost: bool,
+    /// ... and nothing to show instead: what the page says, with "Try again"
+    pub(crate) lost_card: Option<Card<Message>>,
     pub(crate) menu: Option<u64>,
     /// Its entry that has the keyboard
     pub(crate) menu_at: usize,
@@ -542,6 +549,7 @@ impl Application for App {
             sort: Sort::Newest,
             snapshot: None,
             lost: false,
+            lost_card: None,
             menu: None,
             menu_at: 0,
             details: None,
@@ -724,6 +732,7 @@ impl App {
             Message::Watched(Watched::List(snapshot)) => {
                 self.snapshot = Some(*snapshot);
                 self.lost = false;
+                self.lost_card = None;
                 // A line removed by the engine takes its menu and details along
                 if self.menu.is_some_and(|id| self.line(id).is_none()) {
                     self.menu = None;
@@ -733,7 +742,31 @@ impl App {
                     self.set_show_context(false);
                 }
             }
-            Message::Watched(Watched::Lost) => self.lost = true,
+            Message::Watched(Watched::Lost) => {
+                self.lost = true;
+                if self.snapshot.is_none() && self.lost_card.is_none() {
+                    return Task::perform(downloads_client::state(), |state| {
+                        cosmic::Action::App(Message::Lost(state))
+                    });
+                }
+            }
+            Message::Lost(state) => {
+                if self.lost && self.snapshot.is_none() {
+                    self.lost_card.get_or_insert_with(|| {
+                        Card::new(tr("Downloads"), failure::local(&state), Message::Restart)
+                    });
+                }
+            }
+            Message::Restart => {
+                (self.lost, self.lost_card) = (false, None);
+                return Task::perform(downloads_client::restart(), |()| cosmic::Action::None);
+            }
+            Message::LostCard(message) => {
+                let action = self.lost_card.as_mut().map(|card| card.update(message));
+                if let Some(CardAction::Retry(retry)) = action {
+                    return self.handle(retry);
+                }
+            }
             Message::Search(words) => {
                 self.query = words;
                 self.menu = None;

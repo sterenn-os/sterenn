@@ -287,17 +287,19 @@ pub(crate) fn frame<'a>(
 /// The page shown
 pub fn page(app: &App) -> Element<'_, Message> {
     if app.snapshot.is_none() {
-        let says = if app.lost {
-            tr("Downloads are not available right now.")
-        } else {
-            tr("Starting…")
+        let (says, content) = match &app.lost_card {
+            Some(card) => (
+                tr("Downloads are not available right now."),
+                card.view(Message::LostCard),
+            ),
+            None => (tr("Starting…"), widget::space::vertical().height(0).into()),
         };
         return frame(
             "folder-download-symbolic",
             tr("All downloads").to_owned(),
             says.to_owned(),
             None,
-            widget::space::vertical().height(0).into(),
+            content,
         );
     }
     // A child whose allowed apps leave Downloads out (a rule changed while
