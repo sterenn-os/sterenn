@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the Sterenn theme for Firefox 157 and later: a static theme.
 
-One theme holds both looks; Firefox picks "dark_theme" while COSMIC is dark.
+One theme holds both looks. Firefox picks "dark_theme" while COSMIC is dark.
 Its colors are those of the frosted Sterenn windows. A silver wireframe fox,
 lit by the four-ray star of the release wallpapers, looks up at it from a
 deep sky, its head over the tab strip and the address bar row: nothing
-tied to one release. The address field and the tabs stay opaque.
+tied to one release. The address field and the selected tab stay opaque.
 
 Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
 this output signed into system_files/usr/share/sterenn/firefox/
@@ -25,7 +25,7 @@ import sys
 import zipfile
 
 ID = "firefox-theme@sterenn-os.github.io"
-VERSION = "1.2"
+VERSION = "1.3"
 UPDATES = "https://sterenn-os.org/extensions/updates.json"
 
 DARK = {
@@ -65,8 +65,10 @@ DARK = {
     "sidebar": "#1b3576",
     "sidebar_text": "#ffffff",
     "sidebar_border": "rgba(4, 12, 40, 0.55)",
-    "ntp_background": "#132a63",
-    "ntp_card_background": "#213d80",
+    # Firefox writes the hint of the search field at 54% of ntp_text: these
+    # keep its contrast over 4.5:1
+    "ntp_background": "#10245a",
+    "ntp_card_background": "#1c3673",
     "ntp_text": "#ffffff",
 }
 
@@ -107,7 +109,7 @@ LIGHT = {
     "sidebar_border": "rgba(29, 63, 168, 0.16)",
     "ntp_background": "#e9eef8",
     "ntp_card_background": "#ffffff",
-    "ntp_text": "#0b1530",
+    "ntp_text": "#000000",
 }
 
 # The top toolbars of Firefox 157: tab strip, navigation and bookmarks
@@ -165,13 +167,16 @@ FOX_LINES = (
 FOX_EYE = ((47.4, 18.7), (53, 16.7), (59.3, 18.4), (54.1, 20.8))
 FOX_NOSE, FOX_EAR_TIP = (6.3, 19.6), (91.9, -31.7)
 # Its size and place: the head over the tab strip and the address bar
-# row, between the address field and the buttons, its nape 165 px from the
+# row, between the address field and the buttons, its nape 187 px from the
 # right, the neck fading out at the bottom. The star it looks at, up to the
 # left, lights it
 FOX_SCALE = .72
-FOX_LEFT = WIDTH - 165 - 115 * FOX_SCALE
+FOX_LEFT = WIDTH - 187 - 115 * FOX_SCALE
 FOX_TOP = 2 - min(y for _, y in FOX_RING) * FOX_SCALE
 STAR = (round(FOX_LEFT + min(x for x, _ in FOX_RING) * FOX_SCALE - 98), 10)
+# The account button, first of those after the address field: the drawing
+# fades out around it
+ACCOUNT = (WIDTH - 169, 66)
 STARLIGHT = (-.55, -.6, .58)
 
 
@@ -286,8 +291,11 @@ def fox(dark):
             '<stop offset="0" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/>'
             '<stop offset=".82" stop-color="#fff" stop-opacity=".5"/>'
             '<stop offset=".88" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            '<radialGradient id="button"><stop offset=".3" stop-color="#000" stop-opacity=".9"/>'
+            '<stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
             f'<mask id="fading" maskUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{HEIGHT}">'
-            f'<rect x="0" y="0" width="{WIDTH}" height="100" fill="url(#fade)"/></mask>')
+            f'<rect x="0" y="0" width="{WIDTH}" height="100" fill="url(#fade)"/>'
+            f'<circle cx="{ACCOUNT[0]}" cy="{ACCOUNT[1]}" r="26" fill="url(#button)"/></mask>')
     light = lighting(points)
     # Facets: lit by the star at night, shaded by day
     body = ""
@@ -333,7 +341,7 @@ def fox(dark):
     body += strokes.replace("STROKE", "url(#line)").replace("WIDTH", f"{.9 * px:.2f}") + "\n"
     if dark:
         # Stardust leaving the back of the head and the ear, away from the
-        # star, smaller and fainter as it drifts off; none near the buttons
+        # star, smaller and fainter as it drifts off, none near the buttons
         drift = random.Random(17)
         for i in range(outline):
             (x1, y1), (x2, y2) = FOX_RING[i], FOX_RING[(i + 1) % outline]
