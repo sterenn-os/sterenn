@@ -338,6 +338,7 @@ elif (( errors == 0 )); then
     if vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null 2>&1; then
         display_checks || errors=1
         window_size_checks || errors=1
+        panel_after_sizes_checks || errors=1
     fi
     vm_check_crashes boot || errors=1
     # Last: it closes the test user's session
