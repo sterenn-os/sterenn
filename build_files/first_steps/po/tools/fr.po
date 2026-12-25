@@ -2800,6 +2800,14 @@ msgstr "Le disque de sauvegarde est plein"
 msgid "The backup drive is almost full"
 msgstr "Le disque de sauvegarde est presque plein"
 
+msgid "{} file could not be copied"
+msgid_plural "{} files could not be copied"
+msgstr[0] "{} fichier n’a pas pu être copié"
+msgstr[1] "{} fichiers n’ont pas pu être copiés"
+
+msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
+msgstr "Le disque de cet ordinateur est peut-être défaillant. Les copies plus anciennes ont peut-être encore ce qui manque."
+
 msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
 msgstr "Il ne reste que {} sur « {} » : libérez-y de la place, ou choisissez un disque plus grand."
 
@@ -2808,6 +2816,9 @@ msgstr "Le disque de sauvegarde est plein."
 
 msgid "The backup drive is almost full."
 msgstr "Le disque de sauvegarde est presque plein."
+
+msgid "Files are missing from the last copy."
+msgstr "Il manque des fichiers dans la dernière copie."
 
 msgid "The backup keeps its password."
 msgstr "La sauvegarde garde son mot de passe."
@@ -2941,6 +2952,9 @@ msgstr "Le dossier Famille, de l’ordinateur « {} »"
 
 msgid "{}’s files, no longer backed up"
 msgstr "Fichiers de {}, qui ne sont plus sauvegardés"
+
+msgid "The files of an earlier account “{}”"
+msgstr "Fichiers d’un ancien compte « {} »"
 
 msgid "The Family folder, no longer backed up"
 msgstr "Le dossier Famille, qui n’est plus sauvegardé"

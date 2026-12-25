@@ -58,12 +58,13 @@ if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] 
 # prints the computers left ($LEFT)
 stub sterenn-family-keys '[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
 [[ "$1" != unlink ]] || echo "${LEFT:-0}"'
-# The firewall, running, with a second zone for the Wi-Fi. An account's
-# full name from GECOS_<name>
+# The firewall, running, with a second zone for the Wi-Fi. FAILING="firewall"
+# when it changes nothing. An account's full name from GECOS_<name>
 stub firewall-cmd 'case "$*" in
     --get-default-zone) echo public ;;
     --get-active-zones) printf "public (default)\n  interfaces: eth0\nhome\n  interfaces: wlan0\ndrop\n  sources: 10.0.0.9\n" ;;
     --get-zones) echo "block drop home public trusted" ;;
+    *-service=*) [[ " ${FAILING:-} " != *" firewall "* ]] ;;
 esac'
 stub getent 'var="GECOS_$2"; [[ "$1" == passwd && -n "${!var:-}" ]] || exit 2
 echo "$2:x:1000:1000:${!var}:/home/$2:/bin/bash"'
@@ -349,6 +350,22 @@ printf 'UUID=0000-1111 / ext4 defaults 0 1\n' > "${T}/fstab"
 run sterenn-tools-helper disks 1234-ABCD=on
 [[ "${status}" == 1 && "${output}" == "1234-ABCD not-found" ]] && ok || fail "missing disk: ${output}"
 
+# A system without fstab: the first line makes it, readable by everyone
+rm "${T}/fstab"
+run sterenn-tools-helper disks 1234-ABCD=on
+[[ "${status}" == 1 && "${output}" == "1234-ABCD not-found" ]] && ok || fail "missing disk, no fstab: ${output}"
+run sterenn-tools-helper disks 1234-ABCD=off
+[[ "${status}" == 0 && -z "${output}" && ! -e "${T}/fstab" ]] && ok || fail "disk off, no fstab: ${output}"
+(
+    PATH="${STUBS}:${PATH}"
+    # shellcheck source=/dev/null
+    source <(sed -n '/^beside() {/,/^}/p; /^fstab() {/p; /^write_fstab() {/,/^}/p' "${T}/sterenn-tools-helper")
+    # shellcheck disable=SC2034 # read by write_fstab
+    FSTAB="${T}/fstab" MARK=x-sterenn-disk
+    write_fstab 1234-ABCD "UUID=1234-ABCD /mnt/Games ext4 x-sterenn-disk 0 2"
+) && [[ "$(cat "${T}/fstab")" == "UUID=1234-ABCD /mnt/Games ext4 x-sterenn-disk 0 2" ]] \
+    && [[ "$(stat -c %a "${T}/fstab")" == 644 && ! -e "${T}/fstab.sterenn.bak" ]] && ok || fail "first fstab line"
+
 # Turning off our line only: the other lines stay, a copy is kept
 mkdir -p "${T}/mnt/Games" "${T}/overrides"
 cat > "${T}/fstab" <<'EOF'
@@ -378,6 +395,30 @@ cp "${T}/fstab.before" "${T}/fstab"
 VERIFY_NEW=1 run sterenn-tools-helper disks 1234-ABCD=off
 { [[ "${status}" == 1 && "${output}" == "1234-ABCD not-closed" ]] && cmp -s "${T}/fstab.before" "${T}/fstab"; } \
     && ok || fail "invalid fstab written: ${output}"
+
+# A full disk (no file may grow): fstab and the launchers' settings stay
+# whole, whatever fails first, and nothing is left beside them
+full() { # helper arguments...
+    output="$(trap '' XFSZ; ulimit -f 0; "${T}/$1" "${@:2}" 2>/dev/null)" && status=0 || status=$?
+}
+mkdir -p "${T}/mnt/Games"
+printf '[Context]\nfilesystems=%s;home;\n' "${T}/mnt/Games" > "${T}/overrides/com.valvesoftware.Steam"
+cp "${T}/overrides/com.valvesoftware.Steam" "${T}/steam.before"
+printf 'before\n' > "${T}/fstab.sterenn.bak"
+full sterenn-tools-helper disks 1234-ABCD=off
+{ [[ "${status}" == 1 && "${output}" == "1234-ABCD not-closed" ]] \
+    && cmp -s "${T}/fstab.before" "${T}/fstab" && [[ "$(cat "${T}/fstab.sterenn.bak")" == before ]] \
+    && [[ "$(cd "${T}" && echo fstab*)" == "fstab fstab.before fstab.sterenn.bak" ]]; } && ok || fail "full disk, fstab: ${output}"
+# shellcheck source=/dev/null
+source <(sed -n '/^beside() {/,/^}/p; /^GAME_APPS=/p; /^games_access() {/,/^}/p' "${T}/sterenn-tools-helper")
+# shellcheck disable=SC2034 # read by games_access
+OVERRIDES="${T}/overrides"
+(trap '' XFSZ; ulimit -f 0; games_access off "${T}/mnt/Games") 2>/dev/null && fail "full disk: overrides said written"
+{ cmp -s "${T}/steam.before" "${T}/overrides/com.valvesoftware.Steam" \
+    && [[ "$(ls "${T}/overrides")" == com.valvesoftware.Steam ]]; } && ok || fail "full disk, launchers' settings"
+games_access on "${T}/mnt/Games"
+[[ "$(cat "${T}/overrides/com.usebottles.bottles")" == $'[Context]\nfilesystems='"${T}/mnt/Games;" \
+    && "$(stat -c %a "${T}/overrides/com.usebottles.bottles")" == 644 ]] && ok || fail "launcher not given the folder"
 
 # Folder names from labels: no way out of the disks' folder
 # shellcheck source=/dev/null
@@ -530,7 +571,14 @@ checked="${T}/checked/update-checked"
 BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -e "${checked}" ]]; } \
     && ok || fail "bootc check, up to date: ${output}"
-rm -f "${checked}"
+# (not written: said in the journal, the check stands)
+rm -r "${checked%/*}"
+touch "${checked%/*}"
+BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == *"No changes in: "* ]] \
+    && grep -q "^logger -t sterenn-bootc -p warning -- Could not write ${checked}" "${LOG}"; } \
+    && ok || fail "bootc check, not written: ${output} $(tr '\n' ';' < "${LOG}")"
+rm "${checked%/*}"
 BOOTC_SAYS="Update available for: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
     && ok || fail "bootc check, update found: ${output}"
@@ -888,6 +936,13 @@ run sterenn-parental-helper unlink 0123456789abcdef
     && logged "firewall-cmd --quiet --permanent --zone=block --remove-service=sterenn-family-link" \
     && logged "firewall-cmd --quiet --permanent --zone=trusted --remove-service=sterenn-family-link"; } \
     && ok || fail "unlink, none left: ${output} $(tr '\n' ';' < "${LOG}")"
+# What the firewall or systemd refused: said in the journal, the rest goes on
+FAILING="systemctl firewall" run sterenn-parental-helper unlink 0123456789abcdef
+said="logger -t sterenn-parental-helper -p warning -- Linked computers: could not"
+{ [[ "${status}" == 0 ]] && logged "${said} disable their service" \
+    && logged "${said} remove their port in the firewall's zone home" \
+    && logged "${said} remove their port for good in the firewall's zone home"; } \
+    && ok || fail "unlink, refused: ${output} $(tr '\n' ';' < "${LOG}")"
 # Answering a linked computer's request: signed with the parent's first name
 NAME_1000=marie GECOS_marie="Marie Martin,,," PKEXEC_UID=1000 \
     run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob time 30 today

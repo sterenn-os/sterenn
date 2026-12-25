@@ -237,6 +237,61 @@ fn a_copy_takes_each_account_chosen_then_the_family_folder() {
     assert!(host.path(MOUNTED).join(backup_disk::READ_ME).is_file());
 }
 
+/// A child can put anything in place of its folders' names: root does not
+/// wait for it
+#[test]
+fn a_pipe_does_not_hold_the_copy() {
+    let home = std::env::temp_dir().join(format!("backup-pipe-{}", std::process::id()));
+    std::fs::create_dir_all(home.join(".config")).unwrap();
+    let made = std::process::Command::new("mkfifo")
+        .arg(home.join(".config/user-dirs.dirs"))
+        .status();
+    assert!(made.unwrap().success());
+    assert_eq!(user_folder(&home, "XDG_GAMES_DIR"), None);
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+/// A disk that fails: the copy of the rest is made, and says what it misses
+#[test]
+fn the_files_the_disk_cannot_read_are_counted() {
+    let host = copy_host("unread");
+    let error = |item: &str, during: &str, words: &str| {
+        format!(
+            r#"{{"message_type":"error","error":{{"message":"{words}"}},"during":"{during}","item":"{item}"}}"#
+        )
+    };
+    let errors = [
+        error("/a.jpg", "scan", "lstat /a.jpg: input/output error"),
+        error("/a.jpg", "archival", "read /a.jpg: input/output error"),
+        error(
+            "/b.jpg",
+            "archival",
+            "open /b.jpg: structure needs cleaning",
+        ),
+        error(
+            "/c.jpg",
+            "archival",
+            "lstat /c.jpg: no such file or directory",
+        ),
+        error("/mnt", "archival", "lstat /mnt: permission denied"),
+        "Warning: at least one source file could not be read".to_owned(),
+    ]
+    .join("\n");
+    assert_eq!(unread_files(&errors), 2);
+    restic_answers(&host, "backup", "", 3);
+    host.write("/restic/backup.err", &errors);
+    assert_eq!(run(), 0);
+    // (in each of the three parts)
+    let state = crate::state();
+    assert_eq!((state.unread, state.problem), (6, None));
+    assert!(state.last.is_some());
+    // Until a copy that misses nothing
+    restic_answers(&host, "backup", "", 0);
+    host.write("/restic/backup.err", "");
+    assert_eq!(run(), 0);
+    assert_eq!(crate::state().unread, 0);
+}
+
 #[test]
 fn the_copy_tells_how_far_it_is() {
     let host = copy_host("progress");

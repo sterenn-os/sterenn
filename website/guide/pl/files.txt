@@ -33,7 +33,7 @@ Aby kopiować swoje pliki także do folderu udostępnionego w sieci domowej (NAS
 2. Już go tam nie ma? Podłącz dysk z kopią, otwórz **Chroń swoje pliki** w **Centrum sterowania**, potem kliknij **Odzyskaj…**.
 3. Wybierz, czyje pliki i z którego dnia ma być kopia, potem kliknij **Otwórz w Plikach**. Kopia otwiera się taka, jaka była, i nic się w niej nie zmienia: skopiuj z powrotem to, co chcesz, potem kliknij **Zamknij kopię**.
 
-Rodzic otwiera kopie wszystkich, inna osoba dorosła swoje i folderu Rodzina. Dziecko nie otwiera kopii: aby oddać mu plik, umieść go w folderze Rodzina, gdzie go znajdzie. W pozycji **Inni** rodzic znajdzie też kopie zrobione na innym komputerze albo kogoś, kto nie jest już kopiowany: na przykład po zmianie komputera. Przez tydzień zachowywana jest jedna kopia dziennie, potem przez miesiąc jedna tygodniowo, potem przez rok jedna miesięcznie. Kopia zrobiona aplikacją **Kopie zapasowe** wraca z jej karty **Przywracanie**.
+Rodzic otwiera kopie wszystkich, inna osoba dorosła swoje i folderu Rodzina. Dziecko nie otwiera kopii: aby oddać mu plik, umieść go w folderze Rodzina, gdzie go znajdzie. W pozycji **Inni** rodzic znajdzie też kopie zrobione na innym komputerze albo kogoś, kto nie jest już kopiowany: na przykład po zmianie komputera. Po usunięciu konta jego kopie zostają na dysku, tylko dla rodzica: nowe konto o tej samej nazwie ich nie widzi. Przez tydzień zachowywana jest jedna kopia dziennie, potem przez miesiąc jedna tygodniowo, potem przez rok jedna miesięcznie. Kopia zrobiona aplikacją **Kopie zapasowe** wraca z jej karty **Przywracanie**.
 
 ## Kosz {#trash}
 Usunięty plik trafia do **Kosza** na pasku bocznym Plików. Aby go przywrócić, kliknij go prawym przyciskiem w koszu, potem **Przywróć z kosza**.

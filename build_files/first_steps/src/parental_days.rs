@@ -114,6 +114,11 @@ fn archive_in(dir: &Path, days: &[Day], today: &str, readers: Option<u32>) -> st
             continue;
         }
         let path = dir.join(format!("{month}.json"));
+        // (a damaged month stays beside the one written again)
+        let _ = crate::state_files::read_or_set_aside(&path, 1, |text| {
+            let value: Value = serde_json::from_str(text).ok()?;
+            value.is_array().then_some(())
+        });
         let mut kept: BTreeMap<String, Day> = month_days(&path)
             .into_iter()
             .map(|day| (day.date.clone(), day))
@@ -125,10 +130,12 @@ fn archive_in(dir: &Path, days: &[Day], today: &str, readers: Option<u32>) -> st
         let tmp = path.with_extension("tmp");
         std::fs::write(&tmp, text)?;
         restrict(&tmp, 0o640, readers)?;
+        std::fs::File::open(&tmp)?.sync_data()?;
         std::fs::rename(&tmp, &path)?;
     }
     for entry in std::fs::read_dir(dir)?.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
+        let name = name.strip_suffix(".unreadable").unwrap_or(&name);
         let month = name.strip_suffix(".json").and_then(month_number);
         if let (Some(month), Some(oldest)) = (month, oldest)
             && month < oldest
@@ -261,6 +268,12 @@ mod tests {
         // A month later than a year: the old month goes
         archive_in(&dir, &[day("2026-11-21", 60)], "2026-12-01", None).expect("archive");
         assert!(!dir.join("2025-11.json").exists());
+        // A damaged month is kept beside, for as long as a month is
+        std::fs::write(dir.join("2026-11.json"), "[{\"date\"").unwrap();
+        archive_in(&dir, &[day("2026-11-20", 900)], "2026-12-01", None).expect("archive");
+        let aside = dir.join("2026-11.json.unreadable");
+        assert_eq!(std::fs::read_to_string(&aside).unwrap(), "[{\"date\"");
+        assert_eq!(month_days(&dir.join("2026-11.json")).len(), 1);
         // Readable by its owner and the readers' group only
         use std::os::unix::fs::PermissionsExt;
         let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;

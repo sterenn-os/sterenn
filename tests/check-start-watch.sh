@@ -117,6 +117,10 @@ BOOTC_STATUS="$(status_json sha256:new sha256:old true)" start
 check "the earlier version starts next" stays
 BOOTC_STATUS="$(status_json sha256:new "")" start
 check "no earlier version" stays
+# Noted by a newer version, with a word more
+echo "sha256:new 1 word" > "${T}/starts/tried"
+start
+check "a newer version's note" tried "sha256:new 2"
 # Going back fails: the start goes on, and counts
 echo "sha256:new 2" > "${T}/starts/tried"
 FAILING=helper start

@@ -2780,6 +2780,14 @@ msgstr "De back-upschijf is vol"
 msgid "The backup drive is almost full"
 msgstr "De back-upschijf is bijna vol"
 
+msgid "{} file could not be copied"
+msgid_plural "{} files could not be copied"
+msgstr[0] "{} bestand kon niet worden gekopieerd"
+msgstr[1] "{} bestanden konden niet worden gekopieerd"
+
+msgid "This computer’s disk may be failing. Earlier copies may still have what is missing."
+msgstr "De schijf van deze computer is misschien defect. Eerdere kopieën hebben misschien nog wat ontbreekt."
+
 msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
 msgstr "Nog {} over op ‘{}’: maak er ruimte vrij, of kies een grotere schijf."
 
@@ -2788,6 +2796,9 @@ msgstr "De back-upschijf is vol."
 
 msgid "The backup drive is almost full."
 msgstr "De back-upschijf is bijna vol."
+
+msgid "Files are missing from the last copy."
+msgstr "Er ontbreken bestanden in de laatste kopie."
 
 msgid "The backup keeps its password."
 msgstr "De back-up houdt zijn wachtwoord."
@@ -2921,6 +2932,9 @@ msgstr "De map Familie, van de computer ‘{}’"
 
 msgid "{}’s files, no longer backed up"
 msgstr "Bestanden van {}, geen back-up meer"
+
+msgid "The files of an earlier account “{}”"
+msgstr "Bestanden van een eerder account ‘{}’"
 
 msgid "The Family folder, no longer backed up"
 msgstr "De map Familie, geen back-up meer"

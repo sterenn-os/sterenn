@@ -263,7 +263,9 @@ Each version has its own `/etc`, so its own accounts: an account made since
 the last update does not exist in the version before it.
 `sterenn-family-folder sync` notes the accounts of the version that runs in
 `/var/lib/sterenn/accounts.json` (`accounts_seen.rs`), which tells an
-account removed from one that another version has. What `/var` keeps for the
+account removed from one that another version has, and since when each
+account has its name. `accounts.json.bak` holds the same, read when the
+first one is damaged. What `/var` keeps for the
 second waits for it, half a year at most: a child's rules and times in
 `/var/lib/sterenn/parental-aside/<user>/` (`parental_aside.rs`), its box on
 the family board and its torrents where they are. A child's account that
@@ -273,14 +275,29 @@ the account with the same user id (`parental_who.rs`).
 The apps' own state files (the downloads' list, the
 capsule album, the board, the missions, the sky's notebook, the apps put
 away) carry their format's version: a program that finds a newer one reads what it knows and
-does not write it again (`state_files.rs`).
+does not write it again (`state_files.rs`). A damaged one is kept beside,
+as `<name>.unreadable`, before a new one is written.
+
+Root's files in `/var/lib/sterenn` are read by an older version too after
+"Go back". What it does with them, and so what a change of format may do:
+
+| File | An older version |
+| --- | --- |
+| `accounts.json` | Reads what it knows, and does not write over a newer `"v"` |
+| `backup/config.json` | Keeps the keys it does not know when a parent changes the set-up |
+| `parental-rules/<user>.json` | Keeps the true-or-false rules it does not know |
+| `parental-controls/`, `parental-aside/<user>/account.json`, `family-link/`, `backup/state.json` | Goes on writing them, without the keys it does not know. A key never changes its meaning, and a new one can be missing |
+| `starts/tried`, `update-hold`, `update-dropped` | Reads the first words of the line, in the order they have today |
+| `starts/good` | Reads a digest alone on each line |
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
 `/var/lib/sterenn/parental-controls/`. While the disk is too full for a new
 file, the screen time is kept in an attribute of the file there
 (`parental_usage::LATER`), so a restart does not start the count again, and
-the family check-up says so (`/run/sterenn/parental-alive`). A
+the family check-up says so (`/run/sterenn/parental-alive`). On btrfs, an
+attribute still fits once an account's files leave no room for a new one.
+On ext4, root has room of its own. A
 child can read its own screen time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
@@ -687,8 +704,9 @@ what is there. Once a month, after a copy, a twelfth of the copies is read again
 (`restic check --read-data-subset`): all of them in a year. Damage found
 twice in a row is kept until a parent starts a new backup (`renew`: the
 old folder set aside on the drive, nothing deleted). A parent's session
-tells these, and copies that fail with the drive plugged in
-(`housekeeping_backup.rs`). A note in the site's languages sits
+tells these, copies that fail with the drive plugged in, and files that
+could not be read because of a failing disk (`unread` in `state.json`,
+`housekeeping_backup.rs`). A note in the site's languages sits
 next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
@@ -712,11 +730,15 @@ folders: no network, no new privileges (`sterenn-backup.service`).
 
 A copy opened in Files is `restic mount`, as root, in a service of its own
 (`sterenn-backup-open-<uid>.service`) bound to the person's session and to
-the drive, in `/run/sterenn-backup/open/<uid>/`, which only that person
-can open. An administrator opens everyone's copies, another adult their
+the drive, in `/run/sterenn-backup/open/<uid>/`. That folder is root's,
+with an ACL that lets that person in and nothing more: a person who could
+write there could plant a link where root is about to mount. An administrator opens everyone's copies, another adult their
 own and the Family folder's, a child none. An administrator also reaches
 the drive's other copies (Others): another computer's, after a change of
-computer, or of someone this one no longer backs up.
+computer, or of someone this one no longer backs up. Copies are found by
+their tag, `account-<user>`, followed by `@` and the date the name was last
+free when another account had it before (`backup_files.rs`): a new account
+does not open the copies of a removed one, which are under Others.
 
 ### Licenses
 

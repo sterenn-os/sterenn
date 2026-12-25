@@ -1397,6 +1397,9 @@ msgstr "De back-upschijf is vol."
 msgid "The backup drive is almost full."
 msgstr "De back-upschijf is bijna vol."
 
+msgid "Files are missing from the last copy."
+msgstr "Er ontbreken bestanden in de laatste kopie."
+
 msgid "No copy of the family’s files yet."
 msgstr "Nog geen kopie van de bestanden van het gezin."
 

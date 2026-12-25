@@ -32,8 +32,12 @@ CHECKED=/var/lib/sterenn/update-checked
 # Updates app: a standard account cannot read the journal
 ERROR=/run/sterenn/update-error
 
+# A file of the Updates app that could not be written: a line in the journal,
+# the update goes on
+unwritten() { logger -t sterenn-bootc -p warning -- "Could not write $1: the Updates app shows an earlier state" || true; }
+
 up_to_date() {
-    { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || true
+    { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || unwritten "${CHECKED}"
 }
 
 # Notes the error of a failed check or download (its output), or that the
@@ -44,7 +48,7 @@ note_error() {
         return 0
     fi
     { mkdir -p "${ERROR%/*}" && grep -v '^[[:space:]]*$' <<<"$1" | tail -n 1 > "${ERROR}" \
-        && chmod 0644 "${ERROR}"; } || true
+        && chmod 0644 "${ERROR}"; } || unwritten "${ERROR}"
 }
 
 # A field of bootc's status (jq path), empty when it has none
@@ -116,7 +120,7 @@ note_found() {
     { mkdir -p "${FOUND%/*}" \
         && jq -n --arg version "${version}" --arg digest "${digest}" \
             '{version: $version, digest: $digest}' > "${FOUND}" \
-        && chmod 0644 "${FOUND}"; } || true
+        && chmod 0644 "${FOUND}"; } || unwritten "${FOUND}"
 }
 
 # `bootc upgrade --check` (its arguments), except that the image running is

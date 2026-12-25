@@ -25,25 +25,19 @@ fn save(path: &Path, value: serde_json::Value) -> std::io::Result<()> {
     write_whole(path, value.to_string() + "\n")
 }
 
-fn read(path: &Path) -> Option<serde_json::Value> {
-    serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
-}
-
 /// The days the capsules arrived, "2026-12-14", in their order. An album
 /// that cannot be read is kept aside, not written over.
 pub fn days() -> Vec<String> {
-    let path = album_path();
-    let days = read(&path).and_then(|value| {
-        value.get("days")?.as_array().map(|days| {
+    sterenn_apps::state_files::read_or_set_aside(&album_path(), 1, |text| {
+        let value: serde_json::Value = serde_json::from_str(text).ok()?;
+        let days = value.get("days")?.as_array()?;
+        Some(
             days.iter()
                 .filter_map(|day| day.as_str().map(str::to_owned))
-                .collect()
-        })
-    });
-    if days.is_none() && path.exists() {
-        let _ = std::fs::rename(&path, path.with_extension("json.unreadable"));
-    }
-    days.unwrap_or_default()
+                .collect(),
+        )
+    })
+    .unwrap_or_default()
 }
 
 pub fn save_days(days: &[String]) -> std::io::Result<()> {
@@ -66,7 +60,9 @@ pub fn receive(days: &mut Vec<String>, today: &str, total: usize) -> Option<usiz
 /// Whether a new capsule is told by a notification: the person's choice,
 /// else on for a child and off for an adult
 pub fn tell() -> bool {
-    read(&settings_path())
+    std::fs::read_to_string(settings_path())
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
         .and_then(|value| value.get("tell")?.as_bool())
         .unwrap_or_else(is_child)
 }

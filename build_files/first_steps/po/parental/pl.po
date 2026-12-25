@@ -1406,6 +1406,9 @@ msgstr "Dysk kopii zapasowej jest pełny."
 msgid "The backup drive is almost full."
 msgstr "Dysk kopii zapasowej jest prawie pełny."
 
+msgid "Files are missing from the last copy."
+msgstr "W ostatniej kopii brakuje plików."
+
 msgid "No copy of the family’s files yet."
 msgstr "Brak jeszcze kopii plików rodziny."
 

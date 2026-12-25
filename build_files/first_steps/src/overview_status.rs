@@ -166,6 +166,7 @@ fn family_alert(family: &Family) -> Option<Alert> {
                 name,
             ),
         ),
+        _ if family.incomplete() => crate::tools_backup::files_missing(family),
         _ if family.almost_full() => (
             tr("The backup drive is almost full").to_owned(),
             crate::tools_backup::room_left(family),

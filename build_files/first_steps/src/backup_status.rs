@@ -100,6 +100,11 @@ impl Family {
             && self.days().is_none_or(|days| days >= 2)
     }
 
+    /// The last copy misses files that this computer's disk could not read
+    pub fn incomplete(&self) -> bool {
+        self.state.unread > 0 && self.days().is_some()
+    }
+
     /// Little room left on the drive, the last copy done all the same
     pub fn almost_full(&self) -> bool {
         self.state.problem.is_none()

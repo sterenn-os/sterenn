@@ -39,11 +39,13 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
     write_whole(path, text)
 }
 
+fn read<T: serde::de::DeserializeOwned>(path: &Path) -> Option<T> {
+    sterenn_apps::state_files::read_or_set_aside(path, 1, |text| serde_json::from_str(text).ok())
+}
+
 /// The sights seen, and the evening of each
 pub fn notebook() -> BTreeMap<String, String> {
-    std::fs::read_to_string(notebook_path())
-        .ok()
-        .and_then(|text| serde_json::from_str::<NotebookFile>(&text).ok())
+    read::<NotebookFile>(&notebook_path())
         .map(|file| file.seen)
         .unwrap_or_default()
 }
@@ -89,10 +91,7 @@ impl Default for Settings {
 }
 
 pub fn settings() -> Settings {
-    std::fs::read_to_string(settings_path())
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default()
+    read(&settings_path()).unwrap_or_default()
 }
 
 pub fn save_settings(settings: &Settings) -> std::io::Result<()> {

@@ -721,4 +721,21 @@ mod tests {
         assert!(usage.roll(&day("2026-12-06"), never));
         assert_eq!(usage.used_today(&day("2026-12-06")), 0);
     }
+
+    /// After "Go back", an older version reads what it knows of the file of a
+    /// newer one
+    #[test]
+    fn a_newer_version_s_file() {
+        let text = r#"{"today":{"date":"2027-04-01","weekday":4,"seconds":900,
+            "apps":{"org.mozilla.firefox":600},"rooms":{"kitchen":900}},
+            "history":[{"date":"2027-03-31","weekday":3,"seconds":60,"apps":{}}],
+            "ahead":"a word","devices":[1]}"#;
+        let usage = Usage::from_json(text);
+        assert_eq!((usage.today.seconds, usage.history[0].seconds), (900, 60));
+        assert_eq!(usage.today.apps["org.mozilla.firefox"], 600);
+        assert_eq!(
+            (usage.today.date.as_str(), usage.ahead),
+            ("2027-04-01", None)
+        );
+    }
 }

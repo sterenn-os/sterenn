@@ -65,6 +65,7 @@ pub const TEXTS: &[&str] = &[
     "The backup drive is full.",
     "The backup copies are damaged.",
     "The backup drive is almost full.",
+    "Files are missing from the last copy.",
     "The drive holds no copies of this backup.",
     "The last copies did not go through.",
     "{} free",
@@ -521,6 +522,11 @@ fn backup_summary(facts: &Facts) -> Summary {
         }
         (Some(family), _) if family.failing() => {
             return Summary::Warns(tr("The last copies did not go through.").to_owned());
+        }
+        (Some(family), _)
+            if family.incomplete() && family.days().is_some_and(|days| days <= BACKUP_DAYS) =>
+        {
+            return Summary::Warns(tr("Files are missing from the last copy.").to_owned());
         }
         (Some(family), _)
             if family.almost_full() && family.days().is_some_and(|days| days <= BACKUP_DAYS) =>

@@ -354,8 +354,16 @@ mod tests {
         assert!(calls[3].ends_with("--replace-id 3"), "{calls:?}");
         // The site is on no command line
         assert!(!calls.iter().any(|call| call.contains("scratch")));
+        // (written after the call is noted)
+        let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
+        for _ in 0..500 {
+            if words().matches('\n').count() >= 4 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
         assert_eq!(
-            std::fs::read_to_string(host.path("/words")).unwrap(),
+            words(),
             "The site scratch.mit.edu is not allowed\n\
              This account only opens the sites a parent allowed.\n\
              You can open scratch.mit.edu today\n\

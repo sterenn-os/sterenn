@@ -182,3 +182,17 @@ fn only_whole_commands_run() {
     assert_eq!(run(&format!("unlink {OFFICE}")), 0);
     assert!(links().is_empty());
 }
+
+#[test]
+fn a_damaged_answer_key_is_kept_beside() {
+    let host = Host::new("keys-answer");
+    let key = answer_key().unwrap();
+    assert_eq!(answer_key().unwrap(), key);
+    let path = parental_links::path("answer.key");
+    std::fs::write(&path, "12ab").unwrap();
+    let new = answer_key().unwrap();
+    assert!(new != key && answer_key().unwrap() == new);
+    let aside = path.with_file_name("answer.key.unreadable");
+    assert_eq!(std::fs::read_to_string(aside).unwrap(), "12ab");
+    drop(host);
+}

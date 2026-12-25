@@ -130,9 +130,11 @@ impl State {
     }
 
     pub fn load() -> State {
-        std::fs::read_to_string(State::path())
-            .map(|text| State::read(&text))
-            .unwrap_or_default()
+        sterenn_apps::state_files::read_or_set_aside(&State::path(), 1, |text| {
+            let value: serde_json::Value = serde_json::from_str(text).ok()?;
+            value.is_object().then(|| State::read(text))
+        })
+        .unwrap_or_default()
     }
 
     /// Written in one go (a temporary file renamed). One of a newer
@@ -410,6 +412,10 @@ mod tests {
         std::fs::write(State::path(), theirs).unwrap();
         State::default().save().unwrap();
         assert_eq!(std::fs::read_to_string(State::path()).unwrap(), theirs);
+        // A damaged one is kept beside
+        std::fs::write(State::path(), &theirs[..20]).unwrap();
+        assert_eq!(State::load(), State::default());
+        assert!(!State::path().exists());
     }
 
     #[test]

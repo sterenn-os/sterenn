@@ -837,6 +837,10 @@ desktop_tour() {
     # signals it blocks (/usr/libexec/sterenn-settings-daemon)
     vm "grep -q '^SigBlk:.*[13579bdf]\$' /proc/\$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)/status" \
         || desktop_problem "COSMIC's settings service does not run, or gets SIGHUP"
+    # (what it starts would not get SIGHUP either: nothing known today)
+    local started
+    started="$(vm "ps -o args= --ppid \$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)" || true)"
+    [[ -z "${started}" ]] || warning "COSMIC's settings service started, without SIGHUP: ${started}"
     # The Games folder (sterenn-games-folder.service), next to the folders of
     # xdg-user-dirs. English here, the test system has no language set
     wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
@@ -2112,8 +2116,12 @@ backup_checks() {
     else
         shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id} 2>/run/backup-open.log")" \
             || problem "the copy did not open: $(vm "cat /run/backup-open.log" 2>/dev/null)"
-        vm "grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
+        vm "runuser -u ${DEMO_USER} -- grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
             || problem "the deleted file is not in the opened copy (${shown})"
+        # Its folder is root's: they put no link there, others see nothing
+        vm "! runuser -u ${DEMO_USER} -- ln -s /etc /run/sterenn-backup/open/${uid}/link 2>/dev/null \
+                && ! runuser -u nobody -- ls /run/sterenn-backup/open/${uid} >/dev/null 2>&1" \
+            || problem "the opened copy's folder is not closed: $(vm "getfacl -p /run/sterenn-backup/open/${uid}" 2>&1)"
         vm "PKEXEC_UID=${uid} ${backup} close" || true
     fi
 

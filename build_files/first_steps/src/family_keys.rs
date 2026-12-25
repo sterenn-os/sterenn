@@ -138,10 +138,12 @@ fn this_id() -> std::io::Result<String> {
 /// The key that signs this computer's answers, made the first time
 fn answer_key() -> std::io::Result<SigningKey> {
     let path = parental_links::path("answer.key");
-    if let Some(seed) = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|text| unhex_exact::<32>(text.trim()))
-    {
+    // (a damaged one: the computers linked keep the old one, and drop the
+    // answers signed with the new one until they are linked again)
+    let there = sterenn_core::state_files::read_or_set_aside(&path, 1, |text| {
+        unhex_exact::<32>(text.trim())
+    });
+    if let Some(seed) = there {
         return Ok(SigningKey::from_bytes(&seed));
     }
     let seed = random::<32>();
