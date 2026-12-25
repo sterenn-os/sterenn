@@ -13,6 +13,7 @@ use cosmic::iced::core::{
     Clipboard, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout,
     mouse, overlay, renderer,
 };
+use std::cell::Cell;
 
 /// `content`, where Space does what Enter does once no field took it
 pub fn like_enter<'a, M: 'a>(content: cosmic::Element<'a, M>) -> cosmic::Element<'a, M> {
@@ -24,12 +25,35 @@ pub fn with_undo<'a, M: 'a>(
     content: cosmic::Element<'a, M>,
     undo: Option<M>,
 ) -> cosmic::Element<'a, M> {
-    Element::new(LikeEnter { content, undo })
+    Element::new(LikeEnter {
+        content,
+        undo,
+        field: false,
+    })
+}
+
+thread_local! {
+    /// Whether a `text_field` had the keyboard at the last Ctrl + Z. The page
+    /// cannot tell from the event: `Element::map` hides that it was taken
+    static IN_FIELD: Cell<bool> = const { Cell::new(false) };
+}
+
+/// A text field that `with_undo` does not see, outside its page (the search
+/// in the header bar, which gets each key before the page): Ctrl + Z there
+/// undoes nothing on the page
+pub fn text_field<'a, M: 'a>(field: cosmic::Element<'a, M>) -> cosmic::Element<'a, M> {
+    Element::new(LikeEnter {
+        content: field,
+        undo: None,
+        field: true,
+    })
 }
 
 struct LikeEnter<'a, M> {
     content: cosmic::Element<'a, M>,
     undo: Option<M>,
+    /// Only a field (text_field): Space is its own
+    field: bool,
 }
 
 /// Ctrl + Z, wherever the layout has its Z, not held down
@@ -198,6 +222,14 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
         self.content.as_widget_mut().update(
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
         );
+        if self.field {
+            if is_undo(event) {
+                let mut typing = Typing::default();
+                self.operate(tree, layout, renderer, &mut typing);
+                IN_FIELD.set(typing.is_on());
+            }
+            return;
+        }
         if shell.is_event_captured() {
             return;
         }
@@ -206,6 +238,8 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
             let mut typing = Typing::default();
             self.operate(tree, layout, renderer, &mut typing);
             if !typing.is_on()
+                && self.undo.is_some()
+                && !IN_FIELD.take()
                 && let Some(undo) = self.undo.take()
             {
                 shell.publish(undo);
@@ -316,6 +350,60 @@ mod tests {
             false
         )));
         assert!(!is_undo(&pressed(key("y"), Modifiers::CTRL, false)));
+    }
+
+    /// Ctrl + Z in a window: a search in the header bar, over a page whose
+    /// toast has an Undo. Gives whether a setting was undone
+    fn undone(search: cosmic::Element<'_, &'static str>, typing: bool) -> bool {
+        use cosmic::iced::advanced::renderer::Headless;
+        use cosmic::iced::core::widget::operation::focusable;
+        use cosmic::iced::runtime::user_interface::{Cache, UserInterface};
+        use cosmic::widget;
+
+        let mut renderer = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("a runtime")
+            .block_on(cosmic::Renderer::new(
+                cosmic::font::default(),
+                cosmic::iced::Pixels(14.0),
+                Some("tiny-skia"),
+            ))
+            .expect("a renderer with no screen");
+        // (as libcosmic does with a window's page)
+        let page = with_undo(widget::text::body("A page").into(), Some("undo")).map(|undo| undo);
+        let window = widget::column::with_capacity(2).push(search).push(page);
+        let mut ui = UserInterface::build(
+            window,
+            Size::new(400.0, 300.0),
+            Cache::default(),
+            &mut renderer,
+        );
+        if typing {
+            ui.operate(&renderer, &mut focusable::focus::<()>(Id::new("search")));
+        }
+        let mut messages = Vec::new();
+        let _ = ui.update(
+            &[pressed(Key::Character("z".into()), Modifiers::CTRL, false)],
+            mouse::Cursor::Unavailable,
+            &mut renderer,
+            &mut cosmic::iced::core::clipboard::Null,
+            &mut messages,
+        );
+        messages.contains(&"undo")
+    }
+
+    #[test]
+    fn ctrl_z_in_the_search_undoes_no_setting() {
+        let search = || {
+            cosmic::widget::search_input("Search", "wifi")
+                .id(cosmic::widget::Id::new("search"))
+                .on_input(|_| "typed")
+                .into()
+        };
+        // (the page alone does not see the search)
+        assert!(undone(search(), true));
+        assert!(!undone(text_field(search()), true));
+        assert!(undone(text_field(search()), false));
     }
 
     #[test]

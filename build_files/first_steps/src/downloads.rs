@@ -647,14 +647,14 @@ impl Application for App {
     }
 
     fn header_center(&self) -> Vec<Element<'_, Message>> {
-        vec![
+        vec![sterenn_apps::space_key::text_field(
             widget::search_input(tr("Search a file or a site"), self.query.as_str())
                 .id(search_id())
                 .on_input(Message::Search)
                 .on_clear(Message::Search(String::new()))
                 .width(cosmic::iced::Length::Fixed(340.0))
                 .into(),
-        ]
+        )]
     }
 
     fn context_drawer(&self) -> Option<cosmic::app::context_drawer::ContextDrawer<'_, Message>> {
