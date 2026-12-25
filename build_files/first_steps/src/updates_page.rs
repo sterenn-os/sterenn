@@ -664,10 +664,7 @@ impl Page {
     /// The previous version, for Go back's row (tools.rs)
     pub fn previous(&self) -> Option<&str> {
         let status = self.status.as_ref()?.as_ref().ok()?;
-        status
-            .previous
-            .as_ref()
-            .map(|previous| previous.version.as_str())
+        status.back_to().map(|previous| previous.version.as_str())
     }
 }
 

@@ -153,7 +153,7 @@ vm_check_secure_boot() {
         | grep -iE 'module verification failed|Key was rejected|unsigned module|Lockdown: .*module' || true)"
     [[ -z "${rejected}" ]] && return 0
     echo "${rejected}"
-    if vm 'bootc status --json' | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
+    if vm_status | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
         echo "::notice::${label}: kernel modules refused with Secure Boot on (expected for the NVIDIA driver until its key is enrolled)"
         return 0
     fi
@@ -347,9 +347,10 @@ vm_wait_ssh() {
 }
 
 # Digest of the image the system booted
-vm_booted_digest() {
-    vm 'bootc status --json' | jq -r '.status.booted.image.imageDigest'
-}
+# The versions on the disk, in JSON: without the line that bootc writes first,
+# on the same output, while another program looks at them too
+vm_status() { vm 'bootc status --json' | sed -n '/^{/,$p'; }
+vm_booted_digest() { vm_status | jq -r '.status.booted.image.imageDigest'; }
 
 # Checks that the system started cleanly and the login screen is up.
 # Usage: vm_check_system <label>
@@ -396,7 +397,7 @@ vm_check_system() {
     fi
 
     # NVIDIA image: bootc applied its kernel arguments (usr/lib/bootc/kargs.d)
-    if vm 'bootc status --json' | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
+    if vm_status | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
         vm 'grep -q nvidia-drm.modeset=1 /proc/cmdline && grep -q modprobe.blacklist=nouveau /proc/cmdline' \
             || { echo "::${level}::${label}: the NVIDIA kernel arguments are missing"; vm 'cat /proc/cmdline' || true; errors=1; }
     fi

@@ -76,10 +76,11 @@ stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1. The driver key never enrolled
 stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
 [[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
-# bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
+# bootc status prints $BOOTC_STATUS, after the line it writes when another
+# program holds the lock on the versions, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
 # on its error output). FAILING="rollback" or "upgrade"
 stub bootc 'case "$1" in
-    status) printf "%s\n" "${BOOTC_STATUS}" ;;
+    status) printf "%s\n" "Waiting for sysroot lock..." "${BOOTC_STATUS}" ;;
     rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
     upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"
         [[ -z "${BOOTC_ERROR:-}" ]] || echo "${BOOTC_ERROR}" >&2
@@ -178,7 +179,9 @@ copy sterenn-bootc \
     -e "s|^PROGRESS=/run/sterenn/update-progress.jsonl$|PROGRESS=${T}/progress/update-progress.jsonl|" \
     -e "s|^FOUND=/run/sterenn/update-found.json$|FOUND=${T}/progress/update-found.json|" \
     -e "s|^ERROR=/run/sterenn/update-error$|ERROR=${T}/progress/update-error|" \
-    -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|"
+    -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|" \
+    -e "s|^NEWEST=/var/lib/sterenn/update-newest$|NEWEST=${T}/checked/update-newest|" \
+    -e "s|=/var/lib/sterenn/starts/|=${T}/starts/|"
 touch "${T}/key.der"
 
 # Runs a helper copy with the stubs: sets $status and $output, empties the log
@@ -539,9 +542,21 @@ FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable s
 # A full disk (/dev/full) does not stop going back
 ln -s /dev/full "${T}/hold/update-hold.new"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
-{ [[ "${status}" == 0 && "${output}" == *"can bring version 45.20261127 back"* ]] && logged "bootc rollback" \
+{ [[ "${status}" == 0 && "${output}" == *"can bring version 45.20261127 back"* && "${output}" != *"is set aside"* ]] \
+    && logged "bootc rollback" \
     && [[ ! -e "${T}/hold/update-hold" && ! -L "${T}/hold/update-hold.new" ]]; } \
     && ok || fail "rollback on a full disk: ${output}"
+
+# Never to the version this computer left by itself, which goes back to it
+# from the boot menu alone. To one left by hand, yes
+echo "sha256:previous 45.20261126 by-itself" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "${output}" == "Version 45.20261126 never showed"* ]] && ! logged "bootc rollback" \
+    && [[ "$(cat "${T}/hold/update-hold")" == *by-itself ]]; } && ok || fail "rollback to a version left by itself: ${output}"
+echo "sha256:previous 45.20261126" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to a version left by hand: ${output}"
+rm -f "${T}/hold/update-hold"
 
 # Go back while a new version waits for the restart: the rollback drops it,
 # so it is noted for sterenn-bootc. Cancel finds it again at once

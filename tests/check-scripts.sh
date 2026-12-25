@@ -620,6 +620,20 @@ echo 5900000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
 upload sterenn-live-amd64 "${T}/sizes"
 { [[ "${status}" == 1 && "${output}" == *"10.05 GB"* ]] && grep -q '^gh issue create .*over 10 GB' "${LOG}" \
     && ! grep -q '^aws s3 cp ' "${LOG}"; } && ok || fail "upload at 10.05 GB: ${output}"
+# The same total before stable moves, from the sizes alone
+room() {
+    run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b GITHUB_WORKSPACE="${PWD}" \
+        GITHUB_SERVER_URL=s GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" --check "$1"
+}
+room "${T}/sizes"
+{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"*"stable stays"* ]] && grep -q '^gh issue create .*over 10 GB' "${LOG}"; } \
+    && ok || fail "room for 10.05 GB: ${output}"
+echo 5400000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
+room "${T}/sizes"
+{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* ]] && ! grep -qE '^(gh issue|aws s3 cp) ' "${LOG}"; } \
+    && ok || fail "room for 9.55 GB: ${output}"
+room "${T}/no-sizes"
+[[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without sizes: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

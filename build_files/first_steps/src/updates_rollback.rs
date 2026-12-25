@@ -177,7 +177,7 @@ impl Page {
             );
         }
 
-        let Some(previous) = &status.previous else {
+        let Some(previous) = status.back_to() else {
             if status.held.is_none() {
                 section = section.add(
                     settings::item_row(vec![

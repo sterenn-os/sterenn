@@ -4,7 +4,8 @@
 # keeps them for 90 days in the artifact site-screenshots-<version>: stable
 # is one of these builds, so its version names its screenshots. Fails when
 # they cannot be downloaded: the site is never built with the screenshots of
-# another image.
+# another image. A run of a pull request can keep an artifact of the same
+# name: only a run of this repository, of stable's own commit, counts.
 #
 # Usage: website/fetch-screenshots.sh <output directory>
 # Writes the screenshots (PNG) and info.env (date, version, commit, run URL).
@@ -29,12 +30,17 @@ image_name="${image##*/}"
 image_name="${image_name%%:*}"
 version="$(jq -r '.Labels["org.opencontainers.image.version"] // empty' <<< "${labels}")"
 [[ -n "${version}" ]] || fail "${image} has no version label"
-echo "stable is ${version}"
+revision="$(jq -r '.Labels["org.opencontainers.image.revision"] // empty' <<< "${labels}")"
+[[ "${revision}" =~ ^[0-9a-f]{40}$ ]] || fail "${image} has no revision label"
+echo "stable is ${version} (${revision:0:7})"
 
 artifact="site-screenshots-${version}"
-found="$("${retry}" gh api "repos/${repo}/actions/artifacts?name=${artifact}&per_page=10" \
-    --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last
-          | select(. != null) | "\(.workflow_run.id) \(.created_at)"')" \
+found="$("${retry}" gh api "repos/${repo}/actions/artifacts?name=${artifact}&per_page=100" \
+    --jq "[.artifacts[] | select(.expired | not)
+          | select(.workflow_run.head_sha == \"${revision}\"
+                   and .workflow_run.head_repository_id == .workflow_run.repository_id)]
+          | sort_by(.created_at) | last
+          | select(. != null) | \"\(.workflow_run.id) \(.created_at)\"")" \
     || fail "could not list the ${artifact} artifacts"
 read -r run created <<< "${found}"
 if [[ -n "${run}" ]]; then
@@ -44,8 +50,6 @@ if [[ -n "${run}" ]]; then
 else
     # A stable built before the builds kept site-screenshots-<version>: the
     # boot test results (7 days) of a published build of the same commit
-    revision="$(jq -r '.Labels["org.opencontainers.image.revision"] // empty' <<< "${labels}")"
-    [[ -n "${revision}" ]] || fail "no ${artifact} artifact, and ${image} has no revision label"
     echo "::warning::No ${artifact} artifact: using the boot test of a build of ${revision:0:7}"
     while read -r id when; do
         [[ -n "${id}" ]] || continue
@@ -60,10 +64,11 @@ else
     [[ -n "${run}" ]] || fail "no screenshots of stable (${version}, ${revision:0:7}): promote a newer testing build"
     shots="${tmp}/screenshots"
 fi
-sha="$("${retry}" gh api "repos/${repo}/actions/runs/${run}" --jq .head_sha)" || fail "could not read run ${run}"
+event="$("${retry}" gh api "repos/${repo}/actions/runs/${run}" --jq .event)" || fail "could not read run ${run}"
+[[ "${event}" != pull_request* ]] || fail "run ${run} is one of a pull request"
 compgen -G "${shots}/*-desktop.png" >/dev/null || fail "the screenshots of ${version} have no desktop one"
 cp "${shots}"/*.png "${out}/"
 printf 'SHOTS_DATE=%s\nSHOTS_VERSION=%s\nSHOTS_COMMIT=%s\nSHOTS_RUN=%s\n' \
-    "${created%%T*}" "${version}" "${sha:0:7}" "https://github.com/${repo}/actions/runs/${run}" > "${out}/info.env"
-echo "Screenshots of ${version} (${sha:0:7}) from run ${run}:"
+    "${created%%T*}" "${version}" "${revision:0:7}" "https://github.com/${repo}/actions/runs/${run}" > "${out}/info.env"
+echo "Screenshots of ${version} (${revision:0:7}) from run ${run}:"
 ls "${out}"

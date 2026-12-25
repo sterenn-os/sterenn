@@ -484,7 +484,12 @@ jobs:
           # one started by hand) could pick the same version: the second one
           # stops here instead of replacing the first one's image under that
           # version. (A dev build of the same commit again replaces it.)
-          if [[ "${DEFAULT_TAG}" == testing ]] && skopeo inspect --retry-times 3 --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}" >/dev/null 2>&1; then
+          taken=""
+          if [[ "${DEFAULT_TAG}" == testing ]]; then
+            taken="$(REGISTRY_CREDS="${REGISTRY_USER}:${REGISTRY_PASSWORD}" \
+              .github/scripts/read-image.sh "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}" digest)"
+          fi
+          if [[ -n "${taken}" ]]; then
             echo "::error::${IMAGE_NAME}:${first} is already published by another build: a new build of main starts (report job)"
             echo "version_taken=true" >> "${GITHUB_OUTPUT}"
             exit 1

@@ -372,11 +372,11 @@ grep -q "The 'sterenn' profile is detected" "${OUT}"/anaconda/anaconda.log 2>/de
 if vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null 2>&1; then
     fail "The live ISO booted again instead of the installed system"
 fi
-booted="$(vm 'bootc status --json' | jq -r '.status.booted.image.image | "\(.transport) \(.image)"')"
+booted="$(vm_status | jq -r '.status.booted.image.image | "\(.transport) \(.image)"')"
 [[ "${booted}" == "registry ${IMAGE_REF}" ]] \
     || error "The installed system follows '${booted}', not 'registry ${IMAGE_REF}': updates would not come from GHCR"
 if [[ -n "${EXPECTED_VERSION:-}" ]]; then
-    version="$(vm 'bootc status --json' | jq -r '.status.booted.image.version // empty')"
+    version="$(vm_status | jq -r '.status.booted.image.version // empty')"
     [[ "${version}" == "${EXPECTED_VERSION}" ]] \
         || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
 fi

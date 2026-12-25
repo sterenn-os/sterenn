@@ -41,8 +41,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${RUN_ID}" ]]; then
-            RUN_ID="$(gh run list -R "${REPO}" --workflow build.yml --branch main \
-                --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+            # A fork can name its branch main too: not the runs of pull requests
+            RUN_ID="$(gh api "repos/${REPO}/actions/workflows/build.yml/runs?branch=main&status=success&per_page=50" \
+                --jq '[.workflow_runs[] | select(.event != "pull_request")][0].id // empty')"
+            [[ -n "${RUN_ID}" ]] || { echo "::error::No successful build of main"; exit 1; }
           fi
           mkdir -p shots
           for image in sterenn sterenn-nvidia; do

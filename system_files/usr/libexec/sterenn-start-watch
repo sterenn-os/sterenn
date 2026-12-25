@@ -20,6 +20,8 @@ HELPER=/usr/libexec/sterenn-updates-helper
 FAILED=2
 STEADY=15
 FIRST_MINUTE=60
+# Not looked for any longer: someone works in a text console
+ENOUGH=1800
 
 # Writes a file, whole or not at all, on the disk before the next step
 write() { # file text
@@ -28,7 +30,19 @@ write() { # file text
     return 1
 }
 
-STATUS="$(bootc status --json 2>/dev/null)" || STATUS="{}"
+# What bootc says of the versions on the disk, asked again when it fails.
+# While another program looks at them too, it first writes that it waits, on
+# the same output: only its answer, which starts with {, is kept.
+STATUS="{}"
+for ((tries = 1; tries <= 6; tries++)); do
+    answer="$(bootc status --json | sed -e '/^{/,$b' -e 'w /dev/stderr' -e d)" || answer=""
+    if jq -e .status.booted <<<"${answer}" >/dev/null 2>&1; then
+        STATUS="${answer}"
+        break
+    fi
+    sleep 5
+done
+[[ "${STATUS}" != "{}" ]] || echo "bootc did not say which version runs: this start is not counted." >&2
 digest_of() { jq -r ".status.$1.image.imageDigest // empty" <<<"${STATUS}" 2>/dev/null || true; }
 went_well() { [[ -n "$1" && -r "${GOOD}" ]] && grep -qxF -- "$1" "${GOOD}"; }
 
@@ -95,13 +109,15 @@ on_screen() {
 }
 
 shown=""
+steady=false
 since="$(uptime)"
-while true; do
+while (($(uptime) - began < ENOUGH)); do
     now="$(on_screen)"
     if [[ -z "${now}" || "${now}" != "${shown}" ]]; then
         shown="${now}"
         since="$(uptime)"
     elif (($(uptime) - since >= STEADY)); then
+        steady=true
         break
     fi
     # (in the background: a signal is answered at once)
@@ -109,10 +125,16 @@ while true; do
     wait "$!" || true
 done
 
-# The boot menu stays hidden at the next start
-grub2-set-bootflag boot_success || true
+[[ "${steady}" == true ]] || exit 0
+
+# The boot menu stays hidden at the next start. Installed systems mount /boot
+# read-only: it becomes writable in the mounts of this unit alone
+mount -o remount,rw /boot 2>/dev/null || true
+grub2-set-bootflag boot_success || echo "The boot menu shows at the next start." >&2
 if [[ -n "${running}" ]] && ! went_well "${running}"; then
     kept="$(jq -r '.status | [.booted, .rollback, .staged, .otherDeployments[]?][].image.imageDigest // empty' \
         <<<"${STATUS}" | grep -xF -f "${GOOD}" 2>/dev/null)" || kept=""
-    write "${GOOD}" "${kept:+${kept}$'\n'}${running}" && rm -f "${TRIED}"
+    write "${GOOD}" "${kept:+${kept}$'\n'}${running}" || echo "This start could not be noted." >&2
+    # Noted or not (a full disk), this version is not one to go back from
+    rm -f "${TRIED}"
 fi

@@ -7,9 +7,10 @@
 # its workflow was canceled. The runs of a pull request opened with the
 # workflow token do not count: GitHub holds them until a person approves
 # them, and the workflow that opened it starts the checks it needs.
+# The lint runs on every pull request: without it, the list is not complete.
 #
 # Usage: all-checks.sh <commit>
-# Needs GH_TOKEN (actions: read) and GITHUB_REPOSITORY.
+# Needs GH_TOKEN (actions: read), GITHUB_REPOSITORY and GITHUB_EVENT_NAME.
 set -uo pipefail
 
 sha="$1"
@@ -24,6 +25,7 @@ sleep 60
 
 errors=0
 settled=0
+missing=0
 while true; do
     if ! runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${sha}&per_page=100" \
         --jq "${newest}" 2>/dev/null)"; then
@@ -37,6 +39,19 @@ while true; do
         continue
     fi
     errors=0
+
+    if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] \
+        && ! jq -e 'any(.[]; .path == ".github/workflows/lint.yml")' <<< "${runs}" > /dev/null; then
+        missing=$((missing + 1))
+        if (( missing >= 30 )); then
+            echo "::error::The lint did not start on ${sha}"
+            exit 1
+        fi
+        settled=0
+        echo "Waiting for the lint to start"
+        sleep 60
+        continue
+    fi
 
     waiting="$(jq -r '.[] | select(.status != "completed") | .name' <<< "${runs}")"
     if [[ -z "${waiting}" ]]; then

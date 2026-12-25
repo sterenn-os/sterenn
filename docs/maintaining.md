@@ -24,7 +24,7 @@ together, [architecture.md](architecture.md).
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, a minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
-| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image) |
+| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test or `sterenn-start-watch`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch` in place of theirs) |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
@@ -58,6 +58,8 @@ same version. Before it moves, for each image:
   update and after going back.
 - Its live ISO is built from the new image, installed in a virtual machine
   with the installer and started.
+
+The two ISOs must also fit in the free storage of the downloads (10 GB).
 
 If any of these fails, `stable` stays where it is and an issue opens. The
 run summary lists what was checked. Once `stable` has moved, the ISOs that
@@ -127,7 +129,8 @@ When a `stable` turns out bad, point it back to a good version:
    "skip tests" ticked if it is urgent. In a few minutes, `stable` and the
    dated tags of the bad version hold the good one, so Control Center no
    longer offers it. Computers take the good version with their next daily
-   update.
+   update. One that had only downloaded the bad version drops it at that
+   check, unless it restarts first.
 3. The same run marks the bad version's release as recalled and opens an
    issue. **The weekly promotion waits while that issue is open**: it would
    bring the same fault back.

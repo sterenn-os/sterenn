@@ -48,14 +48,16 @@ case "${1:-} ${2:-} $#" in
     "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
     *) usage ;;
 esac
-status="$(bootc status --json)"
+# (without the line that says it waits for another program, on the same output)
+status="$(bootc status --json | sed -n '/^{/,$p')"
 
-# Writes a note, whole or not at all. A full disk does not stop going back:
-# the next update then brings the version left again.
+# Writes a note, whole or not at all: false when it could not. A full disk
+# does not stop going back: the next update then brings the version left again.
 write_note() { # file line
     if ! { mkdir -p "${1%/*}" && printf '%s\n' "$2" > "$1.new" && sync "$1.new" && mv -f "$1.new" "$1"; }; then
         rm -f "$1.new"
         echo "$1 could not be written: the next update can bring version ${2#* } back." >&2
+        return 1
     fi
 }
 
@@ -65,19 +67,18 @@ write_note() { # file line
 # without it would let the next update bring that version back. If the
 # rollback fails, the note goes back to what it was.
 rollback_and_hold() { # digest version
-    local before="" waiting
+    local before="" waiting aside=false
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2"
+    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2"; then aside=true; fi
     # A new version waiting for the restart is dropped by the rollback
     waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
-    [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}"
+    [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}" || true
     if ! bootc rollback; then
-        if [[ -n "${before}" ]]; then write_note "${HOLD}" "${before}"; else rm -f "${HOLD}"; fi
+        if [[ -n "${before}" ]]; then write_note "${HOLD}" "${before}" || true; else rm -f "${HOLD}"; fi
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
     fi
-    [[ -n "$1" ]] && echo "Version $2 is set aside: updates start again with the next one."
-    return 0
+    [[ "${aside}" != true ]] || echo "Version $2 is set aside: updates start again with the next one."
 }
 
 # The daily automatic update, uupd.timer: the system, flatpaks and (through
@@ -101,8 +102,15 @@ case "$1" in
             echo "The previous version already starts at the next restart."
             exit 0
         fi
-        if [[ "$(jq -r '.status.rollback // empty | .image.imageDigest // empty' <<<"${status}")" == "" ]]; then
+        previous="$(jq -r '.status.rollback // empty | .image.imageDigest // empty' <<<"${status}")"
+        if [[ -z "${previous}" ]]; then
             echo "There is no previous version to go back to." >&2
+            exit 1
+        fi
+        # The one this computer went back from by itself (sterenn-start-watch)
+        read -r held version why _ 2>/dev/null < "${HOLD}" || held=""
+        if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]]; then
+            echo "Version ${version} never showed its login screen here. To try it again, choose it in the boot menu." >&2
             exit 1
         fi
         digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"

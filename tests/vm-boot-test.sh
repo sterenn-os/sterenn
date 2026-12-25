@@ -70,7 +70,7 @@ log "Boot: ${boot_time:-unknown}; login screen started at ${greeter:-unknown} (f
 # when they find the image changed
 vm "systemd-analyze critical-chain; systemd-analyze blame | head -n 15; \
     systemd-analyze blame | grep -E ' (ldconfig|systemd-hwdb-update|systemd-update-done)\.service$'" || true
-vm "bootc status --json" | jq -e --arg ref "${TARGET_IMGREF}" \
+vm_status | jq -e --arg ref "${TARGET_IMGREF}" \
     '.status.booted.image.image.image == $ref' >/dev/null \
     || { echo "::error::The booted image is not ${TARGET_IMGREF}"; errors=1; }
 # `bootc install` here, like a manual `bootc switch`, records the image
@@ -200,6 +200,11 @@ vm "/usr/libexec/sterenn-updates-helper pin testing" 2>/dev/null \
 wait_for 60 "grep -q '^sha256:' /var/lib/sterenn/starts/good" \
     || { echo "::error::sterenn-start-watch did not note that the login screen showed"; errors=1; \
          vm 'journalctl -b --no-pager -u sterenn-start-watch.service; loginctl list-sessions; loginctl show-seat seat0' || true; }
+# and the boot menu stays hidden at the next start (/boot is read-only
+# outside of that unit)
+vm "grub2-editenv list" | grep -qx 'boot_success=1' \
+    || { echo "::error::GRUB's flag of a good start is not set"; errors=1; \
+         vm 'grub2-editenv list; ls -l /boot/grub2; journalctl -b --no-pager -u sterenn-start-watch.service' || true; }
 # A version left behind with "Go back" is not installed again by uupd
 # (through sterenn-bootc), until a newer one is out. The published
 # image of TARGET_IMGREF is an update for this test build: set it aside as
