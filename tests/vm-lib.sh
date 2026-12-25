@@ -1843,6 +1843,18 @@ demo_journal() {
     vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager" > "${OUT}/journal-${DEMO_USER}${1:+-$1}.log" 2>/dev/null || true
 }
 
+# What the image holds (tests/image-facts.sh), beside the screenshots: a
+# review reads there the files that come from Bluefin's shared trees, whose
+# text is not in the repository. A warning when it does not work
+image_facts() {
+    mkdir -p "${OUT}/facts"
+    sed -n 's/^bluefin \([^ ]*\) .*/\1/p' "${TESTS_DIR}/../build_files/image-diff/sterenn.txt" \
+        | vm "bash -c $(printf '%q' "$(cat "${TESTS_DIR}/image-facts.sh")")" \
+        | tar -C "${OUT}/facts" --no-same-owner --no-same-permissions -xf - \
+        && [[ -s "${OUT}/facts/files.txt" && -d "${OUT}/facts/inherited/etc" ]] \
+        || warning "The image's facts could not be read"
+}
+
 # Other disks (Tools, Other disks): a second, empty virtual disk (vdb, added by
 # vm-boot-test.sh) gets an ext4 partition labeled "My Games" before the
 # desktop tour (Tools then lists it), then the helper opens it at startup and

@@ -286,6 +286,7 @@ if (( errors == 0 )) && [[ "${BOOT_TEST:-full}" == short ]]; then
     vm_check_crashes boot || errors=1
     demo_journal
 elif (( errors == 0 )); then
+    image_facts
     # The login screen follows the virtual machine's window, as the desktop
     # does (window_size_checks, later)
     login_screen_size_checks || errors=1
