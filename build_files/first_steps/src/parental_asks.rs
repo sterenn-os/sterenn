@@ -10,6 +10,8 @@
 //   answer <user> <kind> <name> today|always|no from <link> <request> <by>
 //       from sterenn-family-keys once it checked the signature: that
 //       request alone, while it waits. Exit 23: it no longer waits
+//
+// "-" for the name: it is the first line of the standard input
 
 use super::*;
 use std::sync::Mutex;
@@ -96,7 +98,7 @@ fn read(args: &[String]) -> Option<(String, u32, Item, Now)> {
         return None;
     }
     let uid = uid(user)?;
-    let item = Item::new(args.get(1)?, args.get(2)?)?;
+    let item = Item::read(args.get(1)?, args.get(2)?)?;
     Some((user.clone(), uid, item, Now::date()?))
 }
 

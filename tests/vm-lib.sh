@@ -2516,16 +2516,21 @@ if not ids:
     sys.exit("the engine did not take the video")
 deadline = time.time() + 180
 item = None
+told = False
 with socket.socket(socket.AF_UNIX) as s:
     s.settimeout(30)
     s.connect(app)
     s.sendall(b'{"do": "watch"}\n')
     for line in s.makefile():
         item = next((i for i in json.loads(line).get("items", []) if i.get("id") == ids[0]), None)
+        # (every account can read the arguments of the programs)
+        told = told or b"Sterenn video check" in subprocess.run(["ps", "-eww", "-o", "args"], capture_output=True).stdout
         if not item or item["state"] in ("done", "failed", "expired", "full") or time.time() > deadline:
             break
 if not item or item["state"] != "done":
     sys.exit("the video did not arrive: %s" % item)
+if told:
+    sys.exit("the video's title is an argument of a program")
 path = os.path.join(item["folder"], item["name"])
 streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", path],
                          capture_output=True, text=True).stdout.split()
@@ -3891,7 +3896,7 @@ NOTE
         || problem "could not note a refused site"
     if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemd-run --user --quiet --collect \
             -p SyslogIdentifier=sterenn-parental-controls -- env ${DEMO_ENV} \
-            /usr/libexec/sterenn-parental-controls --ask site scratch.mit.edu"; then
+            sh -c 'echo scratch.mit.edu | /usr/libexec/sterenn-parental-controls --ask site -'"; then
         sleep 10
         screenshot "${SHOTS}/09-parental-ask"
         vm "grep -q scratch.mit.edu ${asked}.requests" \

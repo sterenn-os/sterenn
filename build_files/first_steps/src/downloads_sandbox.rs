@@ -72,6 +72,8 @@ impl Run {
             command.args(["--user", "--quiet", "--collect", "--pipe", "--wait"]);
             command.arg(format!("--unit={unit}"));
             command.arg("--description=Sterenn OS video download");
+            // (the work folder: see bwrap_options)
+            command.arg("--same-dir");
             for property in [
                 "MemoryMax=3G".to_owned(),
                 "TasksMax=256".to_owned(),
@@ -90,6 +92,7 @@ impl Run {
             (command, None)
         };
         command
+            .current_dir(sandbox.work)
             .env_clear()
             .env("PATH", "/usr/bin")
             .stdin(Stdio::piped())
@@ -249,7 +252,9 @@ pub fn stop_leftovers() {
 
 /// What bubblewrap gives the run: the system's programs and libraries,
 /// read-only, and what the network needs from /etc. A home of its own in
-/// memory. The tool, read-only. The work folder
+/// memory. The tool, read-only. The work folder, which has the video's
+/// title: named as the current folder, since every account can read a
+/// program's arguments
 fn bwrap_options(sandbox: &Sandbox) -> Vec<String> {
     let mut options: Vec<String> = [
         "--unshare-all",
@@ -301,7 +306,7 @@ fn bwrap_options(sandbox: &Sandbox) -> Vec<String> {
         sandbox.tool.to_string_lossy().into_owned(),
         "/tool".into(),
         "--bind".into(),
-        sandbox.work.to_string_lossy().into_owned(),
+        ".".into(),
         "/work".into(),
         "--chdir".into(),
         "/work".into(),
@@ -521,7 +526,8 @@ mod tests {
         });
         let text = options.join(" ");
         assert!(text.contains("--ro-bind /usr /usr"));
-        assert!(text.contains("--bind /home/a/Downloads/x.mp4.part /work"));
+        assert!(text.contains("--bind . /work"));
+        assert!(!text.contains("x.mp4"), "the video's title is an argument");
         assert!(text.contains("--unshare-all --share-net"));
         assert!(!text.contains("--bind /home/a "));
         assert!(!text.contains("/run/user"));

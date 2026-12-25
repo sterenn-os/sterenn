@@ -12,7 +12,14 @@ fn site(name: &str) -> Item {
 
 #[test]
 fn only_a_site_or_an_application_can_be_named() {
-    assert_eq!(site("scratch.mit.edu").args(), ["site", "scratch.mit.edu"]);
+    // Its name is no argument of a program
+    let asked = site("scratch.mit.edu");
+    assert_eq!(asked.args(), ["site", "-"]);
+    let host = crate::host::Host::new("requests-item");
+    assert_eq!(Item::read("site", "-"), None);
+    host.set_input(&asked.line());
+    assert_eq!(Item::read("site", "-"), Some(asked.clone()));
+    assert_eq!(Item::read("site", "scratch.mit.edu"), Some(asked));
     assert!(Item::new("app", "com.discordapp.Discord").is_some());
     // Only as the lists keep them: no address, path, word or space
     for (kind, name) in [

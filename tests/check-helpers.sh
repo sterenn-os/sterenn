@@ -51,12 +51,14 @@ stub chpasswd 'cat > /dev/null; [[ " ${FAILING:-} " != *" chpasswd "* ]]'
 stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
 [[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
+[[ "$1" != ask && "$1" != answer ]] || cat > "${T}/named"
 if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
 if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi
 [[ "$1" != code-waits ]] || echo "0 1700000000"'
 # The linked computers' keys: link ends as $LINK_STATUS says, unlink
 # prints the computers left ($LEFT)
-stub sterenn-family-keys '[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
+stub sterenn-family-keys '[[ "$1" != answer ]] || cat > "${T}/named"
+[[ "$1" != link ]] || exit "${LINK_STATUS:-0}"
 [[ "$1" != unlink ]] || echo "${LEFT:-0}"'
 # The firewall, running, with a second zone for the Wi-Fi. FAILING="firewall"
 # when it changes nothing. An account's full name from GECOS_<name>
@@ -203,6 +205,8 @@ run() {
     output="$(PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
 }
 logged() { grep -qxF -- "$1" "${LOG}"; }
+# What the last request or answer was given on its standard input
+named() { [[ "$(cat "${T}/named")" == "$1" ]]; }
 
 # --- Arguments: anything else is refused before any change ----------------
 refused() { # helper args...
@@ -941,14 +945,14 @@ mv "${T}/code.hash" "${T}/rules/code.hash"
 # keeps it. For good, the site or the app joins the child's rules first
 cp "${T}/rules/bob.json" "${T}/bob.before"
 run sterenn-parental-helper answer bob site scratch.mit.edu today
-{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site scratch.mit.edu today" \
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site - today" && named scratch.mit.edu \
     && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } && ok || fail "answer today: ${output}"
 run sterenn-parental-helper answer bob site scratch.mit.edu always
-{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site scratch.mit.edu always" \
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site - always" && named scratch.mit.edu \
     && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"] and .apps.allowed == ["org.mozilla.firefox"]' \
         "${T}/rules/bob.json" >/dev/null; } && ok || fail "answer always for a site: ${output} $(cat "${T}/rules/bob.json")"
 run sterenn-parental-helper answer bob app com.discordapp.Discord always
-{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob app com.discordapp.Discord always" \
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob app - always" && named com.discordapp.Discord \
     && jq -e '.apps.allowed == ["com.discordapp.Discord","org.mozilla.firefox"]' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "answer always for an app: ${output} $(cat "${T}/rules/bob.json")"
 cp "${T}/bob.before" "${T}/rules/bob.json"
@@ -958,8 +962,22 @@ for user in admin lea; do
 done
 # More time for today, the time chosen
 run sterenn-parental-helper answer bob time 60-late today
-{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob time 60-late today"; } \
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob time - today" && named 60-late; } \
     && ok || fail "answer time: ${output}"
+# The name on the standard input, as the window gives it
+printf 'scratch.mit.edu\n' > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper answer bob site - always
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site - always" && named scratch.mit.edu \
+    && ! grep -q "scratch" "${LOG}" \
+    && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"]' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "answer, the name on the input: ${output}"
+cp "${T}/bob.before" "${T}/rules/bob.json"
+for input in "x.org;id" "-" ""; do
+    printf '%s\n' "${input}" > "${T}/input"
+    INPUT="${T}/input" run sterenn-parental-helper answer bob site - always
+    { [[ "${status}" == 2 && ! -s "${LOG}" ]] && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } \
+        && ok || fail "answer, '${input}' on the input: ${output}"
+done
 # A linked computer's answer for good: the site joins the rules, once
 run sterenn-parental-helper allow bob site scratch.mit.edu
 run sterenn-parental-helper allow bob site scratch.mit.edu
@@ -1007,12 +1025,12 @@ said="logger -t sterenn-parental-helper -p warning -- Linked computers: could no
 NAME_1000=marie GECOS_marie="Marie Martin,,," PKEXEC_UID=1000 \
     run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob time 30 today
 { [[ "${status}" == 0 ]] \
-    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob time 30 today Marie"; } \
+    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob time - today Marie" && named 30; } \
     && ok || fail "answer-remote: ${output}"
 NAME_1000=marie PKEXEC_UID=1000 \
     run sterenn-parental-helper answer-remote 0123456789abcdef 1111222233334444 bob site x.org no
 { [[ "${status}" == 0 ]] \
-    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob site x.org no marie"; } \
+    && logged "sterenn-family-keys answer 0123456789abcdef 1111222233334444 bob site - no marie" && named x.org; } \
     && ok || fail "answer-remote without a full name: ${output}"
 run sterenn-parental-helper answer-remote-undo 1111222233334444
 { [[ "${status}" == 0 ]] && logged "sterenn-family-keys undo 1111222233334444"; } \
@@ -1073,6 +1091,16 @@ PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow si
 { [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon code-check bob" \
     && logged "sterenn-parental-daemon answer bob site scratch.mit.edu today here"; } \
     && ok || fail "extend-code allow: ${output}"
+# ... its name on the line before the code
+printf 'scratch.mit.edu\n2468\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site -
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon code-check bob" \
+    && logged "sterenn-parental-daemon answer bob site - today here" && named scratch.mit.edu; } \
+    && ok || fail "extend-code allow, the name on the input: ${output}"
+printf 'scratch.mit.edu\n1357\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site -
+{ [[ "${status}" == 10 ]] && ! grep -q "answer" "${LOG}"; } \
+    && ok || fail "extend-code allow with a wrong code, the name on the input: ${output}"
 printf '1357\n' > "${T}/input"
 PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site scratch.mit.edu
 { [[ "${status}" == 10 ]] && ! grep -q "answer" "${LOG}"; } && ok || fail "extend-code allow with a wrong code: ${output}"

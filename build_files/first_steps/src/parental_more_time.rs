@@ -34,13 +34,23 @@ impl App {
         args
     }
 
+    /// The name of what the child asked for, which `extend_args` leaves to
+    /// the standard input ("-")
+    pub(super) fn extend_input(&self) -> String {
+        match &self.mode {
+            Mode::Ask(item) if item.as_time().is_none() => item.line(),
+            _ => String::new(),
+        }
+    }
+
     /// Gives the time chosen, with a parent's password
     pub(super) fn give_with_password(&mut self) -> Task<Message> {
         self.busy = true;
         self.card = None;
         let mut args = vec![EXTEND.to_owned()];
         args.extend(self.extend_args());
-        Task::perform(failure::run("pkexec", args, None), |result| {
+        let input = self.extend_input();
+        Task::perform(failure::run("pkexec", args, Some(input)), |result| {
             cosmic::Action::App(Message::Given(result))
         })
     }

@@ -8,6 +8,9 @@
 #   sterenn-parental-ask <user> site|app <name>
 #   sterenn-parental-ask <user> time 5-240[-late] | day
 #
+# "-" for the name: it is the first line of the standard input, as every
+# account can read the arguments of a program.
+#
 # Exit status: 0 sent (or waiting already), 20 not refused lately (no limit
 # to ask more time of), 21 too many requests waiting, 22 a parent said no
 # today.

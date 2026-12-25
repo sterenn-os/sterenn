@@ -63,6 +63,7 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
   allow <user> site|app <name>
                 adds a site or an application to a child's allowed ones
                 (also for an answer from a linked computer)
+                "-" for a name: it is the first line of the standard input
   link          links this computer with another one at home, with a code
                 (sterenn-family-keys link: the window talks with it on the
                 standard input and output); the link service and its port
@@ -151,11 +152,19 @@ allow() {
     local list=sites
     check_child "$1"
     [[ "$2" == app ]] && list=apps
-    rules="$(jq -c --arg list "${list}" --arg name "$3" \
-        '.[$list].allowed = ((.[$list].allowed // []) + [$name] | unique)' "${CONFIG_DIR}/$1.json")" \
+    rules="$(NAME="$3" jq -c --arg list "${list}" \
+        '.[$list].allowed = ((.[$list].allowed // []) + [env.NAME] | unique)' "${CONFIG_DIR}/$1.json")" \
         || { echo "The rules of $1 could not be read." >&2; exit 1; }
     rules="$(read_rules "${rules}")" || exit 1
     write_rules "$1" "${rules}"
+}
+
+# The name of what a child asked for: "-" when it is the first line of the
+# standard input, as the window and sterenn-family-keys give it. It goes on
+# the same way: every account can read the arguments of a program.
+item_name() {
+    name="$1"
+    [[ "${name}" != - ]] || IFS= read -r name || true
 }
 
 # What a request names: a site, an application, or more time
@@ -368,25 +377,27 @@ case "${1:-} $#" in
     "answer 5")
         valid_user "$2" || usage
         [[ "$5" =~ ^(today|always|no|undo)$ ]] || usage
-        valid_item "$3" "$4" || usage
+        item_name "$4"
+        valid_item "$3" "${name}" || usage
         [[ "$3" == time && "$5" == always ]] && usage
         if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
             echo "$2 has no rules." >&2
             exit 1
         fi
         if [[ "$5" == always ]]; then
-            allow "$2" "$3" "$4"
+            allow "$2" "$3" "${name}"
         fi
-        exec /usr/libexec/sterenn-parental-daemon answer "$2" "$3" "$4" "$5"
+        exec /usr/libexec/sterenn-parental-daemon answer "$2" "$3" - "$5" <<<"${name}"
         ;;
     "allow 4")
         valid_user "$2" || usage
-        [[ "$3" =~ ^(site|app)$ ]] && valid_item "$3" "$4" || usage
+        item_name "$4"
+        [[ "$3" =~ ^(site|app)$ ]] && valid_item "$3" "${name}" || usage
         if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
             echo "$2 has no rules." >&2
             exit 1
         fi
-        allow "$2" "$3" "$4"
+        allow "$2" "$3" "${name}"
         ;;
     "link 1")
         # Started for the code, and its port open for 10 minutes at most
@@ -414,14 +425,15 @@ case "${1:-} $#" in
         ;;
     "answer-remote 7")
         [[ "$2" =~ ^[0-9a-f]{16}$ && "$3" =~ ^[0-9a-f]{16}$ ]] || usage
-        valid_user "$4" && valid_item "$5" "$6" || usage
+        item_name "$6"
+        valid_user "$4" && valid_item "$5" "${name}" || usage
         [[ "$7" =~ ^(today|always|no)$ ]] || usage
         [[ "$5" == time && "$7" == always ]] && usage
         # The parent's first name, as the child is told it
         parent="$(id -nu "${PKEXEC_UID:-0}" 2>/dev/null || echo root)"
         by="$(getent passwd "${parent}" | cut -d: -f5 | cut -d, -f1)" || by=""
         by="${by%% *}"
-        exec "${KEYS}" answer "$2" "$3" "$4" "$5" "$6" "$7" "${by:-${parent}}"
+        exec "${KEYS}" answer "$2" "$3" "$4" "$5" - "$7" "${by:-${parent}}" <<<"${name}"
         ;;
     "answer-remote-undo 2")
         [[ "$2" =~ ^[0-9a-f]{16}$ ]] || usage

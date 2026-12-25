@@ -94,9 +94,10 @@ pub(super) struct Code {
     pub(super) password: Option<(Option<String>, String)>,
 }
 
-/// pkexec with the code on its standard input: the exit status says how it
-/// went (sterenn-parental-extend-code)
-async fn check(args: Vec<String>, code: String) -> Check {
+/// pkexec with the name of what is allowed, if any, then the code on its
+/// standard input: the exit status says how it went
+/// (sterenn-parental-extend-code)
+async fn check(args: Vec<String>, name: String, code: String) -> Check {
     use tokio::io::AsyncWriteExt;
     let child = tokio::process::Command::new("pkexec")
         .args(&args)
@@ -109,6 +110,7 @@ async fn check(args: Vec<String>, code: String) -> Check {
         Err(error) => return Check::Failed(failure::local(&format!("pkexec: {error}"))),
     };
     if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(name.as_bytes()).await;
         let _ = stdin.write_all(code.as_bytes()).await;
         let _ = stdin.write_all(b"\n").await;
     }
@@ -282,7 +284,7 @@ impl App {
                 };
                 self.busy = true;
                 args.extend(self.extend_args());
-                return Task::perform(check(args, secret), |answer| {
+                return Task::perform(check(args, self.extend_input(), secret), |answer| {
                     cosmic::Action::App(Message::Code(CodeMessage::Checked(answer)))
                 });
             }

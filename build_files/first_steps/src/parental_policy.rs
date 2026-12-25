@@ -153,8 +153,13 @@ impl Policy {
         if kind == Interpreter::Tool {
             return tool_files(base_name(exe)?, &process.args)
                 .into_iter()
-                .find(|file| *file != "-" && place(file) == Place::Theirs)
-                .map(|file| Stop::Downloaded(file_name(Path::new(file))));
+                .find_map(|file| match place(file) {
+                    // (its input is what the child gives it)
+                    _ if file == "-" => Some(Stop::Code(file_name(exe))),
+                    Place::Input => Some(Stop::Code(file_name(exe))),
+                    Place::Theirs => Some(Stop::Downloaded(file_name(Path::new(file)))),
+                    Place::System | Place::Missing => None,
+                });
         }
         match (kind, script(exe, &process.args)) {
             (_, Script::File(file)) => match place(file) {
@@ -319,6 +324,10 @@ fn tool_files<'a>(tool: &str, args: &'a [String]) -> Vec<&'a str> {
                 break;
             }
         }
+    }
+    // (m4 without a file reads its input)
+    if tool == "m4" && found.is_empty() {
+        found.push("-");
     }
     found
 }

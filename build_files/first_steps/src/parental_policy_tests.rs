@@ -522,6 +522,7 @@ fn text_tools() {
         match policy.check(&process(Some(&program), 0, session, &args), &place) {
             None => false,
             Some(Stop::Downloaded(name)) if name == "x" => true,
+            Some(Stop::Code(name)) if name == args[0] => true,
             other => panic!("{command}: {other:?}"),
         }
     };
@@ -548,6 +549,14 @@ fn text_tools() {
         "m4 x",
         "m4 -D a=1 /usr/share/a.m4 x",
         "m4 -- x",
+        // Read from its input
+        "gawk -f - x",
+        "awk -f/dev/stdin",
+        "awk -f /dev/fd/63",
+        "sed -f /dev/stdin x",
+        "sed -f - x",
+        "m4 -",
+        "m4 -D a=1",
     ] {
         assert!(stopped(command), "{command}");
     }
@@ -556,7 +565,7 @@ fn text_tools() {
         "mawk -F f {print} x",
         "awk {print} -f x",
         "gawk -f /usr/share/a.awk x",
-        "gawk -f - x",
+        "gawk {print} -",
         "gawk -v e=x {print}",
         "gawk -l /usr/lib64/gawk/readfile.so {} x",
         "awk",
@@ -567,10 +576,9 @@ fn text_tools() {
         "sed -l 5 p x",
         "sed --expression=p x",
         "sed --follow-symlinks p x",
-        "sed -f /dev/stdin x",
+        "sed p -",
         "sed -- p x",
         "m4 -I x /usr/share/a.m4",
-        "m4 -",
     ] {
         assert!(!stopped(command), "{command}");
     }

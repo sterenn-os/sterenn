@@ -5,7 +5,8 @@
 //                   talking with the window on stdin and stdout
 //   unlink <id>     forgets a linked computer, prints how many stay, tells it
 //   answer <link id> <request id> <user> <kind> <name> <answer> <by>
-//                   signs an answer to another computer's request
+//                   signs an answer to another computer's request ("-" for
+//                   the name: the first line of the standard input)
 //   undo <request id>   takes back an answer not delivered yet
 //   apply           checks and applies the answers received
 //
@@ -24,6 +25,7 @@ use serde_json::{Value, json};
 use sterenn_core::family_messages::{hex, unhex, unhex_exact};
 use sterenn_core::host;
 use sterenn_core::parental_links::{self, Peer};
+use sterenn_core::parental_requests;
 use sterenn_core::state_files;
 
 fn main() {
@@ -35,7 +37,11 @@ fn command(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
         Some("link") if args.len() == 1 => family_pairing::link(),
         Some("unlink") if args.len() == 2 => unlink(&args[1]),
-        Some("answer") if args.len() == 8 => family_answers::sign(&args[1..]),
+        Some("answer") if args.len() == 8 => {
+            let mut words = args[1..].to_vec();
+            words[4] = parental_requests::given(&words[4]);
+            family_answers::sign(&words)
+        }
         Some("undo") if args.len() == 2 => family_answers::undo(&args[1]),
         Some("apply") if args.len() == 1 => family_answers::apply(),
         _ => {

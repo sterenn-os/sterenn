@@ -7,6 +7,7 @@
 
 use super::*;
 use ed25519_dalek::{Signature, Signer, VerifyingKey};
+use std::process::{Command, Stdio};
 use sterenn_core::family_messages::{Received, Words};
 use sterenn_core::parental_links::{Given, List};
 use sterenn_core::parental_requests::{Answer, clean_name, valid_id};
@@ -263,6 +264,16 @@ pub(super) fn apply() -> i32 {
     0
 }
 
+/// Runs a program with a line on its standard input: what it exits with
+fn run_with(program: &mut Command, line: &str) -> Option<i32> {
+    let mut child = program.stdin(Stdio::piped()).spawn().ok()?;
+    if let Some(mut input) = child.stdin.take() {
+        // (one that ended already has said why)
+        let _ = input.write_all(line.as_bytes());
+    }
+    child.wait().ok()?.code()
+}
+
 /// Gives a checked answer. One that the service could not write (the disk
 /// is full) is tried again, then dropped: the request still waits
 fn give(received: &Received) {
@@ -270,13 +281,13 @@ fn give(received: &Received) {
     let [kind, name] = words.item.args();
     let id = &received.id;
     let user = &words.user;
+    let line = words.item.line();
     let service = || {
-        host::program(DAEMON)
+        let mut service = host::program(DAEMON);
+        service
             .args(["answer", user, &kind, &name, answer_word(words.answer)])
-            .args(["from", &received.from, id, &received.by])
-            .status()
-            .ok()
-            .and_then(|status| status.code())
+            .args(["from", &received.from, id, &received.by]);
+        run_with(&mut service, &line)
     };
     let mut status = service();
     for _ in 1..TRIES {
@@ -300,11 +311,9 @@ fn give(received: &Received) {
     // For good: the helper adds it to the child's rules, as for an answer
     // given on this computer
     if words.answer == Answer::Always {
-        let added = host::program(HELPER)
-            .args(["allow", user, &kind, &name])
-            .status()
-            .is_ok_and(|status| status.success());
-        if !added {
+        let mut helper = host::program(HELPER);
+        helper.args(["allow", user, &kind, &name]);
+        if run_with(&mut helper, &line) != Some(0) {
             println!("{user}: one {kind} could not be added to the rules");
         }
     }
