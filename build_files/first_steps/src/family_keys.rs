@@ -5,8 +5,7 @@
 //                   talking with the window on stdin and stdout
 //   unlink <id>     forgets a linked computer, prints how many stay, tells it
 //   answer <link id> <request id> <user> <kind> <name> <answer> <by>
-//                   signs an answer to another computer's request ("-" for
-//                   the name: the first line of the standard input)
+//                   signs an answer to another computer's request
 //   undo <request id>   takes back an answer not delivered yet
 //   apply           checks and applies the answers received
 //

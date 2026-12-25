@@ -403,7 +403,7 @@ mod tests {
             noted(now - 60).with(&there, now).since("tom"),
             Some(now - 60)
         );
-        // Not there in another version alone: the same folder as before
+        // Not there in another version alone: the same folder
         assert_eq!(noted(now + 60).with(&there, now + 90).since("tom"), None);
         // An account that was there all along, on a clock set back
         let same = noted(now).with(&there, now);
@@ -416,48 +416,48 @@ mod tests {
     fn follows_an_account_renamed() {
         let host = Host::new("accounts-renamed");
         start_version(&host, "", "new");
-        for user in ["marie", "lea"] {
+        for user in ["paul", "lea"] {
             std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
         }
         let called = |name: &str, home: &str| {
-            let mut people = people(&[("marie", 1000), (name, 1001)]);
+            let mut people = people(&[("paul", 1000), (name, 1001)]);
             people[1].home = home.to_owned();
             people
         };
         let lea = called("lea", "/home/lea");
-        let zoe = called("zoe", "/home/lea");
+        let alex = called("alex", "/home/lea");
         let first = Accounts::default().with(&lea, NOW);
         // Not noted yet, then noted
-        assert_eq!(first.renamed("lea", &zoe), Some("zoe"));
-        let second = first.with(&zoe, NOW + 10);
-        assert_eq!(second.renamed("lea", &zoe), Some("zoe"));
-        assert_eq!(second.renamed("tom", &zoe), None);
+        assert_eq!(first.renamed("lea", &alex), Some("alex"));
+        let second = first.with(&alex, NOW + 10);
+        assert_eq!(second.renamed("lea", &alex), Some("alex"));
+        assert_eq!(second.renamed("tom", &alex), None);
         // Again, with its folder
-        std::fs::rename(host.path("/home/lea"), host.path("/home/eva")).unwrap();
-        let eva = called("eva", "/home/eva");
-        let third = second.with(&eva, NOW + 20);
-        assert_eq!(third.renamed("lea", &eva), Some("eva"));
-        assert_eq!(third.renamed("zoe", &eva), Some("eva"));
+        std::fs::rename(host.path("/home/lea"), host.path("/home/marie")).unwrap();
+        let marie = called("marie", "/home/marie");
+        let third = second.with(&marie, NOW + 20);
+        assert_eq!(third.renamed("lea", &marie), Some("marie"));
+        assert_eq!(third.renamed("alex", &marie), Some("marie"));
         assert_eq!(Accounts::from_json(&third.to_json()), Some(third.clone()));
         // Its first name back
-        let back = called("lea", "/home/eva");
+        let back = called("lea", "/home/marie");
         let fourth = third.with(&back, NOW + 30);
-        assert_eq!(fourth.renamed("eva", &back), Some("lea"));
+        assert_eq!(fourth.renamed("marie", &back), Some("lea"));
         // The version before still has the name in between
         start_version(&host, "new", "old");
-        let old = called("zoe", "/home/eva");
+        let old = called("alex", "/home/marie");
         assert_eq!(
             fourth.with(&old, NOW + 40).renamed("lea", &old),
-            Some("zoe")
+            Some("alex")
         );
         // A former name given to another account is that account's
         start_version(&host, "old", "new");
-        let mut more = called("eva", "/home/eva");
-        more.extend(people(&[("zoe", 1002)]));
+        let mut more = called("marie", "/home/marie");
+        more.extend(people(&[("alex", 1002)]));
         let given = third.with(&more, NOW + 50);
-        let left = given.with(&eva, NOW + 60);
-        assert_eq!(left.renamed("zoe", &eva), None);
-        assert_eq!(left.renamed("lea", &eva), Some("eva"));
+        let left = given.with(&marie, NOW + 60);
+        assert_eq!(left.renamed("alex", &marie), None);
+        assert_eq!(left.renamed("lea", &marie), Some("marie"));
         // Removed, and its user id given to an account of its own
         std::fs::create_dir_all(host.path("/home/tom")).unwrap();
         let tom = called("tom", "/home/tom");

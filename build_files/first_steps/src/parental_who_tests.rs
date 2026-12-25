@@ -130,8 +130,8 @@ fn rules_follow_every_new_name() {
     }
     // Removed, then its user id is another account's: not the rules
     std::fs::remove_dir_all(host.path("/home/alex")).unwrap();
-    std::fs::create_dir_all(host.path("/home/max")).unwrap();
-    note(&passwd("max", "max"), 120);
+    std::fs::create_dir_all(host.path("/home/tom")).unwrap();
+    note(&passwd("max", "tom"), 120);
     let_go("alex", &now());
     assert!(!rules("max") && !rules("alex"));
 }

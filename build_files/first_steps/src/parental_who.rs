@@ -233,7 +233,7 @@ pub(super) fn let_go(user: &str, now: &Now) {
 
 /// The name an administrator gave to an account since (usermod --login):
 /// the account with the same user id and home folder. For one whose folder
-/// was not noted, the account whose home folder still has the old name
+/// was not noted, the account whose home folder is still called `user`
 fn new_name(user: &str) -> Option<String> {
     let (_, accounts) = ask("getent", &["passwd"])?;
     let people = family_board::people(&accounts);
