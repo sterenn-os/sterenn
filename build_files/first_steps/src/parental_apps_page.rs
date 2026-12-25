@@ -32,6 +32,10 @@ pub(super) fn load_apps() -> Task<Message> {
     )
 }
 
+pub(super) fn search_id() -> widget::Id {
+    widget::Id::new("apps-search")
+}
+
 impl App {
     pub(super) fn apps_loaded(
         &mut self,
@@ -186,6 +190,7 @@ impl App {
         let title = fill(tr("Apps of {}"), &account.name);
         let mut content = widget::column::with_capacity(4).spacing(space_m).push(
             widget::search_input(tr("Search for an app"), self.search.clone())
+                .id(search_id())
                 .on_input(Message::Search)
                 .on_clear(Message::Search(String::new()))
                 .width(Length::Fill),

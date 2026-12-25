@@ -362,15 +362,20 @@ impl App {
     }
 
     /// While a request takes the top of the home page: its points to
-    /// check, at the end of the header (None: nothing to check)
+    /// check, or the way to the check-up, at the end of the header (None:
+    /// not known yet)
     pub(super) fn checkup_button(&self) -> Option<Element<'_, Message>> {
-        let count = self
-            .points()
+        let points = self.points();
+        let count = points
             .iter()
             .filter(|point| point.level == Level::Warn)
             .count();
         if count == 0 {
-            return None;
+            return (!points.is_empty()).then(|| {
+                widget::button::standard(tr("See the check-up"))
+                    .on_press(Message::Checkup(CheckupMessage::Open))
+                    .into()
+            });
         }
         let said = fill(
             tr_n("{} point to check", "{} points to check", count as u64),

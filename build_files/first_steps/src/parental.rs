@@ -784,9 +784,11 @@ impl Application for App {
                 self.search.clear();
                 self.page = Page::Apps(user);
                 self.group_apps();
+                let typing = widget::text_input::focus(parental_apps_page::search_id());
                 if self.apps.is_none() {
-                    return load_apps();
+                    return Task::batch([load_apps(), typing]);
                 }
+                return typing;
             }
             Message::OpenSchoolApps(user) => {
                 self.search.clear();
@@ -913,6 +915,11 @@ impl Application for App {
 
     fn on_escape(&mut self) -> Task<Message> {
         self.back()
+    }
+
+    /// Ctrl + F: the search of the list of applications
+    fn on_search(&mut self) -> Task<Message> {
+        widget::text_input::focus(parental_apps_page::search_id())
     }
 
     /// Closing the window ends the app (lib.rs, quit)
