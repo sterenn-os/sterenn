@@ -670,6 +670,8 @@ fn login_check() -> i32 {
         return 0;
     };
     system_language();
+    // (the hours of the message follow that language)
+    sterenn_core::hours::follow_session();
     if admins().contains(&user) {
         return 0;
     }

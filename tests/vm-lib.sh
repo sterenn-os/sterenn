@@ -349,7 +349,7 @@ vm_wait_ssh() {
 # Digest of the image the system booted
 # The versions on the disk, in JSON: without the line that bootc writes first,
 # on the same output, while another program looks at them too
-vm_status() { vm 'bootc status --json' | sed -n '/^{/,$p'; }
+vm_status() { vm 'timeout 60 bootc status --json' | sed -n '/^{/,$p'; }
 vm_booted_digest() { vm_status | jq -r '.status.booted.image.imageDigest'; }
 
 # Checks that the system started cleanly and the login screen is up.
@@ -954,6 +954,15 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
+        # Its list changes with each letter (a crash fails vm_check_crashes).
+        # A branch's update test (START_WATCH) runs published images, without
+        # the branch's apps: its boot test types in them
+        if [[ "${name}" == 06-quick-menu && -n "${START_WATCH:-}" ]]; then
+            echo "::notice::Published image tested from a branch: nothing typed in the quick menu"
+        elif [[ "${name}" == 06-quick-menu ]]; then
+            type_text wifi
+            sleep 2
+        fi
         # COSMIC Store's software sources, from its gear button (the window
         # is centered): Flathub and COSMIC Flatpak, system-wide, are shown
         # as included, FlatPark can be added (build_files/store/patch.py)

@@ -64,7 +64,7 @@ th, td { padding: 8px 16px 8px 0; text-align: left; vertical-align: top; border-
 # address can bring the words: #search=wi-fi
 SCRIPT = """
 const field = document.querySelector("input"), none = document.getElementById("none");
-const plain = (text) => text.toLowerCase().normalize("NFD").replace(/\\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l");
+const plain = (text) => text.toLowerCase().normalize("NFD").replace(/\\p{M}/gu, "").replaceAll("ß", "ss").replaceAll("ł", "l").replace(/[-\u2010\u2011'’]/g, "");
 const pages = [...document.querySelectorAll("article")].map((page) => [page,
   [...page.querySelectorAll("section.block, nav.related")].map((part) => [part, plain(part.textContent)])]);
 const search = () => {

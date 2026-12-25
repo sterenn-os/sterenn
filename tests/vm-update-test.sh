@@ -16,6 +16,7 @@ trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 FROM="$1"
 TO="$2"
 OUT="$(realpath -m "$3")"
+[[ "${RETURNS:-1}" == [1-6] ]] || { echo "::error::RETURNS is a number from 1 to 6"; exit 1; }
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 
@@ -395,51 +396,68 @@ fi
 
 # 7. An update whose login screen never shows: the updated system, with that
 # screen turned off, as if it had just been installed over ${FROM}
-if [[ "$(vm_booted_digest)" != "${to_digest}" ]]; then
+# (RETURNS: how many times, for a fault that does not show each time.
+# START_WATCH: the folder of the programs to test in place of the image's)
+updated_system() {
+    [[ "$(vm_booted_digest)" != "${to_digest}" ]] || return 0
     vm 'bootc rollback' || fail "bootc rollback failed"
     vm_reboot
-fi
+}
+updated_system
 if vm 'test -x /usr/libexec/sterenn-start-watch'; then
     starts=/var/lib/sterenn/starts
-    # A pull request tests its own copy of the program: the images are older
+    # A branch tests its own copies of the programs: the images are older
     if [[ -n "${START_WATCH:-}" ]]; then
         unit=/etc/systemd/system/sterenn-start-watch.service.d
-        vm "mkdir -p ${unit} && cat > /etc/sterenn-start-watch && chmod 0755 /etc/sterenn-start-watch \
-            && chcon -t bin_t /etc/sterenn-start-watch \
-            && printf '[Service]\nExecStart=\nExecStart=/etc/sterenn-start-watch\n' > ${unit}/test.conf" \
-            < "${START_WATCH}" || fail "${START_WATCH} could not be copied"
+        for program in sterenn-start-watch sterenn-updates-helper sterenn-bootc; do
+            sed -E 's,/usr/libexec/(sterenn-(updates-helper|bootc)),/etc/sterenn-test/\1,g' "${START_WATCH}/${program}" \
+                | vm "mkdir -p /etc/sterenn-test && cat > /etc/sterenn-test/${program} \
+                    && chmod 0755 /etc/sterenn-test/${program} && chcon -t bin_t /etc/sterenn-test/${program}" \
+                || fail "${program} could not be copied"
+        done
+        vm "mkdir -p ${unit} && printf '[Service]\nExecStart=\nExecStart=/etc/sterenn-test/sterenn-start-watch\n' \
+            > ${unit}/test.conf" || fail "The service could not be changed"
     fi
-    vm "mkdir -p ${starts} && echo ${from_digest} > ${starts}/good && rm -f ${starts}/tried ${hold} \
-        && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
-    for start in 1 2; do
+    for ((return = 1; return <= ${RETURNS:-1}; return++)); do
+        log "Automatic return ${return} of ${RETURNS:-1}"
+        updated_system
+        vm "mkdir -p ${starts} && echo ${from_digest} > ${starts}/good && rm -f ${starts}/tried ${hold} \
+            && systemctl mask cosmic-greeter.service" || fail "The login screen could not be turned off"
+        for start in 1 2; do
+            vm_reboot
+            wait_for 200 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
+                || { echo "::error::Start ${start} without a login screen was not counted"; errors=1; }
+            log "Start ${start} without a login screen"
+            vm "journalctl -b --no-pager -u sterenn-start-watch.service; cat ${starts}/tried" || true
+            # Turned off in its first minute, a start does not count
+            sleep 70
+        done
         vm_reboot
-        wait_for 90 "grep -qx '${to_digest} ${start}' ${starts}/tried" \
-            || { echo "::error::Start ${start} without a login screen was not counted"; errors=1; }
-        log "Start ${start} without a login screen"
-        vm "journalctl -b --no-pager -u sterenn-start-watch.service; cat ${starts}/tried" || true
-        # Turned off in its first minute, a start does not count
-        sleep 70
-    done
-    vm_reboot
-    # The third start restarts by itself
-    log "Waiting for ${FROM} to start by itself"
-    deadline=$((SECONDS + 300))
-    until [[ "$(vm_booted_digest 2>/dev/null)" == "${from_digest}" ]]; do
-        if ((SECONDS > deadline)); then
-            screenshot no-automatic-return
-            vm 'journalctl -b --no-pager -u sterenn-start-watch.service; cat /var/lib/sterenn/starts/*' || true
-            fail "The computer did not go back by itself after two starts without a login screen"
+        # The third start restarts by itself
+        log "Waiting for ${FROM} to start by itself"
+        deadline=$((SECONDS + 750))
+        until [[ "$(vm_booted_digest 2>/dev/null)" == "${from_digest}" ]]; do
+            if ((SECONDS > deadline)); then
+                screenshot no-automatic-return
+                vm 'journalctl -b --no-pager -u sterenn-start-watch.service
+                    cat /var/lib/sterenn/starts/*; systemctl status --no-pager --full sterenn-start-watch.service
+                    ps -eo pid,ppid,stat,wchan:32,etimes,args | grep -E "bootc|ostree|sterenn-" | grep -v grep
+                    for pid in $(pgrep -f bootc); do echo "${pid}:"; cat "/proc/${pid}/stack"; done
+                    cat /proc/locks' || true
+                fail "The computer did not go back by itself after two starts without a login screen"
+            fi
+            sleep 10
+        done
+        vm "grep -qx '${to_digest} .* by-itself' ${hold}" \
+            || { echo "::error::The version left by itself is not set aside (${hold})"; errors=1; }
+        # Its button would bring the black screen back
+        if vm 'grep -q "never showed its login screen" /usr/libexec/sterenn-updates-helper'; then
+            ! vm '/usr/libexec/sterenn-updates-helper rollback' \
+                || { echo "::error::Go back returns to the version that never showed its login screen"; errors=1; }
+        else
+            echo "::notice::${FROM} is older than the refusal to go back to that version: not checked"
         fi
-        sleep 10
     done
-    vm "grep -qx '${to_digest} .* by-itself' ${hold}" \
-        || { echo "::error::The version left by itself is not set aside (${hold})"; errors=1; }
-    # Its button would bring the black screen back. (the image gone back to
-    # can be older than this refusal)
-    if vm 'grep -q "never showed its login screen" /usr/libexec/sterenn-updates-helper'; then
-        ! vm '/usr/libexec/sterenn-updates-helper rollback' \
-            || { echo "::error::Go back returns to the version that never showed its login screen"; errors=1; }
-    fi
 else
     log "${TO} does not go back by itself: not checked"
 fi

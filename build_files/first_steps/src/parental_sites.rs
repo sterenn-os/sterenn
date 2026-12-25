@@ -373,6 +373,26 @@ pub fn address_sets(uid: u32) -> (String, String) {
     (format!("allowed4_{uid}"), format!("allowed6_{uid}"))
 }
 
+/// dnsmasq refuses an option of more than 1,023 characters: a long list of
+/// sites is given in several, with room for the rest of the option
+const SITES_IN_ONE: usize = 700;
+
+/// The sites as dnsmasq reads them, "one.org/two.org", in as many pieces as
+/// it takes
+fn joined(sites: &BTreeSet<String>) -> Vec<String> {
+    let mut pieces: Vec<String> = Vec::new();
+    for site in sites {
+        match pieces.last_mut() {
+            Some(piece) if piece.len() + site.len() < SITES_IN_ONE => {
+                piece.push('/');
+                piece.push_str(site);
+            }
+            _ => pieces.push(site.clone()),
+        }
+    }
+    pieces
+}
+
 /// The options of a child's dnsmasq (sterenn-family-dns@.service gives the
 /// others), with the log of its queries for "Only allowed sites"
 pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
@@ -389,34 +409,32 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
     } else {
         &[USUAL_SERVER]
     };
-    let joined = |sites: &BTreeSet<String>| {
-        sites
-            .iter()
-            .map(String::as_str)
-            .collect::<Vec<_>>()
-            .join("/")
-    };
     if rules.only_allowed {
         // "No such name" for everything but the allowed sites, which go
         // through the family filter when it is on (safe search)
         args.push("--address=/#/".to_owned());
-        let sites = joined(&reachable(rules));
-        args.extend(
-            servers
-                .iter()
-                .map(|server| format!("--server=/{sites}/{server}")),
-        );
         let (v4, v6) = address_sets(uid);
-        args.push(format!(
-            "--nftset=/{sites}/4#inet#{TABLE}#{v4},6#inet#{TABLE}#{v6}"
-        ));
+        for sites in joined(&reachable(rules)) {
+            args.extend(
+                servers
+                    .iter()
+                    .map(|server| format!("--server=/{sites}/{server}")),
+            );
+            args.push(format!(
+                "--nftset=/{sites}/4#inet#{TABLE}#{v4},6#inet#{TABLE}#{v6}"
+            ));
+        }
         args.push("--log-queries".to_owned());
         args.push(format!("--log-facility={log}"));
     } else {
         args.extend(servers.iter().map(|server| format!("--server={server}")));
         let blocked = blocked(rules);
         if !blocked.is_empty() {
-            args.push(format!("--address=/{}/", joined(&blocked)));
+            args.extend(
+                joined(&blocked)
+                    .iter()
+                    .map(|sites| format!("--address=/{sites}/")),
+            );
             // The child is told when one of them is asked for
             args.push("--log-queries".to_owned());
             args.push(format!("--log-facility={log}"));
@@ -430,7 +448,11 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
             .cloned()
             .collect();
         if rules.web_filter && !exceptions.is_empty() {
-            args.push(format!("--server=/{}/{USUAL_SERVER}", joined(&exceptions)));
+            args.extend(
+                joined(&exceptions)
+                    .iter()
+                    .map(|sites| format!("--server=/{sites}/{USUAL_SERVER}")),
+            );
         }
     }
     args
@@ -724,6 +746,40 @@ mod tests {
         // No option of a parent's list can be anything but a site's name
         let odd = rules(r#"{"sites":{"blocked":["a.com --server=1.2.3.4","b.com/c"]}}"#);
         assert!(odd.blocked_sites.is_empty());
+    }
+
+    #[test]
+    fn long_lists_of_sites() {
+        // The most a parent can add, for each kind of list
+        let sites: Vec<String> = (0..500)
+            .map(|i| format!("a-rather-long-name-{i}.example.org"))
+            .collect();
+        let list = serde_json::to_string(&sites).unwrap();
+        for (kind, more, lists) in [
+            ("blocked", "", 1),
+            ("exceptions", "", 1),
+            // One for each server and one for the firewall
+            (
+                "allowed",
+                r#","only_allowed":true"#,
+                FAMILY_SERVERS.len() + 1,
+            ),
+        ] {
+            let args = dnsmasq_args(
+                &rules(&format!(
+                    r#"{{"web_filter":true,"sites":{{"{kind}":{list}{more}}}}}"#
+                )),
+                4_294_967_294,
+                "/run/sterenn/parental-dns/4294967294.log",
+            );
+            // dnsmasq's limit for a line
+            assert!(args.iter().all(|arg| arg.len() < 1000), "{kind}");
+            for site in &sites {
+                let name = format!("/{site}/");
+                let given = args.iter().filter(|arg| arg.contains(&name)).count();
+                assert_eq!(given, lists, "{kind}: {site}");
+            }
+        }
     }
 
     #[test]

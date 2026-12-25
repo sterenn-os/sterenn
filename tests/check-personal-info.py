@@ -30,6 +30,8 @@ SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creat
 # vscode: the account of dev containers (Flutter's in bluefin-just/flutter.just)
 TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
                  "marie", "me", "paul", "runner", "tom", "user", "vscode"}
+# The project's own address, for everyone to write to
+PROJECT_ADDRESS = "contact@sterenn-os.org"
 # Not anyone's address: an add-on id and URLs from the site filter's tests
 NOT_ADDRESSES = {"ublock0@raymondhill.net", "user@m.youtube.com", "evil.com@laposte.fr"}
 SYSTEMD_UNITS = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope"}
@@ -44,7 +46,7 @@ def noreply(address):
 
 
 def allowed_address(address):
-    if noreply(address) or address.lower() in NOT_ADDRESSES:
+    if noreply(address) or address.lower() in NOT_ADDRESSES | {PROJECT_ADDRESS}:
         return True
     domain = address.rsplit("@", 1)[1].lower()
     unit_type = domain.rsplit(".", 1)[-1]  # sterenn-login-screen@7.service
@@ -179,6 +181,7 @@ def self_test():
         "martinet": 0, "a zoetrope": 0, "smartin": 0,
         # In two pieces: this file is checked too
         "write to someone" + "@example.com": 0, "write to someone" + "@mail.example.co": 1,
+        PROJECT_ADDRESS: 0, "someone" + "@sterenn-os.org": 1,
         "/home/" + "jane/x": 1, "/home/lea/x": 0,
     }
     failed = [t for t, count in texts.items() if len(list(text_problems(t, terms))) != count]

@@ -58,11 +58,37 @@ note_error() {
         && chmod 0644 "${ERROR}"; } || unwritten "${ERROR}"
 }
 
-# A field of bootc's status (jq path), empty when it has none. While another
-# program looks at the versions on the disk too, bootc first writes that it
-# waits, on the same output: only its answer, which starts with {, is kept.
+# What bootc says of the versions on the disk, for the image's other programs
+# too (`status --json`). Each try has STATUS_SECONDS, in case bootc never
+# answers. It writes to a file: a pipe would also wait for any program it
+# leaves behind. (in /run when it can: anyone can fill /tmp) Lines before the
+# answer, which starts with {, are left out.
+STATUS_SECONDS=30
+STATUS_TRIES=5
+read_status() {
+    local file answer try code
+    file="$(mktemp -p /run 2>/dev/null || mktemp)" || return 1
+    for ((try = 1; try <= STATUS_TRIES; try++)); do
+        code=0
+        # (in braces: bash says "Killed" on the error output, which uupd reads too)
+        { timeout -k 5 "${STATUS_SECONDS}" "${BOOTC}" status --json > "${file}"; } 2>/dev/null || code=$?
+        answer="$(sed -n '/^{/,$p' "${file}")"
+        if [[ "${code}" -eq 0 ]] && jq -e .status <<<"${answer}" >/dev/null 2>&1; then
+            rm -f "${file}"
+            printf '%s\n' "${answer}"
+            return 0
+        fi
+        logger -t sterenn-bootc -p warning -- "bootc status, try ${try}: no answer (exit ${code})" || true
+        ((try == STATUS_TRIES)) || sleep 2
+    done
+    rm -f "${file}"
+    echo "error: bootc does not say which versions are on the disk" >&2
+    return 1
+}
+
+# A field of bootc's status (jq path), empty when it has none
 status_field() {
-    [[ -n "${STATUS:-}" ]] || STATUS="$("${BOOTC}" status --json 2>/dev/null | sed -n '/^{/,$p')" || STATUS="{}"
+    [[ -n "${STATUS:-}" ]] || STATUS="$(read_status 2>/dev/null)" || STATUS="{}"
     jq -r ". as \$status | $1 // empty" <<<"${STATUS}" 2>/dev/null || true
 }
 
@@ -141,10 +167,11 @@ on_trial() {
 
 # A version downloaded from the channel that the channel no longer serves,
 # now that it is back to the one running (a recall): it would start at the
-# next restart
+# next restart. Not the version of a channel just chosen.
 drop_recalled() { # digest served
     local staged
-    staged="$(status_field '.status.staged.image | select(.image.image == $status.spec.image.image) | .imageDigest')"
+    staged="$(status_field '.status.staged.image | select(.image.image == $status.spec.image.image
+        and .image.image == $status.status.booted.image.image.image) | .imageDigest')"
     [[ -n "${staged}" && "${staged}" != "$1" ]] || return 0
     if rpm-ostree cleanup --pending >/dev/null; then
         echo "The version waiting for the restart was recalled: it is dropped" >&2
@@ -280,6 +307,11 @@ run_bootc() {
     exit "${status}"
 }
 
+# (uupd writes --format=json)
+if [[ "$*" == "status --json" || "$*" == "status --format=json" || "$*" == "status --format json" ]]; then
+    read_status
+    exit
+fi
 if [[ "${1:-}" == upgrade ]] && on_trial; then
     # (the words uupd looks for)
     echo "No changes in: $(status_field .spec.image.image) (this version is being tried, updates go on once it has shown its login screen)"

@@ -115,6 +115,8 @@ Een beveiligingsprobleem in Sterenn OS gevonden? Meld het privé, zoals het [bev
 ## Deze website {#website | Deze website}
 De site plaatst geen cookie, houdt geen bezoekstatistieken bij en laadt niets van andere sites. De pagina’s worden geleverd door GitHub Pages en de ISO-bestanden door Cloudflare: zoals elke host zien ze het internetadres van elk bezoek. Het project ziet alleen totalen: hoeveel downloads, en uit welke landen. Je browser bewaart maar drie dingen: de videokaart die je voor de download hebt gekozen, het lichte of donkere uiterlijk als je dat hebt veranderd, en een kopie van de handleiding in jouw taal, om hem offline te lezen.
 
+Een vraag over het project of je privacy? Schrijf naar [contact@sterenn-os.org](mailto:contact@sterenn-os.org). Je hebt er geen account voor nodig.
+
 related:
 - [Ouderlijk toezicht: wat het niet kan tegenhouden](../parental/#limits)
 - [De schijf versleutelen](../files/#encryption)
