@@ -158,11 +158,8 @@ When a `stable` turns out bad, point it back to a good version:
    (`source_tag` left empty) and close the issue, or close the issue once
    a build with the fix is 7 days old.
 
-A version signed with an earlier key ("Change the signing key") stops the
-run at its signature. Point the image's `cosign verify` lines of
-`promote-stable.yml`, `build-live-iso.yml` and `release-notes.yml` at
-`cosign-previous.pub` first, through a pull request, and back once `stable`
-has left that version.
+A version that only an earlier key signed stops the run at its signature:
+sign it again first ("Change the signing key", step 2).
 
 To rehearse it without changing anything, run the workflow with the current
 `stable`'s own version as `source_tag`: it checks the images, then ends with
@@ -655,7 +652,8 @@ When a piece is lost:
   is lost, the images need a new registry path, which installed systems only
   follow after `sudo bootc switch <new path>` by hand, and a policy for it
   (`build_files/10-system-files.sh`), signed with the key's offline copy.
-- The signing key: as a leaked key (step 3 of "Change the signing key").
+- The signing key: with its spare copy, as a leaked key. Without it, as a
+  lost one (both in "Change the signing key").
 - The Cloudflare account: the ISOs can go to another bucket (R2 keys,
   `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand). The
   domain goes with the account it is registered in.
@@ -748,8 +746,8 @@ top.
 - `PERSONAL_TERMS`, an optional repository secret: private words that the
   personal info check also looks for (a name, a town), one per line. Only
   where a word is found shows in the log, never the word.
-- Losing or changing the signing key breaks updates for every installed
-  system: a new key needs a release that trusts both keys first (below).
+- Losing the signing key breaks updates for every installed system. To
+  change it, images carry the signatures of both keys for a while (below).
 - The NVIDIA image's kernel modules are signed with Universal Blue's akmods
   key. Users enroll it once (`ujust enroll-secure-boot-key`, password
   `sterennos`).
@@ -803,48 +801,77 @@ top.
 ### Change the signing key
 
 Installed systems take only images signed with the key they hold
-(`/etc/pki/containers/sterenn.pub`), so a new key comes in steps:
+(`/etc/pki/containers/sterenn.pub`, the image's copy of `cosign.pub`). An
+image can carry several signatures, and one that the system knows is enough.
+So images are signed with both keys for a while: the old signature lets in
+every computer, however long it was off, and the image brings the new key.
+From then on, that computer refuses what only the old key signed.
 
 1. In an empty folder, make the new pair with
    `COSIGN_PASSWORD= cosign generate-key-pair` (the workflows sign with a
    key that has no password), and keep the private key offline, next to the
    spare copy of the current one.
-2. Ship both public keys: commit the current one again as
-   `cosign-previous.pub` and the new one as `cosign-next.pub`, copy them in
-   the Containerfile next to `sterenn.pub`, and give the policy all of them
-   (`build_files/10-system-files.sh`), with `keyPaths` in place of
-   `keyPath`. The image test that reads `keyPath`
-   (`build_files/99-tests.sh`) changes with it. Images are still signed with
-   the old key. Wait until that `stable` is four weeks old, so that
-   computers started rarely get it too.
-3. Put the new private key in `SIGNING_SECRET` (environment `release`) and
-   its public key in `cosign.pub`. The next build is signed with it, and so
-   are the ISOs published from now on. `stable` and the builds of the week
-   before keep their old signature. Until a build signed with the new key is
-   promoted, 7 days later:
-   - The image's `cosign verify` lines of `promote-stable.yml`,
-     `build-live-iso.yml` and `release-notes.yml` name
-     `cosign-previous.pub`.
-   - So do the guide's commands for an image ("Check a download"), online
-     right away ("A website fix sooner", above). Its commands for an ISO keep
-     `cosign.pub`.
-   - Run `build-live-iso.yml` by hand once, so that the ISOs online have
-     their checksum signed with the new key.
+2. Sign the published images again with the new key: `stable`, the builds
+   that wait for their promotion and the older versions people can go back
+   to. In the repository's folder, with `NEW` set to the path of the new
+   private key, after `cosign login ghcr.io` with a token that can write
+   packages:
 
-   `cosign-next.pub` is dropped now. `cosign-previous.pub` stays in the
-   image, so that systems can still go back to an older `stable-YYYYMMDD`.
-4. Every `stable-YYYYMMDD` is kept, so `cosign-previous.pub` stays as long as
-   people may go back to those signed with the old key. Dropping it is a
-   choice, announced in the release notes.
+   ```bash
+   for image in ghcr.io/sterenn-os/sterenn ghcr.io/sterenn-os/sterenn-nvidia; do
+     skopeo list-tags "docker://${image}" | jq -r '.Tags[]
+         | select(test("^(stable|testing|latest|dev|stable-[0-9]{8}|[0-9]+[.][0-9]{8}([.][0-9]+)?)$"))' \
+       | while read -r tag; do skopeo inspect --format '{{.Digest}}' "docker://${image}:${tag}"; done \
+       | sort -u | while read -r digest; do
+           cosign verify --key cosign.pub "${image}@${digest}" < /dev/null > /dev/null \
+             && COSIGN_PASSWORD='' cosign sign -y --new-bundle-format=false --use-signing-config=false \
+               --key "${NEW}" "${image}@${digest}" < /dev/null \
+             || echo "NOT signed again: ${image}@${digest}"
+         done
+   done
+   ```
 
-A key that leaked goes straight to step 3, without keeping the leaked key
-in the policy. The `cosign verify` lines stay on `cosign.pub`: run
-`build.yml`, then `promote-stable.yml` by hand with `source_tag` left empty,
-as no older build is signed with the new key, and "skip tests" ticked, as the
-update test starts from a `stable` that refuses the new key. The ISOs are
-built again after it. Its release note says that systems without the new key
-refuse the new images until `cosign.pub` is copied to their
-`/etc/pki/containers/sterenn.pub` by hand.
+3. Open one pull request, with the new public key in `cosign.pub`, and a
+   second `cosign sign` in `build-image.yml` ("Sign container image") that
+   uses `SIGNING_SECRET_PREVIOUS`. `build.yml` passes that secret by name, as
+   it does `SIGNING_SECRET`. Right before merging it, put the old private key
+   in `SIGNING_SECRET_PREVIOUS` and the new one in `SIGNING_SECRET`
+   (environment `release`). A build of `main` caught in between stops at its
+   signature, before any tag moves.
+4. Run `build-live-iso.yml` by hand, so that the ISOs online have their
+   checksum signed with the new key. The guide's commands ("Check a
+   download") then work with the new key, except the one that reads an
+   image's list of packages, until the next promotion.
+5. A year later, take the second signature out and delete
+   `SIGNING_SECRET_PREVIOUS`. A computer that was off all that time needs the
+   new key by hand, as with a lost key.
+
+**A key that leaked:** the same steps, at once. Before step 2, check the
+provenance of the images (the guide's `gh attestation verify` commands): the
+old signature proves nothing any more. After step 4, run `build.yml`, then
+`promote-stable.yml`, both by hand, with `source_tag` left empty. Each
+computer refuses the leaked key once it runs that version. Take the second
+signature out a few weeks later. From the pull request to the new `stable`,
+count about four hours of builds and tests.
+
+**A key that is lost, without a spare copy:** new images only carry the new
+signature, and installed systems refuse them until each one gets the new key
+by hand. The release note gives the command:
+
+```bash
+sudo curl -fo /etc/pki/containers/sterenn.pub https://raw.githubusercontent.com/sterenn-os/sterenn/main/cosign.pub
+```
+
+Promote with "skip tests" ticked then, as the update test starts from a
+`stable` that refuses the new key. The ISOs are built again after it.
+
+Rehearsed on 2026-12-26 in a virtual machine, with throwaway keys and a
+registry of its own (48 minutes). A computer that only had the old key took
+the image signed by both with its automatic update, then an image signed by
+the new key alone, and refused an older version until it was signed again.
+With the new key alone, it refused the update until the key was copied by
+hand. That copy then counts as the image's own file, so a later change of
+key reaches it.
 
 ### Change the other secrets
 
