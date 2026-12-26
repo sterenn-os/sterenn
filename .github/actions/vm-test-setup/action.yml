@@ -17,4 +17,4 @@ runs:
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
         "${{ github.action_path }}/../../scripts/apt-install.sh" --no-install-recommends \
-          qemu-system-x86 qemu-system-modules-spice ovmf socat python3-pil tesseract-ocr
+          qemu-system-x86 qemu-system-modules-spice qemu-utils ovmf socat python3-pil tesseract-ocr

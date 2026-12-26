@@ -982,7 +982,7 @@ service, with SELinux and the unit's sandbox
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
 | `tests/vm-update-test.sh` | After each `testing` build ("Test image updates", with an issue when it fails), and before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step. A version without a login screen must be left by itself |
-| `tests/vm-journeys-test.sh`, `tests/journeys/` | Every Monday, on the published `testing` | A family's use of the computer in a virtual machine, in English and in French: the words read on the screen (tesseract), clicks and keys, each result checked on the system |
+| `tests/vm-journeys-test.sh`, `tests/journeys/` | Every Monday, on the published `testing` | A family's use of the computer in a virtual machine, in English and in French: the words read on the screen (tesseract), clicks and keys, each result checked on the system. A journey that fails is tried once more from a kept state of the machine |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing

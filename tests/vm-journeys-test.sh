@@ -4,9 +4,10 @@
 # a child, sets up the backup and so on by reading the screen, clicking and
 # typing, with a screenshot of each step.
 #
-# Usage: tests/vm-journeys-test.sh <image> <en|fr> <output dir>
+# Usage: tests/vm-journeys-test.sh <image> <en|fr> <output dir> [part...]
 #   <image> is a registry reference, e.g. ghcr.io/sterenn-os/sterenn:testing,
 #   or an image built on this machine, in root's podman: localhost/sterenn:dev
+#   <part> is one of journeys.py's (apps, backup, family), all by default
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM,
 # python3-pil, tesseract with the language's data.
 set -euo pipefail
@@ -15,6 +16,7 @@ trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 IMAGE="$1"
 LANGUAGE="$2"
 OUT="$(realpath -m "$3")"
+PARTS=("${@:4}")
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 declare -A locales=([en]=en_US.UTF-8 [fr]=fr_FR.UTF-8)
@@ -33,6 +35,8 @@ VM_EXTRA_ARGS=(-device virtio-tablet-pci -device qemu-xhci,id=xhci)
 # Away from bedtime, whatever the hour the test runs at
 VM_TIME_ZONE="$(afternoon_time_zone)"
 VM_MEMORY=6144
+# A journey that fails is tried again from a state kept before it
+VM_KEEPS_STATES=1
 vm_start
 vm_wait_ssh
 
@@ -50,8 +54,18 @@ vm "install -d /run/journeys && cd /run/journeys \
     && systemd-run -q --unit=journeys-site python3 -m http.server 8000 --bind 127.0.0.1 --directory /run/journeys"
 demo_user || fail "No login screen for the journeys"
 
+# Usage: read_journal <label>
+#   What the machine's journal says of the journeys: its warnings are kept, a
+#   crash fails. journeys.py calls it before each return to a state kept
+read_journal() {
+    vm 'journalctl -b --no-pager -p warning' > "${OUT}/journal-$1.log" || true
+    vm_check_crashes "$1"
+}
+export WORK OUT SSH_PORT DEMO_USER
+export -f vm log warning ours_or_cosmic vm_check_crashes read_journal
+
 log "Journeys in ${LANGUAGE}"
-python3 "${TESTS_DIR}/journeys/journeys.py" "${LANGUAGE}" "${WORK}" "${OUT}" "${SSH_PORT}" || errors=1
-vm_check_crashes "journeys-${LANGUAGE}" || errors=1
-(( errors == 0 )) || vm 'journalctl -b --no-pager -p warning' > "${OUT}/journal.log" || true
+python3 "${TESTS_DIR}/journeys/journeys.py" "${LANGUAGE}" "${WORK}" "${OUT}" "${SSH_PORT}" \
+    ${PARTS[@]+"${PARTS[@]}"} || errors=1
+read_journal "journeys-${LANGUAGE}" || errors=1
 exit "${errors}"

@@ -1,6 +1,8 @@
 """The virtual machine a journey runs on: commands over SSH, to check what a
-window did, and the words its programs show in the language of the test."""
+window did, its states kept, and the words its programs show in the language
+of the test."""
 import subprocess
+import sys
 import time
 import unicodedata
 import xml.etree.ElementTree as ElementTree
@@ -18,7 +20,9 @@ class Wrong(Exception):
 
 
 class Computer:
-    def __init__(self, key, port):
+    def __init__(self, key, port, qmp):
+        self.qmp = qmp
+        self.plugged = []
         self.ssh = [
             "ssh", "-q", "-i", key, "-p", str(port),
             "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
@@ -45,6 +49,46 @@ class Computer:
             if time.monotonic() > end:
                 raise Wrong(f"{what} (`{command}`)")
             time.sleep(1)
+
+    def reaches(self, site):
+        """Whether a site on the internet answers it."""
+        return self.run(f"curl -fsSL -m 20 --retry 2 -o /dev/null {site}")[0]
+
+    def reads_journal(self, label):
+        """What the machine's journal says so far: whether nothing crashed."""
+        # (a function of tests/vm-journeys-test.sh)
+        reads = ["bash", "-c", 'read_journal "$1"', "bash", label]
+        try:
+            return subprocess.run(reads, check=False, timeout=300).returncode == 0
+        except subprocess.TimeoutExpired:
+            print(f"::error::{label}: the machine did not give its journal in 5 minutes", flush=True)
+            return False
+
+    def plugs_in(self, name, image):
+        """A USB drive."""
+        self.qmp.command("blockdev-add", **{
+            "driver": "raw", "node-name": name, "file": {"driver": "file", "filename": str(image)}})
+        self.qmp.command("device_add", driver="usb-storage", id=name, bus="xhci.0", drive=name, removable=True)
+        self.plugged.append(name)
+
+    def monitor(self, command):
+        """A command of QEMU's monitor, which says nothing when it worked."""
+        said = self.qmp.command("human-monitor-command", **{"command-line": command}).strip()
+        if said:
+            sys.exit(f"QEMU, {command}: {said}")
+
+    def keeps(self, state):
+        """The whole machine as it is now, its memory too."""
+        self.monitor(f"savevm {state}")
+
+    def goes_back(self, state):
+        """The machine as it was. (a drive plugged in since then has no state)"""
+        for name in self.plugged:
+            self.qmp.command("device_del", id=name)
+            time.sleep(1)
+            self.qmp.command("blockdev-del", **{"node-name": name})
+        self.plugged = []
+        self.monitor(f"loadvm {state}")
 
     def name_of(self, app, lang):
         """The name of an app in a language, as the launcher shows it."""
@@ -74,14 +118,14 @@ class Words:
             said = said.replace("{}", value, 1)
         return said
 
-    def asks(self, action, lang=None):
+    def asks(self, action):
         """What the system's password dialog says for one of our actions."""
         for path in POLICIES.glob("*.policy"):
             for found in ElementTree.parse(path).iter("action"):
                 if found.get("id") != action:
                     continue
                 messages = {m.get(XML_LANG, "en"): m.text for m in found.iter("message")}
-                return messages[lang or self.lang]
+                return messages[self.lang]
         raise KeyError(action)
 
 

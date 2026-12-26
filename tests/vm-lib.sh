@@ -66,8 +66,9 @@ vm_install() {
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
 #   VM_EXTRA_ARGS: array of more QEMU arguments
 #   VM_TIME_ZONE: the system's time zone (default: the image's, UTC)
+#   VM_KEEPS_STATES: its disks can keep states of the whole machine (savevm)
 vm_start() {
-    local f ovmf_code="" ovmf_vars=""
+    local f ovmf_code="" ovmf_vars="" format=raw disk="${WORK}/disk.raw" vars="${WORK}/vars.fd"
     # Debian/Ubuntu (CI runners), then Fedora
     for f in /usr/share/OVMF/OVMF_CODE_4M.secboot.fd /usr/share/edk2/ovmf/OVMF_CODE.secboot.fd; do
         if [[ -f "${f}" ]]; then ovmf_code="${f}"; break; fi
@@ -77,6 +78,12 @@ vm_start() {
     done
     [[ -n "${ovmf_code}" && -n "${ovmf_vars}" ]] || fail "OVMF Secure Boot firmware not found"
     [[ -f "${WORK}/vars.fd" ]] || cp "${ovmf_vars}" "${WORK}/vars.fd"
+    if [[ -n "${VM_KEEPS_STATES:-}" ]]; then
+        for f in "${disk}" "${vars}"; do
+            [[ -f "${f}.qcow2" ]] || qemu-img create -q -f qcow2 -F raw -b "${f}" "${f}.qcow2"
+        done
+        format=qcow2 disk+=.qcow2 vars+=.qcow2
+    fi
 
     local extra=()
     if [[ -n "${VM_CDROM:-}" ]]; then
@@ -104,8 +111,8 @@ vm_start() {
         -global driver=cfi.pflash01,property=secure,value=on \
         -global ICH9-LPC.disable_s3=1 \
         -drive if=pflash,format=raw,readonly=on,file="${ovmf_code}" \
-        -drive if=pflash,format=raw,file="${WORK}/vars.fd" \
-        -drive file="${WORK}/disk.raw",format=raw,if=virtio \
+        -drive if=pflash,format="${format}",file="${vars}" \
+        -drive file="${disk}",format="${format}",if=virtio \
         -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
         -device virtio-net-pci,netdev=net0 \
         -device virtio-vga,xres=1920,yres=1080 \
