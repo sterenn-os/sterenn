@@ -7,6 +7,14 @@ and `ghcr.io/sterenn-os/sterenn-nvidia`, tags `stable`, `testing` (also
 `latest`) and `dev`. Older tags are not updated: `sudo bootc upgrade` (or the
 automatic updates) moves an installed system to the current image.
 
+Each `stable` version is supported, for bugs and security, until the next
+one takes its place, usually a week later. It gets no fix after that day: the
+update is the fix, and there is no long-term version. A new Fedora release
+comes as an update too, before the end of the one it follows. Help is free
+and given in [Discussions](https://github.com/sterenn-os/sterenn/discussions)
+and [issues](https://github.com/sterenn-os/sterenn/issues), with no promised
+delay.
+
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
 security fixes included, even those the Universal Blue base image does not
 have yet (except the kernel's, which come with it), and `stable` moves every
@@ -44,6 +52,38 @@ say only that you found a problem, as mail is not encrypted from end to end.
 
 You should get an answer within a week. Fixed images are built and signed by
 CI, and the advisory is published once installed systems can update.
+
+## Flaws found by tools
+
+Tools look for known flaws in what Sterenn OS takes from others, and for
+mistakes in its own code. A pull request cannot be merged while one of them
+fails:
+
+| What | Tool | What stops a pull request |
+| --- | --- | --- |
+| Rust crates | `cargo deny` ([deny.toml](deny.toml)) | Any known vulnerability, a crate made to do harm, a source or a license that is not on the list |
+| npm packages, none of which is in the image | `npm audit` ([tests/check-npm-audit.py](tests/check-npm-audit.py)) | Any known vulnerability, a package made to do harm |
+| GitHub Actions | zizmor | An action with a known vulnerability, or not pinned to a commit of its own, and any finding of medium severity or more in our workflows |
+| Our own code | CodeQL | An error, or a security finding of high severity or more. GitHub does not run it on the pull requests of forks: theirs are analyzed on `main` |
+| Our own code | Clippy, ShellCheck, Ruff | Any warning |
+
+The first three run when a pull request changes what they read, and again
+every Monday for what was published since, the day before the weekly `stable`.
+A daily check does the same for Fedora's packages (above).
+
+What is found later opens an issue, and is settled in one of two ways:
+
+- **Fixed**: when our programs or the image can be reached by it, `stable`
+  has the fix at most 15 days after a fixed version is out, sooner when it is
+  of high severity.
+- **Accepted by name**: when it cannot be reached, or has no fix yet. It is
+  listed with its reason in the file above, and looked at again with each
+  COSMIC update. Another flaw of the same package still fails.
+
+It is settled before the next `stable`, unless waiting would hold back more
+fixes than it brings. A lower finding of CodeQL is fixed, or dismissed with
+its reason, at the latest in the next full review of the repository
+([docs/maintaining.md](docs/maintaining.md#the-regular-full-review)).
 
 ## Scope
 

@@ -95,8 +95,9 @@ How they are tracked:
 - `check-cosmic-version.yml` looks for new Fedora and COSMIC versions every
   day, and `fedora-fixes.yml` lists the Fedora security fixes missing from
   `stable` and `testing`.
-- cargo deny checks the crates in every pull request that changes them, and
-  again every week along with npm audit (`check-app-sources.yml`).
+- cargo deny checks the crates, npm audit the npm packages and zizmor the
+  actions, in every pull request that changes them and again every week
+  (`lint.yml`, `check-app-sources.yml`).
 
 ## The defaults
 
