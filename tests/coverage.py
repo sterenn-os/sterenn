@@ -8,9 +8,9 @@
   nothing of the toolkit (cosmic::, iced::, Element<, widget::).
 - each of these modules on its own, 50%, or the share LOW gives it.
 
-The tests' own lines are left out: the test files (*_tests.rs) and the
-#[cfg(test)] modules. Prints the modules under their floor, the lowest first,
-then the totals. With --check, exits with 1 when a floor is not met.
+The tests' own lines are left out: the test files (*_tests.rs, and those of
+HANDS) and the #[cfg(test)] modules. Prints the modules under their floor, the
+lowest first, then the share of each package and the totals. With --check, exits with 1 when a floor is not met.
 
 Usage: cargo llvm-cov --workspace --lcov | tests/coverage.py [--check]
 """
@@ -31,6 +31,8 @@ LOW = {
     "parental_agent_asks": 30, "parental_texts": 0, "session_watch": 10,
     "sky_sights": 5, "watch_board": 30, "webapp_icons": 45, "webapp_launcher": 40,
 }
+# What the tests use the windows with
+HANDS = {"fits_check", "people_check", "press_check", "use_check", "use_hands"}
 WINDOW = re.compile(r"\b(cosmic|iced)::|\bElement<|\bwidget::")
 APPS = Path(__file__).resolve().parent.parent / "build_files/first_steps"
 # A module item, with the file a #[path] gives it
@@ -47,11 +49,11 @@ def percent(covered, count):
     return 100.0 * covered / count if count else 100.0
 
 
-def root_files():
-    """The source files of the packages that make the root programs: their
-    crate roots and the modules they name, those modules' too"""
+def files_of_packages(*packages):
+    """The source files of these packages: their crate roots and the modules
+    they name, those modules' too"""
     todo = []
-    for package in (APPS / "core", APPS / "keys", APPS / "pam"):
+    for package in packages:
         manifest = (package / "Cargo.toml").read_text(encoding="utf-8")
         todo += [(package / path).resolve() for path in re.findall(r'^path = "([^"]+)"', manifest, re.M)]
     roots, files = set(todo), set()
@@ -95,20 +97,24 @@ def files_of(report):
 
 
 def main():
-    root = root_files()
-    totals = {"root": [0, 0], "windowless": [0, 0], "all": [0, 0]}
+    root = files_of_packages(APPS / "core", APPS / "keys", APPS / "pam")
+    # (what the apps share is no app's own)
+    apps = {app.name: files_of_packages(app) for app in sorted((APPS / "apps").iterdir())}
+    shared = root | files_of_packages(APPS / "shared")
+    totals = {kind: [0, 0] for kind in ("root", "windowless", "all", *apps)}
     rows, low, gone = [], [], 0
     for path, lines in files_of(sys.stdin):
         if not path.exists():
             gone += 1
             continue
-        if path.name.endswith("_tests.rs"):
+        if path.name.endswith("_tests.rs") or path.stem in HANDS:
             continue
         text = path.read_text(encoding="utf-8")
         tests = test_lines(text)
         ours = [covered for number, covered in lines.items() if number not in tests]
         kind = "root" if path in root else None if WINDOW.search(text) else "windowless"
-        for total in ("all", kind):
+        own = [app for app, files in apps.items() if path in files - shared]
+        for total in ("all", kind, *own):
             if total:
                 totals[total][0] += sum(ours)
                 totals[total][1] += len(ours)
@@ -134,6 +140,8 @@ def main():
         share = percent(*totals[kind])
         short |= share < floor
         print(f"{label}: {share:.2f} % of {totals[kind][1]} lines (floor {floor:.0f} %)")
+    for app in apps:
+        print(f"{app}: {percent(*totals[app]):.2f} % of {totals[app][1]} lines")
     print(f"Whole workspace: {percent(*totals['all']):.2f} % of {totals['all'][1]} lines")
     if "--check" in sys.argv[1:] and short:
         sys.exit(1)

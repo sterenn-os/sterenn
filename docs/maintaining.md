@@ -23,7 +23,7 @@ together, [architecture.md](architecture.md).
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
-| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build |
+| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks and on a computer where nothing works (`people_check.rs`) |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test, `sterenn-start-watch`, `sterenn-updates-helper` or `sterenn-bootc`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's three programs in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
@@ -538,7 +538,8 @@ service, the family folder, the family backup, the torrent gate and the
 login checks, with the shared library), and 70% of the apps' other
 windowless code. The tests' own lines do not count. No module goes under
 50%, or under the share `tests/coverage.py` gives it: what starts programs
-or talks to the network is checked in a virtual machine instead.
+or talks to the network is checked in a virtual machine instead. The
+share of each app and of the whole code is given too, without a floor.
 
 Mutants are small changes to the code, made one at a time. At least 90% of
 them make a test fail, in the root programs' code and in the linked
