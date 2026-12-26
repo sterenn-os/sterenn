@@ -365,6 +365,8 @@ pub fn web_link<'a, M: Clone + 'static>(
 ) -> button::LinkButton<'a, M> {
     button::link(label)
         .trailing_icon(true)
+        // (as between a button's words and their icon)
+        .spacing(theme::spacing().space_xxxs)
         .height(32)
         .class(link_class())
         .on_press(on_press)

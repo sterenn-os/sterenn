@@ -56,6 +56,33 @@ fn more_time_can_be_pressed() {
     nothing_goes_wrong::<App>(test, SMALL, tom, || Mode::MoreTime);
 }
 
+/// In the child's session, a parent types their password or the code without
+/// a click in its field, a second time too
+#[test]
+fn a_parent_types_at_once_for_more_time() {
+    let test = "use_tests::a_parent_types_at_once_for_more_time";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        // The service: what was typed is wrong
+        gives(host, "pkexec", r#"cat > "$ROOT/typed"; echo 1; exit 10"#);
+        let gives_time = |secrets: [&str; 2], wrong: &str| {
+            let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+            tom.clicks("Give 30 min");
+            for secret in secrets {
+                tom.types(secret);
+                tom.presses(cosmic::iced::keyboard::key::Named::Enter);
+                tom.sees(wrong);
+                let typed = std::fs::read_to_string(host.path("/typed")).expect("a secret");
+                assert!(typed.contains(secret), "{typed}");
+            }
+        };
+        gives_time(["moonlight", "sunshine"], "Wrong password. 1 try left.");
+        host.write("/var/lib/sterenn/parental-rules/code.hash", "");
+        gives_time(["1234", "5678"], "Wrong code. 1 try left.");
+    });
+}
+
 #[test]
 fn a_child_is_added() {
     on_a_new_account("use_tests::a_child_is_added", |host| {

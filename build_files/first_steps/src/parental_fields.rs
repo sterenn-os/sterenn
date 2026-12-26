@@ -15,8 +15,8 @@ pub(super) const LIMIT_MAX: u32 = 12 * 60;
 /// no limit for the day)
 pub(super) const EXTRA_CHOICES: [u32; 4] = [15, 30, 60, 120];
 
-/// The first field of a page: the keyboard goes there when it opens (the
-/// child's name, the site to add)
+/// The first field of a page, a step or a dialog: the keyboard goes there
+/// when it opens (the child's name, the site to add, a parent's password)
 pub(super) fn field_id() -> widget::Id {
     widget::Id::new("parental-field")
 }

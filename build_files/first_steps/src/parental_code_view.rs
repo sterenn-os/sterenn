@@ -190,6 +190,7 @@ impl App {
             CodeMessage::Open => {
                 self.code.exists = parental_code::has_code();
                 self.code.dialog = Some((String::new(), String::new()));
+                return widget::text_input::focus(field_id());
             }
             CodeMessage::First(typed) => {
                 if let Some((first, _)) = &mut self.code.dialog {
@@ -239,7 +240,7 @@ impl App {
                 self.code.typed = digits(typed);
                 self.forget_answer();
             }
-            CodeMessage::UsePassword => self.open_password_step(),
+            CodeMessage::UsePassword => return self.open_password_step(),
             CodeMessage::Waits(code, password) => {
                 self.code.code_wait = Wait::new(code);
                 self.code.password_wait = Wait::new(password);
@@ -250,6 +251,7 @@ impl App {
                     forget(std::mem::take(typed));
                 }
                 self.forget_answer();
+                return widget::text_input::focus(field_id());
             }
             CodeMessage::Password(password) => {
                 if let Some((_, typed)) = &mut self.code.password {
@@ -293,7 +295,7 @@ impl App {
                 match answer {
                     Check::Given => sterenn_apps::quit(),
                     // Removed meanwhile: a parent's password
-                    Check::NoCode => self.open_password_step(),
+                    Check::NoCode => return self.open_password_step(),
                     Check::Failed(failure) => {
                         self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
                     }
@@ -306,7 +308,11 @@ impl App {
                             self.code.code_wait = Wait::new(until);
                         }
                     }
-                    answer => self.code.answer = Some(answer),
+                    // Wrong: typed again at once
+                    answer => {
+                        self.code.answer = Some(answer);
+                        return widget::text_input::focus(field_id());
+                    }
                 }
             }
             // From the password, back to the code when there is one
@@ -318,6 +324,9 @@ impl App {
                 }
                 self.code.step = to_code;
                 self.code.typed.clear();
+                if to_code {
+                    return widget::text_input::focus(field_id());
+                }
             }
         }
         Task::none()
@@ -329,11 +338,12 @@ impl App {
     }
 
     /// The code step of the "More time" window, for the amount chosen
-    pub(super) fn open_code_step(&mut self) {
+    pub(super) fn open_code_step(&mut self) -> Task<Message> {
         self.code.step = true;
         self.code.password = None;
         self.code.typed.clear();
         self.code.answer = None;
+        widget::text_input::focus(field_id())
     }
 
     fn code_change(
@@ -373,7 +383,7 @@ impl App {
                         },
                         tr("4 to 6 digits").to_owned(),
                     ),
-                    field(first, CodeMessage::First).into(),
+                    field(first, CodeMessage::First).id(field_id()).into(),
                 ])
                 .spacing(space_s),
             )
@@ -442,6 +452,7 @@ impl App {
         let what = parental_password_view::what_for(self, name);
         let waiting = self.code.code_wait.active();
         let mut field = widget::secure_input("", self.code.typed.clone(), None, true)
+            .id(field_id())
             .width(Length::Fixed(200.0));
         if !waiting && !self.busy {
             field = field
