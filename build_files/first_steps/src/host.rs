@@ -6,8 +6,8 @@
 
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
-    chown, env, fchown, file, input, lchown, lock_accounts, program, set_xattr, signal, stdin,
-    unlock_accounts, xattr,
+    chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr, signal,
+    stdin, unlock_accounts, xattr,
 };
 
 mod real {
@@ -27,6 +27,11 @@ mod real {
     /// A variable of the program's environment
     pub fn env(name: &str) -> Option<String> {
         std::env::var(name).ok()
+    }
+
+    /// Ends the program, all well
+    pub fn quit() -> ! {
+        std::process::exit(0)
     }
 
     /// What the program was given on its standard input
@@ -140,8 +145,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, chown, env, fchown, file, input, lchown, lock_accounts, program, set_xattr, signal,
-    stdin, unlock_accounts, wait_for, xattr,
+    Host, Quit, chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr,
+    signal, stdin, unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -149,6 +154,7 @@ mod stand_in {
     use std::cell::RefCell;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+    use std::sync::OnceLock;
 
     thread_local! {
         static ROOT: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
@@ -156,11 +162,26 @@ mod stand_in {
         static INPUT: RefCell<Option<String>> = const { RefCell::new(None) };
     }
 
+    /// The host of every thread of the process (Host::everywhere)
+    static EVERYWHERE: OnceLock<PathBuf> = OnceLock::new();
+
+    /// What `quit` unwinds with, for the test to catch
+    pub struct Quit;
+
+    /// The program ends, not the test: the test goes on from where it
+    /// catches `Quit`
+    pub fn quit() -> ! {
+        if root().is_none() {
+            super::real::quit();
+        }
+        std::panic::resume_unwind(Box::new(Quit))
+    }
+
     // Without a Host, the real system, as outside tests: the tests of the
     // programs that do not use one read the files they always read
 
     pub fn input() -> Option<String> {
-        if root().is_none() {
+        if here().is_none() {
             return super::real::input();
         }
         INPUT.with(|input| input.borrow().clone())
@@ -168,7 +189,7 @@ mod stand_in {
 
     /// The host's input, as a stream (empty when none was set)
     pub fn stdin() -> Box<dyn std::io::Read + Send> {
-        if root().is_none() {
+        if here().is_none() {
             return super::real::stdin();
         }
         let text = INPUT
@@ -178,7 +199,7 @@ mod stand_in {
     }
 
     pub fn env(name: &str) -> Option<String> {
-        if root().is_none() {
+        if here().is_none() {
             return super::real::env(name);
         }
         ENV.with(|env| {
@@ -189,8 +210,13 @@ mod stand_in {
         })
     }
 
-    fn root() -> Option<PathBuf> {
+    /// The folder of this thread's own host
+    fn here() -> Option<PathBuf> {
         ROOT.with(|root| root.borrow().clone())
+    }
+
+    fn root() -> Option<PathBuf> {
+        here().or_else(|| EVERYWHERE.get().cloned())
     }
 
     pub fn file(path: &str) -> PathBuf {
@@ -329,19 +355,31 @@ mod stand_in {
     }
 
     /// A folder standing in for the system, for the test (thread) that made
-    /// it. Gone with it
+    /// it (`new`), or for every thread of a process of its own (`everywhere`).
+    /// Gone with it
     pub struct Host {
         pub root: PathBuf,
     }
 
     impl Host {
-        pub fn new(name: &str) -> Host {
+        fn made(name: &str) -> Host {
             let root =
                 std::env::temp_dir().join(format!("sterenn-host-{name}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
             std::fs::create_dir_all(root.join("bin")).unwrap();
-            ROOT.with(|current| *current.borrow_mut() = Some(root.clone()));
-            let host = Host { root };
+            Host { root }
+        }
+
+        /// With the environment and the input of the process
+        pub fn everywhere(name: &str) -> Host {
+            let host = Host::made(name);
+            EVERYWHERE.set(host.root.clone()).unwrap();
+            host
+        }
+
+        pub fn new(name: &str) -> Host {
+            let host = Host::made(name);
+            ROOT.with(|current| *current.borrow_mut() = Some(host.root.clone()));
             // A home of its own: without one, the tests would share the
             // files of the real root folder
             host.set_env("HOME", &host.path("/home/lea").to_string_lossy());

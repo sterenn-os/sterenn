@@ -66,7 +66,11 @@ mod parental_texts;
 mod parental_told;
 mod parental_view;
 #[cfg(test)]
+mod press_check;
+#[cfg(test)]
 mod text_width;
+#[cfg(test)]
+mod use_check;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_access::{AccessMessage, load, save};
@@ -477,11 +481,12 @@ impl Application for App {
             sent = Task::batch([sent, parental_code_view::read_waits(session_user())]);
             // The code or password step at once: the VM test's screenshots
             // of them (tests/vm-lib.sh)
-            match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {
+            let step = match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {
                 Ok("code") if app.code.exists => app.open_code_step(),
                 Ok("password") => app.open_password_step(),
-                _ => {}
-            }
+                _ => Task::none(),
+            };
+            sent = Task::batch([sent, step]);
             // A small dialog: only its close button
             app.core.window.show_maximize = false;
             app.core.window.show_minimize = false;
@@ -699,12 +704,10 @@ impl Application for App {
                 // account asks for their password as usual)
                 if matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
                     if parental_code::has_code() {
-                        self.open_code_step();
-                        return Task::none();
+                        return self.open_code_step();
                     }
                     if !self.parents().is_empty() {
-                        self.open_password_step();
-                        return Task::none();
+                        return self.open_password_step();
                     }
                 }
                 return self.give_with_password();
@@ -932,3 +935,7 @@ impl Application for App {
 #[cfg(test)]
 #[path = "parental_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "parental_use_tests.rs"]
+mod use_tests;

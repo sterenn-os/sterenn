@@ -584,18 +584,18 @@ impl App {
         if wrong.is_some() {
             typed = typed.error("");
         }
+        let step = |icon: &'static str, name: &'static str, more: bool| {
+            let button = widget::button::icon(widget::icon::from_name(icon))
+                .name(name)
+                .on_press(Message::Step(field, more));
+            sterenn_apps::tip::above(button, name)
+        };
         widget::column::with_capacity(2)
             .spacing(2)
             .push(stepper(
-                widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
-                    .name(tr("Less time"))
-                    .tooltip(tr("Less time"))
-                    .on_press(Message::Step(field, false)),
+                step("list-remove-symbolic", tr("Less time"), false),
                 typed,
-                widget::button::icon(widget::icon::from_name("list-add-symbolic"))
-                    .name(tr("More time"))
-                    .tooltip(tr("More time"))
-                    .on_press(Message::Step(field, true)),
+                step("list-add-symbolic", tr("More time"), true),
             ))
             .push(error_room(wrong))
             .into()

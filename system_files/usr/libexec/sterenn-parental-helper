@@ -332,6 +332,9 @@ case "${1:-} $#" in
                     org.freedesktop.Accounts.User SetIconFile s "${picture}" >/dev/null 2>&1; then
                 echo "The picture of $2 could not be set." >&2
             fi
+            # Without waiting for sterenn-login-pictures.path: the app shows
+            # the new account as soon as this ends
+            /usr/libexec/sterenn-login-pictures >/dev/null || true
         fi
         echo "Account $2 created."
         ;;

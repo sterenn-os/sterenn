@@ -43,12 +43,13 @@ fn wipe(secret: &mut String) {
 
 impl App {
     /// The password step, for the amount chosen
-    pub(super) fn open_password_step(&mut self) {
+    pub(super) fn open_password_step(&mut self) -> Task<Message> {
         keep_private();
         self.code.step = false;
         self.code.typed.clear();
         self.code.password = Some((None, String::new()));
         self.code.answer = None;
+        widget::text_input::focus(password_id())
     }
 
     /// The parents who can give time: the administrators
@@ -123,8 +124,9 @@ impl App {
             });
         }
         // As wide as the code's field
-        let mut field =
-            widget::secure_input("", typed.to_owned(), None, true).width(Length::Fixed(200.0));
+        let mut field = widget::secure_input("", typed.to_owned(), None, true)
+            .id(password_id())
+            .width(Length::Fixed(200.0));
         if !waiting && !self.busy {
             field = field
                 .on_input(|typed| Message::Code(CodeMessage::Password(typed)))

@@ -72,7 +72,9 @@ stub getent 'var="GECOS_$2"; [[ "$1" == passwd && -n "${!var:-}" ]] || exit 2
 echo "$2:x:1000:1000:${!var}:/home/$2:/bin/bash"'
 # The accounts useradd made are known to id (below)
 stub useradd 'echo "${@: -1}" >> "${T}/created"'
-stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
+# AccountsService: it names a picture of the system in lea's settings
+stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""
+[[ "$*" != *" SetIconFile "* ]] || echo "Icon=${@: -1}" > "${T}/accounts/lea"'
 stub systemd-escape 'echo "unit.mount"'
 stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1. The driver key never enrolled
@@ -176,7 +178,15 @@ copy sterenn-parental-helper \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|^LINK_DIR=/var/lib/sterenn/family-link$|LINK_DIR=${T}/link|" \
     -e "s|^KEYS=/usr/libexec/sterenn-family-keys$|KEYS=${STUBS}/sterenn-family-keys|" \
-    -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
+    -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
+    -e "s|/usr/libexec/sterenn-login-pictures|${T}/sterenn-login-pictures|" \
+    -e "s|\^/usr/share/pixmaps/faces/|^${T}/faces/|"
+copy sterenn-login-pictures \
+    -e "s|^USERS=/var/lib/AccountsService/users$|USERS=${T}/accounts|" \
+    -e "s|^ICONS=/var/lib/AccountsService/icons$|ICONS=${T}/icons|" \
+    -e "s|^FACES=/usr/share/pixmaps/faces$|FACES=${T}/faces|"
+mkdir "${T}/accounts" "${T}/faces"
+echo "a rocket" > "${T}/faces/rocket.png"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|" \
@@ -857,15 +867,30 @@ for failing in chpasswd systemctl; do
         && grep -q "The account lea was not created" <<<"${output}"; } \
         && ok || fail "add-child with a failing ${failing}: ${output} ($(tr '\n' ';' < "${LOG}"))"
 done
-# All goes well: the account, its password, its rules, its picture
+# All goes well: the account, its password, its rules, its picture, which
+# is where the app reads it once the helper ends
 rm -f "${T}/created"
-INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa
+INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/rocket.png"
 { [[ "${status}" == 0 && "$(cat "${T}/rules/lea.json")" == "${want}" ]] \
     && logged "useradd --create-home --comment Léa lea" && logged "chpasswd " \
     && logged "usermod -aG sterenn-children lea" && ! grep -q userdel "${LOG}" \
-    && grep -q "Account lea created" <<<"${output}"; } \
+    && grep -q "Account lea created" <<<"${output}" \
+    && cmp "${T}/faces/rocket.png" "${T}/icons/lea"; } \
     && ok || fail "add-child lea: ${output} ($(tr '\n' ';' < "${LOG}"))"
+# Without a picture, or with one that cannot be copied: the account is made
+# all the same, and the login screen's copy comes later
+rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"
+INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" && ! -e "${T}/icons/lea" ]] \
+    && ! grep -q "SetIconFile\|userdel" "${LOG}"; } \
+    && ok || fail "add-child without a picture: ${output} ($(tr '\n' ';' < "${LOG}"))"
 rm -f "${T}/created" "${T}/rules/lea.json"
+echo "not a folder" > "${T}/icons"
+INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/rocket.png"
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" ]] && grep -q " SetIconFile s ${T}/faces/rocket.png$" "${LOG}" \
+    && ! grep -q userdel "${LOG}" && grep -q "Account lea created" <<<"${output}"; } \
+    && ok || fail "add-child with a picture not copied: ${output} ($(tr '\n' ';' < "${LOG}"))"
+rm -f "${T}/icons" "${T}/created" "${T}/rules/lea.json"
 # No longer a child: nothing is kept about the account, which leaves the
 # children's group. An account without rules, or rules that could not be
 # erased: nothing else is changed.

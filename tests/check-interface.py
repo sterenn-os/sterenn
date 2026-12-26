@@ -34,9 +34,9 @@ CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental
 # The figure that sums up a window's work at the foot of its menu: a page
 # header's size, not a page's title
 FIGURES = {"downloads_band.rs"}
-# sterenn_apps::quit itself, the programs' command-line modes (before any
-# window), the service and the downloads' relay
-EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
+# What sterenn_apps::quit calls (host.rs), the programs' command-line modes
+# (before any window), the service and the downloads' relay
+EXITS = {"host.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
          "capsule.rs", "downloads.rs", "downloads_engine.rs", "downloads_relay.rs",
          "family_keys.rs", "family_link.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)

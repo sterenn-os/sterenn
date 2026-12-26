@@ -90,13 +90,11 @@ impl App {
     pub(super) fn more_menu<'a>(&self, account: &Account) -> Element<'a, Message> {
         let user = account.user.clone();
         let open = self.menu.as_ref() == Some(&user);
-        let button: Element<'a, Message> =
-            widget::button::icon(widget::icon::from_name("view-more-symbolic"))
-                .name(tr("More actions"))
-                .tooltip(tr("More actions"))
-                .id(more_id())
-                .on_press(Message::Remove(Remove::Menu((!open).then(|| user.clone()))))
-                .into();
+        let button = widget::button::icon(widget::icon::from_name("view-more-symbolic"))
+            .name(tr("More actions"))
+            .id(more_id())
+            .on_press(Message::Remove(Remove::Menu((!open).then(|| user.clone()))));
+        let button = sterenn_apps::tip::above(button, tr("More actions"));
         if !open {
             return button;
         }

@@ -972,24 +972,17 @@ impl App {
     }
 }
 
-/// The room on the disk, and what the downloads take
-pub(crate) fn space(app: &App) -> Option<(u64, u64, u64)> {
-    let snapshot = app.snapshot.as_ref()?;
-    let taken = snapshot
-        .lines
-        .iter()
-        .filter(|line| !line.gone)
-        .map(|line| match line.item.state {
-            State::Done => line.item.size.unwrap_or(0),
-            _ => line.item.got,
-        })
-        .sum();
-    (snapshot.total > 0).then_some((snapshot.free, snapshot.total, taken))
-}
-
 #[cfg(test)]
 mod fits_check;
+#[cfg(test)]
+mod press_check;
+#[cfg(test)]
+mod use_check;
 
 #[cfg(test)]
 #[path = "downloads_fits_tests.rs"]
 mod fits_tests;
+
+#[cfg(test)]
+#[path = "downloads_use_tests.rs"]
+mod use_tests;

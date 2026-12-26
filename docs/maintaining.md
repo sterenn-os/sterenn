@@ -14,19 +14,20 @@ together, [architecture.md](architecture.md).
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
+| Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in English and in French (also on pull requests that change the test) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
-| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's and the panel's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
+| Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
-| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor |
+| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test, `sterenn-start-watch`, `sterenn-updates-helper` or `sterenn-bootc`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's three programs in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
-| By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
+| By hand | `share-screenshots.yml` | Copies the screenshots of a build, and of a run of `test-update.yml` or `test-journeys.yml`, to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
@@ -323,6 +324,8 @@ changes to COSMIC no longer fitting the new code:
     account's login asks for the password answers it when it does.
   - The keyboard layout button only shows with a layout to name (an account
     that keeps the system's keyboard has none).
+  - The empty password field says "Password" in the screen's language. PAM
+    asks for it in English.
   - The date and the time are in the text color, not the accent color, and
     the lock screen's panel is centered as the login screen's.
   - "Switch user" (`src/switch_user.rs`): a button on the lock screen, kept
@@ -332,9 +335,9 @@ changes to COSMIC no longer fitting the new code:
     `/usr/libexec/sterenn-switch-user`). The open sessions are read again
     at each signal of logind, on one connection, and every 30 seconds.
 
-  `check-cosmic-patches.yml` tries this patch and the applets' one every
-  Wednesday on the main branch of COSMIC's code: its issue says which parts
-  to adapt before the next release.
+  `check-cosmic-patches.yml` tries this patch, the applets' one and the
+  password dialog's one every Wednesday on the main branch of COSMIC's code:
+  its issue says which parts to adapt before the next release.
 
   To regenerate it against the new release:
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
@@ -349,6 +352,10 @@ changes to COSMIC no longer fitting the new code:
   user" in the power menu, applied with no fuzz). Regenerate it the same way
   from `pop-os/cosmic-applets`. It must still contain the marker comment
   `Sterenn OS: "Switch user"` (`cosmic-applet-power/src/switch_user.rs`).
+- **Password dialog** (`build_files/osd/session-language.patch`, applied with
+  no fuzz). Regenerate it the same way from `pop-os/cosmic-osd`. Drop it, with
+  the rebuild, once `polkit_agent.rs` no longer registers with a fixed
+  `en_US`.
 - **"Switch user" now in COSMIC** (the login screen or applets build stops
   with "now has its own way to switch user"). COSMIC's own version replaces
   ours: remove `switch_user.rs` and the "Switch user" parts from both patches

@@ -863,7 +863,7 @@ done
 grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/glibc/COPYING.LIB"
 # The COSMIC programs rebuilt with our changes are said to be modified, each
 # with the GPL-3.0 of its package
-for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-files-applet cosmic-store; do
+for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-files-applet cosmic-osd cosmic-store; do
     grep -qE -- "${program}[, ]" "${licenses}/sterenn-os/README"
     package="$(rpm -qf --qf '%{NAME}\n' "/usr/bin/${program}")"
     grep -rqs "GNU GENERAL PUBLIC LICENSE" "${licenses}/${package}" \
@@ -1397,6 +1397,10 @@ cmp /ctx/applets/cosmic-applets /usr/bin/cosmic-applets
 cmp "$(readlink -f /usr/bin/cosmic-applet-power)" /ctx/applets/cosmic-applets
 grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-applets
 
+# Password dialog: our rebuild, in the language of the session
+# (build_files/osd/build.sh)
+cmp /ctx/osd/cosmic-osd /usr/bin/cosmic-osd
+
 # COSMIC compositor: our rebuild, black until the wallpaper is drawn and
 # steady without a graphics card (build_files/compositor/build.sh)
 cmp /ctx/compositor/cosmic-comp /usr/bin/cosmic-comp
@@ -1415,7 +1419,7 @@ done
 # The rebuilt programs carry no debug data (stripped in their helper stage),
 # which would add about 0.1 GB each to the image and the ISO
 for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-comp /usr/bin/cosmic-store \
-    /usr/bin/cosmic-applets /ctx/filemanager/bin/*; do
+    /usr/bin/cosmic-applets /usr/bin/cosmic-osd /ctx/filemanager/bin/*; do
     sections="$(readelf -S --wide "${bin}")"
     # (.debug_gdb_scripts, Rust's debugger helpers, is loaded data and stays)
     if grep -q ' \.debug_info ' <<<"${sections}"; then

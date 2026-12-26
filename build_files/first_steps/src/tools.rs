@@ -45,6 +45,8 @@ mod more;
 mod notify;
 mod overview;
 mod phone_link;
+#[cfg(test)]
+mod press_check;
 mod quick;
 mod session_watch;
 #[cfg(test)]
@@ -67,6 +69,8 @@ mod update_progress;
 mod updates_checked;
 mod updates_page;
 mod updates_status;
+#[cfg(test)]
+mod use_check;
 mod webapp_folder;
 mod webapp_icons;
 mod webapp_launcher;
@@ -957,6 +961,10 @@ impl Application for App {
 #[cfg(test)]
 #[path = "tools_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "tools_use_tests.rs"]
+mod use_tests;
 
 #[cfg(test)]
 #[path = "tools_fits_tests.rs"]

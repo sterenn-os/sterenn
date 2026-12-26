@@ -1,8 +1,8 @@
 diff --git a/i18n/de/cosmic_greeter.ftl b/i18n/de/cosmic_greeter.ftl
-index 0d9c17e..62d5f4c 100644
+index 0d9c17e..4ab4847 100644
 --- a/i18n/de/cosmic_greeter.ftl
 +++ b/i18n/de/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
+@@ -36,3 +36,10 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
  auth-error-account = Konto ist nicht verfügbar oder deaktiviert.
  authenticating = Authentifizierung ...
  on-screen-keyboard = Bildschirmtastatur
@@ -10,13 +10,14 @@ index 0d9c17e..62d5f4c 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Benutzer wechseln
 +session-open = Sitzung bereits geöffnet
++password = Passwort
 +password-for = Passwort für { $name }
 +power-sessions-open = Eine Sitzung ist noch offen. Vor dem Ausschalten oder Neustarten muss sie fortgesetzt werden.
 diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
-index fa77b09..0399f50 100644
+index fa77b09..37f3955 100644
 --- a/i18n/en/cosmic_greeter.ftl
 +++ b/i18n/en/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
+@@ -36,3 +36,10 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
  auth-error-denied = Access denied.
  auth-error-maxtries = Too many failed authentication attempts.
  auth-error-account = Account is unavailable or disabled.
@@ -24,13 +25,14 @@ index fa77b09..0399f50 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Switch user
 +session-open = Session already open
++password = Password
 +password-for = Password for { $name }
 +power-sessions-open = A session is still open. Resume it to shut down or restart the computer.
 diff --git a/i18n/es/cosmic_greeter.ftl b/i18n/es/cosmic_greeter.ftl
-index 5ee8b9d..aab4f65 100644
+index 5ee8b9d..4f59a54 100644
 --- a/i18n/es/cosmic_greeter.ftl
 +++ b/i18n/es/cosmic_greeter.ftl
-@@ -25,3 +25,9 @@ shutdown-timeout = El ordenador se apagará automáticamente en
+@@ -25,3 +25,10 @@ shutdown-timeout = El ordenador se apagará automáticamente en
    }
  suspend = Suspender
  user = Usuario
@@ -38,13 +40,14 @@ index 5ee8b9d..aab4f65 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Otro usuario
 +session-open = Sesión ya abierta
++password = Contraseña
 +password-for = Contraseña de { $name }
 +power-sessions-open = Todavía hay una sesión abierta. Retómala para apagar o reiniciar el ordenador.
 diff --git a/i18n/fr/cosmic_greeter.ftl b/i18n/fr/cosmic_greeter.ftl
-index decd058..00e67e4 100644
+index decd058..b164a85 100644
 --- a/i18n/fr/cosmic_greeter.ftl
 +++ b/i18n/fr/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ auth-error-denied = Accès refusé.
+@@ -36,3 +36,10 @@ auth-error-denied = Accès refusé.
  auth-error-maxtries = Trop de tentatives d'authentification échouées.
  auth-error-account = Compte indisponible ou désactivé.
  on-screen-keyboard = Clavier virtuel
@@ -52,13 +55,14 @@ index decd058..00e67e4 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Autre utilisateur
 +session-open = Session déjà ouverte
++password = Mot de passe
 +password-for = Mot de passe pour { $name }
 +power-sessions-open = Une session est encore ouverte. Reprenez-la pour éteindre ou redémarrer l’ordinateur.
 diff --git a/i18n/it/cosmic_greeter.ftl b/i18n/it/cosmic_greeter.ftl
-index f01391a..60cf149 100644
+index f01391a..c5d1ea7 100644
 --- a/i18n/it/cosmic_greeter.ftl
 +++ b/i18n/it/cosmic_greeter.ftl
-@@ -27,3 +27,9 @@ shutdown-timeout =
+@@ -27,3 +27,10 @@ shutdown-timeout =
      }
  suspend = Sospendi
  user = Utente
@@ -66,13 +70,14 @@ index f01391a..60cf149 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Cambia utente
 +session-open = Sessione già aperta
++password = Password
 +password-for = Password di { $name }
 +power-sessions-open = Una sessione è ancora aperta. Riprendila per spegnere o riavviare il computer.
 diff --git a/i18n/nl/cosmic_greeter.ftl b/i18n/nl/cosmic_greeter.ftl
-index 1db2d86..9bf1844 100644
+index 1db2d86..70ba435 100644
 --- a/i18n/nl/cosmic_greeter.ftl
 +++ b/i18n/nl/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ accessibility = Toegankelijkheid
+@@ -36,3 +36,10 @@ accessibility = Toegankelijkheid
      .high-contrast = Verhoogd contrast
      .invert-colors = Kleuren omkeren
  on-screen-keyboard = Schermtoetsenbord
@@ -80,13 +85,14 @@ index 1db2d86..9bf1844 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Gebruiker wisselen
 +session-open = Sessie al geopend
++password = Wachtwoord
 +password-for = Wachtwoord van { $name }
 +power-sessions-open = Er is nog een sessie open. Ga ernaar terug om de computer af te sluiten of opnieuw op te starten.
 diff --git a/i18n/pl/cosmic_greeter.ftl b/i18n/pl/cosmic_greeter.ftl
-index 9daf8d0..2ae6ced 100644
+index 9daf8d0..131c012 100644
 --- a/i18n/pl/cosmic_greeter.ftl
 +++ b/i18n/pl/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ auth-error-denied = Odmowa dostępu.
+@@ -36,3 +36,10 @@ auth-error-denied = Odmowa dostępu.
  auth-error-maxtries = Zbyt dużo nieudanych prób uwierzytelnienia.
  auth-error-account = Konto jest niedostępne lub wyłączone.
  on-screen-keyboard = Klawiatura ekranowa
@@ -94,13 +100,14 @@ index 9daf8d0..2ae6ced 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Przełącz użytkownika
 +session-open = Sesja już otwarta
++password = Hasło
 +password-for = Hasło konta { $name }
 +power-sessions-open = Sesja jest nadal otwarta. Wróć do niej, aby wyłączyć lub ponownie uruchomić komputer.
 diff --git a/i18n/pt-BR/cosmic_greeter.ftl b/i18n/pt-BR/cosmic_greeter.ftl
-index c50a72b..0dfdf09 100644
+index c50a72b..0732710 100644
 --- a/i18n/pt-BR/cosmic_greeter.ftl
 +++ b/i18n/pt-BR/cosmic_greeter.ftl
-@@ -36,3 +36,9 @@ auth-error-denied = Acesso negado.
+@@ -36,3 +36,10 @@ auth-error-denied = Acesso negado.
  auth-error-maxtries = Muitas tentativas de autenticação falharam.
  auth-error-account = A conta está indisponível ou desativada.
  on-screen-keyboard = Teclado virtual
@@ -108,12 +115,22 @@ index c50a72b..0dfdf09 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Trocar de usuário
 +session-open = Sessão já aberta
++password = Senha
 +password-for = Senha de { $name }
 +power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
 diff --git a/src/common.rs b/src/common.rs
-index 0a768cf..411b81b 100644
+index 0a768cf..33191a9 100644
 --- a/src/common.rs
 +++ b/src/common.rs
+@@ -18,7 +18,7 @@ use std::sync::Arc;
+ use wayland_client::protocol::wl_output::WlOutput;
+ use wayland_client::{Connection, Proxy};
+ 
+-use crate::keyboard_layout_wayland;
++use crate::{fl, keyboard_layout_wayland};
+ 
+ pub const MAX_WIDTH: f32 = 866.;
+ pub const DEFAULT_MENU_ITEM_HEIGHT: f32 = 36.;
 @@ -69,6 +69,11 @@ pub struct Common<M> {
      pub surface_ids: HashMap<WlOutput, SurfaceId>,
      pub subsurface_outputs: HashMap<SurfaceId, WlOutput>,
@@ -149,7 +166,7 @@ index 0a768cf..411b81b 100644
                                      self.surface_images.insert(*surface_id, image);
                                      //TODO: what to do about duplicates?
                                  }
-@@ -526,3 +538,169 @@ impl<M> Common<M> {
+@@ -526,3 +538,178 @@ impl<M> Common<M> {
          ));
      }
  }
@@ -207,6 +224,15 @@ index 0a768cf..411b81b 100644
 +        }
 +    }))
 +    .into()
++}
++
++/// Sterenn OS: what the password field says while empty. The system asks for a
++/// password in English in every language
++pub fn asked(prompt: &str) -> String {
++    match prompt.trim_end_matches([':', ' ']) {
++        "Password" => fl!("password"),
++        _ => prompt.to_owned(),
++    }
 +}
 +
 +/// Sterenn OS: the room kept under the password field for a message: three
@@ -320,7 +346,7 @@ index 0a768cf..411b81b 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..dfbd847 100644
+index 2ca3ff2..80686c0 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -3,6 +3,9 @@
@@ -575,7 +601,7 @@ index 2ca3ff2..dfbd847 100644
 +                                        .account_off_page()
 +                                        .filter(|_| *secret)
 +                                        .map_or_else(
-+                                            || prompt.clone(),
++                                            || common::asked(prompt),
 +                                            |name| fl!("password-for", name = name),
 +                                        );
                                      let mut text_input = widget::secure_input(
@@ -1825,7 +1851,7 @@ index 91736b9..1f887cf 100644
 +// Sterenn OS: "Switch user"
 +mod switch_user;
 diff --git a/src/locker.rs b/src/locker.rs
-index 23f538c..1e325a0 100644
+index 23f538c..c96f759 100644
 --- a/src/locker.rs
 +++ b/src/locker.rs
 @@ -88,10 +88,9 @@ pub fn main(user: pwd::Passwd) -> Result<(), Box<dyn std::error::Error>> {
@@ -1933,6 +1959,15 @@ index 23f538c..1e325a0 100644
                  );
              }
  
+@@ -556,7 +566,7 @@ impl App {
+                             .unwrap_or_else(|| cosmic::widget::Id::new("text_input"));
+ 
+                         let mut text_input = widget::secure_input(
+-                            prompt.clone(),
++                            common::asked(prompt),
+                             value.as_str(),
+                             Some(
+                                 common::Message::Prompt(
 @@ -585,12 +595,6 @@ impl App {
                          }
  

@@ -1,11 +1,11 @@
 ---
 name: Check COSMIC patches ahead
-# Every week, tries Sterenn OS's patches to COSMIC (the login screen and the
-# panel's power menu) on the main branch of their upstream code, which the
-# next COSMIC release comes from. One issue lists what no longer applies, and
-# closes once everything does: it has to be adapted before that release
-# reaches Fedora (docs/maintaining.md, "COSMIC updates"), as the image builds
-# stop then.
+# Every week, tries Sterenn OS's patches to COSMIC (the login screen, the
+# panel's power menu and the password dialog) on the main branch of their
+# upstream code, which the next COSMIC release comes from. One issue lists
+# what no longer applies, and closes once everything does: it has to be
+# adapted before that release reaches Fedora (docs/maintaining.md, "COSMIC
+# updates"), as the image builds stop then.
 on:
   schedule:
     - cron: '23 5 * * 3'  # Wednesdays at 05:23 UTC
@@ -65,6 +65,7 @@ jobs:
           }
           check pop-os/cosmic-greeter build_files/greeter/user-switch.patch
           check pop-os/cosmic-applets build_files/applets/power-switch-user.patch
+          check pop-os/cosmic-osd build_files/osd/session-language.patch
           echo "RESULT=${result}" >> "${GITHUB_ENV}"
           [[ ! -s "${REPORT}" ]] || cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
 

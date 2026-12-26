@@ -48,6 +48,7 @@ LINES = [
     ("build_files/greeter/user-switch.patch", r"^\+\+\+ b/i18n/{cosmic}(?:-\w+)?/"),
     ("build_files/applets/power-switch-user.patch",
      r"^\+\+\+ b/cosmic-applet-power/i18n/{cosmic}(?:-\w+)?/"),
+    ("build_files/osd/session-language.patch", r"^\+\+\+ b/i18n/{cosmic}(?:-\w+)?/"),
     # The apps' tests (they also check that each language of i18n.rs has
     # its line) and what the image build copies for them
     ("build_files/first_steps/src/quick_tests.rs", r'^\s*\("{site}", "{code}", \'.\', \'.\'\),'),

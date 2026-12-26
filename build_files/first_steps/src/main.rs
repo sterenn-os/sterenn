@@ -36,6 +36,8 @@ mod fits_check;
 mod live_locale;
 mod live_start;
 mod missions;
+#[cfg(test)]
+mod press_check;
 mod readiness;
 mod shortcuts;
 mod tour_apps;
@@ -47,6 +49,8 @@ mod tour_live;
 mod tour_pages;
 mod tour_view;
 mod tour_windows;
+#[cfg(test)]
+mod use_check;
 use apps::{CATEGORIES, DEVELOPMENT};
 use devtools::{
     BITWARDEN, BITWARDEN_EXTENSION, DevTool, ToolKind, brew_install, brew_installed, dev_tools,
@@ -968,3 +972,7 @@ fn installer() -> Option<&'static str> {
 #[cfg(test)]
 #[path = "main_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "tour_use_tests.rs"]
+mod use_tests;

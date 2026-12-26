@@ -25,7 +25,7 @@ use std::sync::OnceLock;
 /// account is an administrator's, and the folder of the fonts
 const CHILD: &str = "STERENN_FITS_LANGUAGE";
 const ADMIN: &str = "STERENN_FITS_ADMIN";
-const FONTS: &str = "STERENN_FITS_FONTS";
+pub const FONTS: &str = "STERENN_FITS_FONTS";
 
 /// The captions that keep two lines: what they say is worth it (safety,
 /// a state that the person reads once). As in the code, with the places of
@@ -56,7 +56,7 @@ fn keeps_two_lines(words: &str) -> bool {
 
 /// libcosmic's folder of Open Sans, from cargo's list of the packages built
 /// for this computer
-fn fonts_folder() -> PathBuf {
+pub fn fonts_folder() -> PathBuf {
     let platform = format!("{}-unknown-linux-gnu", std::env::consts::ARCH);
     let listed = Command::new(env!("CARGO"))
         .args(["metadata", "--format-version", "1", "--offline", "--locked"])
@@ -79,7 +79,7 @@ fn fonts_folder() -> PathBuf {
 }
 
 /// Loads the fonts once in this process
-fn load_fonts() {
+pub fn load_fonts() {
     static LOADED: OnceLock<()> = OnceLock::new();
     LOADED.get_or_init(|| {
         let folder = std::env::var_os(FONTS).map_or_else(fonts_folder, PathBuf::from);

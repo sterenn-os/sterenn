@@ -593,10 +593,10 @@ impl App {
         // The controls: Day, Week, Month, "Today", the arrows and the period
         let message = |m: HistoryMessage| Message::History(m);
         let arrow = |icon: &'static str, name: &'static str, on: bool, later: bool| {
-            widget::button::icon(widget::icon::from_name(icon))
+            let arrow = widget::button::icon(widget::icon::from_name(icon))
                 .name(name)
-                .tooltip(name)
-                .on_press_maybe(on.then(|| message(HistoryMessage::Move(later))))
+                .on_press_maybe(on.then(|| message(HistoryMessage::Move(later))));
+            sterenn_apps::tip::above(arrow, name)
         };
         let controls = widget::row::with_capacity(4)
             .spacing(space_xs)

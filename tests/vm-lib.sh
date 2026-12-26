@@ -1086,12 +1086,71 @@ desktop_tour() {
     # Terminal: prompt and fastfetch
     terminal_shot
 
+    # The volume and the power dialog
+    osd_shots
+
     # Lock screen
     if vm 'loginctl lock-sessions'; then
         sleep 8
         screenshot "${SHOTS}/08-lock-screen"
     else
         warn "could not lock the session"
+    fi
+}
+
+# Usage: screens_differ <screenshot> <another one> <middle|bottom>
+#   Whether something came to that third of the screen, or left it: one pixel
+#   in a thousand
+screens_differ() {
+    python3 -I - "${OUT}/$1.png" "${OUT}/$2.png" "$3" <<'EOF_DIFFER'
+import sys
+from PIL import Image, ImageChops
+
+one, other = (Image.open(name).convert("RGB") for name in sys.argv[1:3])
+top = {"middle": 1, "bottom": 2}[sys.argv[3]]
+place = (0, one.height * top // 3, one.width, one.height * (top + 1) // 3)
+changed = ImageChops.difference(one.crop(place), other.crop(place)).convert("L")
+pixels = sum(changed.histogram()[24:])
+sys.exit(pixels * 1000 < changed.width * changed.height)
+EOF_DIFFER
+}
+
+# What cosmic-osd (rebuilt, build_files/osd) shows over the desktop: the
+# volume as its key is pressed, then the power dialog, which Escape closes
+# before its countdown ends. A key can be lost: pressed three times at most
+osd_shots() {
+    local try state=""
+    screenshot osd-before
+    # (the update test's computer has no sound card)
+    if vm "test -e /proc/asound/card0"; then
+        for try in 1 2 3; do
+            monitor "sendkey volumedown"
+            sleep 1
+            screenshot "${SHOTS}/07-volume"
+            screens_differ osd-before "${SHOTS}/07-volume" bottom && break
+            [[ "${try}" != 3 ]] || warn "the volume key showed nothing"
+        done
+        # (the volume leaves the screen after 3 seconds)
+        sleep 4
+    fi
+
+    demo_start /usr/bin/cosmic-osd shutdown || warn "could not ask for the power dialog"
+    for try in {1..15}; do
+        sleep 1
+        screenshot "${SHOTS}/07-power"
+        screens_differ osd-before "${SHOTS}/07-power" middle && state=shown && break
+    done
+    for try in 1 2 3; do
+        [[ "${state}" == shown ]] || break
+        monitor "sendkey esc"
+        sleep 2
+        screenshot osd-after
+        screens_differ osd-before osd-after middle || state=closed
+    done
+    if [[ "${state}" != closed ]]; then
+        app_problem "the power dialog $([[ -n "${state}" ]] && echo "did not close with Escape" || echo "did not show")"
+        # (its countdown would power the computer off)
+        vm "pkill -u ${DEMO_USER} -x cosmic-osd" || true
     fi
 }
 
@@ -1158,18 +1217,32 @@ EOF_CHANGE
 # Usage: vm_check_crashes <label>
 #   Programs that crashed since the system started (systemd-coredump). A crash
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
-#   a warning. So are a panic in the test user's session and the app problems
-#   of the tour. Run after desktop_tour, which starts the session and some apps.
+#   a warning. So is a COSMIC app that crashes in wl_proxy_destroy, as they do
+#   once their window is closed, when nobody sees it (our apps leave before,
+#   with quit in build_files/first_steps/src). Errors too: a panic in the test
+#   user's session and the app problems of the tour. Run after desktop_tour,
+#   which starts the session and some apps.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes line name panics
+    local label="$1" errors=0 crashes closing line name panics
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
     crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
+    # (the crashed thread's stack is the first one, and cosmic-settings-daemon
+    # has the same cut name as cosmic-settings)
+    closing=" $(awk 'function ends() { if (pid && found) print pid }
+        /^Process [0-9]+ \(/ { ends(); pid = found = threads = 0 }
+        /^Process [0-9]+ \(cosmic-(edit|files|player|settings|store|term)\)/ { pid = $2 }
+        /Stack trace of thread/ { threads++ }
+        threads == 1 && /^ *#[0-3] .* wl_proxy_destroy / { found = 1 }
+        /\(cosmic-settings-daemon / { pid = 0 }
+        END { ends() }' <<< "${crashes}" | tr '\n' ' ')"
     while IFS= read -r line; do
-        [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
-        name="${BASH_REMATCH[1]}"
+        [[ "${line}" =~ ^Process\ ([0-9]+)\ \((.*)\)\ of\ user ]] || continue
+        name="${BASH_REMATCH[2]}"
         # (names are cut to 15 characters: sterenn-tou)
-        if ours_or_cosmic "${name}"; then
+        if [[ "${closing}" == *" ${BASH_REMATCH[1]} "* ]]; then
+            warning "${label}: ${name} crashed in wl_proxy_destroy, as when its window closes (${line})"
+        elif ours_or_cosmic "${name}"; then
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else

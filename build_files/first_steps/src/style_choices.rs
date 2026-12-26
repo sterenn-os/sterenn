@@ -65,7 +65,7 @@ pub fn symbol_choice<'a, M: Clone + 'static>(
         .zip([false, true])
         .map(|((symbol, name), index)| {
             let symbol = super::symbol(symbol, 16).into();
-            widget::tooltip(
+            crate::tip::under(
                 one(
                     symbol,
                     name.into(),
@@ -73,10 +73,8 @@ pub fn symbol_choice<'a, M: Clone + 'static>(
                     index == second,
                     Some(pick(index)),
                 ),
-                text::body(name),
-                widget::tooltip::Position::Bottom,
+                name,
             )
-            .into()
         });
     on_ground(buttons.collect())
 }

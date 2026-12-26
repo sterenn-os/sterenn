@@ -57,8 +57,12 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.4
 
+      # The tests that press everything in the windows stop at 150 presses each
+      # in the image build (press_check.rs)
       - name: Measure
         working-directory: build_files/first_steps
+        env:
+          STERENN_PRESSES: "1000"
         run: |
           cargo llvm-cov --workspace --locked --no-fail-fast --lcov \
             --output-path "${RUNNER_TEMP}/coverage.lcov"

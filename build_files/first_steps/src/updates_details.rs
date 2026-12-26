@@ -97,8 +97,8 @@ impl Page {
         } = theme::spacing();
         let copy = widget::button::icon(crate::common::symbol_handle("edit-copy-symbolic", 0))
             .name(tr("Copy"))
-            .tooltip(tr("Copy"))
             .on_press(Message::CopyVersion);
+        let copy = sterenn_apps::tip::above(copy, tr("Copy"));
         // Folded: open, they would make the page scroll in the window's
         // first size
         let button = widget::row::with_capacity(1)
@@ -133,7 +133,7 @@ impl Page {
                 settings::item_row(vec![
                     state_icon("dialog-information-symbolic", false),
                     two_lines(row_title(tr("Exact version")).into(), exact(status)),
-                    copy.into(),
+                    copy,
                 ])
                 .spacing(space_s),
             )

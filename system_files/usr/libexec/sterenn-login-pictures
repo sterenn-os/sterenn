@@ -4,8 +4,9 @@
 # picture there, except one of the system's own (/usr/share/pixmaps/faces:
 # the Sterenn OS avatars), which it only names in
 # /var/lib/AccountsService/users/<user>. Such a picture is copied here, so
-# the login screen shows it too. Run at startup and whenever an account's
-# settings change (sterenn-login-pictures.path).
+# the login screen shows it too. Run at startup, whenever an account's
+# settings change (sterenn-login-pictures.path) and by sterenn-parental-helper
+# for a new child.
 set -euo pipefail
 
 USERS=/var/lib/AccountsService/users
@@ -13,6 +14,9 @@ ICONS=/var/lib/AccountsService/icons
 FACES=/usr/share/pixmaps/faces
 
 [[ -d "${USERS}" ]] || exit 0
+# One at a time
+exec {lock}<"${USERS}"
+flock "${lock}"
 for settings in "${USERS}"/*; do
     [[ -f "${settings}" ]] || continue
     user="${settings##*/}"

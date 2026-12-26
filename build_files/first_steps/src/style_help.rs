@@ -2,19 +2,17 @@
 // the window's part of the guide (crate::open_guide)
 
 use cosmic::iced::Alignment;
-use cosmic::widget::{self, text};
+use cosmic::widget;
 use cosmic::{Element, theme};
 
 /// The "?" button, with its words as tooltip and name
 pub fn help_button<'a, M: Clone + 'static>(label: &'static str, on_press: M) -> Element<'a, M> {
-    widget::tooltip(
+    crate::tip::under(
         widget::button::icon(super::symbol_handle("dialog-question-symbolic", 0))
             .name(label)
             .on_press(on_press),
-        text::body(label),
-        widget::tooltip::Position::Bottom,
+        label,
     )
-    .into()
 }
 
 /// A header's buttons, then the "?"

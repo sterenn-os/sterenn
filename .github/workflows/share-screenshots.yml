@@ -16,6 +16,10 @@ on:
         description: "Test image updates run id whose screenshots are added (optional)"
         type: string
         required: false
+      journeys_run_id:
+        description: "Test journeys run id whose screenshots are added (optional)"
+        type: string
+        required: false
 
 # No rights by default: each job declares the ones it needs
 permissions: {}
@@ -38,6 +42,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ inputs.run_id }}
           UPDATE_RUN_ID: ${{ inputs.update_run_id }}
+          JOURNEYS_RUN_ID: ${{ inputs.journeys_run_id }}
         run: |
           set -euo pipefail
           if [[ -z "${RUN_ID}" ]]; then
@@ -62,6 +67,15 @@ jobs:
               if gh run download "${UPDATE_RUN_ID}" -R "${REPO}" -n "update-test-${image}" -D "dl/update-${image}"; then
                 mkdir -p "shots/${image}-update"
                 cp dl/"update-${image}"/screenshots/* "shots/${image}-update/" 2>/dev/null || true
+              fi
+            done
+          fi
+          # The journeys' screenshots, in each language
+          if [[ -n "${JOURNEYS_RUN_ID}" ]]; then
+            for language in en fr; do
+              if gh run download "${JOURNEYS_RUN_ID}" -R "${REPO}" -n "journeys-${language}" -D "dl/journeys-${language}"; then
+                mkdir -p "shots/journeys-${language}"
+                cp dl/"journeys-${language}"/screenshots/* "shots/journeys-${language}/" 2>/dev/null || true
               fi
             done
           fi
