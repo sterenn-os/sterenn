@@ -74,7 +74,10 @@ jobs:
         run: |
           set -euo pipefail
           .github/scripts/retry.sh docker pull -q "${SCORECARD_IMAGE}"
-          docker run --rm --network none --volume "${GITHUB_WORKSPACE}:/src:ro" "${SCORECARD_IMAGE}" \
+          # What the commit holds, without what the steps above wrote
+          mkdir "${RUNNER_TEMP}/source"
+          git archive HEAD | tar -x -C "${RUNNER_TEMP}/source"
+          docker run --rm --network none --volume "${RUNNER_TEMP}/source:/src:ro" "${SCORECARD_IMAGE}" \
             --local /src --checks "${CHECKS}" --format json --show-details > "${RUNNER_TEMP}/scorecard.json"
           jq -r --arg checks "${CHECKS}" '
             def lost: .score < (if .name == "License" then 9 else 10 end);
