@@ -877,7 +877,20 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
     && grep -q "Account lea created" <<<"${output}" \
     && cmp "${T}/faces/rocket.png" "${T}/icons/lea"; } \
     && ok || fail "add-child lea: ${output} ($(tr '\n' ';' < "${LOG}"))"
+# Without a picture, or with one that cannot be copied: the account is made
+# all the same, and the login screen's copy comes later
+rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"
+INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" && ! -e "${T}/icons/lea" ]] \
+    && ! grep -q "SetIconFile\|userdel" "${LOG}"; } \
+    && ok || fail "add-child without a picture: ${output} ($(tr '\n' ';' < "${LOG}"))"
 rm -f "${T}/created" "${T}/rules/lea.json"
+echo "not a folder" > "${T}/icons"
+INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/rocket.png"
+{ [[ "${status}" == 0 && -e "${T}/rules/lea.json" ]] && grep -q " SetIconFile s ${T}/faces/rocket.png$" "${LOG}" \
+    && ! grep -q userdel "${LOG}" && grep -q "Account lea created" <<<"${output}"; } \
+    && ok || fail "add-child with a picture not copied: ${output} ($(tr '\n' ';' < "${LOG}"))"
+rm -f "${T}/icons" "${T}/created" "${T}/rules/lea.json"
 # No longer a child: nothing is kept about the account, which leaves the
 # children's group. An account without rules, or rules that could not be
 # erased: nothing else is changed.

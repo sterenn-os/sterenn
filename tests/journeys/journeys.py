@@ -74,6 +74,23 @@ class Person:
         self.screen.press("meta_l", "ctrl", "esc")
         self.computer.expects("no login screen to switch user", "pgrep -u cosmic-greeter -x cosmic-greeter", 60)
 
+    def back_in_the_dark(self, title, within=15):
+        """An open window follows the return to the dark theme. Reported only:
+        one that misses it stays light until it is opened again."""
+        end = time.monotonic() + within
+        while self.screen.light_behind(title):
+            if time.monotonic() > end:
+                self.screen.shot("stays-light")
+                asked = ("call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop"
+                         " org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme")
+                portal = self.computer.run(
+                    f"id=$(id -u {PARENT}); runuser -u {PARENT} -- env"
+                    f" DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$id/bus busctl --user {asked};"
+                    f" journalctl -b --no-pager -o short-precise _UID=$id -n 400 | grep -i portal | tail -n 20")[1]
+                print(f"::warning::the window of “{title}” stays light in the dark theme."
+                      f" The portal says: {portal.replace(chr(10), ' / ')}")
+                return
+
     def closes_everything(self):
         """The windows of the last journey, a dialog or a menu first."""
         self.screen.press("esc")
@@ -101,6 +118,7 @@ def first_steps(person):
             screen.shot("first-steps-light")
             screen.click(t("Dark"))
             computer.expects("the dark theme is not set again", f"grep -qx true {dark}")
+            person.back_in_the_dark(t("Wallpaper"))
         pages += 1
         if pages > 10:
             raise Wrong("the tour has no last page")
@@ -126,6 +144,7 @@ def control_center(person):
     screen.shot("control-center-light")
     screen.press("ctrl", "z")
     computer.expects("Ctrl + Z does not give the dark theme back", f"grep -qx true {dark}")
+    person.back_in_the_dark(t("Make it yours"))
 
 
 def quick_menu(person):
@@ -194,8 +213,9 @@ def report_a_problem(person):
     screen.see(t("Report a problem"))
     screen.shot("help")
     screen.click(t("Report"))
-    # (the page itself, or the sign-in that GitHub asks for first)
-    screen.see("Sign in to GitHub", "New issue", within=90)
+    # (the page itself, or the sign-in that GitHub asks for first: its title,
+    # or the end of the page, whichever is read)
+    screen.see("Sign in to GitHub", "New issue", "Contact GitHub Support", within=90)
     screen.shot("report")
 
 

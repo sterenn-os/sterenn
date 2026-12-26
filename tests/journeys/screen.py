@@ -8,14 +8,16 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
 
 TESTS = Path(__file__).resolve().parent.parent
 # How much larger the screen is read: tesseract misses letters of 14 px. Each
 # size reads a few words that the other misses
 SCALES = (2, 3)
-# The blue of our main buttons (red, green and blue, the least and the most)
+# The blue of our main buttons (red, green and blue, the least and the most),
+# with dark letters in the dark theme, white ones in the light theme
 ACCENT = ((40, 120), (110, 175), (225, 255))
+LIGHT_ACCENT = ((15, 50), (55, 85), (180, 215))
 # tesseract's name of each language
 READS = {"en": "eng", "fr": "fra"}
 # Seconds between two looks at the screen
@@ -41,20 +43,34 @@ class Missing(Exception):
     """What a person would look for on the screen does not show."""
 
 
-def readable(image):
-    """In grey, its main buttons like the rest: tesseract does not read their
-    dark letters on blue among light letters on dark."""
+def filled(image, color):
+    """Where the buttons of a color are, as a mask."""
     masks = [channel.point(lambda v, least=least, most=most: 255 if least <= v <= most else 0)
-             for channel, (least, most) in zip(image.split(), ACCENT)]
-    blue = ImageChops.darker(ImageChops.darker(masks[0], masks[1]), masks[2])
+             for channel, (least, most) in zip(image.split(), color)]
+    mask = ImageChops.darker(ImageChops.darker(masks[0], masks[1]), masks[2])
     # The letters filled in, then the thin lines (a window's border) left out
     for size, first, second in ((9, ImageFilter.MaxFilter, ImageFilter.MinFilter),
                                 (5, ImageFilter.MinFilter, ImageFilter.MaxFilter)):
-        blue = blue.filter(first(size)).filter(second(size))
-    # Their edge as dark as the rest: a bright ring reads as letters
+        mask = mask.filter(first(size)).filter(second(size))
+    # And the letters of a link: a button is higher
+    high = mask.reduce(4).point(lambda v: 255 if v > 200 else 0)
+    high = high.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(9)).resize(mask.size)
+    return ImageChops.darker(mask, high)
+
+
+def readable(image):
+    """In grey, its main buttons like the rest: tesseract does not read their
+    dark letters on blue among light letters on dark, nor the opposite."""
     light = image.convert("L")
-    light.paste(0, mask=blue.filter(ImageFilter.MaxFilter(5)))
-    light.paste(ImageOps.invert(image.getchannel("B")), mask=blue.filter(ImageFilter.MinFilter(5)))
+    # The windows of the light theme and what is just beside: a wallpaper has
+    # the same blue
+    window = light.reduce(4).point(lambda v: 255 if v > 150 else 0)
+    window = window.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(17)).resize(light.size)
+    # Their edge as the rest: a bright ring reads as letters
+    for blue, rest, channel in ((filled(image, ACCENT), 0, "B"),
+                                (ImageChops.darker(filled(image, LIGHT_ACCENT), window), 255, "R")):
+        light.paste(rest, mask=blue.filter(ImageFilter.MaxFilter(5)))
+        light.paste(ImageOps.invert(image.getchannel(channel)), mask=blue.filter(ImageFilter.MinFilter(5)))
     return ImageOps.invert(light)
 
 
@@ -182,6 +198,12 @@ class Screen:
                 wanted = "” or “".join(phrases)
                 raise Missing(f"“{wanted}” does not show after {within} s. The screen says: {self.text()}")
             time.sleep(PAUSE)
+
+    def light_behind(self, phrase):
+        """Whether the window is light around a phrase it shows."""
+        left, top, right, bottom = self.see(phrase)
+        beside = self.last[0].crop((left - 8, top - 8, right + 8, bottom + 8)).convert("L")
+        return ImageStat.Stat(beside).median[0] > 127
 
     # --- What a person does
 
