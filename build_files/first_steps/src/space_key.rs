@@ -4,10 +4,16 @@
 // its page and its dialog in it, Control Center its menu and its account
 // button too (docs/interface.md). COSMIC's own buttons of the header bar
 // (close, minimize) keep Enter only. Ctrl + Z, too, unless a field has the
-// keyboard: what a toast's Undo button does (toasts.rs).
+// keyboard: what a toast's Undo button does (toasts.rs). It leaves out the
+// second press of a double click that would fall on something else
+// (double_click.rs). In a dialog, Tab, Enter and Space are
+// never for the page behind.
 
+use crate::double_click;
 use cosmic::iced::core::keyboard::{self, Key, Location, key};
-use cosmic::iced::core::widget::operation::{Focusable, TextInput};
+use cosmic::iced::core::widget::operation::{
+    Focusable, Outcome, TextInput, focusable::focus_next, focusable::focus_previous,
+};
 use cosmic::iced::core::widget::{Id, Operation, Tree, tree};
 use cosmic::iced::core::{
     Clipboard, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout,
@@ -28,7 +34,30 @@ pub fn with_undo<'a, M: 'a>(
     Element::new(LikeEnter {
         content,
         undo,
+        enter: None,
         field: false,
+        dialog: false,
+    })
+}
+
+/// The same for a dialog, which keeps Tab, Enter and Space: the menu at the
+/// side goes on taking them behind it, when it was the last thing pressed
+pub fn in_dialog<'a, M: 'a>(content: cosmic::Element<'a, M>) -> cosmic::Element<'a, M> {
+    in_dialog_with(content, None)
+}
+
+/// The same, where Enter sends `enter` once nothing there took it: the
+/// button that Enter presses without the focus
+pub fn in_dialog_with<'a, M: 'a>(
+    content: cosmic::Element<'a, M>,
+    enter: Option<M>,
+) -> cosmic::Element<'a, M> {
+    Element::new(LikeEnter {
+        content,
+        undo: None,
+        enter,
+        field: false,
+        dialog: true,
     })
 }
 
@@ -36,6 +65,10 @@ thread_local! {
     /// Whether a `text_field` had the keyboard at the last Ctrl + Z. The page
     /// cannot tell from the event: `Element::map` hides that it was taken
     static IN_FIELD: Cell<bool> = const { Cell::new(false) };
+
+    /// Whether Enter or Space went down in a dialog: it can close there,
+    /// and the key comes up in the page
+    static IN_DIALOG: Cell<bool> = const { Cell::new(false) };
 }
 
 /// A text field that `with_undo` does not see, outside its page (the search
@@ -45,15 +78,58 @@ pub fn text_field<'a, M: 'a>(field: cosmic::Element<'a, M>) -> cosmic::Element<'
     Element::new(LikeEnter {
         content: field,
         undo: None,
+        enter: None,
         field: true,
+        dialog: false,
     })
 }
 
 struct LikeEnter<'a, M> {
     content: cosmic::Element<'a, M>,
     undo: Option<M>,
+    /// What Enter does in a dialog when nothing there has the focus
+    enter: Option<M>,
     /// Only a field (text_field): Space is its own
     field: bool,
+    /// A dialog (in_dialog)
+    dialog: bool,
+}
+
+/// Tab, and whether it goes back (Shift)
+fn is_tab(event: &Event) -> Option<bool> {
+    match event {
+        Event::Keyboard(keyboard::Event::KeyPressed {
+            key: Key::Named(key::Named::Tab),
+            modifiers,
+            ..
+        }) if !modifiers.control() => Some(modifiers.shift()),
+        _ => None,
+    }
+}
+
+/// What a key that goes down or up is to a dialog
+struct Pressed {
+    /// Enter or Space, which press a button
+    button: bool,
+    enter: bool,
+    down: bool,
+    /// Held down since an earlier press
+    held: bool,
+}
+
+fn pressed(event: &Event) -> Option<Pressed> {
+    let (key, down, held) = match event {
+        Event::Keyboard(keyboard::Event::KeyPressed { key, repeat, .. }) => (key, true, *repeat),
+        Event::Keyboard(keyboard::Event::KeyReleased { key, .. }) => (key, false, false),
+        _ => return None,
+    };
+    let enter = *key == Key::Named(key::Named::Enter);
+    Some(Pressed {
+        button: enter || is_space(key),
+        enter,
+        down,
+        held,
+    })
 }
 
 /// Ctrl + Z, wherever the layout has its Z, not held down
@@ -219,9 +295,29 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
         shell: &mut Shell<'_, M>,
         viewport: &Rectangle,
     ) {
+        let left_out = double_click::leaves_out(event, cursor, false, |look| {
+            self.content
+                .as_widget_mut()
+                .operate(tree, layout, renderer, look);
+        });
+        if left_out {
+            return;
+        }
+        let key = pressed(event);
+        // (the rest of a press that closed the dialog: held down, then up)
+        let rest = |key: &Pressed| key.button && (key.held || !key.down);
+        if !self.dialog && IN_DIALOG.get() && key.as_ref().is_some_and(rest) {
+            return;
+        }
         self.content.as_widget_mut().update(
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
         );
+        if let Some(key) = &key
+            && key.down
+            && !key.held
+        {
+            IN_DIALOG.set(self.dialog && key.button);
+        }
         if self.field {
             if is_undo(event) {
                 let mut typing = Typing::default();
@@ -252,6 +348,32 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
                 tree, &enter, layout, cursor, renderer, clipboard, shell, viewport,
             );
         }
+        if self.dialog {
+            if let Some(back) = is_tab(event) {
+                let mut moves: Option<Box<dyn Operation>> = Some(if back {
+                    Box::new(focus_previous())
+                } else {
+                    Box::new(focus_next())
+                });
+                while let Some(mut step) = moves.take() {
+                    self.operate(tree, layout, renderer, step.as_mut());
+                    if let Outcome::Chain(next) = step.finish() {
+                        moves = Some(next);
+                    }
+                }
+                shell.request_redraw();
+                shell.capture_event();
+            } else if let Some(key) = key.filter(|key| key.button) {
+                if key.enter
+                    && key.down
+                    && !key.held
+                    && let Some(enter) = self.enter.take()
+                {
+                    shell.publish(enter);
+                }
+                shell.capture_event();
+            }
+        }
     }
 
     fn mouse_interaction(
@@ -278,6 +400,7 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
         self.content
             .as_widget_mut()
             .overlay(tree, layout, renderer, viewport, translation)
+            .map(|content| overlay::Element::new(Box::new(Over { content })))
     }
 
     fn a11y_nodes(
@@ -307,6 +430,87 @@ impl<M> Widget<M, cosmic::Theme, cosmic::Renderer> for LikeEnter<'_, M> {
         self.content
             .as_widget()
             .drag_destinations(state, layout, renderer, dnd_rectangles);
+    }
+}
+
+/// What the page shows over itself (a menu, a list): a double click there
+/// is one click too
+struct Over<'a, M> {
+    content: overlay::Element<'a, M, cosmic::Theme, cosmic::Renderer>,
+}
+
+impl<M> overlay::Overlay<M, cosmic::Theme, cosmic::Renderer> for Over<'_, M> {
+    fn layout(&mut self, renderer: &cosmic::Renderer, bounds: Size) -> layout::Node {
+        self.content.as_overlay_mut().layout(renderer, bounds)
+    }
+
+    fn draw(
+        &self,
+        renderer: &mut cosmic::Renderer,
+        theme: &cosmic::Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+    ) {
+        self.content
+            .as_overlay()
+            .draw(renderer, theme, style, layout, cursor);
+    }
+
+    fn operate(
+        &mut self,
+        layout: Layout<'_>,
+        renderer: &cosmic::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        self.content
+            .as_overlay_mut()
+            .operate(layout, renderer, operation);
+    }
+
+    fn update(
+        &mut self,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &cosmic::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, M>,
+    ) {
+        let left_out = double_click::leaves_out(event, cursor, true, |look| {
+            self.content
+                .as_overlay_mut()
+                .operate(layout, renderer, look);
+        });
+        if left_out {
+            return;
+        }
+        self.content
+            .as_overlay_mut()
+            .update(event, layout, cursor, renderer, clipboard, shell);
+    }
+
+    fn mouse_interaction(
+        &self,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &cosmic::Renderer,
+    ) -> mouse::Interaction {
+        self.content
+            .as_overlay()
+            .mouse_interaction(layout, cursor, renderer)
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        layout: Layout<'b>,
+        renderer: &cosmic::Renderer,
+    ) -> Option<overlay::Element<'b, M, cosmic::Theme, cosmic::Renderer>> {
+        self.content.as_overlay_mut().overlay(layout, renderer)
+    }
+
+    fn index(&self) -> f32 {
+        self.content.as_overlay().index()
     }
 }
 

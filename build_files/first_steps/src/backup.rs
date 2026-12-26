@@ -353,7 +353,7 @@ fn write_in(dir: &Path, path: &Path, contents: &[u8], mode: u32) -> bool {
 
 /// The chosen drive, while it is plugged in
 pub(crate) fn device(disk: &str) -> PathBuf {
-    host::file(&backup_files::disk_path(disk).to_string_lossy())
+    backup_files::disk_path(disk)
 }
 
 /// The backup's set-up (None: not set up, or its file is damaged)

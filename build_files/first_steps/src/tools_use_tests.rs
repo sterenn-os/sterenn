@@ -32,6 +32,42 @@ fn everything_can_fail() {
     );
 }
 
+/// A dialog that opens from the menu at the side: Tab goes through its
+/// buttons, not through the menu behind it
+#[test]
+fn a_dialog_keeps_the_keyboard() {
+    on_a_new_account("use_tests::a_dialog_keeps_the_keyboard", |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        use_check::takes(host, "cosmic-settings");
+        let start = tools_start::Start::default();
+        let mut lea = Person::<App>::opens(start, SIZE);
+        assert!(lea.presses_named("Settings"));
+        lea.sees("“Open Settings” did not work");
+        let mut reached = Vec::new();
+        for _ in 0..4 {
+            lea.presses(Named::Tab);
+            let focused = lea.all_controls().into_iter().find(|it| it.focused);
+            reached.push(focused.expect("a control").words);
+        }
+        let buttons = [
+            "Technical details",
+            "Report the problem",
+            "Close",
+            "Try again",
+        ];
+        assert_eq!(reached, buttons);
+        lea.presses_with(Modifiers::SHIFT, Named::Tab);
+        lea.holds_enter();
+        // (long enough for Settings to be started once more)
+        for _ in 0..20 {
+            lea.waits::<()>();
+            assert!(!lea.shows("Close"));
+        }
+        assert_eq!(lea.window.app.section, Section::Essentials);
+    });
+}
+
 /// The family board
 #[test]
 fn notes_can_be_pressed() {

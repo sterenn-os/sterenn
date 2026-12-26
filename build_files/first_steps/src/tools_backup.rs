@@ -616,7 +616,7 @@ fn words(args: &[&str]) -> Vec<String> {
 
 /// Whether the computer has a Family folder (family_folder.rs makes it)
 fn family_folder() -> bool {
-    std::path::Path::new(status::backup_files::FAMILY_FOLDER).is_dir()
+    sterenn_apps::host::file(status::backup_files::FAMILY_FOLDER).is_dir()
 }
 
 /// The helper, through pkexec (on this thread: the page runs it in the
@@ -782,7 +782,7 @@ fn read() -> Read {
     // (the helper writes whose copy it is, in this account's own folder)
     let about = std::fs::metadata("/proc/self").ok().and_then(|me| {
         use std::os::unix::fs::MetadataExt;
-        let path = std::path::Path::new(status::backup_files::OPEN)
+        let path = sterenn_apps::host::file(status::backup_files::OPEN)
             .join(me.uid().to_string())
             .join("about");
         std::fs::read_to_string(path).ok()

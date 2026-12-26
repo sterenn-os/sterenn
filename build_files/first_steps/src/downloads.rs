@@ -722,7 +722,7 @@ impl Application for App {
             Some(card) => Some(card.dialog(Message::Card)),
             None => downloads_dialogs::dialog(self),
         };
-        dialog.map(sterenn_apps::space_key::like_enter)
+        dialog.map(sterenn_apps::space_key::in_dialog)
     }
 }
 

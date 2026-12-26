@@ -6,7 +6,7 @@ use press_check::nothing_goes_wrong;
 use sterenn_apps::host::Host;
 use use_check::{Person, gives, on_a_new_account};
 
-const PARENT: Mode = Mode::Parent {
+pub(super) const PARENT: Mode = Mode::Parent {
     user: None,
     tab: None,
     family: false,
@@ -16,7 +16,7 @@ const PARENT: Mode = Mode::Parent {
 };
 
 /// What the root helper keeps of a child: the account, then its rules
-const HELPER_DOES: &str = r#"
+pub(super) const HELPER_DOES: &str = r#"
     rules="$ROOT/var/lib/sterenn/parental-rules"
     mkdir -p "$rules"
     case $2 in
@@ -29,7 +29,7 @@ const HELPER_DOES: &str = r#"
     esac"#;
 
 /// Léa's child Tom has limits
-fn tom(host: &Host) {
+pub(super) fn tom(host: &Host) {
     i18n::init(&i18n::PARENTAL);
     host.write(
         "/etc/passwd",
@@ -37,6 +37,13 @@ fn tom(host: &Host) {
     );
     let rules = Rules::default().to_json();
     host.write("/var/lib/sterenn/parental-rules/tom.json", &rules);
+    links(host);
+}
+
+/// Another computer answers at once when a parent links it
+fn links(host: &Host) {
+    let does = r#"[ "$2" != link ] || echo "linked Office""#;
+    use_check::gives(host, "pkexec", does);
 }
 
 #[test]
@@ -48,7 +55,11 @@ fn a_family_can_press_everything() {
 #[test]
 fn a_new_parent_can_press_everything() {
     let test = "use_tests::a_new_parent_can_press_everything";
-    nothing_goes_wrong::<App>(test, SIZE, |_| i18n::init(&i18n::PARENTAL), || PARENT);
+    let nobody = |host: &Host| {
+        i18n::init(&i18n::PARENTAL);
+        links(host);
+    };
+    nothing_goes_wrong::<App>(test, SIZE, nobody, || PARENT);
 }
 
 #[test]

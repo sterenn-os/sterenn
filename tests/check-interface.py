@@ -159,7 +159,11 @@ for path in sorted(SRC.glob("*.rs")):
             if match.group(1) not in views:
                 continue
             end = min(at for at in starts if at > match.start())
-            if not re.search(r"\bspace_key::|\btoasts\.over\(", source[match.start() : end]):
+            body = source[match.start() : end]
+            if match.group(1) == "dialog":
+                if "space_key::in_dialog" not in body:
+                    fail(path, source, match.start(), "a dialog keeps the keys it is given: space_key::in_dialog")
+            elif not re.search(r"\bspace_key::|\btoasts\.over\(", body):
                 fail(path, source, match.start(), "Space presses buttons too: space_key::like_enter")
         if "fn nav_model(" in source and "fn nav_bar(" not in source:
             fail(path, source, window.start(), "the side menu takes Space too: Application::nav_bar")

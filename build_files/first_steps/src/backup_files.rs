@@ -4,7 +4,7 @@
 // named on the disk.
 
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// The backup's folder: what was chosen and where the copy stands, that
 /// everyone may read. The password, root's alone
@@ -83,7 +83,7 @@ pub fn valid_disk(id: &str) -> bool {
 
 /// The chosen disk, while it is plugged in
 pub fn disk_path(id: &str) -> PathBuf {
-    Path::new("/dev/disk/by-uuid").join(id)
+    crate::host::file("/dev/disk/by-uuid").join(id)
 }
 
 /// What a parent chose
