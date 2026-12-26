@@ -518,3 +518,23 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod press_check;
+#[cfg(test)]
+mod use_check;
+
+#[cfg(test)]
+mod use_tests {
+    use super::*;
+
+    #[test]
+    fn everything_can_be_pressed() {
+        press_check::nothing_goes_wrong::<App>(
+            "use_tests::everything_can_be_pressed",
+            SIZE,
+            |_| i18n::init(&i18n::CAPSULE),
+            || (),
+        );
+    }
+}

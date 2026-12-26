@@ -136,7 +136,7 @@ fn now() -> i64 {
 }
 
 /// The window's default size, like Tonight's sky (docs/interface.md)
-const SIZE: (f32, f32) = (760.0, 760.0);
+pub(super) const SIZE: (f32, f32) = (760.0, 760.0);
 
 fn run() -> i32 {
     // (the missions say du / tu where the tour says Sie / vous)

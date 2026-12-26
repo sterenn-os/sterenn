@@ -1,0 +1,115 @@
+// Control Center, used as a person does (use_check.rs)
+
+use super::*;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
+use press_check::nothing_goes_wrong;
+use use_check::{Person, gives, on_a_new_account};
+
+#[test]
+fn an_administrator_can_press_everything() {
+    nothing_goes_wrong::<App>(
+        "use_tests::an_administrator_can_press_everything",
+        SIZE,
+        |host| {
+            i18n::init(&i18n::TOOLS);
+            gives(host, "id", "echo lea wheel");
+        },
+        tools_start::Start::default,
+    );
+}
+
+/// On a system that has none of the programs its pages start
+#[test]
+fn everything_can_fail() {
+    nothing_goes_wrong::<App>(
+        "use_tests::everything_can_fail",
+        SIZE,
+        |host| {
+            i18n::init(&i18n::TOOLS);
+            use_check::takes_all(host);
+        },
+        tools_start::Start::default,
+    );
+}
+
+/// The family board
+#[test]
+fn notes_can_be_pressed() {
+    nothing_goes_wrong::<board::Board>(
+        "use_tests::notes_can_be_pressed",
+        board::SIZE,
+        |_| i18n::init(&i18n::TOOLS),
+        || board::Flags,
+    );
+}
+
+#[test]
+fn the_quick_menu_can_be_pressed() {
+    nothing_goes_wrong::<quick::App>(
+        "use_tests::the_quick_menu_can_be_pressed",
+        quick::SIZE,
+        |_| i18n::init(&i18n::TOOLS),
+        || (),
+    );
+}
+
+/// The quick menu with the keyboard alone, as it is made for
+#[test]
+fn the_quick_menu_starts_what_is_typed() {
+    on_a_new_account("use_tests::the_quick_menu_starts_what_is_typed", |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        let locked = || {
+            let calls = host.calls();
+            calls
+                .iter()
+                .filter(|call| *call == "loginctl lock-session")
+                .count()
+        };
+        let mut lea = Person::<quick::App>::opens((), quick::SIZE);
+        lea.types("lock");
+        lea.presses(Named::Enter);
+        assert!(lea.left());
+        assert_eq!(locked(), 1);
+
+        let mut lea = Person::<quick::App>::opens((), quick::SIZE);
+        for key in [Named::ArrowDown, Named::ArrowDown, Named::ArrowUp] {
+            lea.presses(key);
+        }
+        lea.presses(Named::Enter);
+        assert!(lea.left());
+        assert_eq!(locked(), 2);
+
+        let mut lea = Person::<quick::App>::opens((), quick::SIZE);
+        lea.presses(Named::Escape);
+        assert!(lea.left());
+        assert_eq!(locked(), 2);
+    });
+}
+
+/// The theme, as the ujust command changes it (60-custom.just)
+const THEME: &str = r#"
+    [ "$1" = toggle-dark-mode ] || exit 0
+    mode="$HOME/.config/cosmic/com.system76.CosmicTheme.Mode/v1"
+    mkdir -p "$mode"
+    if [ "$2" = dark ]; then echo true; else echo false; fi > "$mode/is_dark""#;
+
+#[test]
+fn a_setting_is_found_changed_and_undone() {
+    let test = "use_tests::a_setting_is_found_changed_and_undone";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "ujust", THEME);
+        let mut lea = Person::<App>::opens(tools_start::Start::default(), SIZE);
+        lea.clicks_field();
+        lea.types("dark");
+        lea.presses(Named::Enter);
+        lea.sees("Make it yours");
+        lea.clicks("Light");
+        lea.sees("Light, current choice");
+        // (what the button of the toast does too)
+        lea.presses_letter(Modifiers::CTRL, "z");
+        lea.sees("Dark, current choice");
+    });
+}

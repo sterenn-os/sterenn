@@ -52,7 +52,7 @@ pub const WORKSPACE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 /// its Wayland thread can destroy a window's rounded corners after the
 /// display connection is gone, a crash in libwayland as the app closes.
 pub fn quit() -> ! {
-    std::process::exit(0)
+    host::quit()
 }
 
 /// Another window of this app, started by `program` (this program's own

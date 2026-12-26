@@ -133,7 +133,7 @@ fn login() -> i32 {
 }
 
 /// The window's default size
-const SIZE: (f32, f32) = (480.0, 760.0);
+pub(super) const SIZE: (f32, f32) = (480.0, 760.0);
 
 fn run() -> i32 {
     let settings = Settings::default()

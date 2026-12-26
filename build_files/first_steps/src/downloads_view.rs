@@ -179,6 +179,21 @@ pub(crate) fn warning_caption<'a>(words: impl Into<String>) -> Element<'a, Messa
         .into()
 }
 
+/// The room on the disk, and what the downloads take
+fn space(app: &App) -> Option<(u64, u64, u64)> {
+    let snapshot = app.snapshot.as_ref()?;
+    let taken = snapshot
+        .lines
+        .iter()
+        .filter(|line| !line.gone)
+        .map(|line| match line.item.state {
+            State::Done => line.item.size.unwrap_or(0),
+            _ => line.item.got,
+        })
+        .sum();
+    (snapshot.total > 0).then_some((snapshot.free, snapshot.total, taken))
+}
+
 /// The menu, with the downloads under way and the room on the disk at its
 /// foot
 pub fn nav_bar<'a>(
@@ -204,7 +219,7 @@ pub fn nav_bar<'a>(
     if let Some(band) = band::band(app) {
         column = column.push(band.map(cosmic::Action::App));
     }
-    if let Some((free, total, taken)) = crate::space(app) {
+    if let Some((free, total, taken)) = space(app) {
         let used = 1.0 - free as f32 / total as f32;
         let mut room = widget::column::with_capacity(3)
             .spacing(space_xxs)

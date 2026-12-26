@@ -66,7 +66,11 @@ mod parental_texts;
 mod parental_told;
 mod parental_view;
 #[cfg(test)]
+mod press_check;
+#[cfg(test)]
 mod text_width;
+#[cfg(test)]
+mod use_check;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_access::{AccessMessage, load, save};
@@ -932,3 +936,7 @@ impl Application for App {
 #[cfg(test)]
 #[path = "parental_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "parental_use_tests.rs"]
+mod use_tests;

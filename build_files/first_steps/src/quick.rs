@@ -659,7 +659,7 @@ impl Application for App {
 }
 
 /// The menu's size (docs/interface.md)
-const SIZE: (f32, f32) = (540.0, 660.0);
+pub(super) const SIZE: (f32, f32) = (540.0, 660.0);
 
 /// The menu, unless it is open: then it closes
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
