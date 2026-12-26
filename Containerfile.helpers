@@ -79,6 +79,10 @@ COPY website/guide/it/start.txt /website/guide/it/start.txt
 COPY website/guide/pt-br/start.txt /website/guide/pt-br/start.txt
 COPY website/guide/nl/start.txt /website/guide/nl/start.txt
 COPY website/guide/pl/start.txt /website/guide/pl/start.txt
+# The unit tests draw there each screen they lay out, with the clock stopped
+# (fits_check.rs). The image does not take them: a pull request compares them
+# with those of main (tests/app-screens.py).
+ENV STERENN_SCREENS=/out/screens STERENN_SCREENS_CLOCK=/fixed_clock.so
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. The tests are a debug build, in a folder of its
@@ -96,6 +100,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
         libxcrypt-devel libcurl-devel glibc-static python3 \
     && export SOURCE_DATE_EPOCH=1 \
     && cd /tour && find . -type f -exec touch {} + \
+    && gcc -shared -fPIC -O2 -Wall -Wextra -Werror -o "${STERENN_SCREENS_CLOCK}" fixed_clock.c \
     && CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --locked \
     && cargo build --release --locked \
     && /cargo/target/release/sterenn-apps sterenn-tour --check \

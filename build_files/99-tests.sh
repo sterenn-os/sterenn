@@ -1552,6 +1552,20 @@ for variant in /ctx/previous_defaults/theme/stock/cosmic /ctx/previous_defaults/
 done
 test -L /etc/systemd/system/multi-user.target.wants/sterenn-migrate-defaults.service
 /ctx/build_files/migrate-defaults-test.sh "${MIGRATE}"
+# A new account keeps what it chooses before the next start, even when that was
+# a default once (the dock that never hides) or moves an app of the dock
+new_account="$(mktemp -d)"
+cp -a /etc/skel/. "${new_account}/"
+dock="${new_account}/.config/cosmic/com.system76.CosmicPanel.Dock/v1/autohide"
+dock_apps="${new_account}/.config/cosmic/com.system76.CosmicAppList/v1/favorites"
+chosen_apps=$'[\n    "org.mozilla.firefox",\n    "io.github.sterenn_os.Tools",\n]'
+mkdir -p "$(dirname "${dock}")" "$(dirname "${dock_apps}")"
+echo Never > "${dock}"
+echo "${chosen_apps}" > "${dock_apps}"
+HOME="${new_account}" "${MIGRATE}" --user
+[[ "$(cat "${dock}")" == Never && "$(cat "${dock_apps}")" == "${chosen_apps}" ]] \
+    || { echo "The dock a new account chose was undone"; exit 1; }
+rm -rf "${new_account}"
 
 # Secure Boot: the Universal Blue akmods key (enrolled with
 # `ujust enroll-secure-boot-key`) is in every image, so it can be enrolled

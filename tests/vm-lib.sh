@@ -613,8 +613,9 @@ close_app() {
 }
 # A problem the boot test fails on but the update test only warns about (its
 # account was made by the previous image): what a new account gets at its
-# first login (COSMIC's first-run assistant, Sterenn OS's tour) and the
-# Firefox policies. Kept in DESKTOP_PROBLEMS for the boot test.
+# first login (COSMIC's first-run assistant, Sterenn OS's tour), what starts
+# with the session and what a terminal shows. Kept in DESKTOP_PROBLEMS for
+# the boot test.
 DESKTOP_PROBLEMS=()
 desktop_problem() { warn "$*"; DESKTOP_PROBLEMS+=("$*"); }
 
@@ -632,6 +633,15 @@ demo_start() {
     while [[ "$1" == *=* ]]; do settings+=" $1"; shift; done
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV}${settings} \
         setsid -f systemd-cat -t ${1##*/} $* >/dev/null 2>&1 </dev/null"
+}
+
+# Usage: window_open [VARIABLE=value...] <program> [arguments...]
+#   demo_start, then the wait for its window (still_watch). Returns 1 when
+#   the program did not start.
+window_open() {
+    still_watch
+    demo_start "$@" || { still_cancel; return 1; }
+    still_wait
 }
 
 # Usage: app_shown <program> [watched]
@@ -791,13 +801,43 @@ stable_preview() {
     echo "STERENN_OS_RELEASE=/run/sterenn/preview-os-release STERENN_UPDATES_STATUS_JSON=/run/sterenn/preview-status.json "
 }
 
+# COSMIC's first-run assistant (cosmic-initial-setup) must not open: new
+# accounts skip it (build_files/20-cosmic.sh)
+no_first_run() {
+    vm "pgrep -u ${DEMO_USER} -f cosmic-initial-setup" >/dev/null || return 0
+    screenshot "${SHOTS}/02-first-run"
+    desktop_problem "COSMIC's first-run assistant opened at the login"
+    vm "pkill -u ${DEMO_USER} -f cosmic-initial-setup" || true
+    sleep 8
+}
+
+# What starts with the session, apart from the desktop itself
+login_services() {
+    local started
+    # Backups (Déjà Dup): its package starts the monitor that runs the
+    # automatic backups at login (a Flatpak could not, see 30-packages.sh)
+    wait_for 30 "pgrep -u ${DEMO_USER} -f deja-dup-monitor" \
+        || desktop_problem "the Déjà Dup backup monitor did not start at login"
+    # COSMIC's settings service runs without SIGHUP, the first bit of the
+    # signals it blocks (/usr/libexec/sterenn-settings-daemon)
+    vm "grep -q '^SigBlk:.*[13579bdf]\$' /proc/\$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)/status" \
+        || desktop_problem "COSMIC's settings service does not run, or gets SIGHUP"
+    # (what it starts would not get SIGHUP either: nothing known today)
+    started="$(vm "ps -o args= --ppid \$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)" || true)"
+    [[ -z "${started}" ]] || warning "COSMIC's settings service started, without SIGHUP: ${started}"
+    # The Games folder (sterenn-games-folder.service), next to the folders of
+    # xdg-user-dirs. English here, the test system has no language set
+    wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
+            && test -d /home/${DEMO_USER}/Games" \
+        || desktop_problem "the Games folder was not made at login"
+}
+
 # The whole tour: login screen, first login, desktop, App Library, a few apps
 # and the lock screen
 desktop_tour() {
     mkdir -p "${OUT}/${SHOTS}"
     demo_user || return 1
-    # New accounts get the first steps tour (not the account kept from the
-    # previous image in the update test)
+    # New accounts get the first steps tour
     local first_steps=false
     vm "test -e ~${DEMO_USER}/.config/sterenn/first-steps-pending" && first_steps=true
     screenshot "${SHOTS}/01-login-screen"
@@ -811,17 +851,9 @@ desktop_tour() {
             || desktop_problem "the session is not in English (${setting}), as the website's screenshots must be"
     done
 
-    # First login: COSMIC's first-run assistant (cosmic-initial-setup) must
-    # not open (new accounts skip it, build_files/20-cosmic.sh). Our tour
-    # opens instead. (The update test's account comes from the stable
-    # image, see vm-update-test.sh.)
+    # First login: our tour opens
     sleep 30
-    if vm "pgrep -u ${DEMO_USER} -f cosmic-initial-setup" >/dev/null; then
-        screenshot "${SHOTS}/02-first-run"
-        desktop_problem "COSMIC's first-run assistant opened at the first login"
-        vm "pkill -u ${DEMO_USER} -f cosmic-initial-setup" || true
-        sleep 8
-    fi
+    no_first_run
     # The top of the screen starts with a band of dots, as high as the
     # panel, that stays until the desktop is drawn again (this VM draws
     # without a GPU): the light theme and back draw it again, once the apps
@@ -837,23 +869,7 @@ desktop_tour() {
     if [[ "${first_steps}" == true ]]; then
         first_steps_shots || true
     fi
-    # Backups (Déjà Dup): its package starts the monitor that runs the
-    # automatic backups at login (a Flatpak could not, see 30-packages.sh)
-    wait_for 30 "pgrep -u ${DEMO_USER} -f deja-dup-monitor" \
-        || desktop_problem "the Déjà Dup backup monitor did not start at login"
-    # COSMIC's settings service runs without SIGHUP, the first bit of the
-    # signals it blocks (/usr/libexec/sterenn-settings-daemon)
-    vm "grep -q '^SigBlk:.*[13579bdf]\$' /proc/\$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)/status" \
-        || desktop_problem "COSMIC's settings service does not run, or gets SIGHUP"
-    # (what it starts would not get SIGHUP either: nothing known today)
-    local started
-    started="$(vm "ps -o args= --ppid \$(pgrep -u ${DEMO_USER} -f '^/usr/libexec/cosmic-settings-daemon' | head -n 1)" || true)"
-    [[ -z "${started}" ]] || warning "COSMIC's settings service started, without SIGHUP: ${started}"
-    # The Games folder (sterenn-games-folder.service), next to the folders of
-    # xdg-user-dirs. English here, the test system has no language set
-    wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
-            && test -d /home/${DEMO_USER}/Games" \
-        || desktop_problem "the Games folder was not made at login"
+    login_services
 
     screenshot "${SHOTS}/03-desktop"
     dock_checks
@@ -962,12 +978,8 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
-        # Its list changes with each letter (a crash fails vm_check_crashes).
-        # A branch's update test (START_WATCH) runs published images, without
-        # the branch's apps: its boot test types in them
-        if [[ "${name}" == 06-quick-menu && -n "${START_WATCH:-}" ]]; then
-            echo "::notice::Published image tested from a branch: nothing typed in the quick menu"
-        elif [[ "${name}" == 06-quick-menu ]]; then
+        # Its list changes with each letter (a crash fails vm_check_crashes)
+        if [[ "${name}" == 06-quick-menu ]]; then
             type_text wifi
             sleep 2
         fi
@@ -1015,9 +1027,8 @@ desktop_tour() {
         && vm "mkdir -p /run/sterenn && printf '%s\\n' \
             '{\"type\":\"ProgressBytes\",\"task\":\"pulling\",\"bytes\":1288490188,\"bytesTotal\":2147483648}' \
             > ${progress}"; then
-        if demo_start /usr/libexec/sterenn-updates; then
-            sleep 12
-            app_shown /usr/libexec/sterenn-updates
+        if window_open /usr/libexec/sterenn-updates; then
+            app_shown /usr/libexec/sterenn-updates watched
             screenshot "${SHOTS}/06-updates-progress"
             close_app '^/usr/libexec/sterenn-updates'
         fi
@@ -1046,25 +1057,22 @@ desktop_tour() {
                 {version: $current, "container-image-reference": $image, booted: true, staged: false},
                 {version: $previous, "container-image-reference": $image, booted: false, staged: false}]}')"
         if vm "mkdir -p /run/sterenn && cat > ${ready} && chmod 644 ${ready}" <<< "${status}" \
-            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-updates; then
-            sleep 12
-            app_shown /usr/libexec/sterenn-updates
+            && window_open "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-updates; then
+            app_shown /usr/libexec/sterenn-updates watched
             screenshot "${SHOTS}/06-updates"
             close_app '^/usr/libexec/sterenn-updates'
         fi
         # Go back, in Control Center: the same computer once that update
         # is installed, the version before it still there
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
-            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
-            sleep 12
+            && window_open "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             screenshot "${SHOTS}/06-tools-rollback"
             close_app '^/usr/libexec/sterenn-tools'
         fi
         # Go back once the version before the update was chosen in the boot
         # menu: the update still starts at the next restart, unless kept
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= [(.[0] | .staged = false), .[1]]' <<< "${status}")" \
-            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
-            sleep 12
+            && window_open "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             screenshot "${SHOTS}/06-tools-keep"
             close_app '^/usr/libexec/sterenn-tools'
         fi
@@ -1076,9 +1084,8 @@ desktop_tour() {
     # Updates once more with the light theme: its symbols and accent must
     # read on both (COSMIC apps follow the setting as it changes)
     if vm "test -x /usr/libexec/sterenn-updates" && demo_dark_theme false; then
-        if demo_start /usr/libexec/sterenn-updates; then
-            sleep 12
-            app_shown /usr/libexec/sterenn-updates
+        if window_open /usr/libexec/sterenn-updates; then
+            app_shown /usr/libexec/sterenn-updates watched
             screenshot "${SHOTS}/06-updates-light"
             close_app '^/usr/libexec/sterenn-updates'
         fi
@@ -1128,7 +1135,7 @@ EOF_DIFFER
 osd_shots() {
     local try state=""
     screenshot osd-before
-    # (the update test's computer has no sound card)
+    # (a computer without a sound card has no volume)
     if vm "test -e /proc/asound/card0"; then
         for try in 1 2 3; do
             monitor "sendkey volumedown"
@@ -1909,11 +1916,10 @@ web_apps_address_checks() {
         warn "Web apps: wl-copy could not put an address in the clipboard"
     fi
 
-    if ! demo_start STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps; then
+    if ! window_open STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps; then
         desktop_problem "Web apps: could not open the page"
         return 0
     fi
-    sleep 12
     local corner x y field add
     screenshot web-apps-window
     for shot in "${OUT}/web-apps-window.png" "${OUT}/web-apps-window.ppm"; do
@@ -2210,6 +2216,42 @@ archive_checks() {
     return "${archive_failed}"
 }
 
+# The family backup, set up as a parent does in Control Center on a new USB
+# drive, with its first copy. The caller has a function "problem" for what is
+# wrong, and gets the drive in its variables disk and uuid. Needs a USB
+# controller named xhci. Returns 1 when there is no drive.
+# Usage: backup_set_up <user id of the parent>
+backup_set_up() {
+    local uid="$1" i state dir=/var/lib/sterenn/backup
+    truncate -s 4G "${WORK}/backup.raw"
+    qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"backup","file":{"driver":"file","filename":"'"${WORK}/backup.raw"'"}}}'
+    qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"backup","bus":"xhci.0","drive":"backup","removable":true}}'
+    for (( i = 0; i < 30; i++ )); do
+        disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
+        [[ -n "${disk}" ]] && break
+        sleep 1
+    done
+    [[ -n "${disk}" ]] || { problem "the drive did not show up"; return 1; }
+    vm "mkfs.exfat -L FAMILY /dev/${disk} >/dev/null && udevadm settle" \
+        || { problem "could not format the drive"; return 1; }
+    uuid="$(vm "blkid -s UUID -o value /dev/${disk}")"
+
+    # Set up as Control Center asks through pkexec, the password typed on
+    # the standard input. The first copy starts by itself
+    vm "printf sterenn-test | PKEXEC_UID=${uid} /usr/libexec/sterenn-backup set-up ${uuid} password family" \
+        || problem "the set-up was refused"
+    for (( i = 0; i < 300; i++ )); do
+        jq -e '.tried != null' <<< "$(vm "cat ${dir}/state.json" 2>/dev/null)" >/dev/null 2>&1 && break
+        sleep 3
+    done
+    state="$(vm "cat ${dir}/state.json" 2>/dev/null)" || state="{}"
+    if ! jq -e '.last != null and .problem == null' <<< "${state}" >/dev/null 2>&1; then
+        problem "the first copy did not go through: ${state}"
+        vm "journalctl -b -u sterenn-backup.service --no-pager -n 30" || true
+    fi
+    return 0
+}
+
 # The family backup (backup.rs, Protect your files in Control Center) on a
 # USB drive, as a parent sets it up: its service makes the first copy, a
 # file deleted since is found in the copy opened as Files opens it, the
@@ -2227,32 +2269,7 @@ backup_checks() {
     uid="$(vm "id -u ${DEMO_USER}")" || { problem "no test user"; return 1; }
     vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ~/Documents && echo backup-check > ~/Documents/backup-check.txt'" \
         || problem "could not write the test file"
-    truncate -s 4G "${WORK}/backup.raw"
-    qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"backup","file":{"driver":"file","filename":"'"${WORK}/backup.raw"'"}}}'
-    qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"backup","bus":"xhci.0","drive":"backup","removable":true}}'
-    for (( i = 0; i < 30; i++ )); do
-        disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
-        [[ -n "${disk}" ]] && break
-        sleep 1
-    done
-    [[ -n "${disk}" ]] || { problem "the drive did not show up"; return 1; }
-    vm "mkfs.exfat -L FAMILY /dev/${disk} >/dev/null && udevadm settle" \
-        || { problem "could not format the drive"; return 1; }
-    uuid="$(vm "blkid -s UUID -o value /dev/${disk}")"
-
-    # Set up as Control Center asks through pkexec, the password typed on
-    # the standard input. The first copy starts by itself
-    vm "printf sterenn-test | PKEXEC_UID=${uid} ${backup} set-up ${uuid} password family" \
-        || problem "the set-up was refused"
-    for (( i = 0; i < 300; i++ )); do
-        jq -e '.tried != null' <<< "$(state)" >/dev/null 2>&1 && break
-        sleep 3
-    done
-    state="$(state)"
-    if ! jq -e '.last != null and .problem == null' <<< "${state}" >/dev/null 2>&1; then
-        problem "the first copy did not go through: ${state}"
-        vm "journalctl -b -u sterenn-backup.service --no-pager -n 30" || true
-    fi
+    backup_set_up "${uid}" || return 1
     [[ "$(vm "stat -c %a ${dir}/repository" 2>/dev/null)" == 600 ]] \
         || problem "the copies' id is not kept, root's alone"
     on_drive "test -f 'Sterenn backup/config' && test -f 'Sterenn backup - read me.txt'" \
@@ -2896,9 +2913,8 @@ PROBE
         vm "${user} python3 -I ${PROBES}/downloads-shot.py clean" || true
         return 0
     fi
-    if demo_start /usr/libexec/sterenn-downloads; then
-        sleep 10
-        app_shown /usr/libexec/sterenn-downloads
+    if window_open /usr/libexec/sterenn-downloads; then
+        app_shown /usr/libexec/sterenn-downloads watched
         screenshot "${SHOTS}/06-downloads"
         close_app '^/usr/libexec/sterenn-downloads( |$)'
     else
@@ -3634,9 +3650,8 @@ NOTE
         note="${note##*/}"
         wait_for 30 "test -f /var/lib/sterenn/board/${PARENTAL_CHILD}/${note%.note}.seen" \
             || problem "the session did not tell about a note left on the family board"
-        if demo_start /usr/libexec/sterenn-tools --board; then
-            sleep 10
-            app_shown /usr/libexec/sterenn-tools
+        if window_open /usr/libexec/sterenn-tools --board; then
+            app_shown /usr/libexec/sterenn-tools watched
             screenshot "${SHOTS}/09-family-board"
             close_app '^/usr/libexec/sterenn-tools --board'
         else
@@ -3665,11 +3680,9 @@ NOTE
     rights="$(vm "stat -c '%a %U %G' ${rules_file}")" || rights=""
     [[ "${rights}" == "640 root wheel" ]] \
         || problem "a child's rules file is not root's, for the parents and that child to read (${rights})"
-    if demo_start /usr/libexec/sterenn-parental-controls; then
-        sleep 12
+    if window_open /usr/libexec/sterenn-parental-controls; then
         screenshot "${SHOTS}/09-parental-locked"
-        vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls$'" || true
-        sleep 3
+        close_app '^/usr/libexec/sterenn-parental-controls$'
     else
         warn "could not open Parental controls"
     fi
@@ -3686,8 +3699,7 @@ NOTE
         "09-parental-add-child|--add" "09-parental-family|--family" \
         "09-parental-checkup|--checkup"; do
         # shellcheck disable=SC2086 # the arguments, one word each
-        if demo_start /usr/libexec/sterenn-parental-controls ${entry#*|}; then
-            sleep 12
+        if window_open /usr/libexec/sterenn-parental-controls ${entry#*|}; then
             if [[ "${entry%%|*}" == 09-parental-add-child ]]; then
                 # With the keyboard: the name field has it at first, Tab
                 # goes to the password, Enter to the rules the account
@@ -3705,8 +3717,7 @@ NOTE
             else
                 screenshot "${SHOTS}/${entry%%|*}"
             fi
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family| --checkup|$)'" || true
-            sleep 3
+            close_app '^/usr/libexec/sterenn-parental-controls( --user| --add| --family| --checkup|$)'
         else
             warn "could not open Parental controls"
         fi
@@ -3719,11 +3730,9 @@ NOTE
         # The sessions' agents wait on this folder (parental_news.rs)
         [[ "$(vm 'stat -c %a /run/sterenn/parental-news' 2>/dev/null)" == 755 ]] \
             || problem "the requests' news folder is missing, or the sessions cannot watch it"
-        if demo_start /usr/libexec/sterenn-parental-controls; then
-            sleep 12
+        if window_open /usr/libexec/sterenn-parental-controls; then
             screenshot "${SHOTS}/09-parental-requests"
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls$'" || true
-            sleep 3
+            close_app '^/usr/libexec/sterenn-parental-controls$'
         else
             warn "could not open Parental controls"
         fi
@@ -3922,8 +3931,7 @@ NOTE
     demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # The more time window, and more time given (as a parent would)
-    if demo_start /usr/libexec/sterenn-parental-controls --more-time; then
-        sleep 10
+    if window_open /usr/libexec/sterenn-parental-controls --more-time; then
         screenshot "${SHOTS}/09-parental-more-time"
         vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
     fi
@@ -3961,8 +3969,7 @@ NOTE
         2>/dev/null | tail -n 1)" == 13 ]] || problem "a child's password was taken for a parent's"
     vm "userdel sterenn-parent-test" || true
     # The more time window's step where a parent types the code
-    if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
-        sleep 10
+    if window_open STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
         screenshot "${SHOTS}/09-parental-code"
         vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
     fi

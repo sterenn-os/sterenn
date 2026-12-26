@@ -11,9 +11,9 @@ together, [architecture.md](architecture.md).
 | --- | --- | --- |
 | Every day, 05:11 | `check-cosmic-version.yml` | Compares Fedora and COSMIC with the image, opens an update pull request when one moved |
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
-| Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
+| Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
-| Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in English and in French (also on pull requests that change the test) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
@@ -26,28 +26,30 @@ together, [architecture.md](architecture.md).
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks and on a computer where nothing works (`people_check.rs`) |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
-| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test, `sterenn-start-watch`, `sterenn-updates-helper` or `sterenn-bootc`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's three programs in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
+| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch`, `sterenn-updates-helper` and `sterenn-bootc` in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build, and of a run of `test-update.yml` or `test-journeys.yml`, to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
 them. That issue is the signal to look: nothing else needs watching. It
-closes when a later run passes. A run of another branch, started by hand,
-opens and closes none. A promotion that failed after `stable` moved only runs
+closes when a later run passes (for `build.yml`, a `testing` build: a merge
+has the short boot test). A run of another branch, started by hand, opens and
+closes none. A promotion that failed after `stable` moved only runs
 again a week later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
 - **OpenSSF Scorecard** goes down when a check of `scorecard.yml` finds
-  something new. The Security tab ("Code scanning") names each point with its
-  file and line. Fix it there, or dismiss the alert with its reason when the
-  point does not apply. The checks about people (reviews, contributors) stay
+  something new. The lint runs the checks that read the repository's files on
+  each pull request (workflow rights, pinned actions and images, committed
+  programs, security policy, license), and one that loses a point
+  fails. For the others, the Security tab ("Code scanning") names each point
+  with its file and line. Fix it there, or dismiss the alert with its reason
+  when the point does not apply. The checks about people (reviews, contributors) stay
   low while one person maintains the project. "Vulnerabilities" also counts
   notices that are no known flaw, such as a crate no longer maintained: the
   ones we looked at are in `osv-scanner.toml`, beside the `Cargo.lock` of the
-  apps, with their reason. The six of `web-ext`, the tool that packs our
-  Firefox add-ons, still count: `tests/check-npm-audit.py` says why we accept
-  them.
+  apps, with their reason.
 - **OpenSSF Best Practices** holds the maintainers' own answers, on
   [bestpractices.dev](https://www.bestpractices.dev/projects/18523). When a
   change makes one wrong (a new test, a signing key, a security rule),
@@ -61,11 +63,16 @@ same version. Before it moves, for each image:
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
   automatic update (uupd) download the new image, reboots, checks the
-  desktop and rolls back. Three children's parental rules (web filter, apps
-  validated by a parent, screen time, bedtime) must still apply after the
-  update and after going back.
+  desktop and, for `sterenn`, rolls back. A family's accounts, settings,
+  files and backup must still be there (`tests/vm-family.sh`), and three
+  children's parental rules (web filter, apps validated by a parent, screen
+  time, bedtime) must still apply after the update and after going back.
 - Its live ISO is built from the new image, installed in a virtual machine
   with the installer and started.
+
+A family's journeys (`journeys.yml`) also run on `sterenn`, in English and in
+French: a first login, a child's account and its day, a backup and so on, by
+reading the screen, clicking and typing.
 
 The two ISOs must also fit in the free storage of the downloads (10 GB).
 
@@ -116,7 +123,7 @@ passed go online, then the release notes and the website follow.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main`, wait for it, then run `promote-stable.yml` by hand with
   `source_tag` left empty: it takes the newest `testing` build.
-- **A Fedora security fix sooner**: the "Security fixes waiting for stable"
+- **A security fix sooner**: the "Security fixes waiting for stable"
   issue names each fix that needs a person, and why. When `testing` already
   has a critical or important one, run `promote-stable.yml` by hand with
   `source_tag` left empty, tests included: it takes the newest `testing`
@@ -124,8 +131,11 @@ passed go online, then the release notes and the website follow.
   change in that build still needs its 7 days in `testing` (above), wait
   for them instead. When `testing` lacks a fix for days, look at the daily
   build (a failed run, or a base image that lags). When `stable` lacks one
-  for more than 15 days, look at the last promotion. The issue closes on
-  its own once no fix needs a person.
+  for more than 15 days, look at the last promotion. A crate of our programs
+  has the day `stable` needs the fix by, which SECURITY.md promises: update it
+  (see "A vulnerable crate"), then promote sooner if the weekly promotion
+  comes after that day. The issue closes on its own once no fix needs a
+  person.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -278,7 +288,9 @@ the installed systems start.
 
 The COSMIC version is pinned in `build_files/cosmic-version`. When Fedora
 ships a new one, `check-cosmic-version.yml` opens a pull request (label
-`cosmic-update`), builds it and merges it if it is green.
+`cosmic-update`), builds it and merges it if it is green. When it brings
+something that [the roadmap](roadmap.md) and
+[Decisions](decisions.md#left-out-on-purpose) wait for, take it off both.
 
 When that pull request fails, the cause is usually one of Sterenn OS's
 changes to COSMIC no longer fitting the new code:
@@ -424,6 +436,8 @@ Each release also brings its own star, before its pull request merges:
   `build_files/first_steps/src/missions_data.rs`, added to `ALL`, and its
   texts in the tour's catalog in every language. Without one, children
   keep the newest constellation there is.
+- [The roadmap](roadmap.md): the two releases after it, and what is planned
+  for the year to come. The lint refuses a pull request without them.
 
 ## On an installed computer
 
@@ -486,7 +500,7 @@ step. The usual causes:
 | Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
-| "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
+| "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
@@ -495,6 +509,7 @@ step. The usual causes:
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
 | "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
 
@@ -506,6 +521,66 @@ Every download in CI is tried again before failing a run:
 for Ubuntu packages, `--retry-times 3` for skopeo, `--retry` for curl. A new
 workflow step does the same, and installs what a job needs before its long
 steps, so that a failed download costs minutes, not a whole image build.
+
+### What a pull request must not break
+
+Beside the unit tests and the boot test, a pull request that changes the
+image goes through what people do with it:
+
+- **Journeys**: a family's use of the computer in French, on the image of the
+  pull request (`tests/journeys/`). The boot test uses it in English. Both
+  languages run when the pull request changes the journeys, on Mondays and
+  before a stable promotion. A journey that fails is tried once more, from the
+  state the computer had before it: passed the second time, it is a warning.
+- **Update from stable**: a family that has used `stable` for a while
+  (accounts, settings, a web app, the parental code, a backup on a USB drive)
+  gets this image as an update. A file that is gone or changed fails the job
+  and is named. When the change is meant, say who rewrites the file in
+  `ALLOWED` (`tests/kept-files.py`). The computer then goes back, and returns
+  by itself from a version whose login screen never shows.
+- **Screens of our apps**, below.
+- **A test for each fix**: a "Fix:" line in the Release note asks for a
+  changed test, or for a line "No test: ..." in the Tests section that says
+  why there is none (`tests/check-fix-has-test.py`).
+
+These jobs run beside the boot test, which takes longer. Each one builds the
+image for itself: waiting for a shared copy would take longer than that. A
+defect that got past them all needs a new check in the one that could have
+seen it, and only there: look first for a test that already does the same
+steps.
+
+### The screens of our apps
+
+The apps' unit tests draw every screen they lay out (`fits_check.rs`), and
+each pull request compares them to the pixel with those of `main`
+(`tests/app-screens.py`, the job "Screens of our apps" of the image build).
+A change that only one page needed can move another one: "All checks" fails
+until the description names each screen that changed.
+
+1. Open the run "Build container image" of the pull request. Its summary
+   lists the screens, and its `changed-screens` artifact shows each one
+   before and after, with the changed areas framed.
+2. A screen that should not change is a regression: fix it.
+3. Name the others in the description, between backquotes, with a word on
+   what changes. `*` stands for any words: `tools/*` for all of Control
+   Center, `*` alone for a change of font or theme.
+
+   ```markdown
+   ## Screens
+
+   - `tools/Backup`: The date of the last copy is on its own line.
+   ```
+
+"All checks" starts again with the new description, without another image
+build. A new screen needs no line. The COSMIC updates that merge themselves
+(`check-cosmic-version.yml`) have the same summary, for information: look at
+it when COSMIC's toolkit moved.
+
+Icons are blank on these pictures, and COSMIC's own programs are not on
+them. The screenshots of the boot test show both, compared with those of the
+latest daily build in the same summary (`tests/screenshot-diff.py`), for
+information: they come from a real system, where a few things move by
+themselves.
 
 ### A vulnerable crate
 
@@ -523,7 +598,12 @@ The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
 3. Without a fixed version, or one libcosmic does not build with yet: add
    the advisory to `[advisories] ignore` in `deny.toml`, with the reason
    and a date to look again (the next COSMIC update at the latest), and
-   remove it then.
+   remove it then. The same for a crate of the lock that no program of the
+   image uses (another system's, a test's): the daily check cannot tell.
+
+`stable` needs the fix at most 15 days after the flaw is public and a fixed
+version is out ([SECURITY.md](../SECURITY.md#flaws-found-by-tools)). The issue
+"Security fixes waiting for stable" gives the day.
 
 When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
@@ -613,7 +693,10 @@ apps, the texts, the website and these documents. Each finding has a proof
 (a file and its line, or a command and its output) and a severity, and the
 threat model is compared with the code row by row. The report stays private
 while it names flaws not fixed yet. The rules it holds the code to are those
-of this folder: a rule it lacks is added here.
+of this folder: a rule it lacks is added here. It also compares the table of
+[GOVERNANCE.md](../GOVERNANCE.md#members) with who has access on GitHub,
+Cloudflare and the other accounts below, and the roadmap with what is under
+way.
 
 ## Continuity
 
@@ -678,6 +761,21 @@ When a piece is lost:
   programs of the build scripts) stay as they are until someone raises them.
   Fedora's packages still come with every build.
 
+### Give someone access
+
+In this order, for a person or an app, and again for each further right:
+
+1. The review of GOVERNANCE.md ("Becoming a maintainer"): the changes they had
+   merged, how they work with others, who they are.
+2. A pull request that adds them to the table of
+   [GOVERNANCE.md](../GOVERNANCE.md#members), with the access they get and, in
+   its description, what the review looked at.
+3. Once it is merged, the access itself, no more than the table says.
+   Two-factor authentication is required in the organization.
+
+When someone leaves, the access goes first, then their line of the table, then
+every secret and key they could read ("Change the other secrets").
+
 ### Without the coding assistant or the project notes
 
 Most changes are written with a coding assistant, which keeps working notes
@@ -739,7 +837,11 @@ top.
   (specification v1.2). It rests on the three points above, and on builds
   that only run on GitHub's own runners: no build step can forge the
   provenance, the provenance names every input, and the cache cannot change
-  what is built. A change that breaks one of them takes the badge down.
+  what is built. A change that breaks one of them takes the badge down:
+  `tests/check-release-steps.py` refuses an input, a variable or a secret
+  that reaches a build of the workflows that attest, a build step beside the
+  token that signs, another runner, and a cached stage used without its
+  attestation.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and
@@ -760,22 +862,25 @@ top.
   key. Users enroll it once (`ujust enroll-secure-boot-key`, password
   `sterennos`).
 - The Firefox theme (`branding/firefox-theme`) is signed by Mozilla: Firefox
-  installs only signed add-ons. When a branch changes it,
-  `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
+  installs only signed add-ons. When a branch changes it, run "Sign add-on"
+  (`sign-addon.yml`) from `main`, with the name of the branch. Nothing goes to
+  Mozilla otherwise. It has the theme signed as an unlisted add-on (no public
   page) with the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` of the
   environment `mozilla`, an addons.mozilla.org API key of the Mozilla account
-  that owns the theme. These workflows run on branches: keep a required
-  reviewer on that environment, and no copy of its two secrets among those
-  of the repository, which any branch's run can read.
+  that owns the theme. That environment takes `main` only and has a required
+  reviewer, so each file sent waits for a maintainer's approval. Keep no copy
+  of its two secrets among those of the repository, which any branch's run
+  can read.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
-  theme's id. When Mozilla takes longer than a run waits (40 minutes), run
-  the workflow again on the branch: it fetches the version once approved
-  (`web-ext/signed.mjs`) instead of sending it again. Later versions reach
+  theme's id. Mozilla checks the file with its own linter before it takes the
+  version: the log shows what it says, and a refused file does not use up the
+  version. When its approval takes longer than a run waits (40 minutes), run
+  the workflow again: it fetches the version once approved instead of sending
+  it again (`.github/scripts/mozilla-sign.py`). Later versions reach
   Firefox from the site, as the extension's do (below).
 - The Sterenn Download Manager extension (`build_files/downloads_extension`)
-  is signed the same way, with the same key: when a branch changes it,
-  `sign-downloads-extension.yml` sends it to Mozilla. Its signed file is
+  is signed the same way, by the same workflow. Its signed file is
   `system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi`. Raise the
   version in its `manifest.json` with every change. Firefox installs that
   file once (policy). Later versions reach Firefox and the browsers based on

@@ -1,0 +1,218 @@
+---
+# Firefox installs only add-ons signed by Mozilla, themes included. Started by
+# hand from main, this has Mozilla sign the theme or the Downloads extension
+# as a branch has it, unlisted (no public page), and pushes the signed file to
+# the "firefox-theme-signed" or "downloads-extension-signed" branch: a commit
+# pushed to the pull request's branch from here would not start its checks.
+# Its summary gives the two commands that take the file into the branch.
+#
+# "Sign with Mozilla" holds Mozilla's API key and runs main's script alone.
+# Its environment takes main only, once a maintainer approves
+# (docs/maintaining.md, "Signing and secrets"). The branch's own script runs
+# in jobs that can only read the repository.
+name: Sign add-on
+run-name: Sign ${{ inputs.addon }} from ${{ inputs.branch }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      addon:
+        description: Add-on
+        required: true
+        type: choice
+        options:
+          - firefox-theme
+          - downloads-extension
+      branch:
+        description: Branch that changes it
+        required: true
+        type: string
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+env:
+  ADDON: ${{ inputs.addon }}
+  ID: ${{ inputs.addon == 'firefox-theme' && 'firefox-theme@sterenn-os.github.io' || 'downloads@sterenn-os.github.io' }}
+  BUILD: ${{ inputs.addon == 'firefox-theme' && 'branding/firefox-theme/build.py' || 'build_files/downloads_extension/build.py' }}
+  XPI: system_files/usr/share/sterenn/firefox/${{ inputs.addon == 'firefox-theme' && 'sterenn-theme' || 'sterenn-downloads' }}.xpi
+
+jobs:
+  pack:
+    name: Pack
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      signed: ${{ steps.pack.outputs.signed }}
+    steps:
+      - name: Refuse a run started from another branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start this workflow from main, with the name of the branch as its input"
+          exit 1
+
+      - name: Checkout the branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          persist-credentials: false
+
+      # Before the branch's script runs
+      - name: Note the commit
+        id: commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+
+      - name: Pack the add-on
+        id: pack
+        run: |
+          set -euo pipefail
+          if [[ -f "${XPI}" ]] && python3 -I "${BUILD}" --check "${XPI}"; then
+            echo "The committed file is already this add-on, signed" >> "${GITHUB_STEP_SUMMARY}"
+            echo "signed=true" >> "${GITHUB_OUTPUT}"
+          else
+            python3 -I "${BUILD}" pack addon.xpi
+          fi
+
+      - name: Upload the add-on
+        if: steps.pack.outputs.signed != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addon
+          path: addon.xpi
+          overwrite: true
+          retention-days: 30
+
+  # What the approver reads, from a job where nothing of the branch runs
+  announce:
+    name: Say what waits for approval
+    needs: pack
+    if: needs.pack.outputs.signed != 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      sha256: ${{ steps.say.outputs.sha256 }}
+    steps:
+      - name: Download the add-on
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon
+
+      - name: Say what waits for approval
+        id: say
+        env:
+          COMMIT: ${{ needs.pack.outputs.commit }}
+          COMMITS: ${{ github.server_url }}/${{ github.repository }}/commit
+        run: |
+          set -euo pipefail
+          sha256="$(sha256sum < addon.xpi | cut -d' ' -f1)"
+          echo "sha256=${sha256}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "To send to Mozilla: ${ADDON}, packed from [${COMMIT:0:8}](${COMMITS}/${COMMIT})"
+            echo "(the \`addon\` artifact, SHA-256 \`${sha256}\`)"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  sign:
+    name: Sign with Mozilla
+    needs: announce
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    environment: mozilla
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download the add-on
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon
+          path: ${{ runner.temp }}/addon
+
+      - name: The file that was approved
+        env:
+          SHA256: ${{ needs.announce.outputs.sha256 }}
+        run: echo "${SHA256}  ${RUNNER_TEMP}/addon/addon.xpi" | sha256sum --check --strict
+
+      - name: Sign
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: python3 -I .github/scripts/mozilla-sign.py "${ID}" "${RUNNER_TEMP}/addon/addon.xpi" signed.xpi
+
+      - name: Upload the signed file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed
+          path: signed.xpi
+          overwrite: true
+          retention-days: 30
+
+  check:
+    name: Check the signed file
+    needs: [pack, sign]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout what was packed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.pack.outputs.commit }}
+          persist-credentials: false
+
+      - name: Download the signed file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+
+      - name: Signed, with the add-on's files
+        run: python3 -I "${BUILD}" --check signed.xpi
+
+  push:
+    name: Push the signed file
+    needs: [pack, check]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write  # push the add-on's "-signed" branch
+    steps:
+      - name: Download the signed file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+
+      - name: Push the branch
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.branch }}
+          COMMIT: ${{ needs.pack.outputs.commit }}
+        run: |
+          set -euo pipefail
+          mkdir -p "out/$(dirname "${XPI}")"
+          mv signed.xpi "out/${XPI}"
+          cd out
+          git init -q -b "${ADDON}-signed"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "${ADDON} signed by Mozilla, from ${SOURCE} (${COMMIT})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "${ADDON}-signed"
+          {
+            echo "Signed file of ${SOURCE} (${COMMIT}) on the ${ADDON}-signed branch. Take it with:"
+            echo '```'
+            echo "git fetch origin ${ADDON}-signed"
+            echo "git checkout FETCH_HEAD -- ${XPI}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"

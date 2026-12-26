@@ -26,6 +26,8 @@ zbus.workspace = true
 
 # The tests' stand-in for the system (sterenn-core's host.rs)
 [dev-dependencies]
+# (the pictures of the screens, fits_check.rs)
+image = { workspace = true, features = ["webp"] }
 sterenn-core = { workspace = true, features = ["stand-in"] }
 # (a connection between two ends of the same test)
 zbus = { workspace = true, features = ["p2p"] }

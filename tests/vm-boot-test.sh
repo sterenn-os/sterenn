@@ -8,8 +8,8 @@
 #
 # Usage: tests/vm-boot-test.sh <image> <output dir>
 #   <image> must be in the root (sudo) podman storage.
-#   BOOT_TEST=short stops once the test user has a session: for
-#   sterenn-nvidia, the same system with a driver added (build.yml).
+#   BOOT_TEST=short stops once the test user has a session, where the full
+#   test runs on another build of the same system (build-image.yml).
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR

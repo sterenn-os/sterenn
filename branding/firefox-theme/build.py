@@ -7,12 +7,13 @@ lit by the four-ray star of the release wallpapers, looks up at it from a
 deep sky, its head over the tab strip and the address bar row: nothing
 tied to one release. The address field and the selected tab stay opaque.
 
-Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
-this output signed into system_files/usr/share/sterenn/firefox/
-sterenn-theme.xpi. Each change needs a new VERSION (Mozilla signs each once):
-Firefox gets it from the site (website/extensions.py).
+Firefox installs only add-ons signed by Mozilla: sign-addon.yml has it signed
+into system_files/usr/share/sterenn/firefox/sterenn-theme.xpi. Each change
+needs a new VERSION (Mozilla signs each once): Firefox gets it from the site
+(website/extensions.py).
 
 Usage: python3 build.py OUTPUT_DIR      (writes the theme's files)
+       python3 build.py pack OUTPUT.xpi (unsigned)
        python3 build.py --check XPI     (fails when XPI is not signed, or
        its files differ from this script's, e.g. a change here that was not
        followed by a new signed file)
@@ -560,6 +561,14 @@ def files():
     }
 
 
+def pack(output):
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in sorted(files().items()):
+            info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, data, zipfile.ZIP_DEFLATED)
+
+
 def check(xpi):
     """Fail unless xpi is signed and holds exactly the theme's files."""
     wanted = files()
@@ -577,13 +586,15 @@ def check(xpi):
                 problems.append(f"{name} differs from build.py's")
     if problems:
         sys.exit(f"{xpi}: " + "; ".join(problems)
-                 + ". Sign the theme again: see .github/workflows/sign-firefox-theme.yml")
+                 + ". After a change, raise VERSION and have it signed: see .github/workflows/sign-addon.yml")
     print(f"{xpi}: signed, version {VERSION}, same files as build.py")
 
 
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--check":
         check(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "pack":
+        pack(sys.argv[2])
     elif len(sys.argv) == 2 and not sys.argv[1].startswith("-"):
         out = pathlib.Path(sys.argv[1])
         out.mkdir(parents=True, exist_ok=True)

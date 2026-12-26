@@ -1,14 +1,14 @@
 ---
 # Journeys test: what a family does with the computer, from the first login
-# to a child's day, in a virtual machine that runs the published `testing`
-# image (tests/vm-journeys-test.sh). It reads the screen, clicks and types, in
-# English and in French, side by side: about 25 minutes. The parts of the
-# journeys that need no real system run in the apps' unit tests, in every
-# image build.
-# - Every Monday, before the promotion of `testing` to `stable`. A failure
-#   opens an issue.
-# - On pull requests that change the test: it runs on the published image,
-#   not on the pull request's own changes to the system.
+# to a child's day, in a virtual machine (tests/vm-journeys-test.sh). It reads
+# the screen, clicks and types, in English and in French, side by side: about
+# 25 minutes. The parts of the journeys that need no real system run in the
+# apps' unit tests, in every image build.
+# - Every Monday, on the published `testing`. A failure opens an issue.
+# - On pull requests that change the test alone, on the published `testing`.
+#   One that changes the image too has them run on its own image, in both
+#   languages as well (build.yml), and promote-stable.yml runs them on the
+#   version about to be `stable`.
 name: Test journeys
 
 on:
@@ -20,6 +20,7 @@ on:
     paths:
       - 'tests/journeys/**'
       - 'tests/vm-journeys-test.sh'
+      - '.github/workflows/journeys.yml'
       - '.github/workflows/test-journeys.yml'
   workflow_dispatch:
     inputs:
@@ -27,6 +28,10 @@ on:
         description: "Tag of the image (e.g. testing, stable or 20261113)"
         required: true
         default: testing
+      build:
+        description: "Build the image of this branch instead"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -36,48 +41,43 @@ concurrency:
 permissions: {}
 
 jobs:
-  journeys:
-    name: Journeys (${{ matrix.language }})
+  pick:
+    name: Look at what changed
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
-    timeout-minutes: 100
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [en, fr]
-    env:
-      TAG: ${{ inputs.tag || 'testing' }}
+    timeout-minutes: 10
     permissions:
       contents: read
+      pull-requests: read
+    outputs:
+      image: ${{ steps.image.outputs.changes }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          sparse-checkout: .github/scripts
 
-      - name: Maximize build space
-        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-
-      - name: Prepare the test
-        uses: ./.github/actions/vm-test-setup
-
-      - name: Read French on the screen
-        if: matrix.language == 'fr'
-        run: .github/scripts/apt-install.sh --no-install-recommends tesseract-ocr-fra
-
-      - name: Journeys
-        timeout-minutes: 80
+      - name: Look for a change of the image
+        id: image
         env:
-          IMAGE: ghcr.io/${{ github.repository }}
-          LANGUAGE: ${{ matrix.language }}
-        run: tests/vm-journeys-test.sh "${IMAGE}:${TAG}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys"
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          changes="$(.github/scripts/changes-image.sh "${PR}")"
+          echo "changes=${changes}" >> "${GITHUB_OUTPUT}"
+          [[ "${changes}" != true ]] || echo "The image build runs the journeys, on this pull request's image" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Publish the results
-        if: always()
-        uses: ./.github/actions/vm-test-results
-        with:
-          dir: ${{ runner.temp }}/journeys
-          name: journeys-${{ matrix.language }}
-          title: Journeys in ${{ matrix.language }} (${{ env.TAG }})
+  journeys:
+    name: Journeys
+    needs: pick
+    if: ${{ !cancelled() && needs.pick.result != 'failure' && needs.pick.outputs.image != 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/journeys.yml
+    with:
+      tag: ${{ inputs.tag || 'testing' }}
+      build: ${{ inputs.build || false }}
 
   report:
     name: Report the result
