@@ -341,11 +341,18 @@ elif (( errors == 0 )); then
     # Display "Large" and back, then the screen follows the virtual
     # machine's window. Once the screenshots are taken: after the resizes,
     # COSMIC's dock keeps a piece of itself where it was drawn at 1600x900,
-    # which would show in them. Before the crash check: neither must crash
-    # COSMIC.
+    # which would show in them. The theme back and forth too. Before the crash
+    # check: none must crash COSMIC.
     if vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null 2>&1; then
         display_checks || errors=1
         window_size_checks || errors=1
+        theme_checks="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} bash -s" \
+            < "${TESTS_DIR}/vm-theme-checks.sh" 2>&1)" \
+            || theme_checks+=$'\nFAIL could not run the checks'
+        echo "${theme_checks}"
+        while IFS= read -r line; do
+            [[ "${line}" == "FAIL "* ]] && { echo "::error::Theme: ${line#FAIL }"; errors=1; }
+        done <<< "${theme_checks}"
     fi
     vm_check_crashes boot || errors=1
     # After the crash check: applets dump their core when the panel they

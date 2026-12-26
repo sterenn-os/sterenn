@@ -23,9 +23,9 @@ toggle-dark-mode mode="toggle":
     }
     write_setting() { # name value
         install -d "${user_dir}"
-        # COSMIC passes over a file of that name (any other is a change to it)
-        printf '%s' "$2" >"${user_dir}/.atomicwrite-$1"
-        mv -f "${user_dir}/.atomicwrite-$1" "${user_dir}/$1"
+        # Written above the folder: COSMIC takes any file in it for a change
+        printf '%s' "$2" >"${user_dir%/*}/.$1.tmp"
+        mv -f "${user_dir%/*}/.$1.tmp" "${user_dir}/$1"
     }
     case "{{ mode }}" in
         dark) is_dark=true ;;
@@ -176,7 +176,7 @@ export-cosmic-config:
         cat "${file}" >>"${out}"
         printf '\n' >>"${out}"
         exported=$((exported + 1))
-    done < <(find "${config}" -type f ! -name '*.tmp' ! -name '.atomicwrite*' -print0 | sort -z)
+    done < <(find "${config}" -type f ! -name '*.tmp' -print0 | sort -z)
     {
         echo
         echo "# Left out (${#skipped[@]}):"

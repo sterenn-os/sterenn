@@ -218,11 +218,7 @@ mod tests {
         assert!(!read(PANELS, "entries").contains("Dock"));
         assert_eq!(read(PANEL, "size"), "M");
         // No temporary file left next to the settings
-        assert!(
-            files(&base)
-                .iter()
-                .all(|(name, _)| !name.contains(".atomicwrite"))
-        );
+        assert!(files(&base).iter().all(|(name, _)| !name.ends_with(".tmp")));
         // Twice is the same
         let bottom = files(&base);
         assert!(write_layout(&base, true).is_ok());

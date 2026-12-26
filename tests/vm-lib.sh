@@ -1378,8 +1378,10 @@ PY
 # Usage: demo_cosmic_write <component/vN/key> <value>
 demo_cosmic_write() {
     local file="~${DEMO_USER}/.config/cosmic/$1"
+    # (above the setting's folder, as write_whole in system.rs)
+    local tmp="${file%/*/*}/.${file##*/}.tmp"
     printf '%s' "$2" \
-        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} && cat > ${file}.tmp && mv -f ${file}.tmp ${file}'"
+        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} && cat > ${tmp} && mv -f ${tmp} ${file}'"
 }
 
 # Usage: demo_dark_theme <true|false>

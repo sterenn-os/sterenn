@@ -78,14 +78,27 @@ pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
 }
 
 /// Writes a file in one go (a temporary file next to it, renamed): a power
-/// cut leaves the old file or the new one, never half of it. COSMIC passes
-/// over a file of that name. Any other is a change to it: with the old theme
-/// still there, it tells it to the apps again, at times after the new one
+/// cut leaves the old file or the new one, never half of it
 pub fn write_whole(path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let tmp = path.with_file_name(format!(".atomicwrite-{name}"));
+    let tmp = temporary(path);
     std::fs::write(&tmp, contents)?;
     std::fs::rename(&tmp, path)
+}
+
+/// Where a file is written before it takes its place. A COSMIC setting
+/// (<id>/v1/<key>) is written above its folder: COSMIC takes any file in it
+/// for a change, and would tell the apps the old theme again, at times after
+/// the new one
+fn temporary(path: &Path) -> PathBuf {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let folder = path.parent().unwrap_or(Path::new(""));
+    let version = |name: &str| name.strip_prefix('v').map(str::parse::<u64>);
+    let settings = folder.file_name().and_then(|name| version(name.to_str()?));
+    let folder = match settings {
+        Some(Ok(_)) => folder.parent().unwrap_or(folder),
+        _ => folder,
+    };
+    folder.join(format!(".{name}.tmp"))
 }
 
 /// The tour's own memory (~/.config/sterenn/<name>)
