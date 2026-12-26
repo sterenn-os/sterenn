@@ -19,7 +19,9 @@ SCALES = (2, 3)
 ACCENT = ((40, 120), (110, 175), (225, 255))
 LIGHT_ACCENT = ((15, 50), (55, 85), (180, 215))
 # tesseract's name of each language
-READS = {"en": "eng", "fr": "fra"}
+READS = {
+    "de": "deu", "en": "eng", "es": "spa", "fr": "fra", "it": "ita", "nl": "nld", "pl": "pol", "pt_BR": "por",
+}
 # Seconds between two looks at the screen
 PAUSE = 0.4
 # Characters that are not a key's name (QEMU's qcodes, a US keyboard)

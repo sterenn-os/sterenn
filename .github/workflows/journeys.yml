@@ -78,9 +78,13 @@ jobs:
       - name: Prepare the test
         uses: ./.github/actions/vm-test-setup
 
-      - name: Read French on the screen
-        if: matrix.language == 'fr'
-        run: .github/scripts/apt-install.sh --no-install-recommends tesseract-ocr-fra
+      - name: Read that language on the screen
+        if: matrix.language != 'en'
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          declare -A packs=([de]=deu [es]=spa [fr]=fra [it]=ita [nl]=nld [pl]=pol [pt_BR]=por)
+          .github/scripts/apt-install.sh --no-install-recommends "tesseract-ocr-${packs[${LANGUAGE}]}"
 
       - name: Build the image
         id: build

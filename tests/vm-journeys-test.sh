@@ -4,9 +4,10 @@
 # a child, sets up the backup and so on by reading the screen, clicking and
 # typing, with a screenshot of each step.
 #
-# Usage: tests/vm-journeys-test.sh <image> <en|fr> <output dir> [part...]
+# Usage: tests/vm-journeys-test.sh <image> <language> <output dir> [part...]
 #   <image> is a registry reference, e.g. ghcr.io/sterenn-os/sterenn:testing,
 #   or an image built on this machine, in root's podman: localhost/sterenn:dev
+#   <language> is en or one of the apps' (build_files/first_steps/po/LINGUAS)
 #   <part> is one of journeys.py's (apps, backup, family), all by default
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM,
 # python3-pil, tesseract with the language's data.
@@ -19,8 +20,9 @@ OUT="$(realpath -m "$3")"
 PARTS=("${@:4}")
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
-declare -A locales=([en]=en_US.UTF-8 [fr]=fr_FR.UTF-8)
-locale="${locales[${LANGUAGE}]:?en or fr}"
+declare -A locales=([en]=en_US [de]=de_DE [es]=es_ES [fr]=fr_FR [it]=it_IT
+    [nl]=nl_NL [pl]=pl_PL [pt_BR]=pt_BR)
+locale="${locales[${LANGUAGE}]:?not a language of our apps}.UTF-8"
 errors=0
 
 if [[ "${IMAGE}" != localhost/* ]]; then

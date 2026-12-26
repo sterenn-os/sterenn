@@ -5,7 +5,7 @@ types as a person does, then checks on the system what it changed. A journey
 that stops keeps a screenshot, says why, is tried once more, and the next one
 starts.
 
-Usage: tests/journeys/journeys.py <en|fr> <work dir> <output dir> <SSH port> [part...]
+Usage: tests/journeys/journeys.py <language> <work dir> <output dir> <SSH port> [part...]
   A part is one of PARTS below. All of them when none is named.
 """
 import re
