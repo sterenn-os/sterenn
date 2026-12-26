@@ -91,6 +91,9 @@ def fixed_in(flaw, crate, version):
 def flaws(database, accepted):
     """The flaws of each crate, once each: RustSec's record rather than
     GitHub's of the same flaw, whose severity it takes"""
+    def concerned(flaw):
+        return {affected["package"]["name"] for affected in flaw.get("affected", [])
+                if affected["package"]["ecosystem"] == "crates.io"}
     known = {flaw["id"]: flaw for flaw in database if not flaw.get("withdrawn")}
     severities = {}
     for flaw in known.values():
@@ -100,11 +103,13 @@ def flaws(database, accepted):
     crates = {}
     for name, flaw in known.items():
         names = {name, *flaw.get("aliases", [])}
-        if names & accepted or not name.startswith("RUSTSEC-") and any(
-                each.startswith("RUSTSEC-") and each in known for each in names):
+        if names & accepted:
             continue
+        # (GitHub can name more crates than RustSec does)
+        told = set() if name.startswith("RUSTSEC-") else set().union(*(
+            concerned(known[each]) for each in names if each.startswith("RUSTSEC-") and each in known))
         for affected in flaw.get("affected", []):
-            if (affected["package"]["ecosystem"] == "crates.io"
+            if (affected["package"]["ecosystem"] == "crates.io" and affected["package"]["name"] not in told
                     and (affected.get("database_specific") or {}).get("informational") not in NO_FLAW):
                 crates.setdefault(affected["package"]["name"], {})[name] = (
                     flaw, next((severities[each] for each in sorted(names) if each in severities), "Unknown"))
@@ -163,9 +168,10 @@ def self_test():
         flaw("RUSTSEC-2027-0005", "inflate", since, until),
         flaw("RUSTSEC-2027-0006", "inflate", since, until, withdrawn="2027-01-06T00:00:00Z"),
         flaw("GHSA-b", "other", {"introduced": "0"}, {"fixed": "0.2"}, database_specific={"severity": "LOW"}),
+        flaw("GHSA-c", "other", since, {"fixed": "0.2"}, aliases=["RUSTSEC-2027-0001"]),
         flaw("MAL-2027-1", "other"),
     ]
-    database[-2]["affected"][0]["ranges"][0]["type"] = "ECOSYSTEM"
+    database[-3]["affected"][0]["ranges"][0]["type"] = "ECOSYSTEM"
     database[-1]["affected"][0]["versions"] = ["0.1.9"]
     crates = flaws(database, {"RUSTSEC-2027-0005"})
     lock = "\n".join(f'[[package]]\nname = "{name}"\nversion = "{version}"\n{source}' for name, version, source in (
@@ -179,8 +185,9 @@ def self_test():
         ("RUSTSEC-2027-0002", "Unknown", "inflate-1.4.1-crate"),
         ("RUSTSEC-2027-0004", "Unknown", "inflate-1.4.1-crate"),
         ("GHSA-b", "Low", "other-0.1.9-crate"),
+        ("GHSA-c", "Important", "other-0.1.9-crate"),
         ("MAL-2027-1", "Unknown", "other-0.1.9-crate")], found
-    assert [each["fixed"] for each in found] == [True, True, False, True, False], found
+    assert [each["fixed"] for each in found] == [True, True, False, True, True, False], found
     # Public after the fix, then fixed after it was public
     assert [each["buildtime"] for each in found[:2]] == [seconds("2027-01-05T12:00:00Z"), seconds(days["2.0.0-rc.2"])]
     ordered = ["1.0.0-0", "1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta.2", "1.0.0-beta.11",
@@ -192,7 +199,7 @@ def self_test():
         (folder / "a.stable.commit").write_text("c1\n")
         (folder / "a.testing.error").write_text("pull failed")
         complete(folder, ["a"], crates, lambda commit: {"c1": lock}[commit], lambda _, version: days[version])
-        assert len(json.loads((folder / "a.stable.json").read_text())) == 6
+        assert len(json.loads((folder / "a.stable.json").read_text())) == 7
         assert not (folder / "a.testing.json").exists() and not (folder / "crates.error").exists()
         # An image that does not say its commit: Fedora's list stays
         (folder / "a.stable.json").write_text('[{"name": "FEDORA-1"}]')

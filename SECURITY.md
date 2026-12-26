@@ -18,17 +18,17 @@ delay.
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
 security fixes included, even those the Universal Blue base image does not
 have yet (except the kernel's, which come with it), and `stable` moves every
-Tuesday to a build that has spent a week on `testing`, so a Fedora fix
-usually reaches `stable` 8 to 15 days after Fedora ships it. The maintainer
-can also promote a newer build sooner, once it passed its tests. A failed
-build or promotion makes it later: a weekly check opens an issue when `stable`
-is more than 15 days old. A daily check lists the security fixes of Fedora and
-of the crates in our programs that `stable` and `testing` lack, in both
-editions. It opens an issue when `stable` has lacked one of Fedora's for more
-than 15 days, when an important one is already in `testing`, which can then be
-promoted to `stable` sooner, and from the first day `testing` lacks a
-crate's. Flatpak apps (Firefox, Thunderbird...) update every day from
-Flathub, whatever the channel.
+Tuesday to a build that has spent a week on `testing`, so a Fedora fix usually
+reaches `stable` 8 to 15 days after Fedora ships it. The maintainer can also
+promote a newer build sooner, once it passed its tests. A failed build or
+promotion makes it later: a weekly check opens an issue when `stable` is more
+than 15 days old. A daily check lists the security fixes of Fedora and of the
+crates in our programs that `stable` and `testing` lack, in both editions (the
+crates that COSMIC takes from git are not looked up). It opens an issue when
+`stable` has lacked one of Fedora's for more than 15 days, when an important
+one is already in `testing`, which can then be promoted to `stable` sooner,
+and from the first day `testing` lacks a crate's. Flatpak apps (Firefox,
+Thunderbird...) update every day from Flathub, whatever the channel.
 
 ## Verifying what you install
 

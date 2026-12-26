@@ -136,11 +136,12 @@ counters the usual flaws. With the tables, it is the project's assurance case.
 ### The rules the design follows
 
 - **As few rights as possible**: apps run as the person who opens them. The
-  services of the parental controls, the web filter, the linked computers,
-  the torrents and the video tool have the capabilities they need and the
-  usual system calls of a service, no other. The last three, which read what
-  strangers send, write in folders of their own alone. Each job of a workflow
-  declares its rights.
+  parental controls, the web filter, the exchange with linked computers, the
+  torrents and the video tool are services with the capabilities they need
+  and the usual system calls of a service, no other. The last three, which
+  read what strangers send, write in folders of their own alone. The other
+  services of root have fewer limits, and most run for a moment only. Each job
+  of a workflow declares its rights.
 - **Refuse by default**: a helper refuses what it does not list, the firewall
   what no known service asked for, an installed system an image that is not
   signed. One exception is on purpose: when the check of a login fails by
