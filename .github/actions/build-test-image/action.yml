@@ -1,0 +1,71 @@
+name: Build the image for a test
+description: >-
+  Builds sterenn from this checkout into root's podman, as
+  localhost/sterenn:test, for a virtual machine test that runs beside the
+  boot test of a pull request (build-image.yml, whose image stays on its own
+  runner). About 8 minutes: the helper stages come from the Actions cache.
+  Never published. Needs a checkout and room on the disk
+  (remove-unwanted-software).
+inputs:
+  helpers-keys:
+    description: >-
+      The keys of the helper stages, from build-helpers.yml (default: made
+      here)
+    required: false
+    default: ''
+outputs:
+  image:
+    description: The image, in root's podman
+    value: localhost/sterenn:test
+runs:
+  using: composite
+  steps:
+    # A stage built here is saved to the cache without the provenance that
+    # main's image builds ask for
+    - name: Refuse the default branch
+      if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      shell: bash
+      run: |
+        echo "::error::Test a published tag instead: the images of ${GITHUB_REF_NAME} are published"
+        exit 1
+
+    - name: Install just
+      uses: ./.github/actions/install-just
+
+    - name: Keys of the helper stages
+      id: keys
+      if: inputs.helpers-keys != ''
+      shell: bash
+      env:
+        KEYS: ${{ inputs.helpers-keys }}
+      run: |
+        printf '%s\n' "${KEYS}" > "${RUNNER_TEMP}/helpers-keys"
+        echo "file=${RUNNER_TEMP}/helpers-keys" >> "${GITHUB_OUTPUT}"
+
+    - name: Helper stages
+      uses: ./.github/actions/helper-stages
+      with:
+        dir: ${{ runner.temp }}/helpers
+        keys: ${{ steps.keys.outputs.file }}
+
+    # In root's storage, where `bootc install` reads it, with the native
+    # overlay (build-image.yml says why)
+    - name: Build the image
+      shell: bash
+      env:
+        HELPERS: ${{ runner.temp }}/helpers
+      run: |
+        set -euo pipefail
+        start="${SECONDS}"
+        sudo git config --system --add safe.directory "${GITHUB_WORKSPACE}"
+        conf=/etc/containers/storage.conf
+        [[ -f "${conf}" ]] || sudo cp /usr/share/containers/storage.conf "${conf}"
+        sudo sed -i -E 's/,metacopy=on|metacopy=on,?//' "${conf}"
+        sudo modprobe overlay
+        for param in redirect_dir metacopy; do
+          echo N | sudo tee "/sys/module/overlay/parameters/${param}" >/dev/null
+        done
+        sudo env -u XDG_RUNTIME_DIR -u DBUS_SESSION_BUS_ADDRESS PATH="${PATH}" GIT_OPTIONAL_LOCKS=0 \
+          HELPERS_DIR="${HELPERS}" PACKAGE_DRIFT=warn just build sterenn test
+        rm -rf "${HELPERS}"
+        echo "Image built for the test in $(( (SECONDS - start) / 60 )) min." >> "${GITHUB_STEP_SUMMARY}"

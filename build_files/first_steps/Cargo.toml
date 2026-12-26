@@ -139,3 +139,13 @@ lto = "thin"
 # Without their symbol tables, the programs are a quarter smaller in the
 # image (a panic still says where it happened)
 strip = "symbols"
+
+# The crates that draw and save the pictures of the screens (fits_check.rs):
+# several times quicker in the tests, which are otherwise a debug build
+[profile.dev.package]
+iced_tiny_skia.opt-level = 2
+image-webp.opt-level = 2
+swash.opt-level = 2
+tiny-skia.opt-level = 2
+tiny-skia-path.opt-level = 2
+zeno.opt-level = 2

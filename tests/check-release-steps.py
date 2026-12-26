@@ -5,10 +5,12 @@ registry and GitHub are stand-ins kept in a file, so a fault in these steps
 shows on the pull request that brings it, not at the next promotion.
 
 Also checks that a workflow called by another one gets each secret it uses:
-one that is not passed is empty, and the run only fails once on main.
+one that is not passed is empty, and the run only fails once on main. And
+that the provenance of the images and ISOs still says all of what made them.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
+import copy
 import hashlib
 import json
 import os
@@ -103,7 +105,7 @@ if name == "gh":
                  for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
         if "/compare/" in where:
             end({"status": state["compare"]})
-        if "/actions/runs?" in where:
+        if "/actions/runs?" in where or "/build.yml/runs?" in where:
             end({"workflow_runs": state["runs"]})
         if "/check-runs?" in where:
             end({"check_runs": state["codeql"]})
@@ -140,6 +142,12 @@ if name == "gh":
         end()
     if what == "run list":
         end([{"databaseId": 7, "createdAt": "2999-01-01T00:00:00Z"}])
+    if what == "run download" and option("-n") == "changed-screens":
+        if state["screens"] is None:
+            end("no artifact matches any of the names or patterns provided", 1)
+        os.mkdir(option("-D"))
+        open(option("-D") + "/changed.txt", "w").write(state["screens"])
+        end()
     if what == "run download":
         open(option("-D") + "/01-desktop.png", "w").write("run " + args[2])
         end()
@@ -182,7 +190,7 @@ class World:
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
         self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "pulls": [], "unknown_people": [],
-                      "down": [], "artifacts": [], "event": "schedule",
+                      "down": [], "artifacts": [], "screens": None, "event": "schedule",
                       "compare": "ahead", "all_checks": "success", "images": {}, "manifests": {}, "tags": {STD: {}, NV: {}},
                       "releases": [{"tagName": "stable-20261220", "body": "old notes",
                                     "name": "Sterenn OS Polaris (F45.20261220, stable 2026-12-20)"}]}
@@ -542,6 +550,27 @@ def codeql(world):
     check("CodeQL, no answer from GitHub", run("completed", "success")[0] != 0)
 
 
+def changed_screens(world):
+    """The screens of our apps that a pull request may change."""
+    script = ".github/scripts/changed-screens.sh " + "c" * 40
+    event = world.dir / "event.json"
+    env = {"GH_TOKEN": "t", "GITHUB_EVENT_PATH": str(event), "RUNNER_TEMP": str(world.dir)}
+    named = "## Screens\n\n- `tools/Backup`: one more button\n"
+    build = {"id": 1, "conclusion": "success", "created_at": "2026-12-23T00:00:00Z"}
+    for what, passes, runs, screens, body in (
+            ("no image build", True, [], None, None),
+            ("no change", True, [build], "", None),
+            ("a change the description names", True, [build], "tools/Backup\n", named),
+            ("a change it does not name", False, [build], "tools/Backup\ntools/Update\n", named),
+            ("a change and no description", False, [build], "tools/Backup\n", None),
+            ("a build without its list", False, [build], None, named)):
+        world.state |= {"runs": runs, "screens": screens}
+        world.write()
+        event.write_text(json.dumps({"pull_request": {"body": body}}))
+        status, text, _ = world.run(script, env)
+        check(f"Changed screens, {what}", (status == 0) == passes, text)
+
+
 def failure_issue(world):
     action = yaml.safe_load((ROOT / ".github/actions/failure-issue/action.yml").read_text())
     script = action["runs"]["steps"][0]["run"]
@@ -597,6 +626,68 @@ def secrets():
             check(f"{name}, {job}: passes {called} its secrets", needs <= set(data.get("secrets") or {}), needs)
 
 
+# What the jobs that sign a provenance use: nothing that builds
+SIGNERS = {"actions/attest", "actions/checkout", "actions/download-artifact", "actions/upload-artifact",
+           "docker/login-action", "sigstore/cosign-installer"}
+BUILDS = re.compile(r"^(?!\s*#).*\b(just|podman|buildah|docker|cargo|rustc|make|dnf5?|npm)\b", re.M)
+# The ISOs made for a tag given by hand are tested, not attested ("attest"
+# below). The two others change no image
+BY_HAND = {"promote-stable.yml": {"source_tag", "skip_tests", "highlights"}}
+# Where an ISO is sent, once built
+VARIABLES = {"R2_BUCKET"}
+
+
+def provenance_faults(flows):
+    """What GitHub's provenance would not tell of an image or ISO, or what
+    could forge it (docs/maintaining.md, "Signing and secrets")."""
+    def attests(job):
+        return (job.get("permissions") or {}).get("attestations") == "write"
+    faults = []
+    for name, flow in flows.items():
+        if not any(attests(job) for job in flow["jobs"].values()):
+            continue
+        by_hand = (flow[True].get("workflow_dispatch") or {}).get("inputs") or {}
+        faults += [f"{name}: the provenance does not say that a run had the input {each}"
+                   for each in set(by_hand) - BY_HAND.get(name, set())]
+        faults += [f"{name}: the provenance does not say what the variable {each} was"
+                   for each in set(re.findall(r"\bvars\.(\w+)", json.dumps(flow))) - VARIABLES]
+        for title, job in flow["jobs"].items():
+            if not str(job.get("runs-on", "ubuntu-")).startswith("ubuntu-"):
+                faults.append(f"{name}, {title}: not on a runner of GitHub's")
+            for step in job.get("steps", []) if attests(job) else []:
+                used = step.get("uses", "").split("@")[0]
+                if used not in SIGNERS | {""} or BUILDS.search(step.get("run", "")):
+                    faults.append(f"{name}, {title}: {step.get('name')}, beside the token that signs the provenance")
+    if flows["promote-stable.yml"]["jobs"]["iso"]["with"].get("attest") != "${{ inputs.source_tag == '' }}":
+        faults.append("promote-stable.yml: the ISOs of a tag given by hand are attested")
+    images = [step for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
+              if step.get("uses") == "./.github/actions/helper-stages"]
+    if not images or any("refs/heads/{0}" not in str(step["with"].get("verify")) for step in images):
+        faults.append("build-image.yml: main takes helper stages from the cache without their attestation")
+    return faults
+
+
+def provenance():
+    real = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
+    check("the provenance says all of what made an image or ISO", not provenance_faults(real), provenance_faults(real))
+    # Each rule finds what it is there for
+    for what, change in (
+            ("an input", lambda flows: flows["build.yml"][True].update(workflow_dispatch={"inputs": {"base": {}}})),
+            ("a variable", lambda flows: flows["build-image.yml"].update(env={"BASE": "${{ vars.BASE }}"})),
+            ("another runner", lambda flows: flows["build-image.yml"]["jobs"]["build"].update({"runs-on": "self-hosted"})),
+            ("a build in a signing job", lambda flows: flows["build-image.yml"]["jobs"]["sign"]["steps"].append(
+                {"name": "Build", "run": "just build"})),
+            ("an action in a signing job", lambda flows: flows["build-live-iso.yml"]["jobs"]["attest"]["steps"].append(
+                {"name": "Build", "uses": "someone/build@v1"})),
+            ("the ISOs of any tag", lambda flows: flows["promote-stable.yml"]["jobs"]["iso"]["with"].update(attest=True)),
+            ("stages of the cache", lambda flows: next(
+                step for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
+                if step.get("uses") == "./.github/actions/helper-stages")["with"].pop("verify"))):
+        changed = copy.deepcopy(real)
+        change(changed)
+        check(f"provenance: {what} is refused", len(provenance_faults(changed)) == 1, provenance_faults(changed))
+
+
 def main():
     def run(case):
         with tempfile.TemporaryDirectory() as folder:
@@ -604,8 +695,9 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
-                            all_checks, codeql, failure_issue)))
+                            all_checks, codeql, changed_screens, failure_issue)))
     secrets()
+    provenance()
     for problem in problems:
         print(f"release steps: {problem}")
     print(f"release steps: {checks} checks, {len(problems)} problem(s) found")

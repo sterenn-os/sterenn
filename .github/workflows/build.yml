@@ -193,6 +193,8 @@ jobs:
       channel: ${{ steps.version.outputs.channel }}
       suffixes: ${{ steps.images.outputs.suffixes }}
       full: ${{ steps.full.outputs.full }}
+      changes_image: ${{ steps.changes.outputs.image }}
+      languages: ${{ steps.changes.outputs.languages }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -229,6 +231,31 @@ jobs:
             fi
           fi
           echo "full=${full}" >> "${GITHUB_OUTPUT}"
+
+      # Which builds get the longer tests (journeys, update): those of a change
+      # not merged yet
+      - name: Look for a change of the image
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          DEFAULT_REF: ${{ format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          image=false
+          # The journeys in French alone, the boot test's desktop is in
+          # English. In both when they change too, or without the list of files
+          languages='["fr"]'
+          if [[ -n "${PR}" ]]; then
+            image="$(.github/scripts/changes-image.sh "${PR}")"
+            files="$(gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" --name-only)" || files=tests/journeys/
+            if grep -E '^tests/(journeys/|vm-journeys-test\.sh)' <<< "${files}"; then languages='["en", "fr"]'; fi
+          # A branch that check-cosmic-version.yml merges by itself
+          elif [[ "${GITHUB_REF}" != "${DEFAULT_REF}" ]]; then
+            image=true
+          fi
+          echo "Changes the image: ${image}"
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
+          echo "languages=${languages}" >> "${GITHUB_OUTPUT}"
 
       - name: Install just
         uses: ./.github/actions/install-just
@@ -273,6 +300,193 @@ jobs:
       id-token: write  # its attest job, on main
     uses: ./.github/workflows/build-helpers.yml
 
+  # Pull requests: the screens of our apps, drawn by the unit tests of the
+  # tour's stage, compared with those of main. Beside the image build, so
+  # nobody waits for it. A changed screen does not fail this job: "All checks"
+  # fails when the description does not name it
+  # (.github/scripts/changed-screens.sh), and passes once it does, without
+  # another build.
+  screens:
+    name: Screens of our apps
+    needs: helpers
+    if: >-
+      ${{ !cancelled() && needs.helpers.result == 'success' && (github.event_name == 'pull_request' ||
+      github.ref != format('refs/heads/{0}', github.event.repository.default_branch)) }}
+    runs-on: ubuntu-26.04
+    # Two minutes, or half an hour when main's stage has to be built
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      # The pull request merged into main, and main
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Install just
+        uses: ./.github/actions/install-just
+
+      - name: Look for main's stage
+        id: stage
+        env:
+          KEYS: ${{ needs.helpers.outputs.keys }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/changed-screens"
+          : > "${RUNNER_TEMP}/changed-screens/changed.txt"
+          printf '%s\n' "${KEYS}" > "${RUNNER_TEMP}/helpers-keys"
+          base=HEAD^1
+          if [[ "${GITHUB_EVENT_NAME}" != pull_request ]]; then
+            .github/scripts/retry.sh git fetch -q --depth=1 origin "${DEFAULT_BRANCH}"
+            base=FETCH_HEAD
+          fi
+          git worktree add --detach "${RUNNER_TEMP}/main" "${base}"
+          # `just helpers-keys` stops when Fedora ships another COSMIC than this
+          # file says, which is why a COSMIC update changes it. The tour does
+          # not depend on it.
+          cp build_files/cosmic-version "${RUNNER_TEMP}/main/build_files/cosmic-version"
+          ours="$(sed -n 's/^tour //p' "${RUNNER_TEMP}/helpers-keys")"
+          main="$(cd "${RUNNER_TEMP}/main" && just helpers-keys | sed -n 's/^tour //p')"
+          [[ -n "${ours}" && -n "${main}" ]] || { echo "::error::No key for the tour's stage"; exit 1; }
+          echo "main=helper-tour-${main}" >> "${GITHUB_OUTPUT}"
+          if [[ "${ours}" == "${main}" ]]; then
+            echo "The same sources as on main: no change on the screens of our apps." | tee "${RUNNER_TEMP}/changed-screens/report.md"
+          else
+            echo "differs=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Get this build's screens
+        if: steps.stage.outputs.differs == 'true'
+        uses: ./.github/actions/helper-stages
+        with:
+          dir: ${{ runner.temp }}/helpers
+          only: tour
+          keys: ${{ runner.temp }}/helpers-keys
+
+      # The cache gives a stage back only in the folder it was saved from
+      - name: Set them aside
+        if: steps.stage.outputs.differs == 'true'
+        run: |
+          mv "${RUNNER_TEMP}/helpers/tour" "${RUNNER_TEMP}/ours"
+          .github/scripts/apt-install.sh python3-pil fonts-dejavu-core
+
+      - name: Get main's screens
+        id: main
+        if: steps.stage.outputs.differs == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/helpers/tour
+          key: ${{ steps.stage.outputs.main }}
+
+      # A pull request opened right after a merge, or a cache that made room
+      - name: Maximize build space
+        if: steps.stage.outputs.differs == 'true' && steps.main.outputs.cache-hit != 'true'
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Build main's stage
+        if: steps.stage.outputs.differs == 'true' && steps.main.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}/main
+        run: just build-helpers "${RUNNER_TEMP}/helpers" tour
+
+      - name: Compare the screens
+        if: steps.stage.outputs.differs == 'true'
+        env:
+          TITLE: Screens of our apps · ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 -I tests/app-screens.py --self-test
+          [[ -d "${RUNNER_TEMP}/ours/screens" ]] || { echo "::error::The unit tests drew no screen"; exit 1; }
+          if [[ -d "${RUNNER_TEMP}/helpers/tour/screens" ]]; then
+            python3 -I tests/app-screens.py compare "${RUNNER_TEMP}/helpers/tour/screens" "${RUNNER_TEMP}/ours/screens" "${RUNNER_TEMP}/changed-screens" "${TITLE}"
+          else
+            echo "main draws no screen yet: nothing to compare with." | tee "${RUNNER_TEMP}/changed-screens/report.md"
+          fi
+
+      - name: Upload the changed screens
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changed-screens
+          path: ${{ runner.temp }}/changed-screens
+
+      - name: Report the changed screens
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo "## Screens of our apps"
+            echo
+            cat "${RUNNER_TEMP}/changed-screens/report.md"
+            [[ ! -f "${RUNNER_TEMP}/changed-screens/screens.jpg" ]] || printf '\n[Before and after](%s) (screens.jpg)\n' "${URL}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  # A pull request that changes the image: what a family does with the
+  # computer, on that image, beside its boot test, which takes longer. In
+  # French, as the boot test uses the desktop in English
+  journeys:
+    name: Journeys
+    needs: [version, helpers]
+    if: >-
+      ${{ !cancelled() && needs.version.outputs.changes_image == 'true' &&
+      needs.helpers.result == 'success' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/journeys.yml
+    with:
+      build: true
+      languages: ${{ needs.version.outputs.languages }}
+      helpers_keys: ${{ needs.helpers.outputs.keys }}
+
+  # The same image, installed as an update by a family that has used the
+  # stable version for a while: what it set up and wrote must still be there,
+  # and the computer can go back, by itself too
+  update:
+    name: Update from stable
+    needs: [version, helpers]
+    if: >-
+      ${{ !cancelled() && needs.version.outputs.changes_image == 'true' &&
+      needs.helpers.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Prepare the test
+        uses: ./.github/actions/vm-test-setup
+
+      - name: Build the image
+        id: build
+        uses: ./.github/actions/build-test-image
+        with:
+          helpers-keys: ${{ needs.helpers.outputs.keys }}
+
+      - name: Update test
+        id: test
+        timeout-minutes: 60
+        env:
+          FROM: ghcr.io/${{ github.repository }}:stable
+          TO: ${{ steps.build.outputs.image }}
+        run: tests/vm-update-test.sh "${FROM}" "${TO}" "${RUNNER_TEMP}/update-test"
+
+      - name: Publish the results
+        if: always() && steps.test.outcome != 'skipped'
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/update-test
+          name: update-test-this-commit
+          title: From stable to this commit
+
   # Each image is built, tested, pushed, signed and attested by
   # build-image.yml, a reusable workflow, so that its provenance names that
   # workflow as the builder
@@ -310,6 +524,7 @@ jobs:
   # only when every image of the build was tested, pushed and signed: the
   # NVIDIA image runs the short boot test and relies on the full one of the
   # standard image (BOOT_TEST in build-image.yml), so it never moves alone.
+  # dev relies on the one of the pull request.
   publish:
     name: Move the channel tags
     needs: [version, build_push]
@@ -429,7 +644,8 @@ jobs:
           done
 
   # A failed build of main (daily, merge, by hand) opens an issue, closed by
-  # the next build that passes. A build that lost its version to another one
+  # the next testing build that passes: the one of a merge has the short boot
+  # test alone. A build that lost its version to another one
   # (see the version job) is started again, so the change it carries is
   # published: re-running only the failed jobs would reuse the taken version.
   # A new testing build gets its update test (test-update.yml), which has its
@@ -480,7 +696,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.build_push.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.build_push.result == 'success' && github.event_name != 'push' && 'success' || 'none') }}
 
       - name: Download the package changes
         continue-on-error: true

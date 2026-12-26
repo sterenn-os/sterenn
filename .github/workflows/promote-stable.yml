@@ -6,9 +6,10 @@
 # (docs/maintaining.md, "Recall a stable").
 #
 # sterenn and sterenn-nvidia move together, once each one passed an update
-# test and the install test of its live ISO. The tags are copied by digest,
-# so the signature made by build.yml stays valid. Then the tested ISOs go
-# online, the release notes are written and the website follows.
+# test and the install test of its live ISO, and sterenn the journeys of a
+# family (journeys.yml). The tags are copied by digest, so the signature made
+# by build.yml stays valid. Then the tested ISOs go online, the release notes
+# are written and the website follows.
 name: Promote stable image
 
 on:
@@ -264,9 +265,9 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
   # A virtual machine installed with the image the update starts from gets
-  # the new one through its automatic update, reboots into it, checks it and
-  # rolls back (tests/vm-update-test.sh): stable only moves if users can
-  # update to it.
+  # the new one through its automatic update, reboots into it, checks it and,
+  # for sterenn, rolls back (tests/vm-update-test.sh): stable only moves if
+  # users can update to it.
   update-test:
     name: Update test (${{ matrix.name }})
     needs: pick
@@ -311,6 +312,8 @@ jobs:
           TO: ${{ matrix.to }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
+          # Going back is the same on both: sterenn tests it
+          UPDATE_TEST: ${{ matrix.suffix == 'nvidia' && 'short' || 'full' }}
         run: |
           tests/vm-update-test.sh "${FROM}" "${TO}" "${RUNNER_TEMP}/update-test"
 
@@ -321,6 +324,20 @@ jobs:
           dir: ${{ runner.temp }}/update-test
           name: update-test-${{ matrix.name }}
           title: ${{ matrix.name }} ${{ matrix.from }} → ${{ needs.pick.outputs.version }}
+
+  # What a family does with the computer, in the new version (beside the
+  # ISOs, which take longer): stable does not move when a journey fails.
+  # sterenn alone: sterenn-nvidia adds a driver to the same system.
+  journeys:
+    name: Journeys
+    needs: pick
+    if: needs.pick.outputs.promote == 'true' && !inputs.skip_tests
+    permissions:
+      contents: read
+    uses: ./.github/workflows/journeys.yml
+    with:
+      tag: ${{ needs.pick.outputs.version }}
+      ref: ${{ needs.pick.outputs.revision }}
 
   # The live ISOs of the new version, installed and started in a virtual
   # machine as from a USB stick, before stable moves: people install with
@@ -386,7 +403,7 @@ jobs:
 
   promote:
     name: Promote ${{ matrix.name }}
-    needs: [pick, update-test, iso, iso-room]
+    needs: [pick, update-test, journeys, iso, iso-room]
     if: >-
       !cancelled() && needs.pick.outputs.promote == 'true' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
@@ -630,7 +647,7 @@ jobs:
   # for a failed promotion (closed by the next one that passes)
   report:
     name: Report the result
-    needs: [pick, update-test, iso, iso-room, promote, publish-iso, live-iso-later, release-notes, recall, release-files]
+    needs: [pick, update-test, journeys, iso, iso-room, promote, publish-iso, live-iso-later, release-notes, recall, release-files]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -669,7 +686,7 @@ jobs:
             echo "| Before stable moves | Result |"
             echo "| --- | --- |"
             echo "| Build, unit tests, image checks and boot test of both images (published only if they pass) | passed${build:+ ([run](${build}))} |"
-            echo "| Update from the previous image, automatic update, rollback | $(word "${UPDATE_TEST}") |"
+            echo "| Update of both images from the previous one, automatic update, rollback of sterenn | $(word "${UPDATE_TEST}") |"
             echo "| Live ISOs installed and started in a virtual machine | $(word "${ISO}") |"
             echo "| Room online for these ISOs | $(word "${ISO_ROOM}") |"
             echo

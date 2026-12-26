@@ -7,25 +7,37 @@
 //! own copy of Open Sans, the one the apps carry.
 
 use cosmic::ApplicationExt;
-use cosmic::iced::advanced::renderer::Headless;
+use cosmic::iced::advanced::renderer::{Headless, Style};
 use cosmic::iced::advanced::text::{
     Alignment, Ellipsize, LineHeight, Paragraph, Shaping, Text, Wrapping,
 };
 use cosmic::iced::advanced::widget::operation::Scrollable;
 use cosmic::iced::advanced::widget::{Id, Operation};
 use cosmic::iced::alignment::Vertical;
+use cosmic::iced::mouse::Cursor;
 use cosmic::iced::runtime::user_interface::{Cache, UserInterface};
 use cosmic::iced::{Pixels, Rectangle, Size, Vector};
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 /// Set in the processes `each_language` starts: the language, whether the
 /// account is an administrator's, and the folder of the fonts
 const CHILD: &str = "STERENN_FITS_LANGUAGE";
 const ADMIN: &str = "STERENN_FITS_ADMIN";
 pub const FONTS: &str = "STERENN_FITS_FONTS";
+/// Set by who wants the pictures of the screens too (Containerfile.helpers):
+/// the folder that gets them, and the library that stops the clock
+/// (fixed_clock.c), for the same picture whatever the day
+const PICTURES: &str = "STERENN_SCREENS";
+const CLOCK: &str = "STERENN_SCREENS_CLOCK";
+/// The languages of the pictures: one for each theme, dark and light
+const DARK: &str = "en";
+const LIGHT: &str = "fr";
+/// Pictures of the same screen at most (the sky has one for each evening)
+const TIMES: usize = 4;
 
 /// The captions that keep two lines: what they say is worth it (safety,
 /// a state that the person reads once). As in the code, with the places of
@@ -233,6 +245,11 @@ const NARROW: f32 = 648.0;
 /// each part whose content is taller than its room, each text cut, each
 /// caption on more than one line
 pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<String> {
+    screen(app, width, height, "The window")
+}
+
+/// The same for the screen `what`, with its picture for who wants it
+fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Vec<String> {
     // libcosmic closes the side menu of a narrow window, which leaves room for
     // the border on that side. A window that no one resized does not know yet
     // that it is narrow.
@@ -241,7 +258,7 @@ pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<St
     } else {
         0.0
     };
-    unfit_in(app.view_main(), width - border, height)
+    laid_out(app.view_main(), width - border, height, Some(what))
 }
 
 /// The same of some widgets alone
@@ -249,6 +266,15 @@ pub fn unfit_in<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
     width: f32,
     height: f32,
+) -> Vec<String> {
+    laid_out(content, width, height, None)
+}
+
+fn laid_out<'a, M: 'a>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    width: f32,
+    height: f32,
+    what: Option<&str>,
 ) -> Vec<String> {
     load_fonts();
     let mut renderer = tokio::runtime::Builder::new_current_thread()
@@ -268,7 +294,57 @@ pub fn unfit_in<'a, M: 'a>(
     );
     let mut find = Find::default();
     ui.operate(&renderer, &mut find);
+    if let Some(file) = what.and_then(picture) {
+        let theme = if std::env::var(CHILD).is_ok_and(|language| language == LIGHT) {
+            cosmic::Theme::light()
+        } else {
+            cosmic::Theme::dark()
+        };
+        let color = theme.cosmic().on_bg_color().into();
+        let style = Style {
+            icon_color: color,
+            text_color: color,
+            scale_factor: 1.0,
+        };
+        ui.draw(&mut renderer, &theme, &style, Cursor::Unavailable);
+        let size = Size::new(width as u32, height as u32);
+        let pixels = renderer.screenshot(size, 1.0, theme.cosmic().bg_color().into());
+        image::RgbaImage::from_raw(size.width, size.height, pixels)
+            .expect("a whole picture")
+            .save(file)
+            .expect("the picture of the screen");
+    }
     find.wrong
+}
+
+/// Where the picture of the screen `what` goes, if someone wants it:
+/// <folder>/<app>/<screen>.<language>.webp, "-parent" after the language on
+/// an administrator's account
+fn picture(what: &str) -> Option<PathBuf> {
+    static DONE: Mutex<BTreeMap<String, usize>> = Mutex::new(BTreeMap::new());
+    let folder = PathBuf::from(std::env::var_os(PICTURES)?).join(env!("CARGO_PKG_NAME"));
+    let language = std::env::var(CHILD).ok()?;
+    if ![DARK, LIGHT].contains(&language.as_str()) {
+        return None;
+    }
+    let plain = what.replace(|c: char| !c.is_alphanumeric() && !",().-".contains(c), " ");
+    let mut name = plain.split_whitespace().collect::<Vec<_>>().join(" ");
+    // (several screens under the same words)
+    let mut done = DONE.lock().expect("the names of the pictures");
+    let times = done.entry(name.clone()).or_default();
+    *times += 1;
+    match *times {
+        1 => {}
+        2..=TIMES => name = format!("{name} {times}"),
+        _ => return None,
+    }
+    let admin = if std::env::var_os(ADMIN).is_some() {
+        "-parent"
+    } else {
+        ""
+    };
+    std::fs::create_dir_all(&folder).expect("the folder of the pictures");
+    Some(folder.join(format!("{name}.{language}{admin}.webp")))
 }
 
 /// Adds to `wrong` what does not fit in `app`'s window, each line under `what`
@@ -279,7 +355,7 @@ pub fn look<A: cosmic::Application>(
     what: &str,
 ) {
     wrong.extend(
-        unfit(app, width, height)
+        screen(app, width, height, what)
             .into_iter()
             .map(|line| format!("{what}: {line}")),
     );
@@ -292,15 +368,17 @@ pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) 
         .map(|model| model.iter().collect())
         .unwrap_or_default();
     let mut found = Vec::new();
-    for page in pages {
+    for (index, page) in pages.into_iter().enumerate() {
         let _ = app.on_nav_select(page);
         let name = app
             .nav_model()
             .and_then(|model| model.text(page))
             .unwrap_or_default()
             .to_owned();
+        // (the picture's name is the same in every language)
+        let picture = format!("Menu, page {}", index + 1);
         found.extend(
-            unfit(app, width, height)
+            screen(app, width, height, &picture)
                 .into_iter()
                 .map(|line| format!("{name}: {line}")),
         );
@@ -338,8 +416,7 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
         if admin {
             run.env(ADMIN, "1");
         }
-        let run = run
-            .args([test, "--exact", "--nocapture", "--test-threads=1"])
+        run.args([test, "--exact", "--nocapture", "--test-threads=1"])
             .env(CHILD, code)
             .env(FONTS, &fonts)
             .env("LANGUAGE", code)
@@ -349,7 +426,11 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
             .env("XDG_DATA_HOME", home.join(".local/share"))
             .env("XDG_STATE_HOME", home.join(".local/state"))
             .env("XDG_CACHE_HOME", home.join(".cache"))
-            .env_remove("DBUS_SESSION_BUS_ADDRESS")
+            .env_remove("DBUS_SESSION_BUS_ADDRESS");
+        if let Some(clock) = std::env::var_os(CLOCK).filter(|_| [DARK, LIGHT].contains(&code)) {
+            run.env("LD_PRELOAD", clock).env("TZ", "UTC");
+        }
+        let run = run
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()

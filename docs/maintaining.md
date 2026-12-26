@@ -11,7 +11,7 @@ together, [architecture.md](architecture.md).
 | --- | --- | --- |
 | Every day, 05:11 | `check-cosmic-version.yml` | Compares Fedora and COSMIC with the image, opens an update pull request when one moved |
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
-| Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
+| Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in English and in French (also on pull requests that change the test) |
@@ -26,7 +26,7 @@ together, [architecture.md](architecture.md).
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
-| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test, `sterenn-start-watch`, `sterenn-updates-helper` or `sterenn-bootc`: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's three programs in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
+| After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch`, `sterenn-updates-helper` and `sterenn-bootc` in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
 | By hand | `share-screenshots.yml` | Copies the screenshots of a build, and of a run of `test-update.yml` or `test-journeys.yml`, to the `screenshots` branch, to look at them without downloading the build's artifacts. With them, what the image holds (`tests/image-facts.sh`): the text of the files that come from Bluefin's shared trees, every program and setting with its rights, the units, the packages |
 
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
@@ -61,11 +61,16 @@ same version. Before it moves, for each image:
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
   automatic update (uupd) download the new image, reboots, checks the
-  desktop and rolls back. Three children's parental rules (web filter, apps
-  validated by a parent, screen time, bedtime) must still apply after the
-  update and after going back.
+  desktop and, for `sterenn`, rolls back. A family's accounts, settings,
+  files and backup must still be there (`tests/vm-family.sh`), and three
+  children's parental rules (web filter, apps validated by a parent, screen
+  time, bedtime) must still apply after the update and after going back.
 - Its live ISO is built from the new image, installed in a virtual machine
   with the installer and started.
+
+A family's journeys (`journeys.yml`) also run on `sterenn`, in English and in
+French: a first login, a child's account and its day, a backup and so on, by
+reading the screen, clicking and typing.
 
 The two ISOs must also fit in the free storage of the downloads (10 GB).
 
@@ -495,6 +500,7 @@ step. The usual causes:
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
 | "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
 | "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
 
@@ -506,6 +512,65 @@ Every download in CI is tried again before failing a run:
 for Ubuntu packages, `--retry-times 3` for skopeo, `--retry` for curl. A new
 workflow step does the same, and installs what a job needs before its long
 steps, so that a failed download costs minutes, not a whole image build.
+
+### What a pull request must not break
+
+Beside the unit tests and the boot test, a pull request that changes the
+image goes through what people do with it:
+
+- **Journeys**: a family's use of the computer in French, on the image of the
+  pull request (`tests/journeys/`). The boot test uses it in English, and
+  both languages run on Mondays and before a stable promotion. A journey that
+  fails runs once more: passed the second time, it is a warning.
+- **Update from stable**: a family that has used `stable` for a while
+  (accounts, settings, a web app, the parental code, a backup on a USB drive)
+  gets this image as an update. A file that is gone or changed fails the job
+  and is named. When the change is meant, say who rewrites the file in
+  `ALLOWED` (`tests/kept-files.py`). The computer then goes back, and returns
+  by itself from a version whose login screen never shows.
+- **Screens of our apps**, below.
+- **A test for each fix**: a "Fix:" line in the Release note asks for a
+  changed test, or for a line "No test: ..." in the Tests section that says
+  why there is none (`tests/check-fix-has-test.py`).
+
+These jobs run beside the boot test, which takes longer. Each one builds the
+image for itself: waiting for a shared copy would take longer than that. A
+defect that got past them all needs a new check in the one that could have
+seen it, and only there: look first for a test that already does the same
+steps.
+
+### The screens of our apps
+
+The apps' unit tests draw every screen they lay out (`fits_check.rs`), and
+each pull request compares them to the pixel with those of `main`
+(`tests/app-screens.py`, the job "Screens of our apps" of the image build).
+A change that only one page needed can move another one: "All checks" fails
+until the description names each screen that changed.
+
+1. Open the run "Build container image" of the pull request. Its summary
+   lists the screens, and its `changed-screens` artifact shows each one
+   before and after, with the changed areas framed.
+2. A screen that should not change is a regression: fix it.
+3. Name the others in the description, between backquotes, with a word on
+   what changes. `*` stands for any words: `tools/*` for all of Control
+   Center, `*` alone for a change of font or theme.
+
+   ```markdown
+   ## Screens
+
+   - `tools/Backup`: The date of the last copy is on its own line.
+   ```
+
+"All checks" starts again with the new description, without another image
+build. A new screen needs no line. The COSMIC updates that merge themselves
+(`check-cosmic-version.yml`) have the same summary, for information: look at
+it when COSMIC's toolkit moved.
+
+Icons are blank on these pictures, and COSMIC's own programs are not on
+them. The screenshots of the boot test show both, compared with those of the
+latest daily build in the same summary (`tests/screenshot-diff.py`), for
+information: they come from a real system, where a few things move by
+themselves.
 
 ### A vulnerable crate
 

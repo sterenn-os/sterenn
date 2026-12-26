@@ -2670,6 +2670,7 @@ checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
 dependencies = [
  "bytemuck",
  "byteorder-lite",
+ "image-webp",
  "moxcms",
  "num-traits",
  "png 0.18.1",
@@ -4994,6 +4995,7 @@ dependencies = [
 name = "sterenn-capsule"
 version = "0.1.0"
 dependencies = [
+ "image",
  "libcosmic",
  "serde_json",
  "sterenn-apps-shared",
@@ -5013,6 +5015,7 @@ dependencies = [
 name = "sterenn-downloads"
 version = "0.1.0"
 dependencies = [
+ "image",
  "libcosmic",
  "md-5",
  "serde_json",
@@ -5070,6 +5073,7 @@ version = "0.1.0"
 name = "sterenn-parental-controls"
 version = "0.1.0"
 dependencies = [
+ "image",
  "libcosmic",
  "ron",
  "roxmltree 0.21.2",
@@ -5083,6 +5087,7 @@ dependencies = [
 name = "sterenn-sky"
 version = "0.1.0"
 dependencies = [
+ "image",
  "libcosmic",
  "serde",
  "serde_json",
@@ -5112,6 +5117,7 @@ dependencies = [
 name = "sterenn-tour"
 version = "0.1.0"
 dependencies = [
+ "image",
  "libcosmic",
  "ron",
  "serde_json",

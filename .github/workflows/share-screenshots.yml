@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Build run id (empty: the latest successful build of main)"
+        description: "Build run id (empty: the latest successful testing build)"
         type: string
         required: false
       update_run_id:
@@ -47,9 +47,15 @@ jobs:
           set -euo pipefail
           if [[ -z "${RUN_ID}" ]]; then
             # A fork can name its branch main too: not the runs of pull requests
-            RUN_ID="$(gh api "repos/${REPO}/actions/workflows/build.yml/runs?branch=main&status=success&per_page=50" \
-                --jq '[.workflow_runs[] | select(.event != "pull_request")][0].id // empty')"
-            [[ -n "${RUN_ID}" ]] || { echo "::error::No successful build of main"; exit 1; }
+            # (nor those of merges, whose boot test is the short one). The daily
+            # run builds nothing when testing is recent
+            runs="$(gh api "repos/${REPO}/actions/workflows/build.yml/runs?branch=main&status=success&per_page=50" \
+                --jq '.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch").id')"
+            for run in ${runs}; do
+              kept="$(gh api "repos/${REPO}/actions/runs/${run}/artifacts?name=boot-test-sterenn" --jq .total_count)"
+              if ((kept > 0)); then RUN_ID="${run}"; break; fi
+            done
+            [[ -n "${RUN_ID}" ]] || { echo "::error::No successful testing build of main"; exit 1; }
           fi
           mkdir -p shots
           for image in sterenn sterenn-nvidia; do

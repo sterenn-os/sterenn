@@ -3,7 +3,8 @@ name: Pull request title
 # Summary" in the imperative mood, at most 72 characters. The description is
 # checked too, read from the event's file (tests/check-pr-title.py,
 # CONTRIBUTING.md). Renovate's titles keep its own form ("Update dependency
-# ...").
+# ..."). A pull request that fixes something changes a test too
+# (tests/check-fix-has-test.py).
 on:
   pull_request:
     branches:
@@ -25,6 +26,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,3 +39,13 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: python3 -I tests/check-pr-title.py "${TITLE}" "${NUMBER}"
+
+      - name: Check that a fix changes a test
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/files?per_page=100" \
+            --jq '.[] | {filename, status, patch}' > "${RUNNER_TEMP}/files"
+          python3 -I tests/check-fix-has-test.py "${RUNNER_TEMP}/files"

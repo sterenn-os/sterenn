@@ -63,6 +63,26 @@ jobs:
         with:
           args: --offline --no-progress --min-severity medium .github
 
+      # The checks of OpenSSF Scorecard that read the repository's files keep
+      # their best score, which scorecard.yml publishes from main (9 for the
+      # license here: GitHub is not asked which one it is). The others rate
+      # its settings and history.
+      - name: Scorecard
+        env:
+          SCORECARD_IMAGE: ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f
+          CHECKS: Binary-Artifacts,Dangerous-Workflow,Dependency-Update-Tool,Fuzzing,License,Pinned-Dependencies,Security-Policy,Token-Permissions
+        run: |
+          set -euo pipefail
+          .github/scripts/retry.sh docker pull -q "${SCORECARD_IMAGE}"
+          docker run --rm --network none --volume "${GITHUB_WORKSPACE}:/src:ro" "${SCORECARD_IMAGE}" \
+            --local /src --checks "${CHECKS}" --format json --show-details > "${RUNNER_TEMP}/scorecard.json"
+          jq -r --arg checks "${CHECKS}" '
+            [.checks[] | select(.score >= (if .name == "License" then 9 else 10 end)) | .name] as $kept
+            | (.checks[] | "\(.name): \(.score)",
+                (select(.name | IN($kept[]) | not) | "::error title=Scorecard, \(.name)::\(.reason)", (.details // [])[] | select(startswith("Warn")))),
+              ($checks | split(",") - $kept | select(. != []) | "Lost points: \(join(", "))\n" | halt_error(1))
+          ' "${RUNNER_TEMP}/scorecard.json"
+
       # The Python scripts' mistakes: an unused import or variable, a name
       # never defined (ruff.toml)
       - name: ruff

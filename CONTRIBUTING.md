@@ -20,10 +20,15 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    English: code, comments, docs and commit messages.
 2. A new feature or a bug fix comes with its tests: unit tests for its code,
    and a check in the virtual machine tests (`tests/vm-*.sh`) for what shows
-   on screen or needs the whole system. Code that reads what another person
+   on screen or needs the whole system. The test of a fix fails without it.
+   When no test can see the defect, a line of the description's Tests section
+   says why ("No test: ..."). Code that reads what another person
    or computer wrote also gets a fuzz target (`tests/fuzz`).
 3. CI builds the image, installs it in a virtual machine, boots it and checks
-   the desktop (screenshots in the run summary). Shell scripts, Python
+   the desktop (screenshots in the run summary). It uses that image as a
+   family does, installs it as an update of the stable version, and compares
+   each screen of our apps with those of `main`
+   ([docs/maintaining.md](docs/maintaining.md#what-a-pull-request-must-not-break)). Shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
