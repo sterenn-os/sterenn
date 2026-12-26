@@ -20,12 +20,12 @@ pub fn under<'a, M: 'a>(
     beside(content, words, Position::Bottom, Duration::ZERO)
 }
 
-/// The same above it, for the buttons of a list
+/// The same above it, as the tooltip of an icon button
 pub fn above<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
     words: impl Into<Cow<'a, str>> + 'a,
 ) -> cosmic::Element<'a, M> {
-    let words = widget::text::body(words);
+    let words = widget::text(words).size(14);
     beside(content, words, Position::Top, Duration::ZERO)
 }
 

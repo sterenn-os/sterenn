@@ -190,7 +190,7 @@ impl App {
             CodeMessage::Open => {
                 self.code.exists = parental_code::has_code();
                 self.code.dialog = Some((String::new(), String::new()));
-                return widget::text_input::focus(field_id());
+                return widget::text_input::focus(new_code_id());
             }
             CodeMessage::First(typed) => {
                 if let Some((first, _)) = &mut self.code.dialog {
@@ -314,7 +314,7 @@ impl App {
                         return widget::text_input::focus(if self.code.password.is_some() {
                             password_id()
                         } else {
-                            field_id()
+                            code_id()
                         });
                     }
                 }
@@ -329,7 +329,7 @@ impl App {
                 self.code.step = to_code;
                 self.code.typed.clear();
                 if to_code {
-                    return widget::text_input::focus(field_id());
+                    return widget::text_input::focus(code_id());
                 }
             }
         }
@@ -347,7 +347,7 @@ impl App {
         self.code.password = None;
         self.code.typed.clear();
         self.code.answer = None;
-        widget::text_input::focus(field_id())
+        widget::text_input::focus(code_id())
     }
 
     fn code_change(
@@ -387,7 +387,7 @@ impl App {
                         },
                         tr("4 to 6 digits").to_owned(),
                     ),
-                    field(first, CodeMessage::First).id(field_id()).into(),
+                    field(first, CodeMessage::First).id(new_code_id()).into(),
                 ])
                 .spacing(space_s),
             )
@@ -456,7 +456,7 @@ impl App {
         let what = parental_password_view::what_for(self, name);
         let waiting = self.code.code_wait.active();
         let mut field = widget::secure_input("", self.code.typed.clone(), None, true)
-            .id(field_id())
+            .id(code_id())
             .width(Length::Fixed(200.0));
         if !waiting && !self.busy {
             field = field

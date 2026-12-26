@@ -75,10 +75,13 @@ pub fn over<'a, M: Clone + 'static>(
     toasts: &'a toaster::Toasts<M>,
     page: impl Into<Element<'a, M>>,
 ) -> Element<'a, M> {
+    let page = page.into();
+    let size = page.as_widget().size_hint();
     let nothing = cosmic::widget::space::vertical().height(0.0);
-    cosmic::widget::column::with_capacity(2)
-        .push(page)
-        .push(toaster::toaster(toasts, nothing))
+    // (`push` would leave out what takes no room)
+    cosmic::iced::widget::Column::from_vec(vec![page, toaster::toaster(toasts, nothing)])
+        .width(size.width)
+        .height(size.height)
         .into()
 }
 

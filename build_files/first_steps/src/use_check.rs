@@ -594,8 +594,8 @@ where
         entries
     }
 
-    /// Draws the window in a picture (.ppm), to look at while writing a test
-    pub fn draws(&mut self, file: &str) {
+    /// The window's pixels, as it is drawn: four bytes each, line after line
+    pub fn pixels(&mut self) -> Vec<u8> {
         let (theme, size) = (cosmic::theme::active(), self.size);
         let cursor = Cursor::Available(self.pointer);
         let on = theme.cosmic().on_bg_color();
@@ -606,10 +606,18 @@ where
         };
         let back = theme.cosmic().bg_color().into();
         let (width, height) = (size.width as u32, size.height as u32);
-        let pixels = self.show(|ui, renderer, _| {
+        self.show(|ui, renderer, clipboard| {
+            // (what lies over the page is only drawn after an update)
+            let drawn = Event::Window(window::Event::RedrawRequested(Instant::now()));
+            let _ = ui.update(&[drawn], cursor, renderer, clipboard, &mut Vec::new());
             ui.draw(renderer, &theme, &style, cursor);
             renderer.screenshot(Size::new(width, height), 1.0, back)
-        });
+        })
+    }
+
+    /// Draws the window in a picture (.ppm), to look at while writing a test
+    pub fn draws(&mut self, file: &str) {
+        let (width, height, pixels) = (self.size.width, self.size.height, self.pixels());
         let mut picture = format!("P6 {width} {height} 255\n").into_bytes();
         picture.extend(pixels.chunks(4).flat_map(|pixel| &pixel[..3]));
         std::fs::write(file, picture).expect("a picture");
@@ -715,6 +723,16 @@ where
         true
     }
 
+    /// Clicks the `nth` of the `of` tabs in a row of tabs, the first row from
+    /// the top being 1: their texts are not among the window's
+    pub fn clicks_tab(&mut self, row: usize, nth: usize, of: usize) {
+        let mut rows = self.look().menus;
+        rows.retain(|menu| menu.width > menu.height);
+        rows.sort_by(|a, b| a.y.total_cmp(&b.y));
+        let tabs = rows.get(row - 1).expect("a row of tabs");
+        self.clicks_at(tab(tabs, nth - 1, of).center());
+    }
+
     /// Whether `control` is for typing, as the pointer says over it (a field
     /// of several lines says so to nobody else)
     pub fn is_typed_in(&mut self, control: &Shown) -> bool {
@@ -804,6 +822,15 @@ where
         }
     }
 
+    /// Waits until `done`
+    pub fn until(&mut self, mut done: impl FnMut(&mut Self) -> bool) {
+        let start = Instant::now();
+        while !done(self) {
+            assert!(start.elapsed() < PATIENCE, "{:#?}", self.texts());
+            self.waits::<()>();
+        }
+    }
+
     /// Waits a little (and gives nothing)
     pub fn waits<T>(&mut self) -> Option<T> {
         self.runtime
@@ -817,6 +844,37 @@ where
         let shown = self.sees(words);
         let shown = self.brings(shown, |person| person.find(words));
         self.clicks_at(shown.at.center());
+    }
+
+    /// Clicks on the `words` of the row that says `row`
+    pub fn clicks_in(&mut self, row: &str, words: &str) {
+        let beside = move |person: &mut Self| {
+            let at = person.find(row)?.at.center().y;
+            let away = |shown: &Shown| (shown.at.center().y - at).abs();
+            let mut all = person.look().controls;
+            all.retain(|control| control.words == words);
+            all.into_iter()
+                .min_by(|one, other| away(one).total_cmp(&away(other)))
+        };
+        self.sees(row);
+        self.sees(words);
+        let shown = beside(self).expect("a control in the row");
+        let shown = self.brings(shown, beside);
+        self.clicks_at(shown.at.center());
+    }
+
+    /// Clicks the first button of the message at the bottom of the window (its
+    /// Undo). What a message says is not among the window's texts
+    pub fn clicks_in_message(&mut self) {
+        let controls = self.all_controls();
+        let (across, height) = ((self.size.width / 12.0) as u16, self.size.height);
+        let place = (1..9_u16)
+            .flat_map(|up| (1..across).map(move |along| (along, up)))
+            .map(|(along, up)| Point::new(f32::from(along) * 12.0, height - f32::from(up) * 10.0))
+            .filter(|place| !controls.iter().any(|control| control.at.contains(*place)))
+            .find(|place| self.moves_to(*place) == Interaction::Pointer)
+            .expect("a message with a button");
+        self.clicks_at(place);
     }
 
     /// Scrolls until `shown` shows
@@ -842,7 +900,7 @@ where
         shown
     }
 
-    fn moves_to(&mut self, place: Point) -> Interaction {
+    pub fn moves_to(&mut self, place: Point) -> Interaction {
         self.pointer = place;
         self.happens(Event::Mouse(mouse::Event::CursorMoved { position: place }))
     }

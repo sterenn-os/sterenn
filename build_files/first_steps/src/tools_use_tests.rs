@@ -70,7 +70,8 @@ fn the_quick_menu_starts_what_is_typed() {
         lea.types("lock");
         lea.presses(Named::Enter);
         assert!(lea.left());
-        assert_eq!(locked(), 1);
+        // (started aside)
+        lea.until(|_| locked() == 1);
 
         let mut lea = Person::<quick::App>::opens((), quick::SIZE);
         for key in [Named::ArrowDown, Named::ArrowDown, Named::ArrowUp] {
@@ -78,7 +79,7 @@ fn the_quick_menu_starts_what_is_typed() {
         }
         lea.presses(Named::Enter);
         assert!(lea.left());
-        assert_eq!(locked(), 2);
+        lea.until(|_| locked() == 2);
 
         let mut lea = Person::<quick::App>::opens((), quick::SIZE);
         lea.presses(Named::Escape);
@@ -108,7 +109,11 @@ fn a_setting_is_found_changed_and_undone() {
         lea.sees("Make it yours");
         lea.clicks("Light");
         lea.sees("Light, current choice");
-        // (what the button of the toast does too)
+        lea.clicks_in_message();
+        lea.sees("Dark, current choice");
+        // With the keyboard
+        lea.clicks("Light");
+        lea.sees("Light, current choice");
         lea.presses_letter(Modifiers::CTRL, "z");
         lea.sees("Dark, current choice");
     });

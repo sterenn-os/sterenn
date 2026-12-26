@@ -128,3 +128,59 @@ fn a_link_is_downloaded() {
         assert!(asked.contains(&link), "{asked:?}");
     });
 }
+
+/// A file leaves the list from its menu, then the message gives it back
+#[test]
+fn a_file_removed_comes_back() {
+    let test = "use_tests::a_file_removed_comes_back";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let asked = engine(json!([file(1, "photos.zip", "done")]), |request, items| {
+            match request["do"].as_str() {
+                Some("forget") => *items = json!([]),
+                Some("restore") => *items = json!([file(1, "photos.zip", "done")]),
+                _ => {}
+            }
+            json!({ "ok": true })
+        });
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.sees("photos.zip");
+        assert!(lea.presses_named("More actions"));
+        lea.clicks("Remove from the list");
+        lea.until(|lea| !lea.shows("photos.zip"));
+        lea.clicks_in_message();
+        lea.sees("photos.zip");
+        let of = |what: &str| json!({ "do": what, "id": 1 });
+        lea.until(|_| {
+            asked
+                .lock()
+                .unwrap()
+                .ends_with(&[of("forget"), of("restore")])
+        });
+    });
+}
+
+/// What a button with only a picture does shows over it, under the pointer
+#[test]
+fn a_button_says_what_it_does() {
+    let test = "use_tests::a_button_says_what_it_does";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        engine(json!([file(1, "photos.zip", "done")]), |_, _| json!({}));
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        let button = lea.sees("More actions").at;
+        // The lines of pixels just above the button
+        let above = |lea: &mut Person<App>| {
+            let line = 4 * SIZE.0 as usize;
+            let bottom = button.y as usize - 4;
+            lea.pixels()[(bottom - 20) * line..bottom * line].to_vec()
+        };
+        let before = above(&mut lea);
+        lea.moves_to(button.center());
+        assert!(above(&mut lea) != before);
+        lea.moves_to(cosmic::iced::Point::ORIGIN);
+        assert!(above(&mut lea) == before);
+    });
+}

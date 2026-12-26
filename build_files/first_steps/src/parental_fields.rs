@@ -15,15 +15,26 @@ pub(super) const LIMIT_MAX: u32 = 12 * 60;
 /// no limit for the day)
 pub(super) const EXTRA_CHOICES: [u32; 4] = [15, 30, 60, 120];
 
-/// The first field of a page, a step or a dialog: the keyboard goes there
-/// when it opens (the child's name, the site to add, a parent's password)
+// The fields that get the keyboard as they show. Each has a name of its own:
+// a window crashes when two of its fields have the same one, or when a name
+// changes places among its neighbours.
+
+/// The first field of a page: the child's name, the site to add
 pub(super) fn field_id() -> widget::Id {
     widget::Id::new("parental-field")
 }
 
-/// The field of a parent's password, which the code's step leads to. Not the
-/// code's name: a window crashes when the field of a name changes places
-/// among its neighbours
+/// The parental code to choose, in its dialog
+pub(super) fn new_code_id() -> widget::Id {
+    widget::Id::new("parental-new-code")
+}
+
+/// The parental code, on the child's screen
+pub(super) fn code_id() -> widget::Id {
+    widget::Id::new("parental-code")
+}
+
+/// A parent's password, on the child's screen
 pub(super) fn password_id() -> widget::Id {
     widget::Id::new("parental-password")
 }
