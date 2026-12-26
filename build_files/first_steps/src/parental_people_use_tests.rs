@@ -202,7 +202,7 @@ fn a_parent_who_hesitates_adds_one_child() {
         lea.sees("Limit screen time");
         lea.sees("Tom");
         let accounts = std::fs::read_to_string(host.path("/etc/passwd")).expect("accounts");
-        assert_eq!(accounts.matches(":Tom:").count(), 1, "{accounts}");
+        assert_eq!(accounts.matches(":Tom:").count(), 1);
 
         // The rules removed by mistake: twice she thinks better of it
         for cancels in [true, false] {
