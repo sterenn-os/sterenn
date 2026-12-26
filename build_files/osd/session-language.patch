@@ -1,0 +1,126 @@
+diff --git a/i18n/de/cosmic_osd.ftl b/i18n/de/cosmic_osd.ftl
+index 0378113..26d7770 100644
+--- a/i18n/de/cosmic_osd.ftl
++++ b/i18n/de/cosmic_osd.ftl
+@@ -40,3 +40,6 @@ confirm-body =
+ sound-settings = Klangeinstellungen
+ headphones = Kopfhörer
+ headset = Headset
++
++# Sterenn OS: the password field, while empty
++password = Passwort
+diff --git a/i18n/en/cosmic_osd.ftl b/i18n/en/cosmic_osd.ftl
+index 6e2a2d0..7ceb6c2 100644
+--- a/i18n/en/cosmic_osd.ftl
++++ b/i18n/en/cosmic_osd.ftl
+@@ -40,3 +40,6 @@ confirm-body =
+         [enter-bios] restart into BIOS
+         *[other] apply the selected action
+     } automatically in { $countdown } seconds.
++
++# Sterenn OS: the password field, while empty
++password = Password
+diff --git a/i18n/es/cosmic_osd.ftl b/i18n/es/cosmic_osd.ftl
+index 72d42ee..7a1d154 100644
+--- a/i18n/es/cosmic_osd.ftl
++++ b/i18n/es/cosmic_osd.ftl
+@@ -38,3 +38,6 @@ confirm-body =
+        *[other] La acción seleccionada se realizará
+     } automáticamente en { $countdown } segundos.
+ sound-settings = Ajustes de sonido
++
++# Sterenn OS: the password field, while empty
++password = Contraseña
+diff --git a/i18n/fr/cosmic_osd.ftl b/i18n/fr/cosmic_osd.ftl
+index 5a8a575..9979405 100644
+--- a/i18n/fr/cosmic_osd.ftl
++++ b/i18n/fr/cosmic_osd.ftl
+@@ -40,3 +40,6 @@ confirm-body =
+ sound-settings = Paramètres audio
+ headphones = Ecouteurs
+ headset = Casque
++
++# Sterenn OS: the password field, while empty
++password = Mot de passe
+diff --git a/i18n/it/cosmic_osd.ftl b/i18n/it/cosmic_osd.ftl
+index 086c6c7..11f3569 100644
+--- a/i18n/it/cosmic_osd.ftl
++++ b/i18n/it/cosmic_osd.ftl
+@@ -40,3 +40,6 @@ suspend = Sospendi
+ sound-settings = Impostazioni audio
+ headphones = Cuffie
+ headset = Cuffie con microfono
++
++# Sterenn OS: the password field, while empty
++password = Password
+diff --git a/i18n/nl/cosmic_osd.ftl b/i18n/nl/cosmic_osd.ftl
+index 0cb631e..5253946 100644
+--- a/i18n/nl/cosmic_osd.ftl
++++ b/i18n/nl/cosmic_osd.ftl
+@@ -39,3 +39,6 @@ confirm-body =
+ headphones = Koptelefoons
+ headset = Koptelefoon met microfoon
+ sound-settings = Geluidsinstellingen
++
++# Sterenn OS: the password field, while empty
++password = Wachtwoord
+diff --git a/i18n/pl/cosmic_osd.ftl b/i18n/pl/cosmic_osd.ftl
+index e7e669b..735ad97 100644
+--- a/i18n/pl/cosmic_osd.ftl
++++ b/i18n/pl/cosmic_osd.ftl
+@@ -44,3 +44,6 @@ confirm-body =
+ sound-settings = Ustawienia dźwięku
+ headphones = Słuchawka
+ headset = Słuchawki
++
++# Sterenn OS: the password field, while empty
++password = Hasło
+diff --git a/i18n/pt-BR/cosmic_osd.ftl b/i18n/pt-BR/cosmic_osd.ftl
+index fdb14ca..b20142f 100644
+--- a/i18n/pt-BR/cosmic_osd.ftl
++++ b/i18n/pt-BR/cosmic_osd.ftl
+@@ -40,3 +40,6 @@ confirm-body =
+ sound-settings = Configurações de som
+ headphones = Fones de ouvido
+ headset = Headset
++
++# Sterenn OS: the password field, while empty
++password = Senha
+diff --git a/src/components/polkit_dialog.rs b/src/components/polkit_dialog.rs
+index a91144f..bdde69e 100644
+--- a/src/components/polkit_dialog.rs
++++ b/src/components/polkit_dialog.rs
+@@ -189,7 +189,11 @@ impl State {
+     pub fn view(&self) -> cosmic::Element<'_, Msg> {
+         // TODO Allocates on every keypress?
+ 
+-        let placeholder = self.password_label.trim_end_matches(':');
++        // Sterenn OS: PAM asks for the password in English in every language
++        let placeholder = match self.password_label.trim_end_matches(':') {
++            "Password" => fl!("password"),
++            other => other.to_owned(),
++        };
+         let mut password_input = if !self.echo {
+             widget::secure_input(
+                 placeholder,
+diff --git a/src/subscriptions/polkit_agent.rs b/src/subscriptions/polkit_agent.rs
+index f67a4cc..2e1f2ba 100644
+--- a/src/subscriptions/polkit_agent.rs
++++ b/src/subscriptions/polkit_agent.rs
+@@ -205,10 +205,14 @@ async fn register_agent(
+         subject_details,
+     };
+ 
+-    // XXX locale
++    // Sterenn OS: polkit gives its messages in the session's language
++    let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
++        .iter()
++        .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()))
++        .unwrap_or_else(|| "en_US.UTF-8".to_owned());
+     let authority = PolkitAuthorityProxy::new(system_connection).await?;
+     authority
+-        .register_authentication_agent(subject, "en_US", OBJECT_PATH)
++        .register_authentication_agent(subject, &locale, OBJECT_PATH)
+         .await?;
+     Ok(())
+ }

@@ -137,6 +137,18 @@ runs:
         cargo: 'true'
         cargo-lock: build_files/cosmic-version
 
+    - name: Helper stage osd
+      if: inputs.only == '' || inputs.only == 'osd'
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: osd
+        key: ${{ steps.keys.outputs.osd }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        verify: ${{ inputs.verify }}
+        cargo: 'true'
+        cargo-lock: build_files/cosmic-version
+
     - name: Helper stage plymouth
       if: inputs.only == '' || inputs.only == 'plymouth'
       uses: ./.github/actions/helper-stage

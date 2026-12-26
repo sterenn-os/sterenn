@@ -114,7 +114,7 @@ build $target_image=image_name $tag=default_tag $version="":
 
 # Helper stages of Containerfile.helpers, in build order
 helper-stages:
-    @echo theme tour greeter compositor store filemanager applets plymouth icons cursors uupd
+    @echo theme tour greeter compositor store filemanager applets osd plymouth icons cursors uupd
 
 # Build helper stages of Containerfile.helpers (all of them, or the ones
 # given) and write the output of each one to <dest>/<stage>, used by `just
@@ -163,7 +163,7 @@ helpers-keys:
         podman run --rm --pull=newer "${fedora}" \
             dnf5 -q repoquery --enablerepo=fedora-source --enablerepo=updates-source \
             --latest-limit=1 --queryformat '%{full_nevra}\n' \
-            cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-settings cosmic-store plymouth-theme-spinner
+            cosmic-applets cosmic-comp cosmic-files cosmic-greeter cosmic-osd cosmic-settings cosmic-store plymouth-theme-spinner
     }
     for try in 1 2 3; do
         packages="$(query | sort)" && [[ -n "${packages}" ]] && break
@@ -228,6 +228,9 @@ helpers-keys:
                 applets)
                     files build_files/applets
                     package cosmic-applets ;;
+                osd)
+                    files build_files/osd
+                    package cosmic-osd ;;
                 plymouth)
                     files build_files/plymouth
                     package plymouth-theme-spinner ;;

@@ -58,6 +58,7 @@ COPY --chown=0:0 --from=helpers /compositor /compositor
 COPY --chown=0:0 --from=helpers /store /store
 COPY --chown=0:0 --from=helpers /filemanager /filemanager
 COPY --chown=0:0 --from=helpers /applets /applets
+COPY --chown=0:0 --from=helpers /osd /osd
 COPY --chown=0:0 --from=helpers /plymouth /system_files/sterenn/usr/share/plymouth/themes/sterenn
 COPY --chown=0:0 --from=helpers /icons /icons
 COPY --chown=0:0 --from=helpers /cursors /system_files/sterenn/usr/share/icons
