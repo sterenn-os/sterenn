@@ -99,6 +99,9 @@ Il **Centro di controllo**, il primo del dock, raccoglie ciò che serve per cura
 - Scrivi nel campo di ricerca, in alto, per trovare uno strumento: «stampante», «backup»…
 - In ogni strumento, il pulsante **?** apre la sua parte di questa guida.
 - Un lucchetto indica ciò che chiede la password di un genitore o di un amministratore.
+- I due pulsanti in alto a destra cambiano la presentazione: **Menu**, come qui, o **Riquadri**, tutto in una sola pagina. Un riquadro apre la sua pagina, e il link in alto in quella pagina riporta ai riquadri. Il tuo account conserva la scelta.
+
+!shot toolbox-tiles | Gli stessi strumenti in riquadri: L'essenziale, ognuno con il suo stato, poi Ogni giorno, Aiuto e impostazioni e, a parte, Per utenti esperti. | Il Centro di controllo in riquadri.
 
 ## Bloccare, riavviare o spegnere {#power | Bloccare o spegnere}
 Fai clic sul pulsante di spegnimento, all'estrema destra del pannello:

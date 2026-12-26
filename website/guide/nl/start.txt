@@ -99,6 +99,9 @@ Het **Bedieningspaneel**, als eerste in het dock, brengt samen wat je nodig hebt
 - Typ in het zoekveld bovenaan om een hulpmiddel te vinden: ‘printer’, ‘back-up’…
 - In elk hulpmiddel opent de knop **?** het bijbehorende deel van deze handleiding.
 - Een hangslot markeert wat het wachtwoord van een ouder of een beheerder vraagt.
+- De twee knoppen rechtsboven kiezen hoe het eruitziet: **Menu**, zoals hier, of **Tegels**, alles op één pagina. Een tegel opent zijn pagina, en de link bovenaan die pagina brengt je terug naar de tegels. Je account onthoudt de keuze.
+
+!shot toolbox-tiles | Dezelfde hulpmiddelen als tegels: Het belangrijkste, elk met de stand van zaken, dan Dagelijks, Hulp en instellingen en, apart daarvan, Voor ervaren gebruikers. | Het Bedieningspaneel als tegels.
 
 ## Vergrendelen, herstarten of afsluiten {#power | Vergrendelen of afsluiten}
 Klik op de aan-uitknop, helemaal rechts in het paneel:

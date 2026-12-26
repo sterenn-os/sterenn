@@ -1156,6 +1156,36 @@ msgstr "Ratón y teclado"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Velocidad, panel táctil, distribución del teclado"
 
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Tiles"
+msgstr "Mosaico"
+
+msgid "Day to day"
+msgstr "El día a día"
+
+msgid "Help and settings"
+msgstr "Ayuda y configuración"
+
+msgid "For experienced users"
+msgstr "Para usuarios avanzados"
+
+msgid "Screen, sound, Wi-Fi, accounts"
+msgstr "Pantalla, sonido, Wi-Fi, cuentas"
+
+msgid "Printer, phone"
+msgstr "Impresora, móvil"
+
+msgid "Its name and what’s inside"
+msgstr "Su nombre y qué hay dentro"
+
+msgid "Repair, get help"
+msgstr "Reparar, obtener ayuda"
+
+msgid "Versions, BIOS, tools"
+msgstr "Versiones, BIOS, herramientas"
+
 msgid "Go back, repair, or ask for help."
 msgstr "Volver atrás, reparar o pedir ayuda."
 

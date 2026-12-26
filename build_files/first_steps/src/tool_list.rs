@@ -75,6 +75,10 @@ const SECTION_TEXTS: &[&str] = &[
     "What you plug in or connect to this computer.",
     "Its name, what it is made of, and changing computers.",
     "Go back, repair, or ask for help.",
+    "Printer, phone",
+    "Its name and what’s inside",
+    "Repair, get help",
+    "Versions, BIOS, tools",
 ];
 
 impl Section {
@@ -141,6 +145,21 @@ impl Section {
             Section::Computer => "Its name, what it is made of, and changing computers.",
             Section::Trouble => "Go back, repair, or ask for help.",
             _ => "",
+        }
+    }
+
+    /// What its tile says when all is well (tools_tiles.rs): a few words of
+    /// what it holds, the tool's own when it opens one
+    pub fn caption(self) -> &'static str {
+        match self {
+            Section::Apps => Tool::Apps.texts().2,
+            Section::Look => Tool::Look.texts().2,
+            Section::Devices => "Printer, phone",
+            Section::Computer => "Its name and what’s inside",
+            Section::Trouble => "Repair, get help",
+            Section::Advanced => "Versions, BIOS, tools",
+            // (a tile for each of its tools)
+            Section::Essentials => "",
         }
     }
 

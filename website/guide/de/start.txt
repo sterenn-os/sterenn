@@ -99,6 +99,9 @@ Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Comput
 - Tippen Sie oben in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
 - In jedem Werkzeug öffnet die Schaltfläche **?** seinen Teil dieser Anleitung.
 - Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administrators fragt.
+- Die zwei Schaltflächen oben rechts ändern die Darstellung: **Menü**, wie hier, oder **Kacheln**, alles auf einer Seite. Eine Kachel öffnet ihre Seite, und der Link oben auf dieser Seite führt zu den Kacheln zurück. Ihr Konto merkt sich die Wahl.
+
+!shot toolbox-tiles | Dieselben Werkzeuge als Kacheln: Das Wichtigste, jeweils mit seinem Zustand, dann Im Alltag, Hilfe und Einstellungen und, getrennt davon, Für Erfahrene. | Das Kontrollzentrum als Kacheln.
 
 ## Sperren, neu starten oder ausschalten {#power | Sperren oder ausschalten}
 Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:

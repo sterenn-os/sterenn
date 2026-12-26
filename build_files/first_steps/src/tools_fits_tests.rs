@@ -48,6 +48,7 @@ fn everything_fits() {
             fits_check::look(&mut wrong, &app, SIZE, &format!("{tool:?}"));
         }
         update_states(&mut wrong);
+        tiles(&mut wrong);
         // The lists of Install apps, Homebrew not set up yet
         let start = tools_start::Start {
             tool: Some(Tool::Apps),
@@ -61,6 +62,48 @@ fn everything_fits() {
         }
         wrong
     });
+}
+
+/// The page of tiles, in windows of several widths, then the pages it opens,
+/// with their way back to it. The window opens on it from then on, until the
+/// menu is chosen again.
+fn tiles(wrong: &mut Vec<String>) {
+    let new = || App::init(Core::default(), tools_start::Start::default()).0;
+    let mut app = new();
+    let _ = app.update(Message::Tiles(true));
+    assert!(new().on_tiles() && new().nav_model().is_none());
+    // All is well, then every tool that can needs attention
+    for warns in [false, true] {
+        app.kept.tiles = tools_menu::rows()
+            .map(|tool| match tool {
+                Tool::Parental | Tool::Help | Tool::Phone => (tool, Summary::Unknown),
+                _ if warns => (tool, Summary::Warns(tr("Updates are paused").to_owned())),
+                _ => (tool, Summary::Says(tr("Up to date").to_owned())),
+            })
+            .collect();
+        for (width, height) in [SIZE, (1000.0, 693.0), (520.0, 1400.0)] {
+            app.tiles.fit(width);
+            let what = format!("tiles, {width} × {height}, warnings: {warns}");
+            let mut found = Vec::new();
+            fits_check::look(&mut found, &app, (width, height), &what);
+            // (a tile has the room for two lines)
+            found.retain(|line| !line.contains(" takes 2 lines "));
+            wrong.append(&mut found);
+        }
+    }
+    app.tiles.fit(SIZE.0);
+    for section in SECTIONS {
+        if section == Section::Essentials || !tools_account::section_offered(section) {
+            continue;
+        }
+        let _ = app.update(Message::Section(section));
+        assert!(!app.on_tiles());
+        fits_check::look(wrong, &app, SIZE, &format!("under the tiles, {section:?}"));
+        let _ = app.on_escape();
+        assert!(app.on_tiles(), "{section:?}");
+    }
+    let _ = app.update(Message::Tiles(false));
+    assert!(new().nav_model().is_some());
 }
 
 /// Update, Go back and the first page in the states they can take

@@ -99,6 +99,9 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 - Type in the search field at the top to find a tool: "printer", "backup"…
 - In each tool, the **?** button opens its part of this guide.
 - A padlock marks what asks for the password of a parent or an administrator.
+- The two buttons at the top right choose how it looks: **Menu**, as here, or **Tiles**, everything on one page. A tile opens its page, and the link at the top of that page brings the tiles back. Your account keeps the choice.
+
+!shot toolbox-tiles | The same tools as tiles: The essentials, each with its state, then Day to day, Help and settings, and For experienced users apart. | Control Center as tiles.
 
 ## Lock, restart or shut down {#power | Lock or shut down}
 Click the power button, at the far right of the panel:

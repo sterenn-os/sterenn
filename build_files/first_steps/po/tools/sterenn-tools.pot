@@ -1158,6 +1158,36 @@ msgstr ""
 msgid "Speed, touchpad, keyboard layout"
 msgstr ""
 
+msgid "Menu"
+msgstr ""
+
+msgid "Tiles"
+msgstr ""
+
+msgid "Day to day"
+msgstr ""
+
+msgid "Help and settings"
+msgstr ""
+
+msgid "For experienced users"
+msgstr ""
+
+msgid "Screen, sound, Wi-Fi, accounts"
+msgstr ""
+
+msgid "Printer, phone"
+msgstr ""
+
+msgid "Its name and what’s inside"
+msgstr ""
+
+msgid "Repair, get help"
+msgstr ""
+
+msgid "Versions, BIOS, tools"
+msgstr ""
+
 msgid "Go back, repair, or ask for help."
 msgstr ""
 

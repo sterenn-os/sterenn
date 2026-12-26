@@ -168,8 +168,10 @@ now, Set up, Clean up…). Install apps, Make it yours and Advanced are the
 tool's page itself. The search is in the header bar
 (`overview_search.rs`). The essentials, the page the window opens on, also
 says what needs attention on the other pages (`overview_status.rs`,
-`tools_status.rs`), as the menu has no badges. The tools are drawn by
-`tools_view.rs`. Their code and state live in a few pages, and a tool may
+`tools_status.rs`), as the menu has no badges. The header bar's switch puts
+a page of large tiles in the menu's place (`tools_tiles.rs`), a choice each
+account keeps as an empty file, `~/.config/sterenn-tools/tiles`. The tools are
+drawn by `tools_view.rs`. Their code and state live in a few pages, and a tool may
 show parts of several. In the live ISO's trial session (`rd.live.image` on
 the kernel's command line, `live.rs`), the window opens on Install apps and
 keeps only what works before installing: Install apps, Make it yours,
@@ -870,7 +872,7 @@ Variables the programs read, for the tests and the screenshots:
 
 | Variable | Read by | What |
 | --- | --- | --- |
-| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games`, `offline`, `backup`, `phone` or `rename` |
+| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games`, `offline`, `backup`, `phone`, `rename` or `tiles` |
 | `STERENN_PARENTAL_PREVIEW` | Parental controls, `--more-time` | The code (`code`) or the password (`password`) step at once |
 | `STERENN_UPDATES_STATUS_JSON`, `STERENN_UPDATES_FOUND_JSON` | Tools (`updates_status.rs`) | Files read in place of `bootc status --json` and of the version the last check found |
 | `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |

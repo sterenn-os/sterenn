@@ -6,7 +6,7 @@
 // Kept as an empty file in the account's settings folder.
 
 use super::*;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const TEXTS: &[&str] = &[
@@ -67,14 +67,18 @@ pub fn with_command<'a, M: 'a>(
 
 /// Shows them, or not, from now on for this account
 pub fn set(on: bool) -> std::io::Result<()> {
-    let file = file();
+    save(&file(), on)
+}
+
+/// Keeps a choice of this account: an empty file, there while it is on
+pub(super) fn save(file: &Path, on: bool) -> std::io::Result<()> {
     if on {
         if let Some(folder) = file.parent() {
             std::fs::create_dir_all(folder)?;
         }
-        std::fs::write(&file, "")
+        std::fs::write(file, "")
     } else {
-        match std::fs::remove_file(&file) {
+        match std::fs::remove_file(file) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             done => done,
         }

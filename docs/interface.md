@@ -58,6 +58,17 @@ When a rule does not fit, the rule changes here, for every app at once.
   the card says of the other pages).
   The menu's last entry, Settings, opens COSMIC Settings in a window of its
   own and leaves the page shown as it is: the dock has no Settings icon.
+- Two joined symbols at the end of Control Center's header bar choose
+  between the menu, the default, and a page of large tiles in its place
+  (`tools_tiles.rs`), 920 px wide: a tile for each of the essentials,
+  saying how things are, one for each other entry of the menu and one for
+  Settings. What is meant for experienced users has a group of its own,
+  apart from the everyday tiles. The page scrolls neither at the default
+  size nor in the 693 px that a 1080p screen leaves the window: it has no
+  room for a fourth line of tiles. Its header says the most urgent thing to
+  do, with its button and Later, which a tile has no room for. A new entry
+  of the menu goes in one of the groups (a test checks that each has its
+  tile).
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as details the user opened on the page (Update's
   Technical details), every optional row shown at once or a child's list
@@ -177,7 +188,8 @@ Few sizes, so that the windows of the product line up:
   people it was for are not at the same point (the family board).
 - A tile says what it holds on one line under its title, cut with an
   ellipsis. The whole sentence goes to screen readers. The tile keeps its
-  height however many apps there are (`apps::Says`).
+  height however many apps there are (`apps::Says`). Control Center's large
+  tiles have room for two lines, and nothing they say is cut.
 - Things to add or already there, whatever their number, are tiles with
   their mark, three a line (`style::mark_tile` in `style::tile_grid`): the
   sites of Web apps, the browsers of Downloads. Pressing a tile to add
@@ -353,6 +365,7 @@ Few sizes, so that the windows of the product line up:
   color, readable on the translucent window, the chevron in the accent
   color, with 16 px under it (`style::below_up_link`). One way back shows
   at a time. A page that a menu entry opens has none: the menu is there.
+  With tiles in place of the menu, it goes back to them.
 - Alt + Left and the mouse's back button do the same, in every app.
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later.
