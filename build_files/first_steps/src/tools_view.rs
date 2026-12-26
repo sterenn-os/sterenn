@@ -4,6 +4,7 @@
 // guide), and its rows, which come from the pages that hold their state.
 
 use super::*;
+use tools_tiles::TO_TILES;
 
 impl App {
     /// What did not work, until it is answered, else a tool's own dialog
@@ -51,7 +52,8 @@ impl App {
     /// and the mouse's back button: one step back. The question before a
     /// restart first. On a tool, what the tool has open (its question, its
     /// field, its list), then the page it is under. On a theme's page,
-    /// Rename's dialog, else the search emptied.
+    /// Rename's dialog, else the search emptied, else the tiles when they
+    /// replace the menu.
     pub(super) fn back(&mut self) -> Task<Message> {
         if self.updates.asking_restart() {
             return self.handle(Message::Updates(updates_page::Message::CancelRestart));
@@ -82,10 +84,15 @@ impl App {
             Back::Leave if self.tool == Some(Tool::Help) && self.help.ai.is_open() => {
                 self.handle(Message::Help(help::Message::Ai(crate::ai::Message::Close)))
             }
-            Back::Leave => match self.tool.map(|tool| (tool, up_to(tool))) {
-                Some((_, Some(up))) => self.handle(up),
-                _ => Task::none(),
-            },
+            Back::Leave => {
+                let up = match self.tool {
+                    Some(tool) => up_to(tool, self.tiles.shown()),
+                    // (a theme's page, under the tiles)
+                    None if self.tiles.shown() && !self.on_tiles() => Some(TO_TILES),
+                    None => None,
+                };
+                up.map_or_else(Task::none, |up| self.handle(up))
+            }
         }
     }
 
@@ -189,7 +196,7 @@ impl App {
         }
         // The way up: a kind of apps to Install apps, the AI assistant to
         // Get help, a tool to the page it is under (none for a tool the
-        // menu opens itself)
+        // menu opens itself, while the menu is there)
         let up = match list {
             Some(n) => {
                 let category = &apps::CATEGORIES[n];
@@ -214,9 +221,10 @@ impl App {
                 (title, lead) = self.backup.heading().unwrap_or((title, lead));
                 None
             }
-            None => up_to(tool).map(|up| {
+            None => up_to(tool, self.tiles.shown()).map(|up| {
                 let parent = match &up {
                     Message::Open(Some(parent)) => parent.title(),
+                    Message::Section(Section::Essentials) if self.tiles.shown() => "Control Center",
                     _ => Section::of(tool).title(),
                 };
                 style::up_link(tr(parent), Some(up))
@@ -301,11 +309,12 @@ impl App {
 
 /// Where a tool's way up goes: Web apps and Microsoft fonts to Install
 /// apps, Your picture to Make it yours, a tool listed on a theme's page to
-/// that page (None: a tool the menu opens itself)
-pub(super) fn up_to(tool: Tool) -> Option<Message> {
+/// that page, a tool the menu opens itself to the tiles that replace the
+/// menu (None: the menu is there)
+pub(super) fn up_to(tool: Tool, tiles: bool) -> Option<Message> {
     let section = Section::of(tool);
     match section.page() {
-        Some(page) if page == tool => None,
+        Some(page) if page == tool => tiles.then_some(TO_TILES),
         Some(page) => Some(Message::Open(Some(page))),
         None => Some(Message::Section(section)),
     }

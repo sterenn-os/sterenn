@@ -60,6 +60,7 @@ mod tools_picture;
 mod tools_remote;
 mod tools_start;
 mod tools_status;
+mod tools_tiles;
 mod tools_view;
 mod transfer;
 mod update_progress;
@@ -149,6 +150,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             overview::STATUS_TEXTS,
             tools_status::TEXTS,
             tools_menu::TEXTS,
+            tools_tiles::TEXTS,
             tools_account::TEXTS,
             tools_phone::TEXTS,
             tools_details::TEXTS,
@@ -235,6 +237,8 @@ pub enum Message {
     Section(Section),
     /// COSMIC Settings, the menu's last entry
     Settings,
+    /// The header bar's switch: the menu, or tiles (tools_tiles.rs)
+    Tiles(bool),
     /// Alt + Left or the mouse's back button: one step back
     /// (tools_view.rs)
     Back,
@@ -266,6 +270,8 @@ struct App {
     /// The menu's entry shown, and the menu (tools_menu.rs)
     section: Section,
     nav: widget::nav_bar::Model,
+    /// Tiles in place of the menu, this account's choice (tools_tiles.rs)
+    tiles: tools_tiles::Tiles,
     overview: overview::Page,
     updates: updates_page::Page,
     maintenance: maintenance::Page,
@@ -454,6 +460,7 @@ impl App {
                 let from = std::mem::replace(&mut self.tool, section.page());
                 self.shown(from)
             }
+            Message::Tiles(on) => self.set_tiles(on),
             // Something typed in the search: its results, in place of the
             // page, which comes back with the search emptied
             Message::Overview(overview::Message::Search(query)) => {
@@ -642,57 +649,6 @@ impl App {
         }
     }
 
-    /// Whether what a tool's row says was read since the window opened
-    fn tile_read(&self, tool: Tool) -> bool {
-        match tool {
-            Tool::Update => self.updates.system().is_some() && self.overview.firmware_read(),
-            Tool::Backup | Tool::Space => self.overview.is_read(),
-            Tool::Rollback => self.updates.system().is_some(),
-            Tool::Repair => self.maintenance.is_read(),
-            // (the same words, whatever is read, or read before the first
-            // frame)
-            Tool::Apps
-            | Tool::Transfer
-            | Tool::Phone
-            | Tool::WebApps
-            | Tool::Parental
-            | Tool::Picture
-            | Tool::Help
-            | Tool::RemoteHelp
-            | Tool::Advanced => true,
-            _ => self.more.is_read(),
-        }
-    }
-
-    /// What a tool's row shows as the window opens: what it says once
-    /// read, until then what it said last time (overview.rs)
-    fn tile(&self, tool: Tool) -> Summary {
-        let kept = self.kept.tiles.iter().find(|(kept, _)| *kept == tool);
-        overview::tile_shown(
-            self.summary(tool),
-            self.tile_read(tool),
-            kept.map(|(_, summary)| summary),
-        )
-    }
-
-    /// Once every row was read, what they say and what needs attention is
-    /// kept for the next window (only when it changed)
-    fn keep_tiles(&mut self) {
-        let tools = tools_menu::rows;
-        if !tools().all(|tool| self.tile_read(tool)) {
-            return;
-        }
-        let tiles: Vec<(Tool, Summary)> = tools().map(|tool| (tool, self.summary(tool))).collect();
-        let kept = overview::Kept {
-            alerts: self.ranked_alerts(&tiles),
-            tiles,
-        };
-        if kept != self.kept {
-            overview::keep(&kept);
-            self.kept = kept;
-        }
-    }
-
     /// Whether what a tool's page shows above its last part was read (a
     /// page opened as the window starts): until then the page shows its
     /// header only, so that its rows come together rather than a part read
@@ -752,14 +708,20 @@ impl Application for App {
         vec![sterenn_apps::space_key::text_field(search)]
     }
 
+    /// The switch between the menu and the tiles, on every page
+    fn header_end(&self) -> Vec<Element<'_, Message>> {
+        vec![sterenn_apps::space_key::like_enter(self.tiles.switch())]
+    }
+
     fn on_window_resize(&mut self, id: cosmic::iced::window::Id, width: f32, _height: f32) {
         if self.core.main_window_is(id) {
             self.account.fit(width);
+            self.tiles.fit(width);
         }
     }
 
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
-        Some(&self.nav)
+        (!self.tiles.shown()).then_some(&self.nav)
     }
 
     /// The menu, where Space opens a page too (tools_menu.rs)
@@ -780,9 +742,12 @@ impl Application for App {
     fn init(core: Core, start: tools_start::Start) -> (Self, Task<Message>) {
         // A child's window opens on Make it yours: the other pages are
         // mostly the parents' (and Advanced is not there). The trial
-        // session's on Install apps: The essentials is not there.
+        // session's on Install apps: The essentials is not there. The page
+        // of tiles is the same for all of them.
+        let tiles = tools_tiles::Tiles::load();
         let first = match start.tool {
             Some(tool) if tools_account::offered(tool) => Some(tool),
+            _ if tiles.shown() => None,
             _ if sterenn_apps::live::session() => Some(Tool::Apps),
             _ if tools_account::child() => Some(Tool::Look),
             _ => None,
@@ -820,6 +785,7 @@ impl Application for App {
                 None => Section::Essentials,
             },
             nav: tools_menu::menu(),
+            tiles,
             overview,
             updates,
             maintenance,
@@ -839,6 +805,9 @@ impl Application for App {
             account: tools_account::Account::current(),
         };
         app.select_entry();
+        if app.tiles.shown() {
+            app.show_menu(false);
+        }
         // Its name in the header bar too, as in the dock and the launcher
         app.set_header_title(tr("Control Center").to_owned());
         let title = match app.core.main_window_id() {
@@ -978,6 +947,7 @@ impl Application for App {
         let page = match self.tool {
             Some(tool) => self.tool_page(tool),
             None if self.overview.is_searching() => self.results_page(),
+            None if self.on_tiles() => self.tiles_page(),
             None => self.section_page(self.section),
         };
         self.toasts.over(page)

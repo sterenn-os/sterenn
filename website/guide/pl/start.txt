@@ -99,6 +99,9 @@ Aby zmienić skrót, kliknij **Zmień je w Ustawieniach** na dole tej strony.
 - Wpisz coś w polu wyszukiwania u góry, aby znaleźć narzędzie: „drukarka”, „kopia”…
 - W każdym narzędziu przycisk **?** otwiera odpowiednią część tego podręcznika.
 - Kłódka oznacza to, co wymaga hasła rodzica lub administratora.
+- Dwa przyciski w prawym górnym rogu zmieniają wygląd: **Menu**, jak tutaj, albo **Kafelki**, wszystko na jednej stronie. Kafelek otwiera swoją stronę, a link u góry tej strony wraca do kafelków. Twoje konto zapamiętuje wybór.
+
+!shot toolbox-tiles | Te same narzędzia jako kafelki: Najważniejsze, każde ze swoim stanem, potem Na co dzień, Pomoc i ustawienia oraz osobno Dla doświadczonych. | Centrum sterowania jako kafelki.
 
 ## Zablokuj, uruchom ponownie lub wyłącz {#power | Blokada i wyłączanie}
 Kliknij przycisk zasilania po prawej stronie panelu:

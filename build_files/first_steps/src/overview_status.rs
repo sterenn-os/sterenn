@@ -122,6 +122,11 @@ fn continued(sentence: &str) -> String {
     }
 }
 
+/// "Also: updates are paused": the alert that comes after the first one
+pub fn also(next: &Alert) -> String {
+    tr("Also: {}").replacen("{}", &continued(&next.title), 1)
+}
+
 /// What the family backup needs, once set up: its drive back after two
 /// weeks, room on it, or a first copy that did not end
 fn family_alert(family: &Family) -> Option<Alert> {
@@ -276,7 +281,7 @@ impl Page {
     pub fn alert_view<'a>(&'a self, alerts: &[Alert]) -> Option<Element<'a, Message>> {
         let mut shown = alerts.iter().filter(|alert| !self.is_aside(alert.tool));
         let first = shown.next()?;
-        let next = shown.next().map(|next| continued(&next.title));
+        let next = shown.next().map(also);
         Some(alert_card(first, next))
     }
 }
@@ -316,9 +321,7 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
             .ellipsize(ONE_LINE)
             .into(),
         // Named only: its row shows it too, and "Later" brings it here
-        Some(title) => dim_caption(tr("Also: {}").replacen("{}", &title, 1))
-            .ellipsize(ONE_LINE)
-            .into(),
+        Some(also) => dim_caption(also).ellipsize(ONE_LINE).into(),
     };
     let buttons = widget::row::with_capacity(2)
         .spacing(space_xxs)

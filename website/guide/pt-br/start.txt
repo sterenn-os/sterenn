@@ -99,6 +99,9 @@ A **Central de controle**, primeira no dock, reúne o que você precisa para cui
 - Digite no campo de busca, no alto, para encontrar uma ferramenta: “impressora”, “backup”…
 - Em cada ferramenta, o botão **?** abre a parte dela neste guia.
 - Um cadeado marca o que pede a senha de um responsável ou de um administrador.
+- Os dois botões no alto à direita mudam a apresentação: **Menu**, como aqui, ou **Blocos**, tudo em uma só página. Um bloco abre a página dele, e o link no alto dessa página volta para os blocos. Sua conta guarda a escolha.
+
+!shot toolbox-tiles | As mesmas ferramentas em blocos: O essencial, cada uma com seu estado, depois No dia a dia, Ajuda e configurações e, à parte, Para usuários experientes. | A Central de controle em blocos.
 
 ## Bloquear, reiniciar ou desligar {#power | Bloquear ou desligar}
 Clique no botão de energia, na ponta direita do painel:

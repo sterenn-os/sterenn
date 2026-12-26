@@ -874,6 +874,7 @@ desktop_tour() {
     for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" \
         "06-settings-accessibility|cosmic-settings accessibility" "06-store|cosmic-store" \
         "06-tools-overview|/usr/libexec/sterenn-tools" \
+        "06-tools-tiles|STERENN_TOOLS_PREVIEW=tiles /usr/libexec/sterenn-tools" \
         "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
         "06-tools-inside|${stable}/usr/libexec/sterenn-tools --tool inside" \
         "06-tools-rename|${stable}STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools" \

@@ -99,6 +99,9 @@ Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pou
 - Tapez dans le champ de recherche, en haut, pour trouver un outil : « imprimante », « sauvegarde »…
 - Dans chaque outil, le bouton **?** ouvre sa partie de ce guide.
 - Un cadenas marque ce qui demande le mot de passe d'un parent ou d'un administrateur.
+- Les deux boutons en haut à droite changent la présentation : **Menu**, comme ici, ou **Tuiles**, tout sur une seule page. Une tuile ouvre sa page, et le lien en haut de cette page ramène aux tuiles. Votre compte garde ce choix.
+
+!shot toolbox-tiles | Les mêmes outils en tuiles : L'essentiel, chacun avec son état, puis Au quotidien, Aide et paramètres, et Pour les initiés à part. | Le Centre de contrôle en tuiles.
 
 ## Verrouiller, redémarrer ou éteindre {#power | Verrouiller ou éteindre}
 Cliquez sur le bouton d'alimentation, tout à droite du panneau :

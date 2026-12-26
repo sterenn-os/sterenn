@@ -1161,6 +1161,36 @@ msgstr "Mysz i klawiatura"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Szybkość, touchpad, układ klawiatury"
 
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Tiles"
+msgstr "Kafelki"
+
+msgid "Day to day"
+msgstr "Na co dzień"
+
+msgid "Help and settings"
+msgstr "Pomoc i ustawienia"
+
+msgid "For experienced users"
+msgstr "Dla doświadczonych"
+
+msgid "Screen, sound, Wi-Fi, accounts"
+msgstr "Ekran, dźwięk, Wi-Fi, konta"
+
+msgid "Printer, phone"
+msgstr "Drukarka, telefon"
+
+msgid "Its name and what’s inside"
+msgstr "Jego nazwa i co jest w środku"
+
+msgid "Repair, get help"
+msgstr "Naprawa, pomoc"
+
+msgid "Versions, BIOS, tools"
+msgstr "Wersje, BIOS, narzędzia"
+
 msgid "Go back, repair, or ask for help."
 msgstr "Cofnij, napraw albo poproś o pomoc."
 

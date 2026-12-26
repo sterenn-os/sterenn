@@ -99,6 +99,9 @@ El **Centro de control**, el primero del dock, reúne lo que necesitas para cuid
 - Escribe en el campo de búsqueda, arriba, para encontrar una herramienta: «impresora», «copia»…
 - En cada herramienta, el botón **?** abre su parte de esta guía.
 - Un candado marca lo que pide la contraseña de un padre, una madre o un administrador.
+- Los dos botones de arriba a la derecha cambian la presentación: **Menú**, como aquí, o **Mosaico**, todo en una sola página. Cada recuadro abre su página, y el enlace de arriba de esa página vuelve al mosaico. Tu cuenta guarda la elección.
+
+!shot toolbox-tiles | Las mismas herramientas en mosaico: Lo esencial, cada una con su estado, luego El día a día, Ayuda y configuración y, aparte, Para usuarios avanzados. | El Centro de control en mosaico.
 
 ## Bloquear, reiniciar o apagar {#power | Bloquear o apagar}
 Haz clic en el botón de apagado, en el extremo derecho del panel:

@@ -42,7 +42,7 @@ pub use search::texts as search_texts;
 pub(crate) use search::{Found, guide_page, keys_hint, plain_icon, search};
 #[cfg(test)]
 pub use status::BUTTONS as ALERT_BUTTONS;
-pub use status::{Alert, TEXTS as STATUS_TEXTS, held_card, working_card};
+pub use status::{Alert, TEXTS as STATUS_TEXTS, also, held_card, working_card};
 
 pub const TEXTS: &[&str] = &[
     "Up to date",

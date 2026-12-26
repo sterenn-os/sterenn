@@ -161,7 +161,7 @@ impl App {
 
     /// What a tool's row says, a warning put aside ("Later") without the
     /// warning color until the week is over
-    fn row_summary(&self, tool: Tool) -> Summary {
+    pub(super) fn row_summary(&self, tool: Tool) -> Summary {
         match self.tile(tool) {
             Summary::Warns(caption) if self.overview.is_aside(tool) => Summary::Says(caption),
             summary => summary,
@@ -229,6 +229,13 @@ impl App {
             under,
             None,
         );
+        // (under the tiles, which replace the menu)
+        let header = if self.tiles.shown() {
+            let up = crate::style::up_link(tr("Control Center"), Some(tools_tiles::TO_TILES));
+            crate::style::below_up_link(up, header)
+        } else {
+            header
+        };
         let rows: Vec<Element<'_, Message>> = tiles
             .iter()
             .map(|(tool, summary)| self.row(*tool, summary, first_warning == Some(*tool)))
@@ -255,7 +262,7 @@ impl App {
                 .filter(|(_, _, _, page)| *page != "bluetooth" || self.more.has_bluetooth())
                 .map(|(icon, title, caption, page)| {
                     page_row(
-                        plain_icon(icon),
+                        plain_icon(icon, 32),
                         tr(title),
                         dim_caption(tr(caption)).ellipsize(ONE_LINE).into(),
                         tr(caption),
@@ -284,7 +291,7 @@ impl App {
         widget::row::with_capacity(3)
             .spacing(space_s)
             .align_y(Alignment::Center)
-            .push(plain_icon("tag-symbolic"))
+            .push(plain_icon("tag-symbolic", 32))
             .push(
                 widget::column::with_capacity(2)
                     .push(common::row_title(self.more.computer_name()).ellipsize(ONE_LINE))
@@ -303,20 +310,22 @@ impl App {
             .into()
     }
 
-    /// What needs attention on the pages other than The essentials, the
-    /// most urgent first, without what "Later" put aside. None until every
-    /// row says something (so that nothing comes and goes as the window
-    /// opens)
+    /// What needs attention on the pages other than The essentials
     fn elsewhere(&self) -> Option<Vec<Alert>> {
+        self.alerts_of(|tool| !Section::Essentials.tools().contains(&tool))
+    }
+
+    /// What needs attention among some tools, the most urgent first,
+    /// without what "Later" put aside. None until every row says something
+    /// (so that nothing comes and goes as the window opens)
+    pub(super) fn alerts_of(&self, among: impl Fn(Tool) -> bool) -> Option<Vec<Alert>> {
         let all: Vec<(Tool, Summary)> = rows().map(|tool| (tool, self.tile(tool))).collect();
         if all.iter().any(|(_, summary)| *summary == Summary::Pending) {
             return None;
         }
-        let elsewhere: Vec<(Tool, Summary)> = all
-            .into_iter()
-            .filter(|(tool, _)| !Section::Essentials.tools().contains(tool))
-            .collect();
-        let mut alerts = self.alerts(&elsewhere);
+        let shown: Vec<(Tool, Summary)> =
+            all.into_iter().filter(|(tool, _)| among(*tool)).collect();
+        let mut alerts = self.alerts(&shown);
         alerts.retain(|alert| !self.overview.is_aside(alert.tool));
         Some(alerts)
     }
@@ -334,28 +343,11 @@ impl App {
         let pending = tiles
             .iter()
             .any(|(_, summary)| *summary == Summary::Pending);
-        if pending || !read {
-            return dim_caption(tr("Checking…")).into();
-        }
         let here = tiles
             .iter()
             .filter(|(_, summary)| matches!(summary, Summary::Warns(_)))
             .count();
-        match here + elsewhere {
-            0 => dim_caption(tr("All is well: nothing to do for now.")).into(),
-            1 => warning(crate::style::caption(tr("One thing needs your attention.")).into()),
-            count => warning(
-                crate::style::caption(fill(
-                    tr_n(
-                        "{} thing needs your attention.",
-                        "{} things need your attention.",
-                        count as u64,
-                    ),
-                    &count.to_string(),
-                ))
-                .into(),
-            ),
-        }
+        verdict((!pending && read).then_some(here + elsewhere))
     }
 
     /// The card above the rows: apps being installed, wherever the person
@@ -498,6 +490,28 @@ impl App {
             PAGE_WIDTH,
         )
     }
+}
+
+/// All is well, or how many things need attention (None: not known yet)
+pub(super) fn verdict<'a>(count: Option<usize>) -> Element<'a, Message> {
+    match count {
+        None => dim_caption(tr("Checking…")).into(),
+        Some(0) => dim_caption(tr("All is well: nothing to do for now.")).into(),
+        Some(1) => warning(crate::style::caption(tr("One thing needs your attention.")).into()),
+        Some(count) => warning(crate::style::caption(things(count)).into()),
+    }
+}
+
+/// "3 things need your attention."
+pub(super) fn things(count: usize) -> String {
+    fill(
+        tr_n(
+            "{} thing needs your attention.",
+            "{} things need your attention.",
+            count as u64,
+        ),
+        &count.to_string(),
+    )
 }
 
 /// A row of a theme's page: a round symbol, a title over one line that

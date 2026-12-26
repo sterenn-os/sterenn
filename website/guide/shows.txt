@@ -82,6 +82,7 @@ tools-help               Get help; Read the guide; Ask a question; Report a prob
 tools-remote-help        Get help from someone close; Receive help; Only with someone you know; How it works; Help someone close
 tools-advanced           Advanced; Show technical details; Get new features early
 tools-overview           The essentials; Update; Install apps; Protect your files; Free up space
+tools-tiles              The essentials; Day to day; Help and settings; For experienced users; Install apps
 
 # Steps of a first start and of a child's day that no page shows
 +first-steps-3           Your desktop; All your apps; Control Center; Wi-Fi, sound and shutting down

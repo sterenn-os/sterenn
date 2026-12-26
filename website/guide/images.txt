@@ -22,6 +22,7 @@ app-library          app-library                part
 quick-menu           quick-menu                 part
 shortcuts            shortcuts                  window
 toolbox              tools-overview             window
+toolbox-tiles        tools-tiles                window
 power-menu           switch-user-1-menu         part
 welcome              first-steps-1              window
 

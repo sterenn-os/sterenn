@@ -75,64 +75,74 @@ fn row_titles_fit() {
     );
 }
 
+/// What a row can say: the text, a long example of its value, the buttons
+/// shown with it. A new caption goes in this list.
+const CAPTIONS: &[(&str, &str, &[&str])] = &[
+    ("Up to date", "", &["Check now"]),
+    ("Up to date, version {}", "F45.20261128.1", &["Check now"]),
+    ("Ready at the next restart.", "", &["Restart"]),
+    ("A new version is available", "", &["Download"]),
+    ("Updates are paused", "", &["Later"]),
+    ("No more security fixes", "", &["Check now", "Later"]),
+    ("Updates are not going through", "", &["Check now", "Later"]),
+    ("A version did not start", "", &["Check now", "Later"]),
+    ("Automatic updates are off", "", &["Check now", "Later"]),
+    ("One device has an update.", "", &["Open", "Later"]),
+    ("{} devices have an update.", "12", &["Open", "Later"]),
+    ("Not checked yet", "", &["Check now"]),
+    ("Not checked for {} days", "99", &["Check now"]),
+    ("The version could not be read.", "", &["Later"]),
+    ("Checking…", "", &[]),
+    ("Not set up yet.", "", &["padlock", "Set up", "Later"]),
+    ("Last backup today.", "", &[]),
+    ("Last backup yesterday.", "", &[]),
+    ("Last backup {} days ago.", "99", &["Later"]),
+    ("Backing up…", "", &[]),
+    ("No copy yet.", "", &["Later"]),
+    ("The backup drive is full.", "", &["Later"]),
+    ("The backup drive is almost full.", "", &["Later"]),
+    ("The backup copies are damaged.", "", &["Later"]),
+    ("Files are missing from the last copy.", "", &["Later"]),
+    ("The drive holds no copies of this backup.", "", &["Later"]),
+    ("The last copies did not go through.", "", &["Later"]),
+    ("The backup’s settings could not be read.", "", &["Later"]),
+    ("{} requests from your children", "12", &["Answer", "Later"]),
+    (
+        "Almost full: {} free.",
+        "999.9 MB",
+        &["padlock", "Clean up", "Later"],
+    ),
+    ("{} free", "999.9 GB", &["padlock", "Clean up"]),
+    ("Cleaning up…", "", &[]),
+    ("No printer added yet.", "", &["Add or set up"]),
+    (
+        "Not recognized: a driver may help.",
+        "",
+        &["padlock", "Install", "Later"],
+    ),
+    ("No tablet plugged in", "", &["Open"]),
+    ("Charging stops at 80%.", "", &["switch"]),
+    ("Off: charges to 100%.", "", &["switch"]),
+    ("None opens at startup yet.", "", &[]),
+    ("Its driver waits for your OK.", "", &["Later"]),
+    ("The open driver is in use.", "", &[]),
+    ("Back to the version of {}", "28 de fevereiro", &[]),
+    ("The guided tour of the first start.", "", &[]),
+    ("1 app removed. Put it back?", "", &["Later"]),
+    ("{} apps removed. Put them back?", "12", &["Later"]),
+];
+
 /// Every caption a row can show fits on its one line beside the buttons
-/// shown with it, in every language (caption size). Captions with a value
-/// get a long example of it. A new caption goes in this list.
+/// shown with it, in every language (caption size)
 #[test]
 fn row_captions_fit() {
-    let mut captions: Vec<(&str, &str, &[&str])> = vec![
-        ("Up to date", "", &["Check now"]),
-        ("Up to date, version {}", "F45.20261128.1", &["Check now"]),
-        ("Ready at the next restart.", "", &["Restart"]),
-        ("A new version is available", "", &["Download"]),
-        ("Updates are paused", "", &["Later"]),
-        ("No more security fixes", "", &["Check now", "Later"]),
-        ("Updates are not going through", "", &["Check now", "Later"]),
-        ("A version did not start", "", &["Check now", "Later"]),
-        ("Automatic updates are off", "", &["Check now", "Later"]),
-        ("One device has an update.", "", &["Open", "Later"]),
-        ("{} devices have an update.", "12", &["Open", "Later"]),
-        ("Not checked yet", "", &["Check now"]),
-        ("Not checked for {} days", "99", &["Check now"]),
-        ("The version could not be read.", "", &["Later"]),
-        ("Checking…", "", &[]),
-        ("Not set up yet.", "", &["padlock", "Set up", "Later"]),
-        ("Last backup today.", "", &[]),
-        ("Last backup yesterday.", "", &[]),
-        ("Last backup {} days ago.", "99", &["Later"]),
-        ("Backing up…", "", &[]),
-        ("No copy yet.", "", &["Later"]),
-        ("The backup drive is full.", "", &["Later"]),
-        (
-            "Almost full: {} free.",
-            "999.9 MB",
-            &["padlock", "Clean up", "Later"],
-        ),
-        ("{} free", "999.9 GB", &["padlock", "Clean up"]),
-        ("Cleaning up…", "", &[]),
-        ("No printer added yet.", "", &["Add or set up"]),
-        (
-            "Not recognized: a driver may help.",
-            "",
-            &["padlock", "Install", "Later"],
-        ),
-        ("No tablet plugged in", "", &["Open"]),
-        ("Charging stops at 80%.", "", &["switch"]),
-        ("Off: charges to 100%.", "", &["switch"]),
-        ("None opens at startup yet.", "", &[]),
-        ("Its driver waits for your OK.", "", &["Later"]),
-        ("The open driver is in use.", "", &[]),
-        ("Back to the version of {}", "28 de fevereiro", &[]),
-        ("The guided tour of the first start.", "", &[]),
-        ("1 app removed. Put it back?", "", &["Later"]),
-        ("{} apps removed. Put them back?", "12", &["Later"]),
-        // (the computer's name, at the top of Your computer)
-        (
-            "This computer’s name on the network and in Bluetooth.",
-            "",
-            &["Rename…"],
-        ),
-    ];
+    let mut captions = CAPTIONS.to_vec();
+    // (the computer's name, at the top of Your computer)
+    captions.push((
+        "This computer’s name on the network and in Bluetooth.",
+        "",
+        &["Rename…"],
+    ));
     for (_, _, caption, _) in SETTINGS_PAGES {
         captions.push((caption, "", &[]));
     }
@@ -209,13 +219,19 @@ fn menu_entries_fit() {
 
 /// Up from a tool: to its theme's page, Web apps and Microsoft fonts to
 /// Install apps, Your picture to Make it yours. Nowhere from a tool the
-/// menu opens itself
+/// menu opens itself, to the tiles when they replace the menu
 #[test]
 fn every_tool_has_its_way_up() {
     for tool in Tool::ALL {
-        let up = up_to(tool);
+        let (up, under_tiles) = (up_to(tool, false), up_to(tool, true));
         match tool {
-            Tool::Apps | Tool::Look | Tool::Advanced => assert!(up.is_none(), "{tool:?}"),
+            Tool::Apps | Tool::Look | Tool::Advanced => {
+                assert!(up.is_none(), "{tool:?}");
+                assert!(
+                    matches!(under_tiles, Some(Message::Section(Section::Essentials))),
+                    "{tool:?}"
+                );
+            }
             Tool::WebApps | Tool::Fonts => {
                 assert!(
                     matches!(up, Some(Message::Open(Some(Tool::Apps)))),
@@ -235,6 +251,73 @@ fn every_tool_has_its_way_up() {
             ),
         }
     }
+}
+
+/// How many lines a text takes in `room`, cut between its words
+fn lines(text: &str, room: f32) -> usize {
+    let size = sterenn_apps::style::CAPTION;
+    let mut lines = vec![String::new()];
+    for word in text.split(' ') {
+        let line = lines.last_mut().expect("a line");
+        let longer = format!("{line} {word}");
+        if line.is_empty() {
+            *line = word.to_owned();
+        } else if width(&longer, size) > room {
+            lines.push(word.to_owned());
+        } else {
+            *line = longer;
+        }
+    }
+    lines.len()
+}
+
+/// The tiles in place of the menu, at their narrowest: each name on its one
+/// line, and whatever is said under it on two, in every language
+#[test]
+fn large_tiles_fit() {
+    let room = tools_tiles::TILE - 2.0 * f32::from(tools_tiles::PADDING[1]);
+    let titles = (Section::Essentials.tools().iter())
+        .map(|tool| tool.title())
+        .chain(SECTIONS.map(Section::title))
+        .chain(["Settings"])
+        .chain(tools_tiles::GROUPS.map(|(title, _)| title));
+    let captions = (CAPTIONS.iter().map(|(text, value, _)| (*text, *value)))
+        .chain(SECTIONS.map(|section| (section.caption(), "")))
+        .chain((Section::Essentials.tools().iter()).map(|tool| (tool.texts().2, "")))
+        // (what a theme's tile says of its page: tools_status.rs)
+        .chain([
+            (tools_tiles::SETTINGS_CAPTION, ""),
+            (LIVE_COMPUTER, ""),
+            (LIVE_LOOK, ""),
+            ("{} things need your attention.", "12"),
+            ("NVIDIA’s driver waits for your OK", ""),
+            ("A disk did not open at startup", ""),
+            ("A drawing tablet is not recognized", ""),
+            ("An app that comes with Sterenn OS was removed", ""),
+            ("{} apps that come with Sterenn OS were removed", "12"),
+        ]);
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for title in titles.clone() {
+            let name = in_catalog(catalog, title);
+            let px = width(name, 14.0) * 1.05;
+            if px > room {
+                too_long.push(format!("{lang}: {name} ({px:.0} px of {room:.0})"));
+            }
+        }
+        for (text, value) in captions.clone() {
+            let shown = fill(in_catalog(catalog, text), value);
+            let lines = lines(shown.trim_end_matches('.'), room);
+            if lines > 2 {
+                too_long.push(format!("{lang}: {shown} ({lines} lines)"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "tiles too small:\n{}",
+        too_long.join("\n")
+    );
 }
 
 /// Install apps' tiles: what each says under its title before anything is

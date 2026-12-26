@@ -1151,6 +1151,36 @@ msgstr "Muis en toetsenbord"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Snelheid, touchpad, toetsenbordindeling"
 
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Tiles"
+msgstr "Tegels"
+
+msgid "Day to day"
+msgstr "Dagelijks"
+
+msgid "Help and settings"
+msgstr "Hulp en instellingen"
+
+msgid "For experienced users"
+msgstr "Voor ervaren gebruikers"
+
+msgid "Screen, sound, Wi-Fi, accounts"
+msgstr "Scherm, geluid, wifi, accounts"
+
+msgid "Printer, phone"
+msgstr "Printer, telefoon"
+
+msgid "Its name and what’s inside"
+msgstr "De naam en wat erin zit"
+
+msgid "Repair, get help"
+msgstr "Herstellen, hulp krijgen"
+
+msgid "Versions, BIOS, tools"
+msgstr "Versies, BIOS, hulpmiddelen"
+
 msgid "Go back, repair, or ask for help."
 msgstr "Teruggaan, herstellen of om hulp vragen."
 

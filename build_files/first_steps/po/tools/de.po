@@ -1156,6 +1156,36 @@ msgstr "Maus und Tastatur"
 msgid "Speed, touchpad, keyboard layout"
 msgstr "Geschwindigkeit, Touchpad, Tastaturbelegung"
 
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Tiles"
+msgstr "Kacheln"
+
+msgid "Day to day"
+msgstr "Im Alltag"
+
+msgid "Help and settings"
+msgstr "Hilfe und Einstellungen"
+
+msgid "For experienced users"
+msgstr "Für Erfahrene"
+
+msgid "Screen, sound, Wi-Fi, accounts"
+msgstr "Bildschirm, Ton, WLAN, Konten"
+
+msgid "Printer, phone"
+msgstr "Drucker, Handy"
+
+msgid "Its name and what’s inside"
+msgstr "Sein Name und was drinsteckt"
+
+msgid "Repair, get help"
+msgstr "Reparieren, Hilfe erhalten"
+
+msgid "Versions, BIOS, tools"
+msgstr "Versionen, BIOS, Werkzeuge"
+
 msgid "Go back, repair, or ask for help."
 msgstr "Zurückgehen, reparieren oder um Hilfe bitten."
 

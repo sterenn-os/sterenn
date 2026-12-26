@@ -96,6 +96,57 @@ impl App {
         }
     }
 
+    /// Whether what a tool's row says was read since the window opened
+    pub(super) fn tile_read(&self, tool: Tool) -> bool {
+        match tool {
+            Tool::Update => self.updates.system().is_some() && self.overview.firmware_read(),
+            Tool::Backup | Tool::Space => self.overview.is_read(),
+            Tool::Rollback => self.updates.system().is_some(),
+            Tool::Repair => self.maintenance.is_read(),
+            // (the same words, whatever is read, or read before the first
+            // frame)
+            Tool::Apps
+            | Tool::Transfer
+            | Tool::Phone
+            | Tool::WebApps
+            | Tool::Parental
+            | Tool::Picture
+            | Tool::Help
+            | Tool::RemoteHelp
+            | Tool::Advanced => true,
+            _ => self.more.is_read(),
+        }
+    }
+
+    /// What a tool's row shows as the window opens: what it says once
+    /// read, until then what it said last time (overview.rs)
+    pub(super) fn tile(&self, tool: Tool) -> Summary {
+        let kept = self.kept.tiles.iter().find(|(kept, _)| *kept == tool);
+        overview::tile_shown(
+            self.summary(tool),
+            self.tile_read(tool),
+            kept.map(|(_, summary)| summary),
+        )
+    }
+
+    /// Once every row was read, what they say and what needs attention is
+    /// kept for the next window (only when it changed)
+    pub(super) fn keep_tiles(&mut self) {
+        let tools = tools_menu::rows;
+        if !tools().all(|tool| self.tile_read(tool)) {
+            return;
+        }
+        let tiles: Vec<(Tool, Summary)> = tools().map(|tool| (tool, self.summary(tool))).collect();
+        let kept = overview::Kept {
+            alerts: self.ranked_alerts(&tiles),
+            tiles,
+        };
+        if kept != self.kept {
+            overview::keep(&kept);
+            self.kept = kept;
+        }
+    }
+
     /// What needs attention, from the rows shown (tools_menu.rs): the most
     /// urgent first
     pub(super) fn alerts(&self, tiles: &[(Tool, Summary)]) -> Vec<Alert> {

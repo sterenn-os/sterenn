@@ -30,8 +30,9 @@ const SIDE: u16 = 24;
 pub const LOOK_SIDE: u16 = 32;
 /// Under this window width, the role leaves the header bar first, so that
 /// the search keeps its size: with the role, the account takes up to about
-/// 320 px, the window's buttons 120 and the search 340
-const ROLE_ROOM: f32 = 840.0;
+/// 320 px, the search 340, the switch to the tiles 80 and the window's
+/// buttons 120
+const ROLE_ROOM: f32 = 920.0;
 
 pub struct Account {
     name: String,
