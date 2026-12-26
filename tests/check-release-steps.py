@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Runs the steps that only main can run, taken from the workflow files:
-sign, publish, promote, recall, release files, README, failure issues. The
+sign, publish, promote, recall, the journeys of an older version, release
+files, README, failure issues. The
 registry and GitHub are stand-ins kept in a file, so a fault in these steps
 shows on the pull request that brings it, not at the next promotion.
 
@@ -254,6 +255,10 @@ class World:
     def called(self, *words):
         return [c for c in self.state["calls"] if all(w in c for w in words)]
 
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+                              cwd=cwd or self.dir, check=True, capture_output=True, text=True).stdout.strip()
+
 
 def sign(world):
     env = {"IMAGE_REGISTRY": "ghcr.io/sterenn-os", "IMAGE": STD, "DIGEST": "sha256:new", "IMAGE_NAME": "sterenn"}
@@ -450,9 +455,7 @@ def site_shots(world):
 
 def readme(world):
     """The README's own pull request, in a copy of the repository."""
-    def git(*args, cwd=world.dir):
-        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
-                              cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+    git = world.git
     git("init", "-q", "--bare", "-b", "main", "origin")
     git("clone", "-q", "origin", "clone")
     clone = world.dir / "clone"
@@ -494,6 +497,37 @@ def readme(world):
     check("the commit is signed off and changes the README alone",
           "Signed-off-by:" in git("log", "-1", "--format=%b", "readme-versions", cwd=world.dir / "origin")
           and git("diff", "--name-only", "main", "readme-versions", cwd=world.dir / "origin") == "README.md")
+
+
+def older_journeys(world):
+    """The journeys of a version older than main, with the words it shows."""
+    git, work = world.git, world.dir / "work"
+    git("init", "-q", "-b", "main", "work")
+    files = ("tests/journeys/a.py", "build_files/po/fr.po", ".github/scripts/a.sh")
+    commits = []
+    for number, branch in enumerate(("main", "main", "other")):
+        git("checkout", "-q", "-B", branch, cwd=work)
+        for name in (*files, *(["tests/new.sh"] if number else [])):
+            (work / name).parent.mkdir(parents=True, exist_ok=True)
+            (work / name).write_text(str(number))
+        git("add", ".", cwd=work)
+        git("commit", "-q", "-m", "a", cwd=work)
+        commits.append(git("rev-parse", "HEAD", cwd=work))
+    git("checkout", "-q", "main", cwd=work)
+
+    def take(revision):
+        clone = tempfile.mkdtemp(dir=world.dir)
+        git("clone", "-q", "--depth", "1", work.as_uri(), clone)
+        status, text, _ = world.step("journeys.yml", "journeys", "Take the journeys of that version", {
+            "WHAT": "testing", "REVISION": revision, "DEFAULT_BRANCH": "main"}, clone)
+        return status, text, [(Path(clone) / name).read_text() for name in files], (Path(clone) / "tests/new.sh").exists()
+    status, text, held, new = take(commits[0])
+    check("the journeys and the texts are the older version's, the scripts main's",
+          status == 0 and held == ["0", "0", "1"] and not new, (text, held, new))
+    for revision in (commits[2], "main", "--output=a"):
+        status, text, held, _ = take(revision)
+        check("the journeys never come from outside main",
+              status != 0 and "is not a commit of main" in text and held == ["1"] * 3, (text, held))
 
 
 def all_checks(world):
@@ -629,7 +663,7 @@ def secrets():
 # What the jobs that hold the token of a provenance use: nothing that builds
 SIGNERS = {"actions/attest", "actions/checkout", "actions/download-artifact", "actions/upload-artifact",
            "docker/login-action", "sigstore/cosign-installer"}
-BUILDS = re.compile(r"(?<![\w./-])(just|podman|buildah|docker|cargo|rustc|gcc|make|dnf5?|npm|npx|node|python3?|(ba)?sh)\b"
+BUILDS = re.compile(r"(?<![\w.-])(just|podman|buildah|docker|cargo|rustc|gcc|make|dnf5?|npm|npx|node|python3?|(ba)?sh)\b"
                     r"|(?!\.github/scripts/retry\.sh)(?<![\w./-])[\w./-]+\.(sh|py)\b")
 # The ISOs made for a tag given by hand are tested, not attested ("attest"
 # below). The two others change no image
@@ -661,14 +695,17 @@ def provenance_faults(flows):
             if not re.fullmatch(r"ubuntu-(\d\d\.04|latest)", job.get("runs-on", "ubuntu-latest")):
                 faults.append(f"{where}: not on a runner of GitHub's")
             # A job that calls a workflow hands the secrets over in "secrets"
-            read = " ".join(re.findall(r"\$\{\{.*?\}\}", json.dumps({k: v for k, v in job.items() if k != "secrets"})))
+            steps = job.get("steps", [])
+            read = " ".join([*re.findall(r"\$\{\{.*?\}\}", json.dumps({k: v for k, v in job.items() if k != "secrets"})),
+                             *(str(each.get("if", "")) for each in (job, *steps))])
             if job.get("environment") != "release" and re.search(r"\b(vars|secrets)\b(?!\.GITHUB_TOKEN)", read):
                 faults.append(f"{where}: the provenance does not say which variable or secret it read")
-            for step in job.get("steps", []):
+            for step in steps:
                 used, run = step.get("uses", "").split("@")[0], re.sub(r"(?m)^\s*#.*", "", step.get("run", ""))
                 if rights(job) & {"attestations", "id-token"} and (used not in SIGNERS | {""} or BUILDS.search(run)):
                     faults.append(f"{where}: {step.get('name')}, beside the token that signs the provenance")
-                if name in ("build-image.yml", "build-live-iso.yml") and used.startswith("actions/cache"):
+                cached = "cache" in used or (step.get("with") or {}).get("cache")
+                if name in ("build-image.yml", "build-live-iso.yml") and cached:
                     faults.append(f"{where}: {step.get('name')}, from a cache that any run on main can write to")
     if flows["promote-stable.yml"]["jobs"]["iso"]["with"].get("attest") != "${{ inputs.source_tag == '' }}":
         faults.append("promote-stable.yml: the ISOs of a tag given by hand are attested")
@@ -703,13 +740,17 @@ def provenance():
             ("a variable", lambda flows: flows["build-image.yml"].update(env={"BASE": "${{ vars.BASE }}"})),
             ("all variables", lambda flows: build(flows).update(env={"ALL": "${{ toJSON(vars) }}"})),
             ("a secret", lambda flows: build(flows).update(env={"BASE": "${{ secrets['BASE'] }}"})),
+            ("a variable in a condition", lambda flows: build(flows)["steps"].append({"if": "vars.BASE != ''", "run": "true"})),
             ("another runner", lambda flows: build(flows).update({"runs-on": "ubuntu-ours"})),
             ("the token in the build", lambda flows: flows["build-live-iso.yml"]["jobs"]["build"]["permissions"].update(
                 {"id-token": "write"})),
             ("a build in a signing job", lambda flows: signs(flows, run="just build")),
+            ("a program by its path in a signing job", lambda flows: signs(flows, run="/usr/bin/podman build .")),
             ("a script in a signing job", lambda flows: signs(flows, run="build_files/build.sh")),
             ("an action in a signing job", lambda flows: signs(flows, uses="someone/build@v1")),
             ("a cache of our own", lambda flows: build(flows)["steps"].append({"uses": "actions/cache/restore@v6"})),
+            ("the cache of an action", lambda flows: build(flows)["steps"].append(
+                {"uses": "actions/setup-node@v6", "with": {"cache": "npm"}})),
             ("the ISOs of any tag", lambda flows: flows["promote-stable.yml"]["jobs"]["iso"]["with"].update(attest=True)),
             ("stages not checked", lambda flows: stages(flows).pop("verify")),
             ("stages checked elsewhere", lambda flows: stages(flows).update(verify=MAIN.replace("==", "!="))),
@@ -727,7 +768,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
-                            all_checks, codeql, changed_screens, failure_issue)))
+                            older_journeys, all_checks, codeql, changed_screens, failure_issue)))
     secrets()
     provenance()
     for problem in problems:

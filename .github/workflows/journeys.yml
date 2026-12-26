@@ -54,8 +54,9 @@ jobs:
         with:
           persist-credentials: false
 
-      # The tests alone, the rest stays this commit's. Only a commit that main
-      # holds: a run of main can write to the caches of its image builds.
+      # With the texts they look for on the screen. The workflows and their
+      # scripts stay this commit's. Only a commit that main holds: a run of
+      # main can write to the caches of its image builds.
       - name: Take the journeys of that version
         if: inputs.revision != ''
         env:
@@ -68,7 +69,7 @@ jobs:
             echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"
             exit 1
           fi
-          git restore --source="${REVISION}" --worktree -- tests
+          git restore --source="${REVISION}" --worktree -- . ':!.github'
 
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
