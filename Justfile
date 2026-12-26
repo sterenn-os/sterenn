@@ -37,17 +37,13 @@ fix:
     echo "Checking syntax: Justfile"
     just --unstable --fmt -f Justfile
 
-# Clean Repo
+# Remove what the recipes, the tests and the website's build write here
 [group('Utility')]
 clean:
-    #!/usr/bin/env bash
-    set -eoux pipefail
-    touch _build
-    find *_build* -exec rm -rf {} \;
-    rm -f previous.manifest.json
-    rm -f changelog.md
-    rm -f output.env
-    rm -rf output/
+    rm -rf output/ _site/ build_files/first_steps/mutants.out*/
+    rm -rf build_files/first_steps/target/ build_files/theme/target/
+    cd tests/fuzz && rm -rf target*/ corpus/ artifacts/ coverage/
+    find . -type d -name __pycache__ -prune -exec rm -rf {} +
 
 # `just build [image] [tag] [version]`. The version (see the `version`
 # recipe) defaults to the Fedora release and today's date, without looking at
@@ -417,14 +413,6 @@ version *images:
     done
     echo "${version}"
 
-# Generate Default Tag
-[group('Utility')]
-generate-default-tag $tag=default_tag:
-    #!/usr/bin/env bash
-    set -eoux pipefail
-
-    echo "${tag}"
-
 # Generate Tags
 [group('Utility')]
 generate-build-tags $target_image=image_name $tag=default_tag $version="":
@@ -434,9 +422,9 @@ generate-build-tags $target_image=image_name $tag=default_tag $version="":
     # The first tag is the build's own (the CI pushes and signs it first):
     # testing: its version (44.20261113.1), then the date (20261113, the last
     # testing build of that day, promoted to stable a week later by
-    # promote-stable.yml), testing, latest (the systems installed before the
-    # testing channel follow it), and dev, which build.yml only moves to a
-    # testing build of a later commit. dev: dev-<commit>, then dev.
+    # promote-stable.yml), testing, latest (what a pull without a tag takes),
+    # and dev, which build.yml only moves to a testing build of a later
+    # commit. dev: dev-<commit>, then dev.
     case "${tag}" in
         testing)
             [[ -n "${version}" ]] || { echo "testing needs a version" >&2; exit 1; }

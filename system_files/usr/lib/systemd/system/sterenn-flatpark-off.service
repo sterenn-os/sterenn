@@ -1,5 +1,5 @@
 [Unit]
-Description=Turn off the FlatPark Flatpak remote enabled by older Sterenn OS images
+Description=Turn off the FlatPark Flatpak remote left by another image
 Documentation=file:///usr/libexec/sterenn-flatpark-off
 After=local-fs.target
 ConditionPathExists=!/var/lib/sterenn/flatpark-off-done
