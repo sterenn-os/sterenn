@@ -116,6 +116,57 @@ The parent's password is the boundary: whoever knows it is a parent.
 | A cached build stage is altered by another workflow run on `main` | `main`'s image builds use a cached helper stage only when `build-helpers.yml` attested its digest under its cache key, and build any other one again | Tested: each image build of `main` (`.github/actions/helper-stage`) |
 | A broken update reaches every computer | A week on `testing`, then the update test and the ISO install tests before `stable` moves. "Go back" on each computer, which goes back by itself when a new version never shows its login screen (`sterenn-start-watch`). Two power cuts in a row before a new version's login screen has stood for 15 seconds count the same: the computer keeps the earlier version until the next one comes out | Tested: update test, ISO install test, `tests/check-start-watch.sh` |
 
+## Why the protections hold
+
+The tables above answer each threat on its own. This part says why the whole
+holds: where trust changes, the rules that the design follows, and what
+counters the usual flaws. With the tables, it is the project's assurance case.
+
+### Where trust changes
+
+| Boundary | What crosses it | What checks it |
+| --- | --- | --- |
+| An account and root | A request to a helper (`pkexec`) or to the socket of a service | polkit, which asks an administrator's password for all but a child's own requests. Then the helper, which takes only the changes it lists and checks each argument again |
+| A child's account and the parental service | The programs they start, the names of the sites they open, their requests | The service, as root, from the rules that belong to root. What the child's session says only names things in the history |
+| Another computer of the home | Lists of children, requests and answers | TLS 1.3 with the keys kept when the computers were linked, then the signature of each answer, checked by root |
+| The web and a downloaded file | Links, pages, file names, contents | The download engine runs with the account's rights, never root's. The video tool and torrents run in a sandbox of their own |
+| The registry and the computer | The image | The signature, then the version (`sterenn-bootc`) |
+| A pull request and what is published | Code, dependencies | "All checks" before the merge. No secret is within reach before `main` |
+
+### The rules the design follows
+
+- **As few rights as possible**: apps run as the person who opens them. Each
+  service that runs all the time has the capabilities, folders and system
+  calls it needs, and no other. Each job of a workflow declares its rights.
+- **Refuse by default**: a helper refuses what it does not list, the firewall
+  what no known service asked for, an installed system an image that is not
+  signed. One exception is on purpose: when the check of a login fails by
+  itself, the login goes on ([decisions.md](decisions.md#parental-controls)).
+- **Check every time**: a program at each start, a signature at each answer
+  and each update. An administrator's password holds for a few minutes where
+  several changes go together, as polkit allows, never for a child's request.
+- **Split the power**: the service that talks to the network holds no key
+  that grants anything. The jobs that build an image cannot sign it.
+- **Keep what runs as root small**: it is built from `core/`, `pam/` and
+  `keys/` alone, and the lint refuses any crate there that is not on its list.
+- **No secret in the design**: everything is in this repository. Only keys and
+  passwords are secret.
+- **Easy to use well**: updates install by themselves and their signature is
+  checked, with nothing to turn on.
+
+### The usual flaws
+
+| Flaw | What counters it |
+| --- | --- |
+| Memory errors ([CWE-787](https://cwe.mitre.org/data/definitions/787.html), [CWE-416](https://cwe.mitre.org/data/definitions/416.html)) | Our programs are in Rust. Clippy refuses an `unsafe` block that does not say why it is sound. What reads other people's data is fuzzed, with the address sanitizer too (`tests/fuzz`) |
+| Commands made from someone's words ([CWE-78](https://cwe.mitre.org/data/definitions/78.html)) | Programs get a list of arguments, never a line for a shell to read. The helpers are tested with arguments made to pass for options or commands (`tests/check-helpers.sh`) |
+| Links and paths that lead elsewhere ([CWE-22](https://cwe.mitre.org/data/definitions/22.html), [CWE-59](https://cwe.mitre.org/data/definitions/59.html)) | Root opens a file that someone else can replace without following a link, and only a regular file of a limited size (`state_files.rs`, `family_keys.rs`). Names of downloads are cleaned (`downloads_files.rs`) |
+| Input taken as it comes ([CWE-20](https://cwe.mitre.org/data/definitions/20.html)) | A name, an id, an address or a duration that does not have the form expected is refused, by the helpers and by what reads a linked computer's messages |
+| A right that nobody checked ([CWE-862](https://cwe.mitre.org/data/definitions/862.html)) | Each helper has its polkit action, and a socket asks the kernel which account speaks. The image build fails on any new setuid program, polkit or D-Bus rule (`build_files/99-tests.sh`) |
+| Secrets in sight ([CWE-214](https://cwe.mitre.org/data/definitions/214.html), [CWE-798](https://cwe.mitre.org/data/definitions/798.html)) | Passwords and personal words go through the standard input. GitHub refuses a push that holds a known kind of secret |
+| A service held up or flooded ([CWE-400](https://cwe.mitre.org/data/definitions/400.html)) | Limited sizes, numbers and waiting times. systemd starts the parental service again when it hangs |
+| Home-made cryptography ([CWE-327](https://cwe.mitre.org/data/definitions/327.html)) | Ed25519, TLS 1.3 and yescrypt come from known libraries. CPace, which links two computers, follows its published draft on one of them (`family_cpace.rs`) |
+
 ## Changing this document
 
 A change that touches a row (the rules' files, a helper, the filter, the

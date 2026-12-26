@@ -93,6 +93,20 @@ A script's options go in its `--help`, the overall picture in
 `docs/architecture.md`. The lint refuses a comment of more than 12 lines,
 and one whose words tell history (`tests/check-comments.py`).
 
+## Code style
+
+- Rust, the language of the apps and their services: the
+  [Rust Style Guide](https://doc.rust-lang.org/style-guide/), as `cargo fmt`
+  writes it, with no warning from Clippy. An `unsafe` block says why it is
+  sound.
+- Bash: no warning from [ShellCheck](https://www.shellcheck.net/).
+- Python: [PEP 8](https://peps.python.org/pep-0008/), as far as
+  [Ruff](https://docs.astral.sh/ruff/) checks it (`ruff.toml`), and the
+  standard library when it is enough.
+
+The lint and the image build check this. An exception is written where it
+applies, or in the tool's file, with its reason.
+
 ## Sign your work
 
 Every commit needs a `Signed-off-by:` line, which `git commit -s` adds. With
