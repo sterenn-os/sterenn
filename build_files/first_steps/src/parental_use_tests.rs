@@ -53,7 +53,11 @@ fn a_new_parent_can_press_everything() {
 #[test]
 fn more_time_can_be_pressed() {
     let test = "use_tests::more_time_can_be_pressed";
-    nothing_goes_wrong::<App>(test, SMALL, tom, || Mode::MoreTime);
+    let tom_and_a_code = |host: &Host| {
+        tom(host);
+        host.write("/var/lib/sterenn/parental-rules/code.hash", "");
+    };
+    nothing_goes_wrong::<App>(test, SMALL, tom_and_a_code, || Mode::MoreTime);
 }
 
 /// In the child's session, a parent types their password or the code without
@@ -80,6 +84,54 @@ fn a_parent_types_at_once_for_more_time() {
         gives_time(["moonlight", "sunshine"], "Wrong password. 1 try left.");
         host.write("/var/lib/sterenn/parental-rules/code.hash", "");
         gives_time(["1234", "5678"], "Wrong code. 1 try left.");
+    });
+}
+
+/// Too many wrong codes: none for a while, a parent's password still works
+#[test]
+fn a_password_goes_after_too_many_codes() {
+    let test = "use_tests::a_password_goes_after_too_many_codes";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        host.write("/var/lib/sterenn/parental-rules/code.hash", "");
+        gives(host, "date", r#"exec /usr/bin/date "$@""#);
+        let until = parental_code_view::now_unix() + 600;
+        gives(
+            host,
+            "pkexec",
+            &format!(
+                r#"
+                case "$*" in
+                    *--waits*) echo 0 0 ;;
+                    *--parent*) cat > "$ROOT/typed" ;;
+                    *) echo {until}; exit 11 ;;
+                esac"#
+            ),
+        );
+        let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+        tom.clicks("Give 30 min");
+        tom.types("1234");
+        tom.clicks("Confirm");
+        let clock = Now::read().expect("the time").clock_of(until);
+        let wait = format!("Too many tries. A new code is possible at {clock}.");
+        tom.sees(&wait);
+        // Back and forth between the two steps
+        tom.clicks("Use a parent’s password");
+        tom.clicks("Back");
+        tom.sees(&wait);
+        tom.clicks("Use a parent’s password");
+        tom.types("moonlight");
+        tom.presses(cosmic::iced::keyboard::key::Named::Enter);
+        for _ in 0..500 {
+            if tom.left() {
+                break;
+            }
+            tom.waits::<()>();
+        }
+        assert!(tom.left());
+        let typed = std::fs::read_to_string(host.path("/typed")).expect("a password");
+        assert!(typed.ends_with("moonlight\n"), "{typed}");
     });
 }
 

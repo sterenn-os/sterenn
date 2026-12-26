@@ -21,6 +21,13 @@ pub(super) fn field_id() -> widget::Id {
     widget::Id::new("parental-field")
 }
 
+/// The field of a parent's password, which the code's step leads to. Not the
+/// code's name: a window crashes when the field of a name changes places
+/// among its neighbours
+pub(super) fn password_id() -> widget::Id {
+    widget::Id::new("parental-password")
+}
+
 /// "1 h 20 min", "2 h", "25 min"
 pub(super) fn duration(seconds: u64) -> String {
     let minutes = seconds / 60;

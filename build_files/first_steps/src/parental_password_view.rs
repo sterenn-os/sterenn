@@ -49,7 +49,7 @@ impl App {
         self.code.typed.clear();
         self.code.password = Some((None, String::new()));
         self.code.answer = None;
-        widget::text_input::focus(field_id())
+        widget::text_input::focus(password_id())
     }
 
     /// The parents who can give time: the administrators
@@ -125,7 +125,7 @@ impl App {
         }
         // As wide as the code's field
         let mut field = widget::secure_input("", typed.to_owned(), None, true)
-            .id(field_id())
+            .id(password_id())
             .width(Length::Fixed(200.0));
         if !waiting && !self.busy {
             field = field

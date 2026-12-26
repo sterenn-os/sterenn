@@ -251,7 +251,7 @@ impl App {
                     forget(std::mem::take(typed));
                 }
                 self.forget_answer();
-                return widget::text_input::focus(field_id());
+                return widget::text_input::focus(password_id());
             }
             CodeMessage::Password(password) => {
                 if let Some((_, typed)) = &mut self.code.password {
@@ -311,7 +311,11 @@ impl App {
                     // Wrong: typed again at once
                     answer => {
                         self.code.answer = Some(answer);
-                        return widget::text_input::focus(field_id());
+                        return widget::text_input::focus(if self.code.password.is_some() {
+                            password_id()
+                        } else {
+                            field_id()
+                        });
                     }
                 }
             }
