@@ -604,10 +604,8 @@ fn apply_settings_in(cosmic: &Path, restore: &Restore, groups: &BTreeSet<Group>)
 /// system::cosmic_write, in the given folder
 fn write(cosmic: &Path, id: &str, key: &str, value: &str) -> bool {
     let dir = config(cosmic, id);
-    let tmp = dir.join(format!(".{key}.tmp"));
     std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::write(&tmp, value))
-        .and_then(|()| std::fs::rename(&tmp, dir.join(key)))
+        .and_then(|()| crate::system::write_whole(&dir.join(key), value))
         .is_ok()
 }
 

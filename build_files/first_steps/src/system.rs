@@ -68,10 +68,8 @@ pub fn cosmic_read(id: &str, key: &str) -> Option<String> {
 /// technical details of the card that tells it did not work (failure.rs).
 pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
     let dir = config_dir().join("cosmic").join(id).join("v1");
-    let tmp = dir.join(format!(".{key}.tmp"));
     std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::write(&tmp, value))
-        .and_then(|()| std::fs::rename(&tmp, dir.join(key)))
+        .and_then(|()| write_whole(&dir.join(key), value))
         .map_err(|error| {
             let error = format!("{}: {error}", dir.join(key).display());
             eprintln!("Could not write the COSMIC setting: {error}");
@@ -80,10 +78,12 @@ pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
 }
 
 /// Writes a file in one go (a temporary file next to it, renamed): a power
-/// cut leaves the old file or the new one, never half of it
+/// cut leaves the old file or the new one, never half of it. COSMIC passes
+/// over a file of that name. Any other is a change to it: with the old theme
+/// still there, it tells it to the apps again, at times after the new one
 pub fn write_whole(path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let tmp = path.with_file_name(format!(".{name}.tmp"));
+    let tmp = path.with_file_name(format!(".atomicwrite-{name}"));
     std::fs::write(&tmp, contents)?;
     std::fs::rename(&tmp, path)
 }
