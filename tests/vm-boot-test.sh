@@ -329,6 +329,14 @@ elif (( errors == 0 )); then
         # (the session is unlocked again from here)
         downloads_shot
         parental_checks || errors=1
+        # What a child's account may not do, with those rules
+        parental_limits="$(vm "bash -s -- ${PARENTAL_CHILD} ${DEMO_USER}" \
+            < "${TESTS_DIR}/vm-parental-checks.sh" 2>&1)" \
+            || parental_limits+=$'\nFAIL could not run the checks'
+        echo "${parental_limits}"
+        while IFS= read -r line; do
+            [[ "${line}" == "FAIL "* ]] && { echo "::error::Parental controls: ${line#FAIL }"; errors=1; }
+        done <<< "${parental_limits}"
     fi
     # Display "Large" and back, then the screen follows the virtual
     # machine's window. Once the screenshots are taken: after the resizes,
