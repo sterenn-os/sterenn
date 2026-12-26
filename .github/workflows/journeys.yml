@@ -12,10 +12,10 @@ on:
         description: Tag of the published image
         type: string
         default: testing
-      ref:
+      revision:
         description: >-
-          Commit whose journeys to run: the published image's own, when main
-          may already have changed the screens they read (default: this one)
+          Commit of main whose journeys to run: the published image's own, as
+          main may since have changed the screens they read (default: this one)
         type: string
         default: ''
       languages:
@@ -53,7 +53,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+
+      # The tests alone, the rest stays this commit's. Only a commit that main
+      # holds: a run of main can write to the caches of its image builds.
+      - name: Take the journeys of that version
+        if: inputs.revision != ''
+        env:
+          REVISION: ${{ inputs.revision }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
+          if [[ ! "${REVISION}" =~ ^[0-9a-f]{40}$ ]] \
+              || ! git merge-base --is-ancestor "${REVISION}" FETCH_HEAD; then
+            echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"
+            exit 1
+          fi
+          git restore --source="${REVISION}" --worktree -- tests
 
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6

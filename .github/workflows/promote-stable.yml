@@ -337,7 +337,7 @@ jobs:
     uses: ./.github/workflows/journeys.yml
     with:
       tag: ${{ needs.pick.outputs.version }}
-      ref: ${{ needs.pick.outputs.revision }}
+      revision: ${{ needs.pick.outputs.revision }}
 
   # The live ISOs of the new version, installed and started in a virtual
   # machine as from a USB stick, before stable moves: people install with
