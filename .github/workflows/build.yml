@@ -248,7 +248,7 @@ jobs:
           if [[ -n "${PR}" ]]; then
             image="$(.github/scripts/changes-image.sh "${PR}")"
             files="$(gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" --name-only)" || files=tests/journeys/
-            if grep -E '^tests/(journeys/|vm-journeys-test\.sh)' <<< "${files}"; then languages='["en", "fr"]'; fi
+            if grep -E '^(tests/(journeys/|vm-journeys-test\.sh)|\.github/workflows/(test-)?journeys\.yml)' <<< "${files}"; then languages='["en", "fr"]'; fi
           # A branch that check-cosmic-version.yml merges by itself
           elif [[ "${GITHUB_REF}" != "${DEFAULT_REF}" ]]; then
             image=true

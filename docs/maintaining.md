@@ -32,16 +32,20 @@ together, [architecture.md](architecture.md).
 A failed scheduled run opens a **"CI failure: …" issue**, assigned to the
 maintainers of [GOVERNANCE.md](../GOVERNANCE.md) so that GitHub writes to
 them. That issue is the signal to look: nothing else needs watching. It
-closes when a later run passes. A run of another branch, started by hand,
-opens and closes none. A promotion that failed after `stable` moved only runs
+closes when a later run passes (for `build.yml`, a `testing` build: a merge
+has the short boot test). A run of another branch, started by hand, opens and
+closes none. A promotion that failed after `stable` moved only runs
 again a week later: once repaired by hand, close its issue.
 
 Two badges of the README follow the project's practices:
 
 - **OpenSSF Scorecard** goes down when a check of `scorecard.yml` finds
-  something new. The Security tab ("Code scanning") names each point with its
-  file and line. Fix it there, or dismiss the alert with its reason when the
-  point does not apply. The checks about people (reviews, contributors) stay
+  something new. The lint runs the checks that read the repository's files on
+  each pull request (workflow rights, pinned actions and images, committed
+  programs, security policy, license), and one that loses a point
+  fails. For the others, the Security tab ("Code scanning") names each point
+  with its file and line. Fix it there, or dismiss the alert with its reason
+  when the point does not apply. The checks about people (reviews, contributors) stay
   low while one person maintains the project. "Vulnerabilities" also counts
   notices that are no known flaw, such as a crate no longer maintained: the
   ones we looked at are in `osv-scanner.toml`, beside the `Cargo.lock` of the
@@ -524,9 +528,10 @@ Beside the unit tests and the boot test, a pull request that changes the
 image goes through what people do with it:
 
 - **Journeys**: a family's use of the computer in French, on the image of the
-  pull request (`tests/journeys/`). The boot test uses it in English, and
-  both languages run on Mondays and before a stable promotion. A journey that
-  fails runs once more: passed the second time, it is a warning.
+  pull request (`tests/journeys/`). The boot test uses it in English. Both
+  languages run when the pull request changes the journeys, on Mondays and
+  before a stable promotion. A journey that fails runs once more: passed the
+  second time, it is a warning.
 - **Update from stable**: a family that has used `stable` for a while
   (accounts, settings, a web app, the parental code, a backup on a USB drive)
   gets this image as an update. A file that is gone or changed fails the job
@@ -830,7 +835,11 @@ top.
   (specification v1.2). It rests on the three points above, and on builds
   that only run on GitHub's own runners: no build step can forge the
   provenance, the provenance names every input, and the cache cannot change
-  what is built. A change that breaks one of them takes the badge down.
+  what is built. A change that breaks one of them takes the badge down:
+  `tests/check-release-steps.py` refuses an input, a variable or a secret
+  that reaches a build of the workflows that attest, a build step beside the
+  token that signs, another runner, and a cached stage used without its
+  attestation.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and

@@ -180,7 +180,8 @@ next_update_downloads() {
         echo "::error::The automatic update of ${TO} (uupd.service) failed, see its log above"
         errors=1
     fi
-    staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')"
+    staged="$(vm_status | jq -r '.status.staged.image.imageDigest // empty')" \
+        || fail "The status of ${TO} could not be read"
     if [[ "${staged}" != "${from_now}" ]]; then
         vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 40' || true
         echo "::error::The updater of ${TO} staged '${staged}', not ${from_now}"

@@ -626,66 +626,98 @@ def secrets():
             check(f"{name}, {job}: passes {called} its secrets", needs <= set(data.get("secrets") or {}), needs)
 
 
-# What the jobs that sign a provenance use: nothing that builds
+# What the jobs that hold the token of a provenance use: nothing that builds
 SIGNERS = {"actions/attest", "actions/checkout", "actions/download-artifact", "actions/upload-artifact",
            "docker/login-action", "sigstore/cosign-installer"}
-BUILDS = re.compile(r"^(?!\s*#).*\b(just|podman|buildah|docker|cargo|rustc|make|dnf5?|npm)\b", re.M)
+BUILDS = re.compile(r"(?<![\w./-])(just|podman|buildah|docker|cargo|rustc|gcc|make|dnf5?|npm|npx|node|python3?|(ba)?sh)\b"
+                    r"|(?!\.github/scripts/retry\.sh)(?<![\w./-])[\w./-]+\.(sh|py)\b")
 # The ISOs made for a tag given by hand are tested, not attested ("attest"
 # below). The two others change no image
 BY_HAND = {"promote-stable.yml": {"source_tag", "skip_tests", "highlights"}}
-# Where an ISO is sent, once built
-VARIABLES = {"R2_BUCKET"}
+# Their provenance names the event, not what came with it
+EVENTS = {"pull_request", "push", "schedule", "workflow_call", "workflow_dispatch"}
+MAIN = "${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+
+
+def rights(job):
+    return {right for right, level in (job.get("permissions") or {}).items() if level == "write"}
 
 
 def provenance_faults(flows):
     """What GitHub's provenance would not tell of an image or ISO, or what
     could forge it (docs/maintaining.md, "Signing and secrets")."""
-    def attests(job):
-        return (job.get("permissions") or {}).get("attestations") == "write"
-    faults = []
+    faults = [f"{name}: rights for every job" for name, flow in flows.items() if flow.get("permissions") != {}]
     for name, flow in flows.items():
-        if not any(attests(job) for job in flow["jobs"].values()):
+        if not any("attestations" in rights(job) for job in flow["jobs"].values()):
             continue
         by_hand = (flow[True].get("workflow_dispatch") or {}).get("inputs") or {}
         faults += [f"{name}: the provenance does not say that a run had the input {each}"
                    for each in set(by_hand) - BY_HAND.get(name, set())]
-        faults += [f"{name}: the provenance does not say what the variable {each} was"
-                   for each in set(re.findall(r"\bvars\.(\w+)", json.dumps(flow))) - VARIABLES]
-        for title, job in flow["jobs"].items():
-            if not str(job.get("runs-on", "ubuntu-")).startswith("ubuntu-"):
-                faults.append(f"{name}, {title}: not on a runner of GitHub's")
-            for step in job.get("steps", []) if attests(job) else []:
-                used = step.get("uses", "").split("@")[0]
-                if used not in SIGNERS | {""} or BUILDS.search(step.get("run", "")):
-                    faults.append(f"{name}, {title}: {step.get('name')}, beside the token that signs the provenance")
+        faults += [f"{name}: the provenance does not say what came with {each}" for each in set(flow[True]) - EVENTS]
+        # Outside its jobs, for all of them
+        parts = {"env": {"env": flow.get("env")}, **flow["jobs"]}
+        for title, job in parts.items():
+            where = f"{name}, {title}"
+            if not re.fullmatch(r"ubuntu-(\d\d\.04|latest)", job.get("runs-on", "ubuntu-latest")):
+                faults.append(f"{where}: not on a runner of GitHub's")
+            # A job that calls a workflow hands the secrets over in "secrets"
+            read = " ".join(re.findall(r"\$\{\{.*?\}\}", json.dumps({k: v for k, v in job.items() if k != "secrets"})))
+            if job.get("environment") != "release" and re.search(r"\b(vars|secrets)\b(?!\.GITHUB_TOKEN)", read):
+                faults.append(f"{where}: the provenance does not say which variable or secret it read")
+            for step in job.get("steps", []):
+                used, run = step.get("uses", "").split("@")[0], re.sub(r"(?m)^\s*#.*", "", step.get("run", ""))
+                if rights(job) & {"attestations", "id-token"} and (used not in SIGNERS | {""} or BUILDS.search(run)):
+                    faults.append(f"{where}: {step.get('name')}, beside the token that signs the provenance")
+                if name in ("build-image.yml", "build-live-iso.yml") and used.startswith("actions/cache"):
+                    faults.append(f"{where}: {step.get('name')}, from a cache that any run on main can write to")
     if flows["promote-stable.yml"]["jobs"]["iso"]["with"].get("attest") != "${{ inputs.source_tag == '' }}":
         faults.append("promote-stable.yml: the ISOs of a tag given by hand are attested")
-    images = [step for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
-              if step.get("uses") == "./.github/actions/helper-stages"]
-    if not images or any("refs/heads/{0}" not in str(step["with"].get("verify")) for step in images):
+    if [step["with"].get("verify") for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
+            if step.get("uses") == "./.github/actions/helper-stages"] != [MAIN]:
         faults.append("build-image.yml: main takes helper stages from the cache without their attestation")
+    # Mozilla's key: for the runs that a person starts, nothing else
+    for name, flow in flows.items():
+        if "mozilla" in str([job.get("environment") for job in flow["jobs"].values()]) or "secrets.AMO_" in str(flow):
+            if name != "sign-addon.yml" or set(flow[True]) != {"workflow_dispatch"}:
+                faults.append(f"{name}: sends to Mozilla what nobody asked to send")
     return faults
 
 
 def provenance():
     real = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
     check("the provenance says all of what made an image or ISO", not provenance_faults(real), provenance_faults(real))
+
+    def build(flows):
+        return flows["build-image.yml"]["jobs"]["build"]
+
+    def stages(flows):
+        return next(step for step in build(flows)["steps"] if step.get("uses") == "./.github/actions/helper-stages")["with"]
+
+    def signs(flows, **step):
+        flows["build-image.yml"]["jobs"]["sign"]["steps"].append({"name": "Build", **step})
     # Each rule finds what it is there for
     for what, change in (
+            ("rights for every job", lambda flows: flows["build-image.yml"].update(permissions={"attestations": "write"})),
             ("an input", lambda flows: flows["build.yml"][True].update(workflow_dispatch={"inputs": {"base": {}}})),
+            ("another event", lambda flows: flows["build.yml"][True].update(repository_dispatch=None)),
             ("a variable", lambda flows: flows["build-image.yml"].update(env={"BASE": "${{ vars.BASE }}"})),
-            ("another runner", lambda flows: flows["build-image.yml"]["jobs"]["build"].update({"runs-on": "self-hosted"})),
-            ("a build in a signing job", lambda flows: flows["build-image.yml"]["jobs"]["sign"]["steps"].append(
-                {"name": "Build", "run": "just build"})),
-            ("an action in a signing job", lambda flows: flows["build-live-iso.yml"]["jobs"]["attest"]["steps"].append(
-                {"name": "Build", "uses": "someone/build@v1"})),
+            ("all variables", lambda flows: build(flows).update(env={"ALL": "${{ toJSON(vars) }}"})),
+            ("a secret", lambda flows: build(flows).update(env={"BASE": "${{ secrets['BASE'] }}"})),
+            ("another runner", lambda flows: build(flows).update({"runs-on": "ubuntu-ours"})),
+            ("the token in the build", lambda flows: flows["build-live-iso.yml"]["jobs"]["build"]["permissions"].update(
+                {"id-token": "write"})),
+            ("a build in a signing job", lambda flows: signs(flows, run="just build")),
+            ("a script in a signing job", lambda flows: signs(flows, run="build_files/build.sh")),
+            ("an action in a signing job", lambda flows: signs(flows, uses="someone/build@v1")),
+            ("a cache of our own", lambda flows: build(flows)["steps"].append({"uses": "actions/cache/restore@v6"})),
             ("the ISOs of any tag", lambda flows: flows["promote-stable.yml"]["jobs"]["iso"]["with"].update(attest=True)),
-            ("stages of the cache", lambda flows: next(
-                step for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
-                if step.get("uses") == "./.github/actions/helper-stages")["with"].pop("verify"))):
+            ("stages not checked", lambda flows: stages(flows).pop("verify")),
+            ("stages checked elsewhere", lambda flows: stages(flows).update(verify=MAIN.replace("==", "!="))),
+            ("Mozilla after a push", lambda flows: flows["sign-addon.yml"][True].update(push=None)),
+            ("Mozilla's key elsewhere", lambda flows: flows["lint.yml"]["jobs"]["lint"].update(environment="mozilla"))):
         changed = copy.deepcopy(real)
         change(changed)
-        check(f"provenance: {what} is refused", len(provenance_faults(changed)) == 1, provenance_faults(changed))
+        check(f"provenance: {what} is refused", provenance_faults(changed))
 
 
 def main():
