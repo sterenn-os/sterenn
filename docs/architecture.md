@@ -93,10 +93,11 @@ How they are tracked:
   and digests, Actions, and versions written in the build scripts. Most small
   updates merge once every check passes. Major ones wait for a maintainer.
 - `check-cosmic-version.yml` looks for new Fedora and COSMIC versions every
-  day, and `fedora-fixes.yml` lists the Fedora security fixes missing from
+  day, and `fedora-fixes.yml` lists the security fixes missing from
   `stable` and `testing`.
-- cargo deny checks the crates in every pull request that changes them, and
-  again every week along with npm audit (`check-app-sources.yml`).
+- cargo deny checks the crates, npm audit the npm packages and zizmor the
+  actions, in every pull request that changes them and again every week
+  (`lint.yml`, `check-app-sources.yml`).
 
 ## The defaults
 
@@ -970,8 +971,8 @@ service, with SELinux and the unit's sandbox
 
 | Where | When | What |
 | --- | --- | --- |
-| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
-| `tests/check-release-steps.py` | Every pull request, `just lint` | The steps that only `main` runs (sign, move the channel tags, promote, recall, release files, README, failure issues), taken from the workflow files and run with stand-ins for the registry and GitHub. A called workflow gets each secret it uses |
+| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny). In `lint.yml` alone, the scores of OpenSSF Scorecard |
+| `tests/check-release-steps.py` | Every pull request, `just lint` | The steps that only `main` runs (sign, move the channel tags, promote, recall, release files, README, failure issues), taken from the workflow files and run with stand-ins for the registry and GitHub. A called workflow gets each secret it uses. No input, variable or cached stage that the provenance does not tell |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form ("Area: Summary" in the imperative mood, at most 72 characters with " (#number)") and a plain description |
 | `tests/check-sign-off.py` | Every pull request ("Sign-off", `sign-off.yml`), its examples in `just lint` | Each commit is signed off (`Signed-off-by:`, the Developer Certificate of Origin) by its author or by the pull request's author |
@@ -979,10 +980,12 @@ service, with SELinux and the unit's sandbox
 | `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed, the lint among them: the one check the rule on `main` asks for |
 | `.github/workflows/devcontainer.yml` | Pull requests that change the development container, and every week | `.devcontainer/` builds with Docker and with rootless Podman, and the apps' tests, `just lint`, the website's build, a fuzz target and the coverage measure run in it |
 | `Containerfile.helpers` | Image build | The apps' unit tests, some of which use the windows as a person does and press each of their controls (`use_check.rs`, `press_check.rs`), clippy, `--check` |
+| `tests/app-screens.py` | Every pull request that changes the apps ("Screens of our apps"), its examples in `just lint` | The screens the unit tests draw are those of `main`, to the pixel, but for the ones the description names ([maintaining.md](maintaining.md), The screens of our apps) |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
-| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
-| `tests/vm-update-test.sh` | After each `testing` build ("Test image updates", with an issue when it fails), and before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step. A version without a login screen must be left by itself |
-| `tests/vm-journeys-test.sh`, `tests/journeys/` | Every Monday, on the published `testing` | A family's use of the computer in a virtual machine, in English and in French: the words read on the screen (tesseract), clicks and keys, each result checked on the system |
+| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it stops once the test user has a session |
+| `tests/check-fix-has-test.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | One whose Release note has a "Fix:" line changes a test too, or says why it cannot |
+| `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. A version without a login screen must be left by itself |
+| `tests/vm-journeys-test.sh`, `tests/journeys/` | Every pull request that changes the image, every Monday on the published `testing`, and before a stable promotion | A family's use of the computer in a virtual machine, in French on a pull request, in English too on the published images: the words read on the screen (tesseract), clicks and keys, each result checked on the system |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing

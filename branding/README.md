@@ -361,7 +361,7 @@ for both looks, in the colors of the frosted windows, with a fox's head
 drawn as a silver wireframe, lit by the four-ray star of the release
 wallpapers that it looks up at from a deep sky, so that a new wallpaper
 needs no new version. Firefox installs only add-ons signed by Mozilla:
-`sign-firefox-theme.yml` has it signed into
+`sign-addon.yml` has it signed into
 `system_files/usr/share/sterenn/firefox/sterenn-theme.xpi`, and each change
 needs a new `VERSION`. Firefox installs that file once (policy). Later
 versions reach it from the site (`website/extensions.py`).

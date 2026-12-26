@@ -1,4 +1,13 @@
-# The Python scripts' check (lint.yml, tests/lint.sh): mistakes only, such as
-# an unused import or variable, or a name never defined
+# The Python scripts' check (lint.yml, tests/lint.sh): mistakes, such as an
+# unused import or variable, or a name never defined, and PEP 8's rules
+line-length = 120
+
 [lint]
-select = ["F"]
+select = ["E", "F", "W"]
+# A line that holds a text or an address may be longer, a short function may
+# be a lambda, and `l` is a fine name for a line
+ignore = ["E501", "E731", "E741"]
+
+[lint.per-file-ignores]
+# Written as the shader it stands for, one row of values a line
+"branding/wallpaper/sky.py" = ["E401", "E70"]

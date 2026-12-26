@@ -1,0 +1,131 @@
+---
+# The journeys of a family in a virtual machine (tests/vm-journeys-test.sh),
+# on a published image or on the one this commit makes. In both languages side
+# by side, or in French alone when build.yml calls it for a pull request that
+# leaves the journeys as they are (its boot test uses the desktop in English).
+name: Journeys
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag of the published image
+        type: string
+        default: testing
+      revision:
+        description: >-
+          Commit of main whose journeys to run: the published image's own, as
+          main may since have changed the screens they read (default: this one)
+        type: string
+        default: ''
+      languages:
+        description: A list in JSON, one virtual machine for each
+        type: string
+        default: '["en", "fr"]'
+      build:
+        description: true for the image of this commit, built here
+        type: boolean
+        default: false
+      helpers_keys:
+        description: With build, the keys of the helper stages (build-helpers.yml)
+        type: string
+        default: ''
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  journeys:
+    name: Journeys (${{ matrix.language }})
+    runs-on: ubuntu-26.04
+    # About 30 minutes, 50 when the journeys have to run twice
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.languages) }}
+    env:
+      WHAT: ${{ inputs.build && 'this commit' || inputs.tag }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # With the texts they look for on the screen. The workflows and their
+      # scripts stay this commit's. Only a commit that main holds: a run of
+      # main can write to the caches of its image builds.
+      - name: Take the journeys of that version
+        if: inputs.revision != ''
+        env:
+          REVISION: ${{ inputs.revision }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
+          if [[ ! "${REVISION}" =~ ^[0-9a-f]{40}$ ]] \
+              || ! git merge-base --is-ancestor "${REVISION}" FETCH_HEAD; then
+            echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"
+            exit 1
+          fi
+          git restore --source="${REVISION}" --worktree -- . ':!.github'
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Prepare the test
+        uses: ./.github/actions/vm-test-setup
+
+      - name: Read French on the screen
+        if: matrix.language == 'fr'
+        run: .github/scripts/apt-install.sh --no-install-recommends tesseract-ocr-fra
+
+      - name: Build the image
+        id: build
+        if: inputs.build
+        uses: ./.github/actions/build-test-image
+        with:
+          helpers-keys: ${{ inputs.helpers_keys }}
+
+      # Twice when the first try fails: a slow runner or a website that does
+      # not answer must not stop a merge. What only fails once is a warning,
+      # with the screenshots of both.
+      - name: Journeys
+        id: first
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, inputs.tag) }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          # An older version, to which stable goes back
+          [[ -x tests/vm-journeys-test.sh ]] \
+            || { echo "::notice::This version is older than the journeys: not checked"; exit 0; }
+          tests/vm-journeys-test.sh "${IMAGE}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys"
+
+      - name: Journeys again
+        if: steps.first.outcome == 'failure'
+        timeout-minutes: 60
+        env:
+          IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, inputs.tag) }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          tests/vm-journeys-test.sh "${IMAGE}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys-again"
+          echo "::warning title=Journeys (${LANGUAGE})::A journey failed the first time and passed the second: look at its screenshots, artifact journeys-${LANGUAGE}"
+
+      - name: Publish the results
+        if: always() && steps.first.outcome != 'skipped'
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/journeys
+          name: journeys-${{ matrix.language }}
+          title: Journeys in ${{ matrix.language }} (${{ env.WHAT }})
+
+      - name: Publish the results of the second try
+        if: always() && steps.first.outcome == 'failure'
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/journeys-again
+          name: journeys-${{ matrix.language }}-again
+          title: Journeys in ${{ matrix.language }}, second try (${{ env.WHAT }})

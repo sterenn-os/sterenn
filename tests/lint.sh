@@ -48,21 +48,37 @@ rustfmt --edition 2024 --check "${roots[@]}"
 # backup, the torrent gate, the login check, the linked computers' keys) is
 # built from core/, pam/ and keys/ alone: a new crate there is code that
 # runs as root, so it is reviewed and added to this list first
-for package in core:serde_json pam: "keys:serde_json sterenn-core curve25519-dalek ed25519-dalek hmac sha2"; do
-    manifest="build_files/first_steps/${package%%:*}/Cargo.toml"
-    allowed=" ${package#*:} "
-    for crate in $(awk '/^\[/ {
-            deps = /^\[(target\..*\.)?(build-)?dependencies\]$/
-            if (/^\[(target\..*\.)?(build-)?dependencies\.[^]]+\]$/) { sub(/^.*dependencies\./, ""); sub(/\]$/, ""); print }
-            next
-        }
-        deps && /^[A-Za-z0-9_-]+ *=/ { sub(/ *=.*/, ""); print }' "${manifest}"); do
-        if [[ "${allowed}" != *" ${crate} "* ]]; then
-            echo "${manifest}: ${crate} would run as root: tests/lint.sh lists the crates allowed there"
-            exit 1
-        fi
-    done
-done
+python3 -I - <<'EOF'
+import sys
+import tomllib
+from pathlib import Path
+
+APPS = Path("build_files/first_steps")
+ALLOWED = {
+    "core": {"serde_json"},
+    "pam": set(),
+    "keys": {"serde_json", "sterenn-core", "curve25519-dalek", "ed25519-dalek", "hmac", "sha2"},
+}
+
+
+def crates(manifest, shared):
+    """The crates a manifest names, by their own name when it renames them"""
+    for part in (manifest, *manifest.get("target", {}).values()):
+        for kind in ("dependencies", "build-dependencies"):
+            for name, value in part.get(kind, {}).items():
+                value = value if isinstance(value, dict) else {}
+                if value.get("workspace"):
+                    value = shared[name] if isinstance(shared[name], dict) else {}
+                yield value.get("package", name)
+
+
+shared = tomllib.loads((APPS / "Cargo.toml").read_text())["workspace"]["dependencies"]
+found = {folder: set(crates(tomllib.loads((APPS / folder / "Cargo.toml").read_text()), shared)) for folder in ALLOWED}
+for folder, names in found.items():
+    for crate in sorted(names - ALLOWED[folder]):
+        sys.exit(f"{APPS / folder}/Cargo.toml: {crate} would run as root: tests/lint.sh lists the crates allowed there")
+assert "sha2" in found["keys"], "the crates of keys/ were not read"
+EOF
 
 # The Fedora release the image is built on has a Sterenn OS release name, and
 # each name is one word without accents (build_files/release-names)
@@ -71,6 +87,14 @@ if ! awk -v fedora="${fedora}" '$1 == fedora { found = 1 } END { exit !found }' 
     echo "No release name for Fedora ${fedora} in build_files/release-names: add one"
     exit 1
 fi
+# docs/roadmap.md names the two releases that follow
+for next in $((fedora + 1)) $((fedora + 2)); do
+    name="$(awk -v fedora="${next}" '$1 == fedora { print $2 }' build_files/release-names)"
+    if ! grep -qF "Fedora ${next}, named ${name:?no name for Fedora ${next}}" docs/roadmap.md; then
+        echo "docs/roadmap.md: say when Fedora ${next}, named ${name} is planned, and what else the coming year brings"
+        exit 1
+    fi
+done
 if grep -v '^#' build_files/release-names | grep -vxE '[0-9]+ [A-Z][a-z]+'; then
     echo "build_files/release-names: one line per Fedora release, its number and one word (Polaris)"
     exit 1
@@ -403,9 +427,19 @@ python3 -I .github/scripts/sbom-additions.py --self-test
 
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test
+python3 -I .github/scripts/crate-fixes.py --self-test
+
+# The exchange with Mozilla that signs our Firefox add-ons, against a stand-in
+python3 -I .github/scripts/mozilla-sign.py --self-test
 
 # The pull request title rule holds its own examples
 python3 -I tests/check-pr-title.py --self-test
+
+# The screens of our apps that a description names, the fixes that come with
+# a test, and the files an update must keep
+python3 -I tests/app-screens.py --self-test
+python3 -I tests/check-fix-has-test.py --self-test
+python3 -I tests/kept-files.py --self-test
 
 # So do the sign-off and personal information rules
 python3 -I tests/check-sign-off.py --self-test

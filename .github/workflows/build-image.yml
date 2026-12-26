@@ -312,12 +312,14 @@ jobs:
           TARGET_IMGREF: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ inputs.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
-          # The desktop tour and the checks after it run on sterenn only.
-          # sterenn-nvidia adds a driver to the same system and is built from
-          # the same commit, so its test stops once the test user has a
-          # session (start, units, Secure Boot, kernel arguments, first-boot
-          # apps, login, crashes).
-          BOOT_TEST: ${{ inputs.image_suffix == 'nvidia' && 'short' || 'full' }}
+          # The desktop tour and the checks after it run once for a change.
+          # The test stops once the test user has a session (start, units,
+          # Secure Boot, kernel arguments, first-boot apps, login, crashes):
+          # - For sterenn-nvidia, which adds a driver to the same system and
+          #   is built from the same commit.
+          # - After a merge (dev): the pull request had the full test, and
+          #   the daily build has it again before testing moves.
+          BOOT_TEST: ${{ (inputs.image_suffix == 'nvidia' || github.event_name == 'push') && 'short' || 'full' }}
           # Made once the image is installed: the SBOM waits for it
           INSTALLED_MARK: ${{ inputs.full == 'true' && format('{0}/sbom/installed', runner.temp) || '' }}
         run: |
@@ -329,11 +331,12 @@ jobs:
         uses: ./.github/actions/vm-test-results
         with:
           dir: ${{ runner.temp }}/boot-test
-          name: boot-test-${{ env.IMAGE_NAME }}
+          # (the comparison below looks for a full one by its name)
+          name: boot-test-${{ github.event_name == 'push' && 'short-' || '' }}${{ env.IMAGE_NAME }}
           title: ${{ env.IMAGE_NAME }}
 
       # Pull requests and branches: what this build changes on screen,
-      # compared with the boot test screenshots of the latest build of main
+      # compared with the boot test screenshots of the latest daily build
       # (tests/screenshot-diff.py). Information only: never fails the build.
       - name: Compare the screenshots with main
         id: screenshot-diff
@@ -348,7 +351,7 @@ jobs:
         run: |
           set -euo pipefail
           compgen -G "${SHOTS}/*.png" >/dev/null || { echo "No screenshots to compare"; exit 0; }
-          # The latest successful build of main whose boot test results
+          # The latest successful build of main whose full boot test results
           # (kept 7 days) are still there
           mapfile -t runs < <(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/runs?branch=${MAIN}&status=success&per_page=20" \
             --jq '.workflow_runs[] | select(.event != "pull_request") | "\(.id) \(.head_sha)"')
@@ -371,7 +374,7 @@ jobs:
           {
             echo "## Changes on screen"
             echo
-            echo "Compared with [the latest build of ${MAIN}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${reference}) (${sha:0:7})."
+            echo "Compared with [the latest full boot test of ${MAIN}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${reference}) (${sha:0:7})."
             if [[ -n "${BASE}" && "${BASE}" != "${sha}" ]]; then
               echo "${MAIN} has changed since that build (now ${BASE:0:7}): what was merged since shows up here too."
             fi

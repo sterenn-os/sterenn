@@ -83,9 +83,8 @@ jobs:
           HOMEBREW_NO_ANALYTICS: '1'
         run: tests/check-ai-assistant.sh
 
-  # The lint runs cargo deny when a Cargo file changes. A vulnerability
-  # published later shows up here. The npm tree of web-ext too: it runs
-  # next to the Mozilla signing key (sign-firefox-theme.yml).
+  # The lint checks the crates and npm packages that a pull request changes.
+  # A vulnerability published later shows up here.
   advisories:
     name: Rust and npm advisories
     runs-on: ubuntu-26.04
@@ -116,13 +115,12 @@ jobs:
           manifest-path: tests/fuzz/Cargo.toml
           command-arguments: advisories
 
-      # From the lock file alone: nothing is installed or run
-      - name: npm audit, the Firefox theme's signing tool
-        run: python3 -I tests/check-npm-audit.py branding/firefox-theme/web-ext
+      # From the lock files alone: nothing is installed or run
+      - name: npm audit
+        run: python3 -I tests/check-npm-audit.py
 
-  # The lint runs zizmor offline. Online, it also finds actions with a
-  # vulnerability published since, and pinned commits that are not the
-  # action's own.
+  # The lint runs zizmor online when a workflow changes. Here it finds an
+  # action with a vulnerability published since.
   workflows:
     name: Workflow security
     runs-on: ubuntu-26.04

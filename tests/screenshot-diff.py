@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Compares the boot test screenshots of a build with those of a reference
-build (the latest build of main), so a pull request shows what it changes on
+build (the latest of main with a full boot test), so a pull request shows what it changes on
 screen, even where nobody looks.
 
-Changed pixels are grouped into areas. The clocks are ignored, and a change
-made only of short single text lines (a date, a version, a free space, a
-processor name) is reported apart. Writes a Markdown report (for the run
+Changed pixels are grouped into areas. The clocks are ignored. A change made
+only of short single text lines (a date, a version, a free space, a
+processor name) is reported apart, and so are the screenshots that show
+something new at each start (LIVE). Writes a Markdown report (for the run
 summary) and, when something changed, one tall JPEG: each changed
 screenshot before and after, its areas framed, then each area at full size.
 
 Usage: tests/screenshot-diff.py <reference dir> <new dir> <report.md> <sheet.jpg> [title]
 Exit status 0 even when screenshots differ: the report is information only.
+The screens of our apps have a comparison to the pixel, app-screens.py.
 """
 import importlib.util
 import sys
@@ -44,9 +46,10 @@ TEXT_LINE_CELLS = 30
 TEXT_LINE_HEIGHT_BY_SHOT = {"terminal": 48}
 
 # Clocks, as boxes of the 1920x1080 screen (left, top, right, bottom): the top
-# panel's clock on every screen, the big clock of the login and lock screens
-PANEL_CLOCK = (880, 0, 1040, 40)
-GREETER_CLOCK = (560, 240, 940, 410)
+# panel's date and time on every screen, the big ones of the login and lock
+# screens
+PANEL_CLOCK = (780, 0, 1060, 48)
+GREETER_CLOCK = (540, 190, 960, 410)
 GREETER_SHOTS = (
     "login-screen",
     "lock-screen",
@@ -56,6 +59,31 @@ GREETER_SHOTS = (
     "login-users",
     "parental-refused",
 )
+
+# What these show changes from one start to the next: a time, a speed, a
+# size, the sky, the page of a website
+LIVE = {
+    "downloads",
+    "family-board",
+    "parental-fake-lock",
+    "parental-fake-lock-again",
+    "parental-more-time",
+    "parental-requests",
+    "parental-school",
+    "parental-time-left",
+    "parental-told",
+    "parental-warning",
+    "power",
+    "sky",
+    "terminal",
+    "tools-inside",
+    "tools-overview",
+    "tools-space",
+    "tools-web-apps-pasted-menu",
+    "updates-light",
+    "updates-progress",
+    "web-browser",
+}
 
 SIDE = 636  # width of each screenshot in the side by side view
 ZOOM_MAX = (1240, 360)  # largest full-size crop of an area
@@ -139,7 +167,7 @@ def is_text_line(name, area):
 
 def compare(reference_dir, new_dir):
     """Returns {name: (status, areas, before, after)}. Status is changed,
-    text, same, new, gone or size."""
+    text, live, same, new, gone or size."""
     old, new = shots(reference_dir), shots(new_dir)
     results = {}
     for name in sorted(old.keys() | new.keys(), key=lambda n: (new.get(n) or old.get(n)).name):
@@ -157,6 +185,8 @@ def compare(reference_dir, new_dir):
         areas = changed_areas(before, after, ignored_boxes(name, after.size))
         if not areas:
             status = "same"
+        elif name in LIVE:
+            status = "live"
         elif all(is_text_line(name, a) for a in areas):
             status = "text"
         else:
@@ -265,24 +295,23 @@ def sheet(results, out, title):
 
 def report(results):
     counts = {s: sum(1 for r in results.values() if r[0] == s) for s in (*ORDER, "same")}
-    lines = []
     visible = counts["changed"] + counts["size"] + counts["new"] + counts["gone"]
-    if visible == 0 and counts["text"] == 0:
-        lines.append(f"No visible change on the {counts['same']} screenshots.")
-        return "\n".join(lines) + "\n"
     if visible:
-        lines.append(f"**{visible} screenshot(s) changed** compared with the latest build of main.")
+        lines = [f"**{visible} screenshot(s) changed** compared with the latest full boot test of main."]
+    elif counts["text"]:
+        lines = ["No visible change, apart from small text changes (dates, versions, sizes)."]
     else:
-        lines.append("No visible change, apart from small text changes (dates, versions, sizes).")
-    lines.append("")
-    lines.append("| Screenshot | Change |")
-    lines.append("| --- | --- |")
-    for status in ORDER:
-        for name, r in results.items():
-            if r[0] == status:
-                lines.append(f"| {caption(name)} | {LABELS[status]} |")
-    lines.append("")
-    lines.append(f"Unchanged: {counts['same']}.")
+        lines = ["No visible change."]
+    if visible or counts["text"]:
+        lines += ["", "| Screenshot | Change |", "| --- | --- |"]
+        for status in ORDER:
+            for name, r in results.items():
+                if r[0] == status:
+                    lines.append(f"| {caption(name)} | {LABELS[status]} |")
+    lines += ["", f"Unchanged: {counts['same']}."]
+    live = [caption(name) for name, r in results.items() if r[0] == "live"]
+    if live:
+        lines += ["", f"Not compared, as they show something new at each start: {', '.join(live)}."]
     return "\n".join(lines) + "\n"
 
 
@@ -297,6 +326,10 @@ def main():
     for name, (status, areas, _, _) in results.items():
         if status != "same":
             print(f"{name}: {status} {[a[0] for a in areas]}")
+    # Shown on the pull request's checks, so that someone looks
+    changed = [name for name, r in results.items() if r[0] in ("changed", "size", "gone")]
+    if changed:
+        print(f"::notice title=Changed on screen::{len(changed)} screenshot(s): {', '.join(changed[:20])}")
 
 
 if __name__ == "__main__":

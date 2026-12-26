@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Runs the steps that only main can run, taken from the workflow files:
-sign, publish, promote, recall, release files, README, failure issues. The
+sign, publish, promote, recall, the journeys of an older version, release
+files, README, failure issues. The
 registry and GitHub are stand-ins kept in a file, so a fault in these steps
 shows on the pull request that brings it, not at the next promotion.
 
 Also checks that a workflow called by another one gets each secret it uses:
-one that is not passed is empty, and the run only fails once on main.
+one that is not passed is empty, and the run only fails once on main. And
+that the provenance of the images and ISOs still says all of what made them.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
+import copy
 import hashlib
 import json
 import os
@@ -103,7 +106,7 @@ if name == "gh":
                  for i in state["issues"] if i["user"] == "bot" and i["state"] == "open"])
         if "/compare/" in where:
             end({"status": state["compare"]})
-        if "/actions/runs?" in where:
+        if "/actions/runs?" in where or "/build.yml/runs?" in where:
             end({"workflow_runs": state["runs"]})
         if "/check-runs?" in where:
             end({"check_runs": state["codeql"]})
@@ -140,6 +143,12 @@ if name == "gh":
         end()
     if what == "run list":
         end([{"databaseId": 7, "createdAt": "2999-01-01T00:00:00Z"}])
+    if what == "run download" and option("-n") == "changed-screens":
+        if state["screens"] is None:
+            end("no artifact matches any of the names or patterns provided", 1)
+        os.mkdir(option("-D"))
+        open(option("-D") + "/changed.txt", "w").write(state["screens"])
+        end()
     if what == "run download":
         open(option("-D") + "/01-desktop.png", "w").write("run " + args[2])
         end()
@@ -182,7 +191,7 @@ class World:
             (bin_dir / name).write_text(STAND_IN)
             (bin_dir / name).chmod(0o755)
         self.state = {"calls": [], "signed": [], "issues": [], "runs": [], "pulls": [], "unknown_people": [],
-                      "down": [], "artifacts": [], "event": "schedule",
+                      "down": [], "artifacts": [], "screens": None, "event": "schedule",
                       "compare": "ahead", "all_checks": "success", "images": {}, "manifests": {}, "tags": {STD: {}, NV: {}},
                       "releases": [{"tagName": "stable-20261220", "body": "old notes",
                                     "name": "Sterenn OS Polaris (F45.20261220, stable 2026-12-20)"}]}
@@ -245,6 +254,10 @@ class World:
 
     def called(self, *words):
         return [c for c in self.state["calls"] if all(w in c for w in words)]
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+                              cwd=cwd or self.dir, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def sign(world):
@@ -442,9 +455,7 @@ def site_shots(world):
 
 def readme(world):
     """The README's own pull request, in a copy of the repository."""
-    def git(*args, cwd=world.dir):
-        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
-                              cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+    git = world.git
     git("init", "-q", "--bare", "-b", "main", "origin")
     git("clone", "-q", "origin", "clone")
     clone = world.dir / "clone"
@@ -486,6 +497,37 @@ def readme(world):
     check("the commit is signed off and changes the README alone",
           "Signed-off-by:" in git("log", "-1", "--format=%b", "readme-versions", cwd=world.dir / "origin")
           and git("diff", "--name-only", "main", "readme-versions", cwd=world.dir / "origin") == "README.md")
+
+
+def older_journeys(world):
+    """The journeys of a version older than main, with the words it shows."""
+    git, work = world.git, world.dir / "work"
+    git("init", "-q", "-b", "main", "work")
+    files = ("tests/journeys/a.py", "build_files/po/fr.po", ".github/scripts/a.sh")
+    commits = []
+    for number, branch in enumerate(("main", "main", "other")):
+        git("checkout", "-q", "-B", branch, cwd=work)
+        for name in (*files, *(["tests/new.sh"] if number else [])):
+            (work / name).parent.mkdir(parents=True, exist_ok=True)
+            (work / name).write_text(str(number))
+        git("add", ".", cwd=work)
+        git("commit", "-q", "-m", "a", cwd=work)
+        commits.append(git("rev-parse", "HEAD", cwd=work))
+    git("checkout", "-q", "main", cwd=work)
+
+    def take(revision):
+        clone = tempfile.mkdtemp(dir=world.dir)
+        git("clone", "-q", "--depth", "1", work.as_uri(), clone)
+        status, text, _ = world.step("journeys.yml", "journeys", "Take the journeys of that version", {
+            "WHAT": "testing", "REVISION": revision, "DEFAULT_BRANCH": "main"}, clone)
+        return status, text, [(Path(clone) / name).read_text() for name in files], (Path(clone) / "tests/new.sh").exists()
+    status, text, held, new = take(commits[0])
+    check("the journeys and the texts are the older version's, the scripts main's",
+          status == 0 and held == ["0", "0", "1"] and not new, (text, held, new))
+    for revision in (commits[2], "main", "--output=a"):
+        status, text, held, _ = take(revision)
+        check("the journeys never come from outside main",
+              status != 0 and "is not a commit of main" in text and held == ["1"] * 3, (text, held))
 
 
 def all_checks(world):
@@ -540,6 +582,27 @@ def codeql(world):
         check(f"CodeQL, {what}", (status == 0) == passes and says in text, text)
     world.state["down"] = ["/actions/runs?"]
     check("CodeQL, no answer from GitHub", run("completed", "success")[0] != 0)
+
+
+def changed_screens(world):
+    """The screens of our apps that a pull request may change."""
+    script = ".github/scripts/changed-screens.sh " + "c" * 40
+    event = world.dir / "event.json"
+    env = {"GH_TOKEN": "t", "GITHUB_EVENT_PATH": str(event), "RUNNER_TEMP": str(world.dir)}
+    named = "## Screens\n\n- `tools/Backup`: one more button\n"
+    build = {"id": 1, "conclusion": "success", "created_at": "2026-12-23T00:00:00Z"}
+    for what, passes, runs, screens, body in (
+            ("no image build", True, [], None, None),
+            ("no change", True, [build], "", None),
+            ("a change the description names", True, [build], "tools/Backup\n", named),
+            ("a change it does not name", False, [build], "tools/Backup\ntools/Update\n", named),
+            ("a change and no description", False, [build], "tools/Backup\n", None),
+            ("a build without its list", False, [build], None, named)):
+        world.state |= {"runs": runs, "screens": screens}
+        world.write()
+        event.write_text(json.dumps({"pull_request": {"body": body}}))
+        status, text, _ = world.run(script, env)
+        check(f"Changed screens, {what}", (status == 0) == passes, text)
 
 
 def failure_issue(world):
@@ -597,6 +660,107 @@ def secrets():
             check(f"{name}, {job}: passes {called} its secrets", needs <= set(data.get("secrets") or {}), needs)
 
 
+# What the jobs that hold the token of a provenance use: nothing that builds
+SIGNERS = {"actions/attest", "actions/checkout", "actions/download-artifact", "actions/upload-artifact",
+           "docker/login-action", "sigstore/cosign-installer"}
+BUILDS = re.compile(r"(?<![\w.-])(just|podman|buildah|docker|cargo|rustc|gcc|make|dnf5?|npm|npx|node|python3?|(ba)?sh)\b"
+                    r"|(?!\.github/scripts/retry\.sh)(?<![\w./-])[\w./-]+\.(sh|py)\b")
+# The ISOs made for a tag given by hand are tested, not attested ("attest"
+# below). The two others change no image
+BY_HAND = {"promote-stable.yml": {"source_tag", "skip_tests", "highlights"}}
+# Their provenance names the event, not what came with it
+EVENTS = {"pull_request", "push", "schedule", "workflow_call", "workflow_dispatch"}
+MAIN = "${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+
+
+def rights(job):
+    return {right for right, level in (job.get("permissions") or {}).items() if level == "write"}
+
+
+def provenance_faults(flows):
+    """What GitHub's provenance would not tell of an image or ISO, or what
+    could forge it (docs/maintaining.md, "Signing and secrets")."""
+    faults = [f"{name}: rights for every job" for name, flow in flows.items() if flow.get("permissions") != {}]
+    for name, flow in flows.items():
+        if not any("attestations" in rights(job) for job in flow["jobs"].values()):
+            continue
+        by_hand = (flow[True].get("workflow_dispatch") or {}).get("inputs") or {}
+        faults += [f"{name}: the provenance does not say that a run had the input {each}"
+                   for each in set(by_hand) - BY_HAND.get(name, set())]
+        faults += [f"{name}: the provenance does not say what came with {each}" for each in set(flow[True]) - EVENTS]
+        # Outside its jobs, for all of them
+        parts = {"env": {"env": flow.get("env")}, **flow["jobs"]}
+        for title, job in parts.items():
+            where = f"{name}, {title}"
+            if not re.fullmatch(r"ubuntu-(\d\d\.04|latest)", job.get("runs-on", "ubuntu-latest")):
+                faults.append(f"{where}: not on a runner of GitHub's")
+            # A job that calls a workflow hands the secrets over in "secrets"
+            steps = job.get("steps", [])
+            read = " ".join([*re.findall(r"\$\{\{.*?\}\}", json.dumps({k: v for k, v in job.items() if k != "secrets"})),
+                             *(str(each.get("if", "")) for each in (job, *steps))])
+            if job.get("environment") != "release" and re.search(r"\b(vars|secrets)\b(?!\.GITHUB_TOKEN)", read):
+                faults.append(f"{where}: the provenance does not say which variable or secret it read")
+            for step in steps:
+                used, run = step.get("uses", "").split("@")[0], re.sub(r"(?m)^\s*#.*", "", step.get("run", ""))
+                if rights(job) & {"attestations", "id-token"} and (used not in SIGNERS | {""} or BUILDS.search(run)):
+                    faults.append(f"{where}: {step.get('name')}, beside the token that signs the provenance")
+                cached = "cache" in used or (step.get("with") or {}).get("cache")
+                if name in ("build-image.yml", "build-live-iso.yml") and cached:
+                    faults.append(f"{where}: {step.get('name')}, from a cache that any run on main can write to")
+    if flows["promote-stable.yml"]["jobs"]["iso"]["with"].get("attest") != "${{ inputs.source_tag == '' }}":
+        faults.append("promote-stable.yml: the ISOs of a tag given by hand are attested")
+    if [step["with"].get("verify") for step in flows["build-image.yml"]["jobs"]["build"]["steps"]
+            if step.get("uses") == "./.github/actions/helper-stages"] != [MAIN]:
+        faults.append("build-image.yml: main takes helper stages from the cache without their attestation")
+    # Mozilla's key: for the runs that a person starts, nothing else
+    for name, flow in flows.items():
+        if "mozilla" in str([job.get("environment") for job in flow["jobs"].values()]) or "secrets.AMO_" in str(flow):
+            if name != "sign-addon.yml" or set(flow[True]) != {"workflow_dispatch"}:
+                faults.append(f"{name}: sends to Mozilla what nobody asked to send")
+    return faults
+
+
+def provenance():
+    real = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
+    check("the provenance says all of what made an image or ISO", not provenance_faults(real), provenance_faults(real))
+
+    def build(flows):
+        return flows["build-image.yml"]["jobs"]["build"]
+
+    def stages(flows):
+        return next(step for step in build(flows)["steps"] if step.get("uses") == "./.github/actions/helper-stages")["with"]
+
+    def signs(flows, **step):
+        flows["build-image.yml"]["jobs"]["sign"]["steps"].append({"name": "Build", **step})
+    # Each rule finds what it is there for
+    for what, change in (
+            ("rights for every job", lambda flows: flows["build-image.yml"].update(permissions={"attestations": "write"})),
+            ("an input", lambda flows: flows["build.yml"][True].update(workflow_dispatch={"inputs": {"base": {}}})),
+            ("another event", lambda flows: flows["build.yml"][True].update(repository_dispatch=None)),
+            ("a variable", lambda flows: flows["build-image.yml"].update(env={"BASE": "${{ vars.BASE }}"})),
+            ("all variables", lambda flows: build(flows).update(env={"ALL": "${{ toJSON(vars) }}"})),
+            ("a secret", lambda flows: build(flows).update(env={"BASE": "${{ secrets['BASE'] }}"})),
+            ("a variable in a condition", lambda flows: build(flows)["steps"].append({"if": "vars.BASE != ''", "run": "true"})),
+            ("another runner", lambda flows: build(flows).update({"runs-on": "ubuntu-ours"})),
+            ("the token in the build", lambda flows: flows["build-live-iso.yml"]["jobs"]["build"]["permissions"].update(
+                {"id-token": "write"})),
+            ("a build in a signing job", lambda flows: signs(flows, run="just build")),
+            ("a program by its path in a signing job", lambda flows: signs(flows, run="/usr/bin/podman build .")),
+            ("a script in a signing job", lambda flows: signs(flows, run="build_files/build.sh")),
+            ("an action in a signing job", lambda flows: signs(flows, uses="someone/build@v1")),
+            ("a cache of our own", lambda flows: build(flows)["steps"].append({"uses": "actions/cache/restore@v6"})),
+            ("the cache of an action", lambda flows: build(flows)["steps"].append(
+                {"uses": "actions/setup-node@v6", "with": {"cache": "npm"}})),
+            ("the ISOs of any tag", lambda flows: flows["promote-stable.yml"]["jobs"]["iso"]["with"].update(attest=True)),
+            ("stages not checked", lambda flows: stages(flows).pop("verify")),
+            ("stages checked elsewhere", lambda flows: stages(flows).update(verify=MAIN.replace("==", "!="))),
+            ("Mozilla after a push", lambda flows: flows["sign-addon.yml"][True].update(push=None)),
+            ("Mozilla's key elsewhere", lambda flows: flows["lint.yml"]["jobs"]["lint"].update(environment="mozilla"))):
+        changed = copy.deepcopy(real)
+        change(changed)
+        check(f"provenance: {what} is refused", provenance_faults(changed))
+
+
 def main():
     def run(case):
         with tempfile.TemporaryDirectory() as folder:
@@ -604,8 +768,9 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
-                            all_checks, codeql, failure_issue)))
+                            older_journeys, all_checks, codeql, changed_screens, failure_issue)))
     secrets()
+    provenance()
     for problem in problems:
         print(f"release steps: {problem}")
     print(f"release steps: {checks} checks, {len(problems)} problem(s) found")

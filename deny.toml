@@ -7,9 +7,17 @@
 targets = ["x86_64-unknown-linux-gnu"]
 
 [advisories]
-# A known vulnerability always fails. An unmaintained crate only fails when
-# we depend on it ourselves: the ones libcosmic brings are its choice.
+# A known vulnerability always fails, and a crate that can corrupt the memory
+# ("unsound") too. An unmaintained crate only fails when we depend on it
+# ourselves: the ones libcosmic brings are its choice.
 unmaintained = "workspace"
+unsound = "all"
+# Accepted by name, looked at again with each COSMIC update. The Scorecard
+# leaves the same ones out (build_files/first_steps/osv-scanner.toml).
+ignore = [
+    { id = "RUSTSEC-2026-0186", reason = "memmap2 0.8: xkbcommon calls none of the functions concerned" },
+    { id = "RUSTSEC-2026-0253", reason = "lru: only when dropping a key panics. cryoglyph, which uses it, has plain values as keys" },
+]
 
 [licenses]
 # Licenses that fit programs distributed under Apache-2.0

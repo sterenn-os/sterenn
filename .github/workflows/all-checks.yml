@@ -2,7 +2,9 @@ name: All checks
 # One check that waits for every other workflow run of the same commit and
 # passes only when they all passed (.github/scripts/all-checks.sh): the check
 # the rule on main requires, since the other workflows run only when their
-# files change. It also needs CodeQL's result (.github/scripts/codeql-result.sh).
+# files change. It also needs CodeQL's result (.github/scripts/codeql-result.sh),
+# and a description that names the screens of our apps the pull request
+# changes (.github/scripts/changed-screens.sh).
 # - On every pull request to main.
 # - Started by check-cosmic-version.yml and release-notes.yml on the branch
 #   they push with the workflow token, which starts no workflow by itself
@@ -38,7 +40,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            tests
 
       # GitHub does not analyze the pull requests of forks
       - name: Wait for CodeQL
@@ -55,6 +59,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: .github/scripts/all-checks.sh "${SHA}"
+
+      # Read from the event: an edit of the description starts this workflow
+      # again, and nothing else
+      - name: Check that the description names the changed screens
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: .github/scripts/changed-screens.sh "${SHA}"
 
       - name: Set the status the rule counts
         if: github.event_name == 'workflow_dispatch'

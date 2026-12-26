@@ -20,6 +20,8 @@ tokio.workspace = true
 
 # The tests' stand-in for the system (sterenn-core's host.rs)
 [dev-dependencies]
+# (the pictures of the screens, fits_check.rs)
+image = { workspace = true, features = ["webp"] }
 sterenn-core = { workspace = true, features = ["stand-in"] }
 
 [lints]

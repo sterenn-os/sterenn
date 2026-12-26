@@ -20,10 +20,15 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    English: code, comments, docs and commit messages.
 2. A new feature or a bug fix comes with its tests: unit tests for its code,
    and a check in the virtual machine tests (`tests/vm-*.sh`) for what shows
-   on screen or needs the whole system. Code that reads what another person
+   on screen or needs the whole system. The test of a fix fails without it.
+   When no test can see the defect, a line of the description's Tests section
+   says why ("No test: ..."). Code that reads what another person
    or computer wrote also gets a fuzz target (`tests/fuzz`).
 3. CI builds the image, installs it in a virtual machine, boots it and checks
-   the desktop (screenshots in the run summary). Shell scripts, Python
+   the desktop (screenshots in the run summary). It uses that image as a
+   family does, installs it as an update of the stable version, and compares
+   each screen of our apps with those of `main`
+   ([docs/maintaining.md](docs/maintaining.md#what-a-pull-request-must-not-break)). Shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
@@ -79,7 +84,8 @@ Where things are:
 helpers that run as root, what runs on its own and the tests. A new app,
 page or dialog follows [docs/interface.md](docs/interface.md), the rules
 every window of Sterenn OS shares, from its mockup on. What was already
-decided, and why, is in [docs/decisions.md](docs/decisions.md).
+decided, and why, is in [docs/decisions.md](docs/decisions.md). What comes
+next is in [docs/roadmap.md](docs/roadmap.md).
 
 Comments are written for the next person who reads the file. A header says
 in a few lines what the file is for. A comment says why the code is the way
@@ -87,6 +93,20 @@ it is, not what it does, and describes it as it is now (history is in git).
 A script's options go in its `--help`, the overall picture in
 `docs/architecture.md`. The lint refuses a comment of more than 12 lines,
 and one whose words tell history (`tests/check-comments.py`).
+
+## Code style
+
+- Rust, the language of the apps and their services: the
+  [Rust Style Guide](https://doc.rust-lang.org/style-guide/), as `cargo fmt`
+  writes it, with no warning from Clippy. An `unsafe` block says why it is
+  sound.
+- Bash: no warning from [ShellCheck](https://www.shellcheck.net/).
+- Python: [PEP 8](https://peps.python.org/pep-0008/), as far as
+  [Ruff](https://docs.astral.sh/ruff/) checks it (`ruff.toml`), and the
+  standard library when it is enough.
+
+The lint and the image build check this. An exception is written where it
+applies, or in the tool's file, with its reason.
 
 ## Sign your work
 
@@ -187,11 +207,10 @@ still missing.
 - The Downloads browser extension: copy
   `build_files/downloads_extension/_locales/en/messages.json` to
   `_locales/<code>/` and translate each `message`. Its store listing is in
-  `build_files/downloads_chrome/listing.json`. A push that changes the
-  extension has Mozilla sign it (`sign-downloads-extension.yml`): raise
-  the `version` of its `manifest.json` each time. Mozilla only signs from
-  a branch of this repository: from a fork, the lint stays red on this point
-  until a maintainer has committed the signed file.
+  `build_files/downloads_chrome/listing.json`. Raise the
+  `version` of its `manifest.json` with every change. The lint stays red on
+  this point until a maintainer has had Mozilla sign it (`sign-addon.yml`)
+  and has committed the signed file.
 - Folder names: the Family folder (`src/family_folder.rs` and
   `build_files/filemanager/patch.py`) and the games folder
   (`system_files/usr/libexec/sterenn-games-folder`).

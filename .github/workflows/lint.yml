@@ -1,12 +1,12 @@
 name: Lint
 # Static checks, about a minute, on every pull request: tests/lint.sh (shell
 # scripts, Rust format, texts, the website's links...), ruff on the Python
-# scripts, actionlint and zizmor on the workflows. The other jobs skip
-# themselves when nothing they read changed: the Rust dependencies (cargo
-# deny, deny.toml), the Renovate config (a mistake there makes Renovate stop
-# quietly), and what is committed next to the script that builds it, which
-# must be that script's: the prompt font, the Firefox theme (signed by
-# Mozilla too), the avatars and the icons.
+# scripts, actionlint and zizmor on the workflows, OpenSSF Scorecard on the
+# whole. The other jobs skip themselves when nothing they read changed: the dependencies (cargo deny with
+# deny.toml, npm audit, the actions of the workflows), the Renovate config (a
+# mistake there makes Renovate stop quietly), and what is committed next to
+# the script that builds it, which must be that script's: the prompt font, the
+# Firefox theme (signed by Mozilla too), the avatars and the icons.
 on:
   pull_request:
     branches:
@@ -63,6 +63,31 @@ jobs:
         with:
           args: --offline --no-progress --min-severity medium .github
 
+      # The checks of OpenSSF Scorecard that read the repository's files keep
+      # their best score, which scorecard.yml publishes from main (9 for the
+      # license here: GitHub is not asked which one it is). The others rate
+      # its settings and history, or ask a server.
+      - name: Scorecard
+        env:
+          SCORECARD_IMAGE: ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f
+          CHECKS: Binary-Artifacts,Dangerous-Workflow,Dependency-Update-Tool,License,Pinned-Dependencies,Security-Policy,Token-Permissions
+        run: |
+          set -euo pipefail
+          .github/scripts/retry.sh docker pull -q "${SCORECARD_IMAGE}"
+          # What the commit holds, without what the steps above wrote
+          mkdir "${RUNNER_TEMP}/source"
+          git archive HEAD | tar -x -C "${RUNNER_TEMP}/source"
+          docker run --rm --network none --volume "${RUNNER_TEMP}/source:/src:ro" "${SCORECARD_IMAGE}" \
+            --local /src --checks "${CHECKS}" --format json --show-details > "${RUNNER_TEMP}/scorecard.json"
+          jq -r --arg checks "${CHECKS}" '
+            def lost: .score < (if .name == "License" then 9 else 10 end);
+            (.checks[] | "\(.name): \(.score)"),
+            (.checks[] | select(lost) | "::error title=Scorecard, \(.name)::\(.reason)",
+              ((.details // [])[] | select(startswith("Warn")))),
+            (($checks | split(",")) - [.checks[] | select(lost | not) | .name]
+              | select(. != []) | "Lost points: \(join(", "))\n" | halt_error(1))
+          ' "${RUNNER_TEMP}/scorecard.json"
+
       # The Python scripts' mistakes: an unused import or variable, a name
       # never defined (ruff.toml)
       - name: ruff
@@ -70,31 +95,41 @@ jobs:
         with:
           args: check --no-cache .
 
+  # What the pull request brings from others: a known vulnerability, a crate
+  # or package made to do harm, or a license that deny.toml does not list
+  # fails it. check-app-sources.yml looks again every week, for what is
+  # published later.
   dependencies:
-    name: Rust dependencies
+    name: Dependencies
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes a Cargo file, the rules or this
-      # workflow. The job is skipped quickly otherwise
-      - name: Check whether the Rust dependencies changed
+      # Only the kinds of dependencies that the pull request changes, or all
+      # of them when it changes this workflow
+      - name: Check which dependencies changed
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
-          if grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$' <<< "${files}"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Rust dependencies unchanged, nothing to check"
-          fi
+          changed() {
+            if grep -qE "($2|^\.github/workflows/lint\.yml)$" <<< "${files}"; then
+              echo "$1=true" >> "$GITHUB_OUTPUT"
+              echo "any=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$1: unchanged, nothing to check"
+            fi
+          }
+          changed rust '^deny\.toml|/Cargo\.(toml|lock)'
+          changed npm '/package(-lock)?\.json|^tests/check-npm-audit\.py'
+          changed actions '^\.github/(workflows|actions)/.*\.ya?ml'
 
       - name: Checkout
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.changed.outputs.any == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
@@ -102,13 +137,13 @@ jobs:
       # Every crate the programs are built from: its license, where it comes
       # from and its known vulnerabilities (deny.toml)
       - name: cargo deny, the apps
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.changed.outputs.rust == 'true'
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: build_files/first_steps/Cargo.toml
 
       - name: cargo deny, the theme tool
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.changed.outputs.rust == 'true'
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: build_files/theme/Cargo.toml
@@ -116,11 +151,26 @@ jobs:
       # Not shipped: its licenses do not matter, its sources and known
       # vulnerabilities do
       - name: cargo deny, the fuzz targets
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.changed.outputs.rust == 'true'
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: tests/fuzz/Cargo.toml
           command-arguments: advisories sources
+
+      # The npm packages, none of which is in the image
+      - name: npm audit
+        if: steps.changed.outputs.npm == 'true'
+        run: python3 -I tests/check-npm-audit.py
+
+      # The lint job runs zizmor offline. Online, it also finds an action with
+      # a known vulnerability, and a pinned commit that is not the action's own
+      - name: zizmor, online
+        if: steps.changed.outputs.actions == 'true'
+        uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          args: --no-progress --min-severity medium .github
 
   renovate:
     name: Renovate config
@@ -234,7 +284,7 @@ jobs:
           persist-credentials: false
 
       # A change to build.py that was not followed by a new signed file never
-      # reaches the image (see .github/workflows/sign-firefox-theme.yml)
+      # reaches the image (see .github/workflows/sign-addon.yml)
       - name: Committed theme is signed and matches its script
         if: steps.changed.outputs.changed == 'true'
         run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi

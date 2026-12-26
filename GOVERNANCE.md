@@ -53,6 +53,13 @@ Someone who has contributed for a while and knows the steps of
 docs/maintaining.md can be invited by an owner. Maintainers follow the
 [code of conduct](CODE_OF_CONDUCT.md) like everyone else.
 
+Before giving someone the right to merge, or access to a secret, a key or an
+account, the owners look at the changes they had merged, how they work with
+others, and whether they are who they say. The person starts with the least
+access their work needs, with two-factor authentication on, and a pull
+request adds them to the table above. Each further right gets the same review,
+and so does an app.
+
 ## Changing this document
 
 By pull request, merged by a maintainer.

@@ -78,6 +78,13 @@ pub(super) struct Present {
 
 impl Present {
     pub(super) fn read() -> Self {
+        // (the computer that runs the tests changes none of their screens)
+        if cfg!(test) {
+            return Present {
+                name: "sterenn".to_owned(),
+                ..Present::default()
+            };
+        }
         Present {
             name: name_view::read(),
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),

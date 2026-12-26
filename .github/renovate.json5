@@ -112,10 +112,11 @@
       // In lint.yml and in .devcontainer/Containerfile, where the lint wants
       // the same versions: every update of one, a major one too, changes
       // both files in one pull request
-      "description": "The linters of the Lint workflow and of the development container, once a week",
+      "description": "The linters of the Lint workflow (Scorecard included) and of the development container, once a week",
       "matchPackageNames": [
         "rhysd/actionlint",
         "docker.io/rhysd/actionlint",
+        "ghcr.io/ossf/scorecard",
         "ghcr.io/zizmorcore/zizmor",
         "ghcr.io/astral-sh/ruff"
       ],
@@ -182,14 +183,6 @@
       "automerge": false
     },
     {
-      // The npm tool that receives the Mozilla signing key
-      // (sign-firefox-theme.yml): its updates, the weekly lock file refresh
-      // included, wait for a human look
-      "description": "web-ext, which signs the Firefox theme: never merged by Renovate",
-      "matchFileNames": ["branding/firefox-theme/web-ext/**"],
-      "automerge": false
-    },
-    {
       // Deno, which the video tool of Downloads fetches at its pinned
       // version: the checksum and size of the new zip go beside the version
       // by hand
@@ -220,7 +213,8 @@
   // build_files/20-cosmic.sh, uupd at a pinned release in
   // build_files/uupd/build.sh, titanoboa at a pinned commit in
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
-  // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
+  // pinned version and OpenSSF Scorecard at a pinned digest in
+  // .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
   // it, Homebrew's installer at a pinned commit in check-app-sources.yml,
   // cargo-fuzz, cargo-llvm-cov and cargo-mutants at a pinned release in
@@ -330,6 +324,12 @@
       "matchStrings": ["RENOVATE_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "renovate",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "matchStrings": ["SCORECARD_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker"
     },
     {
       "customType": "regex",
