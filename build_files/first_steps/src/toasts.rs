@@ -62,10 +62,24 @@ impl<M: Clone + Send + 'static> Toasts<M> {
     /// has (space_key.rs)
     pub fn over<'a>(&'a self, page: impl Into<Element<'a, M>>) -> Element<'a, M> {
         self.undo.borrow_mut().clear();
-        let page = toaster::toaster(&self.shown, page);
+        let page = over(&self.shown, page);
         let newest = self.undo.borrow().first().cloned();
         crate::space_key::with_undo(page, newest)
     }
+}
+
+/// `page` with `toasts` over it. The toaster is beside the page, not around
+/// it: it would leave the page out of the accessibility tree. It takes no
+/// room, its toasts show at the bottom of the window.
+pub fn over<'a, M: Clone + 'static>(
+    toasts: &'a toaster::Toasts<M>,
+    page: impl Into<Element<'a, M>>,
+) -> Element<'a, M> {
+    let nothing = cosmic::widget::space::vertical().height(0.0);
+    cosmic::widget::column::with_capacity(2)
+        .push(page)
+        .push(toaster::toaster(toasts, nothing))
+        .into()
 }
 
 #[cfg(test)]

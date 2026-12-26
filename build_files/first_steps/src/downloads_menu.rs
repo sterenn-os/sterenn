@@ -17,13 +17,11 @@ const MENU_WIDTH: f32 = 250.0;
 pub(crate) fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     let id = line.item.id;
     let open = app.menu == Some(id);
-    let button: Element<'a, Message> =
-        widget::button::icon(widget::icon::from_name("view-more-symbolic"))
-            .name(tr("More actions"))
-            .tooltip(tr("More actions"))
-            .id(more_id(id))
-            .on_press(Message::Menu(if open { None } else { Some(id) }))
-            .into();
+    let button = widget::button::icon(widget::icon::from_name("view-more-symbolic"))
+        .name(tr("More actions"))
+        .id(more_id(id))
+        .on_press(Message::Menu(if open { None } else { Some(id) }));
+    let button = sterenn_apps::tip::above(button, tr("More actions"));
     if !open {
         return button;
     }

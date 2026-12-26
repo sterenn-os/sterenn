@@ -185,7 +185,7 @@ impl<T: Tour> App<T> {
             .apply(widget::container)
             .center_x(Length::Fill);
 
-        widget::toaster(&self.toasts, page_view)
+        sterenn_apps::toasts::over(&self.toasts, page_view)
     }
 }
 

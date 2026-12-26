@@ -38,6 +38,7 @@ pub mod space_key;
 pub mod style;
 mod switch_release;
 pub mod system;
+pub mod tip;
 pub mod toasts;
 pub mod toggle;
 pub mod web_apps;

@@ -60,9 +60,7 @@ pub fn with_command<'a, M: 'a>(
         .align_y(Alignment::Center)
         .push(dim_caption(tr("In a terminal:")))
         .push(text::monotext(command).size(13));
-    widget::tooltip(row, tip, widget::tooltip::Position::Bottom)
-        .delay(COMMAND_DELAY)
-        .into()
+    sterenn_apps::tip::beside(row, tip, widget::tooltip::Position::Bottom, COMMAND_DELAY)
 }
 
 /// Shows them, or not, from now on for this account

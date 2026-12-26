@@ -251,12 +251,11 @@ impl App {
         // (not on Get help itself: the page is the help, its first row
         // opens the guide)
         let help = (tool != Tool::Help).then(|| {
-            widget::tooltip(
+            sterenn_apps::tip::under(
                 widget::button::icon(common::symbol_handle("dialog-question-symbolic", 0))
                     .name(tr("Help on this tool"))
                     .on_press(Message::Docs(Some(tool))),
-                text::body(tr("Help on this tool")),
-                widget::tooltip::Position::Bottom,
+                tr("Help on this tool"),
             )
         });
         let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
@@ -269,8 +268,7 @@ impl App {
                 .into(),
             _ => common::tool_icon(icon, 44),
         };
-        let header =
-            crate::style::page_header_with(picture, tr(title), under, help.map(Element::from));
+        let header = crate::style::page_header_with(picture, tr(title), under, help);
         // (nothing under the rows: the footer's own margin keeps them apart
         // from it, and a page that fits in the window never scrolls for
         // an empty space)

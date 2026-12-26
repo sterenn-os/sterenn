@@ -344,7 +344,9 @@ Few sizes, so that the windows of the product line up:
   (Control Center its menu and its account button too). A text field
   being typed in keeps Space for its text.
 - A button that shows only a symbol has a name for screen readers and a
-  tooltip.
+  tooltip. The tooltip comes from `sterenn_apps::tip`: libcosmic's own
+  leaves what it is around out of the accessibility tree, the name with it.
+  The tests read this tree. Screen readers do not get it from libcosmic yet.
 - A choice tells screen readers it is the current one
   (`style::chosen_name`, in `style::choices`, `style::picture_button` and
   `style::layout_cards`): COSMIC's buttons say nothing of it.

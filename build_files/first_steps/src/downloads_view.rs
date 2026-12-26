@@ -565,11 +565,10 @@ fn symbol_button<'a>(
     name: &'static str,
     message: Message,
 ) -> Element<'a, Message> {
-    widget::button::icon(widget::icon::from_name(icon))
+    let button = widget::button::icon(widget::icon::from_name(icon))
         .name(name)
-        .tooltip(name)
-        .on_press(message)
-        .into()
+        .on_press(message);
+    sterenn_apps::tip::above(button, name)
 }
 
 fn buttons<'a>(first: Element<'a, Message>, second: Element<'a, Message>) -> Element<'a, Message> {

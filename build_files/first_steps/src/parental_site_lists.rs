@@ -160,11 +160,12 @@ impl App {
                         .wrapping(Wrapping::WordOrGlyph)
                         .width(Length::Fill)
                         .into(),
-                    widget::button::icon(widget::icon::from_name("window-close-symbolic"))
-                        .tooltip(tr("Remove from the list"))
-                        .name(fill(tr("Remove {}"), site))
-                        .on_press(Message::RemoveSite(site.clone()))
-                        .into(),
+                    sterenn_apps::tip::above(
+                        widget::button::icon(widget::icon::from_name("window-close-symbolic"))
+                            .name(fill(tr("Remove {}"), site))
+                            .on_press(Message::RemoveSite(site.clone())),
+                        tr("Remove from the list"),
+                    ),
                 ])
                 .align_y(Alignment::Center)
                 .spacing(space_s),
