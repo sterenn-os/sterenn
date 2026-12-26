@@ -33,7 +33,8 @@ stub systemctl
 stub grub2-set-bootflag
 stub mount
 stub logger 'echo "$*" >&2'
-stub sleep 'exec /usr/bin/sleep 0.05'
+# ($NAP: how long the pause between two looks at the screen lasts)
+stub sleep 'exec /usr/bin/sleep "${NAP:-0.05}"'
 # "Go back", which sets the version running aside
 # ($FAILING: helper, or unknown when nothing says whether it went back)
 stub helper '[[ "${FAILING:-}" != helper ]] || exit 1
@@ -204,13 +205,15 @@ check "and that start counts" tried "sha256:new 4"
 rm -f "${HOLD}"
 
 # Turned off as systemd does it: a signal to the program, then one to all it
-# started since. "closing" makes what it starts then last long enough
+# started since. "closing" makes what it starts then last long enough. It is
+# turned off during a pause, as on a computer: bash can fail to run a trap
+# while it reads "$(...)", and short pauses would make that happen
 turned_off() {
     local pid
     echo "sha256:new 1" > "${T}/starts/tried"
     rm -f "${HOLD}"
     rm -f "${T}/closing"
-    PATH="${T}/stubs:${PATH}" "${T}/watch" > /dev/null 2>&1 &
+    NAP=5 PATH="${T}/stubs:${PATH}" "${T}/watch" > /dev/null 2>&1 &
     pid=$!
     for ((i = 0; i < 50; i++)); do
         ! tried "sha256:new 2" || break
