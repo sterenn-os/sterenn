@@ -465,21 +465,21 @@ fn a_parent_is_chosen() {
         use_check::gives_all(host);
         tom(host);
         let accounts = std::fs::read_to_string(host.path("/etc/passwd")).expect("accounts");
-        let max = "max:x:1002:1002:Max:/home/max:/bin/bash\n";
-        host.write("/etc/passwd", &(accounts + max));
-        host.write("/etc/group", "wheel:x:10:lea,max\n");
+        let marie = "marie:x:1002:1002:Marie:/home/marie:/bin/bash\n";
+        host.write("/etc/passwd", &(accounts + marie));
+        host.write("/etc/group", "wheel:x:10:lea,marie\n");
         let answers = r#"echo "$*" > "$ROOT/asked"; cat > "$ROOT/typed"; echo 2; exit 10"#;
         gives(host, "pkexec", answers);
         let read = |file: &str| std::fs::read_to_string(host.path(file)).expect("an answer");
 
         let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
         tom.clicks("Give 30 min");
-        tom.clicks("Max");
+        tom.clicks("Marie");
         tom.types("moonlight");
         tom.clicks("Confirm");
         tom.sees("Wrong password. 2 tries left.");
         assert!(
-            read("/asked").contains("--parent max "),
+            read("/asked").contains("--parent marie "),
             "{}",
             read("/asked")
         );
@@ -492,7 +492,7 @@ fn a_parent_is_chosen() {
         tom.sees("Confirm");
         for _ in 0..20 {
             let mut controls = tom.all_controls();
-            controls.retain(|control| control.focused && control.words == "Max");
+            controls.retain(|control| control.focused && control.words == "Marie");
             if !controls.is_empty() {
                 break;
             }
@@ -503,7 +503,7 @@ fn a_parent_is_chosen() {
         tom.presses(Named::Enter);
         tom.sees("Wrong password. 2 tries left.");
         assert!(
-            read("/asked").contains("--parent max "),
+            read("/asked").contains("--parent marie "),
             "{}",
             read("/asked")
         );
