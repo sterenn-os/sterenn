@@ -48,21 +48,37 @@ rustfmt --edition 2024 --check "${roots[@]}"
 # backup, the torrent gate, the login check, the linked computers' keys) is
 # built from core/, pam/ and keys/ alone: a new crate there is code that
 # runs as root, so it is reviewed and added to this list first
-for package in core:serde_json pam: "keys:serde_json sterenn-core curve25519-dalek ed25519-dalek hmac sha2"; do
-    manifest="build_files/first_steps/${package%%:*}/Cargo.toml"
-    allowed=" ${package#*:} "
-    for crate in $(awk '/^\[/ {
-            deps = /^\[(target\..*\.)?(build-)?dependencies\]$/
-            if (/^\[(target\..*\.)?(build-)?dependencies\.[^]]+\]$/) { sub(/^.*dependencies\./, ""); sub(/\]$/, ""); print }
-            next
-        }
-        deps && /^[A-Za-z0-9_-]+ *=/ { sub(/ *=.*/, ""); print }' "${manifest}"); do
-        if [[ "${allowed}" != *" ${crate} "* ]]; then
-            echo "${manifest}: ${crate} would run as root: tests/lint.sh lists the crates allowed there"
-            exit 1
-        fi
-    done
-done
+python3 -I - <<'EOF'
+import sys
+import tomllib
+from pathlib import Path
+
+APPS = Path("build_files/first_steps")
+ALLOWED = {
+    "core": {"serde_json"},
+    "pam": set(),
+    "keys": {"serde_json", "sterenn-core", "curve25519-dalek", "ed25519-dalek", "hmac", "sha2"},
+}
+
+
+def crates(manifest, shared):
+    """The crates a manifest names, by their own name when it renames them"""
+    for part in (manifest, *manifest.get("target", {}).values()):
+        for kind in ("dependencies", "build-dependencies"):
+            for name, value in part.get(kind, {}).items():
+                value = value if isinstance(value, dict) else {}
+                if value.get("workspace"):
+                    value = shared[name] if isinstance(shared[name], dict) else {}
+                yield value.get("package", name)
+
+
+shared = tomllib.loads((APPS / "Cargo.toml").read_text())["workspace"]["dependencies"]
+found = {folder: set(crates(tomllib.loads((APPS / folder / "Cargo.toml").read_text()), shared)) for folder in ALLOWED}
+for folder, names in found.items():
+    for crate in sorted(names - ALLOWED[folder]):
+        sys.exit(f"{APPS / folder}/Cargo.toml: {crate} would run as root: tests/lint.sh lists the crates allowed there")
+assert "sha2" in found["keys"], "the crates of keys/ were not read"
+EOF
 
 # The Fedora release the image is built on has a Sterenn OS release name, and
 # each name is one word without accents (build_files/release-names)

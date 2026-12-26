@@ -24,11 +24,11 @@ can also promote a newer build sooner, once it passed its tests. A failed
 build or promotion makes it later: a weekly check opens an issue when `stable`
 is more than 15 days old. A daily check lists the security fixes of Fedora and
 of the crates in our programs that `stable` and `testing` lack, in both
-editions, and opens an issue when `stable` has lacked one of Fedora's for more
+editions. It opens an issue when `stable` has lacked one of Fedora's for more
 than 15 days, when an important one is already in `testing`, which can then be
-promoted to `stable` sooner, or as soon as a crate has one. Flatpak
-apps (Firefox, Thunderbird...) update every day from Flathub, whatever the
-channel.
+promoted to `stable` sooner, and from the first day `testing` lacks a
+crate's. Flatpak apps (Firefox, Thunderbird...) update every day from
+Flathub, whatever the channel.
 
 ## Verifying what you install
 
@@ -62,17 +62,18 @@ fails:
 
 | What | Tool | What stops a pull request |
 | --- | --- | --- |
-| Rust crates | `cargo deny` ([deny.toml](deny.toml)) | Any known vulnerability, a crate made to do harm, a source or a license that is not on the list |
+| Rust crates | `cargo deny` ([deny.toml](deny.toml)) | Any known vulnerability, a memory error that a program could run into ("unsound"), a crate made to do harm, a source or a license that is not on the list |
 | npm packages, none of which is in the image | `npm audit` ([tests/check-npm-audit.py](tests/check-npm-audit.py)) | Any known vulnerability, a package made to do harm |
 | GitHub Actions | zizmor | An action with a known vulnerability, or not pinned to a commit of its own, and any finding of medium severity or more in our workflows |
 | Our own code | CodeQL | An error, or a security finding of high severity or more. GitHub does not run it on the pull requests of forks: theirs are analyzed on `main` |
-| Our own code | Clippy, ShellCheck, Ruff | Any warning |
+| Our own code | Clippy (the programs of the image), ShellCheck, Ruff | Any warning |
 
 The first three run when a pull request changes what they read, and again
 every Monday for what was published since, the day before the weekly `stable`.
 The daily check above counts the days for Fedora's packages and our crates.
 
-What is found later opens an issue, and is settled in one of two ways:
+What is found later opens an issue, or an alert in the Security tab when CodeQL
+finds it, and is settled in one of two ways:
 
 - **Fixed**: when our programs or the image can be reached by it, `stable`
   has the fix at most 15 days after the flaw is public and a fixed version is

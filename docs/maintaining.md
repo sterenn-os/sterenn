@@ -598,7 +598,8 @@ The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
 3. Without a fixed version, or one libcosmic does not build with yet: add
    the advisory to `[advisories] ignore` in `deny.toml`, with the reason
    and a date to look again (the next COSMIC update at the latest), and
-   remove it then.
+   remove it then. The same for a crate of the lock that no program of the
+   image uses (another system's, a test's): the daily check cannot tell.
 
 `stable` needs the fix at most 15 days after the flaw is public and a fixed
 version is out ([SECURITY.md](../SECURITY.md#flaws-found-by-tools)). The issue

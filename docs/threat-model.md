@@ -126,18 +126,21 @@ counters the usual flaws. With the tables, it is the project's assurance case.
 
 | Boundary | What crosses it | What checks it |
 | --- | --- | --- |
-| An account and root | A request to a helper (`pkexec`) or to the socket of a service | polkit, which asks an administrator's password for all but a child's own requests. Then the helper, which takes only the changes it lists and checks each argument again |
+| An account and root | A request to a helper (`pkexec`) or to the socket of a service | polkit, which asks an administrator's password for what changes the system or another account. What needs none is only for the person at the computer: a child's requests, the parental code, the copies of the family backup that the person may read, switching accounts, looking for an update, and for an administrator starting or stopping a backup. Then the helper, which takes only the changes it lists and checks each argument again |
 | A child's account and the parental service | The programs they start, the names of the sites they open, their requests | The service, as root, from the rules that belong to root. What the child's session says only names things in the history |
 | Another computer of the home | Lists of children, requests and answers | TLS 1.3 with the keys kept when the computers were linked, then the signature of each answer, checked by root |
 | The web and a downloaded file | Links, pages, file names, contents | The download engine runs with the account's rights, never root's. The video tool and torrents run in a sandbox of their own |
 | The registry and the computer | The image | The signature, then the version (`sterenn-bootc`) |
-| A pull request and what is published | Code, dependencies | "All checks" before the merge. No secret is within reach before `main` |
+| A pull request and what is published | Code, dependencies | "All checks" before the merge. No key that signs or publishes is within reach before `main` |
 
 ### The rules the design follows
 
-- **As few rights as possible**: apps run as the person who opens them. Each
-  service that runs all the time has the capabilities, folders and system
-  calls it needs, and no other. Each job of a workflow declares its rights.
+- **As few rights as possible**: apps run as the person who opens them. The
+  services of the parental controls, the web filter, the linked computers,
+  the torrents and the video tool have the capabilities they need and the
+  usual system calls of a service, no other. The last three, which read what
+  strangers send, write in folders of their own alone. Each job of a workflow
+  declares its rights.
 - **Refuse by default**: a helper refuses what it does not list, the firewall
   what no known service asked for, an installed system an image that is not
   signed. One exception is on purpose: when the check of a login fails by
@@ -147,8 +150,10 @@ counters the usual flaws. With the tables, it is the project's assurance case.
   several changes go together, as polkit allows, never for a child's request.
 - **Split the power**: the service that talks to the network holds no key
   that grants anything. The jobs that build an image cannot sign it.
-- **Keep what runs as root small**: it is built from `core/`, `pam/` and
-  `keys/` alone, and the lint refuses any crate there that is not on its list.
+- **Keep what runs as root small**: our Rust programs that do are built from
+  `core/`, `pam/` and `keys/` alone, and the lint refuses any crate they name
+  that is not on its list. The others are shell scripts of the image, which
+  ShellCheck reads.
 - **No secret in the design**: everything is in this repository. Only keys and
   passwords are secret.
 - **Easy to use well**: updates install by themselves and their signature is
@@ -158,8 +163,8 @@ counters the usual flaws. With the tables, it is the project's assurance case.
 
 | Flaw | What counters it |
 | --- | --- |
-| Memory errors ([CWE-787](https://cwe.mitre.org/data/definitions/787.html), [CWE-416](https://cwe.mitre.org/data/definitions/416.html)) | Our programs are in Rust. Clippy refuses an `unsafe` block that does not say why it is sound. What reads other people's data is fuzzed, with the address sanitizer too (`tests/fuzz`) |
-| Commands made from someone's words ([CWE-78](https://cwe.mitre.org/data/definitions/78.html)) | Programs get a list of arguments, never a line for a shell to read. The helpers are tested with arguments made to pass for options or commands (`tests/check-helpers.sh`) |
+| Memory errors ([CWE-787](https://cwe.mitre.org/data/definitions/787.html), [CWE-416](https://cwe.mitre.org/data/definitions/416.html)) | Our programs are in Rust. Clippy refuses an `unsafe` block that does not say why it is sound. What a linked computer sends, the links and lists of downloads, the web filter's log and the files a child can write are fuzzed, with the address sanitizer too (`tests/fuzz`) |
+| Commands made from someone's words ([CWE-78](https://cwe.mitre.org/data/definitions/78.html)) | Programs get a list of arguments. The few lines written for a shell hold nothing a person typed: setting names from the image's own list (`sterenn-migrate-defaults`). The helpers are tested with arguments made to pass for options or commands (`tests/check-helpers.sh`) |
 | Links and paths that lead elsewhere ([CWE-22](https://cwe.mitre.org/data/definitions/22.html), [CWE-59](https://cwe.mitre.org/data/definitions/59.html)) | Root opens a file that someone else can replace without following a link, and only a regular file of a limited size (`state_files.rs`, `family_keys.rs`). Names of downloads are cleaned (`downloads_files.rs`) |
 | Input taken as it comes ([CWE-20](https://cwe.mitre.org/data/definitions/20.html)) | A name, an id, an address or a duration that does not have the form expected is refused, by the helpers and by what reads a linked computer's messages |
 | A right that nobody checked ([CWE-862](https://cwe.mitre.org/data/definitions/862.html)) | Each helper has its polkit action, and a socket asks the kernel which account speaks. The image build fails on any new setuid program, polkit or D-Bus rule (`build_files/99-tests.sh`) |
