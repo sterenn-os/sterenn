@@ -505,6 +505,7 @@ fn a_missing_account_was_removed_or_not() {
         user: "max".into(),
         uid: 1004,
         gid: 1004,
+        home: "/home/tom".into(),
     };
     let none = Accounts::default();
     none.with(&[max], now().unix).save(&none).unwrap();

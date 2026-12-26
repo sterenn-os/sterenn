@@ -32,26 +32,39 @@ pub(super) enum Delivery {
     Failed,
 }
 
-/// `--ask site|app|time NAME`: the item asked for (inside, None: not one)
+/// `--ask site|app|time NAME`: the item asked for (inside, None: not one).
+/// "-" for the name: it is the first line of the standard input
 pub(super) fn asked(args: &[String]) -> Option<Option<Item>> {
     let at = args.iter().position(|arg| arg == "--ask")?;
     let item = args.get(at + 1).zip(args.get(at + 2));
-    Some(item.and_then(|(kind, name)| Item::new(kind, name)))
+    Some(item.and_then(|(kind, name)| Item::read(kind, name)))
+}
+
+/// pkexec with the name of what is asked for on its standard input
+async fn pkexec(args: &[String], name: &str) -> std::io::Result<std::process::Output> {
+    use std::process::Stdio;
+    use tokio::io::AsyncWriteExt;
+    let mut child = tokio::process::Command::new("pkexec")
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        // (one that ended already has said why)
+        let _ = stdin.write_all(name.as_bytes()).await;
+    }
+    child.wait_with_output().await
 }
 
 /// Sends the request (sterenn-parental-ask's exit status says how it went)
 pub(super) fn send(item: &Item) -> Task<Message> {
     let mut args = vec![ASK.to_owned(), session_user()];
     args.extend(item.args());
+    let name = item.line();
     Task::perform(
         async move {
-            let output = tokio::process::Command::new("pkexec")
-                .args(&args)
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::piped())
-                .output()
-                .await;
+            let output = pkexec(&args, &name).await;
             match output.as_ref().map(|output| output.status.code()) {
                 Ok(Some(0)) => Delivery::Sent(
                     std::time::SystemTime::now()

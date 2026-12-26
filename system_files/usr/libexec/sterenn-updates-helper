@@ -11,6 +11,9 @@ HOLD=/var/lib/sterenn/update-hold
 # A new version that waited for the restart when going back: the rollback
 # drops it, sterenn-bootc offers it again after the restart
 DROPPED=/var/lib/sterenn/update-dropped
+# The versions this computer went back from by itself (sterenn-start-watch),
+# which stay there once HOLD names no version any more
+NEVER_SHOWN=/var/lib/sterenn/starts/never-shown
 
 usage() {
     echo "Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD" \
@@ -130,8 +133,10 @@ case "$1" in
             exit 1
         fi
         # The one this computer went back from by itself (sterenn-start-watch)
-        read -r held version why _ 2>/dev/null < "${HOLD}" || held=""
-        if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]]; then
+        read -r held _ why _ 2>/dev/null < "${HOLD}" || held=""
+        if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]] \
+            || grep -qF -- "${previous} " "${NEVER_SHOWN}" 2>/dev/null; then
+            version="$(jq -r '.status.rollback.image.version // "unknown"' <<<"${status}")"
             echo "Version ${version} never showed its login screen here. To try it again, choose it in the boot menu." >&2
             exit 1
         fi
@@ -153,7 +158,7 @@ case "$1" in
             exit 1
         fi
         # A second rollback puts the order back. The note goes once it worked
-        turn_back
+        turn_back || exit 1
         rm -f "${HOLD}"
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again

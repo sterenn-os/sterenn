@@ -114,6 +114,18 @@ impl Time {
     }
 }
 
+/// A name given as an argument, or on the standard input for "-"
+pub fn given(name: &str) -> String {
+    use std::io::{BufRead, Read};
+    if name != "-" {
+        return name.to_owned();
+    }
+    let mut line = String::new();
+    // (what cannot be read is no name)
+    let _ = std::io::BufReader::new(crate::host::stdin().take(512)).read_line(&mut line);
+    line.trim_end_matches('\n').to_owned()
+}
+
 impl Item {
     /// Only a site's name as the lists keep it, a launcher id, or more time
     pub fn new(kind: &str, name: &str) -> Option<Item> {
@@ -148,9 +160,21 @@ impl Item {
             .flatten()
     }
 
-    /// The command line's words for it: "site", "scratch.mit.edu"
+    /// As the programs' arguments, its name left to their standard input
+    /// (`line`): every account of the computer can read a program's
+    /// arguments
     pub fn args(&self) -> [String; 2] {
-        [self.kind.name().to_owned(), self.name.clone()]
+        [self.kind.name().to_owned(), "-".to_owned()]
+    }
+
+    /// Its name, as `read` finds it on the standard input
+    pub fn line(&self) -> String {
+        format!("{}\n", self.name)
+    }
+
+    /// The item of a program's arguments (`args`)
+    pub fn read(kind: &str, name: &str) -> Option<Item> {
+        Item::new(kind, &given(name))
     }
 
     /// The same request: the same site or application, or any time (a

@@ -136,9 +136,9 @@ fn applying_runs_the_service_once_per_answer() {
     // The service applies a request once, then says it no longer waits
     host.program(
         "sterenn-parental-daemon",
-        r#"[ -e "$ROOT/applied" ] && exit 23; touch "$ROOT/applied"; exit 0"#,
+        r#"cat >> "$ROOT/names"; [ -e "$ROOT/applied" ] && exit 23; touch "$ROOT/applied"; exit 0"#,
     );
-    host.program("sterenn-parental-helper", "exit 0");
+    host.program("sterenn-parental-helper", "cat >> \"$ROOT/names\"");
     host.program("date", DATE);
     let now = unix_now();
     let answer = signed(&office, &body("aaaaaaaaaaaaaaaa", "today", now), OFFICE);
@@ -154,8 +154,8 @@ fn applying_runs_the_service_once_per_answer() {
     assert_eq!(
         calls,
         [
-            "sterenn-parental-daemon answer lea time 30 today from 0123456789abcdef aaaaaaaaaaaaaaaa Marie",
-            "sterenn-parental-daemon answer lea time 30 today from 0123456789abcdef aaaaaaaaaaaaaaaa Marie",
+            "sterenn-parental-daemon answer lea time - today from 0123456789abcdef aaaaaaaaaaaaaaaa Marie",
+            "sterenn-parental-daemon answer lea time - today from 0123456789abcdef aaaaaaaaaaaaaaaa Marie",
         ]
     );
     assert_eq!(
@@ -176,7 +176,11 @@ fn applying_runs_the_service_once_per_answer() {
     assert_eq!(apply(), 0);
     assert!(
         host.calls()
-            .contains(&"sterenn-parental-helper allow lea site scratch.mit.edu".to_owned())
+            .contains(&"sterenn-parental-helper allow lea site -".to_owned())
+    );
+    assert_eq!(
+        std::fs::read_to_string(host.path("names")).unwrap(),
+        "30\n30\nscratch.mit.edu\nscratch.mit.edu\n"
     );
 }
 

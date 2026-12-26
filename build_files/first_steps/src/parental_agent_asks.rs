@@ -158,6 +158,7 @@ fn tell_refused(item: &Item, lang: &str) {
         Some(Button {
             label: tr("Ask a parent").to_owned(),
             args: vec!["--ask".to_owned(), kind, name],
+            input: item.line(),
         }),
     );
 }
@@ -297,6 +298,7 @@ pub(super) fn parent() {
                 Some(Button {
                     label: tr("Answer").to_owned(),
                     args: Vec::new(),
+                    input: String::new(),
                 }),
             );
         }
@@ -352,12 +354,24 @@ mod tests {
         tell_answer(&site, Answer::Today, None, "en");
         let calls = told(4);
         assert!(calls[3].ends_with("--replace-id 3"), "{calls:?}");
+        // Its button opens the window, which reads the site
+        host.program("exe", "cat > \"$ROOT/asked\"");
+        host.program(
+            "sterenn-notify",
+            "cat >> \"$ROOT/words\"; echo 3; echo open",
+        );
+        tell_refused(&site, "en");
+        host::wait_for("the window", || {
+            std::fs::read_to_string(host.path("/asked")).is_ok_and(|name| name == site.line())
+        });
+        let calls = host.calls();
+        assert!(calls.contains(&"exe --ask site -".to_owned()), "{calls:?}");
         // The site is on no command line
         assert!(!calls.iter().any(|call| call.contains("scratch")));
         // (written after the call is noted)
         let words = || std::fs::read_to_string(host.path("/words")).unwrap_or_default();
         for _ in 0..500 {
-            if words().matches('\n').count() >= 4 {
+            if words().matches('\n').count() >= 5 {
                 break;
             }
             std::thread::sleep(Duration::from_millis(10));
@@ -367,7 +381,9 @@ mod tests {
             "The site scratch.mit.edu is not allowed\n\
              This account only opens the sites a parent allowed.\n\
              You can open scratch.mit.edu today\n\
-             A parent allowed it until midnight.\n"
+             A parent allowed it until midnight.\n\
+             The site scratch.mit.edu is not allowed\n\
+             This account only opens the sites a parent allowed."
         );
     }
 

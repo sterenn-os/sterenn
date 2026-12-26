@@ -297,6 +297,7 @@ pub(super) fn notify(title: String, body: String) {
         Some(Button {
             label: tr("Ask for more time").to_owned(),
             args: vec!["--more-time".to_owned()],
+            input: String::new(),
         }),
     );
 }
@@ -316,6 +317,9 @@ pub(super) struct Shown {
 pub(super) struct Button {
     pub(super) label: String,
     pub(super) args: Vec<String>,
+    /// What the window reads on its standard input: every account can read
+    /// a program's arguments
+    pub(super) input: String,
 }
 
 /// The notification shown in one place: its id, and the program waiting on
@@ -339,7 +343,7 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     let mut window = sterenn_apps::this_app(host::program("/proc/self/exe"));
     let mut installed = host::program("/usr/libexec/sterenn-parental-controls");
     std::thread::spawn(move || {
-        use std::io::BufRead;
+        use std::io::{BufRead, Write};
         let action = button
             .as_ref()
             .map(|button| format!("open={}", button.label));
@@ -386,13 +390,26 @@ pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
                 shown.1 = None;
             }
         }
-        if let Some(button) = button.filter(|_| clicked.trim() == "open")
-            && let Err(error) = window
+        if let Some(button) = button.filter(|_| clicked.trim() == "open") {
+            let opened = window
                 .args(&button.args)
+                .stdin(std::process::Stdio::piped())
                 .spawn()
-                .or_else(|_| installed.args(&button.args).spawn())
-        {
-            eprintln!("Could not open the window: {error}");
+                .or_else(|_| {
+                    installed
+                        .args(&button.args)
+                        .stdin(std::process::Stdio::piped())
+                        .spawn()
+                });
+            match opened {
+                Ok(mut window) => {
+                    if let Some(mut input) = window.stdin.take() {
+                        // (one that ended already has said why)
+                        let _ = input.write_all(button.input.as_bytes());
+                    }
+                }
+                Err(error) => eprintln!("Could not open the window: {error}"),
+            }
         }
     });
 }
@@ -533,6 +550,7 @@ mod tests {
             Some(Button {
                 label: "Ask for more time".to_owned(),
                 args: vec!["--more-time".to_owned()],
+                input: String::new(),
             }),
         );
     }

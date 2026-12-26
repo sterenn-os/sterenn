@@ -193,3 +193,34 @@ fn steps_back_one_thing_at_a_time() {
         Back::Page(overview::Message::Search(query)) if query.is_empty()
     ));
 }
+
+/// The page that the search's results replaced comes back once the search
+/// is empty, unless another one was opened meanwhile
+#[test]
+fn an_emptied_search_shows_the_page_again() {
+    let start = tools_start::Start {
+        tool: Some(Tool::WebApps),
+        then: None,
+    };
+    let (mut app, _) = App::init(Core::default(), start);
+    let search = |app: &mut App, query: &str| {
+        let message = overview::Message::Search(query.to_owned());
+        let _ = app.update(Message::Overview(message));
+    };
+    search(&mut app, "w");
+    search(&mut app, "wi");
+    assert_eq!(app.tool, None);
+    search(&mut app, "");
+    assert_eq!(app.tool, Some(Tool::WebApps));
+    // Escape does the same
+    search(&mut app, "wi");
+    let _ = app.update(Message::Back);
+    assert_eq!(app.tool, Some(Tool::WebApps));
+    // An entry of the menu opened from the results: its own page
+    search(&mut app, "wi");
+    let _ = app.update(Message::Section(Section::Devices));
+    search(&mut app, "wi");
+    search(&mut app, "");
+    assert_eq!(app.tool, None);
+    assert_eq!(app.section, Section::Devices);
+}

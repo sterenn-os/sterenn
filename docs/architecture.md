@@ -238,7 +238,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`). Nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, hides the applications not allowed from its launcher and its dock (`parental_dock.rs`), tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
-| `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
+| `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`). `-` for the name: it is read on the standard input, as every account can see the arguments of a program |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, has the boot menu's entries locked while an account has rules (`parental_boot.rs`). It tells systemd at each turn that it runs (`parental_alive.rs`), and is started again after three minutes without a word. What it asks the system about the accounts is kept until `/etc/passwd` or `/etc/group` changes (`parental_who.rs`) |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used, and a text console or SSH to a child who may use no terminal |
@@ -271,8 +271,10 @@ version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
 (`parental_aside.rs`), its box on the family board and its torrents where
 they are. A child's account that
-got a new name keeps its rules and times: the service gives them the name of
-the account with the same user id (`parental_who.rs`).
+got a new name keeps its rules and times, however many times it changes:
+the service gives them to the account with the same user id and the same
+home folder, even moved (`parental_who.rs`). `accounts.json` keeps that
+folder's number and the account's former names.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
@@ -907,6 +909,7 @@ version" is also what a change of format may count on.
 | `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
 | `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
 | `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
+| `starts/never-shown` | The versions left by themselves, still on the disk | Reads the first two words of each line. An older version does not know the file | "Go back" can offer such a version again |
 | `update-checked`, `flatpark-off-done` | Marks: only their date or their presence counts | The same | The next check, or the next start, makes them again |
 
 `/var/lib/sterenn-video-tool` and `/var/lib/sterenn-torrent` belong to the

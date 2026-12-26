@@ -190,5 +190,9 @@ moved "the version announced is downloaded" 45.20261221 yes
 moved "an older one is downloaded instead" 45.20261101 no
 moved "a development build is downloaded instead" 45.20261221-dev.1a2b3c4 no
 
+# bootc is asked once before the download, and once after it
+(($(grep -cx "bootc status --json" "${LOG}") == 2)) \
+    && pass=$((pass + 1)) || { echo "FAIL: bootc status asked $(grep -c "bootc status" "${LOG}") times" >&2; failures=$((failures + 1)); }
+
 echo "check-update-versions.sh: ${pass} passed, ${failures} failed"
 [[ "${failures}" == 0 ]]

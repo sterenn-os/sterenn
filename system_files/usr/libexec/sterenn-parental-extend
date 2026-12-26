@@ -6,11 +6,11 @@
 #   sterenn-parental-extend <user> day
 #   sterenn-parental-extend <user> allow site|app <name>
 #
-# MINUTES: 5 to 240 (4 h), added to today's limit. With "late", given during
-# bedtime or just before, they also allow that long past it ("bedtime", the
-# default). day: no limit for the rest of the day, bedtime included
+# MINUTES: 5 to 240 (4 h), added to today's limit. With "late", they also
+# allow that long past bedtime ("bedtime", the default, does not). day: no limit for the rest of the day, bedtime included
 # (parental_rules.rs). allow: what the child was refused and asked for, until
-# midnight (parental_asks.rs checks it).
+# midnight (parental_asks.rs checks it). "-" for the name: it is the first
+# line of the standard input, as every account can read the arguments.
 set -euo pipefail
 
 STATE_DIR=/var/lib/sterenn/parental-controls

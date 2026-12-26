@@ -86,9 +86,15 @@ read_status() {
     return 1
 }
 
+# Kept for the fields below: bootc takes a second or more to say it, and a
+# function called in $(...) cannot keep it
+STATUS="{}"
+ask_status() {
+    STATUS="$(read_status 2>/dev/null)" || STATUS="{}"
+}
+
 # A field of bootc's status (jq path), empty when it has none
 status_field() {
-    [[ -n "${STATUS:-}" ]] || STATUS="$(read_status 2>/dev/null)" || STATUS="{}"
     jq -r ". as \$status | $1 // empty" <<<"${STATUS}" 2>/dev/null || true
 }
 
@@ -115,6 +121,8 @@ found_digest() {
     local digest
     digest="$(sed -n 's/^  Digest: //p' <<<"$1" | head -n 1)"
     if [[ -z "${digest}" ]]; then
+        # (written by the check itself: not in the status kept)
+        ask_status
         digest="$(status_field .status.booted.cachedUpdate.imageDigest)"
     fi
     echo "${digest}"
@@ -183,7 +191,7 @@ drop_recalled() { # digest served
 # waiting for the restart is looked at too, and dropped when refused
 keep_staged() {
     local version refused
-    STATUS=""
+    ask_status
     version="$(status_field .status.staged.image.version)"
     [[ -n "${version}" ]] || return 0
     refused="$(refusal "$(status_field .status.staged.image.image.image)" "${version}")"
@@ -312,6 +320,7 @@ if [[ "$*" == "status --json" || "$*" == "status --format=json" || "$*" == "stat
     read_status
     exit
 fi
+[[ "${1:-}" != upgrade ]] || ask_status
 if [[ "${1:-}" == upgrade ]] && on_trial; then
     # (the words uupd looks for)
     echo "No changes in: $(status_field .spec.image.image) (this version is being tried, updates go on once it has shown its login screen)"

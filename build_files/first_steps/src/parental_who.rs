@@ -9,6 +9,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use sterenn_core::accounts_seen::Accounts;
+use sterenn_core::family_board;
 use sterenn_core::host;
 use sterenn_core::parental_aside;
 use sterenn_core::parental_rules::{self, Now};
@@ -231,9 +232,14 @@ pub(super) fn let_go(user: &str, now: &Now) {
 }
 
 /// The name an administrator gave to an account since (usermod --login):
-/// the account whose home folder still has the old one
+/// the account with the same user id and home folder. For one whose folder
+/// was not noted, the account whose home folder is still called `user`
 fn new_name(user: &str) -> Option<String> {
     let (_, accounts) = ask("getent", &["passwd"])?;
+    let people = family_board::people(&accounts);
+    if let Some(name) = Accounts::load().renamed(user, &people) {
+        return parental_rules::valid_user(name).then(|| name.to_owned());
+    }
     let mut named = accounts.lines().filter_map(|line| {
         let mut fields = line.split(':');
         let (name, home) = (fields.next()?, fields.nth(4)?);

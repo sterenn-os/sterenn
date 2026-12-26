@@ -4,11 +4,11 @@
 # no password): only for its own account, and the service takes only what
 # it refused lately, or time with a limit or a bedtime
 # (build_files/first_steps/src/parental_asks.rs).
-#
 #   sterenn-parental-ask <user> site|app <name>
 #   sterenn-parental-ask <user> time 5-240[-late] | day
 #
-# Exit status: 0 sent (or waiting already), 20 not refused lately (no limit
+# "-" for the name: it is the first line of the standard input.
+# Exit: 0 sent (or waiting already), 20 not refused lately (no limit
 # to ask more time of), 21 too many requests waiting, 22 a parent said no
 # today.
 set -euo pipefail

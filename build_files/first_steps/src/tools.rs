@@ -261,6 +261,8 @@ struct App {
     core: Core,
     /// The tool shown. None: its entry's page (a theme's tools)
     tool: Option<Tool>,
+    /// The tool that the search's results replaced: back once it is empty
+    before_search: Option<Tool>,
     /// The menu's entry shown, and the menu (tools_menu.rs)
     section: Section,
     nav: widget::nav_bar::Model,
@@ -439,6 +441,7 @@ impl App {
                     self.overview.clear_search();
                 }
                 self.select_entry();
+                self.before_search = None;
                 let from = std::mem::replace(&mut self.tool, tool);
                 self.shown(from)
             }
@@ -447,18 +450,28 @@ impl App {
                 self.select_entry();
                 self.overview.clear_search();
                 self.overview.page_left();
+                self.before_search = None;
                 let from = std::mem::replace(&mut self.tool, section.page());
                 self.shown(from)
             }
             // Something typed in the search: its results, in place of the
-            // page
+            // page, which comes back with the search emptied
             Message::Overview(overview::Message::Search(query)) => {
-                if !query.trim().is_empty() {
-                    self.tool = None;
-                }
-                self.overview
+                let back = if query.trim().is_empty() {
+                    self.before_search.take()
+                } else {
+                    self.before_search = self.tool.take().or(self.before_search);
+                    None
+                };
+                let search = self
+                    .overview
                     .update(overview::Message::Search(query))
-                    .map(|action| action.map(Message::Overview))
+                    .map(|action| action.map(Message::Overview));
+                if back.is_none() {
+                    return search;
+                }
+                self.tool = back;
+                Task::batch([search, self.shown(None)])
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
             // Set up on The essentials: Protect your files, on its set-up
@@ -735,7 +748,8 @@ impl Application for App {
 
     /// The search, in the middle of the header bar: from every page
     fn header_center(&self) -> Vec<Element<'_, Message>> {
-        vec![self.overview.search_field().map(Message::Overview)]
+        let search = self.overview.search_field().map(Message::Overview);
+        vec![sterenn_apps::space_key::text_field(search)]
     }
 
     fn on_window_resize(&mut self, id: cosmic::iced::window::Id, width: f32, _height: f32) {
@@ -797,6 +811,7 @@ impl Application for App {
         let mut app = App {
             core,
             tool: first,
+            before_search: None,
             section: match first {
                 Some(tool) => Section::of(tool),
                 // (the screenshot test's Rename dialog, over the page of

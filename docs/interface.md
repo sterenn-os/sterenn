@@ -44,7 +44,7 @@ When a rule does not fit, the rule changes here, for every app at once.
   the machine itself, Devices what is plugged in or connected to it. A new
   tool goes where people would look for it, never on a page of its own
   for want of a place. Its search field is in the header bar, and its
-  results take the page.
+  results take the page, which comes back once the search is empty.
   Its pages start 16 px under the header bar (`space_s`), so that the
   search field never touches a page's title or its way up. The room comes
   from under the page: its last row may come down to the foot of the menu.
@@ -385,6 +385,8 @@ Few sizes, so that the windows of the product line up:
 - A toast only says that something went well, with Undo or Open when
   there is one. It then stays 30 seconds, and Ctrl + Z does what Undo
   does (`toasts.rs`), since the keyboard cannot reach a toast's buttons.
+  In a text field, Ctrl + Z never undoes a setting. A search in the header
+  bar goes in `space_key::text_field` for that.
   An error never goes in a toast: it is gone before it is read.
 - Every setting of the desktop's look (Make it yours) says its change in a
   toast with Undo. A new change of the same setting takes the place of

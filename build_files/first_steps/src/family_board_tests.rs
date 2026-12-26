@@ -103,7 +103,8 @@ fn people_of_passwd() {
         vec![Person {
             user: "lea".into(),
             uid: 1001,
-            gid: 1001
+            gid: 1001,
+            home: "/var/home/lea".into(),
         }]
     );
 }
@@ -314,6 +315,7 @@ fn the_boxes_an_account_sees() {
         user: user.into(),
         uid,
         gid,
+        home: format!("/home/{user}"),
     };
     let people = [person("lea"), person("tom")];
     sync(
@@ -361,6 +363,7 @@ fn boxes_made_and_removed() {
         user: "lea".into(),
         uid,
         gid,
+        home: "/home/lea".into(),
     };
     sync(
         &root,
@@ -521,6 +524,7 @@ fn each_box_is_its_owner_s() {
         user: user.into(),
         uid,
         gid,
+        home: format!("/home/{user}"),
     };
     // Its owner already: nothing to change. Another group: given to it
     sync(&[person("lea", uid, gid), person("tom", uid, gid + 1)]).unwrap();
@@ -558,6 +562,7 @@ fn a_board_turned_off_then_on() {
         user: user.into(),
         uid,
         gid: uid,
+        home: format!("/home/{user}"),
     };
     let (lea, tom) = (person("lea", root_uid + 1), person("tom", root_uid));
     let people = [lea.clone(), tom];
@@ -625,6 +630,7 @@ fn what_was_left_by_hand_while_off() {
         user: user.into(),
         uid,
         gid,
+        home: format!("/home/{user}"),
     };
     let people = [person("lea"), person("tom")];
     let sync = |off: &[&str]| {
@@ -663,6 +669,7 @@ fn a_box_waits_for_its_account() {
         user: user.into(),
         uid,
         gid,
+        home: format!("/home/{user}"),
     };
     let note = "lea/0000000000000000000000000000000d.note";
     let off = BTreeSet::from(["lea".to_owned()]);

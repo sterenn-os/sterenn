@@ -427,6 +427,7 @@ impl App {
         self.answering.busy = true;
         self.card = None;
         let mut args = vec![HELPER.to_owned()];
+        let name = target.item.line();
         match (&target.remote, word) {
             (Some(remote), "undo") => {
                 args.extend(["answer-remote-undo".to_owned(), remote.id.clone()]);
@@ -447,7 +448,7 @@ impl App {
                 args.push(word.to_owned());
             }
         }
-        Task::perform(failure::run("pkexec", args, None), move |result| {
+        Task::perform(failure::run("pkexec", args, Some(name)), move |result| {
             cosmic::Action::App(Message::Answer(AnswerMessage::Done(
                 Box::new(target.clone()),
                 word,
