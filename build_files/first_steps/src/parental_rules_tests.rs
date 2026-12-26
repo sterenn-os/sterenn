@@ -215,22 +215,19 @@ fn for_school() {
 }
 
 #[test]
-fn new_child() {
+fn new_child_from_the_rules_offered() {
     let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
-    let rules = Rules::new_child(usual.clone());
+    let rules = Rules::new_child_from(&Rules::to_start_with(), usual.clone());
     assert!(rules.apps_enabled && rules.allowed_apps == usual);
     assert!(rules.limit_enabled && rules.bedtime_enabled && rules.web_filter);
-    assert!(!Rules::new_child(BTreeSet::new()).apps_enabled);
+    // No application found: every application
+    let none = Rules::new_child_from(&Rules::to_start_with(), BTreeSet::new());
+    assert!(!none.apps_enabled);
 }
 
 #[test]
 fn new_child_from_the_rules_set() {
     let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
-    // Left as offered: what the account got before they could be set
-    assert_eq!(
-        Rules::new_child_from(&Rules::to_start_with(), usual.clone()),
-        Rules::new_child(usual.clone())
-    );
     let mut start = Rules::to_start_with();
     start.limits = [60, 60, 60, 60, 60, 90, 90];
     start.bedtime_start = 20 * 60;
@@ -251,9 +248,6 @@ fn new_child_from_the_rules_set() {
     assert!(!rules.web_filter);
     // Not validated: every application, the ticks kept for later
     assert!(!rules.apps_enabled && rules.allowed_apps == usual);
-    // Validated, but no application found: every application
-    let none = Rules::new_child_from(&Rules::to_start_with(), BTreeSet::new());
-    assert!(!none.apps_enabled);
 }
 
 #[test]

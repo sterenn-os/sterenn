@@ -145,7 +145,7 @@ pub const SCHOOL_APPS: &[&str] = &[
 
 impl Default for Rules {
     /// The limits a new child account gets, and those of a rules file that
-    /// cannot be read. See Rules::new_child for the applications
+    /// cannot be read. See Rules::new_child_from for the applications
     fn default() -> Self {
         Rules {
             limit_enabled: true,
@@ -177,14 +177,6 @@ impl Default for Rules {
 }
 
 impl Rules {
-    /// What a new child account gets: the default limits, and only the
-    /// usual applications (see App::ticked_first). Without them (the list
-    /// of applications could not be read), every application, as before a
-    /// parent turns the option on.
-    pub fn new_child(usual_apps: BTreeSet<String>) -> Self {
-        Rules::new_child_from(&Rules::to_start_with(), usual_apps)
-    }
-
     /// The rules "Add a child account" offers before the account is made:
     /// the default limits, and the applications validated by a parent
     pub fn to_start_with() -> Self {
