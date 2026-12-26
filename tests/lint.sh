@@ -71,6 +71,14 @@ if ! awk -v fedora="${fedora}" '$1 == fedora { found = 1 } END { exit !found }' 
     echo "No release name for Fedora ${fedora} in build_files/release-names: add one"
     exit 1
 fi
+# docs/roadmap.md names the two releases that follow
+for next in $((fedora + 1)) $((fedora + 2)); do
+    name="$(awk -v fedora="${next}" '$1 == fedora { print $2 }' build_files/release-names)"
+    if ! grep -qF "Fedora ${next}, named ${name:?no name for Fedora ${next}}" docs/roadmap.md; then
+        echo "docs/roadmap.md: say when Fedora ${next}, named ${name} is planned, and what else the coming year brings"
+        exit 1
+    fi
+done
 if grep -v '^#' build_files/release-names | grep -vxE '[0-9]+ [A-Z][a-z]+'; then
     echo "build_files/release-names: one line per Fedora release, its number and one word (Polaris)"
     exit 1
@@ -403,6 +411,7 @@ python3 -I .github/scripts/sbom-additions.py --self-test
 
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test
+python3 -I .github/scripts/crate-fixes.py --self-test
 
 # The exchange with Mozilla that signs our Firefox add-ons, against a stand-in
 python3 -I .github/scripts/mozilla-sign.py --self-test

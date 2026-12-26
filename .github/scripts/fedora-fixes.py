@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Fedora's security fixes that the stable and testing images lack.
+"""The security fixes that the stable and testing images lack.
 
 Reads what dnf lists inside each image (`dnf5 advisory list --security
---json`: the advisories whose packages are newer than the image's) and
-writes a report in Markdown. A fix needs a person when stable has lacked it
-for more than STABLE_DAYS, when it is critical or important and testing
-already has it (promote sooner: docs/maintaining.md), or when testing has
-lacked it for more than TESTING_DAYS. With --issue, the issue TITLE lists
-those fixes: edited in place, a comment only for the ones it did not name
-yet, closed once none is left. An image that could not be read is
-reported as such, never as up to date: the issue then stays as it is.
+--json`), completed by crate-fixes.py with the crates of our programs. Fedora's
+fix needs a person when stable has lacked it for more than STABLE_DAYS, when it
+is critical or important and testing already has it, or when testing has lacked
+it for more than TESTING_DAYS. No daily build brings a crate's: it needs one at
+once. With --issue, the issue TITLE lists those fixes: edited in place, a
+comment only for the ones it did not name yet, closed once none is left. An
+image that could not be read is reported as such, never as up to date: the
+issue then stays as it is. What to do: docs/maintaining.md.
 
 Usage: fedora-fixes.py RESULTS --images NAME... [--issue] [--now EPOCH]
        fedora-fixes.py --self-test
@@ -35,7 +35,11 @@ CHANNELS = ("stable", "testing")
 # ships it (SECURITY.md), the daily build to testing within a day or two
 STABLE_DAYS = 15
 TESTING_DAYS = 3
-URGENT = {"critical", "important"}
+# From here on, a build that enters testing may miss the last weekly
+# promotion before STABLE_DAYS
+PROMOTE_DAYS = STABLE_DAYS - 7
+# A severity nobody gave counts as a high one until someone reads the flaw
+URGENT = {"critical", "important", "unknown"}
 NAMED = re.compile(r"<!-- named: ([A-Za-z0-9, -]*) -->")
 DAY = 86400
 
@@ -90,6 +94,7 @@ def advisories(lists, now):
                 "name": entry["name"],
                 "severity": (entry.get("severity") or "None").capitalize(),
                 "since": epoch(entry.get("buildtime"), now),
+                "ours": entry.get("ours", False),
                 "packages": set(),
                 "missing": set(),
             })
@@ -101,6 +106,13 @@ def advisories(lists, now):
         testing = any(channel == "testing" for _, channel in adv["missing"])
         adv["days"] = days
         adv["why"] = []
+        if adv["ours"]:
+            due = time.strftime("%Y-%m-%d", time.gmtime(adv["since"] + STABLE_DAYS * DAY))
+            if testing:
+                adv["why"].append(f"update the crate: stable needs it by {due}")
+            elif adv["severity"].lower() in URGENT or days >= PROMOTE_DAYS:
+                adv["why"].append(f"testing has it: promote sooner, stable needs it by {due}")
+            continue
         if stable and not testing and adv["severity"].lower() in URGENT:
             adv["why"].append("testing has it: promote sooner")
         if stable and days > STABLE_DAYS:
@@ -110,8 +122,16 @@ def advisories(lists, now):
     return sorted(found.values(), key=lambda a: (not a["why"], a["since"], a["name"]))
 
 
+def page(name):
+    if name.startswith("RUSTSEC-"):
+        return f"https://rustsec.org/advisories/{name}.html"
+    if name.startswith("GHSA-"):
+        return f"https://github.com/advisories/{name}"
+    return f"https://bodhi.fedoraproject.org/updates/{name}"
+
+
 def row(adv, images):
-    link = f"[{adv['name']}](https://bodhi.fedoraproject.org/updates/{adv['name']})"
+    link = f"[{adv['name']}]({page(adv['name'])})"
     where = []
     for channel in CHANNELS:
         missing = [image for image in images if (image, channel) in adv["missing"]]
@@ -122,7 +142,7 @@ def row(adv, images):
             f"| {', '.join(where)} | {'; '.join(adv['why']) or 'next promotions'} |")
 
 
-HEAD = ("| Advisory | Severity | Packages | In Fedora since | Missing from | Why |\n"
+HEAD = ("| Advisory | Severity | Packages | Out since | Missing from | Why |\n"
         "| --- | --- | --- | --- | --- | --- |")
 
 
@@ -131,7 +151,7 @@ def table(advs, images):
 
 
 def report(advs, lists, versions, problems, images):
-    lines = ["## Fedora security fixes", "", "| Image | stable | testing |", "| --- | --- | --- |"]
+    lines = ["## Security fixes", "", "| Image | stable | testing |", "| --- | --- | --- |"]
     for image in images:
         cells = []
         for channel in CHANNELS:
@@ -166,9 +186,10 @@ def checked(versions, images):
 
 def issue_body(urgent, images, named, run_url, versions):
     return "\n".join([
-        "Fedora has shipped these security fixes and the published images lack them "
-        "(both editions are checked every day). What to do: docs/maintaining.md, "
-        "\"A Fedora security fix sooner\". This issue closes once none is left.",
+        "These security fixes are out, in Fedora or in a crate of our programs, and the "
+        "published images lack them (both editions are checked every day). What to do: "
+        "docs/maintaining.md, \"A security fix sooner\" and \"A vulnerable crate\". This "
+        "issue closes once none is left.",
         "",
         table(urgent, images),
         "",
@@ -267,6 +288,18 @@ def self_test():
         assert "Fixes that need a person (3)" in text and "Brought by the next promotions (2)" in text, text
         assert "| stable (sterenn-nvidia), testing (sterenn-nvidia) |" in row(advs["FEDORA-2027-e"], images)
         assert "| stable, testing | testing lacks it for 4 days |" in row(advs["FEDORA-2027-d"], images)
+
+        # A crate of our programs: from the first day, with the day it is due
+        def crate(days, severity, *channels):
+            fix = {**entry("RUSTSEC-2027-0001", severity, days, "inflate-1.4.1-crate"), "ours": True}
+            [adv] = advisories({("sterenn", channel): [fix] for channel in channels}, now)
+            return adv
+        assert crate(0, "Low", "stable", "testing")["why"] == ["update the crate: stable needs it by 2027-01-30"]
+        assert crate(1, "Important", "stable")["why"] == ["testing has it: promote sooner, stable needs it by 2027-01-29"]
+        assert crate(1, "Unknown", "stable")["why"] and crate(PROMOTE_DAYS, "Low", "stable")["why"]
+        assert not crate(PROMOTE_DAYS - 1, "Low", "stable")["why"]
+        assert "[RUSTSEC-2027-0001](https://rustsec.org/advisories/RUSTSEC-2027-0001.html) | Low | inflate |" in row(
+            crate(0, "Low", "stable"), images)
 
         # The issue: opened, then edited with a comment only for new fixes,
         # then closed

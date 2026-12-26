@@ -2,7 +2,8 @@
 name: Fedora security fixes
 # Every day, dnf lists inside the stable and testing images of both editions
 # the Fedora security advisories whose fixed packages are newer than the
-# image's (.github/scripts/fedora-fixes.py). A fix that needs a person (stable
+# image's, and crate-fixes.py adds those of the crates in our programs
+# (.github/scripts/fedora-fixes.py). A fix that needs a person (stable
 # lacks it for long, or testing has an important one) keeps the issue
 # "Security fixes waiting for stable" open, and docs/maintaining.md says what
 # to do. Pull requests that change this check run it without the issue.
@@ -18,6 +19,7 @@ on:
     paths:
       - '.github/workflows/fedora-fixes.yml'
       - '.github/scripts/fedora-fixes.py'
+      - '.github/scripts/crate-fixes.py'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -63,7 +65,8 @@ jobs:
           for channel in stable testing; do
             ref="${IMAGE,,}:${channel}"
             base="${out}/${NAME}.${channel}"
-            if ! version="$(skopeo inspect --retry-times 3 --format '{{ index .Labels "org.opencontainers.image.version" }}' "docker://${ref}")"; then
+            if ! read -r version commit < <(skopeo inspect --retry-times 3 --format \
+                 '{{ index .Labels "org.opencontainers.image.version" }} {{ index .Labels "org.opencontainers.image.revision" }}' "docker://${ref}"); then
               echo "could not inspect ${ref}" > "${base}.error"
               continue
             fi
@@ -75,6 +78,7 @@ jobs:
                  dnf5 -q advisory list --security --json --repo=fedora --repo=updates \
                  > "${base}.json" 2> "${base}.log" && jq -e 'type == "array"' "${base}.json" >/dev/null; then
               echo "${version}" > "${base}.version"
+              echo "${commit}" > "${base}.commit"
               echo "${ref} (${version}): $(jq '[.[].name] | unique | length' "${base}.json") advisories missing"
             else
               cat "${base}.log" "${base}.json" >&2 || true
@@ -111,7 +115,9 @@ jobs:
             .github/scripts
 
       - name: Check the report's rules
-        run: python3 -I .github/scripts/fedora-fixes.py --self-test
+        run: |
+          python3 -I .github/scripts/crate-fixes.py --self-test
+          python3 -I .github/scripts/fedora-fixes.py --self-test
 
       # An image whose job failed has no list: the report says it is unknown
       - name: Download the lists
@@ -129,6 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/fixes"
+          python3 -I .github/scripts/crate-fixes.py "${RUNNER_TEMP}/fixes" --images sterenn sterenn-nvidia
           # shellcheck disable=SC2086 # ISSUE is empty or one option
           python3 -I .github/scripts/fedora-fixes.py "${RUNNER_TEMP}/fixes" \
             --images sterenn sterenn-nvidia ${ISSUE} | tee -a "${GITHUB_STEP_SUMMARY}"

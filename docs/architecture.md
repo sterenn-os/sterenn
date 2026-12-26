@@ -93,7 +93,7 @@ How they are tracked:
   and digests, Actions, and versions written in the build scripts. Most small
   updates merge once every check passes. Major ones wait for a maintainer.
 - `check-cosmic-version.yml` looks for new Fedora and COSMIC versions every
-  day, and `fedora-fixes.yml` lists the Fedora security fixes missing from
+  day, and `fedora-fixes.yml` lists the security fixes missing from
   `stable` and `testing`.
 - cargo deny checks the crates, npm audit the npm packages and zizmor the
   actions, in every pull request that changes them and again every week

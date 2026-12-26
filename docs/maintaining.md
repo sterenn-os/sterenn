@@ -13,7 +13,7 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
-| Every day, 09:47 | `fedora-fixes.yml` | Lists the Fedora security fixes that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in English and in French (also on pull requests that change the test) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
@@ -119,7 +119,7 @@ passed go online, then the release notes and the website follow.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main`, wait for it, then run `promote-stable.yml` by hand with
   `source_tag` left empty: it takes the newest `testing` build.
-- **A Fedora security fix sooner**: the "Security fixes waiting for stable"
+- **A security fix sooner**: the "Security fixes waiting for stable"
   issue names each fix that needs a person, and why. When `testing` already
   has a critical or important one, run `promote-stable.yml` by hand with
   `source_tag` left empty, tests included: it takes the newest `testing`
@@ -127,8 +127,11 @@ passed go online, then the release notes and the website follow.
   change in that build still needs its 7 days in `testing` (above), wait
   for them instead. When `testing` lacks a fix for days, look at the daily
   build (a failed run, or a base image that lags). When `stable` lacks one
-  for more than 15 days, look at the last promotion. The issue closes on
-  its own once no fix needs a person.
+  for more than 15 days, look at the last promotion. A crate of our programs
+  has the day `stable` needs the fix by, which SECURITY.md promises: update it
+  (see "A vulnerable crate"), then promote sooner if the weekly promotion
+  comes after that day. The issue closes on its own once no fix needs a
+  person.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -281,7 +284,9 @@ the installed systems start.
 
 The COSMIC version is pinned in `build_files/cosmic-version`. When Fedora
 ships a new one, `check-cosmic-version.yml` opens a pull request (label
-`cosmic-update`), builds it and merges it if it is green.
+`cosmic-update`), builds it and merges it if it is green. When it brings
+something that [the roadmap](roadmap.md) and
+[Decisions](decisions.md#left-out-on-purpose) wait for, take it off both.
 
 When that pull request fails, the cause is usually one of Sterenn OS's
 changes to COSMIC no longer fitting the new code:
@@ -427,6 +432,8 @@ Each release also brings its own star, before its pull request merges:
   `build_files/first_steps/src/missions_data.rs`, added to `ALL`, and its
   texts in the tour's catalog in every language. Without one, children
   keep the newest constellation there is.
+- [The roadmap](roadmap.md): the two releases after it, and what is planned
+  for the year to come. The lint refuses a pull request without them.
 
 ## On an installed computer
 
@@ -588,6 +595,10 @@ The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
    and a date to look again (the next COSMIC update at the latest), and
    remove it then.
 
+`stable` needs the fix at most 15 days after the flaw is public and a fixed
+version is out ([SECURITY.md](../SECURITY.md#flaws-found-by-tools)). The issue
+"Security fixes waiting for stable" gives the day.
+
 When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
 `msgstr` is outside the conflict markers. When keeping both sides, check that
@@ -675,7 +686,10 @@ apps, the texts, the website and these documents. Each finding has a proof
 (a file and its line, or a command and its output) and a severity, and the
 threat model is compared with the code row by row. The report stays private
 while it names flaws not fixed yet. The rules it holds the code to are those
-of this folder: a rule it lacks is added here.
+of this folder: a rule it lacks is added here. It also compares the table of
+[GOVERNANCE.md](../GOVERNANCE.md#members) with who has access on GitHub,
+Cloudflare and the other accounts below, and the roadmap with what is under
+way.
 
 ## Continuity
 
@@ -739,6 +753,21 @@ When a piece is lost:
 - The Renovate app: pinned versions (Actions, crates, digests, the
   programs of the build scripts) stay as they are until someone raises them.
   Fedora's packages still come with every build.
+
+### Give someone access
+
+In this order, for a person or an app, and again for each further right:
+
+1. The review of GOVERNANCE.md ("Becoming a maintainer"): the changes they had
+   merged, how they work with others, who they are.
+2. A pull request that adds them to the table of
+   [GOVERNANCE.md](../GOVERNANCE.md#members), with the access they get and, in
+   its description, what the review looked at.
+3. Once it is merged, the access itself, no more than the table says.
+   Two-factor authentication is required in the organization.
+
+When someone leaves, the access goes first, then their line of the table, then
+every secret and key they could read ("Change the other secrets").
 
 ### Without the coding assistant or the project notes
 

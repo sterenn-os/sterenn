@@ -22,10 +22,11 @@ Tuesday to a build that has spent a week on `testing`, so a Fedora fix
 usually reaches `stable` 8 to 15 days after Fedora ships it. The maintainer
 can also promote a newer build sooner, once it passed its tests. A failed
 build or promotion makes it later: a weekly check opens an issue when `stable`
-is more than 15 days old. A daily check lists the Fedora security fixes that
-`stable` and `testing` lack, in both editions, and opens an issue when
-`stable` has lacked one for more than 15 days or when an important one is
-already in `testing`, which can then be promoted to `stable` sooner. Flatpak
+is more than 15 days old. A daily check lists the security fixes of Fedora and
+of the crates in our programs that `stable` and `testing` lack, in both
+editions, and opens an issue when `stable` has lacked one of Fedora's for more
+than 15 days, when an important one is already in `testing`, which can then be
+promoted to `stable` sooner, or as soon as a crate has one. Flatpak
 apps (Firefox, Thunderbird...) update every day from Flathub, whatever the
 channel.
 
@@ -69,13 +70,13 @@ fails:
 
 The first three run when a pull request changes what they read, and again
 every Monday for what was published since, the day before the weekly `stable`.
-A daily check does the same for Fedora's packages (above).
+The daily check above counts the days for Fedora's packages and our crates.
 
 What is found later opens an issue, and is settled in one of two ways:
 
 - **Fixed**: when our programs or the image can be reached by it, `stable`
-  has the fix at most 15 days after a fixed version is out, sooner when it is
-  of high severity.
+  has the fix at most 15 days after the flaw is public and a fixed version is
+  out, sooner when it is of high severity.
 - **Accepted by name**: when it cannot be reached, or has no fix yet. It is
   listed with its reason in the file above, and looked at again with each
   COSMIC update. Another flaw of the same package still fails.
