@@ -136,22 +136,28 @@ else
 fi
 
 # A parent's password, asked each time (auth_admin, not remembered), for the
-# clock, a network connection such as a VPN, and the services. For a program
-# of the graphical session, as in parental_checks for the time zone
+# clock and a network connection such as a VPN. For a program of the graphical
+# session, as in parental_checks for the time zone
 panel="$(pgrep -u "${desktop_child}" -x cosmic-panel | head -n 1)"
 if [[ -n "${panel}" ]]; then
+    asks() { # <action> <expected answer> <what is wrong otherwise>
+        local answer
+        answer="$(pkcheck --action-id "$1" --process "${panel}" 2>&1)"
+        grep -qE "result=$2\$" <<<"${answer}" || echo "FAIL $1 $3: ${answer:-allowed}"
+    }
     for action in org.freedesktop.timedate1.set-time org.freedesktop.timedate1.set-ntp \
         org.freedesktop.NetworkManager.settings.modify.own \
-        org.freedesktop.NetworkManager.settings.modify.system \
-        org.freedesktop.systemd1.manage-units; do
-        answer="$(pkcheck --action-id "${action}" --process "${panel}" 2>&1)"
-        grep -q 'result=auth_admin$' <<<"${answer}" \
-            || echo "FAIL ${action} does not ask a parent each time: ${answer:-allowed}"
+        org.freedesktop.NetworkManager.settings.modify.system; do
+        asks "${action}" auth_admin "does not ask a parent each time"
     done
+    # Remembered for a few minutes: "Switch user" and "Check now" use it too
+    # (build_files/55-parental-polkit.sh)
+    asks org.freedesktop.systemd1.manage-units 'auth_admin(_keep)?' "does not ask a parent"
 else
     echo "FAIL ${desktop_child} has no desktop open"
 fi
 runuser -u "${child}" -- systemctl --no-ask-password stop "${service}" >/dev/null 2>&1 \
     && echo "FAIL a child's account can stop ${service}"
 systemctl -q is-active "${service}" || echo "FAIL ${service} does not run"
+echo "Checked in ${SECONDS} s"
 exit 0
