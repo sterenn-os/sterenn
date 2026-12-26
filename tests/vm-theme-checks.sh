@@ -18,6 +18,11 @@ for _ in {1..8}; do
         : >"${told}"
         output="$(ujust toggle-dark-mode "${theme}" </dev/null 2>&1)" \
             || { echo "FAIL ujust toggle-dark-mode ${theme}: ${output}"; exit 0; }
+        for _ in {1..50}; do
+            grep -q "prefer-${theme}" "${told}" && break
+            sleep 0.2
+        done
+        # The old theme can come after the new one
         sleep 1
         grep -q "prefer-${theme}" "${told}" || silent=$((silent + 1))
         if grep -v "prefer-${theme}" "${told}"; then again=$((again + 1)); fi

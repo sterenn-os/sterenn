@@ -353,6 +353,8 @@ elif (( errors == 0 )); then
         while IFS= read -r line; do
             [[ "${line}" == "FAIL "* ]] && { echo "::error::Theme: ${line#FAIL }"; errors=1; }
         done <<< "${theme_checks}"
+        # The compositor takes the dark theme back too
+        demo_dark_theme true || errors=1
     fi
     vm_check_crashes boot || errors=1
     # After the crash check: applets dump their core when the panel they
