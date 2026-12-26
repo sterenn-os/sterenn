@@ -978,10 +978,11 @@ service, with SELinux and the unit's sandbox
 | `.github/scripts/codeql-result.sh` | Every pull request but those of forks ("All checks") | CodeQL analyzed the commit and found no problem |
 | `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed, the lint among them: the one check the rule on `main` asks for |
 | `.github/workflows/devcontainer.yml` | Pull requests that change the development container, and every week | `.devcontainer/` builds with Docker and with rootless Podman, and the apps' tests, `just lint`, the website's build, a fuzz target and the coverage measure run in it |
-| `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
+| `Containerfile.helpers` | Image build | The apps' unit tests, some of which use the windows as a person does and press each of their controls (`use_check.rs`, `press_check.rs`), clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
 | `tests/vm-update-test.sh` | After each `testing` build ("Test image updates", with an issue when it fails), and before a stable promotion | Updates from `stable` to the new image with the automatic update, reboots, rolls back. Children's rules must still apply after each step. A version without a login screen must be left by itself |
+| `tests/vm-journeys-test.sh`, `tests/journeys/` | Every Monday, on the published `testing` | A family's use of the computer in a virtual machine, in English and in French: the words read on the screen (tesseract), clicks and keys, each result checked on the system |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 
 ## Publishing

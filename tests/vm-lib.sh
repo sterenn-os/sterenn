@@ -1158,18 +1158,26 @@ EOF_CHANGE
 # Usage: vm_check_crashes <label>
 #   Programs that crashed since the system started (systemd-coredump). A crash
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
-#   a warning. So are a panic in the test user's session and the app problems
-#   of the tour. Run after desktop_tour, which starts the session and some apps.
+#   a warning. So is a COSMIC app that crashes in wl_proxy_destroy: its window
+#   is closed already, and nobody sees it (our apps leave before, with quit in
+#   build_files/first_steps/src). Errors too: a panic in the test user's
+#   session and the app problems of the tour. Run after desktop_tour, which
+#   starts the session and some apps.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes line name panics
+    local label="$1" errors=0 crashes closing line name panics
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
     crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
+    closing=" $(awk '/^Process [0-9]+ \(cosmic-(edit|files|player|settings|store|term)\)/ { pid = $2; next }
+        /^Process / { pid = "" }
+        pid && /^ *#[0-3] .* wl_proxy_destroy / { print pid; pid = "" }' <<< "${crashes}" | tr '\n' ' ')"
     while IFS= read -r line; do
-        [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
-        name="${BASH_REMATCH[1]}"
+        [[ "${line}" =~ ^Process\ ([0-9]+)\ \((.*)\)\ of\ user ]] || continue
+        name="${BASH_REMATCH[2]}"
         # (names are cut to 15 characters: sterenn-tou)
-        if ours_or_cosmic "${name}"; then
+        if [[ "${closing}" == *" ${BASH_REMATCH[1]} "* ]]; then
+            warning "${label}: ${name} crashed as its window closed (${line})"
+        elif ours_or_cosmic "${name}"; then
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else

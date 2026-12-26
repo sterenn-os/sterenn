@@ -1,0 +1,103 @@
+---
+# Journeys test: what a family does with the computer, from the first login
+# to a child's day, in a virtual machine that runs the published `testing`
+# image (tests/vm-journeys-test.sh). It reads the screen, clicks and types, in
+# English and in French, side by side: about 25 minutes. The parts of the
+# journeys that need no real system run in the apps' unit tests, in every
+# image build.
+# - Every Monday, before the promotion of `testing` to `stable`. A failure
+#   opens an issue.
+# - On pull requests that change the test: it runs on the published image,
+#   not on the pull request's own changes to the system.
+name: Test journeys
+
+on:
+  schedule:
+    - cron: '41 2 * * 1'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/journeys/**'
+      - 'tests/vm-journeys-test.sh'
+      - '.github/workflows/test-journeys.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the image (e.g. testing, stable or 20261113)"
+        required: true
+        default: testing
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  journeys:
+    name: Journeys (${{ matrix.language }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, fr]
+    env:
+      TAG: ${{ inputs.tag || 'testing' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Prepare the test
+        uses: ./.github/actions/vm-test-setup
+
+      - name: Read French on the screen
+        if: matrix.language == 'fr'
+        run: .github/scripts/apt-install.sh --no-install-recommends tesseract-ocr-fra
+
+      - name: Journeys
+        timeout-minutes: 80
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          LANGUAGE: ${{ matrix.language }}
+        run: tests/vm-journeys-test.sh "${IMAGE}:${TAG}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys"
+
+      - name: Publish the results
+        if: always()
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/journeys
+          name: journeys-${{ matrix.language }}
+          title: Journeys in ${{ matrix.language }} (${{ env.TAG }})
+
+  report:
+    name: Report the result
+    needs: journeys
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.journeys.result }}
