@@ -14,16 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Advisory: why it does not matter here, and when to remove it
-CHEERIO = ("domutils on nested pages: web-ext's linter only reads our own files. "
-           "Until cheerio takes domutils 4.1")
-ACCEPTED = {
-    "GHSA-42h4-gpjh-8xhf": CHEERIO,
-    "GHSA-5pwf-qwq7-cwxj": CHEERIO,
-    "GHSA-67qx-9g9r-35qr": CHEERIO,
-    "GHSA-f3vc-4w2g-4762": CHEERIO,
-    "GHSA-pvqx-4ghw-x6gp": CHEERIO,
-    "GHSA-qx47-vpjg-465w": CHEERIO,
-}
+ACCEPTED = {}
 
 
 def advisories(folder):

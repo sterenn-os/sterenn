@@ -404,6 +404,9 @@ python3 -I .github/scripts/sbom-additions.py --self-test
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test
 
+# The exchange with Mozilla that signs our Firefox add-ons, against a stand-in
+python3 -I .github/scripts/mozilla-sign.py --self-test
+
 # The pull request title rule holds its own examples
 python3 -I tests/check-pr-title.py --self-test
 

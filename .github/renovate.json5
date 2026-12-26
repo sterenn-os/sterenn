@@ -183,14 +183,6 @@
       "automerge": false
     },
     {
-      // The npm tool that receives the Mozilla signing key
-      // (sign-firefox-theme.yml): its updates, the weekly lock file refresh
-      // included, wait for a human look
-      "description": "web-ext, which signs the Firefox theme: never merged by Renovate",
-      "matchFileNames": ["branding/firefox-theme/web-ext/**"],
-      "automerge": false
-    },
-    {
       // Deno, which the video tool of Downloads fetches at its pinned
       // version: the checksum and size of the new zip go beside the version
       // by hand

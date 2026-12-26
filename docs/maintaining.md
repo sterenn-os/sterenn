@@ -45,9 +45,7 @@ Two badges of the README follow the project's practices:
   low while one person maintains the project. "Vulnerabilities" also counts
   notices that are no known flaw, such as a crate no longer maintained: the
   ones we looked at are in `osv-scanner.toml`, beside the `Cargo.lock` of the
-  apps, with their reason. The six of `web-ext`, the tool that packs our
-  Firefox add-ons, still count: `tests/check-npm-audit.py` says why we accept
-  them.
+  apps, with their reason.
 - **OpenSSF Best Practices** holds the maintainers' own answers, on
   [bestpractices.dev](https://www.bestpractices.dev/projects/18523). When a
   change makes one wrong (a new test, a signing key, a security rule),
@@ -491,7 +489,7 @@ step. The usual causes:
 | Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
-| "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
+| "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
@@ -824,22 +822,25 @@ top.
   key. Users enroll it once (`ujust enroll-secure-boot-key`, password
   `sterennos`).
 - The Firefox theme (`branding/firefox-theme`) is signed by Mozilla: Firefox
-  installs only signed add-ons. When a branch changes it,
-  `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
+  installs only signed add-ons. When a branch changes it, run "Sign add-on"
+  (`sign-addon.yml`) from `main`, with the name of the branch. Nothing goes to
+  Mozilla otherwise. It has the theme signed as an unlisted add-on (no public
   page) with the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` of the
   environment `mozilla`, an addons.mozilla.org API key of the Mozilla account
-  that owns the theme. These workflows run on branches: keep a required
-  reviewer on that environment, and no copy of its two secrets among those
-  of the repository, which any branch's run can read.
+  that owns the theme. That environment takes `main` only and has a required
+  reviewer, so each file sent waits for a maintainer's approval. Keep no copy
+  of its two secrets among those of the repository, which any branch's run
+  can read.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
-  theme's id. When Mozilla takes longer than a run waits (40 minutes), run
-  the workflow again on the branch: it fetches the version once approved
-  (`web-ext/signed.mjs`) instead of sending it again. Later versions reach
+  theme's id. Mozilla checks the file with its own linter before it takes the
+  version: the log shows what it says, and a refused file does not use up the
+  version. When its approval takes longer than a run waits (40 minutes), run
+  the workflow again: it fetches the version once approved instead of sending
+  it again (`.github/scripts/mozilla-sign.py`). Later versions reach
   Firefox from the site, as the extension's do (below).
 - The Sterenn Download Manager extension (`build_files/downloads_extension`)
-  is signed the same way, with the same key: when a branch changes it,
-  `sign-downloads-extension.yml` sends it to Mozilla. Its signed file is
+  is signed the same way, by the same workflow. Its signed file is
   `system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi`. Raise the
   version in its `manifest.json` with every change. Firefox installs that
   file once (policy). Later versions reach Firefox and the browsers based on

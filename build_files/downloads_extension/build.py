@@ -3,8 +3,7 @@
 
 One extension for the browsers based on Firefox and on Chrome: its files are
 in this folder. Firefox installs it only once Mozilla signed it (unlisted):
-sign-downloads-extension.yml, started by a push that changes them, has the
-packed files signed.
+sign-addon.yml, started by hand, has the packed files signed.
 
 Usage: python3 build.py pack OUTPUT.xpi   (unsigned: for the boot test,
                                            which installs it for a session)

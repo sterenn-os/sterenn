@@ -279,7 +279,7 @@ jobs:
           persist-credentials: false
 
       # A change to build.py that was not followed by a new signed file never
-      # reaches the image (see .github/workflows/sign-firefox-theme.yml)
+      # reaches the image (see .github/workflows/sign-addon.yml)
       - name: Committed theme is signed and matches its script
         if: steps.changed.outputs.changed == 'true'
         run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi

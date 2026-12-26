@@ -206,11 +206,10 @@ still missing.
 - The Downloads browser extension: copy
   `build_files/downloads_extension/_locales/en/messages.json` to
   `_locales/<code>/` and translate each `message`. Its store listing is in
-  `build_files/downloads_chrome/listing.json`. A push that changes the
-  extension has Mozilla sign it (`sign-downloads-extension.yml`): raise
-  the `version` of its `manifest.json` each time. Mozilla only signs from
-  a branch of this repository: from a fork, the lint stays red on this point
-  until a maintainer has committed the signed file.
+  `build_files/downloads_chrome/listing.json`. Raise the
+  `version` of its `manifest.json` with every change. The lint stays red on
+  this point until a maintainer has had Mozilla sign it (`sign-addon.yml`)
+  and has committed the signed file.
 - Folder names: the Family folder (`src/family_folder.rs` and
   `build_files/filemanager/patch.py`) and the games folder
   (`system_files/usr/libexec/sterenn-games-folder`).
