@@ -106,6 +106,7 @@ pub const TEXTS: &[&str] = &[
     "Clear the list…",
     "How downloads are handled.",
     "How files get here",
+    "Ctrl",
     "A link from elsewhere",
     "Use Add links…, or paste or drop one here.",
     "From a browser",

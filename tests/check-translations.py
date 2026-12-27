@@ -5,8 +5,8 @@
 - A text two programs share reads the same in both.
 - English, French and Italian use ’, French a no-break space before ? ! : ;
   and inside « », no space before "…", launchers, prompts and tips included.
-- A translation keeps the places its text fills ({}, {name}) and its numbers
-  (the guide's lines too), is not twice as long, says one "you".
+- A translation keeps the places its text fills ({}, {name}), its numbers
+  (the guide's too) and the keys' names, is not twice as long, one "you".
 - A text shown on one line in a narrow place fits there (ONE_LINE).
 - The website uses the apps' word for a thing. No text has a ";".
 - The English texts have no British spelling.
@@ -254,9 +254,16 @@ def semicolon(text):
     return any(SEMICOLON.findall(text))
 
 
+# What each language writes on its keyboards: {language: {key: its name}}
+KEY_NAMES = {
+    po.stem: {key: name for key, name in pairs(translations(po)) if key in ("Ctrl", "Enter", "Escape", "Shift") and name != key}
+    for po in (CRATE / "po").glob("*.po")
+}
+
+
 def wording(where, lang, text, translation, long=LONG, familiar=False):
     """What is wrong in how a translation reads: its numbers, its length, its
-    signs, the way it speaks to the person"""
+    signs, its keys, the way it speaks to the person"""
     if not translation:
         return
     if numbers(text) != numbers(translation) and (text, lang) not in OTHER_NUMBERS:
@@ -265,6 +272,9 @@ def wording(where, lang, text, translation, long=LONG, familiar=False):
         yield f"{where}: write {PERCENT.get(lang, '%')!r} after the number: {translation!r}"
     if semicolon(translation):
         yield f"{where}: a “;”, make it two sentences: {translation!r}"
+    for key, name in KEY_NAMES.get(lang, {}).items():
+        if re.search(rf"\b{key}\b", translation):
+            yield f"{where}: the {key} key is {name!r} there: {translation!r}"
     if len(translation) > max(long, 2 * len(text)) and text != text.lower():
         yield f"{where}: more than twice as long as {text!r}: {translation!r}"
     # (a bold word is a label it quotes)

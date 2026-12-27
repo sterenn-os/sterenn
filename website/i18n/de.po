@@ -541,7 +541,7 @@ msgid "NVIDIA version: a blue screen at the first restart"
 msgstr "NVIDIA-Version: ein blauer Bildschirm beim ersten Neustart"
 
 msgid "This is normal and happens only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
-msgstr "Das ist normal und passiert nur einmal, wenn Secure Boot an ist: Er erlaubt den NVIDIA-Treiber. Nutzen Sie die Pfeiltasten und <kbd>Enter</kbd>. Das Passwort ist <code>sterennos</code> (die Tastatur kann auf QWERTY stehen: <kbd>y</kbd> und <kbd>z</kbd> sind vertauscht)."
+msgstr "Das ist normal und passiert nur einmal, wenn Secure Boot an ist: Er erlaubt den NVIDIA-Treiber. Nutzen Sie die Pfeiltasten und <kbd>Eingabe</kbd>. Das Passwort ist <code>sterennos</code> (die Tastatur kann auf QWERTY stehen: <kbd>y</kbd> und <kbd>z</kbd> sind vertauscht)."
 
 msgid "Enroll key from disk"
 msgstr "Enroll key from disk"

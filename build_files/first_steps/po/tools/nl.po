@@ -1350,6 +1350,9 @@ msgstr "Het scherm vergrendelen"
 msgid "Your windows stay open"
 msgstr "Je vensters blijven open"
 
+msgid "Ctrl"
+msgstr "Ctrl"
+
 msgid "Shift"
 msgstr "Shift"
 
@@ -1423,7 +1426,7 @@ msgid "Use at least one letter or digit."
 msgstr "Gebruik minstens één letter of cijfer."
 
 msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
-msgstr "Kon niet van gebruiker wisselen: het scherm kon niet worden vergrendeld. Vergrendel het met Super + Escape en kies dan Gebruiker wisselen."
+msgstr "Kon niet van gebruiker wisselen: het scherm kon niet worden vergrendeld. Vergrendel het met Super + Esc en kies dan Gebruiker wisselen."
 
 msgid "Open the guide"
 msgstr "De handleiding openen"

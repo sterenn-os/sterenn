@@ -48,6 +48,7 @@ pub const TEXTS: &[&str] = &[
     "A parent confirms with their code or password",
     "Control Center",
     "Nothing found.",
+    "Ctrl",
     "Shift",
     "Escape",
     "Enter",
@@ -424,7 +425,7 @@ impl App {
 /// A key's name on screen ("Shift" is "Maj" in French)
 fn key_name(name: &'static str) -> &'static str {
     match name {
-        "Shift" | "Escape" => tr(name),
+        "Ctrl" | "Escape" | "Shift" => tr(name),
         _ => name,
     }
 }

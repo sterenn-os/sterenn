@@ -302,6 +302,9 @@ msgstr ""
 msgid "How files get here"
 msgstr ""
 
+msgid "Ctrl"
+msgstr ""
+
 msgid "A link from elsewhere"
 msgstr ""
 
