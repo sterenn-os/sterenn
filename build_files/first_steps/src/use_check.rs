@@ -529,6 +529,13 @@ where
         self.listen();
     }
 
+    /// What a window outside of the app answers, such as the one that
+    /// chooses a file
+    pub fn is_answered(&mut self, message: A::Message) {
+        self.tells(cosmic::Action::App(message));
+        self.settles();
+    }
+
     /// Starts what the window does in the background
     fn starts(&mut self, task: cosmic::iced::Task<Told<A>>) {
         if let Some(stream) = task::into_stream(task) {

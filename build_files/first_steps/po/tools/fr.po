@@ -1733,12 +1733,6 @@ msgstr "Accessibilité"
 msgid "accessibility, magnifier, zoom, contrast, screen reader, larger text"
 msgstr "accessibilité, loupe, zoom, contraste, lecteur d’écran, texte plus grand"
 
-msgid "Notifications"
-msgstr "Notifications"
-
-msgid "notifications, do not disturb, alerts"
-msgstr "notifications, ne pas déranger, alertes"
-
 msgid "Default apps"
 msgstr "Applications par défaut"
 

@@ -96,7 +96,7 @@ pub(super) fn test_sound() -> Option<&'static [&'static str]> {
     ];
     SOUNDS
         .into_iter()
-        .find(|command| in_path(command[0]) && Path::new(command[1]).is_file())
+        .find(|command| in_path(command[0]) && host::file(command[1]).is_file())
 }
 
 pub(super) fn heading<'a>(label: &'static str) -> Element<'a, Message> {
@@ -466,7 +466,7 @@ impl<T: Tour> App<T> {
                         Some(
                             widget::button::standard(tr("Switch"))
                                 .on_press_maybe(
-                                    (!switching && Path::new(system::UPDATES_HELPER).exists())
+                                    (!switching && host::file(system::UPDATES_HELPER).exists())
                                         .then_some(Message::SwitchNvidia),
                                 )
                                 .into(),
@@ -649,7 +649,7 @@ impl<T: Tour> App<T> {
         // For the parents (administrators): the people's accounts, the
         // children's with their limits (Control Center's symbol for
         // Parental controls)
-        let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
+        let parental = (system::is_admin() && host::file(PARENTAL).is_file()).then(|| {
             settings::item_row(vec![
                 row_disc("preferences-system-parental-controls-symbolic"),
                 two_lines(

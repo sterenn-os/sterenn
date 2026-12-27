@@ -34,13 +34,15 @@ stub() { # name [body]
     printf '#!/usr/bin/bash\necho "%s $*" >> "${LOG}"\n%s\n' "$1" "${2:-exit 0}" > "${STUBS}/$1"
     chmod +x "${STUBS}/$1"
 }
-for name in flatpak rpm-ostree umount mount chown chgrp groupadd usermod \
+for name in flatpak rpm-ostree chown chgrp groupadd usermod \
     userdel hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
 stub setfacl '[[ " ${FAILING:-} " != *" setfacl "* ]]'
-# Fail on request: FAILING="chpasswd" or "systemctl"
-stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
+# Fail on request: FAILING="chpasswd" or "systemctl". A disk that opens
+# already holds the file $HOLDS
+stub systemctl '[[ "$1" != start || -z "${HOLDS:-}" ]] || touch "${HOLDS}"
+[[ " ${FAILING:-} " != *" systemctl "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
 # printf into a stub that ended first would fail with a broken pipe)
 stub chpasswd 'cat > /dev/null; [[ " ${FAILING:-} " != *" chpasswd "* ]]'
@@ -101,8 +103,17 @@ esac'
 stub sterenn-bootc '[[ "$1" == status ]] || exit 0
 [[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1
 if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
+# A disk: its columns from DISK_<column>, open in the folder $OPEN_AT, with
+# Windows on it when WINDOWS=1. FAILING="umount": a file on it is open
+stub lsblk 'var="DISK_$2"; echo "${!var:-}"'
+stub mount '[[ -z "${WINDOWS:-}" ]] || mkdir -p "${@: -1}/Windows/System32"'
+stub umount '[[ -z "${WINDOWS:-}" ]] || rm -r "${@: -1}/Windows"
+[[ " ${FAILING:-} " != *" umount "* ]]'
+stub stat '[[ "$2" != %u ]] || { echo "${OWNER:-0}"; exit; }
+exec /usr/bin/stat "$@"'
 # fstab checks: the new file fails when VERIFY_NEW=1
-stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
+stub findmnt '[[ "$1" != -rno ]] || printf "%s\n" "${OPEN_AT:-}"
+[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
 # Accounts: uid from UID_<name> (none: no such account), groups from
 # GROUPS_<name>. Numeric ids are their own group
 stub id '
@@ -165,6 +176,7 @@ copy sterenn-tools-helper \
     -e "s|^OTD_SHA256=.*|OTD_SHA256=$(sum "${T}/fake-otd.tar.gz")|" \
     -e "s|^ASUS_SHA256=.*|ASUS_SHA256=$(sum "${T}/fake-asus.tar.gz")|" \
     -e "s|^MOUNT_ROOT=/var/mnt$|MOUNT_ROOT=${T}/mnt|" \
+    -e "s|/dev/disk/by-uuid/|${T}/by-uuid/|; s|-b \"\${dev}\"|-e \"\${dev}\"|" \
     -e "s|/var/lib/flatpak/overrides|${T}/overrides|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-updates-helper \
@@ -449,6 +461,78 @@ OVERRIDES="${T}/overrides"
 games_access on "${T}/mnt/Games"
 [[ "$(cat "${T}/overrides/com.usebottles.bottles")" == $'[Context]\nfilesystems='"${T}/mnt/Games;" \
     && "$(stat -c %a "${T}/overrides/com.usebottles.bottles")" == 644 ]] && ok || fail "launcher not given the folder"
+
+# A disk opened at every startup, as the person's: its line, then opened
+mkdir -p "${T}/by-uuid"
+touch "${T}/sdb1"
+ln -s "${T}/sdb1" "${T}/by-uuid/5555-AAAA"
+ln -s "${T}/sdb1" "${T}/by-uuid/AAAA-BBBB"
+export PKEXEC_UID=1000 DISK_TYPE=part DISK_RM=0 DISK_PKNAME=sdb DISK_TRAN=sata DISK_LABEL="My games" \
+    DISK_PARTTYPE=0fc63daf-8483-4772-8e79-3d69d8477de4 DISK_FSTYPE OPEN_AT WINDOWS FAILING=""
+opens() {
+    cp "${T}/fstab.before" "${T}/fstab"
+    rm -rf "${T}/overrides/net.lutris.Lutris" "${T}/mnt/My-games"
+    run sterenn-tools-helper disks 5555-AAAA=on
+}
+given() { logged "chown 1000:1000 ${T}/mnt/My-games"; }
+theirs="nosuid,nodev,uid=1000,gid=1000,umask=0022"
+for case in "ext4|ext4 defaults,nosuid,nodev|2" "btrfs|btrfs defaults,nosuid,nodev|0" "ntfs|ntfs3 ${theirs},windows_names|0" \
+    "exfat|exfat ${theirs}|0" "vfat|vfat ${theirs},shortname=mixed,utf8|0"; do
+    IFS='|' read -r DISK_FSTYPE kind check <<<"${case}"
+    opens
+    line="UUID=5555-AAAA ${T}/mnt/My-games ${kind},nofail,x-systemd.device-timeout=10s,x-gvfs-show,x-sterenn-disk 0 ${check}"
+    { [[ "${status}" == 0 && -z "${output}" && "$(cat "${T}/fstab")" == "$(cat "${T}/fstab.before")"$'\n'"${line}" ]] \
+        && logged "lsblk -dno TRAN /dev/sdb" && logged "systemd-escape -p --suffix=mount ${T}/mnt/My-games" \
+        && logged "systemctl start unit.mount" && grep -q "${T}/mnt/My-games;" "${T}/overrides/net.lutris.Lutris"; } \
+        && ok || fail "${DISK_FSTYPE} disk on: ${output}, $(tail -1 "${T}/fstab")"
+    # An empty Linux disk becomes the person's, the others are by their line
+    if [[ "${kind}" == *uid=* ]]; then ! given; else given; fi && ok || fail "${DISK_FSTYPE} disk on: given or not"
+done
+# Asked again: opened if it is not, its line written once
+cp "${T}/fstab" "${T}/fstab.on"
+for mounted in 1 0; do
+    MOUNTED="${mounted}" run sterenn-tools-helper disks 5555-AAAA=on
+    { [[ "${status}" == 0 && "$(grep -cx "systemctl start unit.mount" "${LOG}")" == "${mounted}" ]] \
+        && cmp -s "${T}/fstab.on" "${T}/fstab"; } && ok || fail "disk on again: ${output}"
+done
+# A Linux disk with files, or already someone's, keeps its owner
+DISK_FSTYPE=ext4
+HOLDS="${T}/mnt/My-games/saves" opens
+[[ "${status}" == 0 && -e "${T}/mnt/My-games/saves" ]] && ! given && ok || fail "disk with files: ${output}"
+OWNER=1001 opens
+[[ "${status}" == 0 ]] && ! given && ok || fail "disk of someone: ${output}"
+# Open in Files: closed there first
+OPEN_AT='/run/media/lea/My\x20games'
+opens
+{ [[ "${status}" == 0 ]] && logged "umount -- /run/media/lea/My games"; } && ok || fail "disk open in Files: ${output}"
+OPEN_AT=""
+# Left as they are, and why. fstab too, and no folder stays
+for case in "DISK_FSTYPE=BitLocker|encrypted" "DISK_FSTYPE=swap|unsupported" "DISK_TYPE=crypt|not-internal" \
+    "DISK_RM=1|not-internal" "DISK_TRAN=usb|not-internal" "OPEN_AT=/var|system" "FAILING=systemctl|not-opened" \
+    "DISK_PARTTYPE=C12A7328-F81F-11D2-BA4B-00A0C93EC93B|not-internal" "VERIFY_NEW=1|not-opened" \
+    "OPEN_AT=/run/media/lea/a FAILING=umount|busy" "DISK_FSTYPE=ntfs WINDOWS=1|windows" \
+    "DISK_FSTYPE=ntfs FAILING=systemctl|windows-not-shut-down"; do
+    IFS='|' read -r changes reason <<<"${case}"
+    rm -rf "${T}/mnt/My-games"
+    read -ra changes <<<"${changes}"
+    cp "${T}/fstab.before" "${T}/fstab"
+    : > "${LOG}"
+    status=0
+    output="$(export "${changes[@]}" PATH="${STUBS}:${PATH}"
+        "${T}/sterenn-tools-helper" disks 5555-AAAA=on 2>&1)" || status=$?
+    { [[ "${status}" == 1 && "${output}" == "5555-AAAA ${reason}" && ! -e "${T}/mnt/My-games" ]] \
+        && { [[ "${reason}" != windows ]] || grep -q "^umount " "${LOG}"; } \
+        && cmp -s "${T}/fstab.before" "${T}/fstab"; } && ok || fail "${changes[*]}: ${output}, not ${reason}"
+done
+cp "${T}/fstab.before" "${T}/fstab"
+run sterenn-tools-helper disks AAAA-BBBB=on
+{ [[ "${status}" == 1 && "${output}" == "AAAA-BBBB in-fstab" ]] && cmp -s "${T}/fstab.before" "${T}/fstab"; } \
+    && ok || fail "disk of the person's own line: ${output}"
+# Off with a file open on it: not at the next startup
+MOUNTED=0 FAILING=umount run sterenn-tools-helper disks 1234-ABCD=off
+{ [[ "${status}" == 0 && "${output}" == "1234-ABCD busy-until-restart" ]] && ! grep -q 1234-ABCD "${T}/fstab"; } \
+    && ok || fail "busy disk off: ${output}"
+unset PKEXEC_UID FAILING WINDOWS OPEN_AT "${!DISK_@}"
 
 # Folder names from labels: no way out of the disks' folder
 # shellcheck source=/dev/null

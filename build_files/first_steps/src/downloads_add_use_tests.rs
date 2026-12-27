@@ -1,0 +1,234 @@
+// "Add links" as a person goes through it: the first video of a page, a
+// torrent of which two files are wanted, links that give nothing.
+
+use super::*;
+
+const PAGE: &str = "https://videos.example.org/sky";
+const MAGNET: &str = "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&dn=Atlas";
+
+/// The answer to "look": a file for each link, a page for PAGE
+fn looks(request: &Value) -> Value {
+    let links = request["links"].as_array().cloned().unwrap_or_default();
+    let files: Vec<Value> = links
+        .iter()
+        .map(|link| {
+            let problem = if link == PAGE { "page" } else { "" };
+            json!({ "link": link, "name": "atlas.zip", "size": 1_000_000_000, "problem": problem })
+        })
+        .collect();
+    json!({ "ok": true, "files": files })
+}
+
+/// Léa pastes the address of a page. She thinks about it, then says yes to
+/// the tool: it comes, and the page is in a list she takes whole
+#[test]
+fn the_first_video_of_a_page() {
+    let test = "use_tests::add::the_first_video_of_a_page";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "tool": { "state": "absent" } });
+        let asked = engine_that_says(says, |request, says| {
+            match request["do"].as_str().unwrap_or_default() {
+                "look" => looks(request),
+                "tool" => {
+                    let got =
+                        json!({ "state": "fetching", "got": 12_000_000, "total": 46_000_000 });
+                    says["tool"] = got;
+                    json!({ "ok": true })
+                }
+                // Absent at the first look
+                "video" if says["tool"]["state"] == "absent" => {
+                    json!({ "ok": true, "videos": [{ "link": PAGE, "tool": "absent" }] })
+                }
+                "video" => json!({ "ok": true, "videos": [{
+                    "link": PAGE, "title": "The night sky", "site": "videos.example.org",
+                    "duration": 62, "top": 2160,
+                    "sizes": { "best": 900_000_000, "1080": 300_000_000, "720": 90_000_000, "sound": 5_000_000 },
+                    "list": { "title": "Sky nights", "count": 12, "duration": 3_720 },
+                }] }),
+                _ => json!({ "ok": true, "ids": [1] }),
+            }
+        });
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.clicks("Add links…");
+        lea.types(PAGE);
+        lea.sees("Save videos from web pages?");
+        lea.clicks("Not now");
+        // The page is left aside, and nothing was asked of the site
+        lea.sees("Add links");
+        lea.until(|lea| {
+            lea.texts()
+                .iter()
+                .any(|words| words.starts_with("videos.example.org: "))
+        });
+        let asks = |what: &str| {
+            asked
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|request| request["do"] == what)
+        };
+        assert!(!asks("video") && !asks("set"));
+        lea.clicks("Cancel");
+
+        lea.clicks("Add links…");
+        lea.types(PAGE);
+        lea.clicks("Continue");
+        lea.sees("The night sky");
+        assert!(asks("set") && asks("tool"));
+        lea.sees("videos.example.org · 1 min · In the list “Sky nights”");
+        lea.sees("About 300\u{a0}MB · 120\u{a0}GB free");
+        lea.clicks("Best available (4K)");
+        lea.sees("About 900\u{a0}MB · 120\u{a0}GB free");
+        lea.clicks("Sound only");
+        lea.sees("About 5.0\u{a0}MB · 120\u{a0}GB free");
+        lea.clicks("Video");
+        lea.clicks("HD (720p)");
+        lea.clicks("The whole list: 12 videos");
+        lea.sees("12 videos · 1 h 02 min in all · 120\u{a0}GB free");
+        lea.sees("They download one after the other.");
+        lea.clicks("Download");
+        let add = json!({
+            "do": "add_video", "link": PAGE, "whole": true, "quality": "720", "sound": false,
+        });
+        lea.until(|_| asked.lock().unwrap().last() == Some(&add));
+        assert!(!lea.shows("Add links"));
+    });
+}
+
+/// Two files of a torrent, then one less while it downloads
+#[test]
+fn the_files_of_a_torrent_are_chosen() {
+    let test = "use_tests::add::the_files_of_a_torrent_are_chosen";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "torrents": "on", "settings": { "send": true } });
+        let asked = engine_that_says(says, |request, says| {
+            let files = |chosen: &[bool]| -> Vec<Value> {
+                ["maps.pdf", "stars.pdf", "notes.txt"]
+                    .iter()
+                    .zip(chosen)
+                    .map(|(name, chosen)| json!({ "name": name, "size": 2_000_000, "chosen": chosen }))
+                    .collect()
+            };
+            match request["do"].as_str().unwrap_or_default() {
+                "set" => says["settings"]["torrents"] = json!(true),
+                "torrent" => {
+                    return json!({ "ok": true, "torrents": [{ "link": MAGNET, "torrent": {
+                        "hash": "0123", "name": "Atlas", "size": 6_000_000, "folder": true,
+                        "count": 3, "files": files(&[true; 3]),
+                    }}]});
+                }
+                "add_torrent" => {
+                    let mut line = file(1, "Atlas", "running");
+                    line["torrent"] = json!({ "hash": "0123", "folder": true });
+                    says["items"] = json!([line]);
+                }
+                "torrent_choose" => says["fewer"] = json!(true),
+                "torrent_files" => {
+                    let first = says["fewer"] != true;
+                    return json!({ "ok": true, "files": files(&[first, true, false]) });
+                }
+                _ => {}
+            }
+            json!({ "ok": true, "ids": [1] })
+        });
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.clicks("Add links…");
+        lea.types(MAGNET);
+        lea.sees("Download torrents?");
+        lea.clicks("Continue");
+        lea.sees("Atlas");
+        lea.sees("Files: 3 · 6.0\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Choose the files");
+        lea.sees("Tick the files to download.");
+        // Nothing ticked: "Download" does nothing
+        lea.clicks("Download");
+        lea.clicks("maps.pdf");
+        lea.clicks("stars.pdf");
+        lea.sees("Files: 2 · 4.0\u{a0}MB in all · 120\u{a0}GB free");
+        lea.clicks("Download");
+        let add = json!({ "do": "add_torrent", "hash": "0123", "files": [0, 1] });
+        lea.until(|_| asked.lock().unwrap().last() == Some(&add));
+        lea.sees("Atlas");
+        assert!(lea.presses_named("More actions"));
+        lea.clicks("Details");
+        lea.sees("Files of this torrent");
+        lea.clicks("maps.pdf");
+        let less = json!({ "do": "torrent_choose", "id": 1, "file": 0, "chosen": false });
+        lea.until(|_| asked.lock().unwrap().contains(&less));
+        // The last one stays
+        let before = asked.lock().unwrap().len();
+        lea.clicks("stars.pdf");
+        assert_eq!(asked.lock().unwrap().len(), before);
+    });
+}
+
+/// Links that give nothing, or that are here already: the dialog says so
+#[test]
+fn what_cannot_come_is_said() {
+    let test = "use_tests::add::what_cannot_come_is_said";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let says = json!({ "videos": "off", "torrents": "off", "free": 400_000_000 });
+        let asked = engine_that_says(says, |request, _| {
+            let mut answer = looks(request);
+            for look in answer["files"].as_array_mut().into_iter().flatten() {
+                match look["link"].as_str().unwrap_or_default() {
+                    "https://gone.example.org/a" => look["problem"] = json!("missing"),
+                    "https://away.example.org/a" => look["problem"] = json!("offline"),
+                    "https://example.org/here.zip" => {
+                        look["duplicate"] = json!("/home/lea/Downloads/here.zip");
+                    }
+                    _ => {}
+                }
+            }
+            if request["do"] == "look" {
+                answer
+            } else {
+                json!({ "ok": true, "ids": [1] })
+            }
+        });
+        // (links that another app opens with Downloads)
+        let opens = |links: &[&str]| {
+            let links = links.iter().map(|link| (*link).to_owned()).collect();
+            Person::<App>::opens(Flags { open: None, links }, SIZE)
+        };
+        // A parent allows neither videos nor torrents
+        let mut lea = opens(&[
+            PAGE,
+            MAGNET,
+            "https://gone.example.org/a",
+            "https://away.example.org/a",
+        ]);
+        lea.sees("Starts once the connection to the site is back: away.example.org");
+        let says = |lea: &mut Person<App>, start: &str| {
+            assert!(
+                lea.texts().iter().any(|words| words.starts_with(start)),
+                "{:#?}",
+                lea.texts()
+            );
+        };
+        says(&mut lea, "Torrents are turned off for your account.");
+        says(&mut lea, "gone.example.org: ");
+        says(
+            &mut lea,
+            "Not enough room on this computer: 800\u{a0}MB missing.",
+        );
+
+        // One of two files is here: only the other comes
+        let mut lea = opens(&[
+            "https://example.org/here.zip",
+            "https://example.org/new.zip",
+        ]);
+        lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
+        lea.clicks("Download");
+        lea.sees("You already have this file");
+        lea.clicks("Show the file");
+        let add = json!({ "do": "add", "links": ["https://example.org/new.zip"] });
+        lea.until(|_| asked.lock().unwrap().contains(&add));
+    });
+}

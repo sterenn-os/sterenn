@@ -1110,6 +1110,22 @@ if ldd /usr/libexec/sterenn-tools | grep 'not found'; then
     echo "sterenn-tools: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-tools --check
+# The pages of COSMIC Settings that the apps open are in the image's one:
+# it does not start with a page that it does not know
+calls="$(find /ctx/build_files/first_steps/src -name '*.rs' ! -name '*_tests.rs' ! -name '*_check.rs' \
+    -exec cat {} + | tr -s ' \n' ' ' \
+    | grep -oE '"cosmic-settings", (&\[)?"[a-z-]+"|OpenSettings\( ?"[a-z-]+"')"
+pages="$({
+    echo "${calls}"
+    sed -n '/^const COSMIC_PAGES/,/^\];/p' /ctx/build_files/first_steps/src/overview_search.rs
+    sed -n '/ SETTINGS_PAGES: /,/^\];/p' /ctx/build_files/first_steps/src/tools_menu.rs
+} | grep -oE '"[a-z-]+"[,)]*$' | tr -d '",)' | grep -v -- '-symbolic$' | sort -u)"
+(($(wc -l <<<"${calls}") >= 8 && $(wc -l <<<"${pages}") >= 15)) \
+    || { echo "Few pages of COSMIC Settings found in the apps: ${pages}"; exit 1; }
+for page in ${pages}; do
+    cosmic-settings "${page}" --help >/dev/null \
+        || { echo "COSMIC Settings has no page ${page}"; exit 1; }
+done
 grep -qx 'Exec=/usr/libexec/sterenn-tools --quick' \
     /usr/share/applications/io.github.sterenn_os.QuickMenu.desktop
 # Web apps (webapps.rs): the programs that make them and open them

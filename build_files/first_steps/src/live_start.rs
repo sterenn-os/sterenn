@@ -571,10 +571,11 @@ impl Application for LanguageScreen {
                 });
             }
             Message::DisplayState(state) => self.display = state,
-            Message::DisplayDone(large, done) => {
-                if done.is_ok() {
-                    self.display = Some(large);
-                }
+            Message::DisplayDone(large, Ok(())) => self.display = Some(large),
+            Message::DisplayDone(large, Err(error)) => {
+                let retry = Message::Display(large);
+                self.cards
+                    .push(Card::new(tr("Display"), failure::local(&error), retry));
             }
             Message::Reader(on) => {
                 self.reader = on;

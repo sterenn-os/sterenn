@@ -13,7 +13,8 @@
 use crate::i18n::{fill, tr};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
+use sterenn_apps::host;
 
 pub const HELPER: &str = "/usr/libexec/sterenn-tools-helper";
 /// The fstab option that marks the lines Tools manages
@@ -364,14 +365,14 @@ pub fn remember_windows(uuid: &str) {
 
 /// The disks of this computer (blocking: lsblk)
 pub fn read() -> Vec<Disk> {
-    let lsblk = Command::new("lsblk")
+    let lsblk = host::program("lsblk")
         .args(["-J", "-b", "-o", LSBLK_COLUMNS])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();
-    let fstab = std::fs::read_to_string("/etc/fstab").unwrap_or_default();
+    let fstab = std::fs::read_to_string(host::file("/etc/fstab")).unwrap_or_default();
     parse(&lsblk, &fstab, &windows_disks(), &|folder| {
         Path::new(folder).join("Windows/System32").is_dir()
     })

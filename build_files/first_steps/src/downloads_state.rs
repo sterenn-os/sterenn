@@ -569,7 +569,7 @@ impl Engine {
                 DELETE => delete = true,
                 _ => item.state = State::Waiting,
             },
-            Err(Failure::Offline | Failure::Busy(_)) if asked != GO => {
+            Err(Failure::Offline | Failure::Busy(_) | Failure::Updated) if asked != GO => {
                 item.state = if asked == PAUSE {
                     State::Paused
                 } else {

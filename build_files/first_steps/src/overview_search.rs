@@ -280,11 +280,6 @@ const COSMIC_PAGES: &[(&str, &str, &str)] = &[
         "accessibility",
     ),
     (
-        "Notifications",
-        "notifications, do not disturb, alerts",
-        "notifications",
-    ),
-    (
         "Default apps",
         "default apps, browser, email, mail, open with, PDF",
         "default-apps",

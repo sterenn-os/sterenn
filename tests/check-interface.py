@@ -141,7 +141,8 @@ for path in sorted(SRC.glob("*.rs")):
         fail(path, source, match.start(), "the keyboard reaches it: style::choices or style::switch_row")
     for match in re.finditer(r"\biced::exit\(", source):
         fail(path, source, match.start(), "a window ends through sterenn_apps::quit (lib.rs)")
-    window = re.search(r"\bimpl\b[^{]*\bApplication for\b", source)
+    # (a window that the tests make is not one of ours)
+    window = not name.endswith("_tests.rs") and re.search(r"\bimpl\b[^{]*\bApplication for\b", source)
     # (an applet's popup is the panel's: it has no window of its own)
     if window and "applet::" not in source:
         if "fn on_escape" not in source:

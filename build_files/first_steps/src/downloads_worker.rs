@@ -16,6 +16,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::Scope;
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, Part, State};
+use sterenn_core::host;
 
 /// Connections a large file starts with
 const FIRST: usize = 2;
@@ -879,7 +880,7 @@ pub fn start(shared: &Arc<Shared>, plan: Vec<u64>) {
         let shared = shared.clone();
         let spawned = std::thread::Builder::new()
             .name(format!("download-{id}"))
-            .spawn(move || run(shared, id, job));
+            .spawn(host::carried(move || run(shared, id, job)));
         if spawned.is_err() {
             engine.jobs.remove(&id);
             if let Some(item) = engine.item_mut(id) {

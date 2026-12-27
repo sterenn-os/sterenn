@@ -221,7 +221,7 @@ fn left(constellation: &Constellation, state: &State) -> usize {
 /// opens them.
 fn login() {
     let child = child_rules().is_some();
-    let system = std::fs::read_to_string(LAUNCHER).ok();
+    let system = std::fs::read_to_string(sterenn_apps::host::file(LAUNCHER)).ok();
     if let Err(error) = place_launcher(child, system.as_deref(), &own_launcher()) {
         eprintln!("Explorer's missions: the launcher: {error}");
     }
@@ -251,7 +251,7 @@ fn login() {
     let action = format!("open={}", tr("Open"));
     let (one, more) = constellation.waiting;
     let title = tr_n(one, more, left as u64).replace("{}", &left.to_string());
-    let output = std::process::Command::new("notify-send")
+    let output = sterenn_apps::host::program("notify-send")
         .args([
             "--app-name",
             tr("Explorer’s missions"),
@@ -267,7 +267,7 @@ fn login() {
         .output();
     if output.is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "open") {
         // As a unit of its own, so that the window stays once this ends
-        let started = std::process::Command::new("systemd-run")
+        let started = sterenn_apps::host::program("systemd-run")
             .args([
                 "--user",
                 "--quiet",

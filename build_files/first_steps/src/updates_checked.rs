@@ -95,13 +95,14 @@ pub fn health() -> Health {
     if timer.as_deref().is_some_and(timer_off) {
         return Health::Off(None);
     }
-    let noted = std::fs::metadata(CHECKED)
+    let file = sterenn_apps::host::file(CHECKED);
+    let noted = std::fs::metadata(&file)
         .and_then(|meta| meta.modified())
         .ok()
         .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
         .map(|since| since.as_secs() as i64);
     let checked = noted
-        .and_then(|_| output("date", &["-r", CHECKED, "+%F %H:%M"]))
+        .and_then(|_| output("date", &["-r", &file.to_string_lossy(), "+%F %H:%M"]))
         .zip(output("date", &["+%F"]))
         .and_then(|(checked, today)| parse_checked(&checked, today.trim()));
     let last_run = output(

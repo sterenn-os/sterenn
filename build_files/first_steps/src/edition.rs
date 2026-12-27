@@ -1,6 +1,7 @@
 // Which Sterenn OS image runs, and whether it suits the computer's graphics
 // card: shared by the tour (system.rs) and Tools (more.rs)
 
+use crate::host;
 use std::path::Path;
 
 const IMAGE_INFO: &str = "/usr/share/ublue-os/image-info.json";
@@ -34,8 +35,10 @@ fn release_name_of(codename: &str) -> Option<String> {
 /// A value of /usr/lib/os-release (or of the file STERENN_OS_RELEASE names,
 /// for the image build's screenshots), None when missing or empty
 fn os_release(key: &str) -> Option<String> {
-    let path =
-        std::env::var_os("STERENN_OS_RELEASE").unwrap_or_else(|| "/usr/lib/os-release".into());
+    let path = std::env::var_os("STERENN_OS_RELEASE").map_or_else(
+        || host::file("/usr/lib/os-release"),
+        std::path::PathBuf::from,
+    );
     value_of(&std::fs::read_to_string(path).ok()?, key)
 }
 
@@ -49,7 +52,7 @@ fn value_of(os_release: &str, key: &str) -> Option<String> {
 
 /// "sterenn" or "sterenn-nvidia", the image names (empty when unknown)
 pub fn image_name() -> String {
-    std::fs::read_to_string(IMAGE_INFO)
+    std::fs::read_to_string(host::file(IMAGE_INFO))
         .ok()
         .and_then(|info| name_in(&info))
         .unwrap_or_default()
@@ -67,7 +70,7 @@ fn name_in(info: &str) -> Option<String> {
 /// An NVIDIA graphics card: Some(whether the NVIDIA edition runs). None
 /// without one
 pub fn nvidia() -> Option<bool> {
-    nvidia_card(Path::new("/sys/bus/pci/devices")).then(|| image_name().ends_with("-nvidia"))
+    nvidia_card(&host::file("/sys/bus/pci/devices")).then(|| image_name().ends_with("-nvidia"))
 }
 
 /// Whether one of the computer's devices (the folders of /sys/bus/pci/

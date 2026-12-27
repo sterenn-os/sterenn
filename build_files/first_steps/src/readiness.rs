@@ -7,7 +7,8 @@
 use crate::hardware::{gpu_name, memory_gb, pci_names, vendor_by_id};
 use crate::i18n::{fill, tr};
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
+use sterenn_apps::host;
 
 /// Every text of the checks, for the translation check (tour_pages.rs all_texts)
 pub const TEXTS: &[&str] = &[
@@ -98,9 +99,9 @@ pub fn run() -> Vec<Check> {
     let pci = pci_devices();
     vec![
         wifi(&pci, wireless_interfaces()),
-        sound(&read("/proc/asound/cards")),
+        sound(&read(host::file("/proc/asound/cards"))),
         graphics(&pci),
-        memory(memory_gb(&read("/proc/meminfo"))),
+        memory(memory_gb(&read(host::file("/proc/meminfo")))),
         disk(command("lsblk", &DISK_COLUMNS).as_deref()),
     ]
 }
@@ -128,7 +129,7 @@ pub fn report(checks: &[Check], version: &str) -> String {
 /// Sterenn OS's release and version as people read them (VERSION of
 /// os-release, "Polaris (F45.20261130.1)": 40-image-info.sh), for the report
 pub fn os_version() -> String {
-    read("/usr/lib/os-release")
+    read(host::file("/usr/lib/os-release"))
         .lines()
         .find_map(|line| line.strip_prefix("VERSION="))
         .map(|value| value.trim_matches('"').to_owned())
@@ -142,7 +143,7 @@ fn read(path: impl AsRef<Path>) -> String {
 /// A program's output, stopped after 5 seconds (a disk that does not
 /// answer must not freeze the page). None when it fails
 fn command(program: &str, args: &[&str]) -> Option<String> {
-    let output = Command::new("timeout")
+    let output = host::program("timeout")
         .arg("5")
         .arg(program)
         .args(args)
@@ -168,7 +169,7 @@ pub struct Pci {
 }
 
 fn pci_devices() -> Vec<Pci> {
-    let mut devices: Vec<Pci> = std::fs::read_dir("/sys/bus/pci/devices")
+    let mut devices: Vec<Pci> = std::fs::read_dir(host::file("/sys/bus/pci/devices"))
         .into_iter()
         .flatten()
         .flatten()
@@ -203,7 +204,7 @@ fn pci_devices() -> Vec<Pci> {
 
 /// Network interfaces that are Wi-Fi (PCI, USB or other)
 fn wireless_interfaces() -> usize {
-    std::fs::read_dir("/sys/class/net")
+    std::fs::read_dir(host::file("/sys/class/net"))
         .into_iter()
         .flatten()
         .flatten()

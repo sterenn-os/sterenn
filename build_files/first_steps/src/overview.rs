@@ -22,7 +22,6 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem, last_backup as backup};
 
@@ -177,41 +176,10 @@ pub struct Page {
     failed: Option<Failed<Message>>,
 }
 
-/// The devices with a firmware update, from fwupd's own list (no
-/// download: fwupd refreshes it on its own timer). At most 10 seconds:
-/// Update's row waits for the answer.
+/// How many devices have a firmware update. At most 10 seconds: Update's
+/// row waits for the answer.
 fn firmware() -> Option<usize> {
-    let output = Command::new("timeout")
-        .args([
-            "10",
-            "fwupdmgr",
-            "get-updates",
-            "--json",
-            "--no-unreported-check",
-        ])
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-        .ok()?;
-    // 2: nothing to update (124: no answer in time)
-    if output.status.code() == Some(2) {
-        return Some(0);
-    }
-    if !output.status.success() {
-        return None;
-    }
-    let value: serde_json::Value = serde_json::from_slice(&output.stdout).ok()?;
-    Some(
-        value["Devices"]
-            .as_array()?
-            .iter()
-            .filter(|device| {
-                device["Releases"]
-                    .as_array()
-                    .is_some_and(|releases| !releases.is_empty())
-            })
-            .count(),
-    )
+    crate::system::firmware(10).map(|devices| devices.len())
 }
 
 fn read_facts() -> Facts {

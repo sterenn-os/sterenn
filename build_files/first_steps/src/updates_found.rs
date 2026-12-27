@@ -57,7 +57,7 @@ async fn run_unit(unit: &str) -> Outcome {
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();
     let log = if log.trim().is_empty() {
-        std::fs::read_to_string(ERROR).unwrap_or_default()
+        std::fs::read_to_string(sterenn_apps::host::file(ERROR)).unwrap_or_default()
     } else {
         log
     };

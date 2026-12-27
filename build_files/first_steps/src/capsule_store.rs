@@ -73,7 +73,7 @@ pub fn save_tell(on: bool) -> std::io::Result<()> {
 
 /// A child's session: an account with parental rules
 pub fn is_child() -> bool {
-    std::env::var("USER").is_ok_and(|user| {
+    sterenn_apps::host::env("USER").is_some_and(|user| {
         sterenn_apps::parental_rules::config_path(&user).exists()
             && !sterenn_apps::system::is_admin()
     })

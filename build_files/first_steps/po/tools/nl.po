@@ -1723,12 +1723,6 @@ msgstr "Toegankelijkheid"
 msgid "accessibility, magnifier, zoom, contrast, screen reader, larger text"
 msgstr "toegankelijkheid, vergrootglas, zoom, contrast, schermlezer, grotere tekst"
 
-msgid "Notifications"
-msgstr "Meldingen"
-
-msgid "notifications, do not disturb, alerts"
-msgstr "meldingen, notificaties, niet storen, waarschuwingen"
-
 msgid "Default apps"
 msgstr "Standaardtoepassingen"
 
