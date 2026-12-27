@@ -5,6 +5,7 @@
 // for its fans, keyboard lighting and performance.
 
 use super::*;
+use sterenn_apps::host;
 
 /// OpenTabletDriver, installed for every account. Its daemon starts in every
 /// session (sterenn-opentabletdriver.service)
@@ -27,7 +28,7 @@ pub struct Tablets {
 
 impl Tablets {
     pub(super) fn read() -> Self {
-        read_in(Path::new("/sys"), Path::new("/run/udev/data"))
+        read_in(&host::file("/sys"), &host::file("/run/udev/data"))
     }
 
     pub(super) fn is_empty(&self) -> bool {
@@ -113,14 +114,14 @@ fn pen_name(name: &str) -> String {
 
 /// Whether OpenTabletDriver is installed, known before the first frame
 pub(super) fn driver_installed() -> bool {
-    Path::new("/var/lib/flatpak/app").join(OTD).is_dir()
+    host::file("/var/lib/flatpak/app").join(OTD).is_dir()
 }
 
 /// An ASUS laptop, by its maker and its kind of case: Some(whether ROG
 /// Control Center is installed)
 pub(super) fn asus() -> Option<bool> {
     let dmi = |name: &str| {
-        std::fs::read_to_string(Path::new("/sys/class/dmi/id").join(name)).unwrap_or_default()
+        std::fs::read_to_string(host::file("/sys/class/dmi/id").join(name)).unwrap_or_default()
     };
     let vendor = dmi("sys_vendor");
     let laptop = matches!(

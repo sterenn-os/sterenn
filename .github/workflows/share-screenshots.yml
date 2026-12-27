@@ -78,11 +78,10 @@ jobs:
           fi
           # The journeys' screenshots, in each language
           if [[ -n "${JOURNEYS_RUN_ID}" ]]; then
-            for language in en fr; do
-              if gh run download "${JOURNEYS_RUN_ID}" -R "${REPO}" -n "journeys-${language}" -D "dl/journeys-${language}"; then
-                mkdir -p "shots/journeys-${language}"
-                cp dl/"journeys-${language}"/screenshots/* "shots/journeys-${language}/" 2>/dev/null || true
-              fi
+            gh run download "${JOURNEYS_RUN_ID}" -R "${REPO}" -p "journeys-*" -D dl/journeys
+            for journeys in dl/journeys/journeys-*; do
+              mkdir -p "shots/${journeys##*/}"
+              cp "${journeys}"/screenshots/* "shots/${journeys##*/}/" 2>/dev/null || true
             done
           fi
           [[ -n "$(ls -A shots)" ]] || { echo "::error::No screenshots in run ${RUN_ID}"; exit 1; }

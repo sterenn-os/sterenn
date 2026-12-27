@@ -54,7 +54,7 @@ pub(super) fn ages(apps: &[App]) -> BTreeMap<String, u8> {
     apps.iter()
         .filter_map(|app| {
             let flatpak = app.flatpak.as_deref()?;
-            let age = age_of(&metainfo(Path::new(FLATPAKS), flatpak)?)?;
+            let age = age_of(&metainfo(&crate::host::file(FLATPAKS), flatpak)?)?;
             Some((app.id.clone(), age))
         })
         .collect()

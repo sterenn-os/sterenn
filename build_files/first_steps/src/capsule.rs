@@ -20,7 +20,7 @@ use sterenn_apps::calendar::{MONTHS, WEEKDAYS, day_number, weekday_of};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::toasts::Toasts;
-use sterenn_apps::{i18n, own_apps, style, system};
+use sterenn_apps::{host, i18n, own_apps, style, system};
 
 mod capsule_data;
 mod capsule_store;
@@ -156,7 +156,7 @@ fn notice() {
     if own_apps::is_away(own_apps::CAPSULE) {
         return;
     }
-    let user = std::env::var("USER").unwrap_or_default();
+    let user = host::env("USER").unwrap_or_default();
     let rules = sterenn_apps::parental_rules::Rules::load(&user);
     if rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(APP_ID)) {
         return;
@@ -174,7 +174,7 @@ fn notice() {
         return;
     }
     let action = format!("look={}", tr("notification|Look"));
-    let output = std::process::Command::new("notify-send")
+    let output = host::program("notify-send")
         .args([
             "--app-name",
             tr("Capsule of the day"),
@@ -191,12 +191,12 @@ fn notice() {
     let look = output.is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "look");
     if look {
         // As a unit of its own, so that the window stays once this ends
-        let started = std::process::Command::new("systemd-run")
+        let started = host::program("systemd-run")
             .args(["--user", "--quiet", "--collect", "--", CAPSULE])
             .stdin(std::process::Stdio::null())
             .status();
         if !started.is_ok_and(|status| status.success()) {
-            let _ = std::process::Command::new(CAPSULE)
+            let _ = host::program(CAPSULE)
                 .stdin(std::process::Stdio::null())
                 .spawn();
         }
@@ -523,18 +523,6 @@ mod tests {
 mod press_check;
 #[cfg(test)]
 mod use_check;
-
 #[cfg(test)]
-mod use_tests {
-    use super::*;
-
-    #[test]
-    fn everything_can_be_pressed() {
-        press_check::nothing_goes_wrong::<App>(
-            "use_tests::everything_can_be_pressed",
-            SIZE,
-            |_| i18n::init(&i18n::CAPSULE),
-            || (),
-        );
-    }
-}
+#[path = "capsule_use_tests.rs"]
+mod use_tests;

@@ -653,6 +653,111 @@ bash "${T}/rules-move" >/dev/null 2>&1 || status=$?
     && [[ "$(find "${T}/rules" -type f | wc -l)" == 3 ]]; } \
     && ok || fail "rules move, room again (${status}): $(ls -l "${T}/rules")"
 
+# --- sterenn-user-defaults: the installer's keyboard and clock ---------------
+# marie has an account made on Sterenn OS, paul one from another system
+U="${T}/users"
+sed -e "s|/etc/X11/xorg.conf.d/00-keyboard.conf|${U}/keyboard.conf|g" \
+    -e "s|/etc/vconsole.conf|${U}/vconsole.conf|g; s|/etc/locale.conf|${U}/locale.conf|g" \
+    -e "s|/usr/share/systemd/kbd-model-map|${U}/map|g; s|^configure /etc/skel$|configure ${U}/skel|" \
+    -e "s#\"\${home}\" == /home/\* || #\"\${home}\" == ${U}/home/* || #" \
+    "${LIBEXEC}/sterenn-user-defaults" > "${T}/sterenn-user-defaults"
+chmod +x "${T}/sterenn-user-defaults"
+stub getent "accounts=(
+    \"root:x:0:0:root:/root:/bin/bash\" \"cosmic-greeter:x:980:980::${U}/greeter:/sbin/nologin\"
+    \"marie:x:1000:1000:Marie:${U}/home/marie:/bin/bash\" \"paul:x:1001:1001:Paul:${U}/home/paul:/bin/bash\"
+    \"tom:x:1002:1002:Tom:${U}/home/gone:/bin/bash\" \"demo:x:990:990:A service:${U}/home/runner:/sbin/nologin\")"'
+printf "%s\n" "${accounts[@]}" | grep "^${2:-}"'
+# As runuser does: -u account -- command
+stub runuser '[[ "$2" != "${REFUSED:-}" ]] || exit 1; shift 3; exec "$@"'
+XKB=.config/cosmic/com.system76.CosmicComp/v1/xkb_config
+CLOCK=.config/cosmic/com.system76.CosmicAppletTime/v1
+# The homes, then what the installer wrote: keyboard.conf, vconsole.conf, locale.conf
+installed() {
+    rm -rf "${U}"
+    mkdir -p "${U}"/{skel,greeter,home/{marie/.config/sterenn,paul,runner}}
+    printf '%s\n' "# console layout model variant options" "fr_CH ch pc105 fr terminate:ctrl_alt_bksp" \
+        "us us pc105+inet - terminate:ctrl_alt_bksp" "de-nodeadkeys de pc105 nodeadkeys -" > "${U}/map"
+    [[ -z "$1" ]] || printf 'Section "InputClass"\n        Option "XkbLayout" "%s"\n        Option "XkbVariant" "%s"\nEndSection\n' \
+        "${1% *}" "${1#* }" > "${U}/keyboard.conf"
+    [[ -z "$2" ]] || echo "KEYMAP=\"$2\"" > "${U}/vconsole.conf"
+    [[ -z "$3" ]] || echo "LANG=$3" > "${U}/locale.conf"
+}
+layout() { sed -n 's/^ *\(layout\|variant\|options\): \(.*\),$/\2/p' "$1/${XKB}" 2>/dev/null | tr '\n' ' '; }
+defaults() { # what is tested, the keyboard, the clock and the week that marie, paul and new accounts get
+    local home
+    [[ "${status}" == 0 ]] && ok || fail "defaults, $1: ${output}"
+    for home in "${U}/home/marie" "${U}/home/paul" "${U}/skel"; do
+        [[ "$(layout "${home}")|$(cat "${home}/${CLOCK}/military_time" 2>/dev/null)|$(cat "${home}/${CLOCK}/first_day_of_week" 2>/dev/null)" == "$2" ]] \
+            && ok || fail "defaults, $1, ${home##*/}: $(layout "${home}"), $(ls "${home}/${CLOCK}" 2>&1)"
+    done
+}
+installed "ch fr" "" fr_CH.UTF-8
+run "${T}/sterenn-user-defaults"
+defaults "Swiss French" '"ch" "fr" None |true|0'
+[[ "$(layout "${U}/greeter")" == '"ch" "fr" None ' && ! -e "${U}/greeter/${CLOCK}" ]] \
+    && ok || fail "defaults, login screen: $(layout "${U}/greeter")"
+[[ ! -e "${U}/home/runner/.config" && ! -e "${U}/home/gone" ]] && ok || fail "defaults: a service or an account without a home got settings"
+# The tour opens for paul alone, and only once
+[[ -e "${U}/home/paul/.config/sterenn/first-steps-pending" && -e "${U}/home/paul/.config/cosmic-initial-setup-done" \
+    && -z "$(ls "${U}/home/marie/.config/sterenn")" ]] && ok || fail "defaults: the first steps tour is not for paul alone"
+rm "${U}/home/paul/.config/sterenn/first-steps-pending"
+# Next start: what a person has set stays, an empty file (a power cut) is
+# written again, and a link is left alone. The login screen follows the system
+echo "(layout: \"pl\")" > "${U}/home/marie/${XKB}"
+echo false > "${U}/home/marie/${CLOCK}/military_time"
+: > "${U}/home/paul/${XKB}"
+rm "${U}/home/paul/${CLOCK}/military_time"
+ln -s "${U}/planted" "${U}/home/paul/${CLOCK}/military_time"
+sed -i 's/"ch"/"be"/; s/"fr"/""/' "${U}/keyboard.conf"
+run "${T}/sterenn-user-defaults"
+[[ "${status}" == 0 && "$(cat "${U}/home/marie/${XKB}")" == '(layout: "pl")' && "$(cat "${U}/home/marie/${CLOCK}/military_time")" == false ]] \
+    && ok || fail "defaults changed what marie had set: ${output}"
+[[ "$(layout "${U}/home/paul")" == '"be" "" None ' && ! -e "${U}/home/paul/.config/sterenn/first-steps-pending" \
+    && -L "${U}/home/paul/${CLOCK}/military_time" && ! -e "${U}/planted" ]] \
+    && ok || fail "defaults, next start of paul: $(layout "${U}/home/paul")"
+[[ "$(layout "${U}/greeter")" == '"be" "" None ' ]] && ok || fail "defaults, login screen after a change: $(layout "${U}/greeter")"
+# Only the console's keyboard is known
+installed "" fr_CH de_DE.UTF-8
+run "${T}/sterenn-user-defaults"
+defaults "console keyboard" '"ch" "fr" Some("terminate:ctrl_alt_bksp") |true|0'
+installed "" de-nodeadkeys de_DE.UTF-8
+run "${T}/sterenn-user-defaults"
+defaults "console keyboard without options" '"de" "nodeadkeys" None |true|0'
+# The United States: COSMIC's own settings are right. Then nothing known
+installed "" us en_US.UTF-8
+run "${T}/sterenn-user-defaults"
+defaults "United States" '||'
+installed "" "" ""
+run "${T}/sterenn-user-defaults"
+defaults "nothing known" '||'
+# An account that cannot be written does not keep the next one waiting
+installed "ch fr" "" fr_CH.UTF-8
+run REFUSED=marie "${T}/sterenn-user-defaults"
+[[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
+    && ok || fail "defaults, an account refused: ${output}"
+
+# --- sterenn-clean: only what nothing uses, and the space freed --------------
+stub flatpak
+stub podman
+stub docker
+stub brew "[[ \"\$1\" != --prefix ]] || echo '${T}'"
+stub pkexec 'exit "${PKEXEC:-0}"'
+# 1 GB free, then 3.5 GB
+stub df 'echo Avail; if [[ "$(grep -c "^df " "${LOG}")" == 1 ]]; then echo 1000000000; else echo "${AFTER:-3500000000}"; fi'
+run "${LIBEXEC}/sterenn-clean"
+{ [[ "${status}" == 0 && "${output}" == *"Freed: 2.5GB" ]] \
+    && [[ "$(grep -v '^df ' "${LOG}")" == "$(printf '%s\n' "flatpak uninstall --user --unused --noninteractive -y" \
+        "podman image prune -f" "docker info" "docker image prune -f" "brew --prefix" "brew cleanup --prune=all" \
+        "pkexec /usr/libexec/sterenn-tools-helper clean")" ]]; } \
+    && ok || fail "clean: ${output}, $(tr '\n' ';' < "${LOG}")"
+# Docker is not for this account, a step fails, the password is not given
+stub docker 'exit 1'
+stub podman 'exit 1'
+run PKEXEC=126 AFTER=900000000 "${LIBEXEC}/sterenn-clean"
+{ [[ "${status}" == 126 && "${output}" == *"Nothing more to remove." ]] \
+    && ! logged "docker image prune -f" && logged "brew cleanup --prune=all"; } \
+    && ok || fail "clean, password not given: ${status}, ${output}, $(tr '\n' ';' < "${LOG}")"
+
 # --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
 # The bucket as it was before the promotion of 2026-12-06, the two new ISOs
 # (sparse files of their real sizes). Each upload runs before the other's

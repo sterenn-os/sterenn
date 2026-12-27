@@ -53,7 +53,7 @@ impl Places {
                 .unwrap_or_else(|| home.join("Pictures")),
             cosmic: crate::system::config_dir().join("cosmic"),
             trash: crate::system::xdg("XDG_DATA_HOME", ".local/share").join("Trash/files"),
-            picture: Path::new("/var/lib/AccountsService/icons").join(user),
+            picture: sterenn_apps::host::file("/var/lib/AccountsService/icons").join(user),
             screenshots,
         }
     }

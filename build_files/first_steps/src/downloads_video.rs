@@ -24,6 +24,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, Item, Kind, Problem, QUALITIES, State, step};
+use sterenn_core::host;
 
 /// Looking at a page, at most
 const LOOK_TIME: u64 = 60;
@@ -46,7 +47,7 @@ pub use sterenn_core::downloads_torrent_gate::Permission;
 /// read count as a child without it
 pub fn permission() -> Permission {
     use sterenn_core::parental_rules::Rules;
-    let user = std::env::var("USER").unwrap_or_default();
+    let user = host::env("USER").unwrap_or_default();
     match Rules::load(&user) {
         None if Rules::unreadable(&user) => Permission::Off,
         None => Permission::Adult,
@@ -100,7 +101,7 @@ pub struct Looked {
 
 /// The looks' folder, in the account's runtime folder
 fn looks_folder() -> PathBuf {
-    std::env::var_os("XDG_RUNTIME_DIR")
+    host::env("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .unwrap_or_else(std::env::temp_dir)
@@ -200,7 +201,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
     let list_options = strings(&["--yes-playlist", "--flat-playlist", "-I", "1:100", "-J"]);
     let never = || false;
     let ((info_value, ended), entries) = std::thread::scope(|scope| {
-        let list = scope.spawn(|| {
+        let list = scope.spawn(host::carried(|| {
             let mut out = None;
             let sandbox = Sandbox {
                 tool: &folder,
@@ -209,7 +210,7 @@ pub fn look(shared: &Shared, link: &str) -> Value {
             let mut line = |text: &str| out = serde_json::from_str::<Value>(text).ok();
             drive(&sandbox, link, &list_options, LOOK_TIME, &mut line, &never);
             out
-        });
+        }));
         let mut out = None;
         let sandbox = Sandbox {
             tool: &folder,
@@ -414,15 +415,19 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
         permission => permission == Permission::Child,
     };
     set_step(shared, id, step::LOOK);
+    let stopped = || job.asked() != GO;
     let status = tool::status();
     if status.folder.is_none() {
-        tool::ask(Why::Get, Duration::from_secs(1800)).map_err(|word| match word.as_str() {
-            "offline" => Failure::Offline,
-            _ => Failure::Problem(Problem::Other),
+        tool::ask(Why::Get, Duration::from_secs(1800), &stopped).map_err(|word| {
+            match word.as_str() {
+                "offline" => Failure::Offline,
+                "stopped" => Failure::Stopped,
+                _ => Failure::Problem(Problem::Other),
+            }
         })?;
     } else if status.due(Why::Daily, list::now()) {
         // Sites change often: a newer tool, once a day at most
-        let _ = tool::ask(Why::Daily, Duration::from_secs(300));
+        let _ = tool::ask(Why::Daily, Duration::from_secs(300), &stopped);
     }
     let folder = tool::status().folder.ok_or(Failure::Offline)?;
     if job.asked() != GO {
@@ -517,24 +522,33 @@ pub fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
                 GaveUp::Slow => Err(Failure::Slow(SLOW_DOWN)),
                 GaveUp::Full => Err(Failure::Full),
                 GaveUp::Problem(problem) => Err(Failure::Problem(problem)),
-                GaveUp::Changed => changed(shared, id),
+                GaveUp::Changed => changed(shared, id, &folder, &stopped),
             }
         }
     }
 }
 
 /// The site no longer reads: a newer tool, if there is one, and the line
-/// starts again once, else it fails until the tool catches up
-fn changed(shared: &Shared, id: u64) -> Result<(), Failure> {
+/// starts again once, else it fails until the tool catches up. `used`: the
+/// folder of the tool that could not read it
+fn changed(
+    shared: &Shared,
+    id: u64,
+    used: &Path,
+    stopped: &dyn Fn() -> bool,
+) -> Result<(), Failure> {
     let tried = shared.lock().video.updates.get(&id).copied().unwrap_or(0);
     if tried >= 1 {
         shared.lock().video.updates.remove(&id);
         return Err(Failure::Problem(Problem::Unreadable));
     }
     set_step(shared, id, step::UPDATE);
-    let updated = tool::ask(Why::Changed, Duration::from_secs(900));
+    // (it can have come for another line, or since a pause)
+    let updated = tool::ask(Why::Changed, Duration::from_secs(900), stopped)
+        .map(|updated| updated || tool::status().folder.is_some_and(|now| now != used));
     set_step(shared, id, "");
     match updated {
+        _ if stopped() => Err(Failure::Stopped),
         Ok(true) => {
             shared.lock().video.updates.insert(id, tried + 1);
             Err(Failure::Updated)
@@ -952,3 +966,7 @@ mod tests {
         std::fs::remove_dir_all(&folder).unwrap();
     }
 }
+
+#[cfg(test)]
+#[path = "downloads_video_tests.rs"]
+mod use_tests;

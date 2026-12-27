@@ -25,7 +25,7 @@ use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::page_keys::{self, PageKey};
 use sterenn_apps::style::Tabs;
 use sterenn_apps::toasts::Toasts;
-use sterenn_apps::{i18n, style};
+use sterenn_apps::{host, i18n, style};
 
 mod sky_astro;
 mod sky_chart;
@@ -136,7 +136,7 @@ fn checked_data() -> bool {
 
 /// The clock's offset from UTC now, in seconds ("+0100")
 fn utc_offset() -> i64 {
-    let output = std::process::Command::new("date")
+    let output = host::program("date")
         .arg("+%z")
         .stdin(std::process::Stdio::null())
         .output();
@@ -155,6 +155,10 @@ fn utc_offset() -> i64 {
 }
 
 fn now() -> i64 {
+    #[cfg(test)]
+    if let Some(now) = use_tests::clock() {
+        return now;
+    }
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |now| now.as_secs() as i64)
@@ -257,7 +261,7 @@ fn notice() {
     if !settings.special {
         return;
     }
-    let user = std::env::var("USER").unwrap_or_default();
+    let user = host::env("USER").unwrap_or_default();
     let rules = sterenn_apps::parental_rules::Rules::load(&user);
     if rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(APP_ID)) {
         return;
@@ -274,7 +278,7 @@ fn notice() {
     };
     sky_store::save_told(&date);
     let action = format!("show={}", tr("Show"));
-    let output = std::process::Command::new("notify-send")
+    let output = host::program("notify-send")
         .args([
             "--app-name",
             tr("Tonight’s sky"),
@@ -291,7 +295,7 @@ fn notice() {
     let shown = output.is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "show");
     if shown {
         // As a unit of its own, so that the window stays once this ends
-        let started = std::process::Command::new("systemd-run")
+        let started = host::program("systemd-run")
             .args([
                 "--user",
                 "--quiet",
@@ -304,7 +308,7 @@ fn notice() {
             .stdin(std::process::Stdio::null())
             .status();
         if !started.is_ok_and(|status| status.success()) {
-            let _ = std::process::Command::new(SKY)
+            let _ = host::program(SKY)
                 .args(["--show", event.id])
                 .stdin(std::process::Stdio::null())
                 .spawn();
@@ -887,18 +891,6 @@ mod fits_tests {
 mod press_check;
 #[cfg(test)]
 mod use_check;
-
 #[cfg(test)]
-mod use_tests {
-    use super::*;
-
-    #[test]
-    fn everything_can_be_pressed() {
-        press_check::nothing_goes_wrong::<App>(
-            "use_tests::everything_can_be_pressed",
-            SIZE,
-            |_| i18n::init(&i18n::SKY),
-            || None,
-        );
-    }
-}
+#[path = "sky_use_tests.rs"]
+mod use_tests;

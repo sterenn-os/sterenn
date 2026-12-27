@@ -2,6 +2,7 @@
 // (use_check.rs)
 
 use super::*;
+use cosmic::iced::keyboard::key::Named;
 use sterenn_apps::host::Host;
 use use_check::{Person, gives, on_a_new_account};
 
@@ -136,5 +137,101 @@ fn someone_helps_from_afar() {
         lea.clicks("Stop the help");
         lea.sees("Receive help");
         waits_for(&mut lea, host, "flatpak kill com.rustdesk.RustDesk");
+    });
+}
+
+/// A computer with 32 GB of memory and an AMD card of 8 GB, where Homebrew
+/// is Léa's
+fn a_strong_computer(host: &Host) {
+    host.write(crate::devtools::BREW, "");
+    host.write("/proc/meminfo", "MemTotal:       32594324 kB\n");
+    let card = "/sys/class/drm/card1/device";
+    host.write(&format!("{card}/vendor"), "0x1002\n");
+    host.write(&format!("{card}/mem_info_vram_total"), "8573157376\n");
+}
+
+/// The AI assistant, from the choice of a model to its removal. Its setup
+/// goes on beside the window, which reads how far it is
+#[test]
+fn an_assistant_is_set_up_and_removed() {
+    let test = "help_use_tests::an_assistant_is_set_up_and_removed";
+    on_a_new_account(test, |host| {
+        const GRANITE: &str = crate::ai::MODELS[1].reference;
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        a_strong_computer(host);
+        gives(
+            host,
+            "systemd-run",
+            "echo 'Failed to connect to bus' >&2; exit 1",
+        );
+        let state = crate::system::home().join(".local/state/sterenn-ai/state");
+        std::fs::create_dir_all(state.parent().expect("a folder")).expect("its folder");
+        // (1: a program that is there for as long as the test)
+        let says = |step: &str| {
+            let text = format!("pid=1\nmodel={GRANITE}\nstep={step}\n");
+            std::fs::write(&state, text).expect("its state");
+        };
+        // For those who ask for the technical details
+        let mut lea = on(Tool::Advanced);
+        lea.clicks("Show technical details");
+        assert!(lea.presses_named("When something is wrong"));
+        lea.clicks("Get help");
+        lea.clicks_in("AI assistant", "Set up…");
+        lea.sees("Pick a model.");
+        lea.sees("Recommended for this computer’s memory (32 GB) and graphics card (8 GB).");
+        let slow = |text: &String| text.ends_with("Slow here: quick with a 12 GB graphics card.");
+        assert_eq!(lea.texts().iter().filter(|text| slow(text)).count(), 1);
+        lea.clicks("Granite 4.2 8B");
+        lea.sees("To download: Granite 4.2 8B (5.3\u{a0}GB) and the assistant.");
+        // It does not start: the model can be chosen again
+        lea.clicks("Install");
+        lea.sees("“Install” did not work");
+        lea.clicks("Close");
+        lea.clicks("Ministral 3 14B");
+        lea.sees("To download: Ministral 3 14B (9.1\u{a0}GB) and the assistant.");
+        lea.clicks("Granite 4.2 8B");
+        gives(host, "systemd-run", "");
+        lea.clicks("Install");
+        lea.sees("Installing the assistant");
+        waits_for(
+            &mut lea,
+            host,
+            &format!("sterenn-ai-assistant setup {GRANITE}"),
+        );
+        says("tools");
+        lea.sees("Goose, llmman and the read-only tools, with Homebrew.");
+        says("model\ndone=2200000000\ntotal=5350000000");
+        lea.sees("Downloading Granite 4.2 8B");
+        lea.sees("41% · 2.2\u{a0}GB of 5.3\u{a0}GB");
+        says("failed\nerror=download");
+        lea.sees("The download did not finish. Check the connection, then try again.");
+        lea.clicks("Install");
+        says("engine");
+        lea.sees("Starting Granite 4.2 8B");
+        says("ready");
+        lea.sees("Ready, with Granite 4.2 8B");
+        lea.sees("In use. Pick another model to change.");
+        lea.clicks("Open");
+        waits_for(&mut lea, host, "sterenn-ai-assistant open");
+
+        // Its removal asks first, and says when it does not work
+        gives(
+            host,
+            "sterenn-ai-assistant",
+            "echo 'Permission denied' >&2; exit 1",
+        );
+        lea.clicks("Remove…");
+        lea.sees("Remove the AI assistant?");
+        lea.clicks("Cancel");
+        lea.clicks("Remove…");
+        lea.clicks("Remove");
+        lea.sees("“Remove” did not work");
+        std::fs::remove_file(&state).expect("its state");
+        gives(host, "sterenn-ai-assistant", "");
+        lea.clicks("Try again");
+        lea.sees("To download: Granite 4.2 8B (5.3\u{a0}GB) and the assistant.");
+        lea.presses(Named::Escape);
+        lea.sees("An AI on this computer. Nothing you type leaves it.");
     });
 }

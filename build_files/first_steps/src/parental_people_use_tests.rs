@@ -6,7 +6,7 @@ use cosmic::iced::Point;
 use cosmic::iced::keyboard::key::Named;
 use sterenn_apps::host::Host;
 use use_check::{Clicking, Person, gives, on_a_new_account};
-use use_tests::{PARENT, tom};
+use use_tests::{HELPER_DOES, PARENT, tom};
 
 /// The service as a child finds it: three wrong codes, or passwords, then a
 /// wait of ten minutes. Only 1234 and "moonlight" are right. A site or a time
@@ -317,5 +317,91 @@ fn a_finger_scrolls_again_at_once() {
         let once = scrolled(1);
         assert!(once > 20.0, "{once}");
         assert_eq!(scrolled(2), 2.0 * once);
+    });
+}
+
+/// Three apps: one to draw, a game from 12 years, and a terminal. Tom has
+/// installed one more for himself
+fn apps(host: &Host) {
+    let shared = "/usr/share/applications";
+    for (id, name, kind) in [
+        ("org.tuxpaint.Tuxpaint", "Tux Paint", "Education;"),
+        (
+            "com.system76.CosmicTerm",
+            "Terminal",
+            "System;TerminalEmulator;",
+        ),
+    ] {
+        host.write(
+            &format!("{shared}/{id}.desktop"),
+            &format!(
+                "[Desktop Entry]\nType=Application\nName={name}\nExec={id}\nCategories={kind}\n"
+            ),
+        );
+    }
+    let game = "org.supertuxkart.SuperTuxKart";
+    host.write(
+        &format!("/var/lib/flatpak/exports/share/applications/{game}.desktop"),
+        &format!("[Desktop Entry]\nType=Application\nName=Kart\nExec=flatpak run {game}\nX-Flatpak={game}\nCategories=Game;\n"),
+    );
+    host.write(
+        &format!(
+            "/var/lib/flatpak/app/{game}/current/active/files/share/metainfo/{game}.metainfo.xml"
+        ),
+        r#"<component><content_rating type="oars-1.1">
+            <content_attribute id="violence-realistic">moderate</content_attribute>
+        </content_rating></component>"#,
+    );
+    host.write(
+        "/var/lib/sterenn/parental-controls/tom.own-flatpaks",
+        r#"["net.sourceforge.chromium-bsu"]"#,
+    );
+}
+
+/// The apps of a child: the usual ones at first, then those that the parent
+/// chooses, a mistake taken back
+#[test]
+fn a_parent_chooses_the_apps() {
+    let test = "people_use_tests::a_parent_chooses_the_apps";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        apps(host);
+        gives(host, "pkexec", HELPER_DOES);
+        let allowed = || {
+            let rules = Rules::load("tom").expect("Tom's rules");
+            assert!(rules.apps_enabled);
+            rules.allowed_apps.into_iter().collect::<Vec<_>>()
+        };
+        let (paint, kart) = ("org.tuxpaint.Tuxpaint", "org.supertuxkart.SuperTuxKart");
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 3, 5);
+        lea.clicks("Apps validated by a parent");
+        lea.sees("2 of 4.");
+        assert_eq!(allowed(), [kart, paint]);
+
+        lea.clicks("Choose…");
+        lea.sees("2 allowed out of 4");
+        lea.sees("Can run commands that the rules do not check.");
+        lea.clicks("Terminal");
+        lea.sees("3 allowed out of 4");
+        lea.presses(Named::Escape);
+        lea.sees("A terminal is allowed");
+        lea.clicks("Block it");
+        lea.sees("2 of 4.");
+        assert_eq!(allowed(), [kart, paint]);
+
+        // Found by its name, all of them at once, then a mistake undone
+        lea.clicks("Choose…");
+        lea.sees("2 allowed out of 4");
+        lea.clicks_field();
+        lea.types("kart");
+        lea.sees("One app found");
+        lea.sees("9+");
+        lea.clicks("Block all");
+        lea.until(|_| allowed() == [paint]);
+        lea.clicks_in_message();
+        lea.until(|_| allowed() == [kart, paint]);
     });
 }

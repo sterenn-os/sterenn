@@ -738,6 +738,10 @@ pub fn update_older() {
 }
 
 #[cfg(test)]
+#[path = "webapps_use_tests.rs"]
+mod use_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use failure::Cause;

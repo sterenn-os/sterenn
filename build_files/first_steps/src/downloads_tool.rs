@@ -19,6 +19,7 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use sterenn_core::host;
 
 /// The service's folder: the tools, one folder for each version, and its
 /// state file
@@ -38,6 +39,30 @@ const YT_DLP: &str = "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/l
 const DENO_VERSION: &str = "2.9.9";
 const DENO_SHA256: &str = "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909";
 const DENO_SIZE: u64 = 43_134_427;
+/// Where the service finds the tools
+struct Source {
+    /// The folder of yt-dlp's newest build
+    yt_dlp: String,
+    /// Deno's archive, its hash and its size
+    deno: String,
+    deno_sha256: String,
+    deno_size: u64,
+}
+
+impl Source {
+    /// The two projects' own releases
+    fn projects() -> Source {
+        Source {
+            yt_dlp: YT_DLP.to_owned(),
+            deno: format!(
+                "https://github.com/denoland/deno/releases/download/v{DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip"
+            ),
+            deno_sha256: DENO_SHA256.to_owned(),
+            deno_size: DENO_SIZE,
+        }
+    }
+}
+
 /// Files fetched, at most
 const MOST_LIST: u64 = 64 * 1024;
 const MOST_YT_DLP: u64 = 32_000_000;
@@ -114,7 +139,9 @@ impl Status {
         let folder = Some(text("folder"))
             .filter(|folder| !folder.is_empty())
             .map(PathBuf::from)
-            .filter(|folder| folder.starts_with(FOLDER) && folder.join("yt-dlp").is_file());
+            .filter(|folder| {
+                folder.starts_with(host::file(FOLDER)) && folder.join("yt-dlp").is_file()
+            });
         let fetching = value.get("fetching").and_then(|fetching| {
             Some((
                 fetching.get("got")?.as_u64()?,
@@ -177,7 +204,7 @@ impl Status {
 /// The tool as the service left it. A child a parent did not allow cannot
 /// read the folder: nothing is there for that account.
 pub fn status() -> Status {
-    status_in(Path::new(FOLDER))
+    status_in(&host::file(FOLDER))
 }
 
 fn status_in(folder: &Path) -> Status {
@@ -189,18 +216,29 @@ fn status_in(folder: &Path) -> Status {
 }
 
 /// Asks the service and waits for its answer: Ok(true) when a new version
-/// came, Err with its word when it failed
-pub fn ask(why: Why, most: Duration) -> Result<bool, String> {
-    let stream =
-        std::os::unix::net::UnixStream::connect(SOCKET).map_err(|_| "offline".to_owned())?;
-    let _ = stream.set_read_timeout(Some(most));
+/// came, Err with its word when it failed. `stop` is asked three times a
+/// second: the service goes on alone ("stopped")
+pub fn ask(why: Why, most: Duration, stop: &dyn Fn() -> bool) -> Result<bool, String> {
+    let stream = UnixStream::connect(host::file(SOCKET)).map_err(|_| "offline".to_owned())?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(300)));
+    let start = Instant::now();
     let mut writing = &stream;
     writeln!(writing, "{}", json!({ "do": why.word() })).map_err(|_| "other".to_owned())?;
-    let mut line = String::new();
-    BufReader::new(&stream)
-        .read_line(&mut line)
-        .map_err(|_| "other".to_owned())?;
-    let answer: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+    let mut reader = BufReader::new(&stream);
+    let mut line = Vec::new();
+    while let Err(error) = reader.read_until(b'\n', &mut line) {
+        use std::io::ErrorKind::{TimedOut, WouldBlock};
+        if stop() {
+            return Err("stopped".to_owned());
+        }
+        if !matches!(error.kind(), WouldBlock | TimedOut) || start.elapsed() >= most {
+            return Err("other".to_owned());
+        }
+    }
+    if stop() {
+        return Err("stopped".to_owned());
+    }
+    let answer: Value = serde_json::from_slice(&line).unwrap_or(Value::Null);
     if answer.get("ok").and_then(Value::as_bool) == Some(true) {
         Ok(answer.get("updated").and_then(Value::as_bool) == Some(true))
     } else {
@@ -252,24 +290,29 @@ pub fn serve() -> i32 {
     else {
         return 1;
     };
-    let request: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
-    let Some(why) = request
-        .get("do")
-        .and_then(Value::as_str)
-        .and_then(Why::from_word)
-    else {
+    let Some(answer) = answer(&line, Source::projects()) else {
         return 1;
     };
-    let answer = match Service::new(Path::new(FOLDER)).and_then(|mut service| service.run(why)) {
+    let mut stdout = std::io::stdout();
+    let _ = writeln!(stdout, "{answer}");
+    0
+}
+
+/// The answer to one request, None when it is not one
+fn answer(line: &str, source: Source) -> Option<Value> {
+    let request: Value = serde_json::from_str(line).ok()?;
+    let why = request
+        .get("do")
+        .and_then(Value::as_str)
+        .and_then(Why::from_word)?;
+    let done = Service::new(&host::file(FOLDER), source).and_then(|mut service| service.run(why));
+    Some(match done {
         Ok(updated) => json!({ "ok": true, "updated": updated }),
         Err(error) => {
             eprintln!("Video tool: {}", error.0);
             json!({ "ok": false, "error": error.1 })
         }
-    };
-    let mut stdout = std::io::stdout();
-    let _ = writeln!(stdout, "{answer}");
-    0
+    })
 }
 
 /// A failure: what the journal says, and the word for the engines
@@ -284,6 +327,7 @@ impl Failed {
 
 struct Service {
     folder: PathBuf,
+    source: Source,
     state: Status,
     /// Held while it works: the lock file
     _lock: std::fs::File,
@@ -291,7 +335,7 @@ struct Service {
 }
 
 impl Service {
-    fn new(folder: &Path) -> Result<Service, Failed> {
+    fn new(folder: &Path, source: Source) -> Result<Service, Failed> {
         let lock = std::fs::OpenOptions::new()
             .create(true)
             .truncate(false)
@@ -308,6 +352,7 @@ impl Service {
         }
         Ok(Service {
             folder: folder.to_owned(),
+            source,
             state: status_in(folder),
             _lock: lock,
             shown: Instant::now(),
@@ -366,7 +411,8 @@ impl Service {
     fn update_in(&mut self, work: &Path) -> Result<bool, Failed> {
         let current = self.state.folder.clone();
         let deno_needed = self.state.deno != DENO_VERSION || current.is_none();
-        let mut expected = if deno_needed { DENO_SIZE } else { 0 };
+        let deno_size = self.source.deno_size;
+        let mut expected = if deno_needed { deno_size } else { 0 };
         // A new nightly may come out between the list and the file: the
         // list once more
         let mut fetched = None;
@@ -374,13 +420,13 @@ impl Service {
         for _ in 0..2 {
             empty_folder(&nightly).map_err(Failed::disk)?;
             let sums = self.fetch(
-                &format!("{YT_DLP}SHA2-256SUMS"),
+                &format!("{}SHA2-256SUMS", self.source.yt_dlp),
                 &nightly,
                 MOST_LIST,
                 (0, 0),
             )?;
             let signature = self.fetch(
-                &format!("{YT_DLP}SHA2-256SUMS.sig"),
+                &format!("{}SHA2-256SUMS.sig", self.source.yt_dlp),
                 &nightly,
                 MOST_LIST,
                 (0, 0),
@@ -399,7 +445,7 @@ impl Service {
             }
             expected += 3_200_000;
             let file = self.fetch(
-                &format!("{YT_DLP}yt-dlp"),
+                &format!("{}yt-dlp", self.source.yt_dlp),
                 &nightly,
                 MOST_YT_DLP,
                 (0, expected),
@@ -443,12 +489,10 @@ impl Service {
         match current.as_ref().filter(|_| !deno_needed) {
             Some(folder) => link_or_copy(&folder.join("deno"), &deno).map_err(Failed::disk)?,
             None => {
-                let got = expected.saturating_sub(DENO_SIZE);
-                let link = format!(
-                    "https://github.com/denoland/deno/releases/download/v{DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip"
-                );
-                let archive = self.fetch(&link, work, DENO_SIZE + 1, (got, expected))?;
-                if sha256_of(&archive).map_err(Failed::disk)? != DENO_SHA256 {
+                let got = expected.saturating_sub(deno_size);
+                let link = self.source.deno.clone();
+                let archive = self.fetch(&link, work, deno_size + 1, (got, expected))?;
+                if sha256_of(&archive).map_err(Failed::disk)? != self.source.deno_sha256 {
                     return Err(Failed(
                         "Deno is not the archive expected".into(),
                         "signature",
@@ -620,8 +664,8 @@ fn listed_hash(list: &str, name: &str) -> Option<String> {
 /// The list is the one yt-dlp's project signed: gpgv with its key alone,
 /// and the key's fingerprint in what gpgv says
 fn verify_signature(work: &Path, signature: &Path, sums: &Path) -> Result<(), Failed> {
-    let armored =
-        std::fs::read_to_string(KEY).map_err(|error| Failed(format!("{KEY}: {error}"), "other"))?;
+    let armored = std::fs::read_to_string(host::file(KEY))
+        .map_err(|error| Failed(format!("{KEY}: {error}"), "other"))?;
     let key = dearmored(&armored).ok_or_else(|| Failed(format!("{KEY}: not a key"), "other"))?;
     let keyring = work.join("yt-dlp.gpg");
     let home = work.join("gnupg");
@@ -629,7 +673,7 @@ fn verify_signature(work: &Path, signature: &Path, sums: &Path) -> Result<(), Fa
     std::fs::set_permissions(&home, std::fs::Permissions::from_mode(0o700))
         .map_err(Failed::disk)?;
     write_new(&keyring, &key, 0o600).map_err(Failed::disk)?;
-    let output = std::process::Command::new("gpgv")
+    let output = host::program("gpgv")
         .arg("--homedir")
         .arg(&home)
         .args(["--status-fd", "1", "--keyring"])
@@ -745,7 +789,7 @@ fn unzip_deno(archive: &Path, deno: &Path) -> Result<(), Failed> {
 }
 
 fn python(script: &str, args: &[&Path]) -> Result<String, Failed> {
-    let output = std::process::Command::new("python3")
+    let output = host::program("python3")
         .args(["-I", "-c", script])
         .args(args)
         .stdin(std::process::Stdio::null())
@@ -851,3 +895,7 @@ mod tests {
         assert_eq!(fetching.for_window()["state"], "fetching");
     }
 }
+
+#[cfg(test)]
+#[path = "downloads_tool_tests.rs"]
+mod use_tests;

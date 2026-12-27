@@ -10,6 +10,8 @@
 //   sterenn-tools --status   what the page would show, as text (tests)
 //   sterenn-tools --older    the older stable versions it would list
 
+use sterenn_apps::host;
+
 /// The version left behind by the last rollback: "<digest> <version>", and
 /// "by-itself" when this computer went back from it (sterenn-start-watch)
 const HOLD: &str = "/var/lib/sterenn/update-hold";
@@ -282,11 +284,15 @@ pub fn read_status() -> Result<Status, String> {
             String::from_utf8_lossy(&output.stdout).into_owned()
         }
     };
-    let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
-    status.leave_out(&std::fs::read_to_string(NEVER_SHOWN).unwrap_or_default());
+    let mut status = parse_status(
+        &json,
+        std::fs::read_to_string(host::file(HOLD)).ok().as_deref(),
+    )?;
+    status.leave_out(&std::fs::read_to_string(host::file(NEVER_SHOWN)).unwrap_or_default());
     status.health = crate::updates_checked::health();
     status.metered = crate::network::metered();
-    let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON").unwrap_or_else(|| FOUND.into());
+    let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON")
+        .map_or_else(|| host::file(FOUND), std::path::PathBuf::from);
     status.found = std::fs::read_to_string(found)
         .ok()
         .and_then(|json| parse_found(&json));

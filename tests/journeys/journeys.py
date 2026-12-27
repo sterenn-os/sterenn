@@ -169,20 +169,26 @@ def downloads(person):
 
 
 def other_apps(person):
-    """The apps that come with the system open, and Firefox shows a page."""
-    screen, computer = person.screen, person.computer
+    """The apps that come with the system open, a Windows program leads to
+    COSMIC Store, and Firefox shows a page."""
+    screen, computer, t = person.screen, person.computer, person.t
+    computer.does(f"cd /home/{PARENT} && printf MZ > inkscape.exe && chown {PARENT}: inkscape.exe")
     screen.press("meta_l", "e")
     screen.see(computer.does(f"basename \"$(runuser -u {PARENT} -- xdg-user-dir PICTURES)\""))
     screen.shot("files")
+    screen.click("inkscape.exe")
+    screen.press("ret")
+    screen.see(t("“{}” does not install here", "inkscape.exe"))
+    screen.shot("windows-program")
+    screen.click(t("Search for “{}” in COSMIC Store", "inkscape"))
+    computer.expects("COSMIC Store did not open", f"pgrep -u {PARENT} -f '(^|/)cosmic-store inkscape$'")
+    # ("Explorer" in French, read alike)
+    screen.see("Explore", within=90)
+    screen.shot("store")
     person.closes_everything()
     person.opens("com.system76.CosmicSettings")
     screen.see("Bluetooth")
     screen.shot("settings")
-    person.closes_everything()
-    person.opens("com.system76.CosmicStore")
-    # ("Explorer" in French, read alike)
-    screen.see("Explore", within=90)
-    screen.shot("store")
     person.closes_everything()
     person.opens("org.mozilla.firefox")
     screen.still(20)

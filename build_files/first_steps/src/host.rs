@@ -6,8 +6,8 @@
 
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
-    chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr, signal,
-    stdin, unlock_accounts, xattr,
+    carried, chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr,
+    signal, stdin, unlock_accounts, xattr,
 };
 
 mod real {
@@ -27,6 +27,12 @@ mod real {
     /// A variable of the program's environment
     pub fn env(name: &str) -> Option<String> {
         std::env::var(name).ok()
+    }
+
+    /// What a new thread runs. In tests it sees the stand-in of the thread
+    /// that starts it
+    pub fn carried<T>(run: impl FnOnce() -> T) -> impl FnOnce() -> T {
+        run
     }
 
     /// Ends the program, all well
@@ -145,8 +151,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, Quit, chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr,
-    signal, stdin, unlock_accounts, wait_for, xattr,
+    Host, Quit, carried, chown, env, fchown, file, input, lchown, lock_accounts, program, quit,
+    set_xattr, signal, stdin, unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -213,6 +219,16 @@ mod stand_in {
     /// The folder of this thread's own host
     fn here() -> Option<PathBuf> {
         ROOT.with(|root| root.borrow().clone())
+    }
+
+    pub fn carried<T>(run: impl FnOnce() -> T) -> impl FnOnce() -> T {
+        let root = here();
+        let env = ENV.with(|env| env.borrow().clone());
+        move || {
+            ROOT.with(|current| *current.borrow_mut() = root);
+            ENV.with(|current| *current.borrow_mut() = env);
+            super::real::carried(run)()
+        }
     }
 
     fn root() -> Option<PathBuf> {

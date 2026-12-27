@@ -861,3 +861,7 @@ mod tests {
         assert_eq!(duration_left(4800), "1 h 20 min");
     }
 }
+
+#[cfg(test)]
+#[path = "parental_panel_use_tests.rs"]
+mod use_tests;

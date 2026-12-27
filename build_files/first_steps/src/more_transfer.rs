@@ -510,6 +510,10 @@ impl Page {
 }
 
 #[cfg(test)]
+#[path = "more_transfer_use_tests.rs"]
+mod use_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

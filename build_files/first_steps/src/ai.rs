@@ -15,10 +15,14 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Element, theme};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant, SystemTime};
+use sterenn_apps::host;
 
 pub const ASSISTANT: &str = "/usr/libexec/sterenn-ai-assistant";
 /// `open` first waits for the model server, for 60 tries of up to 3 seconds
-pub const OPEN_WATCH: std::time::Duration = std::time::Duration::from_secs(190);
+pub const OPEN_WATCH: Duration = Duration::from_secs(190);
+/// A setup that wrote nothing by then did not start
+const STARTS_WITHIN: Duration = Duration::from_secs(30);
 
 /// A model to pick: its name, its maker, its reference for llmman (Docker
 /// Hub's ai/ models, 4-bit, by digest: what was tried is what downloads),
@@ -172,7 +176,8 @@ pub enum Message {
     AskRemove,
     KeepIt,
     Remove,
-    Removed,
+    /// What was asked is over, or did not start: where it stands
+    Over,
     /// The state file again (every second while a setup runs)
     Read,
 }
@@ -196,13 +201,16 @@ pub struct Ai {
     asking: bool,
     /// How fast the model downloads, for the time left
     pace: Option<crate::common::Pace>,
+    /// When a setup was asked for, and the state file's date then
+    asked: Option<(Instant, Option<SystemTime>)>,
 }
 
 fn state_file() -> PathBuf {
-    let state = std::env::var_os("XDG_STATE_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| crate::system::home().join(".local/state"));
-    state.join("sterenn-ai/state")
+    crate::system::xdg("XDG_STATE_HOME", ".local/state").join("sterenn-ai/state")
+}
+
+fn written() -> Option<SystemTime> {
+    std::fs::metadata(state_file()).ok()?.modified().ok()
 }
 
 /// The state file's lines (key=value): a setup whose process is gone
@@ -308,10 +316,10 @@ fn card_memory() -> Option<u64> {
 }
 
 fn nvidia_memory() -> Option<u64> {
-    if !Path::new("/sys/module/nvidia").exists() {
+    if !host::file("/sys/module/nvidia").exists() {
         return None;
     }
-    let output = std::process::Command::new("nvidia-smi")
+    let output = host::program("nvidia-smi")
         .args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -331,7 +339,7 @@ fn nvidia_gb(output: &str) -> Option<u64> {
 }
 
 fn amd_memory() -> Option<u64> {
-    let cards = std::fs::read_dir("/sys/class/drm").ok()?;
+    let cards = std::fs::read_dir(host::file("/sys/class/drm")).ok()?;
     let sizes: Vec<u64> = cards
         .flatten()
         .map(|entry| entry.path().join("device"))
@@ -412,6 +420,7 @@ impl Ai {
             Message::Install => {
                 let model = MODELS.get(self.chosen?)?;
                 self.status = Status::Installing(model.reference.to_owned());
+                self.asked = Some((Instant::now(), written()));
                 return Some(Run::Setup(model.reference));
             }
             Message::Launch => return Some(Run::Goose),
@@ -422,11 +431,22 @@ impl Ai {
                 self.status = Status::Removing;
                 return Some(Run::Remove);
             }
-            Message::Removed | Message::Read => {
-                // (a setup just asked for writes its state a moment later)
-                let status = read();
-                if !(self.status.working() && status == Status::None) {
-                    self.status = status;
+            Message::Over => {
+                self.status = read();
+                self.pace = None;
+            }
+            Message::Read => {
+                match (&self.status, self.asked) {
+                    // (a setup just asked for writes its state a moment later)
+                    (Status::Installing(model), Some((asked, before))) if written() == before => {
+                        if asked.elapsed() >= STARTS_WITHIN {
+                            self.status = Status::Failed {
+                                model: model.clone(),
+                                error: "stopped".into(),
+                            };
+                        }
+                    }
+                    _ => self.status = read(),
                 }
                 let done = match self.status {
                     Status::Downloading { done, .. } => Some(done),
@@ -784,6 +804,47 @@ mod tests {
         assert!(!offered(32));
         host.set_env("USER", "marie");
         assert!(offered(32));
+    }
+
+    /// A setup that ends before its first word, on a full disk for example:
+    /// what an earlier one wrote does not speak for it
+    #[test]
+    fn a_setup_that_never_began() {
+        let host = sterenn_core::host::Host::new("ai-began");
+        host.set_env("HOME", &host.path("/home/lea").to_string_lossy());
+        let file = "/home/lea/.local/state/sterenn-ai/state";
+        for earlier in ["", "step=failed\nmodel=old\nerror=download\n"] {
+            if !earlier.is_empty() {
+                host.write(file, earlier);
+            }
+            let mut ai = Ai {
+                chosen: Some(0),
+                ..Default::default()
+            };
+            ai.update(Message::Install);
+            ai.update(Message::Read);
+            assert!(ai.watching(), "it starts");
+            let (_, before) = ai.asked.expect("asked for");
+            ai.asked = Instant::now()
+                .checked_sub(STARTS_WITHIN)
+                .map(|at| (at, before));
+            ai.update(Message::Read);
+            let stopped = Status::Failed {
+                model: MODELS[0].reference.to_owned(),
+                error: "stopped".into(),
+            };
+            assert_eq!(ai.status, stopped);
+        }
+        // Its first word, then what it says goes on
+        let mut ai = Ai {
+            chosen: Some(0),
+            ..Default::default()
+        };
+        ai.update(Message::Install);
+        ai.asked = Some((Instant::now(), None));
+        host.write(file, "step=ready\nmodel=new\n");
+        ai.update(Message::Read);
+        assert_eq!(ai.status, Status::Ready("new".to_owned()));
     }
 
     /// The biggest model that fits and answers quickly: Ministral 3 14B

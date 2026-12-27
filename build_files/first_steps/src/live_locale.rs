@@ -16,7 +16,7 @@ pub(super) const CHOSEN: &str = "live-language";
 
 /// The country sterenn-live-timezone found ("LU"), when the network
 /// answered
-const COUNTRY: &str = "/run/sterenn/live-country";
+pub(super) const COUNTRY: &str = "/run/sterenn/live-country";
 
 /// The live-only helper that restarts the trial session (greetd runs its
 /// first session again, in the language chosen)
@@ -189,7 +189,7 @@ pub(super) fn available_locales() -> Vec<String> {
 
 /// The country found from the network, when it was
 pub(super) fn country() -> Option<String> {
-    let country = std::fs::read_to_string(COUNTRY).ok()?;
+    let country = std::fs::read_to_string(host::file(COUNTRY)).ok()?;
     let country = country.trim();
     (country.len() == 2 && country.bytes().all(|byte| byte.is_ascii_uppercase()))
         .then(|| country.to_owned())

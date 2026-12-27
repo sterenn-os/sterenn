@@ -40,6 +40,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list as list;
+use sterenn_core::host;
 use sterenn_core::i18n;
 
 /// A request's line, at most
@@ -546,7 +547,7 @@ fn video_looks(shared: &Arc<Shared>, request: &Value) -> Value {
     let videos: Vec<Value> = std::thread::scope(|scope| {
         let looking: Vec<_> = links
             .iter()
-            .map(|link| scope.spawn(|| downloads_video::look(shared, link)))
+            .map(|link| scope.spawn(host::carried(|| downloads_video::look(shared, link))))
             .collect();
         looking
             .into_iter()
@@ -611,7 +612,7 @@ fn torrent_looks(shared: &Arc<Shared>, request: &Value) -> Value {
 fn fetch_tool(shared: &Arc<Shared>, why: downloads_tool::Why) -> Value {
     shared.lock().video.fetching += 1;
     shared.changed.notify_all();
-    let answer = downloads_tool::ask(why, Duration::from_secs(1800));
+    let answer = downloads_tool::ask(why, Duration::from_secs(1800), &|| false);
     let mut engine = shared.lock();
     engine.video.fetching -= 1;
     engine.generation += 1;

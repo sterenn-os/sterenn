@@ -73,7 +73,7 @@ impl Progress {
 /// minute ago), or None. Only the end of the file is read: it grows by a
 /// line every few seconds while the download runs.
 pub fn read() -> Option<Progress> {
-    let mut file = std::fs::File::open(PROGRESS).ok()?;
+    let mut file = std::fs::File::open(sterenn_apps::host::file(PROGRESS)).ok()?;
     let meta = file.metadata().ok()?;
     if SystemTime::now()
         .duration_since(meta.modified().ok()?)

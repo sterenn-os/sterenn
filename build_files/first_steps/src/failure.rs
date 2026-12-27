@@ -154,7 +154,7 @@ pub async fn output(
     keep: bool,
 ) -> Option<Result<Vec<u8>, Failure>> {
     use tokio::io::AsyncWriteExt;
-    let child = tokio::process::Command::new(program)
+    let child = tokio::process::Command::from(crate::host::program(program))
         .args(&args)
         .stdin(if input.is_some() {
             Stdio::piped()
@@ -217,7 +217,7 @@ async fn started_within(program: &str, args: Vec<String>, watch: Duration) -> Op
     // program outlives this window, and a pipe that nobody reads any more
     // would stop it at its next message
     let log = launch_log();
-    let mut command = tokio::process::Command::new(program);
+    let mut command = tokio::process::Command::from(crate::host::program(program));
     command.args(&args).stdin(Stdio::null());
     if let Some(file) = log.as_ref().and_then(|(_, file)| file.try_clone().ok()) {
         command.stderr(file);

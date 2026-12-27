@@ -926,3 +926,7 @@ fn checked_text(checked: &crate::updates_checked::Checked) -> Option<String> {
         ),
     })
 }
+
+#[cfg(test)]
+#[path = "updates_use_tests.rs"]
+mod use_tests;

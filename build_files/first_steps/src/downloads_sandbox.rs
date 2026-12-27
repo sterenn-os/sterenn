@@ -12,10 +12,11 @@ use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
+use sterenn_core::host;
 
 /// Each run's own unit, under the session's manager
 const UNIT: &str = "sterenn-downloads-video";
@@ -68,7 +69,7 @@ impl Run {
                 std::process::id(),
                 RUNS.fetch_add(1, Ordering::Relaxed)
             );
-            let mut command = Command::new("systemd-run");
+            let mut command = host::program("systemd-run");
             command.args(["--user", "--quiet", "--collect", "--pipe", "--wait"]);
             command.arg(format!("--unit={unit}"));
             command.arg("--description=Sterenn OS video download");
@@ -87,7 +88,7 @@ impl Run {
             command.arg("--").args(&inner);
             (command, Some(unit))
         } else {
-            let mut command = Command::new(&inner[0]);
+            let mut command = host::program(&inner[0]);
             command.args(&inner[1..]);
             (command, None)
         };
@@ -98,10 +99,10 @@ impl Run {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
+        if let Some(runtime) = host::env("XDG_RUNTIME_DIR") {
             command.env("XDG_RUNTIME_DIR", runtime);
         }
-        if let Some(bus) = std::env::var_os("DBUS_SESSION_BUS_ADDRESS") {
+        if let Some(bus) = host::env("DBUS_SESSION_BUS_ADDRESS") {
             command.env("DBUS_SESSION_BUS_ADDRESS", bus);
         }
         let mut child = command.spawn()?;
@@ -115,7 +116,7 @@ impl Run {
     /// Stops it now, with everything it started
     pub fn stop(&mut self) {
         if let Some(unit) = &self.unit {
-            let _ = Command::new("systemctl")
+            let _ = host::program("systemctl")
                 .args(["--user", "stop", "--no-block", unit])
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
@@ -235,13 +236,13 @@ pub fn drive(
 /// The engine runs as a unit of the session (sterenn-downloads.service):
 /// each run then gets a unit of its own. By hand (the tests), bwrap alone.
 fn under_systemd() -> bool {
-    std::env::var_os("INVOCATION_ID").is_some()
+    host::env("INVOCATION_ID").is_some()
 }
 
 /// Runs left by an engine that stopped short
 pub fn stop_leftovers() {
     if under_systemd() {
-        let _ = Command::new("systemctl")
+        let _ = host::program("systemctl")
             .args(["--user", "stop", "--no-block", &format!("{UNIT}-*.service")])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -355,7 +356,7 @@ fn yt_dlp_options(tool: &Path) -> Vec<String> {
 
 /// The filter's file, written once in the account's runtime folder
 fn filter_file() -> std::io::Result<PathBuf> {
-    let folder = std::env::var_os("XDG_RUNTIME_DIR")
+    let folder = host::env("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .unwrap_or_else(std::env::temp_dir)

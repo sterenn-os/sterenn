@@ -79,7 +79,8 @@ pub fn cache_icon(url: &str) {
         {
             refresh_app_list();
         }
-    } else {
+    } else if crate::network::online() != Some(false) {
+        // (without a connection, no site was asked)
         let _ = std::fs::write(&none, "");
     }
 }

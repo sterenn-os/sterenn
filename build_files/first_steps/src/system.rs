@@ -595,50 +595,42 @@ fn secure_boot() -> bool {
         .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).contains("SecureBoot enabled"))
 }
 
-/// Firmware updates from LVFS (fwupd), from the metadata the system already
-/// has (fwupd-refresh.timer keeps it fresh): no download, no question
-fn firmware() -> Option<Vec<String>> {
-    let mut child = host::program("fwupdmgr")
+/// The devices with a firmware update from LVFS (fwupd), from the metadata
+/// the system already has (fwupd-refresh.timer keeps it fresh): no download,
+/// no question. None when fwupd does not answer within `seconds`
+pub fn firmware(seconds: u8) -> Option<Vec<String>> {
+    let output = host::program("timeout")
+        .arg(seconds.to_string())
         .args([
+            "fwupdmgr",
             "get-updates",
             "--json",
             "--no-unreported-check",
             "--no-metadata-check",
         ])
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .spawn()
+        .output()
         .ok()?;
-    // fwupd can be slow to answer: give up after 20 seconds
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if std::time::Instant::now() < deadline => {
-                std::thread::sleep(std::time::Duration::from_millis(200));
-            }
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return None;
-            }
-        }
+    // 2: nothing to update (124: no answer in time)
+    if output.status.code() == Some(2) {
+        return Some(Vec::new());
     }
-    let mut out = String::new();
-    std::io::Read::read_to_string(&mut child.stdout.take()?, &mut out).ok()?;
-    let json: serde_json::Value = serde_json::from_str(&out).ok()?;
-    let devices = json.get("Devices")?.as_array()?;
+    if !output.status.success() {
+        return None;
+    }
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).ok()?;
+    let updated = |device: &&serde_json::Value| {
+        device["Releases"]
+            .as_array()
+            .is_some_and(|releases| !releases.is_empty())
+    };
     Some(
-        devices
+        value["Devices"]
+            .as_array()?
             .iter()
-            .filter(|device| {
-                device
-                    .get("Releases")
-                    .and_then(|releases| releases.as_array())
-                    .is_some_and(|releases| !releases.is_empty())
-            })
-            .filter_map(|device| device.get("Name")?.as_str().map(str::to_owned))
+            .filter(updated)
+            .map(|device| device["Name"].as_str().unwrap_or_default().to_owned())
             .collect(),
     )
 }
@@ -704,7 +696,7 @@ pub fn computer() -> Computer {
         online: crate::network::online(),
         secure_boot: nvidia.is_some() && secure_boot(),
         nvidia,
-        firmware: firmware(),
+        firmware: firmware(20),
         battery,
         battery_limit,
     }

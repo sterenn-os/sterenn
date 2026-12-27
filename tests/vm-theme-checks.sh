@@ -13,23 +13,26 @@ gsettings monitor org.gnome.desktop.interface color-scheme >>"${told}" &
 trap 'kill %1; rm -f "${told}"' EXIT
 sleep 1
 
+# What a program opened now reads
+scheme() { gsettings get org.gnome.desktop.interface color-scheme; }
+
 again=0
-silent=0
+wrong=0
 for _ in {1..8}; do
     for theme in light dark; do
         : >"${told}"
         output="$(ujust toggle-dark-mode "${theme}" </dev/null 2>&1)" \
             || { echo "FAIL ujust toggle-dark-mode ${theme}: ${output}"; exit 0; }
         for _ in {1..50}; do
-            grep -q "prefer-${theme}" "${told}" && break
+            [[ "$(scheme)" == "'prefer-${theme}'" ]] && break
             sleep 0.2
         done
         # The old theme can come after the new one
         sleep 1
-        grep -q "prefer-${theme}" "${told}" || silent=$((silent + 1))
+        [[ "$(scheme)" == "'prefer-${theme}'" ]] || wrong=$((wrong + 1))
         if grep -v "prefer-${theme}" "${told}"; then again=$((again + 1)); fi
     done
 done
-((silent == 0)) || echo "FAIL GTK was not told the new theme at ${silent} of 16 changes"
+((wrong == 0)) || echo "FAIL GTK does not have the new theme at ${wrong} of 16 changes"
 ((again == 0)) || echo "FAIL GTK was told the old theme again at ${again} of 16 changes"
-echo "16 changes of theme: ${silent} not told, ${again} with the old theme again"
+echo "16 changes of theme: ${wrong} not followed, ${again} with the old theme again"

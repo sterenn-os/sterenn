@@ -154,9 +154,11 @@ impl Page {
                 );
             }
             Message::Failed(failed) => {
+                // (a setup that did not start, a removal that left a part)
+                if matches!(failed.retry, Message::Ai(_)) {
+                    self.ai.update(ai::Message::Over);
+                }
                 self.failed = Some(*failed);
-                // (a removal that failed left part of the assistant)
-                self.ai.update(ai::Message::Read);
             }
             Message::Ai(message) => return self.ai_update(message),
             // The window shows it (tools.rs)
@@ -203,7 +205,7 @@ impl Page {
                             failure,
                             retry.clone(),
                         ))),
-                        _ => Message::Ai(ai::Message::Removed),
+                        _ => Message::Ai(ai::Message::Over),
                     })
                 },
             ),

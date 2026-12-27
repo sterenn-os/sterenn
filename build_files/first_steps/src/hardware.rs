@@ -4,8 +4,9 @@
 // names of the graphics cards, when it is there). Nothing personal: no
 // serial numbers, no user or host name.
 
+use crate::host;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::OnceLock;
 
 /// The computer, as the page shows it. Empty texts: not found
@@ -44,15 +45,15 @@ fn read_file(path: impl AsRef<Path>) -> String {
 }
 
 fn read() -> Hardware {
-    let dmi = |name: &str| read_file(Path::new("/sys/class/dmi/id").join(name));
-    let virt = Command::new("systemd-detect-virt")
+    let dmi = |name: &str| read_file(host::file("/sys/class/dmi/id").join(name));
+    let virt = host::program("systemd-detect-virt")
         .arg("--vm")
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
         .unwrap_or_default();
-    let cpuinfo = read_file("/proc/cpuinfo");
+    let cpuinfo = read_file(host::file("/proc/cpuinfo"));
     let (cpu, cores) = cpu(&cpuinfo);
     Hardware {
         model: model(
@@ -69,7 +70,7 @@ fn read() -> Hardware {
         } else {
             std::thread::available_parallelism().map_or(0, usize::from)
         },
-        memory_gb: memory_gb(&read_file("/proc/meminfo")),
+        memory_gb: memory_gb(&read_file(host::file("/proc/meminfo"))),
         gpus: gpus(),
         boot: boot(),
     }
@@ -263,7 +264,7 @@ pub fn gpu_name(vendor: &str, device: &str) -> String {
 
 /// The graphics cards with a display device (/sys/class/drm/cardN)
 fn gpus() -> Vec<String> {
-    let mut slots: Vec<String> = std::fs::read_dir("/sys/class/drm")
+    let mut slots: Vec<String> = std::fs::read_dir(host::file("/sys/class/drm"))
         .into_iter()
         .flatten()
         .flatten()
@@ -283,7 +284,8 @@ fn gpus() -> Vec<String> {
         .map(|slot| match pci_names(slot) {
             Some((vendor, device)) => gpu_name(&vendor, &device),
             None => {
-                vendor_by_id(&read_file(format!("/sys/bus/pci/devices/{slot}/vendor"))).to_owned()
+                let vendor = host::file("/sys/bus/pci/devices").join(slot).join("vendor");
+                vendor_by_id(&read_file(vendor)).to_owned()
             }
         })
         .filter(|name| !name.is_empty())
@@ -311,7 +313,7 @@ pub fn vendor_by_id(id: &str) -> &'static str {
 /// lspci, when it is there and knows them
 pub fn pci_names(slot: &str) -> Option<(String, String)> {
     // lspci -mm: Slot "Class" "Vendor" "Device" ...
-    let output = Command::new("lspci")
+    let output = host::program("lspci")
         .args(["-mm", "-s", slot])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -328,15 +330,16 @@ pub fn pci_names(slot: &str) -> Option<(String, String)> {
 }
 
 fn boot() -> Boot {
-    if !Path::new("/sys/firmware/efi").exists() {
+    if !host::file("/sys/firmware/efi").exists() {
         return Boot::Bios;
     }
     // The SecureBoot variable: 4 bytes of attributes, then 1 when it is on
-    let secure_boot =
-        std::fs::read("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")
-            .ok()
-            .and_then(|bytes| bytes.last().copied())
-            .map(|on| on == 1);
+    let secure_boot = std::fs::read(host::file(
+        "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c",
+    ))
+    .ok()
+    .and_then(|bytes| bytes.last().copied())
+    .map(|on| on == 1);
     Boot::Uefi(secure_boot)
 }
 

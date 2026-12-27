@@ -27,8 +27,8 @@ use std::time::Duration;
 // crate::failure, crate::i18n...
 use sterenn_apps::toasts::to_read;
 use sterenn_apps::{
-    apps, devtools, display_size, double_click, failure, flatpaks, hardware, i18n, layout, process,
-    space_key, style, system, toggle, units, web_apps,
+    apps, devtools, display_size, double_click, failure, flatpaks, hardware, host, i18n, layout,
+    process, space_key, style, system, toggle, units, web_apps,
 };
 
 #[cfg(test)]
@@ -256,9 +256,9 @@ enum Message {
     /// Something that did not work: its card (failure.rs)
     Failed(Box<Failed<Message>>),
     Card(CardMessage),
-    /// A button of the small windows (a downloaded file, the phone): its
-    /// words, and the program that opens before the window closes
-    OpenWith(&'static str, &'static [&'static str]),
+    /// A button of the window of a downloaded file: its words, and the
+    /// program that opens before the window closes, with what it is given
+    Open(&'static str, &'static str, Vec<String>),
 }
 
 /// Application ID of each window: the name of its launcher (.desktop file),
@@ -516,7 +516,8 @@ impl<T: Tour> Application for App<T> {
             toasts: Toasts::new(Message::CloseToast),
             welcome: [HERO, LOGO]
                 .into_iter()
-                .find(|path| Path::new(path).exists())
+                .map(host::file)
+                .find(|path| path.exists())
                 .map(widget::svg::Handle::from_path),
             dark: system::is_dark(),
             wallpapers,
@@ -627,16 +628,11 @@ impl<T: Tour> Application for App<T> {
                 }
             }
             // (A program is starting, and the window closes once it runs)
-            Message::Run(..) | Message::OpenWith(..) if self.leaving => {}
+            Message::Run(..) | Message::Open(..) if self.leaving => {}
             Message::Run(title, action) => return self.run(title, action),
-            Message::OpenWith(title, command) => {
-                let mut args: Vec<String> =
-                    command[1..].iter().map(|arg| (*arg).to_owned()).collect();
-                if let Mode::Open(file) = &self.mode {
-                    args.push(file.to_string_lossy().into_owned());
-                }
-                let retry = Message::OpenWith(title, command);
-                return self.leave(title, command[0], args, retry);
+            Message::Open(title, program, args) => {
+                let retry = Message::Open(title, program, args.clone());
+                return self.leave(title, program, args, retry);
             }
             Message::CloseToast(id) => self.toasts.remove(id),
             Message::Exit => sterenn_apps::quit(),
@@ -975,7 +971,9 @@ impl<T: Tour> Application for App<T> {
 }
 
 fn installer() -> Option<&'static str> {
-    INSTALLERS.into_iter().find(|path| Path::new(path).exists())
+    INSTALLERS
+        .into_iter()
+        .find(|path| host::file(path).exists())
 }
 
 #[cfg(test)]

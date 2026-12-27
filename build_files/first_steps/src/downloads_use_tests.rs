@@ -10,6 +10,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use use_check::{Person, on_a_new_account};
 
+#[path = "downloads_add_use_tests.rs"]
+mod add;
+
 const NEW: fn() -> Flags = || Flags {
     open: None,
     links: Vec::new(),
@@ -28,28 +31,42 @@ fn file(id: u64, name: &str, state: &str) -> Value {
 /// An engine that has `items`. Each request changes them with `does`, which
 /// gives the answer. Gives back the requests
 fn engine(items: Value, does: fn(&Value, &mut Value) -> Value) -> Arc<Mutex<Vec<Value>>> {
+    let says = json!({ "torrents": "on", "items": items });
+    engine_that_says(says, move |request, says| does(request, &mut says["items"]))
+}
+
+/// The same with all that it says of itself: its settings, the video tool
+fn engine_that_says(
+    says: Value,
+    does: impl Fn(&Value, &mut Value) -> Value + Send + Sync + 'static,
+) -> Arc<Mutex<Vec<Value>>> {
+    let does = Arc::new(does);
     let socket = list::socket_path();
     std::fs::create_dir_all(socket.parent().expect("its folder")).expect("its folder");
     let listener = UnixListener::bind(socket).expect("its socket");
     let asked: Arc<Mutex<Vec<Value>>> = Arc::default();
     let heard = Arc::clone(&asked);
-    let said = Arc::new(Mutex::new(json!({
+    let mut said = json!({
         "place": { "downloads": "/home/lea/Downloads" },
         "free": 120_000_000_000_u64,
         "total": 500_000_000_000_u64,
-        "torrents": "on",
-        "items": items,
-    })));
+        "items": [],
+    });
+    for (key, value) in says.as_object().expect("what it says") {
+        said[key] = value.clone();
+    }
+    let said = Arc::new(Mutex::new(said));
     std::thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
             let (heard, said) = (Arc::clone(&heard), Arc::clone(&said));
+            let does = Arc::clone(&does);
             std::thread::spawn(move || {
                 let mut line = String::new();
                 let _ = BufReader::new(&stream).read_line(&mut line);
                 let request: Value = serde_json::from_str(&line).unwrap_or_default();
                 if request["do"] != "watch" {
-                    let answer = does(&request, &mut said.lock().unwrap()["items"]);
-                    heard.lock().unwrap().push(request);
+                    heard.lock().unwrap().push(request.clone());
+                    let answer = does(&request, &mut said.lock().unwrap());
                     let _ = writeln!(stream, "{answer}");
                     return;
                 }

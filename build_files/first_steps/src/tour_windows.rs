@@ -4,6 +4,9 @@
 
 use super::*;
 
+/// Runs Windows programs
+const BOTTLES: &str = "com.usebottles.bottles";
+
 /// A file name short enough for a title: long ones keep their start and
 /// their end ("google-chrome-st…amd64.deb")
 pub(super) fn short_name(file: &Path) -> String {
@@ -53,30 +56,33 @@ impl<T: Tour> App<T> {
         } else {
             fill(tr("Search for “{}” in COSMIC Store"), &term)
         };
-        let search: &'static [&'static str] = if term.is_empty() {
-            &["cosmic-store"]
+        // (the store takes the words to look for, and nothing else)
+        let search = if term.is_empty() {
+            Vec::new()
         } else {
-            Box::leak(Box::new(["cosmic-store", Box::leak(term.into_boxed_str())]))
+            vec![term]
+        };
+        let bottles = || {
+            let file = file.to_string_lossy();
+            ["run", BOTTLES, &file].map(str::to_owned).to_vec()
         };
         let mut buttons = widget::row::with_capacity(4)
             .spacing(space_s)
             .padding([space_m, space_l, space_l, space_l])
             .push(widget::space::horizontal())
             .push(widget::button::standard(tr("Close")).on_press(Message::Exit));
-        if kind == Package::Windows && self.installed.contains("com.usebottles.bottles") {
+        if kind == Package::Windows && self.installed.contains(BOTTLES) {
             buttons = buttons.push(
                 widget::button::standard(tr("Open with Bottles")).on_press_maybe(
-                    (!self.leaving).then_some(Message::OpenWith(
-                        "Open with Bottles",
-                        &["flatpak", "run", "com.usebottles.bottles"],
-                    )),
+                    (!self.leaving)
+                        .then(|| Message::Open("Open with Bottles", "flatpak", bottles())),
                 ),
             );
         }
         // (Its buttons rest while the program they started opens: the
         // window closes once it runs)
         buttons = buttons.push(widget::button::suggested(search_label).on_press_maybe(
-            (!self.leaving).then_some(Message::OpenWith("Open COSMIC Store", search)),
+            (!self.leaving).then_some(Message::Open("Open COSMIC Store", "cosmic-store", search)),
         ));
         // (the whole width: the title stays at the margin whatever the
         // length of the texts)

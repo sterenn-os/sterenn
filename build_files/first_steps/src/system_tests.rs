@@ -360,14 +360,17 @@ fn apps_and_the_computer() {
     assert!(secure_boot());
     host.program("mokutil", "echo 'SecureBoot disabled'");
     assert!(!secure_boot());
-    // Firmware updates: the devices that have one
+    // Firmware updates: the devices that have one, in an answer that is
+    // longer than a pipe holds
     host.program(
-        "fwupdmgr",
-        r#"echo '{"Devices": [{"Name": "System Firmware", "Releases": [{}]}, {"Name": "Mouse", "Releases": []}]}'"#,
+        "timeout",
+        r#"printf '{"Devices": [{"Name": "System Firmware", "Releases": [{}]}, {"Name": "Mouse", "Releases": []}]%100000s}' ''"#,
     );
-    assert_eq!(firmware(), Some(vec!["System Firmware".to_owned()]));
-    host.program("fwupdmgr", "echo 'No updates'");
-    assert_eq!(firmware(), None);
+    assert_eq!(firmware(9), Some(vec!["System Firmware".to_owned()]));
+    host.program("timeout", "exit 2");
+    assert_eq!(firmware(9), Some(Vec::new()));
+    host.program("timeout", "exit 124");
+    assert_eq!(firmware(9), None);
     // The laptop's own battery, when its charge can be capped
     let bat0 = "/org/freedesktop/UPower/devices/battery_BAT0";
     host.program(
