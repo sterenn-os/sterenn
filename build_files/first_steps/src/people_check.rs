@@ -50,6 +50,12 @@ const UNTOLD: &[&str] = &[
     "sterenn-tools --tool ",
 ];
 
+/// How long a program takes on a slow computer
+const SLOW: Duration = Duration::from_secs(2);
+
+/// These answer at once on any computer: a window may wait for them
+const AT_ONCE: &[&str] = &["date", "df", "getent", "pkill"];
+
 /// What changes the system, or opens something
 fn acts(call: &str) -> bool {
     let program = call.split(' ').next().unwrap_or_default();
@@ -120,6 +126,7 @@ where
 {
     let mut wrong = with_the_keyboard(open);
     wrong.extend(in_a_hurry(host, open));
+    wrong.extend(when_all_is_slow(host, open));
     wrong.extend(when_nothing_works(host, open));
     wrong
 }
@@ -233,6 +240,50 @@ where
             }
         }
     });
+    wrong
+}
+
+/// A window never waits for a program: it would look frozen
+fn when_all_is_slow<A: Application>(host: &Host, open: &impl Fn() -> Person<A>) -> Vec<String>
+where
+    A::Message: Send + 'static,
+{
+    let mut quick = Vec::new();
+    for file in std::fs::read_dir(host.path("bin")).expect("the programs") {
+        let file = file.expect("a program").path();
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        if !AT_ONCE.contains(&name.as_ref()) {
+            let script = std::fs::read_to_string(&file).expect("a program");
+            let noted = "\"$ROOT/calls\"\n";
+            let slow = script.replacen(noted, &format!("{noted}sleep {}\n", SLOW.as_secs()), 1);
+            assert_ne!(slow, script, "{name} is not slower");
+            std::fs::write(&file, slow).expect("a program");
+            quick.push((file, script));
+        }
+    }
+    let mut wrong = Vec::new();
+    visits(open, |way, first, offers| {
+        let way = way.to_vec();
+        if first.frozen >= SLOW {
+            wrong.push(format!("{} > the window waits", way.join(" > ")));
+        }
+        for control in offers.iter().filter(|control| !control.field) {
+            let Some(mut person) = goes(open, &way) else {
+                return;
+            };
+            let calls = starts(host, &mut person, |person| presses(person, &control.words));
+            if person.frozen >= SLOW {
+                let way = way.join(" > ");
+                wrong.push(format!(
+                    "{way} > {}, the window waits: {calls:?}",
+                    control.words
+                ));
+            }
+        }
+    });
+    for (file, script) in quick {
+        std::fs::write(file, script).expect("a program");
+    }
     wrong
 }
 
