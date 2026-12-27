@@ -496,7 +496,7 @@ mod tests {
             app.page = Page::Capsule;
             fits_check::look(&mut wrong, &app, SIZE, "An older capsule");
             app.settings = true;
-            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Settings");
             wrong
         });
     }

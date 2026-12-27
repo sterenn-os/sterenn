@@ -142,7 +142,7 @@ msgid "Password"
 msgstr "Contraseña"
 
 msgid "The child logs in with this name and password."
-msgstr "El niño inicia sesión con ellos."
+msgstr "Para iniciar la sesión del niño."
 
 msgid "Create"
 msgstr "Crear"

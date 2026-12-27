@@ -80,7 +80,7 @@ impl App {
             return None;
         }
         let parent = self.page_above()?;
-        let creating = self.page == Page::Add && self.busy;
+        let creating = self.page == Page::Add && self.add_rules && self.busy;
         Some(style::up_link(parent, (!creating).then_some(Message::Back)))
     }
 

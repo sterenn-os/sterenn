@@ -386,20 +386,20 @@ fn picture(what: &str) -> Option<PathBuf> {
 }
 
 /// Adds to `wrong` what does not fit in `app`'s window, each line under
-/// `what`, and says when the page's title has no link back up above it
+/// `what`, and says when the page has no title with a link back up above it
 pub fn look<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
     size: (f32, f32),
     what: &str,
 ) {
-    if look_at(wrong, app, size, what) == Some(false) {
+    if look_at(wrong, app, size, what) != Some(true) {
         wrong.push(format!("{what}: no way back above the page's title"));
     }
 }
 
-/// The same for a page that has none above it: an app's first page, or one
-/// that the menu at the side opens
+/// The same for a page that has none above it: an app's first page, one that
+/// the menu at the side opens, a small window or a dialog
 pub fn look_first<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
@@ -513,6 +513,7 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         " is cut ",
                         " lines (",
                         " is the key ",
+                        " way back above ",
                         "panicked",
                     ]
                     .iter()

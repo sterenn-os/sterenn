@@ -151,7 +151,7 @@ fn everything_fits() {
         let checkup = window(parent(false, false, true));
         look(&mut wrong, &checkup, SIZE, "Check-up");
         let more_time = window(Mode::MoreTime);
-        look(&mut wrong, &more_time, SMALL, "More time");
+        fits_check::look_first(&mut wrong, &more_time, SMALL, "More time");
         add_a_child(&mut wrong, home);
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
         app.accounts_read = true;
@@ -240,7 +240,7 @@ fn everything_fits() {
             look(&mut wrong, &app, SIZE, &what);
         }
         app.page = Page::MoreTime("léa".to_owned());
-        look(&mut wrong, &app, SIZE, "More time for a child");
+        fits_check::look_first(&mut wrong, &app, SIZE, "More time for a child");
         // The check-up of a child with everything to see to: the only one
         // that may scroll
         app.page = Page::Checkup;
@@ -265,7 +265,7 @@ fn everything_fits() {
         ] {
             let item = parental_requests::Item::new(kind, name).expect("a request");
             let (app, _) = App::init(Core::default(), Mode::Ask(item));
-            look(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
+            fits_check::look_first(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
         }
         wrong
     });

@@ -878,7 +878,7 @@ mod fits_tests {
                 fits_check::look(&mut wrong, &app, SIZE, &format!("Notebook ({:?})", app.tab));
             }
             let _ = app.update(Message::Settings);
-            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Settings");
             app.dialog = None;
             app.notebook.clear();
             let _ = app.update(Message::Page(Page::Home));
