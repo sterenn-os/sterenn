@@ -80,6 +80,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check the values typed by hand
+        env:
+          REWRITE: ${{ inputs.rewrite }}
+          HIGHLIGHTS: ${{ inputs.highlights }}
+          PREVIOUS_IMAGE: ${{ inputs.previous }}
+        run: .github/scripts/check-inputs.sh REWRITE=tag HIGHLIGHTS=text PREVIOUS_IMAGE=tag
+
       - name: Maximize space for the images
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
 

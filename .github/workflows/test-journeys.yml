@@ -4,12 +4,12 @@
 # the screen, clicks and types, one machine for each language, side by side:
 # about 25 minutes. The parts of the journeys that need no real system run in
 # the apps' unit tests, in every image build.
-# - Every Monday, on the published `testing`, in every language of the apps. A
-#   failure opens an issue.
-# - On pull requests that change the test alone, on the published `testing`,
-#   in English and in French. One that changes the image too has them run on
-#   its own image, in both as well (build.yml), and promote-stable.yml runs
-#   them on the version about to be `stable`.
+# - Every Monday, on the published `testing` with the journeys of its commit,
+#   in every language of the apps. A failure opens an issue.
+# - On pull requests that change the test alone, on the newest image of `main`
+#   (`dev`), in English and in French. One that changes the image too has them
+#   run on its own image, in both as well (build.yml), and promote-stable.yml
+#   runs them on the version about to be `stable`.
 name: Test journeys
 
 on:
@@ -47,8 +47,7 @@ permissions: {}
 
 jobs:
   pick:
-    name: Look at what changed
-    if: github.event_name == 'pull_request'
+    name: Look at what to test
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -56,6 +55,7 @@ jobs:
       pull-requests: read
     outputs:
       image: ${{ steps.image.outputs.changes }}
+      revision: ${{ steps.testing.outputs.revision }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -63,8 +63,23 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/scripts
 
+      - name: Check the values typed by hand
+        env:
+          TAG: ${{ inputs.tag }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: .github/scripts/check-inputs.sh TAG=tag LANGUAGES=languages
+
+      # main may have changed its screens since
+      - name: Read what testing was built from
+        id: testing
+        if: github.event_name == 'schedule'
+        run: |
+          revision="$(.github/scripts/read-image.sh "ghcr.io/${GITHUB_REPOSITORY}:testing" org.opencontainers.image.revision)"
+          echo "revision=${revision}" >> "${GITHUB_OUTPUT}"
+
       - name: Look for a change of the image
         id: image
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -76,12 +91,13 @@ jobs:
   journeys:
     name: Journeys
     needs: pick
-    if: ${{ !cancelled() && needs.pick.result != 'failure' && needs.pick.outputs.image != 'true' }}
+    if: needs.pick.outputs.image != 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/journeys.yml
     with:
-      tag: ${{ inputs.tag || 'testing' }}
+      tag: ${{ inputs.tag || github.event_name == 'pull_request' && 'dev' || 'testing' }}
+      revision: ${{ needs.pick.outputs.revision }}
       build: ${{ inputs.build || false }}
       languages: >-
         ${{ inputs.languages || (github.event_name == 'schedule'
@@ -89,7 +105,7 @@ jobs:
 
   report:
     name: Report the result
-    needs: journeys
+    needs: [pick, journeys]
     if: always() && github.event_name == 'schedule'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -108,4 +124,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.journeys.result }}
+          result: ${{ needs.pick.result == 'success' && needs.journeys.result || needs.pick.result }}

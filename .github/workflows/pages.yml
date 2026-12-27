@@ -86,6 +86,11 @@ jobs:
             .github/pagefind
           persist-credentials: false
 
+      - name: Check the values typed by hand
+        env:
+          REF: ${{ inputs.ref }}
+        run: .github/scripts/check-inputs.sh REF=branch
+
       - name: Install Pagefind
         run: |
           cp -r .github/pagefind "${RUNNER_TEMP}/pagefind"

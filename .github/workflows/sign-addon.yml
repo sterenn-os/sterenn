@@ -57,6 +57,17 @@ jobs:
           echo "::error::Start this workflow from main, with the name of the branch as its input"
           exit 1
 
+      - name: Checkout main's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Check the values typed by hand
+        env:
+          SOURCE: ${{ inputs.branch }}
+        run: .github/scripts/check-inputs.sh SOURCE=branch
+
       - name: Checkout the branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

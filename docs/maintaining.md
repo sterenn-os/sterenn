@@ -14,7 +14,7 @@ together, [architecture.md](architecture.md).
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
-| Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test) |
+| Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
@@ -439,6 +439,9 @@ Each release also brings its own star, before its pull request merges:
 - [The roadmap](roadmap.md): the two releases after it, and what is planned
   for the year to come. The lint refuses a pull request without them.
 
+With the autumn's release, change the keys that last a year ("The project's
+own keys and secrets").
+
 ## On an installed computer
 
 Two parts of the system act at the start of a computer, before anyone is
@@ -843,6 +846,12 @@ top.
   that reaches a build of the workflows that attest, a build step beside the
   token that signs, another runner, and a cached stage used without its
   attestation.
+- What a person types in the form of a workflow ("Run workflow") must look
+  like what it stands for, a tag or the number of a run for example, or the
+  run stops before anything uses it (`.github/scripts/check-inputs.sh`). A
+  new input is a choice or a boolean where it can be. One that takes any
+  text goes through that script, or `tests/check-release-steps.py` refuses
+  the pull request.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and
@@ -897,6 +906,30 @@ top.
   (`downloads_browser_list.rs`) once the store published it: Settings then
   shows Chrome, Brave, Chromium, Edge and Vivaldi, and the guide's Downloads
   section names them.
+
+### The project's own keys and secrets
+
+| What | Kept in | Read by | Changed |
+| --- | --- | --- | --- |
+| Signing key (`SIGNING_SECRET`) | Environment `release`, and a spare copy offline | The jobs that sign an image or the checksum of an ISO | When it leaked, is lost, or a person who had it leaves. Not for its age: each computer has to learn the new one |
+| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISOs, and the one that looks for room for them | Once a year |
+| Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`) | Environment `mozilla` | "Sign with Mozilla", once a maintainer approves | Once a year |
+| A job's own token (`GITHUB_TOKEN`) | Nowhere: GitHub makes one for each job | That job, with the rights it declares | It ends with the job |
+
+- **Store**: a key goes in the environment of the jobs that use it, never
+  among the secrets of the repository, which a run of any branch can read
+  (`PERSONAL_TERMS` is there, and opens nothing). It is never in a file of the
+  repository, an issue, a log or a message.
+- **Access**: only the members listed in
+  [GOVERNANCE.md](../GOVERNANCE.md#members) can set a key, and GitHub does not
+  show it again. A job gets the keys it uses, by name. A new key gets the
+  rights it needs and no more.
+- **Change**: at once when someone else may have seen a key (in a log, on a
+  lost computer, through an Action taken over in a job that had it), and when
+  a person who could read it leaves. The keys that last a year also change
+  with the autumn's Fedora release ("New Fedora release"). The steps, and
+  when the old key goes, are in "Change the signing key" and "Change the
+  other secrets", below.
 
 ### Keys and certificates from others
 

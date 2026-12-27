@@ -297,7 +297,7 @@ jobs:
               echo "- \`build_files/cosmic-version\`: ${CURRENT}."
               echo
               if [ "${TARGET_TAG}" != "${BASE_TAG}" ] && [ "${FEDORA_AUTOMERGE}" != "true" ]; then
-                echo "Opened by the [Check Fedora and COSMIC versions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) workflow. It builds and boot-tests the image from this branch; a new Fedora release is then merged by hand (test the live ISO install first)."
+                echo "Opened by the [Check Fedora and COSMIC versions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) workflow. It builds and boot-tests the image from this branch. A new Fedora release is then merged by hand, with the steps of docs/maintaining.md, \"New Fedora release\" (test the live ISO install first)."
               else
                 echo "Opened by the [Check Fedora and COSMIC versions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) workflow, which merges it once the image build from this branch is green."
               fi

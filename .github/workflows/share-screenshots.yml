@@ -36,6 +36,19 @@ jobs:
       actions: read    # download the build's artifacts
     timeout-minutes: 10
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Check the values typed by hand
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          UPDATE_RUN_ID: ${{ inputs.update_run_id }}
+          JOURNEYS_RUN_ID: ${{ inputs.journeys_run_id }}
+        run: .github/scripts/check-inputs.sh RUN_ID=run UPDATE_RUN_ID=run JOURNEYS_RUN_ID=run
+
       - name: Download the screenshots
         env:
           GH_TOKEN: ${{ github.token }}
