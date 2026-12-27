@@ -103,7 +103,8 @@ def around(boxes):
 def places(phrase, lines, control=False):
     """Where a phrase shows. First where it is read as is, starts with the same
     capital and is alone on its line, as a button is. A control's name only
-    counts with its capital: "Not set up yet" is not "Set up"."""
+    counts with its capital, "Not set up yet" is not "Set up", or read as is
+    and alone (tesseract can read "Já li" as "já li")."""
     want = pictures.words(phrase)
     capital = next((letter.isupper() for letter in phrase if letter.isalpha()), False)
     found = []
@@ -123,7 +124,7 @@ def places(phrase, lines, control=False):
                 # (a button's symbol reads as a digit or two: "Report 7")
                 others = [word for word, _, _ in line[:start] + line[start + size:]]
                 alone = all(word.isdigit() for word in others)
-                if same_capital or not control:
+                if same_capital or not control or (alone and read == want):
                     rank = (read != want, not same_capital, not alone)
                     found.append((rank, around([box for _, box, _ in part])))
     return [box for _, box in sorted(found)]
@@ -183,9 +184,9 @@ class Screen:
     def text(self):
         return " / ".join(" ".join(raw for _, _, raw in line) for line in self.last[1]) if self.last else ""
 
-    def shows(self, phrase):
+    def shows(self, phrase, control=False):
         """Whether it shows now."""
-        return bool(places(phrase, self.lines(self.still())))
+        return bool(places(phrase, self.lines(self.still()), control))
 
     def see(self, *phrases, within=30, control=False):
         """Waits for one of the phrases to show, and gives its box."""
