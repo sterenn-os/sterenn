@@ -47,8 +47,8 @@ permissions: {}
 
 jobs:
   pick:
-    name: Look at what changed
-    if: github.event_name == 'pull_request'
+    name: Look at what to test
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -63,8 +63,15 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/scripts
 
+      - name: Check the values typed by hand
+        env:
+          TAG: ${{ inputs.tag }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: .github/scripts/check-inputs.sh TAG=tag LANGUAGES=languages
+
       - name: Look for a change of the image
         id: image
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -76,7 +83,7 @@ jobs:
   journeys:
     name: Journeys
     needs: pick
-    if: ${{ !cancelled() && needs.pick.result != 'failure' && needs.pick.outputs.image != 'true' }}
+    if: ${{ !cancelled() && (needs.pick.result == 'success' || github.event_name == 'schedule') && needs.pick.outputs.image != 'true' }}
     permissions:
       contents: read
     uses: ./.github/workflows/journeys.yml

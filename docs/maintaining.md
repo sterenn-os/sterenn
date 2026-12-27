@@ -439,6 +439,9 @@ Each release also brings its own star, before its pull request merges:
 - [The roadmap](roadmap.md): the two releases after it, and what is planned
   for the year to come. The lint refuses a pull request without them.
 
+With the autumn's release, change the keys that last a year ("The project's
+own keys and secrets").
+
 ## On an installed computer
 
 Two parts of the system act at the start of a computer, before anyone is
@@ -843,6 +846,12 @@ top.
   that reaches a build of the workflows that attest, a build step beside the
   token that signs, another runner, and a cached stage used without its
   attestation.
+- What a person types in the form of a workflow ("Run workflow") must look
+  like what it stands for, a tag or the number of a run for example, or the
+  run stops before anything uses it (`.github/scripts/check-inputs.sh`). A
+  new input is a choice or a boolean where it can be. One that takes any
+  text goes through that script, or `tests/check-release-steps.py` refuses
+  the pull request.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them, and
@@ -897,6 +906,30 @@ top.
   (`downloads_browser_list.rs`) once the store published it: Settings then
   shows Chrome, Brave, Chromium, Edge and Vivaldi, and the guide's Downloads
   section names them.
+
+### The project's own keys and secrets
+
+| What | Kept in | Read by | Changed |
+| --- | --- | --- | --- |
+| Signing key (`SIGNING_SECRET`) | Environment `release`, and a spare copy offline | The jobs that sign an image or the checksum of an ISO | When it leaked, is lost, or a person who had it leaves. Not for its age: each computer has to learn the new one |
+| R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), with the account's id (`R2_ACCOUNT_ID`) | Environment `release` | The jobs that publish the ISOs, and the one that looks for room for them | Once a year |
+| Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`) | Environment `mozilla` | "Sign with Mozilla", once a maintainer approves | Once a year |
+| A job's own token (`GITHUB_TOKEN`) | Nowhere: GitHub makes one for each job | That job, with the rights it declares | It ends with the job |
+
+- **Store**: a key goes in the environment of the jobs that use it, never
+  among the secrets of the repository, which a run of any branch can read
+  (`PERSONAL_TERMS` is there, and opens nothing). It is never in a file of the
+  repository, an issue, a log or a message.
+- **Access**: only the members listed in
+  [GOVERNANCE.md](../GOVERNANCE.md#members) can set a key, and GitHub does not
+  show it again. A job gets the keys it uses, by name. A new key gets the
+  rights it needs and no more.
+- **Change**: at once when someone else may have seen a key (in a log, on a
+  lost computer, through an Action taken over in a job that had it), and when
+  a person who could read it leaves. The keys that last a year also change
+  with the autumn's Fedora release ("New Fedora release"). The steps, and
+  when the old key goes, are in "Change the signing key" and "Change the
+  other secrets", below.
 
 ### Keys and certificates from others
 

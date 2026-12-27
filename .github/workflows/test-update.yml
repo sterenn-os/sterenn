@@ -37,7 +37,15 @@ on:
         required: true
         default: testing
       returns:
-        description: "How many times the computer goes back by itself (up to 6)"
+        description: How many times the computer goes back by itself
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+          - "6"
         required: true
         default: "1"
 
@@ -68,7 +76,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          sparse-checkout: .github/actions
+          sparse-checkout: |
+            .github/actions
+            .github/scripts
+
+      - name: Check the values typed by hand
+        env:
+          FROM_TAG: ${{ inputs.from_tag }}
+          TO_TAG: ${{ inputs.to_tag }}
+        run: .github/scripts/check-inputs.sh FROM_TAG=tag TO_TAG=tag
 
       - name: Pick the images
         id: images

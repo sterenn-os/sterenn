@@ -7,7 +7,8 @@ shows on the pull request that brings it, not at the next promotion.
 
 Also checks that a workflow called by another one gets each secret it uses:
 one that is not passed is empty, and the run only fails once on main. And
-that the provenance of the images and ISOs still says all of what made them.
+that the provenance of the images and ISOs still says all of what made them. And
+that what a person types in the form of a workflow is checked before its use.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
@@ -761,6 +762,144 @@ def provenance():
         check(f"provenance: {what} is refused", provenance_faults(changed))
 
 
+CHECK = ".github/scripts/check-inputs.sh"
+# For each form that a typed value can have, some that it has and some that
+# would do harm or nothing
+TYPED = {
+    "tag": (["stable", "45.20261220.1", "stable-20261117"],
+            ["a b", "../stable", "sha256:abc", "stable\n", "x\n::set-output name=a::b", "$(id)", "-x", "é", "a" * 129]),
+    "branch": (["main", "claude/theme-2.0", "a_b"],
+               ["-x", "a..b", "a/", "a//b", "a.lock", "a b", "a;id", "main\n", "a?ref=b", "$(id)", "refs/heads/" + "a" * 200]),
+    "run": (["52062852897"], ["0", "-1", "1.5", "0x1f", "12 34", "12\n", "../1", "1" * 20]),
+    "languages": (['["en"]', '["en", "fr"]', '["de","pt_BR"]'],
+                  ["en", "[]", '["en",]', '["en"]\n', '["en", {"a": 1}]', '["$(id)"]', '["en"], "x": ["y"]']),
+    "text": (["- A **new** theme, `ujust`\n- Été à 100 %\n"], ["a\x1b[31m", "a\x07", "a <!-- highlights:end --> b"]),
+}
+
+
+def text_inputs(flow):
+    """The inputs of its form that hold any text: GitHub refuses the other
+    values of a choice or a boolean itself."""
+    asked = (flow[True].get("workflow_dispatch") or {}).get("inputs") or {}
+    return {name for name, what in asked.items() if (what or {}).get("type", "string") not in ("boolean", "choice")}
+
+
+def checked_inputs(steps):
+    """For each input that a step of these checks: the index of the step, and
+    the form it asks for."""
+    found = {}
+    for index, step in enumerate(steps):
+        # Without a condition, and with nothing that hides its failure
+        if set(step) == {"name", "env", "run"} and step["run"].split()[0] == CHECK:
+            for pair in step["run"].split()[1:]:
+                variable, form = pair.split("=")
+                name = re.fullmatch(r"\$\{\{ inputs\.([\w-]+) \}\}", step["env"].get(variable, ""))
+                # Any text passes for the one that is a text
+                if name and form in TYPED and (form == "text") == (name[1] == "highlights"):
+                    found[name[1]] = index, form
+    return found
+
+
+def expressions(part):
+    """What GitHub computes in a part of a workflow, a job or a step."""
+    return " ".join(re.findall(r"\$\{\{.*?\}\}", json.dumps(part)) + [str(s.get("if", "")) for s in part.get("steps", [])])
+
+
+def goes_on(part):
+    """Its condition holds after a failure too."""
+    return re.search(r"\b(always|cancelled|failure)\(", str(part.get("if", "")))
+
+
+def typed_faults(flows):
+    """Values typed by hand that something uses before they are checked."""
+    faults = []
+    for name, flow in flows.items():
+        jobs = flow["jobs"]
+        # A job that may pass without its check, or not run at all, checks nothing
+        checked = {job: checked_inputs(data.get("steps", [])) for job, data in jobs.items()
+                   if "continue-on-error" not in data and re.match(
+                       r"$|github\.event_name != '(?!workflow_dispatch')\w+'(\s*\|\||$)", str(data.get("if", "")))}
+
+        def behind(job, others):
+            needs = jobs[job].get("needs", [])
+            return {n for n in ([needs] if isinstance(needs, str) else needs) if n in others or behind(n, others)}
+        for each in text_inputs(flow):
+            # This input, all of them, or the event that holds them
+            uses = re.compile(rf"\binputs\b(?!\.(?!({re.escape(each)}(?![\w-])|\*))|-)"
+                              r"|\bgithub\.event(?![\w.-])|\bgithub\s*\)", re.IGNORECASE)
+            at = {job for job, found in checked.items() if each in found}
+            if not at:
+                faults.append(f"{name}: nothing checks {each}")
+            # Its name in the list of runs is only shown
+            if uses.search(expressions({k: v for k, v in flow.items() if k not in ("jobs", "run-name", True)})):
+                faults.append(f"{name}: {each} is used for every job")
+            for job, data in jobs.items():
+                steps, first = data.get("steps", []), checked[job][each][0] if job in at else None
+                if job in at:
+                    early = {**data, "steps": steps[:first] + [step for step in steps[first + 1:] if goes_on(step)]}
+                else:
+                    # A condition alone only compares it
+                    waits = behind(job, at)
+                    passed = any(f"needs.{n}.result == 'success'" in str(data.get("if", "")) for n in waits)
+                    early = data if not waits or goes_on(data) and not passed else {}
+                if uses.search(expressions({k: v for k, v in early.items() if k != "if"})):
+                    faults.append(f"{name}, {job}: uses {each} before {CHECK} looks at it")
+    return faults
+
+
+def typed(world):
+    real = {f.name: yaml.safe_load(f.read_text()) for f in sorted(FLOWS.glob("*.yml"))}
+    check("what is typed by hand is checked before its use", not typed_faults(real), typed_faults(real))
+    # The steps themselves, with one value at a time, the others left empty
+    for name, flow in real.items():
+        for job, data in flow["jobs"].items():
+            steps = data.get("steps", [])
+            for each, (index, form) in checked_inputs(steps).items():
+                step = steps[index]
+                variable = next(k for k, v in step["env"].items() if v == f"${{{{ inputs.{each} }}}}")
+                for values, wanted in zip(TYPED[form], (0, 1)):
+                    for value in ["", *values] if not wanted else values:
+                        code, said, _ = world.run(step["run"], dict.fromkeys(step["env"], "") | {variable: value})
+                        check(f"{name}: {each} {'takes' if not wanted else 'refuses'} {value!r}", code == wanted, said)
+                        check(f"{name}: {each}, one line about {value!r}", said.count("\n") == wanted
+                              and (not wanted or said.startswith(f"::error::{variable} ")), said)
+
+    def steps(flows, name, job):
+        return flows[name]["jobs"][job]["steps"]
+
+    def look(flows, name, job):
+        return next(step for step in steps(flows, name, job) if CHECK in step.get("run", ""))
+    for what, change in (
+            ("a value nobody checks", lambda flows: flows["build.yml"][True].update(workflow_dispatch={"inputs": {"base": {}}})),
+            ("one left out", lambda flows: look(flows, "test-update.yml", "images").update(run=f"{CHECK} FROM_TAG=tag")),
+            ("another value", lambda flows: look(flows, "pages.yml", "build")["env"].update(REF="${{ github.ref }}")),
+            ("an unknown form", lambda flows: look(flows, "pages.yml", "build").update(run=f"{CHECK} REF=ref")),
+            ("a check with a condition", lambda flows: look(flows, "pages.yml", "build").update({"if": "false"})),
+            ("a check that may fail", lambda flows: look(flows, "pages.yml", "build").update({"continue-on-error": True})),
+            ("a use before the check", lambda flows: steps(flows, "pages.yml", "build").insert(
+                0, {"run": "echo ${{ inputs.ref }}"})),
+            ("all values before the check", lambda flows: steps(flows, "pages.yml", "build").insert(
+                0, {"run": "echo '${{ toJSON(inputs) }}'"})),
+            ("a use for every job", lambda flows: flows["pages.yml"].update(env={"REF": "${{ inputs.ref }}"})),
+            ("the whole event before the check", lambda flows: steps(flows, "pages.yml", "build").insert(
+                0, {"run": "echo '${{ toJSON(github.event) }}'"})),
+            ("each value before the check", lambda flows: steps(flows, "pages.yml", "build").insert(
+                0, {"run": "echo '${{ join(INPUTS.*) }}'"})),
+            ("a use after a check that failed", lambda flows: steps(flows, "pages.yml", "build").append(
+                {"if": "always()", "run": "echo ${{ inputs.ref }}"})),
+            ("any text for a tag", lambda flows: look(flows, "promote-stable.yml", "pick").update(
+                run=f"{CHECK} SOURCE_TAG=text HIGHLIGHTS=text")),
+            ("a job that may fail", lambda flows: flows["pages.yml"]["jobs"]["build"].update({"continue-on-error": True})),
+            ("a check left out by hand", lambda flows: flows["test-journeys.yml"]["jobs"]["pick"].update(
+                {"if": "github.event_name == 'pull_request'"})),
+            ("a job that starts all the same", lambda flows: flows["test-journeys.yml"]["jobs"]["journeys"].update(
+                {"if": "always() && needs.pick.result != 'failure'"})),
+            ("a job that does not wait", lambda flows: flows["test-update.yml"]["jobs"]["update_test"].pop("needs"))):
+        changed = copy.deepcopy(real)
+        change(changed)
+        check(f"typed by hand: {what} is refused", typed_faults(changed))
+
+
 def main():
     def run(case):
         with tempfile.TemporaryDirectory() as folder:
@@ -768,7 +907,7 @@ def main():
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
         list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
-                            older_journeys, all_checks, codeql, changed_screens, failure_issue)))
+                            older_journeys, all_checks, codeql, changed_screens, failure_issue, typed)))
     secrets()
     provenance()
     for problem in problems:
