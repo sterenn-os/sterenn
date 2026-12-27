@@ -210,9 +210,10 @@ jobs:
 
       # The rechunk and the SBOM only change how the image is published, not
       # what it holds: pull requests skip them (about 11 minutes), unless they
-      # change these steps (Justfile, build.yml, build-image.yml) or come from
-      # Renovate (base images, chunkah). Main builds always run them, and
-      # boot-test the rechunked image before publishing it.
+      # change these steps (Justfile, build.yml, build-image.yml,
+      # sbom-additions.py) or come from Renovate (base images, chunkah). Main
+      # builds always run them, and boot-test the rechunked image before
+      # publishing it.
       - name: Pick the publishing steps to test
         id: full
         env:
@@ -225,9 +226,9 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${HEAD_REF}" != renovate/* ]]; then
             # A diff too large for the API: run them
             if files="$(gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" --name-only)" \
-               && ! grep -qxE 'Justfile|Containerfile|\.github/workflows/build(-image)?\.yml' <<< "${files}"; then
+               && ! grep -qxE 'Justfile|Containerfile|\.github/workflows/build(-image)?\.yml|\.github/scripts/sbom-additions\.py' <<< "${files}"; then
               full=false
-              echo "::notice::The pull request does not touch the Justfile, the Containerfile or the image workflows: no rechunk nor SBOM (main builds run them)"
+              echo "::notice::The pull request does not touch the steps that publish the image: no rechunk nor SBOM (main builds run them)"
             fi
           fi
           echo "full=${full}" >> "${GITHUB_OUTPUT}"
