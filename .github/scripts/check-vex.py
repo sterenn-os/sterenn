@@ -4,7 +4,7 @@ of a component does not affect Sterenn OS (OpenVEX 0.2.0):
 
 - it has a statement for each flaw accepted by name (deny.toml, and ACCEPTED
   in tests/check-npm-audit.py). The Scorecard's list (osv-scanner.toml) names
-  the same ones, beside the crates that are only no longer maintained.
+  no other, beside the crates that are only no longer maintained.
 - the statement of a flaw that is no longer accepted says that it is fixed.
 - each statement gives what OpenVEX asks for with its status.
 - the crates it names are still at that version in a Cargo.lock, until then.

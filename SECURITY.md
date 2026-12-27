@@ -87,7 +87,7 @@ finds it, and is settled in one of two ways:
   COSMIC update. Another flaw of the same package still fails.
   [docs/sterenn.openvex.json](docs/sterenn.openvex.json) says the same in the
   OpenVEX format, for scanners: the flaws of our components that do not
-  affect the images, and why.
+  affect the images, and why, and those that wait for a fix.
 
 It is settled before the next `stable`, unless waiting would hold back more
 fixes than it brings. A lower finding of CodeQL is fixed, or dismissed with

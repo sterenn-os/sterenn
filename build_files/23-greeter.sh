@@ -1,7 +1,7 @@
 #!/usr/bin/bash
-# Replaces Fedora's cosmic-greeter binary (login and lock screens) with the one
-# rebuilt from the same source package with the Sterenn OS wallpaper as its
-# built-in background (see build_files/greeter/build.sh).
+# Replaces Fedora's cosmic-greeter (login and lock screens) and its service
+# with the ones rebuilt from the same source package, with Sterenn OS's changes
+# (see build_files/greeter/build.sh).
 set -euox pipefail
 
 installed="$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' cosmic-greeter)"
@@ -11,7 +11,10 @@ if [ "${installed}" != "${built}" ]; then
     exit 1
 fi
 
-install -m 0755 /ctx/greeter/cosmic-greeter /usr/bin/cosmic-greeter
+for program in cosmic-greeter cosmic-greeter-daemon; do
+    test -x "/usr/bin/${program}"
+    install -m 0755 "/ctx/greeter/${program}" "/usr/bin/${program}"
+done
 
 # "Switch user" (/usr/libexec/sterenn-switch-user): the login screens of the
 # other consoles (sterenn-login-screen@.service) run greetd with the boot

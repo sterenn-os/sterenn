@@ -4,7 +4,8 @@
   "author": "Sterenn OS",
   "role": "Vendor",
   "timestamp": "2026-12-27T15:00:00Z",
-  "version": 1,
+  "last_updated": "2026-12-27T21:30:00Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -45,6 +46,26 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "In the programs built here, only cryoglyph uses this crate, for its cache of drawn letters. The keys of that cache are plain values without a destructor, so none can panic."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0724",
+        "name": "RUSTSEC-2026-0724",
+        "description": "zbus before 6.9.0 stops reading from a D-Bus connection when a message header carries a field with a code it does not know"
+      },
+      "timestamp": "2026-12-27T21:30:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.0" }]
+        },
+        {
+          "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.0" }]
+        }
+      ],
+      "status": "affected",
+      "action_statement": "In the programs built here, only accesskit, the accessibility toolkit that libcosmic pins, brings this 5.x version, on a user's own accessibility bus, which only that user's programs reach. It has no fixed release yet, and is replaced when a COSMIC update moves accesskit to one that uses a fixed zbus. Until then a program on that bus could stop answering an assistive tool until it is started again. The apps' other zbus is a fixed version. COSMIC's own programs carry their copies, which are updated with Fedora's packages."
     }
   ]
 }
