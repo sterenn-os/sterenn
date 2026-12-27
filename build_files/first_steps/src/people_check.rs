@@ -17,8 +17,8 @@ use sterenn_apps::host::Host;
 /// How long each of them stays, the screens near the first one first
 const STAYS: Duration = Duration::from_secs(25);
 
-/// The same when the programs are slow: enough for every screen
-const STAYS_WHEN_SLOW: Duration = Duration::from_secs(200);
+/// The same when the programs are slow, as each press takes longer
+const STAYS_WHEN_SLOW: Duration = Duration::from_secs(300);
 
 /// From how many screens a control of the same name is pressed: some show on
 /// every page
