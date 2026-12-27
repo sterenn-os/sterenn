@@ -489,7 +489,7 @@ mod tests {
                 .collect();
             app.shown = all - 1;
             let mut wrong = Vec::new();
-            fits_check::look(&mut wrong, &app, SIZE, "Today's capsule");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Today's capsule");
             let _ = app.update(Message::Page(Page::Album));
             fits_check::look(&mut wrong, &app, SIZE, "Album");
             app.shown = 0;

@@ -422,10 +422,7 @@ fn home(board: &Board) -> Element<'_, Message> {
 
 fn write(board: &Board) -> Element<'_, Message> {
     let cosmic_theme::Spacing {
-        space_xxs,
-        space_s,
-        space_m,
-        ..
+        space_xxs, space_s, ..
     } = theme::spacing();
     let header = style::page_header(
         style::icon_disc("chat-symbolic", 44),
@@ -494,12 +491,25 @@ fn write(board: &Board) -> Element<'_, Message> {
         tr("Once read, a note stays for 30 days.")
     );
     let words = words_field(board, tr("The note"), left);
+    let note = settings::section().add(whom).add(words);
+    note_page(header, note, tr("Leave the note"))
+}
+
+/// A page where a note is written: the way back to the board above its
+/// title, its content, then its buttons
+fn note_page<'a>(
+    header: Element<'a, Message>,
+    note: settings::Section<'a, Message>,
+    leave: &'a str,
+) -> Element<'a, Message> {
+    let space_m = theme::spacing().space_m;
+    let up = style::up_link(tr("Family board"), Some(Message::Back));
     let content = widget::column::with_capacity(2)
         .spacing(space_m)
-        .padding([space_xxs, space_m, 0, space_m])
-        .push(header)
-        .push(settings::section().add(whom).add(words));
-    style::above_buttons(content, leave_buttons(tr("Leave the note")), 480.0)
+        .padding([0, space_m, 0, space_m])
+        .push(style::below_up_link(up, header))
+        .push(note);
+    style::above_buttons(content, leave_buttons(leave), 480.0)
 }
 
 /// "140 characters left."
@@ -544,9 +554,7 @@ fn leave_buttons<'a>(leave: &'a str) -> Element<'a, Message> {
 
 /// The page where a note is answered, its words before the person's eyes
 fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs, space_m, ..
-    } = theme::spacing();
+    let space_xxs = theme::spacing().space_xxs;
     let person = board.person(answered.note.from);
     let name = person.map_or("", |person| &person.name);
     let read = tr("Their note will be marked as read.");
@@ -564,16 +572,12 @@ fn reply<'a>(board: &'a Board, answered: &'a Answered) -> Element<'a, Message> {
         .push(widget::space::vertical().height(space_xxs))
         .push(text::body(&answered.note.text).wrapping(Wrapping::WordOrGlyph))
         .width(Length::Fill);
-    let content = widget::column::with_capacity(2)
-        .spacing(space_m)
-        .padding([space_xxs, space_m, 0, space_m])
-        .push(header)
-        .push(settings::section().add(theirs).add(words_field(
-            board,
-            tr("Your reply"),
-            characters_left(board),
-        )));
-    style::above_buttons(content, leave_buttons(tr("Reply")), 480.0)
+    let note = settings::section().add(theirs).add(words_field(
+        board,
+        tr("Your reply"),
+        characters_left(board),
+    ));
+    note_page(header, note, tr("Reply"))
 }
 
 #[cfg(test)]

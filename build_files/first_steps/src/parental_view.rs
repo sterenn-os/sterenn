@@ -72,14 +72,16 @@ impl App {
     }
 
     /// The way up, above the title (style::up_link): from a child's lists
-    /// to the child's page, from a child's page or the check-up to the
-    /// first page. Not on the first page, nor on the forms (their Cancel)
+    /// to the child's page, from the second step of "Add a child account"
+    /// to the first one, from the others to the first page. Not on the
+    /// first page. Off while the account is created
     fn up(&self) -> Option<Element<'_, Message>> {
         if self.locked() {
             return None;
         }
         let parent = self.page_above()?;
-        Some(style::up_link(parent, Some(Message::Back)))
+        let creating = self.page == Page::Add && self.busy;
+        Some(style::up_link(parent, (!creating).then_some(Message::Back)))
     }
 
     /// The name of the page one level up
@@ -88,10 +90,11 @@ impl App {
             Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) => self
                 .account(user)
                 .map_or(user.clone(), |account| account.name.clone()),
-            Page::Child(_) | Page::MoreTime(_) | Page::Checkup | Page::Links => {
+            Page::Add if self.add_rules => tr("Step 1 of 2: the account").to_owned(),
+            Page::Child(_) | Page::MoreTime(_) | Page::Checkup | Page::Links | Page::Add => {
                 tr(self.first_title()).to_owned()
             }
-            Page::Home | Page::Family | Page::Add => return None,
+            Page::Home | Page::Family => return None,
         })
     }
 }

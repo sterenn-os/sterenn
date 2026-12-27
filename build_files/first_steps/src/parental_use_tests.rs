@@ -174,6 +174,19 @@ fn a_child_is_added() {
     });
 }
 
+/// The "?" of the first page: the parents' part of the guide
+#[test]
+fn the_guide_opens_from_the_first_page() {
+    on_a_new_account("use_tests::the_guide_opens_from_the_first_page", |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        assert!(lea.presses_named("Help on this app"));
+        let guide = "sterenn-docs docs/parental/".to_owned();
+        lea.until(|_| host.calls().iter().any(|call| call.ends_with(&guide)));
+    });
+}
+
 /// The password window closed without a password: the rules stay, and the
 /// page says so
 #[test]

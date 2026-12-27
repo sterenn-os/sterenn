@@ -15,6 +15,9 @@ msgstr "Cuentas infantiles"
 msgid "Other accounts"
 msgstr "Otras cuentas"
 
+msgid "Help on this app"
+msgstr "Ayuda sobre esta aplicación"
+
 msgid "Administrator · no limits"
 msgstr "Administrador · sin límites"
 
@@ -139,7 +142,7 @@ msgid "Password"
 msgstr "Contraseña"
 
 msgid "The child logs in with this name and password."
-msgstr "El niño inicia sesión con este nombre y esta contraseña."
+msgstr "El niño inicia sesión con ellos."
 
 msgid "Create"
 msgstr "Crear"

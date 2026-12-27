@@ -14,12 +14,7 @@ impl App {
         // Until the accounts are read: the header only, so that the rows
         // come together (the children's would push the others down)
         if !self.accounts_read {
-            return self.frame(
-                app_icon(),
-                tr("Parental controls").to_owned(),
-                None,
-                content.into(),
-            );
+            return self.first_frame(Vec::new(), None, content.into());
         }
 
         // A child's account: no administrator rights, and rules (a standard
@@ -108,13 +103,21 @@ impl App {
                 .wrapping(Wrapping::Word)
                 .into()
         });
-        self.frame_with(
-            app_icon(),
-            tr("Parental controls").to_owned(),
-            under.into_iter().collect(),
-            checkup_button,
-            content.into(),
-        )
+        self.first_frame(under.into_iter().collect(), checkup_button, content.into())
+    }
+
+    /// The first page around its content: the app's header, with the "?" of
+    /// its guide after its button
+    pub(super) fn first_frame<'a>(
+        &'a self,
+        under: Vec<Element<'a, Message>>,
+        action: Option<Element<'a, Message>>,
+        content: Element<'a, Message>,
+    ) -> Element<'a, Message> {
+        let guide = Message::Checkup(CheckupMessage::OpenGuide("docs/parental/"));
+        let help = style::with_help(action, tr("Help on this app"), guide);
+        let title = tr(self.first_title()).to_owned();
+        self.frame_with(app_icon(), title, under, Some(help), content)
     }
 
     /// A child's row: today's screen time, a bar, the state of the rules.

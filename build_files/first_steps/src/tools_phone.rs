@@ -104,7 +104,9 @@ pub enum Message {
     /// What KDE Connect was asked is done, or not: the card's title and
     /// what tries again
     Done(String, Box<Message>, Result<(), String>),
+    /// "Another phone", then back to the phones linked
     Add,
+    CloseSetup,
     OpenKdeConnect,
     OpenLocalSend,
     OpenFiles,
@@ -236,12 +238,14 @@ impl Page {
                 {
                     self.linking = None;
                 }
-                // A phone just linked: its page, not the setup
+                // A phone just linked: its page, not the setup. None left:
+                // the setup is the page itself
                 let before = self
                     .state
                     .as_ref()
                     .map_or(0, |state| state.linked().count());
-                if state.linked().count() > before {
+                let linked = state.linked().count();
+                if linked > before || linked == 0 {
                     self.adding = false;
                 }
                 self.state = Some(state);
@@ -265,6 +269,7 @@ impl Page {
                 self.adding = true;
                 self.kind = None;
             }
+            Message::CloseSetup => self.adding = false,
             Message::Link(id) => {
                 self.linking = Some(id.clone());
                 return self.ask(tr("Link"), Message::Link(id.clone()), move || {
@@ -436,6 +441,13 @@ impl Page {
             return true;
         }
         false
+    }
+
+    /// The title of "Another phone" and the words under it, shown in place
+    /// of the tool's own
+    pub fn heading(&self) -> Option<(&'static str, &'static str)> {
+        self.adding
+            .then_some(("Another phone", "Another Android phone, or an iPhone."))
     }
 
     pub fn dialog(&self) -> Option<Element<'_, Message>> {

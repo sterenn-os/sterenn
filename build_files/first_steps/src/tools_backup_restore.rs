@@ -36,8 +36,9 @@ pub const TEXTS: &[&str] = &[
     "The Family folder, no longer backed up",
 ];
 
-/// The copies listed at first. The others behind Older copies
-const SHOWN: usize = 5;
+/// The copies listed at first, as many as fit with Older copies. The others
+/// behind it
+const SHOWN: usize = 4;
 
 /// Why there is no list of copies
 #[derive(Clone, Copy, Debug, PartialEq)]

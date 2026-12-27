@@ -120,6 +120,16 @@ fn parent(family: bool, add: bool, checkup: bool) -> Mode {
     }
 }
 
+/// What does not fit on a page below the first one. On another account than
+/// an administrator's, each is the first one until a parent unlocks it
+fn look(wrong: &mut Vec<String>, app: &App, size: (f32, f32), what: &str) {
+    if app.locked() {
+        fits_check::look_first(wrong, app, size, what);
+    } else {
+        fits_check::look(wrong, app, size, what);
+    }
+}
+
 /// At the default size, in every language. On a computer with no child yet:
 /// the home page, who uses the computer, adding a child, the check-up and
 /// the linked computers. With a family: the home page and a child's pages.
@@ -129,18 +139,20 @@ fn everything_fits() {
     fits_check::each_language("tests::everything_fits", || {
         i18n::init(&i18n::PARENTAL);
         let mut wrong = Vec::new();
-        let windows = [
-            ("Home", parent(false, false, false), SIZE),
-            ("Who uses this computer", parent(true, false, false), SIZE),
-            ("Add a child", parent(false, true, false), SIZE),
-            ("Check-up", parent(false, false, true), SIZE),
-            ("More time", Mode::MoreTime, SMALL),
-        ];
-        for (what, mode, size) in windows {
+        let window = |mode| {
             let (mut app, _) = App::init(Core::default(), mode);
             app.accounts_read = true;
-            fits_check::look(&mut wrong, &app, size, what);
-        }
+            app
+        };
+        let home = window(parent(false, false, false));
+        fits_check::look_first(&mut wrong, &home, SIZE, "Home");
+        let family = window(parent(true, false, false));
+        fits_check::look_first(&mut wrong, &family, SIZE, "Who uses this computer");
+        let checkup = window(parent(false, false, true));
+        look(&mut wrong, &checkup, SIZE, "Check-up");
+        let more_time = window(Mode::MoreTime);
+        look(&mut wrong, &more_time, SMALL, "More time");
+        add_a_child(&mut wrong, home);
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
         app.accounts_read = true;
         app.page = Page::Links;
@@ -157,19 +169,19 @@ fn everything_fits() {
                 newer: false,
             })
             .collect();
-        fits_check::look(&mut wrong, &app, SIZE, "Linked computers");
+        look(&mut wrong, &app, SIZE, "Linked computers");
         app.page = Page::Home;
-        fits_check::look(&mut wrong, &app, SIZE, "Home, a link that broke");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Home, a link that broke");
         for computer in &mut app.linked.computers {
             (computer.refused, computer.newer) = (false, true);
         }
         app.page = Page::Links;
-        fits_check::look(&mut wrong, &app, SIZE, "Linked computers, an update to do");
+        look(&mut wrong, &app, SIZE, "Linked computers, an update to do");
         app.linked.computers.truncate(1);
         app.page = Page::Home;
-        fits_check::look(&mut wrong, &app, SIZE, "Home, an update to do");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Home, an update to do");
         app.link_dialogs(|app, what| {
-            fits_check::look(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
+            fits_check::look_first(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
         });
         // A family: two parents and three children, a request waiting or not
         let account = |(user, admin): (&str, bool)| Account {
@@ -199,25 +211,36 @@ fn everything_fits() {
         app.apps = Some(Vec::new());
         app.facts = Some(parental_checkup::Facts::all_wrong("paul", "léa"));
         let family = app.accounts.clone();
-        fits_check::look(&mut wrong, &app, SIZE, "Home, three children");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Home, three children");
+        // A request takes the place of the check-up, whose button goes to
+        // the header, before the "?"
+        app.accounts[2].requests.waiting = vec![parental_requests::Asked {
+            id: "1".to_owned(),
+            unix: 1_797_523_000,
+            day: "2026-12-17".to_owned(),
+            item: parental_requests::Item::new("site", "example.com").expect("a request"),
+        }];
+        assert!(app.request_card().is_some() && app.checkup_button().is_some());
+        fits_check::look_first(&mut wrong, &app, SIZE, "Home, a request");
+        app.accounts[2].requests.waiting.clear();
         // Two and an adult on a standard account (from four children on, the
         // page scrolls)
         app.accounts.truncate(4);
         app.accounts[1].admin = false;
         app.accounts[1].rules = None;
-        fits_check::look(&mut wrong, &app, SIZE, "Home, another adult");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Home, another adult");
         app.accounts = family;
         app.page = Page::Family;
-        fits_check::look(&mut wrong, &app, SIZE, "The family");
+        fits_check::look_first(&mut wrong, &app, SIZE, "The family");
         app.page = Page::Child("léa".to_owned());
         let tabs: Vec<_> = app.tabs.iter().collect();
         for tab in tabs {
             app.tabs.activate(tab);
             let what = format!("A child's page, {:?}", app.tabs.active_data::<Tab>());
-            fits_check::look(&mut wrong, &app, SIZE, &what);
+            look(&mut wrong, &app, SIZE, &what);
         }
         app.page = Page::MoreTime("léa".to_owned());
-        fits_check::look(&mut wrong, &app, SIZE, "More time for a child");
+        look(&mut wrong, &app, SIZE, "More time for a child");
         // The check-up of a child with everything to see to: the only one
         // that may scroll
         app.page = Page::Checkup;
@@ -232,7 +255,7 @@ fn everything_fits() {
             account.usage.ahead = date;
         }
         let mut all_wrong = Vec::new();
-        fits_check::look(&mut all_wrong, &app, SIZE, "Check-up, everything wrong");
+        look(&mut all_wrong, &app, SIZE, "Check-up, everything wrong");
         all_wrong.retain(|line| !line.contains("the page scrolls"));
         wrong.append(&mut all_wrong);
         for (kind, name) in [
@@ -242,10 +265,31 @@ fn everything_fits() {
         ] {
             let item = parental_requests::Item::new(kind, name).expect("a request");
             let (app, _) = App::init(Core::default(), Mode::Ask(item));
-            fits_check::look(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
+            look(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
         }
         wrong
     });
+}
+
+/// Both steps of "Add a child account", with every picture of Sterenn OS and
+/// one of the usual apps installed
+fn add_a_child(wrong: &mut Vec<String>, mut app: App) {
+    let _ = app.show_add();
+    let pictures: Vec<PathBuf> = (0..22).map(|n| format!("{n}.png").into()).collect();
+    app.faces = style::waiting_pictures(&pictures);
+    look(wrong, &app, SIZE, "Add a child, step 1");
+    app.name = "Maximilian".to_owned();
+    app.apps = Some(vec![parental_apps::App {
+        id: "org.mozilla.firefox".to_owned(),
+        name: "Firefox".to_owned(),
+        comment: String::new(),
+        icon: String::new(),
+        flatpak: None,
+        program: None,
+        categories: Vec::new(),
+    }]);
+    app.add_rules = true;
+    look(wrong, &app, SIZE, "Add a child, step 2");
 }
 
 /// Every page below the first one shows the way back above its title
@@ -261,6 +305,7 @@ fn inner_pages_show_the_way_back() {
         Page::Sites(user(), parental_pages::SiteList::Blocked),
         Page::Checkup,
         Page::Links,
+        Page::Add,
     ] {
         app.page = page;
         assert!(app.page_above().is_some(), "{:?}", app.page);
