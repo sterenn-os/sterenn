@@ -2445,6 +2445,22 @@ switch_user_steps() {
     locked_hint yes || problem "the lock screen did not set the session's LockedHint"
     sleep 5
     screenshot "${SHOTS}/08-switch-user-2-lock-screen"
+    # A wrong password leaves it locked, the account's own opens it
+    local typed
+    typed="$(vm 'date +%s')" || typed=0
+    type_text wrongpassword
+    monitor "sendkey ret"
+    wait_for 30 "journalctl -b -q --no-pager --since @${typed} \
+            -g 'password check failed|authentication (failure|error)' | grep -q ." \
+        || problem "the lock screen did not check the wrong password"
+    sleep 5
+    locked_hint yes || problem "the lock screen opened with a wrong password"
+    type_text "${DEMO_PASSWORD}"
+    monitor "sendkey ret"
+    locked_hint no || problem "the lock screen did not open with the account's password"
+    vm "loginctl lock-session ${session}" || problem "could not lock the session again"
+    locked_hint yes || problem "the session was not locked again"
+    sleep 5
 
     # A login screen on console 7, the test user's account marked as open
     switch_user || return 1
@@ -2456,6 +2472,8 @@ switch_user_steps() {
     fi
     wait_for 60 'pgrep -u cosmic-greeter -x cosmic-greeter' \
         || problem "the login screen of console 7 did not start"
+    vm 'systemctl -q is-active cosmic-greeter-daemon.service' \
+        || problem "the login screen's service is not running"
     sleep 15
     screenshot "${SHOTS}/08-switch-user-3-login"
     # Another account picked, then the test user's again (the middle of the

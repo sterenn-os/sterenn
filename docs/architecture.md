@@ -28,7 +28,7 @@ small patch, so that they keep Fedora's version and build flags:
 
 | Folder | Program | Why | Goes when |
 | --- | --- | --- | --- |
-| `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" | "Switch user": once COSMIC has its own (the build stops then). The rest is Sterenn OS's own and stays |
+| `build_files/greeter` | Login and lock screens, and their service | Our wallpaper, the row of accounts, "Switch user", zbus 6.9.0 (RUSTSEC-2026-0724) | "Switch user": once COSMIC has its own. zbus: once Fedora's package has 6.9.0 or later (the build stops in both cases). The rest is Sterenn OS's own and stays |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash. Without a graphics card (virtual machines without 3D), window captures and the workspaces overview no longer end the session | Color: once COSMIC's color before the wallpaper is black or follows the theme. Captures: once COSMIC's software renderer gets the shaders itself and the overview uses the separate software renderer (each change says so in `build.sh`) |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
 | `build_files/osd` | The system's password dialog | It says why it asks for a password, and names its field, in the language of the session instead of English | Once COSMIC gives polkit the session's language |
@@ -67,9 +67,8 @@ How they are chosen:
   used are not enough. `core/`, `pam/` and `keys/` ("The apps", below) accept
   only the crates of their list. `deny.toml` sets the sources and licenses
   allowed for every crate, and refuses one with a known vulnerability.
-- npm packages only sign the browser add-ons, check the website's pages and
-  create the development container in its check. None of them is in the
-  image.
+- npm packages build the website's search, and check its pages, Renovate's
+  configuration and the development container. None of them is in the image.
 - The apps people install come from Flathub, and from Homebrew for
   command-line tools. They update separately from the image.
 
@@ -100,7 +99,8 @@ How they are tracked:
   actions, in every pull request that changes them and again every week
   (`lint.yml`, `check-app-sources.yml`).
 - `docs/sterenn.openvex.json` tells scanners which known flaws of these
-  components do not affect the images, and why (OpenVEX).
+  components do not affect the images, and why, or what to do when one does
+  (OpenVEX).
 
 ## The defaults
 
