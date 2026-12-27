@@ -1,9 +1,11 @@
 #!/usr/bin/bash
 # The theme changed back and forth in an open session, run as the test user
-# by tests/vm-boot-test.sh: GTK is told the new theme at each change, and
-# never the old one again, which could come last and leave an open window
-# with it. `ujust toggle-dark-mode` writes the setting as the apps do
-# (write_whole in system.rs). Prints one "FAIL <reason>" line per problem.
+# by tests/vm-boot-test.sh, with the session's environment (COSMIC keeps
+# GTK's settings in a database of its own, DCONF_PROFILE): GTK is told the
+# new theme at each change, and never the old one again, which could come
+# last and leave an open window with it. `ujust toggle-dark-mode` writes the
+# setting as the apps do (write_whole in system.rs). Prints one
+# "FAIL <reason>" line per problem.
 set -uo pipefail
 
 told="$(mktemp)" || { echo "FAIL no temporary file"; exit 0; }

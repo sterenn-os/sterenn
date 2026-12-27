@@ -756,15 +756,16 @@ demo_login() {
             return 1
         fi
     done
-    local uid run_dir wayland locale
+    local uid run_dir wayland from_panel
     uid="$(vm "id -u ${DEMO_USER}")"
     run_dir="/run/user/${uid}"
     wayland="$(vm "ls ${run_dir} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
     [[ -n "${wayland}" ]] || { warn "no Wayland socket in ${run_dir}"; return 1; }
-    # The session's language settings, from its panel, in place of SSH's
-    locale="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
-        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES)=' | tr '\n' ' ' || true)"
-    DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${locale}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
+    # The session's language settings, from its panel, in place of SSH's, and
+    # the database its programs keep GTK's settings in (COSMIC has its own)
+    from_panel="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
+        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE)=' | tr '\n' ' ' || true)"
+    DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${from_panel}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
 }
 
 # The start of the tour only: the test user logs in at the login screen and
