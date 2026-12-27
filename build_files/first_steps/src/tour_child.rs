@@ -813,7 +813,8 @@ mod tests {
         );
         // A parent chose the applications: only those
         let allowed: BTreeSet<String> = ["edu.mit.Scratch".to_owned()].into();
-        assert_eq!(ids(&Rules::new_child(allowed)), ["edu.mit.Scratch"]);
+        let rules = Rules::new_child_from(&Rules::to_start_with(), allowed);
+        assert_eq!(ids(&rules), ["edu.mit.Scratch"]);
         // Never more than the page holds
         let every: Vec<parental_apps::App> = APPS.iter().map(|(id, _)| app(id)).collect();
         assert_eq!(apps_shown(&every, &Rules::default()).len(), APPS_SHOWN);

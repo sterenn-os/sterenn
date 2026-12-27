@@ -15,7 +15,7 @@ py() {
     fi
 }
 
-# The logo scene: the website's header image, not in the image (kept for later)
+# The logo scene: the website's header image, not in the image
 py sky.py
 py foreground.py
 node render.js

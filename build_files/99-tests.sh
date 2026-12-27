@@ -23,7 +23,7 @@ for face in "${faces}"/*.png; do
 done
 # Sterenn OS wallpapers: the wallpaper of the image's release (its star, named
 # in os-release, branding/wallpaper/release.py) is the COSMIC default, the
-# others are extras. No light duplicates.
+# others are extras.
 bg=/usr/share/backgrounds/sterenn
 default="${bg}/sterenn-$(. /usr/lib/os-release && echo "${VERSION_ID}-${VERSION_CODENAME}").jpg"
 test -s "${default}"
@@ -36,10 +36,6 @@ while read -r old new; do
     test ! -e "${old}"
     test -s "${new}"
 done < <(/usr/libexec/sterenn-migrate-defaults --replaced-wallpapers)
-test ! -e "${bg}/sterenn-light.jpg"
-test ! -e "${bg}/sterenn-orbits-light.jpg"
-test ! -e "${bg}/sterenn-constellation.jpg"
-test ! -e "${bg}/sterenn-emblem.jpg"
 grep -q "Path(\"${default}\")" \
     /usr/share/cosmic/com.system76.CosmicBackground/v1/all
 # Per-theme defaults (used by COSMIC releases after 1.11): the same wallpaper
@@ -1543,8 +1539,7 @@ grep -q ' gsettings/org.gnome.desktop.interface/icon-theme$' "${DEFAULTS_LIST}"
 if grep -q 'xkb_config$' "${DEFAULTS_LIST}"; then exit 1; fi
 cmp <("${MIGRATE}" --manifest) "${DEFAULTS_LIST}"
 for variant in /ctx/previous_defaults/theme/stock/cosmic /ctx/previous_defaults/theme/frosted/cosmic \
-    /ctx/previous_defaults/theme/glass-0.8/cosmic /ctx/previous_defaults/theme/glass-0.65/cosmic \
-    /ctx/previous_defaults/theme/accent-3a9dff/cosmic /ctx/previous_defaults/theme/warning-ffa37d/cosmic \
+    /ctx/previous_defaults/theme/warning-ffa37d/cosmic \
     /ctx/build_files/previous_defaults/upstream; do
     "${MIGRATE}" --hash-tree "${variant}" | grep ' com.system76.CosmicT' >/dev/null
     missing="$(comm -23 <("${MIGRATE}" --hash-tree "${variant}" | sort) <(sort "${PREVIOUS_LIST}"))"

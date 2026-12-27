@@ -197,8 +197,8 @@ constellation), so no two have the same stars. It uses no star catalog:
 only the constellations of `wallpaper/stars.py` are real.
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
-header image. It was offered in Settings until 2026-11 and is kept out of the
-image for now (it may come back). It is built from two layers:
+header image, and is not one of the image's wallpapers. It is built from two
+layers:
 
 - `wallpaper/sky.py`: sky gradient, procedural Milky Way and stars (numpy)
 - `wallpaper/foreground.py`: the logo mark as a planet, its three bands

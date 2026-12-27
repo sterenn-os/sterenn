@@ -283,8 +283,8 @@ log "Defaults migration: $(vm 'journalctl -b --no-pager -o cat -u sterenn-migrat
     | tr '\n' ';' | cut -c1-3000)"
 log "Account panel and dock settings: $(vm "find ~${DEMO_USER}/.config/cosmic \\( -path '*CosmicPanel*' \
     -o -path '*CosmicAppList*' \\) -type f -printf '%P | ' 2>&1" | cut -c1-2000)"
-# Older images turned FlatPark on by themselves: an update that brings
-# sterenn-flatpark-off turns it off (no app was installed from it)
+# FlatPark left on by another image is turned off by sterenn-flatpark-off
+# (no app was installed from it)
 if vm 'test -e /usr/libexec/sterenn-flatpark-off' \
     && vm 'flatpak remotes --system --columns=name' | grep -qx flatpark; then
     echo "::error::FlatPark is still on after the update"

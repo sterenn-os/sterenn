@@ -257,7 +257,7 @@ fi
 
 # FlatPark is off by default. `ujust toggle-flatpark` turns it on at the
 # lowest priority with its filter, and off again. The one-time cleanup for
-# systems where older images turned it on removes it when no app uses it.
+# systems where another image turned it on removes it when no app uses it.
 flatpark_state() { # --user (the installation COSMIC Store manages) or --system
     vm "flatpak remotes $1 --columns=name,priority,filter" | awk '$1 == "flatpark" {print $2, $3}'
 }
@@ -272,7 +272,7 @@ echo "FlatPark priority and filter: ${state}"
     || flatpark_problem "not on at priority 0 with its filter after ujust toggle-flatpark on"
 vm 'ujust toggle-flatpark off' || flatpark_problem "ujust toggle-flatpark off failed"
 [[ -z "$(flatpark_state --user)" ]] || flatpark_problem "still on after ujust toggle-flatpark off"
-# As older images left it: system-wide, from remotes.d
+# As another image leaves it: system-wide, from remotes.d
 vm 'flatpak remote-add --system flatpark /usr/share/sterenn/flatpak/flatpark.flatpakrepo \
         && rm /var/lib/sterenn/flatpark-off-done && systemctl start sterenn-flatpark-off.service' \
     || flatpark_problem "sterenn-flatpark-off.service failed"

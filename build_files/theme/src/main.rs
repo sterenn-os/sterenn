@@ -14,9 +14,6 @@ use cosmic_theme::{AlphaMap, BlurStrength, Theme, ThemeBuilder};
 
 /// Dark theme accent: the middle band of the logo mark (#4f8dff).
 const ACCENT_DARK: Srgb<u8> = Srgb::new(0x4f, 0x8d, 0xff);
-/// Dark theme accent that accounts may still hold as a copy: only to tell
-/// it from a choice of their own (main, "accent-3a9dff")
-const ACCENT_DARK_3A9DFF: Srgb<u8> = Srgb::new(0x3a, 0x9d, 0xff);
 /// Light theme accent: the deep blue of the logo's bottom band (#1d47c4), dark
 /// enough to stay readable on light surfaces.
 const ACCENT_LIGHT: Srgb<u8> = Srgb::new(0x1d, 0x47, 0xc4);
@@ -79,10 +76,6 @@ const THICKNESS: BlurStrength = BlurStrength::Low;
 const GLASS_OPACITY_DARK: f32 = 0.2;
 const GLASS_OPACITY_LIGHT: f32 = 1.0;
 
-/// Frosted glass of earlier images: (thickness, glass opacity)
-const GLASS_0_8: (BlurStrength, f32) = (BlurStrength::High, 0.8);
-const GLASS_0_65: (BlurStrength, f32) = (BlurStrength::High, 0.65);
-
 /// The alpha map COSMIC Settings writes for a "Glass opacity" value (same
 /// formula as cosmic-settings 1.11.0 and 1.12.0, appearance/mod.rs,
 /// Message::Glass).
@@ -97,35 +90,10 @@ fn glass_alpha_map(glass: f32) -> AlphaMap {
     alpha_map.offset(offset)
 }
 
-fn frosted_glass(mut builder: ThemeBuilder, thickness: BlurStrength, glass: f32) -> ThemeBuilder {
-    builder.frosted = thickness;
+fn frosted_glass(mut builder: ThemeBuilder, glass: f32) -> ThemeBuilder {
+    builder.frosted = THICKNESS;
     builder.alpha_map = glass_alpha_map(glass);
     builder
-}
-
-/// The Sterenn OS dark and light themes with the given dark accent and
-/// frosted glass (thickness, glass opacity of the dark theme, of the light
-/// theme).
-fn sterenn(
-    accent_dark: Srgb<u8>,
-    thickness: BlurStrength,
-    glass_dark: f32,
-    glass_light: f32,
-) -> [ThemeBuilder; 2] {
-    [
-        frosted_glass(
-            colors(frosted(ThemeBuilder::dark()), accent_dark, BG_DARK),
-            thickness,
-            glass_dark,
-        )
-        .icon_theme(ICON_THEME),
-        frosted_glass(
-            colors(frosted(ThemeBuilder::light()), ACCENT_LIGHT, BG_LIGHT),
-            thickness,
-            glass_light,
-        )
-        .icon_theme(ICON_THEME),
-    ]
 }
 
 /// The Sterenn OS themes of this image, dark then light
@@ -139,13 +107,18 @@ fn current() -> [ThemeBuilder; 2] {
 
 /// The same with the warnings in COSMIC's own colors, as in earlier images
 fn salmon_warnings() -> [ThemeBuilder; 2] {
-    let [dark, light] = sterenn(
-        ACCENT_DARK,
-        THICKNESS,
-        GLASS_OPACITY_DARK,
-        GLASS_OPACITY_LIGHT,
-    );
-    [named(dark, NAME_DARK), named(light, NAME_LIGHT)]
+    let dark = colors(frosted(ThemeBuilder::dark()), ACCENT_DARK, BG_DARK);
+    let light = colors(frosted(ThemeBuilder::light()), ACCENT_LIGHT, BG_LIGHT);
+    [
+        named(
+            frosted_glass(dark, GLASS_OPACITY_DARK).icon_theme(ICON_THEME),
+            NAME_DARK,
+        ),
+        named(
+            frosted_glass(light, GLASS_OPACITY_LIGHT).icon_theme(ICON_THEME),
+            NAME_LIGHT,
+        ),
+    ]
 }
 
 /// The computed theme of a Sterenn OS builder, with the dark theme's link
@@ -231,14 +204,11 @@ fn write_themes(dark: &ThemeBuilder, light: &ThemeBuilder, [dark_theme, light_th
         .expect("write light theme");
 }
 
-/// Without an argument: the Sterenn OS themes. With "stock", "frosted",
-/// "glass-0.8", "glass-0.65", "accent-3a9dff" or "warning-ffa37d": themes
-/// from earlier images, which accounts may still hold as a copy (COSMIC's own
-/// default, written by the first-run assistant, the same with frosted glass,
-/// the default before the blue colors, the blue themes with earlier frosted
-/// glass settings, the short-lived cyan accent, and COSMIC's color for the
-/// warnings). They go into
-/// /usr/share/sterenn/previous-defaults.list, so that
+/// Without an argument: the Sterenn OS themes. With "stock", "frosted" or
+/// "warning-ffa37d": themes that accounts may still hold as a copy (COSMIC's
+/// own default, written by the first-run assistant, the same with frosted
+/// glass, and the Sterenn OS themes with COSMIC's color for the warnings).
+/// They go into /usr/share/sterenn/previous-defaults.list, so that
 /// sterenn-migrate-defaults can tell them from a user's own choice.
 fn main() {
     match std::env::args().nth(1).as_deref() {
@@ -251,21 +221,6 @@ fn main() {
             let [dark, light] = salmon_warnings();
             write_themes(&dark, &light, [computed(&dark), computed(&light)]);
         }
-        Some("accent-3a9dff") => write_pair(sterenn(
-            ACCENT_DARK_3A9DFF,
-            THICKNESS,
-            GLASS_OPACITY_DARK,
-            GLASS_OPACITY_LIGHT,
-        )),
-        Some("glass-0.8") => {
-            write_pair(sterenn(ACCENT_DARK, GLASS_0_8.0, GLASS_0_8.1, GLASS_0_8.1))
-        }
-        Some("glass-0.65") => write_pair(sterenn(
-            ACCENT_DARK,
-            GLASS_0_65.0,
-            GLASS_0_65.1,
-            GLASS_0_65.1,
-        )),
         Some("stock") => write(ThemeBuilder::dark(), ThemeBuilder::light()),
         Some("frosted") => write(
             frosted(ThemeBuilder::dark()),
@@ -273,10 +228,6 @@ fn main() {
         ),
         Some(other) => panic!("unknown theme variant {other}"),
     }
-}
-
-fn write_pair([dark, light]: [ThemeBuilder; 2]) {
-    write(dark, light);
 }
 
 #[cfg(test)]

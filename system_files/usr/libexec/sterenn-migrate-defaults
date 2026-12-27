@@ -31,12 +31,6 @@ GSETTINGS_KEYS=(
 # place in COSMIC Settings. cosmic-bg shows no wallpaper at all when its file
 # is missing, so an account that had picked one moves to its replacement.
 REPLACED_WALLPAPERS=(
-    "/usr/share/backgrounds/sterenn/sterenn-galactic-river.jpg /usr/share/backgrounds/sterenn/sterenn-comet.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn.jpg /usr/share/backgrounds/sterenn/sterenn-crescent.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn-eclipse.jpg /usr/share/backgrounds/sterenn/sterenn-crescent.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn-deep-spiral.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn-gas-veils.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-supernova.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-line-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-star-trails.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-galaxy.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-arcs.jpg /usr/share/backgrounds/sterenn/sterenn-supernova.jpg"
