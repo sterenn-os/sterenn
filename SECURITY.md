@@ -18,10 +18,10 @@ delay.
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
 security fixes included, even those the Universal Blue base image does not
 have yet (except the kernel's, which come with it), and `stable` moves every
-Tuesday to a build that has spent a week on `testing`, so a Fedora fix usually
-reaches `stable` 8 to 15 days after Fedora ships it. The maintainer can also
-promote a newer build sooner, once it passed its tests. A failed build or
-promotion makes it later: a weekly check opens an issue when `stable` is more
+Tuesday to a `testing` build at least 3 days old that passed its tests, so a
+Fedora fix usually reaches `stable` 4 to 11 days after Fedora ships it. The
+maintainer can also promote a newer build sooner, once it passed its tests. A
+failed build or promotion makes it later: a weekly check opens an issue when `stable` is more
 than 15 days old. A daily check lists the security fixes of Fedora and of the
 crates in our programs that `stable` and `testing` lack, in both editions (the
 crates that COSMIC takes from git are not looked up). It opens an issue when

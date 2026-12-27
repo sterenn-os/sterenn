@@ -21,7 +21,7 @@ better as an app they install, or as a page of the guide.
 | --- | --- |
 | Two images, `sterenn` and `sterenn-nvidia`, built from one tree and promoted together | Every edition is one more to test. NVIDIA's driver is the only part that some computers need and others cannot have |
 | The kernel stays Fedora's | Secure Boot works with nothing to do on the standard image |
-| `stable` moves once a week, to a build that spent a week on `testing` | A fault is found on `testing` first. An urgent fix can be promoted sooner ([maintaining.md](maintaining.md#the-weekly-stable-promotion)) |
+| `stable` moves once a week, to a `testing` build at least 3 days old that passed the tests of a promotion | The tests look for faults, not the wait. It only leaves time for a fault of Fedora or COSMIC to be reported. An urgent fix can be promoted sooner ([maintaining.md](maintaining.md#the-weekly-stable-promotion)) |
 | Computers with an AMD or Intel processor (x86_64) only | The base image is built for them alone |
 | No image and no mode apart for developers. Their tools are in a list, installed one by one | They need nothing changed in the system, and families do not see them |
 | Our tour opens at the first login of an account, in place of COSMIC's first setup | One welcome, which knows a child from an adult and shows what Sterenn OS adds |

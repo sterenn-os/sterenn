@@ -92,7 +92,7 @@ W sekcji **Zainstaluj aplikacje** kategoria **Programowanie** instaluje edytory 
 VS Code otwiera kontenery deweloperskie za pomocą Podmana. W terminalu użyj `devcontainer up --docker-path podman`.
 
 ## Kanały aktualizacji i wersje {#channels | Kanały i wersje}
-- `stable`, domyślny: jedna aktualizacja tygodniowo, po tygodniu testów na `testing`.
+- `stable`, domyślny: jedna aktualizacja tygodniowo, automatycznie sprawdzana przed wydaniem.
 - `testing`: aktualizacja codziennie. **Otrzymuj nowości wcześniej** w Centrum sterowania przełącza na niego.
 - `dev`: każda zmiana, dla testerów.
 

@@ -2,7 +2,7 @@
 name: Build container image
 # Builds the image, boot-tests it and publishes it. Channels (tags installed
 # systems follow): dev gets every change merged to main, testing one build a
-# day with Fedora's package updates, stable a testing build a week old
+# day with Fedora's package updates, stable one of these once a week
 # (promote-stable.yml). Triggers, without duplicate builds:
 #   - pull requests: build and boot test, nothing is published,
 #   - pushes to main (merged pull requests, Renovate base image updates): dev,

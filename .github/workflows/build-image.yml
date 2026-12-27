@@ -527,7 +527,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      # The website shows the stable image, promoted a week or more after
+      # The website shows the stable image, promoted some days after
       # its testing build (promote-stable.yml): keep the screenshots of
       # every published testing build of the standard image long enough,
       # named after its version (website/fetch-screenshots.sh)

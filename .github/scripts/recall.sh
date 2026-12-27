@@ -15,7 +15,7 @@ body="$(mktemp)"
 cat > "${body}" <<END
 \`stable\` went back from ${left} to ${now}: ${run_url}
 
-The weekly promotion waits while this issue is open: it would bring the same fault back. Close it once a build with the fix has been promoted by hand, or is 7 days old.
+The weekly promotion waits while this issue is open: it would bring the same fault back. Close it once a build with the fix has been promoted by hand, or is 3 days old.
 
 Until then:
 
