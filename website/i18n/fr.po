@@ -105,6 +105,9 @@ msgstr "Discussions"
 msgid "Contact"
 msgstr "Contact"
 
+msgid "Legal notice"
+msgstr "Mentions légales"
+
 msgid "Built on <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic and the <a href=\"https://universal-blue.org/\">Universal Blue</a> base images, and inspired by <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by Fedora, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
 msgstr "Construit sur <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic et les images de base <a href=\"https://universal-blue.org/\">Universal Blue</a>, et inspiré de <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS est un projet indépendant, sans lien avec Fedora, Universal Blue, Bluefin ni <a href=\"https://system76.com/cosmic\">COSMIC</a>™, ni soutien de leur part. Les autres noms et logos sont des marques de leurs propriétaires."
 
@@ -1154,6 +1157,78 @@ msgstr "<strong>Installer un programme</strong>, quand vous ouvrez un installate
 
 msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a> <a class=\"button\" href=\"../why/\">Why Sterenn OS?</a>"
 msgstr "<a class=\"button primary\" href=\"../#download\">Télécharger Sterenn OS</a> <a class=\"button\" href=\"../why/\">Pourquoi Sterenn OS&nbsp;?</a>"
+
+msgid "Legal notice · Sterenn OS"
+msgstr "Mentions légales · Sterenn OS"
+
+msgid "Who publishes and hosts the Sterenn OS website, and how you may use the Sterenn OS name and logo."
+msgstr "Qui édite et héberge le site de Sterenn OS, et comment vous pouvez utiliser le nom et le logo Sterenn OS."
+
+msgid "Who publishes and hosts this website, and how you may use the Sterenn OS name and logo."
+msgstr "Qui édite et héberge ce site, et comment vous pouvez utiliser le nom et le logo Sterenn OS."
+
+msgid "Publisher"
+msgstr "Éditeur"
+
+msgid "The website sterenn-os.org is published on a non-professional basis by the person in charge of the Sterenn OS project, a private individual. In accordance with the applicable rules, their identity and contact details have been given to the hosts named below."
+msgstr "Le site sterenn-os.org est édité à titre non professionnel par le responsable du projet Sterenn OS, une personne physique. Conformément à la réglementation applicable, son identité et ses coordonnées ont été communiquées aux hébergeurs mentionnés ci-dessous."
+
+msgid "Contact: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
+msgstr "Contact : <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
+
+msgid "Hosts"
+msgstr "Hébergeurs"
+
+msgid "The website"
+msgstr "Le site"
+
+msgid "The downloads"
+msgstr "Les téléchargements"
+
+msgid "Your data"
+msgstr "Vos données"
+
+msgid "What this website and Sterenn OS send, and to whom, is on the page <a href=\"../docs/privacy/#website\">Privacy and security</a>."
+msgstr "Ce que ce site et Sterenn OS envoient, et à qui, est sur la page <a href=\"../docs/privacy/#website\">Confidentialité et sécurité</a>."
+
+msgid "Using the name and logo"
+msgstr "Utiliser le nom et le logo"
+
+msgid "The code of Sterenn OS is free software. The name “Sterenn OS” and its logo tell people which project is the official one, and the license of the code gives no right to use them."
+msgstr "Le code de Sterenn OS est libre. Le nom « Sterenn OS » et son logo servent à reconnaître le projet officiel, et la licence du code ne donne pas le droit de les utiliser."
+
+msgid "You may, without asking"
+msgstr "Vous pouvez, sans demander"
+
+msgid "Talk about Sterenn OS in an article, a video, a class or a discussion, and show its logo or its screens to illustrate it."
+msgstr "Parler de Sterenn OS dans un article, une vidéo, un cours ou une discussion, et montrer son logo ou ses écrans pour l’illustrer."
+
+msgid "Say that your project is “based on Sterenn OS” or “compatible with Sterenn OS”, when it is true."
+msgstr "Dire que votre projet est « basé sur Sterenn OS » ou « compatible avec Sterenn OS », si c’est vrai."
+
+msgid "Share the official files of Sterenn OS, unmodified."
+msgstr "Partager les fichiers officiels de Sterenn OS, sans les modifier."
+
+msgid "Ask us first to"
+msgstr "Demandez d’abord notre accord pour"
+
+msgid "Use the name or the logo, or something that looks like them, for your own system, app, website, account or company."
+msgstr "Utiliser le nom ou le logo, ou quelque chose qui leur ressemble, pour votre propre système, application, site, compte ou entreprise."
+
+msgid "Sell items that carry the name or the logo."
+msgstr "Vendre des objets qui portent le nom ou le logo."
+
+msgid "Suggest that the project supports you or works with you."
+msgstr "Laisser croire que le projet vous soutient ou travaille avec vous."
+
+msgid "If you distribute a modified version"
+msgstr "Si vous distribuez une version modifiée"
+
+msgid "Give it another name and another logo. A copy of the code made to propose a change to the project can keep them."
+msgstr "Donnez-lui un autre nom et un autre logo. Une copie du code faite pour proposer un changement au projet peut les garder."
+
+msgid "A question, or a doubt? Write to <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>."
+msgstr "Une question, ou un doute ? Écrivez à <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>."
 
 msgid "Page not found"
 msgstr "Page introuvable"

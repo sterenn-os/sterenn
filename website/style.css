@@ -2296,6 +2296,14 @@ input:focus-visible + .point {
 .know p { margin: 0; color: var(--muted); }
 .know p + p { margin-top: 16px; }
 .know .actions-inline { margin-top: 28px; }
+
+/* The legal notice: titles and lists inside its parts */
+.terms .know { padding-bottom: 56px; }
+.terms .know h3 { margin: 28px 0 8px; font-size: var(--fs-lead); }
+.terms .know h2 + h3 { margin-top: 0; }
+.terms .know ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.terms .know li + li { margin-top: 8px; }
+
 /* The page's last words and its buttons, apart from what comes before */
 .know:has(+ .know.closing) { padding-bottom: 72px; }
 

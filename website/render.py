@@ -47,7 +47,7 @@ I18N = HERE / "i18n"
 SITE_URL = "https://sterenn-os.org/"
 # Each page: its template, and the English page's address
 PAGES = {"index": "/", "install": "/install/", "screenshots": "/screenshots/",
-         "why": "/why/", "apps": "/apps/"}
+         "why": "/why/", "apps": "/apps/", "legal": "/legal/"}
 # The layout's links are written as from a page one folder down
 LAYOUT_AT = "/page/"
 # What every language shares: a link to it never gets a language's folder
