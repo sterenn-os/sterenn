@@ -103,8 +103,7 @@ def around(boxes):
 def places(phrase, lines, control=False):
     """Where a phrase shows. First where it is read as is, starts with the same
     capital and is alone on its line, as a button is. A control's name only
-    counts with its capital, "Not set up yet" is not "Set up", or read as is
-    and alone (tesseract can read "Já li" as "já li")."""
+    counts with its capital: "Not set up yet" is not "Set up"."""
     want = pictures.words(phrase)
     capital = next((letter.isupper() for letter in phrase if letter.isalpha()), False)
     found = []
@@ -124,7 +123,7 @@ def places(phrase, lines, control=False):
                 # (a button's symbol reads as a digit or two: "Report 7")
                 others = [word for word, _, _ in line[:start] + line[start + size:]]
                 alone = all(word.isdigit() for word in others)
-                if same_capital or not control or (alone and read == want):
+                if same_capital or not control:
                     rank = (read != want, not same_capital, not alone)
                     found.append((rank, around([box for _, box, _ in part])))
     return [box for _, box in sorted(found)]
@@ -225,10 +224,10 @@ class Screen:
                              events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
             time.sleep(0.1)
 
-    def click(self, phrase, within=30, right=0, up=0, down=0):
+    def click(self, phrase, within=30, right=0, up=0, down=0, control=True):
         """Clicks on a phrase, or beside it: so many pixels after its end,
         above or under its middle."""
-        left, top, end, bottom = self.see(phrase, within=within, control=True)
+        left, top, end, bottom = self.see(phrase, within=within, control=control)
         self.click_at(end + right if right else (left + end) // 2, (top + bottom) // 2 - up + down)
         # (what the pointer lights up is read less well)
         time.sleep(0.3)

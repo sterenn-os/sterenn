@@ -34,7 +34,7 @@ STORE = "Explore", "Entdecken", "Esplora", "Ontdek", "Odkrywaj"
 
 def start(phrase):
     """Its first words: a long title takes two lines."""
-    return " ".join(phrase.split()[:4])
+    return " ".join([word for word in phrase.split() if any(map(str.isalnum, word))][:4])
 
 
 class Person:
@@ -314,7 +314,8 @@ def child_logs_in(person):
     person.opens(f"{OURS}.Board")
     screen.see(NOTE)
     screen.shot("child-note")
-    screen.click(t("Mark as read"))
+    # ("Já li" can be read "já li")
+    screen.click(t("Mark as read"), control=False)
     screen.see(t("Family board|Already read"))
 
 
