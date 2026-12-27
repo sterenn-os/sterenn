@@ -1,10 +1,11 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-greeter package (the login and lock screens) from
-# the same source package and build flags as Fedora, with two changes: the
-# Sterenn OS wallpaper as its built-in background, and user-switch.patch
-# (docs/maintaining.md lists what it changes). Runs in a Fedora container of
-# the same release as the image. The binary is written to /out and installed
-# by build_files/23-greeter.sh.
+# the same source package and build flags as Fedora, with three changes: the
+# Sterenn OS wallpaper as its built-in background, user-switch.patch
+# (docs/maintaining.md lists what it changes) and zbus.patch. Runs in a Fedora
+# container of the same release as the image. The login screen and its service
+# (cosmic-greeter-daemon) are written to /out and installed by
+# build_files/23-greeter.sh.
 #
 # The background: until a user has opened a session once, and on a screen
 # that user never used, the login screen has no saved wallpaper to show and
@@ -60,6 +61,22 @@ patch --directory="${src}" --strip=1 --forward --fuzz=0 \
 grep -q 'Sterenn OS: with 2 accounts or more' "${src}/src/greeter.rs"
 grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
 
+# zbus.patch gives Cargo.lock the zbus that fixes RUSTSEC-2026-0724. Fedora's
+# vendor/ only holds the crates of its own lock, so it is filled again from
+# the patched one. This step goes once Fedora's cosmic-greeter has zbus 6.9.0
+# or later: the patch no longer applies then, and this build fails.
+patch --directory="${src}" --strip=1 --forward --fuzz=0 \
+    < "$(dirname "$0")/zbus.patch"
+(
+    cd "${src}"
+    # Fedora's configuration replaces crates.io with vendor/: aside meanwhile
+    mv .cargo/config.toml /tmp/cargo-config.toml
+    rm -rf vendor
+    CARGO_HOME=/tmp/cargo-home CARGO_NET_RETRY=10 cargo vendor --locked vendor >/dev/null
+    mv /tmp/cargo-config.toml .cargo/config.toml
+)
+grep -qx 'version = "6.9.0"' "${src}/vendor/zbus/Cargo.toml"
+
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR
 # (Containerfile.helpers). The package's own sources are touched, so they
 # always compile again even when the unpacked files carry older dates.
@@ -75,8 +92,13 @@ touch /tmp/build-start
 # Build only (no new %prep, which would undo the replacement)
 rpmbuild --define "_topdir ${TOPDIR}" -bc --short-circuit "${SPEC}"
 
-bin="$(find "${src}/target/" -type f -newer /tmp/build-start -name cosmic-greeter -perm -u+x | head -n1)"
+built() { # <program>: its path
+    find "${src}/target/" -type f -newer /tmp/build-start -name "$1" -perm -u+x | head -n1
+}
+bin="$(built cosmic-greeter)"
+daemon="$(built cosmic-greeter-daemon)"
 test -n "${bin}"
+test -n "${daemon}"
 # The wallpaper really is inside the binary
 python3 - "${bin}" "${WALLPAPER}" <<'PY'
 import sys
@@ -90,6 +112,7 @@ mkdir -p /out
 # only its %install step, which is not run here, strips it (about 0.1 GB per
 # program in the image and the ISO)
 install -m 0755 -s "${bin}" /out/cosmic-greeter
-# The version the binary was built from, checked against the image's package
+install -m 0755 -s "${daemon}" /out/cosmic-greeter-daemon
+# The version they were built from, checked against the image's package
 rpm -qp --qf '%{VERSION}-%{RELEASE}\n' /srpm/cosmic-greeter-*.src.rpm > /out/version
 cat /out/version

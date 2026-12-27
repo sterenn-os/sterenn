@@ -859,7 +859,7 @@ done
 grep -q "GNU LESSER GENERAL PUBLIC LICENSE" "${licenses}/glibc/COPYING.LIB"
 # The COSMIC programs rebuilt with our changes are said to be modified, each
 # with the GPL-3.0 of its package
-for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-files-applet cosmic-osd cosmic-store; do
+for program in cosmic-comp cosmic-greeter cosmic-greeter-daemon cosmic-applets cosmic-files cosmic-files-applet cosmic-osd cosmic-store; do
     grep -qE -- "${program}[, ]" "${licenses}/sterenn-os/README"
     package="$(rpm -qf --qf '%{NAME}\n' "/usr/bin/${program}")"
     grep -rqs "GNU GENERAL PUBLIC LICENSE" "${licenses}/${package}" \
@@ -1362,8 +1362,9 @@ python3 -c "import xml.dom.minidom, sys; xml.dom.minidom.parse(sys.argv[1])" \
     /usr/share/dbus-1/system.d/sterenn-parental.conf
 
 # Login and lock screens: our rebuild, with the Sterenn OS wallpaper as the
-# background shown before a user has a saved one
+# background shown before a user has a saved one, and their service
 cmp /ctx/greeter/cosmic-greeter /usr/bin/cosmic-greeter
+cmp /ctx/greeter/cosmic-greeter-daemon /usr/bin/cosmic-greeter-daemon
 
 # "Switch user": the program of the power menu and the lock screen, the root
 # side that shows a login screen on another console (started by anyone at
@@ -1430,7 +1431,7 @@ done
 
 # The rebuilt programs carry no debug data (stripped in their helper stage),
 # which would add about 0.1 GB each to the image and the ISO
-for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-comp /usr/bin/cosmic-store \
+for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-greeter-daemon /usr/bin/cosmic-comp /usr/bin/cosmic-store \
     /usr/bin/cosmic-applets /usr/bin/cosmic-osd /ctx/filemanager/bin/*; do
     sections="$(readelf -S --wide "${bin}")"
     # (.debug_gdb_scripts, Rust's debugger helpers, is loaded data and stays)

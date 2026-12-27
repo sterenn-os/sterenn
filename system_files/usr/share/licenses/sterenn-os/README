@@ -23,9 +23,9 @@ sterenn-downloads-relay is linked statically with the GNU C Library
 text is in /usr/share/licenses/glibc/COPYING.LIB. It can be built again
 with another glibc from the repository (Containerfile.helpers shows how).
 
-Modified COSMIC programs: cosmic-comp, cosmic-greeter, cosmic-applets,
-cosmic-files, cosmic-files-applet, cosmic-osd and cosmic-store, in
-/usr/bin, are modified versions. Sterenn OS rebuilt them from Fedora's
+Modified COSMIC programs: cosmic-comp, cosmic-greeter,
+cosmic-greeter-daemon, cosmic-applets, cosmic-files, cosmic-files-applet,
+cosmic-osd and cosmic-store, in /usr/bin, are modified versions. Sterenn OS rebuilt them from Fedora's
 source package, with the changes in build_files/compositor, greeter,
 applets, filemanager, osd and store of the repository, at the same commit;
 the date of the change is the image's org.opencontainers.image.created
