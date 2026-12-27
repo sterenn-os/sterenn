@@ -782,7 +782,7 @@ impl Application for App {
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
-            return Some(sterenn_apps::space_key::like_enter(
+            return Some(sterenn_apps::space_key::in_dialog(
                 card.dialog(Message::Card),
             ));
         }
@@ -790,7 +790,7 @@ impl Application for App {
             Dialog::Sight(id) => sky_view::sight_dialog(self, sky_sights::by_id(id)?),
             Dialog::Settings => Some(sky_view::settings_dialog(self)),
         };
-        dialog.map(sterenn_apps::space_key::like_enter)
+        dialog.map(sterenn_apps::space_key::in_dialog)
     }
 }
 

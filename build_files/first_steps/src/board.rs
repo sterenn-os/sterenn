@@ -24,6 +24,7 @@ use std::time::{Duration, SystemTime};
 use sterenn_apps::backup_status::{self as status, Local};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::family_board::{self, MAX_CHARS, MAX_LINES, Note, PENDING};
+use sterenn_apps::host;
 use sterenn_apps::style::Tabs;
 
 #[path = "board_state.rs"]
@@ -768,8 +769,8 @@ fn stamp(login: &str) -> ([Option<SystemTime>; 3], u64) {
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs() / 60);
     let folders = [
-        changed(Path::new(family_board::BOXES)),
-        changed(Path::new(family_board::OFF)),
+        changed(&host::file(family_board::BOXES)),
+        changed(&host::file(family_board::OFF)),
         family_board::box_of(login).and_then(|path| changed(&path)),
     ];
     (folders, minute)
@@ -916,14 +917,18 @@ impl Application for Board {
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
-            return Some(sterenn_apps::space_key::like_enter(
+            return Some(sterenn_apps::space_key::in_dialog(
                 card.dialog(Message::Card),
             ));
         }
-        view::remove_dialog(self).map(sterenn_apps::space_key::like_enter)
+        view::remove_dialog(self).map(sterenn_apps::space_key::in_dialog)
     }
 }
 
 #[cfg(test)]
 #[path = "board_tests.rs"]
 mod fits_tests;
+
+#[cfg(test)]
+#[path = "board_use_tests.rs"]
+mod use_tests;

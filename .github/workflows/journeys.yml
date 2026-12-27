@@ -38,8 +38,9 @@ jobs:
   journeys:
     name: Journeys (${{ matrix.language }})
     runs-on: ubuntu-26.04
-    # About 30 minutes, 50 when the journeys have to run twice
-    timeout-minutes: 150
+    # About 40 minutes with the build of the image, more when a journey is
+    # tried once more
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -77,9 +78,13 @@ jobs:
       - name: Prepare the test
         uses: ./.github/actions/vm-test-setup
 
-      - name: Read French on the screen
-        if: matrix.language == 'fr'
-        run: .github/scripts/apt-install.sh --no-install-recommends tesseract-ocr-fra
+      - name: Read that language on the screen
+        if: matrix.language != 'en'
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          declare -A packs=([de]=deu [es]=spa [fr]=fra [it]=ita [nl]=nld [pl]=pol [pt_BR]=por)
+          .github/scripts/apt-install.sh --no-install-recommends "tesseract-ocr-${packs[${LANGUAGE}]}"
 
       - name: Build the image
         id: build
@@ -88,13 +93,9 @@ jobs:
         with:
           helpers-keys: ${{ inputs.helpers_keys }}
 
-      # Twice when the first try fails: a slow runner or a website that does
-      # not answer must not stop a merge. What only fails once is a warning,
-      # with the screenshots of both.
       - name: Journeys
-        id: first
-        continue-on-error: true
-        timeout-minutes: 60
+        id: test
+        timeout-minutes: 80
         env:
           IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, inputs.tag) }}
           LANGUAGE: ${{ matrix.language }}
@@ -104,28 +105,10 @@ jobs:
             || { echo "::notice::This version is older than the journeys: not checked"; exit 0; }
           tests/vm-journeys-test.sh "${IMAGE}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys"
 
-      - name: Journeys again
-        if: steps.first.outcome == 'failure'
-        timeout-minutes: 60
-        env:
-          IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, inputs.tag) }}
-          LANGUAGE: ${{ matrix.language }}
-        run: |
-          tests/vm-journeys-test.sh "${IMAGE}" "${LANGUAGE}" "${RUNNER_TEMP}/journeys-again"
-          echo "::warning title=Journeys (${LANGUAGE})::A journey failed the first time and passed the second: look at its screenshots, artifact journeys-${LANGUAGE}"
-
       - name: Publish the results
-        if: always() && steps.first.outcome != 'skipped'
+        if: always() && steps.test.outcome != 'skipped'
         uses: ./.github/actions/vm-test-results
         with:
           dir: ${{ runner.temp }}/journeys
           name: journeys-${{ matrix.language }}
           title: Journeys in ${{ matrix.language }} (${{ env.WHAT }})
-
-      - name: Publish the results of the second try
-        if: always() && steps.first.outcome == 'failure'
-        uses: ./.github/actions/vm-test-results
-        with:
-          dir: ${{ runner.temp }}/journeys-again
-          name: journeys-${{ matrix.language }}-again
-          title: Journeys in ${{ matrix.language }}, second try (${{ env.WHAT }})

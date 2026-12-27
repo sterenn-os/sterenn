@@ -199,7 +199,7 @@ Few sizes, so that the windows of the product line up:
   standard button), never a list that opens: each choice is reached with
   the keyboard, and the focus ring shows on the picked one too. Where
   choosing is all there is to do (More time), Enter presses the suggested
-  button when no button or field takes it.
+  button when no button or field takes it (`space_key::in_dialog_with`).
 - Choices whose names say it all have no caption. Otherwise one short
   line says what the picked one does: it goes under the choices, as high
   as its longest version (`style::one_of`), so that the choices never move
@@ -340,9 +340,13 @@ Few sizes, so that the windows of the product line up:
   `style::choices`, filled with the accent color.
 - Enter and Space press the button, the tab or the row that has the
   keyboard focus, in every window. COSMIC's widgets only know Enter, so
-  each window puts its page and its dialog in `space_key::like_enter`
-  (Control Center its menu and its account button too). A text field
-  being typed in keeps Space for its text.
+  each window puts its page in `space_key::like_enter` (Control Center
+  its menu and its account button too) and its dialog in
+  `space_key::in_dialog`, which also keeps Tab, Enter and Space from what
+  is behind it. A text field being typed in keeps Space for its text.
+- A double click does what a click does, on every button: its second press
+  never falls on what the first one opened (`double_click.rs`), and a
+  program starts once (`process::once`).
 - A button that shows only a symbol has a name for screen readers and a
   tooltip. The tooltip comes from `sterenn_apps::tip`: libcosmic's own
   leaves what it is around out of the accessibility tree, the name with it.
@@ -475,8 +479,9 @@ Few sizes, so that the windows of the product line up:
 - A way back other than `style::up_link`, and "Back" outside a wizard.
 - An app window without Escape, Alt + Left and the mouse's back button
   (a window of a single page needs only Escape).
-- A window whose page, dialog or side menu Space does not reach
-  (`space_key::like_enter`).
+- A window whose page or side menu Space does not reach
+  (`space_key::like_enter`), and a dialog that leaves its keys to the page
+  (`space_key::in_dialog`).
 - A color written in the code rather than taken from the theme.
 - Small text other than `style::caption`, `style::dim_caption` and
   `style::caption_heading` (the keys' boxes and the marks apart).

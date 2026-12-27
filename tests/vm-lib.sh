@@ -66,8 +66,9 @@ vm_install() {
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
 #   VM_EXTRA_ARGS: array of more QEMU arguments
 #   VM_TIME_ZONE: the system's time zone (default: the image's, UTC)
+#   VM_KEEPS_STATES: its disks can keep states of the whole machine (savevm)
 vm_start() {
-    local f ovmf_code="" ovmf_vars=""
+    local f ovmf_code="" ovmf_vars="" format=raw disk="${WORK}/disk.raw" vars="${WORK}/vars.fd"
     # Debian/Ubuntu (CI runners), then Fedora
     for f in /usr/share/OVMF/OVMF_CODE_4M.secboot.fd /usr/share/edk2/ovmf/OVMF_CODE.secboot.fd; do
         if [[ -f "${f}" ]]; then ovmf_code="${f}"; break; fi
@@ -77,6 +78,12 @@ vm_start() {
     done
     [[ -n "${ovmf_code}" && -n "${ovmf_vars}" ]] || fail "OVMF Secure Boot firmware not found"
     [[ -f "${WORK}/vars.fd" ]] || cp "${ovmf_vars}" "${WORK}/vars.fd"
+    if [[ -n "${VM_KEEPS_STATES:-}" ]]; then
+        for f in "${disk}" "${vars}"; do
+            [[ -f "${f}.qcow2" ]] || qemu-img create -q -f qcow2 -F raw -b "${f}" "${f}.qcow2"
+        done
+        format=qcow2 disk+=.qcow2 vars+=.qcow2
+    fi
 
     local extra=()
     if [[ -n "${VM_CDROM:-}" ]]; then
@@ -104,8 +111,8 @@ vm_start() {
         -global driver=cfi.pflash01,property=secure,value=on \
         -global ICH9-LPC.disable_s3=1 \
         -drive if=pflash,format=raw,readonly=on,file="${ovmf_code}" \
-        -drive if=pflash,format=raw,file="${WORK}/vars.fd" \
-        -drive file="${WORK}/disk.raw",format=raw,if=virtio \
+        -drive if=pflash,format="${format}",file="${vars}" \
+        -drive file="${disk}",format="${format}",if=virtio \
         -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
         -device virtio-net-pci,netdev=net0 \
         -device virtio-vga,xres=1920,yres=1080 \
@@ -749,15 +756,16 @@ demo_login() {
             return 1
         fi
     done
-    local uid run_dir wayland locale
+    local uid run_dir wayland from_panel
     uid="$(vm "id -u ${DEMO_USER}")"
     run_dir="/run/user/${uid}"
     wayland="$(vm "ls ${run_dir} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
     [[ -n "${wayland}" ]] || { warn "no Wayland socket in ${run_dir}"; return 1; }
-    # The session's language settings, from its panel, in place of SSH's
-    locale="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
-        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES)=' | tr '\n' ' ' || true)"
-    DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${locale}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
+    # The session's language settings, from its panel, in place of SSH's, and
+    # the database its programs keep GTK's settings in (COSMIC has its own)
+    from_panel="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
+        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES|DCONF_PROFILE)=' | tr '\n' ' ' || true)"
+    DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${from_panel}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
 }
 
 # The start of the tour only: the test user logs in at the login screen and
@@ -1371,8 +1379,10 @@ PY
 # Usage: demo_cosmic_write <component/vN/key> <value>
 demo_cosmic_write() {
     local file="~${DEMO_USER}/.config/cosmic/$1"
+    # (above the setting's folder, as write_whole in system.rs)
+    local tmp="${file%/*/*}/.${file##*/}.tmp"
     printf '%s' "$2" \
-        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} && cat > ${file}.tmp && mv -f ${file}.tmp ${file}'"
+        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} && cat > ${tmp} && mv -f ${tmp} ${file}'"
 }
 
 # Usage: demo_dark_theme <true|false>

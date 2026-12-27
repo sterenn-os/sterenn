@@ -787,13 +787,17 @@ pub fn show_in_folder(path: &Path) {
     }
 }
 
-/// Opens a file with its usual app. A file the system could run is only
-/// shown in its folder, never run
+/// Opens a file with its usual app, or shows it in its folder when no app
+/// opens this kind of file. A file the system could run is only shown there,
+/// never run
 pub fn open_file(path: &Path) {
     if is_program(&path.to_string_lossy()) || !path.is_file() {
         show_in_folder(path);
     } else {
-        crate::process::spawn("gio", &["open", &path.to_string_lossy()]);
+        let file = path.to_owned();
+        crate::process::spawn_or("gio", &["open", &path.to_string_lossy()], move || {
+            show_in_folder(&file);
+        });
     }
 }
 

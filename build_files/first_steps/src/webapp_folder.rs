@@ -340,7 +340,6 @@ mod tests {
         assert!(!update_folder() && host.exists(&mine));
         assert!(save(&host.path(&mine), None, "[]"));
         assert_eq!(std::fs::read_to_string(host.path(&mine)).unwrap(), "[]");
-        assert!(!host.exists(&format!("{mine}.tmp")));
     }
 
     #[test]

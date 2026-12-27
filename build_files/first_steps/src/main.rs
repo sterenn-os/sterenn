@@ -27,8 +27,8 @@ use std::time::Duration;
 // crate::failure, crate::i18n...
 use sterenn_apps::toasts::to_read;
 use sterenn_apps::{
-    apps, devtools, display_size, failure, flatpaks, hardware, i18n, layout, process, style,
-    system, toggle, units, web_apps,
+    apps, devtools, display_size, double_click, failure, flatpaks, hardware, i18n, layout, process,
+    space_key, style, system, toggle, units, web_apps,
 };
 
 #[cfg(test)]
@@ -602,16 +602,20 @@ impl<T: Tour> Application for App<T> {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // (a double click on Next goes to the next page, not two away)
             Message::PageOpen(page_i) => {
-                if page_i < self.pages.len() {
+                let two_away = page_i > self.page_i && double_click::is_second();
+                if page_i < self.pages.len() && !two_away {
                     self.page_i = page_i;
                 }
             }
             // Back with a list of apps open: the page's kinds of apps first
             Message::Turn(delta) if delta < 0 && self.sub.is_some() => self.sub = None,
             Message::Turn(delta) => {
-                if let Some(page_i) = self.page_i.checked_add_signed(delta) {
-                    return self.update(Message::PageOpen(page_i));
+                if let Some(page_i) = self.page_i.checked_add_signed(delta)
+                    && page_i < self.pages.len()
+                {
+                    self.page_i = page_i;
                 }
             }
             // (Not under the dialog of something that did not work)
@@ -658,7 +662,11 @@ impl<T: Tour> Application for App<T> {
                 self.rebuild_pages();
             }
             Message::Origin(origin) => {
-                // A second click on the chosen card takes the choice back
+                // A second click on the chosen card takes the choice back,
+                // the one of a double click does not
+                if double_click::is_second() {
+                    return Task::none();
+                }
                 self.origin = (self.origin != Some(origin)).then_some(origin);
                 system::tour_write("tour-origin", self.origin.map_or("", Origin::key));
                 self.rebuild_pages();
@@ -896,7 +904,7 @@ impl<T: Tour> Application for App<T> {
     /// time
     fn dialog(&self) -> Option<Element<'_, Message>> {
         let card = self.cards.first()?.dialog(Message::Card);
-        Some(sterenn_apps::space_key::like_enter(card))
+        Some(sterenn_apps::space_key::in_dialog(card))
     }
 
     /// Escape closes the dialog of what did not work, else the window
@@ -942,6 +950,7 @@ impl<T: Tour> Application for App<T> {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(Named::Enter),
                 modifiers,
+                repeat: false,
                 ..
             }) if modifiers.is_empty() && status == event::Status::Ignored => Some(Message::Enter),
             _ => None,

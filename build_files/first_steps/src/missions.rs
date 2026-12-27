@@ -675,7 +675,7 @@ impl Application for Missions {
             Some(card) => Some(card.dialog(Message::Card)),
             None => self.lit.map(|at| view::lit_dialog(self, at)),
         };
-        dialog.map(sterenn_apps::space_key::like_enter)
+        dialog.map(sterenn_apps::space_key::in_dialog)
     }
 }
 

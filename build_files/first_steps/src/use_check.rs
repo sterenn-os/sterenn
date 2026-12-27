@@ -11,12 +11,11 @@ use cosmic::iced::advanced::widget::operation::{Focusable, Outcome, Scrollable, 
 use cosmic::iced::advanced::widget::{Id, Operation};
 use cosmic::iced::futures::StreamExt;
 use cosmic::iced::futures::channel::mpsc;
-use cosmic::iced::keyboard::{self, Key, Location, Modifiers, key::Named};
 use cosmic::iced::mouse::{Cursor, Interaction};
 use cosmic::iced::runtime::futures::{Executor, Runtime, subscription};
 use cosmic::iced::runtime::user_interface::{Cache, State, UserInterface};
 use cosmic::iced::runtime::{Action, clipboard as clip, task, window as windows};
-use cosmic::iced::{Event, Pixels, Point, Rectangle, Size, Vector, mouse, window};
+use cosmic::iced::{Event, Pixels, Point, Rectangle, Size, Vector, window};
 use std::any::Any;
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
@@ -24,7 +23,12 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use sterenn_apps::double_click;
 use sterenn_apps::host::{Host, Quit};
+
+/// What a person does with the mouse and the keyboard
+#[path = "use_hands.rs"]
+mod hands;
 
 /// How long a person waits for something to show: the machine that builds
 /// the image can be slow
@@ -250,6 +254,9 @@ pub struct Shown {
     pub disabled: bool,
     /// In the header bar or the menu at the side: on every page
     pub around: bool,
+    /// One of several that are a single stop for Tab: the arrows go through
+    /// them (the menu at the side, tabs)
+    pub by_arrows: bool,
 }
 
 impl Shown {
@@ -263,11 +270,12 @@ impl Shown {
             field: false,
             disabled: false,
             around: false,
+            by_arrows: false,
         }
     }
 
     /// How far its page scrolls to show it (0: it shows)
-    fn hidden_by(&self) -> f32 {
+    pub fn hidden_by(&self) -> f32 {
         let Some(within) = self.within else {
             return 0.0;
         };
@@ -365,6 +373,17 @@ pub struct Person<A: cosmic::Application> {
     /// How many messages the window gave its app
     messages: usize,
     closed: bool,
+    /// How the person clicks
+    pub clicking: Clicking,
+}
+
+/// Once, or twice as a person in a hurry does: at once, or as soon as the
+/// window has answered
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Clicking {
+    Once,
+    TwiceAtOnce,
+    TwiceSoon,
 }
 
 impl<A: cosmic::Application> Person<A>
@@ -374,6 +393,7 @@ where
     /// Opens the window, `width` × `height`
     pub fn opens(flags: A::Flags, (width, height): (f32, f32)) -> Self {
         crate::fits_check::load_fonts();
+        double_click::is_over();
         let here = Here::new().expect("a runtime");
         let renderer = here
             .block_on(cosmic::Renderer::new(
@@ -401,6 +421,7 @@ where
             lasting: 0,
             messages: 0,
             closed: false,
+            clicking: Clicking::Once,
         };
         person.starts(first);
         person.listen();
@@ -588,6 +609,7 @@ where
             }
             let mut entry = Shown::new(model.text(id).unwrap_or_default(), None, place);
             entry.around = true;
+            entry.by_arrows = true;
             entries.push(entry);
             place.y += height + space;
         }
@@ -641,7 +663,9 @@ where
         for tabs in tabs {
             for nth in 0..TABS {
                 let name = format!("Tab {}", nth + 1);
-                all.push(Shown::new(&name, None, tab(tabs, nth, TABS)));
+                let mut one = Shown::new(&name, None, tab(tabs, nth, TABS));
+                one.by_arrows = true;
+                all.push(one);
             }
         }
         let Look {
@@ -837,163 +861,5 @@ where
             .block_on(async { tokio::time::sleep(Duration::from_millis(10)).await });
         self.settles();
         None
-    }
-
-    /// Clicks on `words`, wherever it shows, further down the page too
-    pub fn clicks(&mut self, words: &str) {
-        let shown = self.sees(words);
-        let shown = self.brings(shown, |person| person.find(words));
-        self.clicks_at(shown.at.center());
-    }
-
-    /// Clicks on the `words` of the row that says `row`
-    pub fn clicks_in(&mut self, row: &str, words: &str) {
-        let beside = move |person: &mut Self| {
-            let at = person.find(row)?.at.center().y;
-            let away = |shown: &Shown| (shown.at.center().y - at).abs();
-            let mut all = person.look().controls;
-            all.retain(|control| control.words == words);
-            all.into_iter()
-                .min_by(|one, other| away(one).total_cmp(&away(other)))
-        };
-        self.sees(row);
-        self.sees(words);
-        let shown = beside(self).expect("a control in the row");
-        let shown = self.brings(shown, beside);
-        self.clicks_at(shown.at.center());
-    }
-
-    /// Clicks the first button of the message at the bottom of the window (its
-    /// Undo). What a message says is not among the window's texts
-    pub fn clicks_in_message(&mut self) {
-        let controls = self.all_controls();
-        let (across, height) = ((self.size.width / 12.0) as u16, self.size.height);
-        let place = (1..9_u16)
-            .flat_map(|up| (1..across).map(move |along| (along, up)))
-            .map(|(along, up)| Point::new(f32::from(along) * 12.0, height - f32::from(up) * 10.0))
-            .filter(|place| !controls.iter().any(|control| control.at.contains(*place)))
-            .find(|place| self.moves_to(*place) == Interaction::Pointer)
-            .expect("a message with a button");
-        self.clicks_at(place);
-    }
-
-    /// Scrolls until `shown` shows
-    fn brings(&mut self, mut shown: Shown, find: impl Fn(&mut Self) -> Option<Shown>) -> Shown {
-        for _ in 0..50 {
-            let over = shown.hidden_by();
-            if over == 0.0 {
-                break;
-            }
-            self.moves_to(shown.within.unwrap_or_default().center());
-            self.happens(Event::Mouse(mouse::Event::WheelScrolled {
-                delta: mouse::ScrollDelta::Pixels {
-                    x: 0.0,
-                    y: -over - over.signum() * 24.0,
-                },
-            }));
-            self.settles();
-            let Some(moved) = find(self) else {
-                break;
-            };
-            shown = moved;
-        }
-        shown
-    }
-
-    pub fn moves_to(&mut self, place: Point) -> Interaction {
-        self.pointer = place;
-        self.happens(Event::Mouse(mouse::Event::CursorMoved { position: place }))
-    }
-
-    pub fn clicks_at(&mut self, place: Point) {
-        self.moves_to(place);
-        self.settles();
-        let left = mouse::Button::Left;
-        self.happens(Event::Mouse(mouse::Event::ButtonPressed(left)));
-        self.settles();
-        self.happens(Event::Mouse(mouse::Event::ButtonReleased(left)));
-        self.settles();
-    }
-
-    /// Clicks in the first field of the window (its search)
-    pub fn clicks_field(&mut self) {
-        let field = self.look().controls.into_iter().find(|it| it.field);
-        self.clicks_at(field.expect("a field").at.center());
-    }
-
-    /// Clicks in the field whose label is `label` (over it, or before it),
-    /// then types `words`
-    pub fn fills(&mut self, label: &str, words: &str) {
-        let label = self.sees(label).at;
-        let away = |field: &Shown| {
-            let (x, y) = (field.at.x - label.x, field.at.y + field.at.height - label.y);
-            if x < -1.0 || y < 0.0 {
-                f32::MAX
-            } else {
-                x + 10.0 * y
-            }
-        };
-        let field = self
-            .look()
-            .controls
-            .into_iter()
-            .filter(|control| control.field)
-            .min_by(|one, other| away(one).total_cmp(&away(other)))
-            .expect("a field");
-        self.clicks_at(field.at.center());
-        self.types(words);
-    }
-
-    /// Types `words`, one key after the other
-    pub fn types(&mut self, words: &str) {
-        for letter in words.chars() {
-            let text = letter.to_string();
-            let key = Key::Character(text.as_str().into());
-            self.key(key, Modifiers::empty(), Some(&text));
-        }
-    }
-
-    /// A shortcut, such as Ctrl + Z
-    pub fn presses_letter(&mut self, modifiers: Modifiers, letter: &str) {
-        self.key(Key::Character(letter.into()), modifiers, None);
-    }
-
-    pub fn presses(&mut self, key: Named) {
-        self.presses_with(Modifiers::empty(), key);
-    }
-
-    pub fn presses_with(&mut self, modifiers: Modifiers, key: Named) {
-        let text = match key {
-            Named::Enter => Some("\r"),
-            Named::Tab => Some("\t"),
-            Named::Escape => Some("\u{1b}"),
-            Named::Backspace => Some("\u{8}"),
-            _ => None,
-        };
-        self.key(Key::Named(key), modifiers, text);
-    }
-
-    fn key(&mut self, key: Key, modifiers: Modifiers, text: Option<&str>) {
-        let physical_key =
-            keyboard::key::Physical::Unidentified(keyboard::key::NativeCode::Unidentified);
-        let location = Location::Standard;
-        self.happens(Event::Keyboard(keyboard::Event::KeyPressed {
-            key: key.clone(),
-            modified_key: key.clone(),
-            physical_key,
-            location,
-            modifiers,
-            text: text.map(Into::into),
-            repeat: false,
-        }));
-        self.settles();
-        self.happens(Event::Keyboard(keyboard::Event::KeyReleased {
-            key: key.clone(),
-            modified_key: key,
-            physical_key,
-            location,
-            modifiers,
-        }));
-        self.settles();
     }
 }

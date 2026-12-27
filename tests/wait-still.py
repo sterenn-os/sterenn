@@ -42,6 +42,8 @@ class Qmp:
 
     def __init__(self, path):
         self.sock = socket.socket(socket.AF_UNIX)
+        # (keeping a whole machine takes a minute, never this long)
+        self.sock.settimeout(300)
         self.sock.connect(path)
         self.reader = self.sock.makefile("rb")
         self.read()  # the greeting

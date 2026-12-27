@@ -283,7 +283,7 @@ fn launch_log() -> Option<(std::path::PathBuf, std::fs::File)> {
 /// hears back only when it did not work, with what its card needs (`title`:
 /// the button's words, `retry`: the button's message) in its message
 /// `failed`: each message draws the whole window again, so nothing is sent
-/// for a program that started.
+/// for a program that started. A double click starts it once.
 pub fn launch<M: Send + 'static>(
     program: &str,
     args: &[&str],
@@ -303,11 +303,15 @@ pub fn launch_within<M: Send + 'static>(
     retry: M,
     failed: fn(Box<Failed<M>>) -> M,
 ) -> cosmic::app::Task<M> {
+    let Some(did_not_start) = crate::process::once(program, args) else {
+        return cosmic::iced::Task::none();
+    };
     let program = program.to_owned();
     let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
     let title = title.into();
     cosmic::iced::Task::future(async move {
         let failure = started_within(&program, args, watch).await?;
+        did_not_start.store(true, Ordering::Relaxed);
         let failed = failed(Box::new(Failed::new(title, failure, retry)));
         Some(cosmic::Action::App(failed))
     })

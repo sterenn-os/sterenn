@@ -118,6 +118,8 @@ pub struct Page {
     /// What KDE Connect knows. None until it answered
     state: Option<phone_link::State>,
     reading: bool,
+    /// How many times KDE Connect did what was asked from here
+    asked: usize,
     /// The phone asked from here, until it says yes or no
     linking: Option<String>,
     /// The question before a phone is unlinked
@@ -134,6 +136,7 @@ impl Page {
             adding: false,
             state: None,
             reading: false,
+            asked: 0,
             linking: None,
             unlinking: None,
             off: turned_off(),
@@ -156,17 +159,20 @@ impl Page {
         if self.off {
             return cosmic::iced::Subscription::none();
         }
-        crate::common::changes(EVERY, || read(false)).map(Message::Read)
+        // (read at once after each thing asked from here)
+        crate::common::changes(EVERY, || read(false))
+            .with(self.asked)
+            .map(|(_, read)| Message::Read(read))
     }
 
-    fn read(&mut self, look_again: bool) -> Task<Message> {
+    fn read(&mut self) -> Task<Message> {
         if self.off || self.reading {
             return Task::none();
         }
         self.reading = true;
         Task::perform(
             async move {
-                tokio::task::spawn_blocking(move || read(look_again))
+                tokio::task::spawn_blocking(|| read(true))
                     .await
                     .unwrap_or_else(|error| Err(error.to_string()))
             },
@@ -217,7 +223,7 @@ impl Page {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Opened => return self.read(true),
+            Message::Opened => return self.read(),
             Message::Read(Ok(state)) => {
                 self.reading = false;
                 // Linking ends once the phone said yes or no
@@ -373,7 +379,7 @@ impl Page {
                     move || phone_link::send(&id, &files),
                 );
             }
-            Message::Done(_, _, Ok(())) => return self.read(false),
+            Message::Done(_, _, Ok(())) => self.asked += 1,
             Message::Done(title, retry, Err(error)) => {
                 self.failed = Some(Failed::new(title, failure::local(&error), *retry));
             }

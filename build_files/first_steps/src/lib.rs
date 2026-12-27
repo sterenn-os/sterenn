@@ -22,6 +22,7 @@ mod columns;
 pub mod days;
 pub mod devtools;
 pub mod display_size;
+pub mod double_click;
 pub mod edition;
 pub mod failure;
 pub mod flatpaks;

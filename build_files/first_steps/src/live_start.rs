@@ -599,9 +599,7 @@ impl Application for LanguageScreen {
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
-            return Some(sterenn_apps::space_key::like_enter(
-                card.dialog(Message::Card),
-            ));
+            return Some(space_key::in_dialog(card.dialog(Message::Card)));
         }
         if self.asking {
             let dialog = widget::dialog()
@@ -613,7 +611,10 @@ impl Application for LanguageScreen {
                 .secondary_action(
                     widget::button::standard(self.t("Cancel")).on_press(Message::CloseAsk),
                 );
-            return Some(sterenn_apps::space_key::like_enter(dialog.into()));
+            return Some(space_key::in_dialog_with(
+                dialog.into(),
+                Some(Message::Continue),
+            ));
         }
         if self.layouts {
             let dialog = widget::dialog()
@@ -622,7 +623,10 @@ impl Application for LanguageScreen {
                 .secondary_action(
                     widget::button::standard(self.t("Cancel")).on_press(Message::Layouts(false)),
                 );
-            return Some(sterenn_apps::space_key::like_enter(dialog.into()));
+            return Some(space_key::in_dialog_with(
+                dialog.into(),
+                Some(Message::Continue),
+            ));
         }
         if !self.accessibility {
             return None;
@@ -660,7 +664,10 @@ impl Application for LanguageScreen {
             .primary_action(
                 widget::button::suggested(self.t("Close")).on_press(Message::Accessibility(false)),
             );
-        Some(sterenn_apps::space_key::like_enter(dialog.into()))
+        Some(space_key::in_dialog_with(
+            dialog.into(),
+            Some(Message::Accessibility(false)),
+        ))
     }
 
     fn on_escape(&mut self) -> Task<Message> {
@@ -687,11 +694,12 @@ impl Application for LanguageScreen {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(named),
                 modifiers,
+                repeat,
                 ..
             }) if modifiers.is_empty() && status == event::Status::Ignored => match named {
                 Named::ArrowUp => Some(Message::Arrow(-1)),
                 Named::ArrowDown => Some(Message::Arrow(1)),
-                Named::Enter => Some(Message::Continue),
+                Named::Enter if !repeat => Some(Message::Continue),
                 _ => None,
             },
             _ => None,
@@ -744,6 +752,6 @@ impl Application for LanguageScreen {
                 None => centered,
             }
         };
-        sterenn_apps::space_key::like_enter(page)
+        space_key::like_enter(page)
     }
 }

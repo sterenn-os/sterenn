@@ -4,6 +4,8 @@
 
 use super::*;
 use crate::host::Host;
+use cosmic::cosmic_config::ConfigGet;
+use std::time::Duration;
 
 #[test]
 fn names_an_administrator_by_first_name() {
@@ -17,6 +19,27 @@ fn names_an_administrator_by_first_name() {
     );
     assert_eq!(first_name("admin:x:1002:1002::/home/admin:/bin/bash"), None);
     assert_eq!(first_name(""), None);
+}
+
+/// COSMIC's settings service tells the theme to the apps at each change it
+/// hears of: one for the setting, none for a file on the side
+#[test]
+fn cosmic_hears_of_the_new_theme_once() {
+    let host = Host::new("theme-heard");
+    host.set_env("XDG_CONFIG_HOME", &host.path("/settings").to_string_lossy());
+    set_dark(false).unwrap();
+    let mode = "com.system76.CosmicTheme.Mode";
+    let settings = host.path("/settings");
+    let config = cosmic::cosmic_config::Config::with_custom_path(mode, 1, settings).unwrap();
+    let (tells, hears) = std::sync::mpsc::channel();
+    let watcher = config.watch(move |config, keys| {
+        let _ = tells.send((keys.to_vec(), config.get::<bool>("is_dark").ok()));
+    });
+    let _watcher = watcher.unwrap();
+    set_dark(true).unwrap();
+    let within = Duration::from_secs(1);
+    let heard: Vec<_> = std::iter::from_fn(|| hears.recv_timeout(within).ok()).collect();
+    assert_eq!(heard, [(vec!["is_dark".to_owned()], Some(true))]);
 }
 
 #[test]

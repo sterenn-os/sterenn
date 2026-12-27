@@ -161,6 +161,37 @@ fn a_file_removed_comes_back() {
     });
 }
 
+/// A file opens with its app. One that no app opens shows in its folder
+#[test]
+fn a_file_opens_or_shows() {
+    let test = "use_tests::a_file_opens_or_shows";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        let part = host.write("/home/lea/Downloads/part.blend", "");
+        let mut item = file(1, "part.blend", "done");
+        item["folder"] = json!(part.parent());
+        engine(json!([item]), |_, _| json!({}));
+        let open = format!("gio open {}", part.display());
+        let opens = || {
+            let before = host.calls().len();
+            Person::<App>::opens(NEW(), SIZE).clicks("Open");
+            // (long enough for one call too many)
+            std::thread::sleep(Duration::from_millis(300));
+            let mut calls = host.calls().split_off(before);
+            // (the window asks for the time zone)
+            calls.retain(|call| !call.starts_with("date"));
+            calls
+        };
+        assert_eq!(opens(), std::slice::from_ref(&open));
+        use_check::gives(host, "gio", "exit 2");
+        let calls = opens();
+        assert_eq!((calls.len(), &calls[0]), (2, &open), "{calls:?}");
+        assert!(calls[1].contains("FileManager1.ShowItems"), "{calls:?}");
+        assert!(calls[1].contains("part.blend"), "{calls:?}");
+    });
+}
+
 /// What a button with only a picture does shows over it, under the pointer
 #[test]
 fn a_button_says_what_it_does() {

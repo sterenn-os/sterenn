@@ -67,11 +67,9 @@ fn setting(base: &Path, id: &str, key: &str) -> PathBuf {
 /// for the card that tells it did not work (failure.rs).
 fn write(base: &Path, id: &str, key: &str, value: &str) -> Result<(), String> {
     let path = setting(base, id, key);
-    let tmp = path.with_file_name(format!(".{key}.tmp"));
     path.parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&tmp, value))
-        .and_then(|()| std::fs::rename(&tmp, &path))
+        .and_then(|()| crate::system::write_whole(&path, value))
         .map_err(|error| told(&path, &error))
 }
 

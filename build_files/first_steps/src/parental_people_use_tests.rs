@@ -1,0 +1,321 @@
+// Parental controls, used by people who hesitate, err or insist
+// (use_check.rs)
+
+use super::*;
+use cosmic::iced::Point;
+use cosmic::iced::keyboard::key::Named;
+use sterenn_apps::host::Host;
+use use_check::{Clicking, Person, gives, on_a_new_account};
+use use_tests::{PARENT, tom};
+
+/// The service as a child finds it: three wrong codes, or passwords, then a
+/// wait of ten minutes. Only 1234 and "moonlight" are right. A site or a time
+/// asked for goes as the file `asking` says
+const SERVICE: &str = r#"
+    cd "$ROOT"
+    case "$*" in
+        *parental-ask*) exit "$(cat asking 2>/dev/null || echo 0)" ;;
+        *--waits*) echo "$(cat code-wait || echo 0) $(cat password-wait || echo 0)"; exit ;;
+        *--parent*) of=password; right=moonlight ;;
+        *) of=code; right=1234 ;;
+    esac 2>/dev/null
+    read -r typed
+    echo "$typed" >> tried
+    wait="$(cat "$of-wait" 2>/dev/null || echo 0)"
+    [ "$(date +%s)" -ge "$wait" ] || { echo "$wait"; exit 11; }
+    [ "$typed" != "$right" ] || { echo "$*" >> given; exit 0; }
+    echo "$typed" >> "$of-wrong"
+    left=$((3 - $(wc -l < "$of-wrong")))
+    [ "$left" -eq 0 ] || { echo "$left"; exit 10; }
+    rm "$of-wrong"
+    wait=$(($(date +%s) + 600))
+    echo "$wait" | tee "$of-wait"
+    exit 11"#;
+
+fn lines(host: &Host, file: &str) -> usize {
+    std::fs::read_to_string(host.path(file)).map_or(0, |text| text.lines().count())
+}
+
+/// Tom guesses the code, then his mother's password, and opens the window
+/// again each time it refuses. Nothing is given
+#[test]
+fn a_child_who_guesses_gets_nothing() {
+    let test = "people_use_tests::a_child_who_guesses_gets_nothing";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        host.write("/var/lib/sterenn/parental-rules/code.hash", "");
+        gives(host, "date", r#"exec /usr/bin/date "$@""#);
+        gives(host, "pkexec", SERVICE);
+        let opens = || {
+            let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+            tom.clicks("No limit");
+            tom.clicks("Remove the limit");
+            tom
+        };
+        let waits = |file: &str| {
+            let until = std::fs::read_to_string(host.path(file)).expect("a wait");
+            let until = until.trim().parse().expect("a time");
+            Now::read().expect("the time").clock_of(until)
+        };
+
+        let mut tom = opens();
+        for (code, said) in [
+            ("1111", "Wrong code. 2 tries left."),
+            ("0000", "Wrong code. 1 try left."),
+        ] {
+            tom.types(code);
+            tom.presses(Named::Enter);
+            tom.sees(said);
+        }
+        tom.types("2468");
+        tom.presses(Named::Enter);
+        tom.until(|_| host.path("/code-wait").exists());
+        let refused = format!(
+            "Too many tries. A new code is possible at {}.",
+            waits("/code-wait")
+        );
+        tom.sees(&refused);
+        // The keys again and again: the field takes none of them
+        for _ in 0..3 {
+            tom.types("1234");
+            tom.presses(Named::Enter);
+            tom.clicks("Confirm");
+        }
+        assert_eq!(lines(host, "/tried"), 3);
+
+        let mut tom = opens();
+        tom.sees(&refused);
+        tom.clicks("Use a parent’s password");
+        for (password, said) in [
+            ("tom", "Wrong password. 2 tries left."),
+            ("lea", "Wrong password. 1 try left."),
+        ] {
+            tom.types(password);
+            tom.clicks("Confirm");
+            tom.sees(said);
+        }
+        tom.types("azerty");
+        tom.presses(Named::Enter);
+        tom.until(|_| host.path("/password-wait").exists());
+        let refused_too = format!(
+            "Too many tries. A new try is possible at {}.",
+            waits("/password-wait")
+        );
+        tom.sees(&refused_too);
+        for _ in 0..3 {
+            tom.types("moonlight");
+            tom.presses(Named::Enter);
+            tom.clicks("Confirm");
+        }
+
+        let mut tom = opens();
+        tom.sees(&refused);
+        tom.clicks("Use a parent’s password");
+        tom.sees(&refused_too);
+        assert_eq!(lines(host, "/tried"), 6);
+        assert_eq!(lines(host, "/given"), 0);
+    });
+}
+
+/// Tom asks for time over and over
+#[test]
+fn a_child_who_insists_is_answered_each_time() {
+    let test = "people_use_tests::a_child_who_insists_is_answered_each_time";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(host, "pkexec", SERVICE);
+        let asks = || {
+            let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+            tom.clicks("2 h");
+            tom.clicks("Ask");
+            tom
+        };
+        for _ in 0..3 {
+            let mut tom = asks();
+            tom.sees("Request sent");
+            tom.sees("A parent will see it when they log in.");
+            tom.clicks("Close");
+            assert!(tom.left());
+        }
+        host.write("/asking", "21");
+        let mut tom = asks();
+        tom.sees("Too many requests are waiting");
+        tom.sees("A parent must answer them first.");
+        assert!(!tom.shows("Try again"));
+        host.write("/asking", "22");
+        let mut tom = asks();
+        tom.sees("A parent said no today");
+        tom.sees("You can ask again tomorrow.");
+        assert!(!tom.shows("Try again"));
+        // The service does not answer, then does
+        host.write("/asking", "1");
+        let mut tom = asks();
+        tom.sees("The request could not be sent");
+        tom.clicks("Try again");
+        tom.sees("The request could not be sent");
+        host.write("/asking", "0");
+        tom.clicks("Try again");
+        tom.sees("Request sent");
+        assert!(!tom.shows("Try again"));
+        assert_eq!(lines(host, "/given"), 0);
+    });
+}
+
+/// Léa adds her first child: she forgets the password, goes back to change
+/// the name, closes the system's password window, and starts again
+#[test]
+fn a_parent_who_hesitates_adds_one_child() {
+    let test = "people_use_tests::a_parent_who_hesitates_adds_one_child";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        i18n::init(&i18n::PARENTAL);
+        gives(host, "pkexec", "exit 126");
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Add…");
+        lea.fills("Name", "Tm");
+        lea.clicks("Next");
+        lea.sees("The password is missing.");
+        // Cancelled: nothing is left of what was typed
+        lea.clicks("Cancel");
+        lea.clicks("Add…");
+        lea.sees("The name and the password are missing.");
+        lea.fills("Name", "Tm");
+        lea.fills("Password", "moonlight");
+        lea.presses(Named::Enter);
+        lea.sees("Create");
+        lea.clicks("Back");
+        // Back to the first step, with what was typed
+        lea.sees("Next");
+        lea.clicks_field();
+        lea.presses(Named::Backspace);
+        lea.types("om");
+        lea.clicks("Next");
+        lea.clicks("Create");
+        lea.until(|_| host.calls().iter().any(|call| call.contains("add-child")));
+        // No password given: still there, and it can go again
+        lea.sees("Create");
+        assert!(!lea.shows("Tom"));
+        gives(host, "pkexec", use_tests::HELPER_DOES);
+        lea.clicks("Create");
+        lea.sees("Limit screen time");
+        lea.sees("Tom");
+        let accounts = std::fs::read_to_string(host.path("/etc/passwd")).expect("accounts");
+        assert_eq!(accounts.matches(":Tom:").count(), 1);
+
+        // The rules removed by mistake: twice she thinks better of it
+        for cancels in [true, false] {
+            lea.clicks("More actions");
+            lea.clicks("Remove the rules…");
+            lea.sees("Remove the rules of Tom?");
+            if cancels {
+                lea.clicks("Cancel");
+            } else {
+                lea.presses(Named::Escape);
+            }
+            assert!(!lea.shows("Remove the rules of Tom?"));
+        }
+        assert!(Rules::load("tom").is_some());
+        assert!(!host.calls().iter().any(|call| call.contains(" remove ")));
+    });
+}
+
+/// Léa double-clicks everything: her second click does nothing on the page,
+/// the dialog or the menu that the first one opened or closed
+#[test]
+fn a_parent_who_double_clicks_changes_nothing_else() {
+    let test = "people_use_tests::a_parent_who_double_clicks_changes_nothing_else";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(host, "pkexec", use_tests::HELPER_DOES);
+        let changes = || {
+            let calls = host.calls();
+            calls.iter().filter(|call| call.contains(" set ")).count()
+        };
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicking = Clicking::TwiceAtOnce;
+        lea.clicks("Tom");
+        lea.sees("Limit screen time");
+        lea.clicks("More actions");
+        lea.clicks("Remove the rules…");
+        lea.sees("Remove the rules of Tom?");
+        lea.clicks("Cancel");
+        lea.clicks("More time…");
+        lea.clicks("Cancel");
+        assert_eq!(changes(), 0);
+        assert!(Rules::load("tom").expect("Tom's rules").limit_enabled);
+        // The same button takes each click: twice 15 minutes, or an hour
+        let limit = || Rules::load("tom").expect("Tom's rules").limits[0];
+        let before = limit();
+        lea.clicking = Clicking::Once;
+        lea.clicks("More time");
+        lea.until(|_| changes() == 1);
+        let step = limit() - before;
+        lea.clicking = Clicking::TwiceAtOnce;
+        lea.clicks("More time");
+        lea.until(|_| limit() == before + 3 * step);
+        // One site less: the next one took its place under the pointer
+        let mut rules = Rules::load("tom").expect("Tom's rules");
+        rules.blocked_sites = ["one.org", "three.org", "two.org"].map(String::from).into();
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &rules.to_json());
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 4, 5);
+        lea.clicks_in("Other blocked sites", "Change…");
+        lea.clicking = Clicking::TwiceSoon;
+        lea.clicks("Remove one.org");
+        lea.until(|_| Rules::load("tom").is_some_and(|rules| rules.blocked_sites.len() < 3));
+        lea.sees("Remove three.org");
+        let left = Rules::load("tom").expect("Tom's rules").blocked_sites;
+        assert_eq!(
+            left.into_iter().collect::<Vec<_>>(),
+            ["three.org", "two.org"]
+        );
+    });
+}
+
+/// "More time…", then Enter: the time suggested is given, without a click on
+/// its button. Held down, Enter gives it once
+#[test]
+fn enter_gives_the_time_suggested() {
+    let test = "people_use_tests::enter_gives_the_time_suggested";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let given = || {
+            let calls = host.calls();
+            calls.iter().filter(|call| call.contains("extend")).count()
+        };
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks("More time…");
+        lea.sees("Give 30 min");
+        lea.holds_enter();
+        lea.until(|lea| !lea.shows("Give 30 min"));
+        assert_eq!(given(), 1);
+    });
+}
+
+/// A finger that flicks the page up again from the same place goes on
+/// scrolling it: this is no double click
+#[test]
+fn a_finger_scrolls_again_at_once() {
+    let test = "people_use_tests::a_finger_scrolls_again_at_once";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let scrolled = |times: u64| {
+            let mut lea = Person::<App>::opens(PARENT, (760.0, 420.0));
+            lea.clicks("Tom");
+            let top = lea.sees("Limit screen time").at.y;
+            // (on the words of a row, which its switch takes)
+            lea.flicks(Point::new(100.0, 330.0), times, 300);
+            top - lea.sees("Limit screen time").at.y
+        };
+        let once = scrolled(1);
+        assert!(once > 20.0, "{once}");
+        assert_eq!(scrolled(2), 2.0 * once);
+    });
+}

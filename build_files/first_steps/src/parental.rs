@@ -24,7 +24,7 @@ use sterenn_apps::toasts::{Toasts, to_read};
 // crate::failure, crate::i18n...
 use sterenn_apps::{
     failure, host, hours, i18n, notice, parental_apps, parental_code, parental_requests,
-    parental_rules, parental_sites, process, style, units,
+    parental_rules, parental_sites, process, space_key, style, units,
 };
 
 #[cfg(test)]
@@ -889,7 +889,7 @@ impl Application for App {
     /// parent's More time
     fn dialog(&self) -> Option<Element<'_, Message>> {
         let dialog = self.question().or_else(|| self.more_time_dialog());
-        dialog.map(sterenn_apps::space_key::like_enter)
+        dialog.map(|dialog| space_key::in_dialog_with(dialog, Some(Message::Enter)))
     }
 
     /// Shift, for a click on a day of the week that adds it. The window
@@ -936,6 +936,9 @@ impl Application for App {
 #[path = "parental_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "parental_people_use_tests.rs"]
+mod people_use_tests;
 #[cfg(test)]
 #[path = "parental_use_tests.rs"]
 mod use_tests;

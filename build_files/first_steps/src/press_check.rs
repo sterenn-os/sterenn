@@ -8,8 +8,12 @@ use std::collections::{HashMap, HashSet, hash_map::Entry};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use sterenn_apps::host::Host;
 
+/// The people who go through each window once a week
+#[path = "people_check.rs"]
+mod people;
+
 /// What a screen says and offers, without its numbers (a time, a percentage)
-fn signature((says, offers): &(Vec<String>, Vec<Shown>)) -> String {
+pub fn signature((says, offers): &(Vec<String>, Vec<Shown>)) -> String {
     let offers = offers.iter().map(|control| &control.words);
     let mut words = String::new();
     for word in says.iter().chain(offers) {
@@ -25,13 +29,16 @@ struct Known {
     left: Vec<String>,
 }
 
-/// How many controls are pressed at most in each window. The image build
-/// has little time, the weekly tests press everything (test-measures.yml)
+/// How many controls the image build presses in each window at most
+const EACH_BUILD: usize = 150;
+
+/// The same here. The image build has little time, the weekly tests press
+/// everything (test-measures.yml)
 fn most() -> usize {
     std::env::var("STERENN_PRESSES")
         .ok()
         .and_then(|most| most.parse().ok())
-        .unwrap_or(150)
+        .unwrap_or(EACH_BUILD)
 }
 
 /// Everything in a window on a new account can be pressed. `test`: see
@@ -51,7 +58,10 @@ pub fn nothing_goes_wrong<A: cosmic::Application>(
             use_check::forgets();
             Person::<A>::opens(flags(), size)
         };
-        let wrong = presses_everything(open, |_| false, most());
+        let mut wrong = presses_everything(&open, |_| false, most());
+        if most() > EACH_BUILD {
+            wrong.extend(people::goes_wrong(host, &open));
+        }
         assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
     });
 }
@@ -59,7 +69,7 @@ pub fn nothing_goes_wrong<A: cosmic::Application>(
 /// Presses everything in the window that `open` opens, but what `spares`
 /// says. `most` presses at most
 pub fn presses_everything<A: cosmic::Application>(
-    open: impl Fn() -> Person<A>,
+    open: &impl Fn() -> Person<A>,
     spares: impl Fn(&str) -> bool,
     most: usize,
 ) -> Vec<String>
@@ -73,6 +83,7 @@ where
     let mut way: Vec<String> = Vec::new();
     let mut presses = 0;
     let mut greyed = 0;
+    let mut changed = 0;
     let mut unnamed: HashSet<String> = HashSet::new();
     // The header bar's controls and the menu's, on every page: pressed from
     // two of them
@@ -87,7 +98,7 @@ where
             Entry::Occupied(known) => known.into_mut(),
             Entry::Vacant(new) => {
                 let mut left = Vec::new();
-                for control in now.1 {
+                for control in now.1.iter().cloned() {
                     if control.around {
                         let times = around.entry(control.words.clone()).or_insert(0);
                         *times += 1;
@@ -125,6 +136,11 @@ where
             .left
             .retain(|name| closes.get(name).is_none_or(|times| *times < 3));
         if let Some(next) = known.left.pop() {
+            // (the same screen with another number: "3 h 15" is "3 h" now)
+            if !now.1.iter().any(|control| control.words == next) {
+                changed += 1;
+                continue;
+            }
             presses += 1;
             if presses > most {
                 break;
@@ -177,7 +193,7 @@ where
         }
     }
     eprintln!(
-        "{presses} presses ({greyed} greyed), {} screens, {} not found again, {:?}",
+        "{presses} presses ({greyed} greyed, {changed} changed), {} screens, {} not found again, {:?}",
         screens.len(),
         lost.len(),
         started.elapsed()

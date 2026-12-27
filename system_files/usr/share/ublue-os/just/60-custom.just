@@ -23,8 +23,9 @@ toggle-dark-mode mode="toggle":
     }
     write_setting() { # name value
         install -d "${user_dir}"
-        printf '%s' "$2" >"${user_dir}/$1.tmp"
-        mv -f "${user_dir}/$1.tmp" "${user_dir}/$1"
+        # Written above the folder: COSMIC takes any file in it for a change
+        printf '%s' "$2" >"${user_dir%/*}/.$1.tmp"
+        mv -f "${user_dir%/*}/.$1.tmp" "${user_dir}/$1"
     }
     case "{{ mode }}" in
         dark) is_dark=true ;;

@@ -848,7 +848,7 @@ impl Application for App {
     /// What did not work, until it is answered, else a tool's own dialog
     /// (tools_view.rs)
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        self.open_dialog().map(sterenn_apps::space_key::like_enter)
+        self.open_dialog().map(sterenn_apps::space_key::in_dialog)
     }
 
     /// Escape closes the dialog of what did not work, else it steps back:
@@ -962,6 +962,12 @@ impl Application for App {
 #[path = "tools_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "tools_backup_use_tests.rs"]
+mod backup_use_tests;
+#[cfg(test)]
+#[path = "tools_help_use_tests.rs"]
+mod help_use_tests;
 #[cfg(test)]
 #[path = "tools_use_tests.rs"]
 mod use_tests;

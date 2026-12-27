@@ -2,9 +2,11 @@
 """What a family does with the computer, from beginning to end, in a virtual
 machine (tests/vm-journeys-test.sh): each journey reads the screen, clicks and
 types as a person does, then checks on the system what it changed. A journey
-that stops keeps a screenshot, says why, and the next one starts.
+that stops keeps a screenshot, says why, is tried once more, and the next one
+starts.
 
-Usage: tests/journeys/journeys.py <en|fr> <work dir> <output dir> <SSH port>
+Usage: tests/journeys/journeys.py <language> <work dir> <output dir> <SSH port> [part...]
+  A part is one of PARTS below. All of them when none is named.
 """
 import re
 import sys
@@ -51,11 +53,7 @@ class Person:
         """The parent's password, asked for by the system, and what shows
         next."""
         # (the dialog cuts its message in lines)
-        said = " ".join(self.t.asks(action).split()[:4])
-        english = " ".join(self.t.asks(action, "en").split()[:4])
-        self.screen.see(said, english)
-        if not self.screen.shows(said):
-            print(f"::warning::{action}: the password dialog speaks English in a session in {self.t.lang}")
+        self.screen.see(" ".join(self.t.asks(action).split()[:4]))
         self.screen.shot("password")
         self.screen.type(PARENT_PASSWORD)
         self.screen.press("ret")
@@ -81,14 +79,7 @@ class Person:
         while self.screen.light_behind(title):
             if time.monotonic() > end:
                 self.screen.shot("stays-light")
-                asked = ("call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop"
-                         " org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme")
-                portal = self.computer.run(
-                    f"id=$(id -u {PARENT}); runuser -u {PARENT} -- env"
-                    f" DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$id/bus busctl --user {asked};"
-                    f" journalctl -b --no-pager -o short-precise _UID=$id -n 400 | grep -i portal | tail -n 20")[1]
-                print(f"::warning::the window of “{title}” stays light in the dark theme."
-                      f" The portal says: {portal.replace(chr(10), ' / ')}")
+                print(f"::warning::the window of “{title}” stays light in the dark theme")
                 return
 
     def closes_everything(self):
@@ -227,9 +218,7 @@ def backup(person):
     drive = Path(screen.folder) / "family.raw"
     with open(drive, "wb") as file:
         file.truncate(32 << 30)
-    screen.qmp.command("blockdev-add", **{
-        "driver": "raw", "node-name": "family", "file": {"driver": "file", "filename": str(drive)}})
-    screen.qmp.command("device_add", driver="usb-storage", id="family", bus="xhci.0", drive="family", removable=True)
+    computer.plugs_in("family", drive)
     computer.expects("the drive did not show up", "test -b /dev/sda")
     computer.does("mkfs.exfat -L FAMILY /dev/sda && udevadm settle")
 
@@ -349,45 +338,123 @@ def back_to_the_parent(person):
 
 
 # In the order of the day, each with the ones it cannot do without
-JOURNEYS = [
-    (first_steps, []),
-    (control_center, [first_steps]),
-    (quick_menu, [first_steps]),
-    (downloads, [first_steps]),
-    (other_apps, [first_steps]),
-    (report_a_problem, [first_steps]),
-    (backup, [first_steps]),
-    (add_a_child, [first_steps]),
-    (leave_a_note, [add_a_child]),
-    (child_logs_in, [leave_a_note]),
-    (more_time, [child_logs_in]),
-    (back_to_the_parent, [child_logs_in]),
-]
+# The journeys of each part, in order. A part can run alone, in a machine of
+# its own. All begin with the first login
+PARTS = {
+    "apps": [control_center, quick_menu, downloads, other_apps, report_a_problem],
+    "backup": [backup],
+    "family": [add_a_child, leave_a_note, child_logs_in, more_time, back_to_the_parent],
+}
+# What each one needs, besides the first login
+NEEDS = {
+    leave_a_note: [add_a_child],
+    child_logs_in: [add_a_child, leave_a_note],
+    more_time: [add_a_child, leave_a_note, child_logs_in],
+    back_to_the_parent: [add_a_child, leave_a_note, child_logs_in],
+}
+# The sites out of our hands that some look at
+SITES = {
+    other_apps: "https://dl.flathub.org/repo/flathub.flatpakrepo",
+    report_a_problem: "https://github.com/",
+}
+
+
+class Run:
+    """The journeys one after the other. One that fails is tried once more
+    from a state of the machine kept before it: a defect fails twice."""
+
+    def __init__(self, person):
+        self.person = person
+        # What the machine went through since the state kept
+        self.done = []
+        self.failed = []
+        self.crashed = False
+        self.returns = 0
+
+    def tries(self, journey):
+        """What went wrong, None if all went well."""
+        screen, start = self.person.screen, time.monotonic()
+        name = name_of(journey)
+        problem = None
+        try:
+            journey(self.person)
+        except (Missing, Wrong, KeyError) as wrong:
+            problem = wrong
+            screen.shot(f"failed-{name.replace(' ', '-')}")
+        print(f"{name}: {'failed' if problem else 'done'} in {time.monotonic() - start:.0f} s", flush=True)
+        self.person.closes_everything()
+        return problem
+
+    def goes_back(self, state, after):
+        """The machine as it was, once its journal is read: that goes too."""
+        self.returns += 1
+        name = name_of(after).replace(" ", "-")
+        label = f"journeys-{self.person.t.lang}-{self.returns}-{name}"
+        self.crashed |= not self.person.computer.reads_journal(label)
+        self.person.computer.goes_back(state)
+        self.done = []
+
+    def goes_through(self, journey):
+        """The same, with what it needs and the machine did not do yet."""
+        for step in [*NEEDS.get(journey, []), journey]:
+            if step in self.done:
+                continue
+            problem = self.tries(step)
+            if problem:
+                return problem
+            self.done.append(step)
+        return None
+
+    def runs(self, journey, state):
+        """A journey, twice at most. Whether it went well."""
+        name = name_of(journey)
+        lost = [other for other in [first_steps, *NEEDS.get(journey, [])] if other in self.failed]
+        if lost:
+            self.failed.append(journey)
+            print(f"::warning::{name}: not tried, {name_of(lost[0])} failed")
+            return False
+        first = self.goes_through(journey)
+        if not first:
+            return True
+        site = SITES.get(journey)
+        if site and not self.person.computer.reaches(site):
+            print(f"::warning::{name}: not judged, {site} does not answer. {first}")
+            self.goes_back(state, journey)
+            return True
+        print(f"{name}: once more, from the start", flush=True)
+        self.goes_back(state, journey)
+        second = self.goes_through(journey)
+        if not second:
+            print(f"::warning::{name}: went well the second time only. The first time: {first}")
+            return True
+        self.failed.append(journey)
+        print(f"::error::{name}: {second}")
+        if str(first) != str(second):
+            print(f"::error::{name}, the first time: {first}")
+        self.goes_back(state, journey)
+        return False
+
+
+def name_of(journey):
+    return journey.__name__.replace("_", " ")
 
 
 def main():
-    lang, work, out, port = sys.argv[1:5]
+    lang, work, out, port, *parts = sys.argv[1:]
+    unknown = [part for part in parts if part not in PARTS]
+    if unknown:
+        sys.exit(f"No part “{unknown[0]}” of the journeys: {', '.join(PARTS)}")
     work = Path(work)
     screen = Screen(wait_still.Qmp(str(work / "qmp.sock")), lang, work / "screen", Path(out) / "screenshots")
-    person = Person(screen, Computer(str(work / "id_ed25519"), port), Words(lang))
-    failed = []
-    for journey, needed in JOURNEYS:
-        name = journey.__name__.replace("_", " ")
-        lost = [other.__name__ for other in needed if other in failed]
-        if lost:
-            failed.append(journey)
-            print(f"::warning::{name}: not tried, {lost[0].replace('_', ' ')} failed")
-            continue
-        start = time.monotonic()
-        try:
-            journey(person)
-        except (Missing, Wrong, KeyError) as problem:
-            failed.append(journey)
-            screen.shot(f"failed-{journey.__name__.replace('_', '-')}")
-            print(f"::error::{name}: {problem}")
-        print(f"{name}: {'failed' if journey in failed else 'done'} in {time.monotonic() - start:.0f} s", flush=True)
-        person.closes_everything()
-    return 1 if failed else 0
+    computer = Computer(str(work / "id_ed25519"), port, screen.qmp)
+    run = Run(Person(screen, computer, Words(lang)))
+    computer.keeps("login")
+    if run.runs(first_steps, "login"):
+        computer.keeps("desktop")
+    for part in parts or PARTS:
+        for journey in PARTS[part]:
+            run.runs(journey, "desktop")
+    return 1 if run.failed or run.crashed else 0
 
 
 if __name__ == "__main__":
