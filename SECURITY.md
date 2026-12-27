@@ -42,6 +42,10 @@ The way images and ISOs are built meets
 [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics):
 [docs/maintaining.md](docs/maintaining.md#signing-and-secrets) says how.
 
+Each image and each live ISO also has a signed list of its components (an SPDX
+SBOM): the image's is beside it in the registry, the ISO's on the
+[release](https://github.com/sterenn-os/sterenn/releases) of its version.
+
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report it privately with GitHub's
@@ -81,6 +85,9 @@ finds it, and is settled in one of two ways:
 - **Accepted by name**: when it cannot be reached, or has no fix yet. It is
   listed with its reason in the file above, and looked at again with each
   COSMIC update. Another flaw of the same package still fails.
+  [docs/sterenn.openvex.json](docs/sterenn.openvex.json) says the same in the
+  OpenVEX format, for scanners: the flaws of our components that do not
+  affect the images, and why.
 
 It is settled before the next `stable`, unless waiting would hold back more
 fixes than it brings. A lower finding of CodeQL is fixed, or dismissed with

@@ -1,0 +1,50 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://raw.githubusercontent.com/sterenn-os/sterenn/main/docs/sterenn.openvex.json",
+  "author": "Sterenn OS",
+  "role": "Vendor",
+  "timestamp": "2026-12-27T15:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0186",
+        "name": "RUSTSEC-2026-0186",
+        "description": "memmap2 before 0.9.11 does not check the ranges given to advise_range and flush_range"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
+          "subcomponents": [{ "@id": "pkg:cargo/memmap2@0.8.0" }]
+        },
+        {
+          "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
+          "subcomponents": [{ "@id": "pkg:cargo/memmap2@0.8.0" }]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "In the programs built here, only xkbcommon uses this version, to read the keyboard layout that the desktop gives to a window. It maps it once, and calls none of the functions concerned."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0253",
+        "name": "RUSTSEC-2026-0253",
+        "description": "lru before 0.18.2 can use freed memory after a key's destructor panics in LruCache::pop"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
+          "subcomponents": [{ "@id": "pkg:cargo/lru@0.16.4" }]
+        },
+        {
+          "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
+          "subcomponents": [{ "@id": "pkg:cargo/lru@0.16.4" }]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "In the programs built here, only cryoglyph uses this crate, for its cache of drawn letters. The keys of that cache are plain values without a destructor, so none can panic."
+    }
+  ]
+}

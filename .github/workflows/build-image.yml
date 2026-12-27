@@ -523,7 +523,8 @@ jobs:
         with:
           name: sbom-${{ env.IMAGE_NAME }}
           path: ${{ steps.sbom.outputs.file }}
-          retention-days: 1
+          # A failed sign job can be re-run for a week
+          retention-days: 7
           if-no-files-found: error
 
       # The website shows the stable image, promoted a week or more after
@@ -647,7 +648,9 @@ jobs:
 
       # The SBOM as a signed attestation of the image (same key, same old
       # format as the signature), after the hand-over: it is not needed to
-      # install or update, so a failure here does not hold back the update.
+      # install or update, so a failure here does not hold back testing. The
+      # ISOs need it (iso-sbom.py): run this job again before the image is
+      # promoted, or stable stays where it is.
       # Not in the transparency log: the SBOM of a whole system is larger
       # than its entries allow. Check with cosign verify-attestation --key
       # cosign.pub --type spdxjson --insecure-ignore-tlog=true IMAGE

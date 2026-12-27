@@ -422,8 +422,13 @@ done
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
 
-# What the image's SBOM gets beside the packages Syft finds
+# What the image's SBOM gets beside the packages Syft finds, and an ISO's
+# beside the image's
 python3 -I .github/scripts/sbom-additions.py --self-test
+python3 -I .github/scripts/iso-sbom.py --self-test
+
+# A known flaw accepted by name has its reason in the VEX document too
+python3 -I .github/scripts/check-vex.py
 
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test

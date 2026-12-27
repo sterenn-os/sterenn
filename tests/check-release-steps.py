@@ -12,7 +12,9 @@ that what a person types in the form of a workflow is checked before its use.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
+import base64
 import copy
+import fnmatch
 import hashlib
 import json
 import os
@@ -414,6 +416,9 @@ def recall(world):
     check("the weekly run goes on once the issue is closed", status == 0 and out["promote"] == str(newer).lower(), text)
 
 
+SPDX = "https://spdx.dev/Document/v2.3"
+
+
 def release_files(world):
     files = world.dir / "iso-files"
     files.mkdir()
@@ -425,9 +430,34 @@ def release_files(world):
         (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
         (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
     status, text, _ = world.run(script, env)
+    check("an ISO without its SBOM: nothing is attached", status != 0 and not world.called("upload"), text)
+    # Under the name that the workflow gives it
+    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
+        statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
+        (world.dir / "attestation.json").write_text(
+            json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
+        given = {"BUNDLE": str(world.dir / "attestation.json"), "ISO_NAME": name,
+                 "IMAGE_REGISTRY": "", "IMAGE_TAG": "", "FOLLOW_TAG": ""}
+        status, text, _ = world.step("build-live-iso.yml", "attest-sbom", "Name the attested SBOM", given, world.dir)
+        check(f"the attested SBOM of {name} is kept", status == 0, text)
+    for file in (world.dir / "attested").iterdir():
+        file.rename(files / file.name)
+    world.state["down"] = [SPDX]
+    world.write()
+    status, text, _ = world.run(script, env)
+    check("an SBOM that nobody attested: nothing is attached", status != 0 and not world.called("upload"), text)
+    world.state["down"] = []
+    world.write()
+    status, text, _ = world.run(script, env)
     sent = [Path(f).name for f in (world.called("upload") or [[]])[0] if ".iso" in f]
-    check("each ISO's checksum, signature and provenance are attached",
-          status == 0 and len(sent) == 6 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent, text)
+    check("each ISO's checksum, signature, provenance and SBOM are attached",
+          status == 0 and len(set(sent)) == 10 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent
+          and "sterenn-nvidia-live-amd64.iso.spdx.json" in sent, text)
+    sbom = json.loads((files / "sterenn-nvidia-live-amd64.iso.spdx.json").read_text())
+    check("the SBOM is what the attestation holds", sbom == {"name": "sterenn-nvidia-live-amd64.iso", "é": 1}, sbom)
+    checked = [call for call in world.called("verify-blob-attestation") if SPDX in call]
+    check("the SBOM must be that of the ISO, attested by the workflow that builds it", checked and all(
+        "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
     provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
 
@@ -667,6 +697,40 @@ def secrets():
             declared = set((flows[called][True]["workflow_call"] or {}).get("secrets") or {})
             check(f"{called} declares the secrets it uses", needs <= declared, needs - declared)
             check(f"{name}, {job}: passes {called} its secrets", needs <= set(data.get("secrets") or {}), needs)
+
+
+def artifact_faults(flows):
+    """The artifacts of an ISO that a job looks for under a name that no job
+    gives them. The build and the publishing are in two workflows."""
+    def names(action):
+        for name in ("build-live-iso.yml", "promote-stable.yml"):
+            for title, job in flows[name]["jobs"].items():
+                for step in job.get("steps", []):
+                    if step.get("uses", "").startswith(f"actions/{action}-artifact@"):
+                        given = step["with"].get("name") or step["with"]["pattern"]
+                        yield f"{name}, {title}", re.sub(r"\$\{\{.*?\}\}", "X", given)
+    given = {name for _, name in names("upload")}
+    faults = []
+    for where, wanted in names("download"):
+        # {a,b}: each of them must be there
+        start, one_of, end = re.fullmatch(r"([^{]*)(?:\{(.*)\})?(.*)", wanted).groups()
+        faults += [f"{where}: nothing uploads {start}{part}{end}" for part in (one_of or "").split(",")
+                   if not fnmatch.filter(given, f"{start}{part}{end}")]
+    return faults
+
+
+def artifacts():
+    real = {name: yaml.safe_load((FLOWS / name).read_text()) for name in ("build-live-iso.yml", "promote-stable.yml")}
+    check("each artifact of an ISO is found under the name it was given", not artifact_faults(real), artifact_faults(real))
+    for name, title, job in (("build-live-iso.yml", "Upload the attested SBOM", "attest-sbom"),
+                             ("build-live-iso.yml", "Upload the SBOM", "build"),
+                             ("build-live-iso.yml", "Download the attested SBOMs", "release-files"),
+                             ("promote-stable.yml", "Download the attested SBOMs", "release-files")):
+        changed = copy.deepcopy(real)
+        given = next(step for step in changed[name]["jobs"][job]["steps"] if step.get("name") == title)["with"]
+        key = "name" if "name" in given else "pattern"
+        given[key] = given[key].replace("sbom", "list")
+        check(f"{name}: another name in \"{title}\" is refused", artifact_faults(changed))
 
 
 # What the jobs that hold the token of a provenance use: nothing that builds
@@ -917,6 +981,7 @@ def main():
         list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
                             older_journeys, all_checks, codeql, changed_screens, failure_issue, typed)))
     secrets()
+    artifacts()
     provenance()
     for problem in problems:
         print(f"release steps: {problem}")

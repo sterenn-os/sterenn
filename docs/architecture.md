@@ -86,8 +86,9 @@ How they are obtained:
 How they are tracked:
 
 - Each image has a signed SBOM (SPDX) of all its packages, of the crates built
-  into our programs and of what the build takes from GitHub. The build compares
-  what the image adds to its base with the lists in
+  into our programs and of what the build takes from GitHub. Each live ISO has
+  one too, which adds what its live session has beside the image. The build
+  compares what the image adds to its base with the lists in
   `build_files/image-diff/`.
 - Renovate (`.github/renovate.json5`) opens pull requests for new image tags
   and digests, Actions, and versions written in the build scripts. Most small
@@ -98,6 +99,8 @@ How they are tracked:
 - cargo deny checks the crates, npm audit the npm packages and zizmor the
   actions, in every pull request that changes them and again every week
   (`lint.yml`, `check-app-sources.yml`).
+- `docs/sterenn.openvex.json` tells scanners which known flaws of these
+  components do not affect the images, and why (OpenVEX).
 
 ## The defaults
 
@@ -793,7 +796,7 @@ section that describes it.
 | Interface | What it takes and gives | Described in |
 | --- | --- | --- |
 | The images | `ghcr.io/sterenn-os/sterenn` and `ghcr.io/sterenn-os/sterenn-nvidia`, with the tags `stable`, `testing`, `dev` and `stable-YYYYMMDD`. The label `org.opencontainers.image.version` gives the version. Each image is signed with the key of `cosign.pub`, with its signed SBOM in the registry and its build provenance in GitHub's attestations. `bootc switch`, `bootc upgrade` and `bootc rollback` move a system between them | "Publishing", below, and the guide's [Check a download](https://sterenn-os.org/docs/privacy/#verify) |
-| The live ISOs | `https://download.sterenn-os.org/`, each with its SHA-256 checksum and the checksum's signature | "Live ISOs" in [maintaining.md](maintaining.md) |
+| The live ISOs | `https://download.sterenn-os.org/`, each with its SHA-256 checksum and the checksum's signature. Their build provenance and signed SBOM are in GitHub's attestations and on the release | "Live ISOs" in [maintaining.md](maintaining.md) |
 | `ujust` commands | The recipes of `system_files/usr/share/ublue-os/just/60-custom.just`. `ujust` lists them, and each `install-…` has its `remove-…` | The guide's [ujust commands](https://sterenn-os.org/docs/advanced/#ujust) |
 | The apps | `sterenn-apps APP [OPTION...]` and its links in `/usr/libexec` | "The apps", above |
 | Root helpers | The programs of "Changes that need root", through `pkexec`, each with its polkit action (`io.github.sterenn_os.*`). Each takes only the changes its `--help` lists | "Changes that need root", above |
