@@ -372,6 +372,11 @@ changes to COSMIC no longer fitting the new code:
   3. Write the new patch with `git diff > user-switch.patch`. It must still
      contain the marker comments `Sterenn OS: with 2 accounts or more` and
      `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
+- **Login screen's zbus** (`build_files/greeter/zbus.patch`, only its
+  `Cargo.lock`, applied with no fuzz). When Fedora's lock has zbus 6.9.0 or
+  later, remove the patch and its step in `build.sh`. Otherwise, in the clone
+  above: `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the
+  changes to other crates than zbus's own, and write the new patch.
 - **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
   user" in the power menu, applied with no fuzz). Regenerate it the same way
   from `pop-os/cosmic-applets`. It must still contain the marker comment
@@ -610,11 +615,13 @@ The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
    `cargo test` and `cargo clippy --all-targets -- -D warnings`. Until the
    next COSMIC update the lock differs from COSMIC's: check that the lock
    that update brings has the fixed version too.
-3. Without a fixed version, or one libcosmic does not build with yet: add
-   the advisory to `[advisories] ignore` in `deny.toml`, with the reason
+3. Without a fixed version that `cargo update` can take (none yet, or only
+   one libcosmic does not build with): add the advisory to `[advisories] ignore` in `deny.toml`, with the reason
    and a date to look again (the next COSMIC update at the latest), and
    remove it then. The same for a crate of the lock that no program of the
    image uses (another system's, a test's): the daily check cannot tell.
+   cargo-deny refuses an advisory accepted there while the lock holds a
+   version with a compatible fix (`patched`): update that one instead.
 4. Say the same in `docs/sterenn.openvex.json`, which scanners read (VEX):
    a statement for the flaw, with the status `not_affected`, its
    justification and why in a sentence, or `affected` and what people can do.
