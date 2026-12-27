@@ -269,9 +269,21 @@ the installed systems start.
   new ISOs are not published. Each upload counts both ISOs of the run at
   their new size, as the uploads run side by side. Find what grew before
   publishing anything else.
-- The release of each `stable` holds the signed checksum and the build
-  provenance of its ISOs (`.github/scripts/release-files.sh`). They stay
-  there once newer ISOs have replaced those online.
+- The release of each `stable` holds the signed checksum, the build
+  provenance and the SBOM of its ISOs (`.github/scripts/release-files.sh`).
+  They stay there once newer ISOs have replaced those online.
+- An ISO's SBOM (`.github/scripts/iso-sbom.py`) is the signed one of the image
+  it installs, with what is read from the finished ISO: the packages its live
+  session adds, its Flatpak apps and its boot loader. The build fails when one
+  of them is not found there. To check that an ISO is the one an SBOM
+  was written for:
+
+  ```bash
+  gh attestation verify sterenn-live-amd64.iso --repo sterenn-os/sterenn \
+    --signer-workflow sterenn-os/sterenn/.github/workflows/build-live-iso.yml \
+    --predicate-type https://spdx.dev/Document/v2.3
+  ```
+
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
   which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
   custom domain, `https://download.sterenn-os.org`. Its r2.dev address is
@@ -603,6 +615,13 @@ The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
    and a date to look again (the next COSMIC update at the latest), and
    remove it then. The same for a crate of the lock that no program of the
    image uses (another system's, a test's): the daily check cannot tell.
+4. Say the same in `docs/sterenn.openvex.json`, which scanners read (VEX):
+   a statement for the flaw, with the status `not_affected`, its
+   justification and why in a sentence, or `affected` and what people can do.
+   Once the crate is updated, its status is `fixed`. Raise the document's
+   `version` and set `last_updated` each time. The lint
+   (`.github/scripts/check-vex.py`) refuses a flaw accepted without its
+   statement, and a statement about a crate that has changed since.
 
 `stable` needs the fix at most 15 days after the flaw is public and a fixed
 version is out ([SECURITY.md](../SECURITY.md#flaws-found-by-tools)). The issue
@@ -813,7 +832,8 @@ top.
   kept by GitHub: it names the workflow that built it
   (`build-image.yml`, `build-live-iso.yml`), the commit and the run. The
   build steps run in those reusable workflows, and the attestation in a job
-  of its own, so no build step holds the token that signs it. An image
+  of its own, so no build step holds the token that signs it. An ISO's SBOM
+  is attested the same way, and the release takes it from there. An image
   reaches a channel tag only once attested. `promote-stable.yml` checks the
   provenance of both images and stops when it is missing or does not match
   (a warning when a tag was given by hand: older images have none). The

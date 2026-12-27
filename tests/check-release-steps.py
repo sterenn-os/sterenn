@@ -12,6 +12,7 @@ that what a person types in the form of a workflow is checked before its use.
 
 Usage: tests/check-release-steps.py (needs bash, git, jq and PyYAML)
 """
+import base64
 import copy
 import hashlib
 import json
@@ -414,6 +415,9 @@ def recall(world):
     check("the weekly run goes on once the issue is closed", status == 0 and out["promote"] == str(newer).lower(), text)
 
 
+SPDX = "https://spdx.dev/Document/v2.3"
+
+
 def release_files(world):
     files = world.dir / "iso-files"
     files.mkdir()
@@ -425,9 +429,27 @@ def release_files(world):
         (files / f"{name}.iso.sha256").write_text(f"{'a' * 64}  {name}.iso\n")
         (files / f"{name}.iso.sha256.sigstore.json").write_text("{}")
     status, text, _ = world.run(script, env)
+    check("an ISO without its SBOM: nothing is attached", status != 0 and not world.called("upload"), text)
+    for name in ("sterenn-live-amd64", "sterenn-nvidia-live-amd64"):
+        statement = json.dumps({"predicateType": SPDX, "predicate": {"name": f"{name}.iso", "é": 1}}).encode()
+        (files / f"{name}.iso.spdx.intoto.jsonl").write_text(
+            json.dumps({"dsseEnvelope": {"payload": base64.b64encode(statement).decode()}}) + "\n")
+    world.state["down"] = [SPDX]
+    world.write()
+    status, text, _ = world.run(script, env)
+    check("an SBOM that nobody attested: nothing is attached", status != 0 and not world.called("upload"), text)
+    world.state["down"] = []
+    world.write()
+    status, text, _ = world.run(script, env)
     sent = [Path(f).name for f in (world.called("upload") or [[]])[0] if ".iso" in f]
-    check("each ISO's checksum, signature and provenance are attached",
-          status == 0 and len(sent) == 6 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent, text)
+    check("each ISO's checksum, signature, provenance and SBOM are attached",
+          status == 0 and len(set(sent)) == 10 and "sterenn-nvidia-live-amd64.iso.intoto.jsonl" in sent
+          and "sterenn-nvidia-live-amd64.iso.spdx.json" in sent, text)
+    sbom = json.loads((files / "sterenn-nvidia-live-amd64.iso.spdx.json").read_text())
+    check("the SBOM is what the attestation holds", sbom == {"name": "sterenn-nvidia-live-amd64.iso", "é": 1}, sbom)
+    checked = [call for call in world.called("verify-blob-attestation") if SPDX in call]
+    check("the SBOM must be that of the ISO, attested by the workflow that builds it", checked and all(
+        "a" * 64 in call and any(each.endswith("/build-live-iso.yml@refs/heads/main") for each in call) for call in checked), checked)
     provenance = json.loads((files / "sterenn-live-amd64.iso.intoto.jsonl").read_text())
     check("the provenance is that of the ISO", provenance == {"of": "sha256:" + "a" * 64}, provenance)
 

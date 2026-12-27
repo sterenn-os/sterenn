@@ -355,9 +355,9 @@ jobs:
     needs: pick
     if: needs.pick.outputs.promote == 'true' && !inputs.skip_tests
     permissions:
-      attestations: write  # its attest job
+      attestations: write  # its attest jobs
       contents: write  # its release-files job, when run by hand
-      id-token: write  # its attest job
+      id-token: write  # its attest jobs
       packages: read
       issues: write
       pull-requests: read
@@ -615,7 +615,7 @@ jobs:
   # In a job of its own, as it writes to the release: the signing key stays
   # out of its reach
   release-files:
-    name: Attach the ISO checksums to the release
+    name: Attach the ISO files to the release
     needs: [pick, publish-iso, release-notes]
     if: ${{ !cancelled() && needs.publish-iso.result == 'success' && needs.release-notes.result == 'success' }}
     runs-on: ubuntu-26.04
@@ -638,6 +638,13 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: iso-signed-checksum-*
+          path: iso-files
+          merge-multiple: true
+
+      - name: Download the attested SBOMs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-attested-sbom-*
           path: iso-files
           merge-multiple: true
 
@@ -701,7 +708,7 @@ jobs:
             echo "| stable moved | $(word "${PROMOTE}") |"
             echo "| Live ISOs online | $(word "${PUBLISH_ISO}") |"
             echo "| Release notes and README | $(word "${RELEASE_NOTES}") |"
-            echo "| ISO checksums and provenance on the release | $(word "${RELEASE_FILES}") |"
+            echo "| ISO checksums, provenance and SBOMs on the release | $(word "${RELEASE_FILES}") |"
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Report the result
