@@ -530,6 +530,14 @@ def older_journeys(world):
         check("the journeys never come from outside main",
               status != 0 and "is not a commit of main" in text and held == ["1"] * 3, (text, held))
 
+    def built_from():
+        return world.step("test-journeys.yml", "pick", "Read what testing was built from", {})
+    status, text, out = built_from()
+    check("the weekly journeys are those of testing's commit", status == 0 and out.get("revision") == "c" * 40, (text, out))
+    world.state["down"] = ["skopeo"]
+    world.write()
+    check("the weekly journeys do not guess it when the registry does not answer", built_from()[0] != 0)
+
 
 def all_checks(world):
     """What "All checks" counts, the README's pull request included."""
