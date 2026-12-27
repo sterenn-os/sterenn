@@ -7,9 +7,10 @@ fn report(exchanged: Option<Exchanged>, own: bool, refused: bool) -> Report {
     Report {
         peer: "0123456789abcdef".into(),
         exchanged,
-        hash: 7,
+        hash: Some(7),
         refused,
         own,
+        started: Instant::now(),
     }
 }
 
@@ -100,6 +101,49 @@ fn an_exchange_is_due_for_news_or_after_a_minute() {
 }
 
 #[test]
+fn a_list_that_an_older_one_can_have_followed_is_sent_again() {
+    let start = Instant::now();
+    let at = |ms: u64| start + Duration::from_millis(ms);
+    let sent = |hash: u64, started: Instant, through: bool| Report {
+        hash: Some(hash),
+        started,
+        ..report(
+            through.then(|| Exchanged {
+                delivered: true,
+                ..Exchanged::default()
+            }),
+            false,
+            false,
+        )
+    };
+    let delivered = |first: Report, second: Report| {
+        let (mut state, mut seen) = (State::default(), Seen::default());
+        note(&mut state, &mut seen, first, at(10), 1000);
+        note(&mut state, &mut seen, second, at(20), 1000);
+        state.delivered
+    };
+    // One after the other, or together with the same list
+    assert_eq!(
+        delivered(sent(1, at(0), true), sent(2, at(15), true)),
+        Some(2)
+    );
+    assert_eq!(
+        delivered(sent(2, at(0), true), sent(2, at(5), true)),
+        Some(2)
+    );
+    // Together, the list changed in between: whichever ends last, even cut
+    assert_eq!(delivered(sent(1, at(0), true), sent(2, at(5), true)), None);
+    assert_eq!(delivered(sent(2, at(5), true), sent(1, at(0), true)), None);
+    assert_eq!(delivered(sent(2, at(5), true), sent(1, at(0), false)), None);
+    // A computer that was not reached got nothing
+    let unreached = Report {
+        hash: None,
+        ..sent(1, at(0), false)
+    };
+    assert_eq!(delivered(sent(2, at(5), true), unreached), Some(2));
+}
+
+#[test]
 fn a_computer_that_says_goodbye_is_no_longer_linked() {
     let now = Instant::now();
     let mut state = State::default();
@@ -118,6 +162,14 @@ fn a_computer_that_says_goodbye_is_no_longer_linked() {
     );
     assert!(seen.refused);
     assert_eq!(state.next_try, Some(now + Duration::from_secs(20)));
+    // An exchange that began before the goodbye ends after it: still said so
+    let before = Report {
+        started: now.checked_sub(Duration::from_millis(1)).unwrap(),
+        ..report(Some(said(false, false)), true, false)
+    };
+    note(&mut state, &mut seen, before, now, 1000);
+    assert!(seen.refused);
+    assert_eq!(state.next_try, Some(now + Duration::from_secs(40)));
     // Linked again: forgotten at the first exchange
     note(
         &mut state,

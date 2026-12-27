@@ -36,11 +36,12 @@ pub struct Report {
     peer: String,
     exchanged: Option<Exchanged>,
     /// The list sent, by its hash
-    hash: u64,
+    hash: Option<u64>,
     /// The other computer refused this one's key (unlinked there)
     refused: bool,
     /// This side started it
     own: bool,
+    started: Instant,
 }
 
 #[derive(Default)]
@@ -51,6 +52,10 @@ struct State {
     failures: u32,
     /// The hash of the list it last confirmed
     delivered: Option<u64>,
+    /// When the last exchange ended, and the hash of the list it sent
+    sent: Option<(Instant, u64)>,
+    /// When it last said that this computer is no longer linked
+    unlinked: Option<Instant>,
 }
 
 fn unix_now() -> u64 {
@@ -65,6 +70,7 @@ pub async fn exchange<S>(peer: &str, stream: S) -> Report
 where
     S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send,
 {
+    let started = Instant::now();
     let me = parental_links::this_id().unwrap_or_default();
     let out = wire::outgoing(&me, peer, unix_now());
     let hash = out.hash;
@@ -92,9 +98,10 @@ where
     Report {
         peer: peer.to_owned(),
         exchanged,
-        hash,
+        hash: Some(hash),
         refused,
         own: false,
+        started,
     }
 }
 
@@ -156,9 +163,10 @@ async fn sync_with(shared: &Shared, peer: &Peer) -> Report {
         Err(refused) => Report {
             peer: peer.id.clone(),
             exchanged: None,
-            hash: 0,
+            hash: None,
             refused,
             own: true,
+            started: Instant::now(),
         },
     }
 }
@@ -183,12 +191,28 @@ fn note(state: &mut State, seen: &mut Seen, report: Report, now: Instant, unix: 
     if report.own {
         state.busy = false;
     }
+    // This side's exchange and the other's went on together with two lists,
+    // the change between them: the old one can have arrived last
+    let mixed = report.hash.is_some_and(|sent| {
+        let during = state.sent.filter(|(ended, _)| report.started < *ended);
+        during.is_some_and(|(_, other)| other != sent)
+    });
+    if mixed {
+        state.delivered = None;
+    }
+    state.sent = report.hash.map(|sent| (now, sent)).or(state.sent);
     match report.exchanged {
         Some(exchanged) => {
             state.last = Some(now);
+            if exchanged.unlinked {
+                state.unlinked = Some(now);
+            }
+            // (an exchange under way at the goodbye can end after it)
+            let unlinked =
+                exchanged.unlinked || state.unlinked.is_some_and(|at| report.started < at);
             // An answer that it could not keep, or unlinked there: not at
             // once again
-            if exchanged.left || exchanged.unlinked {
+            if exchanged.left || unlinked {
                 state.failures += 1;
                 state.next_try = Some(now + wait_after(state.failures));
             } else {
@@ -196,13 +220,13 @@ fn note(state: &mut State, seen: &mut Seen, report: Report, now: Instant, unix: 
                 state.next_try = None;
             }
             seen.seen = Some(unix);
-            seen.refused = exchanged.unlinked;
+            seen.refused = unlinked;
             seen.newer = exchanged.newer;
             if exchanged.name.is_some() {
                 seen.name = exchanged.name;
             }
             if exchanged.delivered {
-                state.delivered = Some(report.hash);
+                state.delivered = report.hash.filter(|_| !mixed);
                 seen.delivered = Some(unix);
             }
         }
@@ -211,6 +235,9 @@ fn note(state: &mut State, seen: &mut Seen, report: Report, now: Instant, unix: 
             state.next_try = Some(now + wait_after(state.failures));
             // (out of reach since: what it said last stays)
             seen.refused |= report.refused;
+            if report.refused {
+                state.unlinked = Some(now);
+            }
         }
         None => {}
     }
