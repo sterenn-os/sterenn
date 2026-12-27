@@ -1,6 +1,6 @@
 ---
 # Moves the `stable` tag to an image already published and tested: once a
-# week, to the daily build from 7 days earlier. Run by hand, to the newest
+# week, to the daily build from 3 days earlier. Run by hand, to the newest
 # testing build, or to the tag given, which recalls the version left: its
 # dated tags follow, and an issue holds the weekly run while it is open
 # (docs/maintaining.md, "Recall a stable").
@@ -35,7 +35,9 @@ on:
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
-  SOAK_DAYS: 7
+  # Time for a fault of Fedora or COSMIC to be reported before it gets to
+  # stable. The tests below are what checks the build.
+  SOAK_DAYS: 3
   RECALL_ISSUE: "stable was recalled: the weekly promotion waits"
 
 concurrency:

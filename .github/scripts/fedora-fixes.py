@@ -32,7 +32,7 @@ from pathlib import Path
 
 TITLE = "Security fixes waiting for stable"
 CHANNELS = ("stable", "testing")
-# The weekly promotion brings a fix to stable 8 to 15 days after Fedora
+# The weekly promotion brings a fix to stable 4 to 11 days after Fedora
 # ships it (SECURITY.md), the daily build to testing within a day or two
 STABLE_DAYS = 15
 TESTING_DAYS = 3

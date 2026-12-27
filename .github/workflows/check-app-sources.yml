@@ -140,8 +140,8 @@ jobs:
         with:
           args: --no-progress --min-severity medium .github
 
-  # stable moves every Tuesday to a build at least 7 days old
-  # (promote-stable.yml): on Monday it is usually 13 days old. Over 15, the
+  # stable moves every Tuesday to a build at least 3 days old
+  # (promote-stable.yml): on Monday it is usually 9 days old. Over 15, the
   # last promotion did not happen and Fedora's fixes wait.
   stable-age:
     name: Stable image age and NVIDIA size

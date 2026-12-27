@@ -16,7 +16,7 @@ together, [architecture.md](architecture.md).
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
-| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
@@ -58,7 +58,11 @@ Two badges of the README follow the project's practices:
 ## The weekly stable promotion
 
 `stable` moves on its own on Tuesdays, both images together and to the
-same version. Before it moves, for each image:
+same version: the build of the Saturday before, or the last one before it when
+that day has none (`SOAK_DAYS`). The wait checks nothing. It leaves time for a
+fault of Fedora or COSMIC to be reported, and for the review below.
+
+Before `stable` moves, for each image:
 
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
@@ -89,8 +93,8 @@ passed go online, then the release notes and the website follow.
   the updates and the publishing are also tried, not only read. A flaw that
   can lose files, get around a child's rules or give rights to someone who
   should not have them is fixed first. Note the commit reviewed: the next
-  review starts there. For the weekly promotion, do it while the build
-  spends its week on `testing`, and freeze `stable` (below) if it must wait.
+  review starts there. For the weekly promotion, do it between the
+  Saturday build and Tuesday, and freeze `stable` (below) if it must wait.
 - **The website follows `stable`**, as the live ISOs do: `pages.yml` builds
   it from the commit `stable` was built from and deploys it only after a
   promotion. A website change merged to `main` therefore goes online with
@@ -115,11 +119,12 @@ passed go online, then the release notes and the website follow.
   sitemap, named in `robots.txt`, dates each page by the last change of its
   text, compared with the site online (`website/sitemap.py`).
 - **Sensitive code spends 7 days in `testing`** once Sterenn OS is
-  announced publicly: a change to code that runs as root, talks to the
-  network or applies children's rules reaches `stable` only after a week in
-  `testing`. The weekly promotion already waits that long. A promotion
-  sooner does not skip it: promote an older build without the change, or
-  wait.
+  announced publicly and other people use `testing`: a change to code that
+  runs as root, talks to the network or applies children's rules reaches
+  `stable` only after a week in `testing`. Set `SOAK_DAYS` to 7 in
+  `promote-stable.yml` at that time, and correct the pages that give the
+  delay. A promotion sooner does not skip it: promote an older build without
+  the change, or wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main`, wait for it, then run `promote-stable.yml` by hand with
   `source_tag` left empty: it takes the newest `testing` build.
@@ -167,7 +172,7 @@ When a `stable` turns out bad, point it back to a good version:
    instead.
 5. Merge the fix. Then either promote it by hand once it is in `testing`
    (`source_tag` left empty) and close the issue, or close the issue once
-   a build with the fix is 7 days old.
+   a build with the fix is 3 days old.
 
 A version that only an earlier key signed stops the run at its signature:
 sign it again first ("Change the signing key", step 2).
