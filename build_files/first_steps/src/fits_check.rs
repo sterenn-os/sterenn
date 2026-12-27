@@ -399,7 +399,8 @@ pub fn look<A: cosmic::Application>(
 }
 
 /// The same for a page that has none above it: an app's first page, one that
-/// the menu at the side opens, a small window or a dialog
+/// the menu at the side opens, a page of the tour (Back is at its foot), a
+/// small window or a dialog
 pub fn look_first<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
