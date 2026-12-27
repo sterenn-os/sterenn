@@ -1170,8 +1170,8 @@ msgstr "Chi pubblica e ospita questo sito, e come puoi usare il nome e il logo d
 msgid "Publisher"
 msgstr "Editore"
 
-msgid "The website sterenn-os.org is published on a non-professional basis by the person in charge of the Sterenn OS project, a private individual. In accordance with the applicable rules, their identity and contact details have been given to the hosts named below."
-msgstr "Il sito sterenn-os.org è pubblicato a titolo non professionale dalla persona responsabile del progetto Sterenn OS, un privato. In conformità alle norme applicabili, la sua identità e i suoi recapiti sono stati comunicati ai fornitori di hosting indicati di seguito."
+msgid "The website sterenn-os.org is published on a non-professional basis by the founder of Sterenn OS, a free and independent project. As the law allows, their identity and contact details are not published here. They have been given to the hosts named below."
+msgstr "Il sito sterenn-os.org è pubblicato a titolo non professionale dal fondatore di Sterenn OS, un progetto libero e indipendente. Come consente la legge, la sua identità e i suoi recapiti non sono pubblicati qui. Sono stati comunicati ai fornitori di hosting indicati di seguito."
 
 msgid "Contact: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
 msgstr "Contatti: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"

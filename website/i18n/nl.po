@@ -1170,8 +1170,8 @@ msgstr "Wie deze website uitgeeft en host, en hoe je de naam en het logo van Ste
 msgid "Publisher"
 msgstr "Uitgever"
 
-msgid "The website sterenn-os.org is published on a non-professional basis by the person in charge of the Sterenn OS project, a private individual. In accordance with the applicable rules, their identity and contact details have been given to the hosts named below."
-msgstr "De website sterenn-os.org wordt op niet-professionele basis uitgegeven door de verantwoordelijke voor het project Sterenn OS, een particulier. Volgens de geldende regels zijn de identiteit en contactgegevens van deze persoon doorgegeven aan de hieronder genoemde hosts."
+msgid "The website sterenn-os.org is published on a non-professional basis by the founder of Sterenn OS, a free and independent project. As the law allows, their identity and contact details are not published here. They have been given to the hosts named below."
+msgstr "De website sterenn-os.org wordt op niet-professionele basis uitgegeven door de oprichter van Sterenn OS, een vrij en onafhankelijk project. Zoals de wet toestaat, staan diens identiteit en contactgegevens hier niet vermeld. Ze zijn doorgegeven aan de hieronder genoemde hosts."
 
 msgid "Contact: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
 msgstr "Contact: <a href=\"mailto:contact@sterenn-os.org\">contact@sterenn-os.org</a>"
