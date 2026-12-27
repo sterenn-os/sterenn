@@ -312,6 +312,9 @@ while read -r name width; do
 done < <(grep -oE 'img/wallpapers/[a-z0-9-]+-[0-9]+\.webp' "${root}/website/style.css" \
   | sed -E 's#img/wallpapers/(.*)-([0-9]+)\.webp#\1 \2#' | sort -u)
 
+# The tab icon in PNG, for what reads no SVG (Google Search among them)
+convert "${root}/branding/logo/sterenn-logo.png" -resize 192x192 -strip "${out}/img/sterenn-favicon.png"
+
 # The site's icon on a phone's home screen: the logo on the top bar's blue
 convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#0d1733' \
   -gravity center -extent 180x180 -alpha remove -alpha off -strip "${out}/img/apple-touch-icon.png"
