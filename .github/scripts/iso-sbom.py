@@ -89,7 +89,8 @@ def flatpaks(system):
             texts += [gzip.decompress(file.read_bytes()).decode()
                       for file in sorted(active.glob(f"files/share/app-info/xmls/{name}.xml.gz"))]
             versions = [found[1] for text in texts if name in text and (found := RELEASE.search(text))]
-            yield f"{kind}/{name}/{arch}/{branch}", name, (versions or [branch])[0], active.readlink().name
+            # The commit's name goes on, for a runtime with some of its languages
+            yield f"{kind}/{name}/{arch}/{branch}", name, (versions or [branch])[0], active.readlink().name[:64]
 
 
 def flatpak(number, ref, name, version, commit):
@@ -98,14 +99,14 @@ def flatpak(number, ref, name, version, commit):
     return package | {"comment": f"Flatpak {ref}, commit {commit}"}
 
 
-def boot_loader(files):
+def boot_loader(programs):
     """The programs of EFI files, as the distribution that built them names
-    them: name and version"""
+    them: name and version, in the last line that has a distribution"""
     named = set()
-    for file in files:
-        for section in SBAT.findall(file.read_bytes()):
+    for program in programs:
+        for section in SBAT.findall(program):
             lines = [line.split(",") for line in section.decode().splitlines()]
-            named |= {(line[3], line[4]) for line in lines if "." in line[0]}
+            named |= {(line[3], line[4]) for line in [line for line in lines if "." in line[0]][-1:]}
     return sorted(named)
 
 
@@ -185,23 +186,24 @@ def document(sbom, iso, checksum, image, rows, apps, loaders):
 def mounted(iso):
     """The ISO's files and its live system. rpm writes beside its database
     as it reads it: an overlay takes that, the ISO stays as it is."""
-    # What root left in the overlay stays behind
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        disc, packed, upper, work, live = places = [Path(folder, name) for name in "disc packed upper work live".split()]
-        for place in places:
-            place.mkdir()
-        done = []
-        try:
-            for place, options in (
-                    (disc, ["-o", "loop,ro", str(iso)]),
-                    (packed, ["-o", "loop,ro", str(disc / "LiveOS/squashfs.img")]),
-                    (live, ["-t", "overlay", "-o", f"lowerdir={packed},upperdir={upper},workdir={work}", "overlay"])):
-                subprocess.run(["sudo", "mount", *options, str(place)], check=True)
-                done.append(place)
-            yield disc, live
-        finally:
-            for place in reversed(done):
-                subprocess.run(["sudo", "umount", str(place)], check=False)
+    folder = Path(tempfile.mkdtemp())
+    disc, packed, upper, work, live = places = [folder / name for name in ("disc", "packed", "upper", "work", "live")]
+    for place in places:
+        place.mkdir()
+    done = []
+    try:
+        for place, options in (
+                (disc, ["-o", "loop,ro", iso]),
+                (packed, ["-o", "loop,ro", disc / "LiveOS/squashfs.img"]),
+                (live, ["-t", "overlay", "-o", f"lowerdir={packed},upperdir={upper},workdir={work}", "overlay"])):
+            subprocess.run(["sudo", "mount", *options, place], check=True)
+            done.append(place)
+        yield disc, live
+    finally:
+        for place in reversed(done):
+            subprocess.run(["sudo", "umount", place], check=False)
+        # The overlay's own files belong to root
+        subprocess.run(["sudo", "rm", "-rf", "--one-file-system", folder], check=False)
 
 
 def image_sbom(image):
@@ -226,7 +228,9 @@ def main():
             ["sudo", "env", "-i", "PATH=/usr/bin:/usr/sbin", "chroot", live, "rpm", "-qa", "--queryformat", f"{fields}\\n"],
             stdout=subprocess.PIPE, text=True, check=True).stdout
         apps = list(flatpaks(live))
-        loaders = boot_loader(file for file in (disc / "EFI/BOOT").iterdir() if file.suffix.lower() == ".efi")
+        # Only root can read these files
+        loaders = boot_loader(subprocess.run(["sudo", "cat", file], stdout=subprocess.PIPE, check=True).stdout
+                              for file in (disc / "EFI/BOOT").iterdir() if file.suffix.lower() == ".efi")
     whole, added = document(sbom, iso.name, checksum, image, installed(listed), apps, loaders)
     output.write_text(json.dumps(whole, separators=(",", ":")), encoding="utf-8")
     size = output.stat().st_size
@@ -244,6 +248,10 @@ def self_test():
         return dict(zip(RPM_FIELDS, (name, epoch, version, release, "x86_64", f"{name}-{version}-{release}.src.rpm", "MIT"),
                         strict=True))
 
+    # As Syft writes it
+    def address(name, release, source):
+        return f"pkg:rpm/fedora/{name}@{release}?arch=x86_64&distro=fedora-45&{source}.src.rpm"
+
     def listed(number, purl):
         return sbom_additions.package(number, "a", "1", "NOASSERTION", purl)
     base = {
@@ -251,9 +259,8 @@ def self_test():
         "creationInfo": {"created": "2026-12-25T00:00:00Z", "creators": ["Tool: syft-1.57.2"]},
         "hasExtractedLicensingInfos": [{"licenseId": "LicenseRef-a"}],
         "packages": [
-            # As Syft writes them
-            listed(0, "pkg:rpm/fedora/libstdc%2B%2B@16.2.1-3.fc45?arch=x86_64&distro=fedora-45&upstream=gcc-16.2.1-3.fc45.src.rpm"),
-            listed(1, "pkg:rpm/fedora/openssl-libs@4.0.3-1.fc45?arch=x86_64&distro=fedora-45&epoch=1&upstream=openssl.src.rpm"),
+            listed(0, address("libstdc%2B%2B", "16.2.1-3.fc45", "upstream=gcc-16.2.1-3.fc45")),
+            listed(1, address("openssl-libs", "4.0.3-1.fc45", "epoch=1&upstream=openssl-4.0.3-1.fc45")),
             listed(2, "pkg:cargo/serde@1.0.230"),
             {"SPDXID": "SPDXRef-Root", "name": "ghcr.io/sterenn-os/sterenn", "versionInfo": "45.20261225.2"}],
         "relationships": [relation("SPDXRef-DOCUMENT", "DESCRIBES", "SPDXRef-Root")]}
@@ -265,19 +272,18 @@ def self_test():
         for ref, name, news in (("app/org.mozilla.firefox/x86_64/stable", "org.mozilla.firefox",
                                  '<id>org.mozilla.firefox</id><release date="2026-12-16" version="146.0.1"/><release version="146.0"/>'),
                                 ("runtime/org.freedesktop.Platform/x86_64/25.08", "org.freedesktop.Platform", "")):
-            deployed = system / "var/lib/flatpak" / ref / "0a1b2c"
+            deployed = system / "var/lib/flatpak" / ref / f"{'0a' * 32}-de-en"
             (deployed / "files/share/metainfo").mkdir(parents=True)
             (deployed / f"files/share/metainfo/{name}.metainfo.xml").write_text(news)
             (deployed.parent / "active").symlink_to(deployed.name)
         (system / "var/lib/flatpak/app/org.mozilla.firefox/current").symlink_to("x86_64/stable")
         apps = list(flatpaks(system))
-        shim, grub = system / "shimx64.efi", system / "grubx64.efi"
-        shim.write_bytes(b"MZ\0sbat,1,SBAT Version,sbat,1,https://a\nshim,4,UEFI shim,shim,1,https://b\n"
-                         b"shim.rh,3,Red Hat,shim,15.8-3,https://c\n\0\0")
-        grub.write_bytes(b"MZ\0sbat,1,SBAT Version,sbat,1,https://a\ngrub,5,FSF,grub,2.12,https://b\n"
-                         b"grub.rh,2,Red Hat,grub2,2.12-40.fc45,https://c\n\0\0")
-        loaders = boot_loader([shim, grub, shim])
-    assert [app[2:] for app in apps] == [("146.0.1", "0a1b2c"), ("25.08", "0a1b2c")], apps
+    shim = (b"MZ\0sbat,1,SBAT Version,sbat,1,https://a\nshim,4,UEFI shim,shim,1,https://b\n"
+            b"shim.redhat,3,Red Hat,shim,15.8,https://c\nshim.fedora,3,Fedora,shim,15.8-3,https://d\n\0\0")
+    grub = (b"MZ\0sbat,1,SBAT Version,sbat,1,https://a\ngrub,5,FSF,grub,2.12,https://b\n"
+            b"grub.rh,2,Red Hat,grub2,2.12-40.fc45,https://c\n\0\0")
+    loaders = boot_loader([shim, grub, shim])
+    assert [app[2:] for app in apps] == [("146.0.1", "0a" * 32), ("25.08", "0a" * 32)], apps
     assert loaders == [("grub2", "2.12-40.fc45"), ("shim", "15.8-3")], loaders
 
     def made(rows, some_apps=apps, some_loaders=loaders):
@@ -287,7 +293,7 @@ def self_test():
     names = [package["name"] for package in added]
     assert names == [INSTALLER, "tigervnc", "org.mozilla.firefox", "org.freedesktop.Platform", "grub2", "shim", "titanoboa"], names
     assert [purls(package)[0] for package in added[1:3]] == [
-        "pkg:rpm/fedora/tigervnc@1.15-2.fc45?arch=x86_64&distro=fedora-45&epoch=2&upstream=tigervnc-1.15-2.fc45.src.rpm",
+        address("tigervnc", "1.15-2.fc45", "epoch=2&upstream=tigervnc-1.15-2.fc45"),
         "pkg:generic/org.mozilla.firefox@146.0.1?download_url=https%3A%2F%2Fdl.flathub.org%2Frepo%2F"], added[1:3]
     assert added[1]["versionInfo"] == "2:1.15-2.fc45", added[1]
     # What it adds is written as the image's packages are

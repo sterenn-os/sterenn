@@ -978,11 +978,11 @@ From then on, that computer refuses what only the old key signed.
    `COSIGN_PASSWORD= cosign generate-key-pair` (the workflows sign with a
    key that has no password), and keep the private key offline, next to the
    spare copy of the current one.
-2. Sign the published images again with the new key: `stable`, the builds
-   that wait for their promotion and the older versions people can go back
-   to. In the repository's folder, with `NEW` set to the path of the new
-   private key, after `cosign login ghcr.io` with a token that can write
-   packages:
+2. Sign the published images again with the new key, and their SBOMs, which
+   the ISOs are made with: `stable`, the builds that wait for their promotion
+   and the older versions people can go back to. In the repository's folder,
+   with `NEW` set to the path of the new private key, after
+   `cosign login ghcr.io` with a token that can write packages:
 
    ```bash
    for image in ghcr.io/sterenn-os/sterenn ghcr.io/sterenn-os/sterenn-nvidia; do
@@ -994,6 +994,14 @@ From then on, that computer refuses what only the old key signed.
              && COSIGN_PASSWORD='' cosign sign -y --new-bundle-format=false --use-signing-config=false \
                --key "${NEW}" "${image}@${digest}" < /dev/null \
              || echo "NOT signed again: ${image}@${digest}"
+           cosign verify-attestation --key cosign.pub --type spdxjson --insecure-ignore-tlog=true \
+             "${image}@${digest}" < /dev/null | head -n 1 \
+             | jq -c '.payload | @base64d | fromjson | .predicate' > "${NEW}.sbom"
+           [ -s "${NEW}.sbom" ] \
+             && COSIGN_PASSWORD='' cosign attest -y --new-bundle-format=false --use-signing-config=false \
+               --tlog-upload=false --key "${NEW}" --type spdxjson --predicate "${NEW}.sbom" \
+               "${image}@${digest}" < /dev/null \
+             || echo "SBOM NOT signed again: ${image}@${digest}"
          done
    done
    ```
@@ -1007,8 +1015,7 @@ From then on, that computer refuses what only the old key signed.
    signature, before any tag moves.
 4. Run `build-live-iso.yml` by hand, so that the ISOs online have their
    checksum signed with the new key. The guide's commands ("Check a
-   download") then work with the new key, except the one that reads an
-   image's list of packages, until the next promotion.
+   download") then work with the new key.
 5. A year later, take the second signature out and delete
    `SIGNING_SECRET_PREVIOUS`. A computer that was off all that time needs the
    new key by hand, as with a lost key.
