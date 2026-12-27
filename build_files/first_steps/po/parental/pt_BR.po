@@ -15,6 +15,9 @@ msgstr "Contas infantis"
 msgid "Other accounts"
 msgstr "Outras contas"
 
+msgid "Help on this app"
+msgstr "Ajuda sobre este aplicativo"
+
 msgid "Administrator · no limits"
 msgstr "Administrador · sem limites"
 

@@ -98,7 +98,7 @@ fn drives() -> Vec<Drive> {
     )
 }
 
-fn parse_drives(json: &str) -> Vec<Drive> {
+pub(super) fn parse_drives(json: &str) -> Vec<Drive> {
     let Ok(value) = serde_json::from_str::<serde_json::Value>(json) else {
         return Vec::new();
     };

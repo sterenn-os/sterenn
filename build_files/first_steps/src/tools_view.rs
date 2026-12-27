@@ -6,6 +6,15 @@
 use super::*;
 use tools_tiles::TO_TILES;
 
+/// A page that a tool opens in place of its own, one level down from it (a
+/// kind of apps, the backup's set-up): its header, and what closes it
+struct Opened {
+    title: &'static str,
+    icon: &'static str,
+    lead: &'static str,
+    close: Message,
+}
+
 impl App {
     /// What did not work, until it is answered, else a tool's own dialog
     /// (Web apps' question, the question before a change or a restart,
@@ -175,16 +184,45 @@ impl App {
             .into()
     }
 
+    /// What the tool has open in its page, if anything
+    fn opened_in(&self, tool: Tool) -> Option<Opened> {
+        match tool {
+            Tool::Apps => self.more.open_list().map(|n| {
+                let category = &apps::CATEGORIES[n];
+                Opened {
+                    title: category.title,
+                    icon: category.icon,
+                    lead: apps::TICK_NOTE,
+                    close: Message::More(more::Message::ListOpen(None)),
+                }
+            }),
+            Tool::Help => self.help.ai.is_open().then_some(Opened {
+                title: "AI assistant",
+                icon: "chat-symbolic",
+                lead: "It changes nothing. Its answers can be wrong.",
+                close: Message::Help(help::Message::Ai(crate::ai::Message::Close)),
+            }),
+            Tool::Backup => self.backup.heading().map(|(title, lead)| Opened {
+                title,
+                icon: tool.icon(),
+                lead,
+                close: Message::Backup(tools_backup::Message::Cancel),
+            }),
+            Tool::Phone => self.phone.heading().map(|(title, lead)| Opened {
+                title,
+                icon: tool.icon(),
+                lead,
+                close: Message::Phone(tools_phone::Message::CloseSetup),
+            }),
+            _ => None,
+        }
+    }
+
     /// A tool's page: the way back, its header, then its rows
     pub(super) fn tool_page(&self, tool: Tool) -> Element<'_, Message> {
         let space_m = theme::spacing().space_m;
         let (mut title, mut lead, _) = tool.texts();
         let mut icon = tool.icon();
-        // A kind of apps open in Install apps: its own title, one level
-        // down from the tool
-        let list = (tool == Tool::Apps)
-            .then(|| self.more.open_list())
-            .flatten();
         // The trial session: what it adds stays until the computer turns
         // off, and it has no picture to choose
         if sterenn_apps::live::session() {
@@ -194,32 +232,13 @@ impl App {
                 _ => lead,
             };
         }
-        // The way up: a kind of apps to Install apps, the AI assistant to
-        // Get help, a tool to the page it is under (none for a tool the
-        // menu opens itself, while the menu is there)
-        let up = match list {
-            Some(n) => {
-                let category = &apps::CATEGORIES[n];
-                (title, icon) = (category.title, category.icon);
-                lead = apps::TICK_NOTE;
-                Some(style::up_link(
-                    tr(tool.texts().0),
-                    Some(Message::More(more::Message::ListOpen(None))),
-                ))
-            }
-            None if tool == Tool::Help && self.help.ai.is_open() => {
-                (title, icon) = ("AI assistant", "chat-symbolic");
-                lead = "It changes nothing. Its answers can be wrong.";
-                Some(style::up_link(
-                    tr(tool.texts().0),
-                    Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),
-                ))
-            }
-            // The backup's set-up and Get files back: forms, Cancel at
-            // their foot
-            None if tool == Tool::Backup && self.backup.heading().is_some() => {
-                (title, lead) = self.backup.heading().unwrap_or((title, lead));
-                None
+        // The way up: from what the tool has open to the tool, from the tool
+        // to the page it is under (none for a tool the menu opens itself,
+        // while the menu is there)
+        let up = match self.opened_in(tool) {
+            Some(opened) => {
+                (title, icon, lead) = (opened.title, opened.icon, opened.lead);
+                Some(style::up_link(tr(tool.texts().0), Some(opened.close)))
             }
             None => up_to(tool, self.tiles.shown()).map(|up| {
                 let parent = match &up {

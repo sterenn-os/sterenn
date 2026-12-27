@@ -63,9 +63,9 @@ fn everything_fits() {
             .collect();
         app.read_times(1_765_000_600);
         let mut wrong = Vec::new();
-        fits_check::look(&mut wrong, &app, SIZE, "Notes received");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Notes received");
         app.show(Tab::Sent);
-        fits_check::look(&mut wrong, &app, SIZE, "Notes sent");
+        fits_check::look_first(&mut wrong, &app, SIZE, "Notes sent");
         let _ = app.handle(Message::Write);
         fits_check::look(&mut wrong, &app, SIZE, "Write a note");
         // (families of five and six: the choices take two lines)

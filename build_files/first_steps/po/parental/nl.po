@@ -15,6 +15,9 @@ msgstr "Kinderaccounts"
 msgid "Other accounts"
 msgstr "Andere accounts"
 
+msgid "Help on this app"
+msgstr "Hulp bij deze app"
+
 msgid "Administrator · no limits"
 msgstr "Beheerder · geen limieten"
 
@@ -139,7 +142,7 @@ msgid "Password"
 msgstr "Wachtwoord"
 
 msgid "The child logs in with this name and password."
-msgstr "Het kind meldt zich aan met deze naam en dit wachtwoord."
+msgstr "Hiermee meldt het kind zich aan."
 
 msgid "Create"
 msgstr "Aanmaken"

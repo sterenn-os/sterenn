@@ -111,7 +111,7 @@ fn row<'a>(
 
 impl Page {
     /// The title and the words under it of the page shown in place of the
-    /// tool's own (the set-up, Get files back: forms, with no way up)
+    /// tool's own (the set-up, Get files back)
     pub fn heading(&self) -> Option<(&'static str, &'static str)> {
         match self.view {
             View::Status => None,

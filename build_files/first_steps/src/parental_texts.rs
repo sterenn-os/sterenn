@@ -33,6 +33,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Parental controls",
     "Child accounts",
     "Other accounts",
+    "Help on this app",
     "Administrator · no limits",
     "Standard account · no limits",
     "Set limits",

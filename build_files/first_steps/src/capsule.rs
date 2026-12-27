@@ -489,14 +489,14 @@ mod tests {
                 .collect();
             app.shown = all - 1;
             let mut wrong = Vec::new();
-            fits_check::look(&mut wrong, &app, SIZE, "Today's capsule");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Today's capsule");
             let _ = app.update(Message::Page(Page::Album));
             fits_check::look(&mut wrong, &app, SIZE, "Album");
             app.shown = 0;
             app.page = Page::Capsule;
             fits_check::look(&mut wrong, &app, SIZE, "An older capsule");
             app.settings = true;
-            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Settings");
             wrong
         });
     }

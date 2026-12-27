@@ -971,6 +971,9 @@ mod help_use_tests;
 #[cfg(test)]
 #[path = "tools_use_tests.rs"]
 mod use_tests;
+#[cfg(test)]
+#[path = "tools_way_back_use_tests.rs"]
+mod way_back_use_tests;
 
 #[cfg(test)]
 #[path = "tools_fits_tests.rs"]

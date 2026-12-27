@@ -221,6 +221,32 @@ fn a_parent_who_hesitates_adds_one_child() {
     });
 }
 
+/// The link above the title of "Add a child account": the first step again,
+/// with what was typed, then the first page
+#[test]
+fn the_link_leads_out_of_adding_a_child() {
+    let test = "people_use_tests::the_link_leads_out_of_adding_a_child";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        i18n::init(&i18n::PARENTAL);
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Add…");
+        lea.fills("Name", "Tom");
+        lea.fills("Password", "moonlight");
+        lea.clicks("Next");
+        lea.sees("Step 2 of 2: Tom’s rules, to start with");
+        assert!(lea.presses_named("Step 1 of 2: the account"));
+        lea.sees("Next");
+        lea.clicks("Next");
+        lea.sees("Create");
+        lea.presses(Named::Escape);
+        lea.sees("Next");
+        assert!(lea.presses_named("Parental controls"));
+        lea.sees("Each child gets an account with their own limits.");
+        assert!(!host.calls().iter().any(|call| call.contains("add-child")));
+    });
+}
+
 /// Léa double-clicks everything: her second click does nothing on the page,
 /// the dialog or the menu that the first one opened or closed
 #[test]
