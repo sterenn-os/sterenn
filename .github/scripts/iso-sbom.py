@@ -170,7 +170,7 @@ def document(sbom, iso, checksum, image, rows, apps, loaders):
     relations += [relation("SPDXRef-ISO", "CONTAINS", package["SPDXID"]) for package in added[:-1]]
     relations.append(relation(added[-1]["SPDXID"], "BUILD_TOOL_OF", "SPDXRef-ISO"))
     creation = sbom["creationInfo"]
-    return sbom | {
+    return sbom_additions.valid(sbom | {
         "name": iso,
         "documentNamespace": f"https://sterenn-os.org/spdx/{iso}-{checksum}",
         "creationInfo": creation | {
@@ -179,7 +179,7 @@ def document(sbom, iso, checksum, image, rows, apps, loaders):
         },
         "packages": [whole, *sbom["packages"], *added],
         "relationships": relations + [each for each in sbom["relationships"] if each["relationshipType"] != "DESCRIBES"],
-    }, added
+    }), added
 
 
 @contextmanager
@@ -263,7 +263,9 @@ def self_test():
             listed(1, address("openssl-libs", "4.0.3-1.fc45", "epoch=1&upstream=openssl-4.0.3-1.fc45")),
             listed(2, "pkg:cargo/serde@1.0.230"),
             {"SPDXID": "SPDXRef-Root", "name": "ghcr.io/sterenn-os/sterenn", "versionInfo": "45.20261225.2"}],
-        "relationships": [relation("SPDXRef-DOCUMENT", "DESCRIBES", "SPDXRef-Root")]}
+        # An image built before its SBOM left out the relations to its files
+        "relationships": [relation("SPDXRef-DOCUMENT", "DESCRIBES", "SPDXRef-Root"),
+                          relation("SPDXRef-Root", "OTHER", "SPDXRef-File-usr-bin-a")]}
     same = [row("libstdc++", "16.2.1", "3.fc45"), row("openssl-libs", "4.0.3", "1.fc45", "1")]
     new = [row(INSTALLER, "45.23", "1.fc45"), row("tigervnc", "1.15", "2.fc45", "2")]
 
@@ -300,6 +302,7 @@ def self_test():
     assert {(INSTALLER, "45.23-1.fc45", "x86_64")} < rpms_of(whole)[0], rpms_of(whole)
     assert len({package["SPDXID"] for package in whole["packages"]}) == len(whole["packages"]) == 12
     assert [each["relatedSpdxElement"] for each in whole["relationships"] if each["relationshipType"] == "DESCRIBES"] == ["SPDXRef-ISO"]
+    assert "SPDXRef-File-usr-bin-a" not in json.dumps(whole["relationships"])
     assert whole["packages"][0]["checksums"][0]["checksumValue"] == "ab" * 32 and whole["hasExtractedLicensingInfos"]
     keys = "\t".join(["gpg-pubkey", "(none)", "4f50", "6888", "(none)", "(none)", "pubkey"])
     assert installed("\t".join(new[0].values()) + "\n" + keys + "\n") == new[:1]
