@@ -22,6 +22,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock};
+use sterenn_apps::i18n;
 
 /// Set in the processes `each_language` starts: the language, whether the
 /// account is an administrator's, and the folder of the fonts
@@ -150,6 +151,18 @@ fn width_of(words: &str, size: f32) -> f32 {
     .width
 }
 
+/// What the keyboards of the language shown write on a key, for a text that
+/// is its English name alone. The tour names every key
+fn key_name(words: &str) -> Option<String> {
+    let code = i18n::language()?;
+    let (_, po) = i18n::TOUR.languages.iter().find(|(it, _)| *it == code)?;
+    ["Ctrl", "Enter", "Escape", "Shift", "Space"]
+        .contains(&words)
+        .then(|| i18n::parse_po(po))?
+        .into_iter()
+        .find_map(|(key, name)| (key == words && name != words).then_some(name))
+}
+
 #[derive(Default)]
 struct Find {
     wrong: Vec<String>,
@@ -174,6 +187,10 @@ impl Operation for Find {
     }
 
     fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, words: &str) {
+        if let Some(name) = key_name(words) {
+            self.wrong
+                .push(format!("“{words}” is the key “{name}” there"));
+        }
         let above = self.above.replace(bounds);
         if let Some(room) = self.room
             && (bounds.y < room.y - 1.0 || bounds.y + bounds.height > room.y + room.height + 1.0)
@@ -445,9 +462,15 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
             let lines: Vec<&str> = said
                 .lines()
                 .filter(|line| {
-                    [" scrolls by ", " is cut ", " lines (", "panicked"]
-                        .iter()
-                        .any(|sign| line.contains(sign))
+                    [
+                        " scrolls by ",
+                        " is cut ",
+                        " lines (",
+                        " is the key ",
+                        "panicked",
+                    ]
+                    .iter()
+                    .any(|sign| line.contains(sign))
                 })
                 .collect();
             let account = if admin { ", administrator" } else { "" };

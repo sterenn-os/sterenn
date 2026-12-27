@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Line coverage of the apps by their unit tests, from the lcov report of
-`cargo llvm-cov` on standard input, against three floors:
+`cargo llvm-cov` on standard input, against four floors:
 
 - the code the root programs are built from (core/: the shared library and
   the programs it builds, keys/, pam/), 90%.
 - the rest of the windowless code, 70%: a module is windowless when it names
   nothing of the toolkit (cosmic::, iced::, Element<, widget::).
 - each of these modules on its own, 50%, or the share LOW gives it.
+- the whole code, windows included, 80%.
 
-The tests' own lines are left out: the test files (*_tests.rs, and those of
-HANDS) and the #[cfg(test)] modules. Prints the modules under their floor, the
-lowest first, then the share of each package and the totals. With --check, exits with 1 when a floor is not met.
+The tests' own lines (*_tests.rs, HANDS, #[cfg(test)] modules) are left out.
+Prints the modules under their floor, then the shares.
 
 Usage: cargo llvm-cov --workspace --lcov | tests/coverage.py [--check]
+(--check: exits with 1 when a floor is not met)
 """
 import re
 import sys
@@ -21,6 +22,7 @@ from pathlib import Path
 ROOT = 90.0
 WINDOWLESS = 70.0
 MODULE_FLOOR = 50.0
+WHOLE = 80.0
 # These mostly start programs, follow the session or talk to the network,
 # which the tests in a virtual machine check (tests/vm-lib.sh), or hold texts
 # only. None may go under the share it has here
@@ -133,16 +135,16 @@ def main():
     short = bool(low)
     if low:
         print(f"Under the floor of a module: {', '.join(sorted(low))}")
+    for app in apps:
+        print(f"{app}: {percent(*totals[app]):.2f} % of {totals[app][1]} lines")
     for kind, floor, label in [
         ("root", ROOT, "Root programs' code (core/, keys/, pam/)"),
         ("windowless", WINDOWLESS, "Other windowless code"),
+        ("all", WHOLE, "Whole workspace"),
     ]:
         share = percent(*totals[kind])
         short |= share < floor
         print(f"{label}: {share:.2f} % of {totals[kind][1]} lines (floor {floor:.0f} %)")
-    for app in apps:
-        print(f"{app}: {percent(*totals[app]):.2f} % of {totals[app][1]} lines")
-    print(f"Whole workspace: {percent(*totals['all']):.2f} % of {totals['all'][1]} lines")
     if "--check" in sys.argv[1:] and short:
         sys.exit(1)
 

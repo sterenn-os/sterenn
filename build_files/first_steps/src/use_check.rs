@@ -373,6 +373,8 @@ pub struct Person<A: cosmic::Application> {
     /// How many messages the window gave its app
     messages: usize,
     closed: bool,
+    /// The longest time the window took to answer: it was frozen meanwhile
+    pub frozen: Duration,
     /// How the person clicks
     pub clicking: Clicking,
 }
@@ -407,7 +409,9 @@ where
         let id = window::Id::RESERVED;
         core.set_main_window_id(Some(id));
         let runtime = Runtime::new(here, sender);
+        let start = Instant::now();
         let (app, first) = runtime.enter(|| A::init(core, flags));
+        let frozen = start.elapsed();
         let mut person = Person {
             window: Cosmic::new(app),
             cache: Some(Cache::default()),
@@ -421,6 +425,7 @@ where
             lasting: 0,
             messages: 0,
             closed: false,
+            frozen,
             clicking: Clicking::Once,
         };
         person.starts(first);
@@ -514,9 +519,11 @@ where
         }
         let window = &mut self.window;
         let runtime = &self.runtime;
+        let start = Instant::now();
         let next = catch_unwind(AssertUnwindSafe(|| {
             runtime.enter(|| window.update(message))
         }));
+        self.frozen = self.frozen.max(start.elapsed());
         let next = match next {
             Ok(next) => next,
             Err(end) if end.is::<Quit>() => {

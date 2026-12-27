@@ -1094,7 +1094,7 @@ msgid "Screen reader"
 msgstr "Schermlezer"
 
 msgid "Escape closes this window."
-msgstr "Escape sluit dit venster."
+msgstr "Esc sluit dit venster."
 
 msgid "Shift"
 msgstr "Shift"
@@ -1746,7 +1746,7 @@ msgid "Nothing closes: your windows wait for you behind the lock."
 msgstr "Er sluit niets: je vensters wachten op je achter het slot."
 
 msgid "Press Super and Escape together."
-msgstr "Druk tegelijk op Super en Escape."
+msgstr "Druk tegelijk op Super en Esc."
 
 msgid "Type your password, then press Enter, to come back."
 msgstr "Typ je wachtwoord en druk op Enter om terug te komen."

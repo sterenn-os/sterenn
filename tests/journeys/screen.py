@@ -183,9 +183,9 @@ class Screen:
     def text(self):
         return " / ".join(" ".join(raw for _, _, raw in line) for line in self.last[1]) if self.last else ""
 
-    def shows(self, phrase):
+    def shows(self, phrase, control=False):
         """Whether it shows now."""
-        return bool(places(phrase, self.lines(self.still())))
+        return bool(places(phrase, self.lines(self.still()), control))
 
     def see(self, *phrases, within=30, control=False):
         """Waits for one of the phrases to show, and gives its box."""
@@ -224,10 +224,10 @@ class Screen:
                              events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
             time.sleep(0.1)
 
-    def click(self, phrase, within=30, right=0, up=0, down=0):
+    def click(self, phrase, within=30, right=0, up=0, down=0, control=True):
         """Clicks on a phrase, or beside it: so many pixels after its end,
         above or under its middle."""
-        left, top, end, bottom = self.see(phrase, within=within, control=True)
+        left, top, end, bottom = self.see(phrase, within=within, control=control)
         self.click_at(end + right if right else (left + end) // 2, (top + bottom) // 2 - up + down)
         # (what the pointer lights up is read less well)
         time.sleep(0.3)

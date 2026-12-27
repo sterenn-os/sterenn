@@ -27,6 +27,16 @@ NOTE = "dinner is at seven"
 LETTER = "a letter to keep"
 
 
+# COSMIC Store's first page, in each language ("Explorer" and "Explorar" are
+# read alike)
+STORE = "Explore", "Entdecken", "Esplora", "Ontdek", "Odkrywaj"
+
+
+def start(phrase):
+    """Its first words: a long title takes two lines."""
+    return " ".join([word for word in phrase.split() if any(map(str.isalnum, word))][:4])
+
+
 class Person:
     """Someone in front of the computer."""
 
@@ -52,8 +62,7 @@ class Person:
     def gives_password(self, action, then, within=60):
         """The parent's password, asked for by the system, and what shows
         next."""
-        # (the dialog cuts its message in lines)
-        self.screen.see(" ".join(self.t.asks(action).split()[:4]))
+        self.screen.see(start(self.t.asks(action)))
         self.screen.shot("password")
         self.screen.type(PARENT_PASSWORD)
         self.screen.press("ret")
@@ -73,14 +82,11 @@ class Person:
         self.computer.expects("no login screen to switch user", "pgrep -u cosmic-greeter -x cosmic-greeter", 60)
 
     def back_in_the_dark(self, title, within=15):
-        """An open window follows the return to the dark theme. Reported only:
-        one that misses it stays light until it is opened again."""
+        """An open window follows the return to the dark theme."""
         end = time.monotonic() + within
         while self.screen.light_behind(title):
             if time.monotonic() > end:
-                self.screen.shot("stays-light")
-                print(f"::warning::the window of “{title}” stays light in the dark theme")
-                return
+                raise Wrong(f"the window of “{title}” stays light in the dark theme")
 
     def closes_everything(self):
         """The windows of the last journey, a dialog or a menu first."""
@@ -102,7 +108,7 @@ def first_steps(person):
     pages = 0
     while not screen.shows(t("Get started")):
         screen.shot(f"first-steps-{pages + 1}")
-        if screen.shows(t("Wallpaper")):
+        if screen.shows(t("Wallpaper"), control=True):
             dark = f"/home/{PARENT}/.config/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark"
             screen.click(t("Light"))
             computer.expects("the light theme is not set", f"grep -qx false {dark}")
@@ -178,12 +184,11 @@ def other_apps(person):
     screen.shot("files")
     screen.click("inkscape.exe")
     screen.press("ret")
-    screen.see(t("“{}” does not install here", "inkscape.exe"))
+    screen.see(start(t("“{}” does not install here", "inkscape.exe")))
     screen.shot("windows-program")
-    screen.click(t("Search for “{}” in COSMIC Store", "inkscape"))
+    screen.click(start(t("Search for “{}” in COSMIC Store", "inkscape")))
     computer.expects("COSMIC Store did not open", f"pgrep -u {PARENT} -f '(^|/)cosmic-store inkscape$'")
-    # ("Explorer" in French, read alike)
-    screen.see("Explore", within=90)
+    screen.see(*STORE, within=90)
     screen.shot("store")
     person.closes_everything()
     person.opens("com.system76.CosmicSettings")
@@ -309,7 +314,8 @@ def child_logs_in(person):
     person.opens(f"{OURS}.Board")
     screen.see(NOTE)
     screen.shot("child-note")
-    screen.click(t("Mark as read"))
+    # ("Já li" can be read "já li")
+    screen.click(t("Mark as read"), control=False)
     screen.see(t("Family board|Already read"))
 
 
@@ -323,7 +329,9 @@ def more_time(person):
     screen.see(t("More time for {}", CHILD_NAME))
     screen.shot("more-time")
     screen.click(t("Give {}", "30 min"))
-    person.fills(t("A parent’s password"), PARENT_PASSWORD, down=196)
+    # (its field has the keyboard)
+    screen.see(start(t("A parent’s password")))
+    screen.type(PARENT_PASSWORD)
     screen.shot("more-time-password")
     screen.click(t("Confirm"))
     computer.expects("the child did not get 30 min more", f'test "$({allowed})" = {before + 1800}', 60)

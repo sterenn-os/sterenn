@@ -1,7 +1,7 @@
 ---
 # The journeys of a family in a virtual machine (tests/vm-journeys-test.sh),
-# on a published image or on the one this commit makes. In both languages side
-# by side, or in French alone when build.yml calls it for a pull request that
+# on a published image or on the one this commit makes. Each language side by
+# side, or French alone when build.yml calls it for a pull request that
 # leaves the journeys as they are (its boot test uses the desktop in English).
 name: Journeys
 

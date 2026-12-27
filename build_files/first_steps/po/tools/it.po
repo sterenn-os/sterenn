@@ -1359,6 +1359,9 @@ msgid "Your windows stay open"
 msgstr "Le finestre restano aperte"
 
 
+msgid "Ctrl"
+msgstr "Ctrl"
+
 msgid "Shift"
 msgstr "Maiusc"
 

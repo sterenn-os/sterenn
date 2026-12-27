@@ -1361,6 +1361,9 @@ msgid "Your windows stay open"
 msgstr ""
 
 
+msgid "Ctrl"
+msgstr ""
+
 msgid "Shift"
 msgstr ""
 

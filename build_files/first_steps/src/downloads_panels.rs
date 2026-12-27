@@ -64,7 +64,7 @@ pub fn first_time(app: &App) -> Element<'_, Message> {
     let paste = widget::row::with_capacity(3)
         .spacing(3)
         .align_y(cosmic::iced::Alignment::Center)
-        .push(style::keycap("Ctrl"))
+        .push(style::keycap(tr("Ctrl")))
         .push(style::between_keys("+"))
         .push(style::keycap("V"));
     let mut section = settings::section()

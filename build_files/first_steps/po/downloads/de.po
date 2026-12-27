@@ -303,6 +303,9 @@ msgstr "Wie Downloads behandelt werden."
 msgid "How files get here"
 msgstr "Wie Dateien hierherkommen"
 
+msgid "Ctrl"
+msgstr "Strg"
+
 msgid "A link from elsewhere"
 msgstr "Ein Link von woanders"
 

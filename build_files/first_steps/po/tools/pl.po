@@ -1360,6 +1360,9 @@ msgstr "Zablokuj ekran"
 msgid "Your windows stay open"
 msgstr "Okna zostają otwarte"
 
+msgid "Ctrl"
+msgstr "Ctrl"
+
 msgid "Shift"
 msgstr "Shift"
 
@@ -1433,7 +1436,7 @@ msgid "Use at least one letter or digit."
 msgstr "Użyj co najmniej jednej litery lub cyfry."
 
 msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
-msgstr "Nie udało się przełączyć użytkownika: nie można było zablokować ekranu. Zablokuj go za pomocą Super + Escape, a potem wybierz Przełącz użytkownika."
+msgstr "Nie udało się przełączyć użytkownika: nie można było zablokować ekranu. Zablokuj go za pomocą Super + Esc, a potem wybierz Przełącz użytkownika."
 
 msgid "Open the guide"
 msgstr "Otwórz podręcznik"
