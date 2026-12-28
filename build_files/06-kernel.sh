@@ -1,8 +1,10 @@
 #!/usr/bin/bash
-# Fedora's newest kernel, in place of the base image's, which is as old as the
-# base image. Fedora signs it: Secure Boot needs nothing more. sterenn-nvidia
-# takes the newest one that Universal Blue has built the driver's modules for
-# (35-nvidia.sh installs them). The initramfs comes later (60-initramfs.sh).
+# Fedora's newest kernel, whole and alone: the base image has the one of the
+# day it was made, without kernel-modules-extra. Fedora signs it: Secure Boot
+# needs nothing more. sterenn-nvidia takes the newest one that Universal Blue
+# has built the driver's modules for (35-nvidia.sh installs them), older than
+# the base image's while they are not ready. The initramfs comes later
+# (60-initramfs.sh).
 set -euox pipefail
 
 packages=(kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra)
@@ -23,10 +25,8 @@ if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
     modules="$(skopeo list-tags --retry-times 3 docker://ghcr.io/ublue-os/akmods-nvidia-open | jq -r '.Tags[]')"
 fi
 
-chosen="${base}"
+chosen=""
 while read -r kver; do
-    # From here on, none is newer than the base image's
-    [[ "$(printf '%s\n' "${base}" "${kver}" | sort -V | tail -n 1)" != "${base}" ]] || break
     if [[ "${IMAGE_NAME}" == *-nvidia ]] \
         && ! grep -qxF "main-${FEDORA_MAJOR_VERSION}-${kver}" <<< "${modules}"; then
         echo "::warning::No NVIDIA modules yet for the kernel ${kver}: ${IMAGE_NAME} takes one before it"
@@ -35,21 +35,23 @@ while read -r kver; do
     chosen="${kver}"
     break
 done <<< "${offered}"
+[[ -n "${chosen}" ]] || { echo "None of Fedora's kernels has NVIDIA modules"; exit 1; }
 
+# kernel-install prepares a running system's start, which an image build
+# has none of: 77 ends it at its first step (kernel-install(8))
+hook=/etc/kernel/install.d/00-image-build.install
+trap 'rm -f "${hook}"' EXIT
+install -D -m 0755 /dev/stdin "${hook}" <<< $'#!/usr/bin/bash\nexit 77'
 if [[ "${chosen}" != "${base}" ]]; then
-    # kernel-install prepares a running system's start, which an image build
-    # has none of: 77 ends it at its first step (kernel-install(8))
-    hook=/etc/kernel/install.d/00-image-build.install
-    trap 'rm -f "${hook}"' EXIT
-    install -D -m 0755 /dev/stdin "${hook}" <<< $'#!/usr/bin/bash\nexit 77'
     # The old one goes first: dnf keeps kernels side by side, an image has one
-    rpm --erase --nodeps "${packages[@]}"
+    readarray -t old < <(rpm -qa --qf '%{NAME}\n' "${packages[@]}")
+    rpm --erase --nodeps "${old[@]}"
     rm -rf "/usr/lib/modules/${base}"
-    dnf5 -y install "${repos[@]}" "${packages[@]/%/-${chosen}}"
-    depmod -a "${chosen}"
-    # (a list of its symbols that only a boot partition has a use for)
-    rm -f /boot/symvers-*
 fi
+dnf5 -y install "${repos[@]}" "${packages[@]/%/-${chosen}}"
+depmod -a "${chosen}"
+# (a list of its symbols that only a boot partition has a use for)
+rm -f /boot/symvers-*
 
 [[ "$(installed)" == "${chosen}" ]] || { echo "Kernel $(installed) instead of ${chosen}"; exit 1; }
 echo "Kernel: ${chosen} (base image: ${base})"

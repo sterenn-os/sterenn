@@ -9,7 +9,7 @@ body:
 
         - Please check first that it is not [already reported](https://github.com/sterenn-os/sterenn/issues?q=is%3Aissue).
         - For questions and help, use [Discussions](https://github.com/sterenn-os/sterenn/discussions) instead.
-        - Sterenn OS is an independent project: please do not report its problems to Universal Blue or Bluefin.
+        - Sterenn OS is an independent project: please do not report its problems to the Fedora Project.
   - type: textarea
     id: what-happened
     attributes:

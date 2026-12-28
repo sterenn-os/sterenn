@@ -1,7 +1,7 @@
 title: Para usuários experientes
 head: Para usuários experientes · Guia do Sterenn OS
 description: O terminal, um assistente de IA, os comandos ujust, Homebrew, Distrobox, ferramentas de desenvolvimento, canais, versões antigas, máquinas virtuais, o chip TPM2 e Secure Boot.
-lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem atômica construída sobre a base do Universal Blue: o sistema é somente leitura e atualizado por inteiro, e seus aplicativos e ferramentas ficam separados dele.
+lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem atômica construída a partir da imagem oficial do Fedora: o sistema é somente leitura e atualizado por inteiro, e seus aplicativos e ferramentas ficam separados dele.
 
 ## As ferramentas para usuários experientes {#tools | Na Central de controle}
 Na **Central de controle**, **Avançado**, no fim do menu, reúne o que é útil quando você sabe o que está fazendo. Essa entrada não aparece na conta de uma criança.

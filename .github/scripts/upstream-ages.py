@@ -53,7 +53,7 @@ def run(*args):
 
 
 def references(text):
-    """{"BASE_IMAGE": "ghcr.io/ublue-os/base-main:45"}: without the digest"""
+    """{"BASE_IMAGE": "quay.io/fedora/fedora-bootc:45"}: without the digest"""
     found = {name: re.search(rf'^ARG {name}="([^"@]+)', text, re.M) for name in IMAGES}
     if missing := [name for name, match in found.items() if not match]:
         raise ValueError(f"not in the Containerfile: {', '.join(missing)}")

@@ -22,7 +22,7 @@ better as an app they install, or as a page of the guide.
 | Two images, `sterenn` and `sterenn-nvidia`, built from one tree and promoted together | Every edition is one more to test. NVIDIA's driver is the only part that some computers need and others cannot have |
 | The kernel is Fedora's newest, whatever the base image brings. On `sterenn-nvidia`, the newest one that Universal Blue has built NVIDIA's modules for | Secure Boot works with nothing to do on the standard image, and a fix of the kernel does not wait for the base image |
 | `stable` moves once a week, to a `testing` build at least 3 days old that passed the tests of a promotion | The tests look for faults, not the wait. It only leaves time for a fault of Fedora or COSMIC to be reported. An urgent fix can be promoted sooner ([maintaining.md](maintaining.md#the-weekly-stable-promotion)) |
-| Computers with an AMD or Intel processor (x86_64) only | The base image is built for them alone |
+| Computers with an AMD or Intel processor (x86_64) only | NVIDIA's modules, the live ISO and the tests are for them alone |
 | No image and no mode apart for developers. Their tools are in a list, installed one by one | They need nothing changed in the system, and families do not see them |
 | Our tour opens at the first login of an account, in place of COSMIC's first setup | One welcome, which knows a child from an adult and shows what Sterenn OS adds |
 | Updates install by themselves, with no notification | Keeping the computer up to date is not a task for a family |
@@ -37,7 +37,9 @@ better as an app they install, or as a page of the guide.
 
 | Decision | Why |
 | --- | --- |
-| Universal Blue's and Fedora's images are followed by tag, every other image by digest | Each daily build has their latest fixes. Its provenance and its signed list of packages say what it took |
+| The image starts from Fedora's bootable image, made for servers, and `02-desktop-base.sh` adds what a desktop computer needs | Fedora makes it every day, and nothing stands between its packages and ours. What we take from others is then a list in this repository |
+| NVIDIA's modules are the ones Universal Blue builds and signs | Building them here means a Secure Boot key of our own to protect, and one more key to enroll on each computer |
+| Fedora's images are followed by tag, every other image by digest | Each daily build has their latest fixes. Its provenance and its signed list of packages say what it took |
 | An image is not the same bit for bit when it is built again | It takes the packages of the day. Its signature, its list of packages and its provenance are what can be checked. Our own programs do come out the same |
 | Rust is Fedora's: for the image, for the development container, and for the coverage its floors are compared with | One compiler to follow. Only the theme tool, which leaves theme files and no program in the image, builds with the Rust project's own image |
 | The live ISO's tool stays at an older commit | Its newer versions build an ISO in another way. Moving means testing both editions' installs again |

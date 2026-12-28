@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-# Packages added by Bluefin (build_files/base/04-packages.sh), minus GNOME-specific ones.
-# Also left out: krb5-workstation and davfs2, whose setuid-root programs (ksu,
+# What Sterenn OS adds to its base (02-desktop-base.sh) and to COSMIC.
+# Left out: krb5-workstation and davfs2, whose setuid-root programs (ksu,
 # mount.davfs) serve company Kerberos logins and WebDAV mounts in fstab. COSMIC
 # Files reaches WebDAV shares through gvfs.
 set -euox pipefail
@@ -28,7 +28,6 @@ FEDORA_PACKAGES=(
     glow
     gnupg2-scdaemon
     gum
-    hplip
     ibus-mozc
     ifuse
     igt-gpu-tools
@@ -39,7 +38,6 @@ FEDORA_PACKAGES=(
     libappindicator-gtk3
     libayatana-appindicator-gtk3
     libimobiledevice
-    libratbag-ratbagd
     libxcrypt-compat
     lm_sensors
     make
@@ -52,7 +50,6 @@ FEDORA_PACKAGES=(
     openssl
     powerstat
     powertop
-    printer-driver-brlaser
     pulseaudio-utils
     python3-pip
     python3-pygit2
@@ -69,9 +66,7 @@ FEDORA_PACKAGES=(
     switcheroo-control
     tmux
     usbip
-    usbmuxd
     waypipe
-    wireguard-tools
     wl-clipboard
     xdg-terminal-exec
     xprop
@@ -80,10 +75,9 @@ FEDORA_PACKAGES=(
 )
 dnf5 -y install "${FEDORA_PACKAGES[@]}"
 
-# Everyday pieces that Fedora Workstation (and so Bluefin) has but our
-# base-main + COSMIC image lacks. Codecs, CUPS, SANE, Liberation and the
-# default Fedora fonts already come with base-main and the COSMIC group, and
-# so do the Gutenprint (older Canon, Epson...), Brother label printer
+# Everyday pieces of Fedora Workstation. Codecs, CUPS, SANE, Liberation and
+# the default Fedora fonts already come with the base and the COSMIC group,
+# and so do the Gutenprint (older Canon, Epson...), Brother label printer
 # (ptouch-driver) and USB scanner (sane-backends-drivers-scanners) drivers.
 # 99-tests.sh checks them. Most recent printers and scanners need no driver
 # (IPP Everywhere, eSCL). Fedora has no Epson ESC/P-R driver package.

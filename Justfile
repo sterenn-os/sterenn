@@ -101,7 +101,7 @@ build $target_image=image_name $tag=default_tag $version="":
     # This actually builds the image!
     PODMAN_BUILD_ARGS=("${BUILD_ARGS[@]}" "${LABELS[@]}" --pull=newer --tag "${target_image}:${tag}" --file Containerfile)
     PODMAN_BUILD_ARGS+=(--build-context "helpers=${HELPERS_DIR}")
-    # The base image whose signature `just verify-sources` checked (CI)
+    # The base image that build_files/verify-base checked (CI)
     if [[ -n "${BASE_IMAGE_REF:-}" ]]; then
         PODMAN_BUILD_ARGS+=(--build-arg "BASE_IMAGE=${BASE_IMAGE_REF}")
     fi
@@ -270,7 +270,7 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
     trap 'rm -rf "${work}"' EXIT
     # The manifest's annotations: our image's OCI labels (version, revision...),
     # not the base image's ones that podman passes on (its version, its
-    # ostree commit, a Quay expiry)
+    # kernel, its ostree commit)
     podman inspect "${image}" \
       | jq '.[0].Annotations = ((.[0].Labels // .[0].Config.Labels // {})
           | with_entries(select(.key | startswith("org.opencontainers.image."))))' \
@@ -287,7 +287,8 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
       --compressed \
       --max-layers 127 \
       --prune /sysroot/ \
-      --label ostree.commit- --label ostree.final-diffid- --label ostree.linux- \
+      --label ostree.commit- --label ostree.final-diffid- \
+      --label ostree.linux- --label rpmostree.inputhash- \
       --config /chunkah-config.json \
       --output oci:/run/out/chunked
 
@@ -307,13 +308,11 @@ fedora-version:
 
     sed -n 's/^ARG BASE_TAG="\([0-9]*\)"$/\1/p' Containerfile | grep -x '[0-9][0-9]*'
 
-# Checks the signatures of the images the build starts from (idea from
-# Aurora and Bluefin), so that a registry or account compromise upstream
-# cannot slip into Sterenn OS: base-main and brew are signed with the
-# Universal Blue key (.github/keys/ublue-os.pub, ublue-os/main cosign.pub),
-# projectbluefin/common keyless by its own workflows. base-main is followed by
-# tag: its digest is resolved and verified here, and printed (stdout) for
-# `just build` (BASE_IMAGE_REF), so that the build uses that very image. The
+# Checks the signatures of the images the build takes files from, so that a
+# registry or account compromise upstream cannot slip into Sterenn OS: brew is
+# signed with the Universal Blue key (.github/keys/ublue-os.pub, ublue-os/main
+# cosign.pub), projectbluefin/common keyless by its own workflows. Fedora does
+# not sign the base image, only the packages in it: see `just verify-base`. The
 # NVIDIA modules (35-nvidia.sh) are verified by skopeo during the build
 # (policy.json requires the Universal Blue signature for ghcr.io/ublue-os).
 [group('Utility')]
@@ -350,24 +349,40 @@ verify-sources:
     }
     key=.github/keys/ublue-os.pub
 
-    base="$(arg BASE_IMAGE)"
-    digest="$(skopeo inspect --retry-times 3 --format '{{{{ .Digest }}' "docker://${base}")"
-    base_ref="${base}@${digest}"
-    retry cosign verify --key "${key}" "${base_ref}"
-    echo "Signature OK: ${base_ref}" >&2
-
     brew="$(arg BREW_IMAGE)"
     retry cosign verify --key "${key}" "${brew}"
-    echo "Signature OK: ${brew}" >&2
+    echo "Signature OK: ${brew}"
 
     common="$(arg COMMON_IMAGE)"
     retry keyless "${common}" '^https://github\.com/projectbluefin/(common|actions)/\.github/workflows/'
-    echo "Signature OK: ${common}" >&2
+    echo "Signature OK: ${common}"
 
     # chunkah (the rechunker): keyless, by its own CI
     retry keyless "{{ chunkah_image }}" '^https://github\.com/coreos/chunkah/\.github/workflows/'
-    echo "Signature OK: {{ chunkah_image }}" >&2
+    echo "Signature OK: {{ chunkah_image }}"
 
+# Checks the base image, which is followed by tag, before anything in it runs:
+# all its files against the packages that Fedora signed, and its configuration
+# (build_files/verify-base).
+# Its digest is printed (stdout) for `just build` (BASE_IMAGE_REF), so that the
+# build uses that very image. Run as root: some of its files are root's alone.
+[group('Utility')]
+verify-base:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    base="$(sed -n 's/^ARG BASE_IMAGE="\(.*\)"$/\1/p' Containerfile | grep .)"
+    digest="$(skopeo inspect --retry-times 3 --format '{{{{ .Digest }}' "docker://${base}")"
+    base_ref="${base}@${digest}"
+    .github/scripts/retry.sh podman pull -q "${base_ref}" >&2
+    root="$(podman image mount "${base_ref}")"
+    config="$(mktemp)"
+    trap 'podman image unmount "${base_ref}" >/dev/null; rm -f "${config}"' EXIT
+    skopeo inspect --config --raw "containers-storage:${base_ref}" > "${config}"
+    dir=build_files/verify-base
+    "${dir}/verify-base.py" "${root}" "${dir}/fedora-$(just fedora-version).asc" "${dir}/verify-base.txt" \
+        "${config}" >&2
+    echo "Contents OK: ${base_ref}" >&2
     echo "${base_ref}"
 
 # Version of the next published image: <Fedora>.<YYYYMMDD> (UTC), then .1,
@@ -506,6 +521,8 @@ mutants jobs="3" since="":
         done > ../../output/since.diff
         changed=(--in-diff ../../output/since.diff)
     fi
+    # A mutant that loops for ever fails at 4 GB, before the computer slows down
+    ulimit -v 4194304
     env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" \
         cargo mutants "${packages[@]}" "${changed[@]}" -j {{ jobs }} || true
     if [[ -f mutants.out/outcomes.json ]]; then

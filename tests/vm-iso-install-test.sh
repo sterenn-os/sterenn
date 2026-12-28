@@ -8,8 +8,8 @@
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start in the layout
 #     chosen in the installer. With 4 GB of memory and 2 processors
-#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone.
-#     The hardware clock then counts in local time
+#   WINDOWS=1: a second disk with a Windows (NTFS) partition, left alone, a
+#     clock in local time, and the ISO on a USB stick (else in a CD drive)
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM, mkntfs, sbverify.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -96,11 +96,21 @@ if [[ -n "${WINDOWS:-}" ]]; then
     # shellcheck disable=SC2054 # QEMU options are comma-separated
     windows_disk=(-drive "file=${WORK}/windows.raw,format=raw,if=virtio")
 fi
+# The ISO written to a USB stick: the firmware finds its EFI partition in the
+# partition table, not in the CD's boot catalog
+# shellcheck disable=SC2054 # QEMU options are comma-separated
+usb_stick=(-device qemu-xhci,id=xhci -drive "file=${LIVE_ISO},format=raw,if=none,id=stick,readonly=on"
+    -device usb-storage,bus=xhci.0,drive=stick,removable=true)
 # One of the two installs on the smallest computer the website names (4 GB):
 # the live session keeps its changes in memory while the installer runs
-export VM_CDROM="${LIVE_ISO}" VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
+export VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
 [[ -z "${ENCRYPT:-}" ]] || export VM_MEMORY=4096 VM_CPUS=2
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
+if [[ -n "${WINDOWS:-}" ]]; then
+    VM_EXTRA_ARGS+=("${usb_stick[@]}")
+else
+    export VM_CDROM="${LIVE_ISO}"
+fi
 vm_start
 vm_wait_ssh no-ssh-live
 vm 'cat /proc/cmdline; findmnt -n -o SOURCE,FSTYPE /run/rootfsbase || true'
@@ -345,13 +355,13 @@ check_first_try() {
 }
 
 # 3. Boot the installed system as the firmware chooses (the boot entry made by
-# the installer), with Secure Boot still on and the ISO still in the drive
+# the installer), with Secure Boot still on and the ISO still in the drive or
+# the USB port
 # The SSH key reaches root through the same systemd credential as in the live
 # session and the boot test (systemd-tmpfiles writes /root/.ssh with its
 # SELinux labels). Since Fedora 45 the installed system did not accept the
 # key the kickstart's sshkey command wrote (no SSH within 10 minutes, login
 # prompt on the serial console), and people never install with that command.
-VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 export VM_MEMORY=4096 VM_CPUS=2 VM_SERIAL=serial.log
 vm_start
 if [[ -n "${ENCRYPT:-}" ]]; then
@@ -536,10 +546,8 @@ NEW_PASSWORD=sterennagain
 log "Forgotten password: the live session again"
 power_off "installed system"
 unset VM_CDROM
-# shellcheck disable=SC2054 # QEMU options are comma-separated
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}"
-    -drive "file=${LIVE_ISO},media=cdrom,if=none,id=stick,readonly=on" -device ide-cd,drive=stick,bootindex=0
-    "${windows_disk[@]}")
+    "${usb_stick[@]},bootindex=0" "${windows_disk[@]}")
 export VM_SERIAL=serial-reset.log
 vm_start
 vm_wait_ssh no-ssh-live-reset
@@ -551,7 +559,7 @@ reset="$(printf '%s\n' ${ENCRYPT:+"${LUKS_PASSPHRASE}"} ${child:+1} "${NEW_PASSW
 echo "${reset}"
 grep -q "^Done: ${DEMO_USER} " <<<"${reset}" || error "sterenn-reset-password did not set a new password"
 power_off "live session"
-# The installed system without the ISO: the firmware starts its own entry
+# The installed system without the ISO
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}" "${windows_disk[@]}")
 export VM_SERIAL=serial-after-reset.log
 vm_start

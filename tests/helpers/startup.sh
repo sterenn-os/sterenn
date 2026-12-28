@@ -2,7 +2,7 @@
 # Checks of the small scripts that services and udev start as root: updates
 # signed, FlatPark off, the installation's record, the NVIDIA parts of Flatpak
 # apps, the installer's disk options, USB sticks, "Switch user", the first
-# start's graphics, Tailscale
+# start's graphics, Tailscale, the shell of the rescue mode
 # (tests/check-helpers.sh)
 # shellcheck source=tests/helpers/common.sh
 source "$(dirname "$0")/common.sh"
@@ -231,6 +231,29 @@ ACTIVE="sterenn-login-screen@8.service sterenn-login-screen@9.service" new_one 1
 ACTIVE="$(printf 'sterenn-login-screen@%s.service ' {7..63})" SESSIONS="3 user seat0 active 2" run sterenn-login-screen
 { [[ "${status}" == 1 && "${output}" == "No free console for another login screen" ]] && ran "${changes}"; } \
     && ok || fail "login-screen, no console left: ${output}"
+
+# --- sterenn-rescue-shell ----------------------------------------------------
+sed "s|/proc/cmdline|${T}/cmdline|" system_files/usr/lib/systemd/system-generators/sterenn-rescue-shell > "${T}/rescue-shell"
+chmod +x "${T}/rescue-shell"
+grep -q "< ${T}/cmdline$" "${T}/rescue-shell" || fail "rescue-shell: the kernel's command line of this computer"
+opens() { # the command line, the services whose shell opens without a password
+    local folder expected="" name
+    folder="$(mktemp -d)"
+    echo "$1" > "${T}/cmdline"
+    run rescue-shell "${folder}"
+    for name in ${2:-}; do
+        expected+="${folder}/${name}.service.d/10-sterenn-rescue-shell.conf:[Service]
+${folder}/${name}.service.d/10-sterenn-rescue-shell.conf:Environment=SYSTEMD_SULOGIN_FORCE=1
+"
+    done
+    { quiet && [[ "$(grep -r "" "${folder}" | sort -r)" == "$(sort -r <<<"${expected}" | sed '/^$/d')" ]]; } \
+        && ok || fail "rescue-shell, $1: ${output} $(grep -r "" "${folder}")"
+}
+opens "BOOT_IMAGE=/vmlinuz root=UUID=1 rw quiet"
+opens "root=UUID=1 systemd.unit=multi-user.target rescued 10 bs"
+for word in systemd.unit=rescue.target rescue single s S 1; do opens "root=UUID=1 ${word} quiet" rescue; done
+for word in systemd.unit=emergency.target emergency -b; do opens "root=UUID=1 ${word}" emergency; done
+opens "rescue emergency" "emergency rescue"
 
 # --- The setup hooks, each run once ------------------------------------------
 # $DONE: the versions recorded already. Those recorded by the hook go in the log

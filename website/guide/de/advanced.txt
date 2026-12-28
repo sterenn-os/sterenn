@@ -1,7 +1,7 @@
 title: Für Erfahrene
 head: Für Erfahrene · Anleitung für Sterenn OS
 description: Das Terminal, ein KI-Assistent, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.
-lead: Nichts auf dieser Seite brauchen Sie im Alltag. Sterenn OS ist ein atomares Image auf der Basis von Universal Blue: Das System ist schreibgeschützt und wird als Ganzes aktualisiert, und Ihre Apps und Werkzeuge leben getrennt davon.
+lead: Nichts auf dieser Seite brauchen Sie im Alltag. Sterenn OS ist ein atomares Image auf der Grundlage des offiziellen Images von Fedora: Das System ist schreibgeschützt und wird als Ganzes aktualisiert, und Ihre Apps und Werkzeuge leben getrennt davon.
 
 ## Die Werkzeuge für Erfahrene {#tools | Im Kontrollzentrum}
 Im **Kontrollzentrum** bündelt **Erweitert**, unten im Menü, was nützlich ist, wenn Sie wissen, was Sie tun. Auf dem Konto eines Kindes fehlt dieser Eintrag.

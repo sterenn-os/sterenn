@@ -936,6 +936,7 @@ sed -e "s|/usr/lib/modules|${K}/modules|g; s|/etc/kernel/install.d|${K}/install.
 # ${K}/offered, and installs only while kernel-install is held back
 stub rpm 'case "$1" in
     -q) ls "${T}/kernel/modules" ;;
+    -qa) echo kernel-core ;;
     --erase) [[ -x "${T}/kernel/install.d/00-image-build.install" ]] ;;
 esac'
 # Without the archive, dnf only knows the newest. When it is out of reach, dnf
@@ -959,7 +960,7 @@ case "$*" in
         [[ -e "${T}/kernel/broken" ]] && exit 1
         touch "${T}/kernel/boot/symvers-7.3.11.xz"
         last="${*: -1}"
-        mkdir "${T}/kernel/modules/${last#kernel-modules-extra-}" ;;
+        mkdir -p "${T}/kernel/modules/${last#kernel-modules-extra-}" ;;
 esac'
 stub skopeo '[[ ! -e "${T}/kernel/no-registry" ]] || exit 1
 jq -Rn "{Tags: [inputs]}" "${T}/kernel/built"'
@@ -985,14 +986,25 @@ logged "depmod -a 7.3.11-300.fc45.x86_64" && ! grep -q '^skopeo ' "${LOG}" && ok
 # The driver's modules do not exist yet for the newest
 kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
 kernel_is 7.3.10-300.fc45.x86_64 "the newest with NVIDIA modules"
+# ...also when the base image's is newer
+kernel sterenn-nvidia 7.3.11-300.fc45.x86_64
+kernel_is 7.3.10-300.fc45.x86_64 "one before the base image's"
 [[ "${output}" == *"::warning::No NVIDIA modules yet for the kernel 7.3.11-300.fc45.x86_64"* ]] \
     && ok || fail "kernel: the one without NVIDIA modules is not named"
-# The base image already has the newest, or a newer one: it stays
-for base in 7.3.11-300.fc45.x86_64 7.4.0-300.fc45.x86_64; do
-    kernel sterenn "${base}"
-    kernel_is "${base}" "the base image's"
-    ! grep -qE '^(rpm --erase|dnf5 .* install) ' "${LOG}" && ok || fail "kernel ${base} replaced: $(cat "${LOG}")"
-done
+# The base image already has the newest: it stays, and gets its extra modules
+kernel sterenn 7.3.11-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the base image's"
+! grep -q '^rpm --erase ' "${LOG}" && grep -q '^dnf5 -y install .* kernel-modules-extra-7.3.11-300.fc45.x86_64$' "${LOG}" \
+    && ok || fail "kernel, the base image's: $(cat "${LOG}")"
+# One that Fedora's servers do not have yet: its extra modules cannot be had
+kernel sterenn 7.4.0-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the newest that can be had whole"
+# No modules for any of them: the build stops
+mv "${K}/built" "${K}/built.all"
+echo main-44-7.3.11-300.fc45.x86_64 > "${K}/built"
+kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 && "$(ls "${K}/modules")" == 7.3.8-300.fc45.x86_64 ]] && ok || fail "kernel: no NVIDIA modules at all went unseen"
+mv "${K}/built.all" "${K}/built"
 # No answer, or a failed install: the build stops, never on the old kernel
 mv "${K}/offered" "${K}/offered.all"
 : > "${K}/offered"
