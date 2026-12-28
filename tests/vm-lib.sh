@@ -193,7 +193,7 @@ monitor() {
 # when it closes.
 qmp() {
     { printf '%s\n' '{"execute":"qmp_capabilities"}' "$1"; sleep 0.5; } \
-        | socat -t 1 - UNIX-CONNECT:"${WORK}/qmp.sock" >/dev/null
+        | socat -t 1 - UNIX-CONNECT:"${WORK}/qmp.sock" | { grep '"error"' >&2 || true; }
 }
 # Usage: pointer <x> <y> [click]
 #   Moves the pointer to a point of the 1920 x 1080 screen, and clicks there.
@@ -1331,18 +1331,20 @@ stop_times() {
     esac
 }
 # Usage: vm_check_crashes <label>
-#   Programs that crashed since the system started (systemd-coredump). A crash
+#   Programs that crashed since the system started (systemd-coredump), or
+#   since its first start with CRASHES_SINCE=all. A crash
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
 #   a warning. So is a COSMIC app that crashes in wl_proxy_destroy, as they do
 #   once their window is closed, when nobody sees it (our apps leave before,
-#   with quit in build_files/first_steps/src). Errors too: a panic in the test
-#   user's session and the app problems of the tour. Run after desktop_tour,
+#   with quit in build_files/first_steps/src). Errors too: a panic in the
+#   session of a person and the app problems of the tour. Run after desktop_tour,
 #   which starts the session and some apps.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes closing line name panics
+    local label="$1" since="${CRASHES_SINCE:-0}" errors=0 crashes closing line name panics
+    vm true || { echo "::error::${label}: the system does not answer any more"; return 1; }
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
-    crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
+    crashes="$(vm "journalctl -b ${since} --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1" || true)"
     # (the crashed thread's stack is the first one, and cosmic-settings-daemon
     # has the same cut name as cosmic-settings)
     closing=" $(awk 'function ends() { if (pid && found) print pid }
@@ -1378,15 +1380,16 @@ vm_check_crashes() {
             log "${label}: stack of ${line:0:1800}"
         done
         # A Rust program says why it panicked before it aborts
-        log "${label}: panics: $(vm "journalctl -b --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
+        log "${label}: panics: $(vm "journalctl -b ${since} --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
     fi
     # Our apps, as most Rust programs, unwind on a panic: they close without
     # a core dump, and only their output says why. The session's programs and
     # the apps the tests open (demo_start) write it to the journal.
-    panics="$(vm "journalctl -b --no-pager -o short-precise _UID=\$(id -u ${DEMO_USER}) \
+    panics="$(vm "journalctl -b ${since} --no-pager -o short-precise \
+            \$(awk -F: '\$3 >= 1000 && \$3 < 60000 { print \"_UID=\" \$3 }' /etc/passwd) \
         | grep -A2 'panicked at' | head -n 30" 2>/dev/null)" || panics=""
     if [[ -n "${panics}" ]]; then
-        echo "::error::${label}: a program of the test user's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
+        echo "::error::${label}: a program of a person's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
         errors=1
     fi
     if (( ${#APP_PROBLEMS[@]} > 0 )); then

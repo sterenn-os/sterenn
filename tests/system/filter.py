@@ -111,11 +111,16 @@ def main():
         for account in (child, adult):
             if not any(seen[account][name]):
                 problems.append(f"{name} does not answer {account}")
+    reached = 0
     for server, port in SERVERS:
         answers = [as_account(account, lambda: asks(server, port)) for account in (child, adult)]
         print(f"encrypted DNS of {server}, port {port}: child {answers[0]}, adult {answers[1]}")
         if answers[0]:
             problems.append(f"the child reaches the encrypted DNS of {server}, port {port}")
+        reached += answers[1]
+    # (one may be down)
+    if reached < len(SERVERS) - 1:
+        problems.append(f"an adult reaches only {reached} of the {len(SERVERS)} encrypted DNS")
     for text in problems:
         print(f"::error::Web filter: {text}")
     return bool(problems)

@@ -32,29 +32,46 @@ PYTHON
 # Usage: app_opens <Flatpak id> [command in its place]
 #   Whether it shows a window within 90 seconds, that stays, with no crash
 app_opens() {
-    local said coredumps before command="${2:-flatpak run $1}"
+    local stays=true coredumps before command="${2:-flatpak run $1}"
     before="$(vm 'coredumpctl list --no-pager --no-legend 2>/dev/null | wc -l')"
-    said="$(window_of "${LIMIT}" 15 "${command}")" || true
+    window_stays "${LIMIT}" 15 "${command}" || stays=false
     screenshot "${SHOTS}/$1"
     coredumps="$(vm 'coredumpctl list --no-pager --no-legend 2>/dev/null | wc -l')"
-    echo "$1: ${said}"
-    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} flatpak kill $1" 2>/dev/null || true
-    [[ "$(jq -r '.stays | length > 0' <<< "${said}" 2>/dev/null)" == true && "${coredumps}" == "${before}" ]] && return
+    as_demo flatpak kill "$1" 2>/dev/null || true
+    [[ "${stays}" == true && "${coredumps}" == "${before}" ]] && return
     vm "journalctl -b --no-pager -o cat -t $1 | tail -n 15; coredumpctl list --no-pager | tail -n 3" || true
     return 1
 }
 
+as_demo() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
+
+# Usage: portal_works <last app closed>
+#   Every app of Flathub asks it for the theme before its window: without an
+#   answer none opens any more. It starts again for the apps that follow
+portal_works() {
+    as_demo timeout 20 busctl --user call org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
+        org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme >/dev/null && return
+    problem "no app opens any more once $1 is closed: the desktop portal does not answer"
+    as_demo systemctl --user --no-pager status "'xdg-*portal*'" || true
+    vm "for id in \$(pgrep -f xdg-.*portal); do
+            for task in /proc/\${id}/task/*; do echo \"\$(cat \${task}/comm): \$(cat \${task}/wchan)\"; done
+        done
+        journalctl -b --no-pager --since -3min | grep -iE 'portal|geoclue|dbus' | tail -n 40" || true
+    as_demo systemctl --user restart "'xdg-*portal*.service'" || true
+}
+
 # After an app that shows nothing: the desktop itself may be stuck since the
-# app before
+# app before, or the machine started again
 desktop_works() {
-    local said
-    said="$(window_of 30 0 "${WORKS}")" || true
+    local shows=true
+    if [[ "$(vm 'cat /proc/sys/kernel/random/boot_id')" != "${BOOT}" ]]; then
+        vm 'journalctl -b -1 --no-pager | tail -n 80' || true
+        fail "The machine stopped with $1"
+    fi
+    window_stays 30 1 "${WORKS}" || shows=false
     vm "pkill -u ${DEMO_USER} -f '^${WORKS}'" || true
-    [[ "$(jq -r '.window != null' <<< "${said}" 2>/dev/null)" == true ]] && return
-    vm "loginctl show-user ${DEMO_USER}; free -m
-        runuser -u ${DEMO_USER} -- env ${DEMO_ENV} timeout 10 busctl --user call org.freedesktop.portal.Desktop \
-            /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme
-        journalctl -b --no-pager --since -3min -p warning | tail -n 40" || true
+    [[ "${shows}" == false ]] || return 0
+    vm "loginctl show-user ${DEMO_USER}; free -m; journalctl -b --no-pager --since -3min -p warning | tail -n 40" || true
     # What it shows, in words
     tesseract "${OUT}/${SHOTS}/$1.png" - 2>/dev/null | grep . | head -n 20 || true
     fail "No window opens any more since $1"
@@ -71,21 +88,25 @@ app_install() {
 }
 
 part_run() {
-    local app installed offered turn=0 now=$(( 10#$(date +%V) % TURNS ))
+    local app installed offered turn=0 now=$(( 10#$(date -u -d "${AS_OF:-now}" +%V) % TURNS ))
     desktop_ready
+    BOOT="$(vm 'cat /proc/sys/kernel/random/boot_id')"
     installed="$(vm 'flatpak list --system --app --columns=application' | sort)"
     (( $(wc -l <<< "${installed}") > 10 )) || fail "Few apps came with the system: ${installed}"
     log "The $(wc -l <<< "${installed}") apps that come with the system"
     for app in ${installed}; do
         app_opens "${app}" || { problem "${app} does not open"; desktop_works "${app}"; }
+        portal_works "${app}"
     done
     offered="$(apps_offered)" || fail "The apps offered could not be read"
     log "The apps offered, turn $(( now + 1 )) of ${TURNS}"
     for app in $(comm -23 <(sort <<< "${offered}") <(echo "${installed}")); do
         (( turn++ % TURNS == now )) || continue
-        app_install "${app}" > "${WORK}/install.log" 2>&1 \
+        # (Flathub does not answer at times)
+        app_install "${app}" > "${WORK}/install.log" 2>&1 || { sleep 30; app_install "${app}" > "${WORK}/install.log" 2>&1; } \
             || { tail -n 5 "${WORK}/install.log"; problem "${app} cannot be installed"; continue; }
         app_opens "${app}" || { problem "${app} installs and does not open"; desktop_works "${app}"; }
+        portal_works "${app}"
         vm "flatpak uninstall --system --noninteractive -y --delete-data ${app}" >/dev/null 2>&1 || true
     done
 

@@ -68,6 +68,8 @@ def installs_it(person):
     screen.see("Installation Progress", within=120)
     screen.click("Finish Installation", within=INSTALL_TAKES)
     print(f"Installed in {(time.monotonic() - began) / 60:.0f} minutes", flush=True)
+    if not computer.reads_journal("live-session"):
+        raise Wrong("a program crashed in the live session (above)")
     computer.restarts(lambda: computer.run("systemctl reboot"))
 
 

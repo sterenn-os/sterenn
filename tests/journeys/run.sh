@@ -16,7 +16,8 @@ journeys_machine() {
 
 # Usage: read_journal <label>
 #   What the machine's journal says of the journeys: its warnings are kept, a
-#   crash fails. journeys.py calls it before each return to a state kept
+#   crash fails. journeys.py calls it before each return to a state kept,
+#   installer.py before the live session ends
 read_journal() {
     # (a list is not passed on to the shell that journeys.py starts)
     [[ -v APP_PROBLEMS ]] || APP_PROBLEMS=()
@@ -25,8 +26,11 @@ read_journal() {
 }
 
 # Usage: journeys <language> [part...]
-journeys() {
+journeys() { with_journal "${TESTS_DIR}/journeys/journeys.py" "$1" "${WORK}" "${OUT}" "${SSH_PORT}" "${@:2}"; }
+
+# Usage: with_journal <script> [arguments...]: one that calls read_journal
+with_journal() {
     export WORK OUT SSH_PORT DEMO_USER
     export -f vm log warning ours_or_cosmic vm_check_crashes read_journal
-    python3 "${TESTS_DIR}/journeys/journeys.py" "$1" "${WORK}" "${OUT}" "${SSH_PORT}" "${@:2}"
+    python3 "$@"
 }

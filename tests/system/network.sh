@@ -9,7 +9,7 @@ before_start() {
 }
 
 part_run() {
-    local app unit
+    local app unit units
     desktop_ready
     log "Our apps, Firefox and Thunderbird, opened by turns"
     for app in $(vm 'cd /usr/share/applications && grep -L "^NoDisplay=true" io.github.sterenn_os.*.desktop') \
@@ -20,12 +20,17 @@ part_run() {
         sleep 20
     done
     log "What each timer starts, once"
-    for unit in $(vm 'systemctl list-timers --all -o json' | jq -r '.[].activates' | sort -u); do
+    units="$(vm 'systemctl list-timers --all -o json' | jq -r '.[].activates' | sort -u)"
+    [[ -n "${units}" ]] || problem "no timer of the system could be listed"
+    for unit in ${units}; do
         echo "$(vm 'date -u +%T') ${unit}"
-        vm "timeout 600 systemctl start ${unit}" || warning "${unit} did not end well"
+        vm "timeout 600 systemctl start ${unit}" \
+            || { warning "${unit} did not end well"; vm "journalctl -b --no-pager -o cat -u ${unit} | tail -n 15" || true; }
     done
-    for unit in $(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemctl --user list-timers --all -o json" \
-            | jq -r '.[].activates' | sort -u); do
+    units="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemctl --user list-timers --all -o json" \
+        | jq -r '.[].activates' | sort -u)"
+    [[ -n "${units}" ]] || problem "no timer of the session could be listed"
+    for unit in ${units}; do
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} timeout 600 systemctl --user start ${unit}" \
             || warning "${unit} did not end well"
     done

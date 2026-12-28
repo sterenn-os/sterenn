@@ -86,6 +86,8 @@ full_disk() {
     vm 'for size in 20G 5G 1G 200M 20M 1M 64K 4K; do
             while fallocate -l "${size}" "/var/full-$((i += 1))" 2>/dev/null; do :; done
         done; dd if=/dev/zero of=/var/full-last bs=4k count=100000 status=none; sync; df -h /var' || true
+    ! vm 'dd if=/dev/zero of=/var/full-more bs=1M count=20 conv=fsync status=none' 2>/dev/null \
+        || problem "the test did not fill the disk"
     before="$(used_by tom)"
     if rules_set tom 60; then
         [[ "$(limit_of tom)" == 60 ]] || problem "rules said to be set are not, on a full disk"
@@ -156,14 +158,13 @@ update_cut() {
     vm "systemd-run --quiet --unit=update bootc switch ${image}"
     # Once it writes: a part of the layers is there
     sleep "$(( 60 + RANDOM % 60 ))"
-    vm 'systemctl is-active update.service; bootc status | head -n 20' || true
+    vm 'systemctl is-active update.service' \
+        || warning "The update was over before the power cut: $(vm_status | jq -c '.status.staged.image.version')"
     power_cut
     after="$(vm_booted_digest)"
     [[ -n "${after}" ]] || problem "bootc no longer says its versions after a power cut in an update"
-    if [[ "${after}" != "${before}" ]]; then
-        # It had the time to finish
-        warning "The update was over before the power cut"
-    fi
+    # (a version is ready at the next proper stop only)
+    [[ "${after}" == "${before}" ]] || warning "Another version started after the power cut"
     vm_check_system after-cut || problem "the system does not start well after a power cut in an update"
     # And the update can be made again
     vm "timeout 1500 bootc switch ${image}" > "${OUT}/update-again.log" 2>&1 \

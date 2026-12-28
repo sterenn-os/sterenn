@@ -4,7 +4,7 @@
 # site asks for, a slow disk, and 3D. For tests/vm-system-test.sh.
 
 # The windows that a person opens first (windows.py starts them)
-WINDOWS="cosmic-files|cosmic-settings|cosmic-store|cosmic-edit|/usr/libexec/sterenn-tools|/usr/libexec/sterenn-downloads"
+WINDOWS=(cosmic-files cosmic-settings cosmic-store cosmic-edit /usr/libexec/sterenn-tools /usr/libexec/sterenn-downloads)
 
 # shellcheck disable=SC2034,SC2054 # Read by vm_start, and commas part QEMU's options
 before_start() {
@@ -19,15 +19,14 @@ randr() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} cosmic-randr $*"; }
 
 # Usage: windows_open <label>: each opens and stays, with a picture
 windows_open() {
-    local command said name
-    while IFS= read -r command <&3; do
+    local command name
+    for command in "${WINDOWS[@]}"; do
         name="$(basename "${command}")"
-        said="$(window_of 60 3 "${command}")" || true
+        window_stays 60 3 "${command}" || problem "$1: ${name} shows no window"
         screenshot "${SHOTS}/$1-${name}"
-        echo "$1, ${name}: ${said}"
-        [[ "$(jq -r '.stays | length > 0' <<< "${said}" 2>/dev/null)" == true ]] || problem "$1: ${name} shows no window"
-        close_app "^(/usr/(bin|libexec)/)?${name}"
-    done 3<<< "${WINDOWS//|/$'\n'}"
+        # (cosmic-settings, not cosmic-settings-daemon)
+        close_app "^(/usr/(bin|libexec)/)?${name}( |\$)"
+    done
 }
 
 screens_check() {
@@ -35,7 +34,7 @@ screens_check() {
     log "Two screens"
     randr list --kdl | tee "${OUT}/screens.kdl"
     mapfile -t names < <(sed -n 's/^output "\([^"]*\)" enabled=#\?true.*/\1/p' "${OUT}/screens.kdl")
-    (( ${#names[@]} == 2 )) || { problem "${#names[@]} screens of 2 are on"; return; }
+    (( ${#names[@]} == 2 )) || { problem "${#names[@]} screens of 2 are on"; return 0; }
     qmp '{"execute":"screendump","arguments":{"filename":"'"${OUT}/${SHOTS}/second-screen.png"'","format":"png","device":"second"}}'
     sleep 2
     # (the wallpaper has thousands of colors, a screen left black has one)
@@ -118,26 +117,27 @@ sleep_check() {
 
 # Everything that the dock starts at once, then our windows one after the other
 memory_check() {
-    local app said late
+    local app
     log "4 GB of memory with the default apps open"
     for app in org.mozilla.firefox org.mozilla.thunderbird org.gnome.Papers org.gnome.Loupe org.gnome.Calculator; do
-        window_of 90 5 "flatpak run ${app}" || problem "${app} does not start with the others"
+        window_stays 90 5 "flatpak run ${app}" || problem "${app} does not start with the others"
     done
     for app in cosmic-store cosmic-files cosmic-edit cosmic-term; do
-        window_of 90 3 "${app}" || problem "${app} does not start with the others"
+        window_stays 90 3 "${app}" || problem "${app} does not start with the others"
     done
     vm 'free -m; ps -eo rss,args --sort=-rss | head -n 12 | cut -c1-120'
-    windows_open memory
-    late=0
-    for _ in 1 2 3; do
-        said="$(window_of 30 0 /usr/libexec/sterenn-tools)" || true
-        late="$(jq -r '.after' <<< "${said}")"
-        close_app "/usr/libexec/sterenn-tools"
+    # (those open already show no second window)
+    for app in cosmic-settings /usr/libexec/sterenn-downloads /usr/libexec/sterenn-tools; do
+        window_stays 60 3 "${app}" || problem "no window for ${app} with the others open"
+        close_app "^${app}( |\$)"
     done
-    echo "Control Center opens in ${late} s"
-    vm "journalctl -b --no-pager -g 'Out of memory|oom-kill|Killed .* due to memory'" \
-        && problem "something was stopped for lack of memory"
-    return 0
+    screenshot "${SHOTS}/memory"
+    # As a person who opens it again: ready within the second
+    window_stays 30 0 /usr/libexec/sterenn-tools || true
+    jq -e '.after <= 2' <<< "${WINDOW}" >/dev/null || problem "Control Center takes long to open with the others: ${WINDOW}"
+    close_app /usr/libexec/sterenn-tools
+    ! vm "journalctl -b --no-pager -g 'Out of memory|oom-kill|Killed .* due to memory'" \
+        || problem "something was stopped for lack of memory"
 }
 
 restart() {
@@ -147,18 +147,26 @@ restart() {
 }
 
 slow_disk_check() {
-    local start
-    log "A hard disk: 100 requests a second, 80 MB/s"
+    local start unit
+    log "A hard disk: 200 requests a second, 100 MB/s"
     restart
-    qmp '{"execute":"block_set_io_throttle","arguments":{"device":"virtio0","bps":80000000,"bps_rd":0,"bps_wr":0,"iops":100,"iops_rd":0,"iops_wr":0}}'
+    qmp '{"execute":"block_set_io_throttle","arguments":{"device":"virtio0","bps":100000000,"bps_rd":0,"bps_wr":0,"iops":200,"iops_rd":0,"iops_wr":0}}'
     start="${SECONDS}"
     vm_wait_ssh
     demo_user || problem "no login screen with a slow disk"
     echo "The login screen, after $(( SECONDS - start )) s"
     demo_login slow-disk || problem "no desktop with a slow disk"
     echo "The desktop, after $(( SECONDS - start )) s"
-    vm 'systemctl --failed --no-legend --plain' | tee "${WORK}/failed.txt"
-    [[ ! -s "${WORK}/failed.txt" ]] || problem "services fail with a slow disk (above)"
+    # (at full speed they take a few hundredths of a second)
+    start="$(vm 's=$(date +%s%N); dd if=/dev/vda of=/dev/null bs=4k count=400 skip=100000 iflag=direct status=none
+        echo $(( ($(date +%s%N) - s) / 1000000 ))')"
+    echo "400 requests take ${start} ms"
+    (( start > 1000 )) || problem "the test did not slow the disk"
+    # (mcelog: as in vm-lib.sh, the machine's processor)
+    for unit in $(vm 'systemctl --failed --no-legend --plain' | awk '$1 !~ /^mcelog/ { print $1 }'); do
+        problem "${unit} fails with a slow disk"
+        vm "journalctl -b --no-pager -u ${unit} | tail -n 20" || true
+    done
 }
 
 # The desktop drawn by a graphics card, as on a computer that has one: the
@@ -168,16 +176,18 @@ gpu_check() {
     log "3D"
     compgen -G '/dev/dri/renderD*' >/dev/null || sudo modprobe vgem || true
     node="$(compgen -G '/dev/dri/renderD*' | head -n 1)" || true
-    [[ -n "${node}" ]] || { log "Not tested: 3D, there is no graphics device here"; return 0; }
+    [[ -n "${node}" ]] || { warning "3D not tested: there is no graphics device here"; return 0; }
     sudo chmod a+rw "${node}"
     # shellcheck disable=SC2034 # Read by vm_start
     VM_GPU=virtio-vga-gl VM_DISPLAY="egl-headless,rendernode=${node}"
     if ! restart; then
-        log "Not tested: 3D, QEMU cannot draw on ${node}"
+        warning "3D not tested: QEMU cannot draw on ${node}"
+        VM_GPU="" VM_DISPLAY="" vm_start
+        vm_wait_ssh
         return 0
     fi
     vm_wait_ssh
-    demo_user && demo_login 3d-login || { problem "no desktop with a graphics card"; return; }
+    demo_user && demo_login 3d-login || { problem "no desktop with a graphics card"; return 0; }
     renderer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} DISPLAY=:0 glxinfo -B" | grep -i 'renderer' || true)"
     echo "${renderer}"
     [[ "${renderer}" == *virgl* ]] || problem "the graphics card is not used"

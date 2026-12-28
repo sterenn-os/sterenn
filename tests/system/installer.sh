@@ -4,6 +4,9 @@
 # site names. The kickstart of tests/vm-iso-install-test.sh checks the
 # system it installs at each release. For tests/vm-system-test.sh.
 
+# shellcheck source=tests/journeys/run.sh
+source "${TESTS_DIR}/journeys/run.sh"
+
 ISO=https://download.sterenn-os.org/sterenn-live-amd64.iso
 
 # In place of the image under test: a computer with an empty disk and the
@@ -29,7 +32,7 @@ machine_start() {
 
 part_run() {
     log "The live session and the installer"
-    if ! python3 "${TESTS_DIR}/journeys/installer.py" "${WORK}" "${OUT}" "${SSH_PORT}"; then
+    if ! with_journal "${TESTS_DIR}/journeys/installer.py" "${WORK}" "${OUT}" "${SSH_PORT}"; then
         vm 'tail -n 30 /tmp/anaconda.log /tmp/program.log 2>/dev/null; journalctl -b --no-pager -p warning | tail -n 30' || true
         problem "a person could not install from the ISO (above)"
         return 0

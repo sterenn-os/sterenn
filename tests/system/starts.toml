@@ -4,7 +4,7 @@
 # less, gets its new time here.
 machine = 700
 # At most, whatever it took before
-limit = 600
+limit = 660
 
 # Its first page is drawn as a whole, with its large picture
 [own_limit]

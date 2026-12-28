@@ -185,7 +185,7 @@ localsend_check() {
     log "A file sent with LocalSend"
     there port_open "${HERE_IP}" 53317 && problem "LocalSend's port answers before it opens"
     settings="/home/${DEMO_USER}/.var/app/${app}/data/${app}/shared_preferences.json"
-    window_of 60 10 "flatpak run ${app}" || problem "LocalSend does not open"
+    window_stays 60 10 "flatpak run ${app}" || problem "LocalSend does not open"
     screenshot localsend
     vm "flatpak kill ${app}; sleep 2; cat ${settings}" | jq -c 'keys' || true
     # A person says yes to each file: here, once for all
@@ -221,7 +221,7 @@ PYTHON
 # The backup made here, opened on the other computer with its password
 restore_check() {
     # shellcheck disable=SC2034 # disk and uuid: from backup_set_up
-    local uid disk="" uuid="" line id shown backup=/usr/libexec/sterenn-backup
+    local uid disk="" uuid="" id shown backup=/usr/libexec/sterenn-backup
     log "The family backup, opened on another computer"
     uid="$(vm "id -u ${DEMO_USER}")"
     vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ~/Documents && echo from the living room > ~/Documents/letter.txt'"
@@ -241,8 +241,8 @@ restore_check() {
     there wait_for 600 "jq -e '.last != null' /var/lib/sterenn/backup/state.json" \
         || problem "no copy of the second computer"
     there vm "PKEXEC_UID=${uid} ${backup} dates :others" | tee "${WORK}/others"
-    line="$(grep " living-room .*${DEMO_USER}" "${WORK}/others" | head -n 1)"
-    id="$(awk '{ print $2 }' <<< "${line}")"
+    # (<date> <copy> <computer>_<number> account-<name>)
+    id="$(awk -v name="account-${DEMO_USER}" '$3 ~ /^living-room_/ && $4 == name { print $2; exit }' "${WORK}/others")"
     [[ -n "${id}" ]] || { problem "the copies of the first computer are not listed there"; return; }
     shown="$(there vm "PKEXEC_UID=${uid} ${backup} open :others ${id}")" \
         || { problem "the copy of the first computer does not open there"; return; }
@@ -270,4 +270,5 @@ part_run() {
     desktop_ready
     localsend_check
     there vm 'journalctl -b --no-pager' > "${OUT}/journal-there.log" || true
+    there vm_check_crashes there || problem "programs crashed on the second computer"
 }

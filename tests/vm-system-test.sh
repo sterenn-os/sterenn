@@ -9,8 +9,9 @@
 #   or an image built on this machine, in root's podman: localhost/sterenn:dev
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM,
 # python3-pil.
-set -euo pipefail
-trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
+set -eEuo pipefail
+# (once: not in the $(...) that it happened in as well)
+trap '(( BASH_SUBSHELL )) || echo "::error::Command failed, ${BASH_SOURCE[0]##*/}, line ${LINENO}: ${BASH_COMMAND}"' ERR
 
 IMAGE="$1"
 PART="$2"
@@ -18,6 +19,8 @@ OUT="$(realpath -m "$3")"
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 SYSTEM="${TESTS_DIR}/system"
+# shellcheck disable=SC2034 # Read by vm_check_crashes: some parts restart
+CRASHES_SINCE=all
 errors=0
 # A finding: the other checks of the part still run
 problem() { echo "::error::${PART}: $*"; errors=1; }
@@ -51,6 +54,15 @@ desktop_ready() {
 #   Starts it on that desktop: what tests/system/windows.py says of its window
 window_of() {
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} python3 - $*" < "${SYSTEM}/windows.py"
+}
+
+# Usage: window_stays <seconds> <seconds more> <command>
+#   Whether it shows a window that is still there after the seconds more. What
+#   windows.py says is left in WINDOW
+window_stays() {
+    WINDOW="$(window_of "$@")" || true
+    echo "$3: ${WINDOW}"
+    [[ "$(jq -r '.stays | length > 0' <<< "${WINDOW}" 2>/dev/null)" == true ]]
 }
 
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
