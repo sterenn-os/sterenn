@@ -8,8 +8,12 @@
 set -euox pipefail
 
 packages=(kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra)
-# (updates keeps the latest build only, updates-archive the ones before)
-repos=(--repo=fedora --repo=updates --repo=updates-archive)
+repos=(--repo=fedora --repo=updates)
+if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
+    # updates keeps the latest build only, the archive the ones before. Out of
+    # reach, dnf would leave it out without a word
+    repos+=(--repo=updates-archive --setopt=updates-archive.skip_if_unavailable=False)
+fi
 installed() { rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core; }
 base="$(installed)"
 
@@ -25,7 +29,7 @@ chosen=""
 while read -r kver; do
     if [[ "${IMAGE_NAME}" == *-nvidia ]] \
         && ! grep -qxF "main-${FEDORA_MAJOR_VERSION}-${kver}" <<< "${modules}"; then
-        echo "Kernel ${kver}: no NVIDIA modules yet, trying the one before"
+        echo "::warning::No NVIDIA modules yet for the kernel ${kver}: ${IMAGE_NAME} takes one before it"
         continue
     fi
     chosen="${kver}"
@@ -46,8 +50,8 @@ if [[ "${chosen}" != "${base}" ]]; then
 fi
 dnf5 -y install "${repos[@]}" "${packages[@]/%/-${chosen}}"
 depmod -a "${chosen}"
-# No later step moves it: the driver's modules are built for this one
-dnf5 versionlock add "${packages[@]}"
+# (a list of its symbols that only a boot partition has a use for)
+rm -f /boot/symvers-*
 
 [[ "$(installed)" == "${chosen}" ]] || { echo "Kernel $(installed) instead of ${chosen}"; exit 1; }
 echo "Kernel: ${chosen} (base image: ${base})"

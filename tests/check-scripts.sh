@@ -836,7 +836,7 @@ room "${T}/no-sizes"
 K="${T}/kernel"
 hook="${K}/install.d/00-image-build.install"
 sed -e "s|/usr/lib/modules|${K}/modules|g; s|/etc/kernel/install.d|${K}/install.d|g" \
-    build_files/06-kernel.sh > "${T}/06-kernel.sh"
+    -e "s|/boot/|${K}/boot/|g" build_files/06-kernel.sh > "${T}/06-kernel.sh"
 # The kernel installed is the folder in modules. dnf offers those of
 # ${K}/offered, and installs only while kernel-install is held back
 stub rpm 'case "$1" in
@@ -844,12 +844,26 @@ stub rpm 'case "$1" in
     -qa) echo kernel-core ;;
     --erase) [[ -x "${T}/kernel/install.d/00-image-build.install" ]] ;;
 esac'
-stub dnf5 'case "$*" in
-    *repoquery*) cat "${T}/kernel/offered" ;;
+# Without the archive, dnf only knows the newest. When it is out of reach, dnf
+# says so only if asked
+stub dnf5 'archive=" --repo=updates-archive "
+case "$*" in
+    *repoquery*)
+        [[ "$*" == *" --repo=fedora --repo=updates "* ]] || exit 1
+        if [[ " $* " != *"${archive}"* ]]; then
+            sort -rV "${T}/kernel/offered" | head -n 1
+        elif [[ ! -e "${T}/kernel/no-archive" ]]; then
+            cat "${T}/kernel/offered"
+        elif [[ "$*" == *" --setopt=updates-archive.skip_if_unavailable=False "* ]]; then
+            exit 1
+        else
+            sort -rV "${T}/kernel/offered" | head -n 1
+        fi ;;
     *" install "*)
         "${T}/kernel/install.d/00-image-build.install"
         [[ $? == 77 ]] || exit 1
         [[ -e "${T}/kernel/broken" ]] && exit 1
+        touch "${T}/kernel/boot/symvers-7.3.11.xz"
         last="${*: -1}"
         mkdir -p "${T}/kernel/modules/${last#kernel-modules-extra-}" ;;
 esac'
@@ -858,13 +872,12 @@ jq -Rn "{Tags: [inputs]}" "${T}/kernel/built"'
 stub depmod
 kernel() { # image name, the base image's kernel
     rm -rf "${K}/modules" "${K}/install.d"
-    mkdir -p "${K}/modules/$2"
+    mkdir -p "${K}/modules/$2" "${K}/boot"
     run IMAGE_NAME="$1" FEDORA_MAJOR_VERSION=45 bash "${T}/06-kernel.sh"
 }
 kernel_is() { # version, what is checked
     { [[ "${status}" == 0 && "$(ls "${K}/modules")" == "$1" && ! -e "${hook}" ]] \
-        && [[ "$(tail -n 1 "${LOG}")" == "rpm -q "* ]] \
-        && grep -q '^dnf5 versionlock add kernel kernel-core ' "${LOG}"; } \
+        && [[ "$(tail -n 1 "${LOG}")" == "rpm -q "* ]]; } \
         && ok || fail "kernel, $2 (${status}): $(ls "${K}/modules"), ${output##*$'\n'}"
 }
 mkdir -p "${K}"
@@ -873,6 +886,7 @@ printf 'main-45-7.3.%s-300.fc45.x86_64\n' 8 9 10 > "${K}/built"
 echo main-44-7.3.11-300.fc45.x86_64 >> "${K}/built"
 kernel sterenn 7.3.8-300.fc45.x86_64
 kernel_is 7.3.11-300.fc45.x86_64 "the newest"
+[[ "${output}" != *"::warning::No"* && ! -e "${K}/boot/symvers-7.3.11.xz" ]] && ok || fail "kernel: ${output}"
 logged "depmod -a 7.3.11-300.fc45.x86_64" && ! grep -q '^skopeo ' "${LOG}" && ok || fail "kernel: $(cat "${LOG}")"
 # The driver's modules do not exist yet for the newest
 kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
@@ -880,11 +894,16 @@ kernel_is 7.3.10-300.fc45.x86_64 "the newest with NVIDIA modules"
 # ...also when the base image's is newer
 kernel sterenn-nvidia 7.3.11-300.fc45.x86_64
 kernel_is 7.3.10-300.fc45.x86_64 "one before the base image's"
+[[ "${output}" == *"::warning::No NVIDIA modules yet for the kernel 7.3.11-300.fc45.x86_64"* ]] \
+    && ok || fail "kernel: the one without NVIDIA modules is not named"
 # The base image already has the newest: it stays, and gets its extra modules
 kernel sterenn 7.3.11-300.fc45.x86_64
 kernel_is 7.3.11-300.fc45.x86_64 "the base image's"
 ! grep -q '^rpm --erase ' "${LOG}" && grep -q '^dnf5 -y install .* kernel-modules-extra-7.3.11-300.fc45.x86_64$' "${LOG}" \
     && ok || fail "kernel, the base image's: $(cat "${LOG}")"
+# One that Fedora's servers do not have yet: its extra modules cannot be had
+kernel sterenn 7.4.0-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the newest that can be had whole"
 # No modules for any of them: the build stops
 mv "${K}/built" "${K}/built.all"
 echo main-44-7.3.11-300.fc45.x86_64 > "${K}/built"
@@ -901,6 +920,12 @@ touch "${K}/no-registry"
 kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 ]] && ok || fail "kernel: no list of NVIDIA modules went unseen"
 rm "${K}/no-registry"
+touch "${K}/no-archive"
+kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 ]] && ok || fail "kernel: the older ones out of reach went unseen"
+kernel sterenn 7.3.8-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the newest, without the archive"
+rm "${K}/no-archive"
 touch "${K}/broken"
 kernel sterenn 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 && ! -e "${hook}" ]] && ok || fail "kernel: a failed install went unseen"

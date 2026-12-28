@@ -4,8 +4,8 @@ description: >-
   "" is sterenn, "nvidia" is sterenn-nvidia. Pull requests only test
   the NVIDIA image when they change something about NVIDIA (the name of a
   changed file, or an added or removed line; not the unchanged lines around
-  them) or when they come from Renovate (base image updates can change the kernel the
-  NVIDIA modules are built for) or move to another Fedora release (BASE_TAG).
+  them), the kernel (06-kernel.sh, 60-initramfs.sh) or the Fedora release
+  (BASE_TAG), or when they come from Renovate.
   Everything else gets both images. The main
   build tests both anyway and never publishes an image that fails.
   Needs GH_TOKEN with pull-requests: read.
@@ -46,7 +46,8 @@ runs:
           # comment built the second image for nothing.
           if gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" > "${diff}" \
              && ! grep -qiE '^([+-]|diff --git |rename (from|to) ).*nvidia' "${diff}" \
-             && ! grep -q '^+ARG BASE_TAG=' "${diff}"; then
+             && ! grep -qE '^diff --git .*/(06-kernel|60-initramfs)\.sh' "${diff}" \
+             && ! grep -qE '^\+ARG BASE_(TAG|IMAGE)=' "${diff}"; then
             suffixes='[""]'
             echo "::notice::The pull request does not touch NVIDIA: sterenn-nvidia is tested by the main build only"
           fi

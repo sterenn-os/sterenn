@@ -437,6 +437,7 @@ python3 -I .github/scripts/check-vex.py
 # Which missing Fedora fixes need a person, and the issue that lists them
 python3 -I .github/scripts/fedora-fixes.py --self-test
 python3 -I .github/scripts/crate-fixes.py --self-test
+python3 -I .github/scripts/upstream-ages.py --self-test
 
 # The exchange with Mozilla that signs our Firefox add-ons, against a stand-in
 python3 -I .github/scripts/mozilla-sign.py --self-test
