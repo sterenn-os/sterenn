@@ -1306,8 +1306,15 @@ cp -a /usr/lib/firewalld "${LINK_ROOT}/usr/lib/"
 cp /etc/firewalld/firewalld.conf "${LINK_ROOT}/etc/firewalld/"
 cp /etc/firewalld/zones/*.xml "${LINK_ROOT}/etc/firewalld/zones/"
 echo "out of date" > "${LINK_ROOT}/etc/firewalld/services/sterenn-family-link.xml"
-SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root="${LINK_ROOT}" - \
-    < /usr/lib/tmpfiles.d/sterenn-firewall.conf
+link_root_start() {
+    SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root="${LINK_ROOT}" - \
+        < /usr/lib/tmpfiles.d/sterenn-firewall.conf
+}
+link_root_start
+# (LocalSend's ports, changed by an administrator, stay)
+sed -i 's/port="53317"/port="53318"/' "${LINK_ROOT}/etc/firewalld/services/localsend.xml"
+link_root_start
+grep -q 'port="53318"' "${LINK_ROOT}/etc/firewalld/services/localsend.xml"
 rm "${LINK_ROOT}"/usr/lib/firewalld/services/{localsend,sterenn-family-link}.xml
 link_root_firewall() {
     firewall-offline-cmd --default-config "${LINK_ROOT}/usr/lib/firewalld" \
