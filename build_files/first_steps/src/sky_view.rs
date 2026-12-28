@@ -570,13 +570,19 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
         .body(tr("The place stays on this computer: nothing is sent."))
         .control(widget::scrollable(control).height(Length::Fill))
         .height(Length::Fill)
-        .max_height(SETTINGS_HEIGHT)
+        .max_height(settings_height())
         .primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         .into()
 }
 
-/// How high the settings are, with nothing to scroll
-const SETTINGS_HEIGHT: f32 = 470.0;
+/// How high the settings are with nothing to scroll: their lines, and the room
+/// between them, which changes with the density
+fn settings_height() -> f32 {
+    let room = theme::spacing();
+    let gaps =
+        2 * room.space_m + room.space_l + room.space_s + 3 * (room.space_xs + room.space_xxs);
+    314.0 + f32::from(gaps)
+}
 
 /// A town's row in the settings, its line between rows included
 const FOUND_ROW: f32 = 49.0;

@@ -67,8 +67,8 @@ const COLUMNS: [&[&[usize]]; 3] = [
 ];
 
 /// The least room of a column, its margin included: under it, the words of a
-/// line and its keys no longer hold side by side
-const COLUMN: f32 = 340.0;
+/// line and its keys no longer hold side by side in every language
+pub(super) const COLUMN: f32 = 370.0;
 
 /// As many columns as the window has room for
 fn columns(width: f32) -> &'static [&'static [usize]] {

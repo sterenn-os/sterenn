@@ -289,7 +289,22 @@ impl Operation for Find {
                     bounds.width
                 ));
             }
-        } else if let Some(title) = above
+            return;
+        }
+        // On several lines, a word longer than a line is split
+        let letters = if is((bounds.height / line).round() * line) {
+            caption
+        } else {
+            14.0
+        };
+        let long = |word: &&str| {
+            word.chars().count() as f32 * letters > bounds.width
+                && width_of(word, letters) > bounds.width + 1.0
+        };
+        if let Some(word) = words.split_whitespace().find(long) {
+            self.wrong.push(format!("“{word}” is split"));
+        }
+        if let Some(title) = above
             && [2.0, 3.0, 4.0].iter().any(|lines| is(lines * line))
             && title.height < 1.5 * line
             && (title.x - bounds.x).abs() < 0.1
