@@ -83,7 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          ASKED: ${{ inputs.parts }}
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'installer' || '' }}  # TEMPORARY
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
@@ -95,7 +95,7 @@ jobs:
           changed=""
           if [[ -n "${PR}" ]]; then
             changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" --jq '.[].filename')"
-          elif [[ -n "${BEFORE}" ]]; then
+          elif [[ -n "${BEFORE}" && -z "${ASKED}" ]]; then
             changed="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE}...${GITHUB_SHA}" --jq '.files[].filename')"
           fi
           if [[ -n "${changed}" ]]; then
@@ -216,6 +216,22 @@ jobs:
           [[ -e "tests/system/${PART}.sh" ]] \
             || { echo "::notice::This version is older than ${PART}: not checked"; exit 0; }
           tests/vm-system-test.sh "${IMAGE}" "${PART}" "${RUNNER_TEMP}/system"
+
+      # TEMPORARY
+      - name: Pictures in the log
+        if: failure()
+        run: |
+          python3 - "${RUNNER_TEMP}/system/screenshots" <<'E'
+          import base64, io, sys
+          from pathlib import Path
+          from PIL import Image
+          every = sorted(p for p in Path(sys.argv[1]).glob("*") if p.suffix in (".png", ".ppm"))
+          every.sort(key=lambda p: p.stat().st_mtime)
+          for path in every[-6:]:
+              out = io.BytesIO()
+              Image.open(path).convert("RGB").resize((1152, 648)).save(out, "JPEG", quality=55)
+              print("PICTURE", path.name, base64.b64encode(out.getvalue()).decode())
+          E
 
       - name: Publish the results
         if: always() && steps.test.outcome != 'skipped'
