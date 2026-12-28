@@ -65,7 +65,7 @@
         }
       ],
       "status": "affected",
-      "action_statement": "In the programs built here, only accesskit, the accessibility toolkit that libcosmic pins, brings this 5.x version, on a user's own accessibility bus, which only that user's programs reach. It has no fixed release yet, and is replaced when a COSMIC update moves accesskit to one that uses a fixed zbus. Until then a program on that bus could stop answering an assistive tool until it is started again. The apps' other zbus is a fixed version. The login and lock screens are built here with a fixed version. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
+      "action_statement": "In the programs built here, only accesskit, the accessibility toolkit that libcosmic pins, brings this 5.x version, on a user's own session and accessibility buses, which only that user's programs reach. It has no fixed release yet, and is replaced when a COSMIC update moves accesskit to one that uses a fixed zbus. Until then a program on one of them could stop answering an assistive tool until it is started again. The apps' other zbus is a fixed version. The login and lock screens are built here with a fixed version. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
     }
   ]
 }

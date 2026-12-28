@@ -70,6 +70,8 @@ children_rules_hold() {
             || problem "Tom's screen time used today was not kept"
         vm 'env -i PAM_USER=tom /usr/libexec/sterenn-parental-daemon login-check' >/dev/null 2>&1 \
             && problem "the login check lets Tom in after his time was up"
+    else
+        log "Not checked: Tom's screen time, as his day ended (${TOM_DAY}, now ${today:-unknown})."
     fi
     vm 'env -i PAM_USER=paul /usr/libexec/sterenn-parental-daemon login-check' >/dev/null 2>&1 \
         && problem "the login check lets Paul in at bedtime"
