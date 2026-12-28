@@ -1,6 +1,7 @@
 """The virtual machine a journey runs on: commands over SSH, to check what a
 window did, its states kept, and the words its programs show in the language
 of the test."""
+import json
 import subprocess
 import sys
 import time
@@ -23,6 +24,8 @@ class Computer:
     def __init__(self, key, port, qmp):
         self.qmp = qmp
         self.plugged = []
+        # Its version (version()) before a journey to another one
+        self.came_with = None
         self.ssh = [
             "ssh", "-q", "-i", key, "-p", str(port),
             "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
@@ -52,17 +55,42 @@ class Computer:
 
     def reaches(self, site):
         """Whether a site on the internet answers it."""
-        return self.run(f"curl -fsSL -m 20 --retry 2 -o /dev/null {site}")[0]
+        return self.run(f"curl -fsSL -m 20 --retry 2 -o /dev/null '{site}'")[0]
+
+    def calls(self, function, *words):
+        """A function of the shell script that runs the journeys: whether it
+        went well."""
+        command = ["bash", "-euo", "pipefail", "-c", '"$@"', "bash", function, *words]
+        try:
+            return subprocess.run(command, check=False, timeout=300).returncode == 0
+        except subprocess.TimeoutExpired:
+            print(f"::error::{function} {' '.join(words)}: not done in 5 minutes", flush=True)
+            return False
 
     def reads_journal(self, label):
         """What the machine's journal says so far: whether nothing crashed."""
-        # (a function of tests/vm-journeys-test.sh)
-        reads = ["bash", "-c", 'read_journal "$1"', "bash", label]
-        try:
-            return subprocess.run(reads, check=False, timeout=300).returncode == 0
-        except subprocess.TimeoutExpired:
-            print(f"::error::{label}: the machine did not give its journal in 5 minutes", flush=True)
-            return False
+        return self.calls("read_journal", label)
+
+    def restarts(self, press, meanwhile=None, within=600):
+        """`press` starts it again. Until its new start answers."""
+        boot = "cat /proc/sys/kernel/random/boot_id"
+        before = self.does(boot)
+        press()
+        if meanwhile:
+            meanwhile()
+        end = time.monotonic() + within
+        while True:
+            worked, now = self.run(boot)
+            if worked and now != before:
+                return
+            if time.monotonic() > end:
+                raise Wrong(f"the computer did not start again in {within} s")
+            time.sleep(3)
+
+    def version(self):
+        """The image that runs, and its digest."""
+        booted = json.loads(self.does("bootc status --json"))["status"]["booted"]["image"]
+        return booted["image"]["image"], booted["imageDigest"]
 
     def plugs_in(self, name, image):
         """A USB drive."""

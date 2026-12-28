@@ -20,6 +20,8 @@ OUT="$(realpath -m "$3")"
 PARTS=("${@:4}")
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
+# shellcheck source=tests/journeys/run.sh
+source "$(dirname "$0")/journeys/run.sh"
 declare -A locales=([en]=en_US [de]=de_DE [es]=es_ES [fr]=fr_FR [it]=it_IT
     [nl]=nl_NL [pl]=pl_PL [pt_BR]=pt_BR)
 locale="${locales[${LANGUAGE}]:?not a language of our apps}.UTF-8"
@@ -31,14 +33,9 @@ if [[ "${IMAGE}" != localhost/* ]]; then
 fi
 vm_install "${IMAGE}" "${IMAGE}"
 [[ "${IMAGE}" == localhost/* ]] || sudo podman rmi -f "${IMAGE}" >/dev/null || true
-# A tablet for the pointer, a USB controller for the backup's drive
-# shellcheck disable=SC2054 # QEMU options are comma-separated
-VM_EXTRA_ARGS=(-device virtio-tablet-pci -device qemu-xhci,id=xhci)
+journeys_machine
 # Away from bedtime, whatever the hour the test runs at
 VM_TIME_ZONE="$(afternoon_time_zone)"
-VM_MEMORY=6144
-# A journey that fails is tried again from a state kept before it
-VM_KEEPS_STATES=1
 vm_start
 vm_wait_ssh
 
@@ -56,18 +53,7 @@ vm "install -d /run/journeys && cd /run/journeys \
     && systemd-run -q --unit=journeys-site python3 -m http.server 8000 --bind 127.0.0.1 --directory /run/journeys"
 demo_user || fail "No login screen for the journeys"
 
-# Usage: read_journal <label>
-#   What the machine's journal says of the journeys: its warnings are kept, a
-#   crash fails. journeys.py calls it before each return to a state kept
-read_journal() {
-    vm 'journalctl -b --no-pager -p warning' > "${OUT}/journal-$1.log" || true
-    vm_check_crashes "$1"
-}
-export WORK OUT SSH_PORT DEMO_USER
-export -f vm log warning ours_or_cosmic vm_check_crashes read_journal
-
 log "Journeys in ${LANGUAGE}"
-python3 "${TESTS_DIR}/journeys/journeys.py" "${LANGUAGE}" "${WORK}" "${OUT}" "${SSH_PORT}" \
-    ${PARTS[@]+"${PARTS[@]}"} || errors=1
+journeys "${LANGUAGE}" ${PARTS[@]+"${PARTS[@]}"} || errors=1
 read_journal "journeys-${LANGUAGE}" || errors=1
 exit "${errors}"
