@@ -18,6 +18,8 @@ journeys_machine() {
 #   What the machine's journal says of the journeys: its warnings are kept, a
 #   crash fails. journeys.py calls it before each return to a state kept
 read_journal() {
+    # (a list is not passed on to the shell that journeys.py starts)
+    [[ -v APP_PROBLEMS ]] || APP_PROBLEMS=()
     vm 'journalctl -b --no-pager -p warning' > "${OUT}/journal-$1.log" || true
     vm_check_crashes "$1"
 }

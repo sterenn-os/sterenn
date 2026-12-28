@@ -36,8 +36,11 @@ class Computer:
 
     def run(self, command, given=None):
         """A command as root: whether it worked, and what it said."""
-        result = subprocess.run([*self.ssh, command], input=given, capture_output=True,
-                                text=True, timeout=300)
+        try:
+            result = subprocess.run([*self.ssh, command], input=given, capture_output=True,
+                                    text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return False, "no answer in 5 minutes"
         return result.returncode == 0, result.stdout.strip()
 
     def does(self, command, given=None):

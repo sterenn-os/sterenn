@@ -83,7 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'installer' || '' }}  # TEMPORARY
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'versions' || '' }}  # TEMPORARY
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail

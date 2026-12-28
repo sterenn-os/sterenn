@@ -168,9 +168,10 @@ def family_moves_in(person):
 def new_features_early(person):
     """The switch that follows the other channel."""
     screen, computer, t = person.screen, person.computer, person.t
-    tool(person, t("Update"))
-    screen.click(t("Get new features early"))
-    person.gives_password(f"{OURS}.updates.manage", t("Update"))
+    early = t("Get new features early")
+    tool(person, early)
+    screen.click(early)
+    person.gives_password(f"{OURS}.updates.manage", early)
     screen.shot("early-download")
     waits_for_the_download(person, "sterenn:testing")
     screen.see(t("Takes effect at the next restart"))
