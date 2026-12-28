@@ -521,6 +521,8 @@ mutants jobs="3" since="":
         done > ../../output/since.diff
         changed=(--in-diff ../../output/since.diff)
     fi
+    # A mutant that loops for ever fails at 4 GB, before the computer slows down
+    ulimit -v 4194304
     env -u CARGO_TARGET_DIR TMPDIR="{{ justfile_directory() }}/output" \
         cargo mutants "${packages[@]}" "${changed[@]}" -j {{ jobs }} || true
     if [[ -f mutants.out/outcomes.json ]]; then

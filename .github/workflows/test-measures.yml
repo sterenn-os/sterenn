@@ -103,6 +103,8 @@ jobs:
           TMPDIR: ${{ github.workspace }}/output
         run: |
           mkdir -p "${TMPDIR}"
+          # A mutant that loops for ever fails at 4 GB, before the runner stops
+          ulimit -v 4194304
           # (missed mutants make it end with 2, timeouts with 3: the total decides, below)
           status=0
           # shellcheck disable=SC2086 # one word per package
