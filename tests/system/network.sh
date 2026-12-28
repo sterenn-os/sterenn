@@ -16,10 +16,12 @@ part_run() {
             org.mozilla.firefox.desktop org.mozilla.thunderbird.desktop; do
         demo_start gio launch "\$(ls /usr/share/applications/${app} /var/lib/flatpak/exports/share/applications/${app} 2>/dev/null | head -n 1)" \
             || problem "${app} does not start"
+        echo "$(vm 'date -u +%T') ${app}"
         sleep 20
     done
     log "What each timer starts, once"
     for unit in $(vm 'systemctl list-timers --all -o json' | jq -r '.[].activates' | sort -u); do
+        echo "$(vm 'date -u +%T') ${unit}"
         vm "timeout 600 systemctl start ${unit}" || warning "${unit} did not end well"
     done
     for unit in $(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemctl --user list-timers --all -o json" \

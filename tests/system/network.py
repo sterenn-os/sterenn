@@ -13,6 +13,7 @@ import ipaddress
 import struct
 import sys
 import tempfile
+import time
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -22,18 +23,21 @@ PAGE = HERE.parents[1] / "website/guide/en/privacy.txt"
 # QEMU's own network: the host, its name server, and the machine's addresses
 QEMU = [ipaddress.ip_network(net) for net in ("10.0.2.0/24", "fec0::/64")]
 TCP, UDP, A, AAAA = 6, 17, 1, 28
+# The network gives the machine its address (DHCP)
+DHCP = (67, 68)
 
 
 def packets(capture):
-    """The network packets of a capture file"""
+    """The network packets of a capture file, with their time"""
     with open(capture, "rb") as file:
         magic, *_ = struct.unpack("<IHHiIII", file.read(24))
         if magic != 0xA1B2C3D4:
             sys.exit(f"{capture} is not a capture")
         while len(head := file.read(16)) == 16:
-            data = file.read(struct.unpack("<IIII", head)[2])
+            seconds, _, size, _ = struct.unpack("<IIII", head)
+            data = file.read(size)
             if len(data) > 34:
-                yield data
+                yield seconds, data
 
 
 def opened(frame):
@@ -88,10 +92,10 @@ def answered(message):
 
 
 def contacted(capture):
-    """The names asked for with their count, and the connections to an
-    address that no name led to"""
-    names, known, others = Counter(), set(), Counter()
-    for frame in packets(capture):
+    """The names asked for with their count, the connections to an address
+    that no name led to, and when each came first"""
+    names, known, others, first = Counter(), set(), Counter(), {}
+    for seconds, frame in packets(capture):
         packet = opened(frame)
         if not packet:
             continue
@@ -103,22 +107,25 @@ def contacted(capture):
                 continue
             if asked and port == 53:
                 names[asked] += 1
+                first.setdefault(asked, seconds)
             known.update(found)
         # A connection that the machine opens: the first packet of TCP, any of UDP
         elif any(source in net for net in QEMU) or source.is_link_local or source.is_unspecified:
-            if any(target in net for net in QEMU) or proto == TCP and flags & 0x12 != 2:
+            if any(target in net for net in QEMU) or proto == TCP and flags & 0x12 != 2 or port in DHCP:
                 continue
             others[f"{target} port {port}", target] += 1
-    return names, Counter({name: count for (name, target), count in others.items() if target not in known})
+            first.setdefault(f"{target} port {port}", seconds)
+    return names, Counter({name: count for (name, target), count in others.items() if target not in known}), first
 
 
-def compare(names, others, told, page):
+def compare(names, others, first, told, page):
     """What the page does not tell, and lines of the list that lead nowhere"""
     problems = [f"no line of the page starts with: {line}" for line in dict.fromkeys(told.values())
                 if f"- **{line}" not in page]
     for name, count in sorted((names + others).items()):
         lines = [line for pattern, line in told.items() if fnmatch.fnmatch(name, pattern)]
-        print(f"{count:6} {name}: {lines[0] if lines else 'NOT TOLD'}")
+        at = time.strftime("%T", time.gmtime(first.get(name, 0)))
+        print(f"{at} {count:4} {name}: {lines[0] if lines else 'NOT TOLD'}")
         if not lines:
             problems.append(f"not on the page: {name}")
     return problems
@@ -135,7 +142,7 @@ def self_test():
     def packet(proto, source, target, ports, rest):
         frame = bytes(12) + b"\x08\0" + b"\x45" + bytes(8) + bytes([proto]) + bytes(2) + source + target \
             + struct.pack("!HH", *ports) + rest
-        return struct.pack("<IIII", 0, 0, len(frame), len(frame)) + frame
+        return struct.pack("<IIII", 60, 0, len(frame), len(frame)) + frame
 
     opens = bytes(9) + b"\2" + bytes(6)
     with tempfile.NamedTemporaryFile() as file:
@@ -145,12 +152,13 @@ def self_test():
                    + packet(TCP, computer, b"\xc0\0\2\7", (4001, 443), opens)
                    + packet(TCP, computer, b"\xc0\0\2\x08", (4002, 443), opens))
         file.flush()
-        assert contacted(file.name) == (Counter({"www.example": 1}), Counter({"192.0.2.8 port 443": 1}))
+        assert contacted(file.name) == (Counter({"www.example": 1}), Counter({"192.0.2.8 port 443": 1}),
+                                        {"www.example": 60, "192.0.2.7 port 443": 60, "192.0.2.8 port 443": 60})
     told, page = {"*.example": "Updates"}, "- **Updates**, once a day"
-    assert compare(Counter({"www.example": 1}), Counter(), told, page) == []
-    assert compare(Counter({"www.other": 1}), Counter({"192.0.2.7 port 80": 1}), told, page) \
+    assert compare(Counter({"www.example": 1}), Counter(), {}, told, page) == []
+    assert compare(Counter({"www.other": 1}), Counter({"192.0.2.7 port 80": 1}), {}, told, page) \
         == ["not on the page: 192.0.2.7 port 80", "not on the page: www.other"]
-    assert compare(Counter(), Counter(), told, "") == ["no line of the page starts with: Updates"]
+    assert compare(Counter(), Counter(), {}, told, "") == ["no line of the page starts with: Updates"]
     print("network.py: self-test OK")
 
 

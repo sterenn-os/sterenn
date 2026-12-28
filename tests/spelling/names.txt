@@ -64,6 +64,7 @@ Centaurus
 channel
 Chrome
 Chromium
+Cisco
 CleanBrowsing
 CLI
 Cloudflare
@@ -271,6 +272,7 @@ Scorpius
 Scratch
 Secrets
 Secure
+Sentry
 SHA
 Signal
 signature
