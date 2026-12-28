@@ -189,6 +189,8 @@ struct Find {
     /// Whether the page's title has the link back up above it
     /// (style::up_link). None: no title yet
     way_up: Option<bool>,
+    /// How far down the window that title is
+    title_at: f32,
 }
 
 impl Operation for Find {
@@ -212,6 +214,7 @@ impl Operation for Find {
         // (a dialog's title is the first text of the window)
         if let Some(above) = above.filter(|_| self.way_up.is_none() && is_title(bounds, words)) {
             self.way_up = Some(leads_up(above, bounds));
+            self.title_at = bounds.y;
         }
         if let Some(room) = self.room
             && (bounds.y < room.y - 1.0 || bounds.y + bounds.height > room.y + room.height + 1.0)
@@ -386,15 +389,28 @@ fn picture(what: &str) -> Option<PathBuf> {
 }
 
 /// Adds to `wrong` what does not fit in `app`'s window, each line under
-/// `what`, and says when the page has no title with a link back up above it
+/// `what`, and says when the page has no title with a link back up above it,
+/// or has it higher or lower than the other pages of the window
 pub fn look<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
     size: (f32, f32),
     what: &str,
 ) {
-    if look_at(wrong, app, size, what) != Some(true) {
+    static TITLES: Mutex<BTreeMap<String, f32>> = Mutex::new(BTreeMap::new());
+    let find = look_at(wrong, app, size, what);
+    if find.way_up != Some(true) {
         wrong.push(format!("{what}: no way back above the page's title"));
+        return;
+    }
+    let window = format!("{} {size:?}", A::APP_ID);
+    let mut titles = TITLES.lock().unwrap_or_else(|e| e.into_inner());
+    let there = *titles.entry(window).or_insert(find.title_at);
+    if (find.title_at - there).abs() >= 0.1 {
+        wrong.push(format!(
+            "{what}: the page's title is {:.0} px down, {there:.0} on another page",
+            find.title_at
+        ));
     }
 }
 
@@ -407,7 +423,7 @@ pub fn look_first<A: cosmic::Application>(
     size: (f32, f32),
     what: &str,
 ) {
-    if look_at(wrong, app, size, what) == Some(true) {
+    if look_at(wrong, app, size, what).way_up == Some(true) {
         wrong.push(format!("{what}: a way back above a first page's title"));
     }
 }
@@ -417,11 +433,11 @@ fn look_at<A: cosmic::Application>(
     app: &A,
     (width, height): (f32, f32),
     what: &str,
-) -> Option<bool> {
-    let find = screen(app, width, height, what);
-    let lines = find.wrong.into_iter();
-    wrong.extend(lines.map(|line| format!("{what}: {line}")));
-    find.way_up
+) -> Find {
+    let mut find = screen(app, width, height, what);
+    let lines = std::mem::take(&mut find.wrong);
+    wrong.extend(lines.into_iter().map(|line| format!("{what}: {line}")));
+    find
 }
 
 /// Each page of the window's menu in turn, and what does not fit on it
@@ -515,6 +531,7 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         " lines (",
                         " is the key ",
                         " way back above ",
+                        " px down, ",
                         "panicked",
                     ]
                     .iter()

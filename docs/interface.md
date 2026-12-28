@@ -109,10 +109,11 @@ Few sizes, so that the windows of the product line up:
 
 - The top of a page is `style::page_header_with`: a picture 44 px wide
   (a symbol on an accent disc in the style of the dock's buttons,
-  `style::icon_disc`, or a person's picture), the title, then a dimmed
-  caption, on the left. A button at its right (help, More time…) is
-  lined up with the title. However many lines the caption has, the
-  picture, the title and the button stay in the same place.
+  `style::icon_disc`, or a person's picture, 64 px on a child's pages),
+  the title, then a dimmed caption, on the left. A button at its right
+  (help, More time…) is lined up with the title. However many lines the
+  caption has, the picture, the title and the button stay in the same
+  place, the same on every page of a window (`fits_check::look`).
 - That button is the page's everyday action, and the only one there. A
   setting done once (the parental code) is a row of the page. An action
   seldom done that ends something (removing a child's rules) goes in a ⋯
