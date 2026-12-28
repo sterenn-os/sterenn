@@ -277,11 +277,18 @@ administrators read them. What `/var` holds for an account of another
 version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
 (`parental_aside.rs`), its box on the family board and its torrents where
-they are. A child's account that
-got a new name keeps its rules and times, however many times it changes:
-the service gives them to the account with the same user id and the same
-home folder, even moved (`parental_who.rs`). `accounts.json` keeps that
-folder's number and the account's former names.
+they are. A child's account that got a new name keeps its rules and times,
+however many times it changes: after 15 to 30 seconds, the service gives
+them to the account with the same user id and the same home folder, even
+moved (`parental_who.rs`). `accounts.json` keeps that folder's number and
+the account's former names. `usermod` moves the folder after it has written
+the new name: an account noted without its folder keeps under `awaited` the
+folder and the names of the account that had its user id just before, the
+same one if that folder becomes its own. The rules stay with the old name
+when another account gets it before the service has moved them, and are set
+aside when the new name has a capital letter or a dot, which the parental
+controls do not accept. After "Go back", a version that still has the old
+name does not find the rules if the home folder was moved.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in

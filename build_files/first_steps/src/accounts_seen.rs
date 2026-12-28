@@ -37,12 +37,47 @@ struct Seen {
     home: Option<String>,
     /// The names it had before
     was: BTreeSet<String>,
+    /// For one whose home folder was not there yet (see Awaited)
+    awaited: Option<Awaited>,
+}
+
+/// usermod gives an account its new name before it moves its home folder:
+/// one noted in between is the account that had its user id just before if
+/// the folder of that one becomes its own
+#[derive(Clone, Debug, PartialEq)]
+struct Awaited {
+    /// That folder (see folder_id)
+    home: String,
+    /// The names of that account
+    names: BTreeSet<String>,
 }
 
 impl Seen {
     /// Whether an account there now is this one, whatever it is called
     fn is(&self, person: &Person) -> bool {
         self.uid == person.uid && self.home.is_some() && self.home == home_id(person)
+    }
+
+    /// What tells that the account that has the user id of this one, called
+    /// `user`, is still this one
+    fn awaited_after(&self, user: &str) -> Option<Awaited> {
+        let mut awaited = self.awaited.clone().or_else(|| {
+            Some(Awaited {
+                home: self.home.clone()?,
+                names: self.was.clone(),
+            })
+        })?;
+        awaited.names.insert(user.to_owned());
+        Some(awaited)
+    }
+}
+
+impl Awaited {
+    fn from_value(value: &Value) -> Option<Awaited> {
+        Some(Awaited {
+            home: value["home"].as_str()?.to_owned(),
+            names: names(&value["names"]),
+        })
     }
 }
 
@@ -70,6 +105,14 @@ fn made(path: &Path) -> Option<i64> {
 
 fn home_id(person: &Person) -> Option<String> {
     folder_id(&host::file(&person.home))
+}
+
+/// A list of account names
+fn names(value: &Value) -> BTreeSet<String> {
+    let names = value.as_array().into_iter().flatten();
+    names
+        .filter_map(|name| Some(name.as_str()?.to_owned()))
+        .collect()
 }
 
 fn path() -> PathBuf {
@@ -116,12 +159,8 @@ impl Accounts {
                         missing: seen["missing"].as_i64(),
                         since: seen["since"].as_i64(),
                         home: seen["home"].as_str().map(str::to_owned),
-                        was: seen["was"]
-                            .as_array()
-                            .into_iter()
-                            .flatten()
-                            .filter_map(|name| Some(name.as_str()?.to_owned()))
-                            .collect(),
+                        was: names(&seen["was"]),
+                        awaited: Awaited::from_value(&seen["awaited"]),
                     };
                     Some((user.clone(), seen))
                 })
@@ -146,6 +185,9 @@ impl Accounts {
                 }
                 if !seen.was.is_empty() {
                     value["was"] = json!(seen.was);
+                }
+                if let Some(Awaited { home, names }) = &seen.awaited {
+                    value["awaited"] = json!({"home": home, "names": names});
                 }
                 (user.clone(), value)
             })
@@ -204,13 +246,26 @@ impl Accounts {
                 was.insert(user.clone());
                 was.extend(seen.was.iter().cloned());
             }
+            let home = home_id(person);
+            // (another version's account with this user id is another one)
+            let mut awaited = self
+                .0
+                .iter()
+                .filter(|(_, seen)| seen.missing.is_none() && seen.version == version)
+                .find(|(_, seen)| seen.uid == person.uid)
+                .and_then(|(user, seen)| seen.awaited_after(user));
+            if home.is_some() {
+                let same = awaited.take().filter(|a| Some(&a.home) == home.as_ref());
+                was.extend(same.into_iter().flat_map(|awaited| awaited.names));
+            }
             let seen = Seen {
                 uid: person.uid,
                 version: version.clone(),
                 missing: None,
                 since,
-                home: home_id(person),
+                home,
                 was,
+                awaited,
             };
             accounts.insert(person.user.clone(), seen);
         }
@@ -218,6 +273,9 @@ impl Accounts {
         let names: BTreeSet<String> = accounts.keys().cloned().collect();
         for seen in accounts.values_mut() {
             seen.was.retain(|name| !names.contains(name));
+            if let Some(awaited) = &mut seen.awaited {
+                awaited.names.retain(|name| !names.contains(name));
+            }
         }
         Accounts(accounts)
     }
@@ -229,10 +287,14 @@ impl Accounts {
             .iter()
             .find(|person| match self.0.get(user) {
                 Some(seen) => seen.is(person),
-                None => self
-                    .0
-                    .get(&person.user)
-                    .is_some_and(|now| now.uid == person.uid && now.was.contains(user)),
+                None => self.0.get(&person.user).is_some_and(|now| {
+                    let there = |awaited: &Awaited| {
+                        awaited.names.contains(user)
+                            && home_id(person).as_ref() == Some(&awaited.home)
+                    };
+                    now.uid == person.uid
+                        && (now.was.contains(user) || now.awaited.as_ref().is_some_and(there))
+                }),
             })
             .map(|person| person.user.as_str())
     }
@@ -463,6 +525,159 @@ mod tests {
         let tom = called("tom", "/home/tom");
         assert_eq!(first.renamed("lea", &tom), None);
         assert_eq!(first.with(&tom, NOW + 70).renamed("lea", &tom), None);
+    }
+
+    /// usermod gives the new name first, and moves the home folder after:
+    /// noted in between, the account is the same once its folder is there
+    #[test]
+    fn follows_an_account_whose_folder_moves_later() {
+        let host = Host::new("accounts-moves-later");
+        start_version(&host, "", "new");
+        for user in ["lea", "marie"] {
+            std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
+        }
+        let at = |name: &str| people(&[(name, 1001), ("marie", 1000)]);
+        let first = Accounts::default().with(&at("lea"), NOW);
+        let (zoe, nora) = (at("zoe"), at("nora"));
+        let between = first.with(&zoe, NOW + 1);
+        assert_eq!(between.renamed("lea", &zoe), None);
+        let read = Accounts::from_json(&between.to_json());
+        assert_eq!(read, Some(between.clone()));
+        // Noted again meanwhile, or renamed once more
+        assert_eq!(between.with(&zoe, NOW + 2), between);
+        let again = between.with(&nora, NOW + 2);
+        // Another folder: another account, given the same user id
+        std::fs::create_dir_all(host.path("/home/zoe")).unwrap();
+        assert_eq!(between.renamed("lea", &zoe), None);
+        let other = between.with(&zoe, NOW + 3);
+        std::fs::remove_dir(host.path("/home/zoe")).unwrap();
+        // Its own
+        std::fs::rename(host.path("/home/lea"), host.path("/home/zoe")).unwrap();
+        assert_eq!(other.renamed("lea", &zoe), None);
+        assert_eq!(between.renamed("lea", &zoe), Some("zoe"));
+        let after = between.with(&zoe, NOW + 3);
+        assert_eq!(after.renamed("lea", &zoe), Some("zoe"));
+        // (sure from then on, wherever its folder goes)
+        std::fs::rename(host.path("/home/zoe"), host.path("/home/nora")).unwrap();
+        assert_eq!(after.renamed("lea", &zoe), Some("zoe"));
+        assert_eq!(again.renamed("lea", &nora), Some("nora"));
+        assert_eq!(again.renamed("zoe", &nora), Some("nora"));
+    }
+
+    #[test]
+    fn a_name_waited_for_given_to_another_account() {
+        let host = Host::new("accounts-awaited-given");
+        start_version(&host, "", "new");
+        for user in ["lea", "max"] {
+            std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
+        }
+        let zoe = people(&[("zoe", 1001)]);
+        let mut more = people(&[("zoe", 1001), ("lea", 1003)]);
+        more[1].home = "/home/max".to_owned();
+        // (the other account has a new name too: nothing is noted of "lea")
+        let seen = Accounts::default()
+            .with(&people(&[("lea", 1001)]), NOW)
+            .with(&zoe, NOW + 1)
+            .with(&more, NOW + 2)
+            .with(&people(&[("zoe", 1001), ("tom", 1003)]), NOW + 3);
+        std::fs::rename(host.path("/home/lea"), host.path("/home/zoe")).unwrap();
+        assert_eq!(seen.renamed("lea", &zoe), None);
+    }
+
+    /// The folder moved by hand, then the account renamed. And renamed
+    /// twice, its folder moved late the second time
+    #[test]
+    fn follows_a_folder_moved_before_and_two_renames() {
+        let host = Host::new("accounts-moved-before");
+        start_version(&host, "", "new");
+        std::fs::create_dir_all(host.path("/home/lea")).unwrap();
+        let (lea, zoe) = (people(&[("lea", 1001)]), people(&[("zoe", 1001)]));
+        let first = Accounts::default().with(&lea, NOW);
+        std::fs::rename(host.path("/home/lea"), host.path("/home/zoe")).unwrap();
+        let seen = first.with(&lea, NOW + 1).with(&zoe, NOW + 2);
+        assert_eq!(seen.renamed("lea", &zoe), Some("zoe"));
+        let nora = people(&[("nora", 1001)]);
+        let seen = seen.with(&nora, NOW + 3);
+        std::fs::rename(host.path("/home/zoe"), host.path("/home/nora")).unwrap();
+        for seen in [seen.with(&nora, NOW + 4), seen] {
+            assert_eq!(seen.renamed("lea", &nora), Some("nora"));
+            assert_eq!(seen.renamed("zoe", &nora), Some("nora"));
+        }
+    }
+
+    /// Its removal was noted: the next account with its user id does not
+    /// wait for its folder
+    #[test]
+    fn a_removed_account_is_not_waited_for() {
+        let host = Host::new("accounts-removed-not-awaited");
+        start_version(&host, "", "new");
+        std::fs::create_dir_all(host.path("/home/lea")).unwrap();
+        let tom = people(&[("tom", 1001)]);
+        let seen = Accounts::default()
+            .with(&people(&[("lea", 1001)]), NOW)
+            .with(&people(&[("marie", 1000)]), NOW + 1)
+            .with(&tom, NOW + 2);
+        assert_eq!(seen.0["tom"].awaited, None);
+    }
+
+    /// The user id of an account of one version is another person's in the
+    /// other: not the same account, whatever became of their folders
+    #[test]
+    fn a_user_id_that_two_versions_gave() {
+        let host = Host::new("accounts-two-versions");
+        let make = |user: &str| {
+            std::fs::create_dir_all(host.path(&format!("/home/{user}"))).unwrap();
+        };
+        let (lea, tom) = (people(&[("lea", 1001)]), people(&[("tom", 1001)]));
+        let marie = people(&[("marie", 1000)]);
+        let cases = [
+            (true, true, true),
+            (true, true, false),
+            (true, false, true),
+            (true, false, false),
+            (false, true, true),
+        ];
+        for (removed_here, files_kept, noted_gone) in cases {
+            let _ = std::fs::remove_dir_all(host.path("/home"));
+            start_version(&host, "", "new");
+            make("lea");
+            let mut seen = Accounts::default().with(&lea, NOW);
+            if !removed_here {
+                start_version(&host, "new", "old");
+            }
+            // Léa is not there, and Tom is noted before his folder is made
+            if noted_gone {
+                seen = seen.with(&marie, NOW + 10);
+            }
+            seen = seen.with(&tom, NOW + 20);
+            if !files_kept {
+                std::fs::remove_dir(host.path("/home/lea")).unwrap();
+            }
+            make("tom");
+            for noted in [false, true] {
+                let mut seen = seen.clone();
+                if noted {
+                    seen = seen.with(&tom, NOW + 30);
+                }
+                let (here, there) = if removed_here {
+                    ("new", "old")
+                } else {
+                    ("old", "new")
+                };
+                start_version(&host, here, there);
+                assert_eq!(seen.renamed("tom", &lea), None);
+                seen = seen.with(&lea, NOW + 90);
+                assert_eq!(seen.renamed("tom", &lea), None);
+                start_version(&host, there, here);
+                assert_eq!(seen.renamed("lea", &tom), None);
+                seen = seen.with(&tom, NOW + 180);
+                assert_eq!(seen.renamed("lea", &tom), None);
+            }
+            let _ = std::fs::remove_dir_all(host.path("/etc"));
+            for name in ["new", "old"] {
+                let _ = std::fs::remove_dir_all(host.path(&format!("/etc-{name}")));
+            }
+        }
     }
 
     #[test]

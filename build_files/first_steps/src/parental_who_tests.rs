@@ -108,13 +108,17 @@ fn rules_follow_every_new_name() {
     note(&passwd("alex", "alex"), 0);
     set_rules(&host, "alex", &Rules::default());
     let mut old = "alex";
-    for (name, home, moved) in [
-        ("max", "alex", false),
-        ("nina", "alex", false),
-        ("alex", "alex", false),
-        ("paul", "paul", true),
-        ("alex", "alex", true),
+    // (the last one is noted before its folder moves, as usermod does it)
+    for (name, home, moved, late) in [
+        ("max", "alex", false, false),
+        ("nina", "alex", false, false),
+        ("alex", "alex", false, false),
+        ("paul", "paul", true, false),
+        ("alex", "alex", true, true),
     ] {
+        if late {
+            note(&passwd(name, home), 60);
+        }
         if moved {
             let from = if home == "alex" { "paul" } else { "alex" };
             std::fs::rename(
@@ -123,7 +127,9 @@ fn rules_follow_every_new_name() {
             )
             .unwrap();
         }
-        note(&passwd(name, home), 60);
+        if !late {
+            note(&passwd(name, home), 60);
+        }
         let_go(old, &now());
         assert!(rules(name) && !rules(old), "{old} is {name} now");
         old = name;
