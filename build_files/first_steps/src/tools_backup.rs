@@ -934,7 +934,7 @@ mod tests {
             clock: "17:40".to_owned(),
         };
         let today = local(100, 2);
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(said(&today, &local(100, 2)), "Today at 17:40");
             assert_eq!(said(&today, &local(99, 1)), "Yesterday at 17:40");
             assert_eq!(said(&today, &local(98, 7)), "Sunday, December 6 at 17:40");

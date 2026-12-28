@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn says_the_day_of_a_version() {
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(version_day("45.20261127.1").as_deref(), Some("November 27"));
             assert_eq!(version("45.20261201"), "Version of December 1");
             assert_eq!(version("45.1"), "Version F45.1");

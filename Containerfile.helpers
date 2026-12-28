@@ -85,12 +85,13 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # warnings fail the build. The tests are a debug build, in a folder of its
 # own: much quicker to make than the programs', with overflow checks, and
 # with the tests' stand-in for the system (core/Cargo.toml), which the
-# programs never have. THIRD-PARTY.txt: the crates built in, with their
-# license texts (licenses.py), for /usr/share/licenses/sterenn-os. The
-# sources are made newer than the compiled crates of the cache (/cargo):
+# programs never have. STERENN_ALL_TESTS: a test that something here keeps
+# from running fails (host::left_out). THIRD-PARTY.txt: the crates built in,
+# with their license texts (licenses.py), for /usr/share/licenses/sterenn-os.
+# The sources are made newer than the compiled crates of the cache (/cargo):
 # cargo goes by file times, and a cache saved by a later commit would pass
-# for built from these sources. The browsers' relay is built static: it
-# runs in a browser's Flatpak runtime, whose libraries are not ours.
+# for built from these sources. The browsers' relay is built static: it runs
+# in a browser's Flatpak runtime, whose libraries are not ours.
 # SOURCE_DATE_EPOCH: the date rust-embed gives the texts it builds in.
 # Without it, two builds of the same sources would differ.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
@@ -98,7 +99,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && export SOURCE_DATE_EPOCH=1 \
     && cd /tour && find . -type f -exec touch {} + \
     && gcc -shared -fPIC -O2 -Wall -Wextra -Werror -o "${STERENN_SCREENS_CLOCK}" fixed_clock.c \
-    && CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --locked \
+    && STERENN_ALL_TESTS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --locked \
     && cargo build --release --locked \
     && /cargo/target/release/sterenn-apps sterenn-tour --check \
     && /cargo/target/release/sterenn-apps sterenn-tools --check \

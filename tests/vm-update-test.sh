@@ -285,14 +285,14 @@ log "Account panel and dock settings: $(vm "find ~${DEMO_USER}/.config/cosmic \\
     -o -path '*CosmicAppList*' \\) -type f -printf '%P | ' 2>&1" | cut -c1-2000)"
 # FlatPark left on by another image is turned off by sterenn-flatpark-off
 # (no app was installed from it)
-if vm 'test -e /usr/libexec/sterenn-flatpark-off' \
+if in_image /usr/libexec/sterenn-flatpark-off \
     && vm 'flatpak remotes --system --columns=name' | grep -qx flatpark; then
     echo "::error::FlatPark is still on after the update"
     errors=1
 fi
 vm "grep -qx kept /etc/sterenn-update-test" \
     || { echo "::error::A change to /etc was lost in the update"; errors=1; }
-if vm 'test -e /usr/lib/systemd/system/sterenn-parental-rules-move.service'; then
+if in_image /usr/lib/systemd/system/sterenn-parental-rules-move.service; then
     vm "grep -qx kept /var/lib/sterenn/parental-rules/update-test && test ! -e /etc/sterenn/parental-controls" \
         || { echo "::error::The parental rules were not moved to /var/lib/sterenn/parental-rules"; errors=1; }
 fi
@@ -388,7 +388,7 @@ updated_system() {
     vm_reboot
 }
 updated_system
-if vm 'test -x /usr/libexec/sterenn-start-watch'; then
+if in_image /usr/libexec/sterenn-start-watch; then
     starts=/var/lib/sterenn/starts
     # A branch tests its own copies of the programs: the images are older
     if [[ -n "${START_WATCH:-}" ]]; then

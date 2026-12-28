@@ -383,7 +383,7 @@ mod tests {
 
     #[test]
     fn continues_a_sentence_in_lower_case() {
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(
                 continued("Your files are not protected yet"),
                 "your files are not protected yet"

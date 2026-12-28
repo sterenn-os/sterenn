@@ -151,8 +151,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, Quit, carried, chown, env, fchown, file, input, lchown, lock_accounts, program, quit,
-    set_xattr, signal, stdin, unlock_accounts, wait_for, xattr,
+    Host, Quit, carried, chown, env, fchown, file, in_english, input, lchown, left_out,
+    lock_accounts, program, quit, set_xattr, signal, stdin, unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -368,6 +368,25 @@ mod stand_in {
             assert!(std::time::Instant::now() < limit, "still waiting: {what}");
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
+    }
+
+    /// What a test cannot try on this computer: said, and refused where the
+    /// image is built (Containerfile.helpers), which tries everything
+    pub fn left_out(what: &str) {
+        let all = super::real::env("STERENN_ALL_TESTS").is_some();
+        assert!(!all, "not tested: {what}");
+        eprintln!("not tested: {what}");
+    }
+
+    /// Whether a test can compare the texts with the English ones, with the
+    /// language they are in (i18n::language)
+    pub fn in_english(language: Option<&str>) -> bool {
+        if let Some(language) = language {
+            left_out(&format!(
+                "the English texts, in a session in \"{language}\""
+            ));
+        }
+        language.is_none()
     }
 
     /// A folder standing in for the system, for the test (thread) that made

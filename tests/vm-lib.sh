@@ -178,6 +178,12 @@ vm() {
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
 }
+# Usage: in_image <file of ours>
+#   Whether the image has it (an older one may not). Without it, what needs
+#   it is not tested, and the log says so.
+in_image() {
+    vm "test -e $1" || { log "Not tested: $1 is not in this image"; return 1; }
+}
 monitor() {
     echo "$*" | socat - UNIX-CONNECT:"${WORK}/monitor.sock" >/dev/null
 }
@@ -807,7 +813,8 @@ stable_preview() {
     local booted version
     booted="$(vm 'rpm-ostree status --json' \
         | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
-    [[ "${booted}" =~ ^([0-9]+\.[0-9]{8}) ]] || return 0
+    [[ "${booted}" =~ ^([0-9]+\.[0-9]{8}) ]] \
+        || { warn "the test build's own version is shown (${booted:-not known})" >&2; return 0; }
     version="${BASH_REMATCH[1]}"
     vm "mkdir -p /run/sterenn && sed -E 's/^IMAGE_VERSION=.*/IMAGE_VERSION=\"${version}\"/; s/\(F${version}[^)]*\)/(F${version})/' \
             /usr/lib/os-release > /run/sterenn/preview-os-release" || return 0
@@ -945,9 +952,7 @@ desktop_tour() {
             cmd="${cmd#* }"
         done
         program="${cmd%% *}"
-        if [[ "${program}" == /* ]] && ! vm "test -x ${program}"; then
-            continue
-        fi
+        [[ "${program}" != /* ]] || in_image "${program}" || continue
         # The screenshot once the window is there and filled (still_watch).
         # A fixed wait for the pages that fill late after standing still:
         # COSMIC Store (it reads the app catalogs), Tools opened for the first
@@ -1025,7 +1030,7 @@ desktop_tour() {
     # Tools opened again: from its first frame, its rows say what they said
     # when it was last read in full (opened above), so nothing changes as it
     # reads them again
-    if vm "test -x /usr/libexec/sterenn-tools"; then
+    if in_image /usr/libexec/sterenn-tools; then
         window_frames 06-tools-overview-frames 8 /usr/libexec/sterenn-tools
         close_app '^/usr/libexec/sterenn-tools'
     fi
@@ -1039,7 +1044,7 @@ desktop_tour() {
     # COSMIC 1.12, the Updates windows opened after it were not the active
     # window (no accent border)
     local progress=/run/sterenn/update-progress.jsonl
-    if vm "test -x /usr/libexec/sterenn-updates" \
+    if in_image /usr/libexec/sterenn-updates \
         && vm "mkdir -p /run/sterenn && printf '%s\\n' \
             '{\"type\":\"ProgressBytes\",\"task\":\"pulling\",\"bytes\":1288490188,\"bytesTotal\":2147483648}' \
             > ${progress}"; then
@@ -1062,7 +1067,7 @@ desktop_tour() {
     local booted ready=/run/sterenn/updates-ready.json none="STERENN_UPDATES_FOUND_JSON=/dev/null"
     booted="$(vm 'rpm-ostree status --json' \
         | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
-    if [[ "${booted}" =~ ^([0-9]+)\.([0-9]{8}) ]] && vm "test -x /usr/libexec/sterenn-updates"; then
+    if [[ "${booted}" =~ ^([0-9]+)\.([0-9]{8}) ]] && in_image /usr/libexec/sterenn-updates; then
         local major="${BASH_REMATCH[1]}" day="${BASH_REMATCH[2]}" status
         status="$(jq -n --arg ready "${major}.${day}" \
             --arg current "${major}.$(date -u -d "${day} -7 days" +%Y%m%d)" \
@@ -1099,7 +1104,7 @@ desktop_tour() {
 
     # Updates once more with the light theme: its symbols and accent must
     # read on both (COSMIC apps follow the setting as it changes)
-    if vm "test -x /usr/libexec/sterenn-updates" && demo_dark_theme false; then
+    if in_image /usr/libexec/sterenn-updates && demo_dark_theme false; then
         if window_open /usr/libexec/sterenn-updates; then
             app_shown /usr/libexec/sterenn-updates watched
             screenshot "${SHOTS}/06-updates-light"
@@ -1894,7 +1899,7 @@ EOF_CORNER
 
 web_apps_address_checks() {
     local shot before after
-    vm "test -x /usr/libexec/sterenn-tools" || return 0
+    in_image /usr/libexec/sterenn-tools || return 0
     # The color of Add in a screenshot taken now
     wa_add_color() {
         screenshot "$1"
@@ -2910,7 +2915,7 @@ browser_checks() {
 # size. The window shows them. Then the test user's list and folder are as
 # they were. A missing screenshot is a warning.
 downloads_shot() {
-    vm "test -x /usr/libexec/sterenn-downloads" || return 0
+    in_image /usr/libexec/sterenn-downloads || return 0
     vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/downloads-shot.py" <<'PROBE' || true
 import json, os, subprocess, sys, time
 
@@ -3413,7 +3418,7 @@ child_tour_checks() {
 # missing screenshot is a warning.
 missions_shot() {
     local file="/home/${DEMO_USER}/.local/state/sterenn/missions.json" now
-    vm "test -x /usr/libexec/sterenn-tour" || return 0
+    in_image /usr/libexec/sterenn-tour || return 0
     now="$(date +%s)"
     printf '{"v":1,"opened":true,"done":{"polaris-1":%d,"polaris-2":%d,"polaris-3":%d},"marks":{}}' \
             "$(( now - 90000 ))" "$(( now - 86000 ))" "$(( now - 3000 ))" \
@@ -3708,7 +3713,7 @@ PROBE
     # (family_board.rs). The board shows it, then it is read
     local note
     note="/var/lib/sterenn/board/${DEMO_USER}/$(vm "od -An -tx1 -N16 /dev/urandom | tr -d ' \n'").note"
-    if vm "test -x /usr/libexec/sterenn-tools && test -d ${note%/*}" \
+    if in_image /usr/libexec/sterenn-tools && vm "test -d ${note%/*}" \
         && vm "runuser -u ${PARENTAL_CHILD} -- sh -c 'umask 022 && cat > ${note}'" <<'NOTE'
 {"v": 1, "all": false, "text": "Can we look at the Moon tonight? Saturn is right next to it!"}
 NOTE

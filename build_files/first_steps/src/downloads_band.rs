@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(overall.time(150), Some(11));
         assert!(!overall.is_empty());
         assert!(Overall::of(&lines[4..]).is_empty());
-        if language().is_none() {
+        if sterenn_core::host::in_english(language()) {
             assert_eq!(overall.counts(), "Downloading: 2 · Waiting: 1 · Paused: 1");
             assert_eq!(overall.figure(150), "150\u{a0}B/s");
         }
@@ -301,7 +301,7 @@ mod tests {
         assert_eq!(unknown.time(10), None);
         assert_eq!(unknown.share(), 0.0);
         assert_eq!(offline.time(10), None);
-        if language().is_none() {
+        if sterenn_core::host::in_english(language()) {
             assert_eq!(offline.figure(0), "No connection");
             assert_eq!(full.figure(0), "No room left");
             assert_eq!(paused.figure(0), "Paused");

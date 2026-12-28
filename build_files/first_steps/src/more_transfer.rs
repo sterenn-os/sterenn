@@ -531,7 +531,7 @@ mod tests {
     /// "and 1 more" where the fifth name would fit
     #[test]
     fn names_the_apps_to_take_back() {
-        if crate::i18n::language().is_some() {
+        if !sterenn_apps::host::in_english(crate::i18n::language()) {
             return;
         }
         let apps = |count| group_text(&restore(count), Group::Apps);
