@@ -199,6 +199,9 @@ pub struct Page {
     /// administrator)
     others: Option<bool>,
     failed: Option<Failed<Message>>,
+    /// What the set-up's page says must change, for the person who is on
+    /// another page
+    refused: Option<String>,
 }
 
 impl Page {
@@ -218,12 +221,20 @@ impl Page {
             busy: false,
             others: None,
             failed: None,
+            refused: None,
         }
     }
 
     /// What did not work, for the window's dialog (tools.rs)
     pub fn take_failed(&mut self) -> Option<Failed<Message>> {
         self.failed.take()
+    }
+
+    /// Why the first copy has not started, which only the set-up's page
+    /// says: for the window's dialog, on another page
+    pub fn take_refused(&mut self) -> Option<Failed<()>> {
+        let reason = failure::known(self.refused.take()?);
+        Some(Failed::new(tr("Start the first copy"), reason, ()))
     }
 
     pub fn opened(&mut self) -> Task<Message> {
@@ -257,10 +268,10 @@ impl Page {
     /// Back (Escape, Alt + Left): out of a question, then out of the set-up
     /// or of Get files back
     pub fn back(&self) -> Back<Message> {
-        if self.password.is_some() {
-            Back::Page(Message::ClosePassword)
-        } else if self.who.is_some() {
+        if self.who.is_some() {
             Back::Page(Message::Who(form::WhoMessage::Cancel))
+        } else if self.password.is_some() {
+            Back::Page(Message::ClosePassword)
         } else if matches!(self.view, View::Status) {
             Back::Leave
         } else {
@@ -354,6 +365,8 @@ impl Page {
                 self.people = people;
                 self.deja_dup = deja_dup;
             }
+            // (Set up on The essentials: the one under way goes on)
+            Message::SetUp | Message::Cancel if self.is_starting() => {}
             Message::SetUp => {
                 self.view = View::SetUp(form::Form::new(self.family.as_ref().map(|f| &f.config)));
                 return Task::batch([
@@ -361,7 +374,6 @@ impl Page {
                     self.measure(),
                 ]);
             }
-            Message::Cancel if self.is_starting() => {}
             Message::Cancel => self.view = View::Status,
             Message::Form(message) => return self.form_update(message),
             Message::Who(message) => return self.who_update(message),
@@ -511,10 +523,11 @@ impl Page {
             Asked::Sizes => self.sizes = Some(sizes(&answer.out)),
             Asked::Password => self.password = Some(answer.out.trim_end().to_owned()),
             Asked::Open(..) => {
-                // (gone on to another page meanwhile: it stays)
-                if matches!(self.view, View::Restore(_)) {
-                    self.view = View::Status;
+                // Cancelled meanwhile: the copy closes again
+                if !matches!(&self.view, View::Restore(restore) if restore.opening) {
+                    return self.update(Message::CloseCopy);
                 }
+                self.view = View::Status;
                 let path = answer.out.trim().to_owned();
                 return Task::batch([
                     self.read(),

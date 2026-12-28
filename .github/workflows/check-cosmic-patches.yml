@@ -46,7 +46,8 @@ jobs:
               return
             fi
             commit="$(git -C "${work}/code" rev-parse --short HEAD)"
-            if [[ -n "${3:-}" ]] && ! "$3" "${work}/code/Cargo.lock"; then
+            if [[ -n "${3:-}" ]] && grep -qsx 'name = "zbus"' "${work}/code/Cargo.lock" \
+              && ! "$3" "${work}/code/Cargo.lock"; then
               echo "$2 is no longer needed on $1's main branch (${commit})"
               return
             fi

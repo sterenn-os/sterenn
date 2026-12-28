@@ -478,6 +478,12 @@ mod fits_check;
 mod tests {
     use super::*;
 
+    /// As the build of the image checks (`--check`)
+    #[test]
+    fn every_text_is_translated() {
+        assert!(checked());
+    }
+
     /// At the default size, in every language: today's capsule, the album
     /// with every capsule received, an older capsule, and Settings
     #[test]

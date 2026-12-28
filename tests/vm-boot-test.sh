@@ -54,6 +54,7 @@ vm_wait_ssh
 errors=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
+vm_check_locks || errors=1
 # Startup time and memory in use at the login screen, to follow over time
 # (a virtual machine: compare runs with each other, not with real computers).
 # The login screen comes 14 to 22 s after the kernel, by the runner's CPU,

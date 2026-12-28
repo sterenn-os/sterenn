@@ -49,6 +49,14 @@ fn is_full(sites: &BTreeSet<String>) -> bool {
     sites.len() >= parental_sites::MAX_SITES
 }
 
+/// What a full list says
+pub(super) fn at_most() -> String {
+    fill(
+        tr("{} sites at most. Remove one to add another."),
+        &parental_sites::MAX_SITES.to_string(),
+    )
+}
+
 impl App {
     /// "Add": the site typed, in the list shown
     pub(super) fn add_site(&mut self) -> Task<Message> {
@@ -149,10 +157,7 @@ impl App {
                 )),
         );
         if full {
-            adding = adding.push(warning_caption(fill(
-                tr("{} sites at most. Remove one to add another."),
-                &parental_sites::MAX_SITES.to_string(),
-            )));
+            adding = adding.push(warning_caption(at_most()));
         } else if self.site_invalid {
             adding = adding.push(warning_caption(
                 tr("This is not the address of a website.").to_owned(),

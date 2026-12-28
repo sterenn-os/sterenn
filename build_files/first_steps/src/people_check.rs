@@ -20,7 +20,7 @@ const STAYS: Duration = Duration::from_secs(25);
 
 /// The same when the programs are slow, as each press takes longer: enough
 /// for every screen (8 minutes for Control Center on 4 cores)
-const STAYS_WHEN_SLOW: Duration = Duration::from_secs(1800);
+const STAYS_WHEN_SLOW: Duration = Duration::from_secs(900);
 
 /// From how many screens a control of the same name is pressed: some show on
 /// every page

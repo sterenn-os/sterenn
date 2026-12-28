@@ -466,7 +466,13 @@ case "${1:-} $#" in
                 # (removed or replaced meanwhile)
                 [[ -f "${file}" && ! -L "${file}" ]] || continue
                 echo "Could not copy ${file}" >&2
-                exit 1
+                # A file that cannot be read leaves the others. When there is
+                # no room for the copy, none can be shown
+                if dd if="${file}" of=/dev/null bs=1M count=8 \
+                    iflag=nofollow,nonblock,fullblock status=none 2>/dev/null; then
+                    exit 1
+                fi
+                continue
             fi
             printf '%s %s\n' "${file}" "$(stat -c %s "${copy}")"
             cat -- "${copy}"

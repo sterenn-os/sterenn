@@ -82,3 +82,9 @@ fn everything_fits() {
         wrong
     });
 }
+
+/// As the build of the image checks (`--check`)
+#[test]
+fn every_text_is_translated() {
+    assert!(i18n::check(&i18n::TOUR, &all_texts()));
+}

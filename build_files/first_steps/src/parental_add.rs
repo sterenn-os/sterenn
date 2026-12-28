@@ -87,7 +87,7 @@ impl App {
                 return Task::batch([self.reload(), toast, install_kids_apps(kids)]);
             }
             Some(Err(failure)) => {
-                self.card = Some(Card::new(tr("Add a child account"), failure, Retry::Create));
+                self.failed(tr("Add a child account"), failure, Retry::Create);
             }
             None => {}
         }

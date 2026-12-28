@@ -231,7 +231,7 @@ impl App {
                         return Task::batch([toast, self.read_checkup()]);
                     }
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(tr("Parental code"), failure, Retry::Code));
+                        self.failed(tr("Parental code"), failure, Retry::Code);
                     }
                     None => {}
                 }
@@ -297,7 +297,7 @@ impl App {
                     // Removed meanwhile: a parent's password
                     Check::NoCode => return self.open_password_step(),
                     Check::Failed(failure) => {
-                        self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
+                        self.failed(self.give_title(), failure, Retry::Give);
                     }
                     // Too many wrong ones: the wait of what was typed
                     Check::Wait(until) => {

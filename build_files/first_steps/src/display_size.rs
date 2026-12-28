@@ -15,6 +15,7 @@ use crate::host;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::Stdio;
+use std::sync::Mutex;
 
 /// One step of COSMIC Settings' scales
 const STEP: f64 = 0.25;
@@ -49,8 +50,10 @@ pub fn state() -> Option<bool> {
     factor(&read()?).map(|_| false)
 }
 
-/// Large (true) or Normal
+/// Large (true) or Normal, one after the other (a double click asks twice)
 pub fn set(on: bool) -> Result<(), String> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|error| error.into_inner());
     // Already so (a second press on the choice picked): one more step
     // would be one Normal does not take back
     if on == large().is_some() {

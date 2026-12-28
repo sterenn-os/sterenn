@@ -2422,7 +2422,7 @@ msgid "Connected. Battery {}%."
 msgstr "Verbunden. Akku bei {} %."
 
 msgid "Away, or its Wi-Fi is off. It comes back by itself."
-msgstr "Weg oder WLAN aus. Kommt selbst wieder."
+msgstr "Weg oder WLAN aus. Verbindet sich wieder."
 
 msgid "Ring"
 msgstr "Klingeln lassen"

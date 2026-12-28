@@ -12,6 +12,7 @@ use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::Mutex;
 
 /// Apps installed at the first boot (flatpak-preinstall.service)
 const PREINSTALL_DIR: &str = "/usr/share/flatpak/preinstall.d";
@@ -78,8 +79,11 @@ pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
 }
 
 /// Writes a file in one go (a temporary file next to it, renamed): a power
-/// cut leaves the old file or the new one, never half of it
+/// cut leaves the old file or the new one, never half of it. One at a time:
+/// two choices made at once would share the temporary file
 pub fn write_whole(path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|error| error.into_inner());
     let tmp = temporary(path);
     std::fs::write(&tmp, contents)?;
     std::fs::rename(&tmp, path)

@@ -227,6 +227,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Add a site, for example vikidia.org",
     "Add",
     "This is not the address of a website.",
+    "{} sites at most. Remove one to add another.",
     "TikTok, Instagram, Snapchat, Discord…",
     "Your sites",
     "No site yet.",

@@ -409,6 +409,24 @@ fn a_language_and_a_keyboard_are_chosen() {
     });
 }
 
+/// Large asked twice at once (a double click): one step bigger, not two
+#[test]
+fn a_double_click_on_large_is_one_step() {
+    let test = "use_tests::a_double_click_on_large_is_one_step";
+    use_check::on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        let asks = || std::thread::spawn(|| display_size::set(true));
+        for asked in [asks(), asks()] {
+            assert_eq!(asked.join().expect("an answer"), Ok(()));
+        }
+        let applies = |call: &&String| {
+            call.starts_with("cosmic-randr ") && !call.starts_with("cosmic-randr list")
+        };
+        assert_eq!(host.calls().iter().filter(applies).count(), 1);
+    });
+}
+
 /// The language screen: a keyboard, a language or a screen reader that the
 /// session does not take says so, and nothing restarts
 #[test]

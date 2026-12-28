@@ -288,6 +288,13 @@ impl App {
             .map(cosmic::Action::App)
     }
 
+    /// Something did not work: said over the page, whose menu closes
+    fn failed(&mut self, title: &str, failure: failure::Failure, retry: Retry) {
+        self.menu = None;
+        self.core.set_keyboard_nav(true);
+        self.card = Some(Card::new(title, failure, retry));
+    }
+
     /// Closes the question shown, in the order of `question`: one under it
     /// stays, with what was typed
     fn close_question(&mut self) -> Task<Message> {
@@ -664,11 +671,11 @@ impl Application for App {
                 // Canceled or failed: show what is saved
                 self.pending = None;
                 if let Some(Err(failure)) = result {
-                    self.card = Some(Card::new(
+                    self.failed(
                         tr("Saving the settings"),
                         failure,
                         Retry::Save(user, Box::new(rules)),
-                    ));
+                    );
                 }
                 return load();
             }
@@ -697,11 +704,7 @@ impl Application for App {
                     return Task::batch([toast, load_apps()]);
                 }
                 Some(Err(failure)) => {
-                    self.card = Some(Card::new(
-                        tr("Apps for children"),
-                        failure,
-                        Retry::Kids(ids),
-                    ));
+                    self.failed(tr("Apps for children"), failure, Retry::Kids(ids));
                 }
                 None => {}
             },
@@ -739,7 +742,7 @@ impl Application for App {
                 match result {
                     Some(Ok(())) => return self.more_time_given(),
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
+                        self.failed(self.give_title(), failure, Retry::Give);
                     }
                     None => {}
                 }

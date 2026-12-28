@@ -1027,7 +1027,17 @@ expected="$(for file in "${T}/rules/bob.json" "${T}/state/bob.json" "${T}/state/
 FULL=1 run sterenn-parental-helper read
 { [[ "${status}" == 1 ]] && grep -q "Could not copy ${T}/rules/bob.json" <<<"${output}"; } \
     && ok || fail "read, full disk: ${output}"
-rm -rf "${T}/state" "${T}/secret"
+# One that cannot be read (a damaged disk): the others are there
+cat > "${STUBS}/dd" <<EOF
+#!/bin/bash
+[[ "\$*" != *"if=${T}/rules/bob.json "* ]] || exit 1
+PATH="\${PATH#*:}" exec dd "\$@"
+EOF
+chmod +x "${STUBS}/dd"
+run sterenn-parental-helper read
+{ [[ "${status}" == 0 ]] && grep -q "Could not copy ${T}/rules/bob.json" <<<"${output}" \
+    && grep -q '"name":"Léa"' <<<"${output}"; } && ok || fail "read, a damaged file: ${output}"
+rm -rf "${T}/state" "${T}/secret" "${STUBS}/dd"
 
 # The apps for children, from Flathub
 run sterenn-parental-helper install-apps edu.mit.Scratch net.supertuxkart.SuperTuxKart

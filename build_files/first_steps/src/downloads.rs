@@ -144,11 +144,12 @@ pub enum Dialog {
     /// which comes back after the answer
     Torrents(Option<Box<Adding>>),
     /// Some of the files or videos are already here (the torrents come
-    /// with the others)
+    /// with the others): over Add links, which comes back with Cancel
     Duplicate {
         looked: Vec<Looked>,
         videos: Vec<VideoAdd>,
         torrents: Vec<Value>,
+        adding: Box<Adding>,
     },
     /// "Stop and delete" a download under way
     Stop(u64),
@@ -367,10 +368,8 @@ impl App {
         if links.is_empty() {
             return Task::none();
         }
-        let mut text = match &self.dialog {
-            Some(Dialog::Add(adding)) => adding.links.text(),
-            _ => String::new(),
-        };
+        let mut text =
+            downloads_add::adding(self, None).map_or(String::new(), |adding| adding.links.text());
         for link in links {
             text.push('\n');
             text.push_str(link);
@@ -378,14 +377,15 @@ impl App {
         downloads_add::open(self, &text)
     }
 
-    /// Escape and Cancel. Escape on the question about videos goes back
-    /// to Add links, as Not now does
+    /// Escape and Cancel. On a question asked over Add links, back to its
+    /// links (Escape on the one about videos is Not now)
     fn close_dialog(&mut self) {
         self.dialog = match self.dialog.take() {
             Some(Dialog::Videos(Some(mut adding))) => {
                 adding.declined = true;
                 Some(Dialog::Add(adding))
             }
+            Some(Dialog::Duplicate { adding, .. }) => Some(Dialog::Add(adding)),
             _ => None,
         };
     }

@@ -184,6 +184,35 @@ fn applying_runs_the_service_once_per_answer() {
     );
 }
 
+/// The service has no room for one more site: asked once, and the rules
+/// stay as they are
+#[test]
+fn a_full_list_is_not_added_to() {
+    let host = host("keys-full");
+    let office = SigningKey::from_bytes(&[7; 32]);
+    link_office(&office);
+    host.program("sterenn-parental-daemon", "exit 24");
+    host.program("sterenn-parental-helper", "");
+    host.program("date", DATE);
+    let mut site = body("aaaaaaaaaaaaaaaa", "always", unix_now());
+    site["kind"] = json!("site");
+    site["name"] = json!("scratch.mit.edu");
+    host.write(
+        "/var/lib/sterenn/family-link/inbox/a.json",
+        &signed(&office, &site, OFFICE),
+    );
+    assert_eq!(apply(), 0);
+    let calls = host.calls();
+    let run = |program: &str| {
+        calls
+            .iter()
+            .filter(|call| call.starts_with(program))
+            .count()
+    };
+    assert_eq!(run("sterenn-parental-daemon"), 1);
+    assert_eq!(run("sterenn-parental-helper"), 0);
+}
+
 #[test]
 fn an_answer_is_signed_for_a_request_that_waits() {
     let host = host("keys-sign");

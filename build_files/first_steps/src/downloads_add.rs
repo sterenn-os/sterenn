@@ -265,7 +265,10 @@ fn step_aside(dialog: &mut Option<Dialog>, question: fn(Box<Adding>) -> Dialog) 
 pub(crate) fn adding(app: &mut App, at: Option<u64>) -> Option<&mut Adding> {
     match &mut app.dialog {
         Some(
-            Dialog::Add(adding) | Dialog::Videos(Some(adding)) | Dialog::Torrents(Some(adding)),
+            Dialog::Add(adding)
+            | Dialog::Videos(Some(adding))
+            | Dialog::Torrents(Some(adding))
+            | Dialog::Duplicate { adding, .. },
         ) if at.is_none_or(|at| adding.typed == at) => Some(adding),
         _ => None,
     }
@@ -344,6 +347,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
                 looked,
                 videos,
                 torrents,
+                ..
             }) = &app.dialog
             else {
                 return Task::none();
@@ -374,6 +378,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
                 looked,
                 videos,
                 torrents,
+                ..
             }) = &app.dialog
             else {
                 return Task::none();
@@ -537,11 +542,14 @@ fn download(app: &mut App) -> Task<Message> {
     if files.iter().any(|look| look.duplicate.is_some())
         || videos.iter().any(|video| video.duplicate.is_some())
     {
-        app.dialog = Some(Dialog::Duplicate {
-            looked: files,
-            videos,
-            torrents,
-        });
+        if let Some(Dialog::Add(adding)) = app.dialog.take() {
+            app.dialog = Some(Dialog::Duplicate {
+                looked: files,
+                videos,
+                torrents,
+                adding,
+            });
+        }
         return Task::none();
     }
     let files = files.into_iter().map(|look| look.link).collect();

@@ -82,6 +82,31 @@ fn allowed_here_only_today_and_only_what_was_refused() {
     );
 }
 
+/// 500 sites allowed: one more for good is not given, and its request goes
+/// on waiting. A site of the list, or only today, is
+#[test]
+fn a_full_list_takes_no_more_sites() {
+    let host = family("asks-full-list");
+    let rules = Rules {
+        allowed_sites: (0..parental_sites::MAX_SITES)
+            .map(|n| format!("s{n}.example"))
+            .collect(),
+        ..Rules::default()
+    };
+    crate::tests::set_rules(&host, "lea", &rules);
+    for name in ["games.example", "s7.example"] {
+        assert!(!note("lea", me(), site(name), UNIX));
+        assert_eq!(ask(&args(&["lea", "site", name])), 0);
+    }
+    let given = |name: &str, word: &str| answer(&args(&["lea", "site", name, word]));
+    assert_eq!(given("games.example", "always"), 24);
+    assert_eq!(Requests::load("lea").waiting.len(), 2);
+    assert!(!host.exists("/run/sterenn/parental-answered"));
+    assert_eq!(given("s7.example", "always"), 0);
+    assert_eq!(given("games.example", "today"), 0);
+    assert!(Requests::load("lea").waiting.is_empty());
+}
+
 /// Ten requests wait at most
 #[test]
 fn ten_requests_at_most() {
@@ -142,7 +167,7 @@ fn an_answer_ends_the_wait() {
 }
 
 /// A child's requests are written one at a time, under a lock only root can
-/// take. The service hardly waits: what it refuses then is told, not noted
+/// take. What the service refuses is noted all the same
 #[test]
 fn one_request_at_a_time() {
     use std::os::unix::fs::PermissionsExt;
@@ -155,17 +180,14 @@ fn one_request_at_a_time() {
     assert_eq!(mode & 0o777, 0o600);
     let start = Instant::now();
     assert!(!note("lea", me(), site("games.example"), UNIX));
-    assert!(start.elapsed() < Duration::from_secs(5));
-    assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.blocked"));
-    // A request waits for the one being written, but not for ever
+    assert!(start.elapsed() < OTHER_WITHIN / 2);
+    assert!(askable("lea", &site("games.example"), UNIX));
+    // A request waits for the one being written, but not for ever. Another
+    // child's do not wait for it
     assert!(locked("lea", Duration::from_millis(50)).is_none());
-    // Another child's do not wait for it
     assert!(locked("tom", Duration::ZERO).is_some());
     drop(lock);
-    // (a program that another test starts holds it too until it runs)
-    assert!(locked("lea", OTHER_WITHIN).is_some());
-    assert!(!note("lea", me(), site("games.example"), UNIX));
-    assert!(host.exists("/var/lib/sterenn/parental-controls/lea.blocked"));
+    assert_eq!(ask(&args(&["lea", "site", "games.example"])), 0);
 }
 
 fn time_rules(host: &sterenn_core::host::Host, user: &str) {

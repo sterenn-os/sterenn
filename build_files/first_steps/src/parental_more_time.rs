@@ -340,7 +340,10 @@ impl App {
             .spacing(space_s)
             .padding([space_s, space_m, space_m, space_m])
             .push(widget::space::horizontal().width(Length::Fill))
-            .push(widget::button::standard(tr("Cancel")).on_press(Message::Close))
+            .push(
+                widget::button::standard(tr("Cancel"))
+                    .on_press_maybe((!self.busy).then_some(Message::Close)),
+            )
             .push(self.give_button());
         // In the middle of the window. On a small screen or a large scale
         // the rows scroll, the buttons stay in sight below them

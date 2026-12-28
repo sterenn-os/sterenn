@@ -487,16 +487,26 @@ vm_check_tuning() {
             || problems+=("sysctl ${setting%%=*} is not ${setting#*=}")
     done
     vm 'swapon --show; oomctl | head -n 20' || true
-    # The locks of the system's programs are for root alone
-    vm '[ "$(stat -c "%a %U" /run/uupd.lock)" = "600 root" ]' || problems+=("/run/uupd.lock is missing or open to others")
-    local locks
-    locks="$(vm "find /run/sterenn* /var/lib/sterenn* -type f \( -name '*.lock' -o -name lock \) -perm /077")" || true
-    [[ -z "${locks}" ]] || problems+=("locks open to others: ${locks//$'\n'/ }")
 
     for problem in "${problems[@]}"; do
         echo "::error::${label}: ${problem}"
         errors=1
     done
+    return "${errors}"
+}
+
+# The locks of the system's programs are for root alone. Returns 1 if not.
+vm_check_locks() {
+    local errors=0 locks
+    if ! vm '[ "$(stat -c "%a %U" /run/uupd.lock)" = "600 root" ]'; then
+        echo "::error::/run/uupd.lock is missing or open to others"
+        errors=1
+    fi
+    locks="$(vm "find /run/sterenn* /var/lib/sterenn* -type f \( -name '*.lock' -o -name lock \) -perm /077")" || true
+    if [[ -n "${locks}" ]]; then
+        echo "::error::Locks open to others: ${locks//$'\n'/ }"
+        errors=1
+    fi
     return "${errors}"
 }
 
@@ -3096,8 +3106,9 @@ sites_checks() {
         if vm "systemd-run --quiet --collect --property=UMask=0077 --unit=sterenn-test-lock flock ${lock} sleep 300" \
             && wait_for 10 "! flock --nonblock ${lock} true"; then
             resolves example.edu noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
-            wait_for 40 "grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused" \
-                || problem "the service waits for a request being written"
+            wait_for 40 "grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused \
+                && grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.blocked" \
+                || problem "the filter does not keep a refused site while a request is written"
             answer="$(vm "timeout 30 /usr/libexec/sterenn-parental-daemon ask ${PARENTAL_CHILD} site example.edu \
                 >/dev/null 2>&1; echo \$?")" || answer=""
             [[ "${answer}" == 1 ]] || problem "a request does not end while another is being written (exit ${answer})"

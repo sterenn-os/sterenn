@@ -155,6 +155,27 @@ impl App {
             .filter(|_| item.kind == Kind::App)
     }
 
+    /// The child's allowed sites leave no room for the one asked for
+    fn no_room_for(&self, target: &Target) -> bool {
+        let rules = match &target.remote {
+            None => self
+                .accounts
+                .iter()
+                .find(|account| account.user == target.user)
+                .and_then(|account| account.rules.as_ref()),
+            Some(remote) => self
+                .linked
+                .lists
+                .iter()
+                .filter(|list| list.id == remote.link)
+                .flat_map(|list| &list.children)
+                .find(|child| child.user == target.user)
+                .map(|child| &child.rules),
+        };
+        target.item.kind == Kind::Site
+            && rules.is_some_and(|rules| !parental_sites::takes(rules, &target.item.name))
+    }
+
     /// The card of the oldest request, in the check-up's place
     pub(super) fn request_card(&self) -> Option<Element<'_, Message>> {
         let waiting = self.waiting();
@@ -273,7 +294,8 @@ impl App {
                 .replace("{name}", name)
                 .replace("{computer}", computer)
         };
-        let captions = match (target.item.kind, &target.remote) {
+        let no_room = self.no_room_for(target);
+        let mut captions = match (target.item.kind, &target.remote) {
             (Kind::Site, None) => [
                 tr("Until midnight. Tomorrow, the site is blocked again.").to_owned(),
                 tr("The site joins {name}’s allowed sites. You can remove it on their page, Internet tab.")
@@ -299,6 +321,9 @@ impl App {
                 removed_there("The app joins {name}’s allowed apps. A parent can remove it on “{computer}”."),
             ],
         };
+        if no_room {
+            captions[1] = parental_site_lists::at_most();
+        }
         let captions = captions
             .into_iter()
             .map(|caption| {
@@ -334,7 +359,9 @@ impl App {
             style::button_at_work(tr("Allow"))
         } else {
             widget::button::suggested(tr("Allow"))
-                .on_press(Message::Answer(AnswerMessage::Allow))
+                .on_press_maybe(
+                    (!(always && no_room)).then_some(Message::Answer(AnswerMessage::Allow)),
+                )
                 .into()
         };
         let mut dialog = widget::dialog().title(
@@ -349,10 +376,7 @@ impl App {
             dialog
                 .control(control)
                 .primary_action(allow)
-                .secondary_action(
-                    widget::button::standard(tr("Cancel"))
-                        .on_press(Message::Answer(AnswerMessage::Close)),
-                )
+                .secondary_action(self.cancel_answer())
                 .into(),
         )
     }
@@ -380,14 +404,19 @@ impl App {
             .title(fill(tr("More time for {}"), &target.name))
             .control(choices)
             .primary_action(give)
-            .secondary_action(
-                widget::button::standard(tr("Cancel"))
-                    .on_press(Message::Answer(AnswerMessage::Close)),
-            );
+            .secondary_action(self.cancel_answer());
         if let Some(status) = status {
             dialog = dialog.body(status);
         }
         dialog.into()
+    }
+
+    /// Greyed while the answer is being written
+    fn cancel_answer(&self) -> Element<'_, Message> {
+        let closes = Message::Answer(AnswerMessage::Close);
+        widget::button::standard(tr("Cancel"))
+            .on_press_maybe((!self.answering.busy).then_some(closes))
+            .into()
     }
 
     /// Opens the dialog of the oldest request. For time, from the amount
@@ -510,7 +539,7 @@ impl App {
                 else {
                     return Task::none();
                 };
-                if self.answering.busy {
+                if self.answering.busy || (always && self.no_room_for(&target)) {
                     return Task::none();
                 }
                 if target.item.kind == Kind::Time {
@@ -573,11 +602,11 @@ impl App {
             (Some(Err(failure)), _) => {
                 self.answering.dialog = None;
                 self.answering.target = None;
-                self.card = Some(Card::new(
+                self.failed(
                     tr("A child’s request"),
                     failure,
                     Retry::Answer(Box::new(target), word),
-                ));
+                );
                 return refresh;
             }
             _ => return refresh,

@@ -124,6 +124,8 @@ pub struct Page {
     asked: usize,
     /// The phone asked from here, until it says yes or no
     linking: Option<String>,
+    /// The phone told no while the list was being read
+    given_up: Option<String>,
     /// The question before a phone is unlinked
     unlinking: Option<String>,
     /// A parent turned it off for this child: KDE Connect is never asked
@@ -140,6 +142,7 @@ impl Page {
             reading: false,
             asked: 0,
             linking: None,
+            given_up: None,
             unlinking: None,
             off: turned_off(),
             failed: None,
@@ -226,8 +229,15 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Opened => return self.read(),
-            Message::Read(Ok(state)) => {
+            Message::Read(Ok(mut state)) => {
                 self.reading = false;
+                // (read before the phone knew: the question does not come back)
+                let given_up = self.given_up.take();
+                for phone in &mut state.phones {
+                    if phone.pair != Pair::Linked && given_up.as_ref() == Some(&phone.id) {
+                        phone.pair = Pair::No;
+                    }
+                }
                 // Linking ends once the phone said yes or no
                 let mut phones = state.phones.iter();
                 self.linking = phones
@@ -266,6 +276,7 @@ impl Page {
             }
             Message::CloseSetup => self.adding = false,
             Message::Link(id) => {
+                self.given_up = None;
                 self.linking = Some(id.clone());
                 return self.ask(tr("Link"), Message::Link(id.clone()), move || {
                     phone_link::link(&id)
@@ -278,6 +289,7 @@ impl Page {
             }
             Message::Cancel(id) => {
                 self.linking = None;
+                self.given_up = self.reading.then(|| id.clone());
                 // (shown as asked no more until the list is read again)
                 if let Some(phone) = self
                     .state
@@ -910,6 +922,39 @@ fn preview() -> phone_link::State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A list read just before the phone was told no still says it asks:
+    /// the question does not come back with it, only with the next one
+    #[test]
+    fn a_link_given_up_does_not_come_back() {
+        let read = |pair| {
+            Message::Read(Ok(phone_link::State {
+                phones: vec![phone_link::Phone {
+                    id: "tab".to_owned(),
+                    name: "Tab".to_owned(),
+                    reachable: true,
+                    pair,
+                    code: String::new(),
+                    battery: None,
+                    notifications: false,
+                }],
+                ..phone_link::State::default()
+            }))
+        };
+        for asked in [Pair::Asked, Pair::AskedByPhone] {
+            let mut page = Page::new();
+            let _ = page.update(read(asked));
+            for reading in [true, false] {
+                assert!(page.dialog().is_some());
+                page.reading = reading;
+                let _ = page.update(Message::Cancel("tab".to_owned()));
+                assert!(page.dialog().is_none());
+                let _ = page.update(read(asked));
+                assert_eq!(page.dialog().is_none(), reading);
+                let _ = page.update(read(asked));
+            }
+        }
+    }
 
     #[test]
     fn shows_the_code_in_two_groups() {

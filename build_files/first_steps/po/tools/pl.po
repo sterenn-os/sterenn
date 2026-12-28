@@ -2445,7 +2445,7 @@ msgid "Notifications of the phone"
 msgstr "Powiadomienia z telefonu"
 
 msgid "Messages and calls show here, and you can answer messages."
-msgstr "Wiadomości i połączenia widać tutaj, na wiadomości odpowiesz."
+msgstr "Wiadomości i połączenia widać tutaj, na wiadomości można odpowiadać."
 
 msgid "Another phone"
 msgstr "Inny telefon"

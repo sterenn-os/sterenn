@@ -382,8 +382,9 @@ Few sizes, so that the windows of the product line up:
   stays, with what was typed in it.
 - Leaving while a program works: when leaving stops it, it does (Cancel).
   When it cannot be stopped, such as what a password just confirmed, Cancel
-  is greyed, and Escape and Alt + Left do nothing. What ends once the person
-  is on another page leaves them there, and says when it did not work.
+  is greyed, and Escape and Alt + Left do nothing until it ends: a matter of
+  seconds. What ends once the person is on another page leaves them there,
+  and says when it did not work.
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main
@@ -392,7 +393,7 @@ Few sizes, so that the windows of the product line up:
 - A wizard inside an app's window keeps one title for every step, and the
   page header's caption says which step shows ("Step 1 of 2: the
   account").
-- Work that takes a while (apps being installed) never holds the page:
+- Work that takes minutes (apps being installed) never holds the page:
   the way back stays open, and the row of the tool and the tile of what
   is at work show a 16 px spinner in place of their chevron, with what it
   does as their caption ("Installing Krita…"). Tools' other pages say it

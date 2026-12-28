@@ -343,3 +343,9 @@ fn inner_pages_show_the_way_back() {
     app.page = Page::Home;
     assert!(app.page_above().is_none());
 }
+
+/// As the build of the image checks (`--check`)
+#[test]
+fn every_text_is_translated() {
+    assert!(i18n::check(&i18n::PARENTAL, &parental_texts::all()));
+}

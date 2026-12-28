@@ -355,7 +355,9 @@ pub(super) fn keep_layout(layout: Layout) -> Result<(), String> {
 /// Keeps the language: for the desktop (CHOSEN), and for the system and
 /// the installer (localed). An error when the desktop will not have it
 pub(super) fn keep_language(locale: &str) -> Result<(), String> {
-    let kept = system::tour_keep(CHOSEN, locale).map_err(|error| error.to_string());
+    let kept = system::tour_keep(CHOSEN, locale)
+        .inspect_err(|error| eprintln!("Could not keep the language: {error}"))
+        .map_err(|error| error.to_string());
     // (said on the error output: the desktop does not need it)
     let _ = run("localectl", &["set-locale", &format!("LANG={locale}")]);
     kept

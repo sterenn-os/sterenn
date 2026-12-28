@@ -70,8 +70,12 @@ fn more_id(id: u64) -> widget::Id {
 
 /// After each message: the window's own Tab order waits while a menu is
 /// open. The first entry gets the keyboard when one opens, and the ⋮ button
-/// gets it back when it closes (unless a question took its place)
+/// gets it back when it closes (unless a question took its place). What did
+/// not work shows over the page, and its menu closes
 pub(crate) fn after(app: &mut App, before: Option<u64>, task: Task<Message>) -> Task<Message> {
+    if !app.cards.is_empty() {
+        app.menu = None;
+    }
     app.core.set_keyboard_nav(app.menu.is_none());
     match (before, app.menu) {
         (before, Some(id)) if before != Some(id) => {

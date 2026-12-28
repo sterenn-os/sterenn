@@ -73,11 +73,7 @@ impl App {
                         return self.reload();
                     }
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(
-                            tr("Remove the rules"),
-                            failure,
-                            Retry::Remove(user),
-                        ));
+                        self.failed(tr("Remove the rules"), failure, Retry::Remove(user));
                     }
                     None => {}
                 }

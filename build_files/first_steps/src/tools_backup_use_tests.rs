@@ -184,7 +184,7 @@ fn a_set_up_under_way_cannot_be_left() {
         gives(host, "lsblk", A_DRIVE);
         helper_does(
             host,
-            r#"[ "$did" != set-up ] || while [ ! -e "$ROOT/ready" ]; do sleep 0.02; done
+            r#"[ "$did" != set-up ] || while [ ! -e "$ROOT/ready" ] && [ -d "$ROOT" ]; do sleep 0.02; done
             [ "$did" != set-up ] || exit 24"#,
         );
         let mut lea = Person::<App>::opens(PAGE(), SIZE);
@@ -209,8 +209,42 @@ fn a_set_up_under_way_cannot_be_left() {
     });
 }
 
-/// Léa asks for a past day, then goes on without it: Files opens, and the
-/// page she is on stays
+/// She waits on another page, comes back with The essentials' Set up: the
+/// set-up under way is still there. What must change is said where she is
+#[test]
+fn a_set_up_refused_is_said_on_another_page() {
+    let test = "backup_use_tests::a_set_up_refused_is_said_on_another_page";
+    on_a_new_account(test, |host| {
+        family(host);
+        gives(host, "lsblk", A_DRIVE);
+        helper_does(
+            host,
+            r#"[ "$did" != set-up ] || while [ ! -e "$ROOT/ready" ] && [ -d "$ROOT" ]; do sleep 0.02; done
+            [ "$did" != set-up ] || exit 30"#,
+        );
+        let mut lea = Person::<App>::opens(PAGE(), SIZE);
+        lea.clicks("Set up");
+        lea.sees("Type a password.");
+        lea.fills("Password", "moonlight");
+        lea.fills("Once more", "moonlight");
+        lea.presses(Named::Enter);
+        lea.sees("Getting the drive ready…");
+        lea.is_answered(Message::Overview(overview::Message::Backups));
+        lea.sees("Getting the drive ready…");
+        lea.is_answered(Message::Open(Some(Tool::Help)));
+        assert!(!lea.shows("Getting the drive ready…"));
+        host.write("/ready", "");
+        lea.sees("“Start the first copy” did not work");
+        lea.sees("The drive was unplugged.");
+        lea.clicks("Try again");
+        lea.sees("Set up the backup");
+        lea.sees("The drive was unplugged.");
+        assert!(!lea.shows("“Start the first copy” did not work"));
+    });
+}
+
+/// Léa asks for a past day, then goes on without it: the page she is on
+/// stays, and the copy closes again
 #[test]
 fn a_copy_that_opens_late_leaves_the_page() {
     let test = "backup_use_tests::a_copy_that_opens_late_leaves_the_page";
@@ -222,7 +256,7 @@ fn a_copy_that_opens_late_leaves_the_page() {
             r#"case $did in
                 dates) cat "$ROOT/dates" ;;
                 open)
-                    while [ ! -e "$ROOT/ready" ]; do sleep 0.02; done
+                    while [ ! -e "$ROOT/ready" ] && [ -d "$ROOT" ]; do sleep 0.02; done
                     echo /run/media/copy ;;
             esac"#,
         );
@@ -238,12 +272,11 @@ fn a_copy_that_opens_late_leaves_the_page() {
         lea.presses_named("Change… (2)");
         lea.sees("Who is backed up");
         host.write("/ready", "");
-        lea.until(|_| {
-            host.calls()
-                .contains(&"cosmic-files /run/media/copy".to_owned())
-        });
+        lea.until(|_| host.calls().iter().any(|call| call.ends_with(" close")));
         lea.waits::<()>();
         lea.sees("Who is backed up");
+        let files = |call: &String| call.starts_with("cosmic-files ");
+        assert!(!host.calls().iter().any(files));
     });
 }
 

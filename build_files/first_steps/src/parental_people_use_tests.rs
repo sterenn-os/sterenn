@@ -343,7 +343,7 @@ fn more_time_under_way_cannot_be_left() {
             gives(
                 host,
                 "pkexec",
-                r#"while [ ! -e "$ROOT/typed" ]; do sleep 0.02; done"#,
+                r#"while [ ! -e "$ROOT/typed" ] && [ -d "$ROOT" ]; do sleep 0.02; done"#,
             );
             let mut lea = Person::<App>::opens(PARENT, SIZE);
             lea.clicks("Tom");
@@ -367,7 +367,7 @@ fn rules_erased_later_leave_the_page() {
     on_a_new_account(test, |host| {
         use_check::gives_all(host);
         tom(host);
-        let erases = r#"until [ -e "$ROOT/went-on" ]; do sleep 0.01; done
+        let erases = r#"until [ -e "$ROOT/went-on" ] || [ ! -d "$ROOT" ]; do sleep 0.01; done
             rm "$ROOT/var/lib/sterenn/parental-rules/tom.json""#;
         gives(host, "pkexec", erases);
         let mut lea = Person::<App>::opens(PARENT, SIZE);
@@ -410,7 +410,8 @@ fn a_code_typed_stays_under_what_did_not_work() {
     on_a_new_account(test, |host| {
         use_check::gives_all(host);
         tom(host);
-        let fails = r#"until [ -e "$ROOT/went-on" ]; do sleep 0.01; done; exit 1"#;
+        let fails =
+            r#"until [ -e "$ROOT/went-on" ] || [ ! -d "$ROOT" ]; do sleep 0.01; done; exit 1"#;
         gives(host, "pkexec", fails);
         let ways: [fn(&mut Person<App>); 2] = [
             |lea| lea.presses(Named::Escape),
@@ -431,6 +432,17 @@ fn a_code_typed_stays_under_what_did_not_work() {
             assert!(!lea.shows("“Saving the settings” did not work"));
             lea.sees("The two codes are not the same.");
         }
+        // Over the ⋯ menu, which closes with it
+        let _ = std::fs::remove_file(host.path("/went-on"));
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks("Limit screen time");
+        lea.presses_named("More actions");
+        assert!(lea.window.app.menu.is_some());
+        host.write("/went-on", "");
+        lea.sees("“Saving the settings” did not work");
+        lea.presses(Named::Escape);
+        assert!(lea.window.app.menu.is_none() && lea.window.app.card.is_none());
     });
 }
 

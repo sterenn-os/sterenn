@@ -8,8 +8,8 @@
 //   answer <user> <kind> <name> today|always|no|undo [here]    from the
 //       helpers. "here": allowed today on the child's screen
 //   answer <user> <kind> <name> today|always|no from <link> <request> <by>
-//       from sterenn-family-keys, for that request. 23: it no longer waits
-// "-" for the name: it is the first line of the standard input
+//       from sterenn-family-keys. 23: that request no longer waits, 24: the
+//       allowed sites are full. "-" as a name: read on the standard input
 
 use super::*;
 use std::sync::Mutex;
@@ -50,8 +50,6 @@ fn wait_with(tick: Duration, mut watch: Option<&mut parental_news::Watch>) {
 
 /// How long a request or an answer waits for another one to be written
 const OTHER_WITHIN: Duration = Duration::from_secs(10);
-/// The same for the service, which has the rules to apply
-const SERVICE_WITHIN: Duration = Duration::from_millis(200);
 
 /// One request or answer of a child written at a time (two parents may
 /// answer at once), without a wait for those of another child
@@ -66,11 +64,11 @@ fn locked(user: &str, limit: Duration) -> Option<std::fs::File> {
 
 /// Notes what was refused to a child, so that it can be asked for: true
 /// when the session's agent tells the child (with "Ask a parent"), false
-/// when the caller must (it could not be noted, or not at once)
+/// when the caller must (it could not be noted). Only the service writes
+/// this list, for its sites and its applications in turn
 pub(super) fn note(user: &str, uid: u32, item: Item, unix: u64) -> bool {
-    let Some(_lock) = locked(user, SERVICE_WITHIN) else {
-        return false;
-    };
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut blocked = parental_requests::load_blocked(user);
     parental_requests::note_blocked(&mut blocked, item, unix);
     let path = parental_requests::blocked_path(user);
@@ -258,6 +256,14 @@ pub(super) fn answer(args: &[String]) -> i32 {
             item.name
         );
         return 1;
+    }
+    // (the helper has added it already for an answer given here)
+    if item.kind == Kind::Site
+        && answer == Answer::Always
+        && !Rules::load(&user).is_some_and(|rules| parental_sites::takes(&rules, &item.name))
+    {
+        eprintln!("{user}: no more sites can be allowed");
+        return 24;
     }
     match from {
         Some((id, who)) => {

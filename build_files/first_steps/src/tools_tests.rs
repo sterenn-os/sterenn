@@ -224,3 +224,9 @@ fn an_emptied_search_shows_the_page_again() {
     assert_eq!(app.tool, None);
     assert_eq!(app.section, Section::Devices);
 }
+
+/// As the build of the image checks (`--check`)
+#[test]
+fn every_text_is_translated() {
+    assert!(checked());
+}

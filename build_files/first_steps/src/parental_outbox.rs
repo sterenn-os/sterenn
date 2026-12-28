@@ -12,6 +12,10 @@ use sterenn_core::parental_requests::Requests;
 const EVERY: Duration = Duration::from_secs(60);
 const AVATARS: &str = "/var/lib/AccountsService/icons";
 
+/// How long a request or an answer waits for another list to be written
+/// (the service writes it at its next tick if it could not)
+const OTHER_WITHIN: Duration = Duration::from_secs(5);
+
 /// The requests last written, and when
 static LAST: Mutex<Option<(String, Instant)>> = Mutex::new(None);
 
@@ -34,6 +38,17 @@ fn write(now_please: bool) {
         return;
     }
     let (Some(id), Some(now)) = (parental_links::this_id(), Now::date()) else {
+        return;
+    };
+    // One list at a time, with what was written last: the service, and the
+    // requests of two children
+    let lock = host::file("/run/sterenn/parental-outbox.lock");
+    let limit = if now_please {
+        OTHER_WITHIN
+    } else {
+        Duration::ZERO
+    };
+    let Some(_lock) = parental_alone::alone(&lock, limit) else {
         return;
     };
     let children: Vec<Child> = children()

@@ -228,6 +228,13 @@ fn what_cannot_come_is_said() {
         lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
         lea.clicks("Download");
         lea.sees("You already have this file");
+        // Cancel, Escape: back to the links typed
+        lea.clicks("Cancel");
+        lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
+        lea.clicks("Download");
+        lea.presses(Named::Escape);
+        lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
+        lea.clicks("Download");
         lea.clicks("Show the file");
         let add = json!({ "do": "add", "links": ["https://example.org/new.zip"] });
         lea.until(|_| asked.lock().unwrap().contains(&add));
