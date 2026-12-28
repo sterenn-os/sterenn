@@ -948,6 +948,14 @@ they allow until midnight and a request for time count on their own day. A
 warning put aside comes back after a week at most, and a copy dated after
 now ages from the day it was first seen so (`backup_status.rs`).
 
+Another image installed with `bootc switch` finds what this one wrote in
+`/etc`, `/boot`, `/var` and the home folders. It has to work without our
+programs: Firefox's policies and the firewall's service of the linked
+computers are copies (`tmpfiles.d`), a web app starts with `flatpak run`,
+and a browser whose Downloads extension finds no engine downloads by itself.
+The boot menu's lock and the applications hidden from a child's launcher
+stay, so a parent first removes the child's rules ("Remove the rules").
+
 ## Saved passwords
 
 Apps save their passwords, or the key that protects them, through the

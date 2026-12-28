@@ -95,15 +95,33 @@ grep -q 'would turn on the signature check' <<<"${signed_updates}" \
 firewall="$(vm 'firewall-cmd --state && firewall-cmd --list-all' 2>&1)" \
     || { echo "::error::firewalld is not running: ${firewall}"; errors=1; }
 echo "Firewall (default zone): ${firewall}"
+listening='sshd|sshd-session|avahi-daemon|NetworkManager|chronyd|tailscaled|systemd-resolve|cupsd|cups-browsed'
 listeners="$(vm "ss -H -tulnp" 2>&1)" || listeners=""
 echo "${listeners}"
 unexpected="$(awk '$5 !~ /^(127\.|\[::1\]|\[::ffff:127\.)/' <<<"${listeners}" \
-    | grep -vE 'users:\(\("(sshd|sshd-session|avahi-daemon|NetworkManager|chronyd|tailscaled|systemd-resolve|cupsd|cups-browsed)"' || true)"
+    | grep -vE "users:\(\(\"(${listening})\"" || true)"
 if [[ -n "${unexpected}" ]]; then
     echo "::error::Unexpected services listening on the network:"
     echo "${unexpected}"
     errors=1
 fi
+# The same once a session has opened every app of ours (TCP only: a program
+# asks questions over UDP from a port of its own). kdeconnectd: Your phone
+# was open. A port on 127.0.0.1 is within reach of the other accounts, a
+# child's too: to look at.
+session_listeners() {
+    local tcp unknown
+    tcp="$(vm "ss -H -tlnp" 2>&1)" || tcp="not known: ${tcp}"
+    echo "Listening with a session open:"
+    echo "${tcp}"
+    unknown="$(grep -vE "users:\(\(\"(${listening}|kdeconnectd)\"" <<<"${tcp}" || true)"
+    [[ -n "${unknown}" ]] || return 0
+    if grep -qvE '^LISTEN +[0-9]+ +[0-9]+ +(127\.|\[::1\]|\[::ffff:127\.)' <<<"${unknown}"; then
+        echo "::error::Unexpected programs listening on the network with a session open: $(xargs <<<"${unknown}")"
+        return 1
+    fi
+    warning "Unexpected programs listening on this computer with a session open: $(xargs <<<"${unknown}")"
+}
 
 # Tailscale sends nothing before someone signs in: its log uploads are off
 # (tailscaled.service.d/sterenn-no-logs.conf)
@@ -304,6 +322,7 @@ elif (( errors == 0 )); then
         echo "::error::${problem}"
         errors=1
     done
+    session_listeners || errors=1
     if vm "id ${DEMO_USER}" >/dev/null 2>&1; then
         # The user's own runtime folder (just writes there), not root's from SSH
         ujust_checks="$(vm "runuser -u ${DEMO_USER} -- env -u XDG_RUNTIME_DIR ${DEMO_ENV:-} bash -s" \

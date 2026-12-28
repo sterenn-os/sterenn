@@ -1288,6 +1288,23 @@ done
 grep -qx 'u sterenn-link - "Sterenn OS link between computers" /var/lib/sterenn/family-link/service /usr/sbin/nologin' \
     /usr/lib/sysusers.d/sterenn-family-link.conf
 firewall-offline-cmd --info-service=sterenn-family-link | grep -qE '^ +ports: 48621/tcp$'
+# On an image without this service, the zone that names it still loads: each
+# boot copies the service to /etc
+LINK_ROOT=/tmp/link-root
+mkdir -p "${LINK_ROOT}/usr/lib" "${LINK_ROOT}"/etc/firewalld/{services,zones}
+cp -a /usr/lib/firewalld "${LINK_ROOT}/usr/lib/"
+cp /etc/firewalld/firewalld.conf "${LINK_ROOT}/etc/firewalld/"
+echo "out of date" > "${LINK_ROOT}/etc/firewalld/services/sterenn-family-link.xml"
+grep ' /etc/firewalld/' /usr/lib/tmpfiles.d/sterenn-family-link.conf \
+    | SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root="${LINK_ROOT}" -
+rm "${LINK_ROOT}/usr/lib/firewalld/services/sterenn-family-link.xml"
+link_root_firewall() {
+    firewall-offline-cmd --default-config "${LINK_ROOT}/usr/lib/firewalld" \
+        --system-config "${LINK_ROOT}/etc/firewalld" "$@"
+}
+link_root_firewall --zone=home --add-service=sterenn-family-link
+link_root_firewall --check-config
+rm -rf "${LINK_ROOT}"
 if /usr/libexec/sterenn-family-keys answer 2>/dev/null; then
     echo "sterenn-family-keys signed an answer without its arguments"; exit 1
 fi
