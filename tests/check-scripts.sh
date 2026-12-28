@@ -3,14 +3,14 @@
 # (system_files, iso_files), with the commands they call replaced by stubs
 # that only log their arguments: nothing here touches the machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has, in the
-#   language of the session. When the website does not answer, sterenn-docs
-#   opens the same part in the computer's copy.
+#   session's language, or the computer's copy without an answer (docs).
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
+# - english_only.py (image build) names COSMIC's texts without a translation.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -850,6 +850,23 @@ sent_with .iso 1 0 ".iso .iso .iso.sha256.sigstore.json .iso.sha256"
 sent_with .iso.sha256.sigstore.json 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256.sigstore.json .iso.sha256"
 sent_with .iso.sha256 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256 .iso.sha256"
 sent_with .iso 3 1 ".iso .iso .iso"
+
+# --- english_only.py: the texts of a COSMIC program left in English ---
+for language in en de es fr it nl pl pt-BR; do
+    mkdir -p "${T}/i18n/${language}"
+    printf 'open = x\nitems = { $n ->\n    [one] a\n   *[other] b\n}\n' > "${T}/i18n/${language}/app.ftl"
+done
+run python3 -I build_files/english_only.py "${T}/i18n"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "COSMIC texts all translated: ${output}"
+echo 'copy-to = Copy to' >> "${T}/i18n/en/app.ftl"
+for language in de fr nl pl pt-BR; do echo 'copy-to = x' >> "${T}/i18n/${language}/app.ftl"; done
+rm "${T}/i18n/it/app.ftl"
+run python3 -I build_files/english_only.py "${T}/i18n"
+[[ "${status}" == 0 && "${output}" == "::warning::app.ftl, in English only (es): copy-to
+::warning::app.ftl, in English only (it): copy-to items open" ]] \
+    && ok || fail "COSMIC texts in English only: ${output}"
+run python3 -I build_files/english_only.py "${T}/none"
+[[ "${status}" == 1 ]] && ok || fail "COSMIC texts, folder missing: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

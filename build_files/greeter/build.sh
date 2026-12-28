@@ -60,6 +60,7 @@ patch --directory="${src}" --strip=1 --forward --fuzz=0 \
     < "$(dirname "$0")/user-switch.patch"
 grep -q 'Sterenn OS: with 2 accounts or more' "${src}/src/greeter.rs"
 grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
+python3 "$(dirname "$0")/english_only.py" "${src}/i18n"
 
 # zbus.patch gives Cargo.lock the zbus that fixes RUSTSEC-2026-0724. Fedora's
 # vendor/ only holds the crates of its own lock, so it is filled again from

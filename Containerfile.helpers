@@ -83,10 +83,10 @@ ENV STERENN_SCREENS=/out/screens STERENN_SCREENS_CLOCK=/fixed_clock.so
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. The tests are a debug build, in a folder of its
-# own: much quicker to make than the programs', with overflow checks, and
-# with the tests' stand-in for the system (core/Cargo.toml), which the
-# programs never have. STERENN_ALL_TESTS: a test that something here keeps
-# from running fails (host::left_out). THIRD-PARTY.txt: the crates built in,
+# own: quicker to make, with overflow checks, and with the tests' stand-in for
+# the system (core/Cargo.toml), which the programs never have.
+# STERENN_ALL_TESTS: a test that something here keeps from running fails
+# (host::left_out). THIRD-PARTY.txt: the crates built in,
 # with their license texts (licenses.py), for /usr/share/licenses/sterenn-os.
 # The sources are made newer than the compiled crates of the cache (/cargo):
 # cargo goes by file times, and a cache saved by a later commit would pass
@@ -132,6 +132,7 @@ COPY --from=tour-build /out /
 # built-in background (see build_files/greeter/build.sh)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS greeter-build
 COPY build_files/greeter /greeter
+COPY build_files/english_only.py /greeter/
 COPY system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg /greeter/background.jpg
 ENV CARGO_CACHE_DIR=/cargo
 RUN /greeter/build.sh /greeter/background.jpg
@@ -154,6 +155,7 @@ COPY --from=compositor-build /out /
 # source, off by default (see build_files/store/patch.py)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS store-build
 COPY build_files/store /store
+COPY build_files/english_only.py /store/
 ENV CARGO_CACHE_DIR=/cargo
 RUN /store/build.sh
 FROM scratch AS store
@@ -163,6 +165,7 @@ COPY --from=store-build /out /
 # get their own icons under /var/home (see build_files/filemanager/patch.py)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS filemanager-build
 COPY build_files/filemanager /filemanager
+COPY build_files/english_only.py /filemanager/
 ENV CARGO_CACHE_DIR=/cargo
 RUN /filemanager/build.sh
 FROM scratch AS filemanager

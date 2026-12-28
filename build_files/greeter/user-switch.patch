@@ -32,7 +32,7 @@ diff --git a/i18n/es/cosmic_greeter.ftl b/i18n/es/cosmic_greeter.ftl
 index 5ee8b9d..4f59a54 100644
 --- a/i18n/es/cosmic_greeter.ftl
 +++ b/i18n/es/cosmic_greeter.ftl
-@@ -25,3 +25,10 @@ shutdown-timeout = El ordenador se apagará automáticamente en
+@@ -25,3 +25,19 @@ shutdown-timeout = El ordenador se apagará automáticamente en
    }
  suspend = Suspender
  user = Usuario
@@ -43,6 +43,15 @@ index 5ee8b9d..4f59a54 100644
 +password = Contraseña
 +password-for = Contraseña de { $name }
 +power-sessions-open = Todavía hay una sesión abierta. Retómala para apagar o reiniciar el ordenador.
++
++# Sterenn OS: texts that COSMIC has in English only
++authenticating = Autenticando...
++on-screen-keyboard = Teclado en pantalla
++auth-error-default = Error de autenticación. Inténtalo de nuevo.
++auth-error-credentials = Contraseña incorrecta. Comprueba la distribución del teclado e inténtalo de nuevo.
++auth-error-denied = Acceso denegado.
++auth-error-maxtries = Demasiados intentos de autenticación fallidos.
++auth-error-account = La cuenta no está disponible o está desactivada.
 diff --git a/i18n/fr/cosmic_greeter.ftl b/i18n/fr/cosmic_greeter.ftl
 index decd058..b164a85 100644
 --- a/i18n/fr/cosmic_greeter.ftl
@@ -62,7 +71,7 @@ diff --git a/i18n/it/cosmic_greeter.ftl b/i18n/it/cosmic_greeter.ftl
 index f01391a..c5d1ea7 100644
 --- a/i18n/it/cosmic_greeter.ftl
 +++ b/i18n/it/cosmic_greeter.ftl
-@@ -27,3 +27,10 @@ shutdown-timeout =
+@@ -27,3 +27,19 @@ shutdown-timeout =
      }
  suspend = Sospendi
  user = Utente
@@ -73,6 +82,15 @@ index f01391a..c5d1ea7 100644
 +password = Password
 +password-for = Password di { $name }
 +power-sessions-open = Una sessione è ancora aperta. Riprendila per spegnere o riavviare il computer.
++
++# Sterenn OS: texts that COSMIC has in English only
++authenticating = Autenticazione in corso...
++on-screen-keyboard = Tastiera su schermo
++auth-error-default = Autenticazione non riuscita. Riprova.
++auth-error-credentials = Password errata. Controlla il layout della tastiera e riprova.
++auth-error-denied = Accesso negato.
++auth-error-maxtries = Troppi tentativi di autenticazione non riusciti.
++auth-error-account = L'account non è disponibile o è disattivato.
 diff --git a/i18n/nl/cosmic_greeter.ftl b/i18n/nl/cosmic_greeter.ftl
 index 1db2d86..70ba435 100644
 --- a/i18n/nl/cosmic_greeter.ftl

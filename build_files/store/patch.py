@@ -10,6 +10,7 @@ Usage: patch.py <source dir>
 """
 
 import pathlib
+import re
 import sys
 
 src = pathlib.Path(sys.argv[1])
@@ -679,3 +680,43 @@ operation-failed = { $kind ->
    *[update] Não foi possível atualizar { $name } de { $source }
 }
 """)
+
+
+def translate(language, texts):
+    """Adds the texts that COSMIC Store has in English only. Those it gets
+    later are left as it writes them."""
+    path = src / f"i18n/{language}/cosmic_store.ftl"
+    known = set(re.findall(r"^[a-z][a-z-]*", path.read_text(), re.M))
+    texts = [f"{name} = {text}\n" for name, text in texts.items() if name not in known]
+    if texts:
+        append(f"i18n/{language}/cosmic_store.ftl", "".join(texts))
+
+
+translate("es", {
+    "by-name": "Por { $name }",
+    "loading": "Cargando...",
+    "version": "Versión { $version }",
+    "uninstall-app-flatpak-warning": "Al desinstalar { $name } se conservan sus documentos y datos.",
+    "delete-app-data": "Eliminar definitivamente los datos de la aplicación",
+    "system-package-updates": "Actualizaciones de paquetes",
+    "system-packages": "Paquetes del sistema",
+    "system-packages-summary": """{ $count ->
+    [one] { $count } paquete
+   *[other] { $count } paquetes
+  }""",
+    "flatpak-runtimes": "Entornos de ejecución de Flatpak",
+})
+translate("it", {
+    "by-name": "Di { $name }",
+    "loading": "Caricamento...",
+    "version": "Versione { $version }",
+    "uninstall-app-flatpak-warning": "Disinstallando { $name } si conservano i suoi documenti e dati.",
+    "delete-app-data": "Elimina definitivamente i dati dell'applicazione",
+    "system-package-updates": "Aggiornamenti dei pacchetti",
+    "system-packages": "Pacchetti di sistema",
+    "system-packages-summary": """{ $count ->
+    [one] { $count } pacchetto
+   *[other] { $count } pacchetti
+  }""",
+    "flatpak-runtimes": "Runtime Flatpak",
+})

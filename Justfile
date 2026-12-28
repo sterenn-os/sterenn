@@ -210,16 +210,16 @@ helpers-keys:
                         'website/guide/*/start.txt'
                     echo "week $(date -u +%G-W%V)" ;;
                 greeter)
-                    files build_files/greeter system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg
+                    files build_files/greeter build_files/english_only.py system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg
                     package cosmic-greeter ;;
                 compositor)
                     files build_files/compositor
                     package cosmic-comp ;;
                 store)
-                    files build_files/store
+                    files build_files/store build_files/english_only.py
                     package cosmic-store ;;
                 filemanager)
-                    files build_files/filemanager
+                    files build_files/filemanager build_files/english_only.py
                     package cosmic-files ;;
                 applets)
                     files build_files/applets

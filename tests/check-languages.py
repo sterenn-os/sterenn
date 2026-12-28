@@ -70,6 +70,7 @@ LINES = [
 LISTS = [
     ("build_files/99-tests.sh", r"^for locale in .*\bfr_FR\b"),
     ("build_files/app_translations/apply.py", r"^LANGUAGES = "),
+    ("build_files/english_only.py", r"^LANGUAGES = "),
     ("build_files/first_steps/sky/make.py", r"^LANGS = "),
     ("build_files/first_steps/src/sky_data.rs", r"^const NAME_LANGUAGES\b"),
     ("build_files/first_steps/sky/towns.txt", r"^# countries: code, then the name in "),
@@ -92,6 +93,24 @@ for code in LINGUAS:
         for line in lines:
             if not re.search(rf"\b{name['short']}(?:[_-][A-Za-z]+)?\b", line):
                 problems.append(f"{file}: {code} missing in {line.strip()[:70]!r}")
+
+# The texts that our patches add to COSMIC: each English one is in every
+# language, with the same variables
+for file in sorted((ROOT / "build_files").glob("*/*.patch")):
+    texts = {}
+    language = None
+    for line in file.read_text().splitlines():
+        if line.startswith("+++ "):
+            found = re.search(r"/i18n/([\w-]+)/\w+\.ftl$", line)
+            language = found and found[1]
+        elif language and (found := re.match(r"\+([a-z][a-z0-9-]*) = (.*)", line)):
+            texts.setdefault(language, {})[found[1]] = set(re.findall(r"\$\w+", found[2]))
+    for code in LINGUAS if texts else []:
+        cosmic = names(code)["cosmic"]
+        for text, variables in texts["en"].items():
+            if not any(ours.get(text) == variables for language, ours in texts.items()
+                       if re.fullmatch(rf"{cosmic}(-\w+)?", language)):
+                problems.append(f"{file.relative_to(ROOT)}: no {text} in {code}")
 
 # Launchers: a key translated in French is translated in every language
 for file in sorted([*(ROOT / "system_files").rglob("*.desktop"), *(ROOT / "iso_files").rglob("*.desktop")]):

@@ -71,7 +71,7 @@ Przenieś ustawienia, aplikacje i pliki na inny komputer ze Sterenn OS.
 Plik ustawień zawiera wygląd, klawiaturę i skróty oraz listę twoich aplikacji, które same zainstalują się ponownie.
 
 ## Zaszyfruj dysk {#encryption | Szyfrowanie}
-Szyfrowanie sprawia, że bez twojego hasła pliki są nieczytelne, jeśli komputer zginie lub zostanie skradziony. Wybiera się je przy instalacji Sterenn OS: w instalatorze zaznacz **Zaszyfruj moje dane** i wybierz hasło. Zrób to na laptopie. Nie da się go włączyć później bez ponownej instalacji: zobacz [instrukcję instalacji](../../install/).
+Szyfrowanie sprawia, że bez twojego hasła pliki są nieczytelne, jeśli komputer zginie lub zostanie skradziony. Wybiera się je przy instalacji Sterenn OS: w instalatorze zaznacz **Zaszyfruj moje dane** i wybierz hasło. Komputer pyta o nie przy każdym uruchomieniu, po angielsku, słowami „Please enter passphrase”. Zrób to na laptopie. Nie da się go włączyć później bez ponownej instalacji: zobacz [instrukcję instalacji](../../install/).
 
 ::: expert
 Aktualizacje wymieniają tylko system: folder domowy, aplikacje i ich ustawienia zostają, podobnie jak twoje zmiany w `/etc`. Do kopii zapasowych w terminalu zainstalowane są `restic`, `borg` i `rclone`. Aplikacje Flatpak trzymają swoje dane w `~/.var/app`.

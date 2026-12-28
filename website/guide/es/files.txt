@@ -71,7 +71,7 @@ Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Stere
 El archivo de ajustes contiene el aspecto, el teclado y los atajos, y la lista de tus aplicaciones, que se vuelven a instalar solas.
 
 ## Cifrar el disco {#encryption | Cifrado}
-El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca **Cifrar mis datos** y elige una frase de contraseña. Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la [guía de instalación](../../install/).
+El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca **Cifrar mis datos** y elige una frase de contraseña. El ordenador la pide en cada arranque, en inglés, con las palabras «Please enter passphrase». Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la [guía de instalación](../../install/).
 
 ::: expert
 Las actualizaciones solo sustituyen el sistema: tu carpeta personal, tus aplicaciones y sus ajustes se quedan, y también tus cambios en `/etc`. Para copias de seguridad en una terminal, están instalados `restic`, `borg` y `rclone`. Las aplicaciones Flatpak guardan sus datos en `~/.var/app`.

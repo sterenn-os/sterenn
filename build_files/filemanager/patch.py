@@ -9,7 +9,7 @@
   the user's language in the path bar, as a place of its own.
 - The desktop icons no longer panic when the scale changes without a GPU.
 - .7z and .rar archives are extracted too (`sterenn-tools --extract`).
-- A folder's item count (the list view's Size column) is translated.
+- Item counts are translated, and the texts Spanish, Italian and Dutch lack.
 Each replacement must match exactly once: a new upstream version fails the build.
 Usage: patch.py <source dir>
 """
@@ -17,6 +17,7 @@ Usage: patch.py <source dir>
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 src = pathlib.Path(sys.argv[1])
@@ -360,3 +361,82 @@ data["files"]["src/window/compositor.rs"] = hashlib.sha256(
     (src / TINY_SKIA / "src/window/compositor.rs").read_bytes()
 ).hexdigest()
 checksums.write_text(json.dumps(data))
+
+
+def translate(language, texts):
+    """Adds the texts that COSMIC Files has in English only. Those it gets
+    later are left as it writes them."""
+    path = src / f"i18n/{language}/cosmic_files.ftl"
+    known = set(re.findall(r"^[a-z][a-z-]*", path.read_text(), re.M))
+    texts = [f"{name} = {text}\n" for name, text in texts.items() if name not in known]
+    if texts:
+        append(f"i18n/{language}/cosmic_files.ftl", "## Sterenn OS\n" + "".join(texts))
+
+
+translate("es", {
+    "context-action": "Acción contextual",
+    "context-action-confirm-title": '¿Ejecutar "{ $name }"?',
+    "context-action-confirm-warning": """Se ejecutará en { $items } { $items ->
+    [one] elemento
+   *[other] elementos
+  }.""",
+    "run": "Ejecutar",
+    "copy-to": "Copiar a...",
+    "copy-to-title": "Seleccionar el destino de la copia",
+    "copy-to-button-label": "Copiar",
+    "move-to": "Mover a...",
+    "move-to-title": "Seleccionar el nuevo destino",
+    "move-to-button-label": "Mover",
+    "empty-trash-title": "¿Vaciar la papelera?",
+    "rename-confirm": "Renombrar",
+    "copy-path": "Copiar la ruta",
+    "sidebar-label": "Nombre en la barra lateral",
+    "change-sidebar-label": "Cambiar el nombre en la barra lateral",
+    "show-recents": "Carpeta Reciente en la barra lateral",
+    "clear-recents-history": "Borrar el historial de Reciente",
+    "pasted-image": "Imagen pegada",
+    "pasted-text": "Texto pegado",
+    "pasted-video": "Vídeo pegado",
+    "search-application": "Buscar por nombre de aplicación",
+    "type-to-search-select": "Selecciona el primer archivo o carpeta que coincida",
+    "checksum": "Suma de comprobación { $kind }",
+    "calculate": "Calcular",
+    "mixed": "Mixto",
+    "error": "Error",
+})
+translate("it", {
+    "context-action": "Azione contestuale",
+    "context-action-confirm-title": 'Eseguire "{ $name }"?',
+    "context-action-confirm-warning": """Verrà eseguita su { $items } { $items ->
+    [one] elemento
+   *[other] elementi
+  }.""",
+    "copy-to": "Copia in...",
+    "copy-to-title": "Seleziona la destinazione della copia",
+    "copy-to-button-label": "Copia",
+    "move-to": "Sposta in...",
+    "move-to-title": "Seleziona la destinazione dello spostamento",
+    "move-to-button-label": "Sposta",
+    "empty-trash-title": "Svuotare il cestino?",
+    "rename-confirm": "Rinomina",
+    "copy-path": "Copia il percorso",
+    "sidebar-label": "Nome nella barra laterale",
+    "change-sidebar-label": "Cambia il nome nella barra laterale",
+    "show-recents": "Cartella Recenti nella barra laterale",
+    "clear-recents-history": "Cancella la cronologia di Recenti",
+    "pasted-image": "Immagine incollata",
+    "pasted-text": "Testo incollato",
+    "pasted-video": "Video incollato",
+    "search-application": "Cerca per nome dell'applicazione",
+    "type-to-search-select": "Seleziona il primo file o la prima cartella corrispondente",
+    "checksum": "Checksum { $kind }",
+    "calculate": "Calcola",
+    "mixed": "Misto",
+    "error": "Errore",
+})
+translate("nl", {
+    "sidebar-label": "Naam in de zijbalk",
+    "change-sidebar-label": "Naam in de zijbalk wijzigen",
+    "show-recents": "Map Recente bestanden in de zijbalk",
+    "clear-recents-history": "Geschiedenis van recente bestanden wissen",
+})
