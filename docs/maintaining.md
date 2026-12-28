@@ -24,6 +24,7 @@ together, [architecture.md](architecture.md).
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
+| Saturdays, 00:43 | `check-next-fedora.yml` | Once Fedora publishes the base image of the release after ours, builds the image on it and starts it in a virtual machine, and keeps the "What the next Fedora breaks" issue open while something does not work yet. Publishes nothing |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
 | Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), and those that the tests of the scripts run as root notice (`tests/shell-mutants.py`). Fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer, on one where nothing works, in a narrow window, going on before an answer came, and leaving in the middle of what is under way (`people_check.rs`, whose counts are in the run's log). The scripts run as root also start twice at once, and the screen time goes through thousands of random days |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
@@ -451,6 +452,8 @@ pull request build only boot-tests the image, not the ISO install. Before
 merging, run `build-live-iso.yml` by hand on the branch (or right after the
 merge) and check the install test. A Fedora release that ships an older
 COSMIC than the pinned one is never proposed.
+What that release breaks shows months before: see the "What the next Fedora
+breaks" issue, which `check-next-fedora.yml` writes again each week.
 
 Each Fedora release gets fixes for about 13 months: its last day is
 `SUPPORT_END` in the image's `/usr/lib/os-release` (Fedora 45: around

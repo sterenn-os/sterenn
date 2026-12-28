@@ -1,0 +1,114 @@
+---
+name: Try the next Fedora
+# Every week, builds the image on the Fedora release after ours, as soon as
+# Fedora publishes its base image, and starts it in a virtual machine
+# (.github/scripts/try-next-fedora.sh). One issue lists what does not work
+# yet, and closes once everything does: the pull request of
+# check-cosmic-version.yml that moves the release then finds no surprise
+# (docs/maintaining.md, "New Fedora release"). Nothing is published or cached.
+on:
+  schedule:
+    - cron: '43 0 * * 6'  # Saturdays at 00:43 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  try:
+    name: Build and start
+    runs-on: ubuntu-26.04
+    # Every program we build again, one after the other, without a cache
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Look for the next release
+        run: |
+          set -euo pipefail
+          base="$(sed -n 's/^ARG BASE_IMAGE="\(.*\):[0-9]*"$/\1/p' Containerfile)"
+          ours="$(sed -n 's/^ARG BASE_TAG="\([0-9]*\)"$/\1/p' Containerfile)"
+          next=$(( ours + 1 ))
+          tags="$(.github/scripts/retry.sh skopeo list-tags "docker://${base}" | jq -r '.Tags[]')"
+          if grep -qx "${next}" <<< "${tags}"; then
+            { echo "NEXT=${next}"; echo "REPORT=${RUNNER_TEMP}/report.md"; } >> "${GITHUB_ENV}"
+          else
+            echo "::notice::No ${base}:${next} yet"
+          fi
+
+      - name: Install just
+        if: env.NEXT != ''
+        uses: ./.github/actions/install-just
+
+      - name: Maximize build space
+        if: env.NEXT != ''
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Prepare the test
+        if: env.NEXT != ''
+        uses: ./.github/actions/vm-test-setup
+
+      - name: Build and start
+        if: env.NEXT != ''
+        run: |
+          set -euo pipefail
+          .github/scripts/try-next-fedora.sh "${NEXT}" "${REPORT}"
+          [[ ! -s "${REPORT}" ]] || cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Open, update or close the issue
+        if: env.NEXT != '' && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="What the next Fedora breaks"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          issues=.github/actions/failure-issue/issue.sh
+          number="$("${issues}" number "${title}")"
+          if [[ ! -s "${REPORT}" ]]; then
+            [[ -z "${number}" ]] || gh issue close "${number}" --comment "Fedora ${NEXT} works: ${run_url}"
+            exit 0
+          fi
+          {
+            cat "${REPORT}"
+            echo "On Fedora ${NEXT}. To adapt before its release: docs/maintaining.md, \"New Fedora release\". This list is written again each week (${run_url}), and the issue closes once everything works."
+          } > "${REPORT}.issue"
+          if [[ -n "${number}" ]]; then
+            gh issue edit "${number}" --body-file "${REPORT}.issue"
+          else
+            "${issues}" open "${title}" "${REPORT}.issue"
+          fi
+
+  report:
+    name: Report the result
+    needs: try
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.try.result }}
