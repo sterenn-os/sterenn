@@ -1837,6 +1837,9 @@ msgstr "Nie ma tu rodzica?"
 msgid "Send the request to {}."
 msgstr "Wyślij prośbę na komputer {}."
 
+msgid "Ask on the linked computers."
+msgstr "Zapytaj na połączonych komputerach."
+
 msgid "Ask"
 msgstr "Poproś"
 

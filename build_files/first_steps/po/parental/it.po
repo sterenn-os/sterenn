@@ -1827,6 +1827,9 @@ msgstr "Nessun genitore qui?"
 msgid "Send the request to {}."
 msgstr "Invia la richiesta a {}."
 
+msgid "Ask on the linked computers."
+msgstr "Chiedi sui computer collegati."
+
 msgid "Ask"
 msgstr "Chiedi"
 

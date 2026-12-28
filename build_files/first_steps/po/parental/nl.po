@@ -1824,6 +1824,9 @@ msgstr "Geen ouder in de buurt?"
 msgid "Send the request to {}."
 msgstr "Het verzoek naar {} sturen."
 
+msgid "Ask on the linked computers."
+msgstr "Vragen op de gekoppelde computers."
+
 msgid "Ask"
 msgstr "Vragen"
 

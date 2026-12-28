@@ -200,13 +200,14 @@ impl App {
     /// parent is there
     pub(super) fn ask_time_row(&self) -> Element<'_, Message> {
         let computers = self.linked.working();
-        let caption = if computers.is_empty() {
-            tr("A parent will see it when they log in.").to_owned()
-        } else {
-            fill(
+        let caption = match computers.as_slice() {
+            [] => tr("A parent will see it when they log in.").to_owned(),
+            [_] => fill(
                 tr("Send the request to {}."),
                 &parental_link::computers_quoted(&computers),
-            )
+            ),
+            // (their names would not fit)
+            _ => tr("Ask on the linked computers.").to_owned(),
         };
         settings::section()
             .add(
@@ -421,7 +422,7 @@ impl App {
         );
         let words = self.delivery_words(item);
         let sent: Element<'_, Message> = match words {
-            // (as high as what comes in its place)
+            // (as high as "Request sent" and its caption)
             None => widget::progress_bar::indeterminate_circular()
                 .size(16.0)
                 .apply(widget::container)
@@ -521,6 +522,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{} asks for more time",
     "No parent here?",
     "Send the request to {}.",
+    "Ask on the linked computers.",
     "Ask",
     "It shows on {}. A parent can answer there.",
     "Request waiting",

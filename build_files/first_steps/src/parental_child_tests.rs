@@ -47,6 +47,17 @@ fn times() -> [(&'static str, ChildTime); 5] {
     ]
 }
 
+fn computer(name: &str) -> parental_linked::Computer {
+    parental_linked::Computer {
+        id: "0".repeat(16),
+        name: name.to_owned(),
+        seen: None,
+        delivered: None,
+        refused: false,
+        newer: false,
+    }
+}
+
 /// "More time": what is chosen, then a parent's code or password
 pub fn more_time(mut app: App, mut look: impl FnMut(&App, String)) {
     let mut draw = |app: &App, state: &str| look(app, format!("More time{state}"));
@@ -55,10 +66,16 @@ pub fn more_time(mut app: App, mut look: impl FnMut(&App, String)) {
         app.child = Some(time);
         draw(&app, state);
     }
-    app.keep_bedtime = false;
-    draw(&app, ", past the bedtime");
+    app.child = Some(time(NOW, 50, |_| ()));
     app.no_limit = true;
     draw(&app, ", no limit");
+    app.no_limit = false;
+    app.keep_bedtime = false;
+    draw(&app, ", past the bedtime");
+    app.linked.computers = vec![computer("Paul’s laptop"), computer("Living room")];
+    draw(&app, ", two linked computers");
+    app.linked.computers.truncate(1);
+    draw(&app, ", a linked computer");
     a_parent(&mut app, draw);
 }
 
@@ -68,26 +85,32 @@ fn a_parent(app: &mut App, mut draw: impl FnMut(&App, &str)) {
         let _ = app.update(Message::Code(CodeMessage::Checked(answer)));
     };
     let wait = || Check::Wait(now_unix() + 3600);
+    // (the same time at each run, as the language shown writes it)
+    let clock = parental_rules::clock(16 * 60 + 5);
     app.code.exists = true;
     app.accounts.push(account(("Marie", true)));
     app.code.step = true;
     draw(app, ", the code");
     app.code.typed = "123456".to_owned();
+    draw(app, ", the code typed");
+    // Sent, it is no longer in the field
+    app.code.typed.clear();
     app.busy = true;
     draw(app, ", the code checked");
     checked(app, Check::Wrong(4));
     draw(app, ", a wrong code");
     checked(app, wait());
-    app.code.code_wait.clock = "16:05".to_owned();
+    app.code.code_wait.clock.clone_from(&clock);
     draw(app, ", too many codes");
     app.code.password = Some((None, "password".to_owned()));
     draw(app, ", a password");
     app.accounts.push(account(("Alexandre", true)));
     draw(app, ", two parents");
+    app.code.password = Some((None, String::new()));
     checked(app, Check::Wrong(4));
     draw(app, ", a wrong password");
     checked(app, wait());
-    app.code.password_wait.clock = "16:05".to_owned();
+    app.code.password_wait.clock = clock;
     draw(app, ", too many passwords");
     checked(app, Check::Failed(failure::local("pkexec: not found")));
     draw(app, ", a failure");
@@ -122,14 +145,7 @@ pub fn requests(child: impl Fn(Item) -> App, mut look: impl FnMut(&App, String))
             draw(&app, state);
         }
         // To another computer: away, then there
-        app.linked.computers = vec![parental_linked::Computer {
-            id: "0".repeat(16),
-            name: "Paul’s laptop".to_owned(),
-            seen: None,
-            delivered: None,
-            refused: false,
-            newer: false,
-        }];
+        app.linked.computers = vec![computer("Paul’s laptop")];
         app.code.exists = true;
         draw(&app, ", the other computer away");
         app.linked.computers[0].delivered = Some(SENT + 5);

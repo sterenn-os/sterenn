@@ -1,6 +1,7 @@
 // Parental controls, used by people who hesitate, err or insist
 // (use_check.rs)
 
+use super::parental_rules::clock;
 use super::*;
 use cosmic::iced::Point;
 use cosmic::iced::keyboard::{Modifiers, key::Named};
@@ -34,6 +35,39 @@ const SERVICE: &str = r#"
 
 fn lines(host: &Host, file: &str) -> usize {
     std::fs::read_to_string(host.path(file)).map_or(0, |text| text.lines().count())
+}
+
+/// What More time says of bedtime (21:00, it is 16:00) is what will happen:
+/// no limit goes past it, and the choice made comes back with an amount
+#[test]
+fn no_limit_goes_past_bedtime() {
+    let test = "people_use_tests::no_limit_goes_past_bedtime";
+    on_a_new_account(test, |host| {
+        tom(host);
+        let rules = Rules {
+            bedtime_enabled: true,
+            bedtime_start: 21 * 60,
+            bedtime_end: 7 * 60,
+            ..Rules::none()
+        };
+        host.write(
+            &format!("/var/lib/sterenn/parental-rules/{}.json", session_user()),
+            &rules.to_json(),
+        );
+        gives(host, "date", "echo 2026-12-17 16 00 4 1797523200");
+        let closes = format!("The session closes at {} all the same.", clock(21 * 60));
+        let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+        tom.sees(&closes);
+        tom.clicks("No limit");
+        tom.sees(&format!(
+            "Bedtime ({}) does not apply to this time.",
+            clock(21 * 60)
+        ));
+        tom.sees(&format!("No limit until tomorrow at {}.", clock(7 * 60)));
+        assert!(!tom.shows(&closes));
+        tom.clicks("1 h");
+        tom.sees(&closes);
+    });
 }
 
 /// Tom guesses the code, then his mother's password, and opens the window

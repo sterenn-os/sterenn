@@ -1827,6 +1827,9 @@ msgstr "Kein Elternteil da?"
 msgid "Send the request to {}."
 msgstr "Die Anfrage an {} senden."
 
+msgid "Ask on the linked computers."
+msgstr "Auf den verknüpften Computern fragen."
+
 msgid "Ask"
 msgstr "Fragen"
 

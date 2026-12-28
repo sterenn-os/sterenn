@@ -1829,6 +1829,9 @@ msgstr ""
 msgid "Send the request to {}."
 msgstr ""
 
+msgid "Ask on the linked computers."
+msgstr ""
+
 msgid "Ask"
 msgstr ""
 

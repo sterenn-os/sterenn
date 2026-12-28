@@ -264,13 +264,15 @@ impl App {
             })
             .map(|(child, start)| {
                 let start = parental_rules::clock(start);
+                // No limit goes past bedtime, whatever was chosen before
+                let keep = self.keep_bedtime && !self.no_limit;
                 // (never a closing time already past)
-                let caption = if self.keep_bedtime && child.in_bedtime() {
+                let caption = if keep && child.in_bedtime() {
                     fill(
                         tr("The session stays closed until {}."),
                         &parental_rules::clock(child.rules.bedtime_end),
                     )
-                } else if self.keep_bedtime {
+                } else if keep {
                     fill(tr("The session closes at {} all the same."), &start)
                 } else {
                     fill(tr("Bedtime ({}) does not apply to this time."), &start)
@@ -278,7 +280,7 @@ impl App {
                 style::switch_row(
                     settings::item_row(vec![
                         two_lines(tr("Keep to bedtime"), caption),
-                        widget::toggler(self.keep_bedtime)
+                        widget::toggler(keep)
                             .on_toggle_maybe(on.then_some(Message::KeepBedtime))
                             .into(),
                     ])

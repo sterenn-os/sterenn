@@ -1827,6 +1827,9 @@ msgstr "Nenhum responsável por perto?"
 msgid "Send the request to {}."
 msgstr "Enviar o pedido para {}."
 
+msgid "Ask on the linked computers."
+msgstr "Pedir nos computadores vinculados."
+
 msgid "Ask"
 msgstr "Pedir"
 
