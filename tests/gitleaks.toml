@@ -1,0 +1,13 @@
+# The secret scan of the whole history (.github/workflows/check-details.yml)
+[extend]
+useDefault = true
+
+# What looks like a secret in the tests and is none
+[[allowlists]]
+regexTarget = "line"
+regexes = [
+    # The boot menu's password, never a real one there
+    '''GRUB2_PASSWORD=''',
+    # A bucket's list: "Key" is the name of a file
+    '''"Key":"sterenn-''',
+]

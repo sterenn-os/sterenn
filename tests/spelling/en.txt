@@ -1,0 +1,18 @@
+# English words that are right and that hunspell's dictionary does not have
+Aquariids
+codecs
+Earthrise
+Earthset
+flyers
+Geminids
+GPL
+Horsehead
+hotspot
+Keychain
+Leonids
+Lyrids
+Orionids
+Perseids
+Quadrantids
+SMS
+untick

@@ -329,11 +329,13 @@ impl Home {
         self.wrong = self.dice.between(-far, far);
         self.set = false;
         // (wrong twice in a day: what was not known stays so)
-        self.moved = self.unsure == Some(self.day())
+        let doubt = self.unsure == Some(self.day())
             && (self.moved || self.wrong_since.div_euclid(DAY) != self.day());
         self.wrong_since = self.real;
         self.tell(format!("started with a clock off by {} s", self.wrong));
         self.turn(false, 0);
+        // The day of that clock begins, and its time is today's
+        self.moved = doubt;
     }
 
     fn set_right(&mut self) {
