@@ -268,17 +268,18 @@ impl App {
                 Some((child, start))
             })
             .map(|(child, start)| {
-                let start = parental_rules::clock(start);
                 let keep = self.keeps_bedtime();
+                let holds_again = child
+                    .no_limit_until()
+                    .is_some_and(|(_, until)| until == start);
+                let start = parental_rules::clock(start);
                 // (never a closing time already past)
                 let caption = if keep && child.in_bedtime() {
                     fill(
                         tr("The session stays closed until {}."),
                         &parental_rules::clock(child.rules.bedtime_end),
                     )
-                } else if keep
-                    || (self.no_limit && matches!(child.no_limit_until(), Some((false, _))))
-                {
+                } else if keep || (self.no_limit && holds_again) {
                     fill(tr("The session closes at {} all the same."), &start)
                 } else {
                     fill(tr("Bedtime ({}) does not apply to this time."), &start)
@@ -415,15 +416,14 @@ impl ChildTime {
     }
 
     /// Until when no limit lasts, None without bedtime tonight: whether that
-    /// is tomorrow, and the minute. It goes past one night, the one that ends
-    /// this morning when there is one: bedtime holds again after it
+    /// is tomorrow, and the minute. It goes past one night (night_of). When
+    /// that one ends this morning, bedtime holds again tonight
     fn no_limit_until(&self) -> Option<(bool, u32)> {
         let end = self.rules.bedtime_end;
         let tonight = self.rules.bedtime_tonight(self.now.weekday)?;
-        let yesterday = parental_rules::add_days(self.now.weekday, -1);
-        let ends_today = self.now.minute < end && self.rules.bedtime_tonight(yesterday).is_some();
-        // (a start before the end, 00:30, is after midnight)
-        Some(if ends_today {
+        let (_, until) = parental_rules::night_of(&self.rules, &self.now, self.now.unix)?;
+        Some(if until < self.now.midnight() + 24 * 3600 {
+            // (a start before the end, 00:30, is after midnight)
             (tonight < end, tonight)
         } else {
             (true, end)
@@ -581,36 +581,47 @@ mod tests {
         assert_eq!(after.as_deref(), Some("No limit for the rest of the day."));
     }
 
+    /// What is said is what the verdict will be, whatever nights have
+    /// bedtime hours and whenever it is given
     #[test]
     fn no_limit_goes_past_one_night_only() {
-        let child = |start, minute: u32| {
-            let mut night = rules();
-            night.bedtime_enabled = true;
-            night.bedtime_start = start;
-            night.bedtime_start_weekend = start;
-            night.bedtime_end = 7 * 60;
-            let mut child = child(night);
-            child.now.unix += (i64::from(minute) - i64::from(child.now.minute)) * 60;
-            child.now.minute = minute;
-            child
-        };
-        let half_past_six = 6 * 60 + 30;
-        for (start, minute, said) in [
-            (21 * 60, 0, "The session will close at 21:00."),
-            (21 * 60, half_past_six, "The session will close at 21:00."),
-            (30, 0, "No limit until tomorrow at 00:30."),
-            (30, half_past_six, "No limit until tomorrow at 00:30."),
-        ] {
-            let child = child(start, minute);
-            assert_eq!(child.texts(true, 0, true).1.as_deref(), Some(said));
-            // As the service will do
-            let grant = parental_rules::Grant::new(child.now.unix, 0, true);
-            assert_eq!(child.end(&[grant]).map(|(_, at)| at), Some(start));
+        const DAY: u32 = 24 * 60;
+        let end = 7 * 60;
+        // (a start at the end: no bedtime that night)
+        let starts = [end, 21 * 60, 23 * 60 + 30, 30];
+        let minutes = [0, 10, 40, 6 * 60 + 30, end, 17 * 60, 21 * 60 + 10, DAY - 1];
+        let mut said = std::collections::BTreeSet::new();
+        for (week, weekend) in starts.iter().flat_map(|a| starts.map(|b| (*a, b))) {
+            for (weekday, minute) in (1..=7).flat_map(|day| minutes.map(|minute| (day, minute))) {
+                let mut child = child(rules());
+                child.rules.bedtime_enabled = true;
+                child.rules.bedtime_start = week;
+                child.rules.bedtime_start_weekend = weekend;
+                child.rules.bedtime_end = end;
+                child.now.unix += (i64::from(minute) - i64::from(child.now.minute)) * 60;
+                (child.now.minute, child.now.weekday) = (minute, weekday);
+                let what = format!("{week}, {weekend}, day {weekday} at {minute}");
+                // Minutes from now to bedtime
+                let grant = parental_rules::Grant::new(child.now.unix, 0, true);
+                let verdict = child.verdict(&[grant]);
+                assert_eq!(verdict.blocked, None, "{what}");
+                let left = verdict.remaining.map_or(u32::MAX, |left| left as u32 / 60);
+                let after = child.texts(true, 0, true).1.expect("a text");
+                let at = |minute| parental_rules::clock(minute);
+                let true_now = if left < DAY - minute {
+                    after == format!("The session will close at {}.", at(minute + left))
+                } else if left < DAY - minute + end {
+                    after == format!("No limit until tomorrow at {}.", at(minute + left - DAY))
+                } else if child.rules.bedtime_tonight(weekday).is_some() {
+                    after == format!("No limit until tomorrow at {}.", at(end))
+                } else {
+                    after == "No limit for the rest of the day."
+                };
+                assert!(true_now, "{what}: {after} ({left} min)");
+                said.insert(after);
+            }
         }
-        for (start, minute) in [(21 * 60, 7 * 60), (21 * 60, 22 * 60), (30, 17 * 60)] {
-            let (_, after) = child(start, minute).texts(true, 0, true);
-            assert_eq!(after.as_deref(), Some("No limit until tomorrow at 07:00."));
-        }
+        assert_eq!(said.len(), 5, "{said:?}");
     }
 
     #[test]

@@ -47,6 +47,7 @@ fn no_limit_goes_past_bedtime() {
         let rules = Rules {
             bedtime_enabled: true,
             bedtime_start: 21 * 60,
+            bedtime_start_weekend: 21 * 60,
             bedtime_end: 7 * 60,
             ..Rules::none()
         };
@@ -54,7 +55,8 @@ fn no_limit_goes_past_bedtime() {
             &format!("/var/lib/sterenn/parental-rules/{}.json", session_user()),
             &rules.to_json(),
         );
-        gives(host, "date", "echo 2026-12-17 16 00 4 1797523200");
+        gives(host, "date", "cat \"$ROOT/date\"");
+        host.write("/date", "2026-12-17 16 00 4 1797523200");
         let closes = format!("The session closes at {} all the same.", clock(21 * 60));
         let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
         tom.sees(&closes);
@@ -67,6 +69,15 @@ fn no_limit_goes_past_bedtime() {
         assert!(!tom.shows(&closes));
         tom.clicks("1 h");
         tom.sees(&closes);
+        // In the morning, the night that ends is the one it goes past: bedtime
+        // holds in the evening (the time read is kept for a second)
+        host.write("/date", "2026-12-18 06 30 5 1797575400");
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
+        tom.sees("It is bedtime.");
+        tom.clicks("No limit");
+        tom.sees(&closes);
+        tom.sees(&format!("The session will close at {}.", clock(21 * 60)));
     });
 }
 

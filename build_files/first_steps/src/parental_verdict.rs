@@ -126,24 +126,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .map(|grant| u64::from(grant.minutes) * 60)
         .sum();
     let bedtime_at = |at: i64| rules.is_bedtime(weekday_at(now, at), minute_at(now, at));
-    // From a bedtime moment to the end of those hours
-    let end_after = |at: i64| {
-        let minute = minute_at(now, at);
-        let left = (rules.bedtime_end + 24 * 60 - minute) % (24 * 60);
-        at.saturating_add(i64::from(left) * 60 - at.rem_euclid(60))
-    };
-    // "No limit today" (0 minutes) also lifts tonight's bedtime hours, until
-    // they end the next morning (or now, when granted during them)
-    let until_morning = |at: i64| {
-        if bedtime_at(at) {
-            end_after(at)
-        } else {
-            next_bedtime(rules, now, at)
-                .filter(|start| start - at < 24 * 3600)
-                .map_or(at, end_after)
-        }
-    };
-    // Time allowed past bedtime puts the next bedtime off by as long, or
+    // Time allowed past bedtime puts that night's off by as long, or
     // lasts that long when granted during those hours. Granted again, it
     // adds up
     let mut late: Vec<&Grant> = extra
@@ -153,22 +136,19 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .collect();
     late.sort_by_key(|grant| grant.at);
     let late_until = late.iter().fold(i64::MIN, |until, grant| {
-        let from = if bedtime_at(grant.at) {
-            grant.at
-        } else {
-            next_bedtime(rules, now, grant.at)
-                .filter(|start| start - grant.at < 24 * 3600)
-                .unwrap_or(grant.at)
-        };
+        let from =
+            night_of(rules, now, grant.at).map_or(grant.at, |(start, _)| start.max(grant.at));
         until
             .max(from)
             .saturating_add(i64::from(grant.minutes) * 60)
     });
+    // "No limit today" (0 minutes) also lifts the bedtime hours of its night
     let override_until = extra
         .iter()
         .filter(came)
         .filter(|grant| grant.minutes == 0)
-        .map(|grant| until_morning(grant.at))
+        .filter_map(|grant| night_of(rules, now, grant.at))
+        .map(|(_, end)| end)
         .chain([late_until])
         .max()
         .filter(|until| *until > now.unix);
@@ -254,6 +234,24 @@ fn minute_at(now: &Now, unix: i64) -> u32 {
 /// time zone offset assumed
 fn weekday_at(now: &Now, unix: i64) -> u32 {
     add_days(now.weekday, now.minute_of(unix).div_euclid(24 * 60))
+}
+
+/// The night that what a parent gives at `at` is for: the one that ends this
+/// morning, when it has bedtime hours, else tonight's. Their start and their
+/// end, None when tonight has none
+pub fn night_of(rules: &Rules, now: &Now, at: i64) -> Option<(i64, i64)> {
+    let midnight = at.saturating_sub(i64::from(minute_at(now, at)) * 60 + at.rem_euclid(60));
+    let weekday = weekday_at(now, at);
+    let hours = |days: i64| {
+        let start = rules.bedtime_tonight(add_days(weekday, days))?;
+        let moment = |days: i64, minute: u32| {
+            midnight.saturating_add(days * 24 * 3600 + i64::from(minute) * 60)
+        };
+        // (a start before the end is after midnight)
+        let day = days + i64::from(start < rules.bedtime_end);
+        Some((moment(day, start), moment(days + 1, rules.bedtime_end)))
+    };
+    hours(-1).filter(|(_, end)| at < *end).or_else(|| hours(0))
 }
 
 /// When the next bedtime hours start, at `at` (unix time) or after it, in
@@ -564,8 +562,17 @@ mod tests {
             to_sunday(&now(12 * 60, 5)),
             Some((12 + 24 + 20) * 3600 + 30 * 60)
         );
-        // ... and on Saturday at 20:30, a day before Sunday's bedtime
+        // ... and on Saturday from 20:30, less than a day before Sunday's
+        // bedtime, which holds
         assert_eq!(to_sunday(&now(20 * 60 + 30, 6)), Some(24 * 3600));
+        assert_eq!(to_sunday(&now(22 * 60, 6)), Some((22 * 60 + 30) * 60));
+        // Time allowed past bedtime does not put Sunday's off either
+        let saturday = now(22 * 60, 6);
+        let late = [Grant::new(saturday.unix, 30, true)];
+        assert_eq!(
+            verdict(&rules, 0, &late, &saturday).remaining,
+            Some((22 * 60 + 30) * 60)
+        );
     }
 
     #[test]

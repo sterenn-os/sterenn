@@ -10,7 +10,7 @@ use std::path::PathBuf;
 // What the rules allow now, and the more time a parent gives, are in
 // parental_verdict.rs. The same names here, for the programs that read the
 // rules
-pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, verdict};
+pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, night_of, verdict};
 // And the time used, in parental_usage.rs
 pub use crate::parental_usage::{Day, Usage, day_number};
 
