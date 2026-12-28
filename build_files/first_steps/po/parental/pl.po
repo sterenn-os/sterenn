@@ -1838,7 +1838,7 @@ msgid "Send the request to {}."
 msgstr "Wyślij prośbę na komputer {}."
 
 msgid "Ask on the linked computers."
-msgstr "Zapytaj na połączonych komputerach."
+msgstr "Poproś na połączonych komputerach."
 
 msgid "Ask"
 msgstr "Poproś"

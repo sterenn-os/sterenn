@@ -446,6 +446,10 @@ impl App {
                 Some(_) => child,
                 None => ChildTime::read(&target.user),
             };
+            // An amount chosen instead: as from the child's page
+            if self.no_limit {
+                self.keep_bedtime = !self.child.as_ref().is_some_and(ChildTime::in_bedtime);
+            }
         }
         self.answering.target = Some(target);
         self.answering.dialog = Some(false);

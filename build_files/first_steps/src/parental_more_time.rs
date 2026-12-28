@@ -216,6 +216,11 @@ impl App {
         }
     }
 
+    /// No limit goes past bedtime, whatever was chosen before
+    fn keeps_bedtime(&self) -> bool {
+        self.keep_bedtime && !self.no_limit
+    }
+
     /// The child's time read again once a choice changed, not in the
     /// dialog of a request, which keeps the time it opened with (a linked
     /// computer's child is not on this one)
@@ -264,15 +269,16 @@ impl App {
             })
             .map(|(child, start)| {
                 let start = parental_rules::clock(start);
-                // No limit goes past bedtime, whatever was chosen before
-                let keep = self.keep_bedtime && !self.no_limit;
+                let keep = self.keeps_bedtime();
                 // (never a closing time already past)
                 let caption = if keep && child.in_bedtime() {
                     fill(
                         tr("The session stays closed until {}."),
                         &parental_rules::clock(child.rules.bedtime_end),
                     )
-                } else if keep {
+                } else if keep
+                    || (self.no_limit && matches!(child.no_limit_until(), Some((false, _))))
+                {
                     fill(tr("The session closes at {} all the same."), &start)
                 } else {
                     fill(tr("Bedtime ({}) does not apply to this time."), &start)
@@ -408,6 +414,22 @@ impl ChildTime {
         self.rules.is_bedtime(self.now.weekday, self.now.minute)
     }
 
+    /// Until when no limit lasts, None without bedtime tonight: whether that
+    /// is tomorrow, and the minute. It goes past one night, the one that ends
+    /// this morning when there is one: bedtime holds again after it
+    fn no_limit_until(&self) -> Option<(bool, u32)> {
+        let end = self.rules.bedtime_end;
+        let tonight = self.rules.bedtime_tonight(self.now.weekday)?;
+        let yesterday = parental_rules::add_days(self.now.weekday, -1);
+        let ends_today = self.now.minute < end && self.rules.bedtime_tonight(yesterday).is_some();
+        // (a start before the end, 00:30, is after midnight)
+        Some(if ends_today {
+            (tonight < end, tonight)
+        } else {
+            (true, end)
+        })
+    }
+
     fn verdict(&self, extra: &[parental_rules::Grant]) -> parental_rules::Verdict {
         parental_rules::verdict(&self.rules, self.used, extra, &self.now)
     }
@@ -465,13 +487,16 @@ impl ChildTime {
             })
         };
         let after = if no_limit {
-            if self.rules.bedtime_tonight(self.now.weekday).is_some() {
-                fill(
+            match self.no_limit_until() {
+                Some((false, at)) => fill(
+                    tr("The session will close at {}."),
+                    &parental_rules::clock(at),
+                ),
+                Some((true, at)) => fill(
                     tr("No limit until tomorrow at {}."),
-                    &parental_rules::clock(self.rules.bedtime_end),
-                )
-            } else {
-                tr("No limit for the rest of the day.").to_owned()
+                    &parental_rules::clock(at),
+                ),
+                None => tr("No limit for the rest of the day.").to_owned(),
             }
         } else {
             let mut extra = self.extra.clone();
@@ -554,6 +579,38 @@ mod tests {
         assert_eq!(after.as_deref(), Some("No limit until tomorrow at 07:00."));
         let (_, after) = child(rules()).texts(true, 0, true);
         assert_eq!(after.as_deref(), Some("No limit for the rest of the day."));
+    }
+
+    #[test]
+    fn no_limit_goes_past_one_night_only() {
+        let child = |start, minute: u32| {
+            let mut night = rules();
+            night.bedtime_enabled = true;
+            night.bedtime_start = start;
+            night.bedtime_start_weekend = start;
+            night.bedtime_end = 7 * 60;
+            let mut child = child(night);
+            child.now.unix += (i64::from(minute) - i64::from(child.now.minute)) * 60;
+            child.now.minute = minute;
+            child
+        };
+        let half_past_six = 6 * 60 + 30;
+        for (start, minute, said) in [
+            (21 * 60, 0, "The session will close at 21:00."),
+            (21 * 60, half_past_six, "The session will close at 21:00."),
+            (30, 0, "No limit until tomorrow at 00:30."),
+            (30, half_past_six, "No limit until tomorrow at 00:30."),
+        ] {
+            let child = child(start, minute);
+            assert_eq!(child.texts(true, 0, true).1.as_deref(), Some(said));
+            // As the service will do
+            let grant = parental_rules::Grant::new(child.now.unix, 0, true);
+            assert_eq!(child.end(&[grant]).map(|(_, at)| at), Some(start));
+        }
+        for (start, minute) in [(21 * 60, 7 * 60), (21 * 60, 22 * 60), (30, 17 * 60)] {
+            let (_, after) = child(start, minute).texts(true, 0, true);
+            assert_eq!(after.as_deref(), Some("No limit until tomorrow at 07:00."));
+        }
     }
 
     #[test]

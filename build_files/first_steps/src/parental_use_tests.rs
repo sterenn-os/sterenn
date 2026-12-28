@@ -343,6 +343,30 @@ fn a_childs_requests_are_answered() {
     });
 }
 
+/// Tom asks at bedtime for a day without a limit: the 30 min that his mother
+/// gives instead are for tonight
+#[test]
+fn an_amount_given_at_bedtime_is_for_tonight() {
+    let test = "use_tests::an_amount_given_at_bedtime_is_for_tonight";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        tom_asks(host, &[("time", "day")]);
+        gives(
+            host,
+            "date",
+            &format!("echo {TODAY} 22 00 6 {}", NOW + 5 * 3600),
+        );
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Give…");
+        lea.clicks("30 min");
+        lea.sees("Bedtime (21:30) does not apply to this time.");
+        lea.clicks("Give 30 min");
+        let name = host.path("/var/lib/sterenn/parental-controls/name");
+        lea.until(|_| std::fs::read_to_string(&name).is_ok_and(|name| name == "30-late\n"));
+    });
+}
+
 /// With 500 sites allowed already, a site asked for opens today only: for
 /// good, there is no room and the dialog says so
 #[test]
