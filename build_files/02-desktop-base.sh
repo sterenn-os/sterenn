@@ -113,7 +113,8 @@ rm -rf /sysroot/ostree
 dnf5 -y install dnf5-plugins # (config-manager)
 dnf5 config-manager addrepo --from-repofile=https://negativo17.org/repos/fedora-multimedia.repo \
     --save-filename=negativo17-fedora-multimedia.repo
-# GStreamer's plugins stay Fedora's: its libav one brings these formats.
+# GStreamer's plugins stay Fedora's: its libav one brings these formats
+# (90-cleanup.sh ends this).
 dnf5 config-manager setopt fedora-multimedia.enabled=1 fedora-multimedia.priority=90 \
     'fedora-multimedia.excludepkgs=gstreamer1*,openh264'
 
@@ -247,6 +248,7 @@ packages+=(
     libva-utils
     mesa-dri-drivers
     mesa-vulkan-drivers
+    noopenh264 # (Cisco alone may give its openh264, which ffmpeg does not need)
     pipewire-alsa
     pipewire-config-raop
     pipewire-gstreamer

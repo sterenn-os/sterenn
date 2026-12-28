@@ -82,7 +82,8 @@ How they are obtained:
   `Containerfile.helpers`, `Justfile`).
 - Fedora signs its packages, not its bootable image. Before anything of that
   image runs, `just verify-base` checks each file in it against the packages
-  that Fedora's key signed. The files that no package has are in
+  that Fedora's key signed, and that its configuration holds nothing for a
+  build to run. The files that no package has are in
   `build_files/verify-base/verify-base.txt`, with their content when they run
   or hold settings.
 - Crates follow each `Cargo.lock` (`--locked`), npm packages each

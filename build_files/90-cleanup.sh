@@ -32,6 +32,9 @@ while read -r repo; do
     esac
 done < <(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')
 
+# (02-desktop-base.sh: for the build alone)
+dnf5 config-manager unsetopt fedora-multimedia.excludepkgs
+
 dnf5 clean all
 # The folders that the packages have in /var: an installed computer keeps its
 # own /var, and systemd-tmpfiles makes there the ones it lacks. `bootc

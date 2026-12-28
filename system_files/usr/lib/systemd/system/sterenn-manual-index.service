@@ -13,12 +13,13 @@ ExecStart=/usr/bin/mandb --quiet
 TimeoutStartSec=15min
 Nice=19
 IOWeight=10
+# (no NoNewPrivileges: SELinux would keep mandb out of its own domain, and so
+# out of its folder)
 PrivateNetwork=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
 CacheDirectory=man
-NoNewPrivileges=yes
 
 [Install]
 WantedBy=multi-user.target

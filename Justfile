@@ -362,7 +362,8 @@ verify-sources:
     echo "Signature OK: {{ chunkah_image }}"
 
 # Checks the base image, which is followed by tag, before anything in it runs:
-# all its files against the packages that Fedora signed (build_files/verify-base).
+# all its files against the packages that Fedora signed, and its configuration
+# (build_files/verify-base).
 # Its digest is printed (stdout) for `just build` (BASE_IMAGE_REF), so that the
 # build uses that very image. Run as root: some of its files are root's alone.
 [group('Utility')]
@@ -375,9 +376,12 @@ verify-base:
     base_ref="${base}@${digest}"
     .github/scripts/retry.sh podman pull -q "${base_ref}" >&2
     root="$(podman image mount "${base_ref}")"
-    trap 'podman image unmount "${base_ref}" >/dev/null' EXIT
+    config="$(mktemp)"
+    trap 'podman image unmount "${base_ref}" >/dev/null; rm -f "${config}"' EXIT
+    skopeo inspect --config --raw "containers-storage:${base_ref}" > "${config}"
     dir=build_files/verify-base
-    "${dir}/verify-base.py" "${root}" "${dir}/fedora-$(just fedora-version).asc" "${dir}/verify-base.txt" >&2
+    "${dir}/verify-base.py" "${root}" "${dir}/fedora-$(just fedora-version).asc" "${dir}/verify-base.txt" \
+        "${config}" >&2
     echo "Contents OK: ${base_ref}" >&2
     echo "${base_ref}"
 

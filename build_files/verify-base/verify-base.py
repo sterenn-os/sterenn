@@ -1,20 +1,21 @@
 #!/usr/bin/python3 -I
 """Checks Fedora's bootable image before the build starts from it.
 
-Fedora does not sign that image, but signs each of its packages. So, on the
-image's files as they are mounted, and with nothing of the image running:
+Fedora does not sign that image, but signs each of its packages. So, with
+nothing of the image running:
 - each package in its database carries a signature of Fedora's key,
 - each file of these packages is the one the package has (content, link,
-  setuid, setgid and write rights, owner, capabilities),
-- each other file is in verify-base.txt, with its content when the system
-  runs it or takes settings from it.
+  rights that count, owner, capabilities),
+- each other file is in verify-base.txt, with its content when it matters,
+- its configuration has nothing that a build runs or takes (ONBUILD, ENV).
 
-verify-base.py ROOT KEY LIST (as root: some files are root's alone)
+verify-base.py ROOT KEY LIST CONFIG (as root: some files are root's alone)
 """
 import base64
 import concurrent.futures
 import fnmatch
 import hashlib
+import json
 import os
 import re
 import sqlite3
@@ -24,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT, KEY, LIST = sys.argv[1:4]
+ROOT, KEY, LIST, CONFIG = sys.argv[1:5]
 MAGIC = bytes.fromhex("8eade80100000000")
 
 # rpm's tags (rpmtag.h)
@@ -148,8 +149,26 @@ def ids(name):
     return table
 
 
+def configuration():
+    """What an image's configuration has and that Fedora's has no use for."""
+    def once(pairs):
+        names = [name for name, _ in pairs]
+        if len(names) != len(set(names)):
+            raise ValueError("a name given twice in the image's configuration")
+        return dict(pairs)
+
+    with open(CONFIG, encoding="utf-8") as file:
+        config = json.load(file, object_pairs_hook=once)
+    inside = config.pop("config", {})
+    inside.pop("Labels", None)
+    if inside.pop("Cmd", None) != ["/sbin/init"]:
+        yield "another command than /sbin/init in its configuration"
+    known = {"architecture", "created", "history", "os", "rootfs"}
+    yield from (f"unknown configuration: {name}" for name in [*inside, *(config.keys() - known)])
+
+
 def main():
-    problems, paths = [], []
+    problems, paths = list(configuration()), []
     database = sqlite3.connect(f"file:{ROOT}/usr/lib/sysimage/rpm/rpmdb.sqlite?mode=ro&immutable=1", uri=True)
     packages = [signed_part(blob) for (blob,) in database.execute("SELECT blob FROM Packages")]
     with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecutor() as pool:

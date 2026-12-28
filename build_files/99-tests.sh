@@ -926,6 +926,10 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     ffmpeg gstreamer1-plugin-libav gstreamer1-plugins-good \
     liberation-sans-fonts google-carlito-fonts google-crosextra-caladea-fonts \
     gnome-disk-utility papers-thumbnailer gnome-epub-thumbnailer cabextract
+# Cisco alone may give its openh264. Without this stand-in, dnf brings it with
+# another package, and the live ISO's installer cannot be added
+rpm -q noopenh264
+if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit 1; fi
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]
@@ -1840,8 +1844,8 @@ sterenn-start-watch.service 7.9
 sterenn-update-check.service 7.9
 sterenn-family-folder.service 8.0
 sterenn-signed-updates.service 8.1
-sterenn-manual-index.service 8.2
 sterenn-root-mount-options.service 8.3
+sterenn-manual-index.service 8.4
 sterenn-backup-daily.service 9.4
 sterenn-crypto-policies.service 9.4
 sterenn-login-screen@tty2.service 9.6

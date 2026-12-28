@@ -6,6 +6,7 @@ wrong in each.
 """
 import base64
 import hashlib
+import json
 import os
 import shutil
 import sqlite3
@@ -130,14 +131,20 @@ def main():
                        f"file {hashlib.sha256(b'made by the build').hexdigest()} /etc/ghost # read\n"
                        "link /etc/started ../run/hello\n")
 
-        def check(name, expected, change=None):
+        command = {"Cmd": ["/sbin/init"], "Labels": {"ostree.bootable": "true"}}
+
+        def configured(config, **more):
+            return json.dumps({"architecture": "amd64", "os": "linux", "config": config, **more})
+
+        def check(name, expected, change=None, config=configured(command)):
             nonlocal failed
             root = f"{work}/changed"
             shutil.copytree(good, root, symlinks=True)
             if change:
                 change(root)
-            result = subprocess.run([sys.executable, "-I", "-c", AS_ROOT, SCRIPT, root, f"{work}/good.asc", f"{work}/list"],
-                                    capture_output=True, text=True, check=False)
+            write(work, "/config", config.encode())
+            result = subprocess.run([sys.executable, "-I", "-c", AS_ROOT, SCRIPT, root, f"{work}/good.asc",
+                                     f"{work}/list", f"{work}/config"], capture_output=True, text=True, check=False)
             problems = [line for line in result.stdout.splitlines() if line.startswith("::error::")]
             right = (result.returncode, len(problems)) == ((1, 1) if expected else (0, 0)) \
                 and (not expected or expected in problems[0])
@@ -172,6 +179,14 @@ def main():
               lambda root: database(root, package(files, lambda content: b"")))
         check("a package changed after its signature", "without Fedora's signature",
               lambda root: database(root, package(files, signer("good")).replace(b"1.fc45", b"2.fc45")))
+        check("a command for the builds made from the image", "unknown configuration: OnBuild",
+              config=configured({**command, "OnBuild": ["RUN evil"]}))
+        check("the same, spelled otherwise", "unknown configuration: onbuild",
+              config=configured({**command, "onbuild": ["RUN evil"]}))
+        check("an environment", "unknown configuration: Env", config=configured({**command, "Env": ["PATH=/evil"]}))
+        check("another command", "another command", config=configured({"Cmd": ["/evil"]}))
+        check("a second configuration", "unknown configuration: Config",
+              config=configured(command, Config={"OnBuild": ["RUN evil"]}))
     return failed
 
 
