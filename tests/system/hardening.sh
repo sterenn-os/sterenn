@@ -4,12 +4,15 @@
 # in hardening.toml, with its reason. For tests/vm-system-test.sh, the first
 # week of each month.
 
-# Usage: scan <file>: the result of each rule, as "<rule> <pass|fail...>"
+# Usage: scan <name>: the result of each rule in <name>.xml, and what the
+#   kernel's settings are in <name>-values.txt
 scan() {
     # (2: some rules fail, 1: it did not work)
     vm "oscap xccdf eval --profile ${PROFILE} --results /tmp/results.xml ${GUIDE} >/dev/null 2>/tmp/oscap.log
-        [ \$? != 1 ] || { cat /tmp/oscap.log >&2; exit 1; }; cat /tmp/results.xml" > "${OUT}/$1"
+        [ \$? != 1 ] || { cat /tmp/oscap.log >&2; exit 1; }; cat /tmp/results.xml" > "${OUT}/$1.xml" \
+        && vm "sysctl $(python3 "${SYSTEM}/hardening.py" --values)" > "${OUT}/$1-values.txt"
 }
+compared() { python3 "${SYSTEM}/hardening.py" "${OUT}/$1.xml" "${OUT}/$1-values.txt"; }
 
 part_run() {
     local plant
@@ -20,14 +23,14 @@ part_run() {
         || fail "OpenSCAP could not be installed"
     vm "oscap info --profiles ${GUIDE}"
     log "The rules of ${PROFILE}"
-    scan results.xml || fail "The scan does not work"
-    python3 "${SYSTEM}/hardening.py" "${OUT}/results.xml" || problem "the hardening differs from the list (above)"
+    scan results || fail "The scan does not work"
+    compared results || problem "the hardening differs from the list (above)"
 
     # The test has to see a setting that got weaker
-    vm 'chmod 644 /etc/shadow; echo "kernel.randomize_va_space = 0" > /etc/sysctl.d/99-planted.conf; sysctl -q --system'
-    scan planted.xml || fail "The scan does not work"
-    python3 "${SYSTEM}/hardening.py" "${OUT}/planted.xml" > "${WORK}/planted.txt" || true
-    for plant in file_permissions_etc_shadow sysctl_kernel_randomize_va_space; do
-        grep -q "^${plant}: fails" "${WORK}/planted.txt" || problem "the test does not see a planted fault: ${plant}"
+    vm 'chmod 644 /etc/shadow; sysctl -q kernel.randomize_va_space=0'
+    scan planted || fail "The scan does not work"
+    compared planted > "${WORK}/planted.txt" || true
+    for plant in "file_permissions_etc_shadow: fails" "kernel.randomize_va_space is 0"; do
+        grep -qF "${plant}" "${WORK}/planted.txt" || problem "the test does not see a planted fault: ${plant}"
     done
 }
