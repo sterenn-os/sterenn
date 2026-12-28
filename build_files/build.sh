@@ -16,6 +16,7 @@ mkdir -p /tmp/image-state
 
 for step in \
     05-fedora-fixes.sh \
+    06-kernel.sh \
     10-system-files.sh \
     20-cosmic.sh \
     23-greeter.sh \

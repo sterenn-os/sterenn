@@ -1,7 +1,7 @@
 #!/usr/bin/bash
-# Tests of scripts that run in the person's session or at boot
-# (system_files, iso_files), with the commands they call replaced by stubs
-# that only log their arguments: nothing here touches the machine. By lint.sh.
+# Tests of scripts (system_files, iso_files, build_files), with the commands
+# they call replaced by stubs that only log them: nothing here touches the
+# machine. By lint.sh.
 # - sterenn-docs and sterenn-tips open a page that the website has, in the
 #   session's language, or the computer's copy without an answer (docs).
 # - sterenn-switch-user shows the login screen only on a locked session.
@@ -11,6 +11,7 @@
 # - sterenn-parental-rules-move loses no rule on a full disk.
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
+# - 06-kernel.sh (image build) takes the newest kernel that fits the image.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -892,6 +893,70 @@ $(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
 [[ "${status}" == 3 && "${output}" == "3 services stopped, 1 killed
 KILLED stuck.service 45.0 s
 slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
+
+# --- 06-kernel.sh (image build): Fedora's newest kernel ----------------------
+K="${T}/kernel"
+hook="${K}/install.d/00-image-build.install"
+sed -e "s|/usr/lib/modules|${K}/modules|g; s|/etc/kernel/install.d|${K}/install.d|g" \
+    build_files/06-kernel.sh > "${T}/06-kernel.sh"
+# The kernel installed is the folder in modules. dnf offers those of
+# ${K}/offered, and installs only while kernel-install is held back
+stub rpm 'case "$1" in
+    -q) ls "${T}/kernel/modules" ;;
+    --erase) [[ -x "${T}/kernel/install.d/00-image-build.install" ]] ;;
+esac'
+stub dnf5 'case "$*" in
+    *repoquery*) cat "${T}/kernel/offered" ;;
+    *" install "*)
+        "${T}/kernel/install.d/00-image-build.install"
+        [[ $? == 77 ]] || exit 1
+        [[ -e "${T}/kernel/broken" ]] && exit 1
+        last="${*: -1}"
+        mkdir "${T}/kernel/modules/${last#kernel-modules-extra-}" ;;
+esac'
+stub skopeo '[[ ! -e "${T}/kernel/no-registry" ]] || exit 1
+jq -Rn "{Tags: [inputs]}" "${T}/kernel/built"'
+stub depmod
+kernel() { # image name, the base image's kernel
+    rm -rf "${K}/modules" "${K}/install.d"
+    mkdir -p "${K}/modules/$2"
+    run IMAGE_NAME="$1" FEDORA_MAJOR_VERSION=45 bash "${T}/06-kernel.sh"
+}
+kernel_is() { # version, what is checked
+    { [[ "${status}" == 0 && "$(ls "${K}/modules")" == "$1" && ! -e "${hook}" ]] \
+        && [[ "$(tail -n 1 "${LOG}")" == "rpm -q "* ]] \
+        && grep -q '^dnf5 versionlock add kernel kernel-core ' "${LOG}"; } \
+        && ok || fail "kernel, $2 (${status}): $(ls "${K}/modules"), ${output##*$'\n'}"
+}
+mkdir -p "${K}"
+printf '7.3.%s-300.fc45.x86_64\n' 9 11 8 10 3 > "${K}/offered"
+printf 'main-45-7.3.%s-300.fc45.x86_64\n' 8 9 10 > "${K}/built"
+echo main-44-7.3.11-300.fc45.x86_64 >> "${K}/built"
+kernel sterenn 7.3.8-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the newest"
+logged "depmod -a 7.3.11-300.fc45.x86_64" && ! grep -q '^skopeo ' "${LOG}" && ok || fail "kernel: $(cat "${LOG}")"
+# The driver's modules do not exist yet for the newest
+kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
+kernel_is 7.3.10-300.fc45.x86_64 "the newest with NVIDIA modules"
+# The base image already has the newest, or a newer one: it stays
+for base in 7.3.11-300.fc45.x86_64 7.4.0-300.fc45.x86_64; do
+    kernel sterenn "${base}"
+    kernel_is "${base}" "the base image's"
+    ! grep -qE '^(rpm --erase|dnf5 .* install) ' "${LOG}" && ok || fail "kernel ${base} replaced: $(cat "${LOG}")"
+done
+# No answer, or a failed install: the build stops, never on the old kernel
+mv "${K}/offered" "${K}/offered.all"
+: > "${K}/offered"
+kernel sterenn 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 ]] && ok || fail "kernel: no list from Fedora went unseen"
+mv "${K}/offered.all" "${K}/offered"
+touch "${K}/no-registry"
+kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 ]] && ok || fail "kernel: no list of NVIDIA modules went unseen"
+rm "${K}/no-registry"
+touch "${K}/broken"
+kernel sterenn 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 && ! -e "${hook}" ]] && ok || fail "kernel: a failed install went unseen"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

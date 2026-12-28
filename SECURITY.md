@@ -16,8 +16,9 @@ and [issues](https://github.com/sterenn-os/sterenn/issues), with no promised
 delay.
 
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
-security fixes included, even those the Universal Blue base image does not
-have yet (except the kernel's, which come with it), and `stable` moves every
+security fixes and new kernels included, even those the Universal Blue base
+image does not have yet (`sterenn-nvidia` waits for the modules of NVIDIA's
+driver to be built for a new kernel), and `stable` moves every
 Tuesday to a `testing` build at least 3 days old that passed its tests, so a
 Fedora fix usually reaches `stable` 4 to 11 days after Fedora ships it. The
 maintainer can also promote a newer build sooner, once it passed its tests. A
