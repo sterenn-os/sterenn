@@ -61,15 +61,29 @@ def read(address, headers=None, tries=4):
         time.sleep(20)
 
 
+def read_json(address, headers=None):
+    """The same, of a service that answers in JSON"""
+    text = read(address, headers)[1]
+    try:
+        return json.loads(text)
+    except ValueError as error:
+        raise NoAnswer(f"{address}: not JSON, {text[:80]!r}") from error
+
+
 def scorecard():
-    result = json.loads(read(SCORECARD)[1])
+    result = read_json(SCORECARD)
     print(f"Scorecard of {result['date']}, commit {result['repo']['commit'][:7]}")
-    # (-1: it could not tell)
-    return {"score": result["score"], **{c["name"]: c["score"] for c in result["checks"] if c["score"] >= 0}}
+    return marks(result)
+
+
+def marks(result):
+    """Each mark and the score. One of -1 could not be told, nor the score"""
+    checks = {check["name"]: check["score"] for check in result["checks"]}
+    return {"score": result["score"] if min(checks.values()) >= 0 else -1, **checks}
 
 
 def best_practices():
-    return json.loads(read(BADGE)[1])
+    return read_json(BADGE)
 
 
 def internet_nl(wait=20, most=600):
@@ -78,7 +92,7 @@ def internet_nl(wait=20, most=600):
     for name in ("site", "mail"):
         read(f"{INTERNET_NL}/{name}/{DOMAIN}/")
         end = time.monotonic() + most
-        while not all(probe["done"] for probe in json.loads(read(f"{INTERNET_NL}/{name}/probes/{DOMAIN}/")[1])):
+        while not all(probe["done"] for probe in read_json(f"{INTERNET_NL}/{name}/probes/{DOMAIN}/")):
             if time.monotonic() > end:
                 raise NoAnswer(f"{INTERNET_NL}: the {name} test did not end in {most} s")
             time.sleep(wait)
@@ -93,7 +107,7 @@ def internet_nl(wait=20, most=600):
 
 def answers(kind, name):
     query = urllib.parse.urlencode({"name": name, "type": kind})
-    answer = json.loads(read(f"{RESOLVER}?{query}", {"Accept": "application/dns-json"})[1])
+    answer = read_json(f"{RESOLVER}?{query}", {"Accept": "application/dns-json"})
     # (a long text comes in several quoted parts)
     texts = [record["data"].replace('" "', "").strip('"') for record in answer.get("Answer", [])]
     print(f"{kind} {name}: {' | '.join(text[:80] for text in texts) or 'none'}")
@@ -118,6 +132,8 @@ def compare(name, accepted, now):
         value = now.get(key)
         if value is None:
             lost.append(f"{name}: {key} is gone (it was {floor})")
+        elif value == -1:
+            print(f"::warning::{name}: {key} could not be told this week")
         elif value < floor:
             lost.append(f"{name}: {key} went from {floor} down to {value}")
         elif value > floor:
@@ -131,6 +147,8 @@ def self_test():
     lost, gained = compare("S", accepted, {"score": 7.5, "SAST": 10})
     assert lost == ["S: score went from 7.6 down to 7.5", "S: Fuzzing is gone (it was 10)"] and not gained
     assert compare("S", accepted, dict(accepted, score=8.0))[1]
+    untold = marks({"score": 6.1, "checks": [{"name": "SAST", "score": -1}, {"name": "Fuzzing", "score": 10}]})
+    assert compare("S", accepted, untold) == ([], [])
     good = {
         ("MX", DOMAIN): ["10 mail.protonmail.ch.", "20 mailsec.protonmail.ch."],
         ("TXT", DOMAIN): ["v=spf1 include:_spf.protonmail.ch ~all"],

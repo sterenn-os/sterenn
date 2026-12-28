@@ -52,7 +52,7 @@ for image in "$@"; do
         || { problem "${iso} has no checksum online"; continue; }
     digest="$(cut -d ' ' -f 1 "${work}/${iso}.sha256")"
     # The provenance, as the release gives it for the ISO that is online
-    gh release download "${release}" -R "${GH_REPO}" -D "${work}" -p "${iso}.intoto.jsonl" \
+    "${retry}" gh release download "${release}" -R "${GH_REPO}" -D "${work}" --clobber -p "${iso}.intoto.jsonl" \
         || { problem "${release} has no provenance for ${iso}"; continue; }
     "${retry}" cosign verify-blob-attestation --bundle "${work}/${iso}.intoto.jsonl" \
         --digest "${digest}" --digestAlg sha256 --type slsaprovenance1 \

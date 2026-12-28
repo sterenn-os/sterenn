@@ -25,6 +25,7 @@ on:
       - 'tests/journeys/installer.py'
       - 'tests/journeys/weekly.py'
       - 'tests/vm-system-test.sh'
+      - '.github/scripts/pick-parts.sh'
       - '.github/workflows/test-system.yml'
   workflow_dispatch:
     inputs:
@@ -50,8 +51,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      issues: read
       pull-requests: read
     outputs:
+      as-of: ${{ steps.week.outputs.as-of }}
       parts: ${{ steps.parts.outputs.parts }}
       revision: ${{ steps.testing.outputs.revision }}
     steps:
@@ -60,7 +63,9 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            .github/actions/failure-issue
             .github/scripts
+            tests/journeys
             tests/system
 
       - name: Check the values typed by hand
@@ -77,39 +82,37 @@ jobs:
           revision="$(.github/scripts/read-image.sh "ghcr.io/${GITHUB_REPOSITORY}:testing" org.opencontainers.image.revision)"
           echo "revision=${revision}" >> "${GITHUB_OUTPUT}"
 
+      # A quarter of the apps each week, and some rules once a month: while an
+      # issue is open, those of the week when it opened, until they pass
+      - name: Look for the week to do again
+        id: week
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since="$(.github/actions/failure-issue/issue.sh since "CI failure: ${GITHUB_WORKFLOW}")"
+          echo "as-of=${since:-$(date -u +%FT%TZ)}" >> "${GITHUB_OUTPUT}"
+
       # A pull request that changes the files of one part tests that part
       - name: Pick the parts
         id: parts
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'versions' || '' }}  # TEMPORARY
-          BEFORE: ${{ github.event.before }}
+          AS_OF: ${{ steps.week.outputs.as-of }}
+          ASKED: ${{ inputs.parts || github.event_name == 'push' && 'apps evening hardware installer network two-machines versions' || '' }}  # TEMPORARY
         run: |
           set -euo pipefail
-          all="$(basename -s .sh tests/system/*.sh)"
-          # Once a month is enough for the rules of Fedora's security guide
-          [[ "${GITHUB_EVENT_NAME}" != schedule ]] || (( 10#$(date +%d) <= 7 )) \
-            || all="$(grep -vx hardening <<< "${all}")"
-          parts="${ASKED:-${all}}"
-          changed=""
+          given=("${ASKED}")
           if [[ -n "${PR}" ]]; then
-            changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" --jq '.[].filename')"
-          elif [[ -n "${BEFORE}" && -z "${ASKED}" ]]; then
-            changed="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE}...${GITHUB_SHA}" --jq '.files[].filename')"
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" \
+              --jq '.[].filename' > "${RUNNER_TEMP}/changed"
+            given=(--changed "${RUNNER_TEMP}/changed")
+          elif [[ -n "${AS_OF}" ]]; then
+            given=(--week "${AS_OF}")
           fi
-          if [[ -n "${changed}" ]]; then
-            parts="$(for part in ${all}; do
-              # The files of a part: its script and those that it names
-              files="tests/system/${part}.sh $(grep -oE '[a-z_]+\.(py|toml)' "tests/system/${part}.sh" | sort -u \
-                | sed -E 's|(.*)|tests/system/\1 tests/journeys/\1|')"
-              # shellcheck disable=SC2086 # one line for each file
-              ! grep -qxF "$(printf '%s\n' ${files})" <<< "${changed}" || echo "${part}"
-            done)"
-            [[ -n "${parts}" ]] || parts="${all}"
-          fi
-          echo "Parts: $(xargs <<< "${parts}")"
-          jq -cnR '[inputs | splits(" +") | select(test("^[a-z-]+$"))] | "parts=\(.)"' -r <<< "${parts}" >> "${GITHUB_OUTPUT}"
+          parts="$(.github/scripts/pick-parts.sh "${given[@]}")"
+          echo "parts=${parts}" | tee -a "${GITHUB_OUTPUT}"
 
   # The parts share the helper stages of the image under test: those that the
   # cache lacks are built once, here, before them
@@ -195,7 +198,8 @@ jobs:
       # A printer, and a graphics card that QEMU can draw with
       - name: Prepare the hardware
         if: matrix.part == 'hardware'
-        run: .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils qemu-system-modules-opengl
+        run: .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils \
+          qemu-system-modules-opengl libegl1 libgl1-mesa-dri
 
       # (the installer's part starts from the published ISO)
       - name: Build the image
@@ -211,6 +215,7 @@ jobs:
         env:
           IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, env.TAG) }}
           PART: ${{ matrix.part }}
+          AS_OF: ${{ needs.pick.outputs.as-of }}
         run: |
           # A part made since that version
           [[ -e "tests/system/${PART}.sh" ]] \

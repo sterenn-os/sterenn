@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '43 0 * * 6'  # Saturdays at 00:43 UTC
   workflow_dispatch:
+  push:  # TEMPORARY
+    branches:
+      - claude/project-thread-jh6m6x
+    paths:
+      - '.github/workflows/check-next-fedora.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -26,7 +31,9 @@ jobs:
     timeout-minutes: 350
     permissions:
       contents: read
-      issues: write
+    outputs:
+      next: ${{ env.NEXT }}
+      report: ${{ steps.try.outputs.report }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -59,41 +66,19 @@ jobs:
         uses: ./.github/actions/vm-test-setup
 
       - name: Build and start
+        id: try
         if: env.NEXT != ''
         run: |
           set -euo pipefail
           .github/scripts/try-next-fedora.sh "${NEXT}" "${REPORT}"
-          [[ ! -s "${REPORT}" ]] || cat "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
-
-      - name: Open, update or close the issue
-        if: env.NEXT != '' && github.ref_name == github.event.repository.default_branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          title="What the next Fedora breaks"
-          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          issues=.github/actions/failure-issue/issue.sh
-          number="$("${issues}" number "${title}")"
-          if [[ ! -s "${REPORT}" ]]; then
-            [[ -z "${number}" ]] || gh issue close "${number}" --comment "Fedora ${NEXT} works: ${run_url}"
-            exit 0
-          fi
-          {
-            cat "${REPORT}"
-            echo "On Fedora ${NEXT}. To adapt before its release: docs/maintaining.md, \"New Fedora release\". This list is written again each week (${run_url}), and the issue closes once everything works."
-          } > "${REPORT}.issue"
-          if [[ -n "${number}" ]]; then
-            gh issue edit "${number}" --body-file "${REPORT}.issue"
-          else
-            "${issues}" open "${title}" "${REPORT}.issue"
-          fi
+          tee -a "${GITHUB_STEP_SUMMARY}" < "${REPORT}"
+          mark="END-$(openssl rand -hex 16)"
+          { echo "report<<${mark}"; cat "${REPORT}"; echo "${mark}"; } >> "${GITHUB_OUTPUT}"
 
   report:
     name: Report the result
     needs: try
-    if: always() && github.event_name == 'schedule'
+    if: always() && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -112,3 +97,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         with:
           result: ${{ needs.try.result }}
+
+      # (no next release yet: the list was for the one that is ours now)
+      - name: Open, update or close the list
+        if: needs.try.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEXT: ${{ needs.try.outputs.next }}
+          REPORT: ${{ needs.try.outputs.report }}
+        run: |
+          set -euo pipefail
+          title="What the next Fedora breaks"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          issues=.github/actions/failure-issue/issue.sh
+          number="$("${issues}" number "${title}")"
+          if [[ -z "${REPORT}" ]]; then
+            [[ -z "${number}" ]] || gh issue close "${number}" \
+              --comment "Nothing is left to adapt${NEXT:+ for Fedora ${NEXT}}: ${run_url}"
+            exit 0
+          fi
+          {
+            echo "${REPORT}"
+            echo
+            echo "On Fedora ${NEXT}. To adapt before its release: docs/maintaining.md, \"New Fedora release\". This list is written again each week (${run_url}), and the issue closes once everything works."
+          } > "${RUNNER_TEMP}/issue.md"
+          if [[ -n "${number}" ]]; then
+            gh issue edit "${number}" --body-file "${RUNNER_TEMP}/issue.md"
+          else
+            "${issues}" open "${title}" "${RUNNER_TEMP}/issue.md"
+          fi

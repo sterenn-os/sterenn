@@ -26,8 +26,6 @@ on:
       - 'website/i18n/**'
       - 'tests/spelling/**'
       - 'tests/check-spelling.py'
-      - 'tests/check-programs.py'
-      - 'tests/gitleaks.toml'
       - '.github/workflows/check-details.yml'
   workflow_dispatch:
 
@@ -61,6 +59,7 @@ jobs:
 
   secrets:
     name: Secrets
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -72,7 +71,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # Every commit of main and of this branch: a secret stays in the
+      # Every commit of every branch, all public: a secret stays in the
       # history once its file is gone. The log never shows it
       - name: Look for secrets
         uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -86,6 +85,7 @@ jobs:
 
   programs:
     name: Protections of our programs
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:

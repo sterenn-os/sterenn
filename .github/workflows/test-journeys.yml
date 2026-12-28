@@ -20,6 +20,9 @@ on:
       - main
     paths:
       - 'tests/journeys/**'
+      # (test-system.yml)
+      - '!tests/journeys/installer.py'
+      - '!tests/journeys/weekly.py'
       - 'tests/vm-journeys-test.sh'
       - '.github/workflows/journeys.yml'
       - '.github/workflows/test-journeys.yml'
