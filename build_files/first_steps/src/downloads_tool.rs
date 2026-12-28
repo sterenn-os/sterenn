@@ -36,9 +36,9 @@ const YT_DLP: &str = "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/l
 /// Deno: the JavaScript runtime yt-dlp prefers, the code it runs has no
 /// access to files or the network. Renovate proposes its new releases. The
 /// checksum and size of the new zip are written here by hand.
-const DENO_VERSION: &str = "2.9.9";
-const DENO_SHA256: &str = "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909";
-const DENO_SIZE: u64 = 43_134_427;
+const DENO_VERSION: &str = "2.9.10";
+const DENO_SHA256: &str = "8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63";
+const DENO_SIZE: u64 = 43_006_120;
 /// Where the service finds the tools
 struct Source {
     /// The folder of yt-dlp's newest build
