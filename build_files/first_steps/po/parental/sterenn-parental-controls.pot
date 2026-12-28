@@ -1475,9 +1475,6 @@ msgstr ""
 msgid "The request could not be sent"
 msgstr ""
 
-msgid "Try again later."
-msgstr ""
-
 msgid "Is a parent here? They can allow it for today with the parental code or their password."
 msgstr ""
 
@@ -1668,7 +1665,7 @@ msgstr ""
 msgid "{name} can link a phone: files and a remote control."
 msgstr ""
 
-msgid "Bedtime has started: the session stays closed until {}."
+msgid "The session stays closed until {}."
 msgstr ""
 
 msgid "Installed for this child only"

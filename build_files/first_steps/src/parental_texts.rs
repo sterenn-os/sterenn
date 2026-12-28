@@ -113,7 +113,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Remove the limit",
     "Keep to bedtime",
     "The session closes at {} all the same.",
-    "Bedtime has started: the session stays closed until {}.",
+    "The session stays closed until {}.",
     "Bedtime ({}) does not apply to this time.",
     "Your session closes at {}. Save your work.",
     "Ask for more time",

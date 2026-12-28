@@ -256,7 +256,8 @@ impl App {
     }
 
     /// Where the request is: sent, on its way to a linked computer, or
-    /// answered. None while it goes
+    /// answered. None while it goes. Under a request that could not be sent,
+    /// the words of a button
     fn delivery_words(&self, item: &Item) -> Option<(Level, String, String)> {
         let (level, said, caption) = match self.sent {
             Delivery::Sending => return None,
@@ -270,11 +271,7 @@ impl App {
                 "A parent said no today",
                 "You can ask again tomorrow.",
             ),
-            Delivery::Failed => (
-                Level::Warn,
-                "The request could not be sent",
-                "Try again later.",
-            ),
+            Delivery::Failed => (Level::Warn, "The request could not be sent", "Try again"),
             Delivery::Sent(_) => return self.sent_words(item),
         };
         Some((level, tr(said).to_owned(), tr(caption).to_owned()))
@@ -440,12 +437,17 @@ impl App {
                         .push(status_icon(level, 20))
                         .push(text::body(said)),
                 )
-                .push(
+                .push(if self.sent == Delivery::Failed {
+                    // (here rather than with the other buttons, whose words
+                    // would not all fit)
+                    Element::from(widget::button::standard(caption).on_press(Message::AskAgain))
+                } else {
                     style::dim_caption(caption)
                         .wrapping(Wrapping::Word)
                         .center()
-                        .width(Length::Fill),
-                )
+                        .width(Length::Fill)
+                        .into()
+                })
                 .into(),
         };
         let here = match (time, self.code.exists) {
@@ -508,10 +510,6 @@ impl App {
             .padding([space_s, space_m, space_m, space_m])
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Close")).on_press(Message::Close))
-            .push_maybe(
-                (self.sent == Delivery::Failed)
-                    .then(|| widget::button::standard(tr("Try again")).on_press(Message::AskAgain)),
-            )
             .push_maybe(allow);
         style::centered_above_buttons(column, buttons, 460.0)
     }
@@ -544,7 +542,6 @@ pub(super) const TEXTS: &[&str] = &[
     "A parent said no today",
     "You can ask again tomorrow.",
     "The request could not be sent",
-    "Try again later.",
     "Is a parent here? They can allow it for today with the parental code or their password.",
     "Is a parent here? They can allow it for today with their password.",
     "Close",

@@ -267,7 +267,7 @@ impl App {
                 // (never a closing time already past)
                 let caption = if self.keep_bedtime && child.in_bedtime() {
                     fill(
-                        tr("Bedtime has started: the session stays closed until {}."),
+                        tr("The session stays closed until {}."),
                         &parental_rules::clock(child.rules.bedtime_end),
                     )
                 } else if self.keep_bedtime {

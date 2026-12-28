@@ -5,6 +5,9 @@
 use super::*;
 use crate::text_width::{catalogs, in_catalog, width};
 
+#[path = "parental_child_tests.rs"]
+mod child_tests;
+
 /// Each tab of a child's page fits once chosen: the page is 640 px wide,
 /// five tabs share it, and a tab keeps 2 px on each side, the 16 px mark
 /// and 4 px after it. The chosen name is semibold, a little wider than the
@@ -130,10 +133,25 @@ fn look(wrong: &mut Vec<String>, app: &App, size: (f32, f32), what: &str) {
     }
 }
 
+fn account((user, admin): (&str, bool)) -> Account {
+    Account {
+        user: user.to_lowercase(),
+        name: user.to_owned(),
+        admin,
+        rules: (!admin).then(Rules::default),
+        damaged: false,
+        usage: Usage::default(),
+        extra: Vec::new(),
+        requests: parental_requests::Requests::default(),
+        avatar: None,
+        missions: Default::default(),
+    }
+}
+
 /// At the default size, in every language. On a computer with no child yet:
 /// the home page, who uses the computer, adding a child, the check-up and
 /// the linked computers. With a family: the home page and a child's pages.
-/// A child's More time and Ask a parent windows.
+/// A child's More time and Ask a parent windows (parental_child_tests.rs).
 #[test]
 fn everything_fits() {
     fits_check::each_language("tests::everything_fits", || {
@@ -150,8 +168,18 @@ fn everything_fits() {
         fits_check::look_first(&mut wrong, &family, SIZE, "Who uses this computer");
         let checkup = window(parent(false, false, true));
         look(&mut wrong, &checkup, SIZE, "Check-up");
-        let more_time = window(Mode::MoreTime);
-        fits_check::look_first(&mut wrong, &more_time, SMALL, "More time");
+        // A child's own window: its account is the session's
+        let child = |mode| {
+            let mut app = window(mode);
+            app.accounts = vec![Account {
+                user: session_user(),
+                ..account(("Maximilian", false))
+            }];
+            app
+        };
+        child_tests::more_time(child(Mode::MoreTime), |app, what| {
+            fits_check::look_first(&mut wrong, app, SMALL, &what);
+        });
         add_a_child(&mut wrong, home);
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
         app.accounts_read = true;
@@ -184,18 +212,6 @@ fn everything_fits() {
             fits_check::look_first(&mut wrong, app, SIZE, &format!("Link a computer, {what}"));
         });
         // A family: two parents and three children, a request waiting or not
-        let account = |(user, admin): (&str, bool)| Account {
-            user: user.to_lowercase(),
-            name: user.to_owned(),
-            admin,
-            rules: (!admin).then(Rules::default),
-            damaged: false,
-            usage: Usage::default(),
-            extra: Vec::new(),
-            requests: parental_requests::Requests::default(),
-            avatar: None,
-            missions: Default::default(),
-        };
         let (mut app, _) = App::init(Core::default(), parent(false, false, false));
         app.accounts_read = true;
         app.accounts = [
@@ -281,19 +297,10 @@ fn everything_fits() {
         look(&mut all_wrong, &app, SIZE, "Check-up, everything wrong");
         all_wrong.retain(|line| !line.contains("the page scrolls"));
         wrong.append(&mut all_wrong);
-        for (kind, name) in [
-            ("site", "example.com"),
-            ("app", "org.example.App"),
-            ("time", "30"),
-        ] {
-            let item = parental_requests::Item::new(kind, name).expect("a request");
-            let mut app = window(Mode::Ask(item));
-            app.accounts = vec![Account {
-                user: session_user(),
-                ..account(("Maximilian", false))
-            }];
-            fits_check::look_first(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
-        }
+        child_tests::requests(
+            |item| child(Mode::Ask(item)),
+            |app, what| fits_check::look_first(&mut wrong, app, SMALL, &what),
+        );
         wrong
     });
 }

@@ -868,13 +868,13 @@ msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
 
 msgid "Try again"
-msgstr "Opnieuw proberen"
+msgstr "Opnieuw"
 
 msgid "Network settings"
 msgstr "Netwerkinstellingen"
 
 msgid "Report the problem"
-msgstr "Het probleem melden"
+msgstr "Probleem melden"
 
 msgid "Technical details"
 msgstr "Technische details"

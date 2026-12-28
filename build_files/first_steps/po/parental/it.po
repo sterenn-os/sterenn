@@ -519,7 +519,7 @@ msgid "The session closes in {}."
 msgstr "La sessione si chiude tra {}."
 
 msgid "The session will close at {new} instead of {old}."
-msgstr "La sessione si chiuderà alle {new} invece che alle {old}."
+msgstr "La sessione si chiuderà alle {new}, non alle {old}."
 
 msgid "The session will close at {}."
 msgstr "La sessione si chiuderà alle {}."
@@ -543,7 +543,7 @@ msgid "The session closes at {} all the same."
 msgstr "La sessione si chiude comunque alle {}."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "L’ora di andare a letto ({}) non vale per questo tempo."
+msgstr "Questo tempo può superare le {}."
 
 msgid "B"
 msgstr "B"
@@ -1473,9 +1473,6 @@ msgstr "Puoi chiederlo di nuovo domani."
 msgid "The request could not be sent"
 msgstr "Non è stato possibile inviare la richiesta"
 
-msgid "Try again later."
-msgstr "Riprova più tardi."
-
 msgid "Is a parent here? They can allow it for today with the parental code or their password."
 msgstr "C’è un genitore? Può consentirlo per oggi con il codice genitori o la sua password."
 
@@ -1666,8 +1663,8 @@ msgstr "Le ultime copie non sono riuscite."
 msgid "{name} can link a phone: files and a remote control."
 msgstr "{name} può collegare un telefono: file e telecomando."
 
-msgid "Bedtime has started: the session stays closed until {}."
-msgstr "L’ora di andare a letto è iniziata: la sessione resta chiusa fino alle {}."
+msgid "The session stays closed until {}."
+msgstr "La sessione resta chiusa fino alle {}."
 
 msgid "Installed for this child only"
 msgstr "Installata solo per questo bambino"
