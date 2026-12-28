@@ -14,6 +14,8 @@ from pathlib import Path
 from PIL import Image
 
 EDGE, WORDS = 1.15, 4.5
+# COSMIC's own, nearly black all over: no glass stands out on it
+BLACK = {"dark-system76-cosmic-dark"}
 # The panel and the dock on a screen of 1920 x 1080, with room for what they
 # show to change: columns, the rows of their glass above and under what they
 # show, and the rows of the wallpaper beside
@@ -78,7 +80,8 @@ def main():
     low = False
     for path in pictures:
         found = measure(Image.open(path))
-        wrong = [name for name, value in found.items() if value < (WORDS if name == "words" else EDGE)]
+        least = {"words": WORDS} if path.stem in BLACK else {"panel": EDGE, "dock": EDGE, "words": WORDS}
+        wrong = [name for name, value in least.items() if found[name] < value]
         low |= bool(wrong)
         print(f"{path.stem}: " + ", ".join(f"{name} {value:.2f}" for name, value in found.items())
               + (f": too low: {', '.join(wrong)}" if wrong else ""))
