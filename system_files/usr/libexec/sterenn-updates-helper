@@ -55,6 +55,15 @@ case "${1:-} ${2:-} $#" in
 esac
 BOOTC=/usr/libexec/sterenn-bootc
 ROLLBACK_SECONDS=90
+LOCK=/run/sterenn-versions.lock
+# One at a time: a second rollback undoes the first, so it has to read what
+# the first one did. The lock is for root alone, and ends before this wait
+# does (turn_back). Without it when it cannot be made
+if [[ "$1" == rollback || "$1" == cancel-rollback || "$1" == keep ]]; then
+    umask 077
+    { exec {lock}>"${LOCK}" && flock -w 240 "${lock}"; } || echo "Versions changed without the lock" >&2
+    umask 022
+fi
 status="$("${BOOTC}" status --json)"
 
 # bootc rollback, stopped when it never ends. Each one changes which version

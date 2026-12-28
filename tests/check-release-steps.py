@@ -926,6 +926,7 @@ TYPED = {
     "run": (["52062852897"], ["0", "-1", "1.5", "0x1f", "12 34", "12\n", "../1", "1" * 20]),
     "languages": (['["en"]', '["en", "fr"]', '["de","pt_BR"]'],
                   ["en", "[]", '["en",]', '["en"]\n', '["en", {"a": 1}]', '["$(id)"]', '["en"], "x": ["y"]']),
+    "words": (["faults", "accounts two-machines"], ["a;id", "a  b", " a", "a\n", "$(id)", "A", "../a"]),
     "text": (["- A **new** theme, `ujust`\n- Été à 100 %\n"], ["a\x1b[31m", "a\x07", "a <!-- highlights:end --> b"]),
 }
 

@@ -1,0 +1,4 @@
+lea
+cosmic-greeter
+It is bedtime.
+You can log in again at 07:00.

@@ -4,7 +4,7 @@
 [tests]
 sterenn-parental-helper = ["tests/helpers/parental.sh", "tests/helpers/umask.sh"]
 sterenn-tools-helper = ["tests/helpers/tools.sh", "tests/helpers/umask.sh"]
-sterenn-updates-helper = ["tests/helpers/updates.sh", "tests/helpers/umask.sh"]
+sterenn-updates-helper = ["tests/helpers/updates.sh", "tests/helpers/umask.sh", "tests/helpers/twice.sh"]
 sterenn-bootc = ["tests/helpers/bootc.sh", "tests/check-update-versions.sh"]
 sterenn-start-watch = ["tests/check-start-watch.sh"]
 sterenn-parental-extend = ["tests/helpers/grants.sh", "tests/helpers/umask.sh"]

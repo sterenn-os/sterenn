@@ -4,9 +4,10 @@ name: Test measures
 # and the share of small changes to the code of the root programs and of the
 # linked computers' service (cargo mutants) that a test notices, against the
 # floor of tests/mutants.py. The same for the scripts that run as root
-# (tests/shell-mutants.py). A shortfall fails the run, which opens a "CI
-# failure" issue. Never on pull requests: the unit tests themselves run in
-# the image build.
+# (tests/shell-mutants.py), and those scripts started twice at once, many
+# times. Thousands of random days against the screen time rules. A shortfall
+# fails the run, which opens a "CI failure" issue. Never on pull requests:
+# the unit tests themselves run in the image build.
 on:
   schedule:
     - cron: '23 2 * * 0'
@@ -59,11 +60,13 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
 
       # The tests that press everything in the windows stop at 150 presses each
-      # in the image build (press_check.rs). Their counts show in the log
+      # in the image build (press_check.rs), those of the screen time at 160
+      # days (parental_turn_days.rs). Their counts show in the log
       - name: Measure
         working-directory: build_files/first_steps
         env:
           STERENN_PRESSES: "1000"
+          STERENN_DAYS: "8000"
         run: |
           cargo llvm-cov --workspace --locked --no-fail-fast --lcov \
             --output-path "${RUNNER_TEMP}/coverage.lcov" -- --show-output
@@ -156,6 +159,12 @@ jobs:
 
       - name: Measure
         run: tests/shell-mutants.py --check -j 10
+
+      # Once each in the pull requests' lint, with a delay that changes here
+      - name: Two at once, forty times
+        env:
+          ROUNDS: "40"
+        run: tests/helpers/twice.sh
 
   report:
     name: Report the result

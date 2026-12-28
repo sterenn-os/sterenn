@@ -243,6 +243,7 @@ copy sterenn-updates-helper \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
     -e "s|^NEVER_SHOWN=/var/lib/sterenn/starts/never-shown$|NEVER_SHOWN=${T}/hold/never-shown|" \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" -e "s|^ROLLBACK_SECONDS=90$|ROLLBACK_SECONDS=1|" \
+    -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" -e "s|flock -w 240|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
@@ -292,7 +293,8 @@ run() {
         PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
 }
 # Two at the same moment: with SLOW, each has read what it changes before the
-# other one writes it. The second waits for the lock however slow the computer
+# other one writes it. The second waits for the lock however slow the computer.
+# It starts $DELAY later
 both() { # "helper args" "helper args"
     : > "${LOG}"
     status=0
@@ -300,9 +302,10 @@ both() { # "helper args" "helper args"
     local -a first second
     read -ra first <<<"$1"
     read -ra second <<<"$2"
-    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < /dev/null &
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < "${INPUT:-/dev/null}" &
     one=$!
-    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < /dev/null &
+    [[ -z "${DELAY:-}" ]] || sleep "${DELAY}"
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < "${INPUT:-/dev/null}" &
     other=$!
     wait "${one}" || status=$?
     wait "${other}" || status=$?

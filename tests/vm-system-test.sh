@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+# System test: a published image installed in a virtual machine, and one part
+# of what the boot test has no time for, each in tests/system/<part>.sh:
+# who may do what and the web filter (accounts), a power cut, a full disk and
+# a clock that jumps (faults), and so on (.github/workflows/test-system.yml).
+#
+# Usage: tests/vm-system-test.sh <image> <part> <output dir>
+#   <image> is a registry reference, e.g. ghcr.io/sterenn-os/sterenn:testing,
+#   or an image built on this machine, in root's podman: localhost/sterenn:dev
+# Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM,
+# python3-pil.
+set -euo pipefail
+trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
+
+IMAGE="$1"
+PART="$2"
+OUT="$(realpath -m "$3")"
+# shellcheck source=tests/vm-lib.sh
+source "$(dirname "$0")/vm-lib.sh"
+SYSTEM="${TESTS_DIR}/system"
+errors=0
+# A finding: the other checks of the part still run
+problem() { echo "::error::${PART}: $*"; errors=1; }
+
+# What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
+before_start() { :; }
+# shellcheck disable=SC1090 # tests/system/<part>.sh, checked by itself
+source "${SYSTEM}/${PART}.sh"
+
+if [[ "${IMAGE}" != localhost/* ]]; then
+    log "Pulling ${IMAGE}"
+    sudo podman pull -q "${IMAGE}" >/dev/null
+fi
+vm_install "${IMAGE}" "${IMAGE}"
+before_start
+[[ "${IMAGE}" == localhost/* ]] || sudo podman rmi -f "${IMAGE}" >/dev/null || true
+# Away from bedtime, whatever the hour the test runs at
+VM_TIME_ZONE="$(afternoon_time_zone)"
+vm_start
+vm_wait_ssh
+# The parent, as the installer makes the first account: an administrator
+vm "useradd -m -c Alex -G wheel ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd"
+part_run
+vm 'journalctl -b --no-pager' > "${OUT}/journal.log" || true
+vm_check_crashes "${PART}" || errors=1
+exit "${errors}"

@@ -38,7 +38,7 @@ SECURITY_DAYS = 30
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; link check)"}
 # The repository's own pages on GitHub need no look, nor do examples
 NOT_READ = re.compile(r"https?://(github\.com/sterenn-os/sterenn/(new|edit|issues/new|security/advisories/new)"
-                      r"|localhost|127\.|[^/]*example\.)|[@$<{]")
+                      r"|localhost|127\.|[^/]*example\.|spdx\.dev/Document/)|[@$<{]")
 problems = []
 
 

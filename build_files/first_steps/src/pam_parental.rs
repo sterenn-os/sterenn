@@ -90,12 +90,7 @@ fn refusal_by(check: &str, user: &str, service: &str, timeout: Duration) -> Opti
     if output.status.code() != Some(1) {
         return None;
     }
-    let message = String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
+    let message = on_one_line(&output.stdout);
     if !message.is_empty() {
         return Some(message);
     }
@@ -107,6 +102,16 @@ fn refusal_by(check: &str, user: &str, service: &str, timeout: Duration) -> Opti
     Some(general.unwrap_or_else(|| REFUSED.to_owned()))
 }
 
+/// What the check printed, as the login screen shows it
+pub(crate) fn on_one_line(printed: &[u8]) -> String {
+    String::from_utf8_lossy(printed)
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// # Safety
 /// Called by libpam with a valid handle.
 #[unsafe(no_mangle)]
@@ -115,6 +120,19 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
     _flags: c_int,
     _argc: c_int,
     _argv: *const *const c_char,
+) -> c_int {
+    // SAFETY: libpam's handle, as it gave it
+    unsafe { account(pamh, refusal) }
+}
+
+/// The answer to libpam for the account that logs in, and what the login
+/// screen shows, from what `refusal` says of this account and this way in
+///
+/// # Safety
+/// `pamh` is a valid handle of libpam.
+pub(crate) unsafe fn account(
+    pamh: *mut c_void,
+    refusal: impl Fn(&str, &str) -> Option<String> + std::panic::RefUnwindSafe,
 ) -> c_int {
     let mut user: *const c_char = std::ptr::null();
     // SAFETY: valid handle from libpam. The user name stays libpam's

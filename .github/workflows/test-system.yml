@@ -1,0 +1,188 @@
+---
+# System test: a published image in virtual machines, for what the boot test
+# of each build has no time for (tests/vm-system-test.sh). One machine for
+# each part (tests/system), side by side.
+# - Every Thursday, on the published `testing` with the tests of its commit.
+#   A failure opens an issue.
+# - On pull requests that change a part, that part alone, on the newest image
+#   of `main` (`dev`): it never makes the build of an image longer.
+name: Test the whole system
+
+on:
+  schedule:
+    - cron: '23 3 * * 4'
+  push:
+    branches:
+      - claude/project-thread-jh6m6x
+    paths:
+      - 'tests/system/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tests/system/**'
+      - 'tests/vm-system-test.sh'
+      - '.github/workflows/test-system.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the image (e.g. testing, stable or 20261113)"
+        required: true
+        default: testing
+      parts:
+        description: "Parts, as in tests/system, separated by spaces (all when empty)"
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  pick:
+    name: Look at what to test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+      revision: ${{ steps.testing.outputs.revision }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            tests/system
+
+      - name: Check the values typed by hand
+        env:
+          TAG: ${{ inputs.tag }}
+          PARTS: ${{ inputs.parts }}
+        run: .github/scripts/check-inputs.sh TAG=tag PARTS=words
+
+      # main may have changed what the image does since
+      - name: Read what testing was built from
+        id: testing
+        if: github.event_name == 'schedule'
+        run: |
+          revision="$(.github/scripts/read-image.sh "ghcr.io/${GITHUB_REPOSITORY}:testing" org.opencontainers.image.revision)"
+          echo "revision=${revision}" >> "${GITHUB_OUTPUT}"
+
+      # A pull request that changes the files of one part tests that part
+      - name: Pick the parts
+        id: parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          ASKED: ${{ inputs.parts }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all="$(basename -s .sh tests/system/*.sh)"
+          parts="${ASKED:-${all}}"
+          changed=""
+          if [[ -n "${PR}" ]]; then
+            changed="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files?per_page=100" --jq '.[].filename')"
+          elif [[ -n "${BEFORE}" ]]; then
+            changed="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BEFORE}...${GITHUB_SHA}" --jq '.files[].filename')"
+          fi
+          if [[ -n "${changed}" ]]; then
+            parts="$(for part in ${all}; do
+              # The files of a part: its script and those that it names
+              files="tests/system/${part}.sh $(grep -oE '[a-z_]+\.(py|toml)' "tests/system/${part}.sh" | sort -u | sed 's|^|tests/system/|')"
+              # shellcheck disable=SC2086 # one line for each file
+              ! grep -qxF "$(printf '%s\n' ${files})" <<< "${changed}" || echo "${part}"
+            done)"
+            [[ -n "${parts}" ]] || parts="${all}"
+          fi
+          echo "Parts: $(xargs <<< "${parts}")"
+          jq -cnR '[inputs | splits(" +") | select(test("^[a-z-]+$"))] | "parts=\(.)"' -r <<< "${parts}" >> "${GITHUB_OUTPUT}"
+
+  system:
+    name: System (${{ matrix.part }})
+    needs: pick
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.pick.outputs.parts) }}
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag || github.event_name == 'schedule' && 'testing' || 'dev' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # What the lists say of the image is that commit's. The workflows and
+      # their scripts stay this one's. Only a commit that main holds
+      - name: Take the tests of that version
+        if: needs.pick.outputs.revision != ''
+        env:
+          REVISION: ${{ needs.pick.outputs.revision }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --quiet --no-tags --unshallow --filter=blob:none origin "${DEFAULT_BRANCH}"
+          if [[ ! "${REVISION}" =~ ^[0-9a-f]{40}$ ]] \
+              || ! git merge-base --is-ancestor "${REVISION}" FETCH_HEAD; then
+            echo "::error::${REVISION} is not a commit of ${DEFAULT_BRANCH}"
+            exit 1
+          fi
+          git restore --source="${REVISION}" --worktree -- . ':!.github'
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Prepare the test
+        uses: ./.github/actions/vm-test-setup
+
+      - name: Test
+        id: test
+        timeout-minutes: 90
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          # A part made since that version
+          [[ -e "tests/system/${PART}.sh" ]] \
+            || { echo "::notice::This version is older than ${PART}: not checked"; exit 0; }
+          tests/vm-system-test.sh "ghcr.io/${GITHUB_REPOSITORY}:${TAG}" "${PART}" "${RUNNER_TEMP}/system"
+
+      - name: Publish the results
+        if: always() && steps.test.outcome != 'skipped'
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/system
+          name: system-${{ matrix.part }}
+          title: ${{ matrix.part }} (${{ env.TAG }})
+
+  report:
+    name: Report the result
+    needs: [pick, system]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ needs.pick.result == 'success' && needs.system.result || needs.pick.result }}

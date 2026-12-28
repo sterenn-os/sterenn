@@ -75,3 +75,10 @@ path = "fuzz_targets/link_exchange.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "login_module"
+path = "fuzz_targets/login_module.rs"
+test = false
+doc = false
+bench = false

@@ -36,8 +36,12 @@ RECORDS = [
     ("MX", DOMAIN, r"\bmailsec\.protonmail\.ch\.?$"),
     ("TXT", DOMAIN, r"^v=spf1 .*include:_spf\.protonmail\.ch .*[~-]all$"),
     ("TXT", f"_dmarc.{DOMAIN}", r"^v=DMARC1;.*\bp=reject\b"),
-    *(("TXT", f"{key}._domainkey.{DOMAIN}", r"\bp=\w") for key in ("protonmail", "protonmail2", "protonmail3")),
+    *(("TXT", f"{key}._domainkey.{DOMAIN}", r"\.domains\.proton\.ch\.?$")
+      for key in ("protonmail", "protonmail2", "protonmail3")),
 ]
+# Each of the three names above leads to a key of the mail provider, which
+# changes them in turn: one at least holds a key
+KEY = re.compile(r"\bp=\w")
 
 
 class NoAnswer(Exception):
@@ -99,9 +103,12 @@ def answers(kind, name):
 def mail_records(resolve=answers):
     """The records that are missing or changed."""
     found = {(kind, name): resolve(kind, name) for kind, name, _ in RECORDS}
-    return [f"no {kind} record of {name} like {wanted}: {' | '.join(found[kind, name]) or 'none'}"
-            for kind, name, wanted in RECORDS
-            if not any(re.search(wanted, value) for value in found[kind, name])]
+    wrong = [f"no {kind} record of {name} like {wanted}: {' | '.join(found[kind, name]) or 'none'}"
+             for kind, name, wanted in RECORDS
+             if not any(re.search(wanted, value) for value in found[kind, name])]
+    if not any(KEY.search(value) for (_, name), values in found.items() if "._domainkey." in name for value in values):
+        wrong.append("no key to sign the mails with, under any of the three names")
+    return wrong
 
 
 def compare(name, accepted, now):
@@ -128,14 +135,16 @@ def self_test():
         ("MX", DOMAIN): ["10 mail.protonmail.ch.", "20 mailsec.protonmail.ch."],
         ("TXT", DOMAIN): ["v=spf1 include:_spf.protonmail.ch ~all"],
         ("TXT", f"_dmarc.{DOMAIN}"): ["v=DMARC1; p=reject"],
-        **{("TXT", f"{key}._domainkey.{DOMAIN}"): ["v=DKIM1;k=rsa;p=MIIB"]
+        **{("TXT", f"{key}._domainkey.{DOMAIN}"): [f"{key}.domainkey.d.domains.proton.ch."]
            for key in ("protonmail", "protonmail2", "protonmail3")},
     }
+    good["TXT", f"protonmail2._domainkey.{DOMAIN}"].append("v=DKIM1;k=rsa;p=MIIB")
     assert mail_records(lambda *key: good[key]) == []
     # One record gone, or weaker, at a time
     for key, weaker in ((("MX", DOMAIN), good["MX", DOMAIN][:1]), (("TXT", DOMAIN), ["v=spf1 ~all"]),
                         (("TXT", f"_dmarc.{DOMAIN}"), ["v=DMARC1; p=none"]),
-                        (("TXT", f"protonmail2._domainkey.{DOMAIN}"), [])):
+                        (("TXT", f"protonmail3._domainkey.{DOMAIN}"), []),
+                        (("TXT", f"protonmail2._domainkey.{DOMAIN}"), ["protonmail2.domainkey.d.domains.proton.ch."])):
         assert len(mail_records(lambda *asked, key=key, weaker=weaker: weaker if asked == key else good[asked])) == 1, key
     print("check-published-state.py: self-test OK")
 

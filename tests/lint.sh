@@ -449,6 +449,7 @@ python3 -I tests/check-pr-title.py --self-test
 python3 -I tests/app-screens.py --self-test
 python3 -I tests/check-fix-has-test.py --self-test
 python3 -I tests/kept-files.py --self-test
+python3 -I tests/check-published-state.py --self-test
 
 # So do the sign-off and personal information rules
 python3 -I tests/check-sign-off.py --self-test
