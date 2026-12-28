@@ -15,11 +15,12 @@ from PIL import Image
 
 EDGE, WORDS = 1.15, 4.5
 # The panel and the dock on a screen of 1920 x 1080, with room for what they
-# show to change: columns, their rows, and the rows of the wallpaper beside
-BARS = {"panel": (range(700, 1220), range(8, 40), range(48, 72)),
-        "dock": (range(780, 1140), range(1010, 1070), range(976, 1000))}
-# The clock, in the middle of the panel
-CLOCK = range(880, 1040)
+# show to change: columns, the rows of their glass above and under what they
+# show, and the rows of the wallpaper beside
+BARS = {"panel": (range(700, 1220), [*range(6, 11), *range(37, 42)], range(48, 72)),
+        "dock": (range(780, 1140), range(1007, 1014), range(976, 1000))}
+# The clock and the icons on its right, in the color of the words
+WORDS_AT = (range(800, 1220), range(12, 36))
 
 
 def light(color):
@@ -42,13 +43,12 @@ def measure(picture):
     pixels = picture.convert("RGB").load()
     found = {}
     for bar, (columns, rows, beside) in BARS.items():
-        # (in a column, the glass has more rows than the words or the icons)
         glass = [middle([light(pixels[x, y]) for y in rows]) for x in columns]
         around = [light(pixels[x, y]) for x in columns for y in beside]
         found[bar] = contrast(middle(glass), sum(around) / len(around))
         if bar == "panel":
-            clock = [light(pixels[x, y]) for x in CLOCK for y in rows]
-            words = max(clock) if max(clock) - middle(glass) > middle(glass) - min(clock) else min(clock)
+            shown = [light(pixels[x, y]) for x in WORDS_AT[0] for y in WORDS_AT[1]]
+            words = max(max(shown), min(shown), key=lambda word: contrast(word, middle(glass)))
             found["words"] = min(contrast(words, behind) for behind in glass)
     return found
 
@@ -58,7 +58,7 @@ def self_test():
         picture = Image.new("RGB", (1920, 1080), wallpaper)
         picture.paste(glass, (652, 4, 1266, 43))
         picture.paste(glass, (739, 1004, 1179, 1075))
-        picture.paste(words, (900, 16, 1020, 30))
+        picture.paste(words, (810, 14, 1200, 34))
         return measure(picture)
     good = screen((40, 60, 110), (20, 28, 42), (240, 240, 240))
     assert good["panel"] > EDGE and good["dock"] > EDGE and good["words"] > WORDS, good

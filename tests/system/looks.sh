@@ -37,6 +37,19 @@ starts_measure() {
     done 3<<< "$1"
 }
 
+# Usage: speed_measure: "machine=<milliseconds>...", to compare two machines
+speed_measure() {
+    vm 'python3 -' <<'PYTHON'
+import time
+times = []
+for _ in range(3):
+    start = time.process_time()
+    sum(i * i for i in range(10_000_000))
+    times.append(str(round((time.process_time() - start) * 1000)))
+print("machine=" + " ".join(times))
+PYTHON
+}
+
 part_run() {
     local commands wallpaper mode
     desktop_ready
@@ -46,11 +59,16 @@ part_run() {
     log "Processor time of each of our windows, until its first picture"
     commands="$(vm 'sed -n "s|^Exec=\(/usr/libexec/sterenn-[^%]*[^ %]\)\( %.*\)\?$|\1|p" /usr/share/applications/io.github.sterenn_os.*.desktop' \
         | grep -v -e --panel -e --open | sort -u)"
-    vm "python3 -c 'import time
-start = time.process_time()
-sum(i * i for i in range(10_000_000))
-print(\"machine\", round((time.process_time() - start) * 1000))'"
-    starts_measure "${commands}" | tee "${OUT}/starts.txt"
+    # The machine's own speed, before and after
+    {
+        speed_measure
+        starts_measure "${commands}"
+        speed_measure
+    } > "${WORK}/starts.txt"
+    # (one line for the two)
+    { echo "machine=$(sed -n 's/^machine=//p' "${WORK}/starts.txt" | xargs)"; grep -v '^machine=' "${WORK}/starts.txt"; } \
+        | tee "${OUT}/starts.txt"
+    python3 -I "${SYSTEM}/starts.py" "${OUT}/starts.txt" || problem "a window opens slowly (above)"
 
     log "The panel and the dock on each wallpaper"
     for wallpaper in $(vm 'ls /usr/share/backgrounds/*/*.jpg /usr/share/backgrounds/*/*.png'); do
