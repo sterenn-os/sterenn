@@ -88,3 +88,7 @@ COSMIC (System76) and Fedora (Red Hat) among them, are trademarks of their
 owners. The licenses of what the image ships are in `/usr/share/licenses`,
 ours, those of the crates in our programs and the list of COSMIC programs
 the image rebuilds with changes in `/usr/share/licenses/sterenn-os`.
+
+The license of our code ([Apache 2.0](LICENSE)) does not cover the name
+"Sterenn OS" and its logo:
+[Use of the name and logo](https://sterenn-os.org/legal/#name).
