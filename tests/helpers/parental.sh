@@ -70,6 +70,11 @@ want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,144
     && logged "setfacl -m u:bob:r ${T}/rules/bob.json.tmp"; } && ok || fail "rights of bob's rules: $(cat "${LOG}")"
 [[ "$(grep '^sync ' "${LOG}")" == "sync ${T}/rules/bob.json.tmp"$'\n'"sync ${T}/rules/bob.json" ]] \
     && ok || fail "bob's rules, not written to the disk: $(cat "${LOG}")"
+# In place already: said in the journal, not as a failure
+FAILING="sync-name" INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*bob's rules are set" "${LOG}" \
+    && logged "systemctl start sterenn-parental-controls.service"; } \
+    && ok || fail "bob's rules in place, the disk not sure: ${output} $(cat "${LOG}")"
 # Without ACLs: still closed to the others, read through bob's own group,
 # and said in the journal
 FAILING="setfacl" INPUT="${T}/input" run sterenn-parental-helper set bob

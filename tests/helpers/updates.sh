@@ -212,7 +212,7 @@ BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
     run sterenn-updates-helper cancel-rollback
 { [[ "${status}" == 0 && ! -e "${T}/hold/update-hold" ]] && logged "bootc rollback" \
-    && logged "sterenn-bootc upgrade --check" && ! says "comes back"; } \
+    && logged "sterenn-bootc upgrade --check" && ! logged "held: ${T}/versions.lock" && ! says "comes back"; } \
     && ok || fail "cancel-rollback, a version was waiting: ${output}"
 # ... or later, without an answer now
 BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
@@ -245,8 +245,8 @@ echo "sha256:waiting 45.20261129" > "${T}/hold/update-dropped"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper channel testing
 [[ ! -e "${T}/hold/update-dropped" ]] && ok || fail "channel change keeps a dropped version: ${output}"
 
-# Two at once: twice.sh. The lock is for root alone, and going back waits for
-# no lock that never ends or cannot be made
+# Two at once: twice.sh. The lock is for root alone. While another change goes
+# on nothing is changed, and going back works where no lock can be made
 { BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
     [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/versions.lock")" == 600 ]] && ! says "without the lock"; } \
     && ok || fail "the versions' lock: ${output}"
@@ -258,7 +258,8 @@ for action in rollback keep cancel-rollback; do
     echo "sha256:booted 45.20261127" > "${T}/hold/update-hold"
     BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous "${queued}")" \
         run sterenn-updates-helper "${action}"
-    { [[ "${status}" == 0 ]] && logged "bootc rollback" && says "without the lock"; } \
+    { [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+        && ! logged "bootc rollback" && says "being changed already"; } \
         && ok || fail "${action} while the lock is held: ${output}"
 done
 exec {held}>&-

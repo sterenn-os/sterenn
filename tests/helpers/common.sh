@@ -40,9 +40,11 @@ stub() { # name [body]
 }
 # Each fails on request: FAILING="flatpak" or "modprobe pkill"
 for name in flatpak rpm-ostree chown chgrp groupadd usermod userdel hostnamectl \
-    gpasswd logger modprobe udevadm pkill sync restorecon chcon firewall-offline-cmd; do
+    gpasswd logger modprobe udevadm pkill restorecon chcon firewall-offline-cmd; do
     stub "${name}" "[[ \" \${FAILING:-} \" != *\" ${name} \"* ]]"
 done
+# (FAILING="sync-name": once the new file has its name)
+stub sync '[[ " ${FAILING:-} " != *" sync "* && ( "$1" != *.json || " ${FAILING:-} " != *" sync-name "* ) ]]'
 # (labeled before: FAILING="semanage-add")
 stub semanage '[[ " ${FAILING:-} " != *" semanage "* && ( "$2" != -a || " ${FAILING:-} " != *" semanage-add "* ) ]]'
 # What the service does takes the locks of the helpers: they let go of them
@@ -149,7 +151,8 @@ esac'
 # The same answer through sterenn-bootc, with the versions the other way round
 # once a rollback did its work without ending, or none with SILENT=1
 # (FAILING="find": no answer about new versions)
-stub sterenn-bootc '[[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
+stub sterenn-bootc '[[ "$1" != upgrade ]] || is-free "${T}/versions.lock"
+[[ "$1" != upgrade || " ${FAILING:-} " != *" find "* ]] || exit 1
 [[ "$1" == status ]] || exit 0
 [[ ! -e "${T}/turned" || "${SILENT:-0}" != 1 ]] || exit 1
 if [[ -e "${T}/turned" ]]; then jq ".status.rollbackQueued |= not" <<<"${BOOTC_STATUS}"; else printf "%s\n" "${BOOTC_STATUS}"; fi'
