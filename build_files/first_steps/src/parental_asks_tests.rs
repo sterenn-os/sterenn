@@ -141,18 +141,31 @@ fn an_answer_ends_the_wait() {
     assert!(start.elapsed() >= Duration::from_millis(50));
 }
 
-/// Requests are written one at a time, under a lock only root can take
+/// A child's requests are written one at a time, under a lock only root can
+/// take. The service hardly waits: what it refuses then is told, not noted
 #[test]
 fn one_request_at_a_time() {
     use std::os::unix::fs::PermissionsExt;
     let host = family("asks-lock");
-    let lock = locked().unwrap();
-    let mode = std::fs::metadata(host.path(LOCK))
+    let lock = locked("lea", Duration::ZERO).unwrap();
+    let mode = std::fs::metadata(host.path("/run/sterenn/parental-requests-lea.lock"))
         .unwrap()
         .permissions()
         .mode();
     assert_eq!(mode & 0o777, 0o600);
+    let start = Instant::now();
+    assert!(!note("lea", me(), site("games.example"), UNIX));
+    assert!(start.elapsed() < Duration::from_secs(5));
+    assert!(!host.exists("/var/lib/sterenn/parental-controls/lea.blocked"));
+    // A request waits for the one being written, but not for ever
+    assert!(locked("lea", Duration::from_millis(50)).is_none());
+    // Another child's do not wait for it
+    assert!(locked("tom", Duration::ZERO).is_some());
     drop(lock);
+    // (a program that another test starts holds it too until it runs)
+    assert!(locked("lea", OTHER_WITHIN).is_some());
+    assert!(!note("lea", me(), site("games.example"), UNIX));
+    assert!(host.exists("/var/lib/sterenn/parental-controls/lea.blocked"));
 }
 
 fn time_rules(host: &sterenn_core::host::Host, user: &str) {
