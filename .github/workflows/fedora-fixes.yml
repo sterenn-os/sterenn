@@ -6,7 +6,9 @@ name: Fedora security fixes
 # (.github/scripts/fedora-fixes.py). A fix that needs a person (stable
 # lacks it for long, or testing has an important one) keeps the issue
 # "Security fixes waiting for stable" open, and docs/maintaining.md says what
-# to do. Pull requests that change this check run it without the issue.
+# to do. upstream-ages.py does the same for what the images are built from and
+# that has stopped moving, the kernel included ("Upstreams that stopped
+# moving"). Pull requests that change these checks run them without the issues.
 on:
   schedule:
     # Every day at 09:47 UTC, after the daily image build (not on the hour,
@@ -20,6 +22,7 @@ on:
       - '.github/workflows/fedora-fixes.yml'
       - '.github/scripts/fedora-fixes.py'
       - '.github/scripts/crate-fixes.py'
+      - '.github/scripts/upstream-ages.py'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -84,6 +87,13 @@ jobs:
               cat "${base}.log" "${base}.json" >&2 || true
               echo "dnf failed in ${ref}" > "${base}.error"
             fi
+            # The image's kernel, then every one of Fedora's with its build time
+            # (no file when it fails: upstream-ages.py says so)
+            podman run --rm -v "${cache}:/var/cache/libdnf5:Z" "${ref}" sh -ec '
+              rpm -q --qf "%{VERSION}-%{RELEASE}\n" kernel-core
+              dnf5 -q repoquery --repo=fedora --repo=updates --repo=updates-archive \
+                --qf "%{version}-%{release} %{buildtime}\n" kernel-core' \
+              > "${base}.kernels" 2> "${base}.log" || { cat "${base}.log" >&2; rm -f "${base}.kernels"; }
             rm -f "${base}.log"
             podman rmi -f "${ref}" >/dev/null || true
           done
@@ -118,6 +128,7 @@ jobs:
         run: |
           python3 -I .github/scripts/crate-fixes.py --self-test
           python3 -I .github/scripts/fedora-fixes.py --self-test
+          python3 -I .github/scripts/upstream-ages.py --self-test
 
       # An image whose job failed has no list: the report says it is unknown
       - name: Download the lists
@@ -138,6 +149,18 @@ jobs:
           python3 -I .github/scripts/crate-fixes.py "${RUNNER_TEMP}/fixes" --images sterenn sterenn-nvidia
           # shellcheck disable=SC2086 # ISSUE is empty or one option
           python3 -I .github/scripts/fedora-fixes.py "${RUNNER_TEMP}/fixes" \
+            --images sterenn sterenn-nvidia ${ISSUE} | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Report the upstreams that stopped
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && '--issue' || '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/fixes"
+          # shellcheck disable=SC2086 # ISSUE is empty or one option
+          python3 -I .github/scripts/upstream-ages.py "${RUNNER_TEMP}/fixes" \
             --images sterenn sterenn-nvidia ${ISSUE} | tee -a "${GITHUB_STEP_SUMMARY}"
 
       # A run that could not read an image opens a "CI failure" issue, closed

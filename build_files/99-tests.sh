@@ -423,19 +423,18 @@ systemctl is-enabled sterenn-boot-names.service
 grep -q '^ExecStop=.*finalize-staged' /usr/lib/systemd/system/ostree-finalize-staged.service
 grep -qx 'Before=basic.target final.target' /usr/lib/systemd/system/ostree-finalize-staged.service
 KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1)"
-# One kernel, whole and locked (06-kernel.sh), and nothing left of the base
-# image's: bootc starts the only one it finds
+# One kernel, whole (06-kernel.sh), and nothing left of the base image's:
+# bootc starts the only one it finds
 [[ "$(ls /usr/lib/modules)" == "${KVER}" ]] || { echo "Not one kernel: $(ls /usr/lib/modules)"; exit 1; }
 for package in kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra; do
     [[ "$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' "${package}")" == "${KVER}" ]] \
         || { echo "Not the kernel ${KVER}: $(rpm -q "${package}")"; exit 1; }
-    dnf5 versionlock list | grep -E "(^|[ :\"])${package}\"?\$" >/dev/null || { echo "${package} is not locked"; exit 1; }
 done
 test -s "/usr/lib/modules/${KVER}/vmlinuz"
 test -s "/usr/lib/modules/${KVER}/modules.dep"
 test ! -e /etc/kernel/install.d/00-image-build.install
-if find /boot -name 'vmlinuz*' -o -name 'initramfs*' | grep .; then
-    echo "A kernel left in /boot"; exit 1
+if find /boot -maxdepth 1 -type f | grep .; then
+    echo "Files left in /boot"; exit 1
 fi
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt

@@ -15,6 +15,7 @@ Usage: release-notes.py --new new.tsv [--old old.tsv] --title TITLE
        [--image REF] [--commits commits.tsv] [--pulls pulls.jsonl]
        [--compare-url URL] [--previous-release TAG] [--site URL]
        [--repository URL] [--nvidia EVR] [--nvidia-old EVR]
+       [--nvidia-kernel EVR]
        [--highlights FILE] [--keep-highlights FILE]
        [--advisories-old FILE --advisories-new FILE]
        [--versions-block FILE --version VERSION]
@@ -181,7 +182,14 @@ def change_groups(old, new):
     return sorted(rows, key=lambda r: (order.index(r[0]), r[1].lower()))
 
 
-def main_table(old, new, nvidia_old, nvidia_new):
+def other_kernel(new, nvidia_kernel):
+    """The kernel of the NVIDIA image when it is not the standard image's:
+    it waits for the modules of the driver (build_files/06-kernel.sh)"""
+    kernel = short(nvidia_kernel)
+    return kernel if kernel and kernel != short(evr_of(new, "kernel")) else None
+
+
+def main_table(old, new, nvidia_old, nvidia_new, nvidia_kernel=None):
     lines = ["| | Package | Version |", "| :-: | --- | --- |"]
     for label, name in MAIN_PACKAGES:
         if name is None:
@@ -199,6 +207,8 @@ def main_table(old, new, nvidia_old, nvidia_new):
             lines.append(f"| {icon} | **{label}** | {version} |")
         else:
             lines.append(f"| | {label} | {after} |")
+        if name == "kernel" and (kernel := other_kernel(new, nvidia_kernel)):
+            lines.append(f"| | Kernel, for NVIDIA graphics cards | {kernel} |")
     return lines
 
 
@@ -361,9 +371,10 @@ def fixed_advisories(old, new):
             + ", ".join(sorted(p for p in packages if p)) for name, severity, packages in fixed]
 
 
-def security_section(entries, old_path, new_path):
+def security_section(entries, old_path, new_path, kernel=None):
     """The "Security" section: Sterenn's own changes, then Fedora's fixes.
-    Empty when there is nothing to say and no lists to compare."""
+    Empty when there is nothing to say and no lists to compare. The lists are
+    the standard image's: `kernel` is the NVIDIA image's when it differs."""
     lines = grouped(entries)
     fedora = []
     if old_path and new_path:
@@ -373,6 +384,9 @@ def security_section(entries, old_path, new_path):
                       "the package changes below include every update."]
         elif fixed := fixed_advisories(old, new):
             fedora = ["Fedora security updates in this version:", ""] + fixed
+            if kernel:
+                fedora += ["", f"The version for NVIDIA graphics cards has the kernel {kernel}: "
+                           "a newer kernel comes to it once the driver is ready for it."]
         elif not lines:
             fedora = ["No security update in this version."]
     if lines and fedora:
@@ -499,6 +513,13 @@ def check_security():
             sys.exit("release-notes.py --check: an unreadable list must say so")
         if security_section([], None, None) != []:
             sys.exit("release-notes.py --check: no list, no section")
+        # The NVIDIA image waits for its driver: the lists are not about it
+        packages = {"kernel": ("7.3.11-300.fc45", "kernel")}
+        for evr, said in (("7.3.10-300.fc45", True), ("7.3.11-300.fc45", False), (None, False)):
+            text = "\n".join(security_section([], paths["old"], paths["new"], other_kernel(packages, evr))
+                             + main_table(packages, packages, None, None, evr))
+            if (text.count("7.3.10") == 2) != said or ("NVIDIA graphics cards" in text) != said:
+                sys.exit(f"release-notes.py --check: kernel of the NVIDIA image {evr}, got {text}")
 
 
 def main():
@@ -520,6 +541,7 @@ def main():
     parser.add_argument("--keep-highlights", help="Published release text with highlights to keep")
     parser.add_argument("--nvidia", help="EVR of the NVIDIA driver in the NVIDIA image")
     parser.add_argument("--nvidia-old", help="EVR of the NVIDIA driver before")
+    parser.add_argument("--nvidia-kernel", help="EVR of the kernel in the NVIDIA image")
     parser.add_argument("--advisories-old",
                         help="dnf's JSON list of the security advisories the previous image lacks")
     parser.add_argument("--advisories-new",
@@ -581,12 +603,13 @@ def main():
     for kind, heading in KINDS.items():
         entries = [change for change in changes if change[0] == kind]
         if kind == "security":
-            out += security_section(entries, args.advisories_old, args.advisories_new)
+            out += security_section(entries, args.advisories_old, args.advisories_new,
+                                    other_kernel(new, args.nvidia_kernel))
         elif entries:
             out += [f"## {heading}", ""] + grouped(entries) + [""]
 
     out += ["## Main packages", ""]
-    out += main_table(old, new, args.nvidia_old, args.nvidia) + [""]
+    out += main_table(old, new, args.nvidia_old, args.nvidia, args.nvidia_kernel) + [""]
     if components:
         out += ["Also updated: " + ", ".join(f"{text} ({ref})" for *_, text, ref in components)
                 + ".", ""]
