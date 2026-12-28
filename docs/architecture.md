@@ -121,7 +121,8 @@ starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
 Protection ("Strict" breaks some sites). DRM, Sync, history and cookies keep
-Firefox's defaults.
+Firefox's defaults. A child with a web filter gets more policies (Parental
+controls, below).
 
 ## The apps
 
@@ -243,11 +244,11 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --checkup` | The parent | The family check-up: what to check so that the rules hold (`parental_checkup.rs`) |
 | `sterenn-parental-controls --family` | The parent | "Who uses this computer?": the adults and the children in one list, a button to add each (`parental_family.rs`) |
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`). Nothing shows for an account without time rules |
-| `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, hides the applications not allowed from its launcher and its dock (`parental_dock.rs`), tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
+| `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, hides the applications not allowed from its launcher and its dock (`parental_dock.rs`), links Firefox to a child's rules (`parental_browsers.rs`), tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-controls --ask site\|app\|time NAME` | The child, from the notification of what was refused, or from "More time" (`time`) | Sends the request to the parents, here and on the linked computers. A parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`). `-` for the name: it is read on the standard input, as every account can see the arguments of a program |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
-| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, has the boot menu's entries locked while an account has rules (`parental_boot.rs`). It tells systemd at each turn that it runs (`parental_alive.rs`), and is started again after three minutes without a word. What it asks the system about the accounts is kept until `/etc/passwd` or `/etc/group` changes (`parental_who.rs`) |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed, closes Downloads' video tool to the children not allowed to save videos, stops the torrents of a child no longer allowed them, writes the browsers' rules of a child with a web filter (`parental_browser_rules.rs`), has the boot menu's entries locked while an account has rules (`parental_boot.rs`). It tells systemd at each turn that it runs (`parental_alive.rs`), and is started again after three minutes without a word. What it asks the system about the accounts is kept until `/etc/passwd` or `/etc/group` changes (`parental_who.rs`) |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used, and a text console or SSH to a child who may use no terminal |
 | `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
@@ -308,6 +309,24 @@ and a parent's password unlocks it (`parental_access.rs`).
 `sterenn-parental-helper read` then hands it the files, which it keeps in
 memory (`parental_files.rs`) until it closes, or until it comes back in front
 once polkit no longer remembers the password.
+
+A child with a web filter has browsers without a VPN, unless a parent
+allowed them ("Block browser VPNs", `Rules::blocks_browser_vpns`). The
+browsers' own policies do it (`parental_browsers.rs`): no built-in VPN, no
+extension with the `proxy` permission, no proxy nor DNS server of the
+browser's own, and no Tor windows in Brave. The other extensions stay allowed.
+The other accounts have none of these policies.
+
+| Browsers (Flatpaks) | Where the policies are | How only the child's browser reads them |
+| --- | --- | --- |
+| Firefox, Zen, Floorp | `/var/lib/sterenn/browser-rules/<browser>/`, the same for every child | Flatpak looks for the browser's `systemconfig` extension in the account's own folder first. The session's agent makes a link there |
+| Brave, Chrome, Chromium | `zz-sterenn-child-<uid>.json` in the folder each reads its policies from | An ACL gives the file to that child alone. The browser leaves out a file it cannot read |
+
+Both are root's. The applications check (`parental_watch.rs`) looks at each
+of these browsers from inside its sandbox, and closes one that does not read
+that very file: opened before the rules came, or without them. A parent sees
+a warning next to the browsers with a VPN and no such policies (`without_rules`)
+in the list of applications.
 
 ### Linked computers (`family_keys.rs`, `family_link.rs`)
 
@@ -918,6 +937,7 @@ version" is also what a change of format may count on.
 | `parental-rules/code.hash` | The parental code's hash, root's alone | Reads it whole | No code is right: a parent types their password or chooses a new code |
 | `parental-controls/` | What the service keeps of each child, and the wrong codes typed (`code-attempts`) | Goes on writing them, without the keys it does not know. A key never changes its meaning, and a new one can be missing | Counts start again. A damaged month of the history stays as `<month>.json.unreadable` |
 | `parental-aside/<user>/` | The two folders above, for an account that the running version does not have | The same | The name is enough to give the files back |
+| `browser-rules/<browser>/`, and Chromium's files in `/var/lib/flatpak/extension/org.chromium.Chromium.Extension.sterenn/` | The policies of a child's Firefox, Zen, Floorp and Chromium | A child's browser keeps them, as the link and the files stay | The service writes them again |
 | `accounts.json`, `accounts.json.bak` | The accounts of each version installed | Reads what it knows, and does not write over a newer `"v"` | The copy is read. Without it, the accounts are noted again |
 | `board/<user>/`, `board-off/` | The family board's boxes, a file a note, and the boards that a parent turned off | Reads what it knows of a note, whatever its `"v"` | The note is erased |
 | `family-link/` | The linked computers ("Linked computers", above) | As `parental-controls/`. A message of a newer version is refused, and the check-up asks for an update | That computer has to be linked again. With the signing key damaged (`answer.key`, kept as `answer.key.unreadable`), all of them |

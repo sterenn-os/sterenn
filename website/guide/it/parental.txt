@@ -57,12 +57,13 @@ La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e
 
 - **Blocca i siti non adatti** è attivo fin dall'inizio: i siti con contenuti per adulti, anche solo in parte come Reddit, i siti malevoli e quelli che aggirano i filtri (VPN, proxy) sono bloccati, e la ricerca sicura è imposta.
 - **Blocca i social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
+- **Blocca le VPN dei browser** è attivo insieme al filtro: la VPN e le estensioni VPN di Firefox, Zen, Floorp, Brave, Chrome e Chromium, e le finestre Tor di Brave, non funzionano nell'account del bambino. Le altre estensioni restano libere, e nulla cambia per gli altri account. Se lo attivi, un browser già aperto si chiude. Se lo disattivi, la modifica vale alla prossima apertura del browser.
 - **Altri siti bloccati** aggiunge siti a tua scelta, come il gioco d'azzardo o le chat con un'IA, che il filtro non copre. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
 - **Video e torrent**, disattivato all'inizio: **Modifica…** permette al bambino di salvare i video dei siti che può aprire, e di scaricare torrent, con **Download**. Il filtro web non può controllare i torrent, che arrivano dai computer di altre persone: restano disattivati con **Solo siti consentiti**.
 - **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Questa guida si apre sempre. Un messaggio avvisa il bambino quando un altro sito non è nel tuo elenco.
 
-!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro, Video e torrent e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
+!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Blocca le VPN dei browser, Altri siti bloccati, Eccezioni al filtro, Video e torrent e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
 Un sito viene bloccato con tutti i suoi indirizzi: `youtube.com` blocca anche `m.youtube.com`.
 
@@ -208,7 +209,7 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 
 - Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato, e non inizia un nuovo giorno prima di 12 ore.
 - Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
-- Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** li ferma entrambi. **App approvate da un genitore** impedisce a Tor Browser di aprirsi, ma non a un'estensione aggiunta al browser.
+- Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o una VPN in Opera, Vivaldi, Edge, LibreWolf o Waterfox, supera il filtro. **Solo siti consentiti** le ferma tutte. **App approvate da un genitore** impedisce loro di aprirsi: non selezionare questi browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
 - Una console di testo ([[Ctrl]] + [[Alt]] + [[F3]]) segue gli stessi orari, e si apre solo per un bambino che può usare un terminale.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.

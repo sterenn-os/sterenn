@@ -930,8 +930,8 @@ msgstr "De apps van een kind, met de leeftijd die de appwinkel aanraadt."
 msgid "A family web filter that blocks adult websites."
 msgstr "Een webfilter voor het gezin dat websites voor volwassenen blokkeert."
 
-msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
-msgstr "Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites."
+msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Block browser VPNs, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
+msgstr "Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, VPN’s van browsers blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites."
 
 msgid "A child’s Internet tab."
 msgstr "Het tabblad Internet van een kind."

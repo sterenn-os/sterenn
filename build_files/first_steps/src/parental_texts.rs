@@ -184,6 +184,9 @@ pub(super) const TEXTS: &[&str] = &[
     "Program blocked",
     "“{}” cannot run on this account: downloaded programs are not allowed.",
     "“{}” cannot run on this account: scripts are not allowed.",
+    "{} was closed",
+    "The rules of this account changed. Open it again. If it closes again, log out and back in.",
+    "VPNs are blocked on this account.",
     // Adding a child account in two steps: the account, then the rules it
     // starts with
     "Step 1 of 2: the account",
@@ -204,6 +207,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The password is missing.",
     // A terminal, in the list of applications and on the child's page
     "Can run commands that the rules do not check.",
+    "A VPN in it gets around the web filter.",
     "A terminal is allowed",
     "{} can run commands in it that the rules do not check.",
     "Block it",
@@ -345,6 +349,9 @@ pub(super) const TEXTS: &[&str] = &[
     "For example 45 or 1:20.",
     "For example {}.",
     "Block social networks",
+    "Block browser VPNs",
+    "Built-in VPN and VPN extensions. Other extensions stay allowed.",
+    "Off: a VPN gets around the web filter.",
     "Other blocked sites",
     "None. For a site you want blocked.",
     "{list} and {count} more",

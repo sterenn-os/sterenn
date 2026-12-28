@@ -304,6 +304,17 @@ for before in nothing link copy; do
     test ! -L "${SYSTEMCONFIG}"
     diff -r /usr/share/sterenn/firefox "${SYSTEMCONFIG}"
 done
+# What is left of the children's rules of the browsers made from Chromium goes
+# at each boot, in the folders the service writes them in, and nothing else
+grep -o '^r! .*' /usr/lib/tmpfiles.d/sterenn-browser-rules.conf | while read -r _ rules; do
+    grep -qaF "${rules%/*}" /usr/libexec/sterenn-parental-daemon
+    mkdir -p "/tmp/tmpfiles-root${rules%/*}"
+    touch "/tmp/tmpfiles-root${rules//\*/1001}" "/tmp/tmpfiles-root${rules%/*}/other.json"
+done
+SYSTEMD_LOG_LEVEL=warning systemd-tmpfiles --create --remove --boot --root=/tmp/tmpfiles-root - \
+    </usr/lib/tmpfiles.d/sterenn-browser-rules.conf
+test "$(find /tmp/tmpfiles-root -name 'zz-sterenn-child-*')" = ""
+test "$(find /tmp/tmpfiles-root -name other.json | wc -l)" = 3
 rm -rf /tmp/tmpfiles-root
 test ! -e /usr/share/ublue-os/firefox-config
 test ! -e /usr/share/ublue-os/privileged-setup.hooks.d/99-flatpaks.sh

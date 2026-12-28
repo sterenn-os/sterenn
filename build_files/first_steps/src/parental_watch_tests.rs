@@ -415,3 +415,94 @@ fn looks_seldom_while_nobody_is_in() {
     std::fs::create_dir_all(host.path(&format!("{SLICES}/user-1003.slice"))).unwrap();
     assert!(looked(&mut watching));
 }
+
+/// A browser open when its rules came is asked to quit, so that it keeps
+/// its pages, then stopped. Started again without them, stopped at once
+#[test]
+fn a_browser_without_its_rules_is_closed() {
+    let host = crate::tests::family("watch-browser");
+    let me = crate::tests::me();
+    let firefox = Path::new("/app/lib/firefox/firefox");
+    let command = [firefox.to_str().unwrap()];
+    process(&host, 4247, firefox, &command);
+    // (its sandbox is the tests' system: its root folder)
+    host.write(
+        "/.flatpak-info",
+        "[Application]\nname=org.mozilla.firefox\n",
+    );
+    let kills = |signal: i32| {
+        let kill = format!("kill -{signal} 4247");
+        host.calls().iter().filter(|call| **call == kill).count()
+    };
+    let mut watching = Watching::new("en".to_owned());
+    // The rules are being written: left alone
+    watching.turn();
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (0, 0));
+    let late = |watching: &mut Watching| {
+        let since = Instant::now().checked_sub(RULES_WITHIN).unwrap();
+        watching.watcher.browsing.insert(me, since);
+    };
+    late(&mut watching);
+    watching.turn();
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 0));
+    let told = crate::tests::told(&host, 1);
+    assert!(told[0].starts_with("Firefox was closed"), "{told:?}");
+    // Time to quit, then no more
+    watching.turn();
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 0));
+    let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
+    watching.watcher.quitting.insert(4247, long_ago);
+    watching.turn();
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 1));
+    // At its start
+    watching.watcher.started(4247);
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 2));
+    // With its rules, it runs
+    let rules = "/var/lib/sterenn/browser-rules/firefox/policies/policies.json";
+    let rules = host.write(rules, "{}");
+    let seen = host.path("/app/etc/firefox/policies/policies.json");
+    std::fs::create_dir_all(seen.parent().unwrap()).unwrap();
+    std::fs::hard_link(rules, &seen).unwrap();
+    watching.watcher.started(4247);
+    watching.turn();
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 2));
+    // VPNs allowed by a parent, or no filter: no rules to have
+    std::fs::remove_file(&seen).unwrap();
+    for free in [
+        Rules {
+            browser_vpns: true,
+            ..Rules::default()
+        },
+        Rules {
+            web_filter: false,
+            ..Rules::default()
+        },
+    ] {
+        crate::tests::set_rules(&host, "lea", &free);
+        watching.turn();
+        watching.watcher.started(4247);
+    }
+    assert_eq!((kills(SIGTERM), kills(SIGKILL)), (1, 2));
+}
+
+/// The time up with the applications for school kept, a browser is not
+/// closed for rules that it did not have
+#[test]
+fn school_time_brings_no_rules_to_a_browser() {
+    let free = Rules {
+        web_filter: false,
+        ..Rules::default()
+    };
+    assert!(free.for_school().filters_web());
+    assert!(!free.for_school().blocks_browser_vpns());
+    let allowed = Rules {
+        browser_vpns: true,
+        ..Rules::default()
+    };
+    assert!(!allowed.for_school().blocks_browser_vpns());
+    assert!(Rules::default().for_school().blocks_browser_vpns());
+    // Only what was open before gets the time to quit
+    let browser = Stop::Browser("Firefox".to_owned());
+    assert_eq!(how(&browser, false, false, None), How::Quit);
+    assert_eq!(how(&browser, false, true, None), How::Kill);
+}

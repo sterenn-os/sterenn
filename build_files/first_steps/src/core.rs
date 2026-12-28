@@ -30,6 +30,7 @@ pub mod notice;
 pub mod os_release;
 pub mod parental_apps;
 pub mod parental_aside;
+pub mod parental_browsers;
 pub mod parental_code;
 pub mod parental_days;
 pub mod parental_files;

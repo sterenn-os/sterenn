@@ -799,6 +799,30 @@ impl App {
                     flip(rules.block_social, |r, v| r.block_social = v),
                 )
             }))
+            // Without a filter, a VPN goes around nothing
+            .add_maybe((rules.filters_web() && !rules.only_allowed).then(|| {
+                let title = tr("Block browser VPNs");
+                style::switch_row(
+                    settings::item_row(vec![
+                        if rules.browser_vpns {
+                            two_lines_warned(
+                                title,
+                                tr("Off: a VPN gets around the web filter.").to_owned(),
+                            )
+                        } else {
+                            two_lines(
+                                title,
+                                tr("Built-in VPN and VPN extensions. Other extensions stay allowed.")
+                                    .to_owned(),
+                            )
+                        },
+                        toggle(!rules.browser_vpns, |r, v| r.browser_vpns = !v).into(),
+                    ])
+                    .spacing(space_s),
+                    title,
+                    flip(!rules.browser_vpns, |r, v| r.browser_vpns = !v),
+                )
+            }))
             .add_maybe((!rules.only_allowed).then(|| {
                 settings::item_row(vec![
                     two_lines(tr("Other blocked sites"), blocked_caption(&rules)),

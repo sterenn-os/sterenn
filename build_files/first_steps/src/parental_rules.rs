@@ -95,6 +95,10 @@ pub struct Rules {
     /// turns it on: the root gate does not start the account's torrent
     /// service, and the parental service stops it
     pub torrents: bool,
+    /// May use the VPNs of the browsers (parental_browsers.rs), which go
+    /// around the web filter. Off, as for every child until a parent turns
+    /// it on: with a filter, the browsers have rules in the account
+    pub browser_vpns: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
     /// (bedtime closes it all the same). Off: it closes
@@ -121,6 +125,7 @@ const KEYS: &[&str] = &[
     "board",
     "videos",
     "torrents",
+    "browser_vpns",
     "school",
 ];
 
@@ -168,6 +173,7 @@ impl Default for Rules {
             board: true,
             videos: false,
             torrents: false,
+            browser_vpns: false,
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
@@ -254,6 +260,7 @@ impl Rules {
             board: value["board"].as_bool().unwrap_or(true),
             videos: value["videos"].as_bool().unwrap_or(false),
             torrents: value["torrents"].as_bool().unwrap_or(false),
+            browser_vpns: value["browser_vpns"].as_bool().unwrap_or(false),
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -298,6 +305,7 @@ impl Rules {
             "board": self.board,
             "videos": self.videos,
             "torrents": self.torrents,
+            "browser_vpns": self.browser_vpns,
             "school": {
                 "enabled": self.school_enabled,
                 "apps": self.school_apps,
@@ -340,9 +348,11 @@ impl Rules {
     }
 
     /// The rules that apply while only the applications for school stay
-    /// open: those applications, and only the sites for school
+    /// open: those applications, and only the sites for school. The browsers
+    /// stay as they are: one with homework must not close for new rules
     pub fn for_school(&self) -> Rules {
         Rules {
+            browser_vpns: !self.blocks_browser_vpns(),
             apps_enabled: true,
             allowed_apps: self.school_apps_kept(),
             only_allowed: true,
@@ -355,6 +365,12 @@ impl Rules {
     /// (parental_sites.rs)
     pub fn filters_web(&self) -> bool {
         self.web_filter || self.only_allowed || self.block_social || !self.blocked_sites.is_empty()
+    }
+
+    /// Whether the browsers have rules in the account, without which a VPN
+    /// goes around its filter (parental_browsers.rs)
+    pub fn blocks_browser_vpns(&self) -> bool {
+        self.filters_web() && !self.browser_vpns
     }
 
     /// May download torrents: a parent allowed them and Downloads, never

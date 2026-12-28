@@ -57,12 +57,13 @@ Het tabblad **Internet** bepaalt wat het kind kan openen, in elke browser en elk
 
 - **Ongeschikte websites blokkeren** staat vanaf het begin aan: sites met inhoud voor volwassenen, ook als het maar een deel is zoals bij Reddit, kwaadaardige sites en sites die filters omzeilen (vpn’s, proxy’s) worden geblokkeerd, en veilig zoeken wordt afgedwongen.
 - **Sociale netwerken blokkeren** blokkeert TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit en andere, websites en apps.
+- **VPN’s van browsers blokkeren** staat aan zodra het filter aanstaat: de vpn en de vpn-extensies van Firefox, Zen, Floorp, Brave, Chrome en Chromium, en de Tor-vensters van Brave, werken niet op het account van het kind. Andere extensies blijven toegestaan, en voor de andere accounts verandert er niets. Zet je het aan, dan sluit een browser die al open is. Zet je het uit, dan geldt dat zodra de browser opnieuw wordt geopend.
 - **Andere geblokkeerde sites** voegt je eigen sites toe, zoals gokken of chats met een AI, die het filter niet dekt. Een bericht laat het kind weten wanneer het een site probeert te openen die je hebt geblokkeerd.
 - **Uitzonderingen op het filter** laat een site door die het filter per vergissing blokkeert.
 - **Video’s en torrents**, eerst uit: met **Wijzigen…** mag het kind met **Downloads** de video’s opslaan van de sites die het kan openen, en torrents downloaden. Het webfilter kan torrents niet controleren, want die komen van de computers van andere mensen: met **Alleen toegestane sites** blijven ze uit.
 - **Alleen toegestane sites**, voor de jongsten: het kind opent alleen de sites op je lijst, ingesteld bij **Toegestane sites** net eronder. De sites onder **Onlangs geblokkeerd** zet je met één klik op de lijst. Onlinegames, videobellen en vpn’s werken niet. Deze handleiding opent altijd. Een bericht laat het kind weten wanneer een andere site niet op je lijst staat.
 
-!shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
+!shot parental-internet | Het tabblad Internet van Léa: Ongeschikte websites blokkeren staat aan, dan Sociale netwerken blokkeren, VPN’s van browsers blokkeren, Andere geblokkeerde sites, Uitzonderingen op het filter, Video’s en torrents en, voor de jongsten, Alleen toegestane sites. | Het tabblad Internet van een kind.
 
 Een site wordt met al zijn adressen geblokkeerd: `youtube.com` blokkeert ook `m.youtube.com`.
 
@@ -208,7 +209,7 @@ Geen enkel ouderlijk toezicht vervangt een gesprek met je kind. Dit is wat het o
 
 - Schermtijd, bedtijd en de toegestane apps werken zonder internet: de computer controleert ze zelf. Een kind kan de klok of de tijdzone niet wijzigen zonder het wachtwoord van een ouder. Start de computer met een klok die achterloopt (een lege batterij), dan blijft de al gebruikte tijd geteld en begint er 12 uur lang geen nieuwe dag.
 - Het filter weigert de gewone manieren om eromheen te gaan: andere DNS-servers, versleutelde DNS naar de bekendste openbare resolvers, en vpn’s die een kind zou toevoegen. Antwoordt het filter niet, dan openen alleen de uitzonderingen op het filter.
-- Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn-extensie in de browser, komt langs het filter. **Alleen toegestane sites** houdt beide tegen. **Apps goedgekeurd door een ouder** voorkomt dat Tor Browser draait, maar niet een extensie die aan de browser is toegevoegd.
+- Een app die zijn verkeer als gewoon surfen vermomt, zoals Tor Browser of een vpn in Opera, Vivaldi, Edge, LibreWolf of Waterfox, komt langs het filter. **Alleen toegestane sites** houdt ze allemaal tegen. **Apps goedgekeurd door een ouder** voorkomt dat ze draaien: vink deze browsers niet aan.
 - Een toegestane app kan zelf andere programma’s openen: Steam opent zijn games, een terminal voert de opdrachten uit die erin worden getypt. Sta zulke apps alleen toe als wat ze openen bij je kind past.
 - Een tekstconsole ([[Ctrl]] + [[Alt]] + [[F3]]) volgt dezelfde tijden, en gaat alleen open voor een kind dat een terminal mag gebruiken.
 - Iemand met de computer in handen kan hem vanaf een USB-stick starten, met een ander systeem.

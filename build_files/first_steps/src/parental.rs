@@ -23,8 +23,8 @@ use sterenn_apps::toasts::{Toasts, to_read};
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, host, hours, i18n, notice, parental_apps, parental_code, parental_requests,
-    parental_rules, parental_sites, process, space_key, style, units,
+    failure, host, hours, i18n, notice, parental_apps, parental_browsers, parental_code,
+    parental_requests, parental_rules, parental_sites, process, space_key, style, units,
 };
 
 #[cfg(test)]

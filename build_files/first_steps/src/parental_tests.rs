@@ -255,6 +255,22 @@ fn everything_fits() {
             let what = format!("A child's page, {:?}", app.tabs.active_data::<Tab>());
             look(&mut wrong, &app, SIZE, &what);
         }
+        // The browsers' VPNs allowed, and a browser whose VPN cannot be
+        // blocked in the list of apps
+        app.accounts[2].rules.as_mut().expect("rules").browser_vpns = true;
+        let last = app.tabs.active();
+        let internet = app
+            .tabs
+            .iter()
+            .find(|tab| matches!(app.tabs.data::<Tab>(*tab), Some(Tab::Internet)));
+        app.tabs.activate(internet.expect("a tab"));
+        look(&mut wrong, &app, SIZE, "A child's page, VPNs allowed");
+        app.accounts[2].rules.as_mut().expect("rules").browser_vpns = false;
+        app.tabs.activate(last);
+        app.apps = Some(vec![browser("com.opera.Opera", "Opera")]);
+        app.page = Page::Apps("léa".to_owned());
+        look(&mut wrong, &app, SIZE, "A child's apps, a browser");
+        app.apps = Some(Vec::new());
         app.page = Page::MoreTime("léa".to_owned());
         fits_check::look_first(&mut wrong, &app, SIZE, "More time for a child");
         // Each list of sites, then one that takes no more (it scrolls)
@@ -312,6 +328,19 @@ const SITE_LISTS: [SiteList; 4] = [
     SiteList::School,
 ];
 
+/// An application of the list, by its id and name alone
+fn browser(id: &str, name: &str) -> parental_apps::App {
+    parental_apps::App {
+        id: id.to_owned(),
+        name: name.to_owned(),
+        comment: String::new(),
+        icon: String::new(),
+        flatpak: None,
+        program: None,
+        categories: Vec::new(),
+    }
+}
+
 /// Both steps of "Add a child account", with every picture of Sterenn OS and
 /// one of the usual apps installed
 fn add_a_child(wrong: &mut Vec<String>, mut app: App) {
@@ -320,15 +349,7 @@ fn add_a_child(wrong: &mut Vec<String>, mut app: App) {
     app.faces = style::waiting_pictures(&pictures);
     look(wrong, &app, SIZE, "Add a child, step 1");
     app.name = "Maximilian".to_owned();
-    app.apps = Some(vec![parental_apps::App {
-        id: "org.mozilla.firefox".to_owned(),
-        name: "Firefox".to_owned(),
-        comment: String::new(),
-        icon: String::new(),
-        flatpak: None,
-        program: None,
-        categories: Vec::new(),
-    }]);
+    app.apps = Some(vec![browser("org.mozilla.firefox", "Firefox")]);
     app.add_rules = true;
     look(wrong, &app, SIZE, "Add a child, step 2");
 }

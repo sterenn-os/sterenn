@@ -930,8 +930,8 @@ msgstr "Aplikacje dziecka z wiekiem zalecanym przez sklep z aplikacjami."
 msgid "A family web filter that blocks adult websites."
 msgstr "Rodzinny filtr stron, który blokuje strony dla dorosłych."
 
-msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
-msgstr "Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem Blokuj sieci społecznościowe, Inne zablokowane strony, Wyjątki filtra, Filmy i torrenty i, dla najmłodszych, Tylko dozwolone strony."
+msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Block browser VPNs, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
+msgstr "Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem Blokuj sieci społecznościowe, Blokuj VPN w przeglądarkach, Inne zablokowane strony, Wyjątki filtra, Filmy i torrenty i, dla najmłodszych, Tylko dozwolone strony."
 
 msgid "A child’s Internet tab."
 msgstr "Karta Internet dziecka."
