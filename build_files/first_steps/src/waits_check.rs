@@ -12,7 +12,7 @@ use std::collections::HashSet;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::time::Duration;
-use sterenn_apps::host::Host;
+use sterenn_apps::{host::Host, i18n};
 
 /// Half of a screen of 1920 × 1080 at 150 %, under the panel
 const NARROW: Size = Size::new(640.0, 600.0);
@@ -91,6 +91,16 @@ where
     }
 }
 
+/// The name of a control without what says that it is chosen already, in any
+/// language (the language screen speaks the one picked). None: it is not
+fn chosen(words: &str) -> Option<&str> {
+    let codes = i18n::LANGUAGES.iter().map(|language| language.code);
+    ["en"].into_iter().chain(codes).find_map(|code| {
+        let says = i18n::tr_in(code, "{}, current choice");
+        words.strip_suffix(says.strip_prefix("{}")?)
+    })
+}
+
 /// What goes wrong twice: a busy computer can be late once
 fn twice(check: impl Fn() -> Option<String>) -> Option<String> {
     check().and_then(|_| check())
@@ -167,7 +177,7 @@ where
             let others = now
                 .1
                 .iter()
-                .filter(|it| !it.field && !it.disabled && !it.words.ends_with(", current choice"));
+                .filter(|it| !it.field && !it.disabled && chosen(&it.words).is_none());
             for other in others {
                 tried += 1;
                 let dead = || {
@@ -184,8 +194,7 @@ where
                         settles(host, &mut person);
                         let all = person.all_controls();
                         // (what is chosen already, once that is read, may do nothing)
-                        let chosen = format!("{}, current choice", other.words);
-                        if all.iter().any(|it| it.words == chosen) {
+                        if all.iter().any(|it| chosen(&it.words) == Some(&other.words)) {
                             return Some(false);
                         }
                         let same = all.iter().find(|it| it.words == other.words)?;
@@ -199,13 +208,15 @@ where
             for out in outs.unwrap_or_default() {
                 let led_back = || {
                     let mut person = waiting()?;
+                    let was = signature(&person.screen());
                     super::leaves(&mut person, &out);
                     // (what it opens may come from the app's own service)
                     for _ in 0..5 {
                         person.waits::<()>();
                     }
                     let went = place(&mut person);
-                    if person.left() {
+                    // (it did nothing: the answer leads where it always does)
+                    if person.left() || signature(&person.screen()) == was {
                         return None;
                     }
                     let_go();

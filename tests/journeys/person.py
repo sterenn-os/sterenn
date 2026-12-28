@@ -85,9 +85,10 @@ class Person:
                 raise Wrong(f"the window of “{title}” stays light in the dark theme")
 
     def goes_to(self, site):
-        """A site, in the browser."""
+        """A site, in the browser (in English: no journey needs it in the
+        other languages)."""
         self.opens("org.mozilla.firefox")
-        self.computer.expects("the browser does not open", "pgrep -f /firefox", 60)
+        self.screen.see("New Tab", within=90)
         self.screen.still(30)
         self.screen.press("ctrl", "l")
         self.screen.type(site)

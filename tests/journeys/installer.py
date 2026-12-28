@@ -22,10 +22,12 @@ def tries_it(person):
     """The language screen, then the live desktop."""
     screen, computer = person.screen, person.computer
     computer.expects("no language screen", "pgrep -f '^/usr/libexec/sterenn-tour --live-start'", 300)
+    screen.on_black = True
     screen.click("English", within=60)
     screen.shot("language")
-    screen.click("Continue")
+    screen.press("ret")
     computer.expects("no live desktop", "pgrep -u liveuser -x cosmic-panel", 300)
+    screen.on_black = False
     # (the welcome of the live session)
     screen.still(30)
     screen.shot("live-session")

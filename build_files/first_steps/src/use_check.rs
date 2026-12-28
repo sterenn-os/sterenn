@@ -391,6 +391,10 @@ pub struct Person<A: cosmic::Application> {
     /// How many messages the window gave its app
     messages: usize,
     closed: bool,
+    /// Whether the window is there
+    there: bool,
+    /// Whether it takes the whole screen
+    pub whole_screen: bool,
     /// The longest time the window took to answer: it was frozen meanwhile
     pub frozen: Duration,
     /// How the person clicks
@@ -445,11 +449,14 @@ where
             lasting: 0,
             messages: 0,
             closed: false,
+            there: false,
+            whole_screen: false,
             frozen,
             clicking: Clicking::Once,
             moments: None,
         };
         person.starts(first);
+        person.there = true;
         person.listen();
         let size = person.size;
         for event in [
@@ -590,8 +597,12 @@ where
     fn starts(&mut self, task: cosmic::iced::Task<Told<A>>) {
         if let Some(stream) = task::into_stream(task) {
             let work = Arc::clone(&self.work);
-            let stream = stream.inspect(move |_| {
+            // (the toolkit forgets the size asked for before the window)
+            let there = self.there;
+            let stream = stream.filter(move |asked| {
                 let _held = &work;
+                let size = matches!(asked, Action::Window(windows::Action::SetMode(..)));
+                std::future::ready(there || !size)
             });
             self.runtime.run(stream.boxed());
         }
@@ -641,6 +652,9 @@ where
                 let _ = channel.send(self.clipboard.0.clone());
             }
             Action::Window(windows::Action::Close(_)) | Action::Exit => self.closed = true,
+            Action::Window(windows::Action::SetMode(_, mode)) => {
+                self.whole_screen = mode == window::Mode::Fullscreen;
+            }
             _ => {}
         }
     }

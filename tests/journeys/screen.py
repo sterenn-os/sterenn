@@ -76,10 +76,10 @@ def readable(image):
     return ImageOps.invert(light)
 
 
-def tesseract(path, scale, lang):
+def tesseract(path, scale, lang, *options):
     """What is written on a picture, line by line: [[(word, box, as read)...]...]"""
     result = subprocess.run(
-        ["tesseract", str(path), "-", "-l", READS[lang], "--psm", "11", "tsv"],
+        ["tesseract", str(path), "-", "-l", READS[lang], "--psm", "11", *options, "tsv"],
         capture_output=True, text=True, check=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"},
     )
     lines = {}
@@ -140,6 +140,9 @@ class Screen:
         self.taken = 0
         self.pool = ThreadPoolExecutor(max_workers=2)
         self.last = None
+        # A window on a black screen: letters are told from what is around
+        # them, as nothing on it differs from the black one
+        self.on_black = False
 
     # --- What it shows
 
@@ -172,10 +175,11 @@ class Screen:
             return self.last[1]
         clear = readable(image)
         read = []
+        options = ("-c", "thresholding_method=2") if self.on_black else ()
         for scale in SCALES:
             path = self.folder / f"read-{scale}.png"
             clear.resize((clear.width * scale, clear.height * scale), Image.LANCZOS).save(path, compress_level=1)
-            read.append(self.pool.submit(tesseract, path, scale, self.lang))
+            read.append(self.pool.submit(tesseract, path, scale, self.lang, *options))
         lines = [line for passed in read for line in passed.result()]
         self.last = (image, lines)
         return lines
@@ -199,6 +203,19 @@ class Screen:
             if time.monotonic() > end:
                 wanted = "” or “".join(phrases)
                 raise Missing(f"“{wanted}” does not show after {within} s. The screen says: {self.text()}")
+            time.sleep(PAUSE)
+
+    def reads(self, sentence, within=30):
+        """Waits for a sentence that can go over several lines: all of its
+        words show."""
+        end = time.monotonic() + within
+        while True:
+            read = {word for line in self.lines(self.still()) for word, _, _ in line}
+            missing = [word for word in pictures.words(sentence) if word not in read]
+            if not missing:
+                return
+            if time.monotonic() > end:
+                raise Missing(f"“{sentence}” does not show after {within} s, without {missing}. The screen says: {self.text()}")
             time.sleep(PAUSE)
 
     def light_behind(self, phrase):

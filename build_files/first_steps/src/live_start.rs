@@ -37,6 +37,8 @@ pub(super) const TEXTS: &[&str] = &[
 
 #[derive(Clone, Debug)]
 pub(super) enum Message {
+    /// The window is there
+    Opened(cosmic::iced::window::Id),
     Language(usize),
     /// Up (-1) or Down (1) in the list, when nothing else takes the arrows
     Arrow(isize),
@@ -402,6 +404,10 @@ impl Application for LanguageScreen {
         core.window.show_close = false;
         core.window.show_maximize = false;
         core.window.show_minimize = false;
+        if !window {
+            // (the wallpaper goes to the edge of the screen)
+            core.window.border_padding = Some(0);
+        }
         let speeches = live_locale::speeches();
         let current = live_locale::current();
         let country = live_locale::country();
@@ -461,13 +467,6 @@ impl Application for LanguageScreen {
             }),
         ];
         if !window {
-            // The only window of its compositor: the whole screen
-            if let Some(id) = screen.core.main_window_id() {
-                tasks.push(cosmic::iced::window::set_mode(
-                    id,
-                    cosmic::iced::window::Mode::Fullscreen,
-                ));
-            }
             tasks.push(screen.type_now());
         }
         (screen, Task::batch(tasks))
@@ -475,6 +474,11 @@ impl Application for LanguageScreen {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // The only window of its compositor: the whole screen (asked for
+            // before the window is there, the toolkit forgets it)
+            Message::Opened(id) => {
+                return cosmic::iced::window::set_mode(id, cosmic::iced::window::Mode::Fullscreen);
+            }
             Message::Language(chosen) => {
                 self.touched = true;
                 return self.pick(chosen);
@@ -732,6 +736,9 @@ impl Application for LanguageScreen {
             && self.country.is_none()
             && self.opened.elapsed() < COUNTRY_WAIT;
         let mut all = vec![keys, sterenn_apps::page_keys::keys().map(Message::Keys)];
+        if !self.window {
+            all.push(cosmic::iced::window::open_events().map(Message::Opened));
+        }
         if waiting {
             all.push(cosmic::iced::time::every(Duration::from_millis(500)).map(|_| Message::Tick));
         }

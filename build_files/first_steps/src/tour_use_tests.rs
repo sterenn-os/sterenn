@@ -405,6 +405,7 @@ fn a_language_and_a_keyboard_are_chosen() {
         // On the first screen of the live system, it closes the dialog too
         let mut lea =
             use_check::Person::<live_start::LanguageScreen>::opens(false, live_start::WINDOW_SIZE);
+        assert!(lea.whole_screen);
         lea.clicks("Accessibility");
         lea.clicks("Screen reader");
         lea.until(|_| host.calls().iter().any(|call| call.starts_with("orca")));

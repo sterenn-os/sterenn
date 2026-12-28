@@ -28,7 +28,7 @@ def child_has(person, **rules):
     computer.expects("the child has no rules", f"/usr/libexec/sterenn-parental-daemon status | grep -q '^{CHILD}: '")
 
 
-def child_is_sent_away(person, *reasons):
+def child_is_sent_away(person, reason, until):
     """The child's session closes by itself. The login screen then says why it
     opens no other."""
     screen, computer = person.screen, person.computer
@@ -39,8 +39,8 @@ def child_is_sent_away(person, *reasons):
     screen.still()
     screen.type(CHILD_PASSWORD)
     screen.press("ret")
-    for reason in reasons:
-        screen.see(reason)
+    screen.see(reason)
+    screen.reads(until)
     screen.shot("login-refused")
     computer.does(f"! pgrep -u {CHILD} -x cosmic-panel")
 

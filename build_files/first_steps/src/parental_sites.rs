@@ -140,16 +140,30 @@ const COMPANIONS: &[(&str, &[&str])] = &[
 ];
 
 /// Names a browser or the system look up on their own, and advertising or
-/// statistics: refused with "Only allowed sites", but not listed under
-/// "Recently blocked" (nobody asked for them)
+/// statistics: refused with "Only allowed sites", but neither told to the
+/// child nor listed under "Recently blocked" (nobody asked for them). Those
+/// of Firefox and Thunderbird: tests/system/network.toml, compared by
+/// tests/system/network.py
 const BACKGROUND: &[&str] = &[
     "mozilla.com",
     "mozilla.org",
     "mozilla.net",
     "firefox.com",
+    "firefox-portal-detection.com",
     "mozaws.net",
     "mozgcp.net",
     "use-application-dns.net",
+    "cloudflare-dns.com",
+    "example.org",
+    "openh264.org",
+    "dl.google.com",
+    "thunderbird.net",
+    // (uBlock Origin's lists)
+    "publicsuffix.org",
+    "pgl.yoyo.org",
+    "curbengh.github.io",
+    "ublockorigin.github.io",
+    "ublockorigin.pages.dev",
     "googleapis.com",
     "gstatic.com",
     "gvt1.com",
@@ -815,10 +829,11 @@ mod tests {
             Nov 30 16:42:02 dnsmasq[812]: 7 127.0.0.1/40112 query[AAAA] WWW.YouTube.com from 127.0.0.1\n\
             Nov 30 16:42:02 dnsmasq[812]: query[HTTPS] www.youtube.com from 127.0.0.1\n\
             Nov 30 16:42:03 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
+            Nov 30 16:42:03 dnsmasq[812]: query[A] ciscobinary.openh264.org from 127.0.0.1\n\
             Nov 30 16:42:03 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
             Nov 30 16:42:04 dnsmasq[812]: query[A] 4.3.2.1.in-addr.arpa from 127.0.0.1";
         let names: Vec<String> = queries(log).into_iter().map(|(_, name)| name).collect();
-        assert_eq!(names.len(), 5);
+        assert_eq!(names.len(), 6);
         let reachable = reachable(&rules(
             r#"{"sites":{"allowed":["vikidia.org"],"only_allowed":true}}"#,
         ));
