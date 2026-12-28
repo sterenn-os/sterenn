@@ -3,7 +3,8 @@ name: Test measures
 # lines they run (cargo llvm-cov), against the floors of tests/coverage.py,
 # and the share of small changes to the code of the root programs and of the
 # linked computers' service (cargo mutants) that a test notices, against the
-# floor of tests/mutants.py. A shortfall fails the run, which opens a "CI
+# floor of tests/mutants.py. The same for the scripts that run as root
+# (tests/shell-mutants.py). A shortfall fails the run, which opens a "CI
 # failure" issue. Never on pull requests: the unit tests themselves run in
 # the image build.
 on:
@@ -138,9 +139,27 @@ jobs:
       - name: Total
         run: python3 -I tests/mutants.py --check "${RUNNER_TEMP}"/mutants/*/outcomes.json
 
+  # The scripts that run as root, each fault in a copy of its own, with stubs
+  # for what changes the system. Most of a test's time is waiting, hence more
+  # of them at once than the runner has processors
+  scripts:
+    name: Mutants of the scripts
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Measure
+        run: tests/shell-mutants.py --check -j 10
+
   report:
     name: Report the result
-    needs: [coverage, mutants, mutants-total]
+    needs: [coverage, mutants, mutants-total, scripts]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -159,4 +178,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.coverage.result == 'success' && needs.mutants-total.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.coverage.result == 'success' && needs.mutants-total.result == 'success' && needs.scripts.result == 'success' && 'success' || 'none') }}
