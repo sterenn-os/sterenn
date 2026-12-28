@@ -40,7 +40,7 @@ impl Page {
             // NVIDIA: the row under it says which driver
             (false, Some(_)) => hw.gpus.join(", "),
             (false, None) => fill(
-                tr("{}. The open driver built into Linux works with it: nothing to install."),
+                tr("{}. Its driver comes with Linux: nothing to install."),
                 &hw.gpus.join(", "),
             ),
         };
@@ -68,7 +68,8 @@ impl Page {
             .as_deref()
             .map_or_else(|| tr("Unknown").to_owned(), crate::when::version_full);
         let inside = settings::section()
-            .add(self.model_row(state, model))
+            .add(info_row("computer-symbolic", "Model", model))
+            .add_maybe(self.asus_row(state))
             .add(info_row(
                 "power-profile-performance-symbolic",
                 "Processor and memory",
@@ -147,7 +148,7 @@ impl Page {
         } else {
             (
                 tr("Not installed"),
-                "Other fonts stand in for them: documents made on Windows can look different.",
+                "Without them, documents made on Windows can look different.",
             )
         };
         with_steps(
@@ -241,7 +242,7 @@ impl Page {
             self.row(
                 "preferences-system-symbolic",
                 "Firmware settings (BIOS/UEFI)",
-                "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del.",
+                "Legacy BIOS: press the key shown when it powers on, often F2, F10 or Del.",
                 widget::space::horizontal().width(0).into(),
             )
         };
@@ -664,9 +665,9 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
                 .collect::<Vec<_>>()
                 .join(", "),
             if state.printers.len() == 1 {
-                tr("It shows in the print window of every app.")
+                tr("Every app can print on it.")
             } else {
-                tr("They show in the print window of every app.")
+                tr("Every app can print on them.")
             },
         )
     };

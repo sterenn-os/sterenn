@@ -32,37 +32,26 @@ fn sees_what_does_not_fit() {
 }
 
 /// At the default size, in every language, on a new account: each page
-/// of the menu, then each tool's page
+/// of the menu, then each tool's page, once read
 #[test]
 fn everything_fits() {
     fits_check::each_language("fits_tests::everything_fits", || {
         i18n::init(&i18n::TOOLS);
-        let (mut app, _) = App::init(Core::default(), tools_start::Start::default());
+        know_the_computer();
+        let mut app = opened_on(None);
         let mut wrong = fits_check::menu_pages(&mut app, SIZE.0, SIZE.1);
-        for tool in Tool::ALL {
-            let start = tools_start::Start {
-                tool: Some(tool),
-                then: None,
-            };
-            let (app, _) = App::init(Core::default(), start);
-            let what = format!("{tool:?}");
-            match tool {
-                Tool::Apps | Tool::Look | Tool::Advanced => {
-                    fits_check::look_first(&mut wrong, &app, SIZE, &what);
-                }
-                _ => fits_check::look(&mut wrong, &app, SIZE, &what),
-            }
+        // (Parental controls is an app of its own)
+        for tool in Tool::ALL.into_iter().filter(|t| *t != Tool::Parental) {
+            look_at(&mut wrong, &opened_on(Some(tool)), tool, "");
         }
         update_states(&mut wrong);
+        computers(&mut wrong);
+        essentials(&mut wrong);
+        cleaning_up_and_repairing(&mut wrong);
         tiles(&mut wrong);
         opened_in_a_tool(&mut wrong);
-        // The lists of Install apps, Homebrew not set up yet
-        let start = tools_start::Start {
-            tool: Some(Tool::Apps),
-            then: None,
-        };
-        let (mut app, _) = App::init(Core::default(), start);
-        app.more.read_now();
+        // The lists of Install apps
+        let mut app = opened_on(Some(Tool::Apps));
         for (n, category) in apps::CATEGORIES.iter().enumerate() {
             let _ = app.update(Message::More(more::Message::ListOpen(Some(n))));
             fits_check::look(&mut wrong, &app, SIZE, category.title);
@@ -71,19 +60,182 @@ fn everything_fits() {
     });
 }
 
+/// What's inside says the same whatever computer runs the tests: its model,
+/// processor and memory are read once for the whole process
+fn know_the_computer() {
+    let host = sterenn_apps::host::Host::new("fits-hardware");
+    host.write("/sys/class/dmi/id/sys_vendor", "LENOVO\n");
+    host.write(
+        "/sys/class/dmi/id/product_version",
+        "ThinkPad X1 Carbon Gen 11\n",
+    );
+    let processors: String = (0..10)
+        .map(|core| {
+            format!(
+                "processor : {core}\nmodel name : 13th Gen Intel(R) Core(TM) i7-1355U\n\
+                physical id : 0\ncore id : {core}\n\n"
+            )
+        })
+        .collect();
+    host.write("/proc/cpuinfo", &processors);
+    host.write("/proc/meminfo", "MemTotal: 32459012 kB\n");
+    host.write("/sys/firmware/efi/efivars/none", "");
+    let card = host.write("/sys/bus/pci/devices/0000:00:02.0/vendor", "0x8086\n");
+    host.write("/sys/class/drm/card0/dev", "226:0\n");
+    let link = host.path("/sys/class/drm/card0/device");
+    std::os::unix::fs::symlink(card.parent().expect("the card"), link).expect("the card's link");
+    host.program(
+        "lspci",
+        r#"echo '00:02.0 "VGA" "Intel Corporation" "Raptor Lake-P [Iris Xe Graphics]"'"#,
+    );
+    host.program("systemd-detect-virt", "echo none");
+    let read = hardware::hardware();
+    assert_eq!(read.model, "Lenovo ThinkPad X1 Carbon Gen 11");
+    assert_eq!(read.gpus, ["Intel Iris Xe Graphics"]);
+}
+
+/// The window opened on a tool, or on the menu's first page, once all that
+/// its pages show was read: a page not read yet is only its title
+fn opened_on(tool: Option<Tool>) -> App {
+    let start = tools_start::Start { tool, then: None };
+    let (mut app, _) = App::init(Core::default(), start);
+    let found = tools_remote::Found {
+        installed: true,
+        running: false,
+    };
+    app.backup = tools_backup::states::standing().remove(0).1;
+    let (_, facts) = overview::states::facts().remove(0);
+    for message in [
+        updated(&update_statuses()[0].1),
+        Message::Maintenance(maintenance::Message::State(housekeeping(0))),
+        Message::More(more::Message::State(more::states::new())),
+        Message::Remote(tools_remote::Message::Read(found)),
+        Message::Overview(overview::Message::Facts(Box::new(facts))),
+        Message::Overview(overview::Message::Firmware(Some(0))),
+    ] {
+        let _ = app.update(message);
+    }
+    for tool in Tool::ALL {
+        assert!(app.ready(tool) && app.tile_read(tool), "{tool:?}");
+    }
+    app
+}
+
+/// What does not fit on a tool's page in the state `what`
+fn look_at(wrong: &mut Vec<String>, app: &App, tool: Tool, what: &str) {
+    let name = match what {
+        "" => format!("{tool:?}"),
+        _ => format!("{tool:?}, {what}"),
+    };
+    // (these are the menu's own pages: no way back above their title)
+    match tool {
+        Tool::Apps | Tool::Look | Tool::Advanced => {
+            fits_check::look_first(wrong, app, SIZE, &name);
+        }
+        _ => fits_check::look(wrong, app, SIZE, &name),
+    }
+}
+
+/// The disk space, the trash and the apps, `missing` of them removed
+fn housekeeping(missing: usize) -> maintenance::State {
+    maintenance::State {
+        disk: Some(maintenance::Disk {
+            total: 512_000_000_000,
+            used: 298_000_000_000,
+            free: 214_000_000_000,
+        }),
+        missing: vec!["org.example.App".to_owned(); missing],
+        trash: 1_400_000_000,
+        trash_auto: true,
+        disk_warning: true,
+        disk_usage_app: true,
+        firmware_app: true,
+    }
+}
+
+/// The pages that change with the computer, on each of them, and the row
+/// that leads there
+fn computers(wrong: &mut Vec<String>) {
+    for (tool, what, state) in more::states::pages() {
+        let mut app = opened_on(Some(tool));
+        let _ = app.update(Message::More(more::Message::State(state)));
+        look_at(wrong, &app, tool, what);
+        let section = Section::of(tool);
+        if section.page().is_none() {
+            let _ = app.update(Message::Section(section));
+            let what = format!("{section:?}, {tool:?}, {what}");
+            fits_check::look_first(wrong, &app, SIZE, &what);
+        }
+    }
+}
+
+/// The essentials, whatever the backup, the disk, the devices and the
+/// children say, and Protect your files in the same states
+fn essentials(wrong: &mut Vec<String>) {
+    let mut app = opened_on(None);
+    for (what, facts) in overview::states::facts() {
+        let read = overview::Message::Facts(Box::new(facts));
+        let _ = app.update(Message::Overview(read));
+        fits_check::look_first(wrong, &app, SIZE, &format!("Essentials, {what}"));
+    }
+    let _ = app.update(Message::Overview(overview::Message::Firmware(Some(3))));
+    fits_check::look_first(wrong, &app, SIZE, "Essentials, devices to update");
+    let mut app = opened_on(Some(Tool::Backup));
+    for (what, page) in tools_backup::states::standing() {
+        app.backup = page;
+        fits_check::look(wrong, &app, SIZE, &what);
+    }
+}
+
+/// Free up space on an almost full disk and while it works, Repair with
+/// apps to put back
+fn cleaning_up_and_repairing(wrong: &mut Vec<String>) {
+    use maintenance::Message as Do;
+    let mut app = opened_on(Some(Tool::Space));
+    let mut full = housekeeping(0);
+    full.trash = 0;
+    full.disk = Some(maintenance::Disk {
+        total: 512_000_000_000,
+        used: 489_000_000_000,
+        free: 23_000_000_000,
+    });
+    let _ = app.update(Message::Maintenance(Do::State(full)));
+    look_at(wrong, &app, Tool::Space, "almost full");
+    let _ = app.update(Message::Maintenance(Do::State(housekeeping(0))));
+    let _ = app.update(Message::Maintenance(Do::CleanUp));
+    look_at(wrong, &app, Tool::Space, "cleaning up");
+    for missing in [1, 3] {
+        let mut app = opened_on(Some(Tool::Repair));
+        let _ = app.update(Message::Maintenance(Do::State(housekeeping(missing))));
+        let what = format!("{missing} missing");
+        look_at(wrong, &app, Tool::Repair, &what);
+        let _ = app.update(Message::Section(Section::Trouble));
+        fits_check::look_first(wrong, &app, SIZE, &format!("Trouble, {what}"));
+        let _ = app.update(Message::Section(Section::Essentials));
+        fits_check::look_first(wrong, &app, SIZE, &format!("Essentials, {what}"));
+    }
+    let mut app = opened_on(Some(Tool::Repair));
+    let _ = app.update(Message::Maintenance(Do::State(housekeeping(3))));
+    let _ = app.update(Message::Maintenance(Do::Reinstall));
+    look_at(wrong, &app, Tool::Repair, "putting back");
+    // Help with this computer: RustDesk there or not, then open
+    for (what, installed, running) in [("not installed", false, false), ("open", true, true)] {
+        let mut app = opened_on(Some(Tool::RemoteHelp));
+        let found = tools_remote::Found { installed, running };
+        let _ = app.update(Message::Remote(tools_remote::Message::Read(found)));
+        look_at(wrong, &app, Tool::RemoteHelp, what);
+    }
+}
+
 /// The pages that a tool opens in place of its own: the backup's set-up and
 /// Get files back, then "Another phone"
 fn opened_in_a_tool(wrong: &mut Vec<String>) {
-    let on = |tool| tools_start::Start {
-        tool: Some(tool),
-        then: None,
-    };
-    let (mut app, _) = App::init(Core::default(), on(Tool::Backup));
+    let mut app = opened_on(Some(Tool::Backup));
     for (what, page) in tools_backup::states::all() {
         app.backup = page;
         fits_check::look(wrong, &app, SIZE, what);
     }
-    let (mut app, _) = App::init(Core::default(), on(Tool::Phone));
+    let mut app = opened_on(Some(Tool::Phone));
     let _ = app.update(Message::Phone(tools_phone::Message::Add));
     assert!(app.phone.heading().is_some());
     fits_check::look(wrong, &app, SIZE, "Phone, another");
@@ -159,9 +311,9 @@ fn tiles(wrong: &mut Vec<String>) {
     assert!(new().nav_model().is_some());
 }
 
-/// Update, Go back and the first page in the states they can take
-fn update_states(wrong: &mut Vec<String>) {
-    use crate::updates_checked::{Ended, Health};
+/// What Update reads, up to date first, then the states it can take
+fn update_statuses() -> Vec<(&'static str, updates_status::Status)> {
+    use crate::updates_checked::{Checked, Ended, Health};
     use crate::updates_status::{Status, parse_found, parse_status};
     let version = |day: u8, booted: bool| {
         serde_json::json!({
@@ -175,7 +327,13 @@ fn update_states(wrong: &mut Vec<String>) {
     let usual = parse_status(&two.to_string(), None).expect("a status");
     let mut newer = usual.booted.clone();
     newer.version = "45.20261224.1".to_owned();
-    let states = [
+    let checked = Checked {
+        month: 12,
+        day: 5,
+        time: "14:05".to_owned(),
+        days_ago: 12,
+    };
+    vec![
         ("up to date", usual.clone()),
         (
             "a newer version",
@@ -238,19 +396,48 @@ fn update_states(wrong: &mut Vec<String>) {
             },
         ),
         (
+            "not checked yet",
+            Status {
+                health: Health::NotYet,
+                ..usual.clone()
+            },
+        ),
+        (
+            "not checked lately",
+            Status {
+                health: Health::NotRecently(checked),
+                ..usual.clone()
+            },
+        ),
+        (
+            "automatic updates off",
+            Status {
+                health: Health::Off(None),
+                ..usual.clone()
+            },
+        ),
+        (
             "turned off",
             Status {
                 health: Health::Off(Some(Ended::Support(5, 13))),
                 ..usual
             },
         ),
-    ];
+    ]
+}
+
+/// Update read again
+fn updated(status: &updates_status::Status) -> Message {
+    let read = updates_page::Message::Status(Box::new(Ok(status.clone())));
+    Message::Updates(read)
+}
+
+/// Update, Go back and the first page in the states they can take
+fn update_states(wrong: &mut Vec<String>) {
     for tool in [None, Some(Tool::Update), Some(Tool::Rollback)] {
-        let start = tools_start::Start { tool, then: None };
-        let (mut app, _) = App::init(Core::default(), start);
-        for (state, status) in &states {
-            let read = updates_page::Message::Status(Box::new(Ok(status.clone())));
-            let _ = app.update(Message::Updates(read));
+        let mut app = opened_on(tool);
+        for (state, status) in &update_statuses() {
+            let _ = app.update(updated(status));
             let what = format!("{tool:?}, {state}");
             match tool {
                 None => fits_check::look_first(wrong, &app, SIZE, &what),

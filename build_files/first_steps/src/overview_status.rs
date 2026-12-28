@@ -85,7 +85,8 @@ pub fn read_later() -> BTreeMap<String, u64> {
         .and_then(|text| serde_json::from_str::<BTreeMap<String, u64>>(&text).ok())
         .unwrap_or_default()
         .into_iter()
-        .filter(|(_, until)| *until > now)
+        // (further than that, the clock was ahead when it was put aside)
+        .filter(|(_, until)| (1..=LATER).contains(&until.saturating_sub(now)))
         .collect()
 }
 
@@ -382,7 +383,7 @@ mod tests {
 
     #[test]
     fn continues_a_sentence_in_lower_case() {
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(
                 continued("Your files are not protected yet"),
                 "your files are not protected yet"
@@ -442,6 +443,24 @@ mod tests {
         assert!(page.is_aside(Tool::Backup));
         assert!(!page.is_aside(Tool::Space));
         assert!(!page.is_aside(Tool::Repair));
+    }
+
+    /// A warning is put aside for a week at most, whatever the clock said
+    /// then
+    #[test]
+    fn a_warning_put_aside_comes_back() {
+        let host = sterenn_apps::host::Host::new("overview-later");
+        host.unset_env("XDG_STATE_HOME");
+        assert!(read_later().is_empty());
+        let now = now();
+        let text = format!(
+            r#"{{"backup": {}, "space": {}, "repair": {}}}"#,
+            now + LATER - 60,
+            now - 1,
+            now + LATER + 30 * 86_400
+        );
+        host.write("/home/lea/.local/state/sterenn/toolbox-later.json", &text);
+        assert_eq!(read_later().into_keys().collect::<Vec<_>>(), ["backup"]);
     }
 
     /// The family backup warns only when something is to be done: its

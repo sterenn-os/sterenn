@@ -74,7 +74,7 @@ fn torrent(sources: u32) -> Option<Torrent> {
 /// The words in English (in another session language, only that there are
 /// some)
 fn check(said: &str, english: &str) {
-    if language().is_none() {
+    if sterenn_core::host::in_english(language()) {
         assert_eq!(said, english);
     } else {
         assert!(!said.is_empty());
@@ -326,7 +326,7 @@ fn versions() {
     assert_eq!(version_day("2024.02.29"), Some(19_782));
     assert_eq!(version_day("nightly"), None);
     assert_eq!(version_day("2026.13.01"), None);
-    if language().is_none() {
+    if sterenn_core::host::in_english(language()) {
         assert_eq!(
             version_spoken("2026.12.14.235905").as_deref(),
             Some("December 14")
@@ -336,7 +336,7 @@ fn versions() {
 
 #[test]
 fn dates() {
-    if language().is_none() {
+    if sterenn_core::host::in_english(language()) {
         assert_eq!(time_left(61), "about 2 min left");
         assert_eq!(percent(0.999), "99%");
         assert_eq!(length(3_150), "53 min");

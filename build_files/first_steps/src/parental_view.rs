@@ -610,7 +610,7 @@ impl App {
         let Some(account) = self.account(user) else {
             return self.frame(
                 app_icon(),
-                user.to_owned(),
+                self.once_read(user.to_owned()),
                 None,
                 widget::column::with_capacity(0).into(),
             );

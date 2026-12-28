@@ -224,6 +224,20 @@ mod tests {
         assert_eq!(page.chosen[n], BTreeSet::from([0, 1, 2]));
     }
 
+    /// A state whose reading started before a job ended may still say what
+    /// it was: only the one read since brings the button back
+    #[test]
+    fn a_button_waits_for_the_state_read_since() {
+        let (mut page, _) = Page::new();
+        let _ = page.update(Message::State(State::default()));
+        let _ = page.update(Message::Run(Job::Fonts(true)));
+        let _ = page.update(Message::Done(Job::Fonts(true), Some(Ok(()))));
+        let _ = page.update(Message::State(State::default()));
+        assert!(page.busy.is_some());
+        let _ = page.update(Message::Reread(State::default()));
+        assert!(page.busy.is_none());
+    }
+
     #[test]
     fn a_job_run_through_ujust_shows_its_own_recipe() {
         let jobs = [true, false].into_iter().flat_map(|on| {

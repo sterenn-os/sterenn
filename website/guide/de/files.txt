@@ -71,7 +71,7 @@ Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Comp
 Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.
 
 ## Die Festplatte verschlüsseln {#encryption | Verschlüsselung}
-Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm **Meine Daten verschlüsseln** an und wählen Sie eine Passphrase. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die [Installationsanleitung](../../install/).
+Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm **Meine Daten verschlüsseln** an und wählen Sie eine Passphrase. Der Computer fragt bei jedem Start danach, auf Englisch, mit den Worten „Please enter passphrase“. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die [Installationsanleitung](../../install/).
 
 ::: expert
 Updates ersetzen nur das System: Ihr persönlicher Ordner, Ihre Apps und deren Einstellungen bleiben, ebenso Ihre Änderungen in `/etc`. Für Sicherungen im Terminal sind `restic`, `borg` und `rclone` installiert. Flatpak-Apps speichern ihre Daten in `~/.var/app`.

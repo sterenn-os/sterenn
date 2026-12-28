@@ -6,6 +6,8 @@
 
 use super::*;
 use crate::tool_steps::Steps;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub const RUSTDESK: &str = "com.rustdesk.RustDesk";
@@ -27,7 +29,7 @@ pub const TEXTS: &[&str] = &[
     "Are you the one helping? RustDesk shows you their screen.",
     "Open RustDesk",
     "RustDesk is open",
-    "Its window shows this computer’s ID and one-time password: read them out to your helper.",
+    "Read its ID and one-time password out to your helper.",
     "Stop the help",
     "Next steps",
 ];
@@ -126,6 +128,11 @@ pub struct Page {
     /// Being installed, for the button that was pressed
     installing: Option<Role>,
     stopping: bool,
+    /// Stopped since it was last started
+    stopped: bool,
+    /// The last start ended with an error: a stop that waits for RustDesk
+    /// waits no longer
+    gave_up: Arc<AtomicBool>,
     failed: Option<Failed<Message>>,
 }
 
@@ -140,6 +147,8 @@ impl Page {
             started: None,
             installing: None,
             stopping: false,
+            stopped: false,
+            gave_up: Arc::default(),
             failed: None,
         }
     }
@@ -194,6 +203,8 @@ impl Page {
 
     fn launch(&mut self, role: Role) -> Task<Message> {
         self.started = Some(Instant::now());
+        self.stopped = false;
+        self.gave_up = Arc::default();
         failure::launch(
             "flatpak",
             &["run", RUSTDESK],
@@ -272,9 +283,10 @@ impl Page {
                     return Task::none();
                 }
                 self.stopping = true;
+                let started = self.started.map(|at| (at, self.gave_up.clone()));
                 return Task::perform(
-                    async {
-                        tokio::task::spawn_blocking(stop)
+                    async move {
+                        tokio::task::spawn_blocking(move || stop(started))
                             .await
                             .unwrap_or_else(|error| Err(error.to_string()))
                     },
@@ -286,6 +298,7 @@ impl Page {
                 match result {
                     Ok(()) => {
                         self.started = None;
+                        self.stopped = true;
                         self.found.running = false;
                     }
                     Err(error) => {
@@ -300,6 +313,11 @@ impl Page {
             // RustDesk did not start: the page shows it closed
             Message::Failed(failed) => {
                 if matches!(failed.retry, Message::Start(_)) {
+                    self.gave_up.store(true, Ordering::Relaxed);
+                    // (closed while it started: as asked)
+                    if self.stopping || self.stopped {
+                        return Task::none();
+                    }
                     self.started = None;
                     self.found.running = false;
                 }
@@ -327,7 +345,7 @@ impl Page {
                 common::state_icon("screen-shared-symbolic", true),
                 common::status_text(
                     tr("RustDesk is open").to_owned(),
-                    tr("Its window shows this computer’s ID and one-time password: read them out to your helper.").to_owned(),
+                    tr("Read its ID and one-time password out to your helper.").to_owned(),
                 ),
                 Some(stop),
             );
@@ -456,8 +474,19 @@ fn read() -> Found {
 }
 
 /// Closes RustDesk, its window and the connection with it. Done once it no
-/// longer runs (it may have been closed from its own window already)
-fn stop() -> Result<(), String> {
+/// longer runs (it may have been closed from its own window already).
+/// `started`: not seen running since then, it closes as soon as it is there,
+/// unless that start gave up
+fn stop(started: Option<(Instant, Arc<AtomicBool>)>) -> Result<(), String> {
+    let pause = || std::thread::sleep(Duration::from_millis(300));
+    let starts = || {
+        started.as_ref().is_some_and(|(at, gave_up)| {
+            at.elapsed() < STARTING && !gave_up.load(Ordering::Relaxed)
+        })
+    };
+    while starts() && !runs(&running_apps()) {
+        pause();
+    }
     let killed = std::process::Command::new("flatpak")
         .args(["kill", RUSTDESK])
         .stdin(std::process::Stdio::null())
@@ -467,7 +496,7 @@ fn stop() -> Result<(), String> {
         if !runs(&running_apps()) {
             return Ok(());
         }
-        std::thread::sleep(Duration::from_millis(300));
+        pause();
     }
     Err(format!(
         "{}\nflatpak kill {RUSTDESK}: {}",

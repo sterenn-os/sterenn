@@ -2,6 +2,7 @@
 // large files at a time, failures, undo, tries spread out, the journal.
 
 use super::*;
+use sterenn_core::host::Host;
 
 fn engine() -> Engine {
     let folder = std::env::temp_dir().join(format!("sterenn-dl-state-{}", std::process::id()));
@@ -158,6 +159,8 @@ fn journal() {
 
 #[test]
 fn a_damaged_list_takes_no_torrent_out() {
+    let host = Host::new("damaged-list");
+    host.program("timedatectl", "echo yes");
     let folder = std::env::temp_dir().join(format!("sterenn-damaged-list-{}", std::process::id()));
     let state = folder.join("state");
     let path = state.join(list::LIST);
@@ -180,5 +183,47 @@ fn a_damaged_list_takes_no_torrent_out() {
     file.set_modified(std::time::SystemTime::now() - long_ago)
         .unwrap();
     assert!(!Engine::load(&folder, &state).partial);
+    // Not before network time set the clock, nor one dated after now
+    host.program("timedatectl", "echo no");
+    assert!(Engine::load(&folder, &state).partial);
+    host.program("timedatectl", "echo yes");
+    file.set_modified(std::time::SystemTime::now() + long_ago)
+        .unwrap();
+    assert!(Engine::load(&folder, &state).partial);
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A finished download leaves the list after 90 days. The clock may be
+/// ahead until network time sets it: nothing leaves before
+#[test]
+fn a_finished_download_leaves_the_list_after_a_while() {
+    let host = Host::new("old-downloads");
+    let folder = host.path("/Downloads");
+    let state = host.path("/state");
+    let mut engine = Engine::load(&folder, &state);
+    let (old, recent, waiting) = (
+        line(&mut engine, 10),
+        line(&mut engine, 10),
+        line(&mut engine, 10),
+    );
+    let long_ago = list::now() - (list::KEPT_DAYS + 1) * 86_400;
+    for id in [old, recent, waiting] {
+        engine.item_mut(id).unwrap().added = long_ago;
+    }
+    for (id, ended) in [(old, long_ago + 60), (recent, list::now() - 60)] {
+        let item = engine.item_mut(id).unwrap();
+        item.state = State::Done;
+        item.ended = ended;
+    }
+    engine.save().unwrap();
+    let left = || {
+        let engine = Engine::load(&folder, &state);
+        engine.items.iter().map(|item| item.id).collect::<Vec<_>>()
+    };
+    for not_set in ["echo no", "exit 1"] {
+        host.program("timedatectl", not_set);
+        assert_eq!(left(), [old, recent, waiting], "{not_set}");
+    }
+    host.program("timedatectl", "echo yes");
+    assert_eq!(left(), [recent, waiting]);
 }

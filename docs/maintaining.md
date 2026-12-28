@@ -357,6 +357,8 @@ changes to COSMIC no longer fitting the new code:
     that keeps the system's keyboard has none).
   - The empty password field says "Password" in the screen's language. PAM
     asks for it in English.
+  - The messages COSMIC has in English only are translated in Spanish and
+    Italian.
   - The date and the time are in the text color, not the accent color, and
     the lock screen's panel is centered as the login screen's.
   - "Switch user" (`src/switch_user.rs`): a button on the lock screen, kept
@@ -408,6 +410,10 @@ changes to COSMIC no longer fitting the new code:
   `build_files/filemanager/patch.py`). Each replacement must match exactly
   once. The build log names the one that no longer matches: update its
   "before" text to the new code.
+- **"in English only"** in the log of the login screen, COSMIC Store or COSMIC
+  Files: `build_files/english_only.py` found texts that COSMIC does not have
+  in one of our languages. Add them to the patch of the program (`translate()`
+  in the two `patch.py`). The build goes on without them.
 - **Compositor** (`build_files/compositor/build.sh`): five changes, the
   background color shown before the wallpaper (`CLEAR_COLOR`), two for
   screens drawn without a graphics card and two for virtual machines with 3D
@@ -568,11 +574,12 @@ step. The usual causes:
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
 
-Every download in CI is tried again before failing a run:
-`.github/scripts/retry.sh` around a command, `.github/scripts/apt-install.sh`
-for Ubuntu packages, `--retry-times 3` for skopeo, `--retry` for curl. A new
-workflow step does the same, and installs what a job needs before its long
-steps, so that a failed download costs minutes, not a whole image build.
+Every download in CI, and the upload of the ISOs, is tried again before
+failing a run: `.github/scripts/retry.sh` around a command,
+`.github/scripts/apt-install.sh` for Ubuntu packages, `--retry-times 3` for
+skopeo, `--retry` for curl. A new workflow step does the same, and installs
+what a job needs before its long steps, so that a failed download costs
+minutes, not a whole image build.
 
 ### What a pull request must not break
 

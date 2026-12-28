@@ -611,5 +611,8 @@ pub(crate) fn spinner<'a, M: Clone + 'a>() -> Element<'a, M> {
 }
 
 #[cfg(test)]
+#[path = "overview_states_tests.rs"]
+pub mod states;
+#[cfg(test)]
 #[path = "overview_tests.rs"]
 mod tests;

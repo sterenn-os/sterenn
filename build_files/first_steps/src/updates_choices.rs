@@ -217,7 +217,7 @@ mod tests {
     /// What is not a date stays as it is (never a cut in the middle of it)
     #[test]
     fn writes_a_tag_as_a_date() {
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(date("stable-20261119"), "November 19");
         }
         assert_eq!(date("stable"), "stable");

@@ -36,7 +36,11 @@ fn family(host: &Host) -> bool {
     for who in ["lea", "paul", "tom"] {
         std::fs::create_dir_all(box_of(who)).expect("a box");
     }
-    owned_by(&box_of("paul"), PAUL) && owned_by(&box_of("tom"), TOM)
+    let ours = owned_by(&box_of("paul"), PAUL) && owned_by(&box_of("tom"), TOM);
+    if !ours {
+        sterenn_apps::host::left_out("the family board, whose boxes only root can give");
+    }
+    ours
 }
 
 /// Tom leaves a note in Léa's box

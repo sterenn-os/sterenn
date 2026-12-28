@@ -71,7 +71,7 @@ Neem je instellingen, je apps en je bestanden mee naar een andere computer met S
 Het instellingenbestand bevat het uiterlijk, het toetsenbord en de sneltoetsen, en de lijst van je apps, die vanzelf opnieuw worden geïnstalleerd.
 
 ## De schijf versleutelen {#encryption | Versleuteling}
-Versleuteling houdt je bestanden onleesbaar zonder je wachtwoordzin als de computer zoekraakt of wordt gestolen. Je kiest ervoor bij de installatie van Sterenn OS: vink in het installatieprogramma **Mijn gegevens versleutelen** aan en kies een wachtwoordzin. Doe het op een laptop. Achteraf aanzetten kan niet zonder opnieuw te installeren: zie de [installatiegids](../../install/).
+Versleuteling houdt je bestanden onleesbaar zonder je wachtwoordzin als de computer zoekraakt of wordt gestolen. Je kiest ervoor bij de installatie van Sterenn OS: vink in het installatieprogramma **Mijn gegevens versleutelen** aan en kies een wachtwoordzin. De computer vraagt er bij elke start om, in het Engels, met de woorden ‘Please enter passphrase’. Doe het op een laptop. Achteraf aanzetten kan niet zonder opnieuw te installeren: zie de [installatiegids](../../install/).
 
 ::: expert
 Updates vervangen alleen het systeem: je persoonlijke map, je apps en hun instellingen blijven, en je wijzigingen in `/etc` ook. Voor back-ups in een terminal zijn `restic`, `borg` en `rclone` geïnstalleerd. Flatpak-apps bewaren hun gegevens in `~/.var/app`.

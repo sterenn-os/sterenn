@@ -275,7 +275,7 @@ msgid "All desktop settings"
 msgstr "Alle bureaubladinstellingen"
 
 msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
-msgstr "Arial, Times New Roman, Verdana… voor documenten gemaakt op Windows."
+msgstr "Arial, Times New Roman… voor documenten uit Windows."
 
 msgid "Colors, theme, icons, fonts and wallpaper."
 msgstr "Kleuren, thema, pictogrammen, lettertypen en achtergrond."
@@ -312,8 +312,8 @@ msgstr "{} GB geheugen"
 msgid "Graphics card"
 msgstr "Videokaart"
 
-msgid "{}. The open driver built into Linux works with it: nothing to install."
-msgstr "{}. Het open stuurprogramma in Linux werkt ermee: niets te installeren."
+msgid "{}. Its driver comes with Linux: nothing to install."
+msgstr "{}. Het stuurprogramma zit in Linux: niets te installeren."
 
 msgid "Startup"
 msgstr "Opstarten"
@@ -333,8 +333,8 @@ msgstr "Oud BIOS"
 msgid "No battery on this computer: nothing to set."
 msgstr "Geen batterij op deze computer: niets in te stellen."
 
-msgid "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del."
-msgstr "Deze computer start in de oude BIOS-modus. Om de instellingen ervan te openen, druk je op de toets die bij het aanzetten verschijnt, vaak F2, F10 of Del."
+msgid "Legacy BIOS: press the key shown when it powers on, often F2, F10 or Del."
+msgstr "Oud BIOS: druk bij het aanzetten op de getoonde toets, vaak F2, F10 of Del."
 
 msgid "Cancel"
 msgstr "Annuleren"
@@ -529,7 +529,7 @@ msgid "Open the report"
 msgstr "Het rapport openen"
 
 msgid "Report the problem"
-msgstr "Het probleem melden"
+msgstr "Probleem melden"
 
 msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
@@ -547,7 +547,7 @@ msgid "The server does not answer. Try again in a few minutes."
 msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
 
 msgid "Try again"
-msgstr "Opnieuw proberen"
+msgstr "Opnieuw"
 
 msgid "“{}” did not work"
 msgstr "‘{}’ is niet gelukt"
@@ -933,20 +933,20 @@ msgstr "Niet voor een Steam-bibliotheek."
 msgid "In Files and in {}."
 msgstr "In Bestanden en in {}."
 
-msgid "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup."
-msgstr "Niet geopend bij deze start. Staat Windows ook op deze computer, zet dan Snel opstarten uit."
+msgid "Not opened this time. If Windows is here too, turn off its Fast Startup."
+msgstr "Niet geopend. Heb je ook Windows, zet dan Snel opstarten uit."
 
 msgid "Not opened at this startup: the disk was not found, or it has an error."
 msgstr "Niet geopend bij deze start: de schijf is niet gevonden, of ze heeft een fout."
 
-msgid "Encrypted with BitLocker: open it in Files, with its recovery key."
-msgstr "Versleuteld met BitLocker: open ze in Bestanden, met de herstelsleutel."
+msgid "BitLocker: open it in Files, with its recovery key."
+msgstr "BitLocker: open ze in Bestanden, met de herstelsleutel."
 
 msgid "Encrypted: open it in Files, with its password."
 msgstr "Versleuteld: open ze in Bestanden, met het wachtwoord."
 
-msgid "Windows' own disk stays closed, so that nothing can harm it."
-msgstr "De eigen schijf van Windows blijft dicht, zodat niets haar kan beschadigen."
+msgid "Windows’ own disk: it stays closed, to keep it safe."
+msgstr "De schijf van Windows: blijft dicht, voor de zekerheid."
 
 msgid "Already opened at startup by a setting of your own."
 msgstr "Al geopend bij het opstarten door een eigen instelling van jou."
@@ -1033,7 +1033,7 @@ msgid "Not set up yet."
 msgstr "Nog niet ingesteld."
 
 msgid "The backup’s settings could not be read."
-msgstr "De instellingen van de back-up konden niet worden gelezen."
+msgstr "Back-upinstellingen onleesbaar."
 
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Stel de back-up opnieuw in met dezelfde schijf en hetzelfde wachtwoord: de kopieën erop blijven bewaard."
@@ -1741,11 +1741,11 @@ msgstr "Toevoegen of instellen"
 msgid "Most printers need no setup: turn yours on and print."
 msgstr "Meestal is aanzetten en afdrukken genoeg."
 
-msgid "They show in the print window of every app."
-msgstr "Ze verschijnen in het afdrukvenster van elke app."
+msgid "Every app can print on them."
+msgstr "Elke app kan ermee afdrukken."
 
-msgid "It shows in the print window of every app."
-msgstr "Hij verschijnt in het afdrukvenster van elke app."
+msgid "Every app can print on it."
+msgstr "Elke app kan ermee afdrukken."
 
 msgid "Not installed"
 msgstr "Niet geïnstalleerd"
@@ -1753,8 +1753,8 @@ msgstr "Niet geïnstalleerd"
 msgid "Every app of your account can use them."
 msgstr "Elke app van je account kan ze gebruiken."
 
-msgid "Other fonts stand in for them: documents made on Windows can look different."
-msgstr "Andere lettertypen vervangen ze: documenten gemaakt op Windows kunnen er anders uitzien."
+msgid "Without them, documents made on Windows can look different."
+msgstr "Zonder zien documenten uit Windows er soms anders uit."
 
 msgid "Secure Boot does not let it load yet."
 msgstr "Secure Boot laat het nog niet laden."
@@ -1868,7 +1868,7 @@ msgid "Nothing to install"
 msgstr "Niets te installeren"
 
 msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
-msgstr "Het stuurprogramma van NVIDIA hoort bij Sterenn OS: het komt mee met elke nieuwe versie."
+msgstr "Het stuurprogramma van NVIDIA hoort bij Sterenn OS, in elke nieuwe versie."
 
 msgid "Something wrong after an update?"
 msgstr "Iets mis na een update?"
@@ -2174,7 +2174,7 @@ msgid "Back to Linux’s own driver?"
 msgstr "Terug naar het eigen stuurprogramma van Linux?"
 
 msgid "Remove OpenTabletDriver: Linux’s own driver takes the tablet again."
-msgstr "Verwijder OpenTabletDriver: het eigen stuurprogramma van Linux neemt de tablet weer over."
+msgstr "Verwijder OpenTabletDriver: Linux neemt de tablet weer zelf over."
 
 msgid "OpenTabletDriver runs it, in every account."
 msgstr "OpenTabletDriver stuurt hem aan, in elk account."
@@ -2186,7 +2186,7 @@ msgid "OpenTabletDriver is ready: plug the tablet in."
 msgstr "OpenTabletDriver is klaar: sluit de tablet aan."
 
 msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
-msgstr "Het eigen stuurprogramma van Linux kent deze tablet niet. OpenTabletDriver misschien wel."
+msgstr "Linux zelf kent deze tablet niet. OpenTabletDriver misschien wel."
 
 msgid "Ready: the pen and its pressure work in drawing apps."
 msgstr "Klaar: de pen en de druk werken in tekenapps."
@@ -2194,11 +2194,11 @@ msgstr "Klaar: de pen en de druk werken in tekenapps."
 msgid "Most tablets work as soon as they are plugged in."
 msgstr "De meeste tablets werken zodra ze aangesloten zijn."
 
-msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Voor de knoppen van pen en tablet, en tablets die Linux niet kent."
+msgid "For its buttons, and for tablets Linux does not know."
+msgstr "Voor de knoppen, en voor tablets die Linux niet kent."
 
-msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
-msgstr "{}. ROG Control Center stelt de ventilatoren, de toetsenbordverlichting en de prestaties in."
+msgid "Sets the fans, keyboard lighting and performance."
+msgstr "Stelt ventilatoren, toetsenbordverlichting en prestaties in."
 
 msgid "Not recognized: a driver may help."
 msgstr "Niet herkend: een stuurprogramma kan helpen."
@@ -2635,7 +2635,7 @@ msgid "A copy of the family’s files on a USB drive."
 msgstr "Een kopie van de bestanden van het gezin op een usb-schijf."
 
 msgid "A lost or deleted file, as it was on a past day."
-msgstr "Een verloren of verwijderd bestand, zoals het was op een eerdere dag."
+msgstr "Een kwijt of verwijderd bestand, van een eerdere dag."
 
 msgid "An external drive or a large key. Nothing on it is erased."
 msgstr "Een externe schijf of een grote stick. Er wordt niets gewist."
@@ -2708,6 +2708,9 @@ msgstr "Ze begint vanzelf opnieuw de volgende keer dat de schijf wordt aangeslot
 
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
 msgstr "Bewaar het goed: nodig om je bestanden op een andere computer terug te halen."
+
+msgid "Keep it safe: it gets your files back on another computer."
+msgstr "Bewaar het goed: nodig voor je bestanden op een andere computer."
 
 msgid "Last copy today at {}."
 msgstr "Laatste kopie vandaag om {}."
@@ -3074,7 +3077,7 @@ msgid "Help someone close"
 msgstr "Iemand die je kent helpen"
 
 msgid "Are you the one helping? RustDesk shows you their screen."
-msgstr "Ben jij degene die helpt? RustDesk toont je het scherm van de ander."
+msgstr "Help jij? RustDesk toont je het scherm van de ander."
 
 msgid "Open RustDesk"
 msgstr "RustDesk openen"
@@ -3082,8 +3085,8 @@ msgstr "RustDesk openen"
 msgid "RustDesk is open"
 msgstr "RustDesk is open"
 
-msgid "Its window shows this computer’s ID and one-time password: read them out to your helper."
-msgstr "Het venster toont de ID en het eenmalige wachtwoord van deze computer: lees ze voor aan je helper."
+msgid "Read its ID and one-time password out to your helper."
+msgstr "Lees de ID en het eenmalige wachtwoord voor aan je helper."
 
 msgid "Stop the help"
 msgstr "De hulp stoppen"
@@ -3113,7 +3116,7 @@ msgid "Stop whenever you want"
 msgstr "Stop wanneer je wilt"
 
 msgid "“Stop the help” closes RustDesk and cuts it at once. The password no longer works."
-msgstr "‘De hulp stoppen’ sluit RustDesk en breekt meteen af. Het wachtwoord werkt dan niet meer."
+msgstr "‘De hulp stoppen’ sluit RustDesk meteen. Het wachtwoord werkt dan niet meer."
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "hulp op afstand, overname op afstand, extern bureaublad, ondersteuning op afstand, scherm delen, mijn scherm delen, familielid, familie, TeamViewer, AnyDesk, RustDesk"

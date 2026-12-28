@@ -4,8 +4,8 @@
   "author": "Sterenn OS",
   "role": "Vendor",
   "timestamp": "2026-12-27T15:00:00Z",
-  "last_updated": "2026-12-27T21:30:00Z",
-  "version": 2,
+  "last_updated": "2026-12-28T12:00:00Z",
+  "version": 3,
   "statements": [
     {
       "vulnerability": {
@@ -51,21 +51,22 @@
       "vulnerability": {
         "@id": "https://rustsec.org/advisories/RUSTSEC-2026-0724",
         "name": "RUSTSEC-2026-0724",
-        "description": "zbus before 6.9.0 stops reading from a D-Bus connection when a message header carries a field with a code it does not know"
+        "description": "zbus before 5.19.1, and 6 before 6.9.0, stops reading from a D-Bus connection when a message header carries a field with a code it does not know"
       },
       "timestamp": "2026-12-27T21:30:00Z",
+      "last_updated": "2026-12-28T12:00:00Z",
       "products": [
         {
           "@id": "pkg:oci/sterenn?repository_url=ghcr.io/sterenn-os/sterenn",
-          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.0" }]
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.1" }]
         },
         {
           "@id": "pkg:oci/sterenn-nvidia?repository_url=ghcr.io/sterenn-os/sterenn-nvidia",
-          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.0" }]
+          "subcomponents": [{ "@id": "pkg:cargo/zbus@5.19.1" }]
         }
       ],
-      "status": "affected",
-      "action_statement": "In the programs built here, only accesskit, the accessibility toolkit that libcosmic pins, brings this 5.x version, on a user's own session and accessibility buses, which only that user's programs reach. It has no fixed release yet, and is replaced when a COSMIC update moves accesskit to one that uses a fixed zbus. Until then a program on one of them could stop answering an assistive tool until it is started again. The apps' other zbus is a fixed version. The login and lock screens are built here with a fixed version. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
+      "status": "fixed",
+      "status_notes": "Sterenn OS's own programs use fixed versions, 5.19.1 and 6.9.0, and so do the login and lock screens. COSMIC's other programs carry their copies, which are updated with Fedora's packages."
     }
   ]
 }

@@ -221,17 +221,22 @@ fn time_rules(rules: &Rules) -> Value {
     })
 }
 
-/// The lines of the grants file, for the grants given today
+/// A line of the grants file (parental_verdict.rs)
 fn grant_line(grant: &Grant) -> String {
+    let day = grant.day.map(|day| {
+        let (year, month, day) = crate::calendar::date_of(day);
+        format!(" {year:04}-{month:02}-{day:02}")
+    });
     format!(
-        "{} {} {}",
+        "{} {} {}{}",
         grant.at,
         grant.minutes,
         if grant.past_bedtime {
             "late"
         } else {
             "bedtime"
-        }
+        },
+        day.unwrap_or_default()
     )
 }
 
@@ -506,7 +511,9 @@ mod tests {
                 picture: Some("rocket.png".into()),
                 rules: rules.clone(),
                 used: 10_680,
-                extra: crate::parental_verdict::parse_extra("1797700000 15 bedtime"),
+                extra: crate::parental_verdict::parse_extra(
+                    "1797700000 15 bedtime\n1797700000 0 late 2026-12-09",
+                ),
                 now: now(),
                 requests,
             }],
@@ -516,6 +523,7 @@ mod tests {
         assert_eq!(read.name, "Léa’s laptop");
         assert_eq!(child.requests, list.children[0].requests);
         assert_eq!(child.extra, list.children[0].extra);
+        assert_eq!(child.extra.len(), 2);
         assert_eq!(child.now, now());
         assert_eq!(child.rules.limits, [180; 7]);
         assert_eq!(child.rules.bedtime_start, 21 * 60 + 30);

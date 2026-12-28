@@ -230,13 +230,17 @@ fn should_warn(level: u8, last: Option<(u8, SystemTime)>, now: SystemTime) -> bo
     match last {
         _ if level == 0 => false,
         None => true,
-        Some((last_level, when)) => {
-            level > last_level
-                || now
-                    .duration_since(when)
-                    .is_ok_and(|elapsed| elapsed >= AGAIN)
-        }
+        Some((last_level, when)) => level > last_level || time_again(when, now),
     }
+}
+
+/// Whether a warning told at `when` is told again: a week later, or when
+/// that is over a week ahead (the clock was wrong then)
+fn time_again(when: SystemTime, now: SystemTime) -> bool {
+    let apart = now
+        .duration_since(when)
+        .unwrap_or_else(|ahead| ahead.duration());
+    apart >= AGAIN
 }
 
 fn last_warning() -> Option<(u8, SystemTime)> {
@@ -509,5 +513,8 @@ mod tests {
         // Critical after almost full: at once
         assert!(should_warn(2, Some((1, now - day)), now));
         assert!(!should_warn(1, Some((2, now - day)), now));
+        // Told by a clock that was ahead: again after a week at most
+        assert!(!should_warn(1, Some((1, now + day)), now));
+        assert!(should_warn(1, Some((1, now + 8 * day)), now));
     }
 }

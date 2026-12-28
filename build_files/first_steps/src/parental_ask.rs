@@ -200,13 +200,14 @@ impl App {
     /// parent is there
     pub(super) fn ask_time_row(&self) -> Element<'_, Message> {
         let computers = self.linked.working();
-        let caption = if computers.is_empty() {
-            tr("A parent will see it when they log in.").to_owned()
-        } else {
-            fill(
+        let caption = match computers.as_slice() {
+            [] => tr("A parent will see it when they log in.").to_owned(),
+            [_] => fill(
                 tr("Send the request to {}."),
                 &parental_link::computers_quoted(&computers),
-            )
+            ),
+            // (their names would not fit)
+            _ => tr("Ask on the linked computers.").to_owned(),
         };
         settings::section()
             .add(
@@ -256,7 +257,8 @@ impl App {
     }
 
     /// Where the request is: sent, on its way to a linked computer, or
-    /// answered. None while it goes
+    /// answered. None while it goes. Under a request that could not be sent,
+    /// the words of a button
     fn delivery_words(&self, item: &Item) -> Option<(Level, String, String)> {
         let (level, said, caption) = match self.sent {
             Delivery::Sending => return None,
@@ -270,11 +272,7 @@ impl App {
                 "A parent said no today",
                 "You can ask again tomorrow.",
             ),
-            Delivery::Failed => (
-                Level::Warn,
-                "The request could not be sent",
-                "Try again later.",
-            ),
+            Delivery::Failed => (Level::Warn, "The request could not be sent", "Try again"),
             Delivery::Sent(_) => return self.sent_words(item),
         };
         Some((level, tr(said).to_owned(), tr(caption).to_owned()))
@@ -366,10 +364,7 @@ impl App {
         let user = session_user();
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
-        let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 96),
-            None => widget::icon::from_name(ICON).size(96).into(),
-        };
+        let picture = self.asker(account);
         if self.code.password.is_some() {
             return self.password_step(picture, &name);
         }
@@ -427,7 +422,7 @@ impl App {
         );
         let words = self.delivery_words(item);
         let sent: Element<'_, Message> = match words {
-            // (as high as what comes in its place)
+            // (as high as "Request sent" and its caption)
             None => widget::progress_bar::indeterminate_circular()
                 .size(16.0)
                 .apply(widget::container)
@@ -443,12 +438,17 @@ impl App {
                         .push(status_icon(level, 20))
                         .push(text::body(said)),
                 )
-                .push(
+                .push(if self.sent == Delivery::Failed {
+                    // (here rather than with the other buttons, whose words
+                    // would not all fit)
+                    Element::from(widget::button::standard(caption).on_press(Message::AskAgain))
+                } else {
                     style::dim_caption(caption)
                         .wrapping(Wrapping::Word)
                         .center()
-                        .width(Length::Fill),
-                )
+                        .width(Length::Fill)
+                        .into()
+                })
                 .into(),
         };
         let here = match (time, self.code.exists) {
@@ -469,7 +469,7 @@ impl App {
             .align_x(Alignment::Center)
             .push(picture)
             .push(
-                text::title3(fill(title, &name))
+                text::title3(self.once_read(fill(title, &name)))
                     .center()
                     .width(Length::Fill),
             )
@@ -511,10 +511,6 @@ impl App {
             .padding([space_s, space_m, space_m, space_m])
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Close")).on_press(Message::Close))
-            .push_maybe(
-                (self.sent == Delivery::Failed)
-                    .then(|| widget::button::standard(tr("Try again")).on_press(Message::AskAgain)),
-            )
             .push_maybe(allow);
         style::centered_above_buttons(column, buttons, 460.0)
     }
@@ -526,6 +522,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{} asks for more time",
     "No parent here?",
     "Send the request to {}.",
+    "Ask on the linked computers.",
     "Ask",
     "It shows on {}. A parent can answer there.",
     "Request waiting",
@@ -547,7 +544,6 @@ pub(super) const TEXTS: &[&str] = &[
     "A parent said no today",
     "You can ask again tomorrow.",
     "The request could not be sent",
-    "Try again later.",
     "Is a parent here? They can allow it for today with the parental code or their password.",
     "Is a parent here? They can allow it for today with their password.",
     "Close",

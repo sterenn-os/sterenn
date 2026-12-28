@@ -92,6 +92,8 @@ pub enum Busy {
 #[derive(Clone, Debug)]
 pub enum Message {
     State(State),
+    /// The state read since what was under way ended
+    Reread(State),
     CleanUp,
     Reinstall,
     /// "Empty": the question first (dialog), then EmptyTrash or KeepTrash
@@ -113,6 +115,7 @@ pub enum Message {
 
 pub struct Page {
     state: Option<State>,
+    /// (once it worked, until the state read since says so)
     busy: Option<Busy>,
     /// Free space before cleaning up, to tell how much it freed
     free_before: Option<u64>,
@@ -207,7 +210,7 @@ pub fn read_state() -> State {
     }
 }
 
-fn refresh() -> Task<Message> {
+fn refresh(message: fn(State) -> Message) -> Task<Message> {
     Task::perform(
         async {
             tokio::task::spawn_blocking(read_state)
@@ -222,7 +225,7 @@ fn refresh() -> Task<Message> {
                     firmware_app: false,
                 })
         },
-        |state| cosmic::Action::App(Message::State(state)),
+        move |state| cosmic::Action::App(message(state)),
     )
 }
 
@@ -245,7 +248,7 @@ impl Page {
                 )
             }),
         };
-        (page, refresh())
+        (page, refresh(Message::State))
     }
 
     fn toast(&mut self, message: String) -> Task<Message> {
@@ -255,6 +258,10 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => self.state = Some(state),
+            Message::Reread(state) => {
+                self.state = Some(state);
+                self.busy = None;
+            }
             Message::CleanUp => {
                 self.busy = Some(Busy::Cleaning);
                 self.free_before = disk().map(|disk| disk.free);
@@ -307,7 +314,12 @@ impl Page {
                 }
             }
             Message::Done(busy, result) => {
-                self.busy = None;
+                let read = if matches!(result, Some(Ok(()))) {
+                    Message::Reread
+                } else {
+                    self.busy = None;
+                    Message::State
+                };
                 let toast = match (busy, result) {
                     (_, None) => Task::none(),
                     (_, Some(Err(failure))) => {
@@ -332,7 +344,7 @@ impl Page {
                         self.toast(tr("The trash is empty.").to_owned())
                     }
                 };
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(read)]);
             }
             Message::Open(app) => {
                 let title = if app == FIRMWARE {
@@ -711,6 +723,18 @@ mod tests {
         assert!(parse_df("").is_none());
         assert!(parse_df("   1B-blocks        Used       Avail\n").is_none());
         assert!(parse_df("   1B-blocks        Used       Avail\n255000000000 -\n").is_none());
+    }
+
+    /// As in more_jobs.rs: only the state read since brings the button back
+    #[test]
+    fn a_button_waits_for_the_state_read_since() {
+        let (mut page, _) = Page::new();
+        let _ = page.update(Message::EmptyTrash);
+        let _ = page.update(Message::Done(Busy::Emptying, Some(Ok(()))));
+        let _ = page.update(Message::State(read_state()));
+        assert!(page.busy.is_some());
+        let _ = page.update(Message::Reread(read_state()));
+        assert!(page.busy.is_none());
     }
 
     #[test]

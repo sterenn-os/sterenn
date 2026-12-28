@@ -540,7 +540,7 @@ msgid "The session closes in {}."
 msgstr "La sesión se cierra en {}."
 
 msgid "The session will close at {new} instead of {old}."
-msgstr "La sesión se cerrará a las {new} en lugar de a las {old}."
+msgstr "La sesión se cerrará a las {new}, no a las {old}."
 
 msgid "The session will close at {}."
 msgstr "La sesión se cerrará a las {}."
@@ -564,7 +564,7 @@ msgid "The session closes at {} all the same."
 msgstr "La sesión se cierra a las {} de todos modos."
 
 msgid "Bedtime ({}) does not apply to this time."
-msgstr "La hora de dormir ({}) no se aplica a este tiempo."
+msgstr "Este tiempo puede pasar de las {}."
 
 msgid "B"
 msgstr "B"
@@ -1494,9 +1494,6 @@ msgstr "Puedes volver a pedirlo mañana."
 msgid "The request could not be sent"
 msgstr "No se pudo enviar la solicitud"
 
-msgid "Try again later."
-msgstr "Vuelve a intentarlo más tarde."
-
 msgid "Is a parent here? They can allow it for today with the parental code or their password."
 msgstr "¿Hay un padre o una madre cerca? Puede permitirlo por hoy con el código parental o su contraseña."
 
@@ -1687,8 +1684,8 @@ msgstr "Las últimas copias no se hicieron."
 msgid "{name} can link a phone: files and a remote control."
 msgstr "{name} puede vincular un móvil: archivos y mando a distancia."
 
-msgid "Bedtime has started: the session stays closed until {}."
-msgstr "La hora de dormir ha empezado: la sesión sigue cerrada hasta las {}."
+msgid "The session stays closed until {}."
+msgstr "La sesión sigue cerrada hasta las {}."
 
 msgid "Installed for this child only"
 msgstr "Instalada solo para este niño"
@@ -1850,6 +1847,9 @@ msgstr "¿No hay padres cerca?"
 
 msgid "Send the request to {}."
 msgstr "Enviar la solicitud a {}."
+
+msgid "Ask on the linked computers."
+msgstr "Pedir en los ordenadores vinculados."
 
 msgid "Ask"
 msgstr "Pedir"

@@ -67,6 +67,9 @@ impl App {
                 match result {
                     // The account is now under "Other accounts"
                     Some(Ok(())) => {
+                        if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+                            account.rules = None;
+                        }
                         if self.shown_user() == Some(user.as_str()) {
                             self.page = Page::Home;
                         }

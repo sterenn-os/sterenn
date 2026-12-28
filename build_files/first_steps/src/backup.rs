@@ -13,7 +13,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod alone;
 mod backup_copy;
@@ -68,7 +68,7 @@ fn command(args: &[&str]) -> u8 {
         } => backup_disk::set_up(disk, protected, family, left_out),
         Ask::Who { family, left_out } => who(family, left_out),
         Ask::Password => password(&mut std::io::stdout()),
-        Ask::Now => systemctl(&["start", "--no-block", "sterenn-backup.service"]),
+        Ask::Now => start_copy(),
         Ask::Stop => stop(),
         Ask::Renew => backup_disk::renew(caller().1),
         Ask::Dates(who) => backup_restore::dates(who),
@@ -180,6 +180,20 @@ pub(crate) fn systemctl(args: &[&str]) -> u8 {
         Ok(status) if status.success() => 0,
         _ => 1,
     }
+}
+
+/// How long a copy asked for has to say that it is under way
+const UNDER_WAY_WITHIN: Duration = Duration::from_secs(2);
+
+/// A copy now. Done once it is under way, for the window that asked to show
+/// it (its service checks a few things first)
+pub(crate) fn start_copy() -> u8 {
+    let code = systemctl(&["start", "--no-block", "sterenn-backup.service"]);
+    let asked = Instant::now();
+    while code == 0 && !state().copying && asked.elapsed() < UNDER_WAY_WITHIN {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    code
 }
 
 /// The accounts of people, with their uid and home

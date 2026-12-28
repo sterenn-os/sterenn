@@ -175,8 +175,12 @@ impl Status {
     /// seconds since 1970)
     pub fn due(&self, why: Why, now: u64) -> bool {
         let failed = !self.failed.is_empty();
-        let since = now.saturating_sub(if failed { self.tried } else { self.checked });
-        why != Why::Get && since >= why.wait(failed)
+        let last = if failed { self.tried } else { self.checked };
+        // (dated after now, by a clock that was ahead: not known)
+        let waited = now
+            .checked_sub(last)
+            .is_none_or(|since| since >= why.wait(failed));
+        why != Why::Get && waited
     }
 
     /// For the window: "absent", "fetching", "ready"
@@ -375,7 +379,7 @@ impl Service {
             return Ok(false);
         }
         // Not there and failed a moment ago: not 46 MB again at once
-        if !here && !self.state.failed.is_empty() && now.saturating_sub(self.state.tried) < 60 {
+        if !here && !self.state.failed.is_empty() && now.abs_diff(self.state.tried) < 60 {
             let word = ["offline", "signature", "disk"]
                 .into_iter()
                 .find(|word| *word == self.state.failed)

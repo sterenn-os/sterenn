@@ -440,3 +440,33 @@ fn requests_exit_with_what_they_did() {
         "systemctl stop sterenn-backup.service"
     );
 }
+
+/// Back up now ends once the copy says that it is under way, and does not
+/// wait for ever for one that never does
+#[test]
+fn a_copy_asked_for_is_under_way_once_it_answers() {
+    let host = backup_host("start-copy");
+    let state = State {
+        copying: true,
+        ..State::default()
+    };
+    host.write("/under-way", &state.to_json());
+    host.program(
+        "systemctl",
+        &format!(
+            r#"(sleep 0.3; mkdir -p "$ROOT/run/sterenn-backup" "$ROOT/var/lib/sterenn/backup"
+            : > "$ROOT{}"; cp "$ROOT/under-way" "$ROOT{}") > /dev/null 2>&1 &"#,
+            backup_files::COPYING,
+            backup_files::STATE
+        ),
+    );
+    assert_eq!(start_copy(), 0);
+    assert!(crate::state().copying);
+    let _ = std::fs::remove_file(host.path(backup_files::COPYING));
+    host.program("systemctl", "");
+    assert_eq!(start_copy(), 0);
+    host.program("systemctl", "exit 1");
+    let asked = Instant::now();
+    assert_eq!(start_copy(), 1);
+    assert!(asked.elapsed() < UNDER_WAY_WITHIN);
+}

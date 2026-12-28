@@ -91,8 +91,8 @@ pub const TEXTS: &[&str] = &[
     "Settings",
     "Printers and scanners",
     "Most printers need no setup: turn yours on and print.",
-    "They show in the print window of every app.",
-    "It shows in the print window of every app.",
+    "Every app can print on them.",
+    "Every app can print on it.",
     "{} (default)",
     "Add or set up",
     "Printers",
@@ -105,14 +105,14 @@ pub const TEXTS: &[&str] = &[
     "{} cores",
     "{} GB of memory",
     "Graphics card",
-    "{}. The open driver built into Linux works with it: nothing to install.",
+    "{}. Its driver comes with Linux: nothing to install.",
     "Startup",
     "UEFI, Secure Boot on",
     "UEFI, Secure Boot off",
     "UEFI",
     "Legacy BIOS",
     "No battery on this computer: nothing to set.",
-    "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del.",
+    "Legacy BIOS: press the key shown when it powers on, often F2, F10 or Del.",
     "Battery charge limit",
     "The battery lasts longer when the laptop stays plugged in.",
     "NVIDIA graphics card",
@@ -142,7 +142,7 @@ pub const TEXTS: &[&str] = &[
     "Arial, Times New Roman, Verdana… for documents made on Windows.",
     "Not installed",
     "Every app of your account can use them.",
-    "Other fonts stand in for them: documents made on Windows can look different.",
+    "Without them, documents made on Windows can look different.",
     "Installed. Restart open apps to see them.",
     "Microsoft’s license applies to these fonts.",
     "Read it",
@@ -222,6 +222,8 @@ pub enum Part {
 #[derive(Clone, Debug)]
 pub enum Message {
     State(State),
+    /// The state read since what was under way ended
+    Reread(State),
     /// A button: asks first when the change needs it
     Ask(Job),
     Cancel,
@@ -277,6 +279,7 @@ pub struct Page {
     state: Option<State>,
     /// The tiles to show until the state is read
     present: Present,
+    /// (once it worked, until the state read since says so)
     busy: Option<Job>,
     asking: Option<Job>,
     /// The category whose list is shown in place of the tiles, the apps
@@ -337,14 +340,14 @@ fn info_row<'a>(icon: &'static str, title: &'static str, value: String) -> Eleme
         .into()
 }
 
-fn refresh() -> Task<Message> {
+fn refresh(message: fn(State) -> Message) -> Task<Message> {
     Task::perform(
         async {
             tokio::task::spawn_blocking(read_state)
                 .await
                 .unwrap_or_default()
         },
-        |state| cosmic::Action::App(Message::State(state)),
+        move |state| cosmic::Action::App(message(state)),
     )
 }
 
@@ -385,7 +388,7 @@ impl Page {
         } else {
             Task::none()
         };
-        (page, Task::batch([refresh(), restore]))
+        (page, Task::batch([refresh(Message::State), restore]))
     }
 
     /// A change of the desktop's look, said with a button to take it back.
@@ -419,12 +422,6 @@ impl Page {
         self.failed.take()
     }
 
-    /// Reads at once what the pages show, for the tests
-    #[cfg(test)]
-    pub fn read_now(&mut self) {
-        let _ = self.update(Message::State(read_state()));
-    }
-
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => {
@@ -450,6 +447,10 @@ impl Page {
                     return open;
                 }
             }
+            Message::Reread(state) => {
+                self.busy = None;
+                return self.update(Message::State(state));
+            }
             Message::Ask(job) => {
                 if job.question().is_some() {
                     self.asking = Some(job);
@@ -474,7 +475,13 @@ impl Page {
                 });
             }
             Message::Done(job, result) => {
-                self.busy = None;
+                // (the theme shows the change since the press)
+                let read = if matches!(result, Some(Ok(()))) && !matches!(job, Job::Dark(_)) {
+                    Message::Reread
+                } else {
+                    self.busy = None;
+                    Message::State
+                };
                 let toast = match result {
                     None => Task::none(),
                     Some(Err(failure)) => {
@@ -492,7 +499,7 @@ impl Page {
                         (_, None) => Task::none(),
                     },
                 };
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(read)]);
             }
             Message::OpenSettings(page) => {
                 return self.launch(
@@ -671,10 +678,14 @@ impl Page {
                                 spawn(command[0], &command[1..]);
                             }
                         }
+                        // (opened again at once, the list ticks them)
+                        if let Some(state) = &mut self.state {
+                            state.installed[n].clone_from(&self.chosen[n]);
+                        }
                         self.toast(CATEGORIES[n].done)
                     }
                 };
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(Message::State)]);
             }
             Message::Transfer(message) => return self.transfer_update(message),
             Message::Disks(message) => return self.disks_update(message),
@@ -974,6 +985,9 @@ impl Page {
     }
 }
 
+#[cfg(test)]
+#[path = "more_states_tests.rs"]
+pub mod states;
 #[cfg(test)]
 #[path = "more_use_tests.rs"]
 mod use_tests;

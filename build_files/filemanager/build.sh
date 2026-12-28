@@ -29,6 +29,7 @@ done < <(find "${TOPDIR}/BUILD" -name Cargo.toml -not -path '*/vendor/*')
 test -n "${src}"
 
 python3 /filemanager/patch.py "${src}"
+python3 /filemanager/english_only.py "${src}/i18n"
 
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR
 # (Containerfile.helpers). The package's own sources are touched, so they

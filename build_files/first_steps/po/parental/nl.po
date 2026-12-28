@@ -217,13 +217,13 @@ msgid "Something unexpected went wrong. Nothing was changed."
 msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
 
 msgid "Try again"
-msgstr "Opnieuw proberen"
+msgstr "Opnieuw"
 
 msgid "Network settings"
 msgstr "Netwerkinstellingen"
 
 msgid "Report the problem"
-msgstr "Het probleem melden"
+msgstr "Probleem melden"
 
 msgid "Technical details"
 msgstr "Technische details"
@@ -1491,9 +1491,6 @@ msgstr "Je kunt het morgen opnieuw vragen."
 msgid "The request could not be sent"
 msgstr "Het verzoek kon niet worden verstuurd"
 
-msgid "Try again later."
-msgstr "Probeer het later opnieuw."
-
 msgid "Is a parent here? They can allow it for today with the parental code or their password."
 msgstr "Is er een ouder in de buurt? Die kan het voor vandaag toestaan met de oudercode of het eigen wachtwoord."
 
@@ -1684,8 +1681,8 @@ msgstr "De laatste kopieën zijn niet gelukt."
 msgid "{name} can link a phone: files and a remote control."
 msgstr "{name} kan een telefoon koppelen: bestanden en afstandsbediening."
 
-msgid "Bedtime has started: the session stays closed until {}."
-msgstr "Bedtijd is begonnen: de sessie blijft dicht tot {}."
+msgid "The session stays closed until {}."
+msgstr "De sessie blijft dicht tot {}."
 
 msgid "Installed for this child only"
 msgstr "Alleen voor dit kind geïnstalleerd"
@@ -1847,6 +1844,9 @@ msgstr "Geen ouder in de buurt?"
 
 msgid "Send the request to {}."
 msgstr "Het verzoek naar {} sturen."
+
+msgid "Ask on the linked computers."
+msgstr "Vragen op de gekoppelde computers."
 
 msgid "Ask"
 msgstr "Vragen"
