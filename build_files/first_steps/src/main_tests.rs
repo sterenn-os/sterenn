@@ -14,6 +14,7 @@ mod states;
 fn everything_fits() {
     fits_check::each_language("tests::everything_fits", || {
         i18n::init(&i18n::TOUR);
+        let _host = states::host();
         let mut wrong = Vec::new();
         let (mut tour, _) = App::<FirstStepsTour>::init(Core::default(), Mode::FirstSteps);
         tour.display_read = true;

@@ -4,6 +4,16 @@
 
 use super::*;
 use crate::readiness::{Check, Pci};
+use sterenn_apps::host::Host;
+
+/// An installed system: Parental controls has its row, and the NVIDIA
+/// edition its button
+pub fn host() -> Host {
+    let host = Host::new("tour-fits");
+    host.write(PARENTAL, "");
+    host.write(system::UPDATES_HELPER, "");
+    host
+}
 
 fn card(class: &str, vendor: &str, driver: Option<&str>, name: &str) -> Pci {
     Pci {
