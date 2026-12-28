@@ -63,19 +63,24 @@ grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
 
 # zbus.patch gives Cargo.lock the zbus that fixes RUSTSEC-2026-0724. Fedora's
 # vendor/ only holds the crates of its own lock, so it is filled again from
-# the patched one. This step goes once Fedora's cosmic-greeter has zbus 6.9.0
-# or later: the patch no longer applies then, and this build fails.
-patch --directory="${src}" --strip=1 --forward --fuzz=0 \
-    < "$(dirname "$0")/zbus.patch"
-(
-    cd "${src}"
-    # Fedora's configuration replaces crates.io with vendor/: aside meanwhile
-    mv .cargo/config.toml /tmp/cargo-config.toml
-    rm -rf vendor
-    CARGO_HOME=/tmp/cargo-home CARGO_NET_RETRY=10 cargo vendor --locked vendor >/dev/null
-    mv /tmp/cargo-config.toml .cargo/config.toml
-)
-grep -qx 'version = "6.9.0"' "${src}/vendor/zbus/Cargo.toml"
+# the patched one. Skipped once Fedora's cosmic-greeter has zbus 6.9.0 or
+# later: this step and the patch can go then.
+if "$(dirname "$0")/old-zbus.sh" "${src}/Cargo.lock"; then
+    patch --directory="${src}" --strip=1 --forward --fuzz=0 \
+        < "$(dirname "$0")/zbus.patch"
+    (
+        cd "${src}"
+        # Fedora's configuration replaces crates.io with vendor/: aside meanwhile
+        mv .cargo/config.toml /tmp/cargo-config.toml
+        rm -rf vendor
+        CARGO_HOME=/tmp/cargo-home CARGO_NET_RETRY=10 cargo vendor --locked vendor >/dev/null
+        mv /tmp/cargo-config.toml .cargo/config.toml
+    )
+    grep -qx 'version = "6.9.0"' "${src}/vendor/zbus/Cargo.toml"
+else
+    grep -qx 'name = "zbus"' "${src}/Cargo.lock"
+    echo "cosmic-greeter has zbus 6.9.0 or later: remove zbus.patch" >&2
+fi
 
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR
 # (Containerfile.helpers). The package's own sources are touched, so they

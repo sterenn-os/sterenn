@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           result=applies
-          check() { # <upstream repository> <patch>
+          check() { # <upstream repository> <patch> [<script that says if it is still needed>]
             local work commit
             work="$(mktemp -d)"
             if ! .github/scripts/retry.sh git clone --quiet --depth 1 "https://github.com/$1.git" "${work}/code"; then
@@ -46,6 +46,10 @@ jobs:
               return
             fi
             commit="$(git -C "${work}/code" rev-parse --short HEAD)"
+            if [[ -n "${3:-}" ]] && ! "$3" "${work}/code/Cargo.lock"; then
+              echo "$2 is no longer needed on $1's main branch (${commit})"
+              return
+            fi
             if patch --directory="${work}/code" --strip=1 --forward --fuzz=0 --dry-run \
                 < "$2" > "${work}/log" 2>&1; then
               echo "$2 applies on $1's main branch (${commit})"
@@ -64,6 +68,7 @@ jobs:
             } >> "${REPORT}"
           }
           check pop-os/cosmic-greeter build_files/greeter/user-switch.patch
+          check pop-os/cosmic-greeter build_files/greeter/zbus.patch build_files/greeter/old-zbus.sh
           check pop-os/cosmic-applets build_files/applets/power-switch-user.patch
           check pop-os/cosmic-osd build_files/osd/session-language.patch
           echo "RESULT=${result}" >> "${GITHUB_ENV}"
