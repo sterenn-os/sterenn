@@ -6,6 +6,8 @@
 TURNS=4
 # Seconds that an app has to show its window: this machine draws without a GPU
 LIMIT=90
+# One of our windows, to know whether any opens
+WORKS="/usr/libexec/sterenn-tour --shortcuts"
 
 # The apps that our programs offer to install, one per line
 apps_offered() {
@@ -42,6 +44,22 @@ app_opens() {
     return 1
 }
 
+# After an app that shows nothing: the desktop itself may be stuck since the
+# app before
+desktop_works() {
+    local said
+    said="$(window_of 30 0 "${WORKS}")" || true
+    vm "pkill -u ${DEMO_USER} -f '^${WORKS}'" || true
+    [[ "$(jq -r '.window != null' <<< "${said}" 2>/dev/null)" == true ]] && return
+    vm "loginctl show-user ${DEMO_USER}; free -m
+        runuser -u ${DEMO_USER} -- env ${DEMO_ENV} timeout 10 busctl --user call org.freedesktop.portal.Desktop \
+            /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadOne ss org.freedesktop.appearance color-scheme
+        journalctl -b --no-pager --since -3min -p warning | tail -n 40" || true
+    # What it shows, in words
+    tesseract "${OUT}/${SHOTS}/$1.png" - 2>/dev/null | grep . | head -n 20 || true
+    fail "No window opens any more since $1"
+}
+
 # Usage: app_install <Flatpak id>, from where our programs take it (flatpaks.rs)
 app_install() {
     local from=flathub
@@ -59,7 +77,7 @@ part_run() {
     (( $(wc -l <<< "${installed}") > 10 )) || fail "Few apps came with the system: ${installed}"
     log "The $(wc -l <<< "${installed}") apps that come with the system"
     for app in ${installed}; do
-        app_opens "${app}" || problem "${app} does not open"
+        app_opens "${app}" || { problem "${app} does not open"; desktop_works "${app}"; }
     done
     offered="$(apps_offered)" || fail "The apps offered could not be read"
     log "The apps offered, turn $(( now + 1 )) of ${TURNS}"
@@ -67,7 +85,7 @@ part_run() {
         (( turn++ % TURNS == now )) || continue
         app_install "${app}" > "${WORK}/install.log" 2>&1 \
             || { tail -n 5 "${WORK}/install.log"; problem "${app} cannot be installed"; continue; }
-        app_opens "${app}" || problem "${app} installs and does not open"
+        app_opens "${app}" || { problem "${app} installs and does not open"; desktop_works "${app}"; }
         vm "flatpak uninstall --system --noninteractive -y --delete-data ${app}" >/dev/null 2>&1 || true
     done
 
