@@ -245,7 +245,7 @@ pub fn read_state() -> State {
         } else {
             None
         },
-        efi: Path::new("/sys/firmware/efi").exists(),
+        efi: host::file("/sys/firmware/efi").exists(),
         fonts: data.join("fonts/microsoft-core-fonts").is_dir(),
         vms: has(VMS),
         flatpark: output("flatpak", &["remotes", "--user", "--columns=name"])
