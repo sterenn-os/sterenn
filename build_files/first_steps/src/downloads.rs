@@ -581,11 +581,13 @@ impl Application for App {
     fn on_escape(&mut self) -> Task<Message> {
         if self.menu.is_some() {
             self.menu = None;
-        } else if self.cards.is_empty() && matches!(self.dialog, Some(Dialog::Torrents(Some(_)))) {
+        } else if !self.cards.is_empty() {
+            // (the dialog under it stays, with what was typed)
+            failure::step_back(&mut self.cards);
+        } else if matches!(self.dialog, Some(Dialog::Torrents(Some(_)))) {
             // As "Not now": back to Add links, the torrents aside
             return downloads_add_torrent::update(self, TorrentMessage::Answer(false));
-        } else if !self.cards.is_empty() || self.dialog.is_some() {
-            self.cards.clear();
+        } else if self.dialog.is_some() {
             self.close_dialog();
         } else if self.details.is_some() {
             self.details = None;
@@ -895,12 +897,7 @@ impl App {
                 }
             }
             Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
-            Message::CloseDialog => {
-                self.close_dialog();
-                if !self.cards.is_empty() {
-                    self.cards.remove(0);
-                }
-            }
+            Message::CloseDialog => self.close_dialog(),
             Message::Answered(Ok(_)) => {}
             Message::Answered(Err(error)) => self.failed(&error),
             Message::Trashed(id, Ok(())) => {

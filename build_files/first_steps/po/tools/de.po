@@ -2421,8 +2421,8 @@ msgstr "Ein iPhone gibt seine Benachrichtigungen nicht weiter. Hier erscheinen s
 msgid "Connected. Battery {}%."
 msgstr "Verbunden. Akku bei {} %."
 
-msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
-msgstr "Nicht verbunden: Es ist weg oder sein WLAN ist aus. Es verbindet sich von selbst wieder."
+msgid "Away, or its Wi-Fi is off. It comes back by itself."
+msgstr "Weg oder WLAN aus. Kommt selbst wieder."
 
 msgid "Ring"
 msgstr "Klingeln lassen"
@@ -2440,7 +2440,7 @@ msgid "Send files to the phone"
 msgstr "Dateien ans Handy senden"
 
 msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
-msgstr "Sie landen in seinen Downloads. Vom Handy aus: Teilen, dann KDE Connect."
+msgstr "In seine Downloads. Vom Handy aus: Teilen, dann KDE Connect."
 
 msgid "Send…"
 msgstr "Senden…"
@@ -2449,7 +2449,7 @@ msgid "Notifications of the phone"
 msgstr "Benachrichtigungen des Handys"
 
 msgid "Messages and calls show here, and you can answer messages."
-msgstr "Nachrichten und Anrufe erscheinen hier, und Sie können auf Nachrichten antworten."
+msgstr "Nachrichten und Anrufe hier sehen, Nachrichten beantworten."
 
 msgid "Another phone"
 msgstr "Ein anderes Handy"

@@ -4,7 +4,7 @@
 use super::*;
 use crate::use_check::{self, Person, on_a_new_account};
 use cosmic::iced::Point;
-use cosmic::iced::keyboard::key::Named;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use sterenn_apps::host::Host;
 
 const PAUL: u32 = 1001;
@@ -77,6 +77,19 @@ fn writes(lea: &mut Person<Board>, label: &str, words: &str) {
     let label = lea.sees(label).at;
     lea.clicks_at(Point::new(label.x + 40.0, label.y + label.height + 40.0));
     lea.types(words);
+}
+
+/// A note of Tom's waits each time the board opens
+#[test]
+fn everything_can_be_pressed() {
+    let test = "board::use_tests::everything_can_be_pressed";
+    let waits = || {
+        if owned_by(&box_of("tom"), TOM) && notes_in("lea").is_empty() {
+            tom_writes("Can we have pizza?");
+        }
+        Flags
+    };
+    crate::press_check::nothing_goes_wrong::<Board>(test, SIZE, |host| _ = family(host), waits);
 }
 
 #[test]
@@ -195,6 +208,34 @@ fn a_note_not_left_leads_back() {
             }
         }
         assert!(notes_in("tom").is_empty());
+    });
+}
+
+/// The disk refuses to keep that Tom's note was read: Escape and Alt + Left
+/// close what says so, and the answer being written stays
+#[test]
+fn what_did_not_work_closes_alone() {
+    let test = "board::use_tests::what_did_not_work_closes_alone";
+    on_a_new_account(test, |host| {
+        if !family(host) {
+            return;
+        }
+        tom_writes("Can we have pizza?");
+        let mut lea = opens();
+        let kept = sterenn_apps::system::xdg("XDG_STATE_HOME", ".local/state").join("sterenn");
+        std::fs::create_dir_all(kept.parent().expect("a folder")).expect("a folder");
+        std::fs::write(&kept, "").expect("a file in its place");
+        let ways: [fn(&mut Person<Board>); 2] = [
+            |lea| lea.presses(Named::Escape),
+            |lea| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ];
+        for way in ways {
+            lea.clicks("Mark as read");
+            lea.sees("“Mark as read” did not work");
+            way(&mut lea);
+            assert!(!lea.shows("“Mark as read” did not work"));
+            lea.sees("Can we have pizza?");
+        }
     });
 }
 

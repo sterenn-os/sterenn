@@ -35,13 +35,18 @@ fn refused_when(unix: i64, today: i64) -> Option<String> {
 }
 
 /// A list of sites of the rules
-fn list_mut(rules: &mut Rules, list: SiteList) -> &mut BTreeSet<String> {
+pub(super) fn list_mut(rules: &mut Rules, list: SiteList) -> &mut BTreeSet<String> {
     match list {
         SiteList::Blocked => &mut rules.blocked_sites,
         SiteList::Exceptions => &mut rules.exception_sites,
         SiteList::Allowed => &mut rules.allowed_sites,
         SiteList::School => &mut rules.school_sites,
     }
+}
+
+/// The filter takes no more sites than that
+fn is_full(sites: &BTreeSet<String>) -> bool {
+    sites.len() >= parental_sites::MAX_SITES
 }
 
 impl App {
@@ -55,8 +60,11 @@ impl App {
             return Task::none();
         };
         let sites = list_mut(&mut rules, *list);
+        if is_full(sites) {
+            return Task::none();
+        }
         self.site.clear();
-        if sites.len() >= parental_sites::MAX_SITES || !sites.insert(site) {
+        if !sites.insert(site) {
             return Task::none();
         }
         self.update(Message::Rules(rules))
@@ -76,10 +84,11 @@ impl App {
         let Some(mut rules) = self.shown_rules() else {
             return Task::none();
         };
-        self.refused.retain(|(refused, _)| *refused != site);
-        if rules.allowed_sites.len() < parental_sites::MAX_SITES {
-            rules.allowed_sites.insert(site);
+        if is_full(&rules.allowed_sites) {
+            return Task::none();
         }
+        self.refused.retain(|(refused, _)| *refused != site);
+        rules.allowed_sites.insert(site);
         self.update(Message::Rules(rules))
     }
 
@@ -123,6 +132,7 @@ impl App {
                 tr("Only these sites open once screen time is used up."),
             ),
         };
+        let full = is_full(sites);
         let mut adding = widget::column::with_capacity(2).spacing(space_s).push(
             widget::row::with_capacity(2)
                 .spacing(space_s)
@@ -134,12 +144,16 @@ impl App {
                         .on_submit(|_| Message::AddSite)
                         .width(Length::Fill),
                 )
-                .push(
-                    widget::button::suggested(tr("Add"))
-                        .on_press_maybe((!self.site.trim().is_empty()).then_some(Message::AddSite)),
-                ),
+                .push(widget::button::suggested(tr("Add")).on_press_maybe(
+                    (!full && !self.site.trim().is_empty()).then_some(Message::AddSite),
+                )),
         );
-        if self.site_invalid {
+        if full {
+            adding = adding.push(warning_caption(fill(
+                tr("{} sites at most. Remove one to add another."),
+                &parental_sites::MAX_SITES.to_string(),
+            )));
+        } else if self.site_invalid {
             adding = adding.push(warning_caption(
                 tr("This is not the address of a website.").to_owned(),
             ));
@@ -189,7 +203,7 @@ impl App {
                             .into(),
                         style::dim_caption(when.clone()).into(),
                         widget::button::standard(tr("Allow"))
-                            .on_press(Message::AllowRefused(site.clone()))
+                            .on_press_maybe((!full).then(|| Message::AllowRefused(site.clone())))
                             .into(),
                     ])
                     .align_y(Alignment::Center)

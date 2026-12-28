@@ -14,6 +14,7 @@ use cosmic::widget::{self, text_editor};
 use cosmic::{Element, theme};
 use serde_json::{Value, json};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use sterenn_apps::downloads_list::{self as list, Problem, QUALITIES, VIDEO_TOOL_SIZE, site};
 use sterenn_apps::i18n::{fill, tr, tr_n};
@@ -74,7 +75,7 @@ pub const FETCH_WAIT: Duration = Duration::from_secs(3600);
 /// "Add links" while it is open
 pub struct Adding {
     pub links: text_editor::Content<cosmic::Renderer>,
-    /// Grows with each change of the text: only the last look counts
+    /// Another number at each change of the text: only the last look counts
     pub typed: u64,
     pub looked: Option<Vec<Looked>>,
     pub looking: bool,
@@ -126,7 +127,7 @@ impl Adding {
     fn new(text: &str, settings: list::Settings) -> Adding {
         Adding {
             links: text_editor::Content::with_text(text),
-            typed: 1,
+            typed: next_look(),
             looked: None,
             looking: false,
             videos: None,
@@ -219,16 +220,22 @@ pub fn open(app: &mut App, text: &str) -> Task<Message> {
         .as_ref()
         .map(|snapshot| snapshot.settings)
         .unwrap_or_default();
-    app.dialog = Some(Dialog::Add(Box::new(Adding::new(
-        &links.join("\n"),
-        settings,
-    ))));
+    let adding = Box::new(Adding::new(&links.join("\n"), settings));
+    let typed = adding.typed;
+    app.dialog = Some(Dialog::Add(adding));
     let focus = cosmic::iced::widget::operation::focus(widget::Id::new(LINKS));
     if links.is_empty() {
         focus
     } else {
-        Task::batch([focus, look_soon(1)])
+        Task::batch([focus, look_soon(typed)])
     }
+}
+
+/// Never the same number twice: what a closed dialog had asked for does
+/// not land in the next one
+fn next_look() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
 /// Looks at the links once the typing stops
@@ -273,7 +280,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             let edits = action.is_edit();
             adding.links.perform(action);
             if edits {
-                adding.typed += 1;
+                adding.typed = next_look();
                 adding.looked = None;
                 adding.videos = None;
                 adding.video_looking = false;

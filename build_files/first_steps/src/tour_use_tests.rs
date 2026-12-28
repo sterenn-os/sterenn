@@ -1,7 +1,7 @@
 // The tours and their windows, used as a person does (use_check.rs)
 
 use super::*;
-use cosmic::iced::keyboard::key::Named;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use press_check::nothing_goes_wrong;
 
 /// A laptop with all that the tours speak of: an NVIDIA card, a battery that
@@ -286,6 +286,35 @@ fn the_first_steps_end() {
     });
 }
 
+/// Something did not work: Escape and Alt+Left close what says so, on the
+/// page where it happened
+#[test]
+fn a_page_stays_under_what_did_not_work() {
+    let test = "use_tests::a_page_stays_under_what_did_not_work";
+    use_check::on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        let mut lea = use_check::Person::<App<FirstStepsTour>>::opens(Mode::FirstSteps, TOUR_SIZE);
+        lea.clicks("Windows");
+        lea.clicks("Next");
+        let page = lea.window.app.page_i;
+        for back in [Modifiers::empty(), Modifiers::ALT] {
+            let failure = failure::local("No space left on device");
+            let failed = Failed::new("Dark", failure, Message::Turn(1));
+            lea.is_answered(Message::Failed(Box::new(failed)));
+            lea.sees("“Dark” did not work");
+            lea.presses_with(Modifiers::ALT, Named::ArrowRight);
+            lea.sees("“Dark” did not work");
+            match back {
+                Modifiers::ALT => lea.presses_with(back, Named::ArrowLeft),
+                _ => lea.presses(Named::Escape),
+            }
+            assert!(!lea.shows("“Dark” did not work"));
+            assert_eq!(lea.window.app.page_i, page);
+        }
+    });
+}
+
 /// Someone who double-clicks everything, as on their old computer: the first
 /// choice stays, and no page is missed. Someone quick goes as fast as they
 /// like, back too
@@ -369,14 +398,59 @@ fn a_language_and_a_keyboard_are_chosen() {
         lea.clicks("Barrierefreiheit");
         use_check::gives(host, "cosmic-randr", "echo 'No such mode' >&2; exit 1");
         lea.clicks("Groß");
-        lea.sees("Try again");
+        lea.sees("Erneut versuchen");
         std::fs::write(&randr, screens).expect("the screens");
-        lea.clicks("Try again");
-        lea.until(|lea| !lea.shows("Try again"));
+        lea.clicks("Erneut versuchen");
+        lea.until(|lea| !lea.shows("Erneut versuchen"));
         lea.until(|_| std::fs::exists(host.path("/screens")).unwrap_or_default());
         lea.presses(Named::Enter);
         lea.clicks("Weiter");
         assert!(lea.left());
+    });
+}
+
+/// The language screen: a keyboard, a language or a screen reader that the
+/// session does not take says so, and nothing restarts
+#[test]
+fn a_language_that_is_not_kept_says_so() {
+    let test = "use_tests::a_language_that_is_not_kept_says_so";
+    use_check::on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        // (a folder in the place of the file being written)
+        let refused = |file: &str| {
+            let file = system::config_dir().join(file);
+            std::fs::create_dir_all(&file).expect("a folder in the way");
+            file
+        };
+        let keyboard = refused("cosmic/com.system76.CosmicComp/.xkb_config.tmp");
+        let language = refused(&format!("sterenn/.{}.tmp", live_locale::CHOSEN));
+        let mut lea =
+            use_check::Person::<live_start::LanguageScreen>::opens(true, live_start::WINDOW_SIZE);
+        lea.clicks("Deutsch");
+        lea.sees("Erneut versuchen");
+        std::fs::remove_dir(keyboard).expect("the way is free");
+        lea.clicks("Erneut versuchen");
+        lea.until(|lea| !lea.shows("Erneut versuchen"));
+        assert!(system::cosmic_read("com.system76.CosmicComp", "xkb_config").is_some());
+        lea.clicks("Weiter");
+        lea.clicks("Neu starten");
+        lea.sees("Erneut versuchen");
+        assert!(!host.calls().iter().any(|call| call.starts_with("pkexec ")));
+        std::fs::remove_dir(language).expect("the way is free");
+        lea.clicks("Erneut versuchen");
+        lea.until(|_| host.calls().iter().any(|call| call.starts_with("pkexec ")));
+        // The first screen of the live system: no screen reader there
+        let mut lea =
+            use_check::Person::<live_start::LanguageScreen>::opens(false, live_start::WINDOW_SIZE);
+        lea.clicks("Accessibility");
+        std::fs::remove_file(host.path("/bin/orca")).expect("the screen reader");
+        lea.clicks("Screen reader");
+        lea.sees("Try again");
+        use_check::gives(host, "orca", "");
+        lea.clicks("Try again");
+        lea.until(|_| host.calls().iter().any(|call| call.starts_with("orca")));
+        assert!(!lea.shows("Try again"));
     });
 }
 

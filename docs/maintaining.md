@@ -23,7 +23,7 @@ together, [architecture.md](architecture.md).
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
-| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer and on one where nothing works (`people_check.rs`) |
+| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer, on one where nothing works, and leaving in the middle of what is under way (`people_check.rs`, whose counts are in the run's log) |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch`, `sterenn-updates-helper` and `sterenn-bootc` in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
@@ -359,9 +359,9 @@ changes to COSMIC no longer fitting the new code:
     `/usr/libexec/sterenn-switch-user`). The open sessions are read again
     at each signal of logind, on one connection, and every 30 seconds.
 
-  `check-cosmic-patches.yml` tries this patch, the applets' one and the
-  password dialog's one every Wednesday on the main branch of COSMIC's code:
-  its issue says which parts to adapt before the next release.
+  `check-cosmic-patches.yml` tries this patch, `zbus.patch`, the applets'
+  one and the password dialog's one every Wednesday on the main branch of
+  COSMIC's code: its issue says which parts to adapt before the next release.
 
   To regenerate it against the new release:
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
@@ -374,9 +374,10 @@ changes to COSMIC no longer fitting the new code:
      `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
 - **Login screen's zbus** (`build_files/greeter/zbus.patch`, only its
   `Cargo.lock`, applied with no fuzz). When Fedora's lock has zbus 6.9.0 or
-  later, remove the patch and its step in `build.sh`. Otherwise, in the clone
-  above: `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the
-  changes to other crates than zbus's own, and write the new patch.
+  later, the build skips the patch and says so: remove it, `old-zbus.sh` and
+  their step in `build.sh`. Otherwise, in the clone above:
+  `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the changes
+  to other crates than zbus's own, and `git diff Cargo.lock > zbus.patch`.
 - **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
   user" in the power menu, applied with no fuzz). Regenerate it the same way
   from `pop-os/cosmic-applets`. It must still contain the marker comment

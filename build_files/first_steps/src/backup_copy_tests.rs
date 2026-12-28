@@ -318,6 +318,34 @@ cat "$s" >> "$ROOT/seen"; echo >> "$ROOT/seen""#,
     assert_eq!(done, [3, 8, 13]);
 }
 
+/// From the drive's mount on, before anything is measured: the window shows
+/// it, and a copy cut short there says so (ended)
+#[test]
+fn a_copy_that_gets_ready_shows_at_once() {
+    let host = copy_host("ready");
+    crate::save(&State {
+        who: "paul".to_owned(),
+        index: 3,
+        count: 3,
+        total: 9,
+        done: 9,
+        ..State::default()
+    });
+    host.program(
+        "mount",
+        r#"cp "$ROOT/var/lib/sterenn/backup/state.json" "$ROOT/seen"; exit 32"#,
+    );
+    assert_eq!(run(), 1);
+    let seen = std::fs::read_to_string(host.path("/seen")).unwrap();
+    let ready = State {
+        copying: true,
+        ..State::default()
+    };
+    assert_eq!(State::parse(&seen), Some(ready));
+    let state = crate::state();
+    assert!(!state.copying && state.problem == Some(Problem::Failed));
+}
+
 #[test]
 fn a_month_after_the_last_check_a_twelfth_is_read_again() {
     let host = copy_host("check");

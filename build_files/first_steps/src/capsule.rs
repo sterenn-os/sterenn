@@ -277,7 +277,9 @@ impl App {
     /// Escape, Alt + Left: the settings close. The album goes back to
     /// today's capsule, an older capsule to the album
     fn back(&mut self) -> Task<Message> {
-        if self.settings {
+        if !self.cards.is_empty() {
+            failure::step_back(&mut self.cards);
+        } else if self.settings {
             self.settings = false;
         } else if self.page == Page::Album {
             return self.update(Message::Today);

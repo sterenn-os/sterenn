@@ -501,7 +501,9 @@ impl App {
     }
 
     fn back(&mut self) {
-        if self.dialog.is_some() {
+        if !self.cards.is_empty() {
+            failure::step_back(&mut self.cards);
+        } else if self.dialog.is_some() {
             self.dialog = None;
         } else if self.page == Page::Notebook {
             self.page = Page::Home;

@@ -6,6 +6,7 @@
 // A text that says how many of something there are has a form per count
 // (`tr_n`, msgid_plural in the PO files).
 
+use std::cell::Cell;
 use std::sync::OnceLock;
 
 /// A language the apps speak, and what writing it takes beyond its
@@ -426,12 +427,29 @@ fn translations() -> Option<&'static [Entry]> {
 /// words that read differently there, as glib's Q_() does: "App Library
 /// folder|Web apps" is "Web apps" in English, "Applis web" in French.
 pub fn tr(text: &'static str) -> &'static str {
+    if let Some(code) = SPOKEN.get() {
+        return tr_in(code, text);
+    }
     let english = without_context(text);
     translations()
         .and_then(|entries| entries.iter().find(|entry| entry.id == text))
         .and_then(|entry| entry.forms.first())
         .filter(|translated| !translated.is_empty())
         .map_or(english, String::as_str)
+}
+
+thread_local! {
+    /// The language of `speaking`, while it runs
+    static SPOKEN: Cell<Option<&'static str>> = const { Cell::new(None) };
+}
+
+/// Makes what `show` does with `tr`'s texts in the language given, whatever
+/// the session's: a dialog shared with the other windows
+pub fn speaking<T>(code: &'static str, show: impl FnOnce() -> T) -> T {
+    let before = SPOKEN.replace(Some(code));
+    let shown = show();
+    SPOKEN.set(before);
+    shown
 }
 
 /// A text of the program's catalog in the language given ("fr", "en"),

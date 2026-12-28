@@ -255,16 +255,22 @@ impl Page {
     }
 
     /// Back (Escape, Alt + Left): out of a question, then out of the set-up
-    /// or of Get files back. False when the page has nothing to close
-    pub fn back(&mut self) -> bool {
-        if self.password.take().is_some() || self.who.take().is_some() {
-            return true;
+    /// or of Get files back
+    pub fn back(&self) -> Back<Message> {
+        if self.password.is_some() {
+            Back::Page(Message::ClosePassword)
+        } else if self.who.is_some() {
+            Back::Page(Message::Who(form::WhoMessage::Cancel))
+        } else if matches!(self.view, View::Status) {
+            Back::Leave
+        } else {
+            Back::Page(Message::Cancel)
         }
-        if matches!(self.view, View::Status) {
-            return false;
-        }
-        self.view = View::Status;
-        true
+    }
+
+    /// The set-up is under way: its page stays until the helper has answered
+    pub fn is_starting(&self) -> bool {
+        matches!(&self.view, View::SetUp(form) if form.starting)
     }
 
     fn read(&self) -> Task<Message> {
@@ -355,6 +361,7 @@ impl Page {
                     self.measure(),
                 ]);
             }
+            Message::Cancel if self.is_starting() => {}
             Message::Cancel => self.view = View::Status,
             Message::Form(message) => return self.form_update(message),
             Message::Who(message) => return self.who_update(message),
@@ -504,7 +511,10 @@ impl Page {
             Asked::Sizes => self.sizes = Some(sizes(&answer.out)),
             Asked::Password => self.password = Some(answer.out.trim_end().to_owned()),
             Asked::Open(..) => {
-                self.view = View::Status;
+                // (gone on to another page meanwhile: it stays)
+                if matches!(self.view, View::Restore(_)) {
+                    self.view = View::Status;
+                }
                 let path = answer.out.trim().to_owned();
                 return Task::batch([
                     self.read(),

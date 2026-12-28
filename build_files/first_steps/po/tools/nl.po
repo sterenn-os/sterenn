@@ -2402,8 +2402,8 @@ msgstr "Een iPhone houdt zijn meldingen voor zichzelf: ze kunnen hier niet versc
 msgid "Connected. Battery {}%."
 msgstr "Verbonden. Batterij {}%."
 
-msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
-msgstr "Niet verbonden: weg, of de wifi staat uit. Hij komt vanzelf terug."
+msgid "Away, or its Wi-Fi is off. It comes back by itself."
+msgstr "Weg, of de wifi is uit. Komt vanzelf terug."
 
 msgid "Ring"
 msgstr "Laten rinkelen"

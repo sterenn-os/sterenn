@@ -36,7 +36,7 @@ pub const TEXTS: &[&str] = &[
     "Open Files",
     "An iPhone keeps its notifications to itself: they cannot show here.",
     "Connected. Battery {}%.",
-    "Not connected: away, or its Wi-Fi is off. It comes back by itself.",
+    "Away, or its Wi-Fi is off. It comes back by itself.",
     "Ring",
     "Unlink…",
     "Photos of the phone",
@@ -229,15 +229,10 @@ impl Page {
             Message::Read(Ok(state)) => {
                 self.reading = false;
                 // Linking ends once the phone said yes or no
-                if let Some(id) = &self.linking
-                    && state
-                        .phones
-                        .iter()
-                        .find(|phone| phone.id == *id)
-                        .is_none_or(|phone| phone.pair != Pair::Asked)
-                {
-                    self.linking = None;
-                }
+                let mut phones = state.phones.iter();
+                self.linking = phones
+                    .find(|phone| phone.pair == Pair::Asked)
+                    .map(|phone| phone.id.clone());
                 // A phone just linked: its page, not the setup. None left:
                 // the setup is the page itself
                 let before = self
@@ -426,21 +421,26 @@ impl Page {
         Task::none()
     }
 
-    /// Back (the up link, Alt + Left): out of a question, then out of
-    /// "Another phone". False when the page has nothing to close
-    pub fn back(&mut self) -> bool {
-        if self.unlinking.take().is_some() {
-            return true;
+    /// Back (Escape, Alt + Left): what a question's second button does, then
+    /// out of "Another phone"
+    pub fn back(&self) -> Back<Message> {
+        if self.unlinking.is_some() {
+            Back::Page(Message::KeepLinked)
+        } else if let Some(id) = &self.linking {
+            Back::Page(Message::Cancel(id.clone()))
+        } else if let Some(phone) = self.asked_by() {
+            Back::Page(Message::Cancel(phone.id.clone()))
+        } else if self.adding {
+            Back::Page(Message::CloseSetup)
+        } else {
+            Back::Leave
         }
-        if let Some(id) = self.linking.clone() {
-            let _ = self.update(Message::Cancel(id));
-            return true;
-        }
-        if self.adding {
-            self.adding = false;
-            return true;
-        }
-        false
+    }
+
+    /// The phone that asks to be linked
+    fn asked_by(&self) -> Option<&phone_link::Phone> {
+        let phones = &self.state.as_ref()?.phones;
+        phones.iter().find(|phone| phone.pair == Pair::AskedByPhone)
     }
 
     /// The title of "Another phone" and the words under it, shown in place
@@ -486,11 +486,7 @@ impl Page {
                 );
             return Some(dialog.into());
         }
-        // Asked by a phone
-        let phone = state
-            .phones
-            .iter()
-            .find(|phone| phone.pair == Pair::AskedByPhone)?;
+        let phone = self.asked_by()?;
         let dialog = widget::dialog()
             .title(fill(tr("“{}” asks to be linked"), &phone.name))
             .body(tr("Link only if the phone shows the same code:"))
@@ -692,9 +688,7 @@ fn phone_section(phone: &phone_link::Phone) -> Element<'_, Message> {
     let state = match (phone.reachable, phone.battery) {
         (true, Some(level)) => fill(tr("Connected. Battery {}%."), &level.to_string()),
         (true, None) => tr("Found on your Wi-Fi.").to_owned(),
-        (false, _) => {
-            tr("Not connected: away, or its Wi-Fi is off. It comes back by itself.").to_owned()
-        }
+        (false, _) => tr("Away, or its Wi-Fi is off. It comes back by itself.").to_owned(),
     };
     let buttons = widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xs)

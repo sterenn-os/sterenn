@@ -119,12 +119,16 @@ pub fn tour_forget(name: &str) {
 }
 
 pub fn tour_write(name: &str, value: &str) {
-    let dir = config_dir().join("sterenn");
-    if let Err(error) =
-        std::fs::create_dir_all(&dir).and_then(|()| write_whole(&dir.join(name), value))
-    {
+    if let Err(error) = tour_keep(name, value) {
         eprintln!("Could not save {name}: {error}");
     }
+}
+
+/// The same, for a choice whose failure is shown
+pub fn tour_keep(name: &str, value: &str) -> std::io::Result<()> {
+    let dir = config_dir().join("sterenn");
+    std::fs::create_dir_all(&dir)?;
+    write_whole(&dir.join(name), value)
 }
 
 // --- Look ----------------------------------------------------------------

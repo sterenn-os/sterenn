@@ -610,6 +610,13 @@ impl<T: Tour> Application for App<T> {
                     self.page_i = page_i;
                 }
             }
+            // Under the dialog of something that did not work, the pages
+            // do not turn: Back closes it, as Escape does
+            Message::Turn(delta) if !self.cards.is_empty() => {
+                if delta < 0 {
+                    failure::step_back(&mut self.cards);
+                }
+            }
             // Back with a list of apps open: the page's kinds of apps first
             Message::Turn(delta) if delta < 0 && self.sub.is_some() => self.sub = None,
             Message::Turn(delta) => {
@@ -906,7 +913,7 @@ impl<T: Tour> Application for App<T> {
     /// Escape closes the dialog of what did not work, else the window
     fn on_escape(&mut self) -> Task<Message> {
         if !self.cards.is_empty() {
-            self.cards.remove(0);
+            failure::step_back(&mut self.cards);
             return Task::none();
         }
         if self.sub.is_some() {

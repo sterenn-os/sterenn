@@ -298,6 +298,12 @@ pub(crate) fn run() -> u8 {
     let _ = std::fs::create_dir_all(host::file(RUN));
     let _ = std::fs::write(host::file(backup_files::COPYING), "");
     let mut state = crate::state();
+    // (a drive that wakes up and homes to measure can take minutes)
+    state.copying = true;
+    state.who.clear();
+    (state.index, state.count, state.done, state.total) = (0, 0, 0, 0);
+    state.left = None;
+    save(&state);
     let mounted = host::file(MOUNTED);
     let Some(disk) = backup_disk::mount(&device, &mounted) else {
         return ended_with(state, Some(Problem::Failed));
@@ -310,12 +316,8 @@ pub(crate) fn run() -> u8 {
     backup_disk::read_me(&disk);
     let first = state.last.is_none();
     let parts = parts(&config);
-    state.copying = true;
     state.count = u32::try_from(parts.len()).unwrap_or(u32::MAX);
     state.total = parts.iter().map(|part| part.bytes).sum();
-    state.done = 0;
-    state.left = None;
-    save(&state);
     // (locks left by a copy cut short: restic only removes stale ones)
     let _ = restic(&disk, &config).arg("unlock").status();
     let mut problem = room(&disk, &config, state.size);

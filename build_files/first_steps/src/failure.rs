@@ -448,6 +448,13 @@ pub enum CardAction<J> {
     Close,
 }
 
+/// The same step back for a window's cards, the first one being shown
+pub fn step_back<J: Clone>(cards: &mut Vec<Card<J>>) {
+    if let Some(CardAction::Close) = cards.first_mut().map(Card::back) {
+        cards.remove(0);
+    }
+}
+
 impl<J: Clone> Card<J> {
     pub fn new(title: &str, failure: Failure, job: J) -> Self {
         Card {
@@ -474,6 +481,15 @@ impl<J: Clone> Card<J> {
             CardMessage::Close => return CardAction::Close,
         }
         CardAction::None
+    }
+
+    /// Escape, or a step back: what the second button does
+    pub fn back(&mut self) -> CardAction<J> {
+        self.update(if self.reporting {
+            CardMessage::ReportCancel
+        } else {
+            CardMessage::Close
+        })
     }
 
     /// What went wrong and what to do, in words
@@ -710,6 +726,22 @@ mod tests {
             cause("exit status: 1", Some(true), Some(50_000_000_000)),
             Cause::Other
         );
+    }
+
+    /// From the report's question, back to what did not work, then out
+    #[test]
+    fn one_step_back_at_a_time() {
+        let failed = |job| Card::new("Restart", local("exit status: 1"), job);
+        let mut cards = vec![failed(1), failed(2)];
+        cards[0].update(CardMessage::Report);
+        step_back(&mut cards);
+        assert!(!cards[0].reporting && cards[0].job == 1);
+        step_back(&mut cards);
+        assert_eq!(cards.len(), 1);
+        assert_eq!(cards[0].job, 2);
+        step_back(&mut cards);
+        step_back(&mut cards);
+        assert!(cards.is_empty());
     }
 
     #[test]

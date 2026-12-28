@@ -12,7 +12,8 @@ struct Opened {
     title: &'static str,
     icon: &'static str,
     lead: &'static str,
-    close: Message,
+    /// None: not while something is under way
+    close: Option<Message>,
 }
 
 impl App {
@@ -73,8 +74,8 @@ impl App {
             None => self.overview.back().map(Message::Overview),
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
             Some(Tool::Space) => self.maintenance.back().map(Message::Maintenance),
-            Some(Tool::Phone) if self.phone.back() => Back::Wait,
-            Some(Tool::Backup) if self.backup.back() => Back::Wait,
+            Some(Tool::Phone) => self.phone.back().map(Message::Phone),
+            Some(Tool::Backup) => self.backup.back().map(Message::Backup),
             // (the other tools: only the questions of more.rs)
             Some(tool) => {
                 let part = (tool == Tool::Apps).then_some(more::Part::Apps);
@@ -193,26 +194,27 @@ impl App {
                     title: category.title,
                     icon: category.icon,
                     lead: apps::TICK_NOTE,
-                    close: Message::More(more::Message::ListOpen(None)),
+                    close: Some(Message::More(more::Message::ListOpen(None))),
                 }
             }),
             Tool::Help => self.help.ai.is_open().then_some(Opened {
                 title: "AI assistant",
                 icon: "chat-symbolic",
                 lead: "It changes nothing. Its answers can be wrong.",
-                close: Message::Help(help::Message::Ai(crate::ai::Message::Close)),
+                close: Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),
             }),
             Tool::Backup => self.backup.heading().map(|(title, lead)| Opened {
                 title,
                 icon: tool.icon(),
                 lead,
-                close: Message::Backup(tools_backup::Message::Cancel),
+                close: (!self.backup.is_starting())
+                    .then_some(Message::Backup(tools_backup::Message::Cancel)),
             }),
             Tool::Phone => self.phone.heading().map(|(title, lead)| Opened {
                 title,
                 icon: tool.icon(),
                 lead,
-                close: Message::Phone(tools_phone::Message::CloseSetup),
+                close: Some(Message::Phone(tools_phone::Message::CloseSetup)),
             }),
             _ => None,
         }
@@ -238,7 +240,7 @@ impl App {
         let up = match self.opened_in(tool) {
             Some(opened) => {
                 (title, icon, lead) = (opened.title, opened.icon, opened.lead);
-                Some(style::up_link(tr(tool.texts().0), Some(opened.close)))
+                Some(style::up_link(tr(tool.texts().0), opened.close))
             }
             None => up_to(tool, self.tiles.shown()).map(|up| {
                 let parent = match &up {

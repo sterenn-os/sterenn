@@ -78,8 +78,11 @@ impl App {
     /// Given: the child's window closes. The parent's page goes back to
     /// the child's, and says so
     pub(super) fn more_time_given(&mut self) -> Task<Message> {
-        let Page::MoreTime(user) = &self.page else {
+        if !matches!(self.mode, Mode::Parent { .. }) {
             sterenn_apps::quit();
+        }
+        let Page::MoreTime(user) = &self.page else {
+            return Task::none();
         };
         let user = user.clone();
         let name = self
@@ -102,15 +105,15 @@ impl App {
         })
     }
 
-    /// Cancel: the child's window closes, the parent's page goes back
+    /// Cancel: the child's window closes, the parent's page goes back. Not
+    /// while the time is being given: the parent's password takes that back
     pub(super) fn more_time_close(&mut self) -> Task<Message> {
         match &self.page {
-            Page::MoreTime(user) => {
-                self.page = Page::Child(user.clone());
-                Task::none()
-            }
+            Page::MoreTime(user) if !self.busy => self.page = Page::Child(user.clone()),
+            Page::MoreTime(_) => {}
             _ => sterenn_apps::quit(),
         }
+        Task::none()
     }
 
     /// The buttons of a child's page header: the everyday action, more
@@ -147,7 +150,10 @@ impl App {
             .title(fill(tr("More time for {}"), &name))
             .control(choices)
             .primary_action(self.give_button())
-            .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::Close));
+            .secondary_action(
+                widget::button::standard(tr("Cancel"))
+                    .on_press_maybe((!self.busy).then_some(Message::Close)),
+            );
         if let Some(status) = status {
             dialog = dialog.body(status);
         }

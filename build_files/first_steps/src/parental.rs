@@ -288,6 +288,29 @@ impl App {
             .map(cosmic::Action::App)
     }
 
+    /// Closes the question shown, in the order of `question`: one under it
+    /// stays, with what was typed
+    fn close_question(&mut self) -> Task<Message> {
+        if self.kids_open && self.page == Page::Add {
+            self.kids_open = false;
+        } else if let Some(card) = &mut self.card {
+            if let CardAction::Close = card.back() {
+                self.card = None;
+            }
+        } else if self.remove_dialog().is_some() {
+            self.removing = None;
+        } else if self.downloads_dialog().is_some() {
+            self.downloads = false;
+        } else if self.code_dialog().is_some() {
+            return self.code_update(CodeMessage::Close);
+        } else if self.answer_dialog().is_some() {
+            return self.answer_update(AnswerMessage::Close);
+        } else {
+            return self.link_update(parental_link::LinkMessage::Close);
+        }
+        Task::none()
+    }
+
     /// The child account shown
     fn shown_user(&self) -> Option<&str> {
         match &self.page {
@@ -350,14 +373,12 @@ impl App {
         if self.menu.is_some() {
             return self.remove(parental_remove::Remove::Menu(None));
         }
-        if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
-            self.card = None;
-            self.removing = None;
-            self.downloads = false;
-            self.kids_open = false;
-            let _ = self.answer_update(AnswerMessage::Close);
-            let _ = self.link_update(parental_link::LinkMessage::Close);
-            return self.code_update(CodeMessage::Close);
+        if self.question().is_some() {
+            return self.close_question();
+        }
+        // The child's window closes with its own buttons
+        if matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
+            return Task::none();
         }
         self.editing = None;
         if self.page == Page::Add && self.add_rules {
@@ -367,13 +388,12 @@ impl App {
             }
             return Task::none();
         }
-        if let Page::Apps(user)
-        | Page::SchoolApps(user)
-        | Page::Sites(user, _)
-        | Page::MoreTime(user) = &self.page
-        {
+        if let Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) = &self.page {
             self.page = Page::Child(user.clone());
             return Task::none();
+        }
+        if matches!(self.page, Page::MoreTime(_)) {
+            return self.more_time_close();
         }
         if self.page == self.first_page() {
             return Task::none();

@@ -857,7 +857,7 @@ impl Application for App {
     /// search (tools_view.rs)
     fn on_escape(&mut self) -> Task<Message> {
         if !self.cards.is_empty() {
-            self.cards.remove(0);
+            failure::step_back(&mut self.cards);
             Task::none()
         } else {
             self.back()

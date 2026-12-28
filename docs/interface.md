@@ -377,7 +377,13 @@ Few sizes, so that the windows of the product line up:
 - Alt + Left and the mouse's back button do the same, in every app, and so
   does a form's Cancel, to the left of its main button.
 - Escape closes a dialog first, then goes back. On a tour's page, where
-  there is nothing to go back to, Escape is Later.
+  there is nothing to go back to, Escape is Later. Only what shows on top
+  closes: under the dialog of something that did not work, another one
+  stays, with what was typed in it.
+- Leaving while a program works: when leaving stops it, it does (Cancel).
+  When it cannot be stopped, such as what a password just confirmed, Cancel
+  is greyed, and Escape and Alt + Left do nothing. What ends once the person
+  is on another page leaves them there, and says when it did not work.
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main

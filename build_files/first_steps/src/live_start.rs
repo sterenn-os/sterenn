@@ -5,7 +5,7 @@
 // the language picked, from the tour's catalog (i18n::tr_in).
 
 use super::*;
-use crate::i18n::tr_in;
+use crate::i18n::{self, tr_in};
 use cosmic::iced::ContentFit;
 use live_locale::{Layout, Speech};
 
@@ -60,6 +60,8 @@ pub(super) enum Message {
     Display(bool),
     DisplayState(Option<bool>),
     DisplayDone(bool, Result<(), String>),
+    /// A keyboard layout typed with from now on, or why not
+    Typed(Layout, Result<(), String>),
     Reader(bool),
     /// What Continue changed: the screen closes. The error of a restart
     Done(Result<(), String>),
@@ -98,27 +100,22 @@ pub(super) struct LanguageScreen {
 
 /// The ScreenReaderEnabled flag of the accessibility bus, which COSMIC's
 /// session follows: it starts the screen reader with the desktop
-fn reader_flag(on: Option<bool>) -> Option<bool> {
-    let args: Vec<String> = match on {
-        Some(on) => vec!["set-property".into(), "b".into(), on.to_string()],
-        None => vec!["get-property".into()],
+fn reader_flag(on: Option<bool>) -> Result<bool, String> {
+    let (verb, value) = match on {
+        Some(on) => ("set-property", vec!["b".to_owned(), on.to_string()]),
+        None => ("get-property", Vec::new()),
     };
-    let (verb, rest) = args.split_first()?;
     let output = std::process::Command::new("busctl")
-        .args([
-            "--user",
-            verb,
-            "org.a11y.Bus",
-            "/org/a11y/bus",
-            "org.a11y.Status",
-        ])
-        .arg("ScreenReaderEnabled")
-        .args(rest)
-        .stderr(std::process::Stdio::null())
+        .args(["--user", verb, "org.a11y.Bus", "/org/a11y/bus"])
+        .args(["org.a11y.Status", "ScreenReaderEnabled"])
+        .args(value)
         .output()
-        .ok()?;
+        .map_err(|error| format!("busctl: {error}"))?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
+    }
     let said = String::from_utf8_lossy(&output.stdout);
-    Some(on.unwrap_or_else(|| said.trim() == "b true"))
+    Ok(on.unwrap_or_else(|| said.trim() == "b true"))
 }
 
 /// A long list under its search field, a few rows shown at a time
@@ -168,9 +165,11 @@ impl LanguageScreen {
     fn type_now(&mut self) -> Task<Message> {
         let layout = self.layout;
         let typed = cosmic::iced::Task::future(async move {
-            let _ = tokio::task::spawn_blocking(move || live_locale::type_with(layout)).await;
-        })
-        .discard();
+            let done = tokio::task::spawn_blocking(move || live_locale::type_with(layout))
+                .await
+                .unwrap_or_else(|error| Err(error.to_string()));
+            cosmic::Action::App(Message::Typed(layout, done))
+        });
         typed.chain(self.retitle())
     }
 
@@ -183,11 +182,9 @@ impl LanguageScreen {
 
     /// The languages the list shows: all of them, or those the search finds
     fn shown(&self) -> Vec<usize> {
-        let query = crate::i18n::fold(self.query.trim());
+        let query = i18n::fold(self.query.trim());
         (0..self.speeches.len())
-            .filter(|&i| {
-                query.is_empty() || crate::i18n::fold(self.speeches[i].name).contains(&query)
-            })
+            .filter(|&i| query.is_empty() || i18n::fold(self.speeches[i].name).contains(&query))
             .collect()
     }
 
@@ -205,9 +202,11 @@ impl LanguageScreen {
                 if new_language {
                     let available = live_locale::available_locales();
                     let locale = live_locale::locale(code, country.as_deref(), layout, &available);
-                    // (the marker is written first: the desktop speaks the
-                    // language even when localed refused it)
-                    let _ = live_locale::keep_language(&locale);
+                    let kept = live_locale::keep_language(&locale);
+                    // (a session that would start again as it was: said first)
+                    if restart {
+                        kept?;
+                    }
                 }
                 if restart {
                     live_locale::restart_session()?;
@@ -218,6 +217,14 @@ impl LanguageScreen {
             .unwrap_or(Ok(()));
             cosmic::Action::App(Message::Done(done))
         })
+    }
+
+    /// Says what did not work, in the language shown
+    fn failed(&mut self, title: &'static str, error: &str, retry: Message) {
+        let card = i18n::speaking(self.code(), || {
+            Card::new(tr(title), failure::local(error), retry)
+        });
+        self.cards.push(card);
     }
 
     fn leave(&mut self) -> ! {
@@ -246,11 +253,11 @@ impl LanguageScreen {
     fn keyboard_list(&self) -> Element<'_, Message> {
         let code = self.code();
         let all = live_locale::all_layouts(code);
-        let query = crate::i18n::fold(self.keyboard_query.trim());
+        let query = i18n::fold(self.keyboard_query.trim());
         let rows = all
             .iter()
             .map(|layout| (tr_in(code, layout.name), *layout))
-            .filter(|(name, _)| query.is_empty() || crate::i18n::fold(name).contains(&query))
+            .filter(|(name, _)| query.is_empty() || i18n::fold(name).contains(&query))
             .map(|(name, layout)| (name, layout.same(self.layout), Message::Layout(layout)));
         let list = self.pick_list(rows.collect());
         if all.len() <= LIST_ROOM {
@@ -281,7 +288,7 @@ impl LanguageScreen {
                 corner(n == last),
             ];
             let name = if chosen {
-                crate::i18n::fill(self.t("{}, current choice"), label)
+                i18n::fill(self.t("{}, current choice"), label)
             } else {
                 label.to_owned()
             };
@@ -473,7 +480,9 @@ impl Application for LanguageScreen {
                 return self.pick(chosen);
             }
             Message::Keys(key) => return sterenn_apps::page_keys::scroll(key, Message::Keys),
-            Message::Arrow(_) if self.accessibility || self.asking || self.layouts => {}
+            // (not under a dialog)
+            Message::Arrow(_)
+                if self.accessibility || self.asking || self.layouts || !self.cards.is_empty() => {}
             Message::Arrow(step) => {
                 let shown = self.shown();
                 let at = shown.iter().position(|&i| i == self.chosen);
@@ -538,8 +547,7 @@ impl Application for LanguageScreen {
             Message::Done(Err(error)) => {
                 self.busy = false;
                 let retry = Message::Restart;
-                self.cards
-                    .push(Card::new(tr("Restart"), failure::local(&error), retry));
+                self.failed("Restart", &error, retry);
             }
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
@@ -574,23 +582,34 @@ impl Application for LanguageScreen {
             Message::DisplayDone(large, Ok(())) => self.display = Some(large),
             Message::DisplayDone(large, Err(error)) => {
                 let retry = Message::Display(large);
-                self.cards
-                    .push(Card::new(tr("Display"), failure::local(&error), retry));
+                self.failed("Display", &error, retry);
+            }
+            Message::Typed(_, Ok(())) => {}
+            Message::Typed(layout, Err(error)) => {
+                let retry = Message::Layout(layout);
+                self.failed("Keyboard", &error, retry);
             }
             Message::Reader(on) => {
-                self.reader = on;
-                let _ = reader_flag(Some(on));
+                let mut done = reader_flag(Some(on)).map(drop);
                 // Before the desktop, COSMIC's session is not there yet to
                 // start it: this screen does, until it closes
                 if !self.window {
                     if on && self.orca.is_none() {
-                        self.orca = std::process::Command::new("orca")
-                            .arg("--replace")
-                            .spawn()
-                            .ok();
+                        let orca = std::process::Command::new("orca").arg("--replace").spawn();
+                        done = orca
+                            .map(|orca| self.orca = Some(orca))
+                            .map_err(|error| format!("orca: {error}"));
                     } else if !on && let Some(mut orca) = self.orca.take() {
                         let _ = orca.kill();
                         let _ = orca.wait();
+                        done = Ok(());
+                    }
+                }
+                match done {
+                    Ok(()) => self.reader = on,
+                    Err(error) => {
+                        let retry = Message::Reader(on);
+                        self.failed("Screen reader", &error, retry);
                     }
                 }
             }
@@ -600,7 +619,8 @@ impl Application for LanguageScreen {
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
-            return Some(space_key::in_dialog(card.dialog(Message::Card)));
+            let dialog = i18n::speaking(self.code(), || card.dialog(Message::Card));
+            return Some(space_key::in_dialog(dialog));
         }
         if self.asking {
             let dialog = widget::dialog()
@@ -673,7 +693,7 @@ impl Application for LanguageScreen {
 
     fn on_escape(&mut self) -> Task<Message> {
         if !self.cards.is_empty() {
-            self.cards.remove(0);
+            failure::step_back(&mut self.cards);
         } else if self.asking {
             self.asking = false;
         } else if self.layouts {

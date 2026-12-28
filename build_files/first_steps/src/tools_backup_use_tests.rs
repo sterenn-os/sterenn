@@ -2,6 +2,7 @@
 // that answers as the real one (backup.rs)
 
 use super::*;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use sterenn_apps::backup_status::backup_files::{CONFIG, Config, Problem, STATE, State};
 use sterenn_apps::host::Host;
 use use_check::{Person, gives, on_a_new_account};
@@ -22,6 +23,13 @@ const HELPER: &str = r#"
     backup="$ROOT/var/lib/sterenn/backup"
     [ "$did" != sizes ] || printf 'lea 48000000000\npaul 9000000000\ntom 3000000000\nfamily-folder 0\n'
 "#;
+
+/// A USB drive plugged in, as lsblk shows it
+pub(super) const A_DRIVE: &str = r#"echo '{"blockdevices": [{"name": "sdb", "type": "disk",
+    "tran": "usb", "hotplug": true, "size": 1000204886016, "vendor": "SanDisk",
+    "model": "Extreme", "children": [{"name": "sdb1", "type": "part", "uuid": "1b2c-3d4e",
+        "fstype": "exfat", "label": null, "size": 1000203837440, "fsavail": 800000000000,
+        "mountpoints": ["/run/media/lea/1b2c-3d4e"]}]}]}'"#;
 
 fn helper_does(host: &Host, answers: &str) {
     gives(host, "pkexec", &format!("{HELPER}{answers}"));
@@ -94,15 +102,7 @@ fn a_parent_sets_the_backup_up() {
         lea.sees("The family’s files are only on this computer.");
         lea.clicks("Set up");
         lea.sees("Waiting for a USB drive.");
-        gives(
-            host,
-            "lsblk",
-            r#"echo '{"blockdevices": [{"name": "sdb", "type": "disk", "tran": "usb",
-                "hotplug": true, "size": 1000204886016, "vendor": "SanDisk", "model": "Extreme",
-                "children": [{"name": "sdb1", "type": "part", "uuid": "1b2c-3d4e",
-                    "fstype": "exfat", "label": null, "size": 1000203837440,
-                    "fsavail": 800000000000, "mountpoints": ["/run/media/lea/1b2c-3d4e"]}]}]}'"#,
-        );
+        gives(host, "lsblk", A_DRIVE);
         lea.sees("SanDisk Extreme");
         lea.sees("Type a password.");
         lea.fills("Password", "moonlight");
@@ -171,6 +171,79 @@ fn a_parent_sets_the_backup_up() {
         );
         lea.clicks("Stop");
         lea.sees("The family backup has no copy yet");
+    });
+}
+
+/// While the drive is made ready, the page stays, whatever Léa presses: she
+/// reads why the first copy does not start
+#[test]
+fn a_set_up_under_way_cannot_be_left() {
+    let test = "backup_use_tests::a_set_up_under_way_cannot_be_left";
+    on_a_new_account(test, |host| {
+        family(host);
+        gives(host, "lsblk", A_DRIVE);
+        helper_does(
+            host,
+            r#"[ "$did" != set-up ] || while [ ! -e "$ROOT/ready" ]; do sleep 0.02; done
+            [ "$did" != set-up ] || exit 24"#,
+        );
+        let mut lea = Person::<App>::opens(PAGE(), SIZE);
+        lea.clicks("Set up");
+        lea.sees("Type a password.");
+        lea.fills("Password", "moonlight");
+        lea.fills("Once more", "moonlight");
+        lea.presses(Named::Enter);
+        lea.sees("Getting the drive ready…");
+        lea.presses(Named::Enter);
+        lea.clicks("Cancel");
+        lea.clicks("Protect your files");
+        lea.presses(Named::Escape);
+        lea.presses_with(Modifiers::ALT, Named::ArrowLeft);
+        lea.sees("Getting the drive ready…");
+        host.write("/ready", "");
+        lea.sees("This drive already holds a family backup with another password.");
+        let set_ups = |call: &&String| call.contains(" set-up ");
+        assert_eq!(host.calls().iter().filter(set_ups).count(), 1);
+        lea.clicks("Cancel");
+        lea.sees("The family’s files are only on this computer.");
+    });
+}
+
+/// Léa asks for a past day, then goes on without it: Files opens, and the
+/// page she is on stays
+#[test]
+fn a_copy_that_opens_late_leaves_the_page() {
+    let test = "backup_use_tests::a_copy_that_opens_late_leaves_the_page";
+    on_a_new_account(test, |host| {
+        backed_up(host);
+        host.write("/dates", &format!("{} 1aaa1111\n", now() - DAY));
+        helper_does(
+            host,
+            r#"case $did in
+                dates) cat "$ROOT/dates" ;;
+                open)
+                    while [ ! -e "$ROOT/ready" ]; do sleep 0.02; done
+                    echo /run/media/copy ;;
+            esac"#,
+        );
+        let mut lea = Person::<App>::opens(PAGE(), SIZE);
+        lea.clicks("Get back…");
+        lea.sees("Choose a date.");
+        let texts = lea.texts();
+        let yesterday = texts.iter().find(|text| text.starts_with("Yesterday at "));
+        lea.clicks(yesterday.expect("yesterday's copy"));
+        lea.clicks("Open in Files");
+        lea.presses(Named::Escape);
+        lea.sees("Where the copies go");
+        lea.presses_named("Change… (2)");
+        lea.sees("Who is backed up");
+        host.write("/ready", "");
+        lea.until(|_| {
+            host.calls()
+                .contains(&"cosmic-files /run/media/copy".to_owned())
+        });
+        lea.waits::<()>();
+        lea.sees("Who is backed up");
     });
 }
 
@@ -346,8 +419,19 @@ fn each_problem_says_what_to_do() {
         renewed.retain(|call| call.ends_with(" renew"));
         assert_eq!(renewed.len(), 2);
 
-        // Part of the copies read again
+        // A copy that starts: the drive wakes up, the homes are measured
         host.write("/run/sterenn-backup/copying", "");
+        let ready = State {
+            copying: true,
+            ..good.clone()
+        };
+        host.write(STATE, &ready.to_json());
+        let mut lea = Person::<App>::opens(PAGE(), SIZE);
+        lea.sees("Getting ready…");
+        lea.sees("Stop");
+        assert!(!lea.shows("Backing up · The Family folder"));
+
+        // Part of the copies read again
         let checking = State {
             copying: true,
             checking: true,

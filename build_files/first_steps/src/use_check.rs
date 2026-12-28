@@ -830,6 +830,17 @@ where
             .collect()
     }
 
+    /// The title of the page, also the one under a dialog
+    pub fn page_title(&mut self) -> Option<Shown> {
+        let page = self.window.app.view().map(cosmic::Action::App);
+        let mut ui: UserInterface<'_, Told<A>, _, _> =
+            UserInterface::build(page, self.size, Cache::default(), &mut self.renderer);
+        let mut look = Look::default();
+        ui.operate(&self.renderer, &mut look);
+        let mut texts = look.texts.into_iter();
+        texts.find(|text| crate::fits_check::is_title(text.at, &text.words))
+    }
+
     /// The text shown, or the control of that name
     fn find(&mut self, words: &str) -> Option<Shown> {
         let look = self.look();

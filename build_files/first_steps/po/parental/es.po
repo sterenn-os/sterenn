@@ -436,6 +436,9 @@ msgstr "Añadir un sitio, por ejemplo vikidia.org"
 msgid "Add"
 msgstr "Añadir"
 
+msgid "{} sites at most. Remove one to add another."
+msgstr "{} sitios como máximo. Quita uno para añadir otro."
+
 msgid "This is not the address of a website."
 msgstr "Esta no es la dirección de un sitio web."
 

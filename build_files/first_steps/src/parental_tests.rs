@@ -241,8 +241,31 @@ fn everything_fits() {
         }
         app.page = Page::MoreTime("léa".to_owned());
         fits_check::look_first(&mut wrong, &app, SIZE, "More time for a child");
-        // The check-up of a child with everything to see to: the only one
-        // that may scroll
+        // Each list of sites, then one that takes no more (it scrolls)
+        let site = |n: usize| format!("site{n}.example");
+        let rules = app.accounts[2].rules.as_mut().expect("rules");
+        for list in SITE_LISTS {
+            parental_site_lists::list_mut(rules, list).insert(site(0));
+        }
+        app.refused = vec![(site(1), tr("today, {}").replace("{}", "16:42"))];
+        for list in SITE_LISTS {
+            app.page = Page::Sites("léa".to_owned(), list);
+            look(
+                &mut wrong,
+                &app,
+                SIZE,
+                &format!("A child's sites, {list:?}"),
+            );
+        }
+        let rules = app.accounts[2].rules.as_mut().expect("rules");
+        rules.allowed_sites = (0..parental_sites::MAX_SITES).map(site).collect();
+        app.page = Page::Sites("léa".to_owned(), SiteList::Allowed);
+        let mut full = Vec::new();
+        look(&mut full, &app, SIZE, "A child's sites, no room for more");
+        full.retain(|line| !line.contains("the page scrolls"));
+        wrong.append(&mut full);
+        // The check-up of a child with everything to see to: it may scroll
+        // too
         app.page = Page::Checkup;
         app.accounts.truncate(3);
         for account in app.accounts.iter_mut().filter(|account| !account.admin) {
@@ -270,6 +293,13 @@ fn everything_fits() {
         wrong
     });
 }
+
+const SITE_LISTS: [SiteList; 4] = [
+    SiteList::Blocked,
+    SiteList::Exceptions,
+    SiteList::Allowed,
+    SiteList::School,
+];
 
 /// Both steps of "Add a child account", with every picture of Sterenn OS and
 /// one of the usual apps installed

@@ -410,13 +410,11 @@ impl Page {
             fill(tr("{}’s files"), &self.name_of(&state.who))
         };
         let of = |done: String, total: String| fill(&fill(tr("{} of {}"), &done), &total);
-        let part = if state.count > 0 {
-            format!(
-                "{whose} · {}",
-                of(state.index.to_string(), state.count.to_string())
-            )
+        let title = if state.count > 0 {
+            let part = of(state.index.to_string(), state.count.to_string());
+            format!("{title} · {whose} · {part}")
         } else {
-            whose
+            title.to_owned()
         };
         // (what to know meanwhile is on the drive's row)
         let (share, figures) = if state.total == 0 {
@@ -444,7 +442,7 @@ impl Page {
                     widget::progress_bar::indeterminate_circular()
                         .size(24.0)
                         .into(),
-                    common::progress_text(format!("{title} · {part}"), share, figures),
+                    common::progress_text(title, share, figures),
                     stop,
                 ])
                 .spacing(theme::spacing().space_s),

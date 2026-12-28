@@ -165,7 +165,7 @@ fn key_name(words: &str) -> Option<String> {
 
 /// Whether `words` are a page's title: libcosmic's title3, one line as high
 /// as two of a caption, which only has two when its words need them
-fn is_title(bounds: Rectangle, words: &str) -> bool {
+pub fn is_title(bounds: Rectangle, words: &str) -> bool {
     let caption = sterenn_apps::style::CAPTION;
     (bounds.height - 36.0).abs() < 0.1 && width_of(words, caption) <= bounds.width
 }
