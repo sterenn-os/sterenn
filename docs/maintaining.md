@@ -236,9 +236,10 @@ build or the tests is not listed. The Full Changelog link covers it.
   title when the title speaks to developers, or when one pull request
   brings several changes: one line each, its kind first when it is not
   Changed ("Added:", "Removed:", "Deprecated:", "Fix:", "Security:",
-  "Known issue:"), then "Area: text". `none` leaves the pull request out. It
-  is read only for authors who can write to the repository. A note changed
-  after the merge reaches the release once it is written again (below).
+  "Known issue:"), then "Area: text". `none` leaves the pull request out,
+  except the lines after it that name their kind. The section is read only
+  for authors who can write to the repository. A note changed after the
+  merge reaches the release once it is written again (below).
 
   ```markdown
   ## Release note
