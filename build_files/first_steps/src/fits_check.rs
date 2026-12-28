@@ -46,6 +46,12 @@ const TIMES: usize = 4;
 const TWO_LINES: &[&str] = &[
     "Security fixes no longer arrive by themselves.",
     "Update Sterenn OS here to keep the link.",
+    "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up.",
+    "It starts again by itself the next time the drive is plugged in.",
+    "This computer’s disk may be failing. Earlier copies may still have what is missing.",
+    "{} left on “{}”: free up room on it, or choose a bigger drive.",
+    "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.",
+    "Set it up again with the same drive and password: the copies already on it are kept.",
     "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "{when}, the computer’s clock was found set to an earlier date. Time used under that date: {list}.",
 ];

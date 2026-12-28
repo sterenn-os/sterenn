@@ -53,11 +53,11 @@ pub const TEXTS: &[&str] = &[
     "Good for a Steam library.",
     "Not for a Steam library.",
     "In Files and in {}.",
-    "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup.",
+    "Not opened this time. If Windows is here too, turn off its Fast Startup.",
     "Not opened at this startup: the disk was not found, or it has an error.",
-    "Encrypted with BitLocker: open it in Files, with its recovery key.",
+    "BitLocker: open it in Files, with its recovery key.",
     "Encrypted: open it in Files, with its password.",
-    "Windows' own disk stays closed, so that nothing can harm it.",
+    "Windows’ own disk: it stays closed, to keep it safe.",
     "Already opened at startup by a setting of your own.",
     "Not offered",
     "Done.",
@@ -104,24 +104,30 @@ impl Disk {
         matches!(self.status, Status::On { .. } | Status::ByHand)
     }
 
-    /// The row's caption: size and kind, format, then its state or a tip
+    /// The row's caption: size and kind, format, then its state or a tip.
+    /// The size alone before a longer sentence, which takes the line
     pub fn caption(&self) -> String {
-        let kind = tr(if self.ssd { "{} SSD" } else { "{} hard disk" });
-        let mut parts = vec![fill(kind, &size_text(self.size))];
+        let size = size_text(self.size);
         let linux = matches!(self.fstype.as_str(), "ext4" | "btrfs" | "xfs");
-        match self.fstype.as_str() {
-            "ntfs" => parts.push(tr("Windows format (NTFS)").to_owned()),
-            "exfat" => parts.push(tr("Windows and Mac format (exFAT)").to_owned()),
-            "vfat" => parts.push(tr("FAT format").to_owned()),
-            fs if linux => parts.push(fill(tr("Linux format ({})"), fs)),
-            _ => {}
-        }
-        let first = format!("{}.", parts.join(", "));
+        let first = if matches!(self.status, Status::Off | Status::On { open: true, .. }) {
+            let kind = tr(if self.ssd { "{} SSD" } else { "{} hard disk" });
+            let mut parts = vec![fill(kind, &size)];
+            match self.fstype.as_str() {
+                "ntfs" => parts.push(tr("Windows format (NTFS)").to_owned()),
+                "exfat" => parts.push(tr("Windows and Mac format (exFAT)").to_owned()),
+                "vfat" => parts.push(tr("FAT format").to_owned()),
+                fs if linux => parts.push(fill(tr("Linux format ({})"), fs)),
+                _ => {}
+            }
+            format!("{}.", parts.join(", "))
+        } else {
+            format!("{size}.")
+        };
         let second = match &self.status {
-            Status::On { open: false, .. } if self.fstype == "ntfs" => tr(
-                "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup.",
-            )
-            .to_owned(),
+            Status::On { open: false, .. } if self.fstype == "ntfs" => {
+                tr("Not opened this time. If Windows is here too, turn off its Fast Startup.")
+                    .to_owned()
+            }
             Status::On { open: false, .. } => {
                 tr("Not opened at this startup: the disk was not found, or it has an error.")
                     .to_owned()
@@ -129,18 +135,16 @@ impl Disk {
             Status::On { path, .. } => fill(tr("In Files and in {}."), &shown_path(path)),
             Status::ByHand => tr("Already opened at startup by a setting of your own.").to_owned(),
             Status::Encrypted { bitlocker: true } => {
-                tr("Encrypted with BitLocker: open it in Files, with its recovery key.").to_owned()
+                tr("BitLocker: open it in Files, with its recovery key.").to_owned()
             }
             Status::Encrypted { bitlocker: false } => {
                 tr("Encrypted: open it in Files, with its password.").to_owned()
             }
             Status::Windows => {
-                tr("Windows' own disk stays closed, so that nothing can harm it.").to_owned()
+                tr("Windows’ own disk: it stays closed, to keep it safe.").to_owned()
             }
             Status::Off if linux => tr("Good for a Steam library.").to_owned(),
-            Status::Off if self.fstype == "ntfs" => {
-                tr("Not for a Steam library.").to_owned()
-            }
+            Status::Off if self.fstype == "ntfs" => tr("Not for a Steam library.").to_owned(),
             Status::Off => String::new(),
         };
         if second.is_empty() {

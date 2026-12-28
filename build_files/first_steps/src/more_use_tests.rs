@@ -53,10 +53,7 @@ fn other_disks_open_at_startup() {
         gives(host, "lsblk", LSBLK);
         lea.clicks("Try again");
         lea.sees("1 TB hard disk, Linux format (ext4). In Files and in /mnt/Games.");
-        lea.sees(concat!(
-            "500 GB hard disk, Windows format (NTFS). ",
-            "Windows' own disk stays closed, so that nothing can harm it.",
-        ));
+        lea.sees("500 GB. Windows’ own disk: it stays closed, to keep it safe.");
         // Not any more
         host.write("/fstab", "");
         gives(host, "lsblk", &open_by_hand);

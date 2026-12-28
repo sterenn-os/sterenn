@@ -467,8 +467,11 @@ Few sizes, so that the windows of the product line up:
   either. A column of hours is wide enough for "12:00 AM".
 - A text shown on one line fits in every language. The tests of each window
   measure the texts it shows (`fits_check.rs`), for an administrator and
-  for another account. A page with several states is measured in each
-  (`update_states` in `tools_fits_tests.rs`). The tests of Tools' menu and
+  for another account. A page is measured with what it shows once read, not
+  its title alone, and in each state it can take: the device plugged in or
+  not, the app installed or not (`more_states_tests.rs`,
+  `tools_backup_states_tests.rs`, `update_states` in
+  `tools_fits_tests.rs`). The tests of Tools' menu and
   alerts measure the texts that only show at times
   (`tools_menu_tests.rs`, `overview_tests.rs`).
 - Downloads names no website: its texts, examples and pictures say "a web

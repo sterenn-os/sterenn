@@ -188,17 +188,19 @@ impl Page {
         };
         widget::column::with_capacity(2)
             .spacing(theme::spacing().space_s)
-            .push(settings::section().add(first).add(
-                crate::tools_details::with_command(
-                    self.row(
-                        "preferences-desktop-keyboard-shortcuts-symbolic",
-                        "OpenTabletDriver",
-                        "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
-                        driver,
-                    ),
-                    Job::TabletDriver(!state.tablet_driver).terminal(),
-                ),
-            ))
+            .push(
+                settings::section()
+                    .add(first)
+                    .add(crate::tools_details::with_command(
+                        self.row(
+                            "preferences-desktop-keyboard-shortcuts-symbolic",
+                            "OpenTabletDriver",
+                            "For its buttons, and for tablets Linux does not know.",
+                            driver,
+                        ),
+                        Job::TabletDriver(!state.tablet_driver).terminal(),
+                    )),
+            )
             .push(crate::tool_steps::view(if state.tablet_driver {
                 crate::tool_steps::TABLET_DRIVER
             } else {
@@ -207,12 +209,9 @@ impl Page {
             .into()
     }
 
-    /// What's inside's first row: the model, and on an ASUS laptop the way
-    /// to ROG Control Center
-    pub(super) fn model_row<'a>(&self, state: &State, model: String) -> Element<'a, Message> {
-        let Some(installed) = state.asus else {
-            return info_row("computer-symbolic", "Model", model);
-        };
+    /// What's inside's row of an ASUS laptop: the way to ROG Control Center
+    pub(super) fn asus_row<'a>(&self, state: &State) -> Option<Element<'a, Message>> {
+        let installed = state.asus?;
         let control = if installed {
             widget::button::standard(tr("Open"))
                 .on_press(Message::Launch(
@@ -225,13 +224,10 @@ impl Page {
             self.button(Job::Asus, "Install", false)
         };
         let row = settings::item_row(vec![
-            state_icon("computer-symbolic", false),
+            state_icon("preferences-system-symbolic", false),
             label(
-                tr("Model"),
-                fill(
-                    tr("{}. ROG Control Center sets its fans, keyboard lighting and performance."),
-                    &model,
-                ),
+                "ROG Control Center",
+                tr("Sets the fans, keyboard lighting and performance.").to_owned(),
             ),
             control,
         ])
@@ -242,7 +238,7 @@ impl Page {
         } else {
             Job::Asus.terminal()
         };
-        crate::tools_details::with_command(row, command)
+        Some(crate::tools_details::with_command(row, command))
     }
 }
 
@@ -315,8 +311,8 @@ pub const TEXTS: &[&str] = &[
     "Linux’s own driver does not know this tablet. OpenTabletDriver may.",
     "Ready: the pen and its pressure work in drawing apps.",
     "Most tablets work as soon as they are plugged in.",
-    "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
-    "{}. ROG Control Center sets its fans, keyboard lighting and performance.",
+    "For its buttons, and for tablets Linux does not know.",
+    "Sets the fans, keyboard lighting and performance.",
     "Not recognized: a driver may help.",
 ];
 

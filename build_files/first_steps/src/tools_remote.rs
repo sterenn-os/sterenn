@@ -27,7 +27,7 @@ pub const TEXTS: &[&str] = &[
     "Are you the one helping? RustDesk shows you their screen.",
     "Open RustDesk",
     "RustDesk is open",
-    "Its window shows this computer’s ID and one-time password: read them out to your helper.",
+    "Read its ID and one-time password out to your helper.",
     "Stop the help",
     "Next steps",
 ];
@@ -327,7 +327,7 @@ impl Page {
                 common::state_icon("screen-shared-symbolic", true),
                 common::status_text(
                     tr("RustDesk is open").to_owned(),
-                    tr("Its window shows this computer’s ID and one-time password: read them out to your helper.").to_owned(),
+                    tr("Read its ID and one-time password out to your helper.").to_owned(),
                 ),
                 Some(stop),
             );

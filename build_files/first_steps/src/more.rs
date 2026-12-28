@@ -91,8 +91,8 @@ pub const TEXTS: &[&str] = &[
     "Settings",
     "Printers and scanners",
     "Most printers need no setup: turn yours on and print.",
-    "They show in the print window of every app.",
-    "It shows in the print window of every app.",
+    "Every app can print on them.",
+    "Every app can print on it.",
     "{} (default)",
     "Add or set up",
     "Printers",
@@ -105,14 +105,14 @@ pub const TEXTS: &[&str] = &[
     "{} cores",
     "{} GB of memory",
     "Graphics card",
-    "{}. The open driver built into Linux works with it: nothing to install.",
+    "{}. Its driver comes with Linux: nothing to install.",
     "Startup",
     "UEFI, Secure Boot on",
     "UEFI, Secure Boot off",
     "UEFI",
     "Legacy BIOS",
     "No battery on this computer: nothing to set.",
-    "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del.",
+    "Legacy BIOS: press the key shown when it powers on, often F2, F10 or Del.",
     "Battery charge limit",
     "The battery lasts longer when the laptop stays plugged in.",
     "NVIDIA graphics card",
@@ -142,7 +142,7 @@ pub const TEXTS: &[&str] = &[
     "Arial, Times New Roman, Verdana… for documents made on Windows.",
     "Not installed",
     "Every app of your account can use them.",
-    "Other fonts stand in for them: documents made on Windows can look different.",
+    "Without them, documents made on Windows can look different.",
     "Installed. Restart open apps to see them.",
     "Microsoft’s license applies to these fonts.",
     "Read it",
@@ -417,12 +417,6 @@ impl Page {
     /// What did not work, for the window's dialog (tools.rs)
     pub fn take_failed(&mut self) -> Option<Failed<Message>> {
         self.failed.take()
-    }
-
-    /// Reads at once what the pages show, for the tests
-    #[cfg(test)]
-    pub fn read_now(&mut self) {
-        let _ = self.update(Message::State(read_state()));
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
@@ -974,6 +968,9 @@ impl Page {
     }
 }
 
+#[cfg(test)]
+#[path = "more_states_tests.rs"]
+pub mod states;
 #[cfg(test)]
 #[path = "more_use_tests.rs"]
 mod use_tests;
