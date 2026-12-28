@@ -187,6 +187,8 @@ def main():
         check("another command", "another command", config=configured({"Cmd": ["/evil"]}))
         check("a second configuration", "unknown configuration: Config",
               config=configured(command, Config={"OnBuild": ["RUN evil"]}))
+        check("two configurations of the same name", "a name given twice",
+              config='{"config": {"OnBuild": ["RUN evil"]}, ' + configured(command)[1:])
     return failed
 
 

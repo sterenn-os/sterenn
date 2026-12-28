@@ -154,11 +154,15 @@ def configuration():
     def once(pairs):
         names = [name for name, _ in pairs]
         if len(names) != len(set(names)):
-            raise ValueError("a name given twice in the image's configuration")
+            raise ValueError("a name given twice")
         return dict(pairs)
 
     with open(CONFIG, encoding="utf-8") as file:
-        config = json.load(file, object_pairs_hook=once)
+        try:
+            config = json.load(file, object_pairs_hook=once)
+        except ValueError as problem:
+            yield f"configuration that cannot be read: {problem}"
+            return
     inside = config.pop("config", {})
     inside.pop("Labels", None)
     if inside.pop("Cmd", None) != ["/sbin/init"]:
