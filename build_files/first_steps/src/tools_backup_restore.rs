@@ -102,13 +102,15 @@ impl Page {
         };
         match message {
             Message::Who(who) => {
-                *restore = Restore::new(who.clone());
-                return self.ask(
+                let close = self.close_given_up();
+                self.view = View::Restore(Restore::new(who.clone()));
+                let dates = self.ask(
                     Asked::Dates(who.clone()),
                     super::Message::Restore(Message::Who(who.clone())),
                     words(&["dates", &who]),
                     None,
                 );
+                return Task::batch([close, dates]);
             }
             Message::Pick(n) => restore.picked = Some(n),
             Message::All => restore.all = true,

@@ -2307,14 +2307,19 @@ backup_checks() {
         vm "! runuser -u ${DEMO_USER} -- ln -s /etc /run/sterenn-backup/open/${uid}/link 2>/dev/null \
                 && ! runuser -u nobody -- ls /run/sterenn-backup/open/${uid} >/dev/null 2>&1" \
             || problem "the opened copy's folder is not closed: $(vm "getfacl -p /run/sterenn-backup/open/${uid}" 2>&1)"
-        # Another one takes its place while it is open. Closed, the drive
-        # is let go
+        # Another one takes its place while it is open, with one of its files
+        # open in a program. Closed, the drive is let go
+        vm "systemd-run --quiet --collect --unit=sterenn-test-reader \
+            tail -f '${shown}/Documents/backup-check.txt'" || true
+        wait_for 10 "ls -l /proc/\$(systemctl show -P MainPID sterenn-test-reader)/fd | grep -q backup-check.txt" \
+            || problem "could not keep a file of the copy open"
         shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id} 2>/run/backup-open.log")" \
             || problem "a second copy did not open: $(vm "cat /run/backup-open.log" 2>/dev/null)"
         vm "runuser -u ${DEMO_USER} -- grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
             || problem "the deleted file is not in the second copy (${shown})"
         vm "PKEXEC_UID=${uid} ${backup} close" || true
         vm "! mountpoint -q /run/sterenn-backup/disk" || problem "the drive stays in use once the copy is closed"
+        vm "systemctl stop sterenn-test-reader.service" 2>/dev/null || true
     fi
 
     # The system's own drive offered instead: refused, the backup stays on

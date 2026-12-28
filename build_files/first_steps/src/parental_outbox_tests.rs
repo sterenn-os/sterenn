@@ -86,11 +86,11 @@ fn one_list_at_a_time() {
     tick();
     assert!(!host.exists(OUTBOX));
     let wait = Duration::from_millis(100);
+    let start = Instant::now();
     let holder = std::thread::spawn(move || {
         std::thread::sleep(wait);
         drop(held);
     });
-    let start = Instant::now();
     write_now();
     assert!(start.elapsed() >= wait);
     assert!(host.exists(OUTBOX));

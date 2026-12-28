@@ -242,6 +242,10 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
     );
     restic_answers(&host, "snapshots", &format!("[{listed}]"), 0);
     host.write("/shown", "bbbb2222/var/home/lea");
+    host.program(
+        "systemctl",
+        r#"[ "$1" != list-units ] || echo sterenn-backup-open.service"#,
+    );
     assert_eq!(open("lea", "bbbb2222"), 0);
     let own = host.path(OPEN).join(uid.to_string());
     // (root's: the links of its person are not followed)
@@ -436,12 +440,47 @@ fn a_second_copy_takes_the_place_of_the_first() {
     }
 }
 
+/// The dates and a copy asked for while another program uses the drive come
+/// after it
+#[test]
+fn the_drive_is_used_in_turn() {
+    let (host, _) = restore_host("turns");
+    restic_answers(&host, "snapshots", "[]", 0);
+    let after_another = |what: &dyn Fn() -> u8| {
+        let used = alone::hold(&host.path(TURN), Duration::from_secs(5)).expect("its turn");
+        let wait = Duration::from_millis(100);
+        let asked = std::time::Instant::now();
+        let other = std::thread::spawn(move || {
+            std::thread::sleep(wait);
+            drop(used);
+        });
+        let code = what();
+        assert!(asked.elapsed() >= wait);
+        other.join().unwrap();
+        code
+    };
+    assert_eq!(after_another(&|| dates("lea")), 0);
+    assert_eq!(after_another(&|| open("lea", "bbbb2222")), NOT_YOURS);
+    assert!(!host.exists(&format!("{DISK}/.mounted")));
+}
+
+/// A program still has a file of the copy open: its folder cannot be read
+/// any more, by mountpoint neither. It is taken away all the same.
+#[test]
+fn a_copy_closes_with_a_file_of_it_open() {
+    let (host, uid) = restore_host("close-busy");
+    host.write(&format!("{OPEN}/{uid}/copy/.mounted"), "");
+    host.program("mountpoint", "exit 1");
+    assert_eq!(closed(uid), 0);
+    assert!(!host.exists(&format!("{OPEN}/{uid}/copy/.mounted")));
+}
+
 /// The drive is let go by the last program that uses it
 #[test]
 fn a_copy_that_closes_leaves_the_drive_to_who_uses_it() {
     let (host, uid) = restore_host("turn");
     host.write(&format!("{DISK}/.mounted"), "");
-    let used = turn().expect("its turn");
+    let used = alone::hold(&host.path(TURN), Duration::ZERO).expect("its turn");
     assert_eq!(closed(uid), 0);
     assert!(host.exists(&format!("{DISK}/.mounted")));
     drop(used);

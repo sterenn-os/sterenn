@@ -5,6 +5,8 @@
 # every argument is checked again here. The rules are applied by
 # sterenn-parental-controls.service, started here.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 CONFIG_DIR=/var/lib/sterenn/parental-rules
 STATE_DIR=/var/lib/sterenn/parental-controls

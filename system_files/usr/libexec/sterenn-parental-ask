@@ -12,6 +12,8 @@
 # to ask more time of), 21 too many requests waiting, 22 a parent said no
 # today.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 if [[ $# -ne 3 || ! "$2" =~ ^(site|app|time)$ ]]; then
     echo "Usage: ${0##*/} <user> site|app|time <name>" >&2

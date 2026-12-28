@@ -52,7 +52,7 @@ pub(crate) fn backup_host(name: &str) -> Host {
         "getent",
         r#"case "$1" in passwd) cat "$ROOT/etc/passwd";; group) grep "^$2:" "$ROOT/etc/group";; esac"#,
     );
-    host.program("mountpoint", r#"test -e "$2/.mounted""#);
+    host.program("mountpoint", r#"test -e "$2/.mounted" || exit 32"#);
     host.program("mount", r#"touch "$4/.mounted""#);
     host.program("umount", r#"rm -f "$2/.mounted""#);
     host.program(

@@ -12,6 +12,8 @@
 # midnight (parental_asks.rs checks it). "-" for the name: it is the first
 # line of the standard input, as every account can read the arguments.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 STATE_DIR=/var/lib/sterenn/parental-controls
 

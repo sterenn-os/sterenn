@@ -1178,6 +1178,12 @@ for args in "set-up ../sda1 password family" "set-up 1234-ABCD maybe family" \
     fi
 done
 /usr/libexec/sterenn-backup run
+# What it writes is for root alone to change, also when the account that
+# asks has a wider umask (pkexec keeps it)
+rm -rf /run/sterenn-backup
+(umask 000; /usr/libexec/sterenn-backup stop 2>/dev/null) || true
+[[ "$(find /run/sterenn-backup ! -type l -printf '%m ' )" == "755 644 " ]]
+rm -rf /run/sterenn-backup
 if /usr/libexec/sterenn-backup due; then
     echo "sterenn-backup is due without being set up"; exit 1
 fi

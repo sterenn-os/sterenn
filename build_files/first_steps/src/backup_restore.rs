@@ -125,12 +125,23 @@ fn unix_time(text: &str) -> Option<u64> {
     u64::try_from(days * 86_400 + hour * 3600 + minute * 60 + second - offset).ok()
 }
 
-/// The turn of this program on the drive, until it is dropped
-fn turn() -> Result<File, u8> {
-    alone::hold(&host::file(TURN), TURN_WITHIN).ok_or_else(|| {
-        eprintln!("The backup's drive is still used by another program");
-        1
-    })
+/// The turn of this program on the drive. As it ends, the drive is let go if
+/// no copy is open.
+struct Turn {
+    _lock: File,
+}
+
+impl Turn {
+    fn within(limit: Duration) -> Option<Self> {
+        alone::hold(&host::file(TURN), limit).map(|_lock| Turn { _lock })
+    }
+
+    fn wait() -> Result<Self, u8> {
+        Turn::within(TURN_WITHIN).ok_or_else(|| {
+            eprintln!("The backup's drive is still used by another program");
+            1
+        })
+    }
 }
 
 /// The drive mounted for the copies, or why not
@@ -142,21 +153,22 @@ fn disk(config: &Config) -> Result<PathBuf, u8> {
     mount(&device, &host::file(DISK)).ok_or(1)
 }
 
-/// The drive let go once no copy is open. For the program whose turn it is
-fn release(_turn: &File) {
-    let open = host::program("systemctl")
-        .args([
-            "list-units",
-            "--quiet",
-            "--plain",
-            "--no-legend",
-            "--state=active",
-        ])
-        .arg("sterenn-backup-open-*")
-        .output()
-        .is_ok_and(|output| !output.stdout.is_empty());
-    if !open {
-        unmount(&host::file(DISK));
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let open = host::program("systemctl")
+            .args([
+                "list-units",
+                "--quiet",
+                "--plain",
+                "--no-legend",
+                "--state=active",
+            ])
+            .arg("sterenn-backup-open-*")
+            .output()
+            .is_ok_and(|output| !output.stdout.is_empty());
+        if !open {
+            unmount(&host::file(DISK));
+        }
     }
 }
 
@@ -175,7 +187,7 @@ pub(crate) fn dates(who: &str) -> u8 {
 
 fn date_lines(who: &str) -> Result<String, u8> {
     let config = crate::config().ok_or(1)?;
-    let turn = turn()?;
+    let turn = Turn::wait()?;
     let at = disk(&config)?;
     let mut command = restic(&at, &config);
     command.args(["snapshots", "--json", "--no-lock"]);
@@ -185,7 +197,7 @@ fn date_lines(who: &str) -> Result<String, u8> {
             .args(["--tag", &tag(who, &Accounts::load())]);
     }
     let output = command.output();
-    release(&turn);
+    drop(turn);
     let Ok(output) = output.map_err(|error| eprintln!("restic: {error}")) else {
         return Err(1);
     };
@@ -223,7 +235,7 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
     let uid = crate::caller().1;
     // (its program then ends its turn)
     stop(uid);
-    let turn = match turn() {
+    let turn = match Turn::wait() {
         Ok(turn) => turn,
         Err(code) => return code,
     };
@@ -250,20 +262,18 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
             snapshot.host == config.computer && snapshot.tag() == tag(who, &accounts)
         }
     }) else {
-        release(&turn);
         return NOT_YOURS;
     };
     let Some(whose) = backup_files::tag_owner(snapshot.tag()) else {
-        release(&turn);
         return NOT_YOURS;
     };
     let Some(shown) = mount_copy(&at, &config, uid, &snapshot) else {
         stop(uid);
-        release(&turn);
         return 1;
     };
     let about = host::file(OPEN).join(uid.to_string()).join("about");
     let _ = std::fs::write(about, format!("{whose}\n{}\n", snapshot.time));
+    drop(turn);
     println!("{}", shown.display());
     0
 }
@@ -382,9 +392,7 @@ pub(crate) fn closed(uid: u32) -> u8 {
     let own = host::file(OPEN).join(uid.to_string());
     unmount(&own.join("copy"));
     let _ = std::fs::remove_file(own.join("about"));
-    if let Some(turn) = alone::hold(&host::file(TURN), Duration::ZERO) {
-        release(&turn);
-    }
+    drop(Turn::within(Duration::ZERO));
     0
 }
 

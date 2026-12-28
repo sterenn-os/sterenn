@@ -39,7 +39,14 @@ const USAGE: &str = "Usage: sterenn-backup run | due | ended | closed UID | size
     | who family|no-family [LEFT-OUT-USER...] | password | now | stop | renew \
     | dates WHO | open WHO ID | close";
 
+unsafe extern "C" {
+    fn umask(mask: u32) -> u32;
+}
+
 fn main() -> ExitCode {
+    // (pkexec keeps the one of the account that asks)
+    // SAFETY: umask() takes a plain number and always succeeds
+    unsafe { umask(0o022) };
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     ExitCode::from(command(&args))

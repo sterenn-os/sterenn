@@ -4,6 +4,8 @@
 # picked from the first argument). Only the changes of --help, and every
 # argument is checked again here: the helper has the last word, not the app.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 usage() {
     echo "Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME | tablet-driver on|off | asus on|off" >&2

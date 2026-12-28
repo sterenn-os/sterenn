@@ -271,8 +271,14 @@ fn a_copy_that_opens_late_leaves_the_page() {
         lea.sees("Where the copies go");
         lea.presses_named("Change… (2)");
         lea.sees("Who is backed up");
+        // (closed as she leaves, and again if it opened all the same)
+        let closed = |times| {
+            let close = |call: &&String| call.ends_with(" close");
+            host.calls().iter().filter(close).count() == times
+        };
+        lea.until(|_| closed(1));
         host.write("/ready", "");
-        lea.until(|_| host.calls().iter().any(|call| call.ends_with(" close")));
+        lea.until(|_| closed(2));
         lea.waits::<()>();
         lea.sees("Who is backed up");
         let files = |call: &String| call.starts_with("cosmic-files ");
@@ -336,7 +342,9 @@ fn the_last_day_asked_opens() {
             calls.iter().filter(files).collect::<Vec<_>>(),
             ["cosmic-files /run/media/2aaa1111"]
         );
-        assert!(!calls.iter().any(|call| call.ends_with(" close")));
+        // The first one closed as she left it, the second one stays
+        let last = |end: &str| calls.iter().rposition(|call| call.ends_with(end));
+        assert!(last(" close").is_some() && last(" close") < last(" 2aaa1111"));
     });
 }
 

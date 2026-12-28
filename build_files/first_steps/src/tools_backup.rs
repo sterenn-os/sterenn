@@ -387,7 +387,11 @@ impl Page {
                     self.measure(),
                 ]);
             }
-            Message::Cancel => self.view = View::Status,
+            Message::Cancel => {
+                let close = self.close_given_up();
+                self.view = View::Status;
+                return close;
+            }
             Message::Form(message) => return self.form_update(message),
             Message::Who(message) => return self.who_update(message),
             Message::Restore(message) => return self.restore_update(message),
@@ -534,6 +538,15 @@ impl Page {
             | Asked::Close => {}
         }
         self.read()
+    }
+
+    /// The page goes while it opens a copy: closed, so that the next one
+    /// does not wait for it
+    fn close_given_up(&mut self) -> Task<Message> {
+        if matches!(&self.view, View::Restore(restore) if restore.opening) {
+            return self.update(Message::CloseCopy);
+        }
+        Task::none()
     }
 
     /// The `nth` copy asked for is open in its folder, or not
