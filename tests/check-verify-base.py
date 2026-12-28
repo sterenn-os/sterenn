@@ -15,6 +15,17 @@ import sys
 import tempfile
 
 SCRIPT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../build_files/verify-base/verify-base.py")
+# The image belongs to root, whoever runs this: the checks see the files made
+# here as root's
+AS_ROOT = """import os, runpy, sys
+lstat = os.lstat
+def as_root(path, **options):
+    info = tuple(lstat(path, **options))[:10]
+    return os.stat_result(info[:4] + (0, 0) + info[6:])
+os.lstat = as_root
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
 PROGRAM, SETTINGS = b"#!/usr/bin/sh\necho hello\n", b"answer=yes\n"
 
 
@@ -125,7 +136,7 @@ def main():
             shutil.copytree(good, root, symlinks=True)
             if change:
                 change(root)
-            result = subprocess.run([sys.executable, "-I", SCRIPT, root, f"{work}/good.asc", f"{work}/list"],
+            result = subprocess.run([sys.executable, "-I", "-c", AS_ROOT, SCRIPT, root, f"{work}/good.asc", f"{work}/list"],
                                     capture_output=True, text=True, check=False)
             problems = [line for line in result.stdout.splitlines() if line.startswith("::error::")]
             right = (result.returncode, len(problems)) == ((1, 1) if expected else (0, 0)) \
