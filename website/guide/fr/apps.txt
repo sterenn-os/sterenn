@@ -74,7 +74,7 @@ Sur le compte d'un enfant, les programmes téléchargés ne se lancent pas.
 ## Jeux {#games}
 Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), recommandés, puis Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
 
-**GeForce NOW** fait tourner les jeux sur les serveurs de NVIDIA et les affiche sur votre écran : un ordinateur modeste et une bonne connexion internet suffisent, et Fortnite y fonctionne. Il faut un compte NVIDIA, gratuit avec publicités et temps d'attente, ou payant. L'application vient du dépôt d'applications de NVIDIA, ajouté et retiré avec elle.
+**GeForce NOW** fait tourner les jeux sur les serveurs de NVIDIA et les affiche sur votre écran : un ordinateur modeste et une bonne connexion internet suffisent, et Fortnite y fonctionne. Il faut un compte NVIDIA, gratuit avec publicités et temps d'attente, ou payant. Avec ses propres cartes graphiques, NVIDIA ne le prend en charge que sur un type de bureau plus ancien (X11), que Sterenn OS n'a pas : si votre carte est une NVIDIA, essayez-le d'abord gratuitement. L'application vient du dépôt d'applications de NVIDIA, ajouté et retiré avec elle.
 
 !shot games | Installer des applications, Jeux : au-dessus du titre, le lien de retour à Installer des applications, Steam et Heroic avec leur étoile et tout juste cochés, les autres applications de jeux, puis Appliquer avec ce qu'il installe. | Jeux, dans Installer des applications.
 

@@ -74,7 +74,7 @@ On a child's account, downloaded programs do not run.
 ## Games {#games}
 In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), recommended, then Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
 
-**GeForce NOW** runs the games on NVIDIA's servers and shows them on your screen: a modest computer and a good internet connection are enough, and Fortnite works there. It needs an NVIDIA account, free with ads and waiting times, or paid. The app comes from NVIDIA's own app repository, added with it and removed with it.
+**GeForce NOW** runs the games on NVIDIA's servers and shows them on your screen: a modest computer and a good internet connection are enough, and Fortnite works there. It needs an NVIDIA account, free with ads and waiting times, or paid. NVIDIA supports it on its own graphics cards only with an older kind of desktop (X11) that Sterenn OS does not have: with an NVIDIA card, try it for free first. The app comes from NVIDIA's own app repository, added with it and removed with it.
 
 !shot games | Install apps, Games: the link back to Install apps above the title, Steam and Heroic with their star and just ticked, the other games apps, then Apply with what it installs. | Games, in Install apps.
 
