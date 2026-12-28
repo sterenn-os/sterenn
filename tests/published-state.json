@@ -1,0 +1,31 @@
+{
+  "best_practices": {
+    "badge_percentage_0": 100,
+    "badge_percentage_1": 98,
+    "badge_percentage_2": 22,
+    "badge_percentage_baseline_1": 100,
+    "badge_percentage_baseline_2": 100,
+    "badge_percentage_baseline_3": 95
+  },
+  "internet_nl": {
+    "mail": 0,
+    "site": 0
+  },
+  "scorecard": {
+    "Binary-Artifacts": 10,
+    "Branch-Protection": 3,
+    "CI-Tests": 10,
+    "CII-Best-Practices": 5,
+    "Dangerous-Workflow": 10,
+    "Dependency-Update-Tool": 10,
+    "Fuzzing": 10,
+    "License": 10,
+    "Pinned-Dependencies": 10,
+    "SAST": 10,
+    "Security-Policy": 10,
+    "Signed-Releases": 10,
+    "Token-Permissions": 10,
+    "Vulnerabilities": 10,
+    "score": 7.6
+  }
+}
