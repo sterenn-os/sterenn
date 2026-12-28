@@ -15,8 +15,8 @@
 # BASE_TAG is the Fedora release of Containerfile.helpers (`just fedora-version`).
 ARG BASE_TAG="45"
 ARG BASE_IMAGE="ghcr.io/ublue-os/base-main:45"
-ARG COMMON_IMAGE="ghcr.io/projectbluefin/common:latest@sha256:29b760ff88616dc873e383e90d5af4fa7e5a56536958734220089ddd053b8411"
-ARG BREW_IMAGE="ghcr.io/ublue-os/brew:latest@sha256:f125ff47eccf26582d808605a6ec432e9c26fd1a98f1f45658fcd29e683abd4b"
+ARG COMMON_IMAGE="ghcr.io/projectbluefin/common:latest@sha256:b466b6992a245130e81f8ad56f7bcda0ea6d6e0c53818aa01b9dd61423b9dc59"
+ARG BREW_IMAGE="ghcr.io/ublue-os/brew:latest@sha256:4f76d1863640cfadda2a9ac44a7617b44df2422f68e3c2309e6b212676307ff6"
 
 # Bluefin shared files (ujust, uupd, setup, signing, udev...) and Homebrew
 FROM ${COMMON_IMAGE} AS common
