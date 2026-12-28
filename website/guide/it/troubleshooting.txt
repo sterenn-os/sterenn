@@ -8,13 +8,17 @@ Dopo un aggiornamento, la schermata di accesso non compare più? Aspetta due min
 
 Ancora nessun desktop? Avvia tu la versione precedente.
 
-1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
-2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.
+1. Accendi il computer e premi più volte [[F8]], finché non compare il menu di avvio. Dopo un avvio fallito, compare da solo per qualche istante: premi una freccia per tenerlo sullo schermo. Non premere [[Esc]], che lo chiude.
+2. Con le frecce, vai alla riga che dice «versione precedente», con la data della versione che avevi prima dell'aggiornamento. Se nessuna riga lo dice, vai alla seconda. Poi premi [[Invio]].
 3. Una volta sul desktop, apri il **Centro di controllo**, poi **Tornare indietro** in **Quando qualcosa non va**. Fai clic su **Tienila**, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.
 
 !shot go-back-keep | Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila. | Tornare indietro, dopo aver avviato la versione precedente.
 
 La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
+
+Con [[F8]] non succede nulla? Su alcuni portatili, tieni premuto [[Fn]] nello stesso momento.
+
+[[F8]] apre un altro menu, con un elenco di dischi? È quello del computer stesso. Scegli il disco in cui si trova Sterenn OS, poi premi di nuovo più volte [[F8]].
 
 Il computer rifiuta la chiavetta USB o Sterenn OS con un messaggio su Secure Boot, come «Secure Boot Violation» o «Invalid signature»? Molti computer precedenti al 2023 non conoscono il certificato con cui sono firmati i sistemi recenti. Cerca un aggiornamento del firmware (BIOS) sul sito del produttore del computer. Se non c'è, disattiva Secure Boot nelle impostazioni del firmware. Con Windows sullo stesso computer, trova prima la sua chiave di ripristino di BitLocker: Windows può chiederla.
 
