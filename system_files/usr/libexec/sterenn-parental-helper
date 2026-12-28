@@ -151,13 +151,12 @@ linked_count() {
 }
 
 # One change of the rules at a time: two at once would each write what they
-# read, and one would be lost. The lock is for root alone. After 10 s, without
-# it: a change that never ends does not stop the next ones
+# read, and one would be lost. The lock is for root alone. When it cannot be
+# made, and after 10 s, without it: nothing keeps the parents from a change
 lock_rules() {
     umask 077
-    exec {lock}>"${LOCK}"
+    { exec {lock}>"${LOCK}" && flock -w 10 "${lock}"; } || warn "Rules changed without their lock"
     umask 022
-    flock -w 10 "${lock}" || warn "Another change of the rules has not ended"
 }
 
 # Adds a site or an application to a child's allowed ones
@@ -288,7 +287,7 @@ write_rules() {
     # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children
     usermod -aG sterenn-children "${user}"
-    exec {lock}>&-
+    [[ -z "${lock:-}" ]] || exec {lock}>&-
     systemctl start sterenn-parental-controls.service
 }
 

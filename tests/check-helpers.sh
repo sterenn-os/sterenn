@@ -465,6 +465,13 @@ sed "s|1234-ABCD ${T}/mnt/Games|CCCC-DDDD ${T}/mnt/Films|;\$!d" "${T}/fstab.befo
 both "sterenn-tools-helper disks 1234-ABCD=off" "sterenn-tools-helper disks CCCC-DDDD=off"
 { [[ "${status}" == 0 && -z "${output}" ]] && cmp -s "${T}/fstab" <(head -n 2 "${T}/fstab.before") \
     && [[ "$(/usr/bin/stat -c %a "${T}/disks.lock")" == 600 ]]; } && ok || fail "two disks off at once: ${output} $(cat "${T}/fstab")"
+cp "${T}/fstab.before" "${T}/fstab"
+rm "${T}/disks.lock"
+mkdir "${T}/disks.lock"
+run sterenn-tools-helper disks 1234-ABCD=off
+{ [[ "${status}" == 0 ]] && cmp -s "${T}/fstab" <(head -n 2 "${T}/fstab.before"); } \
+    && ok || fail "disk off without a lock: ${output}"
+rmdir "${T}/disks.lock"
 
 # An fstab that would not be valid any more is not written
 cp "${T}/fstab.before" "${T}/fstab"
@@ -1167,14 +1174,23 @@ both "sterenn-parental-helper answer bob site a.example always" "sterenn-parenta
 { [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/rules.lock")" == 600 ]] \
     && jq -e '.sites.allowed == ["a.example","b.example","lumni.fr"]' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "two answers at once: ${output} $(cat "${T}/rules/bob.json")"
-# A change that never ends does not stop the next one
+# Neither a change that never ends nor a lock that cannot be made stops the
+# next one
 exec {held}>"${T}/rules.lock"
 flock "${held}"
 run sterenn-parental-helper allow bob site c.example
 exec {held}>&-
-{ [[ "${status}" == 0 ]] && grep -q "^logger .*Another change of the rules has not ended" "${LOG}" \
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*Rules changed without their lock" "${LOG}" \
     && jq -e '.sites.allowed | index("c.example")' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "allow during a change that does not end: ${output}"
+rm "${T}/rules.lock"
+mkdir "${T}/rules.lock"
+run sterenn-parental-helper allow bob site d.example
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*Rules changed without their lock" "${LOG}" \
+    && logged "systemctl start sterenn-parental-controls.service" \
+    && jq -e '.sites.allowed | index("d.example")' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "allow without a lock: ${output}"
+rmdir "${T}/rules.lock"
 # 500 sites at most: one more is refused, and none is lost
 jq '.sites.allowed = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T}/rules/bob.json"
 cp "${T}/rules/bob.json" "${T}/bob.full"
@@ -1252,6 +1268,13 @@ both "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
 { [[ "${status}" == 0 && "$(tail -n 2 "${T}/state/bob.extra" | cut -d ' ' -f 2 | sort | xargs)" == "15 45" \
     && "$(/usr/bin/stat -c %a "${T}/locks/parental-requests-bob.lock")" == 600 ]]; } \
     && ok || fail "two at once: ${output} $(cat "${T}/state/bob.extra")"
+# No lock can be made (/run is full): given all the same
+mv "${T}/locks" "${T}/locks.kept"
+touch "${T}/locks"
+run sterenn-parental-extend bob 20
+{ [[ "${status}" == 0 && "$(tail -n 1 "${T}/state/bob.extra" | cut -d ' ' -f 2)" == 20 ]]; } \
+    && ok || fail "extend without a lock: ${output}"
+rm "${T}/locks"
 run sterenn-parental-extend bob day
 [[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0\ $(date +%F)$ ]] && ok || fail "extend bob day: ${output}"
 # What the child asked for, allowed until midnight with a parent's password
