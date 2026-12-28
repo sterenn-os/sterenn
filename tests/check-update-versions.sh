@@ -90,6 +90,7 @@ NEWEST="45.20261220 ghcr.io/${stable}"
 try yes "${stable}" 45.20261120 45.20261125
 try no "${stable}" 45.20261110 45.20261120
 try yes "${stable}" 45.20261115 45.20261110
+try yes "${stable}" 45.20261110.2 45.20261110
 try yes sterenn-os/sterenn:testing 45.20261110 45.20261120
 [[ "$(cat "${T}/lib/update-newest")" == "45.20261120 ghcr.io/sterenn-os/sterenn:testing" ]] \
     && pass=$((pass + 1)) || { echo "FAIL: the newest version of testing is not noted" >&2; failures=$((failures + 1)); }
@@ -164,13 +165,16 @@ echo "sha256:booted 1" > "${T}/lib/starts/tried"
 BOOTC_STATUS="$(status_json "" "")"
 expect "a version being tried" "!" "bootc upgrade"
 MODE=--quiet expect "a version being tried, downloaded" "!" "bootc upgrade"
-# ... unless there is none to go back to, or once it went well
+# ... unless there is none to go back to, or once it went well, or when the
+# one that was tried is not the one running
 downloads() { # what
     bash "${T}/sterenn-bootc" upgrade --quiet >/dev/null 2>&1 && grep -q "bootc upgrade --quiet" "${LOG}" \
         && pass=$((pass + 1)) || { echo "FAIL: $1: $(tr '\n' ';' < "${LOG}")" >&2; failures=$((failures + 1)); }
     : > "${LOG}"
 }
 BOOTC_STATUS="$(status_json "" "" sha256:other)" downloads "no earlier version that went well"
+echo "sha256:other 1" > "${T}/lib/starts/tried"
+downloads "another version was tried"
 rm "${T}/lib/starts/tried"
 downloads "the version running went well"
 echo "sha256:earlier 45.20261201" > "${T}/lib/update-hold"

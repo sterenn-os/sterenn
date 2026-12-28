@@ -1,0 +1,248 @@
+#!/usr/bin/bash
+# Checks of sterenn-updates-helper (tests/check-helpers.sh)
+# shellcheck source=tests/helpers/common.sh
+source "$(dirname "$0")/common.sh"
+
+# Anything else is refused before any change
+refused sterenn-updates-helper
+refused sterenn-updates-helper rollback now
+refused sterenn-updates-helper keep it
+refused sterenn-updates-helper cancel-rollback now
+refused sterenn-updates-helper channel dev
+refused sterenn-updates-helper channel "stable;reboot"
+refused sterenn-updates-helper channel stable testing
+refused sterenn-updates-helper pin stable-2026
+refused sterenn-updates-helper pin latest
+refused sterenn-updates-helper pin "stable-20261124 x"
+refused sterenn-updates-helper edition amd
+refused sterenn-updates-helper automatic
+refused sterenn-updates-helper automatic now
+refused sterenn-updates-helper automatic off now
+run sterenn-updates-helper --help
+{ [[ "${status}" == 0 && ! -s "${LOG}" ]] && says "Usage: sterenn-updates-helper rollback" && says "a past week: no updates"; } \
+    && ok || fail "--help: ${status}, ${output}"
+
+mkdir -p "${T}/hold" && touch "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper channel testing
+{ [[ "${status}" == 0 ]] && logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:testing" \
+    && [[ ! -e "${T}/hold/update-hold" ]]; } && ok || fail "channel testing: ${output}"
+# Turned back before the restart: the testing version waiting for it is
+# dropped, stable is not downloaded again
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing "" false ghcr.io/sterenn-os/sterenn:stable)" \
+    run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && logged "rpm-ostree cleanup --pending" && ! grep -q "sterenn-bootc switch" "${LOG}" \
+    && says "Back to ghcr.io/sterenn-os/sterenn:stable"; } && ok || fail "channel turned back before the restart: ${output}"
+# Running testing, nothing waiting: switching to stable downloads it
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing "" false ghcr.io/sterenn-os/sterenn:testing)" \
+    run sterenn-updates-helper channel stable
+{ logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable" \
+    && ! grep -q "rpm-ostree" "${LOG}"; } && ok || fail "channel stable from testing: ${output}"
+# Asked for the image it runs, with nothing waiting, or with a newer version
+# of it waiting: that version is not dropped
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper channel stable
+{ logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable" \
+    && ! grep -q "rpm-ostree" "${LOG}"; } && ok || fail "channel stable from stable: ${output}"
+same="$(status_json ghcr.io/sterenn-os/sterenn:stable | jq '.status.staged.image.image.image = .spec.image.image')"
+BOOTC_STATUS="${same}" run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && ! grep -q "rpm-ostree" "${LOG}"; } && ok || fail "channel stable, an update waiting: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:testing)" run sterenn-updates-helper pin stable-20261124
+logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:stable-20261124" \
+    && ok || fail "pin: ${output}"
+for image in ghcr.io/sterenn-os-evil/sterenn:stable quay.io/other/image:stable \
+    ghcr.io/sterenn-os/sterenn@sha256:0000 ghcr.io/sterenn-os/sterenn ""; do
+    BOOTC_STATUS="$(status_json "${image}")" run sterenn-updates-helper channel stable
+    { [[ "${status}" == 1 ]] && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "image ${image:-none} followed: ${output}"
+    BOOTC_STATUS="$(status_json "${image}")" run sterenn-updates-helper edition nvidia
+    { [[ "${status}" == 1 ]] && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "edition of ${image:-none}: ${output}"
+done
+echo "sha256:older 45.20261120" | tee "${T}/hold/update-hold" > "${T}/hold/update-dropped"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper edition nvidia
+{ logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:stable" \
+    && ! grep -q "mokutil --import" "${LOG}" && [[ ! -e "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "edition nvidia: ${output}"
+# With Secure Boot, the driver's key waits for the restart, without a time
+# limit where the firmware can. Not when it is there already
+for failing in "" mok-timeout; do
+    FAILING="${failing}" SECURE_BOOT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" \
+        run sterenn-updates-helper edition nvidia
+    { [[ "${status}" == 0 ]] && logged "mokutil --timeout -1" && logged "mokutil --import ${T}/key.der" && says "type sterennos"; } \
+        && ok || fail "driver key not queued with Secure Boot ${failing}: ${output}"
+done
+for version in 0.7.2 0.7.3; do
+    ENROLLED="${version}" SECURE_BOOT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" \
+        run sterenn-updates-helper edition nvidia
+    { [[ "${status}" == 0 ]] && logged "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:testing" \
+        && ! grep -q "mokutil --import" "${LOG}" && ! says "Enroll MOK"; } \
+        && ok || fail "driver key queued twice, mokutil ${version}: ${output}"
+done
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run sterenn-updates-helper edition nvidia
+{ [[ "${status}" == 0 ]] && says "already follows" && ! grep -q "sterenn-bootc switch" "${LOG}"; } && ok || fail "nvidia again: ${output}"
+# The automatic updates turned back on, even when masked
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic on
+{ [[ "${status}" == 0 ]] && logged "systemctl unmask uupd.timer" && logged "systemctl enable --now uupd.timer" \
+    && says "updates are on"; } \
+    && ok || fail "automatic on: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic off
+{ [[ "${status}" == 0 ]] && logged "systemctl disable --now uupd.timer" && ! grep -q "systemctl enable" "${LOG}" \
+    && says "updates are off"; } \
+    && ok || fail "automatic off: ${output}"
+# Resume updates (back from a past week) turns them back on as well. A
+# channel switch between stable and testing leaves them as they are
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable-20261124)" run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && logged "systemctl enable --now uupd.timer"; } \
+    && ok || fail "resume from a past week: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && ! grep -q "systemctl enable" "${LOG}"; } \
+    && ok || fail "channel stable turned the automatic updates on: ${output}"
+# The note is on the disk before the rollback, and everyone can read it,
+# whatever the account that asks lets others read
+umask 077
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+umask 022
+{ logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+    && [[ "$(stat -c %a "${T}/hold/update-hold")" == 644 ]] \
+    && [[ "$(grep -xE "sync .*|bootc rollback" "${LOG}")" == "sync ${T}/hold/update-hold.new"$'\n'"bootc rollback" ]] \
+    && says "Version 45.20261127 is set aside"; } && ok || fail "rollback: ${output}"
+# bootc never ends: asked once more, unless its work is done, which a second
+# rollback would undo
+for hanging in yes:2 done:1; do
+    HANGING="${hanging%:*}" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+        run sterenn-updates-helper rollback
+    { [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+        && (($(grep -cx "bootc rollback" "${LOG}") == ${hanging#*:})); } \
+        && ok || fail "rollback that never ends (${hanging}): ${output}"
+    rm -f "${T}/turned"
+done
+# Nothing says whether it did: the version left stays set aside
+HANGING="done" SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+    && (($(grep -cx "bootc rollback" "${LOG}") == 1)); } \
+    && ok || fail "rollback, then no status: ${output}"
+rm -f "${T}/turned"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 ]] && ! logged "bootc rollback" && says "already starts at the next restart"; } \
+    && ok || fail "rollback queued twice: ${output}"
+# Go back canceled before the restart: the order put back, the note gone
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback" && [[ ! -e "${T}/hold/update-hold" ]] \
+    && [[ "${output}" == "Going back is cancelled: this version stays." ]]; } && ok || fail "cancel-rollback: ${output}"
+# Nothing queued, or a version chosen in the boot menu: nothing changes
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 ]] && ! logged "bootc rollback" && says "already starts at every restart"; } \
+    && ok || fail "cancel-rollback, nothing queued: ${output}"
+echo "sha256:older 45.20261120" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:older 45.20261120" ]] \
+    && ! logged "bootc rollback"; } && ok || fail "cancel-rollback, chosen at startup: ${output}"
+# A second rollback that fails leaves the note
+echo "sha256:booted 45.20261127" > "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
+    && ok || fail "cancel-rollback failed, note kept: ${output}"
+# (nor when nothing says whether it worked: 2 is for a wrong use)
+HANGING="done" SILENT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && -s "${T}/hold/update-hold" ]]; } \
+    && ok || fail "cancel-rollback, then no status: ${status}, ${output}"
+rm -f "${T}/turned"
+rm -f "${T}/hold/update-hold"
+# The previous version chosen in the boot menu, then kept: the other one is
+# set aside
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper keep
+{ logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126" ]]; } \
+    && ok || fail "keep: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper keep
+{ [[ "${status}" == 0 ]] && ! logged "bootc rollback" && says "already starts at every restart"; } \
+    && ok || fail "keep the version that starts anyway: ${output}"
+# A rollback that fails leaves the note as it was
+echo "sha256:older 45.20261120" > "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:older 45.20261120" ]]; } \
+    && ok || fail "failed rollback, note kept: ${output}"
+rm -f "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" ]]; } && ok || fail "failed rollback, no note: ${output}"
+# A full disk (/dev/full) does not stop going back
+ln -s /dev/full "${T}/hold/update-hold.new"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && "${output}" == *"can bring version 45.20261127 back"* && "${output}" != *"is set aside"* ]] \
+    && logged "bootc rollback" \
+    && [[ ! -e "${T}/hold/update-hold" && ! -L "${T}/hold/update-hold.new" ]]; } \
+    && ok || fail "rollback on a full disk: ${output}"
+
+# Never to the version this computer left by itself, which goes back to it
+# from the boot menu alone. To one left by hand, yes
+echo "sha256:previous 45.20261126 by-itself" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "${output}" == "Version 45.20261126 never showed"* ]] && ! logged "bootc rollback" \
+    && [[ "$(cat "${T}/hold/update-hold")" == *by-itself ]]; } && ok || fail "rollback to a version left by itself: ${output}"
+echo "sha256:previous 45.20261126" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to a version left by hand: ${output}"
+# ... nor once a newer version was found, which removes the note
+echo "sha256:previous 45.20261126" > "${T}/hold/never-shown"
+rm -f "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "${output}" == "Version 45.20261126 never showed"* ]] && ! logged "bootc rollback"; } \
+    && ok || fail "rollback to a version left by itself, a newer one found: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:other)" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to another version: ${output}"
+rm -f "${T}/hold/never-shown"
+rm -f "${T}/hold/update-hold"
+
+# Go back while a new version waits for the restart: the rollback drops it,
+# so it is noted for sterenn-bootc. Cancel finds it again at once
+waiting="$(jq -n '{spec: {image: {image: "ghcr.io/sterenn-os/sterenn:stable"}}, status: {
+    booted: {image: {imageDigest: "sha256:booted", version: "45.20261127"}},
+    staged: {image: {imageDigest: "sha256:waiting", version: "45.20261129"}},
+    rollback: {image: {imageDigest: "sha256:previous", version: "45.20261126"}}, rollbackQueued: false}}')"
+BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" \
+    && "$(cat "${T}/hold/update-dropped")" == "sha256:waiting 45.20261129" ]]; } \
+    && ok || fail "rollback with a version waiting: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 && ! -e "${T}/hold/update-hold" ]] && logged "bootc rollback" \
+    && logged "sterenn-bootc upgrade --check" && ! says "comes back"; } \
+    && ok || fail "cancel-rollback, a version was waiting: ${output}"
+# ... or later, without an answer now
+BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+FAILING=find BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 ]] && says "comes back with the next update check"; } \
+    && ok || fail "cancel-rollback, no answer about the version that was waiting: ${output}"
+FAILING=rollback BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "failed rollback with a version waiting: ${output}"
+# The version set aside is the one waiting (staged again): noted once
+BOOTC_STATUS="$(jq '.status.staged.image.imageDigest = "sha256:booted"' <<<"${waiting}")" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && -s "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "rollback, the same version waiting: ${output}"
+# Neither note can be written: going back works all the same, and a rollback
+# that fails too leaves no note of the version that waited
+rm -f "${T}/hold/update-hold"
+mkdir "${T}/hold/update-dropped.new"
+BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ [[ "${status}" == 0 && ! -e "${T}/hold/update-dropped" ]] && logged "bootc rollback" \
+    && says "can bring version 45.20261129 back"; } && ok || fail "rollback, the version waiting not noted: ${output}"
+rmdir "${T}/hold/update-dropped.new"
+echo "sha256:older 45.20261120" > "${T}/hold/update-hold"
+mkdir "${T}/hold/update-hold.new"
+FAILING=rollback BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:older"* && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "failed rollback, notes that cannot be written: ${output}"
+rmdir "${T}/hold/update-hold.new"
+echo "sha256:waiting 45.20261129" > "${T}/hold/update-dropped"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper channel testing
+[[ ! -e "${T}/hold/update-dropped" ]] && ok || fail "channel change keeps a dropped version: ${output}"
+
+finish
