@@ -65,6 +65,8 @@ vm_install() {
 #   VM_CDROM: an ISO in the CD drive
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
 #   VM_EXTRA_ARGS: array of more QEMU arguments
+#   VM_GPU, VM_DISPLAY: another graphics card than virtio-vga, and QEMU's
+#   display for it
 #   VM_TIME_ZONE: the system's time zone (default: the image's, UTC)
 #   VM_KEEPS_STATES: its disks can keep states of the whole machine (savevm)
 vm_start() {
@@ -115,8 +117,8 @@ vm_start() {
         -drive file="${disk}",format="${format}",if=virtio \
         -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
         -device virtio-net-pci,netdev=net0 \
-        -device virtio-vga,xres=1920,yres=1080 \
-        -display none \
+        -device "${VM_GPU:-virtio-vga},xres=1920,yres=1080" \
+        -display "${VM_DISPLAY:-none}" \
         -serial file:"${OUT}/${VM_SERIAL:-serial.log}" \
         -monitor unix:"${WORK}/monitor.sock",server,nowait \
         -qmp unix:"${WORK}/qmp.sock",server,nowait \

@@ -1,0 +1,182 @@
+# shellcheck shell=bash
+# What a computer is made of, as far as a virtual one goes: a second screen,
+# larger displays, sound, a printer, sleep, the memory and the disk that the
+# site asks for, a slow disk, and 3D. For tests/vm-system-test.sh.
+
+# The windows that a person opens first (windows.py starts them)
+WINDOWS="cosmic-files|cosmic-settings|cosmic-store|cosmic-edit|/usr/libexec/sterenn-tools|/usr/libexec/sterenn-downloads"
+
+# shellcheck disable=SC2034,SC2054 # Read by vm_start, and commas part QEMU's options
+before_start() {
+    # (4 GB of memory and a disk of 40 GB, vm-lib.sh's own, are what the
+    # site asks for)
+    VM_EXTRA_ARGS=(-device virtio-tablet-pci -device virtio-gpu-pci,id=second,xres=1280,yres=1024
+        -audiodev "wav,id=sound,path=${WORK}/sound.wav"
+        -device ich9-intel-hda -device hda-output,audiodev=sound)
+}
+
+randr() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} cosmic-randr $*"; }
+
+# Usage: windows_open <label>: each opens and stays, with a picture
+windows_open() {
+    local command said name
+    while IFS= read -r command <&3; do
+        name="$(basename "${command}")"
+        said="$(window_of 60 3 "${command}")" || true
+        screenshot "${SHOTS}/$1-${name}"
+        echo "$1, ${name}: ${said}"
+        [[ "$(jq -r '.stays | length > 0' <<< "${said}" 2>/dev/null)" == true ]] || problem "$1: ${name} shows no window"
+        close_app "^(/usr/(bin|libexec)/)?${name}"
+    done 3<<< "${WINDOWS//|/$'\n'}"
+}
+
+screens_check() {
+    local names
+    log "Two screens"
+    randr list --kdl | tee "${OUT}/screens.kdl"
+    mapfile -t names < <(sed -n 's/^output "\([^"]*\)" enabled=#\?true.*/\1/p' "${OUT}/screens.kdl")
+    (( ${#names[@]} == 2 )) || { problem "${#names[@]} screens of 2 are on"; return; }
+    monitor "screendump ${OUT}/${SHOTS}/second-screen.png -f png -d second"
+    sleep 2
+    # (the wallpaper has thousands of colors, a screen left black has one)
+    python3 -I -c 'import sys
+from PIL import Image
+sys.exit(len(set(Image.open(sys.argv[1]).convert("RGB").getdata())) < 100)' "${OUT}/${SHOTS}/second-screen.png" \
+        || problem "nothing is drawn on the second screen"
+    local scale
+    for scale in 1.5 2; do
+        log "The display at ${scale}"
+        randr mode "${names[0]}" 1920 1080 --scale "${scale}" || { problem "the scale ${scale} is refused"; continue; }
+        sleep 3
+        windows_open "scale-${scale}"
+    done
+    randr mode "${names[0]}" 1920 1080 --scale 1 || true
+}
+
+sound_check() {
+    log "Sound"
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} sh -c 'wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.8
+        pw-play /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga'" || problem "no sound can be played"
+    sleep 2
+    python3 -I - "${WORK}/sound.wav" <<'EOF_SOUND' || problem "the sound does not reach the speakers"
+import array, sys
+data = open(sys.argv[1], "rb").read()[44:]
+samples = array.array("h", data[:len(data) // 2 * 2])
+print("Loudest:", loudest := max(map(abs, samples), default=0))
+sys.exit(loudest < 1000)
+EOF_SOUND
+}
+
+printer_check() {
+    log "A printer of the network"
+    mkdir -p "${WORK}/prints"
+    ippeveprinter -k -d "${WORK}/prints" -p 8631 -r off "Test printer" > "${OUT}/printer.log" 2>&1 &
+    sleep 3
+    vm "lpadmin -p test -E -v ipp://10.0.2.2:8631/ipp/print -m everywhere && runuser -u ${DEMO_USER} -- lp -d test /etc/os-release" \
+        || problem "the printer cannot be added"
+    for _ in $(seq 60); do
+        [[ -z "$(find "${WORK}/prints" -type f -size +1k -print -quit)" ]] || break
+        sleep 1
+    done
+    ls -l "${WORK}/prints"
+    [[ -n "$(find "${WORK}/prints" -type f -size +1k -print -quit)" ]] \
+        || { problem "nothing came out of the printer"; vm "lpstat -t; journalctl -b --no-pager -u cups | tail -n 20" || true; }
+}
+
+sleep_check() {
+    local panel before after
+    log "Sleep"
+    panel="$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")"
+    before="$(date +%s)"
+    vm "cat /sys/power/mem_sleep; rtcwake -m no -s 30 && systemctl suspend" || problem "the computer does not sleep"
+    sleep 45
+    vm_wait_ssh
+    vm 'journalctl -b --no-pager -o short-monotonic -k -g "PM: suspend"; systemctl is-system-running'
+    vm 'journalctl -b -k --no-pager -g "PM: suspend exit"' >/dev/null || problem "the computer did not sleep and wake up"
+    after=$(( $(vm 'date +%s') - $(date +%s) ))
+    (( after > -3 && after < 3 )) || problem "the clock is ${after} s off after $(( $(date +%s) - before )) s with a sleep"
+    [[ "$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")" == "${panel}" ]] || problem "the session did not outlive the sleep"
+    wait_for 30 'curl -fsS -m 5 -o /dev/null https://fedoraproject.org/static/hotspot.txt' \
+        || problem "no network after the sleep"
+    screenshot "${SHOTS}/after-sleep"
+}
+
+# Everything that the dock starts at once, then our windows one after the other
+memory_check() {
+    local app said late
+    log "4 GB of memory with the default apps open"
+    for app in org.mozilla.firefox org.mozilla.thunderbird org.gnome.Papers org.gnome.Loupe org.gnome.Calculator; do
+        window_of 90 5 "flatpak run ${app}" || problem "${app} does not start with the others"
+    done
+    for app in cosmic-store cosmic-files cosmic-edit cosmic-term; do
+        window_of 90 3 "${app}" || problem "${app} does not start with the others"
+    done
+    vm 'free -m; ps -eo rss,args --sort=-rss | head -n 12 | cut -c1-120'
+    windows_open memory
+    late=0
+    for _ in 1 2 3; do
+        said="$(window_of 30 0 /usr/libexec/sterenn-tools)" || true
+        late="$(jq -r '.after' <<< "${said}")"
+        close_app "/usr/libexec/sterenn-tools"
+    done
+    echo "Control Center opens in ${late} s"
+    vm "journalctl -b --no-pager -g 'Out of memory|oom-kill|Killed .* due to memory'" \
+        && problem "something was stopped for lack of memory"
+    return 0
+}
+
+restart() {
+    vm 'systemctl poweroff' || true
+    for _ in $(seq 60); do vm_running || break; sleep 2; done
+    vm_start
+}
+
+slow_disk_check() {
+    local start
+    log "A hard disk: 100 requests a second, 80 MB/s"
+    restart
+    qmp '{"execute":"block_set_io_throttle","arguments":{"device":"virtio0","bps":80000000,"bps_rd":0,"bps_wr":0,"iops":100,"iops_rd":0,"iops_wr":0}}'
+    start="${SECONDS}"
+    vm_wait_ssh
+    demo_user || problem "no login screen with a slow disk"
+    echo "The login screen, after $(( SECONDS - start )) s"
+    demo_login slow-disk || problem "no desktop with a slow disk"
+    echo "The desktop, after $(( SECONDS - start )) s"
+    vm 'systemctl --failed --no-legend --plain' | tee "${WORK}/failed.txt"
+    [[ ! -s "${WORK}/failed.txt" ]] || problem "services fail with a slow disk (above)"
+}
+
+# The desktop drawn by a graphics card, as on a computer that has one: the
+# host draws for it, on a device that Linux makes up when there is no other
+gpu_check() {
+    local node renderer
+    log "3D"
+    compgen -G '/dev/dri/renderD*' >/dev/null || sudo modprobe vgem || true
+    node="$(compgen -G '/dev/dri/renderD*' | head -n 1)" || true
+    [[ -n "${node}" ]] || { log "Not tested: 3D, there is no graphics device here"; return 0; }
+    sudo chmod a+rw "${node}"
+    # shellcheck disable=SC2034 # Read by vm_start
+    VM_GPU=virtio-vga-gl VM_DISPLAY="egl-headless,rendernode=${node}"
+    if ! restart; then
+        log "Not tested: 3D, QEMU cannot draw on ${node}"
+        return 0
+    fi
+    vm_wait_ssh
+    demo_user && demo_login 3d-login || { problem "no desktop with a graphics card"; return; }
+    renderer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} DISPLAY=:0 glxinfo -B" | grep -i 'renderer' || true)"
+    echo "${renderer}"
+    [[ "${renderer}" == *virgl* ]] || problem "the graphics card is not used"
+    windows_open 3d
+}
+
+part_run() {
+    desktop_ready
+    close_app /usr/libexec/sterenn-tour
+    screens_check
+    sound_check
+    printer_check
+    sleep_check
+    memory_check
+    slow_disk_check
+    gpu_check
+}

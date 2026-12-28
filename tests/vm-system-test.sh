@@ -39,6 +39,20 @@ session_open() {
     fail "No session on screen for $1"
 }
 
+# The desktop of the demo account, with the apps of the first start
+desktop_ready() {
+    demo_user || fail "No login screen"
+    demo_login login-failed || fail "No desktop"
+    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
+        || warning "flatpak-preinstall.service still runs after 15 minutes"
+}
+
+# Usage: window_of <seconds> <seconds more> <command>
+#   Starts it on that desktop: what tests/system/windows.py says of its window
+window_of() {
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} python3 - $*" < "${SYSTEM}/windows.py"
+}
+
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
 before_start() { :; }
 # shellcheck disable=SC1090 # tests/system/<part>.sh, checked by itself
