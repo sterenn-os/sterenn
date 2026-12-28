@@ -18,7 +18,7 @@ fn named_now() -> std::io::Result<()> {
 fn computer(name: &str, versions: &[(&str, &str)]) -> Host {
     let host = Host::new(name);
     i18n::init(&i18n::BOOT);
-    // /boot is written only under the lock
+    // /boot is made writable only under the lock
     host.program(
         "mount",
         "[ \"$3\" != /boot ] || [ -e \"$ROOT/sysroot/ostree/lock\" ]",
@@ -463,7 +463,8 @@ fn the_lock_keeps_the_others_out_until_the_end() {
     let before = open();
     drop(lock);
     assert!(!host.exists(LOCK));
-    assert!(host::try_lock(&before).unwrap());
+    // (a program that another test starts can keep it for a moment)
+    host::wait_for("the lock is free", || host::try_lock(&before).unwrap());
     assert!(Lock::on(before, &path).unwrap().is_none());
     // One left by a power cut does not stop the names
     host.write(LOCK, "");
