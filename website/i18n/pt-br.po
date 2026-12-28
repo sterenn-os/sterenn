@@ -154,7 +154,7 @@ msgstr "Zoom"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Linux simples e seguro, para toda a família"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora's official image."
+msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
 msgstr "Sterenn OS: Linux simples e seguro para toda a família. Imagem independente com o desktop COSMIC, construída a partir da imagem oficial do Fedora."
 
 msgid "Release notes"

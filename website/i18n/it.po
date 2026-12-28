@@ -109,7 +109,7 @@ msgid "Legal notice"
 msgstr "Note legali"
 
 msgid "Built from the official image of <a href=\"https://fedoraproject.org/\">Fedora</a>, with parts of <a href=\"https://universal-blue.org/\">Universal Blue</a> and <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by the Fedora Project, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
-msgstr "Costruito a partire dall'immagine ufficiale di <a href=\"https://fedoraproject.org/\">Fedora</a>, con parti di <a href=\"https://universal-blue.org/\">Universal Blue</a> e <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS è un progetto indipendente, non affiliato al Progetto Fedora, Universal Blue, Bluefin o <a href=\"https://system76.com/cosmic\">COSMIC</a>™ né approvato da essi. Gli altri nomi e loghi sono marchi dei rispettivi proprietari."
+msgstr "Costruito a partire dall’immagine ufficiale di <a href=\"https://fedoraproject.org/\">Fedora</a>, con parti di <a href=\"https://universal-blue.org/\">Universal Blue</a> e <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS è un progetto indipendente, non affiliato al Progetto Fedora, Universal Blue, Bluefin o <a href=\"https://system76.com/cosmic\">COSMIC</a>™ né approvato da essi. Gli altri nomi e loghi sono marchi dei rispettivi proprietari."
 
 msgctxt "script"
 msgid "Copy"
@@ -154,8 +154,8 @@ msgstr "Zoom"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Linux semplice e sicuro, per tutta la famiglia"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora's official image."
-msgstr "Sterenn OS: Linux semplice e sicuro per tutta la famiglia. Immagine indipendente con il desktop COSMIC, costruita a partire dall'immagine ufficiale di Fedora."
+msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
+msgstr "Sterenn OS: Linux semplice e sicuro per tutta la famiglia. Immagine indipendente con il desktop COSMIC, costruita a partire dall’immagine ufficiale di Fedora."
 
 msgid "Release notes"
 msgstr "Note di rilascio"
