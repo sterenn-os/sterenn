@@ -684,6 +684,7 @@ jobs:
           VERSION: ${{ needs.pick.outputs.version }}
           REVISION: ${{ needs.pick.outputs.revision }}
           UPDATE_TEST: ${{ needs.update-test.result }}
+          JOURNEYS: ${{ needs.journeys.result }}
           ISO: ${{ needs.iso.result }}
           ISO_ROOM: ${{ needs.iso-room.result }}
           PROMOTE: ${{ needs.promote.result }}
@@ -702,6 +703,7 @@ jobs:
             echo "| --- | --- |"
             echo "| Build, unit tests, image checks and boot test of both images (published only if they pass) | passed${build:+ ([run](${build}))} |"
             echo "| Update of both images from the previous one, automatic update, rollback of sterenn | $(word "${UPDATE_TEST}") |"
+            echo "| Journeys of a family in sterenn, in English and in French | $(word "${JOURNEYS}") |"
             echo "| Live ISOs installed and started in a virtual machine | $(word "${ISO}") |"
             echo "| Room online for these ISOs | $(word "${ISO_ROOM}") |"
             echo

@@ -8,13 +8,17 @@ After an update, the login screen no longer shows? Wait two minutes, turn the co
 
 Still no desktop? Start the previous version yourself.
 
-1. Turn the computer on and press [[Escape]] a few times (or hold [[Shift]]) until the boot menu shows.
-2. Pick the second entry, marked `ostree:1`: it is the version you had before the update.
+1. Turn the computer on and press [[F8]] several times, until the boot menu shows. After a failed start, it shows by itself for a moment: press an arrow key to keep it on screen. Do not press [[Escape]], which closes it.
+2. With the arrow keys, go to the line that says "previous version", with the date of the version you had before the update. If no line says so, go to the second one. Then press [[Enter]].
 3. Once on the desktop, open **Control Center**, then **Go back** in **When something is wrong**. Click **Keep it**, then type the password of a parent or an administrator, so that the next startups use this version too.
 
 !shot go-back-keep | Go back after starting the previous version: the version that would start again at the next restart, and a Keep it button. | Go back, after starting the previous version.
 
 The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.
+
+Nothing happens with [[F8]]? On some laptops, hold [[Fn]] while pressing it.
+
+[[F8]] opens another menu, with a list of drives? It is the computer's own. Pick the drive that has Sterenn OS, then press [[F8]] several times again.
 
 The computer refuses the USB stick or Sterenn OS with a message about Secure Boot, such as "Secure Boot Violation" or "Invalid signature"? Many computers from before 2023 do not know the certificate that recent systems are signed with. Look for a firmware (BIOS) update on the website of the computer's maker. If there is none, turn Secure Boot off in the firmware settings. With Windows on the same computer, find its BitLocker recovery key first: Windows may ask for it.
 

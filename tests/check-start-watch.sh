@@ -122,6 +122,10 @@ check "the versions left by themselves" never_shown "sha256:third 45.20261125 sh
 rm -f "${HOLD}"
 SESSION="greeter greetd" BOOTC_STATUS="${three}" start
 check "one of them went well since" never_shown "sha256:third 45.20261125"
+echo "sha256:new 45.20261127" >> "${T}/starts/never-shown"
+SESSION="greeter greetd" BOOTC_STATUS="${three}" start
+check "turned off between the two notes" never_shown "sha256:third 45.20261125"
+check "and noted once" good "sha256:old sha256:new"
 echo "sha256:old" > "${T}/starts/good"
 SESSION="greeter greetd" start
 check "none is on the disk any more" test ! -e "${T}/starts/never-shown"

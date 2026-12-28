@@ -34,6 +34,11 @@ path = "../src/backup.rs"
 name = "sterenn-torrent-gate"
 path = "../src/torrent_gate.rs"
 
+# The versions' names in the boot menu, as root
+[[bin]]
+name = "sterenn-boot-names"
+path = "../src/boot_names.rs"
+
 [dependencies]
 serde_json = "1"
 

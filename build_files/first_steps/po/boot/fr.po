@@ -1,0 +1,61 @@
+# French translation of the versions' names in the boot menu
+# (build_files/first_steps/src/boot_names.rs).
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Sterenn OS, current version of {} ({version})"
+msgstr "Sterenn OS, version actuelle du {} ({version})"
+
+msgid "Sterenn OS, previous version of {} ({version})"
+msgstr "Sterenn OS, version précédente du {} ({version})"
+
+msgid "Sterenn OS, older version of {} ({version})"
+msgstr "Sterenn OS, version plus ancienne du {} ({version})"
+
+msgid "Sterenn OS, newer version of {} ({version})"
+msgstr "Sterenn OS, version plus récente du {} ({version})"
+
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgid "{month} 1"
+msgstr "1er {month}"
+
+msgid "January"
+msgstr "janvier"
+
+msgid "February"
+msgstr "février"
+
+msgid "March"
+msgstr "mars"
+
+msgid "April"
+msgstr "avril"
+
+msgid "May"
+msgstr "mai"
+
+msgid "June"
+msgstr "juin"
+
+msgid "July"
+msgstr "juillet"
+
+msgid "August"
+msgstr "août"
+
+msgid "September"
+msgstr "septembre"
+
+msgid "October"
+msgstr "octobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "décembre"

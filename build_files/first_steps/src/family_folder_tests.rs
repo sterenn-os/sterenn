@@ -422,6 +422,9 @@ fn a_child_of_another_version_keeps_everything() {
     assert_eq!(command(Some("sync")), 0);
     assert_eq!(fs::read(host.path(rules_file)).unwrap(), kept);
     assert!(host.exists(torrents));
+    // (they keep her out of the Family folder)
+    let group = fs::read_to_string(host.path("/group")).unwrap();
+    assert_eq!(group, "sterenn-family:x:977:marie,paul\n");
     let start = "systemctl --no-block start sterenn-parental-controls.service";
     assert!(host.calls().contains(&start.to_owned()));
     // Her account removed there: her torrents go

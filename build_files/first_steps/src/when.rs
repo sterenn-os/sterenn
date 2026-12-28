@@ -7,16 +7,7 @@ use crate::i18n::{fill, tr};
 pub const TEXTS: &[&str] = &["Version of {}", "Back to the version of {}"];
 
 pub use sterenn_apps::days::day;
-
-/// The day a version of Sterenn OS came out, from its number
-/// (45.20261127.1: 27 November)
-pub fn version_day(version: &str) -> Option<String> {
-    let date = version.split('.').nth(1)?;
-    if date.len() != 8 || !date.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    day(date[4..6].parse().ok()?, date[6..8].parse().ok()?)
-}
+pub use sterenn_apps::versions::version_day;
 
 /// Its day and its number, "November 27 (F45.20261127.1)": two versions
 /// can come out the same day (an urgent fix)

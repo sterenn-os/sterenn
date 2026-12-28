@@ -21,7 +21,7 @@ patched = "deny"
 ignore = [
     { id = "RUSTSEC-2026-0186", reason = "memmap2 0.8: xkbcommon calls none of the functions concerned" },
     { id = "RUSTSEC-2026-0253", reason = "lru: only when dropping a key panics. cryoglyph, which uses it, has plain values as keys" },
-    { id = "RUSTSEC-2026-0724", reason = "zbus 5.19.0, denial of service: reaches us only through accesskit, pinned by libcosmic, on a user's accessibility bus, and has no 5.x fix. zbus 6 is at a fixed version. Replaced when a COSMIC update moves accesskit" },
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5.19.0, denial of service: reaches us only through accesskit, pinned by libcosmic, on a user's session and accessibility buses, and has no 5.x fix. zbus 6 is at a fixed version. Replaced when a COSMIC update moves accesskit" },
 ]
 
 [licenses]

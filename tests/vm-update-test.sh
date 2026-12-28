@@ -3,7 +3,8 @@
 # logs a user in, then updates it to another image. Checks that the updated
 # system starts cleanly, keeps what a family set up (tests/vm-family.sh) and
 # can download the next version (an image in a registry). Then goes back, and
-# returns by itself from a version whose login screen never shows.
+# returns by itself from a version whose login screen never shows. The boot
+# menu names the versions rightly after each of these.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   In a registry (ghcr.io/sterenn-os/sterenn:stable), or the second one in
@@ -276,6 +277,15 @@ if [[ "$(vm_booted_digest)" != "${to_digest}" ]]; then
     vm 'journalctl -b -1 --no-pager -u ostree-finalize-staged.service -u ostree-finalize-staged-hold.service; journalctl -b -1 --no-pager -n 60' || true
 fi
 vm_check_system after-update || errors=1
+# The old image may not name the versions in the boot menu: the start of the
+# new one does then
+names=false
+if vm 'test -e /usr/lib/systemd/system/sterenn-boot-names.service'; then names=true; fi
+names_hold() { # after what
+    [[ "${names}" == false ]] || boot_names_right \
+        || { echo "::error::The boot menu does not name the versions rightly $1 (above)"; errors=1; }
+}
+names_hold "after the update"
 # The defaults migration at the update's first boot: what it reset in the
 # test user's account, and the panel and dock settings the account still has
 # of its own
@@ -341,6 +351,7 @@ stop_times -1 "restart" || errors=1
 [[ "$(vm_booted_digest)" == "${from_digest}" ]] \
     || { echo "::error::The rollback did not boot ${from_digest}"; errors=1; }
 CHECK_LEVEL=warning vm_check_system after-rollback || true
+names_hold "after going back"
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the rollback"; errors=1; }
 # The image gone back to reads the rules and times the update left
@@ -372,6 +383,7 @@ if vm 'grep -aq sterenn/parental-aside /usr/libexec/sterenn-parental-daemon'; th
     vm_reboot
     [[ "$(vm_booted_digest)" == "${to_digest}" ]] \
         || { echo "::error::The system did not boot ${to_digest} again"; errors=1; }
+    names_hold "in the updated system again"
     children_rules_hold "in the updated system again" || errors=1
     nina="$(vm '/usr/libexec/sterenn-parental-daemon status | grep ^nina:')" || nina="no rules"
     [[ "${nina}" == *"blocked bedtime"* ]] \
@@ -439,6 +451,7 @@ if in_image /usr/libexec/sterenn-start-watch; then
         done
         vm "grep -qx '${to_digest} .* by-itself' ${hold}" \
             || { echo "::error::The version left by itself is not set aside (${hold})"; errors=1; }
+        names_hold "after the automatic return"
         # Its button would bring the black screen back
         if vm 'grep -q "never showed its login screen" /usr/libexec/sterenn-updates-helper'; then
             ! vm '/usr/libexec/sterenn-updates-helper rollback' \
@@ -449,6 +462,23 @@ if in_image /usr/libexec/sterenn-start-watch; then
     done
 else
     log "${TO} does not go back by itself: not checked"
+fi
+
+# 8. The next update, written to the disk by the updated system as it stops:
+# its name comes right after it. Last: the old image leaves the disk
+if [[ "${names}" == true ]]; then
+    updated_system
+    vm 'systemctl unmask cosmic-greeter.service' || true
+    if stage_same_version; then
+        vm_reboot
+        names_after_a_stop \
+            || { echo "::error::The next update does not come with its name in the boot menu (above)"; errors=1; }
+    else
+        echo "::error::The next update could not be prepared"
+        errors=1
+    fi
+else
+    log "${TO} does not name the versions in the boot menu: not checked"
 fi
 
 finish "${FROM} -> ${TO} -> rollback"

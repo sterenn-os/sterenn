@@ -1,0 +1,61 @@
+# The versions' names in the boot menu (build_files/first_steps/src/boot_names.rs).
+# To add a language, see CONTRIBUTING.md (Translations). The unit tests
+# fail when a text has no translation.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Sterenn OS, current version of {} ({version})"
+msgstr ""
+
+msgid "Sterenn OS, previous version of {} ({version})"
+msgstr ""
+
+msgid "Sterenn OS, older version of {} ({version})"
+msgstr ""
+
+msgid "Sterenn OS, newer version of {} ({version})"
+msgstr ""
+
+msgid "{month} {day}"
+msgstr ""
+
+msgid "{month} 1"
+msgstr ""
+
+msgid "January"
+msgstr ""
+
+msgid "February"
+msgstr ""
+
+msgid "March"
+msgstr ""
+
+msgid "April"
+msgstr ""
+
+msgid "May"
+msgstr ""
+
+msgid "June"
+msgstr ""
+
+msgid "July"
+msgstr ""
+
+msgid "August"
+msgstr ""
+
+msgid "September"
+msgstr ""
+
+msgid "October"
+msgstr ""
+
+msgid "November"
+msgstr ""
+
+msgid "December"
+msgstr ""

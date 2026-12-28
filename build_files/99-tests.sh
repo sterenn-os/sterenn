@@ -401,6 +401,16 @@ systemctl --global is-enabled grub-boot-success.timer
 test -x /usr/libexec/sterenn-start-watch
 systemd-analyze verify sterenn-start-watch.service
 systemctl is-enabled sterenn-start-watch.service
+# The versions' names in the boot menu, after libostree has written its own:
+# the update goes on the disk at the end of the stop, in that service
+test -x /usr/libexec/sterenn-boot-names
+if ldd /usr/libexec/sterenn-boot-names | grep 'not found'; then
+    echo "sterenn-boot-names: missing libraries"; exit 1
+fi
+systemd-analyze verify sterenn-boot-names.service
+systemctl is-enabled sterenn-boot-names.service
+grep -q '^ExecStop=.*finalize-staged' /usr/lib/systemd/system/ostree-finalize-staged.service
+grep -qx 'Before=basic.target final.target' /usr/lib/systemd/system/ostree-finalize-staged.service
 KVER="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1)"
 lsinitrd "/usr/lib/modules/${KVER}/initramfs.img" > /tmp/initramfs.txt
 grep -q 'plymouth/themes/sterenn/bgrt-fallback.png' /tmp/initramfs.txt
@@ -1473,7 +1483,7 @@ done
 # Ours too, by their release profile (build_files/first_steps/Cargo.toml):
 # without it they are about 39 MB bigger
 for bin in /usr/libexec/sterenn-apps /usr/libexec/sterenn-parental-daemon \
-    /usr/libexec/sterenn-family-folder /usr/lib64/security/pam_sterenn_parental.so; do
+    /usr/libexec/sterenn-boot-names /usr/libexec/sterenn-family-folder /usr/lib64/security/pam_sterenn_parental.so; do
     if readelf -S --wide "${bin}" | grep -qE ' \.(symtab|debug_info) '; then
         echo "${bin} is not stripped"; exit 1
     fi
@@ -1755,6 +1765,7 @@ sterenn-torrent@1000.service 1.5
 sterenn-torrent-gate@0.service 0.9
 sterenn-family-link.service 1.4
 sterenn-boot-menu@lock.service 2.1
+sterenn-boot-names.service 2.1
 sterenn-backup.service 2.5
 sterenn-parental-controls.service 3.1
 sterenn-family-dns@lea.service 3.2

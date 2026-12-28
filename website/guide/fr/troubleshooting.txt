@@ -8,13 +8,17 @@ Après une mise à jour, l'écran de connexion ne s'affiche plus ? Attendez deux
 
 Toujours pas de bureau ? Démarrez vous-même la version précédente.
 
-1. Allumez l'ordinateur et appuyez plusieurs fois sur [[Échap]] (ou maintenez [[Maj]]) jusqu'à ce que le menu de démarrage s'affiche.
-2. Choisissez la deuxième entrée, marquée `ostree:1` : c'est la version que vous aviez avant la mise à jour.
+1. Allumez l'ordinateur et appuyez plusieurs fois sur [[F8]], jusqu'à ce que le menu de démarrage s'affiche. Après un démarrage manqué, il s'affiche de lui-même un court instant : appuyez sur une flèche pour le garder à l'écran. N'appuyez pas sur [[Échap]], qui le ferme.
+2. Avec les flèches, allez sur la ligne qui dit « version précédente », avec la date de la version que vous aviez avant la mise à jour. Si aucune ligne ne le dit, allez sur la deuxième. Appuyez ensuite sur [[Entrée]].
 3. Une fois sur le bureau, ouvrez le **Centre de contrôle**, puis **Revenir en arrière** dans **Quand ça ne va pas**. Cliquez sur **La garder**, puis tapez le mot de passe d'un parent ou d'un administrateur, pour que les démarrages suivants utilisent aussi cette version.
 
 !shot go-back-keep | Revenir en arrière après avoir démarré la version précédente : la version qui reviendrait au prochain redémarrage, et un bouton La garder. | Revenir en arrière, après avoir démarré la version précédente.
 
 La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.
+
+Rien ne se passe avec [[F8]] ? Sur certains portables, maintenez [[Fn]] en même temps.
+
+[[F8]] ouvre un autre menu, avec une liste de disques ? C'est celui de l'ordinateur lui-même. Choisissez le disque où se trouve Sterenn OS, puis appuyez de nouveau plusieurs fois sur [[F8]].
 
 L’ordinateur refuse la clé USB ou Sterenn OS avec un message sur Secure Boot, comme « Secure Boot Violation » ou « Invalid signature » ? Beaucoup d’ordinateurs d’avant 2023 ne connaissent pas le certificat qui signe les systèmes récents. Cherchez une mise à jour du firmware (BIOS) sur le site du fabricant de l’ordinateur. S’il n’y en a pas, désactivez Secure Boot dans les réglages du firmware. Avec Windows sur le même ordinateur, retrouvez d’abord sa clé de récupération BitLocker : Windows peut la demander.
 

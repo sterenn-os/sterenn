@@ -132,8 +132,8 @@ def missing(lock, crates, released, accepted=frozenset()):
     dnf's lists. `released` gives the day a version of a crate came out. A flaw
     accepted by name (deny.toml) is left out, unless a drop-in fix exists for
     this version: then a channel without it is still waiting, so it stays in.
-    That keeps a stuck version quiet while a version that only an update away
-    is still reported for stable."""
+    That keeps a stuck version quiet, while a version that is only an update
+    away is still reported for stable."""
     entries = []
     for package in tomllib.loads(lock)["package"]:
         crate, version = package["name"], package["version"]

@@ -19,9 +19,10 @@ GUIDE = ROOT / "website/guide"
 LANGS = {code.lower().replace("_", "-"): code
          for code in (PO / "LINGUAS").read_text().split() if not code.startswith("#")}
 CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po",
-            "downloads/{}.po"]
+            "downloads/{}.po", "boot/{}.po"]
 TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot",
-             "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot", "downloads/sterenn-downloads.pot"]
+             "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot", "downloads/sterenn-downloads.pot",
+             "boot/sterenn-boot-names.pot"]
 ELSEWHERE = ROOT / "tests/guide-labels-elsewhere.txt"
 ENTRY = re.compile(
     r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'

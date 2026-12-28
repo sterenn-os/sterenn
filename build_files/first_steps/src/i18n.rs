@@ -1,8 +1,9 @@
 // Translations shared by Sterenn OS's apps (the tours, Control Center with
 // its Updates page, Parental controls and its service, Tonight's sky,
-// Capsule of the day, Downloads and its engine): gettext PO files read at
-// build time, one catalog per program. A program says which one is its own first thing (`init`). Until
-// then, and for a language without a translation, a text stays in English.
+// Capsule of the day, Downloads and its engine) and the names in the boot
+// menu: gettext PO files read at build time, one catalog per program. A
+// program says which one is its own first thing (`init`). Until then, and
+// for a language without a translation, a text stays in English.
 // A text that says how many of something there are has a form per count
 // (`tr_n`, msgid_plural in the PO files).
 
@@ -211,6 +212,14 @@ pub static DOWNLOADS: Catalog = Catalog {
     template: include_str!("../po/downloads/sterenn-downloads.pot"),
     po_dir: "po/downloads",
     template_name: "sterenn-downloads.pot",
+};
+
+/// The versions' names in the boot menu (sterenn-boot-names)
+pub static BOOT: Catalog = Catalog {
+    languages: catalog!("po/boot/"),
+    template: include_str!("../po/boot/sterenn-boot-names.pot"),
+    po_dir: "po/boot",
+    template_name: "sterenn-boot-names.pot",
 };
 
 /// The catalog of the program that runs
@@ -618,7 +627,7 @@ pub fn fill(text: &str, value: &str) -> String {
     let Some((before, after)) = text.split_once("{}") else {
         return text.to_owned();
     };
-    let before = match language() {
+    let before = match SPOKEN.get().or_else(language) {
         Some("it") => italian(before, value),
         Some("es") => spanish(before, value),
         _ => before.to_owned(),

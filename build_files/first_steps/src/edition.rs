@@ -2,6 +2,7 @@
 // card: shared by the tour (system.rs) and Tools (more.rs)
 
 use crate::host;
+use crate::os_release;
 use std::path::Path;
 
 const IMAGE_INFO: &str = "/usr/share/ublue-os/image-info.json";
@@ -39,15 +40,7 @@ fn os_release(key: &str) -> Option<String> {
         || host::file("/usr/lib/os-release"),
         std::path::PathBuf::from,
     );
-    value_of(&std::fs::read_to_string(path).ok()?, key)
-}
-
-fn value_of(os_release: &str, key: &str) -> Option<String> {
-    os_release
-        .lines()
-        .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
-        .map(|value| value.trim_matches('"').to_owned())
-        .filter(|value| !value.is_empty())
+    os_release::value(&std::fs::read_to_string(path).ok()?, key)
 }
 
 /// "sterenn" or "sterenn-nvidia", the image names (empty when unknown)
@@ -101,19 +94,22 @@ mod tests {
         let text = "NAME=\"Sterenn OS\"\nVERSION=\"Polaris (F45.20261130.1)\"\n\
                     VERSION_ID=45\nVERSION_CODENAME=polaris\nIMAGE_VERSION=\"45.20261130.1\"\n";
         assert_eq!(
-            value_of(text, "IMAGE_VERSION").as_deref(),
+            os_release::value(text, "IMAGE_VERSION").as_deref(),
             Some("45.20261130.1")
         );
         assert_eq!(
-            value_of(text, "VERSION").as_deref(),
+            os_release::value(text, "VERSION").as_deref(),
             Some("Polaris (F45.20261130.1)")
         );
         assert_eq!(
-            value_of(text, "VERSION_CODENAME").as_deref(),
+            os_release::value(text, "VERSION_CODENAME").as_deref(),
             Some("polaris")
         );
-        assert_eq!(value_of(text, "VARIANT_ID"), None);
-        assert_eq!(value_of("VERSION_CODENAME=\n", "VERSION_CODENAME"), None);
+        assert_eq!(os_release::value(text, "VARIANT_ID"), None);
+        assert_eq!(
+            os_release::value("VERSION_CODENAME=\n", "VERSION_CODENAME"),
+            None
+        );
         assert_eq!(release_name_of("polaris").as_deref(), Some("Polaris"));
         assert_eq!(release_name_of(""), None);
     }
