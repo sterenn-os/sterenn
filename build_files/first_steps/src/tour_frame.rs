@@ -62,7 +62,7 @@ impl<T: Tour> App<T> {
             widget::button::suggested(tr(label)).on_press_maybe(self.next_message())
         } else if self.mode == Mode::Live {
             let install = widget::button::suggested(tr("Install Sterenn OS"));
-            if installer().is_some() {
+            if tour_live::installer().is_some() {
                 install.on_press(Message::Run("Install Sterenn OS", Action::Install))
             } else {
                 install

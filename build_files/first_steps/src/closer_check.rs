@@ -6,12 +6,13 @@
 //!   (WCAG 2.2, 1.4.3) and keeps its distance from the picture beside it.
 
 use cosmic::Theme;
+use cosmic::iced::advanced::clipboard::Null;
 use cosmic::iced::advanced::renderer::{Headless, Style};
 use cosmic::iced::advanced::widget::operation::Focusable;
 use cosmic::iced::advanced::widget::{Id, Operation};
-use cosmic::iced::mouse::Cursor;
-use cosmic::iced::runtime::user_interface::UserInterface;
-use cosmic::iced::{Rectangle, Size};
+use cosmic::iced::mouse::{self, Cursor, Interaction};
+use cosmic::iced::runtime::user_interface::{State, UserInterface};
+use cosmic::iced::{Event, Point, Rectangle, Size};
 use std::collections::HashMap;
 
 /// The room that a laptop of 1366 × 768 leaves to a window at 150 %, with the
@@ -155,7 +156,6 @@ pub fn drawn<M>(
     dark: bool,
     texts: &[Written],
 ) -> Vec<String> {
-    let greyed = greyed(ui, renderer);
     let mut wrong = Vec::new();
     let themes = if dark {
         [
@@ -182,9 +182,10 @@ pub fn drawn<M>(
             width: real.width as usize,
         };
         for text in texts {
-            if !text.shows(size) || greyed.iter().any(|it| it.contains(text.at.center())) {
+            if !text.shows(size) {
                 continue;
             }
+            let place = text.at.center();
             let part = Rectangle {
                 x: (text.at.x * SCALE) as usize,
                 y: (text.at.y * SCALE) as usize,
@@ -194,10 +195,8 @@ pub fn drawn<M>(
             let behind = picture.behind(part);
             let read = contrast(picture.ink(part, behind), behind);
             if read < READ {
-                wrong.push(format!(
-                    "“{}” has a contrast of {read:.2} ({name})",
-                    text.words
-                ));
+                let said = format!("“{}” has a contrast of {read:.2} ({name})", text.words);
+                wrong.push((place, said));
             }
             // (the places are the same in the other theme)
             if nth > 0 || text.cap().is_some() {
@@ -215,27 +214,60 @@ pub fn drawn<M>(
                 && let Some(free) = beside(&picture, part, behind)
                 && free < FREE
             {
-                wrong.push(format!("“{}” touches a picture: {free} px", text.words));
+                let said = format!("“{}” touches a picture: {free} px", text.words);
+                wrong.push((place, said));
             }
         }
     }
-    wrong
+    // (once all is drawn: the pointer moves over them)
+    let greyed = greyed(ui, renderer);
+    wrong.retain(|(place, _)| !greyed.iter().any(|it| it.contains(*place)));
+    wrong.into_iter().map(|(_, said)| said).collect()
 }
 
-/// Where the greyed controls are: what they say needs no contrast
+/// Where the greyed controls are: what they say needs no contrast. The
+/// accessibility tree tells them, but those of a dialog, which it leaves out:
+/// the pointer does then, as it takes no click there
 fn greyed<M>(
     ui: &mut UserInterface<'_, M, Theme, cosmic::Renderer>,
-    renderer: &cosmic::Renderer,
+    renderer: &mut cosmic::Renderer,
 ) -> Vec<Rectangle> {
     let mut places = Places::default();
     ui.operate(renderer, &mut places);
     let read = ui.a11y_nodes(Cursor::Unavailable);
-    let nodes = read.root().iter().chain(read.children());
-    let greyed: Vec<_> = nodes.filter(|node| node.node().is_disabled()).collect();
-    let is_greyed = |id: &Id| greyed.iter().any(|node| *node.id() == id.clone().into());
+    let known: Vec<_> = read
+        .root()
+        .iter()
+        .chain(read.children())
+        .map(|node| (node.id().clone(), node.node().is_disabled()))
+        .collect();
     let mut controls = places.0;
-    controls.retain(|(id, _)| is_greyed(id));
+    controls.retain(|(id, at)| {
+        let known = known.iter().find(|(node, _)| *node == id.clone().into());
+        known.map_or_else(
+            || !takes_a_click(ui, renderer, at.center()),
+            |(_, disabled)| *disabled,
+        )
+    });
     controls.into_iter().map(|(_, at)| at).collect()
+}
+
+/// Whether the pointer says that a click does something there
+fn takes_a_click<M>(
+    ui: &mut UserInterface<'_, M, Theme, cosmic::Renderer>,
+    renderer: &mut cosmic::Renderer,
+    position: Point,
+) -> bool {
+    let moved = Event::Mouse(mouse::Event::CursorMoved { position });
+    let cursor = Cursor::Available(position);
+    let (state, _) = ui.update(&[moved], cursor, renderer, &mut Null, &mut Vec::new());
+    matches!(
+        state,
+        State::Updated {
+            mouse_interaction: Interaction::Pointer | Interaction::Text,
+            ..
+        }
+    )
 }
 
 /// Each control, and where it is

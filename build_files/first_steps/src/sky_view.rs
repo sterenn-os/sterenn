@@ -564,13 +564,19 @@ pub fn settings_dialog(app: &App) -> Element<'_, Message> {
         .push(found)
         .push(widget::space::vertical().height(4))
         .push(settings::section().add(special));
+    // In a window with little room, this part scrolls and Close stays
     widget::dialog()
         .title(tr("Settings"))
         .body(tr("The place stays on this computer: nothing is sent."))
-        .control(control)
+        .control(widget::scrollable(control).height(Length::Fill))
+        .height(Length::Fill)
+        .max_height(SETTINGS_HEIGHT)
         .primary_action(widget::button::standard(tr("Close")).on_press(Message::Close))
         .into()
 }
+
+/// How high the settings are, with nothing to scroll
+const SETTINGS_HEIGHT: f32 = 470.0;
 
 /// A town's row in the settings, its line between rows included
 const FOUND_ROW: f32 = 49.0;

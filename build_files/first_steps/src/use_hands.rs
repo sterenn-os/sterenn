@@ -7,7 +7,7 @@ use cosmic::iced::keyboard::{
     key::{self, Named},
 };
 use cosmic::iced::mouse::Interaction;
-use cosmic::iced::{Event, Point, mouse, touch};
+use cosmic::iced::{Event, Point, Size, mouse, touch, window};
 use std::time::{Duration, Instant};
 use sterenn_apps::{double_click, process};
 
@@ -81,6 +81,22 @@ where
             shown = moved;
         }
         shown
+    }
+
+    /// The window takes another size: it is tiled, or its edge is moved
+    pub fn resizes(&mut self, size: Size) {
+        self.size = Size::new(
+            self.size.width.min(size.width),
+            self.size.height.min(size.height),
+        );
+        self.happens(Event::Window(window::Event::Resized(self.size)));
+        self.settles();
+    }
+
+    /// The cross of the window, or the dock's "Quit"
+    pub fn closes(&mut self) {
+        self.happens(Event::Window(window::Event::Closed));
+        self.settles();
     }
 
     pub fn pointer(&self) -> Point {

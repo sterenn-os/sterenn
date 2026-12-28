@@ -15,6 +15,9 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 use sterenn_apps::{host::Host, i18n};
 
+#[path = "waits_check.rs"]
+mod waits;
+
 /// How long each of them stays, the screens near the first one first
 const STAYS: Duration = Duration::from_secs(25);
 
@@ -136,6 +139,8 @@ where
     let mut wrong = with_the_keyboard(open);
     wrong.extend(in_a_hurry(host, open));
     wrong.extend(when_all_is_slow(host, open));
+    wrong.extend(waits::in_a_narrow_place(open));
+    wrong.extend(waits::who_does_not_wait(host, open));
     wrong.extend(when_nothing_works(host, open));
     wrong.extend(who_leaves_in_the_middle(host, open));
     wrong
@@ -220,9 +225,11 @@ where
             let first = starts(host, &mut once, |person| presses(person, name));
             let both = starts(host, &mut twice, |person| presses(person, name));
             let opened = |calls: &[String]| {
-                let opens =
-                    |call: &&String| !matches!(call.split(' ').next(), Some("pkexec" | "ujust"));
-                calls.iter().filter(opens).count()
+                // (our helpers and services do the same thing once)
+                let ours = |call: &&String| {
+                    matches!(call.split(' ').next(), Some("pkexec" | "ujust" | "engine"))
+                };
+                calls.iter().filter(|call| !ours(call)).count()
             };
             if opened(&both) > opened(&first) {
                 wrong.push(format!("{} > {name}, twice: {both:?}", way.join(" > ")));

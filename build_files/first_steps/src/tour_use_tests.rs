@@ -31,7 +31,7 @@ fn a_laptop(host: &sterenn_apps::host::Host) {
     }
     host.write(system::UPDATES_HELPER, "");
     host.write(PARENTAL, "");
-    host.write(INSTALLERS[0], "");
+    host.write(tour_live::INSTALLERS[0], "");
     host.write(
         "/proc/asound/cards",
         " 0 [PCH]: HDA-Intel - HDA Intel PCH\n",

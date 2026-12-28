@@ -18,13 +18,14 @@ use cosmic::iced::runtime::{Action, clipboard as clip, task, window as windows};
 use cosmic::iced::{Event, Pixels, Point, Rectangle, Size, Vector, window};
 use std::any::Any;
 use std::collections::HashMap;
+use std::io::Write;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use sterenn_apps::double_click;
-use sterenn_apps::host::{Host, Quit};
+use sterenn_apps::host::{self, Host, Quit};
 
 /// What a person does with the mouse and the keyboard
 #[path = "use_hands.rs"]
@@ -145,6 +146,21 @@ pub fn forgets() {
     assert!(home.starts_with(std::env::temp_dir()), "not a test's home");
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).expect("a home folder");
+}
+
+/// For what a test answers in place of a service: noted among the programs
+/// started (Host::calls), and as late as they are while waits_check.rs holds
+/// them
+pub fn answers_late(asked: &str) {
+    let calls = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(host::file("/calls"));
+    let _ = calls.and_then(|mut calls| writeln!(calls, "{asked}"));
+    let held = host::file("/held");
+    while held.exists() {
+        std::thread::sleep(Duration::from_millis(10));
+    }
 }
 
 /// Gives the system a program: `script` runs after its name and arguments
@@ -363,7 +379,7 @@ pub struct Person<A: cosmic::Application> {
     pub window: Cosmic<A>,
     cache: Option<Cache>,
     renderer: cosmic::Renderer,
-    size: Size,
+    pub size: Size,
     pointer: Point,
     clipboard: Clipboard,
     runtime: Runtime<Here, mpsc::UnboundedSender<Asked<A>>, Asked<A>>,

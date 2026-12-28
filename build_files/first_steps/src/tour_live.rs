@@ -14,6 +14,11 @@ const SHORTCUTS_SHEET: &[&str] = &[TOUR, "--shortcuts"];
 /// the rows under it fit
 const BANNER: (u16, u16) = (410, 150);
 
+pub(super) const INSTALLERS: [&str; 2] = [
+    "/usr/share/applications/liveinst.desktop",
+    "/usr/share/applications/anaconda.desktop",
+];
+
 pub(super) const TEXTS: &[&str] = &[
     "Language and keyboard",
     "Keyboard: {}",
@@ -305,6 +310,13 @@ impl<T: Tour> App<T> {
             guide.into(),
         ])
     }
+}
+
+/// The live session's installer
+pub(super) fn installer() -> Option<&'static str> {
+    INSTALLERS
+        .into_iter()
+        .find(|path| host::file(path).exists())
 }
 
 #[cfg(test)]

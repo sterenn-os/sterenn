@@ -153,10 +153,16 @@ pub fn image_name(path: &std::path::Path) -> String {
 
 /// A keyboard key: its name in a small rounded box (the tour's tips, the
 /// shortcuts sheet, the quick menu). Its text keeps the toolkit's 12 px:
-/// the box frames it, and the labels next to the keys keep their room.
+/// the box frames it, and the labels next to the keys keep their room. Its
+/// own color: a picked row dims its words.
 pub fn keycap<'a, M: 'a>(name: &'a str) -> cosmic::Element<'a, M> {
     use cosmic::Apply;
+    let color = |theme: &cosmic::Theme| cosmic::iced::widget::text::Style {
+        color: Some(theme.cosmic().on_bg_color().into()),
+        ..Default::default()
+    };
     text::caption(name)
+        .class(theme::Text::Custom(color))
         .apply(widget::container)
         .padding([1, 6])
         .class(theme::Container::custom(|theme| {

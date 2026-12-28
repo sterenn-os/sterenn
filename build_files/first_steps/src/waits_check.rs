@@ -1,0 +1,232 @@
+//! For the tests of each window, once a week (people_check.rs): two more
+//! people go through its screens. One has it in a narrow place, half of a
+//! screen. One does something else while a program or the network has not
+//! answered yet.
+
+use super::{AT_ONCE, STAYS, goes, place, presses, visits, ways_out};
+use crate::press_check::signature;
+use crate::use_check::{self, Person};
+use cosmic::Application;
+use cosmic::iced::Size;
+use std::collections::HashSet;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::PathBuf;
+use std::time::Duration;
+use sterenn_apps::host::Host;
+
+/// Half of a screen of 1920 × 1080 at 150 %, under the panel
+const NARROW: Size = Size::new(640.0, 600.0);
+
+/// How long the one who does not wait stays, the screens near the first one
+/// first
+const STAYS_WAITING: Duration = Duration::from_secs(400);
+
+/// Every page still shows all it has in a narrow window, by scrolling
+pub fn in_a_narrow_place<A: Application>(open: &impl Fn() -> Person<A>) -> Vec<String>
+where
+    A::Message: Send + 'static,
+{
+    let narrow = || {
+        let mut person = open();
+        person.resizes(NARROW);
+        person
+    };
+    let mut wrong = Vec::new();
+    visits(&narrow, STAYS, false, |way, person, _| {
+        let app = &person.window.app;
+        for line in crate::fits_check::unfit_narrow(app, person.size) {
+            wrong.push(format!("{} > {line}", way.join(" > ")));
+        }
+    });
+    wrong
+}
+
+/// Whether a press changes what the window shows, or starts something. A
+/// greyed button of a dialog says by the pointer alone that it is
+fn does_something<A: Application>(host: &Host, person: &mut Person<A>, name: &str) -> bool
+where
+    A::Message: Send + 'static,
+{
+    let now = |person: &mut Person<A>| (signature(&person.screen()), host.calls().len());
+    let before = now(person);
+    let pressed = catch_unwind(AssertUnwindSafe(|| person.presses_named(name)));
+    if matches!(pressed, Ok(false)) {
+        return true;
+    }
+    if (0..5).any(|_| {
+        person.waits::<()>();
+        person.left() || now(person) != before
+    }) {
+        return true;
+    }
+    // A switch or a number says the same words: it is not drawn the same once
+    // pressed again (the pointer was over it already), when nothing else moves
+    let mut still = person.pixels();
+    let moves = (0..use_check::LATE).all(|_| {
+        person.waits::<()>();
+        let before = std::mem::replace(&mut still, person.pixels());
+        before != still
+    });
+    if moves {
+        return false;
+    }
+    presses(person, name);
+    person.left() || person.pixels() != still
+}
+
+/// Until nothing starts any more
+fn settles<A: Application>(host: &Host, person: &mut Person<A>)
+where
+    A::Message: Send + 'static,
+{
+    let (mut calls, mut quiet) = (host.calls().len(), 0);
+    for _ in 0..use_check::LATE {
+        person.waits::<()>();
+        let now = host.calls().len();
+        quiet = if now == calls { quiet + 1 } else { 0 };
+        calls = now;
+        if quiet == 10 {
+            return;
+        }
+    }
+}
+
+/// What goes wrong twice: a busy computer can be late once
+fn twice(check: impl Fn() -> Option<String>) -> Option<String> {
+    check().and_then(|_| check())
+}
+
+/// Makes every program wait as long as the file `held` is there, but those
+/// that answer at once on any computer
+fn holds(host: &Host) -> PathBuf {
+    let held = host.path("held");
+    for file in std::fs::read_dir(host.path("bin")).expect("the programs") {
+        let file = file.expect("a program").path();
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        if AT_ONCE.contains(&name.as_ref()) {
+            continue;
+        }
+        let script = std::fs::read_to_string(&file).expect("a program");
+        let noted = "\"$ROOT/calls\"\n";
+        let waits = "while [ -e \"$ROOT/held\" ]; do sleep 0.01; done\n";
+        let slow = script.replacen(noted, &format!("{noted}{waits}"), 1);
+        assert_ne!(slow, script, "{name} does not wait");
+        std::fs::write(&file, slow).expect("a program");
+    }
+    held
+}
+
+/// While a program or the network has not answered:
+///
+/// - what can be pressed on the page does something, or is greyed: what it
+///   does when nothing waits, or something of its own (Pause, Stop),
+/// - the window closes at once,
+/// - once the answer comes, the person is still where they went.
+pub fn who_does_not_wait<A: Application>(host: &Host, open: &impl Fn() -> Person<A>) -> Vec<String>
+where
+    A::Message: Send + 'static,
+{
+    let held = holds(host);
+    let let_go = || {
+        let _ = std::fs::remove_file(&held);
+    };
+    let (mut waits, mut tried) = (0, 0);
+    let mut wrong = Vec::new();
+    let mut known = HashSet::new();
+    visits(open, STAYS_WAITING, false, |way, _, offers| {
+        for control in offers.iter().filter(|control| !control.field) {
+            let name = &control.words;
+            // The page as it is while `name` waits
+            let waiting = || {
+                let_go();
+                let mut person = goes(open, way)?;
+                std::fs::write(&held, "").expect("the file");
+                presses(&mut person, name);
+                (!person.left()).then_some(person)
+            };
+            let before = host.calls().len();
+            let Some(mut first) = waiting() else {
+                continue;
+            };
+            let now = first.screen();
+            // The same page can wait for something else (the last one asked,
+            // as what the page before did may still come)
+            let asked = host.calls().split_off(before).pop();
+            if asked.is_none() || !known.insert((asked, signature(&now))) {
+                continue;
+            }
+            waits += 1;
+            let mut tells = |what: String| {
+                wrong.push(format!("{} > {name}, {what}", way.join(" > ")));
+            };
+            first.closes();
+            if !first.left() {
+                tells("the window does not close".to_owned());
+            }
+            // (what is chosen already may do nothing)
+            let others = now
+                .1
+                .iter()
+                .filter(|it| !it.field && !it.disabled && !it.words.ends_with(", current choice"));
+            for other in others {
+                tried += 1;
+                let dead = || {
+                    let mut person = waiting()?;
+                    if does_something(host, &mut person, &other.words) {
+                        return None;
+                    }
+                    // The same once all is there: "nothing" may be right, as
+                    // for the tab that shows already
+                    let_go();
+                    let mut to = way.to_vec();
+                    to.push(name.clone());
+                    let there = goes(open, &to).and_then(|mut person| {
+                        settles(host, &mut person);
+                        let all = person.all_controls();
+                        // (what is chosen already, once that is read, may do nothing)
+                        let chosen = format!("{}, current choice", other.words);
+                        if all.iter().any(|it| it.words == chosen) {
+                            return Some(false);
+                        }
+                        let same = all.iter().find(|it| it.words == other.words)?;
+                        Some(same.disabled || does_something(host, &mut person, &other.words))
+                    });
+                    (there != Some(false)).then(|| format!("then {}: does nothing", other.words))
+                };
+                twice(dead).map(&mut tells);
+            }
+            let outs = waiting().map(|mut person| ways_out(&mut person));
+            for out in outs.unwrap_or_default() {
+                let led_back = || {
+                    let mut person = waiting()?;
+                    super::leaves(&mut person, &out);
+                    // (what it opens may come from the app's own service)
+                    for _ in 0..5 {
+                        person.waits::<()>();
+                    }
+                    let went = place(&mut person);
+                    if person.left() {
+                        return None;
+                    }
+                    let_go();
+                    for _ in 0..use_check::LATE {
+                        person.waits::<()>();
+                    }
+                    if person.left() {
+                        return Some(format!("then {out}: the window closes with the answer"));
+                    }
+                    let now = place(&mut person);
+                    (now != went)
+                        .then(|| format!("then {out}: the answer leads from {went:?} to {now:?}"))
+                };
+                twice(led_back).map(&mut tells);
+            }
+        }
+    });
+    let_go();
+    eprintln!(
+        "does not wait: {waits} waits, {tried} presses, {} wrong",
+        wrong.len()
+    );
+    wrong
+}

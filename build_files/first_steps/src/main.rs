@@ -74,10 +74,6 @@ const LOGO: &str = "/usr/share/icons/hicolor/scalable/apps/sterenn-logo.svg";
 /// Welcome page illustration of the live tour: the default wallpaper in
 /// miniature (branding/tour/build.py)
 const HERO: &str = "/usr/share/sterenn/tour-welcome.svg";
-const INSTALLERS: [&str; 2] = [
-    "/usr/share/applications/liveinst.desktop",
-    "/usr/share/applications/anaconda.desktop",
-];
 const UPDATES_APP: &str = "/usr/libexec/sterenn-updates";
 /// This program, for the windows it opens (--belongings)
 const TOUR: &str = "/usr/libexec/sterenn-tour";
@@ -291,6 +287,8 @@ struct App<T: Tour> {
     tour: std::marker::PhantomData<T>,
     core: Core,
     mode: Mode,
+    /// The window's width, for the columns of the shortcuts
+    width: f32,
     origin: Option<Origin>,
     /// The short tour (kept in ~/.config/sterenn/tour-level)
     experienced: bool,
@@ -413,7 +411,7 @@ impl<T: Tour> App<T> {
             Action::Launch(command) => self.launch(title, command, retry),
             Action::OpenUri(uri) => self.launch(title, &["xdg-open", uri], retry),
             Action::Guide(page) => self.launch(title, &[sterenn_apps::GUIDE, page], retry),
-            Action::Install => match installer() {
+            Action::Install => match tour_live::installer() {
                 Some(desktop) => {
                     let args = vec!["launch".to_owned(), desktop.to_owned()];
                     self.leave(title, "gio", args, retry)
@@ -511,6 +509,7 @@ impl<T: Tour> Application for App<T> {
             core,
             pages: pages(&mode, origin, experienced, child.as_ref()),
             mode: mode.clone(),
+            width: SHORTCUTS_SIZE.0,
             origin,
             experienced,
             child,
@@ -972,6 +971,12 @@ impl<T: Tour> Application for App<T> {
         Subscription::batch(all)
     }
 
+    fn on_window_resize(&mut self, id: cosmic::iced::window::Id, width: f32, _height: f32) {
+        if self.core.main_window_is(id) {
+            self.width = width;
+        }
+    }
+
     fn view(&self) -> Element<'_, Message> {
         let page = match &self.mode {
             Mode::Open(file) => self.open_view(file),
@@ -981,12 +986,6 @@ impl<T: Tour> Application for App<T> {
         };
         sterenn_apps::space_key::like_enter(page)
     }
-}
-
-fn installer() -> Option<&'static str> {
-    INSTALLERS
-        .into_iter()
-        .find(|path| host::file(path).exists())
 }
 
 #[cfg(test)]

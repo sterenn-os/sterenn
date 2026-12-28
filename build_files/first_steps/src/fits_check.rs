@@ -370,6 +370,22 @@ fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) 
     find
 }
 
+/// What is cut or out of reach in a window that knows it is narrow
+pub fn unfit_narrow<A: cosmic::Application>(app: &A, size: Size) -> Vec<String> {
+    let border = if app.nav_model().is_none() {
+        BORDER
+    } else {
+        0.0
+    };
+    let find = laid_out(
+        app.view_main(),
+        size.width - border,
+        size.height,
+        Kind::Small,
+    );
+    find.wrong.into_iter().chain(find.away).collect()
+}
+
 /// The same of some widgets alone
 pub fn unfit_in<'a, M: 'a>(
     content: impl Into<cosmic::Element<'a, M>>,
