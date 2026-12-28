@@ -120,11 +120,11 @@ pub struct Page {
     /// What KDE Connect knows. None until it answered
     state: Option<phone_link::State>,
     reading: bool,
-    /// How many times KDE Connect did what was asked from here
+    /// How many times KDE Connect answered what was asked from here
     asked: usize,
     /// The phone asked from here, until it says yes or no
     linking: Option<String>,
-    /// The phone told no while the list was being read
+    /// The phone being told no: a list read meanwhile still says it asks
     given_up: Option<String>,
     /// The question before a phone is unlinked
     unlinking: Option<String>,
@@ -231,10 +231,8 @@ impl Page {
             Message::Opened => return self.read(),
             Message::Read(Ok(mut state)) => {
                 self.reading = false;
-                // (read before the phone knew: the question does not come back)
-                let given_up = self.given_up.take();
                 for phone in &mut state.phones {
-                    if phone.pair != Pair::Linked && given_up.as_ref() == Some(&phone.id) {
+                    if phone.pair != Pair::Linked && self.given_up.as_ref() == Some(&phone.id) {
                         phone.pair = Pair::No;
                     }
                 }
@@ -289,7 +287,7 @@ impl Page {
             }
             Message::Cancel(id) => {
                 self.linking = None;
-                self.given_up = self.reading.then(|| id.clone());
+                self.given_up = Some(id.clone());
                 // (shown as asked no more until the list is read again)
                 if let Some(phone) = self
                     .state
@@ -391,9 +389,15 @@ impl Page {
                     move || phone_link::send(&id, &files),
                 );
             }
-            Message::Done(_, _, Ok(())) => self.asked += 1,
-            Message::Done(title, retry, Err(error)) => {
-                self.failed = Some(Failed::new(title, failure::local(&error), *retry));
+            Message::Done(title, retry, result) => {
+                // (the list is read again: what did not work shows as it was)
+                self.asked += 1;
+                if matches!(*retry, Message::Cancel(_)) {
+                    self.given_up = None;
+                }
+                if let Err(error) = result {
+                    self.failed = Some(Failed::new(title, failure::local(&error), *retry));
+                }
             }
             Message::OpenKdeConnect => {
                 return self.launch(
@@ -923,8 +927,8 @@ fn preview() -> phone_link::State {
 mod tests {
     use super::*;
 
-    /// A list read just before the phone was told no still says it asks:
-    /// the question does not come back with it, only with the next one
+    /// A list read before the phone was told no still says it asks: the
+    /// question does not come back with it, only once the phone knows
     #[test]
     fn a_link_given_up_does_not_come_back() {
         let read = |pair| {
@@ -944,13 +948,20 @@ mod tests {
         for asked in [Pair::Asked, Pair::AskedByPhone] {
             let mut page = Page::new();
             let _ = page.update(read(asked));
-            for reading in [true, false] {
+            for told in [Ok(()), Err("KDE Connect is not there".to_owned())] {
+                let cancel = Message::Cancel("tab".to_owned());
                 assert!(page.dialog().is_some());
-                page.reading = reading;
-                let _ = page.update(Message::Cancel("tab".to_owned()));
+                let _ = page.update(cancel.clone());
+                for _ in 0..2 {
+                    assert!(page.dialog().is_none());
+                    let _ = page.update(read(asked));
+                }
+                // Told, or not: read again, the phone may still ask
+                let (failed, before) = (told.is_err(), page.asked);
+                let _ = page.update(Message::Done(String::new(), Box::new(cancel), told));
+                assert_eq!(page.take_failed().is_some(), failed);
+                assert_eq!(page.asked, before + 1);
                 assert!(page.dialog().is_none());
-                let _ = page.update(read(asked));
-                assert_eq!(page.dialog().is_none(), reading);
                 let _ = page.update(read(asked));
             }
         }

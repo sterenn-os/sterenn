@@ -466,12 +466,14 @@ case "${1:-} $#" in
                 # (removed or replaced meanwhile)
                 [[ -f "${file}" && ! -L "${file}" ]] || continue
                 echo "Could not copy ${file}" >&2
-                # A file that cannot be read leaves the others. When there is
-                # no room for the copy, none can be shown
+                # When there is no room for the copy, none can be shown. A
+                # file that cannot be read leaves the others: a child's rules
+                # are handed over empty, which the window shows as damaged
                 if dd if="${file}" of=/dev/null bs=1M count=8 \
                     iflag=nofollow,nonblock,fullblock status=none 2>/dev/null; then
                     exit 1
                 fi
+                [[ "${file}" != "${CONFIG_DIR}"/* ]] || printf '%s 0\n' "${file}"
                 continue
             fi
             printf '%s %s\n' "${file}" "$(stat -c %s "${copy}")"

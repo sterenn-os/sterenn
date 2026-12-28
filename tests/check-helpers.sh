@@ -1027,7 +1027,8 @@ expected="$(for file in "${T}/rules/bob.json" "${T}/state/bob.json" "${T}/state/
 FULL=1 run sterenn-parental-helper read
 { [[ "${status}" == 1 ]] && grep -q "Could not copy ${T}/rules/bob.json" <<<"${output}"; } \
     && ok || fail "read, full disk: ${output}"
-# One that cannot be read (a damaged disk): the others are there
+# One that cannot be read (a damaged disk): the others are there, and a
+# child's rules are not missing, but empty
 cat > "${STUBS}/dd" <<EOF
 #!/bin/bash
 [[ "\$*" != *"if=${T}/rules/bob.json "* ]] || exit 1
@@ -1036,6 +1037,7 @@ EOF
 chmod +x "${STUBS}/dd"
 run sterenn-parental-helper read
 { [[ "${status}" == 0 ]] && grep -q "Could not copy ${T}/rules/bob.json" <<<"${output}" \
+    && grep -qxF "${T}/rules/bob.json 0" <<<"${output}" \
     && grep -q '"name":"Léa"' <<<"${output}"; } && ok || fail "read, a damaged file: ${output}"
 rm -rf "${T}/state" "${T}/secret" "${STUBS}/dd"
 

@@ -280,6 +280,65 @@ fn a_copy_that_opens_late_leaves_the_page() {
     });
 }
 
+/// Léa picks a day, changes her mind and opens another one: that one shows
+/// in Files, even when the first is only ready then
+#[test]
+fn the_last_day_asked_opens() {
+    let test = "backup_use_tests::the_last_day_asked_opens";
+    on_a_new_account(test, |host| {
+        backed_up(host);
+        let line = |day| format!("{} {day}aaa1111\n", now() - day * DAY);
+        host.write("/dates", &(line(1) + &line(2)));
+        helper_does(
+            host,
+            r#"case $did in
+                dates) cat "$ROOT/dates" ;;
+                open)
+                    while [ ! -e "$ROOT/$2" ] && [ -d "$ROOT" ]; do sleep 0.02; done
+                    echo "/run/media/$2"
+                    touch "$ROOT/$2-given" ;;
+                sizes)
+                    while [ ! -e "$ROOT/sizes" ] && [ -d "$ROOT" ]; do sleep 0.02; done
+                    touch "$ROOT/sizes-given"
+                    exit 126 ;;
+            esac"#,
+        );
+        let mut lea = Person::<App>::opens(PAGE(), SIZE);
+        lea.presses_named("Change… (2)");
+        lea.sees("Who is backed up");
+        lea.presses(Named::Escape);
+        for day in 0..2 {
+            lea.clicks("Get back…");
+            lea.sees("Choose a date.");
+            let texts = lea.texts();
+            let mut days = texts.iter().filter(|text| text.contains(" at "));
+            lea.clicks(days.nth(day).expect("a copy"));
+            lea.clicks("Open in Files");
+            if day == 0 {
+                lea.presses(Named::Escape);
+                lea.sees("Where the copies go");
+            }
+        }
+        // The first one is ready, and the sizes are given up
+        host.write("/1aaa1111", "");
+        host.write("/sizes", "");
+        lea.until(|_| host.exists("/1aaa1111-given") && host.exists("/sizes-given"));
+        for _ in 0..20 {
+            lea.waits::<()>();
+        }
+        lea.sees("Opening the copy…");
+        host.write("/2aaa1111", "");
+        lea.sees("Where the copies go");
+        let calls = host.calls();
+        let files = |call: &&String| call.starts_with("cosmic-files ");
+        assert_eq!(
+            calls.iter().filter(files).collect::<Vec<_>>(),
+            ["cosmic-files /run/media/2aaa1111"]
+        );
+        assert!(!calls.iter().any(|call| call.ends_with(" close")));
+    });
+}
+
 /// A file as it was on a past day, then the drive's other copies
 #[test]
 fn a_past_day_opens_in_files() {

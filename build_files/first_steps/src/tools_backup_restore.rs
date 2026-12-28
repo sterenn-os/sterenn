@@ -118,8 +118,9 @@ impl Page {
                 };
                 restore.opening = true;
                 let who = restore.who.clone();
+                self.opens += 1;
                 return self.ask(
-                    Asked::Open(who.clone(), copy.at),
+                    Asked::Open(self.opens),
                     super::Message::Restore(Message::Open),
                     words(&["open", &who, &copy.id]),
                     None,

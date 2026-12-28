@@ -98,6 +98,15 @@ impl Answer {
         self.code == Some(0)
     }
 
+    /// Why it did not work
+    fn failure(&self) -> failure::Failure {
+        if self.code == Some(NOT_PLUGGED) {
+            failure::known(tr("The drive is not plugged in.").to_owned())
+        } else {
+            failure::local(&self.error)
+        }
+    }
+
     /// The password prompt was dismissed: nothing to say
     fn cancelled(&self) -> bool {
         failure::cancelled(self.code, &self.error)
@@ -117,8 +126,9 @@ pub enum Asked {
     Dates(String),
     /// Whether the drive holds other copies (an administrator's)
     Others,
-    /// Whose copy, and from when
-    Open(String, u64),
+    /// A copy, by its number in those this page asked to open: only the
+    /// last one shows
+    Open(u32),
     Close,
 }
 
@@ -194,6 +204,8 @@ pub struct Page {
     password: Option<String>,
     /// A copy being started, stopped or closed
     busy: bool,
+    /// How many copies this page asked to open
+    opens: u32,
     /// The drive holds copies of another computer, or of someone no
     /// longer in the copy (asked once Get files back opens, for an
     /// administrator)
@@ -219,6 +231,7 @@ impl Page {
             who: None,
             password: None,
             busy: false,
+            opens: 0,
             others: None,
             failed: None,
             refused: None,
@@ -459,13 +472,13 @@ impl Page {
     }
 
     fn answered(&mut self, asked: Asked, retry: Message, answer: Answer) -> Task<Message> {
+        if let Asked::Open(nth) = asked {
+            return self.opened_copy(nth, retry, &answer);
+        }
         self.busy = false;
         if answer.cancelled() {
             if let View::SetUp(form) = &mut self.view {
                 form.starting = false;
-            }
-            if let View::Restore(restore) = &mut self.view {
-                restore.opening = false;
             }
             return Task::none();
         }
@@ -500,49 +513,67 @@ impl Page {
                 return Task::none();
             }
             _ if !answer.worked() => {
-                if let View::Restore(restore) = &mut self.view {
-                    restore.opening = false;
-                }
                 let title = match asked {
                     Asked::Sizes | Asked::Who => tr("What is backed up"),
                     Asked::Password => tr("Password of the backup"),
                     Asked::Now => tr("Back up now"),
                     Asked::Renew => tr("Start a new backup"),
                     Asked::Stop => tr("Stop"),
-                    Asked::Open(..) => tr("Open in Files"),
                     _ => tr("Close the copy"),
                 };
-                let failure = if answer.code == Some(NOT_PLUGGED) {
-                    failure::known(tr("The drive is not plugged in.").to_owned())
-                } else {
-                    failure::local(&answer.error)
-                };
-                self.failed = Some(Failed::new(title, failure, retry));
+                self.failed = Some(Failed::new(title, answer.failure(), retry));
                 return Task::none();
             }
             Asked::Sizes => self.sizes = Some(sizes(&answer.out)),
             Asked::Password => self.password = Some(answer.out.trim_end().to_owned()),
-            Asked::Open(..) => {
-                // Cancelled meanwhile: the copy closes again
-                if !matches!(&self.view, View::Restore(restore) if restore.opening) {
-                    return self.update(Message::CloseCopy);
-                }
-                self.view = View::Status;
-                let path = answer.out.trim().to_owned();
-                return Task::batch([
-                    self.read(),
-                    failure::launch(
-                        "cosmic-files",
-                        &[&path],
-                        tr("Open in Files").to_owned(),
-                        retry,
-                        Message::Failed,
-                    ),
-                ]);
-            }
-            Asked::Who | Asked::Now | Asked::Stop | Asked::Renew | Asked::Close => {}
+            Asked::Open(_)
+            | Asked::Who
+            | Asked::Now
+            | Asked::Stop
+            | Asked::Renew
+            | Asked::Close => {}
         }
         self.read()
+    }
+
+    /// The `nth` copy asked for is open in its folder, or not
+    fn opened_copy(&mut self, nth: u32, retry: Message, answer: &Answer) -> Task<Message> {
+        // The next one asked for takes its place
+        if nth != self.opens {
+            return Task::none();
+        }
+        let waits = match &mut self.view {
+            View::Restore(restore) => std::mem::take(&mut restore.opening),
+            _ => false,
+        };
+        // Cancelled meanwhile: the copy closes again
+        if !waits {
+            return if answer.worked() {
+                self.update(Message::CloseCopy)
+            } else {
+                Task::none()
+            };
+        }
+        if answer.cancelled() {
+            return Task::none();
+        }
+        let title = tr("Open in Files");
+        if !answer.worked() {
+            self.failed = Some(Failed::new(title, answer.failure(), retry));
+            return Task::none();
+        }
+        self.view = View::Status;
+        let path = answer.out.trim().to_owned();
+        Task::batch([
+            self.read(),
+            failure::launch(
+                "cosmic-files",
+                &[&path],
+                title.to_owned(),
+                retry,
+                Message::Failed,
+            ),
+        ])
     }
 
     /// The accounts whose copies this account may open: an administrator
