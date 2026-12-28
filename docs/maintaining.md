@@ -436,8 +436,9 @@ the login screen's `sterenn-vm-display`.
 
 ## New Fedora release
 
-`check-cosmic-version.yml` follows the Fedora release of Bluefin's `stable`
-tag. Its pull request for a new Fedora release is **merged by hand**: the
+`check-cosmic-version.yml` follows the Fedora release of Fedora's `latest`
+bootable image, once Universal Blue builds NVIDIA's modules for it. Its pull
+request for a new Fedora release is **merged by hand**: the
 pull request build only boot-tests the image, not the ISO install. Before
 merging, run `build-live-iso.yml` by hand on the branch (or right after the
 merge) and check the install test. A Fedora release that ships an older
@@ -446,8 +447,14 @@ COSMIC than the pinned one is never proposed.
 Each Fedora release gets fixes for about 13 months: its last day is
 `SUPPORT_END` in the image's `/usr/lib/os-release` (Fedora 45: around
 December 2027). Merge the next release's pull request at least a month
-before that day. If Bluefin's `stable` has not moved by then, open the
+before that day. If the workflow has not proposed it by then, open the
 pull request by hand (`BASE_TAG` and `BASE_IMAGE` in the Containerfile).
+
+`just verify-base` needs the key that signs the release's packages,
+`build_files/verify-base/fedora-<release>.asc`. Those of the next two releases
+are there already. Each Fedora image brings the ones after it, signed by its
+own key (`/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-<release>-primary`): copy
+the new one with each release.
 
 Each release also brings its own star, before its pull request merges:
 
@@ -547,7 +554,9 @@ step. The usual causes:
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
-| Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora updates that `ublue-os/base-main` has not caught up with yet. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
+| Image build: "Base image: unknown content", "unknown link" or another "Base image:" line | Fedora's image has a file that is not its packages' own and that `build_files/verify-base/verify-base.txt` does not have: Fedora changed one, or someone else did | Look for the change in [Fedora's sources of the image](https://gitlab.com/fedora/bootc/base-images), read the file in the image, then write the line that the message gives in that list, through a pull request. "Without Fedora's signature" is never to be accepted |
+| Image build: "The base starts, or gives rights to, other things than …" | The same, for Fedora's image and `02-desktop-base.sh` (`build_files/image-diff/base.txt`) | Check each line, as for the images' lists below |
+| Image build: "The image changes its base or Bluefin's files otherwise than …", or the issue "Package names differ from build_files/image-diff" | A package, unit, right or key that `build_files/image-diff/<image>.txt` does not list, often from Fedora's updates. Testing builds of `main` still publish when package names alone differ. Anything else stops the build | Check each line (the dnf transaction in the log says what pulled it in), then write the list the log prints in that image's file, through a pull request. The issue closes after the next build of `main` that matches |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
@@ -994,8 +1003,8 @@ top.
 | --- | --- | --- | --- |
 | Microsoft's Secure Boot certificates | A computer's firmware trusts Fedora's boot loader through them | Those of 2011 in June 2026 (a loader they signed still starts, nothing new is signed with them). Those of 2023 in June 2038 | A computer without those of 2023 refuses a loader signed with them only: the guide's "The computer does not start" says what to do |
 | Universal Blue's akmods key | Signs the NVIDIA image's kernel modules | June 2124 | Each NVIDIA computer enrolls the new one (`ujust enroll-secure-boot-key`) |
-| Universal Blue's image key | Signs the base image and the kernel modules' image | No end date | The build stops at the signature |
-| Fedora's package keys, one per release | Sign the packages | No end date | They come with the new release ("New Fedora release") |
+| Universal Blue's image key | Signs the kernel modules' image and Homebrew's | No end date | The build stops at the signature |
+| Fedora's package keys, one per release | Sign the packages, and so the base image (`just verify-base`) | No end date | They come with the new release ("New Fedora release") |
 | Flathub's and NVIDIA's (GeForce NOW) | Sign the apps | See `gpg --show-keys` | `build_files/image-diff` names the new fingerprint, and the build stops |
 | negativo17's (NVIDIA's driver, codecs) and Tailscale's | Sign their packages | See `gpg --show-keys` on the `gpgkey` of their repository files | The build stops at the signature of the packages |
 | Mozilla's certificates of the two signed add-ons | Firefox accepts them | December 2036 | Any new version gets a new one |

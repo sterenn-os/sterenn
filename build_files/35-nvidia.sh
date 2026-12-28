@@ -1,14 +1,14 @@
 #!/usr/bin/bash
 # NVIDIA proprietary driver, only for the sterenn-nvidia image.
 #
-# Follows ublue-os/bluefin build_files/base/03-install-kernel-akmods.sh:
-# the open kernel modules (Turing / GTX 16xx and newer) come prebuilt from
+# The open kernel modules (Turing / GTX 16xx and newer) come prebuilt from
 # ghcr.io/ublue-os/akmods-nvidia-open, built for the exact kernel of the
 # image (06-kernel.sh picks one that has them) and signed with the Universal
 # Blue akmods key. The kernel itself stays Fedora's, signed by Fedora, so
 # Secure Boot works once that key is enrolled as a Machine Owner Key:
 # `ujust enroll-secure-boot-key`, which imports
-# /etc/pki/akmods/certs/akmods-ublue.der (from base-main).
+# /etc/pki/akmods/certs/akmods-ublue.der (certs/public_key.der of
+# ublue-os/akmods).
 set -euox pipefail
 
 if [[ "${IMAGE_NAME}" != *-nvidia ]]; then

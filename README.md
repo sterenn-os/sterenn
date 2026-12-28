@@ -77,12 +77,14 @@ guide: [Updates](https://sterenn-os.org/docs/updates/),
 
 ## Credits
 
-Sterenn OS is an independent image built on Fedora Atomic and the
-[Universal Blue](https://github.com/ublue-os) base images, and inspired by
-[Bluefin](https://github.com/projectbluefin), from the
-[ublue-os/image-template](https://github.com/ublue-os/image-template)
-repository. It is not part of, affiliated with or endorsed by
-[Fedora](https://fedoraproject.org/), Universal Blue, Bluefin or
+Sterenn OS is an independent image, built from the
+[bootable image](https://quay.io/repository/fedora/fedora-bootc) and the
+packages of [Fedora](https://fedoraproject.org/). It also reuses files of
+[Bluefin](https://github.com/projectbluefin/common), and the updater, the
+NVIDIA modules and the
+[image template](https://github.com/ublue-os/image-template) of
+[Universal Blue](https://github.com/ublue-os). It is not part of, affiliated
+with or endorsed by the Fedora Project, Universal Blue, Bluefin or
 [COSMIC™](https://github.com/pop-os/cosmic-epoch). Other names and logos,
 COSMIC (System76) and Fedora (Red Hat) among them, are trademarks of their
 owners. The licenses of what the image ships are in `/usr/share/licenses`,

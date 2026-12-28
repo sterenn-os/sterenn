@@ -18,6 +18,7 @@ paths = [
     "/usr/lib/os-release",
     "/usr/share/ublue-os/image-info.json",
     "/usr/lib/sysimage/libdnf5",
+    "/usr/lib/bootupd/updates",
     "/usr/lib/fontconfig/cache",
     "/etc/sgml",
 ]

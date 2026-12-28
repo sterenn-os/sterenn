@@ -1,0 +1,20 @@
+# The cryptography policy an administrator chose is written in /etc from the
+# system's own: after an update, it is written again from the new one
+# (atomic-update-ca-trust.service does it for the certificates)
+[Unit]
+Description=Cryptography policy after an update
+ConditionPathIsMountPoint=/sysroot
+ConditionNeedsUpdate=/etc
+DefaultDependencies=no
+Requires=local-fs.target
+After=local-fs.target
+Before=sysinit.target systemd-update-done.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash -ec 'update-crypto-policies --set "$$(update-crypto-policies --show)"'
+TimeoutStartSec=1min
+
+[Install]
+WantedBy=sysinit.target

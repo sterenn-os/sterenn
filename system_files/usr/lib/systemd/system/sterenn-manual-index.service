@@ -1,0 +1,24 @@
+# The index of the manual pages (apropos, man -k) is in /var, which an update
+# of the system leaves alone
+[Unit]
+Description=Index of the manual pages
+ConditionPathIsMountPoint=/sysroot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=MAN_NO_LOCALE_WARNING=1
+ExecStart=/usr/bin/mandb --quiet
+TimeoutStartSec=15min
+Nice=19
+IOWeight=10
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+CacheDirectory=man
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

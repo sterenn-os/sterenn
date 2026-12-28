@@ -468,7 +468,7 @@ vm_check_tuning() {
     vm 'swapon --show=NAME --noheadings | grep -q zram' \
         || problems+=("no compressed RAM swap (zram)")
     for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer \
-                bootc-update-ca-trust.service bootc-update-crypto-policies.service; do
+                atomic-update-ca-trust.service sterenn-crypto-policies.service; do
         vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the

@@ -423,6 +423,9 @@ done
 # The release notes list what changes the system, and only that
 python3 -I .github/scripts/release-notes.py --check
 
+# What the check of Fedora's image finds in one that was tampered with
+python3 -I tests/check-verify-base.py
+
 # What the image's SBOM gets beside the packages Syft finds, and an ISO's
 # beside the image's
 python3 -I .github/scripts/sbom-additions.py --self-test

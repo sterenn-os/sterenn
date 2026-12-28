@@ -32,6 +32,7 @@ system_files/usr/share/sterenn/capsule/*                 build_files/first_steps
 system_files/usr/share/sterenn/kdeconnect-qr.svg         branding/README.md: `kdeconnect-qr.svg`
 system_files/usr/share/sterenn/localsend-qr.svg          branding/README.md: localsend-qr.svg`
 system_files/usr/share/sterenn/video-tool/yt-dlp.asc     branding/README.md: yt-dlp's signing key
+build_files/verify-base/fedora-*.asc                     branding/README.md: Fedora's signing keys
 website/fonts/inter-*                                    branding/README.md: [Inter](https://rsms.me/inter/)
 website/fonts/manrope-*                                  branding/README.md: [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) SemiBold for its titles
 system_files/usr/share/fonts/sterenn/*                   ours

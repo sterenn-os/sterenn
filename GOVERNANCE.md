@@ -1,7 +1,7 @@
 # Governance
 
 Sterenn OS is a small independent project: not part of, affiliated with or
-endorsed by Fedora, Universal Blue, Bluefin or COSMIC.
+endorsed by the Fedora Project, Universal Blue, Bluefin or COSMIC.
 
 ## Who decides
 

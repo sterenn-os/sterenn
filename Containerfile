@@ -1,20 +1,18 @@
-# Sterenn OS: an independent image with the COSMIC desktop, built on the
-# Universal Blue base, inspired by Bluefin (not affiliated with or endorsed by
-# Universal Blue or Bluefin).
+# Sterenn OS: an independent image with the COSMIC desktop, built from Fedora's
+# bootable image (not affiliated with or endorsed by the Fedora Project).
 
-# Fedora release: the one of Bluefin's stable tag. check-cosmic-version.yml
-# opens the pull request that moves BASE_TAG and BASE_IMAGE together when
-# Bluefin stable moves to a new release: by then the new Fedora works for it,
-# the live ISO installer included.
-# The base image is followed by tag: every daily build takes the latest
-# base-main (Fedora package updates). The Bluefin common and brew images are
+# Fedora release: check-cosmic-version.yml opens the pull request that moves
+# BASE_TAG and BASE_IMAGE together once Fedora's `latest` image is on a new
+# release and NVIDIA's modules are built for it.
+# The base image is followed by tag: every daily build takes Fedora's latest
+# one, checked by `just verify-base`. The Bluefin common and brew images are
 # pinned by digest: they bring scripts, services and ujust recipes that
 # change without notice and can break every build, so
 # Renovate moves them once a week in a pull request that must build and pass
 # the boot test (see .github/renovate.json5).
 # BASE_TAG is the Fedora release of Containerfile.helpers (`just fedora-version`).
 ARG BASE_TAG="45"
-ARG BASE_IMAGE="ghcr.io/ublue-os/base-main:45"
+ARG BASE_IMAGE="quay.io/fedora/fedora-bootc:45"
 ARG COMMON_IMAGE="ghcr.io/projectbluefin/common:latest@sha256:b466b6992a245130e81f8ad56f7bcda0ea6d6e0c53818aa01b9dd61423b9dc59"
 ARG BREW_IMAGE="ghcr.io/ublue-os/brew:latest@sha256:4f76d1863640cfadda2a9ac44a7617b44df2422f68e3c2309e6b212676307ff6"
 

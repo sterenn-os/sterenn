@@ -79,7 +79,7 @@
       "description": "Stay on the current Fedora release",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
-        "ghcr.io/ublue-os/base-main",
+        "quay.io/fedora/fedora-bootc",
         "registry.fedoraproject.org/fedora"
       ],
       "matchUpdateTypes": ["major"],

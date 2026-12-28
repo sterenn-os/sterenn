@@ -1,0 +1,261 @@
+# What the base of both images (Fedora's bootable image and
+# build_files/02-desktop-base.sh) starts by itself and gives rights to, as
+# build_files/99-tests.sh finds it. Lines: signing keys of its packages, units
+# started by themselves (system, user), setuid and setgid files with their
+# mode, file capabilities, polkit actions and rules, D-Bus system services and
+# policies, kernel arguments, Flatpak repository keys. After " # ", the reason
+# a line is there. A change fails the build until it has had a look and is
+# written here (the build log prints it). image-diff/<image>.txt lists what
+# the later steps change.
+capability /usr/bin/arping cap_net_raw=p
+capability /usr/bin/clockdiff cap_net_raw=p
+capability /usr/bin/mtr-packet cap_net_raw=ep
+capability /usr/bin/newgidmap cap_setgid=ep # containers without root
+capability /usr/bin/newuidmap cap_setuid=ep # containers without root
+capability /usr/libexec/gstreamer-1.0/gst-ptp-helper cap_net_bind_service,cap_net_admin,cap_sys_nice=ep
+capability /usr/libexec/sssd/krb5_child cap_dac_read_search,cap_setgid,cap_setuid=p # network accounts (sssd)
+capability /usr/libexec/sssd/ldap_child cap_dac_read_search=p # network accounts (sssd)
+capability /usr/libexec/sssd/sssd_pam cap_dac_read_search=p # network accounts (sssd)
+dbus-system /etc/dbus-1/system.d/com.redhat.NewPrinterNotification.conf
+dbus-system /etc/dbus-1/system.d/com.redhat.PrinterDriversInstaller.conf
+dbus-system /etc/dbus-1/system.d/cups.conf
+dbus-system /etc/dbus-1/system.d/org.selinux.conf
+dbus-system /usr/share/dbus-1/system-services/fi.w1.wpa_supplicant1.service
+dbus-system /usr/share/dbus-1/system-services/org.bluez.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.Accounts.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.Avahi.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.ColorManager.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.Flatpak.SystemHelper.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.GeoClue2.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.ModemManager1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.Passim.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.PolicyKit1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.RealtimeKit1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.UDisks2.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.UPower.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.fwupd.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.home1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.hostname1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.import1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.intel_lpmd.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.locale1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.login1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.machine1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.nm_dispatcher.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.nm_priv_helper.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.oom1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.portable1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.ratbag1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.realmd.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.resolve1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.systemd1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.sysupdate1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.thermald.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.timedate1.service
+dbus-system /usr/share/dbus-1/system-services/org.freedesktop.timesync1.service
+dbus-system /usr/share/dbus-1/system-services/org.projectatomic.rpmostree1.service
+dbus-system /usr/share/dbus-1/system.d/FirewallD.conf
+dbus-system /usr/share/dbus-1/system.d/avahi-dbus.conf
+dbus-system /usr/share/dbus-1/system.d/bluetooth.conf
+dbus-system /usr/share/dbus-1/system.d/dnsmasq.conf
+dbus-system /usr/share/dbus-1/system.d/nm-dispatcher.conf
+dbus-system /usr/share/dbus-1/system.d/nm-priv-helper.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.Accounts.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.ColorManager.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.Flatpak.SystemHelper.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.GeoClue2.Agent.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.GeoClue2.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.ModemManager1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.NetworkManager.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.Passim.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.PolicyKit1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.RealtimeKit1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UDisks2.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UPower.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UResourced.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.fwupd.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.home1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.hostname1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.import1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.intel_lpmd.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.locale1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.login1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.machine1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.oom1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.portable1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.ratbag1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.realmd.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.resolve1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.systemd1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.sysupdate1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.thermald.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.timedate1.conf
+dbus-system /usr/share/dbus-1/system.d/org.freedesktop.timesync1.conf
+dbus-system /usr/share/dbus-1/system.d/org.projectatomic.rpmostree1.conf
+dbus-system /usr/share/dbus-1/system.d/wpa_supplicant.conf
+package-key 655a4b02f577861e # Fedora 45
+package-key 97f3008993e8909b # negativo17 (video formats, graphics drivers)
+polkit /usr/share/polkit-1/actions/com.feralinteractive.GameMode.policy
+polkit /usr/share/polkit-1/actions/io.systemd.ask-password.policy
+polkit /usr/share/polkit-1/actions/io.systemd.credentials.policy
+polkit /usr/share/polkit-1/actions/io.systemd.cryptenroll.policy
+polkit /usr/share/polkit-1/actions/io.systemd.mount-file-system.policy
+polkit /usr/share/polkit-1/actions/io.systemd.namespace-resource.policy
+polkit /usr/share/polkit-1/actions/io.systemd.storage.policy
+polkit /usr/share/polkit-1/actions/io.systemd.sysext.policy
+polkit /usr/share/polkit-1/actions/io.systemd.sysinstall.policy
+polkit /usr/share/polkit-1/actions/org.a11y.brlapi.policy
+polkit /usr/share/polkit-1/actions/org.debian.pcsc-lite.policy
+polkit /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice
+polkit /usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.server.policy.choice
+polkit /usr/share/polkit-1/actions/org.freedesktop.Flatpak.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.ModemManager1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.NetworkManager.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.RealtimeKit1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.UDisks2.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.accounts.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.color.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.fwupd.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.home1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.hostname1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.import1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.locale1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.login1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.machine1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.policykit.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.portable1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.realmd.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.resolve1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.systemd1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.sysupdate1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.timedate1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.timesync1.policy
+polkit /usr/share/polkit-1/actions/org.freedesktop.upower.policy
+polkit /usr/share/polkit-1/actions/org.projectatomic.rpmostree1.policy
+polkit /usr/share/polkit-1/rules.d/10-systemd-logind-root-ignore-inhibitors.rules.example
+polkit /usr/share/polkit-1/rules.d/50-default.rules
+polkit /usr/share/polkit-1/rules.d/empower.rules
+polkit /usr/share/polkit-1/rules.d/gamemode.rules
+polkit /usr/share/polkit-1/rules.d/org.a11y.brlapi.rules
+polkit /usr/share/polkit-1/rules.d/org.fedoraproject.FirewallD1.desktop.rules.choice
+polkit /usr/share/polkit-1/rules.d/org.freedesktop.Flatpak.rules
+polkit /usr/share/polkit-1/rules.d/org.freedesktop.GeoClue2.rules
+polkit /usr/share/polkit-1/rules.d/org.freedesktop.NetworkManager.rules
+polkit /usr/share/polkit-1/rules.d/org.freedesktop.fwupd.rules
+polkit /usr/share/polkit-1/rules.d/org.freedesktop.upower.rules
+polkit /usr/share/polkit-1/rules.d/org.projectatomic.rpmostree1.rules
+polkit /usr/share/polkit-1/rules.d/sssd-pcsc.rules
+polkit /usr/share/polkit-1/rules.d/sssd-realmd.rules
+setuid /usr/bin/chage 4755
+setuid /usr/bin/chfn 4711
+setuid /usr/bin/fusermount 4755
+setuid /usr/bin/fusermount3 4755
+setuid /usr/bin/gpasswd 4755
+setuid /usr/bin/grub2-set-bootflag 4755 # counts the starts that went well (grub-boot-success.timer)
+setuid /usr/bin/lockdev 2711
+setuid /usr/bin/mount 4755
+setuid /usr/bin/mount.nfs 4755
+setuid /usr/bin/newgrp 4755
+setuid /usr/bin/pam_timestamp_check 4755
+setuid /usr/bin/passwd 4755
+setuid /usr/bin/pkexec 4755
+setuid /usr/bin/su 4755
+setuid /usr/bin/sudo 4111
+setuid /usr/bin/umount 4755
+setuid /usr/bin/unix_chkpwd 4755
+setuid /usr/bin/vmware-user-suid-wrapper 4755 # VMware virtual machines: shared clipboard and folders
+setuid /usr/lib/polkit-1/polkit-agent-helper-1 4755
+unit ModemManager.service
+unit NetworkManager-dispatcher.service
+unit NetworkManager-wait-online.service
+unit NetworkManager.service
+unit accounts-daemon.service
+unit audit-rules.service
+unit auditd.service
+unit authselect-apply-changes.service
+unit avahi-daemon.service
+unit avahi-daemon.socket
+unit bluetooth.service
+unit bootloader-update.service
+unit chronyd.service
+unit cups.path
+unit cups.socket
+unit dbus-broker.service
+unit dbus.socket
+unit dm-event.socket
+unit fips-crypto-policy-overlay.service
+unit firewalld.service
+unit flatpak-add-fedora-repos.service
+unit fstrim.timer
+unit intel_lpmd.service
+unit kmsconvt@.service
+unit logrotate.timer
+unit lvm-devices-import.path
+unit lvm-devices-import.service
+unit lvm2-lvmpolld.socket
+unit lvm2-monitor.service
+unit machines.target
+unit mcelog.service
+unit mdmonitor.service
+unit nfs-client.target
+unit ostree-remount.service
+unit pcscd.socket
+unit qemu-guest-agent.service
+unit raid-check.timer
+unit reboot.target
+unit remote-cryptsetup.target
+unit remote-fs.target
+unit remote-integritysetup.target
+unit remote-veritysetup.target
+unit rpm-ostree-countme.timer
+unit rpmdb-rebuild.service
+unit rtkit-daemon.service
+unit selinux-autorelabel-mark.service
+unit smartd.service
+unit sssd-kcm.socket
+unit sssd.service
+unit systemd-boot-clear-sysfail.service
+unit systemd-confext.service
+unit systemd-homed-activate.service
+unit systemd-homed.service
+unit systemd-journalctl-metrics.socket
+unit systemd-journald-audit.socket
+unit systemd-mountfsd.socket
+unit systemd-network-generator.service
+unit systemd-nsresourced.socket
+unit systemd-oomd.service
+unit systemd-oomd.socket
+unit systemd-pstore.service
+unit systemd-report-basic.socket
+unit systemd-report-cgroup.socket
+unit systemd-report-files.socket
+unit systemd-report-sign-plain.socket
+unit systemd-report-sign-tpm2.socket
+unit systemd-report-sign-tsm.socket
+unit systemd-report.socket
+unit systemd-resolved-monitor.socket
+unit systemd-resolved-varlink.socket
+unit systemd-resolved.service
+unit systemd-sysext.service
+unit systemd-sysupdate-notify-bootctl.socket
+unit systemd-sysupdate-notify-pcrlock.socket
+unit systemd-sysupdate-notify-sysext.socket
+unit systemd-tpm2-clear.service
+unit systemd-userdbd.socket
+unit thermald.service
+unit udisks2.service
+unit unbound-anchor.timer
+unit upower.service
+unit uresourced.service
+unit vboxservice.service
+unit vgauthd.service
+unit vmtoolsd.service
+user-unit dbus-broker.service
+user-unit dbus.socket
+user-unit grub-boot-success.timer
+user-unit mpris-proxy.service
+user-unit pipewire-pulse.socket
+user-unit pipewire.socket
+user-unit systemd-tmpfiles-clean.timer
+user-unit systemd-tmpfiles-setup.service
+user-unit wireplumber.service

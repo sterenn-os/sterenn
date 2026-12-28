@@ -1,7 +1,7 @@
 title: For experienced users
 head: For experienced users · Sterenn OS guide
 description: The terminal, an AI assistant, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.
-lead: Nothing on this page is needed day to day. Sterenn OS is an atomic image built on the Universal Blue base: the system is read-only and updated as a whole, and your apps and tools live apart from it.
+lead: Nothing on this page is needed day to day. Sterenn OS is an atomic image built from Fedora's official image: the system is read-only and updated as a whole, and your apps and tools live apart from it.
 
 ## The tools for experienced users {#tools | In Control Center}
 In **Control Center**, **Advanced**, at the bottom of the menu, gathers what is useful when you know what you are doing. This entry is not on a child's account.

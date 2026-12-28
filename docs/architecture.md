@@ -52,11 +52,14 @@ Other folders of `build_files` that are not a step of their own:
 
 How they are chosen:
 
+- The image starts from Fedora's bootable image
+  (`quay.io/fedora/fedora-bootc`), which `02-desktop-base.sh` turns from a
+  server's base into a desktop computer's.
 - Programs come from Fedora's packages when Fedora has them. The rest comes
-  from the Universal Blue base (`ghcr.io/ublue-os/base-main`, with
-  negativo17's codecs), files reused from Bluefin
-  (`ghcr.io/projectbluefin/common`), Homebrew (`ghcr.io/ublue-os/brew`) and
-  Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
+  from negativo17 (video formats and the graphics drivers that decode them),
+  files reused from Bluefin (`ghcr.io/projectbluefin/common`), Homebrew
+  (`ghcr.io/ublue-os/brew`), uupd (Universal Blue's updater, built from its
+  source) and Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
   negativo17 and the kernel modules built and signed by Universal Blue
   (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
   the codecs stay on (`90-cleanup.sh`).
@@ -74,10 +77,14 @@ How they are chosen:
 
 How they are obtained:
 
-- Container images are pulled by tag for the Universal Blue base and
-  Fedora's images, so that each build has their latest updates, and by
-  digest for the others (`Containerfile`, `Containerfile.helpers`,
-  `Justfile`).
+- Container images are pulled by tag for Fedora's, so that each build has
+  their latest updates, and by digest for the others (`Containerfile`,
+  `Containerfile.helpers`, `Justfile`).
+- Fedora signs its packages, not its bootable image. Before anything of that
+  image runs, `just verify-base` checks each file in it against the packages
+  that Fedora's key signed. The files that no package has are in
+  `build_files/verify-base/verify-base.txt`, with their content when they run
+  or hold settings.
 - Crates follow each `Cargo.lock` (`--locked`), npm packages each
   `package-lock.json` (`npm ci`), and GitHub Actions are pinned by commit.
 - dnf installs Fedora's packages during the build.
@@ -868,6 +875,8 @@ section that describes it.
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote left by another image, or gives it the lowest priority when an app comes from it |
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
+| `sterenn-crypto-policies.service` | At the first start after an update | Writes the cryptography policy an administrator chose again from the new system's |
+| `sterenn-manual-index.service` | At boot | The index that searches the manual pages (`apropos`) |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
 | `flatpak-nuke-fedora.service` (Universal Blue) | At boot | Takes Fedora's Flatpak remote away, so that apps come from Flathub |
 | `sterenn-live-timezone.service` (live ISO only, `iso_files/live/`) | At boot of the live session, unless `inst.geoloc=0` | Sets the time zone from the network, so the installer offers the right one (`sterenn-live-timezone`) |

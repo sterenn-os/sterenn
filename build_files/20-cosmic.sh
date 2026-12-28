@@ -34,29 +34,23 @@ if [[ "${installed}" != "${pinned}" ]]; then
     exit 1
 fi
 
-# (no power-profiles-daemon: base-main already ships tuned-ppd)
-# Desktop pieces that Fedora's Atomic image brings and base-main may lack
-dnf5 -y install --skip-unavailable \
-    NetworkManager-wifi \
+# Desktop pieces that the group leaves out (no power-profiles-daemon: it
+# brings tuned-ppd)
+dnf5 -y install \
     NetworkManager-openvpn \
     NetworkManager-openconnect \
     bluez \
     gnome-keyring \
     gnome-keyring-pam \
-    pipewire-pulseaudio \
-    wireplumber \
-    plymouth-system-theme \
-    xdg-desktop-portal-gtk \
     xdg-user-dirs \
     adw-gtk3-theme \
-    spice-vdagent \
-    wlr-randr \
-    qemu-guest-agent
+    wlr-randr
 
-# Virtual machines (GNOME Boxes, virt-manager). spice-vdagent: clipboard
-# sharing, and the window size sent to the virtual graphics card. It only
-# starts when a SPICE channel is present. COSMIC does not switch to that size
-# by itself: /usr/libexec/sterenn-vm-display does, with wlr-randr.
+# Virtual machines (GNOME Boxes, virt-manager), with the agents of
+# 02-desktop-base.sh. spice-vdagent: clipboard sharing, and the window size
+# sent to the virtual graphics card. It only starts when a SPICE channel is
+# present. COSMIC does not switch to that size by itself:
+# /usr/libexec/sterenn-vm-display does, with wlr-randr.
 # qemu-guest-agent: lets the host shut the system down cleanly, read its
 # network addresses and sync its clock. It only starts when the virtual
 # machine has its channel.

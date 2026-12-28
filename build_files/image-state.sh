@@ -4,9 +4,9 @@
 # (system and user), its setuid and setgid files, its file capabilities, its
 # polkit actions and rules, its D-Bus system services and policies, its
 # kernel arguments and the keys its Flatpak repositories are signed with (a
-# new key means a changed repository). build.sh writes the
-# base image's before any change, and 99-tests.sh compares what the build
-# changed in it with build_files/image-diff/<image>.txt.
+# new key means a changed repository). 02-desktop-base.sh writes the one of
+# the base. 99-tests.sh compares it with build_files/image-diff/base.txt, and
+# what the later steps changed in it with build_files/image-diff/<image>.txt.
 set -euo pipefail
 
 # Each repository file's key, by fingerprint ("none": the file has no key)

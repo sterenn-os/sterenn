@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# The rescue and emergency modes ask for root's password, and root has none
+# here. When the kernel's command line asks for one of them, which takes the
+# person in front of the computer and an open boot menu, they open their
+# shell without it. Not when a start that fails ends there by itself.
+# (systemd.generator(7), systemd-sulogin-shell(8))
+set -euo pipefail
+
+read -r -a arguments < /proc/cmdline
+for argument in "${arguments[@]}"; do
+    case "${argument}" in
+        systemd.unit=rescue.target | rescue | single | s | S | 1) service=rescue ;;
+        systemd.unit=emergency.target | emergency | -b) service=emergency ;;
+        *) continue ;;
+    esac
+    mkdir -p "$1/${service}.service.d"
+    printf '[Service]\nEnvironment=SYSTEMD_SULOGIN_FORCE=1\n' \
+        > "$1/${service}.service.d/10-sterenn-rescue-shell.conf"
+done

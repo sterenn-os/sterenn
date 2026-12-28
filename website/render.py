@@ -497,10 +497,8 @@ def structured_data(langs, url, description):
          "isAccessibleForFree": True,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
          "isBasedOn": [
-             {"@type": "SoftwareApplication", "name": "Fedora Atomic",
-              "url": "https://fedoraproject.org/atomic-desktops/"},
-             {"@type": "SoftwareApplication", "name": "Universal Blue",
-              "url": "https://universal-blue.org/"}],
+             {"@type": "SoftwareApplication", "name": "Fedora",
+              "url": "https://fedoraproject.org/"}],
          "sameAs": "https://github.com/sterenn-os/sterenn"},
     ]
     data = json.dumps({"@context": "https://schema.org", "@graph": graph},

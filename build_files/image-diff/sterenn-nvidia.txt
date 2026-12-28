@@ -1,5 +1,5 @@
-# What the sterenn-nvidia image changes in its base image (ghcr.io/ublue-os/base-main),
-# and the files of Bluefin's shared trees that run, give rights or decide
+# What the sterenn-nvidia image changes in its base (02-desktop-base.sh, base.txt), and
+# the files of Bluefin's shared trees that run, give rights or decide
 # what a new system gets, as build_files/99-tests.sh finds them: "+ " added,
 # "- " taken away, "bluefin " copied from projectbluefin/common or
 # ublue-os/brew (with the start of its hash). Lines: packages and their
@@ -47,8 +47,6 @@
 + package PackageKit-Qt6
 + package PackageKit-glib
 + package acpid
-+ package adcli
-+ package adcli-selinux
 + package adw-gtk3-theme
 + package adwaita-fonts-all
 + package appstream-qt
@@ -157,7 +155,7 @@
 + package greetd-selinux
 + package gsl
 + package gstreamer1-plugins-good-qt
-? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while base-main lags behind a Qt update
+? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while the base lags behind a Qt update
 + package gtk2
 + package gtksourceview4
 + package gtksourceview5
@@ -630,6 +628,7 @@
 + unit nvidia-persistenced.service # keeps the NVIDIA driver ready between programs
 + unit sterenn-backup.timer # ours (docs/architecture.md)
 + unit sterenn-boot-names.service # ours (docs/architecture.md)
++ unit sterenn-crypto-policies.service # the cryptography policy follows the system's updates
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)
@@ -637,6 +636,7 @@
 + unit sterenn-flatpark-off.service # ours (docs/architecture.md)
 + unit sterenn-login-pictures.path # ours (docs/architecture.md)
 + unit sterenn-login-pictures.service # ours (docs/architecture.md)
++ unit sterenn-manual-index.service # the search in the manual pages (apropos)
 + unit sterenn-migrate-defaults.service # ours (docs/architecture.md)
 + unit sterenn-nvidia-flatpak-gl.service # ours (docs/architecture.md)
 + unit sterenn-parental-controls.service # ours (docs/architecture.md)
@@ -669,18 +669,7 @@
 + user-unit sterenn-session-watch.service # ours (docs/architecture.md)
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
-- package fedora-bookmarks
-- package fedora-chromium-config
-- package firefox
-- package firefox-langpacks
-- package ublue-os-just
-- package ublue-os-luks
-- package ublue-os-signing
-- package ublue-os-update-services
 - unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
-- unit flatpak-system-update.timer # uupd updates the apps (uupd.timer)
-- unit rpm-ostreed-automatic.timer # uupd updates the system (uupd.timer)
-- user-unit flatpak-user-update.timer # uupd updates the apps (uupd.timer)
 bluefin /etc/containers/policy.json e389eb189e5a
 bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
 bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0

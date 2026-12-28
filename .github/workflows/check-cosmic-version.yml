@@ -1,7 +1,7 @@
 ---
 name: Check Fedora and COSMIC versions
-# Every day, compares the image with the Fedora release of Bluefin's stable
-# tag (which moves once Universal Blue has tested the new Fedora) and with
+# Every day, compares the image with the Fedora release of Fedora's `latest`
+# bootable image (once the NVIDIA modules are built for it too) and with
 # the COSMIC version that release ships, and checks that the COSMIC settings
 # Sterenn OS ships are at the versions this COSMIC reads
 # (tests/check-cosmic-config.sh). When one of them moved, it opens a pull
@@ -31,7 +31,9 @@ concurrency:
 env:
   LABEL: cosmic-update
   # Follow the Fedora release of this image
-  REFERENCE_IMAGE: ghcr.io/ublue-os/bluefin:stable
+  REFERENCE_IMAGE: quay.io/fedora/fedora-bootc:latest
+  # sterenn-nvidia needs its main-<fedora> tag
+  MODULES_IMAGE: ghcr.io/ublue-os/akmods-nvidia-open
   FEDORA_AUTOMERGE: "false"
 
 # No rights by default: each job declares the ones it needs
@@ -39,7 +41,7 @@ permissions: {}
 
 jobs:
   check:
-    name: Compare with Bluefin and Fedora
+    name: Compare with Fedora
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -66,7 +68,7 @@ jobs:
           test -n "${pinned}"
 
           # Fedora release of the reference image: its version label is
-          # <fedora>.<date>.<n> (latest-<fedora>... on its latest tag)
+          # <fedora>.<date>.<n>
           version="$(skopeo inspect --retry-times 3 "docker://${REFERENCE_IMAGE}" \
             | jq -r '.Labels["org.opencontainers.image.version"] // empty')"
           reference="$(printf '%s' "${version}" | sed -n 's/^\([0-9][0-9]*\)\..*/\1/p')"
@@ -77,9 +79,12 @@ jobs:
           # Only ever move forward
           target_tag="${base_tag}"
           if [ "${reference}" -gt "${base_tag}" ]; then
-            target_tag="${reference}"
-            skopeo inspect --retry-times 3 --raw \
-              "docker://ghcr.io/ublue-os/base-main:${target_tag}" > /dev/null
+            modules="$(skopeo list-tags --retry-times 3 "docker://${MODULES_IMAGE}")"
+            if jq -e --arg tag "main-${reference}" '.Tags | index($tag)' <<< "${modules}" > /dev/null; then
+              target_tag="${reference}"
+            else
+              echo "::warning::No NVIDIA modules for Fedora ${reference} yet: staying on Fedora ${base_tag} for now"
+            fi
           fi
           echo "${REFERENCE_IMAGE}: Fedora ${reference} (${version}), image: Fedora ${base_tag}"
 
@@ -193,10 +198,10 @@ jobs:
             # By tag, like the other images (no digest: see .github/renovate.json5)
             sed -i \
               -e "s|^ARG BASE_TAG=\"${BASE_TAG}\"\$|ARG BASE_TAG=\"${TARGET_TAG}\"|" \
-              -e "s|^\(ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:\)[^\"]*\"|\1${TARGET_TAG}\"|" \
+              -e "s|^\(ARG BASE_IMAGE=\"quay.io/fedora/fedora-bootc:\)[^\"]*\"|\1${TARGET_TAG}\"|" \
               Containerfile .devcontainer/Containerfile
             grep -qx "ARG BASE_TAG=\"${TARGET_TAG}\"" Containerfile
-            grep -qx "ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:${TARGET_TAG}\"" Containerfile
+            grep -qx "ARG BASE_IMAGE=\"quay.io/fedora/fedora-bootc:${TARGET_TAG}\"" Containerfile
           fi
 
           # libcosmic revision locked by cosmic-settings for this release
@@ -289,7 +294,7 @@ jobs:
               if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
                 echo "\`${REFERENCE_IMAGE}\` is now based on Fedora ${TARGET_TAG}: move Sterenn OS from Fedora ${BASE_TAG} to Fedora ${TARGET_TAG}."
                 echo
-                echo "- \`Containerfile\`: \`BASE_TAG\` ${TARGET_TAG}, \`BASE_IMAGE\` \`ghcr.io/ublue-os/base-main:${TARGET_TAG}\`."
+                echo "- \`Containerfile\`: \`BASE_TAG\` ${TARGET_TAG}, \`BASE_IMAGE\` \`quay.io/fedora/fedora-bootc:${TARGET_TAG}\`."
               fi
               echo "- Fedora ${TARGET_TAG} ships COSMIC ${CURRENT} (Sterenn OS was pinned to ${PINNED})."
               echo "- \`build_files/theme/Cargo.toml\` and \`Cargo.lock\`: libcosmic revision and crate versions locked by cosmic-settings ${CURRENT}."
