@@ -189,16 +189,9 @@ fn output(program: &str, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-/// With Secure Boot on, whether the key that signs NVIDIA's driver is
-/// enrolled (mokutil reads the firmware's lists, no root needed)
+/// The key that signs NVIDIA's driver, when it is still to enroll
 fn driver_key() -> Option<DriverKey> {
-    const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
-    if !host::file(KEY).exists()
-        || !output("mokutil", &["--sb-state"]).contains("SecureBoot enabled")
-    {
-        return None;
-    }
-    if output("mokutil", &["--test-key", KEY]).contains("already enrolled") {
+    if !crate::system::driver_key_missing() {
         return None;
     }
     // Queued for the next restart: listed among the keys to enroll
@@ -306,7 +299,7 @@ mod tests {
             "mokutil",
             r#"case "$1" in
   --sb-state) cat "$ROOT/secure-boot" ;;
-  --test-key) cat "$ROOT/key" ;;
+  --test-key) cat "$ROOT/key"; exit 1 ;;
   --list-new) test -e "$ROOT/queued" ;;
 esac"#,
         );

@@ -584,8 +584,8 @@ pub struct Computer {
     pub online: Option<bool>,
     /// An NVIDIA graphics card, and whether this image has its driver
     pub nvidia: Option<bool>,
-    /// Secure Boot is on (the NVIDIA image's key must then be enrolled)
-    pub secure_boot: bool,
+    /// With the NVIDIA image, a blue screen asks to enroll its driver's key
+    pub driver_key: bool,
     /// Firmware updates waiting (fwupd): device names. None when unknown
     pub firmware: Option<Vec<String>>,
     /// A laptop battery whose charge can be capped: whether the cap is on
@@ -594,13 +594,22 @@ pub struct Computer {
     pub battery: Option<String>,
 }
 
-fn secure_boot() -> bool {
-    host::program("mokutil")
-        .arg("--sb-state")
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-        .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).contains("SecureBoot enabled"))
+/// Whether Secure Boot is on without the key that signs NVIDIA's driver among
+/// the enrolled ones (mokutil reads the firmware's lists, no root needed)
+pub fn driver_key_missing() -> bool {
+    const KEY: &str = "/etc/pki/akmods/certs/akmods-ublue.der";
+    // (what it says, whatever its exit code: that one depends on the version)
+    let says = |args: &[&str], text: &str| {
+        host::program("mokutil")
+            .args(args)
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+            .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).contains(text))
+    };
+    host::file(KEY).exists()
+        && says(&["--sb-state"], "SecureBoot enabled")
+        && !says(&["--test-key", KEY], "already enrolled")
 }
 
 /// The devices with a firmware update from LVFS (fwupd), from the metadata
@@ -702,7 +711,7 @@ pub fn computer() -> Computer {
     let nvidia = crate::edition::nvidia();
     Computer {
         online: crate::network::online(),
-        secure_boot: nvidia.is_some() && secure_boot(),
+        driver_key: nvidia.is_some() && driver_key_missing(),
         nvidia,
         firmware: firmware(20),
         battery,

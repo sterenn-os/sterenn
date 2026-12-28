@@ -231,10 +231,11 @@ case "$1" in
         rm -f "${HOLD}" "${DROPPED}"
         # The driver is signed with this key: without it, Secure Boot refuses
         # to load the driver. The password is not a secret (see the ujust
-        # recipe): the firmware asks for it once, at the machine itself.
+        # recipe): the firmware asks for it once, at the machine itself. What
+        # --test-key says counts: some versions then end with a failure
         key=/etc/pki/akmods/certs/akmods-ublue.der
         if [[ -f "${key}" ]] && mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled' \
-            && ! mokutil --test-key "${key}" 2>/dev/null | grep -q 'already enrolled'; then
+            && [[ "$(mokutil --test-key "${key}" 2>/dev/null)" != *"already enrolled"* ]]; then
             mokutil --timeout -1 || :
             printf '%s\n%s\n' sterennos sterennos | mokutil --import "${key}"
             echo "Driver key queued: at the next restart, choose \"Enroll MOK\" and type sterennos."
