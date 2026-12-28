@@ -57,12 +57,13 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 
 - **Bloquer les sites inadaptés** est activé dès le départ : les sites avec des contenus pour adultes, même en partie comme Reddit, les sites malveillants et ceux qui contournent les filtres (VPN, proxys) sont bloqués, et la recherche sécurisée est imposée.
 - **Bloquer les réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
+- **Bloquer les VPN des navigateurs** est activé avec le filtre : le VPN et les extensions VPN de Firefox, Zen, Floorp, Brave, Chrome et Chromium, et les fenêtres Tor de Brave, ne marchent pas sur le compte de l'enfant. Les autres extensions restent libres, et rien ne change pour les autres comptes. Quand vous l'activez, un navigateur déjà ouvert se ferme. Quand vous le désactivez, le changement prend effet à la prochaine ouverture du navigateur.
 - **Autres sites bloqués** ajoute vos propres sites, comme les jeux d'argent ou les discussions avec une IA, que le filtre ne couvre pas. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
 - **Vidéos et torrents**, désactivé au départ : **Modifier…** permet à l'enfant d'enregistrer les vidéos des sites qu'il peut ouvrir, et de télécharger des torrents, avec **Téléchargements**. Le filtre web ne peut pas vérifier les torrents, qui viennent des ordinateurs d'autres personnes : ils restent désactivés avec **Seulement les sites autorisés**.
 - **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Ce guide s'ouvre toujours. Un message prévient l'enfant quand un autre site n'est pas dans votre liste.
 
-!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Autres sites bloqués, Exceptions au filtre, Vidéos et torrents et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
+!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Bloquer les VPN des navigateurs, Autres sites bloqués, Exceptions au filtre, Vidéos et torrents et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
 
 Un site est bloqué avec toutes ses adresses : `youtube.com` bloque aussi `m.youtube.com`.
 
@@ -208,7 +209,7 @@ Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que
 
 - Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté, et aucun nouveau jour ne commence avant 12 heures.
 - Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
-- Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou une extension VPN de navigateur, passe le filtre. **Seulement les sites autorisés** arrête les deux. **Applications validées par un parent** empêche Tor Browser de s'ouvrir, mais pas une extension ajoutée au navigateur.
+- Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou un VPN dans Opera, Vivaldi, Edge, LibreWolf ou Waterfox, passe le filtre. **Seulement les sites autorisés** les arrête toutes. **Applications validées par un parent** les empêche de s'ouvrir : ne cochez pas ces navigateurs.
 - Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.
 - Une console texte ([[Ctrl]] + [[Alt]] + [[F3]]) suit les mêmes horaires, et ne s'ouvre que pour un enfant qui a droit à un terminal.
 - Quelqu'un qui a l'ordinateur en main peut le démarrer depuis une clé USB, avec un autre système.

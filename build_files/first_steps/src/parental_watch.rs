@@ -3,10 +3,12 @@
 // as it starts (the kernel's exec events, exec_events.rs) and every 2 s,
 // and tells the child why. Once the time is up for a child that keeps its
 // applications for school (SCHOOL), only those. For the other children,
-// the apps installed for them alone, until a parent allows them.
+// the apps installed for them alone, until a parent allows them. And the
+// browsers that run without their rules (parental_browsers.rs).
 
 use super::*;
 use sterenn_core::notice;
+use sterenn_core::parental_browsers;
 use sterenn_core::parental_requests::Item;
 
 /// The installed applications are read again after this, or as soon as one
@@ -114,6 +116,7 @@ impl Watching {
             .collect();
         if children.is_empty() {
             self.watcher.children.clear();
+            self.watcher.browsing.clear();
             return;
         }
         // (asked first: one that comes meanwhile is seen at the next turn)
@@ -139,6 +142,11 @@ impl Watching {
             return;
         };
         let watcher = &mut self.watcher;
+        watcher.browsing(
+            children
+                .iter()
+                .filter_map(|(_, ids, rules, _)| rules.blocks_browser_vpns().then_some(ids.uid)),
+        );
         watcher.ids = children.iter().map(|(_, ids, _, _)| ids.clone()).collect();
         watcher.children = children
             .into_iter()
@@ -197,6 +205,8 @@ struct Watcher {
     /// Their ids: a program of a child's containers runs as one of its
     /// subordinate ids, and is the child's as much as its own
     ids: Vec<Ids>,
+    /// Those whose browsers have rules, and since when
+    browsing: BTreeMap<u32, Instant>,
     /// Last message per child and reason, not to repeat it every 2 s
     told: std::collections::BTreeMap<(u32, parental_apps::Stop), Instant>,
     /// The processes asked to quit (see how), and when
@@ -208,6 +218,10 @@ struct Watcher {
 /// What a child is told: the account, why, and whether it is the time of
 /// the applications for school
 type Told = (String, parental_apps::Stop, bool);
+
+/// Once its browsers have rules, the time for the service to write them and
+/// for the child's session to link to them (parental_agent.rs)
+const RULES_WITHIN: Duration = Duration::from_secs(30);
 
 /// An application asked to quit has this long to save and close
 const QUIT_WITHIN: Duration = Duration::from_secs(10);
@@ -225,10 +239,15 @@ enum How {
 /// How a program that may not run is stopped. An application that was open
 /// when the time ran out (`school`: only the applications for school are
 /// left) is asked to quit first: it was allowed until then, and may hold
-/// homework that is not saved. Anything else should not run at all, as
-/// what starts once the time is up.
+/// homework that is not saved. So is a browser open when its rules came.
+/// Anything else should not run at all, as what starts once the time is up.
 fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<Duration>) -> How {
-    if !school || at_start || !matches!(stop, parental_apps::Stop::App(_)) {
+    let was_allowed = match stop {
+        parental_apps::Stop::App(_) => school,
+        parental_apps::Stop::Browser(_) => true,
+        _ => false,
+    };
+    if at_start || !was_allowed {
         return How::Kill;
     }
     match asked {
@@ -239,6 +258,24 @@ fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<D
 }
 
 impl Watcher {
+    /// The children whose browsers have rules now
+    fn browsing(&mut self, uids: impl Iterator<Item = u32>) {
+        let since = std::mem::take(&mut self.browsing);
+        self.browsing = uids
+            .map(|uid| (uid, since.get(&uid).copied().unwrap_or_else(Instant::now)))
+            .collect();
+    }
+
+    /// A browser that runs without the rules it should have
+    fn browser(&self, uid: u32, process: &parental_apps::Process) -> Option<parental_apps::Stop> {
+        let since = self.browsing.get(&uid)?;
+        if since.elapsed() < RULES_WITHIN {
+            return None;
+        }
+        let browser = parental_browsers::without_its_rules(process, uid)?;
+        Some(parental_apps::Stop::Browser(browser.name.to_owned()))
+    }
+
     /// The child a process is of (its user id), and the id it runs as
     fn child_of(&self, pid: u32) -> Option<(u32, u32)> {
         use std::os::unix::fs::MetadataExt;
@@ -337,7 +374,9 @@ impl Watcher {
         at_start: bool,
     ) -> Option<(How, Option<Told>)> {
         let (user, policy, school) = self.children.get(&uid)?;
-        let stop = policy.check(process, &|file| process.place(file))?;
+        let stop = policy
+            .check(process, &|file| process.place(file))
+            .or_else(|| self.browser(uid, process))?;
         let (user, school) = (user.clone(), *school);
         let asked = self.quitting.get(&process.pid).map(Instant::elapsed);
         let how = how(&stop, school, at_start, asked);
@@ -389,6 +428,11 @@ fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
         parental_apps::Stop::Code(name) => (
             tr("Program blocked").to_owned(),
             tr("“{}” cannot run on this account: scripts are not allowed.").replacen("{}", name, 1),
+        ),
+        parental_apps::Stop::Browser(name) => (
+            tr("{} was closed").replacen("{}", name, 1),
+            tr("The rules of this account changed. Open it again. If it closes again, log out and back in.")
+                .to_owned(),
         ),
     };
     notify_child(user, uid, &title, &body);

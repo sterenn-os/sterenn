@@ -1,10 +1,11 @@
 #!/usr/bin/bash
 # Checks that a child's account stays within its rules: the ports its web
-# filter closes, programs on a USB stick, text logins, and what asks a
-# parent's password. Run as root in the test virtual machine, once
-# parental_checks (vm-lib.sh) has made both children:
+# filter closes, the browsers' VPNs, programs on a USB stick, text logins,
+# and what asks a parent's password. Run as root in the test virtual machine,
+# once parental_checks (vm-lib.sh) has made both children:
 #   bash -s -- <child> <child with a desktop open> < tests/vm-parental-checks.sh
 # <child> has the web filter on and may only use some apps, no terminal.
+# The other one has no web filter.
 # Prints one "FAIL <reason>" line per problem. Always exits 0.
 # No -e: every check runs and prints its own FAIL line
 set -uo pipefail
@@ -40,6 +41,82 @@ logged() { # <pattern>: whether the journal gets it within 5 seconds
     done
     return 1
 }
+
+# The browsers' VPNs, on the account with a desktop open: its Firefox is as
+# on any other account until it has the web filter, is closed when the filter
+# comes, then opens with the rules and stays. While the other checks run
+firefox=org.mozilla.firefox
+in_session() { # <command...>: in the open session
+    local runtime
+    runtime="/run/user/$(id -u "${desktop_child}")"
+    timeout 60 runuser -u "${desktop_child}" -- env -C / HOME="$(getent passwd "${desktop_child}" | cut -d: -f6)" \
+        XDG_RUNTIME_DIR="${runtime}" DBUS_SESSION_BUS_ADDRESS="unix:path=${runtime}/bus" "$@"
+}
+vpn_blocked() { # what its Firefox reads: no VPN, no extension with one
+    in_session flatpak run --command=cat "${firefox}" /app/etc/firefox/policies/policies.json 2>/dev/null \
+        | jq -e '.policies | .IPProtectionAvailable == false and .Proxy.Locked
+            and (.ExtensionSettings | length > 1 and all(.[]; .blocked_permissions == ["proxy"]))' >/dev/null
+}
+# (Firefox takes a profile's folder that exists, in its own)
+firefox_profile="$(getent passwd "${desktop_child}" | cut -d: -f6)/.var/app/${firefox}/browser-checks"
+open_firefox() {
+    in_session mkdir -p "${firefox_profile}"
+    in_session setsid -f flatpak run "${firefox}" --headless --no-remote --profile "${firefox_profile}" \
+        >/dev/null 2>&1 </dev/null
+    within 20 firefox_runs || echo "FAIL Firefox did not start for ${desktop_child}"
+}
+firefox_runs() { pgrep -u "${desktop_child}" -f '^/app/lib/firefox/firefox .*browser-checks' >/dev/null; }
+firefox_closed() { ! firefox_runs; }
+vpn_allowed() { ! vpn_blocked; }
+within() { # <seconds> <command...>
+    local end=$((SECONDS + $1))
+    shift
+    until "$@"; do
+        ((SECONDS < end)) || return 1
+        sleep 1
+    done
+}
+browser_rules() {
+    local before before_file file opened
+    before="$(cat "/var/lib/sterenn/parental-rules/${desktop_child}.json")" || return
+    vpn_blocked && echo "FAIL Firefox has a child's rules on an account without the web filter"
+    open_firefox
+    jq -c '.web_filter = true' <<<"${before}" \
+        | /usr/libexec/sterenn-parental-helper set "${desktop_child}" >/dev/null \
+        || echo "FAIL could not change the rules of ${desktop_child}"
+    within 40 vpn_blocked || echo "FAIL Firefox does not get the rules of a child with the web filter"
+    within 60 firefox_closed || echo "FAIL Firefox stays open without the rules of a child"
+    logged "${desktop_child}: stopped /app/lib/firefox/" || echo "FAIL the service did not close Firefox"
+    # Brave's, for that child and no other account
+    file="/etc/brave/policies/managed/zz-sterenn-child-$(id -u "${desktop_child}").json"
+    in_session cat "${file}" 2>/dev/null | jq -e '.TorDisabled' >/dev/null \
+        || echo "FAIL Brave has no rules on the account of a child with the web filter"
+    runuser -u "${child}" -- cat "${file}" >/dev/null 2>&1 \
+        && echo "FAIL Brave has the rules of a child on another account"
+    # (the service tells the same thing once in 10 seconds)
+    sleep 10
+    opened="$(date '+%F %T')"
+    open_firefox
+    before_file="$(stat -c %i "${file}")"
+    sleep 20
+    firefox_runs || echo "FAIL Firefox is closed although it has its rules"
+    # (its pages have processes of their own)
+    ! journalctl --no-pager -q --since "${opened}" -g "${desktop_child}: .*/app/lib/firefox/" \
+        || echo "FAIL the service closes a part of Firefox although it has its rules"
+    [[ "$(stat -c %i "${file}")" == "${before_file}" ]] \
+        || echo "FAIL the service writes Brave's rules again although they are right"
+    in_session flatpak kill "${firefox}"
+    within 20 firefox_closed || echo "FAIL Firefox does not close"
+    in_session rm -rf "${firefox_profile}"
+    /usr/libexec/sterenn-parental-helper set "${desktop_child}" <<<"${before}" >/dev/null \
+        || echo "FAIL could not give ${desktop_child} its rules back"
+    within 40 vpn_allowed || echo "FAIL Firefox keeps a child's rules without the web filter"
+    rules_gone() { [[ ! -e "${file}" ]]; }
+    within 20 rules_gone || echo "FAIL Brave keeps a child's rules without the web filter"
+    echo "browsers' rules done"
+}
+browser_rules >"${work}/browsers" 2>&1 &
+BROWSERS_PID=$!
 
 # The usual ports of encrypted DNS and VPNs, and the DNS servers other than
 # the child's own. Without the filter each would go out: TCP finds a server
@@ -159,5 +236,8 @@ fi
 runuser -u "${child}" -- systemctl --no-ask-password stop "${service}" >/dev/null 2>&1 \
     && echo "FAIL a child's account can stop ${service}"
 systemctl -q is-active "${service}" || echo "FAIL ${service} does not run"
+wait "${BROWSERS_PID}"
+cat "${work}/browsers"
+grep -qx "browsers' rules done" "${work}/browsers" || echo "FAIL the browsers' rules could not be checked"
 echo "Checked in ${SECONDS} s"
 exit 0

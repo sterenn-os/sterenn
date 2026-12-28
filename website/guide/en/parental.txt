@@ -57,12 +57,13 @@ The **Internet** tab sets what the child can open, in every browser and every ap
 
 - **Block unsuitable websites** is on from the start: sites with adult content, even in part such as Reddit, malicious sites and those that get around filters (VPNs, proxies) are blocked, and safe search is forced.
 - **Block social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps.
+- **Block browser VPNs** is on with the filter: the VPN and the VPN extensions of Firefox, Zen, Floorp, Brave, Chrome and Chromium, and Brave's Tor windows, do not work on the child's account. Other extensions stay allowed, and nothing changes for the other accounts. When you turn it on, a browser already open closes. When you turn it off, the browser takes the change the next time it opens.
 - **Other blocked sites** adds sites of your own, such as gambling or chats with an AI, which the filter does not cover. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
 - **Videos and torrents**, off from the start: **Change…** lets the child save the videos of the sites they can open, and download torrents, with **Downloads**. The website filter cannot check torrents, which come from other people's computers: they stay off with **Only allowed sites**.
 - **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. This guide always opens. A message tells the child when another site is not on your list.
 
-!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites. | A child's Internet tab.
+!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Block browser VPNs, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites. | A child's Internet tab.
 
 A site is blocked with all its addresses: `youtube.com` also blocks `m.youtube.com`.
 
@@ -208,7 +209,7 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 
 - Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password. If the computer starts with its clock behind (a flat battery), the time already used stays counted, and no new day starts for 12 hours.
 - The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.
-- An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Apps validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
+- An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN in Opera, Vivaldi, Edge, LibreWolf or Waterfox, gets past the filter. **Only allowed sites** stops them all. **Apps validated by a parent** keeps them from running: do not tick these browsers.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
 - A text console ([[Ctrl]] + [[Alt]] + [[F3]]) follows the same hours, and only opens for a child who may use a terminal.
 - Someone with the computer in hand can start it from a USB stick, with another system.

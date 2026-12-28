@@ -930,8 +930,8 @@ msgstr "Die Apps eines Kindes, mit dem vom App-Store empfohlenen Alter."
 msgid "A family web filter that blocks adult websites."
 msgstr "Ein Familien-Webfilter, der Seiten für Erwachsene sperrt."
 
-msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
-msgstr "Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, Weitere gesperrte Websites, Ausnahmen vom Filter, Videos und Torrents und, für die Jüngsten, Nur erlaubte Websites."
+msgid "Léa’s Internet tab: Block unsuitable websites is on, then Block social networks, Block browser VPNs, Other blocked sites, Filter exceptions, Videos and torrents and, for the youngest, Only allowed sites."
+msgstr "Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, VPNs der Browser sperren, Weitere gesperrte Websites, Ausnahmen vom Filter, Videos und Torrents und, für die Jüngsten, Nur erlaubte Websites."
 
 msgid "A child’s Internet tab."
 msgstr "Der Reiter Internet eines Kindes."
