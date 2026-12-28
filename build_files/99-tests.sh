@@ -4,6 +4,33 @@ set -euox pipefail
 # The checks leave the image as it is: no Python bytecode written into /usr
 export PYTHONDONTWRITEBYTECODE=1
 
+# Our files that take the place of one of Bluefin's, on purpose (our logos
+# aside): any other one would hide the later fixes of the file it replaces
+replaced="$(LC_ALL=C comm -12 \
+    <(cd /ctx/system_files && find common common-bluefin brew ! -type d | cut -d/ -f2- | LC_ALL=C sort -u) \
+    <(cd /ctx/system_files && find sterenn ! -type d | cut -d/ -f2- | LC_ALL=C sort) \
+    | grep -v '^usr/share/pixmaps/')"
+diff - <(printf '%s\n' "${replaced}") <<'EOT'
+etc/profile.d/brew.sh
+etc/profile.d/uwelcome.sh
+etc/uwelcome/config.toml
+etc/xdg/mimeapps.list
+usr/bin/luks-tpm2-autounlock
+usr/bin/ublue-bling-fastfetch
+usr/bin/ublue-fastfetch
+usr/share/ublue-os/fastfetch.jsonc
+usr/share/ublue-os/homebrew/system-flatpaks.Brewfile
+EOT
+# Framework laptops with an Intel processor keep hid_sensor_hub: without it
+# they turn off when the charger is unplugged
+test -x /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
+! grep -rE 'append.*hid_sensor_hub' /usr/share/ublue-os/system-setup.hooks.d || exit 1
+! grep -rE '^[^#]*hid_sensor_hub' /usr/lib/bootc/kargs.d || exit 1
+# The first start takes away the installer's "Basic Graphics Mode"
+test -x /usr/share/ublue-os/system-setup.hooks.d/05-basic-graphics.sh
+grep -q '^function version-script-check()' /usr/lib/ublue/setup-services/libsetup.sh
+grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libsetup.sh
+
 # ublue signing keys present (otherwise updates from ghcr.io/ublue-os are impossible)
 jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/null
 # No Bluefin wallpapers

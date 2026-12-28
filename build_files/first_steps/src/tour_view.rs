@@ -433,7 +433,7 @@ impl<T: Tour> App<T> {
         match (computer.nvidia, &self.nvidia) {
             (Some(false), Nvidia::Switched) => {
                 let mut caption = tr("The NVIDIA edition starts at the next restart.").to_owned();
-                if computer.secure_boot {
+                if computer.driver_key {
                     caption.push(' ');
                     caption.push_str(tr("At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."));
                 }

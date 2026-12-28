@@ -338,8 +338,10 @@ python3 -I build_files/app_translations/apply.py --check build_files/app_transla
 tests/check-cosmic-config.sh
 
 # The helpers that run as root through pkexec refuse anything but the
-# changes they document (stubs, nothing touches the machine)
+# changes they document (stubs, nothing touches the machine). Every script
+# that runs as root has tests, measured each week
 tests/check-helpers.sh
+tests/shell-mutants.py --scripts
 
 # A new version that never shows the login screen: back to the earlier one
 # (stubs too)

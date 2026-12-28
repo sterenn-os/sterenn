@@ -100,7 +100,7 @@ fn needs() -> Vec<(&'static str, Computer, Nvidia)> {
     let known = Computer {
         online: Some(true),
         nvidia: None,
-        secure_boot: true,
+        driver_key: true,
         firmware: Some(Vec::new()),
         battery_limit: None,
         battery: None,

@@ -805,8 +805,8 @@ administrator's password. Each script accepts only the changes it lists
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
 | `sterenn-backup` (in `/usr/libexec`, from `core/`) | Protect your files | The family backup's set-up and who is in it, its password, a copy now or stopped, a new backup (an administrator). Someone's copies, listed, opened and closed (each person their own) |
 
-`tests/check-helpers.sh` runs them against stubs and checks that they
-refuse everything else.
+`tests/check-helpers.sh` runs them against stubs (`tests/helpers/`) and checks
+that they refuse everything else.
 
 Arduino, ESP32 and similar boards need neither a password nor the `dialout`
 group: a udev rule (`70-sterenn-boards.rules`) gives the person at the
