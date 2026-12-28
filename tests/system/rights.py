@@ -52,6 +52,8 @@ class Session:
         for _ in range(20):
             said = run("loginctl", "show-user", self.account, "-P", "State").stdout.strip()
             if said == "active":
+                # (polkit reads it in a file that logind writes just after)
+                time.sleep(1)
                 return
             time.sleep(0.5)
         sys.exit(f"the session of {self.account} is not on screen: {said}")
@@ -141,7 +143,7 @@ def who(answer):
     if isinstance(answer, list):
         return " ".join(answer)
     groups = [" ".join(kind for kind, how in answer.items() if how == wanted) for wanted in ("yes", "own")]
-    return groups[0] + (f" (own password: {groups[1]})" if groups[1] else "")
+    return " ".join(filter(None, (groups[0], f"(own password: {groups[1]})" if groups[1] else "")))
 
 
 def differences(known, now):
@@ -152,9 +154,12 @@ def differences(known, now):
         have = {name: who(answer) for name, answer in now[part].items()}
         for name, wanted in listed(known[part]).items():
             seen = {found: have.pop(found) for found in fnmatch.filter(list(have), name)}
-            if not seen:
+            # What a program writes may not be there yet for each account
+            later = name.startswith(("/run/", "/var/"))
+            if not seen and not later:
                 lines.append(f"{part}: {name} is no longer there: take it off the list")
-            lines += [f"{part}: {found}: {answer}, not {wanted}" for found, answer in seen.items() if answer != wanted]
+            lines += [f"{part}: {found}: {answer}, not {wanted}" for found, answer in seen.items()
+                      if answer != wanted and not (later and set(answer.split()) < set(wanted.split()))]
         lines += [f"{part}: {name}: {answer}, not on the list" for name, answer in have.items()]
     for part in ("sudo", "groups"):
         lines += [f"{part}: {kind}: {may}, not {known[part].get(kind)}" for kind, may in now[part].items()
@@ -168,11 +173,11 @@ def differences(known, now):
 
 def self_test():
     known = {"polkit": {"parent": ["a.b"], "parent (own password: child)": ["a.c"]},
-             "writes": {"parent child": ["/tmp/*"]}, "reads": {},
+             "writes": {"parent child": ["/tmp/*"]}, "reads": {"parent child": ["/var/log/*", "/run/a"]},
              "sudo": {"parent": ["(ALL) ALL"], "child": []}, "groups": {"parent": ["wheel"], "child": []},
              "raised": {"shadow-utils": ["/usr/bin/su"]}}
     now = {"polkit": {"a.b": {"parent": "yes"}, "a.c": {"parent": "yes", "child": "own"}},
-           "writes": {"/tmp/x": ["parent", "child"]}, "reads": {},
+           "writes": {"/tmp/x": ["parent", "child"]}, "reads": {"/var/log/x": ["child"]},
            "sudo": {"parent": ["(ALL) ALL"], "child": []}, "groups": {"parent": ["wheel"], "child": []},
            "raised": ["/usr/bin/su"]}
     assert differences(known, now) == []
@@ -181,7 +186,7 @@ def self_test():
                          ("polkit", {"a.b": {"parent": "yes"}, "a.c": {"parent": "yes", "child": "yes"}}),
                          ("polkit", {"a.c": owned}),
                          ("writes", {"/tmp/x": ["parent", "child"], "/etc/x": ["child"]}),
-                         ("reads", {"/home/demo": ["child"]}), ("raised", ["/usr/bin/su", "/var/x"]), ("raised", []),
+                         ("reads", {"/home/demo": ["child"]}), ("reads", {"/var/log/x": ["adult"]}), ("raised", ["/usr/bin/su", "/var/x"]), ("raised", []),
                          ("sudo", {"parent": ["(ALL) ALL"], "child": ["(ALL) ALL"]}),
                          ("groups", {"parent": ["wheel"], "child": ["wheel"]})):
         assert len(differences(known, dict(now, **{part: change}))) == 1, (part, change)

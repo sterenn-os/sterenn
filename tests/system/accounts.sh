@@ -45,11 +45,13 @@ echo 'polkit.addRule(function (action, subject) {
 touch /etc/planted && chmod 666 /etc/planted
 install -m 4755 /usr/bin/id /var/lib/planted
 chmod 755 /home/demo
+# (usermod only changes the groups of /etc/group)
+getent group video >> /etc/group
 usermod -aG video lea
 sleep 3
 PLANTS
     plants="$(rights_compare rights-planted.json)" || true
-    for plant in timedate1.set-time /etc/planted /var/lib/planted /home/demo video; do
+    for plant in timedate1.set-time /etc/planted /var/lib/planted /home/demo "'video'"; do
         grep -qF -- "${plant}" <<< "${plants}" || problem "the test does not see a planted fault: ${plant}"
     done
 }

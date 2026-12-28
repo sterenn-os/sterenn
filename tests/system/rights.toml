@@ -176,7 +176,7 @@ child = [
     "/var/lib/sterenn/browser-rules/firefox/sterenn-theme.xpi",
     "/var/lib/sterenn/browser-rules/floorp/policies/policies.json",
     "/var/lib/sterenn/browser-rules/zen/policies/policies.json", "/var/lib/sterenn/flatpark-off-done",
-    "/var/lib/sterenn/starts/tried",
+    "/var/lib/sterenn/starts/*",
     # The account's own journal
     "/var/log/journal/ID/user-OWN.journal",
 ]
@@ -187,6 +187,7 @@ child = [
 parent = [
     # The accounts, and the journal of the system
     "/var/lib/sterenn/accounts.json", "/var/lib/sterenn/accounts.json.bak", "/var/log/journal/ID/system.journal",
+    "/var/log/journal/ID/user-N.journal",
 ]
 
 [sudo]
