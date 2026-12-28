@@ -60,7 +60,7 @@ jobs:
         env:
           # Homebrew's installer at a pinned commit, followed by Renovate
           BREW_INSTALL_REPO: "https://github.com/Homebrew/install"
-          BREW_INSTALL_COMMIT: "6096e4c85b4908be92dafd6e9a49633622a0003e"
+          BREW_INSTALL_COMMIT: "1df8e3f87f3a84ebc3ec2ebde1e17fcd44909b68"
         run: |
           command -v flatpak >/dev/null || .github/scripts/apt-install.sh flatpak
           .github/scripts/retry.sh flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
