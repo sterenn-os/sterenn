@@ -48,16 +48,13 @@ pub fn all() -> [(&'static str, Page); 3] {
 /// The family's backup as it can stand, from the first copy to a drive that
 /// does not work any more. None: not set up
 pub fn families() -> Vec<(&'static str, Option<Family>)> {
-    let family = |plugged, days, state: State| Family {
+    let family = |plugged, days: Option<u64>, state: State| Family {
         state: State {
             size: 212_000_000_000,
             ..state
         },
         plugged,
-        last: match days {
-            None => None,
-            Some(days) => Some((days, "18:02".to_owned())),
-        },
+        last: days.map(|days| (days, "18:02".to_owned())),
         ..preview().family.expect("a backup set up")
     };
     let copying = State {
