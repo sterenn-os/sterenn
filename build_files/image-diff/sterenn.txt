@@ -52,6 +52,7 @@
 + package argyllcms-data
 + package assimp
 + package autofs
++ package bash-color-prompt
 + package bcache-tools
 + package binutils
 + package boost-atomic
@@ -143,6 +144,7 @@
 + package gnome-icon-theme
 + package gnome-keyring
 + package gnome-keyring-pam
++ package gnupg2-scdaemon
 + package google-carlito-fonts
 + package google-crosextra-caladea-fonts
 + package greetd
@@ -176,6 +178,7 @@
 + package jetbrains-mono-fonts-all
 + package jetbrains-mono-nl-fonts
 + package jsoncpp
++ package just
 + package jxrlib
 + package kde-cli-tools
 + package kde-connect
@@ -186,6 +189,7 @@
 + package kdsoap-ws-discovery-client
 + package kdsoap6
 + package kernel-headers
++ package kernel-modules-extra
 + package kernel-tools
 + package kernel-tools-libs
 + package kf5-filesystem
@@ -299,6 +303,7 @@
 + package libsss_autofs
 + package libstdc++-devel
 + package libtraceevent
++ package libutempter
 + package libvarlink
 + package libwacom
 + package libwacom-data
@@ -403,6 +408,7 @@
 + package poly2tri
 + package pop-icon-theme
 + package pop-launcher
++ package powerstat
 + package powertop
 + package protobuf3
 + package pugixml
@@ -506,6 +512,7 @@
 + package qt6ct
 + package rclone
 + package restic
++ package rsync
 + package runc
 + package samba
 + package samba-common-tools
@@ -523,6 +530,7 @@
 + package switcheroo-control
 + package system-config-printer
 + package tailscale
++ package tmux
 + package transmission-common # Transmission (torrents in Downloads)
 + package transmission-daemon # torrents in Downloads, run only by sterenn-torrent@.service
 + package tslib
@@ -548,6 +556,7 @@
 + package xrandr
 + package xrefresh
 + package xset
++ package xxhash-libs
 + package yyjson
 + package zenity
 + package zinnia
@@ -580,6 +589,7 @@
 + polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules # gvfs: an administrator's files opened with one password prompt, not two
 + polkit /usr/share/polkit-1/rules.d/uupd.rules # uupd's own rule: its two update units start without a password (Download in Updates runs uupd-manual.service)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
++ setuid /usr/libexec/utempter/utempter 2711
 + unit brew-setup.service # Homebrew, from Bluefin's brew files
 + unit cosmic-greeter.service # the login screen
 + unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh
