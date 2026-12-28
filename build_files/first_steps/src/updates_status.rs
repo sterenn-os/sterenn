@@ -59,29 +59,7 @@ pub struct Deployment {
     staged: bool,
 }
 
-/// A version as Sterenn OS shows it: F (Fedora) before the release number,
-/// as os-release's VERSION and the release notes write it
-/// (40-image-info.sh). rpm-ostree and bootc list the image's version label,
-/// the number alone (45.20261130.1, also on the versions installed before
-/// the F): it is shown as F45.20261130.1. Anything else stays as it is.
-pub fn shown_version(version: &str) -> String {
-    if version.starts_with(|c: char| c.is_ascii_digit()) {
-        format!("F{version}")
-    } else {
-        version.to_owned()
-    }
-}
-
-/// Whether a version came out before another one, by their numbers
-/// (45.20261130, then 45.20261130.1). Not when one of them has none.
-pub fn is_before(version: &str, other: &str) -> bool {
-    let numbers = |version: &str| -> Option<Vec<u64>> {
-        version.split('.').map(|part| part.parse().ok()).collect()
-    };
-    numbers(version)
-        .zip(numbers(other))
-        .is_some_and(|(version, other)| version < other)
-}
+pub use sterenn_apps::versions::{is_before, shown_version};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Channel {
@@ -441,16 +419,6 @@ fn is_stable_tag(tag: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn tells_an_earlier_version_from_a_newer_one() {
-        assert!(is_before("45.20261224", "45.20261224.1"));
-        assert!(is_before("45.20261224.2", "45.20261224.10"));
-        assert!(is_before("45.20261231", "46.20261101"));
-        assert!(!is_before("45.20261224", "45.20261224"));
-        assert!(!is_before("45.20261224.1", "45.20261224"));
-        assert!(!is_before("dev-abc1234", "45.20261224"));
-    }
 
     /// Said until something newer is found, waits or runs
     #[test]

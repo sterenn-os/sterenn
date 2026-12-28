@@ -468,15 +468,15 @@ own keys and secrets").
 
 ## On an installed computer
 
-Two parts of the system act at the start of a computer, before anyone is
-there to see. Each says in the journal what it did.
+Three parts of the system act at the start or the stop of a computer, with
+nobody there to see. Each says in the journal what it did.
 
 ### The boot menu's lock
 
 While an account has rules, editing an entry of the boot menu asks for a
 password that nobody has. The parental service looks at what there is to
 change and starts `sterenn-boot-menu@lock.service` or
-`sterenn-boot-menu@unlock.service`, which alone write in `/boot`
+`sterenn-boot-menu@unlock.service`, which write in `/boot` for it
 (`parental_boot.rs`).
 
 - **What it leaves**: `/boot/grub2/user.cfg`. Its first line says when the
@@ -488,6 +488,29 @@ change and starts `sterenn-boot-menu@lock.service` or
 - **To open it by hand**: `sudo systemctl start sterenn-boot-menu@unlock`.
   The lock comes back at the next start while an account has rules. The guide
   tells how to choose a password instead ("Parental controls").
+
+### The names in the boot menu
+
+libostree names each version "Sterenn OS Polaris (F45.20261227.2) (ostree:0)".
+`sterenn-boot-names.service` puts "Sterenn OS, current version of December 27
+(F45.20261227.2)" in its place, in the system's language (`boot_names.rs`).
+An update is written to the disk while the computer stops, so the service
+does most of its work there, right after `ostree-finalize-staged.service`.
+
+- **What it leaves**: only the `title` line of the files in
+  `/boot/loader/entries` changes. An entry of another system keeps its own,
+  and so do all of them when another system starts by itself.
+- **With bootc and rpm-ostree**: the names are written under libostree's own
+  lock (`/sysroot/ostree/lock`). When another program holds it for more than
+  five seconds, they wait for the next start or stop.
+- **A power cut**: GRUB reads `/boot` without its journal. Each new file is
+  whole on the disk before it takes the place of the earlier one, in one
+  step. A `.conf.new` file left there is read by nothing, and goes with the
+  next update.
+- **What happened**: `journalctl -u sterenn-boot-names`, with each name
+  written. "The boot menu keeps its names" comes with its reason.
+- **To have libostree's names back**: `sudo systemctl disable --now
+  sterenn-boot-names`. They come with the next update.
 
 ### The return to the earlier version
 

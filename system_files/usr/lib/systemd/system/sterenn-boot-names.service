@@ -1,0 +1,55 @@
+# The versions' names in the boot menu ("current version of December 27"), in
+# the system's language (boot_names.rs). Checked at each start, and written
+# again at each stop, after libostree wrote its own: an update goes on the
+# disk while the computer stops (ostree-finalize-staged.service, which stops
+# before this one), "Go back" as soon as it is asked for.
+# Installed systems mount /boot and /sysroot read-only: they become writable
+# in the mounts of this unit, and stay read-only for the other programs.
+[Unit]
+Description=Sterenn OS names of the versions in the boot menu
+ConditionPathExists=/run/ostree-booted
+DefaultDependencies=no
+RequiresMountsFor=/sysroot /boot /etc
+After=local-fs.target systemd-journal-flush.service
+# What starts before is stopped after
+Before=ostree-finalize-staged.service final.target
+Conflicts=final.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/locale.conf
+# A failure at the start must not keep the stop from running
+ExecStart=-/usr/libexec/sterenn-boot-names
+ExecStop=/usr/libexec/sterenn-boot-names
+TimeoutStartSec=30
+# (5 s for a program that is changing the versions, then a slow disk)
+TimeoutStopSec=30
+PrivateMounts=yes
+# Root, to mount and to write in /boot, but nothing more
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+# (nothing of the disk for it, which would tie the stop to /var)
+PrivateTmp=disconnected
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

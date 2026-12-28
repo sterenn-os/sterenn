@@ -591,6 +591,7 @@
 + unit input-remapper.service # Input Remapper (keys, mice and game controllers)
 + unit lm_sensors.service # loads the temperature and fan sensor modules
 + unit sterenn-backup.timer # ours (docs/architecture.md)
++ unit sterenn-boot-names.service # ours (docs/architecture.md)
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)

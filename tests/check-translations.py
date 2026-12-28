@@ -29,6 +29,7 @@ PROGRAMS = {
     "src/capsule.rs": "po/capsule/sterenn-capsule.pot",
     "src/downloads.rs": "po/downloads/sterenn-downloads.pot",
     "src/downloads_engine.rs": "po/downloads/sterenn-downloads.pot",
+    "src/boot_names.rs": "po/boot/sterenn-boot-names.pot",
 }
 TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
 # Any text of a source file
@@ -55,6 +56,7 @@ CATALOGS = {
     "sky": "po/sky/{}.po",
     "capsule": "po/capsule/{}.po",
     "downloads": "po/downloads/{}.po",
+    "boot": "po/boot/{}.po",
 }
 # Shared texts that may read differently in some programs, on purpose:
 # (text, language): the programs whose translation differs, alike among them
@@ -382,7 +384,7 @@ for root, pot in PROGRAMS.items():
         names += [f"{name}.rs" for name in SHARED_ONE.findall(source)]
         for name in names:
             module = CRATE / "src" / name
-            if module.exists() and module not in files:
+            if module.exists() and module not in files and not name.endswith("_tests.rs"):
                 files.append(module)
     for file in files:
         source = file.read_text()

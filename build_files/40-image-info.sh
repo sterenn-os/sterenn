@@ -12,9 +12,9 @@ VERSION="${VERSION:-${FEDORA_MAJOR_VERSION}.$(date +%Y%m%d)}"
 # identifiers keep the number alone:
 # IMAGE_VERSION (lower case only, as os-release asks), the image tags and
 # its version label (bootc status, rpm-ostree status, the CI's comparisons).
-# Control Center (updates_status.rs, shown_version), the bug report's details
-# (sterenn-system-info) and the release notes (release-notes.yml) add the
-# same F.
+# Control Center and the boot menu (versions.rs, shown_version), the bug
+# report's details (sterenn-system-info) and the release notes
+# (release-notes.yml) add the same F.
 SHOWN_VERSION="F${VERSION}"
 # The name of the image's Fedora release (build_files/release-names): Sterenn
 # OS Polaris, then the version: Polaris (F45.20261130.1)
@@ -50,7 +50,8 @@ JSON
 
 # Keep ID=fedora (avoids EFI/GRUB path issues), only change the displayed name.
 sed -i "s|^NAME=.*|NAME=\"${IMAGE_PRETTY_NAME}\"|" /usr/lib/os-release
-# PRETTY_NAME: COSMIC Settings (About), fastfetch, the boot menu's entries.
+# PRETTY_NAME: COSMIC Settings (About), fastfetch, the boot menu's entries
+# until boot_names.rs names them.
 # VERSION: the live session's readiness report (tour). VERSION_CODENAME:
 # Control Center (What's inside)
 sed -i "s|^PRETTY_NAME=.*|PRETTY_NAME=\"${IMAGE_PRETTY_NAME} ${RELEASE_NAME} (${SHOWN_VERSION})\"|" /usr/lib/os-release

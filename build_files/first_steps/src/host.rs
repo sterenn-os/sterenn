@@ -6,9 +6,16 @@
 
 #[cfg(not(any(test, feature = "stand-in")))]
 pub use real::{
-    carried, chown, env, fchown, file, input, lchown, lock_accounts, program, quit, set_xattr,
-    signal, stdin, unlock_accounts, xattr,
+    carried, chown, env, exchange, fchown, file, input, lchown, lock_accounts, program, quit,
+    set_xattr, settle, signal, stdin, try_lock, unlock_accounts, xattr,
 };
+
+/// A file system whose writes `settle` puts where GRUB reads them
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FileSystem {
+    Ext4,
+    Btrfs,
+}
 
 mod real {
     use std::path::{Path, PathBuf};
@@ -69,6 +76,26 @@ mod real {
             value: *mut std::ffi::c_void,
             size: usize,
         ) -> isize;
+        fn renameat2(
+            folder: i32,
+            path: *const std::ffi::c_char,
+            new_folder: i32,
+            new_path: *const std::ffi::c_char,
+            flags: u32,
+        ) -> i32;
+        fn syncfs(file: i32) -> i32;
+        fn ioctl(file: i32, request: std::ffi::c_ulong, ...) -> i32;
+        fn fcntl(file: i32, command: i32, ...) -> i32;
+    }
+
+    /// A lock as fcntl takes it (struct flock, on 64-bit systems)
+    #[repr(C)]
+    struct Flock {
+        kind: i16,
+        whence: i16,
+        start: i64,
+        length: i64,
+        pid: i32,
     }
 
     /// Sends a signal to a process
@@ -131,6 +158,80 @@ mod real {
         Some(value)
     }
 
+    /// Gives each of two files the other's name, in one step
+    pub fn exchange(one: &Path, other: &Path) -> std::io::Result<()> {
+        use std::os::unix::ffi::OsStrExt;
+        const AT_FDCWD: i32 = -100;
+        const RENAME_EXCHANGE: u32 = 2;
+        let one = std::ffi::CString::new(one.as_os_str().as_bytes())?;
+        let other = std::ffi::CString::new(other.as_os_str().as_bytes())?;
+        // SAFETY: two NUL-terminated strings
+        done(unsafe {
+            renameat2(
+                AT_FDCWD,
+                one.as_ptr(),
+                AT_FDCWD,
+                other.as_ptr(),
+                RENAME_EXCHANGE,
+            )
+        })
+    }
+
+    /// Everything written so far on a folder's file system, at its place on
+    /// the disk. A program that starts before the system (GRUB) reads
+    /// neither ext4's journal nor btrfs's log.
+    pub fn settle(folder: &std::fs::File, kind: super::FileSystem) -> std::io::Result<()> {
+        use std::os::fd::AsRawFd;
+        /// Empties the journal: its writes go to their places (linux/ext4.h)
+        const EXT4_IOC_CHECKPOINT: std::ffi::c_ulong = 0x4004_662b;
+        // SAFETY: an open file (btrfs ends its transaction here)
+        done(unsafe { syncfs(folder.as_raw_fd()) })?;
+        if kind == super::FileSystem::Btrfs {
+            return Ok(());
+        }
+        let flags = 0u32;
+        // SAFETY: an open file, and the 32-bit number this request reads
+        done(unsafe {
+            ioctl(
+                folder.as_raw_fd(),
+                EXT4_IOC_CHECKPOINT,
+                std::ptr::from_ref(&flags),
+            )
+        })
+    }
+
+    /// Locks an open file for this program alone, as libostree does (an
+    /// "open file description" lock, which flock() does not see), until the
+    /// file is closed: false when another program holds it
+    pub fn try_lock(file: &std::fs::File) -> std::io::Result<bool> {
+        use std::os::fd::AsRawFd;
+        const F_OFD_SETLK: i32 = 37;
+        const F_WRLCK: i16 = 1;
+        // The whole file. The kernel asks for no process here
+        let lock = Flock {
+            kind: F_WRLCK,
+            whence: 0,
+            start: 0,
+            length: 0,
+            pid: 0,
+        };
+        // SAFETY: an open file, and a struct flock that outlives the call
+        match done(unsafe { fcntl(file.as_raw_fd(), F_OFD_SETLK, std::ptr::from_ref(&lock)) }) {
+            Ok(()) => Ok(true),
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// What a call that answers 0 when it went well says
+    fn done(answer: i32) -> std::io::Result<()> {
+        if answer == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
+
     /// Gives a link its owner and group, never what it points to
     pub fn lchown(path: &Path, uid: Option<u32>, gid: Option<u32>) -> std::io::Result<()> {
         std::os::unix::fs::lchown(path, uid, gid)
@@ -151,8 +252,8 @@ mod real {
 
 #[cfg(any(test, feature = "stand-in"))]
 pub use stand_in::{
-    Host, Quit, carried, chown, env, fchown, file, input, lchown, lock_accounts, program, quit,
-    set_xattr, signal, stdin, unlock_accounts, wait_for, xattr,
+    Host, Quit, carried, chown, env, exchange, fchown, file, input, lchown, lock_accounts, program,
+    quit, set_xattr, settle, signal, stdin, try_lock, unlock_accounts, wait_for, xattr,
 };
 
 #[cfg(any(test, feature = "stand-in"))]
@@ -293,6 +394,53 @@ mod stand_in {
         note(&root, &owner_call("lchown", &root, path, uid, gid))
     }
 
+    /// Noted, "exchange <path> <path>", and done. Refused once the host
+    /// refuses it (Host::refuse)
+    pub fn exchange(one: &Path, other: &Path) -> std::io::Result<()> {
+        if let Some(root) = root() {
+            let seen = |path: &Path| match path.strip_prefix(&root) {
+                Ok(inside) => format!("/{}", inside.display()),
+                Err(_) => path.display().to_string(),
+            };
+            let line = format!("exchange {} {}", seen(one), seen(other));
+            note_unless_refused(&root, &line)?;
+        }
+        super::real::exchange(one, other)
+    }
+
+    /// Noted, "settle Ext4", and nothing more: a test's folder can be on any
+    /// file system. Refused once the host refuses it (Host::refuse)
+    pub fn settle(folder: &std::fs::File, kind: super::FileSystem) -> std::io::Result<()> {
+        match root() {
+            Some(root) => note_unless_refused(&root, &format!("settle {kind:?}")),
+            None => super::real::settle(folder, kind),
+        }
+    }
+
+    /// Noted, "lock", and taken like the real one: a test's file can be
+    pub fn try_lock(file: &std::fs::File) -> std::io::Result<bool> {
+        if let Some(root) = root() {
+            note_unless_refused(&root, "lock")?;
+        }
+        super::real::try_lock(file)
+    }
+
+    /// Notes a call, or refuses it: the host's file "refused" holds the
+    /// start of the calls it refuses, and how many of them pass first
+    fn note_unless_refused(root: &Path, line: &str) -> std::io::Result<()> {
+        let refused = std::fs::read_to_string(root.join("refused")).unwrap_or_default();
+        if let Some((passes, call)) = refused.split_once(' ')
+            && line.starts_with(call)
+        {
+            let calls = std::fs::read_to_string(root.join("calls")).unwrap_or_default();
+            let passed = calls.lines().filter(|line| line.starts_with(call)).count();
+            if passes.parse() == Ok(passed) {
+                return Err(std::io::ErrorKind::PermissionDenied.into());
+            }
+        }
+        note(root, line)
+    }
+
     /// Noted, "lckpwdf", and taken: the host's account files are the test's
     pub fn lock_accounts() -> bool {
         match root() {
@@ -429,6 +577,12 @@ mod stand_in {
             } else {
                 std::fs::write(marker, "").unwrap();
             }
+        }
+
+        /// Refuses the calls that start with `call` ("settle"), once
+        /// `passes` of them went well
+        pub fn refuse(&self, call: &str, passes: usize) {
+            std::fs::write(self.root.join("refused"), format!("{passes} {call}")).unwrap();
         }
 
         /// A variable of the program's environment, set

@@ -17,7 +17,7 @@ exclude_re = [
     'parental_watch\.rs:\d+:\d+: .* in watch_apps$',
     'parental_watch\.rs:\d+:\d+: replace watch_apps with \(\)$',
     'exec_events\.rs:\d+:\d+: replace forward with \(\)$',
-    '(/backup|family_folder|/torrent_gate)\.rs:\d+:\d+: replace main -> ExitCode with Default::default\(\)$',
+    '(/backup|boot_names|family_folder|/torrent_gate)\.rs:\d+:\d+: replace main -> ExitCode with Default::default\(\)$',
     'family_folder\.rs:\d+:\d+: replace watch -> io::Result<\(\)> with Ok\(\(\)\)$',
     'downloads_torrent_gate\.rs:\d+:\d+: replace gate -> i32 with -?[01]$',
     'family_(keys|link)\.rs:\d+:\d+: replace main with \(\)$',
