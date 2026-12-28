@@ -163,6 +163,20 @@ fn key_name(words: &str) -> Option<String> {
         .find_map(|(key, name)| (key == words && name != words).then_some(name))
 }
 
+/// Whether `words` are a page's title: libcosmic's title3, one line as high
+/// as two of a caption, which only has two when its words need them
+fn is_title(bounds: Rectangle, words: &str) -> bool {
+    let caption = sterenn_apps::style::CAPTION;
+    (bounds.height - 36.0).abs() < 0.1 && width_of(words, caption) <= bounds.width
+}
+
+/// Whether the text just met before a page's title is its link back up: where
+/// style::up_link and style::below_up_link put it
+fn leads_up(above: Rectangle, title: Rectangle) -> bool {
+    let is = |value: f32, wanted: f32| (value - wanted).abs() < 0.1;
+    is(above.height, 20.0) && is(title.y - above.y, 44.0) && above.x < title.x
+}
+
 #[derive(Default)]
 struct Find {
     wrong: Vec<String>,
@@ -172,6 +186,9 @@ struct Find {
     /// met, for what it holds
     room: Option<Rectangle>,
     next: Option<Rectangle>,
+    /// Whether the page's title has the link back up above it
+    /// (style::up_link). None: no title yet
+    way_up: Option<bool>,
 }
 
 impl Operation for Find {
@@ -192,6 +209,10 @@ impl Operation for Find {
                 .push(format!("“{words}” is the key “{name}” there"));
         }
         let above = self.above.replace(bounds);
+        // (a dialog's title is the first text of the window)
+        if let Some(above) = above.filter(|_| self.way_up.is_none() && is_title(bounds, words)) {
+            self.way_up = Some(leads_up(above, bounds));
+        }
         if let Some(room) = self.room
             && (bounds.y < room.y - 1.0 || bounds.y + bounds.height > room.y + room.height + 1.0)
         {
@@ -262,11 +283,11 @@ const NARROW: f32 = 648.0;
 /// each part whose content is taller than its room, each text cut, each
 /// caption on more than one line
 pub fn unfit<A: cosmic::Application>(app: &A, width: f32, height: f32) -> Vec<String> {
-    screen(app, width, height, "The window")
+    screen(app, width, height, "The window").wrong
 }
 
 /// The same for the screen `what`, with its picture for who wants it
-fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Vec<String> {
+fn screen<A: cosmic::Application>(app: &A, width: f32, height: f32, what: &str) -> Find {
     // libcosmic closes the side menu of a narrow window, which leaves room for
     // the border on that side. A window that no one resized does not know yet
     // that it is narrow.
@@ -284,7 +305,7 @@ pub fn unfit_in<'a, M: 'a>(
     width: f32,
     height: f32,
 ) -> Vec<String> {
-    laid_out(content, width, height, None)
+    laid_out(content, width, height, None).wrong
 }
 
 fn laid_out<'a, M: 'a>(
@@ -292,7 +313,7 @@ fn laid_out<'a, M: 'a>(
     width: f32,
     height: f32,
     what: Option<&str>,
-) -> Vec<String> {
+) -> Find {
     load_fonts();
     let mut renderer = tokio::runtime::Builder::new_current_thread()
         .build()
@@ -331,7 +352,7 @@ fn laid_out<'a, M: 'a>(
             .save(file)
             .expect("the picture of the screen");
     }
-    find.wrong
+    find
 }
 
 /// Where the picture of the screen `what` goes, if someone wants it:
@@ -364,18 +385,43 @@ fn picture(what: &str) -> Option<PathBuf> {
     Some(folder.join(format!("{name}.{language}{admin}.webp")))
 }
 
-/// Adds to `wrong` what does not fit in `app`'s window, each line under `what`
+/// Adds to `wrong` what does not fit in `app`'s window, each line under
+/// `what`, and says when the page has no title with a link back up above it
 pub fn look<A: cosmic::Application>(
+    wrong: &mut Vec<String>,
+    app: &A,
+    size: (f32, f32),
+    what: &str,
+) {
+    if look_at(wrong, app, size, what) != Some(true) {
+        wrong.push(format!("{what}: no way back above the page's title"));
+    }
+}
+
+/// The same for a page that has none above it: an app's first page, one that
+/// the menu at the side opens, a page of the tour (Back is at its foot), a
+/// small window or a dialog
+pub fn look_first<A: cosmic::Application>(
+    wrong: &mut Vec<String>,
+    app: &A,
+    size: (f32, f32),
+    what: &str,
+) {
+    if look_at(wrong, app, size, what) == Some(true) {
+        wrong.push(format!("{what}: a way back above a first page's title"));
+    }
+}
+
+fn look_at<A: cosmic::Application>(
     wrong: &mut Vec<String>,
     app: &A,
     (width, height): (f32, f32),
     what: &str,
-) {
-    wrong.extend(
-        screen(app, width, height, what)
-            .into_iter()
-            .map(|line| format!("{what}: {line}")),
-    );
+) -> Option<bool> {
+    let find = screen(app, width, height, what);
+    let lines = find.wrong.into_iter();
+    wrong.extend(lines.map(|line| format!("{what}: {line}")));
+    find.way_up
 }
 
 /// Each page of the window's menu in turn, and what does not fit on it
@@ -396,6 +442,7 @@ pub fn menu_pages<A: cosmic::Application>(app: &mut A, width: f32, height: f32) 
         let picture = format!("Menu, page {}", index + 1);
         found.extend(
             screen(app, width, height, &picture)
+                .wrong
                 .into_iter()
                 .map(|line| format!("{name}: {line}")),
         );
@@ -467,6 +514,7 @@ pub fn each_language(test: &str, check: impl FnOnce() -> Vec<String>) {
                         " is cut ",
                         " lines (",
                         " is the key ",
+                        " way back above ",
                         "panicked",
                     ]
                     .iter()

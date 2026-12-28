@@ -369,20 +369,23 @@ Few sizes, so that the windows of the product line up:
 - One level up is a link above the page's title, naming the page it goes
   back to (`style::up_link`), as in COSMIC Settings: the name in the text
   color, readable on the translucent window, the chevron in the accent
-  color, with 16 px under it (`style::below_up_link`). One way back shows
-  at a time. A page that a menu entry opens has none: the menu is there.
-  With tiles in place of the menu, it goes back to them.
-- Alt + Left and the mouse's back button do the same, in every app.
+  color, with 16 px under it (`style::below_up_link`). Every page has it,
+  a form or a wizard in an app's window too, but an app's first page and a
+  page that a menu entry opens: the menu is there. With tiles in place of
+  the menu, that page goes back to them. The windows' tests refuse a page
+  without its link (`fits_check::look`).
+- Alt + Left and the mouse's back button do the same, in every app, and so
+  does a form's Cancel, to the left of its main button.
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later.
 - A wizard (the tour's steps, the parental code's steps, adding a child
   account) keeps Back to the left of Next at the bottom. Adding a child
   account has Cancel there on its first step, and its last step's main
-  button names what it does (Create).
+  button names what it does (Create). Its link goes back one step too, and
+  names it.
 - A wizard inside an app's window keeps one title for every step, and the
   page header's caption says which step shows ("Step 1 of 2: the
   account").
-- A form has Cancel to the left of its main button rather than a link.
 - Work that takes a while (apps being installed) never holds the page:
   the way back stays open, and the row of the tool and the tile of what
   is at work show a 16 px spinner in place of their chevron, with what it

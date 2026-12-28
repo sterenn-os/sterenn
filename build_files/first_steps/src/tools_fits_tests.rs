@@ -45,10 +45,17 @@ fn everything_fits() {
                 then: None,
             };
             let (app, _) = App::init(Core::default(), start);
-            fits_check::look(&mut wrong, &app, SIZE, &format!("{tool:?}"));
+            let what = format!("{tool:?}");
+            match tool {
+                Tool::Apps | Tool::Look | Tool::Advanced => {
+                    fits_check::look_first(&mut wrong, &app, SIZE, &what);
+                }
+                _ => fits_check::look(&mut wrong, &app, SIZE, &what),
+            }
         }
         update_states(&mut wrong);
         tiles(&mut wrong);
+        opened_in_a_tool(&mut wrong);
         // The lists of Install apps, Homebrew not set up yet
         let start = tools_start::Start {
             tool: Some(Tool::Apps),
@@ -62,6 +69,24 @@ fn everything_fits() {
         }
         wrong
     });
+}
+
+/// The pages that a tool opens in place of its own: the backup's set-up and
+/// Get files back, then "Another phone"
+fn opened_in_a_tool(wrong: &mut Vec<String>) {
+    let on = |tool| tools_start::Start {
+        tool: Some(tool),
+        then: None,
+    };
+    let (mut app, _) = App::init(Core::default(), on(Tool::Backup));
+    for (what, page) in tools_backup::states::all() {
+        app.backup = page;
+        fits_check::look(wrong, &app, SIZE, what);
+    }
+    let (mut app, _) = App::init(Core::default(), on(Tool::Phone));
+    let _ = app.update(Message::Phone(tools_phone::Message::Add));
+    assert!(app.phone.heading().is_some());
+    fits_check::look(wrong, &app, SIZE, "Phone, another");
 }
 
 /// The page of tiles, in windows of several widths, then the pages it opens,
@@ -85,7 +110,7 @@ fn tiles(wrong: &mut Vec<String>) {
             app.tiles.fit(width);
             let what = format!("tiles, {width} × {height}, warnings: {warns}");
             let mut found = Vec::new();
-            fits_check::look(&mut found, &app, (width, height), &what);
+            fits_check::look_first(&mut found, &app, (width, height), &what);
             // (a tile has the room for two lines)
             found.retain(|line| !line.contains(" takes 2 lines "));
             wrong.append(&mut found);
@@ -198,7 +223,11 @@ fn update_states(wrong: &mut Vec<String>) {
         for (state, status) in &states {
             let read = updates_page::Message::Status(Box::new(Ok(status.clone())));
             let _ = app.update(Message::Updates(read));
-            fits_check::look(wrong, &app, SIZE, &format!("{tool:?}, {state}"));
+            let what = format!("{tool:?}, {state}");
+            match tool {
+                None => fits_check::look_first(wrong, &app, SIZE, &what),
+                Some(_) => fits_check::look(wrong, &app, SIZE, &what),
+            }
         }
     }
 }

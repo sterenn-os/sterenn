@@ -17,6 +17,9 @@ use sterenn_apps::backup_status::{
 mod form;
 #[path = "tools_backup_restore.rs"]
 mod restore;
+#[cfg(test)]
+#[path = "tools_backup_states_tests.rs"]
+pub mod states;
 #[path = "tools_backup_view.rs"]
 mod view;
 

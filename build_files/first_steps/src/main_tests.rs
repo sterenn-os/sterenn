@@ -27,7 +27,7 @@ fn everything_fits() {
                 for at in 0..tour.pages.len() {
                     tour.page_i = at;
                     let what = format!("Tour ({origin:?}, short: {experienced}), page {}", at + 1);
-                    fits_check::look(&mut wrong, &tour, TOUR_SIZE, &what);
+                    fits_check::look_first(&mut wrong, &tour, TOUR_SIZE, &what);
                 }
             }
         }
@@ -39,7 +39,7 @@ fn everything_fits() {
             tour.page_i = at;
             for (n, category) in CATEGORIES.iter().enumerate() {
                 tour.sub = Some(n);
-                fits_check::look(&mut wrong, &tour, TOUR_SIZE, category.title);
+                fits_check::look_first(&mut wrong, &tour, TOUR_SIZE, category.title);
             }
             tour.sub = None;
         }
@@ -53,13 +53,13 @@ fn everything_fits() {
             for at in 0..tour.pages.len() {
                 tour.page_i = at;
                 let what = format!("A child's tour, page {}, apps from {first}", at + 1);
-                fits_check::look(&mut wrong, &tour, TOUR_SIZE, &what);
+                fits_check::look_first(&mut wrong, &tour, TOUR_SIZE, &what);
             }
         }
         let (mut live, _) = App::<LiveTour>::init(Core::default(), Mode::Live);
         for at in 0..live.pages.len() {
             live.page_i = at;
-            fits_check::look(
+            fits_check::look_first(
                 &mut wrong,
                 &live,
                 TOUR_SIZE,
@@ -69,16 +69,16 @@ fn everything_fits() {
         // Its language screen, opened from that tour
         let (mut screen, _) = live_start::LanguageScreen::init(Core::default(), true);
         screen.logo = Some(widget::svg::Handle::from_memory(&b"<svg/>"[..]));
-        fits_check::look(
+        fits_check::look_first(
             &mut wrong,
             &screen,
             live_start::WINDOW_SIZE,
             "Language and keyboard",
         );
         let (sheet, _) = App::<ShortcutsApp>::init(Core::default(), Mode::Shortcuts);
-        fits_check::look(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
+        fits_check::look_first(&mut wrong, &sheet, SHORTCUTS_SIZE, "Keyboard shortcuts");
         let (things, _) = App::<BelongingsDialog>::init(Core::default(), Mode::Belongings);
-        fits_check::look(&mut wrong, &things, BELONGINGS_SIZE, "Bring your things");
+        fits_check::look_first(&mut wrong, &things, BELONGINGS_SIZE, "Bring your things");
         wrong
     });
 }

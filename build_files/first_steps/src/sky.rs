@@ -842,7 +842,7 @@ mod fits_tests {
                 let new: Vec<_> = sky_sights::SIGHTS.iter().filter(new).collect();
                 for rows in new.chunks(3) {
                     app.rows = rows.to_vec();
-                    fits_check::look(wrong, app, SIZE, "Another evening");
+                    fits_check::look_first(wrong, app, SIZE, "Another evening");
                 }
             }
         }
@@ -861,14 +861,15 @@ mod fits_tests {
             let views: Vec<_> = app.views.iter().collect();
             for view in views {
                 let _ = app.update(Message::View(view));
-                fits_check::look(&mut wrong, &app, SIZE, &format!("Tonight ({:?})", app.view));
+                let what = format!("Tonight ({:?})", app.view);
+                fits_check::look_first(&mut wrong, &app, SIZE, &what);
             }
             for sight in sky_sights::SIGHTS {
                 app.notebook
                     .insert(sight.id.to_owned(), "2026-12-01".to_owned());
             }
             let _ = app.update(Message::Open(sky_sights::SIGHTS[0].id));
-            fits_check::look(&mut wrong, &app, SIZE, "A sight");
+            fits_check::look_first(&mut wrong, &app, SIZE, "A sight");
             app.dialog = None;
             let _ = app.update(Message::Page(Page::Notebook));
             let tabs: Vec<_> = app.tabs.iter().collect();
@@ -877,7 +878,7 @@ mod fits_tests {
                 fits_check::look(&mut wrong, &app, SIZE, &format!("Notebook ({:?})", app.tab));
             }
             let _ = app.update(Message::Settings);
-            fits_check::look(&mut wrong, &app, SIZE, "Settings");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Settings");
             app.dialog = None;
             app.notebook.clear();
             let _ = app.update(Message::Page(Page::Home));

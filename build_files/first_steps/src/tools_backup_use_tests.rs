@@ -63,7 +63,7 @@ fn config() -> Config {
 }
 
 /// The backup set up, its drive plugged in, the last copy three days ago
-fn backed_up(host: &Host) -> State {
+pub(super) fn backed_up(host: &Host) -> State {
     family(host);
     host.write(CONFIG, &config().to_json().to_string());
     host.write("/dev/disk/by-uuid/1b2c-3d4e", "");
@@ -206,7 +206,7 @@ fn a_past_day_opens_in_files() {
         lea.sees("Choose a date.");
         lea.presses_named("Paul");
         lea.sees("Older copies");
-        lea.sees("2 more");
+        lea.sees("3 more");
         lea.clicks("Show");
         let texts = lea.texts();
         let yesterday = texts.iter().find(|text| text.starts_with("Yesterday at "));

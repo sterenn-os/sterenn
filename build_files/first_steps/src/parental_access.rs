@@ -185,11 +185,8 @@ impl App {
             false,
             f32::INFINITY,
         );
-        self.frame(
-            app_icon(),
-            tr(self.first_title()).to_owned(),
-            Some(tr("Each child’s screen time, bedtime, websites and apps.").to_owned()),
-            card,
-        )
+        let what = style::dim_caption(tr("Each child’s screen time, bedtime, websites and apps."))
+            .wrapping(Wrapping::Word);
+        self.first_frame(vec![what.into()], None, card)
     }
 }

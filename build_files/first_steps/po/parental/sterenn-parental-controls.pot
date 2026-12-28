@@ -16,6 +16,9 @@ msgstr ""
 msgid "Other accounts"
 msgstr ""
 
+msgid "Help on this app"
+msgstr ""
+
 msgid "Administrator · no limits"
 msgstr ""
 

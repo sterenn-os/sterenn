@@ -741,7 +741,7 @@ mod fits_tests {
             failure::speak_familiarly();
             let (mut app, _) = Missions::init(Core::default(), ());
             let mut wrong = Vec::new();
-            fits_check::look(&mut wrong, &app, SIZE, "Missions");
+            fits_check::look_first(&mut wrong, &app, SIZE, "Missions");
             for at in 0..app.constellation.missions.len() {
                 app.page = Page::Mission(at);
                 fits_check::look(&mut wrong, &app, SIZE, &format!("Mission {}", at + 1));

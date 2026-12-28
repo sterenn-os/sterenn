@@ -337,7 +337,8 @@ fn link_class() -> theme::Button {
 
 /// The way up one level, above a page's title, as in COSMIC Settings: a
 /// link naming the page it goes back to. Alt + Left and the mouse's back
-/// button do the same. A wizard's steps keep their Back button instead.
+/// button do the same, and so does a form's Cancel or Back at its foot. On
+/// every page but an app's first one, the tour and the small windows apart.
 pub fn up_link<'a, M: Clone + 'static>(
     parent: impl Into<Cow<'a, str>>,
     on_press: Option<M>,

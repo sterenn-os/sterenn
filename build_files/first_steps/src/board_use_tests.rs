@@ -4,6 +4,7 @@
 use super::*;
 use crate::use_check::{self, Person, on_a_new_account};
 use cosmic::iced::Point;
+use cosmic::iced::keyboard::key::Named;
 use sterenn_apps::host::Host;
 
 const PAUL: u32 = 1001;
@@ -161,6 +162,39 @@ fn a_note_goes_to_everyone_and_is_followed() {
         lea.waits::<()>();
         assert!(!lea.shows("Dinner at 7"));
         assert!(notes_in("paul").is_empty());
+    });
+}
+
+/// From a note being written or answered: the link above the title leads
+/// back to the board, as Cancel and Escape do, and nothing is left
+#[test]
+fn a_note_not_left_leads_back() {
+    let test = "board::use_tests::a_note_not_left_leads_back";
+    on_a_new_account(test, |host| {
+        if !family(host) {
+            return;
+        }
+        tom_writes("Can we have pizza?");
+        let mut lea = opens();
+        for (opens_it, title, field) in [
+            ("Write a note…", "Write a note", "The note"),
+            ("Reply…", "Reply to Tom", "Your reply"),
+        ] {
+            let ways: [fn(&mut Person<Board>); 3] = [
+                |lea| assert!(lea.presses_named("Family board")),
+                |lea| lea.clicks("Cancel"),
+                |lea| lea.presses(Named::Escape),
+            ];
+            for way in ways {
+                lea.clicks(opens_it);
+                lea.sees(title);
+                writes(&mut lea, field, "Yes");
+                way(&mut lea);
+                lea.sees("Notes left on this computer.");
+                assert!(!lea.shows(title));
+            }
+        }
+        assert!(notes_in("tom").is_empty());
     });
 }
 
