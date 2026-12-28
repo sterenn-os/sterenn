@@ -1,13 +1,10 @@
 name: Check app sources
 # Every week, checks that the apps and tools the image installs on request
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
-# exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
-# download too much to run in the boot test. Sets the AI assistant up for
-# real, with a small model (tests/check-ai-assistant.sh). Also looks for vulnerabilities
-# published since in the crates of our Rust programs and in the actions of
-# the workflows, for a stable image that stopped moving, and for the size
-# of the NVIDIA edition the tour announces. Runs on Mondays, the day before
-# the stable promotion. A failure opens a "CI failure" issue.
+# exist on Flathub and Homebrew: those recipes download too much to run in the
+# boot test. Sets the AI assistant up for real, with a small model. Each other
+# job says what it looks for. Runs on Mondays, the day before the stable
+# promotion. A failure opens a "CI failure" issue.
 # A pull request that changes the check of the apps runs that one alone: the
 # lint looks at its dependencies and its workflows. After a change to one of
 # the other checks, start this workflow by hand on the branch.
@@ -32,8 +29,7 @@ concurrency:
 permissions: {}
 
 env:
-  # The testing image (the daily build): most recipes and Brewfiles come from
-  # projectbluefin/common and ublue-os/brew, not from this repository
+  # The testing image (the daily build)
   IMAGE: ghcr.io/sterenn-os/sterenn:testing
 
 jobs:
@@ -144,6 +140,30 @@ jobs:
         with:
           args: --no-progress --min-severity medium .github
 
+  # The files of build_files/copied-files.txt, against their projects' last
+  # version, which this image holds
+  copied-files:
+    name: Copied files
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      ORIGINALS: ghcr.io/projectbluefin/common:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Compare them with their originals
+        run: |
+          .github/scripts/retry.sh podman pull -q "${ORIGINALS}"
+          podman create --name originals "${ORIGINALS}" none >/dev/null
+          podman cp originals:/system_files "${RUNNER_TEMP}/originals"
+          python3 -I tests/check-copied-files.py "${RUNNER_TEMP}/originals"
+
   # stable moves every Tuesday to a build at least 3 days old
   # (promote-stable.yml): on Monday it is usually 9 days old. Over 15, the
   # last promotion did not happen and Fedora's fixes wait.
@@ -190,7 +210,7 @@ jobs:
 
   report:
     name: Report the result
-    needs: [check, advisories, workflows, stable-age]
+    needs: [check, advisories, workflows, copied-files, stable-age]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -209,4 +229,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.check.result == 'success' && needs.advisories.result == 'success' && needs.workflows.result == 'success' && needs.stable-age.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.check.result == 'success' && needs.advisories.result == 'success' && needs.workflows.result == 'success' && needs.copied-files.result == 'success' && needs.stable-age.result == 'success' && 'success' || 'none') }}

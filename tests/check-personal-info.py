@@ -27,7 +27,7 @@ PHONE = re.compile(r"(?<![\w.+])\+[1-9]\d{0,2}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4
 ASSISTANT = re.compile(r"\bgithub_login\b|\bclaude\.ai/code/project/")
 SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creator|rights|publisher)>")
 
-# vscode: the account of dev containers (Flutter's in bluefin-just/flutter.just)
+# vscode: the account of dev containers (ujust's flutter.just)
 TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
                  "marie", "max", "me", "nora", "paul", "runner", "tom", "user", "vscode",
                  "zoe"}

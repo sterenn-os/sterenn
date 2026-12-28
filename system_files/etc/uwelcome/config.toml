@@ -1,6 +1,5 @@
-# Terminal welcome banner (uwelcome). Replaces the Bluefin config.toml of
-# projectbluefin/common: Sterenn OS links and commands, tips from
-# sterenn-tips instead of Bluefin's message of the day.
+# Terminal welcome banner (uwelcome): Sterenn OS links and commands, tips from
+# sterenn-tips
 version = 1
 color = "auto"
 

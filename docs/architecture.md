@@ -43,7 +43,6 @@ Other folders of `build_files` that are not a step of their own:
 
 | Folder | What |
 | --- | --- |
-| `bluefin-just` | ujust recipes that Bluefin no longer ships and that Sterenn OS's commands run, copied from projectbluefin/common (`10-system-files.sh` imports them, and fails once upstream ships them again) |
 | `cursor_theme` | The Bibata cursors recolored (`bibata.sh`, a stage of `Containerfile.helpers`), from the sources kept in `bibata/` |
 | `image-diff` | What each image adds to its base (packages, units, setuid programs, polkit and D-Bus rules), one line each with its reason: `99-tests.sh` fails when the image differs (testing builds of `main` only warn and open an issue when package names alone differ) |
 | `previous_defaults` | Former default settings that `sterenn-migrate-defaults` recognizes in an account, to bring it to the new default (its `README.md`) |
@@ -57,9 +56,9 @@ How they are chosen:
   server's base into a desktop computer's.
 - Programs come from Fedora's packages when Fedora has them. The rest comes
   from negativo17 (video formats and the graphics drivers that decode them),
-  files reused from Bluefin (`ghcr.io/projectbluefin/common`), Homebrew
-  (`ghcr.io/ublue-os/brew`), uupd (Universal Blue's updater, built from its
-  source) and Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
+  Homebrew (`ghcr.io/ublue-os/brew`), uupd (Universal Blue's updater) and
+  uwelcome (the terminal's welcome banner), both built from their source, and
+  Tailscale's repository. The NVIDIA image adds NVIDIA's driver from
   negativo17 and the kernel modules built and signed by Universal Blue
   (`35-nvidia.sh`). After the build, only the repositories of Fedora and of
   the codecs stay on (`90-cleanup.sh`).
@@ -70,6 +69,11 @@ How they are chosen:
   used are not enough. `core/`, `pam/` and `keys/` ("The apps", below) accept
   only the crates of their list. `deny.toml` sets the sources and licenses
   allowed for every crate, and refuses one with a known vulnerability.
+- Some files of `system_files` were copied from other projects, most of them
+  from Bluefin (`projectbluefin/common`): `ujust` and part of its commands, the
+  hooks of the first start, the settings of the shells, the rules for
+  controllers, keyboards and other devices. `build_files/copied-files.txt` names
+  each one, with its origin and license.
 - npm packages build the website's search, and check its pages, Renovate's
   configuration and the development container. None of them is in the image.
 - The apps people install come from Flathub, and from Homebrew for
@@ -106,6 +110,8 @@ How they are tracked:
 - cargo deny checks the crates, npm audit the npm packages and zizmor the
   actions, in every pull request that changes them and again every week
   (`lint.yml`, `check-app-sources.yml`).
+- `check-app-sources.yml` also says each week which of the copied files their
+  project has changed since.
 - `docs/sterenn.openvex.json` tells scanners which known flaws of these
   components do not affect the images, and why, or what to do when one does
   (OpenVEX).

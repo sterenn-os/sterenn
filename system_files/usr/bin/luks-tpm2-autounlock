@@ -2,12 +2,10 @@
 # `ujust toggle-tpm2`: unlock the encrypted disk (LUKS) with the TPM2 chip at
 # boot, so the passphrase is no longer typed, or stop doing so.
 #
-# The enrollment itself is projectbluefin/common's script, moved at build to
-# /usr/libexec/ublue-luks-tpm2-autounlock (build_files/10-system-files.sh).
-# This wrapper adds the checks it lacks before handing over to it: shows
-# whether TPM2 unlock is already on, stops early when there is no TPM2 chip
-# (e.g. GNOME Boxes VMs), and warns when Secure Boot is off, since the PCR 7
-# binding then protects nothing.
+# /usr/libexec/ublue-luks-tpm2-autounlock (from projectbluefin/common) does it.
+# This wrapper first shows whether TPM2 unlock is already on, stops when there
+# is no TPM2 chip (GNOME Boxes VMs), and warns when Secure Boot is off, since
+# the PCR 7 binding then protects nothing.
 
 # No -e or -u: the upstream functions sourced below are not written for them
 set -o pipefail

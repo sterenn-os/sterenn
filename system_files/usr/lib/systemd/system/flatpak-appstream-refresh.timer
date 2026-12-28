@@ -1,0 +1,9 @@
+# From projectbluefin/common, changed (build_files/copied-files.txt)
+[Unit]
+Description=Refresh Flatpak remote metadata after boot
+
+[Timer]
+OnBootSec=2min
+
+[Install]
+WantedBy=timers.target

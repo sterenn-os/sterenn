@@ -82,12 +82,10 @@ mkdir -p /etc/skel/.config/sterenn
 touch /etc/skel/.config/sterenn/first-steps-pending
 
 # The Updates launcher (Control Center on its Updates page, built with the
-# tour) replaces the "System Update" launcher of Bluefin's shared files, which
-# ran `ujust update` in a terminal: its "Download" runs the same update
+# tour): its "Download" runs the same update as the automatic one
 # (uupd-manual.service), and `ujust update` stays for the terminal.
 # /usr/libexec/sterenn-updates, which the tour and the tests call, opens the
 # same page.
-rm -f /usr/share/applications/system-update.desktop
 ln -sf sterenn-tools /usr/libexec/sterenn-updates
 
 systemctl set-default graphical.target

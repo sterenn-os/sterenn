@@ -142,8 +142,8 @@ jobs:
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         id: syft
 
-      # brew, projectbluefin/common and the rechunker must carry their
-      # publishers' signatures
+      # Homebrew's image and the rechunker must carry their publishers'
+      # signatures
       - name: Verify the source images
         run: just verify-sources
 

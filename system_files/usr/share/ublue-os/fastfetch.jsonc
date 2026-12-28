@@ -1,7 +1,8 @@
-// Sterenn OS fastfetch config, used by `fastfetch` (ublue-fastfetch), in
-// place of Bluefin's. Keys and title get the COSMIC accent color
+// Sterenn OS fastfetch config, used by `fastfetch` (ublue-fastfetch).
+// Keys and title get the COSMIC accent color
 // (ublue-bling-fastfetch), the logo comes from branding/fastfetch/build.py.
-// Icons are Nerd Font symbols (nerd-fonts package).
+// Icons are Nerd Font symbols (nerd-fonts package). First line: the image
+// that runs, and whether the signature of its updates is checked.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
@@ -25,7 +26,7 @@
     {
       "type": "command",
       "key": "󱋩",
-      "text": "/usr/bin/ublue-image-info.sh"
+      "text": "rpm-ostree status --booted --json | jq -r '.deployments[0].\"container-image-reference\" | sub(\".*/\"; \"\") + (if startswith(\"ostree-image-signed:\") then \" 🔐\" else \" 🔓\" end)'"
     },
     {
       "type": "os",

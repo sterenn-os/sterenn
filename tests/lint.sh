@@ -307,6 +307,9 @@ EOF
 # (docs/, a script's --help)
 tests/check-comments.py
 
+# The files copied from other projects are where their list says
+python3 -I tests/check-copied-files.py
+
 # Every tr("...") of the apps is in its program's translation template
 tests/check-translations.py
 

@@ -1,7 +1,6 @@
 #!/usr/bin/bash
 # Print one random Sterenn OS tip, in Markdown, for the terminal welcome
-# banner (uwelcome, see /etc/uwelcome/config.toml). Replaces Bluefin's umotd,
-# whose tips are about Bluefin, GNOME and apps Sterenn OS does not ship.
+# banner (uwelcome, see /etc/uwelcome/config.toml).
 #
 # The tips are in /usr/share/sterenn/tips, one file per language (en.txt,
 # fr.txt, pt_BR.txt for a regional variant...), one tip per line, with @DOCS@

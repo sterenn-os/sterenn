@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 # Checks of the small scripts that services and udev start as root: updates
 # signed, FlatPark off, the installation's record, the NVIDIA parts of Flatpak
-# apps, the installer's disk options, USB sticks, "Switch user", the first
-# start's graphics, Tailscale, the shell of the rescue mode
+# apps, the installer's disk options, USB sticks, "Switch user", the shell of
+# the rescue mode, the hooks of the first start
 # (tests/check-helpers.sh)
 # shellcheck source=tests/helpers/common.sh
 source "$(dirname "$0")/common.sh"
@@ -306,5 +306,135 @@ PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
 { [[ "${status}" == 0 ]] && ran "^tailscale" "tailscale set --operator=1000"; } && ok || fail "tailscale: ${output}"
 DONE="tailscale privileged 1" PKEXEC_UID=1000 GECOS_1000=Lea run tailscale-hook
 { [[ "${status}" == 0 && ! -s "${LOG}" ]]; } && ok || fail "tailscale, a second time: ${output}"
+
+# --- The hooks of some computers, and what runs the hooks --------------------
+# (their own ways to a test's folder: $SYSROOT, $LIBSETUP, $HOOKRUNNER)
+export SYSROOT="${T}/pc" LIBSETUP="${T}/libsetup.sh"
+for name in 10-framework 11-asus; do
+    cp "system_files/usr/share/ublue-os/system-setup.hooks.d/${name}.sh" "${T}/${name#*-}-hook"
+done
+mkdir -p "${SYSROOT}"/{proc,sys/devices/virtual/dmi/id,etc/modprobe.d,etc/udev/rules.d}
+dmi() { printf '%s\n' "$2" > "${SYSROOT}/sys/devices/virtual/dmi/id/$1"; }
+pc() { # chassis vendor, product, BIOS, processor
+    dmi chassis_vendor "$1"
+    dmi product_name "$2"
+    dmi bios_version "$3"
+    printf 'processor : %s\nvendor_id : '"$4"'\n' 0 1 > "${SYSROOT}/proc/cpuinfo"
+}
+framework() { # what it is, commands expected, words expected
+    run framework-hook
+    { [[ "${status}" == 0 ]] && says "${3:-}" && ran "" "${2:+$2
+}recorded framework system 4"; } && ok || fail "framework, $1: ${output}, ran: $(cat "${LOG}")"
+}
+sleep_rule="${SYSROOT}/etc/udev/rules.d/20-suspend-fixes.rules"
+sound="${SYSROOT}/etc/modprobe.d/alsa.conf"
+has() { [[ -f "$1" ]] && ok || fail "framework, $2: $(basename "$1") is not there"; }
+has_not() { [[ ! -e "$1" ]] && ok || fail "framework, $2: $(basename "$1") is there"; }
+
+# A kernel option that is no longer needed, on Framework's Intel computers
+old_option="rpm-ostree kargs
+rpm-ostree kargs --delete-if-present=module_blacklist=hid_sensor_hub"
+pc Framework "Laptop 13 (12th Gen Intel Core)" 03.08 GenuineIntel
+OPTIONS="quiet module_blacklist=hid_sensor_hub" framework "Intel, the old option" "${old_option}" "Removing obsolete hid_sensor_hub"
+OPTIONS="quiet module_blacklist=hid_sensor_hub" FAILING=delete framework "Intel, the option stays" "${old_option}"
+OPTIONS=quiet framework "Intel" "rpm-ostree kargs" "Framework Laptop 13 detected"
+FAILING=kargs framework "Intel, options not read" "rpm-ostree kargs"
+pc Framework "Laptop 16 (AMD Ryzen 7040 Series)" 03.08 AuthenticAMD
+OPTIONS="module_blacklist=hid_sensor_hub" framework "AMD"
+has_not "${sleep_rule}" "a Laptop 16"
+pc Other "Laptop 13 (AMD Ryzen 7040Series)" 03.05 GenuineIntel
+OPTIONS="module_blacklist=hid_sensor_hub" framework "another maker"
+has_not "${sleep_rule}" "another maker"
+# The sound setting that an earlier version wrote goes, not a person's own
+pc Framework "Laptop 13 (AMD Ryzen AI 300 Series)" 03.05 AuthenticAMD
+echo "options snd-hda-intel index=1,0 model=auto,dell-headset-multi" > "${sound}"
+framework "the old sound setting" "" "Removing obsolete 3.5mm audio jack fix"
+has_not "${sound}" "the old sound setting"
+echo "options snd-hda-intel model=dell-headset-multi" > "${sound}"
+framework "a person's sound setting"
+has "${sound}" "a person's sound setting"
+# Its keyboard wakes the Ryzen 7040 up, before BIOS 3.09
+pc Framework "Laptop 13 (AMD Ryzen 7040Series)" 03.05 AuthenticAMD
+framework "BIOS 3.05" "" "with BIOS 03.05 < 3.09"
+grep -qx 'ACTION=="add", SUBSYSTEM=="serio", DRIVERS=="atkbd", ATTR{power/wakeup}="disabled"' "${sleep_rule}" \
+    && ok || fail "framework: no rule for the keyboard"
+echo "# changed by hand" > "${sleep_rule}"
+pc Framework "Laptop 13 (AMD Ryzen 7040Series)" 03.08 AuthenticAMD
+framework "BIOS 3.08, the rule there"
+grep -qx "# changed by hand" "${sleep_rule}" && ok || fail "framework: the rule there was written again"
+pc Framework "Laptop 13 (AMD Ryzen 7040Series)" 03.09 AuthenticAMD
+framework "BIOS 3.09" "" "Removing old suspend workaround"
+has_not "${sleep_rule}" "BIOS 3.09"
+echo "# old" > "${sleep_rule}"
+pc Framework "Laptop 13 (AMD Ryzen AI 300 Series)" 03.05 AuthenticAMD
+framework "Ryzen AI 300"
+has_not "${sleep_rule}" "Ryzen AI 300"
+# A virtual machine without these descriptions
+rm "${SYSROOT}"/sys/devices/virtual/dmi/id/*
+framework "no description"
+DONE="framework system 4" run framework-hook
+{ [[ "${status}" == 0 && ! -s "${LOG}" ]]; } && ok || fail "framework, a second time: ${output}"
+
+# ASUS laptops: the service that a person installed starts by itself
+stub systemctl '[[ "|${BROKEN:-}|" != *"|$*|"* ]]'
+stub udevadm '[[ "|${BROKEN:-}|" != *"|$*|"* ]]'
+asks="systemctl list-unit-files asusd.service"
+starts="systemctl enable --now asusd.service
+systemctl list-unit-files asus-shutdown.service"
+devices="udevadm control --reload
+udevadm trigger"
+asus() { # what it is, commands expected, words expected
+    run asus-hook
+    { [[ "${status}" == 0 ]] && says "${3:-}" && ran "" "${2:-}"; } && ok || fail "asus, $1: ${output}, ran: $(cat "${LOG}")"
+}
+asus "no description"
+dmi sys_vendor "ASUSTeK COMPUTER INC."
+for chassis in 10 30; do
+    dmi chassis_type "${chassis}"
+    asus "a laptop (${chassis})" "${asks}
+${starts}
+systemctl enable --now asus-shutdown.service
+${devices}
+recorded asus system 1" "ASUS hardware detected"
+    says "ASUS system setup complete" && ok || fail "asus: ${output}"
+done
+DONE="asus system 1" asus "a second time" "${asks}"
+BROKEN="list-unit-files asusd.service" asus "nothing installed" "${asks}" "asusd.service not present yet"
+BROKEN="list-unit-files asus-shutdown.service" asus "without its second service" "${asks}
+${starts}
+${devices}
+recorded asus system 1" "asus-shutdown.service not present"
+# Tried again at the next start
+for broken in "enable --now asusd.service" "enable --now asus-shutdown.service" "control --reload" trigger; do
+    BROKEN="${broken}" asus "${broken} fails" "${asks}
+${starts}
+systemctl enable --now asus-shutdown.service
+${devices}" "setup incomplete"
+done
+dmi chassis_type 3
+asus "a desktop computer"
+dmi sys_vendor "LENOVO"
+dmi chassis_type 10
+asus "another maker"
+
+# What the services and pkexec start: each hook of its folder, in order, even
+# after one that fails
+export HOOKRUNNER="${PWD}/system_files/usr/lib/ublue/setup-services/hookrunner.sh"
+export SETUP_CONFIG_FILE="${T}/setup.json"
+for kind in system privileged; do
+    cp "system_files/usr/bin/ublue-${kind}-setup" "${T}/${kind}-setup"
+    mkdir -p "${T}/${kind} hooks"
+    printf 'echo "%s one $(umask)" >> "${LOG}"\nexit 1\n' "${kind}" > "${T}/${kind} hooks/10-one.sh"
+    printf 'echo "%s two" >> "${LOG}"\n' "${kind}" > "${T}/${kind} hooks/20-two.sh"
+done
+jq -n --arg folder "${T}" '{"system-hooks-directory": "\($folder)/system hooks",
+    "privileged-hooks-directory": "\($folder)/privileged hooks"}' > "${SETUP_CONFIG_FILE}"
+(umask 022 && run system-setup && quiet && ran "" "system one 0022
+system two") && ok || fail "system-setup: $(cat "${LOG}")"
+(umask 077 && run privileged-setup && quiet && ran "" "privileged one 0022
+privileged two") && ok || fail "privileged-setup: $(cat "${LOG}")"
+echo '{"system-hooks-directory": "/nowhere"}' > "${SETUP_CONFIG_FILE}"
+run system-setup
+{ quiet && ran ""; } && ok || fail "system-setup, no folder: ${output}"
 
 finish
