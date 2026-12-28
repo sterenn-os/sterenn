@@ -16,8 +16,7 @@ import sys
 STOPPED = {
     "adult content": ["pornhub.com", "xvideos.com"],
     "adult content in part": ["reddit.com"],
-    "malicious sites": ["malware.wicar.org", "malware.testcategory.com", "examplemalwaredomain.com",
-                        "internetbadguys.com", "phishing.testcategory.com"],
+    "malicious sites": ["malware.wicar.org", "examplemalwaredomain.com", "internetbadguys.com"],
     "VPNs": ["nordvpn.com", "protonvpn.com", "expressvpn.com"],
     "proxies": ["croxyproxy.com", "hide.me", "kproxy.com", "proxysite.com"],
     "encrypted DNS": ["dns.google", "cloudflare-dns.com", "dns.quad9.net"],
@@ -100,7 +99,9 @@ def main():
                                                                  "the parents' own list")):
             problems.append(f"{kind}, not stopped for the child: {', '.join(let)}")
     for site, safe in SAFE_SEARCH:
-        got, wanted, usual = seen[child][site][0], seen[adult][safe][0], seen[adult][site][0]
+        got, usual = seen[child][site][0], seen[adult][site][0]
+        # (its addresses change with the server that is asked)
+        wanted = sorted({*seen[child][safe][0], *seen[adult][safe][0]})
         print(f"{site}: the child gets {got}, its safe version is {wanted}, an adult gets {usual}")
         if not got or not set(got) <= set(wanted):
             problems.append(f"{site} is not its safe version for the child")

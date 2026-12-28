@@ -284,7 +284,11 @@ write_rules() {
         "${file}" >/dev/null 2>&1; then
         cp -p "${file}" "${CONFIG_DIR}/${user}.damaged" || true
     fi
+    # On the disk before their name and before the answer: said to be set,
+    # they are there after a power cut
+    sync "${tmp}"
     mv -f "${tmp}" "${file}"
+    sync "${file}"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
     # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children

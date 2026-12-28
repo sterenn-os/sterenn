@@ -120,11 +120,8 @@ WRITES
         limit="$(limit_of tom)"
         [[ "${limit}" == 90 || "${limit}" == 120 ]] || problem "Tom's rules after power cut ${round}: ${limit}"
         limit="$(limit_of lea)"
-        # Just set, or the ones before
-        [[ "${limit}" == "$(( 30 + round ))" || "${limit}" == "$(( 29 + round ))" ]] \
-            || problem "Léa's rules after power cut ${round}: ${limit}"
         [[ "${limit}" == "$(( 30 + round ))" ]] \
-            || warning "Rules that were said to be set are lost by a power cut right after"
+            || problem "Léa's rules, set just before power cut ${round}, are lost: ${limit}"
         now="$(used_by tom)"
         echo "Power cut ${round}: ${used} s used before, ${now:-none} after"
         # (one turn of the service, and one not yet on the disk)

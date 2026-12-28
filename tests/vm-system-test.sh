@@ -23,16 +23,20 @@ errors=0
 problem() { echo "::error::${PART}: $*"; errors=1; }
 
 # Usage: session_open <account> <terminal>
-#   A session of the account on screen, as the login screen opens one, with a
-#   program that waits in it (session-<account>.service) in place of a desktop
+#   A session of the account on screen for logind, polkit and the screen time,
+#   with a program that waits in it (session-<account>.service) in place of a
+#   desktop. Its own PAM file: the login screen's asks SELinux for a desktop
 session_open() {
-    vm "systemctl stop session-$1.service; systemctl reset-failed session-$1.service" 2>/dev/null || true
+    vm "printf '%s\n' 'account required pam_permit.so' 'session required pam_loginuid.so' \
+            'session required pam_systemd.so' > /etc/pam.d/system-test
+        systemctl stop session-$1.service; systemctl reset-failed session-$1.service" 2>/dev/null || true
     vm "systemd-run --quiet --unit=session-$1.service --property=User=$1 \
-            --property=PAMName=cosmic-greeter --property=TTYPath=/dev/tty$2 --property=StandardInput=tty-force \
+            --property=PAMName=system-test --property=TTYPath=/dev/tty$2 --property=StandardInput=tty-force \
             --setenv=XDG_SESSION_TYPE=wayland --setenv=XDG_SESSION_CLASS=user \
             --setenv=XDG_SEAT=seat0 --setenv=XDG_VTNR=$2 /usr/bin/sleep infinity && chvt $2" \
-        && wait_for 15 "[ \"\$(loginctl show-user $1 -P State)\" = active ]" \
-        || fail "No session on screen for $1"
+        && wait_for 15 "[ \"\$(loginctl show-user $1 -P State)\" = active ]" && return
+    vm "loginctl; loginctl show-user $1; systemctl status --no-pager session-$1.service; cat /sys/class/tty/tty0/active" || true
+    fail "No session on screen for $1"
 }
 
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
