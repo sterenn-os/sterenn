@@ -12,7 +12,7 @@
 use std::fs::File;
 use std::io::{Error, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -110,12 +110,23 @@ impl Lock {
                 .truncate(false)
                 .mode(0o600)
                 .open(&path)?;
-            if host::try_lock(&file)? && listed(&file)? {
-                return Ok(Lock { path, _file: file });
+            if let Some(lock) = Lock::on(file, &path)? {
+                return Ok(lock);
             }
             std::thread::sleep(Duration::from_millis(100));
         }
         Err(Error::other("another program is changing the versions"))
+    }
+
+    /// None when another program holds it, or did when this file was opened:
+    /// that one removes the file as it ends, and a lock on a file without a
+    /// name would keep nobody out.
+    fn on(file: File, path: &Path) -> std::io::Result<Option<Lock>> {
+        let ours = host::try_lock(&file)? && file.metadata()?.nlink() > 0;
+        Ok(ours.then(|| Lock {
+            path: path.to_owned(),
+            _file: file,
+        }))
     }
 }
 
@@ -124,12 +135,6 @@ impl Drop for Lock {
         // While it is still locked: the next one makes its own
         let _ = std::fs::remove_file(&self.path);
     }
-}
-
-/// Whether an open file still has a name. The program that held the lock
-/// removes its file, and a lock on that one would keep nobody out
-fn listed(file: &File) -> std::io::Result<bool> {
-    Ok(file.metadata()?.nlink() > 0)
 }
 
 /// An entry of the boot menu that libostree wrote

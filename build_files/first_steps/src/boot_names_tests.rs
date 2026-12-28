@@ -18,7 +18,11 @@ fn named_now() -> std::io::Result<()> {
 fn computer(name: &str, versions: &[(&str, &str)]) -> Host {
     let host = Host::new(name);
     i18n::init(&i18n::BOOT);
-    host.program("mount", "exit 0");
+    // /boot is written only under the lock
+    host.program(
+        "mount",
+        "[ \"$3\" != /boot ] || [ -e \"$ROOT/sysroot/ostree/lock\" ]",
+    );
     host.write("/proc/self/mountinfo", MOUNTS);
     host.write("/sys/firmware/efi/fw_platform_size", "64\n");
     host.write("/boot/loader.1/entries/other.conf", "title Another\n");
@@ -381,13 +385,21 @@ fn what_libostree_wrote_meanwhile_is_named() {
         );
     }
     std::os::unix::fs::symlink("boot.1.1", host.path("/sysroot/ostree/boot.0")).unwrap();
-    host.program(
-        "mount",
-        "[ \"$3\" = /sysroot ] || exit 0
-         ln -sfn loader.0 \"$ROOT/boot/loader\"
-         rm -r \"$ROOT/boot/loader.1\" \"$ROOT/sysroot/ostree/boot.1\"",
-    );
-    speaking("en", named_now).unwrap();
+    let lock = held(&host);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            // (ours is the first call, the program's comes once it has looked)
+            let asked = || host.calls().iter().filter(|call| *call == "lock").count();
+            host::wait_for("the program asks for the lock", || asked() > 1);
+            std::fs::remove_file(host.path("/boot/loader")).unwrap();
+            std::os::unix::fs::symlink("loader.0", host.path("/boot/loader")).unwrap();
+            std::fs::remove_dir_all(host.path("/boot/loader.1")).unwrap();
+            std::fs::remove_file(host.path("/sysroot/ostree/boot.1")).unwrap();
+            std::fs::remove_file(host.path(LOCK)).unwrap();
+            drop(lock);
+        });
+        speaking("en", || run(600)).unwrap();
+    });
     let entry = |place| {
         let path = host.path(&format!("/boot/loader/entries/ostree-{place}.conf"));
         std::fs::read_to_string(path).unwrap()
@@ -444,13 +456,15 @@ fn nothing_is_written_while_another_program_changes_the_versions() {
 fn the_lock_keeps_the_others_out_until_the_end() {
     let host = computer("names-lock", &[("sterenn", "45.20261227.2")]);
     let lock = Lock::take(1).unwrap();
-    let other = File::open(host.path(LOCK)).unwrap();
-    assert!(!host::try_lock(&File::options().write(true).open(host.path(LOCK)).unwrap()).unwrap());
-    assert!(listed(&other).unwrap());
+    let path = host.path(LOCK);
+    let open = || File::options().write(true).open(&path).unwrap();
+    assert!(Lock::on(open(), &path).unwrap().is_none());
+    // Opened before the end: its lock would keep nobody out
+    let before = open();
     drop(lock);
-    // A program that opened the file before: its lock is worth nothing
-    assert!(!listed(&other).unwrap());
     assert!(!host.exists(LOCK));
+    assert!(host::try_lock(&before).unwrap());
+    assert!(Lock::on(before, &path).unwrap().is_none());
     // One left by a power cut does not stop the names
     host.write(LOCK, "");
     speaking("en", named_now).unwrap();
