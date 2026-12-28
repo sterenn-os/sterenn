@@ -204,6 +204,9 @@ still missing.
     `sky/towns.txt` (`sky/make.py`).
   - Capsule of the day: `po/capsule/sterenn-capsule.pot`.
   - Downloads: `po/downloads/sterenn-downloads.pot`.
+  - The versions' names in the boot menu: `po/boot/sterenn-boot-names.pot`.
+    GRUB shows 74 characters of them, and `boot_names.rs` writes the letters
+    it cannot draw without their accent.
 - The Downloads browser extension: copy
   `build_files/downloads_extension/_locales/en/messages.json` to
   `_locales/<code>/` and translate each `message`. Its store listing is in

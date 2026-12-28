@@ -567,5 +567,26 @@ else
     error "The password set from the live session does not open the session"
 fi
 
+# 6. The versions' names in the boot menu, in the installer's language, on
+# this disk's own /boot, before and after what an update does
+if vm 'test -e /usr/lib/systemd/system/sterenn-boot-names.service'; then
+    names=("version actuelle du" "version précédente du" "version plus récente du" "version plus ancienne du")
+    boot_names_right "${names[@]}" || error "The boot menu does not name the installed version (above)"
+    if stage_same_version; then
+        power_off "installed system, with an update"
+        export VM_SERIAL=serial-after-update.log
+        vm_start
+        if [[ -n "${ENCRYPT:-}" ]]; then
+            unlock_disk || fail "The encrypted disk was not unlocked after the update"
+        fi
+        vm_wait_ssh no-ssh-after-update
+        names_after_a_stop "${names[@]}" || error "An update does not come with its name in the boot menu (above)"
+    else
+        error "The update could not be prepared"
+    fi
+else
+    log "The names in the boot menu are not tested: this image does not have them"
+fi
+
 (( errors == 0 )) || fail "ISO install test failed (see the logs and screenshots in the artifacts)"
 log "ISO install test passed: ${ISO##*/} installed and booted"

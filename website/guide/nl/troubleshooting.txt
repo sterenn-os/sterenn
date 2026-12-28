@@ -8,13 +8,17 @@ Verschijnt het aanmeldscherm na een update niet meer? Wacht twee minuten, zet de
 
 Nog steeds geen bureaublad? Start de vorige versie zelf.
 
-1. Zet de computer aan en druk een paar keer op [[Esc]] (of houd [[Shift]] ingedrukt) tot het opstartmenu verschijnt.
-2. Kies het tweede item, gemarkeerd met `ostree:1`: dat is de versie die je had voor de update.
+1. Zet de computer aan en druk een paar keer op [[F8]] tot het opstartmenu verschijnt. Na een mislukte start verschijnt het even vanzelf: druk op een pijltoets om het in beeld te houden. Druk niet op [[Esc]], dat sluit het.
+2. Ga met de pijltoetsen naar de regel met ‘vorige versie’ en de datum van de versie die je had voor de update. Is die regel er niet, ga dan naar de tweede. Druk daarna op [[Enter]].
 3. Open op het bureaublad het **Bedieningspaneel**, dan **Teruggaan** onder **Als er iets mis is**. Klik op **Houden** en typ dan het wachtwoord van een ouder of een beheerder, zodat de volgende keren ook deze versie start.
 
 !shot go-back-keep | Teruggaan na het starten van de vorige versie: de versie die bij de volgende herstart weer zou starten, en een knop Houden. | Teruggaan, na het starten van de vorige versie.
 
 De nieuwe versie wordt dan opzijgezet: de updates installeren haar niet opnieuw en gaan verder met de volgende, die het probleem meestal oplost.
+
+Gebeurt er niets met [[F8]]? Houd op sommige laptops tegelijk [[Fn]] ingedrukt.
+
+Opent [[F8]] een ander menu, met een lijst van schijven? Dat is van de computer zelf. Kies de schijf waarop Sterenn OS staat en druk dan weer een paar keer op [[F8]].
 
 Weigert de computer de usb-stick of Sterenn OS met een melding over Secure Boot, zoals ‘Secure Boot Violation’ of ‘Invalid signature’? Veel computers van voor 2023 kennen het certificaat niet waarmee recente systemen zijn ondertekend. Zoek op de website van de fabrikant naar een update van de firmware (BIOS). Is die er niet, zet Secure Boot dan uit in de firmware-instellingen. Staat Windows op dezelfde computer, zoek dan eerst de BitLocker-herstelsleutel op: Windows kan erom vragen.
 

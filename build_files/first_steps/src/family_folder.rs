@@ -86,6 +86,33 @@ fn command(name: Option<&str>) -> u8 {
 /// account or a child's rules change (the sterenn-family-folder path units).
 /// A change reaches a session at its next login.
 fn sync() -> io::Result<()> {
+    share()?;
+    // The family board's boxes: every person's, and whose board a parent
+    // turned off ("Family board" in Parental controls)
+    let passwd = getent(&["passwd"])?;
+    let people = family_board::people(&passwd);
+    let (seen, back) = note_accounts(&people);
+    if back {
+        // (the rules that came back say whether their child may write there)
+        share()?;
+    }
+    let off = people
+        .iter()
+        .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
+        .map(|person| person.user.clone())
+        .collect();
+    forget_torrents(&host::file(TORRENTS), &passwd, &seen);
+    family_board::sync(
+        &host::file(family_board::BOXES),
+        &host::file(family_board::OFF),
+        &people,
+        &off,
+        &seen,
+    )
+}
+
+/// Makes the folder and sets the group's members
+fn share() -> io::Result<()> {
     // Looks again once the group is set: the path unit does not watch
     // while this runs, so an account that changes meanwhile would wait for
     // the next change. A few times at most, should something else keep
@@ -105,32 +132,16 @@ fn sync() -> io::Result<()> {
         }
         println!("Accounts that may write in {FOLDER}: {list}");
     }
-    // The family board's boxes: every person's, and whose board a parent
-    // turned off ("Family board" in Parental controls)
-    let passwd = getent(&["passwd"])?;
-    let people = family_board::people(&passwd);
-    let seen = note_accounts(&people);
-    let off = people
-        .iter()
-        .filter(|person| Rules::load(&person.user).is_some_and(|rules| !rules.board))
-        .map(|person| person.user.clone())
-        .collect();
-    forget_torrents(&host::file(TORRENTS), &passwd, &seen);
-    family_board::sync(
-        &host::file(family_board::BOXES),
-        &host::file(family_board::OFF),
-        &people,
-        &off,
-        &seen,
-    )
+    Ok(())
 }
 
 /// Notes the accounts of the version that runs (accounts_seen.rs), and
-/// gives a child back the rules set aside while another version ran
-fn note_accounts(people: &[Person]) -> Accounts {
+/// gives a child back the rules set aside while another version ran:
+/// whether one got them
+fn note_accounts(people: &[Person]) -> (Accounts, bool) {
     let before = Accounts::load();
     let Some(now) = unix_time() else {
-        return before;
+        return (before, false);
     };
     let seen = before.with(people, now);
     if let Err(error) = seen.save(&before) {
@@ -154,7 +165,7 @@ fn note_accounts(people: &[Person]) -> Accounts {
             .args(["--no-block", "start", "sterenn-parental-controls.service"])
             .status();
     }
-    seen
+    (seen, back)
 }
 
 /// Seconds since 1970

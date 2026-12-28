@@ -629,6 +629,7 @@
 + unit nvidia-cdi-refresh.service # the NVIDIA devices for containers (CDI), refreshed with the driver
 + unit nvidia-persistenced.service # keeps the NVIDIA driver ready between programs
 + unit sterenn-backup.timer # ours (docs/architecture.md)
++ unit sterenn-boot-names.service # ours (docs/architecture.md)
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)

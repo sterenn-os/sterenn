@@ -209,6 +209,8 @@ wait_for 60 "grep -q '^sha256:' /var/lib/sterenn/starts/good" \
 vm "grub2-editenv list" | grep -qx 'boot_success=1' \
     || { echo "::error::GRUB's flag of a good start is not set"; errors=1; \
          vm 'grub2-editenv list; ls -l /boot/grub2; journalctl -b --no-pager -u sterenn-start-watch.service' || true; }
+# The only version has its name in the boot menu
+boot_names_right || { echo "::error::The boot menu does not name the version (above)"; errors=1; }
 # A version left behind with "Go back" is not installed again by uupd
 # (through sterenn-bootc), until a newer one is out. The published
 # image of TARGET_IMGREF is an update for this test build: set it aside as

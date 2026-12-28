@@ -134,7 +134,7 @@ adds on screen. All sources are in `src/`. A lint keeps each file under
 | root (`sterenn-apps`) | `sterenn-apps` (`multicall.rs`) | The apps with a window, one program: they share most of their code (libcosmic, the look, the translations), which it carries once. Each app is a link to it in `/usr/libexec` (`sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`), and the name it is started under says which app runs. `sterenn-apps APP [OPTION...]` runs an app by its name |
 | `apps/tour/`, `apps/tools/`, `apps/parental/`, `apps/sky/`, `apps/capsule/`, `apps/downloads/` | One library each: `sterenn_tour` (`main.rs`), `sterenn_tools` (`tools.rs`), `sterenn_parental_controls` (`parental.rs`), `sterenn_sky` (`sky.rs`), `sterenn_capsule` (`capsule.rs`), `sterenn_downloads` (`downloads.rs`) | Each app with a window, its modules and its unit tests. The program runs its `main` |
 | `shared/` | library `sterenn_apps` (`lib.rs`) | What the apps share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
-| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup`, `sterenn-boot-names`, `sterenn-torrent-gate` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup, the names in the boot menu, the torrents' root gate. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
 | `pam/` | `pam_sterenn_parental.so` | The check of each login (login screen, text console, SSH), built with no crate at all (the lint refuses one) |
@@ -277,11 +277,18 @@ administrators read them. What `/var` holds for an account of another
 version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
 (`parental_aside.rs`), its box on the family board and its torrents where
-they are. A child's account that
-got a new name keeps its rules and times, however many times it changes:
-the service gives them to the account with the same user id and the same
-home folder, even moved (`parental_who.rs`). `accounts.json` keeps that
-folder's number and the account's former names.
+they are. A child's account that got a new name keeps its rules and times,
+however many times it changes: after 15 to 30 seconds, the service gives
+them to the account with the same user id and the same home folder, even
+moved (`parental_who.rs`). `accounts.json` keeps that folder's number and
+the account's former names. `usermod` moves the folder after it has written
+the new name: an account noted without its folder keeps under `awaited` the
+folder and the names of the account that had its user id just before, the
+same one if that folder becomes its own. The rules stay with the old name
+when another account gets it before the service has moved them, and are set
+aside when the new name has a capital letter or a dot, which the parental
+controls do not accept. After "Go back", a version that still has the old
+name does not find the rules if the home folder was moved.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
@@ -753,11 +760,13 @@ stays under Apache-2.0.
 
 Texts are written in English in the code, through `tr("…")`, and
 translated from the PO files of `po/` (the tours), `po/tools/`,
-`po/parental/`, `po/sky/`, `po/capsule/` and `po/downloads/`. Each module
+`po/parental/`, `po/sky/`, `po/capsule/`, `po/downloads/` and `po/boot/`
+(the names in the boot menu). Each module
 lists its texts in a `TEXTS` constant. Every
 app run with `--check` (in the image build) fails when one has no
 translation, and `tests/check-translations.py` (in the lint) when one is
-missing from a template.
+missing from a template. The names in the boot menu have no `--check`: their
+unit tests do the same (`boot_names_tests.rs`).
 
 ## Changes that need root
 
@@ -822,6 +831,7 @@ section that describes it.
 | `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`, `sterenn-torrent@.service` | When an engine has a torrent to fetch, until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-start-watch.service` | At every start, with a desktop | Notes in `/var/lib/sterenn/starts` that the login screen showed. After two starts in a row where a new version never showed it, goes back to the earlier one as "Go back" does, and restarts. Only to a version whose login screen showed on this computer. A start turned off in its first minute does not count, nor one where `bootc` does not say which version runs (asked six times, and the journal says so). One that stops before the disk is mounted is not seen: the boot menu is there for that. "Go back" does not offer the version left this way, the boot menu still has it. Also writes GRUB's flag of a good start, which keeps the menu hidden, in mounts of its own where `/boot` is writable |
+| `sterenn-boot-names.service` | At every start, and at every stop once libostree has written an update to the disk | The versions' names in the boot menu, in the system's language: "current version" for the one that starts by itself, then "previous", "older" or "newer", with its day (`boot_names.rs`). Changes only the titles of `/boot/loader/entries`, on ext4 or btrfs, under libostree's lock, in mounts of its own where `/boot` and `/sysroot` are writable. On any failure the menu keeps the names libostree gave |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-boot-menu@.service` | Started by the parental service, `lock` with the first rules, `unlock` with the last | The boot menu's password. Installed systems mount `/boot` read-only: it becomes writable in the mounts of this unit only |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
@@ -987,7 +997,7 @@ service, with SELinux and the unit's sandbox
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
 | `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it stops once the test user has a session |
 | `tests/check-fix-has-test.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | One whose Release note has a "Fix:" line changes a test too, or says why it cannot |
-| `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. A version without a login screen must be left by itself |
+| `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. The boot menu must name the versions rightly after each step. A version without a login screen must be left by itself |
 | `tests/vm-journeys-test.sh`, `tests/journeys/` | Every pull request that changes the image, every Monday on the published `testing`, and before a stable promotion | A family's use of the computer in a virtual machine, in French on a pull request, in English too on the published images: the words read on the screen (tesseract), clicks and keys, each result checked on the system. A journey that fails is tried once more from a kept state of the machine |
 | `tests/vm-iso-install-test.sh` | Before a stable promotion, live ISO build | Installs from the ISO with the installer |
 

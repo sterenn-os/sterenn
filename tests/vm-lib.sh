@@ -739,6 +739,64 @@ boot_menu_locked() {
     return 1
 }
 
+# The versions' names in the boot menu (boot_names.rs), in the order of the
+# menu: the one that starts by itself, then whether each other one came
+# before or after it, with its number. In English, or with the words given
+# for the current, previous, newer and older ones. Returns 1 if not.
+boot_names_right() {
+    local words=("${1:-current version of}" "${2:-previous version of}" "${3:-newer version of}" "${4:-older version of}")
+    local titles versions word latest i earlier=0 wrong=0
+    # (this start writes them when an older system wrote the versions)
+    wait_for 60 'test ! -e /usr/lib/systemd/system/sterenn-boot-names.service \
+        || systemctl is-active -q sterenn-boot-names.service' || wrong=1
+    mapfile -t titles < <(vm 'for entry in $(ls -rv /boot/loader/entries/ostree-*.conf); do sed -n "s/^title //p" "${entry}"; done')
+    mapfile -t versions < <(vm 'rpm-ostree status --json' | jq -r '.deployments[] | select(.staged | not) | .version')
+    echo "Boot menu:"
+    printf '  %s\n' "${titles[@]}"
+    (( ${#versions[@]} > 0 && ${#titles[@]} == ${#versions[@]} )) || wrong=1
+    for i in "${!versions[@]}"; do
+        latest="$(printf '%s\n' "${versions[0]%%-*}" "${versions[i]%%-*}" | sort -V | tail -n 1)"
+        if (( i == 0 )); then
+            word="${words[0]}"
+        elif [[ "${latest}" != "${versions[0]%%-*}" ]]; then
+            word="${words[2]}"
+        else
+            word="${words[1]}"
+            # (a third one, kept by hand)
+            (( ++earlier == 1 )) || word="${words[3]}"
+        fi
+        [[ "${titles[i]:-}" == "Sterenn OS, ${word} "*" (F${versions[i]})" ]] || wrong=1
+    done
+    (( wrong == 0 )) && return
+    vm 'cat /etc/locale.conf; grep -H . /boot/loader/entries/*; findmnt -n -T /boot; ls -lZ /boot/loader/entries/
+        journalctl --no-pager -o short-precise -n 60 -u sterenn-boot-names.service -u ostree-finalize-staged.service' || true
+    return 1
+}
+
+# Another version of the system on the disk, which is this one again: it is
+# written as an update is, while the computer stops. names_after_a_stop then
+# checks, at the next start, that its name came with it, and not from that
+# start. Returns 1 if not.
+stage_same_version() {
+    vm 'rpm-ostree kargs --append-if-missing=sterenn.names-test=1' && return
+    vm 'journalctl -b --no-pager -n 40 -u rpm-ostreed.service' || true
+    return 1
+}
+names_after_a_stop() {
+    local written wrong=0
+    vm 'grep -qw sterenn.names-test=1 /proc/cmdline' \
+        || { echo "The version written during the stop did not start"; wrong=1; }
+    boot_names_right "$@" || wrong=1
+    written="$(vm 'journalctl -b --no-pager -o cat -u sterenn-boot-names.service')" \
+        || { echo "The journal could not be read"; wrong=1; }
+    if grep '^Named ' <<<"${written}"; then
+        echo "The names above were written by this start, not by the stop before it"
+        vm 'journalctl -b -1 --no-pager -o short-precise -u sterenn-boot-names.service -u ostree-finalize-staged.service' || true
+        wrong=1
+    fi
+    return "${wrong}"
+}
+
 # Logs the test user in with the keyboard, as a person would, and sets
 # DEMO_ENV to the environment of its session, its language included (the
 # apps the tests open speak it, as the ones a person opens). The password is

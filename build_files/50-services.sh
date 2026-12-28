@@ -4,6 +4,7 @@ set -euox pipefail
 
 systemctl enable \
     brew-setup.service \
+    sterenn-boot-names.service \
     sterenn-family-folder.path \
     sterenn-family-folder-rules.path \
     sterenn-family-folder.service \

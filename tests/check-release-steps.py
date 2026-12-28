@@ -330,6 +330,23 @@ def promote_images(world, picked):
         check(f"{image['name']} is promoted", status == 0, text)
 
 
+def summary(world):
+    """The page of a promotion names each job that stable waits for."""
+    jobs = yaml.safe_load((FLOWS / "promote-stable.yml").read_text())["jobs"]
+    env = next(step["env"] for step in jobs["report"]["steps"] if step.get("name") == "Summary")
+    passed = {k: "success" for k, v in env.items() if ".result }}" in v}
+    names = {v: k for k, v in env.items()}
+    page = world.dir / "summary"
+    for job in sorted(set(jobs["promote"]["needs"]) - {"pick"}):
+        page.write_text("")
+        failed = {name: "failure" for name in [names.get(f"${{{{ needs.{job}.result }}}}")] if name}
+        status, text, _ = world.step("promote-stable.yml", "report", "Summary", {
+            "IMAGE_REGISTRY": "ghcr.io/sterenn-os", "GH_TOKEN": "t", "VERSION": "45.20261222", "REVISION": "c" * 40,
+            **passed, **failed})
+        check(f"the summary of a promotion says that {job} failed",
+              status == 0 and page.read_text().count("| **failed** |") == 1, text + page.read_text())
+
+
 def promote(world):
     pick = ("promote-stable.yml", "pick", "Pick the version to promote")
     status, text, out = world.step(*pick, pick_env())
@@ -990,7 +1007,7 @@ def main():
             case(World(folder))
     # Side by side: each has a world of its own
     with ThreadPoolExecutor() as pool:
-        list(pool.map(run, (sign, publish, update_test, promote, recall, release_files, site_shots, readme,
+        list(pool.map(run, (sign, publish, update_test, promote, summary, recall, release_files, site_shots, readme,
                             older_journeys, all_checks, codeql, changed_screens, failure_issue, typed)))
     secrets()
     artifacts()

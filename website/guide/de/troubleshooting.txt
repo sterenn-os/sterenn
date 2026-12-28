@@ -8,13 +8,17 @@ Nach einem Update erscheint der Anmeldebildschirm nicht mehr? Warten Sie zwei Mi
 
 Immer noch kein Desktop? Starten Sie die vorherige Version selbst.
 
-1. Schalten Sie den Computer ein und drücken Sie mehrmals [[Esc]] (oder halten Sie [[Umschalt]] gedrückt), bis das Startmenü erscheint.
-2. Wählen Sie den zweiten Eintrag, markiert mit `ostree:1`: Das ist die Version, die Sie vor dem Update hatten.
+1. Schalten Sie den Computer ein und drücken Sie mehrmals [[F8]], bis das Startmenü erscheint. Nach einem misslungenen Start erscheint es kurz von selbst: Drücken Sie eine Pfeiltaste, damit es stehen bleibt. Drücken Sie nicht [[Esc]], das schließt es.
+2. Gehen Sie mit den Pfeiltasten auf die Zeile mit „vorherige Version“ und dem Datum der Version, die Sie vor dem Update hatten. Gibt es keine solche Zeile, gehen Sie auf die zweite. Drücken Sie dann [[Eingabe]].
 3. Öffnen Sie auf dem Desktop das **Kontrollzentrum** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**. Klicken Sie auf **Behalten** und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.
 
 !shot go-back-keep | Zurückgehen nach dem Start der vorherigen Version: die Version, die beim nächsten Neustart wieder starten würde, und eine Schaltfläche Behalten. | Zurückgehen, nach dem Start der vorherigen Version.
 
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
+
+Mit [[F8]] passiert nichts? Halten Sie bei manchen Laptops dabei [[Fn]] gedrückt.
+
+[[F8]] öffnet ein anderes Menü mit einer Liste von Laufwerken? Es gehört zum Computer selbst. Wählen Sie das Laufwerk mit Sterenn OS und drücken Sie dann wieder mehrmals [[F8]].
 
 Der Computer lehnt den USB-Stick oder Sterenn OS mit einer Meldung zu Secure Boot ab, etwa „Secure Boot Violation“ oder „Invalid signature“? Viele Computer aus der Zeit vor 2023 kennen das Zertifikat nicht, mit dem neuere Systeme signiert sind. Suchen Sie auf der Website des Herstellers nach einem Firmware-Update (BIOS). Gibt es keines, schalten Sie Secure Boot in den Firmware-Einstellungen aus. Mit Windows auf demselben Computer suchen Sie vorher dessen BitLocker-Wiederherstellungsschlüssel heraus: Windows kann danach fragen.
 

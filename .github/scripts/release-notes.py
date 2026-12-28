@@ -101,6 +101,7 @@ NOTE_HEADING = re.compile(r"^#{2,3}[ \t]*Release notes?[ \t]*$", re.I | re.M)
 TRUSTED = {"admin", "write"}
 # "none", alone or with its reason after it ("None. Tests only.")
 NO_NOTE = re.compile(r"(none|n/a|nothing)\s*([.,:(].*)?$", re.I)
+ADDRESS = re.compile(r"<?https?://\S+")
 MAX_NOTE_LINES, MAX_NOTE_LENGTH = 12, 300
 # Around the highlights, so that a release written again keeps them
 HIGHLIGHTS = ("<!-- highlights:start -->", "<!-- highlights:end -->")
@@ -214,11 +215,14 @@ def release_note(body):
         section = section[:following.start()]
     section = re.sub(r"<!--.*?-->", "", section, flags=re.S)
     lines = [re.sub(r"^[-*]\s+", "", line.strip()) for line in section.splitlines()]
-    lines = [line[:MAX_NOTE_LENGTH] for line in lines if line][:MAX_NOTE_LINES]
+    # (an address alone says nothing about the change)
+    lines = [line for line in lines if line and not ADDRESS.fullmatch(line)]
+    lines = [line[:MAX_NOTE_LENGTH] for line in lines][:MAX_NOTE_LINES]
     if not lines:
         return None
-    if len(lines) == 1 and NO_NOTE.match(lines[0]):
-        return []
+    if NO_NOTE.match(lines[0]):
+        # (only a line that names its kind of change still counts)
+        return [line for line in lines[1:] if KIND.match(line)]
     return lines
 
 
@@ -438,6 +442,12 @@ def check():
     if (release_note("## Release note\n- None. Tests only, nothing in the image.\n") != []
             or release_note("## Release note\nNone of the apps starts twice\n") == []):
         sys.exit('release-notes.py --check: "none" can have its reason after it')
+    address = "\n\nhttps://example.org/a_1\n"
+    if (release_note(f"## Release note\n- None\n\nWritten with a tool\n{address}") != []
+            or release_note("## Release note\nNone (docs).\n- Fix: Files: opens") != ["Fix: Files: opens"]
+            or release_note(f"## Release note\n{address}") is not None
+            or release_note(f"## Release note\n- See https://example.org\n{address}") != ["See https://example.org"]):
+        sys.exit("release-notes.py --check: an address alone is no line of the notes")
     if component("chore(deps): update dependency a/b to v1.2") != "b v1.2":
         sys.exit("release-notes.py --check: a component must come without its commit prefix")
     if short("1.19.0^really1.18.6-1.fc45") != "1.18.6-1":
