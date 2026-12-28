@@ -17,9 +17,9 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 
+mod alone;
 mod exec_events;
 mod parental_alive;
-mod parental_alone;
 mod parental_asks;
 mod parental_boot;
 mod parental_code_check;

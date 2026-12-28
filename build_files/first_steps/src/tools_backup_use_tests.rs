@@ -329,8 +329,9 @@ fn the_last_day_asked_opens() {
         lea.sees("Opening the copy…");
         host.write("/2aaa1111", "");
         lea.sees("Where the copies go");
-        let calls = host.calls();
         let files = |call: &&String| call.starts_with("cosmic-files ");
+        lea.until(|_| host.calls().iter().any(|call| files(&call)));
+        let calls = host.calls();
         assert_eq!(
             calls.iter().filter(files).collect::<Vec<_>>(),
             ["cosmic-files /run/media/2aaa1111"]

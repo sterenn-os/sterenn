@@ -82,7 +82,7 @@ fn one_list_at_a_time() {
     set_rules(&host, "lea", &Rules::default());
     link(&host);
     let lock = host.path("/run/sterenn/parental-outbox.lock");
-    let held = parental_alone::alone(&lock, Duration::ZERO).unwrap();
+    let held = alone::hold(&lock, Duration::ZERO).unwrap();
     tick();
     assert!(!host.exists(OUTBOX));
     let wait = Duration::from_millis(100);

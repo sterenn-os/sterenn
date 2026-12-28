@@ -245,7 +245,7 @@ fn a_site_is_refused_while_a_request_is_written() {
     applied.web_filter(filtered(&rules), &now());
     let lock = host.path("/run/sterenn/parental-requests-lea.lock");
     let long = std::time::Duration::from_secs(5);
-    let held = parental_alone::alone(&lock, long).unwrap();
+    let held = alone::hold(&lock, long).unwrap();
     asked(&host, &["games.example"]);
     let (ended, end) = std::sync::mpsc::channel();
     let holder = std::thread::spawn(move || {

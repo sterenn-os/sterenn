@@ -86,6 +86,9 @@ pub enum Message {
     /// The page was opened: phones that are on answer again
     Opened,
     Read(Result<phone_link::State, String>),
+    /// The same as the page opens, and how many answers KDE Connect had
+    /// given when it was asked
+    ReadFirst(usize, Result<phone_link::State, String>),
     Kind(usize),
     Link(String),
     Accept(String),
@@ -175,13 +178,14 @@ impl Page {
             return Task::none();
         }
         self.reading = true;
+        let asked = self.asked;
         Task::perform(
             async move {
                 tokio::task::spawn_blocking(|| read(true))
                     .await
                     .unwrap_or_else(|error| Err(error.to_string()))
             },
-            |result| cosmic::Action::App(Message::Read(result)),
+            move |result| cosmic::Action::App(Message::ReadFirst(asked, result)),
         )
     }
 
@@ -229,8 +233,14 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Opened => return self.read(),
-            Message::Read(Ok(mut state)) => {
+            Message::ReadFirst(asked, read) => {
                 self.reading = false;
+                // (older than an answer: the list is read again since)
+                if asked == self.asked {
+                    return self.update(Message::Read(read));
+                }
+            }
+            Message::Read(Ok(mut state)) => {
                 for phone in &mut state.phones {
                     if phone.pair != Pair::Linked && self.given_up.as_ref() == Some(&phone.id) {
                         phone.pair = Pair::No;
@@ -254,7 +264,6 @@ impl Page {
                 self.state = Some(state);
             }
             Message::Read(Err(error)) => {
-                self.reading = false;
                 // Once, not every 2 s: the page then shows what it knew
                 if self.state.is_none() && self.failed.is_none() {
                     self.state = Some(phone_link::State::default());
@@ -961,6 +970,10 @@ mod tests {
                 let _ = page.update(Message::Done(String::new(), Box::new(cancel), told));
                 assert_eq!(page.take_failed().is_some(), failed);
                 assert_eq!(page.asked, before + 1);
+                let Message::Read(first) = read(asked) else {
+                    unreachable!("a list read");
+                };
+                let _ = page.update(Message::ReadFirst(before, first));
                 assert!(page.dialog().is_none());
                 let _ = page.update(read(asked));
             }

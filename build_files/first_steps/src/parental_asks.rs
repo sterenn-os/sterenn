@@ -55,7 +55,7 @@ const OTHER_WITHIN: Duration = Duration::from_secs(10);
 /// answer at once), without a wait for those of another child
 fn locked(user: &str, limit: Duration) -> Option<std::fs::File> {
     let path = host::file(&format!("/run/sterenn/parental-requests-{user}.lock"));
-    let lock = parental_alone::alone(&path, limit);
+    let lock = alone::hold(&path, limit);
     if lock.is_none() {
         eprintln!("{user}: another request or answer is still being written");
     }

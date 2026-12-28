@@ -48,7 +48,7 @@ fn write(now_please: bool) {
     } else {
         Duration::ZERO
     };
-    let Some(_lock) = parental_alone::alone(&lock, limit) else {
+    let Some(_lock) = alone::hold(&lock, limit) else {
         return;
     };
     let children: Vec<Child> = children()
