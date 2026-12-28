@@ -287,7 +287,11 @@ fn everything_fits() {
             ("time", "30"),
         ] {
             let item = parental_requests::Item::new(kind, name).expect("a request");
-            let (app, _) = App::init(Core::default(), Mode::Ask(item));
+            let mut app = window(Mode::Ask(item));
+            app.accounts = vec![Account {
+                user: session_user(),
+                ..account(("Maximilian", false))
+            }];
             fits_check::look_first(&mut wrong, &app, SMALL, &format!("Ask a parent ({kind})"));
         }
         wrong

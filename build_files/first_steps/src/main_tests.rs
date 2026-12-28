@@ -2,9 +2,13 @@
 
 use super::*;
 
+#[path = "tour_states_tests.rs"]
+mod states;
+
 /// At their default size, in every language: each page of the first
 /// steps tour, whatever the person came from and for the short tour
-/// too. The live session's tour. The keyboard shortcuts and the window
+/// too, then on several computers (tour_states_tests.rs). The live
+/// session's tour, the same way. The keyboard shortcuts and the window
 /// that brings your things
 #[test]
 fn everything_fits() {
@@ -12,6 +16,7 @@ fn everything_fits() {
         i18n::init(&i18n::TOUR);
         let mut wrong = Vec::new();
         let (mut tour, _) = App::<FirstStepsTour>::init(Core::default(), Mode::FirstSteps);
+        tour.display_read = true;
         let origins = [
             None,
             Some(Origin::Windows),
@@ -31,6 +36,10 @@ fn everything_fits() {
                 }
             }
         }
+        // On a screen with a choice of size
+        tour.page_i = 0;
+        tour.display = Some(false);
+        fits_check::look_first(&mut wrong, &tour, TOUR_SIZE, "Tour, a big screen");
         // The lists of its apps, Homebrew not set up yet
         for at in 0..tour.pages.len() {
             if !matches!(tour.pages[at].body, Body::Profiles) {
@@ -43,6 +52,9 @@ fn everything_fits() {
             }
             tour.sub = None;
         }
+        states::first_steps(&mut tour, |tour, what| {
+            wrong.append(&mut states::wrong(tour, &what));
+        });
         // A child's, with every rule, and each app of its last page
         for first in [0, 6, 8] {
             tour.child = Some(tour_child::sample(
@@ -57,6 +69,7 @@ fn everything_fits() {
             }
         }
         let (mut live, _) = App::<LiveTour>::init(Core::default(), Mode::Live);
+        live.display_read = true;
         for at in 0..live.pages.len() {
             live.page_i = at;
             fits_check::look_first(
@@ -66,6 +79,12 @@ fn everything_fits() {
                 &format!("Live tour, page {}", at + 1),
             );
         }
+        live.page_i = 0;
+        live.display = Some(true);
+        fits_check::look_first(&mut wrong, &live, TOUR_SIZE, "Live tour, a big screen");
+        states::live(&mut live, |live, what| {
+            wrong.append(&mut states::wrong(live, &what));
+        });
         // Its language screen, opened from that tour
         let (mut screen, _) = live_start::LanguageScreen::init(Core::default(), true);
         screen.logo = Some(widget::svg::Handle::from_memory(&b"<svg/>"[..]));
