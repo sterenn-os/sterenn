@@ -1,0 +1,5 @@
+# The rules of Fedora's security guide that the system does not follow, by
+# reason (tests/system/hardening.py).
+profile = "cusp_fedora"
+
+[accepted]
