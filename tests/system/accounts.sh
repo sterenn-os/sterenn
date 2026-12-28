@@ -17,7 +17,7 @@ accounts_add() {
 # Usage: rights_compare <file>: what the accounts of the machine may do,
 #   against tests/system/rights.toml
 rights_compare() {
-    vm "python3 - collect parent=${DEMO_USER} adult=sam child=lea" < "${SYSTEM}/rights.py" > "${OUT}/$1" \
+    vm "python3 - collect parent=${DEMO_USER}=8 adult=sam=9 child=lea=10" < "${SYSTEM}/rights.py" > "${OUT}/$1" \
         || { problem "the rights could not be read"; return 1; }
     python3 -I "${SYSTEM}/rights.py" compare "${OUT}/$1"
 }
@@ -31,6 +31,9 @@ part_run() {
     # (the first start's own work ends first: it leaves files being written)
     wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
         || warning "flatpak-preinstall.service still runs after 15 minutes"
+    session_open "${DEMO_USER}" 8
+    session_open sam 9
+    session_open lea 10
     rights_compare rights.json || problem "an account may do something new, or no longer (above)"
     # The same once five doors are opened: the test has to see each
     vm 'bash -s' <<'PLANTS' || fail "The faults could not be planted"

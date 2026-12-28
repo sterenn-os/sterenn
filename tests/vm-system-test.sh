@@ -22,6 +22,19 @@ errors=0
 # A finding: the other checks of the part still run
 problem() { echo "::error::${PART}: $*"; errors=1; }
 
+# Usage: session_open <account> <terminal>
+#   A session of the account on screen, as the login screen opens one, with a
+#   program that waits in it (session-<account>.service) in place of a desktop
+session_open() {
+    vm "systemctl stop session-$1.service; systemctl reset-failed session-$1.service" 2>/dev/null || true
+    vm "systemd-run --quiet --unit=session-$1.service --property=User=$1 \
+            --property=PAMName=cosmic-greeter --property=TTYPath=/dev/tty$2 --property=StandardInput=tty-force \
+            --setenv=XDG_SESSION_TYPE=wayland --setenv=XDG_SESSION_CLASS=user \
+            --setenv=XDG_SEAT=seat0 --setenv=XDG_VTNR=$2 /usr/bin/sleep infinity && chvt $2" \
+        && wait_for 15 "[ \"\$(loginctl show-user $1 -P State)\" = active ]" \
+        || fail "No session on screen for $1"
+}
+
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
 before_start() { :; }
 # shellcheck disable=SC1090 # tests/system/<part>.sh, checked by itself

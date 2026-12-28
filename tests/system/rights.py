@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """What each kind of account may do on the image, against tests/system/rights.toml.
 
-rights.py collect <kind>=<account>...
-    in the machine, as root: a session on screen is opened for each account,
-    then what it may do is tried, in JSON:
+rights.py collect <kind>=<account>=<terminal>...
+    in the machine, as root: what each account may do, in JSON, tried from
+    its session on that terminal (session_open in tests/vm-system-test.sh):
     - every action of polkit, without a password or with the account's own,
     - what it may run with sudo, and its groups,
     - the files and sockets it may write outside its folders,
@@ -36,23 +36,13 @@ def run(*command, **options):
 
 
 class Session:
-    """A session on screen, as the login screen opens one, with a program
-    that waits in it"""
+    """An account, and its session that a terminal shows"""
     def __init__(self, kind, account, terminal):
         self.kind, self.account, self.terminal = kind, account, terminal
-        self.unit = f"rights-{kind}.service"
-        made = run("systemd-run", "--quiet", f"--unit={self.unit}", f"--property=User={account}",
-                   "--property=PAMName=cosmic-greeter", f"--property=TTYPath=/dev/tty{terminal}",
-                   "--property=StandardInput=tty-force", "--setenv=XDG_SESSION_TYPE=wayland",
-                   "--setenv=XDG_SESSION_CLASS=user", "--setenv=XDG_SEAT=seat0",
-                   f"--setenv=XDG_VTNR={terminal}", "/usr/bin/sleep", "infinity")
-        if made.returncode:
-            sys.exit(f"no session for {account}: {made.stderr}")
-        time.sleep(2)
-        self.process = run("systemctl", "show", "-P", "MainPID", self.unit).stdout.strip()
+        self.process = run("systemctl", "show", "-P", "MainPID", f"session-{account}.service").stdout.strip()
 
     def shows(self):
-        run("chvt", str(self.terminal))
+        run("chvt", self.terminal)
         for _ in range(20):
             said = run("loginctl", "show-user", self.account, "-P", "State").stdout.strip()
             if said == "active":
@@ -97,7 +87,7 @@ def collect(accounts):
         ("org.freedesktop.systemd1.manage-units", ("unit", unit), ("verb", verb))
         for unit in UNITS for verb in ("start", "stop")]
     rights = {name: {} for name in ("polkit", "sudo", "groups", "writes", "reads")}
-    sessions = [Session(kind, account, 7 + i) for i, (kind, account) in enumerate(accounts)]
+    sessions = [Session(*account) for account in accounts]
     with ThreadPoolExecutor(8) as pool:
         for session in sessions:
             session.shows()
@@ -112,7 +102,7 @@ def collect(accounts):
         rights["groups"][kind] = [name for name in run("id", "-nG", account).stdout.split() if name != account]
         for path in found(session, "!", "-type", "l", "-writable"):
             rights["writes"].setdefault(path, []).append(kind)
-        homes = [os.path.expanduser(f"~{other}") for _, other in accounts if other != account]
+        homes = [os.path.expanduser(f"~{other}") for _, other, _ in accounts if other != account]
         own = session.run("find", *homes, "/var/lib/sterenn", "/run/sterenn", "/etc/shadow", "/var/log/journal",
                           "/var/lib/AccountsService", "/etc/NetworkManager/system-connections",
                           "!", "-type", "d", "-readable", "-print", "-o", "-path", homes[0], "-readable", "-print",
@@ -123,8 +113,6 @@ def collect(accounts):
     held = run("sh", "-c", "getcap -r /usr /etc /var/lib 2>/dev/null").stdout
     rights["raised"] = sorted({general(line) for line in others.splitlines() + held.splitlines()})
     print(json.dumps(rights, indent=1))
-    for session in sessions:
-        run("systemctl", "stop", session.unit)
 
 
 def differences(known, now):
