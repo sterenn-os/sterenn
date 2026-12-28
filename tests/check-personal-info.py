@@ -29,7 +29,8 @@ SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creat
 
 # vscode: the account of dev containers (Flutter's in bluefin-just/flutter.just)
 TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
-                 "marie", "me", "paul", "runner", "tom", "user", "vscode"}
+                 "marie", "max", "me", "nora", "paul", "runner", "tom", "user", "vscode",
+                 "zoe"}
 # The project's own address, for everyone to write to
 PROJECT_ADDRESS = "contact@sterenn-os.org"
 # Not anyone's address: an add-on id and URLs from the site filter's tests
