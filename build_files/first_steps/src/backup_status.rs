@@ -46,10 +46,37 @@ pub fn last_backup() -> Option<Backup> {
         .trim()
         .parse()
         .ok()?;
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(then, |now| now.as_secs());
-    Some(Backup::Last(now.saturating_sub(then) / 86_400))
+    let from = counted_from("backup-ahead", then, now());
+    Some(Backup::Last(now().saturating_sub(from) / 86_400))
+}
+
+/// The moment a copy's age counts from. One dated after now was made while
+/// the clock was wrong, or it is wrong now: it counts from when this account
+/// first saw it so (kept in `note`), else it would never look old.
+fn counted_from(note: &str, copy: u64, now: u64) -> u64 {
+    if copy <= now {
+        return copy;
+    }
+    let path = crate::system::xdg("XDG_STATE_HOME", ".local/state")
+        .join("sterenn")
+        .join(note);
+    let seen = std::fs::read_to_string(&path).ok().and_then(|text| {
+        let (of, seen) = text.trim().split_once(' ')?;
+        Some((of.parse::<u64>().ok()?, seen.parse::<u64>().ok()?))
+    });
+    if let Some((of, seen)) = seen
+        && of == copy
+        && seen <= now
+    {
+        return seen;
+    }
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if let Err(error) = std::fs::write(&path, format!("{copy} {now}\n")) {
+        eprintln!("{}: {error}", path.display());
+    }
+    now
 }
 
 /// The family backup, once a parent set it up (Control Center, Protect
@@ -71,8 +98,10 @@ impl Family {
         let config = Config::load()?;
         let state = State::load();
         let last = state.last.and_then(|last| {
-            let [now, then] = <[Local; 2]>::try_from(local(&[now(), last])).ok()?;
-            Some((u64::try_from(now.day - then.day).unwrap_or(0), then.clock))
+            let now = now();
+            let from = counted_from("family-backup-ahead", last, now);
+            let [now, from, then] = <[Local; 3]>::try_from(local(&[now, from, last])).ok()?;
+            Some((u64::try_from(now.day - from.day).unwrap_or(0), then.clock))
         });
         Some(Family {
             plugged: backup_files::disk_path(&config.disk).exists(),
@@ -186,6 +215,32 @@ fn parse_local(line: &str) -> Option<Local> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A copy dated ahead ages from the day it was first seen so, or it
+    /// would say "0 days" until its date
+    #[test]
+    fn a_copy_dated_ahead_gets_older() {
+        const DAY: u64 = 86_400;
+        let host = crate::host::Host::new("backup-ahead");
+        host.unset_env("XDG_STATE_HOME");
+        let now = 1_798_304_400;
+        let note = "/home/lea/.local/state/sterenn/ahead";
+        let from = |copy: u64, now: u64| counted_from("ahead", copy, now);
+        assert_eq!(from(now - DAY, now), now - DAY);
+        assert!(!host.exists(note));
+        let copy = now + 400 * DAY;
+        assert_eq!(from(copy, now), now);
+        assert_eq!(from(copy, now + 15 * DAY), now);
+        // Another one: from today again, and as it says once it is past
+        assert_eq!(from(copy + 1, now + 15 * DAY), now + 15 * DAY);
+        assert_eq!(from(copy + 1, now + 20 * DAY), now + 15 * DAY);
+        assert_eq!(from(copy + 1, copy + DAY), copy + 1);
+        // Seen first by a clock that was itself ahead
+        assert_eq!(from(copy + 1, now), now);
+        // A note that says nothing
+        host.write(note, "soon\n");
+        assert_eq!(from(copy, now), now);
+    }
 
     #[test]
     fn local_days_are_counted() {

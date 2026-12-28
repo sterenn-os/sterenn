@@ -8,7 +8,7 @@
 // the backup is fine again. Not in other sessions: only a parent can
 // choose another drive.
 
-use super::{AGAIN, notify};
+use super::{notify, time_again};
 use crate::i18n::{fill, tr, tr_n};
 use std::fs;
 use std::path::PathBuf;
@@ -103,12 +103,7 @@ fn notice(family: &Family) -> Option<(&'static str, String, String)> {
 fn should_tell(what: &str, last: Option<(String, SystemTime)>, now: SystemTime) -> bool {
     match last {
         None => true,
-        Some((told, when)) => {
-            told != what
-                || now
-                    .duration_since(when)
-                    .is_ok_and(|elapsed| elapsed >= AGAIN)
-        }
+        Some((told, when)) => told != what || time_again(when, now),
     }
 }
 
@@ -206,5 +201,10 @@ mod tests {
             Some(("almost-full".into(), now - day)),
             now
         ));
+        // Told by a clock that was ahead: again after a week at most
+        for (days, again) in [(1, false), (8, true)] {
+            let last = Some(("full".into(), now + days * day));
+            assert_eq!(should_tell("full", last, now), again);
+        }
     }
 }

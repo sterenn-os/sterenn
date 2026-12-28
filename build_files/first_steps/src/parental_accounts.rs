@@ -4,7 +4,7 @@
 
 use super::*;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Account {
     pub(super) user: String,
     /// The full name, or the user name

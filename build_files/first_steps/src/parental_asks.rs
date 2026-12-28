@@ -183,7 +183,8 @@ fn remote(args: &[String]) -> Option<(String, Who)> {
 }
 
 /// More time given in answer: added to the account's grants as
-/// sterenn-parental-extend adds them (the last two days kept)
+/// sterenn-parental-extend adds them (the last two days kept, and those
+/// dated after now)
 fn give_time(user: &str, uid: u32, item: &Item, now: &Now) -> bool {
     let Some(time) = item.as_time() else {
         return false;
@@ -196,7 +197,7 @@ fn give_time(user: &str, uid: u32, item: &Item, now: &Now) -> bool {
             line.split_whitespace()
                 .next()
                 .and_then(|at| at.parse::<i64>().ok())
-                .is_some_and(|at| at >= now.unix - 2 * 86_400 && at <= now.unix)
+                .is_some_and(|at| at >= now.unix - 2 * 86_400)
         })
         .map(|line| format!("{line}\n"))
         .collect();
@@ -277,11 +278,7 @@ pub(super) fn answer(args: &[String]) -> i32 {
         // Time given on the child's screen (sterenn-parental-extend wrote
         // it): the request that waited, if any, is answered
         None if here && item.kind == Kind::Time => {
-            if !requests
-                .waiting
-                .iter()
-                .any(|asked| asked.item.kind == Kind::Time)
-            {
+            if !requests.asks_for_time(&now.date) {
                 return 0;
             }
             requests.answer(item.clone(), answer, here, unix, &now.date);

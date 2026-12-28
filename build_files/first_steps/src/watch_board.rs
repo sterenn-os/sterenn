@@ -395,7 +395,7 @@ mod tests {
             text(&names(&["Paul"]), 1),
             fill(tr("A new note from {}."), "Paul")
         );
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(text(&names(&["Paul"]), 2), "2 new notes, from Paul.");
             assert_eq!(
                 text(&names(&["Paul", "Marie"]), 3),

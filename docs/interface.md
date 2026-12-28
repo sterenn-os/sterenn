@@ -109,10 +109,11 @@ Few sizes, so that the windows of the product line up:
 
 - The top of a page is `style::page_header_with`: a picture 44 px wide
   (a symbol on an accent disc in the style of the dock's buttons,
-  `style::icon_disc`, or a person's picture), the title, then a dimmed
-  caption, on the left. A button at its right (help, More time…) is
-  lined up with the title. However many lines the caption has, the
-  picture, the title and the button stay in the same place.
+  `style::icon_disc`, or a person's picture, 64 px on a child's pages),
+  the title, then a dimmed caption, on the left. A button at its right
+  (help, More time…) is lined up with the title. However many lines the
+  caption has, the picture, the title and the button stay in the same
+  place, the same on every page of a window (`fits_check::look`).
 - That button is the page's everyday action, and the only one there. A
   setting done once (the parental code) is a row of the page. An action
   seldom done that ends something (removing a child's rules) goes in a ⋯
@@ -323,6 +324,10 @@ Few sizes, so that the windows of the product line up:
   the name, the password).
 - A button whose work is under way keeps its place and its size, grayed,
   with a 16 px spinner instead of its words (`style::button_at_work`).
+- A work that succeeded ends once its page has read what changed: the button
+  comes back with the new state, never beside the old one. A place whose
+  text is not read yet stays empty instead of showing one that may be wrong
+  (tests: `Person::never_back`).
 - Words in the accent color itself are not readable enough on the
   translucent window (4.2:1 over the default wallpaper), and an account
   that changes its appearance gets them for its links. So on rows, tiles
@@ -466,8 +471,11 @@ Few sizes, so that the windows of the product line up:
   either. A column of hours is wide enough for "12:00 AM".
 - A text shown on one line fits in every language. The tests of each window
   measure the texts it shows (`fits_check.rs`), for an administrator and
-  for another account. A page with several states is measured in each
-  (`update_states` in `tools_fits_tests.rs`). The tests of Tools' menu and
+  for another account. A page is measured with what it shows once read, not
+  its title alone, and in each state it can take: the device plugged in or
+  not, the app installed or not (`more_states_tests.rs`,
+  `tools_backup_states_tests.rs`, `update_states` in
+  `tools_fits_tests.rs`). The tests of Tools' menu and
   alerts measure the texts that only show at times
   (`tools_menu_tests.rs`, `overview_tests.rs`).
 - Downloads names no website: its texts, examples and pictures say "a web

@@ -243,7 +243,7 @@ impl Page {
                         self.present.name = name;
                     }
                 }
-                return refresh();
+                return refresh(Message::State);
             }
         }
         Task::none()

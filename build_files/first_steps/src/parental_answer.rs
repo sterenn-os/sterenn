@@ -446,6 +446,10 @@ impl App {
                 Some(_) => child,
                 None => ChildTime::read(&target.user),
             };
+            // An amount chosen instead: as from the child's page
+            if self.no_limit {
+                self.keep_bedtime = !self.child.as_ref().is_some_and(ChildTime::in_bedtime);
+            }
         }
         self.answering.target = Some(target);
         self.answering.dialog = Some(false);
@@ -586,6 +590,8 @@ impl App {
             (Some(Ok(())), "today" | "always") => {
                 self.answering.dialog = None;
                 self.answering.target = None;
+                // (answered: the next request takes its place)
+                self.hide(&target);
                 let text = if target.item.kind == Kind::Time {
                     fill(tr("More time given to {}."), &name)
                 } else {

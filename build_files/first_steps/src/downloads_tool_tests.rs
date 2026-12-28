@@ -254,3 +254,23 @@ fn an_update_that_fails_leaves_the_tool() {
     assert!(!state.due(Why::Daily, state.tried + 14 * 60));
     assert!(state.due(Why::Daily, state.tried + 16 * 60));
 }
+
+/// Looked for by a clock that was years ahead: due again at once, never
+/// years later
+#[test]
+fn a_check_dated_ahead_is_due() {
+    const NOW: u64 = 1_798_304_400;
+    let ahead = NOW + 1_000 * 86_400;
+    for (failed, checked, tried) in [("", ahead, 0), ("offline", 0, ahead)] {
+        let state = Status {
+            checked,
+            tried,
+            failed: failed.to_owned(),
+            ..Status::default()
+        };
+        assert!(state.due(Why::Daily, NOW), "{failed}");
+        assert!(state.due(Why::Now, NOW), "{failed}");
+        assert!(!state.due(Why::Get, NOW), "{failed}");
+        assert!(!state.due(Why::Daily, ahead + 60), "{failed}");
+    }
+}

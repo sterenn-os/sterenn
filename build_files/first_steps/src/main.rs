@@ -346,6 +346,8 @@ struct App<T: Tour> {
     /// The welcome page's Display: Large (true) or Normal, None when the
     /// screens are too small for Large (display_size.rs)
     display: Option<bool>,
+    /// The screens were looked at: `display` says what they allow
+    display_read: bool,
     /// Live session: its language and keyboard
     language: live_locale::Current,
 }
@@ -548,6 +550,7 @@ impl<T: Tour> Application for App<T> {
             tried: BTreeSet::new(),
             tiling: system::tiling(),
             display: None,
+            display_read: false,
             language: if mode == Mode::Live {
                 live_locale::current()
             } else {
@@ -691,7 +694,10 @@ impl<T: Tour> Application for App<T> {
                     move |result| Message::DisplayDone(large, result),
                 );
             }
-            Message::DisplayState(state) => self.display = state,
+            Message::DisplayState(state) => {
+                self.display = state;
+                self.display_read = true;
+            }
             Message::DisplayDone(large, result) => match result {
                 Ok(()) => self.display = Some(large),
                 Err(error) => self.fail(

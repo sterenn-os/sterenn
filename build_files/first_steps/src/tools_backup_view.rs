@@ -70,6 +70,7 @@ pub const TEXTS: &[&str] = &[
     "Where the copies go",
     "Password of the backup",
     "Keep it somewhere safe: it is needed to get your files back on another computer.",
+    "Keep it safe: it gets your files back on another computer.",
     "Show",
     "Copy",
     "Close",
@@ -486,7 +487,7 @@ impl Page {
             ))
         };
         let mut who = self.who_line(&config.left_out, config.family);
-        if family.state.size > 0 && self.sizes.is_none() {
+        if family.state.size > 0 && self.sizes.is_none() && !self.people.is_empty() {
             who = format!(
                 "{who} · {}",
                 fill(
@@ -531,8 +532,7 @@ impl Page {
                 row(
                     "dialog-password-symbolic",
                     tr("Password of the backup"),
-                    tr("Keep it somewhere safe: it is needed to get your files back on another computer.")
-                        .to_owned(),
+                    tr("Keep it safe: it gets your files back on another computer.").to_owned(),
                     Some(common::admin_only(
                         widget::button::standard(tr("Show"))
                             .on_press(Message::ShowPassword)

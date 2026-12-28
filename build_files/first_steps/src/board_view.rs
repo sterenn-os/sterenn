@@ -603,7 +603,7 @@ mod tests {
         };
         assert_eq!(left(0, 3, 23), fill(tr("Today at {}"), "19:08"));
         assert_eq!(left(1, 2, 22), fill(tr("Yesterday at {}"), "19:08"));
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(left(3, 7, 20), "Sunday at 19:08");
             assert_eq!(left(6, 4, 17), "Thursday at 19:08");
             // A week ago or more: the same day of the week again

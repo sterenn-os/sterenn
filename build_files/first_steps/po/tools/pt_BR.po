@@ -277,7 +277,7 @@ msgid "All desktop settings"
 msgstr "Todas as configurações da área de trabalho"
 
 msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
-msgstr "Arial, Times New Roman, Verdana… para documentos feitos no Windows."
+msgstr "Arial, Times New Roman… para documentos do Windows."
 
 msgid "Colors, theme, icons, fonts and wallpaper."
 msgstr "Cores, tema, ícones, fontes e papel de parede."
@@ -314,8 +314,8 @@ msgstr "{} GB de memória"
 msgid "Graphics card"
 msgstr "Placa de vídeo"
 
-msgid "{}. The open driver built into Linux works with it: nothing to install."
-msgstr "{}. O driver livre integrado ao Linux funciona com ela: nada para instalar."
+msgid "{}. Its driver comes with Linux: nothing to install."
+msgstr "{}. O driver já vem no Linux: nada para instalar."
 
 msgid "Startup"
 msgstr "Inicialização"
@@ -335,8 +335,8 @@ msgstr "BIOS (modo legado)"
 msgid "No battery on this computer: nothing to set."
 msgstr "Este computador não tem bateria: nada para ajustar."
 
-msgid "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del."
-msgstr "Este computador inicia no modo BIOS legado. Para abrir as configurações dele, pressione a tecla mostrada ao ligar, geralmente F2, F10 ou Del."
+msgid "Legacy BIOS: press the key shown when it powers on, often F2, F10 or Del."
+msgstr "BIOS legado: pressione a tecla mostrada ao ligar, geralmente F2, F10 ou Del."
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -937,20 +937,20 @@ msgstr "Não para uma biblioteca do Steam."
 msgid "In Files and in {}."
 msgstr "No Arquivos e em {}."
 
-msgid "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup."
-msgstr "Não foi aberto nesta inicialização. Se o Windows também estiver neste computador, desative a inicialização rápida dele."
+msgid "Not opened this time. If Windows is here too, turn off its Fast Startup."
+msgstr "Não foi aberto. Se também há Windows, desative a inicialização rápida."
 
 msgid "Not opened at this startup: the disk was not found, or it has an error."
 msgstr "Não foi aberto nesta inicialização: o disco não foi encontrado ou tem um erro."
 
-msgid "Encrypted with BitLocker: open it in Files, with its recovery key."
-msgstr "Criptografado com BitLocker: abra-o no Arquivos, com a chave de recuperação."
+msgid "BitLocker: open it in Files, with its recovery key."
+msgstr "BitLocker: abra-o no Arquivos, com a chave de recuperação."
 
 msgid "Encrypted: open it in Files, with its password."
 msgstr "Criptografado: abra-o no Arquivos, com a senha dele."
 
-msgid "Windows' own disk stays closed, so that nothing can harm it."
-msgstr "O disco do próprio Windows fica fechado, para que nada possa danificá-lo."
+msgid "Windows’ own disk: it stays closed, to keep it safe."
+msgstr "O disco do Windows: fica fechado, para protegê-lo."
 
 msgid "Already opened at startup by a setting of your own."
 msgstr "Já é aberto na inicialização por uma configuração sua."
@@ -1038,7 +1038,7 @@ msgid "Not set up yet."
 msgstr "Ainda não configurado."
 
 msgid "The backup’s settings could not be read."
-msgstr "Não foi possível ler as configurações do backup."
+msgstr "Configurações do backup ilegíveis."
 
 msgid "Set it up again with the same drive and password: the copies already on it are kept."
 msgstr "Configure de novo com o mesmo disco e a mesma senha: as cópias que já estão nele são mantidas."
@@ -1753,11 +1753,11 @@ msgstr "Adicionar ou configurar"
 msgid "Most printers need no setup: turn yours on and print."
 msgstr "Quase sempre basta ligar e imprimir."
 
-msgid "They show in the print window of every app."
-msgstr "Elas aparecem na janela de impressão de todos os aplicativos."
+msgid "Every app can print on them."
+msgstr "Todo aplicativo pode usá-las."
 
-msgid "It shows in the print window of every app."
-msgstr "Ela aparece na janela de impressão de todos os aplicativos."
+msgid "Every app can print on it."
+msgstr "Todo aplicativo pode usá-la."
 
 msgid "Not installed"
 msgstr "Não instaladas"
@@ -1765,8 +1765,8 @@ msgstr "Não instaladas"
 msgid "Every app of your account can use them."
 msgstr "Todos os aplicativos da sua conta podem usá-las."
 
-msgid "Other fonts stand in for them: documents made on Windows can look different."
-msgstr "Outras fontes as substituem: documentos feitos no Windows podem ficar diferentes."
+msgid "Without them, documents made on Windows can look different."
+msgstr "Sem elas, documentos feitos no Windows podem ficar diferentes."
 
 msgid "Secure Boot does not let it load yet."
 msgstr "O Secure Boot ainda não deixa ele carregar."
@@ -2207,16 +2207,16 @@ msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
 msgstr "O driver do próprio Linux não conhece esta mesa. O OpenTabletDriver talvez conheça."
 
 msgid "Ready: the pen and its pressure work in drawing apps."
-msgstr "Pronta: a caneta e a pressão dela funcionam nos aplicativos de desenho."
+msgstr "Pronta: a caneta e a pressão funcionam para desenhar."
 
 msgid "Most tablets work as soon as they are plugged in."
 msgstr "A maioria das mesas funciona assim que é conectada."
 
-msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
-msgstr "Para os botões da caneta e da mesa, e mesas que o Linux não conhece."
+msgid "For its buttons, and for tablets Linux does not know."
+msgstr "Para os botões, e para mesas que o Linux não conhece."
 
-msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
-msgstr "{}. O ROG Control Center ajusta as ventoinhas, a iluminação do teclado e o desempenho."
+msgid "Sets the fans, keyboard lighting and performance."
+msgstr "Ajusta ventoinhas, iluminação do teclado e desempenho."
 
 msgid "Not recognized: a driver may help."
 msgstr "Não reconhecida: um driver pode ajudar."
@@ -2729,6 +2729,9 @@ msgstr "Ela recomeça sozinha na próxima vez que o disco for conectado."
 msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
 msgstr "Guarde bem: ela recupera seus arquivos em outro computador."
 
+msgid "Keep it safe: it gets your files back on another computer."
+msgstr "Guarde bem: ela recupera os arquivos em outro computador."
+
 msgid "Last copy today at {}."
 msgstr "Última cópia hoje às {}."
 
@@ -3104,8 +3107,8 @@ msgstr "Abrir o RustDesk"
 msgid "RustDesk is open"
 msgstr "O RustDesk está aberto"
 
-msgid "Its window shows this computer’s ID and one-time password: read them out to your helper."
-msgstr "A janela dele mostra o ID e a senha de uso único deste computador: dite os dois a quem ajuda."
+msgid "Read its ID and one-time password out to your helper."
+msgstr "Dite o ID e a senha de uso único a quem ajuda."
 
 msgid "Stop the help"
 msgstr "Parar a ajuda"

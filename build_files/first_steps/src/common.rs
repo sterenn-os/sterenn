@@ -387,7 +387,7 @@ mod tests {
             seconds_left(Duration::from_secs(20), 1_000_000_000, 3_000_000_000),
             Some(60)
         );
-        if crate::i18n::language().is_none() {
+        if sterenn_apps::host::in_english(crate::i18n::language()) {
             assert_eq!(time_left(1), "about 1 min left");
             assert_eq!(time_left(181), "about 4 min left");
             assert_eq!(time_left(3540), "about 59 min left");

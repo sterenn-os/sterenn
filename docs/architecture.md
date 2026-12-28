@@ -28,11 +28,11 @@ small patch, so that they keep Fedora's version and build flags:
 
 | Folder | Program | Why | Goes when |
 | --- | --- | --- | --- |
-| `build_files/greeter` | Login and lock screens, and their service | Our wallpaper, the row of accounts, "Switch user", zbus 6.9.0 (RUSTSEC-2026-0724) | "Switch user": once COSMIC has its own. zbus: once Fedora's package has 6.9.0 or later. The build stops in the first case, and skips the patch in the second. The rest is Sterenn OS's own and stays |
+| `build_files/greeter` | Login and lock screens, and their service | Our wallpaper, the row of accounts, "Switch user", the texts COSMIC lacks in Spanish and Italian, zbus 6.9.0 (RUSTSEC-2026-0724) | "Switch user": once COSMIC has its own. zbus: once Fedora's package has 6.9.0 or later. The build stops in the first case, and skips the patch in the second. The rest is Sterenn OS's own and stays |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash. Without a graphics card (virtual machines without 3D), window captures and the workspaces overview no longer end the session | Color: once COSMIC's color before the wallpaper is black or follows the theme. Captures: once COSMIC's software renderer gets the shaders itself and the overview uses the separate software renderer (each change says so in `build.sh`) |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
 | `build_files/osd` | The system's password dialog | It says why it asks for a password, and names its field, in the language of the session instead of English | Once COSMIC gives polkit the session's language |
-| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`. The desktop icons no longer panic when the scale changes without a graphics card. .7z and .rar archives are extracted like zip ones (`sterenn-tools --extract`) | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there. Archives: once COSMIC Files extracts them itself, password included |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`. The desktop icons no longer panic when the scale changes without a graphics card. .7z and .rar archives are extracted like zip ones (`sterenn-tools --extract`). The texts COSMIC lacks in Spanish, Italian and Dutch | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there. Archives: once COSMIC Files extracts them itself, password included. Texts: once COSMIC has them |
 | `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it. COSMIC Store's untranslated texts translated. No system update offered while a version left with "Go back" is set aside | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them. The system update: once COSMIC Store knows the versions set aside |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
@@ -979,6 +979,23 @@ finds a newer one reads what it knows and does not write it again
 
 The other files there are marks: a warning already given, a tour not seen
 yet.
+
+The clock can be wrong when the computer starts, until network time sets it.
+So nothing is erased for being dated after now, and what is kept for a time
+(the finished downloads, the board's notes once read) goes only once the
+clock is set (`parental_rules::clock_set`). The time a parent gives, what
+they allow until midnight and a request for time count on their own day. A
+warning put aside comes back after a week at most, and a copy dated after
+now ages from the day it was first seen so (`backup_status.rs`).
+
+Another image installed with `bootc switch` finds what this one wrote in
+`/etc`, `/boot`, `/var` and the home folders. It has to work without our
+programs: Firefox's policies and the firewall's services of LocalSend and of
+the linked computers are copies (`tmpfiles.d`), a web app starts with
+`flatpak run`, and a browser whose Downloads extension finds no engine
+downloads by itself.
+The boot menu's lock and the applications hidden from a child's launcher
+stay, so a parent first removes the child's rules ("Remove the rules").
 
 ## Saved passwords
 

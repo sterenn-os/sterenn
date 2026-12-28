@@ -2,14 +2,14 @@
 # Tests of scripts (system_files, iso_files, build_files), with the commands
 # they call replaced by stubs that only log them: nothing here touches the
 # machine. By lint.sh.
-# - sterenn-docs and sterenn-tips open a page that the website has, in the
-#   session's language, or without the website the computer's copy.
+# - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
-# - upload-iso.sh (CI) counts both ISOs of a run at their new size.
+# - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
+# - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -831,6 +831,67 @@ room "${T}/sizes"
     && ok || fail "room for 9.55 GB: ${output}"
 room "${T}/no-sizes"
 [[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without sizes: ${output}"
+# A file that R2 refuses once is sent again. An ISO refused each time: its
+# checksum does not replace the one that matches the ISO online
+refuse() { # end of the file's name, times
+    echo "$2" > "${T}/refusals"
+    stub aws '[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"
+left="$(< "${T}/refusals")"
+if [[ "$*" == *"'"$1"'" ]] && (( left > 0 )); then echo $((left - 1)) > "${T}/refusals"; exit 1; fi'
+}
+sent() { sed -n 's/^aws s3 cp .* s3:\/\/b\/sterenn-live-amd64//p' "${LOG}" | tr '\n' ' '; }
+sent_with() { # end of the file's name, times, exit status, files sent
+    refuse "$1" "$2"
+    upload sterenn-live-amd64
+    [[ "${status}" == "$3" && "$(sent)" == "$4 " ]] \
+        && ok || fail "upload with $1 refused $2 times: ${status}, $(sent)"
+}
+sent_with .iso 1 0 ".iso .iso .iso.sha256.sigstore.json .iso.sha256"
+sent_with .iso.sha256.sigstore.json 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256.sigstore.json .iso.sha256"
+sent_with .iso.sha256 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256 .iso.sha256"
+sent_with .iso 3 1 ".iso .iso .iso"
+
+# --- english_only.py: the texts of a COSMIC program left in English ---
+for language in en de es fr it nl pl pt-BR; do
+    mkdir -p "${T}/i18n/${language}"
+    printf 'open = x\nitems = { $n ->\n    [one] a\n   *[other] b\n}\n' > "${T}/i18n/${language}/app.ftl"
+done
+run python3 -I build_files/english_only.py "${T}/i18n"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "COSMIC texts all translated: ${output}"
+echo 'copy-to = Copy to' >> "${T}/i18n/en/app.ftl"
+for language in de fr nl pl pt-BR; do echo 'copy-to = x' >> "${T}/i18n/${language}/app.ftl"; done
+rm "${T}/i18n/it/app.ftl"
+run python3 -I build_files/english_only.py "${T}/i18n"
+[[ "${status}" == 0 && "${output}" == "::warning::app.ftl, in English only (es): copy-to
+::warning::app.ftl, in English only (it): copy-to items open" ]] \
+    && ok || fail "COSMIC texts in English only: ${output}"
+run python3 -I build_files/english_only.py "${T}/none"
+[[ "${status}" == 1 ]] && ok || fail "COSMIC texts, folder missing: ${output}"
+
+# --- stop-times.py: the services that a log out or a restart waits for ---
+stopping=de5b426a63be47a7b6ac3eaac82e2f6f stopped=9d1aaa27d60140bd96365438aad20286
+entry() { # seconds, message's id, field of the unit, unit, message
+    printf '{"__MONOTONIC_TIMESTAMP":"%s000000","MESSAGE_ID":"%s","%s":"%s","_UID":"1000","MESSAGE":"%s"}\n' "$@"
+}
+times() { # <journal>
+    status=0
+    output="$(python3 -I tests/stop-times.py <<< "$1")" || status=$?
+}
+journal="$(entry 10 "${stopping}" UNIT quick.service "Stopping"
+    entry 10 "${stopping}" USER_UNIT slow.service "Stopping"
+    entry 11 "${stopped}" UNIT quick.service "Stopped"
+    entry 14 "${stopped}" USER_UNIT slow.service "Stopped"
+    echo "-- not JSON")"
+times "${journal}"
+[[ "${status}" == 0 && "${output}" == "2 services stopped, 0 killed
+slow.service 4.0 s" ]] && ok || fail "time to stop: ${status}, ${output}"
+times "${journal}
+$(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
+    entry 65 none USER_UNIT stuck.service "stuck.service: State 'stop-sigterm' timed out. Killing."
+    entry 65 "${stopped}" USER_UNIT stuck.service "Stopped")"
+[[ "${status}" == 3 && "${output}" == "3 services stopped, 1 killed
+KILLED stuck.service 45.0 s
+slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
 
 # --- 06-kernel.sh (image build): Fedora's newest kernel ----------------------
 K="${T}/kernel"

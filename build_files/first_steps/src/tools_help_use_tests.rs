@@ -121,7 +121,14 @@ fn someone_helps_from_afar() {
                 install)
                     [ -e "$ROOT/online" ] || { echo "Could not resolve host" >&2; exit 1; }
                     mkdir -p "$app" ;;
-                run) : > "$ROOT/runs" ;;
+                run)
+                    [ ! -e "$ROOT/broken" ] || { sleep 0.7; exit 1; }
+                    [ ! -e "$ROOT/slow" ] || { sleep 1; : > "$ROOT/opened"; }
+                    : > "$ROOT/runs"
+                    [ -e "$ROOT/slow" ] || exit 0
+                    while [ -e "$ROOT/runs" ]; do sleep 0.1; done
+                    : > "$ROOT/killed"
+                    exit 137 ;;
                 ps) [ ! -e "$ROOT/runs" ] || echo com.rustdesk.RustDesk ;;
                 kill) rm "$ROOT/runs" ;;
             esac"#,
@@ -137,6 +144,28 @@ fn someone_helps_from_afar() {
         lea.clicks("Stop the help");
         lea.sees("Receive help");
         waits_for(&mut lea, host, "flatpak kill com.rustdesk.RustDesk");
+
+        // Stopped before RustDesk is there: it does not open afterwards,
+        // and its end is not a failure to start
+        host.write("/slow", "");
+        lea.clicks("Start");
+        lea.clicks("Stop the help");
+        assert!(!host.exists("/opened"));
+        lea.sees("Receive help");
+        assert!(host.exists("/opened") && !host.exists("/runs"));
+        lea.until(|_| host.exists("/killed"));
+        let ended = std::time::Instant::now();
+        lea.until(|_| ended.elapsed() > std::time::Duration::from_secs(1));
+        assert!(!lea.shows("Try again"));
+
+        // One that never comes is not waited for
+        host.write("/broken", "");
+        lea.clicks("Start");
+        lea.clicks("Stop the help");
+        let asked = std::time::Instant::now();
+        lea.sees("Receive help");
+        assert!(asked.elapsed() < std::time::Duration::from_secs(8));
+        assert!(!lea.shows("Try again"));
     });
 }
 

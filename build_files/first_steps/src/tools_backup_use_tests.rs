@@ -155,8 +155,10 @@ fn a_parent_sets_the_backup_up() {
             : > "$ROOT/run/sterenn-backup/copying"
             cp "$ROOT/chosen" "$backup/config.json""#,
         );
-        lea.clicks("Start the first copy");
-        lea.sees("First copy under way · Léa’s files · 1 of 3");
+        lea.never_back("Not set up yet", |lea| {
+            lea.clicks("Start the first copy");
+            lea.sees("First copy under way · Léa’s files · 1 of 3");
+        });
         let set_up = asked(host, "set-up");
         assert!(
             set_up.ends_with(" 1b2c-3d4e password family tom"),
@@ -437,6 +439,24 @@ fn what_is_backed_up_changes() {
         helper_does(host, "echo 'the drive went away' >&2; exit 30");
         lea.clicks("Back up now");
         lea.sees("The drive is not plugged in.");
+        lea.clicks("Close");
+
+        // The copy starts: the button does not come back in between
+        let copying = State {
+            copying: true,
+            ..State::default()
+        };
+        host.write("/started", &copying.to_json());
+        helper_does(
+            host,
+            r#"mkdir -p "$ROOT/run/sterenn-backup"
+            cp "$ROOT/started" "$backup/state.json"
+            : > "$ROOT/run/sterenn-backup/copying""#,
+        );
+        lea.never_back("Back up now", |lea| {
+            lea.clicks("Back up now");
+            lea.sees("Stop");
+        });
     });
 }
 

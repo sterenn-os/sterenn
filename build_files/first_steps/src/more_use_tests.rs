@@ -12,6 +12,15 @@ fn on(tool: Tool) -> Person<App> {
     Person::opens(start, SIZE)
 }
 
+/// Whether the button is only there again once `before` no longer shows
+fn comes_back_with(button: &str, before: &str, moments: &[Vec<String>]) -> bool {
+    let shows = |texts: &Vec<String>, words: &str| texts.iter().any(|text| text == words);
+    moments
+        .iter()
+        .skip_while(|texts| shows(texts, button))
+        .all(|texts| !(shows(texts, button) && shows(texts, before)))
+}
+
 /// A disk for games and the one Windows runs from
 const LSBLK: &str = r#"echo '{"blockdevices": [
     {"name": "sda", "type": "disk", "rm": false, "rota": true, "tran": "sata", "children": [
@@ -53,16 +62,19 @@ fn other_disks_open_at_startup() {
         gives(host, "lsblk", LSBLK);
         lea.clicks("Try again");
         lea.sees("1 TB hard disk, Linux format (ext4). In Files and in /mnt/Games.");
-        lea.sees(concat!(
-            "500 GB hard disk, Windows format (NTFS). ",
-            "Windows' own disk stays closed, so that nothing can harm it.",
-        ));
+        lea.sees("Apply");
+        lea.sees("500 GB. Windows’ own disk: it stays closed, to keep it safe.");
         // Not any more
         host.write("/fstab", "");
         gives(host, "lsblk", &open_by_hand);
         lea.clicks("Games");
-        lea.clicks("Apply");
-        lea.sees("1 TB hard disk, Linux format (ext4). Good for a Steam library.");
+        let open = "1 TB hard disk, Linux format (ext4). In Files and in /mnt/Games.";
+        let moments = lea.moments(|lea| {
+            lea.clicks("Apply");
+            lea.sees("1 TB hard disk, Linux format (ext4). Good for a Steam library.");
+        });
+        // (Apply comes back with the list as it is now)
+        assert!(comes_back_with("Apply", open, &moments));
         let asked: Vec<String> = host
             .calls()
             .iter()
@@ -110,10 +122,14 @@ fn a_tablet_gets_its_driver() {
             ),
         );
         gives(host, "flatpak", r#"[ "$1" != list ] || cat "$ROOT/apps""#);
-        lea.clicks("Try again");
-        lea.sees("OpenTabletDriver runs it, in every account.");
-        lea.clicks("Remove");
-        lea.sees("Linux’s own driver does not know this tablet. OpenTabletDriver may.");
+        lea.never_back("Install", |lea| {
+            lea.clicks("Try again");
+            lea.sees("OpenTabletDriver runs it, in every account.");
+        });
+        lea.never_back("Remove", |lea| {
+            lea.clicks("Remove");
+            lea.sees("Linux’s own driver does not know this tablet. OpenTabletDriver may.");
+        });
     });
 }
 
@@ -164,8 +180,12 @@ fn a_full_disk_is_tidied() {
         lea.sees("“Clean up” did not work");
         disk(210, 40);
         gives(host, "sterenn-clean", "");
-        lea.clicks("Try again");
-        lea.sees("40.0\u{a0}GB free");
+        let moments = lea.moments(|lea| {
+            lea.clicks("Try again");
+            lea.sees("40.0\u{a0}GB free");
+        });
+        let full = "Almost full: 14.0\u{a0}GB free.";
+        assert!(comes_back_with("Clean up", full, &moments));
 
         lea.sees("3.0\u{a0}MB in the trash");
         lea.clicks("Empty");

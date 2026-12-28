@@ -12,6 +12,7 @@ CONFIG_DIR=/var/lib/sterenn/parental-rules
 STATE_DIR=/var/lib/sterenn/parental-controls
 # The linked computers (build_files/first_steps/src/parental_links.rs)
 LINK_DIR=/var/lib/sterenn/family-link
+LOCK=/run/sterenn-parental-rules.lock
 KEYS=/usr/libexec/sterenn-family-keys
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
@@ -149,10 +150,20 @@ linked_count() {
     fi
 }
 
+# One change of the rules at a time: two at once would each write what they
+# read, and one would be lost. The lock is for root alone. When it cannot be
+# made, and after 10 s, without it: nothing keeps the parents from a change
+lock_rules() {
+    umask 077
+    { exec {lock}>"${LOCK}" && flock -w 10 "${lock}"; } || warn "Rules changed without their lock"
+    umask 022
+}
+
 # Adds a site or an application to a child's allowed ones
 allow() {
     local list=sites
     check_child "$1"
+    lock_rules
     [[ "$2" == app ]] && list=apps
     rules="$(NAME="$3" jq -c --arg list "${list}" \
         '.[$list].allowed = ((.[$list].allowed // []) + [env.NAME] | unique)' "${CONFIG_DIR}/$1.json")" \
@@ -251,7 +262,8 @@ read_rules() {
             | .[:32] | from_entries)' <<<"$1" || { echo "Rules not understood (${#1} characters)" >&2; return 1; }
 }
 
-# Writes the rules of an account (as read_rules printed them) and applies them
+# Writes the rules of an account (as read_rules printed them), after
+# lock_rules, and applies them
 write_rules() {
     local user="$1" rules="$2" file="${CONFIG_DIR}/$1.json" tmp="${CONFIG_DIR}/$1.json.tmp"
     install -d -m 0755 "${CONFIG_DIR}"
@@ -277,6 +289,7 @@ write_rules() {
     # their own, no time zone change), at once. The service keeps it
     groupadd -f sterenn-children
     usermod -aG sterenn-children "${user}"
+    [[ -z "${lock:-}" ]] || exec {lock}>&-
     systemctl start sterenn-parental-controls.service
 }
 
@@ -297,6 +310,7 @@ case "${1:-} $#" in
         valid_user "$2" || usage
         check_child "$2"
         rules="$(read_rules "$(cat)")" || exit 1
+        lock_rules
         write_rules "$2" "${rules}"
         ;;
     "add-child 3" | "add-child 4")
@@ -329,6 +343,7 @@ case "${1:-} $#" in
         trap undo_add_child EXIT
         printf '%s:%s\n' "$2" "${password}" | chpasswd
         check_child "$2"
+        lock_rules
         write_rules "$2" "${rules}"
         trap - EXIT
         # The picture, through AccountsService (the login screen and COSMIC
@@ -348,6 +363,7 @@ case "${1:-} $#" in
         ;;
     "remove 2")
         valid_user "$2" || usage
+        lock_rules
         if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
             echo "$2 has no rules." >&2
             exit 1

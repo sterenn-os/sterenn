@@ -50,6 +50,18 @@ class Person:
         name = self.computer.name_of(app, self.t.lang)
         self.screen.press("meta_l")
         self.screen.still()
+        self.searches(name)
+
+    def opens_from_library(self, app):
+        """An app of the App Library's first page, found by its name there."""
+        name = self.computer.name_of(app, self.t.lang)
+        self.screen.press("meta_l", "a")
+        self.screen.see(name)
+        self.screen.shot("app-library")
+        self.searches(name)
+
+    def searches(self, name):
+        """An app's name typed in a search, then its app."""
         # (without its letters that a US keyboard lacks)
         self.screen.type(max(re.split(r"[^a-zA-Z ]", name), key=len).strip().lower())
         self.screen.click(name)
@@ -195,7 +207,7 @@ def other_apps(person):
     screen.see("Bluetooth")
     screen.shot("settings")
     person.closes_everything()
-    person.opens("org.mozilla.firefox")
+    person.opens_from_library("org.mozilla.firefox")
     screen.still(20)
     time.sleep(5)
     screen.press("ctrl", "l")

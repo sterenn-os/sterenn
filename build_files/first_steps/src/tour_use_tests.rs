@@ -91,6 +91,27 @@ fn the_first_steps_can_be_pressed() {
     );
 }
 
+/// The screens are slow to answer: the first page waits to say what they
+/// allow, instead of showing another row for a moment
+#[test]
+fn the_screens_are_read_first() {
+    use_check::on_a_new_account("use_tests::the_screens_are_read_first", |host| {
+        use_check::gives_all(host);
+        a_laptop(host);
+        use_check::gives(
+            host,
+            "cosmic-randr",
+            r#"while [ ! -e "$ROOT/read" ] && [ -d "$ROOT" ]; do sleep 0.02; done"#,
+        );
+        let mut lea = use_check::Person::<App<FirstStepsTour>>::opens(Mode::FirstSteps, TOUR_SIZE);
+        lea.sees("Display");
+        assert!(!lea.shows("Screen scale"));
+        // (no screen is named: Large is not offered)
+        host.write("/read", "");
+        lea.sees("Screen scale");
+    });
+}
+
 #[test]
 fn the_live_tour_can_be_pressed() {
     nothing_goes_wrong::<App<LiveTour>>(

@@ -136,7 +136,8 @@ systemctl --global enable sterenn-keyring-import.service
 # phones on the same network and receives their files on port 53317, which
 # the default zone (public) closes. The port only answers while LocalSend is
 # open, and LocalSend asks before it accepts files. Our service definition,
-# unless firewalld ships its own.
+# unless firewalld ships its own. Computers keep the copy that they have in
+# /etc (tmpfiles.d/sterenn-firewall.conf): a new port must reach it too.
 if [[ ! -e /usr/lib/firewalld/services/localsend.xml ]]; then
     install -m 0644 /usr/share/sterenn/firewalld/localsend.xml /usr/lib/firewalld/services/localsend.xml
 fi

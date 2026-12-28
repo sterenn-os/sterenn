@@ -40,7 +40,7 @@ fn counts_only_the_session_on_screen() {
 /// child can come back
 #[test]
 fn says_why_and_until_when_a_login_is_refused() {
-    if i18n::language().is_some() {
+    if !sterenn_core::host::in_english(i18n::language()) {
         return;
     }
     assert_eq!(
@@ -639,7 +639,7 @@ fn the_login_check() {
     assert_eq!(refusal("lea"), None);
     set_used(&host, "lea", 120 * 60);
     assert_eq!(login_check(), 1);
-    if i18n::language().is_none() {
+    if sterenn_core::host::in_english(i18n::language()) {
         assert_eq!(
             refusal("lea").unwrap(),
             "Screen time is over for today.\nYou can log in again tomorrow at 07:00."
@@ -649,7 +649,7 @@ fn the_login_check() {
     set_used(&host, "lea", 0);
     host.program("date", "echo '2026-12-17 21 00 4 1797541200'");
     assert_eq!(login_check(), 1);
-    if i18n::language().is_none() {
+    if sterenn_core::host::in_english(i18n::language()) {
         assert_eq!(
             refusal("lea").unwrap(),
             "It is bedtime.\nYou can log in again at 07:00."

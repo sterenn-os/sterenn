@@ -1494,9 +1494,6 @@ msgstr "Du kannst morgen wieder fragen."
 msgid "The request could not be sent"
 msgstr "Die Anfrage konnte nicht gesendet werden"
 
-msgid "Try again later."
-msgstr "Versuch es später noch einmal."
-
 msgid "Is a parent here? They can allow it for today with the parental code or their password."
 msgstr "Ist ein Elternteil da? Mit dem Elterncode oder dem eigenen Passwort lässt es sich für heute erlauben."
 
@@ -1687,8 +1684,8 @@ msgstr "Die letzten Kopien haben nicht geklappt."
 msgid "{name} can link a phone: files and a remote control."
 msgstr "{name} kann ein Handy verbinden: Dateien und Fernbedienung."
 
-msgid "Bedtime has started: the session stays closed until {}."
-msgstr "Die Schlafenszeit hat begonnen: Die Sitzung bleibt bis {} geschlossen."
+msgid "The session stays closed until {}."
+msgstr "Die Sitzung bleibt bis {} geschlossen."
 
 msgid "Installed for this child only"
 msgstr "Nur für dieses Kind installiert"
@@ -1850,6 +1847,9 @@ msgstr "Kein Elternteil da?"
 
 msgid "Send the request to {}."
 msgstr "Die Anfrage an {} senden."
+
+msgid "Ask on the linked computers."
+msgstr "Auf den verknüpften Computern fragen."
 
 msgid "Ask"
 msgstr "Fragen"

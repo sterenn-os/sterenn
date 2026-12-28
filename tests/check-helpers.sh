@@ -38,10 +38,16 @@ for name in flatpak rpm-ostree chown chgrp groupadd usermod \
     userdel hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
-stub setfacl '[[ " ${FAILING:-} " != *" setfacl "* ]]'
+# What the service does takes the locks of the helpers: they let go of them
+# first (`is-free`, for the stubs below)
+printf '#!/usr/bin/bash\n[[ ! -f "$1" ]] || flock -n "$1" true || echo "held: $1" >> "${LOG}"\n' > "${STUBS}/is-free"
+chmod +x "${STUBS}/is-free"
+# (SLOW: how long it takes, for two helpers at once)
+stub setfacl 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" setfacl "* ]]'
 # Fail on request: FAILING="chpasswd" or "systemctl". A disk that opens
 # already holds the file $HOLDS
 stub systemctl '[[ "$1" != start || -z "${HOLDS:-}" ]] || touch "${HOLDS}"
+[[ "$*" != "start sterenn-parental-controls.service" ]] || is-free "${T}/rules.lock"
 [[ " ${FAILING:-} " != *" systemctl "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
 # printf into a stub that ended first would fail with a broken pipe)
@@ -54,6 +60,7 @@ stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
 [[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
 [[ "$1" != ask && "$1" != answer ]] || cat > "${T}/named"
+[[ "$1" != answer ]] || is-free "${T}/locks/parental-requests-$2.lock"
 if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
 if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi
 [[ "$1" != code-waits ]] || echo "0 1700000000"'
@@ -113,7 +120,10 @@ stub stat '[[ "$2" != %u ]] || { echo "${OWNER:-0}"; exit; }
 exec /usr/bin/stat "$@"'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "$1" != -rno ]] || printf "%s\n" "${OPEN_AT:-}"
+[[ "$1" != --verify ]] || sleep "${SLOW:-0}"
 [[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
+# No room for a folder with FAILING="mktemp"
+stub mktemp '[[ "$1" != -d || " ${FAILING:-} " != *" mktemp "* ]] || exit 1; exec /usr/bin/mktemp "$@"'
 # Accounts: uid from UID_<name> (none: no such account), groups from
 # GROUPS_<name>. Numeric ids are their own group
 stub id '
@@ -176,6 +186,7 @@ copy sterenn-tools-helper \
     -e "s|^OTD_SHA256=.*|OTD_SHA256=$(sum "${T}/fake-otd.tar.gz")|" \
     -e "s|^ASUS_SHA256=.*|ASUS_SHA256=$(sum "${T}/fake-asus.tar.gz")|" \
     -e "s|^MOUNT_ROOT=/var/mnt$|MOUNT_ROOT=${T}/mnt|" \
+    -e "s|^LOCK=/run/sterenn-disks.lock$|LOCK=${T}/disks.lock|" -e "s|flock -w 30|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/dev/disk/by-uuid/|${T}/by-uuid/|; s|-b \"\${dev}\"|-e \"\${dev}\"|" \
     -e "s|/var/lib/flatpak/overrides|${T}/overrides|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
@@ -189,6 +200,7 @@ copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|^LINK_DIR=/var/lib/sterenn/family-link$|LINK_DIR=${T}/link|" \
+    -e "s|^LOCK=/run/sterenn-parental-rules.lock$|LOCK=${T}/rules.lock|" -e "s|flock -w 10|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|^KEYS=/usr/libexec/sterenn-family-keys$|KEYS=${STUBS}/sterenn-family-keys|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-login-pictures|${T}/sterenn-login-pictures|" \
@@ -197,11 +209,12 @@ copy sterenn-login-pictures \
     -e "s|^USERS=/var/lib/AccountsService/users$|USERS=${T}/accounts|" \
     -e "s|^ICONS=/var/lib/AccountsService/icons$|ICONS=${T}/icons|" \
     -e "s|^FACES=/usr/share/pixmaps/faces$|FACES=${T}/faces|" \
-    -e "s|^LOCK=/run/sterenn-login-pictures.lock$|LOCK=${T}/pictures.lock|" -e "s|flock -w 30|flock -w 1|"
+    -e "s|^LOCK=/run/sterenn-login-pictures.lock$|LOCK=${T}/pictures.lock|" -e "s|flock -w 30|flock -w \${LOCK_WAIT:-1}|"
 mkdir "${T}/accounts" "${T}/faces"
 echo "a rocket" > "${T}/faces/rocket.png"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
+    -e "s|^LOCKS=/run/sterenn$|LOCKS=${T}/locks|" -e "s|flock -w 10|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-ask \
@@ -210,6 +223,7 @@ copy sterenn-parental-extend-code \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-parental-extend|${T}/sterenn-parental-extend|"
 copy sterenn-bootc \
+    -e "s/|| sleep 2$/|| sleep 0/" \
     -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${STUBS}/bootc|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/bootc-hold|" \
     -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/bootc-dropped|" \
@@ -228,6 +242,23 @@ run() {
     status=0
     output="$([[ -z "${FULL:-}" ]] || { trap '' XFSZ && ulimit -f 0; }
         PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
+}
+# Two at the same moment: with SLOW, each has read what it changes before the
+# other one writes it. The second waits for the lock however slow the computer
+both() { # "helper args" "helper args"
+    : > "${LOG}"
+    status=0
+    local one other
+    local -a first second
+    read -ra first <<<"$1"
+    read -ra second <<<"$2"
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < /dev/null &
+    one=$!
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < /dev/null &
+    other=$!
+    wait "${one}" || status=$?
+    wait "${other}" || status=$?
+    output="$(cat "${T}/one" "${T}/other")"
 }
 logged() { grep -qxF -- "$1" "${LOG}"; }
 # What the last request or answer was given on its standard input
@@ -435,6 +466,19 @@ steam="$(cat "${T}/overrides/com.valvesoftware.Steam")"
 [[ "${steam}" == $'[Context]\nfilesystems=home;\n\n[Environment]\nA=1' ]] && ok || fail "Steam override: ${steam}"
 [[ ! -e "${T}/overrides/net.lutris.Lutris" ]] && ok || fail "empty Lutris override kept"
 
+# Two disks turned off at once: neither line stays. The lock is for root alone
+sed "s|1234-ABCD ${T}/mnt/Games|CCCC-DDDD ${T}/mnt/Films|;\$!d" "${T}/fstab.before" | cat "${T}/fstab.before" - > "${T}/fstab"
+both "sterenn-tools-helper disks 1234-ABCD=off" "sterenn-tools-helper disks CCCC-DDDD=off"
+{ [[ "${status}" == 0 && -z "${output}" ]] && cmp -s "${T}/fstab" <(head -n 2 "${T}/fstab.before") \
+    && [[ "$(/usr/bin/stat -c %a "${T}/disks.lock")" == 600 ]]; } && ok || fail "two disks off at once: ${output} $(cat "${T}/fstab")"
+cp "${T}/fstab.before" "${T}/fstab"
+rm "${T}/disks.lock"
+mkdir "${T}/disks.lock"
+run sterenn-tools-helper disks 1234-ABCD=off
+{ [[ "${status}" == 0 ]] && cmp -s "${T}/fstab" <(head -n 2 "${T}/fstab.before"); } \
+    && ok || fail "disk off without a lock: ${output}"
+rmdir "${T}/disks.lock"
+
 # An fstab that would not be valid any more is not written
 cp "${T}/fstab.before" "${T}/fstab"
 VERIFY_NEW=1 run sterenn-tools-helper disks 1234-ABCD=off
@@ -514,7 +558,7 @@ for case in "DISK_FSTYPE=BitLocker|encrypted" "DISK_FSTYPE=swap|unsupported" "DI
     "DISK_RM=1|not-internal" "DISK_TRAN=usb|not-internal" "OPEN_AT=/var|system" "FAILING=systemctl|not-opened" \
     "DISK_PARTTYPE=C12A7328-F81F-11D2-BA4B-00A0C93EC93B|not-internal" "VERIFY_NEW=1|not-opened" \
     "OPEN_AT=/run/media/lea/a FAILING=umount|busy" "DISK_FSTYPE=ntfs WINDOWS=1|windows" \
-    "DISK_FSTYPE=ntfs FAILING=systemctl|windows-not-shut-down"; do
+    "DISK_FSTYPE=ntfs FAILING=mktemp|not-opened" "DISK_FSTYPE=ntfs FAILING=systemctl|windows-not-shut-down"; do
     IFS='|' read -r changes reason <<<"${case}"
     rm -rf "${T}/mnt/My-games"
     read -ra changes <<<"${changes}"
@@ -866,7 +910,8 @@ printf '%s\n' "${rules}" > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
 want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,1440,1440,1440,0,0],"warn_only":false},"bedtime":{"enabled":false,"start":1260,"start_weekend":1260,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox"]},"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"],"allowed":["lumni.fr"],"social":true,"only_allowed":false},"family_folder":false,"phone":true,"board":true,"videos":false,"torrents":false,"browser_vpns":false,"school":{"enabled":false,"apps":["edu.mit.Scratch","org.kde.gcompris","org.libreoffice.LibreOffice"],"sites":[]}}'
 { [[ "${status}" == 0 && "$(cat "${T}/rules/bob.json")" == "${want}" ]] \
-    && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service"; } \
+    && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service" \
+    && ! grep -q "^held" "${LOG}"; } \
     && ok || fail "set bob: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
 # Readable by the parents and by bob only
 { [[ "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
@@ -1129,6 +1174,30 @@ run sterenn-parental-helper allow bob site scratch.mit.edu
 { [[ "${status}" == 0 ]] && ! grep -q "parental-daemon" "${LOG}" \
     && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"]' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "allow: ${output} $(cat "${T}/rules/bob.json")"
+# Two answers for good at the same moment: both stay. The lock is for root
+# alone
+cp "${T}/bob.before" "${T}/rules/bob.json"
+both "sterenn-parental-helper answer bob site a.example always" "sterenn-parental-helper allow bob site b.example"
+{ [[ "${status}" == 0 && "$(/usr/bin/stat -c %a "${T}/rules.lock")" == 600 ]] \
+    && jq -e '.sites.allowed == ["a.example","b.example","lumni.fr"]' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "two answers at once: ${output} $(cat "${T}/rules/bob.json")"
+# Neither a change that never ends nor a lock that cannot be made stops the
+# next one
+exec {held}>"${T}/rules.lock"
+flock "${held}"
+run sterenn-parental-helper allow bob site c.example
+exec {held}>&-
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*Rules changed without their lock" "${LOG}" \
+    && jq -e '.sites.allowed | index("c.example")' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "allow during a change that does not end: ${output}"
+rm "${T}/rules.lock"
+mkdir "${T}/rules.lock"
+run sterenn-parental-helper allow bob site d.example
+{ [[ "${status}" == 0 ]] && grep -q "^logger .*Rules changed without their lock" "${LOG}" \
+    && logged "systemctl start sterenn-parental-controls.service" \
+    && jq -e '.sites.allowed | index("d.example")' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "allow without a lock: ${output}"
+rmdir "${T}/rules.lock"
 # 500 sites at most: one more is refused, and none is lost
 jq '.sites.allowed = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T}/rules/bob.json"
 cp "${T}/rules/bob.json" "${T}/bob.full"
@@ -1190,15 +1259,30 @@ run sterenn-parental-helper answer-remote-undo 1111222233334444
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
-# Three days old, an hour old, and given while the clock was a month ahead
+# Three days old, an hour old, and given while the clock was a month ahead:
+# it could be behind now, only what is old goes
 printf '%s 30 bedtime\n%s 0\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" "$((now + 30 * 86400))" \
     > "${T}/state/bob.extra"
 run sterenn-parental-extend bob 30 late
 mapfile -t lines < "${T}/state/bob.extra"
-{ [[ "${status}" == 0 && "${#lines[@]}" == 2 && "${lines[0]}" == "$((now - 3600)) 0" \
-    && "${lines[1]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+{ [[ "${status}" == 0 && "${#lines[@]}" == 3 && "${lines[0]}" == "$((now - 3600)) 0" \
+    && "${lines[1]}" == "$((now + 30 * 86400)) 0" \
+    && "${lines[2]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]] && ! grep -q "^held" "${LOG}"; } \
+    && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
 { [[ "$(stat -c %a "${T}/state/bob.extra")" == 640 ]] && logged "chown root:wheel ${T}/state/bob.extra.tmp" \
     && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
+# Two at the same moment: both count
+both "sterenn-parental-extend bob 15" "sterenn-parental-extend bob 45"
+{ [[ "${status}" == 0 && "$(tail -n 2 "${T}/state/bob.extra" | cut -d ' ' -f 2 | sort | xargs)" == "15 45" \
+    && "$(/usr/bin/stat -c %a "${T}/locks/parental-requests-bob.lock")" == 600 ]]; } \
+    && ok || fail "two at once: ${output} $(cat "${T}/state/bob.extra")"
+# No lock can be made (/run is full): given all the same
+mv "${T}/locks" "${T}/locks.kept"
+touch "${T}/locks"
+run sterenn-parental-extend bob 20
+{ [[ "${status}" == 0 && "$(tail -n 1 "${T}/state/bob.extra" | cut -d ' ' -f 2)" == 20 ]]; } \
+    && ok || fail "extend without a lock: ${output}"
+rm "${T}/locks"
 run sterenn-parental-extend bob day
 [[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0\ $(date +%F)$ ]] && ok || fail "extend bob day: ${output}"
 # What the child asked for, allowed until midnight with a parent's password

@@ -80,16 +80,33 @@ fn apps(lang: &str) -> Vec<parental_apps::App> {
     parental_apps::installed_in(&dirs, lang)
 }
 
+/// What was refused or answered, and when
+type Known = BTreeSet<(Item, u64)>;
+
+/// The refusals and the answers dated later than the session that starts:
+/// they were there before it, from a clock that was ahead or while this one
+/// is behind (Requests::trim keeps them)
+fn there_before(user: &str, started: u64) -> (Known, Known) {
+    let later = |known: &(Item, u64)| known.1 > started + 5;
+    let refusals = parental_requests::load_blocked(user).into_iter();
+    let answers = Requests::load(user).answered.into_iter();
+    (
+        refusals.map(|b| (b.item, b.unix)).filter(later).collect(),
+        answers.map(|a| (a.item, a.unix)).filter(later).collect(),
+    )
+}
+
 /// In a child's session, as long as it lasts: what was refused since it
 /// started, then what a parent answered
 pub(super) fn child(user: &str) {
-    let started = unix_now();
+    let mut started = unix_now();
     let lang = i18n::locale();
-    let mut refusals: BTreeSet<(Item, u64)> = BTreeSet::new();
-    let mut answers: BTreeSet<(Item, u64)> = BTreeSet::new();
+    let (mut refusals, mut answers) = there_before(user, started);
     let mut watch = parental_news::Watch::new();
     loop {
         let now = unix_now();
+        // (the clock was set back since)
+        started = started.min(now);
         let blocked = parental_requests::load_blocked(user);
         let new: Vec<&parental_requests::Blocked> = blocked
             .iter()
@@ -219,11 +236,11 @@ fn person(user: &str) -> String {
 }
 
 /// A request waiting, as the parent's notification names it: the child,
-/// what for, when, and the linked computer it was made on
+/// what for, its id, and the linked computer it was made on
 struct Told {
     name: String,
     item: Item,
-    unix: u64,
+    id: String,
     computer: Option<String>,
 }
 
@@ -238,7 +255,7 @@ fn all_told() -> Vec<Told> {
         .map(|(user, asked)| Told {
             name: person(&user),
             item: asked.item,
-            unix: asked.unix,
+            id: asked.id,
             computer: None,
         })
         .collect();
@@ -246,22 +263,28 @@ fn all_told() -> Vec<Told> {
     told.extend(linked.waiting(&now).into_iter().map(|waiting| Told {
         name: waiting.child.name.clone(),
         item: waiting.asked.item.clone(),
-        unix: waiting.asked.unix,
+        id: waiting.asked.id.clone(),
         computer: Some(waiting.computer.to_owned()),
     }));
     told
 }
 
+/// Whether some of the requests waiting were not told yet: they are now. By
+/// their ids, as the clock can be set back meanwhile
+fn some_new(told: &mut BTreeSet<String>, waiting: &[Told]) -> bool {
+    let before = told.len();
+    told.extend(waiting.iter().map(|one| one.id.clone()));
+    told.len() > before
+}
+
 /// In a parent's session: the requests waiting at login, then each new one
 pub(super) fn parent() {
     let lang = i18n::locale();
-    let mut told = 0;
+    let mut told: BTreeSet<String> = BTreeSet::new();
     let mut watch = parental_news::Watch::new();
     loop {
         let waiting = all_told();
-        let newest = waiting.iter().map(|told| told.unix).max().unwrap_or(0);
-        if newest > told {
-            told = newest;
+        if some_new(&mut told, &waiting) {
             let (title, body) = match waiting.as_slice() {
                 [one] => (
                     tr("{name} asks for {what}")
@@ -385,6 +408,50 @@ mod tests {
              The site scratch.mit.edu is not allowed\n\
              This account only opens the sites a parent allowed."
         );
+    }
+
+    /// At login, what is dated later (the clock was ahead, or this one is
+    /// behind) was told before: it is not told again
+    #[test]
+    fn what_was_there_before_the_session_is_not_told() {
+        let host = host::Host::new("agent-asks-before");
+        let started = 1_798_304_400;
+        let site = |name: &str| Item::new("site", name).unwrap();
+        assert_eq!(there_before("lea", started), Default::default());
+        let mut blocked = Vec::new();
+        parental_requests::note_blocked(&mut blocked, site("a.org"), started - 60);
+        parental_requests::note_blocked(&mut blocked, site("b.org"), started + 3600);
+        let mut requests = Requests::default();
+        let ahead = started + 30 * 86_400;
+        requests.answer(site("c.org"), Answer::No, false, started - 60, "2026-12-26");
+        requests.answer(site("d.org"), Answer::Today, false, ahead, "2027-01-25");
+        let folder = "/var/lib/sterenn/parental-controls";
+        let blocked = parental_requests::blocked_json(&blocked);
+        host.write(&format!("{folder}/lea.blocked"), &blocked);
+        host.write(&format!("{folder}/lea.requests"), &requests.to_json());
+        let (refusals, answers) = there_before("lea", started);
+        assert_eq!(refusals, [(site("b.org"), started + 3600)].into());
+        assert_eq!(answers, [(site("d.org"), ahead)].into());
+    }
+
+    /// Each request is told once, one made after the clock was set back too
+    #[test]
+    fn each_request_is_told_once() {
+        let asked = |id: &str| Told {
+            name: "Tom".to_owned(),
+            item: Item::new("site", "a.org").unwrap(),
+            id: id.to_owned(),
+            computer: None,
+        };
+        let mut told = BTreeSet::new();
+        assert!(!some_new(&mut told, &[]));
+        assert!(some_new(&mut told, &[asked("a")]));
+        assert!(!some_new(&mut told, &[asked("a")]));
+        assert!(some_new(&mut told, &[asked("a"), asked("b")]));
+        // One answered, then another
+        assert!(!some_new(&mut told, &[asked("b")]));
+        assert!(some_new(&mut told, &[asked("b"), asked("c")]));
+        assert!(!some_new(&mut told, &[asked("c")]));
     }
 
     #[test]

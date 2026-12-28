@@ -99,7 +99,6 @@ impl TimeLeft {
         let remaining = verdict
             .remaining
             .filter(|remaining| *remaining <= 24 * 3600);
-        let day_start = now.unix - i64::from(now.minute) * 60;
         Some(TimeLeft {
             remaining,
             allowed: verdict.allowed_today,
@@ -112,7 +111,7 @@ impl TimeLeft {
             bedtime: rules.bedtime_tonight(now.weekday),
             lifted: extra
                 .iter()
-                .any(|grant| grant.at >= day_start && grant.minutes == 0),
+                .any(|grant| grant.today(now) && grant.minutes == 0),
             school: verdict.school,
             school_next: verdict.school_next,
             over: verdict.over,
@@ -799,6 +798,22 @@ mod tests {
         assert!(time.caption().is_some());
         assert!(!time.can_ask());
         assert!(time.lines().is_empty());
+    }
+
+    /// "No limit" dated three days ahead (a clock that was wrong) is not
+    /// said before its day
+    #[test]
+    fn a_limit_lifted_another_day_is_not_said() {
+        let day = now(15 * 60);
+        let given = parental_rules::Grant::new(day.unix, 0, true);
+        let ahead = parental_rules::Grant::new(day.unix + 3 * 86_400, 0, true);
+        // (2026-12-04 in days since 1970)
+        let later = ahead.on(Some(20_791));
+        for (grant, said) in [(given, true), (ahead, false), (later, false)] {
+            let bedtime = rules(None, Some((20 * 60 + 30, 7 * 60)));
+            let time = TimeLeft::new(&bedtime, 0, &[grant], &day).expect("rules");
+            assert_eq!(time.lifted, said, "{grant:?}");
+        }
     }
 
     #[test]

@@ -177,11 +177,21 @@ pub fn save_received(received: &[Received]) -> io::Result<()> {
     )
 }
 
-/// The notes read more than 30 days ago go. Whether something changed.
-pub fn expire_received(received: &mut Vec<Received>, now: i64) -> bool {
-    let before = received.len();
-    received.retain(|entry| now - entry.read <= KEPT);
-    received.len() != before
+/// The notes read more than 30 days ago go, once network time set the clock
+/// (`clock_set`, asked only then): it may be ahead until then. Whether
+/// something changed.
+pub fn expire_received(
+    received: &mut Vec<Received>,
+    now: i64,
+    clock_set: impl FnOnce() -> bool,
+) -> bool {
+    // (a note is read after it was written, whatever the clock said)
+    let old = |entry: &Received| now - entry.read.max(entry.note.written) > KEPT;
+    let some = received.iter().any(old) && clock_set();
+    if some {
+        received.retain(|entry| !old(entry));
+    }
+    some
 }
 
 /// Writes a state file in the format `known`, whole: a new file renamed
@@ -231,16 +241,19 @@ pub fn apply_receipts(sent: &mut [Sent], receipts: &[Receipt], my_box: &Path) ->
     changed
 }
 
-/// The notes that everyone they were for read more than 30 days ago go.
-/// Whether something changed.
-pub fn expire_sent(sent: &mut Vec<Sent>, now: i64) -> bool {
-    let before = sent.len();
-    sent.retain(|entry| {
+/// The notes that everyone they were for read more than 30 days ago go, as
+/// those received do. Whether something changed.
+pub fn expire_sent(sent: &mut Vec<Sent>, now: i64, clock_set: impl FnOnce() -> bool) -> bool {
+    let old = |entry: &Sent| {
         let unread = entry.copies.iter().any(|copy| copy.read.is_none());
         let last = entry.copies.iter().filter_map(|copy| copy.read).max();
-        unread || last.is_some_and(|read| now - read <= KEPT)
-    });
-    sent.len() != before
+        !unread && last.is_none_or(|read| now - read.max(entry.at) > KEPT)
+    };
+    let some = sent.iter().any(old) && clock_set();
+    if some {
+        sent.retain(|entry| !old(entry));
+    }
+    some
 }
 
 /// The copies unread as far as this account knows, but out of the boxes: to
@@ -495,10 +508,15 @@ mod tests {
         assert_eq!(parse_sent(&sent_json(&sent)), sent);
         // Someone has not read it: it stays, however old. Then 30 days
         // from the last one who read it
-        assert!(!expire_sent(&mut sent, 1_000 + 20 * KEPT));
+        assert!(!expire_sent(&mut sent, 1_000 + 20 * KEPT, || true));
         sent[0].copies[1].read = Some(9_000);
-        assert!(!expire_sent(&mut sent, 9_000 + KEPT));
-        assert!(expire_sent(&mut sent, 9_001 + KEPT));
+        assert!(!expire_sent(&mut sent, 9_000 + KEPT, || panic!(
+            "nothing is old"
+        )));
+        // The clock may be ahead until network time sets it
+        assert!(!expire_sent(&mut sent, 9_001 + KEPT, || false));
+        assert_eq!(sent.len(), 1);
+        assert!(expire_sent(&mut sent, 9_001 + KEPT, || true));
         assert!(sent.is_empty());
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -524,8 +542,13 @@ mod tests {
         assert_eq!(parse_received(&received_json(&received)), received);
         assert!(parse_received("").is_empty());
         assert!(parse_received(r#"{"received": [{"id": "x", "text": "Hi"}]}"#).is_empty());
-        assert!(!expire_received(&mut received, 1_000 + KEPT));
-        assert!(expire_received(&mut received, 1_001 + KEPT));
+        assert!(!expire_received(&mut received, 1_000 + KEPT, || {
+            panic!("nothing is old")
+        }));
+        // The clock may be ahead until network time sets it
+        assert!(!expire_received(&mut received, 1_001 + KEPT, || false));
+        assert_eq!(received.len(), 2);
+        assert!(expire_received(&mut received, 1_001 + KEPT, || true));
         assert_eq!(received.len(), 1);
         assert_eq!(received[0].note.id, "a");
     }

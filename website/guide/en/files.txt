@@ -71,7 +71,7 @@ Take your settings, your apps and your files to another Sterenn OS computer.
 The settings file holds the look, the keyboard and shortcuts, and the list of your apps, which install again by themselves.
 
 ## Encrypt the disk {#encryption | Encryption}
-Encryption keeps your files unreadable without your passphrase if the computer is lost or stolen. It is chosen when Sterenn OS is installed: in the installer, tick **Encrypt my data** and pick a passphrase. Do it on a laptop. It cannot be turned on later without installing again: see the [installation guide](../../install/).
+Encryption keeps your files unreadable without your passphrase if the computer is lost or stolen. It is chosen when Sterenn OS is installed: in the installer, tick **Encrypt my data** and pick a passphrase. The computer asks for it at each start, with the words "Please enter passphrase". Do it on a laptop. It cannot be turned on later without installing again: see the [installation guide](../../install/).
 
 ::: expert
 Updates replace the system only: your home folder, your apps and their settings stay, and so do your changes to `/etc`. For backups in a terminal, `restic`, `borg` and `rclone` are installed. Flatpak apps keep their data in `~/.var/app`.

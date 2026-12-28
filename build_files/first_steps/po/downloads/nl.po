@@ -223,7 +223,7 @@ msgid "Open the link"
 msgstr "Link openen"
 
 msgid "Try again"
-msgstr "Opnieuw proberen"
+msgstr "Opnieuw"
 
 msgid "Details"
 msgstr "Details"
@@ -434,7 +434,7 @@ msgid "Network settings"
 msgstr "Netwerkinstellingen"
 
 msgid "Report the problem"
-msgstr "Het probleem melden"
+msgstr "Probleem melden"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it. Write in your own language. Sending needs a GitHub account."
 msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt. Schrijf in je eigen taal. Versturen vraagt een GitHub-account."

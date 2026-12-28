@@ -98,18 +98,20 @@ if [[ -z "${COSIGN_PRIVATE_KEY:-}" ]]; then
     echo "::error::The SIGNING_SECRET secret is missing: the ISO checksum cannot be signed"
     exit 1
 fi
-"${GITHUB_WORKSPACE}/.github/scripts/retry.sh" cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
+retry="${GITHUB_WORKSPACE}/.github/scripts/retry.sh"
+"${retry}" cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
 cosign verify-blob --key "${GITHUB_WORKSPACE}/cosign.pub" \
     --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
 # ISO first, then its signed checksum, which browsers save instead of
-# showing it
-aws s3 cp --endpoint-url "${endpoint}" --no-progress \
+# showing it. Each upload is tried again from the start: R2 can refuse to put
+# the parts of an ISO together once they are all sent (InvalidPart)
+"${retry}" aws s3 cp --endpoint-url "${endpoint}" --no-progress \
     "${ISO_NAME}.iso" "s3://${R2_BUCKET}/${ISO_NAME}.iso"
-aws s3 cp --endpoint-url "${endpoint}" --no-progress \
+"${retry}" aws s3 cp --endpoint-url "${endpoint}" --no-progress \
     --content-type application/json --content-disposition attachment \
     "${ISO_NAME}.iso.sha256.sigstore.json" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256.sigstore.json"
-aws s3 cp --endpoint-url "${endpoint}" --no-progress \
+"${retry}" aws s3 cp --endpoint-url "${endpoint}" --no-progress \
     --content-type text/plain --content-disposition attachment \
     "${ISO_NAME}.iso.sha256" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256"
 echo "${ISO_NAME}.iso is online"
