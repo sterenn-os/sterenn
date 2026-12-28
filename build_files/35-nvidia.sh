@@ -59,6 +59,10 @@ done
 # shellcheck disable=SC2097,SC2098 # the path is set above. The script reads it from its environment
 IMAGE_NAME=base AKMODNV_PATH="${AKMODNV_PATH}" MULTILIB=0 \
     "${AKMODNV_PATH}/ublue-os/nvidia-install.sh"
+# It adds a repository for a program of other desktops, and turns it off in
+# dnf's own settings, which rpm-ostree does not read
+rm -f /etc/yum.repos.d/_copr*:ublue-os:staging.repo /etc/dnf/vendors.d/*_copr*:ublue-os:staging.conf
+dnf5 config-manager unsetopt copr:copr.fedorainfracloud.org:ublue-os:staging.enabled
 
 # Vulkan: only the NVIDIA driver, not nouveau's
 rm -f /usr/share/vulkan/icd.d/nouveau_icd.*.json

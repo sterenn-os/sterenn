@@ -1744,15 +1744,24 @@ elif rpm -q kmod-nvidia; then
     echo "kmod-nvidia in a non-NVIDIA image"; exit 1
 fi
 
-# Only Fedora's repositories stay enabled (idea from Aurora): a third-party
-# repository left on would feed `dnf`/`rpm-ostree install` on installed
-# systems. fedora-multimedia (negativo17) stays for the video formats and the
-# graphics drivers (02-desktop-base.sh), which an install there must match.
+# Only Fedora's repositories stay enabled: a third-party repository left on
+# would feed `dnf` and `rpm-ostree install` on installed systems.
+# fedora-multimedia (negativo17) stays for the video formats and the graphics
+# drivers (02-desktop-base.sh), which an install there must match.
 allowed_repos='^(fedora|updates|updates-archive|fedora-multimedia)$'
 enabled_repos="$(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')"
 if unexpected="$(grep -vE "${allowed_repos}" <<<"${enabled_repos}")"; then
     echo "Unexpected enabled repositories:"; echo "${unexpected}"; exit 1
 fi
+# In the files too: rpm-ostree does not read what `dnf5 config-manager` sets
+for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
+    case "${file##*/}" in
+        fedora.repo | fedora-updates.repo | fedora-updates-archive.repo) continue ;;
+    esac
+    if [[ "$(grep -c '^\[' "${file}")" != "$(grep -cE '^enabled *= *(0|false)$' "${file}")" ]]; then
+        echo "A repository is on in ${file}"; exit 1
+    fi
+done
 
 # No ESP automount on /boot, which made ostree drop staged updates
 # (50-services.sh). ostree 2026.7 has the fix: the build log says when the
