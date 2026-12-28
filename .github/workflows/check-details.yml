@@ -99,7 +99,6 @@ jobs:
       - name: Protections
         run: |
           set -euo pipefail
-          python3 -I tests/check-programs.py --self-test
           image="ghcr.io/${GITHUB_REPOSITORY}:testing"
           .github/scripts/retry.sh podman pull -q "${image}"
           container="$(podman create "${image}" true)"

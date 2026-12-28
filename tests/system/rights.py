@@ -4,13 +4,12 @@
 rights.py collect <kind>=<account>=<terminal>...
     in the machine, as root: what each account may do, in JSON, tried from
     its session on that terminal (session_open in tests/vm-system-test.sh):
-    - every action of polkit, without a password or with the account's own,
-    - what it may run with sudo, and its groups,
+    - every action of polkit, without a password or with its own,
+    - what it may run with sudo, its groups,
     - the files and sockets it may write outside its folders,
     - the other accounts' folders and our own state it may read,
     - the programs that run with the rights of another account, for all.
-rights.py compare <file>
-    says what the list does not have, and what it has in vain.
+rights.py compare <file>: what the list lacks, and what it has in vain.
 rights.py --self-test
 """
 import fnmatch

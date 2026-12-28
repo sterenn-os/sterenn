@@ -65,8 +65,6 @@ vm_install() {
 #   VM_CDROM: an ISO in the CD drive
 #   VM_SERIAL: serial log file name in OUT (default serial.log)
 #   VM_EXTRA_ARGS: array of more QEMU arguments
-#   VM_GPU, VM_DISPLAY: another graphics card than virtio-vga, and QEMU's
-#   display for it
 #   VM_TIME_ZONE: the system's time zone (default: the image's, UTC)
 #   VM_KEEPS_STATES: its disks can keep states of the whole machine (savevm)
 vm_start() {
@@ -106,6 +104,7 @@ vm_start() {
         printf '%s\n' "${tmpfiles}" | base64 -w0)")
 
     log "Booting the virtual machine"
+    # VM_GPU, VM_DISPLAY: another graphics card, and QEMU's display for it
     # smm=on and a secure flash: the firmware keeps the Secure Boot keys
     # out of reach of the system it starts
     qemu-system-x86_64 \

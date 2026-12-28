@@ -78,5 +78,6 @@ part_run() {
             screenshot "${SHOTS}/${mode}-$(basename "${wallpaper%.*}")"
         done
     done
+    python3 -I "${SYSTEM}/looks.py" --self-test
     python3 -I "${SYSTEM}/looks.py" "${OUT}/${SHOTS}" || problem "the panel, the dock or a text does not stand out (above)"
 }
