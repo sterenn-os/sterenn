@@ -351,8 +351,13 @@ fn a_linked_computer_answers_one_request_by_its_id() {
         NOON,
         DAY
     ));
-    // Time is never given for good
+    // Time is never given for good, nor for another day than its own: the
+    // request would wait again for the same answer
     let time = Item::new("time", "60").unwrap();
+    for day in ["2026-01-01", "2099-01-01"] {
+        assert!(!requests.answer_from(&ids[1], time.clone(), Answer::Today, who(), NOON, day));
+    }
+    assert!(requests.answered.is_empty());
     assert!(!requests.answer_from(&ids[1], time.clone(), Answer::Always, who(), NOON, DAY));
     assert!(requests.answer_from(&ids[1], time, Answer::Today, who(), NOON + 60, DAY));
     assert!(requests.answer_from(

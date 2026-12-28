@@ -502,7 +502,8 @@ impl Requests {
     }
 
     /// A linked computer's answer to the request with this id: false when
-    /// that request no longer waits, or the answer is for something else
+    /// that request no longer waits or is for another day, or the answer is
+    /// for something else
     pub fn answer_from(
         &mut self,
         id: &str,
@@ -512,7 +513,7 @@ impl Requests {
         unix: u64,
         today: &str,
     ) -> bool {
-        let Some(asked) = self.waiting_with(id) else {
+        let Some(asked) = self.waiting_with(id).filter(|asked| asked.is_for(today)) else {
             return false;
         };
         if !asked.item.same_request(&item) || (item.kind == Kind::Time && answer == Answer::Always)

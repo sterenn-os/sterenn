@@ -51,12 +51,12 @@ impl Grant {
         Some(Grant::new(at, minutes, past_bedtime).on(day))
     }
 
-    /// Given today: on today's date, or since midnight for a line without
-    /// a date (one hour off on the days the clock changes)
-    fn today(&self, now: &Now) -> bool {
+    /// Given today: on today's date, or between midnight and now for a line
+    /// without a date (one hour off on the days the clock changes)
+    pub fn today(&self, now: &Now) -> bool {
         match (self.day, crate::parental_usage::day_number(&now.date)) {
             (Some(day), Some(today)) => day == today,
-            _ => self.at >= now.midnight(),
+            _ => (now.midnight()..=now.unix).contains(&self.at),
         }
     }
 }
@@ -111,10 +111,12 @@ pub struct Verdict {
 /// Applies the rules to the time used and the time granted
 pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict {
     // A grant dated after now counts on its own day only, or it would lift
-    // the limits every day until then
+    // the limits every day until then, and for the screen time alone: the
+    // bedtime hours open from the moment it names
+    let came = |grant: &&Grant| grant.at <= now.unix;
     let extra: Vec<Grant> = extra
         .iter()
-        .filter(|grant| grant.at <= now.unix || (grant.day.is_some() && grant.today(now)))
+        .filter(|grant| grant.at <= now.unix || grant.today(now))
         .copied()
         .collect();
     // More time granted today adds to the daily limit
@@ -146,6 +148,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     // adds up
     let mut late: Vec<&Grant> = extra
         .iter()
+        .filter(came)
         .filter(|grant| grant.past_bedtime && grant.minutes > 0)
         .collect();
     late.sort_by_key(|grant| grant.at);
@@ -163,6 +166,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     });
     let override_until = extra
         .iter()
+        .filter(came)
         .filter(|grant| grant.minutes == 0)
         .map(|grant| until_morning(grant.at))
         .chain([late_until])
@@ -623,6 +627,36 @@ mod tests {
         assert_eq!(limit(&[given]), limit(&[on_time]));
         // Not one that names no day
         assert_eq!(limit(&[Grant::new(at, 30, false)]), limit(&[]));
+    }
+
+    /// Past bedtime, or no limit, dated this evening: last night's bedtime
+    /// goes on until the morning
+    #[test]
+    fn a_grant_later_today_leaves_the_night_before() {
+        let rules = Rules {
+            bedtime_enabled: true,
+            ..Rules::default()
+        };
+        let night = now(60, 5);
+        let today = day_number(&night.date);
+        let evening = night.unix + 17 * 3600;
+        for grant in [
+            Grant::new(evening, 15, true),
+            Grant::new(evening, 0, false),
+            Grant::new(evening, 0, true),
+        ] {
+            assert_eq!(
+                verdict(&rules, 0, &[grant.on(today)], &night).blocked,
+                Some(Block::Bedtime),
+                "{grant:?}"
+            );
+        }
+        // Before this evening's: not a minute more than without it
+        let n = now(19 * 60 + 30, 5);
+        let ends = |given: &[Grant]| verdict(&rules, 0, given, &n);
+        let given = Grant::new(n.unix + 2 * 3600, 30, true).on(day_number(&n.date));
+        let on_time = Grant::new(n.unix, 30, false).on(day_number(&n.date));
+        assert_eq!(ends(&[given]), ends(&[on_time]));
     }
 
     #[test]
