@@ -107,6 +107,9 @@ chmod 0755 /var/lib
 # Fedora's copy of its own packages for `rpm-ostree compose`, twice the image
 rm -rf /sysroot/ostree
 
+# Cisco alone may give its openh264. Without its repository, dnf takes Fedora's
+# stand-in, noopenh264: ffmpeg has its own encoder and decoder
+sed -i 's/^enabled=1$/enabled=0/' /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo
 # Video formats (H.264, H.265, AAC...) and the graphics drivers that decode
 # them, which Fedora leaves out for patent reasons: negativo17.org builds them.
 # A lower number goes first: its packages win over Fedora's of the same name.
@@ -248,7 +251,6 @@ packages+=(
     libva-utils
     mesa-dri-drivers
     mesa-vulkan-drivers
-    noopenh264 # (Cisco alone may give its openh264, which ffmpeg does not need)
     pipewire-alsa
     pipewire-config-raop
     pipewire-gstreamer
