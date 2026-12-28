@@ -345,10 +345,12 @@ case "${1:-} $#" in
         useradd --create-home --comment "${name}" "$2"
         created="$2"
         trap undo_add_child EXIT
-        printf '%s:%s\n' "$2" "${password}" | chpasswd
         check_child "$2"
         lock_rules
         write_rules "$2" "${rules}"
+        # The password last: after a power cut, an account that can log in
+        # has its rules
+        printf '%s:%s\n' "$2" "${password}" | chpasswd
         trap - EXIT
         # The picture, through AccountsService (the login screen and COSMIC
         # Settings read it there). The account works without it

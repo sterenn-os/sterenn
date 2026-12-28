@@ -232,6 +232,9 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
     && [[ "${output}" == "Account lea created." ]] \
     && cmp "${T}/faces/rocket.png" "${T}/icons/lea"; } \
     && ok || fail "add-child lea: ${output} ($(tr '\n' ';' < "${LOG}"))"
+# No password before the rules are on the disk
+[[ "$(grep -oE '^(sync|chpasswd) ' "${LOG}" | uniq | xargs)" == "sync chpasswd" ]] \
+    && ok || fail "add-child lea, in this order: $(tr '\n' ';' < "${LOG}")"
 # Without a picture, or with one that cannot be copied: the account is made
 # all the same, and the login screen's copy comes later
 rm -rf "${T}/created" "${T}/rules/lea.json" "${T}/icons" "${T}/accounts/lea"
