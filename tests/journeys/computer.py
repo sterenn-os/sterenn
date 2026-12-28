@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ElementTree
 from screen import TESTS, script
 
 POLICIES = TESTS.parent / "system_files/usr/share/polkit-1/actions"
+# (bootc can write a line first, while another program looks too)
+STATUS = "timeout 60 bootc status --json | sed -n '/^{/,$p'"
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 labels = script("check-guide-labels")
@@ -89,7 +91,7 @@ class Computer:
 
     def version(self):
         """The image that runs, and its digest."""
-        booted = json.loads(self.does("bootc status --json"))["status"]["booted"]["image"]
+        booted = json.loads(self.does(STATUS))["status"]["booted"]["image"]
         return booted["image"]["image"], booted["imageDigest"]
 
     def plugs_in(self, name, image):

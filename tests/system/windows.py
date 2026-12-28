@@ -106,6 +106,7 @@ def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     limit, more, command = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3:]
+    os.chdir(os.path.expanduser("~"))
     windows = Windows()
     before = set(windows.shown())
     start = time.monotonic()

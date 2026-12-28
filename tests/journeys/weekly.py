@@ -2,7 +2,7 @@
 versions.sh)."""
 import json
 
-from computer import Wrong
+from computer import STATUS, Wrong
 from person import CHILD, CHILD_NAME, CHILD_PASSWORD, OURS, PARENT, PARENT_NAME, PARENT_PASSWORD, start
 
 # A page kept for tests like these (RFC 2606)
@@ -126,7 +126,7 @@ def tool(person, title):
 def waits_for_the_download(person, image, minutes=40):
     """Until that image waits for the restart. (someone moves the mouse now
     and then: the screen stays on)"""
-    ready = (f"bootc status --json | jq -e '.status.staged.image.image.image // \"\" | endswith(\"/{image}\")'"
+    ready = (f"{STATUS} | jq -e '.status.staged.image.image.image // \"\" | endswith(\"/{image}\")'"
              " && ! pgrep -f ^/usr/bin/bash./usr/libexec/sterenn-updates-helper")
     for minute in range(1, minutes + 1):
         person.screen.move(900 + minute % 2, 1000)

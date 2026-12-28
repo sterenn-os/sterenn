@@ -36,7 +36,7 @@ screens_check() {
     randr list --kdl | tee "${OUT}/screens.kdl"
     mapfile -t names < <(sed -n 's/^output "\([^"]*\)" enabled=#\?true.*/\1/p' "${OUT}/screens.kdl")
     (( ${#names[@]} == 2 )) || { problem "${#names[@]} screens of 2 are on"; return; }
-    monitor "screendump ${OUT}/${SHOTS}/second-screen.png -f png -d second"
+    qmp '{"execute":"screendump","arguments":{"filename":"'"${OUT}/${SHOTS}/second-screen.png"'","format":"png","device":"second"}}'
     sleep 2
     # (the wallpaper has thousands of colors, a screen left black has one)
     python3 -I -c 'import sys
@@ -88,11 +88,26 @@ sleep_check() {
     log "Sleep"
     panel="$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")"
     before="$(date +%s)"
-    vm "cat /sys/power/mem_sleep; rtcwake -m no -s 30 && systemctl suspend" || problem "the computer does not sleep"
-    sleep 45
-    vm_wait_ssh
-    vm 'journalctl -b --no-pager -o short-monotonic -k -g "PM: suspend"; systemctl is-system-running'
-    vm 'journalctl -b -k --no-pager -g "PM: suspend exit"' >/dev/null || problem "the computer did not sleep and wake up"
+    vm "cat /sys/power/mem_sleep; systemctl suspend" || problem "the computer does not go to sleep"
+    sleep 25
+    if vm true; then problem "the computer does not sleep"; fi
+    # (as a person wakes it)
+    monitor "sendkey shift"
+    for _ in $(seq 20); do vm true && break; sleep 3; done
+    if ! vm true; then
+        problem "the computer does not wake up, or has no network then"
+        screenshot "${SHOTS}/no-wake"
+        tail -n 20 "${OUT}/serial.log"
+        # (the other checks need it)
+        sudo kill "$(cat "${WORK}/qemu.pid")"
+        sleep 5
+        vm_start
+        vm_wait_ssh
+        demo_user && demo_login no-login || fail "No desktop"
+        return 0
+    fi
+    vm 'journalctl -b -k --no-pager -o short-monotonic -g "PM: suspend"' \
+        || problem "the kernel says nothing of a sleep"
     after=$(( $(vm 'date +%s') - $(date +%s) ))
     (( after > -3 && after < 3 )) || problem "the clock is ${after} s off after $(( $(date +%s) - before )) s with a sleep"
     [[ "$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel")" == "${panel}" ]] || problem "the session did not outlive the sleep"
