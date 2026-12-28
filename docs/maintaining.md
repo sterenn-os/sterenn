@@ -542,11 +542,12 @@ step. The usual causes:
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
 
-Every download in CI is tried again before failing a run:
-`.github/scripts/retry.sh` around a command, `.github/scripts/apt-install.sh`
-for Ubuntu packages, `--retry-times 3` for skopeo, `--retry` for curl. A new
-workflow step does the same, and installs what a job needs before its long
-steps, so that a failed download costs minutes, not a whole image build.
+Every download in CI, and the upload of the ISOs, is tried again before
+failing a run: `.github/scripts/retry.sh` around a command,
+`.github/scripts/apt-install.sh` for Ubuntu packages, `--retry-times 3` for
+skopeo, `--retry` for curl. A new workflow step does the same, and installs
+what a job needs before its long steps, so that a failed download costs
+minutes, not a whole image build.
 
 ### What a pull request must not break
 

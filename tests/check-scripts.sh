@@ -10,7 +10,7 @@
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug keeps names and address tokens out of the report.
 # - sterenn-parental-rules-move loses no rule on a full disk.
-# - upload-iso.sh (CI) counts both ISOs of a run at their new size.
+# - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -831,6 +831,25 @@ room "${T}/sizes"
     && ok || fail "room for 9.55 GB: ${output}"
 room "${T}/no-sizes"
 [[ "${status}" == 1 && "${output}" == *"holds no size"* ]] && ok || fail "room without sizes: ${output}"
+# A file that R2 refuses once is sent again. An ISO refused each time: its
+# checksum does not replace the one that matches the ISO online
+refuse() { # end of the file's name, times
+    echo "$2" > "${T}/refusals"
+    stub aws '[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"
+left="$(< "${T}/refusals")"
+if [[ "$*" == *"'"$1"'" ]] && (( left > 0 )); then echo $((left - 1)) > "${T}/refusals"; exit 1; fi'
+}
+sent() { sed -n 's/^aws s3 cp .* s3:\/\/b\/sterenn-live-amd64//p' "${LOG}" | tr '\n' ' '; }
+sent_with() { # end of the file's name, times, exit status, files sent
+    refuse "$1" "$2"
+    upload sterenn-live-amd64
+    [[ "${status}" == "$3" && "$(sent)" == "$4 " ]] \
+        && ok || fail "upload with $1 refused $2 times: ${status}, $(sent)"
+}
+sent_with .iso 1 0 ".iso .iso .iso.sha256.sigstore.json .iso.sha256"
+sent_with .iso.sha256.sigstore.json 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256.sigstore.json .iso.sha256"
+sent_with .iso.sha256 1 0 ".iso .iso.sha256.sigstore.json .iso.sha256 .iso.sha256"
+sent_with .iso 3 1 ".iso .iso .iso"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))
