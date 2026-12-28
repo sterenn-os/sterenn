@@ -121,7 +121,9 @@ fn someone_helps_from_afar() {
                 install)
                     [ -e "$ROOT/online" ] || { echo "Could not resolve host" >&2; exit 1; }
                     mkdir -p "$app" ;;
-                run) : > "$ROOT/runs" ;;
+                run)
+                    [ ! -e "$ROOT/slow" ] || { sleep 1; : > "$ROOT/opened"; }
+                    : > "$ROOT/runs" ;;
                 ps) [ ! -e "$ROOT/runs" ] || echo com.rustdesk.RustDesk ;;
                 kill) rm "$ROOT/runs" ;;
             esac"#,
@@ -137,6 +139,14 @@ fn someone_helps_from_afar() {
         lea.clicks("Stop the help");
         lea.sees("Receive help");
         waits_for(&mut lea, host, "flatpak kill com.rustdesk.RustDesk");
+
+        // Stopped before RustDesk is there: it does not open afterwards
+        host.write("/slow", "");
+        lea.clicks("Start");
+        lea.clicks("Stop the help");
+        assert!(!host.exists("/opened"));
+        lea.sees("Receive help");
+        assert!(host.exists("/opened") && !host.exists("/runs"));
     });
 }
 

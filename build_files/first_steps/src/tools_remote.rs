@@ -272,9 +272,10 @@ impl Page {
                     return Task::none();
                 }
                 self.stopping = true;
+                let started = self.started;
                 return Task::perform(
-                    async {
-                        tokio::task::spawn_blocking(stop)
+                    async move {
+                        tokio::task::spawn_blocking(move || stop(started))
                             .await
                             .unwrap_or_else(|error| Err(error.to_string()))
                     },
@@ -456,8 +457,14 @@ fn read() -> Found {
 }
 
 /// Closes RustDesk, its window and the connection with it. Done once it no
-/// longer runs (it may have been closed from its own window already)
-fn stop() -> Result<(), String> {
+/// longer runs (it may have been closed from its own window already).
+/// `started`: not seen running since then, it closes as soon as it is there
+fn stop(started: Option<Instant>) -> Result<(), String> {
+    let pause = || std::thread::sleep(Duration::from_millis(300));
+    let starts = || started.is_some_and(|started| started.elapsed() < STARTING);
+    while starts() && !runs(&running_apps()) {
+        pause();
+    }
     let killed = std::process::Command::new("flatpak")
         .args(["kill", RUSTDESK])
         .stdin(std::process::Stdio::null())
@@ -467,7 +474,7 @@ fn stop() -> Result<(), String> {
         if !runs(&running_apps()) {
             return Ok(());
         }
-        std::thread::sleep(Duration::from_millis(300));
+        pause();
     }
     Err(format!(
         "{}\nflatpak kill {RUSTDESK}: {}",
