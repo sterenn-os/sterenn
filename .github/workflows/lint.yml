@@ -217,117 +217,76 @@ jobs:
         if: steps.changed.outputs.changed == 'true'
         run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
 
-  prompt-font:
-    name: Prompt font
+  # The image copies these files as committed. The font, the theme and our
+  # launchers' icons are the ones their scripts build, and the avatars'
+  # subjects are centered
+  built-files:
+    name: Built files
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
     steps:
-      # Only when the pull request changes the font or its script. The job is
-      # skipped quickly otherwise
-      - name: Check whether the prompt font changed
+      # Only what the pull request changes, or all of it when it changes this
+      # workflow. One that fails does not hide the next ones
+      - name: Check which built files changed
         id: changed
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
-          if grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)' <<< "${files}"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Prompt font unchanged, nothing to check"
-          fi
+          changed() {
+            if grep -qE "^($2|\.github/workflows/lint\.yml$)" <<< "${files}"; then
+              echo "$1=true" >> "$GITHUB_OUTPUT"
+              echo "any=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$1: unchanged, nothing to check"
+            fi
+          }
+          changed font 'branding/prompt-font/|branding/logo/|system_files/usr/share/fonts/sterenn/'
+          changed theme 'branding/firefox-theme/|system_files/usr/share/sterenn/firefox/'
+          changed icons 'branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-'
+          changed avatars 'branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/'
 
       - name: Checkout
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.changed.outputs.any == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      # A change to build.py that was not followed by a rebuild of the font
-      # never reaches the image: the build copies the committed font
-      - name: Committed font matches its script
-        if: steps.changed.outputs.changed == 'true'
+      # The font its script builds
+      - name: Prompt font
+        if: ${{ !cancelled() && steps.changed.outputs.font == 'true' }}
         run: |
           .github/scripts/apt-install.sh python3-fonttools
           python3 branding/prompt-font/build.py --check system_files/usr/share/fonts/sterenn/sterenn-prompt.ttf
 
-  firefox-theme:
-    name: Firefox theme
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      # Only when the pull request changes the theme or its signed file. The
-      # job is skipped quickly otherwise
-      - name: Check whether the Firefox theme changed
-        id: changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
-          if grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)' <<< "${files}"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Firefox theme unchanged, nothing to check"
-          fi
-
-      - name: Checkout
-        if: steps.changed.outputs.changed == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      # A change to build.py that was not followed by a new signed file never
-      # reaches the image (see .github/workflows/sign-addon.yml)
-      - name: Committed theme is signed and matches its script
-        if: steps.changed.outputs.changed == 'true'
+      # Signed by Mozilla (see .github/workflows/sign-addon.yml), and the
+      # theme its script builds
+      - name: Firefox theme
+        if: ${{ !cancelled() && steps.changed.outputs.theme == 'true' }}
         run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi
 
-  avatars:
-    name: Avatars
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      # Only when the pull request changes the avatars, their pictures or
-      # Playwright. The job is skipped quickly otherwise
-      - name: Check whether the avatars changed
-        id: changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+      # Each launcher's symbol, drawn at 640 px: its ink and its longer side
+      # (branding/icons/build.py)
+      - name: Fullness of the icons
+        if: ${{ !cancelled() && steps.changed.outputs.icons == 'true' }}
         run: |
-          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
-          if grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/|\.github/playwright/)' <<< "${files}"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Avatars unchanged, nothing to check"
-          fi
-
-      - name: Checkout
-        if: steps.changed.outputs.changed == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
+          .github/scripts/apt-install.sh librsvg2-bin python3-pil
+          python3 -I branding/icons/build.py --check
 
       - name: Set up Node.js
-        if: steps.changed.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.changed.outputs.avatars == 'true' }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
       # Subjects centered to half a pixel (branding/avatars/build.py). The
       # shaders are drawn by Chromium
-      - name: Centring
-        if: steps.changed.outputs.changed == 'true'
+      - name: Centring of the avatars
+        if: ${{ !cancelled() && steps.changed.outputs.avatars == 'true' }}
         run: |
           .github/scripts/apt-install.sh python3-pil
           mkdir -p "${RUNNER_TEMP}/node"
@@ -335,40 +294,3 @@ jobs:
           npm ci --prefix "${RUNNER_TEMP}/node" --ignore-scripts
           "${RUNNER_TEMP}/node/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="${RUNNER_TEMP}/node/node_modules" python3 branding/avatars/build.py --check
-
-  icons:
-    name: Icons
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      # Only when the pull request changes the icons' script or our launchers'
-      # icons. The job is skipped quickly otherwise
-      - name: Check whether the icons changed
-        id: changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')"
-          if grep -qE '^(branding/icons/|branding/logo/|system_files/usr/share/icons/hicolor/scalable/apps/sterenn-)' <<< "${files}"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Icons unchanged, nothing to check"
-          fi
-
-      - name: Checkout
-        if: steps.changed.outputs.changed == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      # Each launcher's symbol, drawn at 640 px: its ink and its longer side
-      # (branding/icons/build.py)
-      - name: Fullness
-        if: steps.changed.outputs.changed == 'true'
-        run: |
-          .github/scripts/apt-install.sh librsvg2-bin python3-pil
-          python3 -I branding/icons/build.py --check
