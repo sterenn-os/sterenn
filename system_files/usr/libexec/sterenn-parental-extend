@@ -16,6 +16,9 @@ set -euo pipefail
 umask 022
 
 STATE_DIR=/var/lib/sterenn/parental-controls
+# The service's lock for what a child asks for, one a child, for root alone
+# (build_files/first_steps/src/parental_asks.rs)
+LOCKS=/run/sterenn
 
 usage() {
     echo "Usage: ${0##*/} <user> 5-240 [bedtime|late] | ${0##*/} <user> day | ${0##*/} <user> allow site|app <name>" >&2
@@ -39,6 +42,13 @@ if [[ ! "${user}" =~ ^[a-z_][a-z0-9_-]{0,31}$ || ! -f "/var/lib/sterenn/parental
 fi
 install -d -m 0755 "${STATE_DIR}"
 file="${STATE_DIR}/${user}.extra"
+# One at a time: two at once would each write what they read, and one would be
+# lost. After 10 s, without it
+mkdir -p "${LOCKS}"
+umask 077
+exec {lock}>"${LOCKS}/parental-requests-${user}.lock"
+umask 022
+flock -w 10 "${lock}" || echo "${user}: another request or answer has not ended" >&2
 now="$(date +%s)"
 # Keep only the last two days, and what is dated after now: the clock is
 # behind until network time sets it, or was ahead. A grant counts for its own
@@ -61,6 +71,7 @@ if ! setfacl -m "u:${user}:r" "${file}.tmp" 2>/dev/null; then
     chgrp "$(id -g "${user}")" "${file}.tmp" || true
 fi
 mv -f "${file}.tmp" "${file}"
+exec {lock}>&-
 # A request for more time that waited is answered by this time
 # (build_files/first_steps/src/parental_asks.rs)
 asked=day

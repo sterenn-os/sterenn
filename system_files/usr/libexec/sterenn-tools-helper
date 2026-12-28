@@ -56,6 +56,7 @@ LOCAL=/usr/local
 MARK=x-sterenn-disk
 MOUNT_ROOT=/var/mnt
 OVERRIDES=/var/lib/flatpak/overrides
+LOCK=/run/sterenn-disks.lock
 
 # Partition types that are never data: EFI system, Microsoft reserved,
 # Windows recovery, BIOS boot (GPT), and EFI / Windows recovery (MBR)
@@ -357,7 +358,8 @@ disk_on() { # uuid
     done < <(findmnt -rno TARGET -S "${dev}" 2>/dev/null; findmnt -rno TARGET -S "UUID=${uuid}" 2>/dev/null)
     # The partition Windows runs from: left alone (Windows' own files)
     if [[ "${fstype}" == ntfs ]]; then
-        probe="$(mktemp -d)"
+        # (disk_on runs with "||": bash goes on after a failed step)
+        probe="$(mktemp -d)" || { echo "${uuid} not-opened"; return 1; }
         if mount -t ntfs3 -o ro "${dev}" "${probe}" 2>/dev/null; then
             if [[ -d "${probe}/Windows/System32" ]]; then
                 umount "${probe}"; rmdir "${probe}"
@@ -462,6 +464,12 @@ case "$1" in
         esac
         ;;
     disks)
+        # One at a time, with a lock for root alone: two at once would each
+        # write the fstab they read. After 30 s, without it
+        umask 077
+        exec {lock}>"${LOCK}"
+        umask 022
+        flock -w 30 "${lock}" || echo "Another change of the disks has not ended" >&2
         failed=0
         for change in "${@:2}"; do
             uuid="${change%=*}"
