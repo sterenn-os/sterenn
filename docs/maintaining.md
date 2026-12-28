@@ -13,7 +13,7 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev`. The boot test is the short one, up to a session: the full one passed on the pull request, and runs again on the daily build |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
-| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
+| Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
@@ -135,7 +135,8 @@ passed go online, then the release notes and the website follow.
   build, the one the issue names ("Last checked") or a later one. If a
   change in that build still needs its 7 days in `testing` (above), wait
   for them instead. When `testing` lacks a fix for days, look at the daily
-  build (a failed run, or a base image that lags). When `stable` lacks one
+  build (a failed run, or a base image that lags) and, for the kernel of
+  `sterenn-nvidia`, at NVIDIA's modules ("An upstream that stopped"). When `stable` lacks one
   for more than 15 days, look at the last promotion. A crate of our programs
   has the day `stable` needs the fix by, which SECURITY.md promises: update it
   (see "A vulnerable crate"), then promote sooner if the weekly promotion
@@ -553,6 +554,7 @@ step. The usual causes:
 | "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
+| Image build: "No NVIDIA modules yet for the kernel …" (a warning) | Fedora has a kernel that Universal Blue has not built NVIDIA's modules for yet: `sterenn-nvidia` takes the one before | Nothing for some days. After that, the "Upstreams that stopped moving" issue names it (see "An upstream that stopped" below) |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
@@ -631,6 +633,30 @@ them. The screenshots of the boot test show both, compared with those of the
 latest daily build in the same summary (`tests/screenshot-diff.py`), for
 information: they come from a real system, where a few things move by
 themselves.
+
+### An upstream that stopped
+
+The "Upstreams that stopped moving" issue names what we build from that is
+older than it should be, with its limit
+(`.github/scripts/upstream-ages.py`):
+
+- **The base image, or Bluefin's common or brew image**: read the README and
+  the last commits of its repository. A failed build comes back by itself
+  within days. One that is no longer built needs another source: Fedora's
+  packages get their security fixes at each build of ours
+  (`05-fedora-fixes.sh`, `06-kernel.sh`), but nothing else of that image
+  moves, the codecs and Mesa of negativo17 included.
+- **The kernel**: each build takes Fedora's newest (`06-kernel.sh`). When
+  `testing` lacks it, look at the daily build. `sterenn-nvidia` alone waits
+  for the modules of NVIDIA's driver: its build log has a warning with the
+  kernel left out, and `ghcr.io/ublue-os/akmods-nvidia-open` lists those
+  that have modules (tags `main-<Fedora>-<kernel>`). When `stable` lacks it,
+  promote sooner ("The weekly stable promotion"). The days count from
+  Fedora's build: for a new series, which Fedora tests for longer, the issue
+  can open some days too soon.
+
+A limit that no longer fits an upstream's own pace is changed in the script,
+with its reason.
 
 ### A vulnerable crate
 

@@ -287,7 +287,7 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
       --compressed \
       --max-layers 127 \
       --prune /sysroot/ \
-      --label ostree.commit- --label ostree.final-diffid- \
+      --label ostree.commit- --label ostree.final-diffid- --label ostree.linux- \
       --config /chunkah-config.json \
       --output oci:/run/out/chunked
 

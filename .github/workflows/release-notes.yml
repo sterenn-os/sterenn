@@ -148,24 +148,25 @@ jobs:
               | grep -xE '[0-9]+\.[0-9]{8}(\.[0-9]+)?' || true
           }
 
-          # NVIDIA driver (EVR) of the NVIDIA image with the same tag, empty
-          # if not found: from its signed SBOM (a few MB, see build.yml),
-          # else from the image itself for the images built without one
+          # NVIDIA driver and kernel (EVR, one line each) of the NVIDIA image
+          # with the same tag, empty if not found: from its signed SBOM (a
+          # few MB, see build.yml), else from the image itself for the images
+          # built without one
           nvidia_of() {
-            local nv evr
+            local nv evrs
             nv="${image}-nvidia:$1"
-            evr="$(.github/scripts/retry.sh cosign verify-attestation --key cosign.pub --type spdxjson \
-                     --insecure-ignore-tlog=true "${nv}" 2>/dev/null \
-                   | head -n 1 \
-                   | jq -r '.payload | @base64d | fromjson | .predicate.packages[]
-                            | select(.name == "nvidia-driver") | .versionInfo' \
-                   | head -n 1)" || evr=""
-            if [[ -z "${evr}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
-              evr="$(podman run --rm --pull=never --entrypoint rpm "${nv}" \
-                       -q --qf '%{EPOCH}:%{VERSION}-%{RELEASE}' nvidia-driver 2>/dev/null)" || evr=""
+            evrs="$(.github/scripts/retry.sh cosign verify-attestation --key cosign.pub --type spdxjson \
+                      --insecure-ignore-tlog=true "${nv}" 2>/dev/null \
+                    | head -n 1 \
+                    | jq -r '.payload | @base64d | fromjson | [.predicate.packages[]] as $packages
+                             | ("nvidia-driver", "kernel") as $name
+                             | [$packages[] | select(.name == $name) | .versionInfo][0] // ""')" || evrs=""
+            if [[ -z "${evrs%%$'\n'*}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
+              evrs="$(podman run --rm --pull=never --entrypoint rpm "${nv}" \
+                        -q --qf '%{EVR}\n' nvidia-driver kernel 2>/dev/null)" || evrs=""
               podman rmi -f "${nv}" >/dev/null
             fi
-            echo "${evr}"
+            echo "${evrs}"
           }
 
           # One image at a time to keep the disk usage down. dnf's metadata is
@@ -235,9 +236,10 @@ jobs:
           # The NVIDIA image moves to stable in the same run (by tag, not
           # by digest: it has its own digests)
           nvidia_tag="${NVIDIA_TAG}"
-          nvidia="$(nvidia_of "${nvidia_tag}")"
-          echo "NVIDIA driver in ${image}-nvidia:${nvidia_tag}: ${nvidia:-not found}"
+          { read -r nvidia; read -r nvidia_kernel; } <<< "$(nvidia_of "${nvidia_tag}")" || true
+          echo "${image}-nvidia:${nvidia_tag}: NVIDIA driver ${nvidia:-not found}, kernel ${nvidia_kernel:-not found}"
           [[ -n "${nvidia}" ]] && args+=(--nvidia "${nvidia}")
+          [[ -n "${nvidia_kernel}" ]] && args+=(--nvidia-kernel "${nvidia_kernel}")
           args+=(--site "https://sterenn-os.org/" --repository "https://github.com/${REPO}")
           if [[ -n "${previous}" ]]; then
             args+=(--previous-release "${previous}")
@@ -245,7 +247,7 @@ jobs:
           # NVIDIA driver of the previous release, from the NVIDIA image's tag
           nvidia_before="${previous:-${REWRITE:+${PREVIOUS_IMAGE}}}"
           if [[ -n "${nvidia_before}" ]]; then
-            nvidia_old="$(nvidia_of "${nvidia_before}")"
+            nvidia_old="$(nvidia_of "${nvidia_before}" | head -n 1)"
             if [[ -n "${nvidia_old}" ]]; then args+=(--nvidia-old "${nvidia_old}"); fi
           fi
           if [[ -n "${OLD}" ]]; then

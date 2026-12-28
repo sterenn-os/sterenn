@@ -1,19 +1,20 @@
 #!/usr/bin/bash
-# Fedora's newest kernel, in place of the one the base image brings and locks,
-# which is as old as the base image. Fedora signs it: Secure Boot needs nothing
-# more. sterenn-nvidia takes the newest one that Universal Blue has built the
-# driver's modules for (35-nvidia.sh installs them). The initramfs comes later
-# (60-initramfs.sh).
+# Fedora's newest kernel, in place of the base image's, which is as old as the
+# base image. Fedora signs it: Secure Boot needs nothing more. sterenn-nvidia
+# takes the newest one that Universal Blue has built the driver's modules for
+# (35-nvidia.sh installs them). The initramfs comes later (60-initramfs.sh).
 set -euox pipefail
 
 packages=(kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra)
-# (updates keeps the latest build only, updates-archive the ones before)
-repos=(--repo=fedora --repo=updates --repo=updates-archive)
+repos=(--repo=fedora --repo=updates)
+if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
+    # updates keeps the latest build only, the archive the ones before. Out of
+    # reach, dnf would leave it out without a word
+    repos+=(--repo=updates-archive --setopt=updates-archive.skip_if_unavailable=False)
+fi
 installed() { rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core; }
 base="$(installed)"
 
-# The base image's lock would hide the newer ones
-dnf5 versionlock delete "${packages[@]}"
 offered="$(dnf5 -q repoquery --refresh "${repos[@]}" --arch="$(uname -m)" \
     --qf '%{version}-%{release}.%{arch}\n' kernel-core | grep . | sort -ruV)"
 modules=""
@@ -28,7 +29,7 @@ while read -r kver; do
     [[ "$(printf '%s\n' "${base}" "${kver}" | sort -V | tail -n 1)" != "${base}" ]] || break
     if [[ "${IMAGE_NAME}" == *-nvidia ]] \
         && ! grep -qxF "main-${FEDORA_MAJOR_VERSION}-${kver}" <<< "${modules}"; then
-        echo "Kernel ${kver}: no NVIDIA modules yet, trying the one before"
+        echo "::warning::No NVIDIA modules yet for the kernel ${kver}: ${IMAGE_NAME} takes one before it"
         continue
     fi
     chosen="${kver}"
@@ -46,9 +47,9 @@ if [[ "${chosen}" != "${base}" ]]; then
     rm -rf "/usr/lib/modules/${base}"
     dnf5 -y install "${repos[@]}" "${packages[@]/%/-${chosen}}"
     depmod -a "${chosen}"
+    # (a list of its symbols that only a boot partition has a use for)
+    rm -f /boot/symvers-*
 fi
-# No later step moves it: the driver's modules are built for this one
-dnf5 versionlock add "${packages[@]}"
 
 [[ "$(installed)" == "${chosen}" ]] || { echo "Kernel $(installed) instead of ${chosen}"; exit 1; }
 echo "Kernel: ${chosen} (base image: ${base})"
