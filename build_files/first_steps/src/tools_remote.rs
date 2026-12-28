@@ -126,6 +126,8 @@ pub struct Page {
     /// Being installed, for the button that was pressed
     installing: Option<Role>,
     stopping: bool,
+    /// Stopped since it was last started
+    stopped: bool,
     failed: Option<Failed<Message>>,
 }
 
@@ -140,6 +142,7 @@ impl Page {
             started: None,
             installing: None,
             stopping: false,
+            stopped: false,
             failed: None,
         }
     }
@@ -194,6 +197,7 @@ impl Page {
 
     fn launch(&mut self, role: Role) -> Task<Message> {
         self.started = Some(Instant::now());
+        self.stopped = false;
         failure::launch(
             "flatpak",
             &["run", RUSTDESK],
@@ -287,6 +291,7 @@ impl Page {
                 match result {
                     Ok(()) => {
                         self.started = None;
+                        self.stopped = true;
                         self.found.running = false;
                     }
                     Err(error) => {
@@ -301,6 +306,10 @@ impl Page {
             // RustDesk did not start: the page shows it closed
             Message::Failed(failed) => {
                 if matches!(failed.retry, Message::Start(_)) {
+                    // (closed while it started: as asked)
+                    if self.stopping || self.stopped {
+                        return Task::none();
+                    }
                     self.started = None;
                     self.found.running = false;
                 }

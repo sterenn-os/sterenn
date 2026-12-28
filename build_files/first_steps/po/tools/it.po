@@ -283,7 +283,7 @@ msgid "Colors, theme, icons, fonts and wallpaper."
 msgstr "Colori, tema, icone, caratteri e sfondo."
 
 msgid "Every setting back to its default. A copy is kept."
-msgstr "Tutto torna come all’inizio. Una copia viene conservata."
+msgstr "Impostazioni di nuovo predefinite. Una copia viene conservata."
 
 msgid "Battery charge limit"
 msgstr "Limite di carica della batteria"

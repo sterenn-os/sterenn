@@ -222,6 +222,8 @@ pub enum Part {
 #[derive(Clone, Debug)]
 pub enum Message {
     State(State),
+    /// The state read since what was under way ended
+    Reread(State),
     /// A button: asks first when the change needs it
     Ask(Job),
     Cancel,
@@ -277,9 +279,8 @@ pub struct Page {
     state: Option<State>,
     /// The tiles to show until the state is read
     present: Present,
+    /// (once it worked, until the state read since says so)
     busy: Option<Job>,
-    /// It worked: its row waits for the state read since, which says so
-    ended: bool,
     asking: Option<Job>,
     /// The category whose list is shown in place of the tiles, the apps
     /// ticked in each list, the list being applied
@@ -339,14 +340,14 @@ fn info_row<'a>(icon: &'static str, title: &'static str, value: String) -> Eleme
         .into()
 }
 
-fn refresh() -> Task<Message> {
+fn refresh(message: fn(State) -> Message) -> Task<Message> {
     Task::perform(
         async {
             tokio::task::spawn_blocking(read_state)
                 .await
                 .unwrap_or_default()
         },
-        |state| cosmic::Action::App(Message::State(state)),
+        move |state| cosmic::Action::App(message(state)),
     )
 }
 
@@ -356,7 +357,6 @@ impl Page {
             state: None,
             present: Present::read(),
             busy: None,
-            ended: false,
             asking: None,
             open: None,
             chosen: vec![BTreeSet::new(); CATEGORIES.len()],
@@ -388,7 +388,7 @@ impl Page {
         } else {
             Task::none()
         };
-        (page, Task::batch([refresh(), restore]))
+        (page, Task::batch([refresh(Message::State), restore]))
     }
 
     /// A change of the desktop's look, said with a button to take it back.
@@ -425,9 +425,6 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => {
-                if std::mem::take(&mut self.ended) {
-                    self.busy = None;
-                }
                 self.disks_reread(&state.disks);
                 let first = self.state.replace(state).is_none();
                 // A list opened before the state was read (the quick
@@ -449,6 +446,10 @@ impl Page {
                     }
                     return open;
                 }
+            }
+            Message::Reread(state) => {
+                self.busy = None;
+                return self.update(Message::State(state));
             }
             Message::Ask(job) => {
                 if job.question().is_some() {
@@ -475,10 +476,12 @@ impl Page {
             }
             Message::Done(job, result) => {
                 // (the theme shows the change since the press)
-                self.ended = matches!(result, Some(Ok(()))) && !matches!(job, Job::Dark(_));
-                if !self.ended {
+                let read = if matches!(result, Some(Ok(()))) && !matches!(job, Job::Dark(_)) {
+                    Message::Reread
+                } else {
                     self.busy = None;
-                }
+                    Message::State
+                };
                 let toast = match result {
                     None => Task::none(),
                     Some(Err(failure)) => {
@@ -496,7 +499,7 @@ impl Page {
                         (_, None) => Task::none(),
                     },
                 };
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(read)]);
             }
             Message::OpenSettings(page) => {
                 return self.launch(
@@ -682,7 +685,7 @@ impl Page {
                         self.toast(CATEGORIES[n].done)
                     }
                 };
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(Message::State)]);
             }
             Message::Transfer(message) => return self.transfer_update(message),
             Message::Disks(message) => return self.disks_update(message),

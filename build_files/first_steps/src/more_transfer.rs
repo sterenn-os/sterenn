@@ -327,7 +327,7 @@ impl Page {
                     ));
                 }
                 self.restore = Some(Step::Done(rows, notes));
-                return refresh();
+                return refresh(Message::State);
             }
             TransferMessage::Close => self.restore = None,
             TransferMessage::OpenLocalSend => {

@@ -6,7 +6,7 @@
 // disk (a file still open on it, Windows not shut down), or that the helper
 // itself failed.
 
-use super::{Message, Page, refresh};
+use super::{Message, Page, State, refresh};
 use crate::common::state_icon;
 use crate::disks::{self, Disk, Status};
 use crate::failure::{self, Failed, Failure};
@@ -29,15 +29,16 @@ pub enum DisksMessage {
     Again,
     /// What the helper said (None: the password prompt was dismissed)
     Done(Option<Result<String, Failure>>),
+    /// The state read since all of it worked
+    Reread(State),
 }
 
 /// The list: the disks switched on, and what Apply was last asked for
 #[derive(Default)]
 pub struct DisksView {
     on: BTreeSet<String>,
+    /// (once all of it worked, until the disks read since say so)
     applying: bool,
-    /// All of it worked: Apply waits for the disks read since
-    ended: bool,
     /// The checkboxes as they were when Apply was pressed
     asked: BTreeSet<String>,
     /// What the card of a failure is called: the one disk to open, or the
@@ -163,9 +164,9 @@ impl Page {
             }
             DisksMessage::Done(result) => {
                 self.disks.applying = false;
-                self.disks.ended = false;
                 let again = Message::Disks(DisksMessage::Again);
                 let title = self.disks.title.clone();
+                let mut read: fn(State) -> Message = Message::State;
                 let toast = match result {
                     None => return Task::none(),
                     Some(Err(failure)) => {
@@ -179,7 +180,7 @@ impl Page {
                         }
                         if notes.is_empty() {
                             self.disks.applying = true;
-                            self.disks.ended = true;
+                            read = |state| Message::Disks(DisksMessage::Reread(state));
                             self.toast("Done.")
                         } else {
                             // What the helper told about a disk: known, not
@@ -192,7 +193,11 @@ impl Page {
                 };
                 // The list then shows the disks as they are now (Page::update,
                 // Message::State)
-                return Task::batch([toast, refresh()]);
+                return Task::batch([toast, refresh(read)]);
+            }
+            DisksMessage::Reread(state) => {
+                self.disks.applying = false;
+                return self.update(Message::State(state));
             }
         }
         Task::none()
@@ -200,9 +205,6 @@ impl Page {
 
     /// The disks read again: the switches show what is set now
     pub(super) fn disks_reread(&mut self, disks: &[Disk]) {
-        if std::mem::take(&mut self.disks.ended) {
-            self.disks.applying = false;
-        }
         if !self.disks.applying {
             self.disks.on = switched_on(disks);
         }
@@ -380,6 +382,18 @@ mod tests {
         ] {
             assert_eq!(asked(changes), tr("Other disks"), "{changes:?}");
         }
+    }
+
+    /// As in more_jobs.rs: Apply waits for the disks read since
+    #[test]
+    fn apply_waits_for_the_disks_read_since() {
+        let (mut page, _) = Page::new();
+        let done = Message::Disks(DisksMessage::Done(Some(Ok(String::new()))));
+        let _ = page.update(done);
+        let _ = page.update(Message::State(State::default()));
+        assert!(page.disks.applying);
+        let _ = page.update(Message::Disks(DisksMessage::Reread(State::default())));
+        assert!(!page.disks.applying);
     }
 
     /// However the helper ends, it is told: what it said about a disk as

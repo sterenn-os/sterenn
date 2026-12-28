@@ -123,7 +123,11 @@ fn someone_helps_from_afar() {
                     mkdir -p "$app" ;;
                 run)
                     [ ! -e "$ROOT/slow" ] || { sleep 1; : > "$ROOT/opened"; }
-                    : > "$ROOT/runs" ;;
+                    : > "$ROOT/runs"
+                    [ -e "$ROOT/slow" ] || exit 0
+                    while [ -e "$ROOT/runs" ]; do sleep 0.1; done
+                    : > "$ROOT/killed"
+                    exit 137 ;;
                 ps) [ ! -e "$ROOT/runs" ] || echo com.rustdesk.RustDesk ;;
                 kill) rm "$ROOT/runs" ;;
             esac"#,
@@ -140,13 +144,18 @@ fn someone_helps_from_afar() {
         lea.sees("Receive help");
         waits_for(&mut lea, host, "flatpak kill com.rustdesk.RustDesk");
 
-        // Stopped before RustDesk is there: it does not open afterwards
+        // Stopped before RustDesk is there: it does not open afterwards,
+        // and its end is not a failure to start
         host.write("/slow", "");
         lea.clicks("Start");
         lea.clicks("Stop the help");
         assert!(!host.exists("/opened"));
         lea.sees("Receive help");
         assert!(host.exists("/opened") && !host.exists("/runs"));
+        lea.until(|_| host.exists("/killed"));
+        let ended = std::time::Instant::now();
+        lea.until(|_| ended.elapsed() > std::time::Duration::from_secs(1));
+        assert!(!lea.shows("Try again"));
     });
 }
 

@@ -214,7 +214,7 @@ pub(crate) fn set_up(disk: &str, protected: bool, family: bool, left_out: &[&str
     }
     // (another drive: its copies start again)
     save(&State::default());
-    crate::systemctl(&["start", "--no-block", "sterenn-backup.service"])
+    crate::start_copy()
 }
 
 /// The copies' folder on the drive mounted at `at`: a new one when there is
@@ -311,7 +311,7 @@ pub(crate) fn renew(uid: u32) -> u8 {
     state.checked = None;
     state.check_part = 0;
     save(&state);
-    crate::systemctl(&["start", "--no-block", "sterenn-backup.service"])
+    crate::start_copy()
 }
 
 /// A new folder of copies on the drive mounted at `at`, with the password
