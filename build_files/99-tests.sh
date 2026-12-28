@@ -31,7 +31,8 @@ test -x /usr/share/ublue-os/system-setup.hooks.d/05-basic-graphics.sh
 grep -q '^function version-script-check()' /usr/lib/ublue/setup-services/libsetup.sh
 grep -q '^function version-script-commit()' /usr/lib/ublue/setup-services/libsetup.sh
 
-# ublue signing keys present (otherwise updates from ghcr.io/ublue-os are impossible)
+# Universal Blue's images are checked: the NVIDIA modules come from them, and
+# a computer that was switched from one of them can go back to it
 jq -e '.transports.docker."ghcr.io/ublue-os"' /etc/containers/policy.json >/dev/null
 # No Bluefin wallpapers
 test ! -e /usr/share/backgrounds/bluefin
@@ -952,6 +953,10 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     ffmpeg gstreamer1-plugin-libav gstreamer1-plugins-good \
     liberation-sans-fonts google-carlito-fonts google-crosextra-caladea-fonts \
     gnome-disk-utility papers-thumbnailer gnome-epub-thumbnailer cabextract
+# Cisco alone may give its openh264. Without this stand-in, dnf brings it with
+# another package, and the live ISO's installer cannot be added
+rpm -q noopenh264
+if rpm -q openh264 || grep -h excludepkgs /etc/dnf/repos.override.d/*; then exit 1; fi
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
 [[ "$(systemctl is-enabled passim.service || true)" == masked ]]
@@ -1739,15 +1744,24 @@ elif rpm -q kmod-nvidia; then
     echo "kmod-nvidia in a non-NVIDIA image"; exit 1
 fi
 
-# Only Fedora's repositories stay enabled (idea from Aurora): a third-party
-# repository left on would feed `dnf`/`rpm-ostree install` on installed
-# systems. fedora-multimedia (negativo17) is enabled by base-main itself for
-# the codecs, as in every Universal Blue image.
+# Only Fedora's repositories stay enabled: a third-party repository left on
+# would feed `dnf` and `rpm-ostree install` on installed systems.
+# fedora-multimedia (negativo17) stays for the video formats and the graphics
+# drivers (02-desktop-base.sh), which an install there must match.
 allowed_repos='^(fedora|updates|updates-archive|fedora-multimedia)$'
 enabled_repos="$(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')"
 if unexpected="$(grep -vE "${allowed_repos}" <<<"${enabled_repos}")"; then
     echo "Unexpected enabled repositories:"; echo "${unexpected}"; exit 1
 fi
+# In the files too: rpm-ostree does not read what `dnf5 config-manager` sets
+for file in /etc/yum.repos.d/*.repo /usr/share/dnf5/repos.d/*.repo; do
+    case "${file##*/}" in
+        fedora.repo | fedora-updates.repo | fedora-updates-archive.repo) continue ;;
+    esac
+    if [[ "$(grep -c '^\[' "${file}")" != "$(grep -cE '^enabled *= *(0|false)$' "${file}")" ]]; then
+        echo "A repository is on in ${file}"; exit 1
+    fi
+done
 
 # No ESP automount on /boot, which made ostree drop staged updates
 # (50-services.sh). ostree 2026.7 has the fix: the build log says when the
@@ -1757,6 +1771,56 @@ ostree_version="$(rpm -q --qf '%{VERSION}' ostree)"
 if [[ "$(printf '%s\n' 2026.7 "${ostree_version}" | sort -V | head -1)" == 2026.7 ]]; then
     echo "::notice::ostree ${ostree_version} has the /boot fix: the systemd-gpt-auto-generator mask of 50-services.sh can go"
 fi
+
+# The base (02-desktop-base.sh), made from Fedora's image for servers
+# - none of its server tools: disks unlocked from the network, crash dumps,
+#   a root partition that grows at each start, updates that go around ours
+for package in clevis cloud-utils-growpart console-login-helper-messages kdump-utils; do
+    if rpm -q "${package}"; then echo "${package} is back in the image"; exit 1; fi
+done
+test ! -e /usr/lib/systemd/system/bootc-generic-growpart.service
+if grep -qE '(^|/)clevis' /tmp/initramfs.txt; then echo "Clevis in the initramfs"; exit 1; fi
+# - the system accounts have the numbers of build_files/system-ids, which an
+#   installed computer already gave files to. A package that brings a new
+#   account gets a line there, with the number of this message.
+ids=(/ctx/build_files/system-ids/etc.conf)
+[[ "${IMAGE_NAME}" != *-nvidia ]] || ids+=(/ctx/build_files/system-ids/etc-nvidia.conf)
+for table in passwd group; do
+    diff -u <(cut -d : -f 1,3 "/ctx/build_files/system-ids/${table}" | sort) \
+        <(cut -d : -f 1,3 "/usr/lib/${table}" | sort) \
+        || { echo "::error::/usr/lib/${table} differs from build_files/system-ids/${table}"; exit 1; }
+    kind=u
+    [[ "${table}" == passwd ]] || kind=g
+    diff -u <({ echo root:0; [[ "${kind}" == u ]] || echo wheel:10
+            awk -v kind="${kind}" '$1 == kind { sub(/:.*/, "", $3); print $2 ":" $3 }' "${ids[@]}"; } | sort) \
+        <(cut -d : -f 1,3 "/etc/${table}" | sort) \
+        || { echo "::error::/etc/${table} differs from ${ids[*]#/ctx/}"; exit 1; }
+    test -z "$(cut -d : -f 1,3 "/usr/lib/${table}" "/etc/${table}" | sort -u | cut -d : -f 2 | sort | uniq -d)" \
+        || { echo "::error::Two entries of ${table} have the same number"; exit 1; }
+done
+test -z "$(find /usr /etc -xdev \( -nouser -o -nogroup \) -print -quit)"
+# - no account has a password
+if grep -vE '^[^:]+:[!*]' /etc/shadow; then echo "An account has a password, or none asked"; exit 1; fi
+# - /opt and /usr/local are writable, and packages find their folders in /var
+[[ "$(readlink /opt)" == var/opt && "$(readlink /usr/local)" == ../var/usrlocal ]]
+grep -qx 'd /var/lib/AccountsService 0775 root root - -' /usr/lib/tmpfiles.d/sterenn-var.conf
+grep -qx 'd /var/cache/cups 0770 root lp - -' /usr/lib/tmpfiles.d/sterenn-var.conf
+[[ "$(stat -c '%a %U:%G' /etc/polkit-1/rules.d)" == "750 root:polkitd" ]]
+# - an installed computer gets GRUB's and shim's fixes on its boot partition:
+#   bootupd compares it with these versions, and copies these files
+for part in grub2:grub2-efi-x64 shim:shim-x64; do
+    evr="$(rpm -q --qf '%|EPOCH?{%{EPOCH}:}|%{VERSION}-%{RELEASE}' "${part#*:}")"
+    jq -e --arg name "${part%:*}" --arg evr "${evr}" \
+        '[.versions[] | select(.name == $name) | .evr] == [$evr]' \
+        /usr/lib/bootupd/updates/EFI.json
+    [[ "$(find "/usr/lib/efi/${part%:*}" -mindepth 1 -maxdepth 1 | wc -l)" == 1 ]]
+done
+test -s /usr/lib/efi/grub2/*/EFI/fedora/grubx64.efi
+test -s /usr/lib/efi/shim/*/EFI/BOOT/BOOTX64.EFI
+# - the menu's counters of good starts, which Fedora's image leaves out
+systemctl --global is-enabled grub-boot-success.timer
+# - a shell in the rescue mode, where root has no password to type
+test -x /usr/lib/systemd/system-generators/sterenn-rescue-shell
 
 # Signature check turned on for systems switched to Sterenn OS without it
 test -x /usr/libexec/sterenn-signed-updates
@@ -1771,9 +1835,8 @@ grep -q "ConditionPathExists=!/run/ostree-booted" /usr/lib/systemd/system/system
 test -x /usr/libexec/sterenn-root-mount-options
 systemctl is-enabled sterenn-root-mount-options.service
 
-# System tuning shared with Bluefin and Aurora (most of it comes from Fedora,
-# ublue-os/main and projectbluefin/common, tests/vm-lib.sh vm_check_tuning
-# checks that it is active on a booted system)
+# System tuning (most of it comes from Fedora and projectbluefin/common,
+# tests/vm-lib.sh vm_check_tuning checks that it is active on a booted system)
 # - weekly TRIM of the mounted filesystems, not of the fstab "/" line
 systemctl is-enabled fstrim.timer
 systemctl cat fstrim.service | grep -q -- '--listed-in /proc/self/mountinfo '
@@ -1788,9 +1851,9 @@ for setting in vm.swappiness=180 vm.page-cluster=0 vm.dirty_bytes=268435456 \
     last="$(sed -nE "s/^[[:space:]]*${key//./\\.}[[:space:]]*=[[:space:]]*//p" <<<"${sysctl_config}" | tail -n 1)"
     [[ "${key}=${last}" == "${setting}" ]] || { echo "sysctl ${key} is '${last}', expected ${setting#*=}"; exit 1; }
 done
-# - CA certificates and crypto policies regenerated after each update
-#   (ublue-os/main), coredumps kept 5 days instead of 14
-systemctl is-enabled bootc-update-ca-trust.service bootc-update-crypto-policies.service
+# - CA certificates and crypto policies regenerated after each update,
+#   coredumps kept 5 days instead of 14
+systemctl is-enabled atomic-update-ca-trust.service sterenn-crypto-policies.service
 grep -q '^d /var/lib/systemd/coredump .* 5d$' /usr/lib/tmpfiles.d/coredump.conf
 # - zstd-compressed initramfs, with FIDO2 and PKCS#11 unlocking (passkeys,
 #   smart cards) next to TPM2 (projectbluefin/common dracut config)
@@ -1844,7 +1907,9 @@ sterenn-update-check.service 7.9
 sterenn-family-folder.service 8.0
 sterenn-signed-updates.service 8.1
 sterenn-root-mount-options.service 8.3
+sterenn-manual-index.service 8.4
 sterenn-backup-daily.service 9.4
+sterenn-crypto-policies.service 9.4
 sterenn-login-screen@tty2.service 9.6
 UNITS
 for unit in /usr/lib/systemd/system/sterenn-*.service; do
@@ -1856,8 +1921,18 @@ for unit in $(grep -lx 'Type=oneshot' /usr/lib/systemd/system/{sterenn-*,flatpak
     grep -q '^TimeoutStartSec=' "${unit}" || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
 done
 
+# The base (02-desktop-base.sh): what it starts by itself and gives rights
+# to, against image-diff/base.txt. Not its packages' names: Fedora moves them
+# from one to another.
+base_expected=/ctx/build_files/image-diff/base.txt
+if ! diff -u <(grep -v '^#' "${base_expected}" | sed -E 's/[[:space:]]+# .*$//' | LC_ALL=C sort) \
+        <(grep -v '^package ' /tmp/image-state/base); then
+    echo "::error::The base starts, or gives rights to, other things than ${base_expected#/ctx/} says (diff above)."
+    exit 1
+fi
+
 # What the build changed in its base, and Bluefin's files that run or give
-# rights (build.sh, 10-system-files.sh): a change shows here and fails the
+# rights (02-desktop-base.sh, 10-system-files.sh): a change shows here and fails the
 # build until it has had a look and image-diff/<image>.txt says so. The lines
 # to write there are printed below. With PACKAGE_DRIFT=warn (testing builds of
 # main), a change of package names alone only warns: the workflow lists it in

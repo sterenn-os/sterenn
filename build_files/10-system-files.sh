@@ -3,13 +3,6 @@
 # dropping everything that only matters for GNOME.
 set -euox pipefail
 
-# These base-main packages are replaced by projectbluefin/common files
-# (see ublue-os/bluefin build_files/shared/build.sh).
-readarray -t UBLUE_PKGS < <(rpm -qa --qf '%{NAME}\n' ublue-os-luks ublue-os-just ublue-os-udev-rules ublue-os-signing ublue-os-update-services)
-if [[ "${#UBLUE_PKGS[@]}" -gt 0 ]]; then
-    dnf5 -y remove "${UBLUE_PKGS[@]}"
-fi
-
 STAGE=/tmp/system_files
 mkdir -p "${STAGE}"
 cp -a /ctx/system_files/common/. "${STAGE}/"

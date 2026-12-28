@@ -286,6 +286,14 @@ names_hold() { # after what
         || { echo "::error::The boot menu does not name the versions rightly $1 (above)"; errors=1; }
 }
 names_hold "after the update"
+# The boot partition got the GRUB and the shim of the new image
+if ! vm 'systemctl is-active --quiet bootloader-update.service && bootupctl validate' \
+    || [[ -n "$(vm 'bootupctl status --print-if-available')" ]]; then
+    echo "::error::The boot partition was not updated with the system"
+    vm 'bootupctl status; journalctl -b --no-pager -u bootloader-update.service' || true
+    errors=1
+fi
+log "Boot partition: $(vm 'bootupctl status' | tr '\n' ' ')"
 # The defaults migration at the update's first boot: what it reset in the
 # test user's account, and the panel and dock settings the account still has
 # of its own

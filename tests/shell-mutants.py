@@ -260,8 +260,8 @@ def root_scripts():
             if file.is_file():
                 lines = re.sub(r"^\s*#.*", "", file.read_text(encoding="utf-8"), flags=re.M)
                 started |= {IMAGE / script for script in re.findall(r"/(usr/(?:libexec|bin)/[\w.-]+)", lines)}
-    for kind in ("system", "privileged"):
-        started |= set((IMAGE / f"usr/share/ublue-os/{kind}-setup.hooks.d").glob("*"))
+    for folder in ("lib/systemd/system-generators", "share/ublue-os/system-setup.hooks.d", "share/ublue-os/privileged-setup.hooks.d"):
+        started |= set((IMAGE / "usr" / folder).glob("*"))
     return sorted(str(script.relative_to(IMAGE)) for script in started if script.is_file()
                   and re.match(r"#!.*\b(ba)?sh\b", script.read_text(encoding="utf-8", errors="replace")))
 

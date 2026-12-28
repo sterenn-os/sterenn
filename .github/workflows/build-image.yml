@@ -142,13 +142,10 @@ jobs:
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         id: syft
 
-      # base-main, brew and projectbluefin/common must carry their publishers'
-      # signatures. The build then uses the verified base-main digest
+      # brew, projectbluefin/common and the rechunker must carry their
+      # publishers' signatures
       - name: Verify the source images
-        run: |
-          set -euo pipefail
-          base_ref="$(just verify-sources)"
-          echo "BASE_IMAGE_REF=${base_ref}" >> "${GITHUB_ENV}"
+        run: just verify-sources
 
       # The image is built, rechunked, boot-tested and pushed in the root podman
       # storage, where `bootc install` (tests/vm-lib.sh) reads it: no copy from
@@ -177,6 +174,14 @@ jobs:
             echo N | sudo tee "/sys/module/overlay/parameters/${param}" >/dev/null
           done
           ${root_env} podman info --format '{{ json .Store.GraphStatus }}'
+
+      # The base image's files must be the ones of packages that Fedora signed.
+      # The build then uses that very image
+      - name: Verify the base image
+        run: |
+          set -euo pipefail
+          base_ref="$(${ROOT_ENV} just verify-base)"
+          echo "BASE_IMAGE_REF=${base_ref}" >> "${GITHUB_ENV}"
 
       # The rechunker's image, before the build rather than after it
       - name: Pull the rechunker

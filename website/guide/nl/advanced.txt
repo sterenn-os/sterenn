@@ -1,7 +1,7 @@
 title: Voor ervaren gebruikers
 head: Voor ervaren gebruikers · Handleiding van Sterenn OS
 description: De terminal, een AI-assistent, ujust-opdrachten, Homebrew, Distrobox, ontwikkeltools, updatekanalen, oudere versies, virtuele machines, de TPM2-chip en Secure Boot.
-lead: Niets op deze pagina heb je dagelijks nodig. Sterenn OS is een atomaire image, gebouwd op de basis van Universal Blue: het systeem is alleen-lezen en wordt in zijn geheel bijgewerkt, en je apps en tools staan er los van.
+lead: Niets op deze pagina heb je dagelijks nodig. Sterenn OS is een atomaire image, gebouwd op de officiële image van Fedora: het systeem is alleen-lezen en wordt in zijn geheel bijgewerkt, en je apps en tools staan er los van.
 
 ## De tools voor ervaren gebruikers {#tools | In het Bedieningspaneel}
 In het **Bedieningspaneel** verzamelt **Geavanceerd**, onderaan het menu, wat handig is als je weet wat je doet. Dit item staat niet op het account van een kind.

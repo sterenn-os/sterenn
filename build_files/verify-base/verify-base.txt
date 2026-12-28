@@ -1,0 +1,106 @@
+# What Fedora's bootable image has next to the files of its packages, for
+# verify-base.py. A line is one of:
+#   written PATTERN     made from the packages when the image is built
+#   folders PATH        settings of systemd-tmpfiles, for folders of /var alone
+#   file SHA256 PATH    a file that runs or that has settings, as it was read
+#   link PATH TARGET    a link to a file that only a started system has
+# When Fedora changes one, the check gives the new line: read the file before
+# the line goes in here.
+
+# Caches and indexes
+written /etc/ld.so.cache
+written /etc/crypto-policies/state/*
+written /etc/udev/hwdb.bin
+written /usr/lib/fontconfig/cache/*
+written /usr/lib/locale/locale-archive
+written /usr/lib64/gconv/gconv-modules.cache
+written /usr/lib64/gio/modules/giomodule.cache
+written /usr/share/glib-2.0/schemas/gschemas.compiled
+written /usr/share/mime/*
+# The list of the kernel's modules and its initramfs: 06-kernel.sh and
+# 60-initramfs.sh make them again
+written /usr/lib/modules/*/modules.*
+written /usr/lib/modules/*/initramfs.img
+# The lists of packages, whose signatures are checked
+written /usr/share/rpm/*
+written /usr/lib/sysimage/rpm-ostree-base-db/*
+written /usr/share/rpm-ostree/treefile.json
+written /usr/lib/rpm-ostree/tmpfiles.d/*
+# The names of programs that several packages offer, and the versions of GRUB
+# that 05-fedora-fixes.sh writes again
+written /etc/alternatives-admindir/*
+written /usr/lib/bootupd/updates/*.json
+# SELinux's policy: the modules that packages add to Fedora's (which are
+# checked), and what is made from them all, again with each package that adds one
+written /etc/selinux/targeted/active/modules/200/*
+written /etc/selinux/targeted/active/[!m]*
+written /etc/selinux/targeted/active/modules_checksum
+written /etc/selinux/targeted/contexts/files/file_contexts*
+written /etc/selinux/targeted/policy/policy.*
+# 02-desktop-base.sh makes these again, from the packages or from its own files
+written /etc/pki/ca-trust/extracted/*
+written /usr/lib64/python3.*/*.pyc
+written /usr/share/crypto-policies/python/*.pyc
+written /etc/group
+written /etc/gshadow
+written /usr/lib/group
+written /usr/lib/passwd
+# 02-desktop-base.sh takes these out
+written /usr/lib/dracut/dracut.conf.d/30-bootc-standard.conf
+written /usr/lib/dracut/dracut.conf.d/50-bootc-clevis.conf
+written /usr/lib/systemd/system-preset/86-bootc-standard.preset
+written /usr/lib/systemd/system/bootc-generic-growpart.service
+written /usr/lib/tmpfiles.d/konflux-buildinfo-contentsets.conf
+written /usr/libexec/bootc-base-imagectl
+written /usr/libexec/bootc-generic-growpart
+written /usr/share/doc/bootc-base-imagectl/*
+
+# The accounts, none with a password, and the sign-in
+file 30769ce03a7df14c85a46254f196a769d2dfc1fa7c9dafcd558a04f872a480d7 /etc/authselect/authselect.conf
+file d708aaec42f875da6c26fe2be6392839cb17db56fe3beec9a0287d95e3490627 /etc/authselect/dconf-db
+file f680d1c813b3a20639b00df27c4053c27d9b8aad2df4dffff43947fa9098fef1 /etc/authselect/dconf-locks
+file 9e0ea3820ffe5b6ff6f4cea4896b40e244077830538ea824911759095f8b4a8a /etc/authselect/fingerprint-auth
+file 45d695171ffd56832287480509562042439dc62d1b71a25e6a40df9276b285f7 /etc/authselect/nsswitch.conf
+file 2e53f704372b6c7fb69cdc4dfd6c27456d642c83feff8b1588fa1f9cb1126cd0 /etc/authselect/password-auth
+file c1ecd4d1a5b5de7d26e3336cd33551d1d65e13751b5f46405183472895838a9d /etc/authselect/postlogin
+file 9e0ea3820ffe5b6ff6f4cea4896b40e244077830538ea824911759095f8b4a8a /etc/authselect/smartcard-auth
+file 9e0ea3820ffe5b6ff6f4cea4896b40e244077830538ea824911759095f8b4a8a /etc/authselect/switchable-auth
+file 2e53f704372b6c7fb69cdc4dfd6c27456d642c83feff8b1588fa1f9cb1126cd0 /etc/authselect/system-auth
+file 7e1728a526cd15672ed11ef5db055f524f745938e1c308ac107a909dcc03caf7 /etc/default/useradd
+file ce6b2758be95a37caea8c23ed8f979888be8509036df1bf105fa4c7514240664 /etc/passwd
+file 0a2c78ee536a56f94f1cad446b82b034d14207367a0088b83dcef16760ba96ae /etc/shadow
+file 45a88e003967ec6d258048c4b73df3e26d0980317f6ad90692c04f4e1e7d4c78 /usr/share/authselect/vendor/local/nsswitch.conf
+file 5f89603dc80862194dfeb53288be9e08af0766ed47b17f6147e76a27d67ab2d0 /usr/share/authselect/vendor/sssd/nsswitch.conf
+file 495473ec9b731026c1f3a02d46a86662b3081f3f4631931d9b74288996610211 /usr/share/authselect/vendor/winbind/nsswitch.conf
+# Settings of an image that updates as a whole
+folders /usr/lib/tmpfiles.d/rpm-ostree-autovar.conf
+file 85907f2a81cec2526ecf94651b3aec8c26a84a57276e0f75ad23a3f45cbc01d0 /etc/crypto-policies/config
+file e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 /etc/machine-id
+file 80134a263d874d1687a43513a09b6cc8fdc2998e623c1c1670cb5769a85ce942 /etc/selinux/config
+file d92aea1e67e7a8e8f1fb009550095d16d3322373ceb82dc9d721b4ec1e5086b5 /etc/selinux/semanage.conf
+file 0d8d4d865b273be463dab987b9752331e12238d7445090d57728aad1b386fbd1 /usr/lib/dracut/dracut.conf.d/20-bootc-base.conf
+file 49c58e9a049b6120e95e14fc71eed86c80090bd6b50609b0e5df9d477da1559b /usr/lib/dracut/dracut.conf.d/22-bootc-generic.conf
+file a487c01c8717aec2b2bfe93d743d87bcbbf51ec6c9b5a08f2594ac614e920c02 /usr/lib/dracut/dracut.conf.d/49-bootc-tpm2-tss.conf
+file 4054956ea0885578edeeeab10f1489384f656142b445c008f8256e1072baa957 /usr/lib/dracut/dracut.conf.d/59-altfiles.conf
+file 18b181f830bc99790ad3b56f17e80e96cbbf1b2b9a4793082964975806c2c0ea /usr/lib/kernel/install.conf
+file 18b181f830bc99790ad3b56f17e80e96cbbf1b2b9a4793082964975806c2c0ea /usr/lib/kernel/install.conf.d/00-bootc-kernel-layout.conf
+file 06e212012ede5dfecf598f8cdb57bdb17450bb2a3e957598d2e0d23effff10d7 /usr/lib/ostree/prepare-root.conf
+file a31c3ae010657f96ca91b54b91cc2faec8b3d511b0507306edc6575d60d89b64 /usr/lib/rpm/macros.d/macros.rpm-ostree
+file beb4bc5630ee1f798e7abe8ab27a5dfc293edc08188def6c7120556cab1c64aa /usr/lib/systemd/journald.conf.d/10-centos-bootc-persistent.conf
+file 9edb99868d7ea891f5f68f7e2cf6ac7daa73b328e8bfdb03ffadddc533c60153 /usr/lib/systemd/system-preset/85-bootc-bootloader-update.preset
+file e3edd329db23737c20b811a6fa45b8191666ae78338a347efbff9890d239b88f /usr/lib/systemd/system-preset/85-bootc.preset
+file ca53082b049a40a098cb60349511920ff02b95a400398acdd156fc78dda7f25d /usr/lib/systemd/system/atomic-update-ca-trust.service
+file 2dd8ea0e27ce15f7182dc9d358dbeead11880dec0fd7aefc9511ede98aa96680 /usr/lib/tmpfiles.d/bootc-base-rpmstate.conf
+file f7b2706ad3e3592a953ab06cb962d461343bf672156304559d1ddf6eb6e7d02b /usr/lib/tmpfiles.d/provision.conf
+file e4ed48d9a9b95c154bb06556ce8b878da64a24ccb49ff55e976a49715a4ab0d0 /usr/lib/tmpfiles.d/rpm-ostree-0-integration-opt-usrlocal.conf
+file f03c7703669ff2e6b9c8bde60bddf772a78bb9b0ca7b3b9770375c1f6fef89cf /usr/lib/tmpfiles.d/rpm-ostree-0-integration.conf
+file 903d61b99ad241994ba08529c8e20c32f51147d2e8fb4e15122af066adf10f42 /usr/share/dnf5/libdnf.conf.d/20-ostree-installonlypkgs.conf
+file 2cb82732c4b5bc8f1269830be9846c8d30971c67b3593e47bbd6bd69a89e79bf /usr/share/dnf5/libdnf.conf.d/20-ostree-protect_running_kernel.conf
+# The folders of people and services are in /var
+link /home var/home
+link /media run/media
+link /mnt var/mnt
+link /root var/roothome
+link /srv var/srv
+# Made by systemd-resolved
+link /etc/resolv.conf ../run/systemd/resolve/stub-resolv.conf

@@ -1,7 +1,7 @@
 title: Dla doświadczonych
 head: Dla doświadczonych · Podręcznik Sterenn OS
 description: Terminal, asystent AI, polecenia ujust, Homebrew, Distrobox, narzędzia programistyczne, kanały aktualizacji, starsze wersje, maszyny wirtualne, układ TPM2 i Secure Boot.
-lead: Nic z tej strony nie jest potrzebne na co dzień. Sterenn OS to obraz atomowy zbudowany na bazie Universal Blue: system jest tylko do odczytu i aktualizowany w całości, a twoje aplikacje i narzędzia żyją oddzielnie od niego.
+lead: Nic z tej strony nie jest potrzebne na co dzień. Sterenn OS to obraz atomowy zbudowany na oficjalnym obrazie Fedory: system jest tylko do odczytu i aktualizowany w całości, a twoje aplikacje i narzędzia żyją oddzielnie od niego.
 
 ## Narzędzia dla doświadczonych {#tools | W Centrum sterowania}
 W **Centrum sterowania** pozycja **Zaawansowane**, na dole menu, zbiera to, co przydaje się, gdy wiesz, co robisz. Tej pozycji nie ma na koncie dziecka.

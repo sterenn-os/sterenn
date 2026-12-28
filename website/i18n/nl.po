@@ -108,8 +108,8 @@ msgstr "Contact"
 msgid "Legal notice"
 msgstr "Juridische informatie"
 
-msgid "Built on <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic and the <a href=\"https://universal-blue.org/\">Universal Blue</a> base images, and inspired by <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by Fedora, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
-msgstr "Gebouwd op <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic en de basisimages van <a href=\"https://universal-blue.org/\">Universal Blue</a>, en geïnspireerd door <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is een onafhankelijk project, niet verbonden aan of gesteund door Fedora, Universal Blue, Bluefin of <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Andere namen en logo’s zijn handelsmerken van hun eigenaars."
+msgid "Built from the official image of <a href=\"https://fedoraproject.org/\">Fedora</a>, with parts of <a href=\"https://universal-blue.org/\">Universal Blue</a> and <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by the Fedora Project, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
+msgstr "Gebouwd op de officiële image van <a href=\"https://fedoraproject.org/\">Fedora</a>, met onderdelen van <a href=\"https://universal-blue.org/\">Universal Blue</a> en <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is een onafhankelijk project, niet verbonden aan of gesteund door het Fedora Project, Universal Blue, Bluefin of <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Andere namen en logo’s zijn handelsmerken van hun eigenaars."
 
 msgctxt "script"
 msgid "Copy"
@@ -154,8 +154,8 @@ msgstr "Zoomen"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Eenvoudige, veilige Linux voor het hele gezin"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built on the Universal Blue base and inspired by Bluefin."
-msgstr "Sterenn OS: eenvoudige, veilige Linux voor het hele gezin. Een onafhankelijke image met het COSMIC-bureaublad, gebouwd op de basis van Universal Blue en geïnspireerd door Bluefin."
+msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
+msgstr "Sterenn OS: eenvoudige, veilige Linux voor het hele gezin. Een onafhankelijke image met het COSMIC-bureaublad, gebouwd op de officiële image van Fedora."
 
 msgid "Release notes"
 msgstr "Release-opmerkingen"
@@ -244,8 +244,8 @@ msgstr "Apps van Flathub"
 msgid "Firefox, Thunderbird and everyday apps installed, thousands more in the COSMIC Store."
 msgstr "Firefox, Thunderbird en apps voor elke dag geïnstalleerd, duizenden andere in de COSMIC Store."
 
-msgid "The Universal Blue base"
-msgstr "De basis van Universal Blue"
+msgid "Command-line tools"
+msgstr "Opdrachtregeltools"
 
 msgid "<code>ujust</code> commands and Homebrew, for those who want to go further."
 msgstr "<code>ujust</code>-opdrachten en Homebrew, voor wie verder wil gaan."

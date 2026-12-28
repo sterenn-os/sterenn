@@ -1,7 +1,7 @@
 title: Para usuarios avanzados
 head: Para usuarios avanzados · Guía de Sterenn OS
 description: La terminal, un asistente de IA, los comandos ujust, Homebrew, Distrobox, herramientas de desarrollo, canales, versiones antiguas, máquinas virtuales, TPM2 y Secure Boot.
-lead: Nada de esta página hace falta en el día a día. Sterenn OS es una imagen atómica creada sobre la base de Universal Blue: el sistema es de solo lectura y se actualiza entero, y tus aplicaciones y herramientas viven aparte.
+lead: Nada de esta página hace falta en el día a día. Sterenn OS es una imagen atómica creada a partir de la imagen oficial de Fedora: el sistema es de solo lectura y se actualiza entero, y tus aplicaciones y herramientas viven aparte.
 
 ## Las herramientas para usuarios avanzados {#tools | En el Centro de control}
 En el **Centro de control**, **Avanzado**, abajo del menú, reúne lo que resulta útil cuando sabes lo que haces. Esta entrada no aparece en la cuenta de un niño.

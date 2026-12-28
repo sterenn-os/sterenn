@@ -489,7 +489,7 @@ jobs:
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
           # One of the two installs on an encrypted disk, the passphrase typed
           # at start: the one every pull request of the ISO runs. The other
-          # has Windows on a second disk (its clock in local time).
+          # has Windows on a second disk, and starts from a USB stick.
           ENCRYPT: ${{ matrix.image_suffix != 'nvidia' && '1' || '' }}
           WINDOWS: ${{ matrix.image_suffix == 'nvidia' && '1' || '' }}
         run: |

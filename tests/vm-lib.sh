@@ -474,9 +474,13 @@ vm_check_tuning() {
 
     vm 'swapon --show=NAME --noheadings | grep -q zram' \
         || problems+=("no compressed RAM swap (zram)")
-    for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer \
-                bootc-update-ca-trust.service bootc-update-crypto-policies.service; do
+    for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer; do
         vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
+    done
+    # Of the images on Fedora's base only (99-tests.sh: every new one has them)
+    for unit in atomic-update-ca-trust.service sterenn-crypto-policies.service; do
+        ! in_image "/usr/lib/systemd/system/${unit}" \
+            || vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
     done
     # TRIM now rather than waiting a week: it must succeed and go through the
     # mount table, not the "/" line that the installer writes to fstab

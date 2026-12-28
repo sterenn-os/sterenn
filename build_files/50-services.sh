@@ -1,16 +1,18 @@
 #!/usr/bin/bash
-# Services enabled by Bluefin (build_files/base/17-cleanup.sh), minus dconf-update (GNOME).
+# The services that start by themselves, next to the ones of Fedora's presets
 set -euox pipefail
 
 systemctl enable \
     brew-setup.service \
     sterenn-boot-names.service \
+    sterenn-crypto-policies.service \
     sterenn-family-folder.path \
     sterenn-family-folder-rules.path \
     sterenn-family-folder.service \
     sterenn-flatpark-off.service \
     sterenn-login-pictures.path \
     sterenn-login-pictures.service \
+    sterenn-manual-index.service \
     sterenn-migrate-defaults.service \
     sterenn-parental-controls.service \
     sterenn-parental-rules-move.service \
@@ -27,8 +29,8 @@ systemctl enable \
     ublue-system-setup.service \
     uupd.timer
 
-# Power management, already in base-main and enabled by Fedora's presets.
-# Enabled here too so a change in the base image cannot silently drop it.
+# Power management, enabled by Fedora's presets. Enabled here too so a change
+# there cannot silently drop it.
 # tuned-ppd is Fedora's power-profiles-daemon replacement: COSMIC's battery
 # applet and Settings > Power use its D-Bus API to switch between power saver,
 # balanced and performance, and on battery "balanced" uses tuned's
@@ -40,8 +42,8 @@ systemctl enable \
     tuned.service \
     tuned-ppd.service
 
-# Printing and scanning, already in base-main and enabled by Fedora's
-# presets. Enabled here too, like power management. Avahi finds the network
+# Printing and scanning, enabled by Fedora's presets. Enabled here too, like
+# power management. Avahi finds the network
 # printers and scanners (driverless IPP, eSCL) that CUPS and sane-airscan use.
 systemctl enable \
     avahi-daemon.service \
@@ -176,9 +178,6 @@ firewall-offline-cmd --zone=public --remove-service-from-zone=ssh
 # 2026.7, bootc-dev/bootc#2402): the image test says so in the build log.
 mkdir -p /etc/systemd/system-generators
 ln -sf /dev/null /etc/systemd/system-generators/systemd-gpt-auto-generator
-
-# uupd replaces rpm-ostree automatic updates
-systemctl disable rpm-ostreed-automatic.timer || true
 
 # Flathub and the COSMIC flatpak repository (COSMIC applets and apps from
 # System76) instead of the Fedora flatpak remote, both shown in COSMIC Store.

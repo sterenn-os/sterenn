@@ -16,8 +16,8 @@ and [issues](https://github.com/sterenn-os/sterenn/issues), with no promised
 delay.
 
 How fast fixes arrive: `testing` is rebuilt every day with Fedora's updates,
-security fixes and new kernels included, even those the Universal Blue base
-image does not have yet (`sterenn-nvidia` waits for the modules of NVIDIA's
+security fixes and new kernels included, even those that Fedora's own image
+does not have yet (`sterenn-nvidia` waits for the modules of NVIDIA's
 driver to be built for a new kernel), and `stable` moves every
 Tuesday to a `testing` build at least 3 days old that passed its tests, so a
 Fedora fix usually reaches `stable` 4 to 11 days after Fedora ships it. The
@@ -109,6 +109,6 @@ and its login module, Downloads, the family backup…), the Sterenn Download
 Manager browser extension, the CI that builds, signs and publishes the
 images and live ISOs, and the website.
 
-Problems in the software Sterenn OS ships unchanged (Fedora packages, COSMIC,
-the Universal Blue base, Flatpak apps) belong to those projects: please report
+Problems in the software Sterenn OS ships unchanged (Fedora's packages,
+COSMIC, the updater uupd, Flatpak apps) belong to those projects: please report
 them upstream. If you are not sure, report here and we will forward it.

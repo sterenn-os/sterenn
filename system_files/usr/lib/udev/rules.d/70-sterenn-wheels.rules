@@ -1,0 +1,11 @@
+# Racing wheels: the person at the computer sets the rotation range, the
+# pedals and the force feedback of a Logitech wheel (Oversteer, games) with
+# files that its kernel driver gives to root only.
+ACTION!="add|change|bind", GOTO="sterenn_wheels_end"
+SUBSYSTEM!="hid", GOTO="sterenn_wheels_end"
+DRIVER!="logitech|logitech-hidpp-device", GOTO="sterenn_wheels_end"
+
+# (without range, it is not a wheel: a mouse or a keyboard of the same make)
+TEST=="range", RUN+="/usr/bin/bash -c 'cd /sys%p && for file in alternate_modes combine_pedals range gain autocenter spring_level damper_level friction_level ffb_leds peak_ffb_level leds/*/brightness; do [[ ! -f $$file ]] || chmod 0666 $$file; done'"
+
+LABEL="sterenn_wheels_end"

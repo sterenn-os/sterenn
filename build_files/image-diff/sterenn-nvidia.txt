@@ -1,5 +1,5 @@
-# What the sterenn-nvidia image changes in its base image (ghcr.io/ublue-os/base-main),
-# and the files of Bluefin's shared trees that run, give rights or decide
+# What the sterenn-nvidia image changes in its base (02-desktop-base.sh, base.txt), and
+# the files of Bluefin's shared trees that run, give rights or decide
 # what a new system gets, as build_files/99-tests.sh finds them: "+ " added,
 # "- " taken away, "bluefin " copied from projectbluefin/common or
 # ublue-os/brew (with the start of its hash). Lines: packages and their
@@ -47,8 +47,6 @@
 + package PackageKit-Qt6
 + package PackageKit-glib
 + package acpid
-+ package adcli
-+ package adcli-selinux
 + package adw-gtk3-theme
 + package adwaita-fonts-all
 + package appstream-qt
@@ -56,6 +54,7 @@
 + package argyllcms-data
 + package assimp
 + package autofs
++ package bash-color-prompt
 + package bcache-tools
 + package binutils
 + package boost-atomic
@@ -151,13 +150,14 @@
 + package gnome-icon-theme
 + package gnome-keyring
 + package gnome-keyring-pam
++ package gnupg2-scdaemon
 + package google-carlito-fonts
 + package google-crosextra-caladea-fonts
 + package greetd
 + package greetd-selinux
 + package gsl
 + package gstreamer1-plugins-good-qt
-? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while base-main lags behind a Qt update
+? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while the base lags behind a Qt update
 + package gtk2
 + package gtksourceview4
 + package gtksourceview5
@@ -184,6 +184,7 @@
 + package jetbrains-mono-fonts-all
 + package jetbrains-mono-nl-fonts
 + package jsoncpp
++ package just
 + package jxrlib
 + package kde-cli-tools
 + package kde-connect
@@ -194,6 +195,7 @@
 + package kdsoap-ws-discovery-client
 + package kdsoap6
 + package kernel-headers
++ package kernel-modules-extra
 + package kernel-tools
 + package kernel-tools-libs
 + package kf5-filesystem
@@ -311,6 +313,7 @@
 + package libsss_autofs
 + package libstdc++-devel
 + package libtraceevent
++ package libutempter
 + package libva-nvidia-driver
 + package libvarlink
 + package libwacom
@@ -432,6 +435,7 @@
 + package poly2tri
 + package pop-icon-theme
 + package pop-launcher
++ package powerstat
 + package powertop
 + package protobuf3
 + package pugixml
@@ -535,6 +539,7 @@
 + package qt6ct
 + package rclone
 + package restic
++ package rsync
 + package runc
 + package samba
 + package samba-common-tools
@@ -552,6 +557,7 @@
 + package switcheroo-control
 + package system-config-printer
 + package tailscale
++ package tmux
 + package transmission-common # Transmission (torrents in Downloads)
 + package transmission-daemon # torrents in Downloads, run only by sterenn-torrent@.service
 + package tslib
@@ -582,6 +588,7 @@
 + package xrandr
 + package xrefresh
 + package xset
++ package xxhash-libs
 + package yyjson
 + package zenity
 + package zinnia
@@ -617,6 +624,7 @@
 + setuid /usr/bin/nvidia-modprobe 4755 # loads the NVIDIA kernel modules for programs that need them (NVIDIA driver)
 + setuid /usr/libexec/Xorg.wrap 4755 # X server wrapper, comes with the NVIDIA driver's X11 part (xorg-x11-nvidia)
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
++ setuid /usr/libexec/utempter/utempter 2711
 + unit brew-setup.service # Homebrew, from Bluefin's brew files
 + unit cosmic-greeter.service # the login screen
 + unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh
@@ -630,6 +638,7 @@
 + unit nvidia-persistenced.service # keeps the NVIDIA driver ready between programs
 + unit sterenn-backup.timer # ours (docs/architecture.md)
 + unit sterenn-boot-names.service # ours (docs/architecture.md)
++ unit sterenn-crypto-policies.service # the cryptography policy follows the system's updates
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)
@@ -637,6 +646,7 @@
 + unit sterenn-flatpark-off.service # ours (docs/architecture.md)
 + unit sterenn-login-pictures.path # ours (docs/architecture.md)
 + unit sterenn-login-pictures.service # ours (docs/architecture.md)
++ unit sterenn-manual-index.service # the search in the manual pages (apropos)
 + unit sterenn-migrate-defaults.service # ours (docs/architecture.md)
 + unit sterenn-nvidia-flatpak-gl.service # ours (docs/architecture.md)
 + unit sterenn-parental-controls.service # ours (docs/architecture.md)
@@ -669,18 +679,7 @@
 + user-unit sterenn-session-watch.service # ours (docs/architecture.md)
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
-- package fedora-bookmarks
-- package fedora-chromium-config
-- package firefox
-- package firefox-langpacks
-- package ublue-os-just
-- package ublue-os-luks
-- package ublue-os-signing
-- package ublue-os-update-services
 - unit flatpak-add-fedora-repos.service # apps come from Flathub, not Fedora's remote
-- unit flatpak-system-update.timer # uupd updates the apps (uupd.timer)
-- unit rpm-ostreed-automatic.timer # uupd updates the system (uupd.timer)
-- user-unit flatpak-user-update.timer # uupd updates the apps (uupd.timer)
 bluefin /etc/containers/policy.json e389eb189e5a
 bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
 bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0

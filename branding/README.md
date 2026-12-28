@@ -398,6 +398,8 @@ draw its pictures:
 | Stars and towns of Tonight's sky (`build_files/first_steps/sky/stars.txt`, `towns.txt`) | [Wikidata](https://www.wikidata.org), through `sky/make.py` | CC0 |
 | 7-Zip (`/usr/libexec/sterenn-7zip/7zz`) | The official release binary (`build_files/30-packages.sh`) | GNU LGPL 2.1 or later, with the unRAR restriction (its `License.txt` and the LGPL text, installed in `/usr/share/licenses/sterenn-7zip`) |
 | yt-dlp's signing key (`system_files/usr/share/sterenn/video-tool/yt-dlp.asc`) | The public key of [yt-dlp](https://github.com/yt-dlp/yt-dlp)'s releases | A public key, to check its signatures |
+| Fedora's signing keys (`build_files/verify-base/fedora-*.asc`) | The public keys of [Fedora](https://fedoraproject.org/security/)'s releases | Public keys, to check the packages of its image |
+| The key of the NVIDIA modules (`system_files/etc/pki/akmods/certs/akmods-ublue.der`) | [Universal Blue](https://github.com/ublue-os/main)'s public certificate | A public certificate, for Secure Boot |
 | Shader helpers of the avatars and wallpapers: `hash12`, `hash13`, `hash33`, the distance functions and `smin` (`avatars/shaders/lib.glsl`, `wallpaper/shaders/common.glsl`) | "Hash without Sine" and the distance functions published on Shadertoy | MIT (notices in `shader-notices.txt`). Only the rendered pictures ship |
 
 The crates built into Sterenn OS's programs are listed with their license
