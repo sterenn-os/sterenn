@@ -2417,8 +2417,8 @@ msgstr "iPhone zachowuje powiadomienia dla siebie: nie mogą się tu pojawić."
 msgid "Connected. Battery {}%."
 msgstr "Połączono. Bateria {}%."
 
-msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
-msgstr "Nie połączono: jest daleko albo ma wyłączone Wi-Fi. Połączy się sam."
+msgid "Away, or its Wi-Fi is off. It comes back by itself."
+msgstr "Daleko albo z wyłączonym Wi-Fi. Połączy się sam."
 
 msgid "Ring"
 msgstr "Zadzwoń"
@@ -2445,7 +2445,7 @@ msgid "Notifications of the phone"
 msgstr "Powiadomienia z telefonu"
 
 msgid "Messages and calls show here, and you can answer messages."
-msgstr "Wiadomości i połączenia pojawiają się tutaj, a na wiadomości możesz odpowiadać."
+msgstr "Wiadomości i połączenia widać tutaj, na wiadomości można odpowiadać."
 
 msgid "Another phone"
 msgstr "Inny telefon"

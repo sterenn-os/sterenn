@@ -12,6 +12,8 @@
 # many wrong tries (when to try again, unix time), 12 no parental code, 13
 # not a parent with a password, else sterenn-parental-extend's.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 parent=""
 waits=false

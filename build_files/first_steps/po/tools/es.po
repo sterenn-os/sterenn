@@ -2421,8 +2421,8 @@ msgstr "Un iPhone se guarda sus notificaciones: no pueden aparecer aquí."
 msgid "Connected. Battery {}%."
 msgstr "Conectado. Batería al {} %."
 
-msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
-msgstr "No conectado: está lejos o su Wi-Fi está apagada. Vuelve solo."
+msgid "Away, or its Wi-Fi is off. It comes back by itself."
+msgstr "Lejos o sin Wi-Fi. Vuelve solo."
 
 msgid "Ring"
 msgstr "Hacer sonar"

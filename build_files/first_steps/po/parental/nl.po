@@ -436,6 +436,9 @@ msgstr "Voeg een site toe, bijvoorbeeld wikikids.nl"
 msgid "Add"
 msgstr "Toevoegen"
 
+msgid "{} sites at most. Remove one to add another."
+msgstr "Hoogstens {} sites. Verwijder er een om een andere toe te voegen."
+
 msgid "This is not the address of a website."
 msgstr "Dit is geen adres van een website."
 

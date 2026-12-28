@@ -54,6 +54,7 @@ vm_wait_ssh
 errors=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
+vm_check_locks || errors=1
 # Startup time and memory in use at the login screen, to follow over time
 # (a virtual machine: compare runs with each other, not with real computers).
 # The login screen comes 14 to 22 s after the kernel, by the runner's CPU,
@@ -337,6 +338,8 @@ elif (( errors == 0 )); then
         while IFS= read -r line; do
             [[ "${line}" == "FAIL "* ]] && { echo "::error::Parental controls: ${line#FAIL }"; errors=1; }
         done <<< "${parental_limits}"
+        # With the locks of the children's requests, made since the start
+        vm_check_locks || errors=1
     fi
     # Display "Large" and back, then the screen follows the virtual
     # machine's window. Once the screenshots are taken: after the resizes,

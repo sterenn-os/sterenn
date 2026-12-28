@@ -73,3 +73,26 @@ fn only_a_face_of_the_system_crosses() {
     assert_eq!(face("lea"), None);
     assert_eq!(face("tom"), None);
 }
+
+/// The service, and the requests of two children, write the same list: one
+/// at a time. The service does not wait, it comes back to it
+#[test]
+fn one_list_at_a_time() {
+    let host = family("outbox-lock");
+    set_rules(&host, "lea", &Rules::default());
+    link(&host);
+    let lock = host.path("/run/sterenn/parental-outbox.lock");
+    let held = alone::hold(&lock, Duration::ZERO).unwrap();
+    tick();
+    assert!(!host.exists(OUTBOX));
+    let wait = Duration::from_millis(100);
+    let start = Instant::now();
+    let holder = std::thread::spawn(move || {
+        std::thread::sleep(wait);
+        drop(held);
+    });
+    write_now();
+    assert!(start.elapsed() >= wait);
+    assert!(host.exists(OUTBOX));
+    holder.join().unwrap();
+}

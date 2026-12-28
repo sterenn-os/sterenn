@@ -436,6 +436,9 @@ msgstr "Website hinzufügen, zum Beispiel klexikon.de"
 msgid "Add"
 msgstr "Hinzufügen"
 
+msgid "{} sites at most. Remove one to add another."
+msgstr "Höchstens {} Websites. Entfernen Sie eine, um eine andere hinzuzufügen."
+
 msgid "This is not the address of a website."
 msgstr "Das ist keine Website-Adresse."
 

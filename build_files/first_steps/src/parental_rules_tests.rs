@@ -66,9 +66,12 @@ fn a_damaged_file_is_known() {
     let host = crate::host::Host::new("rules-damaged");
     let file = "/var/lib/sterenn/parental-rules/lea.json";
     assert_eq!((Rules::load("lea"), Rules::damaged("lea")), (None, false));
-    host.write(file, "{\"limit\": {\"enab");
-    assert_eq!(Rules::load("lea"), Some(Rules::default()));
-    assert!(Rules::damaged("lea"));
+    // (cut, or handed over empty by the helper, which could not read it)
+    for text in ["{\"limit\": {\"enab", ""] {
+        host.write(file, text);
+        assert_eq!(Rules::load("lea"), Some(Rules::default()));
+        assert!(Rules::damaged("lea"));
+    }
     host.write(file, &Rules::none().to_json());
     assert_eq!(Rules::load("lea"), Some(Rules::none()));
     assert!(!Rules::damaged("lea"));

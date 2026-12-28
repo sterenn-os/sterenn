@@ -87,6 +87,34 @@ fn opened_in_a_tool(wrong: &mut Vec<String>) {
     let _ = app.update(Message::Phone(tools_phone::Message::Add));
     assert!(app.phone.heading().is_some());
     fits_check::look(wrong, &app, SIZE, "Phone, another");
+    // Found, linked, then away
+    let phone = |pair, reachable, battery| phone_link::Phone {
+        id: "a1".to_owned(),
+        name: "Galaxy S24".to_owned(),
+        reachable,
+        pair,
+        code: "8F3A21C7".to_owned(),
+        battery,
+        notifications: true,
+    };
+    for (what, phone) in [
+        ("found", phone(phone_link::Pair::No, true, None)),
+        ("asks", phone(phone_link::Pair::AskedByPhone, true, None)),
+        ("linked", phone(phone_link::Pair::Linked, true, Some(100))),
+        ("away", phone(phone_link::Pair::Linked, false, None)),
+    ] {
+        let state = phone_link::State {
+            computer: "sterenn".to_owned(),
+            phones: vec![phone],
+        };
+        let _ = app.update(Message::Phone(tools_phone::Message::Read(Ok(state))));
+        // (a phone that asks shows a dialog)
+        let look = match what {
+            "asks" => fits_check::look_first,
+            _ => fits_check::look,
+        };
+        look(wrong, &app, SIZE, &format!("Phone, {what}"));
+    }
 }
 
 /// The page of tiles, in windows of several widths, then the pages it opens,

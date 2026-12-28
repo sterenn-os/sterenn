@@ -55,9 +55,17 @@ pub(crate) fn mounted(at: &Path) -> bool {
         .is_ok_and(|status| status.success())
 }
 
-/// Unmounted, even when busy or gone (the drive pulled out)
+/// What mountpoint exits with for a folder where nothing is mounted
+const NOT_MOUNTED: i32 = 32;
+
+/// Unmounted, even when busy or gone: the drive pulled out, or restic ended
+/// while a file of its copy was open. No program can read that folder then,
+/// mountpoint neither.
 pub(crate) fn unmount(at: &Path) {
-    if mounted(at) {
+    let status = host::program("mountpoint").arg("-q").arg(at).status();
+    let missing = std::fs::symlink_metadata(at)
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound);
+    if !missing && !status.is_ok_and(|status| status.code() == Some(NOT_MOUNTED)) {
         let _ = host::program("umount").arg("--lazy").arg(at).status();
     }
 }

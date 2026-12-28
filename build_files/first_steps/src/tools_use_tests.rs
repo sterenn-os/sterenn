@@ -13,8 +13,15 @@ fn an_administrator_can_press_everything() {
         |host| {
             i18n::init(&i18n::TOOLS);
             gives(host, "id", "echo lea wheel");
+            gives(host, "lsblk", backup_use_tests::A_DRIVE);
+            gives(host, "busctl", way_back_use_tests::A_PHONE);
         },
-        tools_start::Start::default,
+        || {
+            // (the tablet asks each time the window opens)
+            let asks = sterenn_apps::host::file("/tablet");
+            std::fs::write(asks, "2").expect("the tablet");
+            tools_start::Start::default()
+        },
     );
 }
 
@@ -66,17 +73,6 @@ fn a_dialog_keeps_the_keyboard() {
         }
         assert_eq!(lea.window.app.section, Section::Essentials);
     });
-}
-
-/// The family board
-#[test]
-fn notes_can_be_pressed() {
-    nothing_goes_wrong::<board::Board>(
-        "use_tests::notes_can_be_pressed",
-        board::SIZE,
-        |_| i18n::init(&i18n::TOOLS),
-        || board::Flags,
-    );
 }
 
 #[test]

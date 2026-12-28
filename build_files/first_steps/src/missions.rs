@@ -617,7 +617,7 @@ impl Application for Missions {
             }
             Message::Back => {
                 if !self.cards.is_empty() {
-                    self.cards.remove(0);
+                    failure::step_back(&mut self.cards);
                 } else if self.lit.is_some() {
                     self.lit = None;
                 } else if self.page != Page::Home {

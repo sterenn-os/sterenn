@@ -216,6 +216,15 @@ fn reads_and_writes_settings() {
     write_whole(&file, "a").unwrap();
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "a");
     assert!(!host.exists("/settings/.whole.txt.tmp"));
+    // Several at once: each written, one after the other
+    std::thread::scope(|scope| {
+        let write = || (0..200).try_for_each(|n| write_whole(&file, n.to_string()));
+        let writers: Vec<_> = (0..4).map(|_| scope.spawn(write)).collect();
+        for writer in writers {
+            writer.join().unwrap().unwrap();
+        }
+    });
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "199");
     // The tour opens at a first start, or is open: seen in the processes
     assert!(!tour_opens());
     host.write("/proc/4321/cmdline", "/usr/libexec/sterenn-tour\0");

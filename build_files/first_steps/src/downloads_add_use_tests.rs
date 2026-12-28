@@ -2,6 +2,7 @@
 // torrent of which two files are wanted, links that give nothing.
 
 use super::*;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 
 const PAGE: &str = "https://videos.example.org/sky";
 const MAGNET: &str = "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&dn=Atlas";
@@ -227,8 +228,89 @@ fn what_cannot_come_is_said() {
         lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
         lea.clicks("Download");
         lea.sees("You already have this file");
+        // Cancel, Escape: back to the links typed
+        lea.clicks("Cancel");
+        lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
+        lea.clicks("Download");
+        lea.presses(Named::Escape);
+        lea.sees("Files: 2 · 2.0\u{a0}GB in all · 400\u{a0}MB free");
+        lea.clicks("Download");
         lea.clicks("Show the file");
         let add = json!({ "do": "add", "links": ["https://example.org/new.zip"] });
         lea.until(|_| asked.lock().unwrap().contains(&add));
+    });
+}
+
+/// The engine cannot be reached to look at a link: only what says so closes,
+/// the link typed stays
+#[test]
+fn a_link_typed_stays_under_what_did_not_work() {
+    let test = "use_tests::add::a_link_typed_stays_under_what_did_not_work";
+    on_a_new_account(test, |_| {
+        i18n::init(&i18n::DOWNLOADS);
+        engine_that_says(json!({}), |_, _| json!({ "ok": true }));
+        let socket = list::socket_path();
+        let aside = socket.with_extension("aside");
+        let ways: [fn(&mut Person<App>); 2] = [
+            |lea| lea.presses(Named::Escape),
+            |lea| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ];
+        for way in ways {
+            let mut lea = Person::<App>::opens(NEW(), SIZE);
+            lea.clicks("Add links…");
+            std::fs::rename(&socket, &aside).expect("its socket aside");
+            lea.types("https://example.org/atlas.zip");
+            lea.sees("“Downloads” did not work");
+            std::fs::rename(&aside, &socket).expect("its socket");
+            // (a slow computer looks before the end of the link)
+            let typed = |lea: &Person<App>| match &lea.window.app.dialog {
+                Some(Dialog::Add(adding)) => adding.links.text(),
+                _ => panic!("Add links closed"),
+            };
+            let before = typed(&lea);
+            assert!(before.starts_with("https://"), "{before}");
+            way(&mut lea);
+            lea.sees("Add links");
+            assert_eq!(typed(&lea), before);
+        }
+    });
+}
+
+/// What a site answers late, once its link was given up, does not come with
+/// the next link
+#[test]
+fn a_link_given_up_does_not_come_back() {
+    let test = "use_tests::add::a_link_given_up_does_not_come_back";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        // (each file as soon as it is there)
+        let root = host.root.clone();
+        engine_that_says(json!({}), move |request, _| {
+            let link = request["links"][0].as_str().unwrap_or_default().to_owned();
+            let name = link.rsplit('/').next().unwrap_or_default();
+            while !root.join(name).exists() {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            json!({ "ok": true, "files": [{ "link": link, "name": name, "size": 1_000_000 }] })
+        });
+        let looking = |lea: &mut Person<App>| {
+            lea.until(|lea| matches!(&lea.window.app.dialog, Some(Dialog::Add(it)) if it.looking));
+        };
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.clicks("Add links…");
+        lea.types("https://example.org/slow.zip");
+        looking(&mut lea);
+        lea.clicks("Cancel");
+        lea.clicks("Add links…");
+        lea.types("https://example.org/next.zip");
+        looking(&mut lea);
+        host.write("/slow.zip", "");
+        for _ in 0..use_check::LATE {
+            lea.waits::<()>();
+        }
+        let Some(Dialog::Add(adding)) = &lea.window.app.dialog else {
+            panic!("Add links closed");
+        };
+        assert!(adding.looked.is_none(), "{:?}", adding.looked);
     });
 }

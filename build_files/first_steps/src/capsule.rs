@@ -277,7 +277,9 @@ impl App {
     /// Escape, Alt + Left: the settings close. The album goes back to
     /// today's capsule, an older capsule to the album
     fn back(&mut self) -> Task<Message> {
-        if self.settings {
+        if !self.cards.is_empty() {
+            failure::step_back(&mut self.cards);
+        } else if self.settings {
             self.settings = false;
         } else if self.page == Page::Album {
             return self.update(Message::Today);
@@ -475,6 +477,12 @@ mod fits_check;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As the build of the image checks (`--check`)
+    #[test]
+    fn every_text_is_translated() {
+        assert!(checked());
+    }
 
     /// At the default size, in every language: today's capsule, the album
     /// with every capsule received, an older capsule, and Settings

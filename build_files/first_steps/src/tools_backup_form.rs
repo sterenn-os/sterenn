@@ -305,6 +305,8 @@ impl Page {
                 });
                 return self.measure();
             }
+            // (Enter in the password's field asks too)
+            Message::Start if form.starting => {}
             Message::Start => {
                 let (Some(drive), None) = (form.drive.clone(), missing(form)) else {
                     return Task::none();
@@ -342,35 +344,39 @@ impl Page {
             return Task::none();
         };
         form.starting = false;
-        match answer.code {
+        let refused = match answer.code {
             Some(0) => {
                 self.view = View::Status;
                 return self.read();
             }
             Some(NO_ROOM) => {
                 let needed: u64 = answer.out.trim().parse().unwrap_or_default();
-                form.drive_error = Some(fill(
+                form.drive_error.insert(fill(
                     tr("Not enough room on this drive: the first copy needs {}."),
                     &crate::units::size(needed),
-                ));
+                ))
             }
             Some(OTHER_PASSWORD) => {
                 // (the drive's own password, typed this time)
                 form.keeps = false;
-                form.password_error = Some(
+                form.password_error.insert(
                     tr("This drive already holds a family backup with another password.")
                         .to_owned(),
-                );
+                )
             }
-            Some(NOT_PLUGGED) => form.drive_error = Some(tr("The drive was unplugged.").to_owned()),
+            Some(NOT_PLUGGED) => form
+                .drive_error
+                .insert(tr("The drive was unplugged.").to_owned()),
             _ => {
                 self.failed = Some(Failed::new(
                     tr("Start the first copy"),
                     failure::local(&answer.error),
                     super::Message::Form(Message::Start),
                 ));
+                return Task::none();
             }
-        }
+        };
+        self.refused = Some(refused.clone());
         Task::none()
     }
 
@@ -512,7 +518,7 @@ impl Page {
                     self.who_line(&form.left_out, form.family),
                 ),
                 widget::button::standard(tr("Choose…"))
-                    .on_press(Message::Choose)
+                    .on_press_maybe((!form.starting).then_some(Message::Choose))
                     .into(),
             ])
             .spacing(space_s),
@@ -590,7 +596,10 @@ impl Page {
             .align_y(Alignment::Center)
             .push_maybe(form.starting.then(crate::overview::spinner))
             .push(dim_caption(waiting.unwrap_or_default()).width(Length::Fill))
-            .push(widget::button::standard(tr("Cancel")).on_press(super::Message::Cancel))
+            .push(
+                widget::button::standard(tr("Cancel"))
+                    .on_press_maybe((!form.starting).then_some(super::Message::Cancel)),
+            )
             .push(common::admin_only(start.into()))
             .into()
     }

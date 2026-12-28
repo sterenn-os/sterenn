@@ -5,6 +5,8 @@
 # pinned versions stay with `ujust switch-channel` and bootc. Switches go
 # through sterenn-bootc, which records the download progress for the app.
 set -euo pipefail
+# (pkexec keeps the one of the account that asks)
+umask 022
 
 VENDOR="ghcr.io/sterenn-os/"
 HOLD=/var/lib/sterenn/update-hold

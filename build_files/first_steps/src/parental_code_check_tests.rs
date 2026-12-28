@@ -191,7 +191,7 @@ fn the_lock_is_root_s_alone() {
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
     let child = std::fs::File::open(&path).unwrap();
     child.lock().unwrap();
-    let held = alone(Duration::ZERO).expect("the child's hold is on the old file");
+    let held = one_check(Duration::ZERO).expect("the child's hold is on the old file");
     let mode = std::fs::metadata(&path).unwrap().permissions().mode();
     assert_eq!(mode & 0o777, 0o600);
     // Another check runs: the service goes on, and dates them later

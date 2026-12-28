@@ -25,7 +25,7 @@ jobs:
   coverage:
     name: Lines covered
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     permissions:
       contents: read
     steps:
@@ -58,14 +58,14 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
 
       # The tests that press everything in the windows stop at 150 presses each
-      # in the image build (press_check.rs)
+      # in the image build (press_check.rs). Their counts show in the log
       - name: Measure
         working-directory: build_files/first_steps
         env:
           STERENN_PRESSES: "1000"
         run: |
           cargo llvm-cov --workspace --locked --no-fail-fast --lcov \
-            --output-path "${RUNNER_TEMP}/coverage.lcov"
+            --output-path "${RUNNER_TEMP}/coverage.lcov" -- --show-output
           python3 -I ../../tests/coverage.py --check < "${RUNNER_TEMP}/coverage.lcov"
 
   # The root programs and the linked computers' service build in seconds.

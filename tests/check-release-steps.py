@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -414,6 +415,17 @@ def recall(world):
     world.write()
     status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
     check("the weekly run goes on once the issue is closed", status == 0 and out["promote"] == str(newer).lower(), text)
+
+    # Its build: 3 days before the last Tuesday, not a later one
+    today = datetime.now(timezone.utc).date()
+    tuesday = today - timedelta(days=(today.weekday() - 1) % 7)
+    for days in (7, 4, 3, 2):
+        day = f"{tuesday - timedelta(days=days):%Y%m%d}"
+        world.publish(f"45.{day}.10", [day])
+    world.write()
+    status, text, out = world.step(*pick, pick_env(EVENT="schedule"))
+    check("the weekly run takes the build of the Saturday before",
+          status == 0 and out["version"] == f"45.{tuesday - timedelta(days=3):%Y%m%d}.10", text)
 
 
 SPDX = "https://spdx.dev/Document/v2.3"

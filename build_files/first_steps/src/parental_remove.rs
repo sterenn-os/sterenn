@@ -67,15 +67,13 @@ impl App {
                 match result {
                     // The account is now under "Other accounts"
                     Some(Ok(())) => {
-                        self.page = Page::Home;
+                        if self.shown_user() == Some(user.as_str()) {
+                            self.page = Page::Home;
+                        }
                         return self.reload();
                     }
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(
-                            tr("Remove the rules"),
-                            failure,
-                            Retry::Remove(user),
-                        ));
+                        self.failed(tr("Remove the rules"), failure, Retry::Remove(user));
                     }
                     None => {}
                 }

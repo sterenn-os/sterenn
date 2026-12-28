@@ -92,7 +92,7 @@ En **Instalar aplicaciones**, **Desarrollo** instala editores de código, conten
 VS Code abre los contenedores de desarrollo con Podman. En una terminal, usa `devcontainer up --docker-path podman`.
 
 ## Canales de actualización y versiones {#channels | Canales y versiones}
-- `stable`, el predeterminado: una actualización por semana, tras una semana de pruebas en `testing`.
+- `stable`, el predeterminado: una actualización por semana, probada automáticamente antes de publicarse.
 - `testing`: una actualización cada día. **Recibir las novedades antes**, en el Centro de control, cambia a este canal.
 - `dev`: cada cambio, para quienes prueban.
 

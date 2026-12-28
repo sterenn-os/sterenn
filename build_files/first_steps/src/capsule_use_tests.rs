@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::use_check::{Person, gives, gives_all, on_a_new_account};
-use cosmic::iced::keyboard::Modifiers;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use sterenn_apps::host::Host;
 use sterenn_apps::parental_rules::Rules;
 
@@ -89,7 +89,20 @@ fn an_album_grows() {
         assert!(lea.presses_named("Capsule of the day"));
         lea.sees(all[1].title);
         // No more notifications: the pictures go on coming
+        // (refused first: only what says so closes, not the settings)
         lea.clicks("Settings…");
+        let settings = system::config_dir().join("sterenn");
+        std::fs::write(&settings, "").expect("a file in its place");
+        for keys in [
+            |lea: &mut Person<App>| lea.presses(Named::Escape),
+            |lea: &mut Person<App>| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ] {
+            lea.clicks("Tell me when a new capsule is there");
+            lea.sees("Technical details");
+            keys(&mut lea);
+            lea.sees("Tell me when a new capsule is there");
+        }
+        std::fs::remove_file(&settings).expect("the file");
         lea.clicks("Tell me when a new capsule is there");
         lea.clicks("Close");
         drop(lea);

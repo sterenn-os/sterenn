@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::use_check::{Person, gives, gives_all, on_a_new_account};
-use cosmic::iced::keyboard::Modifiers;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use std::sync::atomic::{AtomicI64, Ordering::Relaxed};
 use sterenn_apps::host::Host;
 
@@ -79,8 +79,23 @@ fn the_notebook_fills() {
         let count = |seen: usize| format!("{seen} of 61 seen from Paris. {note}");
         lea.sees(&count(2));
         lea.clicks_tab(1, 3, 4);
+        // (refused again: only what says so closes, not the notebook)
+        let new = kept.join("sky/.notebook.json.tmp");
+        std::fs::create_dir(&new).expect("a folder in its place");
+        for keys in [
+            |lea: &mut Person<App>| lea.presses(Named::Escape),
+            |lea: &mut Person<App>| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ] {
+            lea.clicks("Cassiopeia");
+            lea.sees("Not seen yet.");
+            lea.clicks("I saw it");
+            lea.sees("“I saw it” did not work");
+            keys(&mut lea);
+            lea.sees(&count(2));
+            assert!(!lea.shows("“I saw it” did not work"));
+        }
+        std::fs::remove_dir(&new).expect("the folder");
         lea.clicks("Cassiopeia");
-        lea.sees("Not seen yet.");
         lea.clicks("I saw it");
         lea.sees(&count(3));
         // Not Cassiopeia after all, then yes

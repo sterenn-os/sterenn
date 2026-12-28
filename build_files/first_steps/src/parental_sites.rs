@@ -36,6 +36,12 @@ pub const USUAL_SERVER: &str = "127.0.0.53";
 /// The most sites a list may hold (the helper keeps the first ones)
 pub const MAX_SITES: usize = 500;
 
+/// Whether a child's allowed sites have room for this one, or hold it
+/// already
+pub fn takes(rules: &Rules, site: &str) -> bool {
+    rules.allowed_sites.len() < MAX_SITES || rules.allowed_sites.contains(site)
+}
+
 /// "Social networks": their websites, and the addresses their applications
 /// use
 pub const SOCIAL: &[&str] = &[

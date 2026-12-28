@@ -3,7 +3,7 @@
 
 use super::*;
 use cosmic::iced::Point;
-use cosmic::iced::keyboard::key::Named;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use sterenn_apps::host::Host;
 use use_check::{Clicking, Person, gives, on_a_new_account};
 use use_tests::{HELPER_DOES, PARENT, tom};
@@ -321,6 +321,174 @@ fn enter_gives_the_time_suggested() {
         lea.holds_enter();
         lea.until(|lea| !lea.shows("Give 30 min"));
         assert_eq!(given(), 1);
+    });
+}
+
+/// Léa gives more time, then tries to take it back behind the system's
+/// password window: the time given goes on, and she stays on Tom's page
+#[test]
+fn more_time_under_way_cannot_be_left() {
+    let test = "people_use_tests::more_time_under_way_cannot_be_left";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let ways: [fn(&mut Person<App>); 3] = [
+            |lea| lea.clicks("Cancel"),
+            |lea| lea.presses(Named::Escape),
+            |lea| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ];
+        for way in ways {
+            let typed = host.path("/typed");
+            let _ = std::fs::remove_file(&typed);
+            gives(
+                host,
+                "pkexec",
+                r#"while [ ! -e "$ROOT/typed" ] && [ -d "$ROOT" ]; do sleep 0.02; done"#,
+            );
+            let mut lea = Person::<App>::opens(PARENT, SIZE);
+            lea.clicks("Tom");
+            lea.clicks("More time…");
+            lea.clicks("Give 30 min");
+            way(&mut lea);
+            lea.sees("Give 30 min");
+            std::fs::write(&typed, "").expect("the password");
+            lea.until(|lea| lea.left() || !lea.shows("Give 30 min"));
+            assert!(!lea.left(), "the window closes");
+            lea.sees("Limit screen time");
+        }
+    });
+}
+
+/// The rules of a child are being erased while the parent goes on to add
+/// another one: that page stays, with what was typed
+#[test]
+fn rules_erased_later_leave_the_page() {
+    let test = "people_use_tests::rules_erased_later_leave_the_page";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let erases = r#"until [ -e "$ROOT/went-on" ] || [ ! -d "$ROOT" ]; do sleep 0.01; done
+            rm "$ROOT/var/lib/sterenn/parental-rules/tom.json""#;
+        gives(host, "pkexec", erases);
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.presses_named("More actions");
+        lea.clicks("Remove the rules…");
+        lea.clicks("Remove the rules");
+        lea.presses(Named::Escape);
+        lea.clicks("Add…");
+        lea.fills("Name", "Paul");
+        lea.sees("The password is missing.");
+        host.write("/went-on", "");
+        lea.until(|lea| {
+            lea.window
+                .app
+                .accounts
+                .iter()
+                .all(|account| account.rules.is_none())
+        });
+        lea.sees("The password is missing.");
+        // On the child's page, there is nothing left to show
+        tom(host);
+        let _ = std::fs::remove_file(host.path("/went-on"));
+        gives(host, "pkexec", erases);
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.presses_named("More actions");
+        lea.clicks("Remove the rules…");
+        lea.clicks("Remove the rules");
+        host.write("/went-on", "");
+        lea.sees("Other accounts");
+    });
+}
+
+/// The rules could not be saved while the parent chooses a code: Escape
+/// closes what says so, and the code typed stays
+#[test]
+fn a_code_typed_stays_under_what_did_not_work() {
+    let test = "people_use_tests::a_code_typed_stays_under_what_did_not_work";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        let fails =
+            r#"until [ -e "$ROOT/went-on" ] || [ ! -d "$ROOT" ]; do sleep 0.01; done; exit 1"#;
+        gives(host, "pkexec", fails);
+        let ways: [fn(&mut Person<App>); 2] = [
+            |lea| lea.presses(Named::Escape),
+            |lea| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ];
+        for way in ways {
+            let _ = std::fs::remove_file(host.path("/went-on"));
+            let mut lea = Person::<App>::opens(PARENT, SIZE);
+            lea.clicks("Tom");
+            lea.clicks("Limit screen time");
+            lea.presses(Named::Escape);
+            lea.clicks("Choose…");
+            lea.types("1234");
+            lea.fills("Once more", "1243");
+            host.write("/went-on", "");
+            lea.sees("“Saving the settings” did not work");
+            way(&mut lea);
+            assert!(!lea.shows("“Saving the settings” did not work"));
+            lea.sees("The two codes are not the same.");
+        }
+        // Over the ⋯ menu, which closes with it
+        let _ = std::fs::remove_file(host.path("/went-on"));
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks("Limit screen time");
+        lea.presses_named("More actions");
+        assert!(lea.window.app.menu.is_some());
+        host.write("/went-on", "");
+        lea.sees("“Saving the settings” did not work");
+        lea.presses(Named::Escape);
+        assert!(lea.window.app.menu.is_none() && lea.window.app.card.is_none());
+    });
+}
+
+/// 500 sites in a list: one more is not taken, said, and stays typed. A
+/// site removed makes room for it
+#[test]
+fn a_full_list_of_sites_says_so() {
+    let test = "people_use_tests::a_full_list_of_sites_says_so";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(host, "pkexec", HELPER_DOES);
+        gives(host, "date", r#"exec /usr/bin/date "$@""#);
+        let full = Rules {
+            only_allowed: true,
+            allowed_sites: (0..parental_sites::MAX_SITES)
+                .map(|site| format!("s{site}.example"))
+                .collect(),
+            ..Rules::default()
+        };
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &full.to_json());
+        let refused = parental_sites::Attempt {
+            site: "games.example".to_owned(),
+            unix: u64::try_from(Now::read().expect("the time").unix).expect("a time"),
+        };
+        host.write(
+            "/var/lib/sterenn/parental-controls/tom.refused",
+            &parental_sites::attempts_json(&[refused]),
+        );
+        let allowed = || Rules::load("tom").expect("Tom's rules").allowed_sites;
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.is_answered(Message::OpenSites(
+            "tom".to_owned(),
+            parental_pages::SiteList::Allowed,
+        ));
+        lea.sees("500 sites at most. Remove one to add another.");
+        lea.types("atlas.example");
+        lea.presses(Named::Enter);
+        lea.is_answered(Message::AllowRefused("games.example".to_owned()));
+        assert_eq!(allowed(), full.allowed_sites);
+        lea.sees("games.example");
+        lea.is_answered(Message::RemoveSite("s7.example".to_owned()));
+        assert!(!lea.shows("500 sites at most. Remove one to add another."));
+        lea.clicks("Add");
+        lea.until(|_| allowed().contains("atlas.example"));
+        assert_eq!(allowed().len(), parental_sites::MAX_SITES);
     });
 }
 

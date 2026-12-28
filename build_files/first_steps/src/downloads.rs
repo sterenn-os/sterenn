@@ -144,11 +144,12 @@ pub enum Dialog {
     /// which comes back after the answer
     Torrents(Option<Box<Adding>>),
     /// Some of the files or videos are already here (the torrents come
-    /// with the others)
+    /// with the others): over Add links, which comes back with Cancel
     Duplicate {
         looked: Vec<Looked>,
         videos: Vec<VideoAdd>,
         torrents: Vec<Value>,
+        adding: Box<Adding>,
     },
     /// "Stop and delete" a download under way
     Stop(u64),
@@ -367,10 +368,8 @@ impl App {
         if links.is_empty() {
             return Task::none();
         }
-        let mut text = match &self.dialog {
-            Some(Dialog::Add(adding)) => adding.links.text(),
-            _ => String::new(),
-        };
+        let mut text =
+            downloads_add::adding(self, None).map_or(String::new(), |adding| adding.links.text());
         for link in links {
             text.push('\n');
             text.push_str(link);
@@ -378,14 +377,15 @@ impl App {
         downloads_add::open(self, &text)
     }
 
-    /// Escape and Cancel. Escape on the question about videos goes back
-    /// to Add links, as Not now does
+    /// Escape and Cancel. On a question asked over Add links, back to its
+    /// links (Escape on the one about videos is Not now)
     fn close_dialog(&mut self) {
         self.dialog = match self.dialog.take() {
             Some(Dialog::Videos(Some(mut adding))) => {
                 adding.declined = true;
                 Some(Dialog::Add(adding))
             }
+            Some(Dialog::Duplicate { adding, .. }) => Some(Dialog::Add(adding)),
             _ => None,
         };
     }
@@ -581,11 +581,13 @@ impl Application for App {
     fn on_escape(&mut self) -> Task<Message> {
         if self.menu.is_some() {
             self.menu = None;
-        } else if self.cards.is_empty() && matches!(self.dialog, Some(Dialog::Torrents(Some(_)))) {
+        } else if !self.cards.is_empty() {
+            // (the dialog under it stays, with what was typed)
+            failure::step_back(&mut self.cards);
+        } else if matches!(self.dialog, Some(Dialog::Torrents(Some(_)))) {
             // As "Not now": back to Add links, the torrents aside
             return downloads_add_torrent::update(self, TorrentMessage::Answer(false));
-        } else if !self.cards.is_empty() || self.dialog.is_some() {
-            self.cards.clear();
+        } else if self.dialog.is_some() {
             self.close_dialog();
         } else if self.details.is_some() {
             self.details = None;
@@ -895,12 +897,7 @@ impl App {
                 }
             }
             Message::Send(on) => return App::ask(json!({ "do": "set", "send": on })),
-            Message::CloseDialog => {
-                self.close_dialog();
-                if !self.cards.is_empty() {
-                    self.cards.remove(0);
-                }
-            }
+            Message::CloseDialog => self.close_dialog(),
             Message::Answered(Ok(_)) => {}
             Message::Answered(Err(error)) => self.failed(&error),
             Message::Trashed(id, Ok(())) => {

@@ -647,11 +647,7 @@ impl App {
                         return Task::batch([toast, self.reload()]);
                     }
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(
-                            tr("Linked computers"),
-                            failure,
-                            Retry::Unlink(id),
-                        ));
+                        self.failed(tr("Linked computers"), failure, Retry::Unlink(id));
                     }
                     None => {}
                 }

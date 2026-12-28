@@ -1,4 +1,4 @@
-// Downloads: what shows at its default size
+// Downloads: what shows at its default size, and its translations
 
 use super::*;
 use crate::downloads_client::{Known, Snapshot};
@@ -67,4 +67,10 @@ fn everything_fits() {
         }
         wrong
     });
+}
+
+/// As the build of the image checks (`--check`)
+#[test]
+fn every_text_is_translated() {
+    assert!(checked());
 }

@@ -5,6 +5,7 @@
 // An administrator also reaches the drive's other copies: another
 // computer's, or of an account no longer in the copy (OTHERS).
 
+use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
@@ -14,10 +15,14 @@ use sterenn_core::backup_files::{self, Config, FAMILY, OPEN, OTHERS};
 use sterenn_core::{acl, calendar};
 
 use crate::backup_disk::{mount, unmount};
-use crate::{NOT_PLUGGED, NOT_YOURS, host, restic};
+use crate::{NOT_PLUGGED, NOT_YOURS, alone, host, restic};
 
 /// Where the drive is mounted while copies are listed or open
 const DISK: &str = "/run/sterenn-backup/disk";
+/// Held by the program that uses the drive there: another must not let it go
+const TURN: &str = "/run/sterenn-backup/disk.lock";
+/// How long one waits for its turn. A copy has a minute to open.
+const TURN_WITHIN: Duration = Duration::from_secs(90);
 
 /// The name of someone's copies
 pub(crate) fn tag(who: &str, accounts: &Accounts) -> String {
@@ -120,6 +125,25 @@ fn unix_time(text: &str) -> Option<u64> {
     u64::try_from(days * 86_400 + hour * 3600 + minute * 60 + second - offset).ok()
 }
 
+/// The turn of this program on the drive. As it ends, the drive is let go if
+/// no copy is open.
+struct Turn {
+    _lock: File,
+}
+
+impl Turn {
+    fn within(limit: Duration) -> Option<Self> {
+        alone::hold(&host::file(TURN), limit).map(|_lock| Turn { _lock })
+    }
+
+    fn wait() -> Result<Self, u8> {
+        Turn::within(TURN_WITHIN).ok_or_else(|| {
+            eprintln!("The backup's drive is still used by another program");
+            1
+        })
+    }
+}
+
 /// The drive mounted for the copies, or why not
 fn disk(config: &Config) -> Result<PathBuf, u8> {
     let device = crate::device(&config.disk);
@@ -129,21 +153,22 @@ fn disk(config: &Config) -> Result<PathBuf, u8> {
     mount(&device, &host::file(DISK)).ok_or(1)
 }
 
-/// The drive let go once no copy is open
-fn release() {
-    let open = host::program("systemctl")
-        .args([
-            "list-units",
-            "--quiet",
-            "--plain",
-            "--no-legend",
-            "--state=active",
-        ])
-        .arg("sterenn-backup-open-*")
-        .output()
-        .is_ok_and(|output| !output.stdout.is_empty());
-    if !open {
-        unmount(&host::file(DISK));
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let open = host::program("systemctl")
+            .args([
+                "list-units",
+                "--quiet",
+                "--plain",
+                "--no-legend",
+                "--state=active",
+            ])
+            .arg("sterenn-backup-open-*")
+            .output()
+            .is_ok_and(|output| !output.stdout.is_empty());
+        if !open {
+            unmount(&host::file(DISK));
+        }
     }
 }
 
@@ -162,6 +187,7 @@ pub(crate) fn dates(who: &str) -> u8 {
 
 fn date_lines(who: &str) -> Result<String, u8> {
     let config = crate::config().ok_or(1)?;
+    let turn = Turn::wait()?;
     let at = disk(&config)?;
     let mut command = restic(&at, &config);
     command.args(["snapshots", "--json", "--no-lock"]);
@@ -171,7 +197,7 @@ fn date_lines(who: &str) -> Result<String, u8> {
             .args(["--tag", &tag(who, &Accounts::load())]);
     }
     let output = command.output();
-    release();
+    drop(turn);
     let Ok(output) = output.map_err(|error| eprintln!("restic: {error}")) else {
         return Err(1);
     };
@@ -200,12 +226,22 @@ fn date_lines(who: &str) -> Result<String, u8> {
 }
 
 /// One of someone's copies, opened for the caller: prints the folder to
-/// show in Files
+/// show in Files. It takes the place of the one they had open, or that was
+/// still opening.
 pub(crate) fn open(who: &str, id: &str) -> u8 {
     let Some(config) = crate::config() else {
         return 1;
     };
     let uid = crate::caller().1;
+    // (its program then ends its turn)
+    stop(uid);
+    let turn = match Turn::wait() {
+        Ok(turn) => turn,
+        Err(code) => return code,
+    };
+    // (started just after: closed before the drive is used, which goes with
+    // the last open copy)
+    stop(uid);
     let at = match disk(&config) {
         Ok(at) => at,
         Err(code) => return code,
@@ -226,20 +262,18 @@ pub(crate) fn open(who: &str, id: &str) -> u8 {
             snapshot.host == config.computer && snapshot.tag() == tag(who, &accounts)
         }
     }) else {
-        release();
         return NOT_YOURS;
     };
     let Some(whose) = backup_files::tag_owner(snapshot.tag()) else {
-        release();
         return NOT_YOURS;
     };
-    stop(uid);
     let Some(shown) = mount_copy(&at, &config, uid, &snapshot) else {
         stop(uid);
         return 1;
     };
     let about = host::file(OPEN).join(uid.to_string()).join("about");
     let _ = std::fs::write(about, format!("{whose}\n{}\n", snapshot.time));
+    drop(turn);
     println!("{}", shown.display());
     0
 }
@@ -269,7 +303,8 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
     ]);
     restic.args(["--path-template", "ids/%i"]).arg(&point);
     let mut run = host::program("systemd-run");
-    run.arg("--quiet")
+    // (one that ended badly leaves its name to the next one)
+    run.args(["--quiet", "--collect"])
         .arg(format!("--unit={}", unit(uid)))
         .arg("--description=A copy of the family backup, open in Files")
         .arg(format!("--property=BindsTo=user@{uid}.service {device}"))
@@ -313,6 +348,10 @@ fn mount_copy(at: &Path, config: &Config, uid: u32, snapshot: &Snapshot) -> Opti
         if shown.is_dir() {
             return Some(shown);
         }
+        if crate::systemctl(&["is-active", "--quiet", &unit(uid)]) != 0 {
+            eprintln!("The copy closed before it was open");
+            return None;
+        }
         std::thread::sleep(Duration::from_millis(500));
     }
     eprintln!("The copy did not open in a minute");
@@ -347,12 +386,13 @@ fn stop(uid: u32) {
 }
 
 /// After a copy was closed (its service's ExecStopPost): its folder
-/// emptied, the drive let go if no other copy is open
+/// emptied, the drive let go if no other copy is open (a program that uses
+/// it now does it at the end)
 pub(crate) fn closed(uid: u32) -> u8 {
     let own = host::file(OPEN).join(uid.to_string());
     unmount(&own.join("copy"));
     let _ = std::fs::remove_file(own.join("about"));
-    release();
+    drop(Turn::within(Duration::ZERO));
     0
 }
 

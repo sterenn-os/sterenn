@@ -7,6 +7,8 @@ ConditionPathExists=/run/ostree-booted
 
 [Service]
 Type=oneshot
+# (it downloads the whole system)
+TimeoutStartSec=6h
 ExecStart=/usr/libexec/sterenn-signed-updates
 # bootc writes a whole new system (setuid files included) and may load the
 # modules of its file systems: no file system or module limits, only these

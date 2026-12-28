@@ -130,62 +130,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::TOOLS);
     let options = &args[1..];
     if options.iter().any(|arg| arg == "--check") {
-        let texts: Vec<&str> = [
-            TEXTS,
-            updates_page::TEXTS,
-            updates_page::DETAILS_TEXTS,
-            updates_page::RESTART_TEXTS,
-            updates_page::HEALTH_TEXTS,
-            updates_page::FOUND_TEXTS,
-            update_progress::TEXTS,
-            common::PROGRESS_TEXTS,
-            units::TEXTS,
-            maintenance::TEXTS,
-            more::TEXTS,
-            more::NAME_TEXTS,
-            more::DEVICES_TEXTS,
-            more::OWN_TEXTS,
-            help::TEXTS,
-            ai::TEXTS,
-            housekeeping::TEXTS,
-            failure::TEXTS,
-            flatpaks::TEXTS,
-            overview::TEXTS,
-            overview::STATUS_TEXTS,
-            tools_status::TEXTS,
-            tools_menu::TEXTS,
-            tools_tiles::TEXTS,
-            tools_account::TEXTS,
-            tools_phone::TEXTS,
-            tools_details::TEXTS,
-            tools_picture::TEXTS,
-            transfer::TEXTS,
-            disks::TEXTS,
-            webapps::TEXTS,
-            webapp_folder::TEXTS,
-            quick::TEXTS,
-            when::TEXTS,
-            sterenn_apps::days::TEXTS,
-            &sterenn_apps::calendar::MONTHS,
-            board::TEXTS,
-            session_watch::BOARD_TEXTS,
-            session_watch::MEMORY_TEXTS,
-            session_watch::USB_TEXTS,
-            extract::TEXTS,
-        ]
-        .concat();
-        let mut sorted = texts.clone();
-        sorted.extend(apps::texts());
-        sorted.extend(tool_list::texts());
-        sorted.extend(overview::search_texts());
-        sorted.extend(tool_steps::texts());
-        sorted.extend(tools_backup::texts());
-        sorted.extend(tools_remote::texts());
-        sorted.extend(quick::words());
-        sorted.sort_unstable();
-        sorted.dedup();
-        let checked = i18n::check(&i18n::TOOLS, &sorted);
-        std::process::exit(if checked { 0 } else { 1 });
+        std::process::exit(if checked() { 0 } else { 1 });
     }
     if options.iter().any(|arg| arg == "--quick") {
         return quick::run();
@@ -218,6 +163,65 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         .size_limits(Limits::NONE.min_width(520.0).min_height(480.0));
     cosmic::app::run::<App>(settings, tools_start::from_args(&args))?;
     Ok(())
+}
+
+/// Every text of the app is in the catalog, translated
+fn checked() -> bool {
+    let texts: Vec<&str> = [
+        TEXTS,
+        updates_page::TEXTS,
+        updates_page::DETAILS_TEXTS,
+        updates_page::RESTART_TEXTS,
+        updates_page::HEALTH_TEXTS,
+        updates_page::FOUND_TEXTS,
+        update_progress::TEXTS,
+        common::PROGRESS_TEXTS,
+        units::TEXTS,
+        maintenance::TEXTS,
+        more::TEXTS,
+        more::NAME_TEXTS,
+        more::DEVICES_TEXTS,
+        more::OWN_TEXTS,
+        help::TEXTS,
+        ai::TEXTS,
+        housekeeping::TEXTS,
+        failure::TEXTS,
+        flatpaks::TEXTS,
+        overview::TEXTS,
+        overview::STATUS_TEXTS,
+        tools_status::TEXTS,
+        tools_menu::TEXTS,
+        tools_tiles::TEXTS,
+        tools_account::TEXTS,
+        tools_phone::TEXTS,
+        tools_details::TEXTS,
+        tools_picture::TEXTS,
+        transfer::TEXTS,
+        disks::TEXTS,
+        webapps::TEXTS,
+        webapp_folder::TEXTS,
+        quick::TEXTS,
+        when::TEXTS,
+        sterenn_apps::days::TEXTS,
+        &sterenn_apps::calendar::MONTHS,
+        board::TEXTS,
+        session_watch::BOARD_TEXTS,
+        session_watch::MEMORY_TEXTS,
+        session_watch::USB_TEXTS,
+        extract::TEXTS,
+    ]
+    .concat();
+    let mut sorted = texts.clone();
+    sorted.extend(apps::texts());
+    sorted.extend(tool_list::texts());
+    sorted.extend(overview::search_texts());
+    sorted.extend(tool_steps::texts());
+    sorted.extend(tools_backup::texts());
+    sorted.extend(tools_remote::texts());
+    sorted.extend(quick::words());
+    sorted.sort_unstable();
+    sorted.dedup();
+    i18n::check(&i18n::TOOLS, &sorted)
 }
 
 /// The window's default size (docs/interface.md)
@@ -421,6 +425,11 @@ impl App {
         self.failed(failed, Message::Remote);
         let failed = self.backup.take_failed();
         self.failed(failed, Message::Backup);
+        // (its set-up's page says it itself)
+        let refused = self.backup.take_refused();
+        if self.tool != Some(Tool::Backup) {
+            self.failed(refused, |()| Message::Open(Some(Tool::Backup)));
+        }
         // A picture just picked: in the header bar too
         if let Some(path) = self.picture.take_changed() {
             self.account.set_picture(&path);
@@ -857,7 +866,7 @@ impl Application for App {
     /// search (tools_view.rs)
     fn on_escape(&mut self) -> Task<Message> {
         if !self.cards.is_empty() {
-            self.cards.remove(0);
+            failure::step_back(&mut self.cards);
             Task::none()
         } else {
             self.back()

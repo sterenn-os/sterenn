@@ -231,6 +231,43 @@ fn keeps_and_tells_the_sites_refused() {
     assert_eq!(told(&host).len(), 1);
 }
 
+/// The filter and the requests work side by side: while a request of the
+/// child is written, a site refused is told, kept for the parents, and can
+/// be asked for
+#[test]
+fn a_site_is_refused_while_a_request_is_written() {
+    let host = family("filter-request");
+    let rules = Rules {
+        only_allowed: true,
+        ..Rules::default()
+    };
+    let mut applied = Applied::default();
+    applied.web_filter(filtered(&rules), &now());
+    let lock = host.path("/run/sterenn/parental-requests-lea.lock");
+    let long = std::time::Duration::from_secs(5);
+    let held = alone::hold(&lock, long).unwrap();
+    asked(&host, &["games.example"]);
+    let (ended, end) = std::sync::mpsc::channel();
+    let holder = std::thread::spawn(move || {
+        let in_time = end.recv_timeout(long).is_ok();
+        drop(held);
+        in_time
+    });
+    applied.web_filter(filtered(&rules), &now());
+    let _ = ended.send(());
+    assert!(holder.join().unwrap(), "the filter's turn ends");
+    assert_eq!(told(&host).len(), 1);
+    let kept = std::fs::read_to_string(host.path("/var/lib/sterenn/parental-controls/lea.refused"));
+    assert!(kept.unwrap().contains("games.example"));
+    let item = sterenn_core::parental_requests::Item::new("site", "games.example").unwrap();
+    let blocked = sterenn_core::parental_requests::load_blocked("lea");
+    assert!(sterenn_core::parental_requests::askable(
+        &blocked,
+        &item,
+        now().unix as u64
+    ));
+}
+
 /// A site of the parents' block list: the child is told, nothing is kept
 #[test]
 fn tells_the_sites_blocked() {

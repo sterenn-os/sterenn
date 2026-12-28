@@ -307,6 +307,44 @@ fn a_childs_requests_are_answered() {
     });
 }
 
+/// With 500 sites allowed already, a site asked for opens today only: for
+/// good, there is no room and the dialog says so
+#[test]
+fn a_full_list_takes_no_site_for_good() {
+    let test = "use_tests::a_full_list_takes_no_site_for_good";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        tom_asks(host, &[("site", "scratch.mit.edu")]);
+        let full = Rules {
+            only_allowed: true,
+            allowed_sites: (0..parental_sites::MAX_SITES)
+                .map(|site| format!("s{site}.example"))
+                .collect(),
+            ..Rules::default()
+        };
+        host.write("/var/lib/sterenn/parental-rules/tom.json", &full.to_json());
+        let answers = || {
+            let mut calls = host.calls();
+            calls.retain(|call| call.starts_with("pkexec ") && call.contains(" answer "));
+            calls
+        };
+        let full = "500 sites at most. Remove one to add another.";
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Allow…");
+        lea.clicks("Always");
+        lea.sees(full);
+        lea.is_answered(Message::Answer(AnswerMessage::Allow));
+        lea.sees(full);
+        assert_eq!(answers(), Vec::<String>::new());
+        lea.clicks("Today");
+        lea.sees("Until midnight. Tomorrow, the site is blocked again.");
+        lea.clicks("Allow");
+        lea.until(|_| !answers().is_empty());
+        assert!(answers()[0].ends_with(" answer tom site - today"));
+    });
+}
+
 /// What the service wrote of Tom's screen time, on a Saturday: today, the
 /// two days it used the computer this week, one of the month before
 fn tom_played(host: &Host) {

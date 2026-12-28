@@ -291,7 +291,7 @@ fn give(received: &Received) {
     };
     let mut status = service();
     for _ in 1..TRIES {
-        if matches!(status, Some(0 | 2 | 23)) {
+        if matches!(status, Some(0 | 2 | 23 | 24)) {
             break;
         }
         std::thread::sleep(NEXT_TRY);
@@ -301,6 +301,11 @@ fn give(received: &Received) {
         Some(0) => {}
         Some(23) => {
             println!("{user}: request {id} was answered already");
+            return;
+        }
+        // (the child is not told, the request still waits)
+        Some(24) => {
+            println!("{user}: no room for one more site, {id} still waits");
             return;
         }
         _ => {

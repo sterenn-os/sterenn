@@ -125,7 +125,7 @@ impl App {
                         return load();
                     }
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(tr("Unlock…"), failure, Retry::Unlock));
+                        self.failed(tr("Unlock…"), failure, Retry::Unlock);
                     }
                     None => {}
                 }

@@ -12,11 +12,15 @@ set -euo pipefail
 USERS=/var/lib/AccountsService/users
 ICONS=/var/lib/AccountsService/icons
 FACES=/usr/share/pixmaps/faces
+LOCK=/run/sterenn-login-pictures.lock
 
 [[ -d "${USERS}" ]] || exit 0
-# One at a time
-exec {lock}<"${USERS}"
-flock "${lock}"
+# One at a time, with a lock for root alone. After 30 s, without it: two at
+# once copy the same pictures
+umask 077
+exec {lock}>"${LOCK}"
+flock -w 30 "${lock}" || echo "Another copy of the pictures has not ended" >&2
+status=0
 for settings in "${USERS}"/*; do
     [[ -f "${settings}" ]] || continue
     user="${settings##*/}"
@@ -31,7 +35,15 @@ for settings in "${USERS}"/*; do
     # The greeter does not follow links
     [[ -L "${target}" ]] && rm -f -- "${target}"
     if ! cmp -s -- "${picture}" "${target}"; then
-        install -m 0644 -- "${picture}" "${target}"
-        echo "${user}: ${picture##*/}"
+        # Beside it first: on a full disk, the picture there stays
+        new="${ICONS}/.${user}.new"
+        if install -m 0644 -- "${picture}" "${new}" && mv -f -- "${new}" "${target}"; then
+            echo "${user}: ${picture##*/}"
+        else
+            rm -f -- "${new}"
+            echo "${user}: could not copy ${picture##*/}" >&2
+            status=1
+        fi
     fi
 done
+exit "${status}"

@@ -242,6 +242,10 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
     );
     restic_answers(&host, "snapshots", &format!("[{listed}]"), 0);
     host.write("/shown", "bbbb2222/var/home/lea");
+    host.program(
+        "systemctl",
+        r#"[ "$1" != list-units ] || echo sterenn-backup-open.service"#,
+    );
     assert_eq!(open("lea", "bbbb2222"), 0);
     let own = host.path(OPEN).join(uid.to_string());
     // (root's: the links of its person are not followed)
@@ -260,12 +264,13 @@ fn a_copy_opens_in_a_folder_only_the_caller_reaches() {
     let calls = host.calls();
     let unit = format!("sterenn-backup-open-{uid}.service");
     assert!(calls.contains(&format!("systemctl stop {unit}")));
+    assert!(!calls.iter().any(|call| call.starts_with("umount ")));
     let run = calls
         .iter()
         .find(|call| call.starts_with("systemd-run "))
         .unwrap();
     for part in [
-        format!("--unit={unit}"),
+        format!("--collect --unit={unit}"),
         format!(r"--property=BindsTo=user@{uid}.service dev-disk-by\\x2duuid-1234\\x2dabcd.device"),
         format!("--property=ExecStopPost=/usr/libexec/sterenn-backup closed {uid}"),
         "--property=NoNewPrivileges=yes".to_owned(),
@@ -372,14 +377,119 @@ fn a_copy_that_cannot_open_is_let_go() {
     restic_answers(&host, "snapshots", &format!("[{listed}]"), 0);
     host.program("systemd-run", "exit 1");
     assert_eq!(open("lea", "bbbb2222"), 1);
+    let calls = host.calls();
     let stop = format!("systemctl stop sterenn-backup-open-{uid}.service");
-    assert_eq!(host.calls().iter().filter(|call| **call == stop).count(), 2);
+    let started = calls
+        .iter()
+        .position(|call| call.starts_with("systemd-run "))
+        .unwrap();
+    assert!(calls[started..].contains(&stop));
+    assert!(!host.path(DISK).join(".mounted").exists());
+    // Its service ended: said at once, not after a minute
+    host.program("systemd-run", "exit 0");
+    host.program("systemctl", r#"[ "$1" != is-active ]"#);
+    host.write("/shown", "");
+    let asked = std::time::Instant::now();
+    assert_eq!(open("lea", "bbbb2222"), 1);
+    assert!(asked.elapsed() < Duration::from_secs(20));
+    assert!(!host.path(DISK).join(".mounted").exists());
     std::fs::remove_file(host.path("/bin/systemd-escape")).unwrap();
     assert_eq!(open("lea", "bbbb2222"), 1);
     std::fs::remove_file(host.path(&format!("/dev/disk/by-uuid/{DRIVE}"))).unwrap();
     assert_eq!(open("lea", "bbbb2222"), NOT_PLUGGED);
     std::fs::remove_file(host.path(backup_files::CONFIG)).unwrap();
     assert_eq!(open("lea", "bbbb2222"), 1);
+}
+
+/// A second copy asked for while one is open, or still opening: the first
+/// closes, which lets the drive go, and the second finds the drive there
+#[test]
+fn a_second_copy_takes_the_place_of_the_first() {
+    let (host, uid) = restore_host("open-twice");
+    let day = |id| {
+        copy(
+            "2026-12-07T18:00:00Z",
+            id,
+            HERE,
+            "/var/home/lea",
+            "account-lea",
+        )
+    };
+    // The service of a copy, as systemd runs it: its folder there while it
+    // is active, and what follows its end
+    host.program(
+        "systemctl",
+        r#"case "$1" in
+            is-active) [ -e "$ROOT/open" ] ;;
+            list-units) [ ! -e "$ROOT/open" ] || echo sterenn-backup-open.service ;;
+            stop) [ ! -e "$ROOT/open" ] || { rm "$ROOT/open" "$ROOT/run/sterenn-backup/disk/.mounted"; } ;;
+        esac"#,
+    );
+    host.program(
+        "systemd-run",
+        r#"for a in "$@"; do last="$a"; done; rm -rf "$last/ids"; touch "$ROOT/open"
+        [ ! -e "$ROOT/run/sterenn-backup/disk/.mounted" ] || mkdir -p "$last/ids/$(cat "$ROOT/shown")""#,
+    );
+    for id in ["bbbb2222", "aaaa1111"] {
+        restic_answers(&host, "snapshots", &format!("[{}]", day(id)), 0);
+        host.write("/shown", &format!("{id}/var/home/lea"));
+        assert_eq!(open("lea", id), 0);
+        let shown = format!("{OPEN}/{uid}/copy/ids/{id}/var/home/lea");
+        assert!(host.exists(&shown));
+        assert!(host.exists(&format!("{DISK}/.mounted")));
+    }
+}
+
+/// The dates and a copy asked for while another program uses the drive come
+/// after it
+#[test]
+fn the_drive_is_used_in_turn() {
+    let (host, _) = restore_host("turns");
+    restic_answers(&host, "snapshots", "[]", 0);
+    let after_another = |what: &dyn Fn() -> u8| {
+        let used = alone::hold(&host.path(TURN), Duration::from_secs(5)).expect("its turn");
+        let wait = Duration::from_millis(100);
+        let asked = std::time::Instant::now();
+        let other = std::thread::spawn(move || {
+            std::thread::sleep(wait);
+            drop(used);
+        });
+        let code = what();
+        assert!(asked.elapsed() >= wait);
+        other.join().unwrap();
+        code
+    };
+    assert_eq!(after_another(&|| dates("lea")), 0);
+    assert_eq!(after_another(&|| open("lea", "bbbb2222")), NOT_YOURS);
+    assert!(!host.exists(&format!("{DISK}/.mounted")));
+}
+
+/// A program still has a file of the copy open: its folder cannot be read
+/// any more, by mountpoint neither. It is taken away all the same.
+#[test]
+fn a_copy_closes_with_a_file_of_it_open() {
+    let (host, uid) = restore_host("close-busy");
+    host.write(&format!("{OPEN}/{uid}/copy/.mounted"), "");
+    host.program("mountpoint", "exit 1");
+    assert_eq!(closed(uid), 0);
+    assert!(!host.exists(&format!("{OPEN}/{uid}/copy/.mounted")));
+}
+
+/// The drive is let go by the last program that uses it
+#[test]
+fn a_copy_that_closes_leaves_the_drive_to_who_uses_it() {
+    let (host, uid) = restore_host("turn");
+    host.write(&format!("{DISK}/.mounted"), "");
+    let used = alone::hold(&host.path(TURN), Duration::ZERO).expect("its turn");
+    assert_eq!(closed(uid), 0);
+    assert!(host.exists(&format!("{DISK}/.mounted")));
+    drop(used);
+    // (a program that another test starts holds the turn too until it runs)
+    let let_go = (0..100).any(|_| {
+        std::thread::sleep(Duration::from_millis(20));
+        closed(uid) == 0 && !host.exists(&format!("{DISK}/.mounted"))
+    });
+    assert!(let_go);
 }
 
 #[test]

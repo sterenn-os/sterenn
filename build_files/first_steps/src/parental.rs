@@ -288,6 +288,36 @@ impl App {
             .map(cosmic::Action::App)
     }
 
+    /// Something did not work: said over the page, whose menu closes
+    fn failed(&mut self, title: &str, failure: failure::Failure, retry: Retry) {
+        self.menu = None;
+        self.core.set_keyboard_nav(true);
+        self.card = Some(Card::new(title, failure, retry));
+    }
+
+    /// Closes the question shown, in the order of `question`: one under it
+    /// stays, with what was typed
+    fn close_question(&mut self) -> Task<Message> {
+        if self.kids_open && self.page == Page::Add {
+            self.kids_open = false;
+        } else if let Some(card) = &mut self.card {
+            if let CardAction::Close = card.back() {
+                self.card = None;
+            }
+        } else if self.remove_dialog().is_some() {
+            self.removing = None;
+        } else if self.downloads_dialog().is_some() {
+            self.downloads = false;
+        } else if self.code_dialog().is_some() {
+            return self.code_update(CodeMessage::Close);
+        } else if self.answer_dialog().is_some() {
+            return self.answer_update(AnswerMessage::Close);
+        } else {
+            return self.link_update(parental_link::LinkMessage::Close);
+        }
+        Task::none()
+    }
+
     /// The child account shown
     fn shown_user(&self) -> Option<&str> {
         match &self.page {
@@ -350,14 +380,12 @@ impl App {
         if self.menu.is_some() {
             return self.remove(parental_remove::Remove::Menu(None));
         }
-        if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
-            self.card = None;
-            self.removing = None;
-            self.downloads = false;
-            self.kids_open = false;
-            let _ = self.answer_update(AnswerMessage::Close);
-            let _ = self.link_update(parental_link::LinkMessage::Close);
-            return self.code_update(CodeMessage::Close);
+        if self.question().is_some() {
+            return self.close_question();
+        }
+        // The child's window closes with its own buttons
+        if matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
+            return Task::none();
         }
         self.editing = None;
         if self.page == Page::Add && self.add_rules {
@@ -367,13 +395,12 @@ impl App {
             }
             return Task::none();
         }
-        if let Page::Apps(user)
-        | Page::SchoolApps(user)
-        | Page::Sites(user, _)
-        | Page::MoreTime(user) = &self.page
-        {
+        if let Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) = &self.page {
             self.page = Page::Child(user.clone());
             return Task::none();
+        }
+        if matches!(self.page, Page::MoreTime(_)) {
+            return self.more_time_close();
         }
         if self.page == self.first_page() {
             return Task::none();
@@ -644,11 +671,11 @@ impl Application for App {
                 // Canceled or failed: show what is saved
                 self.pending = None;
                 if let Some(Err(failure)) = result {
-                    self.card = Some(Card::new(
+                    self.failed(
                         tr("Saving the settings"),
                         failure,
                         Retry::Save(user, Box::new(rules)),
-                    ));
+                    );
                 }
                 return load();
             }
@@ -677,11 +704,7 @@ impl Application for App {
                     return Task::batch([toast, load_apps()]);
                 }
                 Some(Err(failure)) => {
-                    self.card = Some(Card::new(
-                        tr("Apps for children"),
-                        failure,
-                        Retry::Kids(ids),
-                    ));
+                    self.failed(tr("Apps for children"), failure, Retry::Kids(ids));
                 }
                 None => {}
             },
@@ -719,7 +742,7 @@ impl Application for App {
                 match result {
                     Some(Ok(())) => return self.more_time_given(),
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
+                        self.failed(self.give_title(), failure, Retry::Give);
                     }
                     None => {}
                 }

@@ -5,12 +5,18 @@ use super::*;
 use cosmic::iced::keyboard::{Modifiers, key::Named};
 use use_check::{Person, gives, on_a_new_account};
 
-/// A phone linked with KDE Connect, as busctl shows it
-const A_PHONE: &str = r#"case "$*" in
+/// A phone linked with KDE Connect, as busctl shows it, and a tablet nearby,
+/// where the file `tablet` says how linking it stands (2: it asks to be)
+pub(super) const A_PHONE: &str = r#"tablet="$ROOT/tablet"
+case "$*" in
     *announcedName) echo '{"data":["Office"]}' ;;
-    *deviceNames*) echo '{"data":[{"a1":"Pixel"}]}' ;;
+    *deviceNames*) echo '{"data":[{"a1":"Pixel","b2":"Tab"}]}' ;;
     *type) echo '{"data":"smartphone"}' ;;
     *isReachable) echo '{"data":true}' ;;
+    */b2\ *pairState) echo "{\"data\":$(cat "$tablet" 2>/dev/null || echo 0)}" ;;
+    */b2\ *requestPairing) echo 1 > "$tablet"; echo '{"data":[]}' ;;
+    */b2\ *cancelPairing) rm -f "$tablet"; echo '{"data":[]}' ;;
+    *verificationKey) echo '{"data":"4F9A"}' ;;
     *pairState) echo '{"data":3}' ;;
     *charge) echo '{"data":80}' ;;
     *) echo '{"data":[false]}' ;;
@@ -81,5 +87,44 @@ fn another_phone_leads_back() {
         use_check::gives_all(host);
         gives(host, "busctl", A_PHONE);
         leads_back(Tool::Phone, "Add…", "Which phone?", ["Devices"; 2]);
+    });
+}
+
+/// Escape and Alt + Left on a question about linking a phone say no to it,
+/// as its button does, and "Another phone" stays under it
+#[test]
+fn a_phone_that_asks_is_refused() {
+    let test = "way_back_use_tests::a_phone_that_asks_is_refused";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::TOOLS);
+        use_check::gives_all(host);
+        gives(host, "busctl", A_PHONE);
+        let refused = || {
+            let refused = |call: &&String| call.ends_with("cancelPairing");
+            host.calls().iter().filter(refused).count()
+        };
+        let mut lea = Person::<App>::opens(tools_start::Start::default(), SIZE);
+        lea.is_answered(Message::Open(Some(Tool::Phone)));
+        lea.clicks("Add…");
+        lea.clicks("Android");
+        let ways: [fn(&mut Person<App>); 3] = [
+            |lea| lea.clicks("Refuse"),
+            |lea| lea.presses(Named::Escape),
+            |lea| lea.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        ];
+        for (nth, way) in ways.into_iter().enumerate() {
+            host.write("/tablet", "2");
+            lea.sees("“Tab” asks to be linked");
+            way(&mut lea);
+            lea.until(|_| refused() == nth + 1);
+            assert!(!lea.shows("“Tab” asks to be linked"));
+            lea.sees("Which phone?");
+        }
+        // Asked from here: the phone could still say yes
+        lea.clicks("Link…");
+        lea.sees("Link “Tab”");
+        lea.presses(Named::Escape);
+        lea.until(|_| refused() == 4);
+        lea.sees("Which phone?");
     });
 }

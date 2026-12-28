@@ -1,24 +1,26 @@
 //! For the tests of each window, once a week (press_check.rs): goes through
 //! its screens as people who are not at ease do. One double-clicks
-//! everything, one has only a keyboard, one has a slow computer, and one has
-//! a computer where nothing works. Lists what goes wrong for them.
+//! everything, one has only a keyboard, one has a slow computer, one has a
+//! computer where nothing works, and one leaves in the middle of everything.
+//! Lists what goes wrong for them.
 
 use super::signature;
 use crate::use_check::{self, Clicking, Person, Shown};
 use cosmic::Application;
-use cosmic::iced::keyboard::key::Named;
+use cosmic::iced::keyboard::{Modifiers, key::Named};
 use cosmic::iced::mouse::Interaction;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::time::{Duration, Instant};
-use sterenn_apps::host::Host;
+use sterenn_apps::{host::Host, i18n};
 
 /// How long each of them stays, the screens near the first one first
 const STAYS: Duration = Duration::from_secs(25);
 
-/// The same when the programs are slow, as each press takes longer
-const STAYS_WHEN_SLOW: Duration = Duration::from_secs(300);
+/// The same when the programs are slow, as each press takes longer: enough
+/// for every screen (8 minutes for Control Center on 4 cores)
+const STAYS_WHEN_SLOW: Duration = Duration::from_secs(900);
 
 /// From how many screens a control of the same name is pressed: some show on
 /// every page
@@ -86,10 +88,11 @@ where
 }
 
 /// Goes from screen to screen: `each` one is seen once, with the way to it
-/// and what can be pressed there
+/// and what can be pressed there. `types`: in the fields too
 fn visits<A: Application>(
     open: &impl Fn() -> Person<A>,
     stays: Duration,
+    types: bool,
     mut each: impl FnMut(&[String], Person<A>, &[Shown]),
 ) where
     A::Message: Send + 'static,
@@ -115,7 +118,7 @@ fn visits<A: Application>(
             !control.disabled && *times <= SCREENS
         });
         each(&way, person, &offers);
-        for control in offers.into_iter().filter(|control| !control.field) {
+        for control in offers.into_iter().filter(|it| types || !it.field) {
             let mut next = way.clone();
             next.push(control.words);
             ways.push_back(next);
@@ -132,6 +135,7 @@ where
     wrong.extend(in_a_hurry(host, open));
     wrong.extend(when_all_is_slow(host, open));
     wrong.extend(when_nothing_works(host, open));
+    wrong.extend(who_leaves_in_the_middle(host, open));
     wrong
 }
 
@@ -142,7 +146,7 @@ where
     A::Message: Send + 'static,
 {
     let mut wrong = Vec::new();
-    visits(open, STAYS, |way, mut person, offers| {
+    visits(open, STAYS, false, |way, mut person, offers| {
         let mut tells = |control: &Shown, what: &str| {
             wrong.push(format!("{} > {}: {what}", way.join(" > "), control.words));
         };
@@ -204,7 +208,7 @@ where
     A::Message: Send + 'static,
 {
     let mut wrong = Vec::new();
-    visits(open, STAYS, |way, _, offers| {
+    visits(open, STAYS, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             let (Some(mut once), Some(mut twice)) = (goes(open, way), goes(open, way)) else {
@@ -266,7 +270,7 @@ where
         }
     }
     let mut wrong = Vec::new();
-    visits(open, STAYS_WHEN_SLOW, |way, first, offers| {
+    visits(open, STAYS_WHEN_SLOW, false, |way, first, offers| {
         let way = way.to_vec();
         if first.frozen >= SLOW {
             wrong.push(format!("{} > the window waits", way.join(" > ")));
@@ -293,16 +297,19 @@ where
     wrong
 }
 
-/// Makes what the buttons start fail as long as the file `works` is missing
+/// Makes what the buttons start fail as long as the file `works` is missing,
+/// and wait first as long as the file `held` is there
 fn breaks(host: &Host, works: &Path) {
     let programs = host.path("bin");
     for name in OPENS.iter().chain(&["pkexec", "ujust"]) {
         let whole = programs.join(format!("{name}.whole"));
-        if std::fs::rename(programs.join(name), &whole).is_err() {
+        // (broken already)
+        if whole.exists() || std::fs::rename(programs.join(name), &whole).is_err() {
             continue;
         }
         let script = format!(
-            r#"[ -e "{}" ] && exec /bin/sh "{}" "$@"
+            r#"while [ -e "$ROOT/held" ]; do sleep 0.01; done
+               [ -e "{}" ] && exec /bin/sh "{}" "$@"
                echo "cp: error writing: No space left on device" >&2; exit 1"#,
             works.display(),
             whole.display()
@@ -320,7 +327,7 @@ where
     let works = host.path("works");
     breaks(host, &works);
     let mut wrong = Vec::new();
-    visits(open, STAYS, |way, _, offers| {
+    visits(open, STAYS, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             let (Some(mut failed), Some(mut well)) = (goes(open, way), goes(open, way)) else {
@@ -349,4 +356,256 @@ where
         }
     });
     wrong
+}
+
+/// The ways out that a person tries: the keys, then the control of a dialog
+/// or of a form that leads out of it, where there is one
+const ESCAPE: &str = "Escape";
+const ALT_LEFT: &str = "Alt + Left";
+const LEAVES: &[&str] = &["Cancel", "Close", "Not now", "Refuse", "Later", "Back"];
+
+/// The way out of a dialog that has none of them: its choices are made at
+/// once
+const DONE: &[&str] = &["Done"];
+
+/// Whether a control has one of these names, in any language
+fn is_one_of(names: &[&'static str], words: &str) -> bool {
+    names.iter().any(|name| {
+        let said = |language: &i18n::Language| i18n::tr_in(language.code, name) == words;
+        *name == words || i18n::LANGUAGES.iter().any(said)
+    })
+}
+
+/// Closing the window's dialog ends these: nothing fails afterwards
+const ENDS_WITH_IT: &[&str] = &["pkexec /usr/libexec/sterenn-parental-helper link"];
+
+/// How the card of what did not work starts and ends (failure.rs)
+const DID_NOT_WORK: &str = "” did not work";
+
+fn leaves<A: Application>(person: &mut Person<A>, out: &str)
+where
+    A::Message: Send + 'static,
+{
+    match out {
+        ESCAPE => person.presses(Named::Escape),
+        ALT_LEFT => person.presses_with(Modifiers::ALT, Named::ArrowLeft),
+        name => presses(person, name),
+    }
+}
+
+/// Where a person is: the title of the page, and the dialog's over it
+fn place<A: Application>(person: &mut Person<A>) -> (Option<String>, Option<String>)
+where
+    A::Message: Send + 'static,
+{
+    let dialog = person.window.app.dialog().is_some();
+    let title = dialog.then(|| person.texts().into_iter().next()).flatten();
+    (person.page_title().map(|title| title.words), title)
+}
+
+/// The link above the page's title, and another page of the menu at the side
+fn ways_out<A: Application>(person: &mut Person<A>) -> Vec<String>
+where
+    A::Message: Send + 'static,
+{
+    let all = person.all_controls();
+    let mut outs = vec![ESCAPE.to_owned(), ALT_LEFT.to_owned()];
+    let leads = |it: &&Shown| is_one_of(LEAVES, &it.words) && !it.disabled;
+    outs.extend(all.iter().filter(leads).map(|it| it.words.clone()));
+    if let Some(title) = person.page_title() {
+        let up = |it: &&Shown| {
+            !it.around && !it.disabled && (0.0..60.0).contains(&(title.at.y - it.at.y))
+        };
+        outs.extend(all.iter().filter(up).map(|it| it.words.clone()));
+    }
+    let open = person
+        .window
+        .app
+        .nav_model()
+        .map(|menu| menu.text(menu.active()));
+    let other = |it: &&Shown| it.around && it.by_arrows && open != Some(Some(it.words.as_str()));
+    outs.extend(all.iter().rev().find(other).map(|it| it.words.clone()));
+    outs
+}
+
+/// What the person who leaves met and tried
+#[derive(Default)]
+struct Tried {
+    waits: usize,
+    dialogs: usize,
+    gestures: usize,
+    /// The gestures whose screen did not come a second time
+    lost: usize,
+    /// The controls seen greyed, and those that could be pressed
+    greyed: BTreeSet<String>,
+    pressed: BTreeSet<String>,
+}
+
+/// Someone leaves in the middle, by each way out there is.
+///
+/// - A dialog, or the card of what did not work: Escape does what its own
+///   button does, and Alt + Left the same or nothing.
+/// - What a program is doing: once it ends, the window is still open, on the
+///   page the person went to, and says when it did not work.
+///
+/// Not seen here: the password's own dialog (pkexec is a stand-in, which
+/// waits as long as the file `held` is there), closing the window itself,
+/// and slow answers of the downloads' engine or of the network. The "ways
+/// left" are those there was no time for.
+pub fn who_leaves_in_the_middle<A: Application>(
+    host: &Host,
+    open: &impl Fn() -> Person<A>,
+) -> Vec<String>
+where
+    A::Message: Send + 'static,
+{
+    let (works, held) = (host.path("works"), host.path("held"));
+    breaks(host, &works);
+    let mut wrong = Vec::new();
+    let mut tried = Tried::default();
+    visits(open, STAYS_WHEN_SLOW, true, |way, mut here, offers| {
+        for control in here.all_controls() {
+            let all = if control.disabled {
+                &mut tried.greyed
+            } else {
+                &mut tried.pressed
+            };
+            all.insert(control.words);
+        }
+        let mut tells = |what: String| wrong.push(format!("{} > {what}", way.join(" > ")));
+        if here.window.app.dialog().is_some() {
+            tried.dialogs += 1;
+            closes_alone(&|| goes(open, way), &mut tried, &mut tells);
+        }
+        for control in offers.iter().filter(|control| !control.field) {
+            let name = &control.words;
+            let Some(mut first) = goes(open, way) else {
+                return;
+            };
+            std::fs::write(&held, "").expect("the file");
+            let calls = starts(host, &mut first, |person| presses(person, name));
+            let outs = ways_out(&mut first);
+            let _ = std::fs::remove_file(&held);
+            let untold = |call: &String| UNTOLD.iter().any(|start| call.starts_with(start));
+            if calls.iter().all(untold) || first.left() {
+                continue;
+            }
+            tried.waits += 1;
+            for out in outs {
+                tried.gestures += 2;
+                let mut after = |well: bool| {
+                    let mut person = goes(open, way)?;
+                    std::fs::write(&held, "").expect("the file");
+                    presses(&mut person, name);
+                    let before = place(&mut person);
+                    leaves(&mut person, &out);
+                    let went = place(&mut person);
+                    let left = person.left();
+                    if well {
+                        std::fs::write(&works, "").expect("the file");
+                    }
+                    let _ = std::fs::remove_file(&held);
+                    if !left {
+                        for _ in 0..use_check::LATE {
+                            person.waits::<()>();
+                        }
+                    }
+                    let _ = std::fs::remove_file(&works);
+                    // (the person closed it, or it was to close at the end)
+                    if left || (person.left() && went == before) {
+                        return None;
+                    }
+                    if person.left() {
+                        tells(format!("{name}, {out}: the window closes later: {calls:?}"));
+                        return None;
+                    }
+                    let now = place(&mut person);
+                    if well && went != before && now != went {
+                        tells(format!("{name}, {out}: taken from {went:?} to {now:?}"));
+                    }
+                    Some(signature(&(person.texts(), Vec::new())))
+                };
+                let (failed, well) = (after(false), after(true));
+                let ends = |call: &String| ENDS_WITH_IT.contains(&call.as_str());
+                if failed.is_some() && failed == well && !calls.iter().all(ends) {
+                    tells(format!("{name}, {out}: fails, not told: {calls:?}"));
+                }
+            }
+            // The card of what did not work
+            let card = || {
+                let mut person = goes(open, way)?;
+                presses(&mut person, name);
+                (0..use_check::LATE)
+                    .any(|_| {
+                        person.waits::<()>();
+                        person.texts().iter().any(|it| it.ends_with(DID_NOT_WORK))
+                    })
+                    .then_some(person)
+            };
+            if card().is_some() {
+                tried.dialogs += 1;
+                closes_alone(&card, &mut tried, &mut tells);
+            }
+        }
+    });
+    let greyed: Vec<_> = tried.greyed.difference(&tried.pressed).collect();
+    eprintln!(
+        "leaves in the middle: {} waits, {} dialogs, {} gestures ({} not reached again), {} wrong, always greyed: {greyed:?}",
+        tried.waits,
+        tried.dialogs,
+        tried.gestures,
+        tried.lost,
+        wrong.len()
+    );
+    wrong
+}
+
+/// The dialog that `there` shows closes with Escape as with its own button
+fn closes_alone<A: Application>(
+    there: &impl Fn() -> Option<Person<A>>,
+    tried: &mut Tried,
+    tells: &mut impl FnMut(String),
+) where
+    A::Message: Send + 'static,
+{
+    let Some(mut person) = there() else {
+        return;
+    };
+    let (dialog, all) = (
+        place(&mut person).1.unwrap_or_default(),
+        person.all_controls(),
+    );
+    let before = signature(&person.screen());
+    let named = |names: &[&'static str]| all.iter().find(|it| is_one_of(names, &it.words));
+    let Some(button) = named(LEAVES).or_else(|| named(DONE)) else {
+        tells(format!("“{dialog}” has no way out"));
+        return;
+    };
+    let mut after = |out: &str| {
+        tried.gestures += 1;
+        let Some(mut person) = there() else {
+            tried.lost += 1;
+            return None;
+        };
+        leaves(&mut person, out);
+        Some(if person.left() {
+            "the window closed".to_owned()
+        } else {
+            signature(&person.screen())
+        })
+    };
+    // (greyed: nothing leads out for now)
+    let wanted = if button.disabled {
+        Some(before.clone())
+    } else {
+        after(&button.words)
+    };
+    let escape = after(ESCAPE);
+    if escape.is_some() && wanted.is_some() && escape != wanted {
+        tells(format!("“{dialog}”, {ESCAPE}: not as {}", button.words));
+    }
+    let back = after(ALT_LEFT);
+    if back.is_some() && wanted.is_some() && back != wanted && back.as_ref() != Some(&before) {
+        tells(format!("“{dialog}”, {ALT_LEFT}: not as {}", button.words));
+    }
 }

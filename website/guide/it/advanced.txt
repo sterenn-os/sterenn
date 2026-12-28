@@ -92,7 +92,7 @@ In **Installare app**, **Sviluppo** installa editor di codice, container e strum
 VS Code apre i container di sviluppo con Podman. In un terminale, usa `devcontainer up --docker-path podman`.
 
 ## Canali di aggiornamento e versioni {#channels | Canali e versioni}
-- `stable`, quello predefinito: un aggiornamento a settimana, dopo una settimana di test su `testing`.
+- `stable`, quello predefinito: un aggiornamento a settimana, testato automaticamente prima dell'uscita.
 - `testing`: un aggiornamento ogni giorno. **Ricevi le novità in anticipo**, nel Centro di controllo, passa a questo canale.
 - `dev`: ogni modifica, per chi fa test.
 

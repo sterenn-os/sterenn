@@ -495,6 +495,21 @@ vm_check_tuning() {
     return "${errors}"
 }
 
+# The locks of the system's programs are for root alone. Returns 1 if not.
+vm_check_locks() {
+    local errors=0 locks
+    if ! vm '[ "$(stat -c "%a %U" /run/uupd.lock)" = "600 root" ]'; then
+        echo "::error::/run/uupd.lock is missing or open to others"
+        errors=1
+    fi
+    locks="$(vm "find /run/sterenn* /var/lib/sterenn* -type f \( -name '*.lock' -o -name lock \) -perm /077")" || true
+    if [[ -n "${locks}" ]]; then
+        echo "::error::Locks open to others: ${locks//$'\n'/ }"
+        errors=1
+    fi
+    return "${errors}"
+}
+
 # Sound: the test user's session plays to the virtual machine's sound card
 # (vm-boot-test.sh adds one) through PipeWire and WirePlumber, not to a
 # dummy output. Returns 1 if not.
@@ -2292,7 +2307,19 @@ backup_checks() {
         vm "! runuser -u ${DEMO_USER} -- ln -s /etc /run/sterenn-backup/open/${uid}/link 2>/dev/null \
                 && ! runuser -u nobody -- ls /run/sterenn-backup/open/${uid} >/dev/null 2>&1" \
             || problem "the opened copy's folder is not closed: $(vm "getfacl -p /run/sterenn-backup/open/${uid}" 2>&1)"
+        # Another one takes its place while it is open, with one of its files
+        # open in a program. Closed, the drive is let go
+        vm "systemd-run --quiet --collect --unit=sterenn-test-reader \
+            tail -f '${shown}/Documents/backup-check.txt'" || true
+        wait_for 10 "ls -l /proc/\$(systemctl show -P MainPID sterenn-test-reader)/fd | grep -q backup-check.txt" \
+            || problem "could not keep a file of the copy open"
+        shown="$(vm "PKEXEC_UID=${uid} ${backup} open ${DEMO_USER} ${id} 2>/run/backup-open.log")" \
+            || problem "a second copy did not open: $(vm "cat /run/backup-open.log" 2>/dev/null)"
+        vm "runuser -u ${DEMO_USER} -- grep -qx backup-check '${shown}/Documents/backup-check.txt'" \
+            || problem "the deleted file is not in the second copy (${shown})"
         vm "PKEXEC_UID=${uid} ${backup} close" || true
+        vm "! mountpoint -q /run/sterenn-backup/disk" || problem "the drive stays in use once the copy is closed"
+        vm "systemctl stop sterenn-test-reader.service" 2>/dev/null || true
     fi
 
     # The system's own drive offered instead: refused, the backup stays on
@@ -2447,7 +2474,11 @@ switch_user_steps() {
     screenshot "${SHOTS}/08-switch-user-2-lock-screen"
     # A wrong password leaves it locked, the account's own opens it
     local typed
-    typed="$(vm 'date +%s')" || typed=0
+    if ! typed="$(vm 'date +%s')"; then
+        problem "the time before the wrong password could not be read"
+        # (no earlier refusal counts)
+        typed="$(date +%s)"
+    fi
     type_text wrongpassword
     monitor "sendkey ret"
     wait_for 30 "journalctl -b -q --no-pager --since @${typed} \
@@ -3081,6 +3112,22 @@ sites_checks() {
             problem "the sites refused with Only allowed sites are not kept for the parents"
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
         fi
+        # While a request of the child is being written, the service goes on
+        # with its rules, and another request ends with an error
+        local lock="/run/sterenn/parental-requests-${PARENTAL_CHILD}.lock"
+        if vm "systemd-run --quiet --collect --property=UMask=0077 --unit=sterenn-test-lock flock ${lock} sleep 300" \
+            && wait_for 10 "! flock --nonblock ${lock} true"; then
+            resolves example.edu noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
+            wait_for 40 "grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused \
+                && grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.blocked" \
+                || problem "the filter does not keep a refused site while a request is written"
+            answer="$(vm "timeout 30 /usr/libexec/sterenn-parental-daemon ask ${PARENTAL_CHILD} site example.edu \
+                >/dev/null 2>&1; echo \$?")" || answer=""
+            [[ "${answer}" == 1 ]] || problem "a request does not end while another is being written (exit ${answer})"
+        else
+            problem "the lock of the child's requests could not be held"
+        fi
+        vm "systemctl stop sterenn-test-lock.service" || true
         # A parent's answer to the child's request (Ask a parent): for today,
         # the site joins the allowed ones until midnight. "undo" takes back a
         # refusal just given, and nothing else. On the child's screen

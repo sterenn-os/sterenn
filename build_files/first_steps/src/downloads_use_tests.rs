@@ -2,6 +2,7 @@
 // what it is told to
 
 use super::*;
+use cosmic::iced::keyboard::key::Named;
 use press_check::nothing_goes_wrong;
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
@@ -230,5 +231,28 @@ fn a_button_says_what_it_does() {
         assert!(above(&mut lea) != before);
         lea.moves_to(cosmic::iced::Point::ORIGIN);
         assert!(above(&mut lea) == before);
+    });
+}
+
+/// The engine is lost while a line's menu is open: the menu closes, and one
+/// Escape is enough for the card that says so
+#[test]
+fn a_menu_closes_under_what_did_not_work() {
+    let test = "use_tests::a_menu_closes_under_what_did_not_work";
+    on_a_new_account(test, |host| {
+        i18n::init(&i18n::DOWNLOADS);
+        use_check::gives_all(host);
+        engine(
+            json!([file(1, "photos.zip", "done")]),
+            |_, _| json!({ "ok": true }),
+        );
+        let mut lea = Person::<App>::opens(NEW(), SIZE);
+        lea.sees("photos.zip");
+        assert!(lea.presses_named("More actions"));
+        assert!(lea.window.app.menu.is_some());
+        lea.is_answered(Message::Answered(Err("lost".to_owned())));
+        lea.sees("“Downloads” did not work");
+        lea.presses(Named::Escape);
+        assert!(lea.window.app.menu.is_none() && lea.window.app.cards.is_empty());
     });
 }

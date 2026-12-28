@@ -16,14 +16,14 @@ together, [architecture.md](architecture.md).
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below) |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
-| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days before that Tuesday (however late GitHub starts the run), once its update tests and live ISOs pass, then publishes those ISOs |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Each merge to `main`, and Saturdays at 07:29 | `scorecard.yml` | Rates the repository's supply chain practices with OpenSSF Scorecard: results in the Security tab and on the README badge |
 | Saturdays, 04:53 | `devcontainer.yml` | Creates the development container (`.devcontainer/`) with Docker and with rootless Podman, and runs in it the lint, the website's build, the apps' tests, a fuzz target and the coverage measure (also on pull requests that change the container) |
-| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer and on one where nothing works (`people_check.rs`) |
+| Sundays, 02:23 | `test-measures.yml` | Measures the unit tests of the apps' crate: the lines they run and the small changes they notice (`tests/coverage.py`, `tests/mutants.py`), fails under a floor. The tests that press everything in the windows go further than in the image build, and go through them with the keyboard alone, with double clicks, on a slow computer, on one where nothing works, and leaving in the middle of what is under way (`people_check.rs`, whose counts are in the run's log) |
 | Sundays, 03:37 | `fuzz.yml` | Fuzzes the code that reads what another person or computer wrote (`tests/fuzz`), a quarter of an hour per target, then five minutes with the address sanitizer. A minute each on pull requests that change the apps' sources |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions. Non-major ones merge themselves when green |
 | After each `testing` build, and by hand | `test-update.yml` | The update test of a promotion, from `stable` to the new `testing`, or by hand between any two published images (it also runs on pull requests that change the test: from `stable` to `testing`, or from the stable before when they are the same image, with the pull request's `sterenn-start-watch`, `sterenn-updates-helper` and `sterenn-bootc` in place of theirs). By hand, `returns` repeats the return to the earlier version, for a fault that does not show each time |
@@ -58,7 +58,11 @@ Two badges of the README follow the project's practices:
 ## The weekly stable promotion
 
 `stable` moves on its own on Tuesdays, both images together and to the
-same version. Before it moves, for each image:
+same version: the build of the Saturday before, or the last one before it when
+that day has none (`SOAK_DAYS`). The wait checks nothing. It leaves time for a
+fault of Fedora or COSMIC to be reported, and for the review below.
+
+Before `stable` moves, for each image:
 
 - An update test installs the current `stable` in a virtual machine (before
   the first stable release, the testing build before the new one), lets its
@@ -89,8 +93,8 @@ passed go online, then the release notes and the website follow.
   the updates and the publishing are also tried, not only read. A flaw that
   can lose files, get around a child's rules or give rights to someone who
   should not have them is fixed first. Note the commit reviewed: the next
-  review starts there. For the weekly promotion, do it while the build
-  spends its week on `testing`, and freeze `stable` (below) if it must wait.
+  review starts there. For the weekly promotion, do it between the
+  Saturday build and Tuesday, and freeze `stable` (below) if it must wait.
 - **The website follows `stable`**, as the live ISOs do: `pages.yml` builds
   it from the commit `stable` was built from and deploys it only after a
   promotion. A website change merged to `main` therefore goes online with
@@ -115,11 +119,12 @@ passed go online, then the release notes and the website follow.
   sitemap, named in `robots.txt`, dates each page by the last change of its
   text, compared with the site online (`website/sitemap.py`).
 - **Sensitive code spends 7 days in `testing`** once Sterenn OS is
-  announced publicly: a change to code that runs as root, talks to the
-  network or applies children's rules reaches `stable` only after a week in
-  `testing`. The weekly promotion already waits that long. A promotion
-  sooner does not skip it: promote an older build without the change, or
-  wait.
+  announced publicly and other people use `testing`: a change to code that
+  runs as root, talks to the network or applies children's rules reaches
+  `stable` only after a week in `testing`. Set `SOAK_DAYS` to 7 in
+  `promote-stable.yml` at that time, and correct the pages that give the
+  delay. A promotion sooner does not skip it: promote an older build without
+  the change, or wait.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main`, wait for it, then run `promote-stable.yml` by hand with
   `source_tag` left empty: it takes the newest `testing` build.
@@ -167,7 +172,7 @@ When a `stable` turns out bad, point it back to a good version:
    instead.
 5. Merge the fix. Then either promote it by hand once it is in `testing`
    (`source_tag` left empty) and close the issue, or close the issue once
-   a build with the fix is 7 days old.
+   a build with the fix is 3 days old.
 
 A version that only an earlier key signed stops the run at its signature:
 sign it again first ("Change the signing key", step 2).
@@ -359,9 +364,9 @@ changes to COSMIC no longer fitting the new code:
     `/usr/libexec/sterenn-switch-user`). The open sessions are read again
     at each signal of logind, on one connection, and every 30 seconds.
 
-  `check-cosmic-patches.yml` tries this patch, the applets' one and the
-  password dialog's one every Wednesday on the main branch of COSMIC's code:
-  its issue says which parts to adapt before the next release.
+  `check-cosmic-patches.yml` tries this patch, `zbus.patch`, the applets'
+  one and the password dialog's one every Wednesday on the main branch of
+  COSMIC's code: its issue says which parts to adapt before the next release.
 
   To regenerate it against the new release:
   1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
@@ -374,9 +379,10 @@ changes to COSMIC no longer fitting the new code:
      `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
 - **Login screen's zbus** (`build_files/greeter/zbus.patch`, only its
   `Cargo.lock`, applied with no fuzz). When Fedora's lock has zbus 6.9.0 or
-  later, remove the patch and its step in `build.sh`. Otherwise, in the clone
-  above: `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the
-  changes to other crates than zbus's own, and write the new patch.
+  later, the build skips the patch and says so: remove it, `old-zbus.sh` and
+  their step in `build.sh`. Otherwise, in the clone above:
+  `cargo update -p zbus@<the 6.x version> --precise 6.9.0`, undo the changes
+  to other crates than zbus's own, and `git diff Cargo.lock > zbus.patch`.
 - **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
   user" in the power menu, applied with no fuzz). Regenerate it the same way
   from `pop-os/cosmic-applets`. It must still contain the marker comment

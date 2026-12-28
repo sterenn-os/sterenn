@@ -652,6 +652,9 @@ impl Board {
             }
             Message::Edit(action) => self.edit(action),
             Message::Leave => self.leave(),
+            // (over the page: what did not work, then the question)
+            Message::Back if !self.cards.is_empty() => failure::step_back(&mut self.cards),
+            Message::Back if self.removing.is_some() => self.removing = None,
             Message::Back => self.back(),
             Message::Read(id) => self.read(&id),
             Message::Remove(removing) => self.removing = Some(removing),
@@ -863,9 +866,6 @@ impl Application for Board {
     /// Escape and Back: the question taken back, else from the note being
     /// written to the notes
     fn on_escape(&mut self) -> Task<Message> {
-        if self.removing.is_some() {
-            return self.update(Message::KeepNote);
-        }
         self.update(Message::Back)
     }
 

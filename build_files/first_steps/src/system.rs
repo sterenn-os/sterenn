@@ -12,6 +12,7 @@ use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::Mutex;
 
 /// Apps installed at the first boot (flatpak-preinstall.service)
 const PREINSTALL_DIR: &str = "/usr/share/flatpak/preinstall.d";
@@ -78,8 +79,11 @@ pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
 }
 
 /// Writes a file in one go (a temporary file next to it, renamed): a power
-/// cut leaves the old file or the new one, never half of it
+/// cut leaves the old file or the new one, never half of it. One at a time:
+/// two choices made at once would share the temporary file
 pub fn write_whole(path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|error| error.into_inner());
     let tmp = temporary(path);
     std::fs::write(&tmp, contents)?;
     std::fs::rename(&tmp, path)
@@ -119,12 +123,16 @@ pub fn tour_forget(name: &str) {
 }
 
 pub fn tour_write(name: &str, value: &str) {
-    let dir = config_dir().join("sterenn");
-    if let Err(error) =
-        std::fs::create_dir_all(&dir).and_then(|()| write_whole(&dir.join(name), value))
-    {
+    if let Err(error) = tour_keep(name, value) {
         eprintln!("Could not save {name}: {error}");
     }
+}
+
+/// The same, for a choice whose failure is shown
+pub fn tour_keep(name: &str, value: &str) -> std::io::Result<()> {
+    let dir = config_dir().join("sterenn");
+    std::fs::create_dir_all(&dir)?;
+    write_whole(&dir.join(name), value)
 }
 
 // --- Look ----------------------------------------------------------------

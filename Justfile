@@ -421,7 +421,7 @@ generate-build-tags $target_image=image_name $tag=default_tag $version="":
 
     # The first tag is the build's own (the CI pushes and signs it first):
     # testing: its version (44.20261113.1), then the date (20261113, the last
-    # testing build of that day, promoted to stable a week later by
+    # testing build of that day, promoted to stable days later by
     # promote-stable.yml), testing, latest (what a pull without a tag takes),
     # and dev, which build.yml only moves to a testing build of a later
     # commit. dev: dev-<commit>, then dev.

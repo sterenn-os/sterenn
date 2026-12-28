@@ -85,23 +85,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::SKY);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {
-        let mut texts: Vec<&str> = [
-            TEXTS,
-            &WEEKDAYS,
-            &MONTHS,
-            sky_view::TEXTS,
-            sky_chart::TEXTS,
-            failure::TEXTS,
-            sterenn_apps::units::TEXTS,
-        ]
-        .concat();
-        for text in sky_sights::texts() {
-            if !texts.contains(&text) {
-                texts.push(text);
-            }
-        }
-        let checked = i18n::check(&i18n::SKY, &texts) && checked_data();
-        std::process::exit(if checked { 0 } else { 1 });
+        std::process::exit(if checked() { 0 } else { 1 });
     }
     if args.iter().any(|arg| arg == "--notice") {
         notice();
@@ -117,6 +101,27 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));
     cosmic::app::run::<App>(settings, shown)?;
     Ok(())
+}
+
+/// Every text of the app is in the catalog, translated, and its data is
+/// whole
+fn checked() -> bool {
+    let mut texts: Vec<&str> = [
+        TEXTS,
+        &WEEKDAYS,
+        &MONTHS,
+        sky_view::TEXTS,
+        sky_chart::TEXTS,
+        failure::TEXTS,
+        sterenn_apps::units::TEXTS,
+    ]
+    .concat();
+    for text in sky_sights::texts() {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+    i18n::check(&i18n::SKY, &texts) && checked_data()
 }
 
 /// The data the app was built with is whole: every figure's star found
@@ -501,7 +506,9 @@ impl App {
     }
 
     fn back(&mut self) {
-        if self.dialog.is_some() {
+        if !self.cards.is_empty() {
+            failure::step_back(&mut self.cards);
+        } else if self.dialog.is_some() {
             self.dialog = None;
         } else if self.page == Page::Notebook {
             self.page = Page::Home;
@@ -801,6 +808,12 @@ impl Application for App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As the build of the image checks (`--check`)
+    #[test]
+    fn every_text_is_translated() {
+        assert!(checked());
+    }
 
     #[test]
     fn editions_are_drawn() {

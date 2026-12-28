@@ -36,7 +36,7 @@ pub const TEXTS: &[&str] = &[
     "Open Files",
     "An iPhone keeps its notifications to itself: they cannot show here.",
     "Connected. Battery {}%.",
-    "Not connected: away, or its Wi-Fi is off. It comes back by itself.",
+    "Away, or its Wi-Fi is off. It comes back by itself.",
     "Ring",
     "Unlink…",
     "Photos of the phone",
@@ -86,6 +86,9 @@ pub enum Message {
     /// The page was opened: phones that are on answer again
     Opened,
     Read(Result<phone_link::State, String>),
+    /// The same as the page opens, and how many answers KDE Connect had
+    /// given when it was asked
+    ReadFirst(usize, Result<phone_link::State, String>),
     Kind(usize),
     Link(String),
     Accept(String),
@@ -120,10 +123,12 @@ pub struct Page {
     /// What KDE Connect knows. None until it answered
     state: Option<phone_link::State>,
     reading: bool,
-    /// How many times KDE Connect did what was asked from here
+    /// How many times KDE Connect answered what was asked from here
     asked: usize,
     /// The phone asked from here, until it says yes or no
     linking: Option<String>,
+    /// The phone being told no: a list read meanwhile still says it asks
+    given_up: Option<String>,
     /// The question before a phone is unlinked
     unlinking: Option<String>,
     /// A parent turned it off for this child: KDE Connect is never asked
@@ -140,6 +145,7 @@ impl Page {
             reading: false,
             asked: 0,
             linking: None,
+            given_up: None,
             unlinking: None,
             off: turned_off(),
             failed: None,
@@ -172,13 +178,14 @@ impl Page {
             return Task::none();
         }
         self.reading = true;
+        let asked = self.asked;
         Task::perform(
             async move {
                 tokio::task::spawn_blocking(|| read(true))
                     .await
                     .unwrap_or_else(|error| Err(error.to_string()))
             },
-            |result| cosmic::Action::App(Message::Read(result)),
+            move |result| cosmic::Action::App(Message::ReadFirst(asked, result)),
         )
     }
 
@@ -226,18 +233,24 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Opened => return self.read(),
-            Message::Read(Ok(state)) => {
+            Message::ReadFirst(asked, read) => {
                 self.reading = false;
-                // Linking ends once the phone said yes or no
-                if let Some(id) = &self.linking
-                    && state
-                        .phones
-                        .iter()
-                        .find(|phone| phone.id == *id)
-                        .is_none_or(|phone| phone.pair != Pair::Asked)
-                {
-                    self.linking = None;
+                // (older than an answer: the list is read again since)
+                if asked == self.asked {
+                    return self.update(Message::Read(read));
                 }
+            }
+            Message::Read(Ok(mut state)) => {
+                for phone in &mut state.phones {
+                    if phone.pair != Pair::Linked && self.given_up.as_ref() == Some(&phone.id) {
+                        phone.pair = Pair::No;
+                    }
+                }
+                // Linking ends once the phone said yes or no
+                let mut phones = state.phones.iter();
+                self.linking = phones
+                    .find(|phone| phone.pair == Pair::Asked)
+                    .map(|phone| phone.id.clone());
                 // A phone just linked: its page, not the setup. None left:
                 // the setup is the page itself
                 let before = self
@@ -251,7 +264,6 @@ impl Page {
                 self.state = Some(state);
             }
             Message::Read(Err(error)) => {
-                self.reading = false;
                 // Once, not every 2 s: the page then shows what it knew
                 if self.state.is_none() && self.failed.is_none() {
                     self.state = Some(phone_link::State::default());
@@ -271,6 +283,7 @@ impl Page {
             }
             Message::CloseSetup => self.adding = false,
             Message::Link(id) => {
+                self.given_up = None;
                 self.linking = Some(id.clone());
                 return self.ask(tr("Link"), Message::Link(id.clone()), move || {
                     phone_link::link(&id)
@@ -283,6 +296,7 @@ impl Page {
             }
             Message::Cancel(id) => {
                 self.linking = None;
+                self.given_up = Some(id.clone());
                 // (shown as asked no more until the list is read again)
                 if let Some(phone) = self
                     .state
@@ -384,9 +398,15 @@ impl Page {
                     move || phone_link::send(&id, &files),
                 );
             }
-            Message::Done(_, _, Ok(())) => self.asked += 1,
-            Message::Done(title, retry, Err(error)) => {
-                self.failed = Some(Failed::new(title, failure::local(&error), *retry));
+            Message::Done(title, retry, result) => {
+                // (the list is read again: what did not work shows as it was)
+                self.asked += 1;
+                if matches!(*retry, Message::Cancel(_)) {
+                    self.given_up = None;
+                }
+                if let Err(error) = result {
+                    self.failed = Some(Failed::new(title, failure::local(&error), *retry));
+                }
             }
             Message::OpenKdeConnect => {
                 return self.launch(
@@ -426,21 +446,26 @@ impl Page {
         Task::none()
     }
 
-    /// Back (the up link, Alt + Left): out of a question, then out of
-    /// "Another phone". False when the page has nothing to close
-    pub fn back(&mut self) -> bool {
-        if self.unlinking.take().is_some() {
-            return true;
+    /// Back (Escape, Alt + Left): what a question's second button does, then
+    /// out of "Another phone"
+    pub fn back(&self) -> Back<Message> {
+        if self.unlinking.is_some() {
+            Back::Page(Message::KeepLinked)
+        } else if let Some(id) = &self.linking {
+            Back::Page(Message::Cancel(id.clone()))
+        } else if let Some(phone) = self.asked_by() {
+            Back::Page(Message::Cancel(phone.id.clone()))
+        } else if self.adding {
+            Back::Page(Message::CloseSetup)
+        } else {
+            Back::Leave
         }
-        if let Some(id) = self.linking.clone() {
-            let _ = self.update(Message::Cancel(id));
-            return true;
-        }
-        if self.adding {
-            self.adding = false;
-            return true;
-        }
-        false
+    }
+
+    /// The phone that asks to be linked
+    fn asked_by(&self) -> Option<&phone_link::Phone> {
+        let phones = &self.state.as_ref()?.phones;
+        phones.iter().find(|phone| phone.pair == Pair::AskedByPhone)
     }
 
     /// The title of "Another phone" and the words under it, shown in place
@@ -486,11 +511,7 @@ impl Page {
                 );
             return Some(dialog.into());
         }
-        // Asked by a phone
-        let phone = state
-            .phones
-            .iter()
-            .find(|phone| phone.pair == Pair::AskedByPhone)?;
+        let phone = self.asked_by()?;
         let dialog = widget::dialog()
             .title(fill(tr("“{}” asks to be linked"), &phone.name))
             .body(tr("Link only if the phone shows the same code:"))
@@ -692,9 +713,7 @@ fn phone_section(phone: &phone_link::Phone) -> Element<'_, Message> {
     let state = match (phone.reachable, phone.battery) {
         (true, Some(level)) => fill(tr("Connected. Battery {}%."), &level.to_string()),
         (true, None) => tr("Found on your Wi-Fi.").to_owned(),
-        (false, _) => {
-            tr("Not connected: away, or its Wi-Fi is off. It comes back by itself.").to_owned()
-        }
+        (false, _) => tr("Away, or its Wi-Fi is off. It comes back by itself.").to_owned(),
     };
     let buttons = widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xs)
@@ -916,6 +935,50 @@ fn preview() -> phone_link::State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A list read before the phone was told no still says it asks: the
+    /// question does not come back with it, only once the phone knows
+    #[test]
+    fn a_link_given_up_does_not_come_back() {
+        let read = |pair| {
+            Message::Read(Ok(phone_link::State {
+                phones: vec![phone_link::Phone {
+                    id: "tab".to_owned(),
+                    name: "Tab".to_owned(),
+                    reachable: true,
+                    pair,
+                    code: String::new(),
+                    battery: None,
+                    notifications: false,
+                }],
+                ..phone_link::State::default()
+            }))
+        };
+        for asked in [Pair::Asked, Pair::AskedByPhone] {
+            let mut page = Page::new();
+            let _ = page.update(read(asked));
+            for told in [Ok(()), Err("KDE Connect is not there".to_owned())] {
+                let cancel = Message::Cancel("tab".to_owned());
+                assert!(page.dialog().is_some());
+                let _ = page.update(cancel.clone());
+                for _ in 0..2 {
+                    assert!(page.dialog().is_none());
+                    let _ = page.update(read(asked));
+                }
+                // Told, or not: read again, the phone may still ask
+                let (failed, before) = (told.is_err(), page.asked);
+                let _ = page.update(Message::Done(String::new(), Box::new(cancel), told));
+                assert_eq!(page.take_failed().is_some(), failed);
+                assert_eq!(page.asked, before + 1);
+                let Message::Read(first) = read(asked) else {
+                    unreachable!("a list read");
+                };
+                let _ = page.update(Message::ReadFirst(before, first));
+                assert!(page.dialog().is_none());
+                let _ = page.update(read(asked));
+            }
+        }
+    }
 
     #[test]
     fn shows_the_code_in_two_groups() {
