@@ -47,7 +47,7 @@ fn no_limit_goes_past_bedtime() {
         let rules = Rules {
             bedtime_enabled: true,
             bedtime_start: 21 * 60,
-            bedtime_start_weekend: 21 * 60,
+            bedtime_start_weekend: 30,
             bedtime_end: 7 * 60,
             ..Rules::none()
         };
@@ -69,15 +69,18 @@ fn no_limit_goes_past_bedtime() {
         assert!(!tom.shows(&closes));
         tom.clicks("1 h");
         tom.sees(&closes);
-        // In the morning, the night that ends is the one it goes past: bedtime
-        // holds in the evening (the time read is kept for a second)
+        // On Friday morning, the night that ends is the one it goes past: the
+        // next one starts at 00:30 (the time read is kept for a second)
         host.write("/date", "2026-12-18 06 30 5 1797575400");
         std::thread::sleep(std::time::Duration::from_millis(1100));
         let mut tom = Person::<App>::opens(Mode::MoreTime, SMALL);
         tom.sees("It is bedtime.");
         tom.clicks("No limit");
-        tom.sees(&closes);
-        tom.sees(&format!("The session will close at {}.", clock(21 * 60)));
+        tom.sees(&format!(
+            "The session closes at {} all the same.",
+            clock(30)
+        ));
+        tom.sees(&format!("No limit until tomorrow at {}.", clock(30)));
     });
 }
 

@@ -421,7 +421,8 @@ impl ChildTime {
     fn no_limit_until(&self) -> Option<(bool, u32)> {
         let end = self.rules.bedtime_end;
         let tonight = self.rules.bedtime_tonight(self.now.weekday)?;
-        let (_, until) = parental_rules::night_of(&self.rules, &self.now, self.now.unix)?;
+        let given = parental_rules::Grant::new(self.now.unix, 0, true);
+        let (_, until) = parental_rules::night_of(&self.rules, &self.now, &given)?;
         Some(if until < self.now.midnight() + 24 * 3600 {
             // (a start before the end, 00:30, is after midnight)
             (tonight < end, tonight)

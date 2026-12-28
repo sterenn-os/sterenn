@@ -136,8 +136,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .collect();
     late.sort_by_key(|grant| grant.at);
     let late_until = late.iter().fold(i64::MIN, |until, grant| {
-        let from =
-            night_of(rules, now, grant.at).map_or(grant.at, |(start, _)| start.max(grant.at));
+        let from = night_of(rules, now, grant).map_or(grant.at, |(start, _)| start.max(grant.at));
         until
             .max(from)
             .saturating_add(i64::from(grant.minutes) * 60)
@@ -147,7 +146,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
         .iter()
         .filter(came)
         .filter(|grant| grant.minutes == 0)
-        .filter_map(|grant| night_of(rules, now, grant.at))
+        .filter_map(|grant| night_of(rules, now, grant))
         .map(|(_, end)| end)
         .chain([late_until])
         .max()
@@ -236,12 +235,17 @@ fn weekday_at(now: &Now, unix: i64) -> u32 {
     add_days(now.weekday, now.minute_of(unix).div_euclid(24 * 60))
 }
 
-/// The night that what a parent gives at `at` is for: the one that ends this
-/// morning, when it has bedtime hours, else tonight's. Their start and their
-/// end, None when tonight has none
-pub fn night_of(rules: &Rules, now: &Now, at: i64) -> Option<(i64, i64)> {
-    let midnight = at.saturating_sub(i64::from(minute_at(now, at)) * 60 + at.rem_euclid(60));
-    let weekday = weekday_at(now, at);
+/// The night that what a parent gives is for: the one that ends the same
+/// morning, when it has bedtime hours, else the one of that evening. Its
+/// start and its end, None when that evening has none
+pub fn night_of(rules: &Rules, now: &Now, grant: &Grant) -> Option<(i64, i64)> {
+    // (by its date, as the clock may have changed since)
+    let day = match (grant.day, crate::parental_usage::day_number(&now.date)) {
+        (Some(day), Some(today)) => day - today,
+        _ => now.minute_of(grant.at).div_euclid(24 * 60),
+    };
+    let midnight = now.midnight().saturating_add(day.saturating_mul(24 * 3600));
+    let weekday = add_days(now.weekday, day);
     let hours = |days: i64| {
         let start = rules.bedtime_tonight(add_days(weekday, days))?;
         let moment = |days: i64, minute: u32| {
@@ -251,7 +255,9 @@ pub fn night_of(rules: &Rules, now: &Now, at: i64) -> Option<(i64, i64)> {
         let day = days + i64::from(start < rules.bedtime_end);
         Some((moment(day, start), moment(days + 1, rules.bedtime_end)))
     };
-    hours(-1).filter(|(_, end)| at < *end).or_else(|| hours(0))
+    hours(-1)
+        .filter(|(_, end)| grant.at < *end)
+        .or_else(|| hours(0))
 }
 
 /// When the next bedtime hours start, at `at` (unix time) or after it, in
@@ -573,6 +579,36 @@ mod tests {
             verdict(&rules, 0, &late, &saturday).remaining,
             Some((22 * 60 + 30) * 60)
         );
+    }
+
+    #[test]
+    fn no_limit_today_when_the_clock_changes() {
+        // Bedtime at 21:00, none on Friday and Saturday nights
+        let rules = Rules {
+            limit_enabled: false,
+            bedtime_start: 21 * 60,
+            bedtime_start_weekend: 7 * 60,
+            ..Rules::default()
+        };
+        // Sunday at 21:30, `east` hours ahead of universal time
+        let sunday = |date: &str, east: i64| Now {
+            date: date.into(),
+            minute: 21 * 60 + 30,
+            weekday: 7,
+            unix: day_number(date).unwrap() * 86400 + (21 - east) * 3600 + 1800,
+        };
+        let given = |date: &str, hour: i64, east: i64| {
+            let day = day_number(date);
+            Grant::new(day.unwrap() * 86400 + (hour - east) * 3600 + 1800, 0, true).on(day)
+        };
+        // On Saturday at 23:30, an hour less that night: Sunday's holds
+        let saturday = [given("2027-03-27", 23, 1)];
+        let v = verdict(&rules, 0, &saturday, &sunday("2027-03-28", 2));
+        assert_eq!(v.blocked, Some(Block::Bedtime));
+        // On Sunday at 00:30, an hour more that night: Sunday's is lifted
+        let early = [given("2027-10-31", 0, 2)];
+        let v = verdict(&rules, 0, &early, &sunday("2027-10-31", 1));
+        assert_eq!(v.blocked, None);
     }
 
     #[test]
