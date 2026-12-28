@@ -7,8 +7,8 @@
   one. Fedora's advisories do not tell: a kernel that fixes a serious flaw can
   come with none, and a new one takes the place of the last, whose age is lost.
 
-With --issue, the issue TITLE names them: opened, edited in place, and closed
-once none is left. What could not be read is an error, never up to date.
+With --issue, the issue TITLE names them: opened, edited in place with a
+comment only for the ones it did not name yet, and closed once none is left. What could not be read is an error, never up to date.
 What to do: docs/maintaining.md, "An upstream that stopped".
 
 Usage: upstream-ages.py RESULTS --images NAME... [--issue] [--now EPOCH]
@@ -37,13 +37,19 @@ TITLE = "Upstreams that stopped moving"
 IMAGES = {"BASE_IMAGE": 4, "COMMON_IMAGE": 21, "BREW_IMAGE": 21}
 # Days since the build of the first newer kernel: Fedora tests one for a day
 # or two, NVIDIA's modules and the daily build take another. The weekly
-# promotion takes a testing build of 3 days before
+# promotion takes a testing build of 3 days before. Fedora can test a new series
+# for longer: the issue then opens some days too soon
 KERNEL_DAYS = {"testing": 6, "stable": 17}
 DAY = 86400
+NAMED = re.compile(r"<!-- named: (.*) -->")
 
 
 def run(*args):
-    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+    try:
+        return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+    except subprocess.CalledProcessError as err:
+        print(err.stderr, file=sys.stderr)
+        raise
 
 
 def references(text):
@@ -110,30 +116,51 @@ def table(late):
                      + [f"| {what} | {state} | {days} | {limit} |" for what, state, days, limit in late])
 
 
-def issue_body(late, run_url):
+def issue_body(late, named, run_url):
     return "\n".join([
         "What the images are built from has not moved for longer than it should. Its fixes reach "
         "nobody meanwhile. What to do: docs/maintaining.md, \"An upstream that stopped\". This "
-        "issue closes once everything moves again.", "", table(late), "", f"Last checked: {run_url}", ""])
+        "issue closes once everything moves again.", "", table(late), "", f"Last checked: {run_url}",
+        f"<!-- named: {', '.join(sorted(named))} -->"])
 
 
-def update_issue(late):
+def plan_issue(issue, late, problems, run_url):
+    """What to do with the issue, given the open one (None, or its number and
+    body): a list of (action, number, text). Nobody is told of an edit, so what
+    it did not name yet gets a comment."""
+    if not late:
+        # It closes only when everything was read
+        return [("close", issue["number"], f"Everything moves again: {run_url}")] if issue and not problems else []
+    names = {what for what, *_ in late}
+    if not issue:
+        return [("create", None, issue_body(late, names, run_url))]
+    match = NAMED.search(issue["body"] or "")
+    before = set(match[1].split(", ")) if match else set()
+    # What moves again is new the next time, unless it could just not be read
+    edit = ("edit", issue["number"], issue_body(late, names | before if problems else names, run_url))
+    if new := [line for line in late if line[0] not in before]:
+        # (the comment first: a run that fails in between says it again)
+        return [("comment", issue["number"], "New:\n\n" + table(new)), edit]
+    return [edit]
+
+
+def update_issue(late, problems):
     repo = os.environ["GITHUB_REPOSITORY"]
     run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}"
                f"/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}")
     issues = str(HERE.parent / "actions/failure-issue/issue.sh")
     number = run(issues, "number", TITLE).strip()
-    if not late:
-        if number:
-            run("gh", "issue", "close", number, "--repo", repo, "--comment", f"Everything moves again: {run_url}")
-        return
-    with tempfile.NamedTemporaryFile("w", suffix=".md") as body:
-        body.write(issue_body(late, run_url))
-        body.flush()
-        if number:
-            run("gh", "issue", "edit", number, "--repo", repo, "--body-file", body.name)
-        else:
-            print(run(issues, "open", TITLE, body.name))
+    issue = {"number": number, "body": run(issues, "body", TITLE)} if number else None
+    for action, _, text in plan_issue(issue, late, problems, run_url):
+        with tempfile.NamedTemporaryFile("w", suffix=".md") as body:
+            body.write(text)
+            body.flush()
+            if action == "create":
+                print(run(issues, "open", TITLE, body.name))
+            elif action == "close":
+                run("gh", "issue", "close", number, "--repo", repo, "--comment", text)
+            else:
+                run("gh", "issue", action, number, "--repo", repo, "--body-file", body.name)
 
 
 def read_all(folder, names, now):
@@ -193,7 +220,25 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError(f"an unread list passes: {unread!r}")
-    assert "| Kernel of `sterenn:testing` |" in issue_body([late], "url")
+
+    # The issue: opened, edited in place, a comment for what it did not name
+    base = ("`base:45`", "last built 2027-01-01", 5, 4)
+    [(action, _, body)] = plan_issue(None, [base], [], "url")
+    assert action == "create" and "| `base:45` |" in body and "<!-- named: `base:45` -->" in body, body
+    issue = {"number": "7", "body": body}
+    assert [a[0] for a in plan_issue(issue, [base], [], "url")] == ["edit"]
+    [comment, edit] = plan_issue(issue, [base, late], [], "url")
+    assert edit[0] == "edit" and comment[0] == "comment", (edit, comment)
+    assert "| Kernel of `sterenn:testing` |" in comment[2] and "base:45" not in comment[2], comment
+    issue["body"] = edit[2]
+    assert [a[0] for a in plan_issue(issue, [late, base], [], "url")] == ["edit"]
+    # The kernel moves again, then stops once more. Not read is not moving
+    for problems, told in (([], ["comment", "edit"]), (["kernel of sterenn:testing"], ["edit"])):
+        [(action, _, body)] = plan_issue(issue, [base], problems, "url")
+        assert action == "edit"
+        assert [a[0] for a in plan_issue({"number": "7", "body": body}, [base, late], [], "url")] == told
+    assert plan_issue(issue, [], [], "url")[0][0] == "close"
+    assert plan_issue(issue, [], ["base:45"], "url") == plan_issue(None, [], [], "url") == []
     print("upstream-ages.py: self-test passed")
 
 
@@ -216,10 +261,9 @@ def main():
     print(table(late) if late else "Everything read moves as it should.")
     for problem in problems:
         print(f"- Could not check {problem}")
-    # What is late is said even when the rest could not be read. The issue
-    # closes only when everything was
-    if args.issue and (late or not problems):
-        update_issue(late)
+    # What is late is said even when the rest could not be read
+    if args.issue:
+        update_issue(late, problems)
     return 1 if problems else 0
 
 

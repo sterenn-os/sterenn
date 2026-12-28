@@ -651,7 +651,9 @@ older than it should be, with its limit
   for the modules of NVIDIA's driver: its build log has a warning with the
   kernel left out, and `ghcr.io/ublue-os/akmods-nvidia-open` lists those
   that have modules (tags `main-<Fedora>-<kernel>`). When `stable` lacks it,
-  promote sooner ("The weekly stable promotion").
+  promote sooner ("The weekly stable promotion"). The days count from
+  Fedora's build: for a new series, which Fedora tests for longer, the issue
+  can open some days too soon.
 
 A limit that no longer fits an upstream's own pace is changed in the script,
 with its reason.

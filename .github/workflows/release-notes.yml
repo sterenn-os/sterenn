@@ -161,7 +161,7 @@ jobs:
                     | jq -r '.payload | @base64d | fromjson | [.predicate.packages[]] as $packages
                              | ("nvidia-driver", "kernel") as $name
                              | [$packages[] | select(.name == $name) | .versionInfo][0] // ""')" || evrs=""
-            if [[ -z "${evrs}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
+            if [[ -z "${evrs%%$'\n'*}" ]] && .github/scripts/retry.sh podman pull -q "${nv}" >/dev/null 2>&1; then
               evrs="$(podman run --rm --pull=never --entrypoint rpm "${nv}" \
                         -q --qf '%{EVR}\n' nvidia-driver kernel 2>/dev/null)" || evrs=""
               podman rmi -f "${nv}" >/dev/null

@@ -843,8 +843,21 @@ stub rpm 'case "$1" in
     -q) ls "${T}/kernel/modules" ;;
     --erase) [[ -x "${T}/kernel/install.d/00-image-build.install" ]] ;;
 esac'
-stub dnf5 'case "$*" in
-    *repoquery*" --repo=fedora --repo=updates --repo=updates-archive "*) cat "${T}/kernel/offered" ;;
+# Without the archive, dnf only knows the newest. When it is out of reach, dnf
+# says so only if asked
+stub dnf5 'archive=" --repo=updates-archive "
+case "$*" in
+    *repoquery*)
+        [[ "$*" == *" --repo=fedora --repo=updates "* ]] || exit 1
+        if [[ " $* " != *"${archive}"* ]]; then
+            sort -rV "${T}/kernel/offered" | head -n 1
+        elif [[ ! -e "${T}/kernel/no-archive" ]]; then
+            cat "${T}/kernel/offered"
+        elif [[ "$*" == *" --setopt=updates-archive.skip_if_unavailable=False "* ]]; then
+            exit 1
+        else
+            sort -rV "${T}/kernel/offered" | head -n 1
+        fi ;;
     *" install "*)
         "${T}/kernel/install.d/00-image-build.install"
         [[ $? == 77 ]] || exit 1
@@ -895,6 +908,12 @@ touch "${K}/no-registry"
 kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 ]] && ok || fail "kernel: no list of NVIDIA modules went unseen"
 rm "${K}/no-registry"
+touch "${K}/no-archive"
+kernel sterenn-nvidia 7.3.8-300.fc45.x86_64
+[[ "${status}" != 0 ]] && ok || fail "kernel: the older ones out of reach went unseen"
+kernel sterenn 7.3.8-300.fc45.x86_64
+kernel_is 7.3.11-300.fc45.x86_64 "the newest, without the archive"
+rm "${K}/no-archive"
 touch "${K}/broken"
 kernel sterenn 7.3.8-300.fc45.x86_64
 [[ "${status}" != 0 && ! -e "${hook}" ]] && ok || fail "kernel: a failed install went unseen"

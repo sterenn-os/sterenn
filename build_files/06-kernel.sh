@@ -6,8 +6,12 @@
 set -euox pipefail
 
 packages=(kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra)
-# (updates keeps the latest build only, updates-archive the ones before)
-repos=(--repo=fedora --repo=updates --repo=updates-archive)
+repos=(--repo=fedora --repo=updates)
+if [[ "${IMAGE_NAME}" == *-nvidia ]]; then
+    # updates keeps the latest build only, the archive the ones before. Out of
+    # reach, dnf would leave it out without a word
+    repos+=(--repo=updates-archive --setopt=updates-archive.skip_if_unavailable=False)
+fi
 installed() { rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core; }
 base="$(installed)"
 

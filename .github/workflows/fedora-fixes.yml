@@ -88,10 +88,12 @@ jobs:
               echo "dnf failed in ${ref}" > "${base}.error"
             fi
             # The image's kernel, then every one of Fedora's with its build time
-            # (no file when it fails: upstream-ages.py says so)
+            # (no file when it fails: upstream-ages.py says so. dnf would leave
+            # the archive out without a word when it is out of reach)
             podman run --rm -v "${cache}:/var/cache/libdnf5:Z" "${ref}" sh -ec '
               rpm -q --qf "%{VERSION}-%{RELEASE}\n" kernel-core
               dnf5 -q repoquery --repo=fedora --repo=updates --repo=updates-archive \
+                --setopt=updates-archive.skip_if_unavailable=False \
                 --qf "%{version}-%{release} %{buildtime}\n" kernel-core' \
               > "${base}.kernels" 2> "${base}.log" || { cat "${base}.log" >&2; rm -f "${base}.kernels"; }
             rm -f "${base}.log"
