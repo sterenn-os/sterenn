@@ -424,7 +424,8 @@ for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt"))
 # guide's sources: one thing has one name, the apps' own, and a list item
 # has no ";"
 SITE = CRATE.parent.parent / "website"
-SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why/index.html", "apps/index.html"]
+SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why/index.html", "apps/index.html",
+              "legal/index.html"]
 TWINS = {
     "fr": r"\b(?:[Ll]e|[Cc]e|[Dd]u|[Aa]u|[Uu]n|[Tt]on|[Ss]on) tour\b",  # la visite
     "de": r"\bLayout\b",  # Anordnung

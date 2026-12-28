@@ -8,7 +8,7 @@
 const { chromium } = require("playwright");
 const { serve } = require("./site-server.js");
 
-const PAGES = ["", "why/", "install/", "apps/", "screenshots/", "docs/", "docs/parental/", "docs/privacy/", "404.html", "pl/"];
+const PAGES = ["", "why/", "install/", "apps/", "screenshots/", "legal/", "docs/", "docs/parental/", "docs/privacy/", "404.html", "pl/"];
 const COMPUTER = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const RULES = { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] };
