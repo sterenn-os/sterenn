@@ -147,7 +147,7 @@ slow_disk_check() {
 }
 
 # The desktop drawn by a graphics card, as on a computer that has one: the
-# host draws for it, on a device that Linux makes up when there is no other
+# host draws for it, on a device made up by Linux when there is no other
 gpu_check() {
     local node renderer
     log "3D"

@@ -4,8 +4,9 @@
 # each part (tests/system), side by side.
 # - Every Thursday, on the published `testing` with the tests of its commit.
 #   A failure opens an issue.
-# - On pull requests that change a part, that part alone, on the newest image
-#   of `main` (`dev`): it never makes the build of an image longer.
+# - On pull requests that change a part, that part alone, on the image that
+#   the pull request makes, built here: the build of the images waits for none
+#   of it.
 name: Test the whole system
 
 on:
@@ -85,6 +86,9 @@ jobs:
         run: |
           set -euo pipefail
           all="$(basename -s .sh tests/system/*.sh)"
+          # Once a month is enough for the rules of Fedora's security guide
+          [[ "${GITHUB_EVENT_NAME}" != schedule ]] || (( 10#$(date +%d) <= 7 )) \
+            || all="$(grep -vx hardening <<< "${all}")"
           parts="${ASKED:-${all}}"
           changed=""
           if [[ -n "${PR}" ]]; then
@@ -104,11 +108,25 @@ jobs:
           echo "Parts: $(xargs <<< "${parts}")"
           jq -cnR '[inputs | splits(" +") | select(test("^[a-z-]+$"))] | "parts=\(.)"' -r <<< "${parts}" >> "${GITHUB_OUTPUT}"
 
+  # The parts share the helper stages of the image under test
+  helpers:
+    name: Helper stages
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    permissions:
+      actions: read  # list the cache entries
+      contents: read
+      attestations: write  # its attest job, on main
+      id-token: write  # its attest job, on main
+    uses: ./.github/workflows/build-helpers.yml
+
   system:
     name: System (${{ matrix.part }})
-    needs: pick
+    needs: [pick, helpers]
+    if: >-
+      ${{ !cancelled() && needs.pick.result == 'success'
+      && (needs.helpers.result == 'success' || needs.helpers.result == 'skipped') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -116,7 +134,8 @@ jobs:
     permissions:
       contents: read
     env:
-      TAG: ${{ inputs.tag || github.event_name == 'schedule' && 'testing' || 'dev' }}
+      # The published image, or this commit's
+      TAG: ${{ inputs.tag || github.event_name == 'schedule' && 'testing' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -148,20 +167,26 @@ jobs:
       # A printer, and a graphics card that QEMU can draw with
       - name: Prepare the hardware
         if: matrix.part == 'hardware'
-        run: |
-          .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils qemu-system-modules-opengl \
-            "linux-modules-extra-$(uname -r)"
+        run: .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils qemu-system-modules-opengl
+
+      - name: Build the image
+        id: build
+        if: needs.helpers.result == 'success'
+        uses: ./.github/actions/build-test-image
+        with:
+          helpers-keys: ${{ needs.helpers.outputs.keys }}
 
       - name: Test
         id: test
         timeout-minutes: 90
         env:
+          IMAGE: ${{ steps.build.outputs.image || format('ghcr.io/{0}:{1}', github.repository, env.TAG) }}
           PART: ${{ matrix.part }}
         run: |
           # A part made since that version
           [[ -e "tests/system/${PART}.sh" ]] \
             || { echo "::notice::This version is older than ${PART}: not checked"; exit 0; }
-          tests/vm-system-test.sh "ghcr.io/${GITHUB_REPOSITORY}:${TAG}" "${PART}" "${RUNNER_TEMP}/system"
+          tests/vm-system-test.sh "${IMAGE}" "${PART}" "${RUNNER_TEMP}/system"
 
       - name: Publish the results
         if: always() && steps.test.outcome != 'skipped'
@@ -169,7 +194,7 @@ jobs:
         with:
           dir: ${{ runner.temp }}/system
           name: system-${{ matrix.part }}
-          title: ${{ matrix.part }} (${{ env.TAG }})
+          title: ${{ matrix.part }} (${{ env.TAG || 'this commit' }})
 
   report:
     name: Report the result

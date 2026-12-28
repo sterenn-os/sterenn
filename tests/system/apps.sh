@@ -32,7 +32,7 @@ PYTHON
 app_opens() {
     local said coredumps before command="${2:-flatpak run $1}"
     before="$(vm 'coredumpctl list --no-pager --no-legend 2>/dev/null | wc -l')"
-    said="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} python3 - ${LIMIT} 15 ${command}" < "${SYSTEM}/windows.py")" || true
+    said="$(window_of "${LIMIT}" 15 "${command}")" || true
     screenshot "${SHOTS}/$1"
     coredumps="$(vm 'coredumpctl list --no-pager --no-legend 2>/dev/null | wc -l')"
     echo "$1: ${said}"
@@ -54,10 +54,7 @@ app_install() {
 
 part_run() {
     local app installed offered turn=0 now=$(( 10#$(date +%V) % TURNS ))
-    demo_user || fail "No login screen"
-    demo_login login-failed || fail "No desktop"
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    desktop_ready
     installed="$(vm 'flatpak list --system --app --columns=application' | sort)"
     (( $(wc -l <<< "${installed}") > 10 )) || fail "Few apps came with the system: ${installed}"
     log "The $(wc -l <<< "${installed}") apps that come with the system"

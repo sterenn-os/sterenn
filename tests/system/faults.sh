@@ -138,7 +138,8 @@ WRITES
 }
 
 update_cut() {
-    local before after image="${IMAGE%:*}:stable"
+    local before after image=ghcr.io/sterenn-os/sterenn:stable
+    [[ "${IMAGE}" != "${image}" ]] || image="${image%:*}:testing"
     log "The power goes in the middle of an update"
     before="$(vm_booted_digest)"
     vm "systemd-run --quiet --unit=update bootc switch ${image}"
@@ -158,6 +159,7 @@ update_cut() {
         || problem "the update cannot be made again after a power cut: $(tail -n 3 "${OUT}/update-again.log")"
     vm_status | jq -e '.status.staged != null or .status.booted.image.image.image == $image' --arg image "${image}" \
         >/dev/null || problem "the update made again is not there"
+    log "The update made again: ${image}"
 }
 
 part_run() {

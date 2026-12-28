@@ -10,10 +10,7 @@ before_start() {
 
 part_run() {
     local app unit
-    demo_user || fail "No login screen"
-    demo_login login-failed || fail "No desktop"
-    wait_for 900 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
-        || warning "flatpak-preinstall.service still runs after 15 minutes"
+    desktop_ready
     log "Our apps, Firefox and Thunderbird, opened by turns"
     for app in $(vm 'cd /usr/share/applications && grep -L "^NoDisplay=true" io.github.sterenn_os.*.desktop') \
             org.mozilla.firefox.desktop org.mozilla.thunderbird.desktop; do
