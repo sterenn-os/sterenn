@@ -2,8 +2,7 @@
 # Tests of scripts (system_files, iso_files, build_files), with the commands
 # they call replaced by stubs that only log them: nothing here touches the
 # machine. By lint.sh.
-# - sterenn-docs and sterenn-tips open a page that the website has, in the
-#   session's language, or the computer's copy without an answer (docs).
+# - sterenn-docs and sterenn-tips open a page that the website has.
 # - sterenn-switch-user shows the login screen only on a locked session.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
