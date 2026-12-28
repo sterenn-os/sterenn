@@ -1,8 +1,8 @@
 <p align="center"><img src="branding/logo/sterenn-readme-banner.svg" alt="Sterenn OS" width="720"></p>
 
-Simple, safe Linux for the whole family: built-in parental controls, a guided
-tour at first login, safe updates and system tools that need no terminal, on
-the [COSMIC](https://system76.com/cosmic) desktop.
+Simple, safe Linux for the whole family, with parental controls built in. A
+guided tour at first login, safe updates and system tools that need no
+terminal, on the [COSMIC](https://system76.com/cosmic) desktop.
 
 [![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261227.2)](https://sterenn-os.org/screenshots/)
 

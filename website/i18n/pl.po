@@ -57,8 +57,8 @@ msgstr "Pobierz"
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Simple, safe Linux for the whole family."
-msgstr "Prosty, bezpieczny Linux dla całej rodziny."
+msgid "Simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Prosty, bezpieczny Linux dla całej rodziny, z wbudowaną kontrolą rodzicielską."
 
 msgid "Discover"
 msgstr "Poznaj"
@@ -154,8 +154,8 @@ msgstr "Powiększ"
 msgid "Sterenn OS · Simple, safe Linux for the whole family"
 msgstr "Sterenn OS · Prosty, bezpieczny Linux dla całej rodziny"
 
-msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built from Fedora’s official image."
-msgstr "Sterenn OS: prosty, bezpieczny Linux dla całej rodziny. Niezależny obraz z pulpitem COSMIC, zbudowany na oficjalnym obrazie Fedory."
+msgid "Sterenn OS: simple, safe Linux for the whole family, with parental controls built in."
+msgstr "Sterenn OS: prosty, bezpieczny Linux dla całej rodziny, z wbudowaną kontrolą rodzicielską."
 
 msgid "Release notes"
 msgstr "Informacje o wydaniu"
@@ -163,8 +163,8 @@ msgstr "Informacje o wydaniu"
 msgid "Simple, safe Linux <span class=\"soft\">for the whole family</span>"
 msgstr "Prosty, bezpieczny Linux <span class=\"soft\">dla całej rodziny</span>"
 
-msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. With the COSMIC desktop, on the Universal&nbsp;Blue base."
-msgstr "Bezpieczne aktualizacje w tle, wbudowana kontrola rodzicielska i narzędzia systemowe bez terminala. Z pulpitem COSMIC, na bazie Universal&nbsp;Blue."
+msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. Built from Fedora’s official image, with the COSMIC desktop."
+msgstr "Bezpieczne aktualizacje w tle, wbudowana kontrola rodzicielska i narzędzia systemowe bez terminala. Zbudowany na oficjalnym obrazie Fedory, z pulpitem COSMIC."
 
 msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
 msgstr "Za darmo · AMD, Intel i NVIDIA · Wypróbuj bez instalacji"
