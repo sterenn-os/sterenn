@@ -174,6 +174,60 @@ fn a_child_is_added() {
     });
 }
 
+/// "Block browser VPNs" shows with a filter that a VPN gets around, and says
+/// what turning it off means. The list of applications then warns about a
+/// browser whose VPN nothing blocks.
+#[test]
+fn a_parent_allows_the_vpns_of_browsers() {
+    let test = "use_tests::a_parent_allows_the_vpns_of_browsers";
+    on_a_new_account(test, |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(host, "pkexec", HELPER_DOES);
+        let opera = "com.opera.Opera";
+        host.write(
+            &format!("/var/lib/flatpak/exports/share/applications/{opera}.desktop"),
+            &format!(
+                "[Desktop Entry]\nType=Application\nName=Opera\nExec={opera}\nX-Flatpak={opera}\n"
+            ),
+        );
+        let vpns = "Block browser VPNs";
+        let rules = || Rules::load("tom").expect("Tom's rules");
+        let mut lea = Person::<App>::opens(PARENT, SIZE);
+        lea.clicks("Tom");
+        lea.clicks_tab(1, 4, 5);
+        lea.sees("Built-in VPN and VPN extensions. Other extensions stay allowed.");
+        lea.clicks(vpns);
+        lea.sees("Off: a VPN gets around the web filter.");
+        assert!(rules().browser_vpns);
+        lea.clicks(vpns);
+        lea.sees("Built-in VPN and VPN extensions. Other extensions stay allowed.");
+        assert!(!rules().browser_vpns);
+
+        // With the filter, with only a list of sites, without any of them
+        for (web_filter, only_allowed) in [(true, false), (true, true), (false, false)] {
+            let around = web_filter && !only_allowed;
+            let rules = Rules {
+                web_filter,
+                only_allowed,
+                apps_enabled: true,
+                ..Rules::default()
+            };
+            host.write("/var/lib/sterenn/parental-rules/tom.json", &rules.to_json());
+            let mut lea = Person::<App>::opens(PARENT, SIZE);
+            lea.clicks("Tom");
+            lea.clicks_tab(1, 4, 5);
+            lea.sees("Block unsuitable websites");
+            assert_eq!(lea.shows(vpns), around, "{web_filter} {only_allowed}");
+            lea.clicks_tab(1, 3, 5);
+            lea.clicks("Choose…");
+            lea.sees("Opera");
+            let warned = lea.shows("A VPN in it gets around the web filter.");
+            assert_eq!(warned, around, "{web_filter} {only_allowed}");
+        }
+    });
+}
+
 /// The "?" of the first page: the parents' part of the guide
 #[test]
 fn the_guide_opens_from_the_first_page() {

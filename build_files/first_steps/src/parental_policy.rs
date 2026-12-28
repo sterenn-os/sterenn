@@ -41,6 +41,8 @@ pub enum Stop {
     /// script of the system: typed in, read from its input, or a module: the
     /// interpreter's name
     Code(String),
+    /// A browser that runs without its rules (parental_browsers.rs): its name
+    Browser(String),
 }
 
 impl Policy {

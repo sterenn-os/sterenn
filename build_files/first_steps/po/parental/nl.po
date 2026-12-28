@@ -294,6 +294,15 @@ msgstr "‘{}’ kan niet draaien op dit account: gedownloade programma’s zijn
 msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "‘{}’ kan niet draaien op dit account: scripts zijn niet toegestaan."
 
+msgid "{} was closed"
+msgstr "{} is gesloten"
+
+msgid "The rules of this account changed. Open it again. If it closes again, log out and back in."
+msgstr "De regels van dit account zijn veranderd. Open hem opnieuw. Sluit hij weer, log dan uit en weer in."
+
+msgid "VPNs are blocked on this account."
+msgstr "VPN’s zijn geblokkeerd op dit account."
+
 # The caption under the title of Add a child account: where the parent is
 msgid "Step 1 of 2: the account"
 msgstr "Stap 1 van 2: het account"
@@ -346,6 +355,9 @@ msgstr "Het wachtwoord ontbreekt."
 msgid "Can run commands that the rules do not check."
 msgstr "Kan opdrachten uitvoeren die de regels niet controleren."
 
+msgid "A VPN in it gets around the web filter."
+msgstr "Een VPN erin omzeilt het webfilter."
+
 msgid "A terminal is allowed"
 msgstr "Een terminal is toegestaan"
 
@@ -389,6 +401,15 @@ msgstr "Uitzonderingen op het filter"
 # The Internet tab: social networks, then the sites the parent blocked (by name, or this caption when there are none)
 msgid "Block social networks"
 msgstr "Sociale netwerken blokkeren"
+
+msgid "Block browser VPNs"
+msgstr "VPN’s van browsers blokkeren"
+
+msgid "Built-in VPN and VPN extensions. Other extensions stay allowed."
+msgstr "Ingebouwde VPN en VPN-extensies. Andere blijven toegestaan."
+
+msgid "Off: a VPN gets around the web filter."
+msgstr "Uit: een VPN omzeilt het webfilter."
 
 msgid "Other blocked sites"
 msgstr "Andere geblokkeerde sites"

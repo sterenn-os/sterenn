@@ -246,6 +246,8 @@ impl App {
         // Grouped as when the list opened: a row ticked or unticked stays
         // where it is, under the parent's mouse
         let grouped = self.grouped.as_ref().unwrap_or(&rules.allowed_apps);
+        // (with "Only allowed sites", a VPN reaches nothing)
+        let filtered = rules.filters_web() && !rules.only_allowed;
         for (heading, group) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
             let mut section = settings::section().title(heading);
             let mut any = false;
@@ -264,17 +266,19 @@ impl App {
                     .filter(|age| **age >= parental_ages::SHOWN_FROM);
                 let mut row = vec![
                     widget::icon(icon).size(32).into(),
-                    // A terminal: its warning, ticked or not, instead of its
-                    // description
+                    // A terminal, and a browser whose VPN cannot be blocked
+                    // while sites are: their warning, ticked or not, instead
+                    // of their description
                     if app.is_terminal() {
-                        widget::column::with_capacity(2)
-                            .spacing(2)
-                            .push(style::row_title(app.name.clone()))
-                            .push(warning_caption(
-                                tr("Can run commands that the rules do not check.").to_owned(),
-                            ))
-                            .width(Length::Fill)
-                            .into()
+                        two_lines_warned(
+                            app.name.clone(),
+                            tr("Can run commands that the rules do not check.").to_owned(),
+                        )
+                    } else if filtered && parental_browsers::without_rules(&app.id) {
+                        two_lines_warned(
+                            app.name.clone(),
+                            tr("A VPN in it gets around the web filter.").to_owned(),
+                        )
                     } else {
                         two_lines(app.name.clone(), app.comment.clone())
                     },

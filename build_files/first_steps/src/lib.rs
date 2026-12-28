@@ -12,9 +12,9 @@
 pub use sterenn_core::{
     accounts_seen, calendar, days, downloads_browser_list, downloads_list, downloads_place,
     downloads_torrent_list, family_board, host, hours, i18n, login_sessions, missions_progress,
-    network, notice, os_release, parental_apps, parental_code, parental_days, parental_files,
-    parental_links, parental_news, parental_requests, parental_rules, parental_sites, process,
-    state_files, units, versions,
+    network, notice, os_release, parental_apps, parental_browsers, parental_code, parental_days,
+    parental_files, parental_links, parental_news, parental_requests, parental_rules,
+    parental_sites, process, state_files, units, versions,
 };
 
 pub mod apps;

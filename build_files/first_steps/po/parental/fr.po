@@ -294,6 +294,15 @@ msgstr "« {} » ne peut pas se lancer sur ce compte : les programmes téléc
 msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "« {} » ne peut pas se lancer sur ce compte : les scripts ne sont pas autorisés."
 
+msgid "{} was closed"
+msgstr "L’application {} a été fermée"
+
+msgid "The rules of this account changed. Open it again. If it closes again, log out and back in."
+msgstr "Les règles de ce compte ont changé. Ouvre-la à nouveau. Si elle se referme, déconnecte-toi puis reconnecte-toi."
+
+msgid "VPNs are blocked on this account."
+msgstr "Les VPN sont bloqués sur ce compte."
+
 # The caption under the title of Add a child account: where the parent is
 msgid "Step 1 of 2: the account"
 msgstr "Étape 1 sur 2 : le compte"
@@ -346,6 +355,9 @@ msgstr "Il manque le mot de passe."
 msgid "Can run commands that the rules do not check."
 msgstr "Permet de lancer des commandes que les règles ne contrôlent pas."
 
+msgid "A VPN in it gets around the web filter."
+msgstr "Un VPN y contourne le filtre web."
+
 msgid "A terminal is allowed"
 msgstr "Un terminal est autorisé"
 
@@ -389,6 +401,15 @@ msgstr "Exceptions au filtre"
 # The Internet tab: social networks, then the sites the parent blocked (by name, or this caption when there are none)
 msgid "Block social networks"
 msgstr "Bloquer les réseaux sociaux"
+
+msgid "Block browser VPNs"
+msgstr "Bloquer les VPN des navigateurs"
+
+msgid "Built-in VPN and VPN extensions. Other extensions stay allowed."
+msgstr "VPN intégré et extensions VPN. Les autres extensions restent libres."
+
+msgid "Off: a VPN gets around the web filter."
+msgstr "Désactivé : un VPN contourne le filtre web."
 
 msgid "Other blocked sites"
 msgstr "Autres sites bloqués"

@@ -22,6 +22,7 @@ mod exec_events;
 mod parental_alive;
 mod parental_asks;
 mod parental_boot;
+mod parental_browser_rules;
 mod parental_code_check;
 mod parental_lock;
 mod parental_outbox;
@@ -259,6 +260,8 @@ struct Applied {
     admins: BTreeSet<String>,
     /// The children closed out of Downloads' video tool
     video_tool: parental_video_tool::VideoTool,
+    /// The browsers' rules, for the children with a web filter
+    browser_rules: parental_browser_rules::BrowserRules,
 }
 
 impl Applied {
@@ -426,6 +429,8 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut no_videos = BTreeSet::new();
     let mut no_torrents = BTreeSet::new();
     let mut child_uids = BTreeSet::new();
+    // Those whose browsers have rules (parental_browsers.rs)
+    let mut browsing = BTreeSet::new();
     let children = children();
     for user in parental_rules::children() {
         // Made an administrator since (COSMIC Settings): an adult is never
@@ -454,6 +459,9 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
         if rules.torrents_allowed() {
             no_torrents.remove(&uid);
+        }
+        if rules.blocks_browser_vpns() {
+            browsing.insert(uid);
         }
         parental_session::missions_seen(&user);
         parental_session::own_flatpaks_seen(&user);
@@ -575,6 +583,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
     applied.video_tool.apply(no_videos);
+    applied.browser_rules.apply(&browsing);
     parental_torrents::stop(&no_torrents, &child_uids);
     sync_group(&children);
     parental_outbox::tick();

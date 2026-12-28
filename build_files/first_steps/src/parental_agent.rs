@@ -1,9 +1,9 @@
 // Parental controls, in a child's session: the agent that warns before the
 // session closes (or before only the apps for school stay open, or before
 // the screen time is up with only a warning), tells the service which app
-// is in front, and takes away the Flatpak sources of the child's own. In
-// a parent's session, it tells the children's requests
-// (parental_agent_asks.rs).
+// is in front, takes away the Flatpak sources of the child's own, and links
+// the browsers to their rules (parental_browsers.rs). In a parent's session,
+// it tells the children's requests (parental_agent_asks.rs).
 
 use super::*;
 
@@ -33,6 +33,7 @@ pub(super) fn write_focus(path: &Path, app: Option<&str>) {
 /// before the new end.
 pub(super) fn agent() {
     let user = session_user();
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     // Administrators cannot have rules (see sterenn-parental-helper)
     let groups = std::process::Command::new("id")
         .arg("-nG")
@@ -41,6 +42,7 @@ pub(super) fn agent() {
         .unwrap_or_default();
     if groups.split_whitespace().any(|group| group == "wheel") {
         more_time_launcher(false);
+        parental_browsers::link(&home, false);
         parental_agent_asks::parent();
         return;
     }
@@ -51,7 +53,6 @@ pub(super) fn agent() {
     let mut told_over = false;
     let mut told_rules = false;
     let mut launcher = None;
-    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
     let lang = i18n::locale();
     let mut hidden: Option<Option<BTreeSet<String>>> = None;
@@ -112,6 +113,11 @@ pub(super) fn agent() {
             parental_dock::follow(&hidden_apps);
             hidden = Some(allowed);
         }
+        // The browsers' rules, where their Flatpaks look for them
+        parental_browsers::link(
+            &home,
+            rules.as_ref().is_some_and(Rules::blocks_browser_vpns),
+        );
         if rules.is_some() {
             remove_own_sources(&sources, &mut sources_seen);
         }

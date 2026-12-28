@@ -57,12 +57,13 @@ Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser u
 
 - **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Websites mit Inhalten für Erwachsene, auch teilweise wie Reddit, schädliche Websites und solche, die Filter umgehen (VPNs, Proxys), sind gesperrt, und SafeSearch wird erzwungen.
 - **Soziale Netzwerke sperren** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
+- **VPNs der Browser sperren** ist zusammen mit dem Filter eingeschaltet: Das VPN und die VPN-Erweiterungen von Firefox, Zen, Floorp, Brave, Chrome und Chromium sowie die Tor-Fenster von Brave funktionieren im Konto des Kindes nicht. Andere Erweiterungen bleiben erlaubt, und für die anderen Konten ändert sich nichts. Schalten Sie es ein, schließt sich ein bereits geöffneter Browser. Schalten Sie es aus, gilt das ab dem nächsten Öffnen des Browsers.
 - **Weitere gesperrte Websites** fügt eigene Websites hinzu, etwa Glücksspiel oder Chats mit einer KI, die der Filter nicht abdeckt. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt.
 - **Videos und Torrents**, zu Beginn ausgeschaltet: Mit **Ändern…** darf das Kind mit **Downloads** die Videos der Websites speichern, die es öffnen kann, und Torrents herunterladen. Der Webfilter kann Torrents nicht prüfen, denn sie kommen von den Computern anderer Leute: Mit **Nur erlaubte Websites** bleiben sie aus.
 - **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste, eingestellt unter **Erlaubte Websites** gleich darunter. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Diese Anleitung öffnet sich immer. Eine Meldung sagt dem Kind, wenn eine andere Website nicht auf Ihrer Liste steht.
 
-!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, Weitere gesperrte Websites, Ausnahmen vom Filter, Videos und Torrents und, für die Jüngsten, Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
+!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, VPNs der Browser sperren, Weitere gesperrte Websites, Ausnahmen vom Filter, Videos und Torrents und, für die Jüngsten, Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
 
 Eine Website wird mit allen ihren Adressen gesperrt: `youtube.com` sperrt auch `m.youtube.com`.
 
@@ -208,7 +209,7 @@ Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Juge
 
 - Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern. Startet der Computer mit einer nachgehenden Uhr (leere Batterie), bleibt die bereits genutzte Zeit gezählt, und 12 Stunden lang beginnt kein neuer Tag.
 - Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu den bekanntesten öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.
-- Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt beide. **Von Eltern freigegebene Apps** verhindert, dass der Tor Browser startet, aber keine Erweiterung im Browser.
+- Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder ein VPN in Opera, Vivaldi, Edge, LibreWolf oder Waterfox, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt sie alle. **Von Eltern freigegebene Apps** verhindert, dass sie starten: Setzen Sie bei diesen Browsern kein Häkchen.
 - Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.
 - Eine Textkonsole ([[Strg]] + [[Alt]] + [[F3]]) folgt denselben Zeiten und öffnet sich nur für ein Kind, das ein Terminal nutzen darf.
 - Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
