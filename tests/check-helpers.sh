@@ -186,7 +186,7 @@ copy sterenn-tools-helper \
     -e "s|^OTD_SHA256=.*|OTD_SHA256=$(sum "${T}/fake-otd.tar.gz")|" \
     -e "s|^ASUS_SHA256=.*|ASUS_SHA256=$(sum "${T}/fake-asus.tar.gz")|" \
     -e "s|^MOUNT_ROOT=/var/mnt$|MOUNT_ROOT=${T}/mnt|" \
-    -e "s|^LOCK=/run/sterenn-disks.lock$|LOCK=${T}/disks.lock|" -e "s|flock -w 30|flock -w 1|" \
+    -e "s|^LOCK=/run/sterenn-disks.lock$|LOCK=${T}/disks.lock|" -e "s|flock -w 30|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/dev/disk/by-uuid/|${T}/by-uuid/|; s|-b \"\${dev}\"|-e \"\${dev}\"|" \
     -e "s|/var/lib/flatpak/overrides|${T}/overrides|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
@@ -200,7 +200,7 @@ copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|^LINK_DIR=/var/lib/sterenn/family-link$|LINK_DIR=${T}/link|" \
-    -e "s|^LOCK=/run/sterenn-parental-rules.lock$|LOCK=${T}/rules.lock|" -e "s|flock -w 10|flock -w 1|" \
+    -e "s|^LOCK=/run/sterenn-parental-rules.lock$|LOCK=${T}/rules.lock|" -e "s|flock -w 10|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|^KEYS=/usr/libexec/sterenn-family-keys$|KEYS=${STUBS}/sterenn-family-keys|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-login-pictures|${T}/sterenn-login-pictures|" \
@@ -209,12 +209,12 @@ copy sterenn-login-pictures \
     -e "s|^USERS=/var/lib/AccountsService/users$|USERS=${T}/accounts|" \
     -e "s|^ICONS=/var/lib/AccountsService/icons$|ICONS=${T}/icons|" \
     -e "s|^FACES=/usr/share/pixmaps/faces$|FACES=${T}/faces|" \
-    -e "s|^LOCK=/run/sterenn-login-pictures.lock$|LOCK=${T}/pictures.lock|" -e "s|flock -w 30|flock -w 1|"
+    -e "s|^LOCK=/run/sterenn-login-pictures.lock$|LOCK=${T}/pictures.lock|" -e "s|flock -w 30|flock -w \${LOCK_WAIT:-1}|"
 mkdir "${T}/accounts" "${T}/faces"
 echo "a rocket" > "${T}/faces/rocket.png"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
-    -e "s|^LOCKS=/run/sterenn$|LOCKS=${T}/locks|" -e "s|flock -w 10|flock -w 1|" \
+    -e "s|^LOCKS=/run/sterenn$|LOCKS=${T}/locks|" -e "s|flock -w 10|flock -w \${LOCK_WAIT:-1}|" \
     -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-ask \
@@ -244,7 +244,7 @@ run() {
         PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
 }
 # Two at the same moment: with SLOW, each has read what it changes before the
-# other one writes it
+# other one writes it. The second waits for the lock however slow the computer
 both() { # "helper args" "helper args"
     : > "${LOG}"
     status=0
@@ -252,9 +252,9 @@ both() { # "helper args" "helper args"
     local -a first second
     read -ra first <<<"$1"
     read -ra second <<<"$2"
-    SLOW=0.5 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < /dev/null &
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${first[0]}" "${first[@]:1}" > "${T}/one" 2>&1 < /dev/null &
     one=$!
-    SLOW=0.5 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < /dev/null &
+    SLOW=0.5 LOCK_WAIT=30 PATH="${STUBS}:${PATH}" "${T}/${second[0]}" "${second[@]:1}" > "${T}/other" 2>&1 < /dev/null &
     other=$!
     wait "${one}" || status=$?
     wait "${other}" || status=$?
