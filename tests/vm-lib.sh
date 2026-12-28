@@ -1307,18 +1307,21 @@ EOF_CHANGE
     park_pointer
 }
 
-# Usage: stop_times <boot, as journalctl counts them> <what stopped it>
+# Usage: journal_end
+#   Where the journal is now, for stop_times
+journal_end() { vm "journalctl -b -n 1 -o cat --show-cursor" | sed -n 's/^-- cursor: //p'; }
+# Usage: stop_times <boot, as journalctl counts them> <what stopped it> [<journal_end before it>]
 #   Logs how long the services took to stop (tests/stop-times.py): a person
 #   waits for the slowest one at a log out or a restart. One that had to be
 #   killed at the end of its time limit is an error.
 stop_times() {
     local times status=0
-    times="$(vm "journalctl -b $1 -o json --output-fields=MESSAGE,MESSAGE_ID,UNIT,USER_UNIT,_UID _COMM=systemd" \
+    times="$(vm "journalctl -b $1 ${3:+--after-cursor='$3'} -o json --output-fields=MESSAGE,MESSAGE_ID,UNIT,USER_UNIT,_UID _COMM=systemd" \
         | python3 -I "${TESTS_DIR}/stop-times.py")" || status=$?
     log "Time to stop, $2: ${times//$'\n'/, }"
     case "${status}" in
         0) ;;
-        1) echo "::error::$2: a service had to be killed (${times//$'\n'/, })"; return 1 ;;
+        3) echo "::error::$2: a service had to be killed (${times//$'\n'/, })"; return 1 ;;
         *) echo "::error::$2: the time to stop could not be read"; return 1 ;;
     esac
 }

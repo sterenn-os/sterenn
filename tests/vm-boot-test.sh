@@ -388,8 +388,9 @@ elif (( errors == 0 )); then
     fi
     # Last: it closes the test user's session
     if vm "id ${DEMO_USER}" >/dev/null 2>&1; then
+        before_log_out="$(journal_end)" || before_log_out=""
         parental_time_up_checks || errors=1
-        stop_times 0 "log out" || errors=1
+        stop_times 0 "log out" "${before_log_out}" || errors=1
         # Without rules left, the boot menu is unlocked
         vm 'rm -f /var/lib/sterenn/parental-rules/*.json'
         wait_for 60 'test ! -e /boot/grub2/user.cfg' \

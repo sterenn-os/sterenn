@@ -3,7 +3,7 @@
 a log out, a restart or a power off waits for the slowest one.
 Reads `journalctl -o json` on its standard input. Prints the services that
 took 2 seconds or more, the slowest first. One that systemd had to kill at the
-end of its time limit is printed with KILLED, and the exit status is then 1.
+end of its time limit is printed with KILLED, and the exit status is then 3.
 """
 
 import json
@@ -42,4 +42,4 @@ print(f"{len(took)} services stopped, {len(killed)} killed")
 for key, seconds in sorted(took.items(), key=lambda item: -item[1]):
     if key in killed or seconds >= SLOW:
         print(f"{'KILLED ' if key in killed else ''}{key[1]} {seconds:.1f} s")
-sys.exit(1 if killed else 0)
+sys.exit(3 if killed else 0)

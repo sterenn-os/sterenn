@@ -889,7 +889,7 @@ times "${journal}
 $(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
     entry 65 none USER_UNIT stuck.service "stuck.service: State 'stop-sigterm' timed out. Killing."
     entry 65 "${stopped}" USER_UNIT stuck.service "Stopped")"
-[[ "${status}" == 1 && "${output}" == "3 services stopped, 1 killed
+[[ "${status}" == 3 && "${output}" == "3 services stopped, 1 killed
 KILLED stuck.service 45.0 s
 slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
 
