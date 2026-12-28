@@ -64,7 +64,9 @@ const AT_ONCE: &[&str] = &["date", "df", "getent", "pkill"];
 /// What changes the system, or opens something
 fn acts(call: &str) -> bool {
     let program = call.split(' ').next().unwrap_or_default();
-    OPENS.contains(&program) || matches!(program, "pkexec" | "ujust")
+    // (a page reads this one again once a button's program ends)
+    let reads = call == "ujust toggle-battery-limit status";
+    OPENS.contains(&program) || (matches!(program, "pkexec" | "ujust") && !reads)
 }
 
 /// The window after the presses that lead to a screen (None: it closed)
@@ -531,14 +533,15 @@ where
                     tells(format!("{name}, {out}: fails, not told: {calls:?}"));
                 }
             }
-            // The card of what did not work
+            // The card of what did not work (not one that is in the page)
             let card = || {
                 let mut person = goes(open, way)?;
                 presses(&mut person, name);
                 (0..use_check::LATE)
                     .any(|_| {
                         person.waits::<()>();
-                        person.texts().iter().any(|it| it.ends_with(DID_NOT_WORK))
+                        person.window.app.dialog().is_some()
+                            && person.texts().iter().any(|it| it.ends_with(DID_NOT_WORK))
                     })
                     .then_some(person)
             };

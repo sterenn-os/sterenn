@@ -529,6 +529,12 @@ mutants jobs="3" since="":
         echo "No mutant was tested"
     fi
 
+# The same for the Shell scripts that run as root, all of them or those
+# named: the small faults put in them that no test notices (not as root,
+# `just shell-mutants sterenn-bootc` takes a few minutes)
+shell-mutants *scripts:
+    tests/shell-mutants.py {{ scripts }}
+
 # Startup time, memory and sizes of main's last builds, from the notices of
 # their boot tests (needs gh, signed in)
 boot-figures count="20":

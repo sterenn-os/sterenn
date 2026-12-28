@@ -127,10 +127,10 @@ already made, run `git rebase --signoff origin/main`, then push with
 The quickest start is the development container (`.devcontainer/`). It has
 the tools this page names, for the apps, the lint and the website, and those
 of the other checks of pull requests: `cargo deny`, `cargo fuzz`
-(`tests/fuzz`), `just coverage` and `just mutants`, Node.js for the website's
-search and the page checks, `uv` for the scripts of `branding/`. It needs
-Docker or Podman, an editor that opens development containers, 8 GB of
-memory and 32 GB of disk. In VS Code, install the
+(`tests/fuzz`), `just coverage`, `just mutants` and `just shell-mutants`,
+Node.js for the website's search and the page checks, `uv` for the scripts of
+`branding/`. It needs Docker or Podman, an editor that opens development
+containers, 8 GB of memory and 32 GB of disk. In VS Code, install the
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 extension, open the repository and choose "Reopen in Container". With
 Podman, first set `dev.containers.dockerPath` to `podman` in VS Code's

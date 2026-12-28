@@ -23,15 +23,21 @@ stub bootc '(($(grep -c "^bootc" "${LOG}") > ${SILENT:-0})) || exec /usr/bin/sle
 [[ -z "${BROKEN:-}" ]] || (($(grep -c "^bootc" "${LOG}") > BROKEN)) || { echo "error: no lock" >&2; exit 1; }
 [[ -z "${BUSY:-}" ]] || echo "${BUSY}"
 printf "%s\n" "${BOOTC_STATUS}"'
-# $SESSION: the class and the PAM service of what is on screen (none: black)
+# $SESSION: the class and the PAM service of what is on screen (none: black,
+# where asking for no session in particular gives the one asking). $CHANGES:
+# another session at each look. $BRIEF: from the third look on, and gone after
+# that many
 stub loginctl 'read -r class service <<<"${SESSION:-}"
+look="$(grep -c "show-seat" "${LOG}")"
+[[ -z "${BRIEF:-}" ]] || ((look >= 3 && look < 3 + BRIEF)) || class=""
 case "$1" in
-    show-seat) [[ -z "${class}" ]] || echo c1 ;;
-    show-session) printf "Service=%s\nClass=%s\n" "${service}" "${class}" ;;
+    show-seat) [[ -z "${class}" ]] || echo "c${CHANGES:+${look}}" ;;
+    show-session) [[ -n "$2" ]] || class=user
+        printf "Service=%s\nClass=%s\n" "${service}" "${class}" ;;
 esac'
 stub systemctl
-stub grub2-set-bootflag
-stub mount
+stub grub2-set-bootflag '[[ "${FAILING:-}" != menu ]]'
+stub mount '[[ "${FAILING:-}" != menu ]]'
 stub logger 'echo "$*" >&2'
 # ($NAP: how long the pause between two looks at the screen lasts)
 stub sleep 'exec /usr/bin/sleep "${NAP:-0.05}"'
@@ -46,12 +52,15 @@ export HOLD="${T}/update-hold"
 sed -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${T}/stubs/bootc|" -e "s|^STATUS_SECONDS=30$|STATUS_SECONDS=0.2|" \
     system_files/usr/libexec/sterenn-bootc > "${T}/sterenn-bootc"
 chmod +x "${T}/sterenn-bootc"
+# (with $STAYS, the clock is the count of the looks, 5 seconds each)
+looks='[[ -z "${STAYS:-}" ]] || { echo "$((5 * $(grep -c show-seat "${LOG}")))"; return; };'
+looks="${looks//|/\\|}"
 sed -e "s|^STATE=/var/lib/sterenn/starts$|STATE=${T}/starts|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${HOLD}|" \
     -e "s|^HELPER=/usr/libexec/sterenn-updates-helper$|HELPER=${T}/stubs/helper|" \
     -e "s|^BOOTC=/usr/libexec/sterenn-bootc$|BOOTC=${T}/sterenn-bootc|" \
-    -e "s|^uptime() { |&[[ ! -e '${T}/closing' ]] \|\| /usr/bin/sleep 0.6; |" \
-    -e "s|^STEADY=15$|STEADY=1|" -e "s|^ENOUGH=360$|ENOUGH=\${LEFT:-360}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
+    -e "s|^uptime() { |&[[ ! -e '${T}/closing' ]] \|\| /usr/bin/sleep 0.6; ${looks} |" \
+    -e "s|^STEADY=15$|STEADY=\${STAYS:-1}|" -e "s|^ENOUGH=360$|ENOUGH=\${LEFT:-360}|" -e "s|^FIRST_MINUTE=60$|FIRST_MINUTE=\${EARLY:-0}|" \
     system_files/usr/libexec/sterenn-start-watch > "${T}/watch"
 chmod +x "${T}/watch"
 if grep -nE '(^|[ ="])/(var|usr/libexec)/' "${T}/watch" | grep -v '^[0-9]*:#'; then
@@ -85,6 +94,8 @@ logged() { grep -qxF -- "$1" "${LOG}"; }
 tried() { [[ "$(cat "${T}/starts/tried" 2>/dev/null)" == "$1" ]]; }
 good() { [[ "$(tr '\n' ' ' < "${T}/starts/good")" == "$1 " ]]; }
 stays() { ! logged "helper rollback" && ! logged "systemctl reboot"; }
+says() { [[ "${output}" == *"$1"* ]]; }
+quiet() { [[ "${status}" == 0 && -z "${output}" ]]; }
 
 # The version running shows its login screen, then a desktop: noted once
 BOOTC_STATUS="$(status_json sha256:old "")"
@@ -94,6 +105,7 @@ check "the login screen is a start that went well" good "sha256:old"
 check "the boot menu stays hidden" logged "grub2-set-bootflag boot_success"
 check "/boot is made writable for it" logged "mount -o remount,rw /boot"
 check "nothing left on the count" test ! -e "${T}/starts/tried"
+check "without a word" quiet
 SESSION="user greetd" start
 check "noted once" good "sha256:old"
 
@@ -101,12 +113,15 @@ check "noted once" good "sha256:old"
 BOOTC_STATUS="$(status_json sha256:new sha256:old)"
 start
 check "a failed start" tried "sha256:new 1"
+check "turned off, without a word" quiet
 check "the boot menu shows after it" stays
 SESSION="user login" start
 check "a text console is no login screen" tried "sha256:new 2"
 start
 check "the third start goes back" logged "helper rollback"
 check "and restarts" logged "systemctl reboot"
+check "and says why" says "This version did not reach the login screen 2 times"
+check "with nothing wrong" test "${status}" == 0
 check "the Update page can say why" grep -qx "sha256:new 45.20261127 by-itself" "${HOLD}"
 never_shown() { [[ "$(tr '\n' ' ' < "${T}/starts/never-shown")" == "$1 " ]]; }
 check "Go back does not return to it" never_shown "sha256:new 45.20261127"
@@ -120,6 +135,13 @@ echo "sha256:new 2" > "${T}/starts/tried"
 BOOTC_STATUS="${three}" start
 check "the versions left by themselves" never_shown "sha256:third 45.20261125 sha256:new 45.20261127"
 rm -f "${HOLD}"
+cp "${T}/starts/never-shown" "${T}/never-shown"
+mkdir "${T}/starts/never-shown.new"
+SESSION="greeter greetd" BOOTC_STATUS="${three}" start
+check "a list that cannot be written" test "${status}" == 0
+rmdir "${T}/starts/never-shown.new"
+cp "${T}/never-shown" "${T}/starts/never-shown"
+echo "sha256:old" > "${T}/starts/good"
 SESSION="greeter greetd" BOOTC_STATUS="${three}" start
 check "one of them went well since" never_shown "sha256:third 45.20261125"
 echo "sha256:new 45.20261127" >> "${T}/starts/never-shown"
@@ -152,12 +174,62 @@ echo "sha256:new 1" > "${T}/starts/tried"
 BROKEN=99 start
 check "nothing changes without an answer" tried "sha256:new 1"
 check "and the journal says so" grep -q "not counted" <<<"${output}"
+SESSION="greeter greetd" BOOTC_STATUS='{"status": {"booted": null}}' start
+check "nor with an answer without a version" tried "sha256:new 1"
+check "which the journal says too" says "not counted"
+check "no version is noted then" good "sha256:old"
+EARLY=60 BOOTC_STATUS='{"status": {"booted": null}}' start
+check "turned off then" test "${status}" == 0
+check "nothing is taken off the count" tried "sha256:new 1"
 rm -f "${T}/starts/tried"
+# The count of another version, or one that is no number
+for note in "sha256:other 5" "sha256:new x"; do
+    echo "${note}" > "${T}/starts/tried"
+    start
+    check "a first start after \"${note}\"" tried "sha256:new 1"
+    check "which stays" stays
+done
+rm -f "${T}/starts/tried"
+# A screen that never stays the same
+CHANGES=1 SESSION="user greetd" start
+check "sessions that end at once" tried "sha256:new 1"
+check "none went well" good "sha256:old"
+rm -f "${T}/starts/tried"
+# The login screen for 10 seconds, then for 15
+STAYS=15 BRIEF=3 SESSION="greeter greetd" start
+check "a login screen that goes away" tried "sha256:new 1"
+check "is not a start that went well" good "sha256:old"
+rm -f "${T}/starts/tried"
+STAYS=15 BRIEF=4 SESSION="greeter greetd" start
+check "a login screen that stays" good "sha256:old sha256:new"
+echo "sha256:old" > "${T}/starts/good"
+NAP=5 start
+check "a pause between two looks" test "$(grep -c show-seat "${LOG}")" == 1
+rm -f "${T}/starts/tried"
+# A start that cannot be counted, wholly or not at all
+mkdir -p "${T}/starts/tried.new"
+start
+check "a start not counted" test ! -e "${T}/starts/tried"
+check "which the journal says" says "This start could not be counted."
+rmdir "${T}/starts/tried.new"
+stub mv '[[ "$*" != *starts/tried ]] || exit 1; exec /usr/bin/mv "$@"'
+start
+check "nothing left of a count that failed" test ! -e "${T}/starts/tried.new"
+# ... nor is it taken off, even when it could be written again
+stub mv '[[ "$*" != *starts/tried ]] || (($(grep -c "^mv.*starts/tried$" "${LOG}") > 1)) || exit 1
+exec /usr/bin/mv "$@"'
+EARLY=60 start
+check "turned off after a start not counted" test ! -e "${T}/starts/tried"
+rm "${T}/stubs/mv"
 
 # Someone works in a text console: it ends by itself, and the start counts
 LEFT=1 SESSION="user login" start
 check "not looked for all day" test "${status}" == 0
+check "but once" test "$(grep -c show-seat "${LOG}")" == 1
 check "that start still counts" tried "sha256:new 1"
+NAP=none LEFT=3 SESSION="user login" start
+check "pauses that fail" test "${status} $(grep -c show-seat "${LOG}")" == "0 3"
+check "nor is that one taken off" tried "sha256:new 2"
 rm -f "${T}/starts/tried"
 
 # A start turned off in its first minute does not count
@@ -175,7 +247,11 @@ echo "sha256:old" > "${T}/starts/good"
 mkdir "${T}/starts/good.new"
 SESSION="greeter greetd" start
 check "a good start not noted" test ! -e "${T}/starts/tried"
+check "the journal says so" says "This start could not be noted."
 rmdir "${T}/starts/good.new"
+FAILING=menu SESSION="greeter greetd" start
+check "the boot menu not hidden" says "The boot menu shows at the next start."
+check "the start went well all the same" good "sha256:old sha256:new"
 
 # Never to a version that did not go well here, that was set aside, that
 # starts next anyway, or that is not there
@@ -183,15 +259,21 @@ echo "sha256:other" > "${T}/starts/good"
 echo "sha256:new 2" > "${T}/starts/tried"
 start
 check "the earlier version never went well" stays
+check "that start counts" tried "sha256:new 3"
 echo "sha256:old" > "${T}/starts/good"
 echo "sha256:old 45.20261126" > "${HOLD}"
 start
 check "the earlier version was set aside" stays
+check "that start counts too" tried "sha256:new 4"
 rm -f "${HOLD}"
 BOOTC_STATUS="$(status_json sha256:new sha256:old true)" start
 check "the earlier version starts next" stays
+check "that one also" tried "sha256:new 5"
+# (an empty line in the note is no version)
+echo >> "${T}/starts/good"
 BOOTC_STATUS="$(status_json sha256:new "")" start
 check "no earlier version" stays
+echo "sha256:old" > "${T}/starts/good"
 # Noted by a newer version, with a word more
 echo "sha256:new 1 word" > "${T}/starts/tried"
 start

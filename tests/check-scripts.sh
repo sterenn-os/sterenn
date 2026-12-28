@@ -645,13 +645,28 @@ status=0
 (trap '' XFSZ; ulimit -f 4; bash "${T}/rules-move") >/dev/null 2>&1 || status=$?
 { [[ "${status}" != 0 && ! -e "${T}/rules/lea.json" ]] && cmp -s "${T}/lea.json" "${T}/rules-old/lea.json"; } \
     && ok || fail "rules move, disk full (${status}): $(ls -l "${T}/rules" "${T}/rules-old")"
-# Room again: the newer copy of each, with its own date
-status=0
-bash "${T}/rules-move" >/dev/null 2>&1 || status=$?
+# Room again: the newer copy of each, with its own date, on the disk before
+# the old one goes
+stub sync 'exec sync "$@"'
+sed -i "s|exec sync|exec $(command -v sync)|" "${STUBS}/sync"
+run bash "${T}/rules-move"
 { [[ "${status}" == 0 && ! -e "${T}/rules-old" && "$(cat "${T}/rules/paul.json" "${T}/rules/tom.json")" == $'new\nnew' ]] \
     && cmp -s "${T}/lea.json" "${T}/rules/lea.json" && [[ ! "${T}/rules/lea.json" -nt "${T}/lea.json" ]] \
-    && [[ "$(find "${T}/rules" -type f | wc -l)" == 3 ]]; } \
+    && [[ "$(find "${T}/rules" -type f | wc -l)" == 3 ]] \
+    && [[ "$(head -n 2 "${LOG}")" == "sync ${T}/rules/lea.json.moving"$'\n'"sync ${T}/rules" ]]; } \
     && ok || fail "rules move, room again (${status}): $(ls -l "${T}/rules")"
+# Every file, hidden ones too, to a folder made for them. What is no file
+# stays, a link is not followed
+rm -r "${T}/rules"
+mkdir -p "${T}/rules-old/folder"
+ln -s "${T}/lea.json" "${T}/rules-old/a-link.json"
+echo hidden > "${T}/rules-old/.hidden"
+echo rules > "${T}/rules-old/tom.json"
+run bash "${T}/rules-move"
+{ [[ "${status}" == 0 && "$(ls -A "${T}/rules")" == $'.hidden\ntom.json' ]] \
+    && [[ "$(ls -A "${T}/rules-old")" == $'a-link.json\nfolder' && "$(stat -c %a "${T}/rules")" == 755 ]]; } \
+    && ok || fail "rules move, what is there (${status}): $(ls -lA "${T}/rules" "${T}/rules-old")"
+rm "${STUBS}/sync"
 
 # --- sterenn-user-defaults: the installer's keyboard and clock ---------------
 # marie has an account made on Sterenn OS, paul one from another system
@@ -665,7 +680,8 @@ chmod +x "${T}/sterenn-user-defaults"
 stub getent "accounts=(
     \"root:x:0:0:root:/root:/bin/bash\" \"cosmic-greeter:x:980:980::${U}/greeter:/sbin/nologin\"
     \"marie:x:1000:1000:Marie:${U}/home/marie:/bin/bash\" \"paul:x:1001:1001:Paul:${U}/home/paul:/bin/bash\"
-    \"tom:x:1002:1002:Tom:${U}/home/gone:/bin/bash\" \"demo:x:990:990:A service:${U}/home/runner:/sbin/nologin\")"'
+    \"tom:x:1002:1002:Tom:${U}/home/gone:/bin/bash\" \"demo:x:990:990:A service:${U}/home/runner:/sbin/nologin\"
+    \"box:x:60000:60000:A container:${U}/home/runner:/bin/bash\" \"away:x:1003:1003:Away:${U}/elsewhere:/bin/bash\")"'
 printf "%s\n" "${accounts[@]}" | grep "^${2:-}"'
 # As runuser does: -u account -- command
 stub runuser '[[ "$2" != "${REFUSED:-}" ]] || exit 1; shift 3; exec "$@"'
@@ -674,7 +690,7 @@ CLOCK=.config/cosmic/com.system76.CosmicAppletTime/v1
 # The homes, then what the installer wrote: keyboard.conf, vconsole.conf, locale.conf
 installed() {
     rm -rf "${U}"
-    mkdir -p "${U}"/{skel,greeter,home/{marie/.config/sterenn,paul,runner}}
+    mkdir -p "${U}"/{skel,greeter,elsewhere,home/{marie/.config/sterenn,paul,runner}}
     printf '%s\n' "# console layout model variant options" "fr_CH ch pc105 fr terminate:ctrl_alt_bksp" \
         "us us pc105+inet - terminate:ctrl_alt_bksp" "de-nodeadkeys de pc105 nodeadkeys -" > "${U}/map"
     [[ -z "$1" ]] || printf 'Section "InputClass"\n        Option "XkbLayout" "%s"\n        Option "XkbVariant" "%s"\nEndSection\n' \
@@ -694,9 +710,12 @@ defaults() { # what is tested, the keyboard, the clock and the week that marie, 
 installed "ch fr" "" fr_CH.UTF-8
 run "${T}/sterenn-user-defaults"
 defaults "Swiss French" '"ch" "fr" None |true|0'
+[[ "${output}" == "A first steps tour for an account that comes from another system" ]] \
+    && ok || fail "defaults, what is said: ${output}"
+[[ "$(stat -c %a "${U}/home/paul/.config")" == 700 ]] && ok || fail "defaults: paul's settings are open to others"
 [[ "$(layout "${U}/greeter")" == '"ch" "fr" None ' && ! -e "${U}/greeter/${CLOCK}" ]] \
     && ok || fail "defaults, login screen: $(layout "${U}/greeter")"
-[[ ! -e "${U}/home/runner/.config" && ! -e "${U}/home/gone" ]] && ok || fail "defaults: a service or an account without a home got settings"
+[[ ! -e "${U}/home/runner/.config" && ! -e "${U}/home/gone" && ! -e "${U}/elsewhere/.config" ]] && ok || fail "defaults: a service or an account without a home got settings"
 # The tour opens for paul alone, and only once
 [[ -e "${U}/home/paul/.config/sterenn/first-steps-pending" && -e "${U}/home/paul/.config/cosmic-initial-setup-done" \
     && -z "$(ls "${U}/home/marie/.config/sterenn")" ]] && ok || fail "defaults: the first steps tour is not for paul alone"
@@ -710,7 +729,7 @@ rm "${U}/home/paul/${CLOCK}/military_time"
 ln -s "${U}/planted" "${U}/home/paul/${CLOCK}/military_time"
 sed -i 's/"ch"/"be"/; s/"fr"/""/' "${U}/keyboard.conf"
 run "${T}/sterenn-user-defaults"
-[[ "${status}" == 0 && "$(cat "${U}/home/marie/${XKB}")" == '(layout: "pl")' && "$(cat "${U}/home/marie/${CLOCK}/military_time")" == false ]] \
+[[ "${status}" == 0 && -z "${output}" && "$(cat "${U}/home/marie/${XKB}")" == '(layout: "pl")' && "$(cat "${U}/home/marie/${CLOCK}/military_time")" == false ]] \
     && ok || fail "defaults changed what marie had set: ${output}"
 [[ "$(layout "${U}/home/paul")" == '"be" "" None ' && ! -e "${U}/home/paul/.config/sterenn/first-steps-pending" \
     && -L "${U}/home/paul/${CLOCK}/military_time" && ! -e "${U}/planted" ]] \
@@ -723,6 +742,21 @@ defaults "console keyboard" '"ch" "fr" Some("terminate:ctrl_alt_bksp") |true|0'
 installed "" de-nodeadkeys de_DE.UTF-8
 run "${T}/sterenn-user-defaults"
 defaults "console keyboard without options" '"de" "nodeadkeys" None |true|0'
+# A keyboard that systemd's map does not know, or no map
+installed "" unknown de_DE.UTF-8
+run "${T}/sterenn-user-defaults"
+defaults "unknown console keyboard" '|true|0'
+installed "" fr_CH de_DE.UTF-8
+rm "${U}/map"
+run "${T}/sterenn-user-defaults"
+defaults "console keyboard without a map" '|true|0'
+[[ "${output}" != *map* ]] && ok || fail "defaults without a map: ${output}"
+# The keyboard's model and options, as the installer wrote them
+installed "ch fr" "" fr_CH.UTF-8
+sed -i '1a\        Option "XkbModel" "pc104"\n        Option "XkbOptions" "compose:ralt"' "${U}/keyboard.conf"
+run "${T}/sterenn-user-defaults"
+defaults "model and options" '"ch" "fr" Some("compose:ralt") |true|0'
+grep -qF 'model: "pc104"' "${U}/skel/${XKB}" && ok || fail "defaults, model: $(cat "${U}/skel/${XKB}")"
 # The United States: COSMIC's own settings are right. Then nothing known
 installed "" us en_US.UTF-8
 run "${T}/sterenn-user-defaults"

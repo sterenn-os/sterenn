@@ -122,8 +122,9 @@ fn someone_helps_from_afar() {
                     [ -e "$ROOT/online" ] || { echo "Could not resolve host" >&2; exit 1; }
                     mkdir -p "$app" ;;
                 run)
-                    [ ! -e "$ROOT/broken" ] || { sleep 0.7; exit 1; }
-                    [ ! -e "$ROOT/slow" ] || { sleep 1; : > "$ROOT/opened"; }
+                    while [ -e "$ROOT/held" ]; do sleep 0.1; done
+                    [ ! -e "$ROOT/broken" ] || exit 1
+                    [ ! -e "$ROOT/slow" ] || : > "$ROOT/opened"
                     : > "$ROOT/runs"
                     [ -e "$ROOT/slow" ] || exit 0
                     while [ -e "$ROOT/runs" ]; do sleep 0.1; done
@@ -148,9 +149,11 @@ fn someone_helps_from_afar() {
         // Stopped before RustDesk is there: it does not open afterwards,
         // and its end is not a failure to start
         host.write("/slow", "");
+        let held = host.write("/held", "");
         lea.clicks("Start");
         lea.clicks("Stop the help");
         assert!(!host.exists("/opened"));
+        std::fs::remove_file(&held).expect("the file");
         lea.sees("Receive help");
         assert!(host.exists("/opened") && !host.exists("/runs"));
         lea.until(|_| host.exists("/killed"));
@@ -160,8 +163,10 @@ fn someone_helps_from_afar() {
 
         // One that never comes is not waited for
         host.write("/broken", "");
+        host.write("/held", "");
         lea.clicks("Start");
         lea.clicks("Stop the help");
+        std::fs::remove_file(&held).expect("the file");
         let asked = std::time::Instant::now();
         lea.sees("Receive help");
         assert!(asked.elapsed() < std::time::Duration::from_secs(8));

@@ -437,7 +437,8 @@ case "$1" in
         # secret: typed at the machine itself, in the firmware's MOK manager,
         # it only confirms that the key was queued on purpose.
         key=/etc/pki/akmods/certs/akmods-ublue.der
-        if mokutil --test-key "${key}" 2>/dev/null | grep -q 'already enrolled'; then
+        # (what it says: some versions of mokutil then end with a failure)
+        if [[ "$(mokutil --test-key "${key}" 2>/dev/null)" == *"already enrolled"* ]]; then
             echo "The driver key is already enrolled."
             exit 0
         fi

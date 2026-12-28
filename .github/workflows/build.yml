@@ -63,6 +63,8 @@ on:
       - 'tests/check-cosmic-config.sh'
       - 'tests/check-dev-tools.py'
       - 'tests/check-helpers.sh'
+      - 'tests/helpers/**'
+      - 'tests/shell-mutants.*'
       - 'tests/check-scripts.sh'
       - 'tests/check-start-watch.sh'
       - 'tests/check-update-versions.sh'

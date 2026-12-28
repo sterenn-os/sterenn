@@ -106,12 +106,14 @@ const PROGRAMS: &str = "\
     xdg-open";
 
 /// Gives the system every program the windows start: each one says nothing
-/// and does well, unless `gives` says otherwise after it. Its accounts are
-/// /etc/passwd's, with one administrator, the person: Léa
+/// and does well, unless `gives` says otherwise after it. It starts with
+/// UEFI, and its accounts are /etc/passwd's, with one administrator, the
+/// person: Léa
 pub fn gives_all(host: &Host) {
     for name in PROGRAMS.split_whitespace() {
         gives(host, name, "");
     }
+    host.write("/sys/firmware/efi/fw_platform_size", "64\n");
     host.write("/etc/passwd", "lea:x:1000:1000:Léa:/home/lea:/bin/bash\n");
     host.write("/etc/group", "wheel:x:10:lea\n");
     let etc = host.root.join("etc");

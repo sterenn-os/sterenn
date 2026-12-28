@@ -365,10 +365,23 @@ fn apps_and_the_computer() {
     assert!(preinstall_running());
     host.program("systemctl", "echo active");
     assert!(!preinstall_running());
-    host.program("mokutil", "echo 'SecureBoot enabled'");
-    assert!(secure_boot());
-    host.program("mokutil", "echo 'SecureBoot disabled'");
-    assert!(!secure_boot());
+    // The driver's key: missing with Secure Boot on, unless it is enrolled
+    // (some versions of mokutil then end with a failure)
+    let key = "/etc/pki/akmods/certs/akmods-ublue.der";
+    for (state, enrolled, missing) in [
+        ("enabled", "is not enrolled", true),
+        ("enabled", "is already enrolled", false),
+        ("disabled", "is not enrolled", false),
+    ] {
+        host.program(
+            "mokutil",
+            &format!(r#"if [ "$1" = --sb-state ]; then echo "SecureBoot {state}"; else echo "$2 {enrolled}"; exit 1; fi"#),
+        );
+        std::fs::remove_file(host.path(key)).ok();
+        assert!(!driver_key_missing());
+        host.write(key, "");
+        assert_eq!(driver_key_missing(), missing, "{state}, {enrolled}");
+    }
     // Firmware updates: the devices that have one, in an answer that is
     // longer than a pipe holds
     host.program(
