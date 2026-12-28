@@ -38,8 +38,9 @@ part_run() {
     # The same once five doors are opened: the test has to see each
     vm 'bash -s' <<'PLANTS' || fail "The faults could not be planted"
 set -e
-echo 'polkit.addRule((action, subject) =>
-    action.id === "org.freedesktop.timedate1.set-time" && subject.user === "lea" ? "yes" : null);' \
+echo 'polkit.addRule(function (action, subject) {
+    return action.id === "org.freedesktop.timedate1.set-time" && subject.user === "lea" ? "yes" : null;
+});' \
     > /etc/polkit-1/rules.d/00-planted.rules
 touch /etc/planted && chmod 666 /etc/planted
 install -m 4755 /usr/bin/id /var/lib/planted

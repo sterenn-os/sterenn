@@ -1,6 +1,229 @@
-raised = []
+# What each kind of account may do on the image, tried once a week by
+# tests/system/rights.py: a parent (an administrator), an adult without
+# administrator rights and a child under parental controls. Each list is named
+# by those who may. A star stands for anything. A line is added once somebody
+# has looked at what the new right opens to a child.
+
 [polkit]
+"parent adult child" = [
+    # Ours: a child asks for more time, or types the code a parent gave
+    "io.github.sterenn_os.parental.ask", "io.github.sterenn_os.parental.extend-code",
+    # Ours: the files of the account itself, brought back from a backup
+    "io.github.sterenn_os.backup.close", "io.github.sterenn_os.backup.dates", "io.github.sterenn_os.backup.open",
+    # Leave the session open for somebody else, look for an update (ours), install
+    # it now (Universal Blue's)
+    "org.freedesktop.systemd1.manage-units unit=sterenn-switch-user.service verb=start",
+    "org.freedesktop.systemd1.manage-units unit=sterenn-update-check.service verb=start",
+    "org.freedesktop.systemd1.manage-units unit=uupd-manual.service verb=start",
+    "org.freedesktop.systemd1.manage-units unit=uupd-manual.service verb=stop",
+    # Flatpak's defaults: the apps already installed are updated. A new app needs
+    # an administrator
+    "org.freedesktop.Flatpak.app-update", "org.freedesktop.Flatpak.appstream-update",
+    "org.freedesktop.Flatpak.metadata-update", "org.freedesktop.Flatpak.modify-repo",
+    "org.freedesktop.Flatpak.override-parental-controls-update", "org.freedesktop.Flatpak.runtime-install",
+    "org.freedesktop.Flatpak.runtime-update", "org.freedesktop.Flatpak.update-remote",
+    # Join or leave the networks an administrator saved
+    "org.freedesktop.ModemManager1.CellBroadcast", "org.freedesktop.ModemManager1.Contacts",
+    "org.freedesktop.ModemManager1.Device.Control", "org.freedesktop.ModemManager1.Location",
+    "org.freedesktop.ModemManager1.Messaging", "org.freedesktop.ModemManager1.Time",
+    "org.freedesktop.ModemManager1.USSD", "org.freedesktop.ModemManager1.Voice",
+    "org.freedesktop.NetworkManager.enable-disable-connectivity-check",
+    "org.freedesktop.NetworkManager.enable-disable-network",
+    "org.freedesktop.NetworkManager.enable-disable-statistics", "org.freedesktop.NetworkManager.enable-disable-wifi",
+    "org.freedesktop.NetworkManager.enable-disable-wimax", "org.freedesktop.NetworkManager.enable-disable-wwan",
+    "org.freedesktop.NetworkManager.network-control", "org.freedesktop.NetworkManager.wifi.scan",
+    "org.freedesktop.NetworkManager.wifi.share.open", "org.freedesktop.NetworkManager.wifi.share.protected",
+    # The computer's own buttons, while no other session is open
+    "org.freedesktop.login1.chvt", "org.freedesktop.login1.hibernate",
+    "org.freedesktop.login1.hibernate-multiple-sessions", "org.freedesktop.login1.inhibit-block-idle",
+    "org.freedesktop.login1.inhibit-block-shutdown", "org.freedesktop.login1.inhibit-block-sleep",
+    "org.freedesktop.login1.inhibit-delay-shutdown", "org.freedesktop.login1.inhibit-delay-sleep",
+    "org.freedesktop.login1.inhibit-handle-hibernate-key", "org.freedesktop.login1.inhibit-handle-lid-switch",
+    "org.freedesktop.login1.inhibit-handle-power-key", "org.freedesktop.login1.inhibit-handle-reboot-key",
+    "org.freedesktop.login1.inhibit-handle-suspend-key", "org.freedesktop.login1.power-off",
+    "org.freedesktop.login1.reboot", "org.freedesktop.login1.set-self-linger",
+    "org.freedesktop.login1.set-wall-message", "org.freedesktop.login1.suspend",
+    "org.freedesktop.login1.suspend-multiple-sessions",
+    # Firmware signed by the computer's maker
+    "org.freedesktop.fwupd.clear-results", "org.freedesktop.fwupd.get-remotes",
+    "org.freedesktop.fwupd.modify-device", "org.freedesktop.fwupd.refresh-remote",
+    "org.freedesktop.fwupd.update-hotplug-trusted", "org.freedesktop.fwupd.update-internal-trusted",
+    "org.freedesktop.fwupd.verify",
+    # Battery and power mode
+    "com.redhat.tuned.active_profile", "com.redhat.tuned.get_instances", "com.redhat.tuned.instance_get_devices",
+    "com.redhat.tuned.is_running", "com.redhat.tuned.log_capture_finish", "com.redhat.tuned.log_capture_start",
+    "com.redhat.tuned.post_loaded_profile", "com.redhat.tuned.profile_info", "com.redhat.tuned.profile_mode",
+    "com.redhat.tuned.profiles", "com.redhat.tuned.profiles2", "com.redhat.tuned.recommend_profile",
+    "com.redhat.tuned.switch_profile", "com.redhat.tuned.verify_profile",
+    "com.redhat.tuned.verify_profile_ignore_missing", "net.hadess.PowerProfiles.hold-profile",
+    "net.hadess.PowerProfiles.release-profile", "net.hadess.PowerProfiles.switch-profile",
+    "org.freedesktop.UPower.PowerProfiles.hold-profile", "org.freedesktop.UPower.PowerProfiles.release-profile",
+    "org.freedesktop.UPower.PowerProfiles.switch-profile", "org.freedesktop.UPower.enable-charging-limit",
+    # Disks and keys that are plugged in, not the computer's own
+    "org.freedesktop.udisks2.ata-check-power", "org.freedesktop.udisks2.ata-smart-update",
+    "org.freedesktop.udisks2.ata-standby", "org.freedesktop.udisks2.cancel-job",
+    "org.freedesktop.udisks2.eject-media", "org.freedesktop.udisks2.encrypted-change-passphrase",
+    "org.freedesktop.udisks2.encrypted-unlock", "org.freedesktop.udisks2.filesystem-mount",
+    "org.freedesktop.udisks2.loop-setup", "org.freedesktop.udisks2.modify-device",
+    "org.freedesktop.udisks2.nvme-smart-update", "org.freedesktop.udisks2.power-off-drive",
+    "org.freedesktop.udisks2.rescan",
+    # systemd's defaults: containers that hold only the account's own rights, and
+    # questions that change nothing. Nothing here is updated by sysupdate
+    "io.systemd.confext.read", "io.systemd.mount-file-system.make-directory",
+    "io.systemd.mount-file-system.mount-directory-privately", "io.systemd.mount-file-system.mount-image-privately",
+    "io.systemd.namespace-resource.allocate-user-namespace", "io.systemd.namespace-resource.delegate-cgroup",
+    "io.systemd.namespace-resource.delegate-mount", "io.systemd.namespace-resource.delegate-network-interface",
+    "io.systemd.namespace-resource.register-user-namespace", "io.systemd.sysext.read",
+    "org.freedesktop.RealtimeKit1.acquire-high-priority", "org.freedesktop.RealtimeKit1.acquire-real-time",
+    "org.freedesktop.machine1.host-login", "org.freedesktop.machine1.register-machine",
+    "org.freedesktop.realmd.discover-realm", "org.freedesktop.sysupdate1.cancel-check",
+    "org.freedesktop.sysupdate1.cancel-update", "org.freedesktop.sysupdate1.cancel-update-to-version",
+    "org.freedesktop.sysupdate1.cancel-vacuum", "org.freedesktop.sysupdate1.check",
+    "org.freedesktop.sysupdate1.update",
+    # Colours of the screen, fingerprints, smart cards, one's own prints
+    "net.reactivated.fprint.device.verify", "org.a11y.brlapi.write-display", "org.debian.pcsc-lite.access_card",
+    "org.debian.pcsc-lite.access_pcsc", "org.fedoraproject.FirewallD1.info",
+    "org.freedesktop.accounts.change-own-user-data", "org.freedesktop.color-manager.create-device",
+    "org.freedesktop.color-manager.create-profile", "org.freedesktop.color-manager.delete-device",
+    "org.freedesktop.color-manager.delete-profile", "org.freedesktop.color-manager.device-inhibit",
+    "org.freedesktop.color-manager.modify-device", "org.freedesktop.color-manager.modify-profile",
+    "org.freedesktop.color-manager.sensor-lock", "org.opensuse.cupspkhelper.mechanism.job-edit",
+]
+"parent adult" = [
+    # A network of its own would take a child around the web filter
+    "org.freedesktop.NetworkManager.settings.modify.own",
+    # Another session would lose its work, another system would start
+    "org.freedesktop.login1.power-off-multiple-sessions", "org.freedesktop.login1.reboot-multiple-sessions",
+    "org.freedesktop.login1.set-reboot-parameter", "org.freedesktop.login1.set-reboot-to-boot-loader-entry",
+    "org.freedesktop.login1.set-reboot-to-boot-loader-menu", "org.freedesktop.login1.set-reboot-to-firmware-setup",
+    # rpm-ostree's defaults: bootc updates the system here
+    "org.projectatomic.rpmostree1.client-management", "org.projectatomic.rpmostree1.repo-refresh",
+    "org.projectatomic.rpmostree1.upgrade",
+    # systemd's defaults
+    "io.systemd.ask-password.ask", "io.systemd.mount-file-system.mount-directory",
+    "io.systemd.mount-file-system.mount-image", "org.freedesktop.home1.update-home-by-owner",
+]
+parent = [
+    # Ours: the family's backup
+    "io.github.sterenn_os.backup.now", "io.github.sterenn_os.backup.sizes", "io.github.sterenn_os.backup.stop",
+    # Universal Blue's, for the first start
+    "org.ublue.policykit.privileged.user.setup",
+    # Fedora's defaults for the group wheel
+    "org.freedesktop.Flatpak.app-install", "org.freedesktop.Flatpak.app-uninstall",
+    "org.freedesktop.Flatpak.runtime-uninstall", "org.freedesktop.NetworkManager.settings.modify.system",
+    "org.freedesktop.fwupd.update-internal", "org.freedesktop.hostname1.set-hostname",
+    "org.freedesktop.hostname1.set-machine-info", "org.freedesktop.hostname1.set-static-hostname",
+    "org.freedesktop.locale1.set-keyboard", "org.freedesktop.locale1.set-locale",
+    "org.gtk.vfs.file-operations-helper", "org.projectatomic.rpmostree1.cancel",
+    "org.projectatomic.rpmostree1.cleanup", "org.projectatomic.rpmostree1.install-uninstall-packages",
+    "org.projectatomic.rpmostree1.reload-daemon", "org.projectatomic.rpmostree1.rollback",
+]
+"(own password: parent adult child)" = [
+    # Add a finger
+    "net.reactivated.fprint.device.enroll",
+]
+
 [writes]
+"parent adult child" = [
+    # Ours: both look at who asks
+    "/run/sterenn-torrent-gate.sock", "/run/sterenn-video-tool.sock",
+    # Everybody's temporary files, the family's folder and the family board
+    "/tmp", "/tmp/.ICE-unix", "/tmp/.X11-unix", "/tmp/.XIM-unix", "/tmp/.font-unix", "/var/home/Family",
+    "/var/lib/sterenn/board/demo", "/var/lib/sterenn/board/lea", "/var/lib/sterenn/board/sam", "/var/tmp",
+    # Sockets: each service answers by the rights of who asks
+    "/run/.heim_org.h5l.kcm-socket", "/run/avahi-daemon/socket", "/run/cups/cups.sock",
+    "/run/dbus/system_bus_socket", "/run/gssproxy.default.sock", "/run/gssproxy.sock", "/run/pcscd/pcscd.comm",
+    "/run/ssh-unix-local/socket", "/run/systemd/io.systemd.AskPassword", "/run/systemd/io.systemd.Credentials",
+    "/run/systemd/io.systemd.FactoryReset", "/run/systemd/io.systemd.Hostname", "/run/systemd/io.systemd.Import",
+    "/run/systemd/io.systemd.Login", "/run/systemd/io.systemd.ManagedOOM", "/run/systemd/io.systemd.Manager",
+    "/run/systemd/io.systemd.MountFileSystem", "/run/systemd/io.systemd.NamespaceResource",
+    "/run/systemd/io.systemd.StorageProvider/block", "/run/systemd/io.systemd.StorageProvider/fs",
+    "/run/systemd/io.systemd.SysInstall", "/run/systemd/io.systemd.SysUpdate", "/run/systemd/io.systemd.sysext",
+    "/run/systemd/journal/dev-log", "/run/systemd/journal/io.systemd.journal", "/run/systemd/journal/socket",
+    "/run/systemd/journal/stdout", "/run/systemd/machine/io.systemd.Machine", "/run/systemd/notify",
+    "/run/systemd/oom/io.systemd.ManagedOOM", "/run/systemd/report/io.systemd.Basic",
+    "/run/systemd/report/io.systemd.CGroup", "/run/systemd/report/io.systemd.Files",
+    "/run/systemd/report/io.systemd.Manager", "/run/systemd/report/io.systemd.Report.SignPlain",
+    "/run/systemd/resolve/io.systemd.Resolve.Monitor", "/run/systemd/userdb/io.systemd.DynamicUser",
+    "/run/systemd/userdb/io.systemd.Home", "/run/systemd/userdb/io.systemd.Multiplexer",
+    "/run/tailscale/tailscaled.sock",
+]
+"parent adult" = [
+    # A child asks for the names of sites through the web filter only
+    "/run/systemd/resolve/io.systemd.Resolve",
+]
+parent = [
+    # Homebrew's folder
+    "/var/home/linuxbrew",
+    # The account's own mail
+    "/var/spool/mail/demo",
+]
+adult = [
+    # The account's own mail
+    "/var/spool/mail/sam",
+]
+child = [
+    # The account's own mail
+    "/var/spool/mail/lea",
+]
+
 [reads]
+"parent adult child" = [
+    # The browsers' rules, and marks that say when something was done
+    "/run/sterenn/parental-alive", "/run/sterenn/parental-news/changed",
+    "/var/lib/sterenn/browser-rules/firefox/policies/policies.json",
+    "/var/lib/sterenn/browser-rules/firefox/sterenn-downloads.xpi",
+    "/var/lib/sterenn/browser-rules/firefox/sterenn-theme.xpi",
+    "/var/lib/sterenn/browser-rules/floorp/policies/policies.json",
+    "/var/lib/sterenn/browser-rules/zen/policies/policies.json", "/var/lib/sterenn/flatpark-off-done",
+    "/var/lib/sterenn/starts/tried",
+    # The account's own journal
+    "/var/log/journal/ID/user-OWN.journal",
+]
+"parent child" = [
+    # The rules of the child, that its capsule shows
+    "/var/lib/sterenn/parental-controls/lea.json", "/var/lib/sterenn/parental-rules/lea.json",
+]
+parent = [
+    # The accounts, and the journal of the system
+    "/var/lib/sterenn/accounts.json", "/var/lib/sterenn/accounts.json.bak", "/var/log/journal/ID/system.journal",
+]
+
 [sudo]
+parent = ["(ALL) ALL", "(ALL) NOPASSWD: /usr/bin/bootc upgrade"]
+adult = []
+child = []
+
 [groups]
+parent = ["wheel", "sterenn-family"]
+adult = ["sterenn-family"]
+child = ["sterenn-family", "sterenn-children"]
+
+# Programs that run with more rights than who starts them, by package
+[raised]
+dbus-daemon = ["/usr/libexec/dbus-1/dbus-daemon-launch-helper"]
+fuse = ["/usr/bin/fusermount"]
+fuse3 = ["/usr/bin/fusermount3"]
+grub2-tools-minimal = ["/usr/bin/grub2-set-bootflag"]
+gstreamer1 = ["/usr/libexec/gstreamer-1.0/gst-ptp-helper cap_net_bind_service,cap_net_admin,cap_sys_nice=ep"]
+gvfs-nfs = ["/usr/libexec/gvfsd-nfs cap_net_bind_service=ep"]
+iputils = ["/usr/bin/arping cap_net_raw=p", "/usr/bin/clockdiff cap_net_raw=p"]
+libutempter = ["/usr/libexec/utempter/utempter"]
+lockdev = ["/usr/bin/lockdev"]
+mtr = ["/usr/bin/mtr-packet cap_net_raw=ep"]
+nfs-common-utils = ["/usr/bin/mount.nfs"]
+open-vm-tools-desktop = ["/usr/bin/vmware-user-suid-wrapper"]
+pam = ["/usr/bin/pam_timestamp_check", "/usr/bin/unix_chkpwd"]
+polkit = ["/usr/bin/pkexec", "/usr/lib/polkit-1/polkit-agent-helper-1"]
+shadow-utils = [
+    "/usr/bin/chage", "/usr/bin/gpasswd", "/usr/bin/newgidmap cap_setgid=ep", "/usr/bin/newgrp",
+    "/usr/bin/newuidmap cap_setuid=ep", "/usr/bin/passwd",
+]
+sssd-common = ["/usr/libexec/sssd/sssd_pam cap_dac_read_search=p"]
+sssd-krb5-common = [
+    "/usr/libexec/sssd/krb5_child cap_dac_read_search,cap_setgid,cap_setuid=p",
+    "/usr/libexec/sssd/ldap_child cap_dac_read_search=p",
+]
+sudo = ["/usr/bin/sudo"]
+util-linux = ["/usr/bin/chfn", "/usr/bin/su"]
+util-linux-core = ["/usr/bin/mount", "/usr/bin/umount"]

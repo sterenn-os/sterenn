@@ -13,6 +13,7 @@ rights.py compare <file>
     says what the list does not have, and what it has in vain.
 rights.py --self-test
 """
+import fnmatch
 import json
 import os
 import re
@@ -27,8 +28,13 @@ from pathlib import Path
 UNITS = ["sterenn-switch-user.service", "sterenn-update-check.service", "uupd-manual.service",
          "sterenn-parental-controls.service", "sshd.service"]
 # What changes from one start, account or file to the next
-CHANGES = [(r"/user/\d+", "/user/UID"), (r"\b[0-9a-f]{8,}\b", "ID"), (r"\d{3,}", "N"),
+CHANGES = [(r"\b[0-9a-f]{8,}\b", "ID"), (r"\d{3,}", "N"),
            (r"(?<=systemd-private-)\S*?(?=/|$)", "ID")]
+
+
+# Homebrew's own programs, that the first administrator changes: only the
+# folder above is looked at
+BREW = "/var/home/linuxbrew/.linuxbrew"
 
 
 def run(*command, **options):
@@ -53,7 +59,13 @@ class Session:
     def may(self, action, *details):
         """What polkit answers: yes, own (its own password), or nothing"""
         asked = [word for key, value in details for word in ("--detail", key, value)]
-        answer = run("pkcheck", "--action-id", action, "--process", self.process, *asked)
+        for _ in range(5):
+            answer = run("pkcheck", "--action-id", action, "--process", self.process, *asked)
+            if answer.returncode != 127:  # polkit gave no answer
+                break
+            time.sleep(1)
+        else:
+            sys.exit(f"polkit does not answer about {action}: {answer.stderr}")
         if answer.returncode == 0:
             return "yes"
         return "own" if re.search(r"result=auth_self", answer.stdout.replace("\\56", ".")) else None
@@ -63,7 +75,10 @@ class Session:
                    cwd="/").stdout
 
 
-def general(path):
+def general(path, own=None):
+    """The path without what changes, nor the account's own number"""
+    if own:
+        path = re.sub(rf"\b{own}\b", "OWN", path)
     for changing, name in CHANGES:
         path = re.sub(changing, name, path)
     return path
@@ -73,10 +88,10 @@ def found(session, *tests):
     """The paths outside the account's folders that pass the tests of find"""
     home = os.path.realpath(os.path.expanduser(f"~{session.account}"))
     own = run("id", "-u", session.account).stdout.strip()
-    away = ["/proc", "/sys", "/dev", "/sysroot", "/ostree", home, f"/run/user/{own}"]
+    away = ["/proc", "/sys", "/dev", "/sysroot", "/ostree", BREW, home, f"/run/user/{own}"]
     skipped = [word for path in away for word in ("-path", path, "-prune", "-o")]
     lines = session.run("find", "/", *skipped, *tests, "-print").splitlines()
-    return sorted({general(line) for line in lines})
+    return sorted({general(line, own) for line in lines})
 
 
 def collect(accounts):
@@ -107,7 +122,8 @@ def collect(accounts):
                           "/var/lib/AccountsService", "/etc/NetworkManager/system-connections",
                           "!", "-type", "d", "-readable", "-print", "-o", "-path", homes[0], "-readable", "-print",
                           "-o", "-path", homes[-1], "-readable", "-print")
-        for path in sorted({general(line) for line in own.splitlines()}):
+        number = run("id", "-u", account).stdout.strip()
+        for path in sorted({general(line, number) for line in own.splitlines()}):
             rights["reads"].setdefault(path, []).append(kind)
     others = run("find", "/usr", "/etc", "/var", "/opt", "/run", "-xdev", "-type", "f", "-perm", "/6000").stdout
     held = run("sh", "-c", "getcap -r /usr /etc /var/lib 2>/dev/null").stdout
@@ -115,42 +131,63 @@ def collect(accounts):
     print(json.dumps(rights, indent=1))
 
 
+def listed(part):
+    """Each name of a part, with who has it: the list groups them by who"""
+    return {name: who for who, names in part.items() for name in names}
+
+
+def who(answer):
+    """parent adult child, those who need their own password last"""
+    if isinstance(answer, list):
+        return " ".join(answer)
+    groups = [" ".join(kind for kind, how in answer.items() if how == wanted) for wanted in ("yes", "own")]
+    return groups[0] + (f" (own password: {groups[1]})" if groups[1] else "")
+
+
 def differences(known, now):
     """What an account may do that the list does not say, and the list's
     lines nothing answers any more"""
     lines = []
     for part in ("polkit", "writes", "reads"):
-        have = dict(now[part])
-        for name, who in known[part].items():
-            seen = {found: have.pop(found) for found in list(have) if re.fullmatch(name, found)}
+        have = {name: who(answer) for name, answer in now[part].items()}
+        for name, wanted in listed(known[part]).items():
+            seen = {found: have.pop(found) for found in fnmatch.filter(list(have), name)}
             if not seen:
                 lines.append(f"{part}: {name} is no longer there: take it off the list")
-            lines += [f"{part}: {found}: {answer}, not {who}" for found, answer in seen.items() if answer != who]
-        lines += [f"{part}: {name}: {who}, not on the list" for name, who in have.items()]
+            lines += [f"{part}: {found}: {answer}, not {wanted}" for found, answer in seen.items() if answer != wanted]
+        lines += [f"{part}: {name}: {answer}, not on the list" for name, answer in have.items()]
     for part in ("sudo", "groups"):
         lines += [f"{part}: {kind}: {may}, not {known[part].get(kind)}" for kind, may in now[part].items()
                   if may != known[part].get(kind)]
-    lines += [f"raised: {name}: not on the list" for name in now["raised"] if name not in known["raised"]]
-    lines += [f"raised: {name} is no longer there: take it off the list" for name in known["raised"]
+    raised = listed(known["raised"])
+    lines += [f"raised: {name}: not on the list" for name in now["raised"] if name not in raised]
+    lines += [f"raised: {name} is no longer there: take it off the list" for name in raised
               if name not in now["raised"]]
     return lines
 
 
 def self_test():
-    known = {"polkit": {r"a\.b": {"parent": "yes"}}, "writes": {"/tmp/.*": ["parent", "child"]}, "reads": {},
+    known = {"polkit": {"parent": ["a.b"], "parent (own password: child)": ["a.c"]},
+             "writes": {"parent child": ["/tmp/*"]}, "reads": {},
              "sudo": {"parent": ["(ALL) ALL"], "child": []}, "groups": {"parent": ["wheel"], "child": []},
-             "raised": ["/usr/bin/su"]}
-    now = {"polkit": {"a.b": {"parent": "yes"}}, "writes": {"/tmp/x": ["parent", "child"]}, "reads": {},
+             "raised": {"shadow-utils": ["/usr/bin/su"]}}
+    now = {"polkit": {"a.b": {"parent": "yes"}, "a.c": {"parent": "yes", "child": "own"}},
+           "writes": {"/tmp/x": ["parent", "child"]}, "reads": {},
            "sudo": {"parent": ["(ALL) ALL"], "child": []}, "groups": {"parent": ["wheel"], "child": []},
            "raised": ["/usr/bin/su"]}
     assert differences(known, now) == []
-    for part, change in (("polkit", {"a.b": {"parent": "yes", "child": "yes"}}), ("polkit", {}),
+    owned = now["polkit"]["a.c"]
+    for part, change in (("polkit", {"a.b": {"parent": "yes", "child": "yes"}, "a.c": owned}),
+                         ("polkit", {"a.b": {"parent": "yes"}, "a.c": {"parent": "yes", "child": "yes"}}),
+                         ("polkit", {"a.c": owned}),
                          ("writes", {"/tmp/x": ["parent", "child"], "/etc/x": ["child"]}),
                          ("reads", {"/home/demo": ["child"]}), ("raised", ["/usr/bin/su", "/var/x"]), ("raised", []),
                          ("sudo", {"parent": ["(ALL) ALL"], "child": ["(ALL) ALL"]}),
                          ("groups", {"parent": ["wheel"], "child": ["wheel"]})):
         assert len(differences(known, dict(now, **{part: change}))) == 1, (part, change)
-    assert general("/run/user/1001/bus") == "/run/user/UID/bus"
+    assert general("/run/user/1001/bus") == "/run/user/N/bus"
+    assert general("/var/log/journal/0123456789abcdef/user-1001.journal", "1001") \
+        == "/var/log/journal/ID/user-OWN.journal"
     print("rights.py: self-test OK")
 
 

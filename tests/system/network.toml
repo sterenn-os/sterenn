@@ -1,0 +1,15 @@
+# Each site that the computer contacts on its own (tests/system/network.py),
+# and the start of the line of the Privacy page that tells of it
+# (website/guide/en/privacy.txt). A site that is new needs its line there
+# first, in every language.
+
+[contacts]
+"ghcr.io" = "Updates"
+"*.githubusercontent.com" = "Updates"
+"*flathub.org" = "Updates"
+"cdn.fwupd.org" = "Firmware"
+"mirrors.fedoraproject.org" = "Fedora's weekly count"
+"fedoraproject.org" = "Internet check"
+"*.pool.ntp.org" = "Clock"
+"224.0.0.251 port 5353" = "On your local network"
+"ff02::fb port 5353" = "On your local network"
