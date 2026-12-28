@@ -8,6 +8,8 @@ ListenStream=/run/sterenn-torrent-gate.sock
 SocketMode=0666
 Accept=yes
 MaxConnections=16
+# (for one account)
+MaxConnectionsPerSource=4
 
 [Install]
 WantedBy=sockets.target

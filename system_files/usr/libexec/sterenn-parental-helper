@@ -155,6 +155,10 @@ allow() {
     rules="$(NAME="$3" jq -c --arg list "${list}" \
         '.[$list].allowed = ((.[$list].allowed // []) + [env.NAME] | unique)' "${CONFIG_DIR}/$1.json")" \
         || { echo "The rules of $1 could not be read." >&2; exit 1; }
+    if [[ "${list}" == sites ]] && ! jq -e '.sites.allowed | length <= 500' <<<"${rules}" >/dev/null; then
+        echo "$1 has 500 sites allowed already." >&2
+        exit 1
+    fi
     rules="$(read_rules "${rules}")" || exit 1
     write_rules "$1" "${rules}"
 }
@@ -444,7 +448,8 @@ case "${1:-} $#" in
         ;;
     "read 1")
         shopt -s nullglob
-        copy="$(mktemp)"
+        # In memory: this works with a full disk
+        copy="$(mktemp -p /run 2>/dev/null || mktemp)"
         trap 'rm -f "${copy}"' EXIT
         for file in "${CONFIG_DIR}"/*.json "${STATE_DIR}"/*.json "${STATE_DIR}"/*.extra \
                 "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.requests "${STATE_DIR}"/*.history/*.json \
@@ -455,8 +460,14 @@ case "${1:-} $#" in
             # and the size printed must be that of the bytes that follow.
             # The link service writes some of these folders: no link is
             # followed, and nothing there makes this wait or fill the disk
-            [[ -f "${file}" ]] && dd if="${file}" of="${copy}" bs=1M count=8 \
-                iflag=nofollow,nonblock,fullblock status=none 2>/dev/null || continue
+            [[ -f "${file}" && ! -L "${file}" ]] || continue
+            if ! dd if="${file}" of="${copy}" bs=1M count=8 \
+                iflag=nofollow,nonblock,fullblock status=none 2>/dev/null; then
+                # (removed or replaced meanwhile)
+                [[ -f "${file}" && ! -L "${file}" ]] || continue
+                echo "Could not copy ${file}" >&2
+                exit 1
+            fi
             printf '%s %s\n' "${file}" "$(stat -c %s "${copy}")"
             cat -- "${copy}"
         done

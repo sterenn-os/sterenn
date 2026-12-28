@@ -5,6 +5,7 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+TimeoutStartSec=5min
 # Checks each answer's signature with the key of the computer it came from,
 # then gives what a parent answered there (/usr/libexec/sterenn-family-keys)
 ExecStart=/usr/libexec/sterenn-family-keys apply

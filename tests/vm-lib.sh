@@ -487,6 +487,11 @@ vm_check_tuning() {
             || problems+=("sysctl ${setting%%=*} is not ${setting#*=}")
     done
     vm 'swapon --show; oomctl | head -n 20' || true
+    # The locks of the system's programs are for root alone
+    vm '[ "$(stat -c "%a %U" /run/uupd.lock)" = "600 root" ]' || problems+=("/run/uupd.lock is missing or open to others")
+    local locks
+    locks="$(vm "find /run/sterenn* /var/lib/sterenn* -type f \( -name '*.lock' -o -name lock \) -perm /077")" || true
+    [[ -z "${locks}" ]] || problems+=("locks open to others: ${locks//$'\n'/ }")
 
     for problem in "${problems[@]}"; do
         echo "::error::${label}: ${problem}"
@@ -2447,7 +2452,11 @@ switch_user_steps() {
     screenshot "${SHOTS}/08-switch-user-2-lock-screen"
     # A wrong password leaves it locked, the account's own opens it
     local typed
-    typed="$(vm 'date +%s')" || typed=0
+    if ! typed="$(vm 'date +%s')"; then
+        problem "the time before the wrong password could not be read"
+        # (no earlier refusal counts)
+        typed="$(date +%s)"
+    fi
     type_text wrongpassword
     monitor "sendkey ret"
     wait_for 30 "journalctl -b -q --no-pager --since @${typed} \
@@ -3081,6 +3090,21 @@ sites_checks() {
             problem "the sites refused with Only allowed sites are not kept for the parents"
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
         fi
+        # While a request of the child is being written, the service goes on
+        # with its rules, and another request ends with an error
+        local lock="/run/sterenn/parental-requests-${PARENTAL_CHILD}.lock"
+        if vm "systemd-run --quiet --collect --property=UMask=0077 --unit=sterenn-test-lock flock ${lock} sleep 300" \
+            && wait_for 10 "! flock --nonblock ${lock} true"; then
+            resolves example.edu noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
+            wait_for 40 "grep -q example.edu /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused" \
+                || problem "the service waits for a request being written"
+            answer="$(vm "timeout 30 /usr/libexec/sterenn-parental-daemon ask ${PARENTAL_CHILD} site example.edu \
+                >/dev/null 2>&1; echo \$?")" || answer=""
+            [[ "${answer}" == 1 ]] || problem "a request does not end while another is being written (exit ${answer})"
+        else
+            problem "the lock of the child's requests could not be held"
+        fi
+        vm "systemctl stop sterenn-test-lock.service" || true
         # A parent's answer to the child's request (Ask a parent): for today,
         # the site joins the allowed ones until midnight. "undo" takes back a
         # refusal just given, and nothing else. On the child's screen

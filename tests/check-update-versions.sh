@@ -93,6 +93,13 @@ try yes "${stable}" 45.20261115 45.20261110
 try yes sterenn-os/sterenn:testing 45.20261110 45.20261120
 [[ "$(cat "${T}/lib/update-newest")" == "45.20261120 ghcr.io/sterenn-os/sterenn:testing" ]] \
     && pass=$((pass + 1)) || { echo "FAIL: the newest version of testing is not noted" >&2; failures=$((failures + 1)); }
+# Written beside, then in its place: when that fails, what was noted stays
+NEWEST="45.20261110 ghcr.io/${stable}"
+mkdir "${T}/lib/update-newest.new"
+try yes "${stable}" 45.20261127 45.20261120
+rmdir "${T}/lib/update-newest.new"
+[[ "$(cat "${T}/lib/update-newest")" == "${NEWEST}" ]] \
+    && pass=$((pass + 1)) || { echo "FAIL: the newest version noted is not written beside first" >&2; failures=$((failures + 1)); }
 NEWEST=""
 # A development build is no version of a channel, but has a tag of its own
 try no "${stable}" 45.20261221-dev.1a2b3c4 45.20261220

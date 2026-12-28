@@ -196,7 +196,8 @@ copy sterenn-parental-helper \
 copy sterenn-login-pictures \
     -e "s|^USERS=/var/lib/AccountsService/users$|USERS=${T}/accounts|" \
     -e "s|^ICONS=/var/lib/AccountsService/icons$|ICONS=${T}/icons|" \
-    -e "s|^FACES=/usr/share/pixmaps/faces$|FACES=${T}/faces|"
+    -e "s|^FACES=/usr/share/pixmaps/faces$|FACES=${T}/faces|" \
+    -e "s|^LOCK=/run/sterenn-login-pictures.lock$|LOCK=${T}/pictures.lock|" -e "s|flock -w 30|flock -w 1|"
 mkdir "${T}/accounts" "${T}/faces"
 echo "a rocket" > "${T}/faces/rocket.png"
 copy sterenn-parental-extend \
@@ -220,11 +221,13 @@ copy sterenn-bootc \
     -e "s|=/var/lib/sterenn/starts/|=${T}/starts/|"
 touch "${T}/key.der"
 
-# Runs a helper copy with the stubs: sets $status and $output, empties the log
+# Runs a helper copy with the stubs: sets $status and $output, empties the
+# log. FULL=1: writing to a file fails, as on a full disk
 run() {
     : > "${LOG}"
     status=0
-    output="$(PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
+    output="$([[ -z "${FULL:-}" ]] || { trap '' XFSZ && ulimit -f 0; }
+        PATH="${STUBS}:${PATH}" "${T}/$1" "${@:2}" 2>&1 < "${INPUT:-/dev/null}")" || status=$?
 }
 logged() { grep -qxF -- "$1" "${LOG}"; }
 # What the last request or answer was given on its standard input
@@ -975,6 +978,23 @@ INPUT="${T}/input" run sterenn-parental-helper add-child lea Léa "${T}/faces/ro
     && ! grep -q userdel "${LOG}" && grep -q "Account lea created" <<<"${output}"; } \
     && ok || fail "add-child with a picture not copied: ${output} ($(tr '\n' ';' < "${LOG}"))"
 rm -f "${T}/icons" "${T}/created" "${T}/rules/lea.json"
+# The login screen's pictures, one run at a time, under a lock for root alone.
+# On a full disk, the picture there stays. The next accounts get theirs
+echo "Icon=${T}/faces/rocket.png" | tee "${T}/accounts/ana" > "${T}/accounts/tom"
+run sterenn-login-pictures
+{ [[ "${status}" == 0 && "${output}" == "ana: rocket.png"* ]] && cmp "${T}/faces/rocket.png" "${T}/icons/tom" \
+    && [[ "$(/usr/bin/stat -c %a "${T}/pictures.lock")" == 600 ]]; } && ok || fail "login-pictures: ${output}"
+echo "a planet" > "${T}/faces/rocket.png"
+FULL=1 run sterenn-login-pictures
+{ [[ "${status}" == 1 && "$(cat "${T}/icons/ana" "${T}/icons/tom")" == $'a rocket\na rocket' ]] \
+    && grep -q "^tom: could not copy rocket.png$" <<<"${output}"; } && ok || fail "login-pictures, full disk: ${output}"
+exec {held}>"${T}/pictures.lock"
+flock "${held}"
+run sterenn-login-pictures
+exec {held}>&-
+{ [[ "${status}" == 0 && "$(cat "${T}/icons/ana" "${T}/icons/tom")" == $'a planet\na planet' ]] \
+    && [[ -z "$(find "${T}/icons" -name '.*.new')" ]]; } && ok || fail "login-pictures, another one runs: ${output}"
+rm -rf "${T}/icons" "${T}/accounts"/*
 # No longer a child: nothing is kept about the account, which leaves the
 # children's group. An account without rules, or rules that could not be
 # erased: nothing else is changed.
@@ -1003,6 +1023,10 @@ expected="$(for file in "${T}/rules/bob.json" "${T}/state/bob.json" "${T}/state/
     printf '%s %s\n' "${file}" "$(stat -c %s "${file}")"; cat "${file}"; done)"
 { [[ "${status}" == 0 && "${output}" == "${expected}" ]] && ! grep -q secret <<<"${output}"; } \
     && ok || fail "read: ${output}"
+# No room to copy one: it fails, rather than show fewer files
+FULL=1 run sterenn-parental-helper read
+{ [[ "${status}" == 1 ]] && grep -q "Could not copy ${T}/rules/bob.json" <<<"${output}"; } \
+    && ok || fail "read, full disk: ${output}"
 rm -rf "${T}/state" "${T}/secret"
 
 # The apps for children, from Flathub
@@ -1093,6 +1117,12 @@ run sterenn-parental-helper allow bob site scratch.mit.edu
 { [[ "${status}" == 0 ]] && ! grep -q "parental-daemon" "${LOG}" \
     && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"]' "${T}/rules/bob.json" >/dev/null; } \
     && ok || fail "allow: ${output} $(cat "${T}/rules/bob.json")"
+# 500 sites at most: one more is refused, and none is lost
+jq '.sites.allowed = [range(500) | "s\(.).example"]' "${T}/bob.before" > "${T}/rules/bob.json"
+cp "${T}/rules/bob.json" "${T}/bob.full"
+run sterenn-parental-helper answer bob site a.example always
+{ [[ "${status}" == 1 && "${output}" == *"500 sites"* ]] && ! grep -q "parental-daemon" "${LOG}" \
+    && cmp -s "${T}/rules/bob.json" "${T}/bob.full"; } && ok || fail "answer always with a full list: ${output}"
 cp "${T}/bob.before" "${T}/rules/bob.json"
 
 # Linking: the service and its port for the code, both kept once linked.

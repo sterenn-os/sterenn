@@ -7,6 +7,7 @@ Description=Login screen for switching user
 
 [Service]
 Type=oneshot
+TimeoutStartSec=2min
 ExecStart=/usr/libexec/sterenn-login-screen
 # It only asks logind and systemd, over D-Bus, to show or start a login
 # screen: nothing to write, no network

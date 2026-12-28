@@ -7,5 +7,6 @@ ConditionPathExists=/var/lib/sterenn/backup/config.json
 
 [Service]
 Type=oneshot
+TimeoutStartSec=5min
 ExecCondition=/usr/libexec/sterenn-backup due
 ExecStart=/usr/bin/systemctl start --no-block sterenn-backup.service

@@ -678,6 +678,11 @@ if getent group 60600 | grep -v '^sterenn-torrent:'; then
 fi
 [[ "$(systemctl is-enabled transmission-daemon.service 2>&1 || true)" == masked ]]
 systemctl is-enabled sterenn-torrent-gate.socket
+# The services every account can ask have a limit by account
+sockets="$(grep -lx 'SocketMode=0666' /usr/lib/systemd/system/sterenn-*.socket)"
+for socket in ${sockets}; do
+    grep -q '^MaxConnectionsPerSource=' "${socket}" || { echo "${socket##*/}: no limit by account"; exit 1; }
+done
 test -x /usr/libexec/sterenn-torrent-gate
 torrent_home="$(mktemp -d -p /var/tmp)"
 cp /usr/share/sterenn/torrent/settings.json "${torrent_home}/"
@@ -833,6 +838,9 @@ for package in "${IMPORTANT_PACKAGES[@]}"; do
 done
 # uupd is built in Containerfile.helpers, not installed from a package
 uupd --version >/dev/null
+# Its lock, for root alone from the start
+grep -qx 'f /run/uupd.lock 0600 root root -' /usr/lib/tmpfiles.d/sterenn-state.conf
+grep -aqF /run/uupd.lock "$(command -v uupd)"
 
 # The license texts of what is built or downloaded here, not by a package:
 # ours, the crates built into our programs (with the GPL-3.0 of COSMIC's
@@ -1747,6 +1755,11 @@ sterenn-login-screen@tty2.service 9.6
 UNITS
 for unit in /usr/lib/systemd/system/sterenn-*.service; do
     [[ "${scored}" == *" ${unit##*/} "* ]] || worse+=" ${unit##*/} (no score)"
+done
+# One that runs once has no limit unless it gives one: what waits for it
+# would wait for ever
+for unit in $(grep -lx 'Type=oneshot' /usr/lib/systemd/system/{sterenn-*,flatpak-nuke-fedora}.service); do
+    grep -q '^TimeoutStartSec=' "${unit}" || { echo "${unit##*/}: no TimeoutStartSec"; exit 1; }
 done
 
 # What the build changed in its base, and Bluefin's files that run or give
