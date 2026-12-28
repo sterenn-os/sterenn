@@ -35,12 +35,20 @@ done < <(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')
 dnf5 clean all
 # The folders that the packages have in /var: an installed computer keeps its
 # own /var, and systemd-tmpfiles makes there the ones it lacks. `bootc
-# container lint` lists them, but dnf, Flatpak and the login screen make theirs.
+# container lint` lists them, but not in /var/cache and /var/log, which are
+# mounts during the build: rpm knows those. dnf, Flatpak and the login screen
+# make theirs.
 {
     echo "# Folders of the packages, written by 90-cleanup.sh"
-    bootc container lint --no-truncate 2>&1 \
-        | sed -n 's@^  \(d /var/[^ ]* [0-7]* [^ ]* [^ ]* - -\)$@\1@p' \
-        | grep -vE '^d /var/(cache/libdnf5|lib/(dnf|flatpak/repo|greetd/))'
+    {
+        bootc container lint --no-truncate 2>&1 \
+            | sed -n 's@^  \(d /var/[^ ]* [0-7]* [^ ]* [^ ]* - -\)$@\1@p' \
+            | grep -vE '^d /var/(cache|log)/'
+        rpm -qa --qf '[%{FILEMODES:octal} %{FILENAMES} %{FILEUSERNAME} %{FILEGROUPNAME}\n]' \
+            | awk '$1 ~ /^0?4[0-7]{4}$/ && $2 ~ /^\/var\/(cache|log)\// {
+                       print "d", $2, substr($1, length($1) - 3), $3, $4, "- -" }' \
+            | awk 'FILENAME != "-" { made[$2] = 1; next } !($2 in made)' /usr/lib/tmpfiles.d/*.conf -
+    } | grep -vE '^d /var/(cache/libdnf5|lib/(dnf|flatpak/repo|greetd/))' | sort -u
 } > /usr/lib/tmpfiles.d/sterenn-var.conf
 rm -rf /var/lib/dnf /var/cache/* || true
 # All of /tmp but the base image's state, which 99-tests.sh compares with

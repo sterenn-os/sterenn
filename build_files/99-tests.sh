@@ -1739,7 +1739,7 @@ if grep -vE '^[^:]+:[!*]' /etc/shadow; then echo "An account has a password, or 
 # - /opt and /usr/local are writable, and packages find their folders in /var
 [[ "$(readlink /opt)" == var/opt && "$(readlink /usr/local)" == ../var/usrlocal ]]
 grep -qx 'd /var/lib/AccountsService 0775 root root - -' /usr/lib/tmpfiles.d/sterenn-var.conf
-grep -q '^d /var/cache/' /usr/lib/tmpfiles.d/sterenn-var.conf
+grep -qx 'd /var/cache/cups 0770 root lp - -' /usr/lib/tmpfiles.d/sterenn-var.conf
 [[ "$(stat -c '%a %U:%G' /etc/polkit-1/rules.d)" == "750 root:polkitd" ]]
 # - an installed computer gets GRUB's and shim's fixes on its boot partition:
 #   bootupd compares it with these versions, and copies these files
