@@ -1298,8 +1298,8 @@ done
 grep -qx 'u sterenn-link - "Sterenn OS link between computers" /var/lib/sterenn/family-link/service /usr/sbin/nologin' \
     /usr/lib/sysusers.d/sterenn-family-link.conf
 firewall-offline-cmd --info-service=sterenn-family-link | grep -qE '^ +ports: 48621/tcp$'
-# On an image without our services, the zones that name them still load: each
-# boot copies the services to /etc
+# On an image without our services, the zones that name them still load: a
+# start copies the services to /etc
 LINK_ROOT=/tmp/link-root
 mkdir -p "${LINK_ROOT}/usr/lib" "${LINK_ROOT}"/etc/firewalld/{services,zones}
 cp -a /usr/lib/firewalld "${LINK_ROOT}/usr/lib/"

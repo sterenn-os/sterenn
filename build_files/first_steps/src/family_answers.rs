@@ -300,7 +300,7 @@ fn give(received: &Received) {
     match status {
         Some(0) => {}
         Some(23) => {
-            println!("{user}: request {id} was answered already");
+            println!("{user}: request {id} no longer waits");
             return;
         }
         // (the child is not told, the request still waits)

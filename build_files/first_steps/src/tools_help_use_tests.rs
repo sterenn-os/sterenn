@@ -122,6 +122,7 @@ fn someone_helps_from_afar() {
                     [ -e "$ROOT/online" ] || { echo "Could not resolve host" >&2; exit 1; }
                     mkdir -p "$app" ;;
                 run)
+                    [ ! -e "$ROOT/broken" ] || { sleep 0.7; exit 1; }
                     [ ! -e "$ROOT/slow" ] || { sleep 1; : > "$ROOT/opened"; }
                     : > "$ROOT/runs"
                     [ -e "$ROOT/slow" ] || exit 0
@@ -155,6 +156,15 @@ fn someone_helps_from_afar() {
         lea.until(|_| host.exists("/killed"));
         let ended = std::time::Instant::now();
         lea.until(|_| ended.elapsed() > std::time::Duration::from_secs(1));
+        assert!(!lea.shows("Try again"));
+
+        // One that never comes is not waited for
+        host.write("/broken", "");
+        lea.clicks("Start");
+        lea.clicks("Stop the help");
+        let asked = std::time::Instant::now();
+        lea.sees("Receive help");
+        assert!(asked.elapsed() < std::time::Duration::from_secs(8));
         assert!(!lea.shows("Try again"));
     });
 }

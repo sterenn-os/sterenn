@@ -6,6 +6,8 @@
 
 use super::*;
 use crate::tool_steps::Steps;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub const RUSTDESK: &str = "com.rustdesk.RustDesk";
@@ -128,6 +130,9 @@ pub struct Page {
     stopping: bool,
     /// Stopped since it was last started
     stopped: bool,
+    /// The last start ended with an error: a stop that waits for RustDesk
+    /// waits no longer
+    gave_up: Arc<AtomicBool>,
     failed: Option<Failed<Message>>,
 }
 
@@ -143,6 +148,7 @@ impl Page {
             installing: None,
             stopping: false,
             stopped: false,
+            gave_up: Arc::default(),
             failed: None,
         }
     }
@@ -198,6 +204,7 @@ impl Page {
     fn launch(&mut self, role: Role) -> Task<Message> {
         self.started = Some(Instant::now());
         self.stopped = false;
+        self.gave_up = Arc::default();
         failure::launch(
             "flatpak",
             &["run", RUSTDESK],
@@ -276,7 +283,7 @@ impl Page {
                     return Task::none();
                 }
                 self.stopping = true;
-                let started = self.started;
+                let started = self.started.map(|at| (at, self.gave_up.clone()));
                 return Task::perform(
                     async move {
                         tokio::task::spawn_blocking(move || stop(started))
@@ -306,6 +313,7 @@ impl Page {
             // RustDesk did not start: the page shows it closed
             Message::Failed(failed) => {
                 if matches!(failed.retry, Message::Start(_)) {
+                    self.gave_up.store(true, Ordering::Relaxed);
                     // (closed while it started: as asked)
                     if self.stopping || self.stopped {
                         return Task::none();
@@ -467,10 +475,15 @@ fn read() -> Found {
 
 /// Closes RustDesk, its window and the connection with it. Done once it no
 /// longer runs (it may have been closed from its own window already).
-/// `started`: not seen running since then, it closes as soon as it is there
-fn stop(started: Option<Instant>) -> Result<(), String> {
+/// `started`: not seen running since then, it closes as soon as it is there,
+/// unless that start gave up
+fn stop(started: Option<(Instant, Arc<AtomicBool>)>) -> Result<(), String> {
     let pause = || std::thread::sleep(Duration::from_millis(300));
-    let starts = || started.is_some_and(|started| started.elapsed() < STARTING);
+    let starts = || {
+        started.as_ref().is_some_and(|(at, gave_up)| {
+            at.elapsed() < STARTING && !gave_up.load(Ordering::Relaxed)
+        })
+    };
     while starts() && !runs(&running_apps()) {
         pause();
     }

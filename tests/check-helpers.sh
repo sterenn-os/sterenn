@@ -38,11 +38,16 @@ for name in flatpak rpm-ostree chown chgrp groupadd usermod \
     userdel hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
+# What the service does takes the locks of the helpers: they let go of them
+# first (`is-free`, for the stubs below)
+printf '#!/usr/bin/bash\n[[ ! -f "$1" ]] || flock -n "$1" true || echo "held: $1" >> "${LOG}"\n' > "${STUBS}/is-free"
+chmod +x "${STUBS}/is-free"
 # (SLOW: how long it takes, for two helpers at once)
 stub setfacl 'sleep "${SLOW:-0}"; [[ " ${FAILING:-} " != *" setfacl "* ]]'
 # Fail on request: FAILING="chpasswd" or "systemctl". A disk that opens
 # already holds the file $HOLDS
 stub systemctl '[[ "$1" != start || -z "${HOLDS:-}" ]] || touch "${HOLDS}"
+[[ "$*" != "start sterenn-parental-controls.service" ]] || is-free "${T}/rules.lock"
 [[ " ${FAILING:-} " != *" systemctl "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
 # printf into a stub that ended first would fail with a broken pipe)
@@ -55,6 +60,7 @@ stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
 [[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
 [[ "$1" != ask && "$1" != answer ]] || cat > "${T}/named"
+[[ "$1" != answer ]] || is-free "${T}/locks/parental-requests-$2.lock"
 if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
 if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi
 [[ "$1" != code-waits ]] || echo "0 1700000000"'
@@ -904,7 +910,8 @@ printf '%s\n' "${rules}" > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
 want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,1440,1440,1440,0,0],"warn_only":false},"bedtime":{"enabled":false,"start":1260,"start_weekend":1260,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox"]},"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"],"allowed":["lumni.fr"],"social":true,"only_allowed":false},"family_folder":false,"phone":true,"board":true,"videos":false,"torrents":false,"school":{"enabled":false,"apps":["edu.mit.Scratch","org.kde.gcompris","org.libreoffice.LibreOffice"],"sites":[]}}'
 { [[ "${status}" == 0 && "$(cat "${T}/rules/bob.json")" == "${want}" ]] \
-    && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service"; } \
+    && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service" \
+    && ! grep -q "^held" "${LOG}"; } \
     && ok || fail "set bob: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
 # Readable by the parents and by bob only
 { [[ "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
@@ -1260,7 +1267,8 @@ run sterenn-parental-extend bob 30 late
 mapfile -t lines < "${T}/state/bob.extra"
 { [[ "${status}" == 0 && "${#lines[@]}" == 3 && "${lines[0]}" == "$((now - 3600)) 0" \
     && "${lines[1]}" == "$((now + 30 * 86400)) 0" \
-    && "${lines[2]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+    && "${lines[2]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]] && ! grep -q "^held" "${LOG}"; } \
+    && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
 { [[ "$(stat -c %a "${T}/state/bob.extra")" == 640 ]] && logged "chown root:wheel ${T}/state/bob.extra.tmp" \
     && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
 # Two at the same moment: both count
