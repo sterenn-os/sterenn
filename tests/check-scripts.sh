@@ -868,5 +868,30 @@ run python3 -I build_files/english_only.py "${T}/i18n"
 run python3 -I build_files/english_only.py "${T}/none"
 [[ "${status}" == 1 ]] && ok || fail "COSMIC texts, folder missing: ${output}"
 
+# --- stop-times.py: the services that a log out or a restart waits for ---
+stopping=de5b426a63be47a7b6ac3eaac82e2f6f stopped=9d1aaa27d60140bd96365438aad20286
+entry() { # seconds, message's id, field of the unit, unit, message
+    printf '{"__MONOTONIC_TIMESTAMP":"%s000000","MESSAGE_ID":"%s","%s":"%s","_UID":"1000","MESSAGE":"%s"}\n' "$@"
+}
+times() { # <journal>
+    status=0
+    output="$(python3 -I tests/stop-times.py <<< "$1")" || status=$?
+}
+journal="$(entry 10 "${stopping}" UNIT quick.service "Stopping"
+    entry 10 "${stopping}" USER_UNIT slow.service "Stopping"
+    entry 11 "${stopped}" UNIT quick.service "Stopped"
+    entry 14 "${stopped}" USER_UNIT slow.service "Stopped"
+    echo "-- not JSON")"
+times "${journal}"
+[[ "${status}" == 0 && "${output}" == "2 services stopped, 0 killed
+slow.service 4.0 s" ]] && ok || fail "time to stop: ${status}, ${output}"
+times "${journal}
+$(entry 20 "${stopping}" USER_UNIT stuck.service "Stopping"
+    entry 65 none USER_UNIT stuck.service "stuck.service: State 'stop-sigterm' timed out. Killing."
+    entry 65 "${stopped}" USER_UNIT stuck.service "Stopped")"
+[[ "${status}" == 1 && "${output}" == "3 services stopped, 1 killed
+KILLED stuck.service 45.0 s
+slow.service 4.0 s" ]] && ok || fail "time to stop, one killed: ${status}, ${output}"
+
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

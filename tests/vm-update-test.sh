@@ -336,6 +336,8 @@ vm '/usr/libexec/sterenn-updates-helper rollback' \
 vm "grep -q '^${to_digest} ' ${hold}" \
     || { echo "::error::Go back did not set ${to_digest} aside"; errors=1; }
 vm_reboot
+# (the test user's session was open, with apps)
+stop_times -1 "restart" || errors=1
 [[ "$(vm_booted_digest)" == "${from_digest}" ]] \
     || { echo "::error::The rollback did not boot ${from_digest}"; errors=1; }
 CHECK_LEVEL=warning vm_check_system after-rollback || true
