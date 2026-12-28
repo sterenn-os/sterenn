@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # What a child meets at the end of a day, on the screen: a site that is not
-# allowed, the end of the screen time, then bedtime (tests/journeys). For
-# tests/vm-system-test.sh.
+# allowed, the end of the screen time, then bedtime
+# (tests/journeys/weekly.py). For tests/vm-system-test.sh.
 
 # shellcheck source=tests/journeys/run.sh
 source "${TESTS_DIR}/journeys/run.sh"

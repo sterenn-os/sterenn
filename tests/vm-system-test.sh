@@ -55,22 +55,27 @@ window_of() {
 
 # What a part may change before the machine starts (VM_MEMORY, VM_EXTRA_ARGS)
 before_start() { :; }
+
+# The machine with the image installed, and its first account
+machine_start() {
+    if [[ "${IMAGE}" != localhost/* ]]; then
+        log "Pulling ${IMAGE}"
+        sudo podman pull -q "${IMAGE}" >/dev/null
+    fi
+    vm_install "${IMAGE}" "${IMAGE}"
+    before_start
+    [[ "${IMAGE}" == localhost/* ]] || sudo podman rmi -f "${IMAGE}" >/dev/null || true
+    # Away from bedtime, whatever the hour the test runs at
+    VM_TIME_ZONE="$(afternoon_time_zone)"
+    vm_start
+    vm_wait_ssh
+    # The parent, as the installer makes the first account: an administrator
+    vm "useradd -m -c Alex -G wheel ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd"
+}
+
 # shellcheck disable=SC1090 # tests/system/<part>.sh, checked by itself
 source "${SYSTEM}/${PART}.sh"
-
-if [[ "${IMAGE}" != localhost/* ]]; then
-    log "Pulling ${IMAGE}"
-    sudo podman pull -q "${IMAGE}" >/dev/null
-fi
-vm_install "${IMAGE}" "${IMAGE}"
-before_start
-[[ "${IMAGE}" == localhost/* ]] || sudo podman rmi -f "${IMAGE}" >/dev/null || true
-# Away from bedtime, whatever the hour the test runs at
-VM_TIME_ZONE="$(afternoon_time_zone)"
-vm_start
-vm_wait_ssh
-# The parent, as the installer makes the first account: an administrator
-vm "useradd -m -c Alex -G wheel ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd"
+machine_start
 part_run
 vm 'journalctl -b --no-pager' > "${OUT}/journal.log" || true
 vm_check_crashes "${PART}" || errors=1

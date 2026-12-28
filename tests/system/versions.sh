@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # To another version of the system and back, as a person does it in Control
-# Center (tests/journeys): new features early, the NVIDIA edition, and "Go
-# back" from each one. What a family set up is still there each time. For
-# tests/vm-system-test.sh.
+# Center (tests/journeys/weekly.py): new features early, the NVIDIA edition,
+# and "Go back" from each one. What a family set up is still there each time.
+# For tests/vm-system-test.sh.
 
 # shellcheck source=tests/journeys/run.sh
 source "${TESTS_DIR}/journeys/run.sh"

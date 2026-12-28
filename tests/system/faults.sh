@@ -39,21 +39,32 @@ power_cut() {
         || problem "the parental service does not start after a power cut"
 }
 
+# Usage: clock_moves <difference> <what it is> [least seconds used then]
+clock_moves() {
+    local used
+    sleep 35
+    used="$(used_by tom)"
+    echo "The clock moved by $1, $2: ${used:-no answer} s used"
+    (( ${used:-0} >= ${3:-0} )) || problem "the time used is lost once the clock moved by $1, $2 (${used:-none} s)"
+}
+
 clock_jumps() {
-    local used date
+    local date
     log "The clock jumps while Tom is at the computer"
     use tom 5400
     session_open tom 9
     vm "timedatectl set-ntp false"
     # (the service counts at least every half minute)
-    for date in '+10 days' '-10 days' '-400 days' '+400 days'; do
-        vm "date -s '${date}' >/dev/null"
-        sleep 35
-        used="$(used_by tom)"
-        echo "The clock moved by ${date}: ${used:-no answer} s used"
-        # Ten days later is another day. Back again, the time is there
-        [[ "${date}" == '+10 days' ]] || (( ${used:-0} >= 5400 )) \
-            || problem "the time used is lost once the clock moved by ${date} (${used:-none} s)"
+    vm "date -s '+10 days' >/dev/null"
+    clock_moves '+10 days' "another day"
+    vm "date -s '-10 days' >/dev/null"
+    clock_moves '-10 days' "by hand" 5400
+    # A computer that starts with a flat clock battery, then with the right
+    # date: the service only sees the date it starts with
+    for date in '-400 days' '+400 days'; do
+        vm "systemctl stop sterenn-parental-controls.service; date -s '${date}' >/dev/null
+            systemctl start sterenn-parental-controls.service"
+        clock_moves "${date}" "at start" 5400
     done
     use tom 7300
     wait_for 60 '[ "$(loginctl show-user tom -P State 2>/dev/null)" != active ]' \

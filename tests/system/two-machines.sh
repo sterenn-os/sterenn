@@ -176,6 +176,7 @@ unlink_check() {
     sleep 5
     there port_open "${HERE_IP}" "${LINK_PORT}" && problem "the link's port still answers once nothing is linked"
     vm "ls ${LINK}/remote" | grep -q . && problem "the list of the other computer is kept once unlinked"
+    return 0
 }
 
 # LocalSend, open here: a file sent from there, and nothing answers once closed
@@ -214,6 +215,7 @@ PYTHON
         || problem "the file sent did not come: $(vm "ls /home/${DEMO_USER} /home/${DEMO_USER}/Downloads")"
     vm "flatpak kill ${app}; sleep 3"
     there port_open "${HERE_IP}" 53317 && problem "LocalSend's port answers once it is closed"
+    return 0
 }
 
 # The backup made here, opened on the other computer with its password

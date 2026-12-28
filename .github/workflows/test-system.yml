@@ -22,6 +22,8 @@ on:
       - main
     paths:
       - 'tests/system/**'
+      - 'tests/journeys/installer.py'
+      - 'tests/journeys/weekly.py'
       - 'tests/vm-system-test.sh'
       - '.github/workflows/test-system.yml'
   workflow_dispatch:
@@ -99,7 +101,8 @@ jobs:
           if [[ -n "${changed}" ]]; then
             parts="$(for part in ${all}; do
               # The files of a part: its script and those that it names
-              files="tests/system/${part}.sh $(grep -oE '[a-z_]+\.(py|toml)' "tests/system/${part}.sh" | sort -u | sed 's|^|tests/system/|')"
+              files="tests/system/${part}.sh $(grep -oE '[a-z_]+\.(py|toml)' "tests/system/${part}.sh" | sort -u \
+                | sed -E 's|(.*)|tests/system/\1 tests/journeys/\1|')"
               # shellcheck disable=SC2086 # one line for each file
               ! grep -qxF "$(printf '%s\n' ${files})" <<< "${changed}" || echo "${part}"
             done)"
@@ -169,9 +172,10 @@ jobs:
         if: matrix.part == 'hardware'
         run: .github/scripts/apt-install.sh --no-install-recommends cups-ipp-utils qemu-system-modules-opengl
 
+      # (the installer's part starts from the published ISO)
       - name: Build the image
         id: build
-        if: needs.helpers.result == 'success'
+        if: needs.helpers.result == 'success' && matrix.part != 'installer'
         uses: ./.github/actions/build-test-image
         with:
           helpers-keys: ${{ needs.helpers.outputs.keys }}

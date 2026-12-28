@@ -50,7 +50,9 @@
     "org.freedesktop.fwupd.update-hotplug-trusted", "org.freedesktop.fwupd.update-internal-trusted",
     "org.freedesktop.fwupd.verify",
     # Battery and power mode
-    "com.redhat.tuned.active_profile", "com.redhat.tuned.get_instances", "com.redhat.tuned.instance_get_devices",
+    "com.redhat.tuned.active_profile", "com.redhat.tuned.auto_profile", "com.redhat.tuned.get_all_plugins",
+    "com.redhat.tuned.get_instances", "com.redhat.tuned.get_plugin_documentation",
+    "com.redhat.tuned.get_plugin_hints", "com.redhat.tuned.instance_get_devices",
     "com.redhat.tuned.is_running", "com.redhat.tuned.log_capture_finish", "com.redhat.tuned.log_capture_start",
     "com.redhat.tuned.post_loaded_profile", "com.redhat.tuned.profile_info", "com.redhat.tuned.profile_mode",
     "com.redhat.tuned.profiles", "com.redhat.tuned.profiles2", "com.redhat.tuned.recommend_profile",
