@@ -377,6 +377,8 @@ pub struct Person<A: cosmic::Application> {
     pub frozen: Duration,
     /// How the person clicks
     pub clicking: Clicking,
+    /// What the window showed each time it was told something (`moments`)
+    moments: Option<Vec<Vec<String>>>,
 }
 
 /// Once, or twice as a person in a hurry does: at once, or as soon as the
@@ -427,6 +429,7 @@ where
             closed: false,
             frozen,
             clicking: Clicking::Once,
+            moments: None,
         };
         person.starts(first);
         person.listen();
@@ -534,6 +537,28 @@ where
         };
         self.starts(next);
         self.listen();
+        if self.moments.is_some() {
+            let texts = self.texts();
+            self.moments.get_or_insert_default().push(texts);
+        }
+    }
+
+    /// What the window shows while the person `acts`, one after the other:
+    /// also what only shows for the moment it needs to read what changed
+    pub fn moments(&mut self, acts: impl FnOnce(&mut Self)) -> Vec<Vec<String>> {
+        self.moments = Some(vec![self.texts()]);
+        acts(self);
+        self.moments.take().unwrap_or_default()
+    }
+
+    /// While the person `acts`, `words` do not show, or go for good
+    pub fn never_back(&mut self, words: &str, acts: impl FnOnce(&mut Self)) {
+        let moments = self.moments(acts);
+        let shows = moments
+            .iter()
+            .map(|texts| texts.iter().any(|text| text == words));
+        let back = shows.skip_while(|shows| *shows).any(|shows| shows);
+        assert!(!back, "“{words}” showed for a moment");
     }
 
     /// What a window outside of the app answers, such as the one that

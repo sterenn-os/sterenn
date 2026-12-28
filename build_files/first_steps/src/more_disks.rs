@@ -36,6 +36,8 @@ pub enum DisksMessage {
 pub struct DisksView {
     on: BTreeSet<String>,
     applying: bool,
+    /// All of it worked: Apply waits for the disks read since
+    ended: bool,
     /// The checkboxes as they were when Apply was pressed
     asked: BTreeSet<String>,
     /// What the card of a failure is called: the one disk to open, or the
@@ -161,6 +163,7 @@ impl Page {
             }
             DisksMessage::Done(result) => {
                 self.disks.applying = false;
+                self.disks.ended = false;
                 let again = Message::Disks(DisksMessage::Again);
                 let title = self.disks.title.clone();
                 let toast = match result {
@@ -175,6 +178,8 @@ impl Page {
                             disks::remember_windows(uuid);
                         }
                         if notes.is_empty() {
+                            self.disks.applying = true;
+                            self.disks.ended = true;
                             self.toast("Done.")
                         } else {
                             // What the helper told about a disk: known, not
@@ -195,6 +200,9 @@ impl Page {
 
     /// The disks read again: the switches show what is set now
     pub(super) fn disks_reread(&mut self, disks: &[Disk]) {
+        if std::mem::take(&mut self.disks.ended) {
+            self.disks.applying = false;
+        }
         if !self.disks.applying {
             self.disks.on = switched_on(disks);
         }

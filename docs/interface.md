@@ -324,6 +324,10 @@ Few sizes, so that the windows of the product line up:
   the name, the password).
 - A button whose work is under way keeps its place and its size, grayed,
   with a 16 px spinner instead of its words (`style::button_at_work`).
+- A work that succeeded ends once its page has read what changed: the button
+  comes back with the new state, never beside the old one. A place whose
+  text is not read yet stays empty instead of showing one that may be wrong
+  (tests: `Person::never_back`).
 - Words in the accent color itself are not readable enough on the
   translucent window (4.2:1 over the default wallpaper), and an account
   that changes its appearance gets them for its links. So on rows, tiles

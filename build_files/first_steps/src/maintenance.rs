@@ -114,6 +114,8 @@ pub enum Message {
 pub struct Page {
     state: Option<State>,
     busy: Option<Busy>,
+    /// It worked: its row waits for the state read since, which says so
+    ended: bool,
     /// Free space before cleaning up, to tell how much it freed
     free_before: Option<u64>,
     /// What did not work, until the window takes it for its dialog
@@ -231,6 +233,7 @@ impl Page {
         let page = Page {
             state: None,
             busy: None,
+            ended: false,
             free_before: None,
             asking_empty: false,
             // A failure as the screenshot test shows it
@@ -254,7 +257,12 @@ impl Page {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::State(state) => self.state = Some(state),
+            Message::State(state) => {
+                self.state = Some(state);
+                if std::mem::take(&mut self.ended) {
+                    self.busy = None;
+                }
+            }
             Message::CleanUp => {
                 self.busy = Some(Busy::Cleaning);
                 self.free_before = disk().map(|disk| disk.free);
@@ -307,7 +315,10 @@ impl Page {
                 }
             }
             Message::Done(busy, result) => {
-                self.busy = None;
+                self.ended = matches!(result, Some(Ok(())));
+                if !self.ended {
+                    self.busy = None;
+                }
                 let toast = match (busy, result) {
                     (_, None) => Task::none(),
                     (_, Some(Err(failure))) => {

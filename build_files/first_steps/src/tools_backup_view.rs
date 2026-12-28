@@ -487,7 +487,7 @@ impl Page {
             ))
         };
         let mut who = self.who_line(&config.left_out, config.family);
-        if family.state.size > 0 && self.sizes.is_none() {
+        if family.state.size > 0 && self.sizes.is_none() && !self.people.is_empty() {
             who = format!(
                 "{who} · {}",
                 fill(

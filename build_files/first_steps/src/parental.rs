@@ -242,6 +242,8 @@ struct App {
     /// The sites refused lately to the child shown ("Only allowed sites"),
     /// and when ("today, 16:42")
     refused: Vec<(String, String)>,
+    /// The child account being made, as its page shows it at first
+    new_child: Option<Account>,
     /// The child whose page's ⋯ menu is open, and the child account whose
     /// rules "Remove the rules…" asks about
     menu: Option<String>,
@@ -456,6 +458,7 @@ impl Application for App {
             kids_open: false,
             draft: Rules::to_start_with(),
             add_rules: false,
+            new_child: None,
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
                 .insert(|b| b.text(tr("Bedtime")).data(Tab::Bedtime))

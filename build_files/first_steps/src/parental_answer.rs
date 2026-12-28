@@ -586,6 +586,8 @@ impl App {
             (Some(Ok(())), "today" | "always") => {
                 self.answering.dialog = None;
                 self.answering.target = None;
+                // (answered: the next request takes its place)
+                self.hide(&target);
                 let text = if target.item.kind == Kind::Time {
                     fill(tr("More time given to {}."), &name)
                 } else {

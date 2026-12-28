@@ -72,6 +72,37 @@ fn more_time_can_be_pressed() {
     nothing_goes_wrong::<App>(test, SMALL, tom_and_a_code, || Mode::MoreTime);
 }
 
+/// The accounts are slow to read: the child's window does not call him by
+/// his user name meanwhile
+#[test]
+fn a_child_is_called_by_name() {
+    on_a_new_account("use_tests::a_child_is_called_by_name", |host| {
+        use_check::gives_all(host);
+        tom(host);
+        gives(
+            host,
+            "getent",
+            r#"while [ ! -e "$ROOT/read" ] && [ -d "$ROOT" ]; do sleep 0.02; done
+            cat "$ROOT/etc/$1""#,
+        );
+        for (mode, title) in [
+            (Mode::MoreTime, "More time for {}"),
+            (
+                Mode::Ask(parental_requests::Item::time(
+                    parental_requests::Time::Minutes(30, false),
+                )),
+                "{} asks for more time",
+            ),
+        ] {
+            let _ = std::fs::remove_file(host.path("/read"));
+            let mut lea = Person::<App>::opens(mode, SMALL);
+            assert!(!lea.shows(&title.replace("{}", "lea")));
+            host.write("/read", "");
+            lea.sees(&title.replace("{}", "Léa"));
+        }
+    });
+}
+
 /// In the child's session, a parent types their password or the code without
 /// a click in its field, a second time too
 #[test]
@@ -154,10 +185,13 @@ fn a_child_is_added() {
         lea.sees("The password is missing.");
         lea.fills("Password", "moonlight");
         lea.clicks("Next");
-        lea.clicks("Create");
-        // Tom's page, with the limits that a new child gets
-        lea.sees("Limit screen time");
-        lea.sees("Monday, 2 h");
+        // Tom's page, with the limits that a new child gets, and never with
+        // his user name
+        lea.never_back("tom", |lea| {
+            lea.clicks("Create");
+            lea.sees("Limit screen time");
+            lea.sees("Monday, 2 h");
+        });
         let rules = || Rules::load("tom").expect("Tom's rules");
         assert!(!rules().warn_only);
 
@@ -284,8 +318,10 @@ fn a_childs_requests_are_answered() {
         lea.sees(
             "The site joins Tom’s allowed sites. You can remove it on their page, Internet tab.",
         );
-        lea.clicks("Allow");
-        lea.sees("Tom asks for Gcompris");
+        lea.never_back("Tom asks for scratch.mit.edu", |lea| {
+            lea.clicks("Allow");
+            lea.sees("Tom asks for Gcompris");
+        });
         lea.until(|_| last().ends_with(" answer tom site - always"));
 
         lea.clicks("Allow…");

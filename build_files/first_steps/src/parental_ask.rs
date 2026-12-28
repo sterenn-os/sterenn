@@ -366,10 +366,7 @@ impl App {
         let user = session_user();
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
-        let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 96),
-            None => widget::icon::from_name(ICON).size(96).into(),
-        };
+        let picture = self.asker(account);
         if self.code.password.is_some() {
             return self.password_step(picture, &name);
         }
@@ -469,7 +466,7 @@ impl App {
             .align_x(Alignment::Center)
             .push(picture)
             .push(
-                text::title3(fill(title, &name))
+                text::title3(self.once_read(fill(title, &name)))
                     .center()
                     .width(Length::Fill),
             )

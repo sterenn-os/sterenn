@@ -530,12 +530,9 @@ impl Page {
             }
             Asked::Sizes => self.sizes = Some(sizes(&answer.out)),
             Asked::Password => self.password = Some(answer.out.trim_end().to_owned()),
-            Asked::Open(_)
-            | Asked::Who
-            | Asked::Now
-            | Asked::Stop
-            | Asked::Renew
-            | Asked::Close => {}
+            Asked::Open(_) | Asked::Who => {}
+            // (the button comes back with what the page then says)
+            Asked::Now | Asked::Stop | Asked::Renew | Asked::Close => self.busy = true,
         }
         self.read()
     }
@@ -621,8 +618,12 @@ impl Page {
             .map_or_else(|| who.to_owned(), |person| person.name.clone())
     }
 
-    /// "Marie, Paul and the Family folder", with its size when measured
+    /// "Marie, Paul and the Family folder", with its size when measured.
+    /// An empty line until the accounts are read
     fn who_line(&self, left_out: &[String], family: bool) -> String {
+        if self.people.is_empty() {
+            return " ".to_owned();
+        }
         let mut names: Vec<String> = self
             .people
             .iter()
@@ -922,6 +923,22 @@ mod tests {
             (listed[0].at, listed[0].id.as_str()),
             (1_796_575_212, "bbbb2222")
         );
+    }
+
+    /// The accounts are not read yet: the page does not say that the Family
+    /// folder alone is backed up
+    #[test]
+    fn who_is_backed_up_waits_for_the_accounts() {
+        let host = sterenn_apps::host::Host::new("backup-who");
+        host.write("/var/home/Family/list.txt", "");
+        let mut page = Page::new();
+        assert_eq!(page.who_line(&[], true).trim(), "");
+        page.people = vec![Person {
+            login: "tom".to_owned(),
+            name: "Tom".to_owned(),
+            picture: None,
+        }];
+        assert!(page.who_line(&[], true).starts_with("Tom"));
     }
 
     #[test]

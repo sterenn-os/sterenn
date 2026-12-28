@@ -64,6 +64,16 @@ impl App {
         allowed.extend(self.kids.iter().cloned());
         let rules = Rules::new_child_from(&self.draft, allowed);
         let input = format!("{}\n{}", self.password, rules.to_json());
+        self.new_child = Some(Account {
+            user: user.clone(),
+            name: self.name.trim().to_owned(),
+            rules: Some(rules),
+            avatar: self
+                .face
+                .as_deref()
+                .and_then(|face| style::round_picture(face, 192)),
+            ..Account::default()
+        });
         self.card = None;
         Task::perform(failure::run("pkexec", args, Some(input)), move |result| {
             cosmic::Action::App(Message::Created(user.clone(), result))
@@ -77,6 +87,8 @@ impl App {
             Some(Ok(())) => {
                 self.password.clear();
                 self.add_rules = false;
+                // (its page shows it as it was made, then as it is read)
+                self.accounts.extend(self.new_child.take());
                 self.page = Page::Child(user);
                 self.tabs.choose_first();
                 let kids = self.kids_to_install();

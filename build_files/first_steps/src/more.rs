@@ -278,6 +278,8 @@ pub struct Page {
     /// The tiles to show until the state is read
     present: Present,
     busy: Option<Job>,
+    /// It worked: its row waits for the state read since, which says so
+    ended: bool,
     asking: Option<Job>,
     /// The category whose list is shown in place of the tiles, the apps
     /// ticked in each list, the list being applied
@@ -354,6 +356,7 @@ impl Page {
             state: None,
             present: Present::read(),
             busy: None,
+            ended: false,
             asking: None,
             open: None,
             chosen: vec![BTreeSet::new(); CATEGORIES.len()],
@@ -422,6 +425,9 @@ impl Page {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::State(state) => {
+                if std::mem::take(&mut self.ended) {
+                    self.busy = None;
+                }
                 self.disks_reread(&state.disks);
                 let first = self.state.replace(state).is_none();
                 // A list opened before the state was read (the quick
@@ -468,7 +474,11 @@ impl Page {
                 });
             }
             Message::Done(job, result) => {
-                self.busy = None;
+                // (the theme shows the change since the press)
+                self.ended = matches!(result, Some(Ok(()))) && !matches!(job, Job::Dark(_));
+                if !self.ended {
+                    self.busy = None;
+                }
                 let toast = match result {
                     None => Task::none(),
                     Some(Err(failure)) => {
@@ -664,6 +674,10 @@ impl Page {
                                 let command = devtools::BITWARDEN_EXTENSION;
                                 spawn(command[0], &command[1..]);
                             }
+                        }
+                        // (opened again at once, the list ticks them)
+                        if let Some(state) = &mut self.state {
+                            state.installed[n].clone_from(&self.chosen[n]);
                         }
                         self.toast(CATEGORIES[n].done)
                     }

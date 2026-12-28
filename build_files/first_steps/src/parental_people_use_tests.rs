@@ -397,8 +397,14 @@ fn rules_erased_later_leave_the_page() {
         lea.presses_named("More actions");
         lea.clicks("Remove the rules…");
         lea.clicks("Remove the rules");
-        host.write("/went-on", "");
-        lea.sees("Other accounts");
+        let moments = lea.moments(|lea| {
+            host.write("/went-on", "");
+            lea.sees("Other accounts");
+        });
+        let first = moments
+            .iter()
+            .find(|texts| texts.contains(&"Add…".to_owned()));
+        assert!(first.is_some_and(|texts| texts.contains(&"Other accounts".to_owned())));
     });
 }
 

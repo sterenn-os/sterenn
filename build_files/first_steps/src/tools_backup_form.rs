@@ -347,6 +347,8 @@ impl Page {
         let refused = match answer.code {
             Some(0) => {
                 self.view = View::Status;
+                // (the page waits for the new settings: it said Not set up)
+                self.read = false;
                 return self.read();
             }
             Some(NO_ROOM) => {

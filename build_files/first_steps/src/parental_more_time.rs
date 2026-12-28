@@ -64,6 +64,26 @@ impl App {
         }
     }
 
+    /// The picture of the child whose window this is: its place stays empty
+    /// until the accounts are read
+    pub(super) fn asker<'a>(&self, account: Option<&Account>) -> Element<'a, Message> {
+        match account {
+            Some(account) => avatar(account, 96),
+            None if self.accounts_read => widget::icon::from_name(ICON).size(96).into(),
+            None => widget::space().width(96).height(96).into(),
+        }
+    }
+
+    /// A title with someone's name: an empty line until the accounts are
+    /// read, as only the user name is known before
+    pub(super) fn once_read(&self, title: String) -> String {
+        if self.accounts_read {
+            title
+        } else {
+            " ".to_owned()
+        }
+    }
+
     /// "More time…" on a child's page: the page, from the usual amount
     pub(super) fn open_more_time(&mut self, user: String) {
         self.extra = 30;
@@ -304,10 +324,7 @@ impl App {
         let user = self.more_time_user();
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
-        let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 96),
-            None => widget::icon::from_name(ICON).size(96).into(),
-        };
+        let picture = self.asker(account);
         if self.code.password.is_some() {
             return self.password_step(picture, &name);
         }
@@ -324,7 +341,7 @@ impl App {
                 widget::column::with_capacity(2)
                     .spacing(space_xxs)
                     .push(
-                        text::title3(fill(tr("More time for {}"), &name))
+                        text::title3(self.once_read(fill(tr("More time for {}"), &name)))
                             .center()
                             .width(Length::Fill),
                     )

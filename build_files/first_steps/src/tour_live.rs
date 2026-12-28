@@ -93,7 +93,8 @@ pub(super) fn texts() -> Vec<&'static str> {
 impl<T: Tour> App<T> {
     /// Display: Normal or Large, everything bigger at once
     /// (display_size.rs). On screens too small for it, the scale in
-    /// Settings (the screen's symbol, as in Control Center)
+    /// Settings (the screen's symbol, as in Control Center). No choice
+    /// until the screens are read
     pub(super) fn display_row<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         match self.display {
             Some(large) => settings::item_row(vec![
@@ -103,6 +104,13 @@ impl<T: Tour> App<T> {
                     tr("The size of text, pointer and windows."),
                 ),
                 style::choice([tr("Normal"), tr("Large")], large, Message::Display),
+            ]),
+            None if !self.display_read => settings::item_row(vec![
+                row_disc("video-display-symbolic"),
+                two_lines(
+                    text::heading(tr("Display")).into(),
+                    tr("The size of text, pointer and windows."),
+                ),
             ]),
             None => settings::item_row(vec![
                 row_disc("video-display-symbolic"),
