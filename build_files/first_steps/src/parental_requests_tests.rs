@@ -145,7 +145,7 @@ fn requests_and_answers_are_kept_a_while() {
         .iter()
         .map(|a| a.item.name.as_str())
         .collect();
-    assert_eq!(names, ["new.org"]);
+    assert_eq!(names, ["new.org", "ahead.org"]);
     assert_eq!(requests.answered.len(), 1);
     // Written and read back the same
     let read = Requests::from_json(&requests.to_json()).expect("read");
@@ -197,10 +197,12 @@ fn how_long_each_thing_is_kept() {
     assert_eq!(requests.waiting[0].item, site("six.org"));
     assert_eq!(requests.answered.len(), 1);
     assert_eq!(requests.answered[0].item, site("day.org"));
-    // Refused a day ago, or later than now: no longer, or not yet
+    // Refused a day ago: no longer. An hour from now, just before the clock
+    // was put right: still
     let mut blocked = Vec::new();
-    note_blocked(&mut blocked, site("ahead.org"), NOON + 60);
+    note_blocked(&mut blocked, site("month.org"), NOON + 30 * 86_400);
     note_blocked(&mut blocked, site("day.org"), NOON - BLOCKED_FOR);
+    note_blocked(&mut blocked, site("ahead.org"), NOON + 3600);
     note_blocked(&mut blocked, site("hours.org"), NOON - 7200);
     note_blocked(&mut blocked, site("now.org"), NOON);
     assert_eq!(
@@ -208,8 +210,9 @@ fn how_long_each_thing_is_kept() {
             .iter()
             .map(|b| b.item.name.as_str())
             .collect::<Vec<_>>(),
-        ["now.org", "hours.org"]
+        ["now.org", "hours.org", "ahead.org"]
     );
+    assert!(askable(&blocked, &site("ahead.org"), NOON));
     assert!(askable(&blocked, &site("hours.org"), NOON));
     assert!(!askable(&blocked, &site("now.org"), NOON + BLOCKED_FOR));
 }
@@ -274,6 +277,45 @@ fn more_time_is_asked_once_and_ends_at_midnight() {
     requests.trim(NOON + 3600, DAY);
     assert_eq!(requests.waiting.len(), 1);
     assert_eq!(requests.waiting[0].item, site("a.org"));
+}
+
+/// The clock is behind until network time sets it: what was asked and
+/// answered is kept meanwhile, each for its own day
+#[test]
+fn a_clock_behind_erases_nothing() {
+    let time = |name: &str| Item::new("time", name).unwrap();
+    let (before, day_before) = (NOON - 3 * 86_400, "2026-12-05");
+    let mut requests = Requests::default();
+    requests.ask(site("a.org"), NOON, DAY).unwrap();
+    requests.ask(time("30"), NOON, DAY).unwrap();
+    requests.answer(site("b.org"), Answer::Today, false, NOON, DAY);
+    requests.answer(site("c.org"), Answer::No, false, NOON, DAY);
+    let kept = requests.clone();
+    requests.trim(before, day_before);
+    assert_eq!(requests, kept);
+    // Neither the time asked for another day nor an answer counts yet
+    assert!(!requests.asks_for_time(day_before));
+    assert_eq!(
+        requests.with_grants(Rules::none(), day_before),
+        Rules::none()
+    );
+    requests.answer(time("60"), Answer::Today, true, before, day_before);
+    assert!(requests.asks_for_time(DAY));
+    assert_eq!(requests.answered.last().unwrap().asked, None);
+    // Back on time
+    requests.trim(NOON + 60, DAY);
+    assert_eq!(requests, kept);
+    assert!(requests.asks_for_time(DAY));
+    assert_eq!(
+        requests.ask(site("c.org"), NOON + 60, DAY),
+        Err(Refused::NoToday)
+    );
+    // The same amount asked on the day the clock reads is a new request
+    let first = requests.waiting[1].id.clone();
+    assert_eq!(requests.ask(time("30"), before, day_before), Ok(true));
+    assert_eq!(requests.waiting.len(), 2);
+    assert_ne!(requests.waiting[1].id, first);
+    assert!(requests.asks_for_time(day_before));
 }
 
 #[test]
@@ -363,6 +405,11 @@ fn every_child_s_requests() {
         requests.ask(site(name), unix, DAY).expect("asked");
         std::fs::write(path(user), requests.to_json()).unwrap();
     }
+    // Time asked for tomorrow (the clock was ahead) does not show today
+    let mut requests = Requests::load("tom");
+    let time = Item::new("time", "30").unwrap();
+    requests.ask(time, NOON, "2026-12-09").expect("asked");
+    std::fs::write(path("tom"), requests.to_json()).unwrap();
     std::fs::write(
         crate::parental_rules::state_dir().join("Bad.requests"),
         "{}",

@@ -940,6 +940,14 @@ finds a newer one reads what it knows and does not write it again
 The other files there are marks: a warning already given, a tour not seen
 yet.
 
+The clock can be wrong when the computer starts, until network time sets it.
+So nothing is erased for being dated after now, and what is kept for a time
+(the finished downloads, the board's notes once read) goes only once the
+clock is set (`parental_rules::clock_set`). The time a parent gives, what
+they allow until midnight and a request for time count on their own day. A
+warning put aside comes back after a week at most, and a copy dated after
+now ages from the day it was first seen so (`backup_status.rs`).
+
 ## Saved passwords
 
 Apps save their passwords, or the key that protects them, through the

@@ -40,12 +40,13 @@ fi
 install -d -m 0755 "${STATE_DIR}"
 file="${STATE_DIR}/${user}.extra"
 now="$(date +%s)"
-# Keep only the last two days, and nothing dated after now (given while the
-# clock was ahead)
+# Keep only the last two days, and what is dated after now: the clock is
+# behind until network time sets it, or was ahead. A grant counts for its own
+# day only.
 (umask 077
 {
     if [[ -f "${file}" ]]; then
-        awk -v since="$((now - 2 * 86400))" -v now="${now}" '$1 >= since && $1 <= now' "${file}"
+        awk -v since="$((now - 2 * 86400))" '$1 >= since' "${file}"
     fi
     # 0 minutes: no screen time limit for the rest of the day, and no
     # bedtime until it ends the next morning. The day it was given on: a

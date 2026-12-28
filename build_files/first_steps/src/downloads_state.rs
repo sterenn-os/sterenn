@@ -16,6 +16,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, Item, Problem, Settings, State, step};
+use sterenn_core::parental_rules::clock_set;
 
 /// Connections for all the files at once
 pub const CONNECTIONS: usize = 12;
@@ -166,16 +167,22 @@ impl Engine {
         }
         let frozen = sterenn_core::state_files::newer(&value, "version", 1);
         let kept = std::time::Duration::from_secs(list::KEPT_DAYS * 86_400);
+        // Nothing is too old before network time set the clock: it may be
+        // ahead until then
         let set_aside = std::fs::metadata(&aside)
             .and_then(|metadata| metadata.modified())
-            .is_ok_and(|at| at.elapsed().is_ok_and(|age| age < kept));
+            .is_ok_and(|at| at.elapsed().map_or(true, |age| age < kept) || !clock_set());
         let oldest = list::now().saturating_sub(list::KEPT_DAYS * 86_400);
         let mut items: Vec<Item> = value
             .get("items")
             .and_then(Value::as_array)
             .map(|items| items.iter().filter_map(Item::from_json).collect())
             .unwrap_or_default();
-        items.retain(|item| item.state.is_unfinished() || item.ended.max(item.added) >= oldest);
+        let too_old =
+            |item: &Item| !item.state.is_unfinished() && item.ended.max(item.added) < oldest;
+        if items.iter().any(too_old) && clock_set() {
+            items.retain(|item| !too_old(item));
+        }
         for item in items.iter_mut().filter(|item| !item.mirror) {
             if item.state == State::Running {
                 item.state = State::Waiting;

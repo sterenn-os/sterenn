@@ -25,6 +25,7 @@ use sterenn_apps::backup_status::{self as status, Local};
 use sterenn_apps::failure::{self, Card, CardAction, CardMessage};
 use sterenn_apps::family_board::{self, MAX_CHARS, MAX_LINES, Note, PENDING};
 use sterenn_apps::host;
+use sterenn_apps::parental_rules::clock_set;
 use sterenn_apps::style::Tabs;
 
 #[path = "board_state.rs"]
@@ -366,7 +367,7 @@ impl Board {
             })
             .collect();
         self.my_box = boxes.mine;
-        let mut changed = state::expire_sent(&mut self.sent, now);
+        let mut changed = state::expire_sent(&mut self.sent, now, clock_set);
         if let (Some(dir), Some(contents)) = (&self.my_box, &contents) {
             changed |= state::apply_receipts(&mut self.sent, &contents.receipts, dir);
             changed |= state::leave_out(&mut self.sent, &gone);
@@ -374,7 +375,7 @@ impl Board {
         if changed && let Err(error) = state::save_sent(&self.sent) {
             eprintln!("Family board: {error}");
         }
-        if state::expire_received(&mut self.received, now)
+        if state::expire_received(&mut self.received, now, clock_set)
             && let Err(error) = state::save_received(&self.received)
         {
             eprintln!("Family board: {error}");

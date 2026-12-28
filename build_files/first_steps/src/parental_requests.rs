@@ -231,6 +231,13 @@ pub struct Asked {
     pub day: String,
 }
 
+impl Asked {
+    /// Whether a parent can answer it today: time is asked for one day
+    fn is_for(&self, today: &str) -> bool {
+        self.item.kind != Kind::Time || self.day == today
+    }
+}
+
 /// Who answered, from a linked computer
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Who {
@@ -413,17 +420,18 @@ impl Requests {
         .to_string()
     }
 
-    /// Forgets the requests and answers that are too old, and those dated
-    /// after now (made while the clock was ahead). A request for time ends
-    /// at midnight
+    /// Forgets the requests and answers that are too old. A request for time
+    /// ends at midnight. What is dated after now stays: the clock is behind
+    /// until network time sets it, or was ahead when it was written. An
+    /// answer counts for its own day only (see granted).
     pub fn trim(&mut self, unix: u64, today: &str) {
         self.waiting.retain(|asked| {
-            asked.unix <= unix
-                && asked.unix + WAITING_FOR > unix
-                && (asked.item.kind != Kind::Time || asked.day == today)
+            asked.unix + WAITING_FOR > unix
+                // (as text, dates are in the order of the days)
+                && (asked.item.kind != Kind::Time || asked.day.as_str() >= today)
         });
         self.answered
-            .retain(|answered| answered.unix <= unix && answered.unix + ANSWERS_FOR > unix);
+            .retain(|answered| answered.unix + ANSWERS_FOR > unix);
     }
 
     fn said_no_today(&self, item: &Item, today: &str) -> bool {
@@ -436,12 +444,17 @@ impl Requests {
 
     /// A child's request: Ok(true) when it is new, Ok(false) when it was
     /// waiting already (the first time is kept). Another amount of time
-    /// replaces the one asked for before.
+    /// replaces the one asked for before, and so does the same one when that
+    /// was for another day.
     pub fn ask(&mut self, item: Item, unix: u64, today: &str) -> Result<bool, Refused> {
         if self.said_no_today(&item, today) {
             return Err(Refused::NoToday);
         }
-        if self.waiting.iter().any(|asked| asked.item == item) {
+        if self
+            .waiting
+            .iter()
+            .any(|asked| asked.item == item && asked.is_for(today))
+        {
             return Ok(false);
         }
         let before = self.waiting.len();
@@ -461,12 +474,9 @@ impl Requests {
     /// A parent's answer: the request, if any, is no longer waiting (for
     /// time, the amount given may differ from the one asked for)
     pub fn answer(&mut self, item: Item, answer: Answer, here: bool, unix: u64, today: &str) {
-        let asked = self
-            .waiting
-            .iter()
-            .find(|asked| asked.item.same_request(&item))
-            .cloned();
-        self.waiting.retain(|asked| !asked.item.same_request(&item));
+        let answers = |asked: &Asked| asked.item.same_request(&item) && asked.is_for(today);
+        let asked = self.waiting.iter().find(|asked| answers(asked)).cloned();
+        self.waiting.retain(|asked| !answers(asked));
         self.answered.push(Answered {
             item,
             answer,
@@ -477,6 +487,13 @@ impl Requests {
             id: asked.map(|asked| asked.id),
             who: None,
         });
+    }
+
+    /// Whether a request for more time waits, for today
+    pub fn asks_for_time(&self, today: &str) -> bool {
+        self.waiting
+            .iter()
+            .any(|asked| asked.item.kind == Kind::Time && asked.is_for(today))
     }
 
     /// The request with this id, if it still waits
@@ -595,6 +612,7 @@ pub fn all_waiting(unix: u64, today: &str) -> Vec<(String, Asked)> {
             requests
                 .waiting
                 .into_iter()
+                .filter(|asked| asked.is_for(today))
                 .map(move |asked| (user.clone(), asked))
         })
         .collect();
@@ -641,19 +659,25 @@ pub fn blocked_json(blocked: &[Blocked]) -> String {
     .to_string()
 }
 
+impl Blocked {
+    /// Refused less than a day ago. Dated after now, it was just before the
+    /// clock was put right: up to a day too
+    fn lately(&self, unix: u64) -> bool {
+        self.unix.abs_diff(unix) < BLOCKED_FOR
+    }
+}
+
 /// Notes what was just refused: the most recent first, once each, a day at
 /// most
 pub fn note_blocked(blocked: &mut Vec<Blocked>, item: Item, unix: u64) {
-    blocked.retain(|b| b.item != item && b.unix <= unix && b.unix + BLOCKED_FOR > unix);
+    blocked.retain(|b| b.item != item && b.lately(unix));
     blocked.insert(0, Blocked { item, unix });
     blocked.truncate(BLOCKED_KEPT);
 }
 
 /// Whether the service refused this lately, so that it can be asked for
 pub fn askable(blocked: &[Blocked], item: &Item, unix: u64) -> bool {
-    blocked
-        .iter()
-        .any(|b| &b.item == item && b.unix <= unix && b.unix + BLOCKED_FOR > unix)
+    blocked.iter().any(|b| &b.item == item && b.lately(unix))
 }
 
 #[cfg(test)]

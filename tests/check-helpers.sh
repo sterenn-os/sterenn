@@ -1190,13 +1190,15 @@ run sterenn-parental-helper answer-remote-undo 1111222233334444
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
-# Three days old, an hour old, and given while the clock was a month ahead
+# Three days old, an hour old, and given while the clock was a month ahead:
+# it could be behind now, only what is old goes
 printf '%s 30 bedtime\n%s 0\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" "$((now + 30 * 86400))" \
     > "${T}/state/bob.extra"
 run sterenn-parental-extend bob 30 late
 mapfile -t lines < "${T}/state/bob.extra"
-{ [[ "${status}" == 0 && "${#lines[@]}" == 2 && "${lines[0]}" == "$((now - 3600)) 0" \
-    && "${lines[1]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+{ [[ "${status}" == 0 && "${#lines[@]}" == 3 && "${lines[0]}" == "$((now - 3600)) 0" \
+    && "${lines[1]}" == "$((now + 30 * 86400)) 0" \
+    && "${lines[2]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
 { [[ "$(stat -c %a "${T}/state/bob.extra")" == 640 ]] && logged "chown root:wheel ${T}/state/bob.extra.tmp" \
     && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
 run sterenn-parental-extend bob day

@@ -110,11 +110,11 @@ pub struct Verdict {
 
 /// Applies the rules to the time used and the time granted
 pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict {
-    // A grant dated after now was given while the clock was ahead: it
-    // counts for nothing, or it would lift the limits every day until then
+    // A grant dated after now counts on its own day only, or it would lift
+    // the limits every day until then
     let extra: Vec<Grant> = extra
         .iter()
-        .filter(|grant| grant.at <= now.unix)
+        .filter(|grant| grant.at <= now.unix || (grant.day.is_some() && grant.today(now)))
         .copied()
         .collect();
     // More time granted today adds to the daily limit
@@ -604,6 +604,25 @@ mod tests {
             verdict(&rules, 0, &given, &night).blocked,
             Some(Block::Bedtime)
         );
+        // Nor on the date they name, until it comes
+        let given = given.map(|grant| grant.on(day_number("2026-12-20")));
+        assert_eq!(verdict(&rules, 0, &given, &n), verdict(&rules, 0, &[], &n));
+    }
+
+    /// Given at 18:00 by a clock two hours ahead, put right since: it is
+    /// still for today
+    #[test]
+    fn a_grant_later_today_counts() {
+        let rules = Rules::default();
+        let n = now(16 * 60, 5);
+        let limit = |given: &[Grant]| verdict(&rules, 0, given, &n);
+        let at = n.unix + 2 * 3600;
+        let given = Grant::new(at, 30, false).on(day_number(&n.date));
+        let on_time = Grant::new(n.unix, 30, false).on(day_number(&n.date));
+        assert_ne!(limit(&[given]), limit(&[]));
+        assert_eq!(limit(&[given]), limit(&[on_time]));
+        // Not one that names no day
+        assert_eq!(limit(&[Grant::new(at, 30, false)]), limit(&[]));
     }
 
     #[test]

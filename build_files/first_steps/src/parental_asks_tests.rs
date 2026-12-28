@@ -237,6 +237,39 @@ fn asks_for_more_time() {
     assert_eq!(grants.lines().count(), 1);
 }
 
+/// What was asked and given while the clock was ahead, or before it went
+/// behind, is still there after another request and another answer
+#[test]
+fn what_is_dated_ahead_is_kept() {
+    let host = family("asks-ahead");
+    time_rules(&host, "lea");
+    let now = Now::date().unwrap();
+    let ahead = now.unix + 3 * 86_400;
+    let extra = "/var/lib/sterenn/parental-controls/lea.extra";
+    let old = now.unix - 3 * 86_400;
+    let given = format!("{ahead} 30 late 2099-01-02");
+    host.write(extra, &format!("{old} 60 2020-01-02\n{given}\n"));
+    let mut requests = Requests::default();
+    let (unix, day) = (u64::try_from(ahead).unwrap(), "2099-01-02");
+    requests.ask(site("games.example"), unix, day).unwrap();
+    requests
+        .ask(Item::new("time", "15").unwrap(), unix, day)
+        .unwrap();
+    let requests_file = "/var/lib/sterenn/parental-controls/lea.requests";
+    host.write(requests_file, &requests.to_json());
+    // Time asked for another day: nothing waits for today's
+    let waiting = parental_requests::all_waiting(UNIX, &now.date);
+    let waiting: Vec<&str> = waiting.iter().map(|w| w.1.item.name.as_str()).collect();
+    assert_eq!(waiting, ["games.example"]);
+    assert_eq!(answer(&args(&["lea", "time", "45", "today", "here"])), 0);
+    assert_eq!(Requests::load("lea"), requests);
+    assert_eq!(answer(&args(&["lea", "time", "45", "today"])), 0);
+    assert_eq!(Requests::load("lea").waiting, requests.waiting);
+    let grants = std::fs::read_to_string(host.path(extra)).unwrap();
+    assert_eq!(grants.lines().next(), Some(given.as_str()));
+    assert_eq!(grants.lines().count(), 2);
+}
+
 /// A linked computer's answer applies to the request it names, once
 #[test]
 fn a_linked_computer_answers_by_the_request_s_id() {
