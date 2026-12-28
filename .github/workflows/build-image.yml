@@ -437,23 +437,6 @@ jobs:
           (( rpms > 500 )) || { echo "::error::Only ${rpms} RPMs in the SBOM"; exit 1; }
           echo "file=${file}" >> "${GITHUB_OUTPUT}"
 
-      # The terminal crop (prompt and fastfetch) as base64 in the log, for
-      # tools that can read job logs but not download artifacts (branches and
-      # pull requests only, to keep the main build logs short)
-      - name: Print the terminal screenshot
-        if: always() && inputs.image_suffix == '' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
-        run: |
-          dir="${RUNNER_TEMP}/boot-test/screenshots"
-          shot="${dir}/07-terminal-zoom.png"
-          [[ -f "${shot}" ]] || shot="$(compgen -G "${dir}/07-terminal.*" | head -n 1 || true)"
-          [[ -n "${shot}" ]] || { echo "No terminal screenshot"; exit 0; }
-          python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "JPEG", quality=92)' \
-            "${shot}" "${RUNNER_TEMP}/terminal.jpg"
-          # Under 4000 lines: log readers often return only the last 5000
-          echo "TERMINAL-JPEG-BEGIN"
-          base64 -w 200 "${RUNNER_TEMP}/terminal.jpg"
-          echo "TERMINAL-JPEG-END"
-
       # Only the default branch publishes: pull requests and other branches
       # (e.g. the COSMIC update branches) build and test the image only.
       # Signed before it is published: the image is first pushed under its

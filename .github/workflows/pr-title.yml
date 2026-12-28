@@ -21,7 +21,7 @@ permissions: {}
 jobs:
   title:
     name: Pull request title
-    if: github.event.pull_request.user.type != 'Bot'
+    if: github.event.pull_request.user.type != 'Bot' && !github.event.pull_request.merged
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:

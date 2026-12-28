@@ -8,6 +8,9 @@ name: Check app sources
 # the workflows, for a stable image that stopped moving, and for the size
 # of the NVIDIA edition the tour announces. Runs on Mondays, the day before
 # the stable promotion. A failure opens a "CI failure" issue.
+# A pull request that changes the check of the apps runs that one alone: the
+# lint looks at its dependencies and its workflows. After a change to one of
+# the other checks, start this workflow by hand on the branch.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -18,7 +21,6 @@ on:
     paths:
       - 'tests/check-app-sources.sh'
       - 'tests/check-ai-assistant.sh'
-      - 'tests/check-npm-audit.py'
       - 'system_files/usr/libexec/sterenn-ai-assistant'
       - '.github/workflows/check-app-sources.yml'
 
@@ -87,6 +89,7 @@ jobs:
   # A vulnerability published later shows up here.
   advisories:
     name: Rust and npm advisories
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -123,6 +126,7 @@ jobs:
   # action with a vulnerability published since.
   workflows:
     name: Workflow security
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -145,6 +149,7 @@ jobs:
   # last promotion did not happen and Fedora's fixes wait.
   stable-age:
     name: Stable image age and NVIDIA size
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions: {}
