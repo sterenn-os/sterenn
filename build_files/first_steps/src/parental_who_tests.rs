@@ -1,4 +1,5 @@
 use super::*;
+use sterenn_core::accounts::Person;
 use sterenn_core::host::Host;
 use sterenn_core::parental_rules::Rules;
 
@@ -97,7 +98,7 @@ fn rules_follow_every_new_name() {
         family_board::people(&line)
     };
     // (noted by the Family folder's service)
-    let note = |people: &[family_board::Person], later: i64| {
+    let note = |people: &[Person], later: i64| {
         let before = Accounts::load();
         before
             .with(people, now().unix + later)

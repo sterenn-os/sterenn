@@ -677,5 +677,8 @@ fn picked(request: &Value) -> Option<&str> {
 }
 
 #[cfg(test)]
+#[path = "kernel_tests.rs"]
+mod kernel_tests;
+#[cfg(test)]
 #[path = "downloads_engine_tests.rs"]
 mod tests;

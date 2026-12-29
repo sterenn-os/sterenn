@@ -7,6 +7,7 @@
 // downloads_torrent_rpc.rs.
 
 use crate::host;
+use crate::kernel::{self, SO_PEERCRED, SOL_SOCKET, Ucred};
 use crate::parental_rules::Rules;
 use serde_json::{Value, json};
 use std::io::{BufRead, Read, Write};
@@ -24,9 +25,9 @@ pub enum Permission {
 }
 
 pub const SOCKET: &str = "/run/sterenn-torrent-gate.sock";
-/// The uids of people's accounts (systemd's dynamic ones start after)
+/// The uids of people's accounts: useradd's (accounts.rs) and, above them,
+/// systemd-homed's. systemd's dynamic ones start after
 const PEOPLE: std::ops::Range<u32> = 1000..61184;
-const NOBODY: u32 = 65534;
 const SYSTEMCTL: &str = "/usr/bin/systemctl";
 
 /// May this account download torrents: an adult always. A child once a
@@ -48,7 +49,7 @@ fn decide(rules: Option<&Rules>, unreadable: bool) -> Permission {
 /// The name of a person's account, from its uid (getent: wherever the
 /// computer's accounts come from)
 fn login_of(uid: u32) -> Option<String> {
-    if !PEOPLE.contains(&uid) || uid == NOBODY {
+    if !PEOPLE.contains(&uid) {
         return None;
     }
     let output = host::program("/usr/bin/getent")
@@ -70,22 +71,6 @@ fn entry_name(line: &str, uid: u32) -> Option<String> {
     (same && !name.is_empty()).then(|| name.to_owned())
 }
 
-/// struct ucred of <sys/socket.h>, what SO_PEERCRED fills
-#[repr(C)]
-struct Ucred {
-    pid: i32,
-    uid: u32,
-    gid: u32,
-}
-
-// (SOL_SOCKET and SO_PEERCRED: Linux's values on x86_64 and aarch64)
-const SOL_SOCKET: i32 = 1;
-const SO_PEERCRED: i32 = 17;
-
-unsafe extern "C" {
-    fn getsockopt(fd: i32, level: i32, name: i32, value: *mut Ucred, length: *mut u32) -> i32;
-}
-
 /// The uid of the program at the other end of a socket
 fn peer_uid(fd: i32) -> Option<u32> {
     let mut cred = Ucred {
@@ -96,7 +81,8 @@ fn peer_uid(fd: i32) -> Option<u32> {
     let mut length = std::mem::size_of::<Ucred>() as u32;
     // SAFETY: getsockopt only fails on a descriptor that is not a socket.
     // cred is a ucred and length its size, as SO_PEERCRED expects
-    let done = unsafe { getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
+    let done =
+        unsafe { kernel::getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &raw mut cred, &raw mut length) };
     (done == 0 && cred.uid != u32::MAX).then_some(cred.uid)
 }
 

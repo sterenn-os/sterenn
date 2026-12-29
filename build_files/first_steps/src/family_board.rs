@@ -16,8 +16,10 @@ use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
+use crate::accounts::{self, Person};
 use crate::accounts_seen::Accounts;
 use crate::host;
+use crate::kernel::{O_NOCTTY, O_NOFOLLOW, O_NONBLOCK};
 
 /// Where the boxes are, one folder per account
 pub const BOXES: &str = "/var/lib/sterenn/board";
@@ -41,11 +43,6 @@ const MAX_BYTES: u64 = 2048;
 const WRITING: i64 = 60;
 /// A box: others drop files and cannot list it
 const BOX_MODE: u32 = 0o1733;
-
-// (no libc crate here: Linux's values)
-const O_NOFOLLOW: i32 = 0o400_000;
-const O_NONBLOCK: i32 = 0o4000;
-const O_NOCTTY: i32 = 0o400;
 
 /// What a file of a box is
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -466,42 +463,11 @@ pub fn remove(dir: &Path, id: &str, kind: Kind) -> io::Result<()> {
 // The boxes, as root (sterenn-family-folder sync)
 // ---------------------------------------------------------------------------
 
-/// An account that may have a box
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Person {
-    pub user: String,
-    pub uid: u32,
-    pub gid: u32,
-    /// Its home folder
-    pub home: String,
-}
-
-/// The accounts of people (not the system's), from the passwd database:
-/// regular ids, a home under /home, a shell to log in with (the Family
-/// folder's rule)
+/// The people's accounts of the passwd database that may have a box
 pub fn people(passwd: &str) -> Vec<Person> {
-    passwd
-        .lines()
-        .filter_map(|line| {
-            let fields: Vec<&str> = line.split(':').collect();
-            let [user, _, uid, gid, _, home, shell] = fields[..] else {
-                return None;
-            };
-            let uid: u32 = uid.parse().ok()?;
-            let gid: u32 = gid.parse().ok()?;
-            ((1000..60000).contains(&uid)
-                && (home.starts_with("/home/") || home.starts_with("/var/home/"))
-                && !shell.ends_with("/nologin")
-                && !shell.ends_with("/false")
-                && box_of(user).is_some())
-            .then(|| Person {
-                user: user.to_owned(),
-                uid,
-                gid,
-                home: home.to_owned(),
-            })
-        })
-        .collect()
+    let mut people = accounts::people(passwd);
+    people.retain(|person| box_of(&person.user).is_some());
+    people
 }
 
 /// The name of an account's mark in OFF

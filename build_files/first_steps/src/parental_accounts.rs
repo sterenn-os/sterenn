@@ -3,6 +3,7 @@
 // new child's account.
 
 use super::*;
+use sterenn_apps::accounts::logs_in;
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Account {
@@ -22,8 +23,8 @@ pub(super) struct Account {
     pub(super) missions: sterenn_apps::missions_progress::Progress,
 }
 
-/// The people's accounts (user ids 1000 and up, with a login shell):
-/// administrators (group wheel) first, then the others
+/// The people's accounts, administrators (group wheel) first. Wherever
+/// their home is: a child's rules hold there too
 pub(super) fn accounts() -> Vec<Account> {
     let getent = |args: &[&str]| {
         std::process::Command::new("getent")
@@ -52,10 +53,7 @@ pub(super) fn accounts() -> Vec<Account> {
                 fields.get(6)?,
             );
             let uid: u32 = uid.parse().ok()?;
-            if !(1000..60000).contains(&uid)
-                || shell.ends_with("nologin")
-                || shell.ends_with("false")
-            {
+            if !logs_in(uid, shell) {
                 return None;
             }
             let name = gecos.split(',').next().unwrap_or_default().trim();

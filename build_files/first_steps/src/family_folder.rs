@@ -21,9 +21,14 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use sterenn_core::accounts::{self, Person};
 use sterenn_core::accounts_seen::Accounts;
-use sterenn_core::family_board::{self, Person};
+use sterenn_core::family_board;
 use sterenn_core::host;
+use sterenn_core::kernel::{
+    self, IN_ATTRIB, IN_CLOEXEC, IN_CREATE, IN_DONT_FOLLOW, IN_EXCL_UNLINK, IN_IGNORED, IN_ISDIR,
+    IN_MOVED_TO, IN_ONLYDIR, IN_Q_OVERFLOW, INOTIFY_EVENT, O_NOCTTY, O_NONBLOCK,
+};
 use sterenn_core::parental_aside::{self, Aside};
 use sterenn_core::parental_rules::Rules;
 
@@ -32,28 +37,6 @@ const FOLDER: &str = "/var/home/Family";
 const GROUP: &str = "sterenn-family";
 /// Downloads' torrents, a folder per account's uid (sterenn-torrent@.service)
 const TORRENTS: &str = "/var/lib/sterenn-torrent";
-
-// (no libc crate here: Linux's values)
-const IN_CLOEXEC: i32 = 0o2_000_000;
-const IN_ATTRIB: u32 = 0x4;
-const IN_MOVED_TO: u32 = 0x80;
-const IN_CREATE: u32 = 0x100;
-const IN_Q_OVERFLOW: u32 = 0x4000;
-const IN_IGNORED: u32 = 0x8000;
-const IN_ONLYDIR: u32 = 0x0100_0000;
-const IN_DONT_FOLLOW: u32 = 0x0200_0000;
-const IN_EXCL_UNLINK: u32 = 0x0400_0000;
-const IN_ISDIR: u32 = 0x4000_0000;
-/// struct inotify_event, before its name
-const EVENT_HEADER: usize = 16;
-const O_NOCTTY: i32 = 0o400;
-const O_NONBLOCK: i32 = 0o4000;
-
-unsafe extern "C" {
-    fn inotify_init1(flags: i32) -> i32;
-    fn inotify_add_watch(fd: i32, path: *const std::ffi::c_char, mask: u32) -> i32;
-    fn inotify_rm_watch(fd: i32, wd: i32) -> i32;
-}
 
 fn main() -> ExitCode {
     ExitCode::from(command(std::env::args().nth(1).as_deref()))
@@ -214,8 +197,9 @@ fn accounts() -> io::Result<(u32, BTreeSet<String>, BTreeSet<String>)> {
     let read = || {
         let (gid, members) = group(&getent(&["group", GROUP])?)
             .ok_or_else(|| io::Error::other(format!("no {GROUP} group (systemd-sysusers)")))?;
-        let writers = people(&getent(&["passwd"])?)
+        let writers = accounts::people(&getent(&["passwd"])?)
             .into_iter()
+            .map(|person| person.user)
             .filter(|user| Rules::load(user).is_none_or(|rules| rules.family_folder))
             .collect();
         Ok((gid, members, writers))
@@ -269,26 +253,6 @@ fn make_folder(gid: u32) -> io::Result<()> {
     Ok(())
 }
 
-/// The accounts of people (not the system's), from the passwd database: regular
-/// ids, a home under /home, a shell to log in with
-fn people(passwd: &str) -> Vec<String> {
-    passwd
-        .lines()
-        .filter_map(|line| {
-            let fields: Vec<&str> = line.split(':').collect();
-            let [user, _, uid, _, _, home, shell] = fields[..] else {
-                return None;
-            };
-            let uid: u32 = uid.parse().ok()?;
-            ((1000..60000).contains(&uid)
-                && (home.starts_with("/home/") || home.starts_with("/var/home/"))
-                && !shell.ends_with("/nologin")
-                && !shell.ends_with("/false"))
-            .then(|| user.to_owned())
-        })
-        .collect()
-}
-
 /// The group's id and members, from the group database
 fn group(text: &str) -> Option<(u32, BTreeSet<String>)> {
     text.lines().find_map(|line| {
@@ -326,7 +290,7 @@ fn session() -> io::Result<()> {
     };
     let home = PathBuf::from(host::env("HOME").ok_or_else(|| io::Error::other("no home folder"))?);
     // Alone on the computer, the folder would be one more place for nothing
-    if people(&getent(&["passwd"])?).len() >= 2
+    if accounts::people(&getent(&["passwd"])?).len() >= 2
         && let Err(error) = add_places(&home)
     {
         eprintln!("Family folder: the places could not be added: {error}");
@@ -598,7 +562,7 @@ impl Watcher {
             IN_CREATE | IN_MOVED_TO | IN_ATTRIB | IN_ONLYDIR | IN_DONT_FOLLOW | IN_EXCL_UNLINK;
         // SAFETY: the path is a NUL-terminated string that lives until the
         // call returns
-        let wd = unsafe { inotify_add_watch(self.events.as_raw_fd(), path.as_ptr(), mask) };
+        let wd = unsafe { kernel::inotify_add_watch(self.events.as_raw_fd(), path.as_ptr(), mask) };
         if wd < 0 {
             return false;
         }
@@ -614,7 +578,7 @@ impl Watcher {
         self.scan(top);
         for wd in before.keys().filter(|wd| !self.dirs.contains_key(wd)) {
             // SAFETY: plain integers
-            unsafe { inotify_rm_watch(self.events.as_raw_fd(), *wd) };
+            unsafe { kernel::inotify_rm_watch(self.events.as_raw_fd(), *wd) };
         }
     }
 
@@ -644,7 +608,7 @@ impl Watcher {
     /// For the files of `me`, to give to `group`. Nothing watched yet
     fn new(me: u32, group: u32) -> io::Result<Watcher> {
         // SAFETY: inotify_init1() takes a plain flag
-        let fd = unsafe { inotify_init1(IN_CLOEXEC) };
+        let fd = unsafe { kernel::inotify_init1(IN_CLOEXEC) };
         if fd < 0 {
             return Err(io::Error::last_os_error());
         }
@@ -691,17 +655,17 @@ impl Watcher {
 fn parse_events(buffer: &[u8]) -> Vec<(i32, u32, &[u8])> {
     let mut events = Vec::new();
     let mut at = 0;
-    while at + EVENT_HEADER <= buffer.len() {
+    while at + INOTIFY_EVENT <= buffer.len() {
         let field = |offset: usize| {
             let bytes = &buffer[at + offset..at + offset + 4];
             u32::from_ne_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
         };
         let (wd, mask, length) = (field(0) as i32, field(4), field(12) as usize);
-        let end = (at + EVENT_HEADER + length).min(buffer.len());
-        let name = &buffer[at + EVENT_HEADER..end];
+        let end = (at + INOTIFY_EVENT + length).min(buffer.len());
+        let name = &buffer[at + INOTIFY_EVENT..end];
         let name = &name[..name.iter().position(|&b| b == 0).unwrap_or(name.len())];
         events.push((wd, mask, name));
-        at += EVENT_HEADER + length;
+        at += INOTIFY_EVENT + length;
     }
     events
 }

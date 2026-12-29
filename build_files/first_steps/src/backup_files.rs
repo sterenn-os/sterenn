@@ -304,26 +304,6 @@ impl State {
     }
 }
 
-/// The accounts of people (not the system's) in passwd's lines: regular
-/// ids, a home under /home, a shell to log in with. With their uid and home
-pub fn people(passwd: &str) -> Vec<(String, u32, PathBuf)> {
-    passwd
-        .lines()
-        .filter_map(|line| {
-            let fields: Vec<&str> = line.split(':').collect();
-            let [user, _, uid, _, _, home, shell] = fields[..] else {
-                return None;
-            };
-            let uid: u32 = uid.parse().ok()?;
-            ((1000..60000).contains(&uid)
-                && (home.starts_with("/home/") || home.starts_with("/var/home/"))
-                && !shell.ends_with("/nologin")
-                && !shell.ends_with("/false"))
-            .then(|| (user.to_owned(), uid, PathBuf::from(home)))
-        })
-        .collect()
-}
-
 /// A computer's name in its copies, as set-up makes it (letters, digits,
 /// "-", "_" and ".")
 pub fn valid_host(host: &str) -> bool {
@@ -458,17 +438,6 @@ mod tests {
         assert!(almost_full(20 * GB, 212 * GB));
         // Few files: 5 GB left at least
         assert!(almost_full(4 * GB, 12 * GB) && !almost_full(6 * GB, 12 * GB));
-    }
-
-    #[test]
-    fn only_people_are_backed_up() {
-        let passwd = "root:x:0:0:root:/root:/bin/bash\n\
-            marie:x:1000:1000:Marie:/var/home/marie:/bin/bash\n\
-            nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin\n\
-            lea:x:1001:1001:Léa:/var/home/lea:/bin/bash\n\
-            gone:x:1002:1002::/var/home/gone:/usr/sbin/nologin\n";
-        let users: Vec<String> = people(passwd).into_iter().map(|(user, ..)| user).collect();
-        assert_eq!(users, ["marie", "lea"]);
     }
 
     #[test]

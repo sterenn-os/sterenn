@@ -12,7 +12,7 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
 
-use crate::family_board::Person;
+use crate::accounts::Person;
 use crate::host;
 use crate::state_files;
 
