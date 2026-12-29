@@ -548,6 +548,8 @@ one aside.
   `never-shown` (the versions left by themselves, while they are on the
   disk: "Go back" does not return to them). In
   `/var/lib/sterenn/update-hold`, the version set aside, with `by-itself`.
+  (Nothing follows the version when a person went back, `again` once it is to
+  be used again at the next restart.)
 - **What happened**: `journalctl -u sterenn-start-watch`
   (with each time bootc did not answer), and
   `journalctl --list-boots` for the starts that failed (`-b -1`, `-b -2`).

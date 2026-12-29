@@ -9,6 +9,8 @@ set -euo pipefail
 umask 022
 
 VENDOR="ghcr.io/sterenn-os/"
+# "<digest> <version>" of the version set aside, and why: "by-itself", or
+# "again" once it is to be used again, at the next restart
 HOLD=/var/lib/sterenn/update-hold
 # A new version that waited for the restart when going back: the rollback
 # drops it, sterenn-bootc offers it again after the restart
@@ -16,8 +18,8 @@ DROPPED=/var/lib/sterenn/update-dropped
 # The versions this computer went back from by itself (sterenn-start-watch),
 # which stay there once HOLD names no version any more
 NEVER_SHOWN=/var/lib/sterenn/starts/never-shown
-# The first two, once another image is followed, or HOLD once "Go back" writes
-# another version there: they come back when that is undone before the restart
+# The first two, once another image is followed: they come back when that is
+# undone before the restart, by a change of channel or by "Go back"
 LEFT=/run/sterenn/left
 # The download under way (sterenn-bootc)
 PROGRESS=/run/sterenn/update-progress.jsonl
@@ -158,15 +160,17 @@ write_note() { # file "digest version [why]"
 # (/usr/libexec/sterenn-bootc). The note is written first: a rollback
 # without it would let the next update bring that version back. If the
 # rollback fails, the note goes back to what it was. It stays when nothing
-# says whether it did.
+# says whether it did. Back to the version set aside, the one left for it is
+# not set aside.
 rollback_and_hold() { # digest version, digest that starts next [by-itself]
-    local before="" was="" reason="" why="${4:-}" waiting aside=false code=0
+    local before="" held="" version="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    read -r was _ reason _ <<<"${before}" || true
-    # The version set aside is used again: the one left for it is not set
-    # aside once that one runs
-    [[ -n "${why}" || -z "${was}" || "${was}" != "$3" || "${reason}" == again ]] || why=again
-    if [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${why:+ ${why}}"; then aside=true; fi
+    read -r held version _ <<<"${before}" || true
+    if [[ -n "${held}" && "${held}" == "$3" ]]; then
+        write_note "${HOLD}" "${held} ${version} again" || true
+    elif [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${4:+ $4}"; then
+        aside=true
+    fi
     # A new version waiting for the restart is dropped by the rollback. One of
     # another channel or edition is not to be found again
     waiting="$(jq -r '.status | .booted.image.image.image as $image | .staged.image // empty
@@ -179,7 +183,6 @@ rollback_and_hold() { # digest version, digest that starts next [by-itself]
         [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
     fi
-    [[ -z "${was}" || "${was}" == "$1" ]] || write_note "${LEFT}/${HOLD##*/}" "${before}" || true
     [[ "${aside}" != true ]] || echo "Version $2 is set aside: updates start again with the next one."
 }
 
@@ -187,7 +190,9 @@ rollback_and_hold() { # digest version, digest that starts next [by-itself]
 bring_notes_back() {
     local note
     for note in "${HOLD}" "${DROPPED}"; do
-        [[ ! -e "${LEFT}/${note##*/}" ]] || mv -f "${LEFT}/${note##*/}" "${note}"
+        if [[ -s "${LEFT}/${note##*/}" ]] && write_note "${note}" "$(cat "${LEFT}/${note##*/}")"; then
+            rm -f "${LEFT}/${note##*/}"
+        fi
     done
 }
 
@@ -227,6 +232,8 @@ case "$1" in
             echo "There is no previous version to go back to." >&2
             exit 1
         fi
+        # (a version of another image, waiting for the restart, is dropped)
+        bring_notes_back
         # The one this computer went back from by itself (sterenn-start-watch)
         read -r held _ why _ 2>/dev/null < "${HOLD}" || held=""
         if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]] \
@@ -240,22 +247,27 @@ case "$1" in
         rollback_and_hold "${digest}" "${version}" "${previous}" "${2:-}"
         ;;
     cancel-rollback)
-        # Only a rollback of ours, whose note names the version running: a
-        # version chosen in the boot menu is kept or left by a restart
+        # Only a rollback of ours, whose note names the version running or
+        # says "again": a version chosen in the boot menu is kept or left by a
+        # restart
         if [[ "$(jq -r '.status.rollbackQueued // false' <<<"${status}")" != true ]]; then
             echo "This version already starts at every restart."
             exit 0
         fi
         digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
-        held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
-        if [[ -z "${digest}" || "${held}" != "${digest}" ]]; then
+        read -r held version why _ 2>/dev/null < "${HOLD}" || held=""
+        if [[ -z "${digest}" || ("${held}" != "${digest}" && "${why:-}" != again) ]]; then
             echo "This version was chosen at startup: keep it, or restart to leave it." >&2
             exit 1
         fi
-        # A second rollback puts the order back. The note goes once it worked
+        # A second rollback puts the order back. The note goes once it worked,
+        # or says again that the version it names is set aside
         turn_back || exit 1
-        rm -f "${HOLD}"
-        bring_notes_back
+        if [[ "${why:-}" == again ]]; then
+            write_note "${HOLD}" "${held} ${version}" || true
+        else
+            rm -f "${HOLD}"
+        fi
         let_go
         echo "Going back is cancelled: this version stays."
         # A new version that waited for the restart was dropped: found again

@@ -1044,7 +1044,7 @@ esac'
 stub flatpak '[[ "$1" != remotes ]] || echo "flathub system,user"
 [[ "$1" != update || " ${FAILING:-} " != *" flatpak "* ]] || exit 9'
 stub rpm-ostree 'if [[ "$2" == --json ]]; then
-    printf "{\"deployments\": [{\"container-image-reference\": \"ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:%s\"}]}" "${TAG:-stable}"
+    printf "{\"deployments\": [{\"booted\": true, \"version\": \"45.20261127\", \"container-image-reference\": \"ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:%s\"}]}" "${TAG:-stable}"
 else echo "${LAYERED:-}"; fi'
 stub gum 'echo "${CHOICE:-Cancel}"'
 recipe update update
@@ -1087,6 +1087,19 @@ recipe 60-custom switch-channel stable
 run bash "${T}/recipe"
 { [[ "${status}" == 0 && "${output}" == "Already on the stable channel"* ]] && ! grep -q "^sudo" "${LOG}"; } \
     && ok || fail "ujust switch-channel to the same: ${status} ${output}"
+# The version set aside, until it is the one that starts next
+recipe 60-custom check-update
+sed -i -E "s#/(run|var/lib)/sterenn/#${T}/versions/#" "${T}/recipe"
+mkdir "${T}/versions"
+for note in "sha256:left 45.20261128:yes" "sha256:left 45.20261128 by-itself:yes" "sha256:left 45.20261128 again:no" \
+    "sha256:runs 45.20261127:no"; do
+    echo "${note%:*}" > "${T}/versions/update-hold"
+    want="You are up to date: F45.20261127."
+    [[ "${note##*:}" == no ]] || want+=$'\nVersion F45.20261128 stays set aside.'
+    run bash "${T}/recipe"
+    [[ "${status}" == 0 && "${output}" == *"system..."$'\n'"${want}" ]] \
+        && ok || fail "ujust check-update, ${note}: ${status} ${output}"
+done
 # Nothing else changes the versions, or a version left with "Go back" would
 # come back, or an update start instead of the version gone back to
 others="$(git grep -nE '(^|[ "/])bootc (upgrade|update|switch|rollback|edit)\b' -- system_files \

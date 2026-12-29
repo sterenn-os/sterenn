@@ -350,12 +350,7 @@ echo "sha256:old 45.20261126" > "${HOLD}"
 start
 check "the earlier version was set aside" stays
 check "that start counts too" tried "sha256:new 4"
-# (left to use this one again, it was not set aside)
-echo "sha256:old 45.20261126 again" > "${HOLD}"
-start
-check "the earlier version left for this one" logged "helper rollback by-itself"
-echo "sha256:new 4" > "${T}/starts/tried"
-rm -f "${HOLD}" "${T}/starts/never-shown"
+rm -f "${HOLD}"
 BOOTC_STATUS="$(status_json sha256:new sha256:old true)" start
 check "the earlier version starts next" stays
 check "that one also" tried "sha256:new 5"

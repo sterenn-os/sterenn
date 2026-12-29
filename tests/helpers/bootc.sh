@@ -333,33 +333,31 @@ done
 
 # The version set aside runs again, and stays: its note goes, updates go on
 hold="${T}/bootc-hold"
-for note in "sha256:booted 45.20261127" ""; do
+for note in "sha256:booted 45.20261127" "sha256:booted 45.20261127 again" ""; do
     echo "${note}" > "${hold}"
     BOOTC_SAYS="${found}newer" run sterenn-bootc upgrade --quiet
     { [[ "${status}" == 0 && ! -e "${hold}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
         && ok || fail "update, set aside: ${note}: ${output}"
 done
-# ... and once it is used again, for the one that was left for it
-echo "sha256:left 45.20261128 again" > "${hold}"
-BOOTC_SAYS="${found}left" run sterenn-bootc upgrade --quiet
-{ [[ "${status}" == 0 && ! -e "${hold}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
-    && ok || fail "update, the version set aside used again: ${output}"
-# Before the restart, or with nothing newer than the version set aside: no
-# version to install, updates went through all the same
+# Before the restart that goes back, or that uses the version set aside again,
+# or with nothing newer than that one: no version to install, updates went
+# through all the same
 for case in "sha256:booted|true|newer|${unchanged} (the previous version starts at the next restart, updates go on after it)" \
+    "sha256:left|true|newer|${unchanged} (the previous version starts at the next restart, updates go on after it)|again" \
+    "sha256:left|false|left|${unchanged} (version 45.20261128 was set aside after going back to the previous one)|again" \
     "sha256:left|false|none|${unchanged}" \
     "sha256:left|false|left|${unchanged} (version 45.20261128 was set aside after going back to the previous one)"; do
-    IFS='|' read -r left queued served want <<<"${case}"
+    IFS='|' read -r left queued served want why <<<"${case}"
     rm -r "${T}/checked"
     echo "{}" > "${T}/progress/update-found.json"
-    echo "${left} 45.20261128" > "${hold}"
+    echo "${left} 45.20261128${why:+ ${why}}" > "${hold}"
     says="${found}${served}"
     [[ "${served}" != none ]] || says="${unchanged}"
     for command in --quiet --check; do
         BOOTC_STATUS="$(state_json sha256:booted "" "${queued}")" BOOTC_SAYS="${says}" run sterenn-bootc upgrade "${command}"
         { [[ "${status}" == 0 && "${output}" == "${want}" && -e "${T}/checked/update-checked" ]] \
-            && [[ ! -e "${T}/progress/update-found.json" ]] && is "${hold}" "${left} 45.20261128" \
-            && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "${command}, set aside, ${served} served: ${output}"
+            && [[ ! -e "${T}/progress/update-found.json" ]] && is "${hold}" "${left} 45.20261128${why:+ ${why}}" \
+            && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "${command}, set aside, ${why} ${served} served: ${output}"
     done
 done
 # (without a status, the image is the one the check names)

@@ -78,8 +78,7 @@ go_back() {
     earlier="$(digest_of rollback)"
     went_well "${earlier}" || return 1
     [[ "${queued}" == false ]] || return 1
-    # ("again": left to use this one again, not set aside)
-    held="$(awk '$3 != "again" { print $1 }' "${HOLD}" 2>/dev/null)" || held=""
+    held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
     [[ "${held}" != "${earlier}" ]] || return 1
     "${HELPER}" rollback by-itself || back=false
     # (set aside all the same when nothing says whether it went back)

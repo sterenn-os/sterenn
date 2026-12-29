@@ -14,6 +14,7 @@ quiet() { [[ "${status}" == 0 && -z "${output}" ]]; }
 # --- sterenn-signed-updates --------------------------------------------------
 copy sterenn-signed-updates -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|" \
     -e "s|^LOCK=/run/sterenn-versions.lock$|LOCK=${T}/versions.lock|" \
+    -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/update-hold|" \
     -e "s|/etc/containers/policy.json|${T}/policy.json|"
 follows() { # image [transport] [signature]
     BOOTC_STATUS="$(jq -n --arg image "$1" --arg transport "${2:-registry}" --arg signature "${3:-}" \
@@ -53,11 +54,17 @@ for args in "ghcr.io/sterenn-os-evil/sterenn:stable" "quay.io/other/image:latest
     { [[ "${status}" == 0 ]] && says "nothing to do" && ran "bootc switch"; } \
         && ok || fail "signed-updates, ${args}: ${output}"
 done
-# ... nor while a "Go back" waits for the restart: the new image would start
+# ... nor while a "Go back" waits for the restart: the new image would start.
+# Nor after it, as the image can be the version left
 follows ghcr.io/sterenn-os/sterenn:stable
 BOOTC_STATUS="$(jq '.status.rollbackQueued = true' <<<"${BOOTC_STATUS}")" run sterenn-signed-updates
-{ [[ "${status}" == 0 ]] && says "the previous version starts at the next restart" && ran "bootc switch"; } \
+{ [[ "${status}" == 0 ]] && says "the signature check waits" && ran "bootc switch"; } \
     && ok || fail "signed-updates, going back: ${output}"
+echo "sha256:left 45.20261128" > "${T}/update-hold"
+run sterenn-signed-updates
+{ [[ "${status}" == 0 ]] && says "the signature check waits" && ran "bootc switch"; } \
+    && ok || fail "signed-updates, a version set aside: ${output}"
+rm "${T}/update-hold"
 BOOTC_STATUS='{"spec": {}}' run sterenn-signed-updates
 { [[ "${status}" == 0 && "${output}" == *"(none:none): nothing to do" ]] && ran "bootc switch"; } \
     && ok || fail "signed-updates, no image followed: ${output}"
@@ -72,6 +79,13 @@ run sterenn-signed-updates
     && ran "" "$(for command in "status --json" "switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable"; do
         printf '%s\n' "sterenn-bootc ${command}" "held: ${T}/versions.lock" "alone: 1"
     done)"; } && ok || fail "signed-updates, the versions' lock: ${output} $(cat "${LOG}")"
+# (without a lock when it cannot be made)
+rm "${T}/versions.lock"
+mkdir "${T}/versions.lock"
+run sterenn-signed-updates
+{ [[ "${status}" == 0 ]] && ran "bootc switch" "sterenn-bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable"; } \
+    && ok || fail "signed-updates, no lock: ${output}"
+rmdir "${T}/versions.lock"
 
 # --- sterenn-flatpark-off ----------------------------------------------------
 copy sterenn-flatpark-off -e "s|^STAMP=/var/lib/sterenn/flatpark-off-done$|STAMP=${T}/done/flatpark|" \

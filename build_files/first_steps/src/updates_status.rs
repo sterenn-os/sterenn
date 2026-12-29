@@ -118,8 +118,8 @@ pub struct Status {
     /// rollback, or when the version running was chosen in the boot menu
     pub rollback_queued: bool,
     /// The version running was chosen in the boot menu: the previous one
-    /// is still the one that starts. The rollback leaves the version it
-    /// went back from in the hold note, which tells the two apart.
+    /// is still the one that starts. A rollback names the version running in
+    /// the hold note, or says "again" there, which tells the two apart.
     pub started_by_hand: bool,
     /// Version left behind by the last rollback
     pub held: Option<String>,
@@ -332,13 +332,12 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     let mut hold = hold.unwrap_or_default().split_whitespace().skip(1);
     let held = hold.next().map(str::to_owned);
     let running = held.as_deref() == Some(booted.version.as_str());
-    let started_by_hand = rollback_queued && !running;
     let why = hold.next();
-    let by_itself = why == Some("by-itself");
-    // The one running, which stays, or the one left to use again the version
-    // set aside: nothing is set aside (sterenn-bootc removes the note at its
-    // next check)
-    let held = held.filter(|_| rollback_queued || !(running || why == Some("again")));
+    let again = rollback_queued && why == Some("again");
+    let started_by_hand = rollback_queued && !running && !again;
+    // The one that starts next, or the one running, which stays: nothing is
+    // set aside (sterenn-bootc removes the note at its next check)
+    let held = held.filter(|_| !again && (rollback_queued || !running));
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
@@ -346,7 +345,7 @@ pub fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         rollback_queued,
         started_by_hand,
         held,
-        held_by_itself: by_itself,
+        held_by_itself: why == Some("by-itself"),
         health: Default::default(),
         metered: false,
         found: None,
@@ -648,18 +647,19 @@ mod tests {
         assert_eq!(status.held, None);
         assert_eq!(status.back_to(), status.previous.as_ref());
 
-        // The newer one used again: the earlier one left for it is one to go
-        // back to, not one set aside. Unless it was left by hand, after a
-        // recall brought it
-        let again = json(&[
-            ("45.20261128.1", &stable, true, false),
-            ("45.20261126", &stable, false, false),
-        ]);
-        let status = parse_status(&again, Some("sha256:1234 45.20261126 again\n")).unwrap();
+        // The one set aside asked for again: it starts next, which can be
+        // canceled. A power cut before the rollback leaves it set aside
+        let again = "sha256:1234 45.20261128.1 again\n";
+        let mut versions = [
+            ("45.20261128.1", stable.as_str(), false, false),
+            ("45.20261126", stable.as_str(), true, false),
+        ];
+        let status = parse_status(&json(&versions), Some(again)).unwrap();
+        assert!(status.rollback_queued && !status.started_by_hand);
         assert_eq!(status.held, None);
-        assert_eq!(status.back_to(), status.previous.as_ref());
-        let status = parse_status(&again, Some("sha256:1234 45.20261126\n")).unwrap();
-        assert_eq!(status.held.as_deref(), Some("45.20261126"));
+        versions.reverse();
+        let status = parse_status(&json(&versions), Some(again)).unwrap();
+        assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();

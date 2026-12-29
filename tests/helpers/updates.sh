@@ -210,25 +210,8 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" 
     && [[ "$(cat "${T}/hold/update-hold")" == *by-itself ]]; } && ok || fail "rollback to a version left by itself: ${output}"
 echo "sha256:previous 45.20261126" > "${T}/hold/update-hold"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
-{ [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127 again" ]] && logged "bootc rollback"; } \
-    && ok || fail "rollback to a version left by hand: ${output}"
-# Canceled before the restart, that one is set aside as it was
-BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
-    run sterenn-updates-helper cancel-rollback
-[[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126" ]] \
-    && ok || fail "cancel-rollback to a version left by hand: ${output}"
-# Done, and back again: the version used again is the one set aside
-echo "sha256:previous 45.20261126 again" > "${T}/hold/update-hold"
-BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
-[[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
-    && ok || fail "rollback from a version used again: ${output}"
-rm -f "${T}/left/update-hold"
-# The version set aside chosen in the boot menu, then kept: used again too
-echo "sha256:booted 45.20261127 by-itself" > "${T}/hold/update-hold"
-BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper keep
-[[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126 again" ]] \
-    && ok || fail "keep a version set aside: ${output}"
-rm -f "${T}/left/update-hold"
+{ [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126 again" ]] \
+    && logged "bootc rollback" && ! says "is set aside"; } && ok || fail "rollback to a version left by hand: ${output}"
 # ... nor once a newer version was found, which removes the note
 echo "sha256:previous 45.20261126" > "${T}/hold/never-shown"
 rm -f "${T}/hold/update-hold"
@@ -239,6 +222,39 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:other)" run
 { [[ "${status}" == 0 ]] && logged "bootc rollback"; } && ok || fail "rollback to another version: ${output}"
 rm -f "${T}/hold/never-shown"
 rm -f "${T}/hold/update-hold"
+# The version set aside, asked for again: canceled before the restart, it is
+# set aside as it was
+echo "sha256:previous 45.20261126 again" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126" ]] \
+    && logged "bootc rollback" && says "Going back is cancelled"; } && ok || fail "cancel-rollback, asked for again: ${output}"
+# Once it runs, left again: set aside as the first time
+echo "sha256:booted 45.20261127 again" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
+[[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]] \
+    && ok || fail "rollback from a version asked for again: ${output}"
+# Chosen in the boot menu, then kept: the other one is not set aside for it
+echo "sha256:booted 45.20261127 by-itself" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper keep
+{ [[ "${status}" == 0 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127 again" ]] && logged "bootc rollback"; } \
+    && ok || fail "keep a version set aside: ${output}"
+# Another channel waits for the restart: going back drops it, so the notes put
+# aside for it come back first, on a full disk or not
+rm "${T}/hold/update-hold"
+moved="$(status_json ghcr.io/sterenn-os/sterenn:testing sha256:previous false ghcr.io/sterenn-os/sterenn:stable)"
+for room in yes no; do
+    mkdir -p "${T}/left"
+    echo "sha256:previous 45.20261126" > "${T}/left/update-hold"
+    echo "sha256:waited 45.20261128" > "${T}/left/update-dropped"
+    [[ "${room}" == yes ]] || ln -s /dev/full "${T}/hold/update-dropped.new"
+    BOOTC_STATUS="${moved}" run sterenn-updates-helper rollback
+    want="sha256:previous 45.20261126 again "
+    [[ "${room}" == no ]] || want+="sha256:waited 45.20261128 "
+    { [[ "${status}" == 0 && "$(notes)" == "${want}" && ! -e "${T}/left/update-hold" ]] && logged "bootc rollback"; } \
+        && ok || fail "rollback with another channel waiting, room: ${room}: $(notes) ${output}"
+    rm -rf "${T}/left" "${T}/hold/update-hold" "${T}/hold/update-dropped"
+done
 
 # Go back while a new version waits for the restart: the rollback drops it,
 # so it is noted for sterenn-bootc. Cancel finds it again at once

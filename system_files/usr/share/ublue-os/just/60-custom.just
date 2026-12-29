@@ -857,12 +857,12 @@ check-update:
     fi
     booted="$(jq -r '.deployments[] | select(.booted) | .version // empty' <<<"${status}")"
     echo "You are up to date: $(shown "${booted}")."
-    # The version left with Go back: "<digest> <version>" (sterenn-updates-helper)
-    hold=/var/lib/sterenn/update-hold held=""
+    # The version left with Go back: "<digest> <version> [why]" (sterenn-updates-helper)
+    hold=/var/lib/sterenn/update-hold held="" why=""
     if [[ -r "${hold}" ]]; then
-        read -r _ held _ < "${hold}" || true
+        read -r _ held why _ < "${hold}" || true
     fi
-    if [[ -n "${held}" && "${held}" != "${booted}" ]]; then
+    if [[ -n "${held}" && "${held}" != "${booted}" && "${why}" != again ]]; then
         echo "Version $(shown "${held}") stays set aside."
     fi
 

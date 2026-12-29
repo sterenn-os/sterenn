@@ -15,6 +15,7 @@ set -euo pipefail
 
 VENDOR="ghcr.io/sterenn-os"
 LOCK=/run/sterenn-versions.lock
+HOLD=/var/lib/sterenn/update-hold
 dry_run=false
 [[ "${1:-}" == --dry-run ]] && dry_run=true
 
@@ -39,9 +40,10 @@ if [[ -n "${signature}" ]]; then
     echo "${image}: signature check already on (${signature})"
     exit 0
 fi
-# A new image would start in place of the version gone back to
-if [[ "$(jq -r '.status.rollbackQueued' <<<"${status}")" == true ]]; then
-    echo "${image}: the previous version starts at the next restart, the signature check waits"
+# A new image would start in place of the version gone back to, or bring again
+# the one set aside: the next version ends that
+if [[ -s "${HOLD}" || "$(jq -r '.status.rollbackQueued' <<<"${status}")" == true ]]; then
+    echo "${image}: this computer went back from a version, the signature check waits for the next one"
     exit 0
 fi
 # The Sterenn OS key must be in the policy, or the switch would be refused

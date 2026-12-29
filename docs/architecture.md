@@ -984,9 +984,9 @@ version" is also what a change of format may count on.
 services of Downloads. `/boot/grub2/user.cfg`, the boot menu's password, is
 the only file of ours kept outside `/var` and the home folders. What is in
 `/run/sterenn` goes at each restart. A change of channel, of edition or to an
-older version moves `update-hold` and `update-dropped` to `/run/sterenn/left`,
-and "Go back" copies there the `update-hold` it replaces. They come back when a
-change of channel, an older version or "Go back" is undone before the restart.
+older version moves `update-hold` and `update-dropped` to `/run/sterenn/left`:
+they come back when that is undone before the restart, by a change of channel
+or by "Go back".
 
 bootupd notes in `/boot/bootupd-state.json` which GRUB and shim are on the EFI
 system partition. bootupd before 0.4 cannot read what 0.4 writes there: after

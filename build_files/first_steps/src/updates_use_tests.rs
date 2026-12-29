@@ -180,7 +180,7 @@ fn a_version_comes_and_is_left() {
         );
         host.write(
             "/var/lib/sterenn/update-hold",
-            &format!("sha256:{OLD} {OLD} again"),
+            &format!("sha256:{NEW} {NEW} again"),
         );
         lea.clicks("Try again");
         lea.sees("To the version of December 22.");
