@@ -3,7 +3,7 @@
 //! screen. One does something else while a program or the network has not
 //! answered yet.
 
-use super::{AT_ONCE, STAYS, goes, place, presses, visits, ways_out};
+use super::{AT_ONCE, goes, place, presses, visits, ways_out};
 use crate::press_check::signature;
 use crate::use_check::{self, Person};
 use cosmic::Application;
@@ -16,10 +16,6 @@ use sterenn_apps::{host::Host, i18n};
 
 /// Half of a screen of 1920 × 1080 at 150 %, under the panel
 const NARROW: Size = Size::new(640.0, 600.0);
-
-/// How long the one who does not wait stays, the screens near the first one
-/// first
-const STAYS_WAITING: Duration = Duration::from_secs(400);
 
 /// How long the answers can take, on a busy computer
 const SETTLES: Duration = Duration::from_secs(20);
@@ -39,12 +35,13 @@ where
         person
     };
     let mut wrong = Vec::new();
-    visits(&narrow, STAYS, false, |way, person, _| {
+    let left = visits("narrow", &narrow, false, |way, person, _| {
         let app = &person.window.app;
         for line in crate::fits_check::unfit_narrow(app, person.size) {
             wrong.push(format!("{} > {line}", way.join(" > ")));
         }
     });
+    wrong.extend(left);
     wrong
 }
 
@@ -167,7 +164,7 @@ where
     let (mut waits, mut tried) = (0, 0);
     let mut wrong = Vec::new();
     let mut known = HashSet::new();
-    visits(open, STAYS_WAITING, false, |way, _, offers| {
+    let left = visits("waits", open, false, |way, _, offers| {
         for control in offers.iter().filter(|control| !control.field) {
             let name = &control.words;
             // The page as it is while `name` waits
@@ -281,6 +278,7 @@ where
         // (the next screen opens with its answers)
         let_go();
     });
+    wrong.extend(left);
     eprintln!(
         "does not wait: {waits} waits, {tried} presses, {} wrong",
         wrong.len()
