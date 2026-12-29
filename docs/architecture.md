@@ -122,7 +122,8 @@ How they are tracked:
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies. None is locked but the new tab's first shortcuts (none), which Firefox only reads locked: a person still adds their own. `sterenn-firefox.conf` (tmpfiles.d) copies them to `/var`, where the Flatpak reads them, at each boot |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`). What they reach beyond their own folders, and why: `tests/app-permissions.txt`. The same list is in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
+| The cards offered the NVIDIA edition | `system_files/usr/share/sterenn/nvidia-oldest-card` | The oldest card (its PCI id) that NVIDIA's driver supports. The tour and Tools offer the edition from that card on (`edition.rs`). The build of the NVIDIA image compares it with the list that comes with the driver |
 
 What the Firefox policies set: uBlock Origin, the Sterenn theme and the
 Sterenn Download Manager extension installed once (`Extensions.Install`:
@@ -212,8 +213,8 @@ into memory: it is refused when it would leave less than 1 GB free
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | Your computer | Its name, above the rows, and Rename… | `tools_menu.rs`, `more_name.rs` |
-| | What's inside, ROG Control Center on an ASUS laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
-| | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
+| | What's inside, ROG Control Center on a ROG or TUF laptop | `more.rs`, `hardware.rs`, `more_devices.rs` |
+| | Spare the battery (only with a battery), NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is offered) | `more.rs` |
 | | Other disks (only with another disk) | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
@@ -291,19 +292,27 @@ first one is damaged. Both name accounts that are gone, so only
 administrators read them. What `/var` holds for an account of another
 version stays there until that version runs again, for half a year at most:
 a child's rules and times in `/var/lib/sterenn/parental-aside/<user>/`
-(`parental_aside.rs`), its box on the family board and its torrents where
-they are. A child's account that got a new name keeps its rules and times,
-however many times it changes: after 15 to 30 seconds, the service gives
-them to the account with the same user id and the same home folder, even
-moved (`parental_who.rs`). `accounts.json` keeps that folder's number and
-the account's former names. `usermod` moves the folder after it has written
-the new name: an account noted without its folder keeps under `awaited` the
-folder and the names of the account that had its user id just before, the
-same one if that folder becomes its own. The rules stay with the old name
-when another account gets it before the service has moved them, and are set
-aside when the new name has a capital letter or a dot, which the parental
-controls do not accept. After "Go back", a version that still has the old
-name does not find the rules if the home folder was moved.
+(`parental_aside.rs`), its box on the family board, its torrents, its
+journal and the memory of its programs that crashed where they are. Once
+the account is removed from the version that last had it, after that half
+year, or when another account gets its user id, `sterenn-family-folder
+sync` removes these four: the torrents, the journal and the crashes are
+kept under a user id, and the next account made gets the same one. For the
+same reason the home folder, which Settings leaves there, becomes root's
+alone. It is given back when the account is there again, with the same user
+id: in the version before, or made again. A child's account that got a new
+name keeps its rules and times, however many times it changes: after 15 to
+30 seconds, the service gives them to the account with the same user id and
+the same home folder, even moved (`parental_who.rs`). `accounts.json` keeps
+that folder's number and the account's former names. `usermod` moves the
+folder after it has written the new name: an account noted without its
+folder keeps under `awaited` the folder and the names of the account that
+had its user id just before, the same one if that folder becomes its own.
+The rules stay with the old name when another account gets it before the
+service has moved them, and are set aside when the new name has a capital
+letter or a dot, which the parental controls do not accept. After "Go
+back", a version that still has the old name does not find the rules if the
+home folder was moved.
 
 What the service keeps (screen time,
 more time, sites refused, a child's requests and the answers) is in
@@ -397,7 +406,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes and notes the accounts there are (`accounts_seen.rs`), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, makes the family board's boxes, notes the accounts there are (`accounts_seen.rs`), removes what is left of those that are gone (their torrents, journal and crashes, their name among those left out of the family backup) and closes their home folders, at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -720,39 +729,46 @@ a child's torrent service whenever it runs without that right
 Protect your files, in Control Center, copies the files of every account
 and the Family folder to a USB drive a parent chose, each time it is
 plugged in and once a day while it stays, with or without a session open.
-The copies are restic's, in a folder of their own on the drive
-(`Sterenn backup`): what was on the drive stays. Each account and the
-Family folder are a snapshot of their own, tagged with their name and
-made under this computer's name (restic's host, fixed at set-up: its
-host name and the start of its machine id), so that a copy is found by
-whose it is, then by its date, and two computers can share a drive. Each
-computer's copies of each person are kept one a day for a week, then one
-a week for a month and one a month for a year. Caches, the trash, games
-and the tools that run them (Steam's saves and settings stay), the AI
-assistant's models, containers, virtual machines' disks, and disks'
-images and installers in Downloads are left out (`backup_copy.rs`). When
-the drive has little room left (less than a tenth of the family's files,
-never less than 5 GB), the copies too old go before the copy. Under 1 GB,
-no copy starts and the drive is said to be full. A copy only goes to the
-drive that holds the copies made at set-up, known by their id (restic's,
-kept in `repository`): a drive with the same filesystem id but without
-them, or with other copies, gets none until a parent starts a new backup
-on it (`renew`). The drive is mounted without following its links
-(`nosymfollow`), and the note next to the copies is never written over
-what is there. Once a month, after a copy, a twelfth of the copies is read again
-(`restic check --read-data-subset`): all of them in a year. Damage found
-twice in a row is kept until a parent starts a new backup (`renew`: the
-old folder set aside on the drive, nothing deleted). A parent's session
-tells these, copies that fail with the drive plugged in, and files that
-could not be read because of a failing disk (`unread` in `state.json`,
-`housekeeping_backup.rs`). A note in the site's languages sits
-next to the copies' folder, for whoever opens the drive.
+The copies are restic's, in a folder of their own on the drive (`Sterenn
+backup`): what was on the drive stays. Each account and the Family folder
+are a snapshot of their own, tagged with their name and made under this
+computer's name (restic's host, fixed at set-up: its host name and the
+start of its machine id), so that a copy is found by whose it is, then by
+its date, and two computers can share a drive. Each computer's copies of
+each person are kept one a day for a week, then one a week for a month and
+one a month for a year. Caches, the trash, games and the tools that run
+them, the AI assistant's models, containers, virtual machines' disks, and
+disks' images and installers in Downloads are left out of a home
+(`backup_copy.rs`). The games' saves are in the copy: Steam's, and
+`drive_c/users` of each Wine prefix in the folders of games, where Heroic,
+Lutris, umu and Bottles keep Windows' own folders. A game that writes its
+saves beside its program is not covered, nor is what is on other disks,
+with the saves of a Steam library there. The Family folder is copied whole.
+When the drive has little room left (less than a tenth of the family's
+files, never less than 5 GB), the copies too old go before the copy. Under
+1 GB, no copy starts and the drive is said to be full. A copy only goes to
+the drive that holds the copies made at set-up, known by their id
+(restic's, kept in `repository`): a drive with the same filesystem id but
+without them, or with other copies, gets none until a parent starts a new
+backup on it (`renew`). Another drive chosen while a copy runs stops that
+copy, once the new drive is ready. The drive is mounted without following
+its links (`nosymfollow`), and the note next to the copies is never written
+over what is there. Once a month, after a copy, a twelfth of the copies is
+read again (`restic check --read-data-subset`): all of them in a year.
+Damage found twice in a row is kept until a parent starts a new backup
+(`renew`: a new folder made, then the old one set aside on the drive,
+nothing deleted). A parent's session tells these, copies that fail with the
+drive plugged in, and files that could not be read because of a failing
+disk (`unread` in `state.json`, `housekeeping_backup.rs`). A note in the
+site's languages sits next to the copies' folder, for whoever opens the
+drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a
-full drive, three hours after another failure. Plugging the drive in and
-Back up now start one at once. `/run/sterenn-backup/copying` is there
-while a copy runs: a copy cut short by a power cut is not shown as under
-way after the restart.
+full drive, three hours after another failure, at its next look (every
+hour) when the computer shut down or lost its power meanwhile. Plugging the
+drive in and Back up now start one at once. `/run/sterenn-backup/copying`
+is there while a copy runs: a copy cut short by a power cut is not shown as
+under way after the restart.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
@@ -763,7 +779,9 @@ way after the restart.
 the copy stands (`state.json`), which everyone may read: the window, the
 row of The essentials and the parental check-up show them
 (`backup_status.rs`). The password, root's alone (`password`), is never
-asked again on this computer: it opens the copies on another one. The
+asked again on this computer: it opens the copies on another one. An
+account that is removed is no longer among those left out
+(`sterenn-family-folder sync`): a new one with its name is in the copy. The
 service may only read the homes, mount the drive and write in its own
 folders: no network, no new privileges (`sterenn-backup.service`).
 
@@ -864,7 +882,7 @@ section that describes it.
 | `sterenn-torrent-gate.socket`, `sterenn-torrent-gate@.service`, `sterenn-torrent@.service` | When an engine has a torrent to fetch, until its session ends or a minute with nothing to do | The gate and an account's torrents for Downloads (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-start-watch.service` | At every start, with a desktop | Notes in `/var/lib/sterenn/starts` that the login screen showed. After two starts in a row where a new version never showed it, goes back to the earlier one as "Go back" does, and restarts. Only to a version whose login screen showed on this computer. A start turned off in its first minute does not count, nor one where `bootc` does not say which version runs (asked six times, and the journal says so). One that stops before the disk is mounted is not seen: the boot menu is there for that. "Go back" does not offer the version left this way, the boot menu still has it. Also writes GRUB's flag of a good start, which keeps the menu hidden, in mounts of its own where `/boot` is writable |
-| `sterenn-boot-names.service` | At every start, and at every stop once libostree has written an update to the disk | The versions' names in the boot menu, in the system's language: "current version" for the one that starts by itself, then "previous", "older" or "newer", with its day (`boot_names.rs`). Changes only the titles of `/boot/loader/entries`, on ext4 or btrfs, under libostree's lock, in mounts of its own where `/boot` and `/sysroot` are writable. On any failure the menu keeps the names libostree gave |
+| `sterenn-boot-names.service` | At every start, and at every stop once libostree has written an update to the disk | The versions' names in the boot menu, in the system's language: "current version" for the one that starts by itself, then "previous", "older" or "newer", with its day (`boot_names.rs`). Changes only the titles of `/boot/loader/entries`, on ext4 or btrfs, under libostree's lock, in mounts of its own where `/boot` and `/sysroot` are writable. On any failure the menu keeps the names libostree gave. The setup hooks run it too, with `--without <option>`, to take a kernel option away from the version that runs |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-boot-menu@.service` | Started by the parental service, `lock` with the first rules, `unlock` with the last | The boot menu's password. Installed systems mount `/boot` read-only: it becomes writable in the mounts of this unit only |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
@@ -882,6 +900,7 @@ section that describes it.
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote left by another image, or gives it the lowest priority when an app comes from it |
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
+| `85-sterenn-nouveau.rules` (udev) | When the computer finds an NVIDIA card (NVIDIA image) | The open driver (nouveau) for a card that NVIDIA's own leaves without one: older than those it supports, or its key not allowed yet with Secure Boot on |
 | `sterenn-crypto-policies.service` | At the first start after an update | Writes the cryptography policy an administrator chose again from the new system's |
 | `sterenn-manual-index.service` | At boot | The index that searches the manual pages (`apropos`) |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
@@ -899,6 +918,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one. Never for a child whose parent turned linking a phone off |
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at the first login of a new account or of one that comes from another system (`sterenn-tour --first-login`, which removes `~/.config/sterenn/first-steps-pending` once it runs) |
 | `sterenn-sign-in-notices` | The session (autostart `io.github.sterenn_os.SignInNotices.desktop`) | Once notifications show, starts the family board, the explorer's missions, tonight's sky and the capsule of the day, in this order, without waiting for one another |
+| `sterenn-rescue-shell` | systemd, at each start (a generator, `/usr/lib/systemd/system-generators`) | In the rescue and emergency modes asked for in the boot menu, root's shell opens without a password, as root has none. Not when a start that fails ends there by itself |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew, downloads the chosen model by its digest (`ai.rs`), opens Goose in a profile of its own with only read-only tools, on this computer alone, removes what it installed. Before it uses the key, it looks at whose program listens on the port. `serve` runs llmman, for the unit. Every Monday `tests/check-ai-assistant.sh` sets it all up for real, as Homebrew moves these tools on its own |
@@ -959,7 +979,8 @@ version" is also what a change of format may count on.
 | `family-link/` | The linked computers ("Linked computers", above) | As `parental-controls/`. A message of a newer version is refused, and the check-up asks for an update | That computer has to be linked again. With the signing key damaged (`answer.key`, kept as `answer.key.unreadable`), all of them |
 | `backup/config.json` | The family backup's set-up | Keeps the keys it does not know when a parent changes the set-up | Protect your files and the check-up ask to set it up again. The copies stay on the drive |
 | `backup/state.json`, `ended`, `pruned` | Where the copy stands | As `parental-controls/` | The next copy writes them |
-| `backup/password`, `repository`, `disks/` | The password and the id of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/password`, `disks/` | The password of the copies, root's alone, and the drive's mark for udev | Reads them whole | No copy until the backup is set up again |
+| `backup/repository` | The id of the copies, root's alone | Reads it whole | Missing: the next copy takes it again from the drive, once the password has opened the copies there. Damaged: the drive is said to hold other copies, until a parent starts a new backup |
 | `update-hold`, `update-dropped`, `update-newest`, `starts/tried` | The versions of updates and starts, one line each | Reads the first words of the line, in the order they have today | As on a new computer |
 | `starts/good` | The versions whose login screen showed | Reads a digest alone on each line | None is known: the computer does not go back by itself until one is noted |
 | `starts/never-shown` | The versions left by themselves, still on the disk | Reads the first two words of each line. An older version does not know the file | "Go back" can offer such a version again |
@@ -1038,17 +1059,17 @@ service, with SELinux and the unit's sandbox
 | Where | When | What |
 | --- | --- | --- |
 | `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny). In `lint.yml` alone, the scores of OpenSSF Scorecard |
-| `tests/check-release-steps.py` | Every pull request, `just lint` | The steps that only `main` runs (sign, move the channel tags, promote, recall, release files, README, failure issues), taken from the workflow files and run with stand-ins for the registry and GitHub. A called workflow gets each secret it uses. No input, variable or cached stage that the provenance does not tell. What a person types in the form of a workflow is checked before its use |
+| `tests/check-release-steps.py` | Every pull request, `just lint` | The steps that only `main` runs (sign, move the channel tags, promote, recall, release files, README, failure issues), taken from the workflow files and run with stand-ins for the registry and GitHub. A called workflow gets each secret it uses. No input, variable or cached stage that the provenance does not tell. What a person types in the form of a workflow is checked before its use. The long tests that a draft leaves out run before its merge |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `tests/check-pr-title.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | The title's form ("Area: Summary" in the imperative mood, at most 72 characters with " (#number)") and a plain description |
 | `tests/check-sign-off.py` | Every pull request ("Sign-off", `sign-off.yml`), its examples in `just lint` | Each commit is signed off (`Signed-off-by:`, the Developer Certificate of Origin) by its author or by the pull request's author |
 | `.github/scripts/codeql-result.sh` | Every pull request but those of forks ("All checks") | CodeQL analyzed the commit and found no problem |
-| `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed, the lint among them: the one check the rule on `main` asks for |
+| `.github/scripts/all-checks.sh` | Every pull request ("All checks", `all-checks.yml`) | Waits for every other workflow run of the commit and passes only when they all passed, the lint among them: the one check the rule on `main` asks for. Fails with the first of them that fails |
 | `.github/workflows/devcontainer.yml` | Pull requests that change the development container, and every week | `.devcontainer/` builds with Docker and with rootless Podman, and the apps' tests, `just lint`, the website's build, a fuzz target and the coverage measure run in it |
 | `Containerfile.helpers` | Image build | The apps' unit tests, some of which use the windows as a person does and press each of their controls (`use_check.rs`, `press_check.rs`), clippy, `--check` |
 | `tests/app-screens.py` | Every pull request that changes the apps ("Screens of our apps"), its examples in `just lint` | The screens the unit tests draw are those of `main`, to the pixel, but for the ones the description names ([maintaining.md](maintaining.md), The screens of our apps) |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |
-| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it stops once the test user has a session |
+| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows. For `sterenn-nvidia` and after a merge, it leaves out the desktop and the apps. `sterenn-nvidia` also starts on a graphics card that its driver does not take |
 | `tests/check-fix-has-test.py` | Every pull request ("Pull request title", `pr-title.yml`), its examples in `just lint` | One whose Release note has a "Fix:" line changes a test too, or says why it cannot |
 | `tests/vm-update-test.sh`, `vm-family.sh` | After each `testing` build ("Test image updates", with an issue when it fails), before a stable promotion, and on every pull request that changes the image ("Update from stable", without what needs a signed image in the registry) | Updates from `stable` to the new image with the automatic update, reboots, opens the apps, and for `sterenn` rolls back. What a family set up and wrote must still be there (`tests/kept-files.py`), children's rules must still apply after each step, and the family's backup must open. The boot menu must name the versions rightly after each step. A version without a login screen must be left by itself |
 | `tests/vm-journeys-test.sh`, `tests/journeys/` | Every pull request that changes the image, every Monday on the published `testing`, and before a stable promotion | A family's use of the computer in a virtual machine, in French on a pull request, in English too on the published images: the words read on the screen (tesseract), clicks and keys, each result checked on the system. A journey that fails is tried once more from a kept state of the machine |

@@ -8,8 +8,8 @@
 #
 # Usage: tests/vm-boot-test.sh <image> <output dir>
 #   <image> must be in the root (sudo) podman storage.
-#   BOOT_TEST=short stops once the test user has a session, where the full
-#   test runs on another build of the same system (build-image.yml).
+#   BOOT_TEST=short leaves out the desktop tour and the checks of the apps:
+#   the full test runs on another build of the same system (build-image.yml).
 # Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -406,6 +406,9 @@ elif (( errors == 0 )); then
 fi
 # /var after the test's use: a session, a few apps, the parental checks
 log "/var after the test: $(vm 'du -sxm /var' 2>/dev/null | cut -f1 || echo '?') MB (${var_size:-?} MB after the first boot)"
+
+# (last: it changes the settings of the next starts)
+[[ "${IMAGE}" != *-nvidia* ]] || no_nvidia_driver_checks || errors=1
 
 (( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
 log "Boot test passed"

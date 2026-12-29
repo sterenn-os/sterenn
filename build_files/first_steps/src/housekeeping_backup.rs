@@ -59,7 +59,10 @@ fn notice(family: &Family) -> Option<(&'static str, String, String)> {
     // makes it)
     if family.days().is_none()
         && !family.plugged
-        && matches!(family.state.problem, Some(Problem::Gone | Problem::Failed))
+        && matches!(
+            family.state.problem,
+            Some(Problem::Gone | Problem::Cut | Problem::Failed)
+        )
     {
         return Some((
             "first",
@@ -170,6 +173,7 @@ mod tests {
         // A first copy cut short, the drive gone since: plug it in. One
         // stopped on purpose: nothing
         assert_eq!(told(Some(Problem::Gone), false, None), Some("first"));
+        assert_eq!(told(Some(Problem::Cut), false, None), Some("first"));
         assert_eq!(told(Some(Problem::Stopped), false, None), None);
         // Getting old, the drive away
         assert_eq!(told(None, false, Some(20)), Some("old"));

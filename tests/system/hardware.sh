@@ -189,9 +189,8 @@ slow_disk_check() {
         echo $(( ($(date +%s%N) - s) / 1000000 ))')"
     echo "400 requests take ${start} ms"
     (( start > 1000 )) || problem "the test did not slow the disk"
-    # (mcelog: as in vm-lib.sh, the machine's processor)
-    failed="$(vm 'systemctl --failed --no-legend --plain')"
-    for unit in $(awk '$1 !~ /^mcelog/ { print $1 }' <<< "${failed}"); do
+    failed="$(vm_failed_units)" || problem "no list of the failed units with a slow disk"
+    for unit in $(awk '{ print $1 }' <<< "${failed}"); do
         problem "${unit} fails with a slow disk"
         vm "journalctl -b --no-pager -u ${unit} | tail -n 20" || true
     done

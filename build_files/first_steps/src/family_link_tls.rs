@@ -237,7 +237,7 @@ impl Tls {
             vec![CertificateDer::from(spki(public))],
             signing,
         ));
-        let server = rustls::ServerConfig::builder_with_provider(provider.clone())
+        let mut server = rustls::ServerConfig::builder_with_provider(provider.clone())
             .with_protocol_versions(&[&rustls::version::TLS13])?
             .with_client_cert_verifier(Arc::new(ClientKey {
                 known: known.clone(),
@@ -246,6 +246,9 @@ impl Tls {
             .with_cert_resolver(Arc::new(
                 rustls::server::AlwaysResolvesServerRawPublicKeys::new(key.clone()),
             ));
+        // No connection takes up an earlier one: each goes through ClientKey
+        server.send_tls13_tickets = 0;
+        server.session_storage = Arc::new(rustls::server::NoServerSessionStorage {});
         Ok(Tls {
             key,
             known,

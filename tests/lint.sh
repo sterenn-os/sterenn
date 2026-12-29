@@ -228,6 +228,13 @@ for stage in stages[1:]:
 sys.exit(1 if missing else 0)
 EOF
 
+# What starts by itself or gives rights says there why (packages and the files
+# of Homebrew's image need no reason)
+if grep -HnvE '^#|^$| # [^ ]|^([+-] )?(package|brew) ' build_files/image-diff/*.txt; then
+    echo "build_files/image-diff: no reason on these lines, after \" # \""
+    exit 1
+fi
+
 # The NVIDIA image is the standard one with a driver added: what the
 # standard image changes in its base, the NVIDIA one changes too. Pull
 # requests build the NVIDIA image only when they name it
@@ -247,7 +254,8 @@ fi
 # docs/architecture.md
 for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
     'system_files/usr/lib/systemd/user/sterenn-*' 'system_files/usr/libexec/sterenn-*' \
-    'system_files/usr/bin/sterenn-*' 'iso_files/live/sterenn-*' 'iso_files/welcome/sterenn-*' \
+    'system_files/usr/lib/systemd/system-generators/*' 'system_files/usr/bin/sterenn-*' \
+    'iso_files/live/sterenn-*' 'iso_files/welcome/sterenn-*' \
     | grep -v '\.svg$'); do
     name="${file##*/}"
     name="${name%.*}"
@@ -482,7 +490,7 @@ fi
 # Each mutant that .cargo/mutants.toml excuses still exists: a line named
 # there may have moved. Lists them, builds none
 if command -v cargo-mutants >/dev/null; then
-    read -ra packages <<< "$(sed -n 's/^ *PACKAGES: //p' .github/workflows/test-measures.yml)"
+    read -ra packages <<< "$(sed -n 's/^ *packages=(\(-p .*\))$/\1/p' Justfile)"
     (cd build_files/first_steps && cargo mutants --list --no-config "${packages[@]}") \
         | python3 -I tests/mutants.py --exclusions
 fi

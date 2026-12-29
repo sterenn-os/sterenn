@@ -30,6 +30,7 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
    each screen of our apps with those of `main`
    ([docs/maintaining.md](docs/maintaining.md#what-a-pull-request-must-not-break)). Shell scripts, Python
    scripts and workflows are linted. A pull request is merged once this is green.
+   On a draft, the longest of these tests wait until it is ready for review.
 4. Pull requests are squash-merged: the title becomes the commit's subject
    on `main`, and that of one that changes the image a line of the release
    notes, which people who use Sterenn OS read. Write it as
@@ -161,7 +162,7 @@ Rust workspace in `build_files/first_steps`. On Fedora,
 or in a Fedora toolbox on Sterenn OS:
 
 ```bash
-sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel libxcrypt-devel libcurl-devel glibc-static python3
+sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel libxcrypt-devel libcurl-devel pam-devel glibc-static python3
 cd build_files/first_steps
 cargo test --locked                                              # the unit tests
 cargo clippy --locked --all-targets -- -D warnings               # a warning fails the image build

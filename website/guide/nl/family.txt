@@ -22,6 +22,16 @@ Aan het eind van de rondleiding Eerste stappen ziet een ouder **Wie gebruikt dez
 
 Daarna kan de persoon op dezelfde plek het eigen wachtwoord wijzigen, en de afbeelding in het [Bedieningspaneel](../look/#picture).
 
+## Een account verwijderen {#remove-account}
+Een ouder verwijdert een account op dezelfde plek: **Instellingen**, dan **Systeem- en gebruikersaccounts**, dan **Gebruikers**. Kopieer eerst wat die persoon wil bewaren: de bestanden blijven op de computer, maar de andere accounts kunnen ze niet openen. De briefjes die voor die persoon op het gezinsprikbord zijn achtergelaten verdwijnen met het account, en bij een kind ook de regels, de schermtijd en de geschiedenis. Wat die persoon in de map Familie heeft gezet, blijft daar, voor iedereen.
+
+Dit blijft, alleen voor beheerders:
+
+- De bestanden van die persoon, die evenveel ruimte innemen als voorheen.
+- De kopieën op de back-upschijf, tot de schijf wordt gewist: zie [Een bestand terughalen](../files/#restore).
+- De naam, 180 dagen lang, omdat de vorige versie van het systeem het account nog kan hebben. Ook het systeemlogboek noemt die naam, tot nieuwere regels de plaats innemen.
+- Het wachtwoord, versleuteld, tot de volgende wijziging van een account of wachtwoord. De vorige versie van het systeem bewaart het tot een update die versie vervangt.
+
 ## Een wachtwoord wijzigen of opnieuw instellen {#password | Wachtwoorden}
 - **Je eigen wachtwoord**: open **Instellingen**, dan **Systeem- en gebruikersaccounts**, dan **Gebruikers**. Klik op je naam en dan op **Wachtwoord wijzigen**.
 - **Iemand is het eigen wachtwoord vergeten**, een kind of een volwassene: een ouder opent dezelfde pagina met een beheerdersaccount, klikt op de naam van de persoon, dan op **Wachtwoord wijzigen**, en typt een nieuw wachtwoord.

@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::readiness::{Check, Pci};
+use sterenn_apps::edition::NvidiaCard;
 use sterenn_apps::host::Host;
 
 /// An installed system: Parental controls has its row, and the NVIDIA
@@ -47,7 +48,7 @@ fn checks() -> Vec<(&'static str, Vec<Check>)> {
             vec![
                 readiness::wifi(&[wifi(Some("ath10k_pci"))], 1),
                 readiness::sound(sound),
-                readiness::graphics(&[amd]),
+                readiness::graphics(&[amd], None),
                 readiness::memory(16),
                 disk(512, "ntfs"),
             ],
@@ -57,7 +58,7 @@ fn checks() -> Vec<(&'static str, Vec<Check>)> {
             vec![
                 readiness::wifi(&[], 1),
                 readiness::sound(sound),
-                readiness::graphics(&[nvidia(Some("nvidia"))]),
+                readiness::graphics(&[nvidia(Some("nvidia"))], Some(NvidiaCard::Offered)),
                 readiness::memory(16),
                 disk(50, "ext4"),
             ],
@@ -67,7 +68,7 @@ fn checks() -> Vec<(&'static str, Vec<Check>)> {
             vec![
                 readiness::wifi(&[wifi(Some("ath10k_pci"))], 0),
                 readiness::sound(""),
-                readiness::graphics(&[nvidia(Some("nouveau"))]),
+                readiness::graphics(&[nvidia(Some("nouveau"))], Some(NvidiaCard::Offered)),
                 readiness::memory(6),
                 disk(1000, "BitLocker"),
             ],
@@ -77,7 +78,7 @@ fn checks() -> Vec<(&'static str, Vec<Check>)> {
             vec![
                 readiness::wifi(&[wifi(None)], 0),
                 readiness::sound(""),
-                readiness::graphics(&[nvidia(None)]),
+                readiness::graphics(&[nvidia(None)], Some(NvidiaCard::Offered)),
                 readiness::memory(2),
                 readiness::disk(Some(r#"{"blockdevices": []}"#)),
             ],
@@ -87,7 +88,7 @@ fn checks() -> Vec<(&'static str, Vec<Check>)> {
             vec![
                 readiness::wifi(&[], 0),
                 readiness::sound(""),
-                readiness::graphics(&[]),
+                readiness::graphics(&[], None),
                 readiness::memory(0),
                 readiness::disk(None),
             ],
@@ -106,7 +107,7 @@ fn needs() -> Vec<(&'static str, Computer, Nvidia)> {
         battery: None,
     };
     let nvidia = Computer {
-        nvidia: Some(false),
+        nvidia: Some(NvidiaCard::Offered),
         ..known.clone()
     };
     let everything = Computer {

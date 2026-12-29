@@ -25,6 +25,7 @@ on:
       - 'system_files/usr/share/applications/**'
       - 'system_files/usr/share/cosmic/**'
       - 'system_files/usr/share/sterenn/firefox/policies/policies.json'
+      - 'system_files/usr/share/sterenn/nvidia-oldest-card'
       - 'system_files/usr/lib/systemd/system/sterenn-family-link.service'
       - 'website/guide/*/start.txt'
       - '.github/actions/helper-stage/**'

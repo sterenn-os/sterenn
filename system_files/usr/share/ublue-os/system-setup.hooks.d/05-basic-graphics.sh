@@ -8,17 +8,16 @@ set -euo pipefail
 source /usr/lib/ublue/setup-services/libsetup.sh
 
 version-script-check basic-graphics system 1 || exit 0
-# (version 2 of 10-framework.sh did it too: computers that had it are done)
-restart=false
+# (version 2 of 10-framework.sh did it too: computers that had it are done, or
+# are left to that hook)
+changed=""
 if version-script-check framework system 2; then
-    options="$(rpm-ostree kargs)"
-    if [[ " ${options} " == *" nomodeset "* ]]; then
-        plymouth display-message --text="Finishing the installation" || true
-        rpm-ostree kargs --delete-if-present=nomodeset
-        restart=true
-    fi
+    changed="$(unshare --mount /usr/libexec/sterenn-boot-names --without nomodeset)"
 fi
 # (recorded before the restart: with the option still there, for whatever
 # reason, it would restart at every start)
 version-script-commit basic-graphics system 1
-[[ "${restart}" == false ]] || systemctl reboot
+if [[ -n "${changed}" ]]; then
+    plymouth display-message --text="Finishing the installation" || true
+    systemctl reboot
+fi

@@ -61,10 +61,10 @@ Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth
 
 Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de Léa* pasa a ser `Portatil-de-Lea`.
 
-**Qué hay dentro**, en **Tu ordenador**, muestra de qué está hecho el ordenador. En un portátil ASUS, esa página también ofrece **ROG Control Center**, que ajusta los ventiladores, la iluminación del teclado y el rendimiento: haz clic en **Instalar** junto al modelo, escribe la contraseña de un administrador y luego haz clic en **Abrir**.
+**Qué hay dentro**, en **Tu ordenador**, muestra de qué está hecho el ordenador. En un portátil ROG o TUF de ASUS, esa página también ofrece **ROG Control Center**, que ajusta los ventiladores, la iluminación del teclado y el rendimiento: haz clic en **Instalar** junto al modelo, escribe la contraseña de un administrador y luego haz clic en **Abrir**.
 
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
-Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.
+Con una tarjeta NVIDIA (GTX 16xx, RTX 20xx y posteriores), los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS. Para una tarjeta más antigua, el controlador libre es el adecuado: no hay nada que hacer.
 
 1. Abre el **Centro de control**, luego **Controlador NVIDIA** en **Tu ordenador**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
 2. Reinicia cuando esté lista.

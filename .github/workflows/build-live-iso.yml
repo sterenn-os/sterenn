@@ -7,7 +7,8 @@
 name: Build live ISO
 
 on:
-  # Run by hand: the ISOs of the current stable image, published once tested
+  # Run by hand on main: the ISOs of the current stable image, published once
+  # tested. On another branch: those of the testing image, tested only.
   workflow_dispatch:
   # promote-stable.yml, before stable moves: the ISOs of the image about to be
   # promoted, tested only. That workflow publishes them once stable has moved,
@@ -35,10 +36,11 @@ on:
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
-  # Installed systems follow this tag. PR test builds use testing.
-  FOLLOW_TAG: ${{ github.event_name == 'pull_request' && 'testing' || 'stable' }}
+  # Installed systems follow this tag: stable from main, testing from a pull
+  # request or another branch, which publish nothing
+  FOLLOW_TAG: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing' }}
   # The images put in the ISOs: the followed tag's, or promote-stable.yml's
-  IMAGE_TAG: ${{ inputs.image_tag || (github.event_name == 'pull_request' && 'testing' || 'stable') }}
+  IMAGE_TAG: ${{ inputs.image_tag || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && 'stable' || 'testing') }}
   # The tool that builds the live ISO, at a pinned commit (it has no
   # releases). Its Renovate update is paused until Bluefin's ISOs move to its
   # rewrite (see .github/renovate.json5).
@@ -140,9 +142,9 @@ jobs:
       # The live session's own files as the image's commit has them, so the
       # live session matches the system it installs (main's may already
       # differ from stable's). The build and test tools stay main's.
-      # Pull requests test their own.
+      # Pull requests and branches test their own.
       - name: Live session files of the image
-        if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request'
+        if: steps.image.outputs.published == 'true' && env.FOLLOW_TAG == 'stable'
         run: |
           set -euo pipefail
           image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
@@ -216,6 +218,9 @@ jobs:
           name="${IMAGE_NAME,,}-live-amd64"
           mkdir -p output
           mv "${titanoboa_dir}/output.iso" "output/${name}.iso"
+          # For the install test: the version that must start
+          skopeo inspect --retry-times 3 --format '{{index .Labels "org.opencontainers.image.version"}}' \
+            "docker://${image_ref%:*}@${digest}" > "output/${name}.version"
           {
             echo "name=${name}"
             echo "image=${image_ref%:*}@${digest}"
@@ -483,7 +488,8 @@ jobs:
         if: steps.iso.outputs.found == 'true'
         timeout-minutes: 120
         env:
-          # The version promote-stable.yml put in the ISO (its tag)
+          # The version promote-stable.yml put in the ISO (its tag). Else the
+          # one that the build read in the image
           EXPECTED_VERSION: ${{ inputs.image_tag }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
@@ -495,6 +501,7 @@ jobs:
         run: |
           # The image installed systems follow
           follow="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${FOLLOW_TAG}"
+          export EXPECTED_VERSION="${EXPECTED_VERSION:-$(< "output/${ISO_NAME}.version")}"
           tests/vm-iso-install-test.sh "output/${ISO_NAME}.iso" "${follow}" "${RUNNER_TEMP}/iso-install-test"
 
       - name: Publish the install test results

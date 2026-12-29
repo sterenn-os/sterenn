@@ -6,7 +6,7 @@
 use std::ops::Range;
 
 /// The user ids of people: login.defs' UID_MIN, and below its UID_MAX
-const IDS: Range<u32> = 1000..60000;
+pub const IDS: Range<u32> = 1000..60000;
 
 /// A person's account
 #[derive(Clone, Debug, PartialEq, Eq)]

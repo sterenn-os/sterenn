@@ -22,8 +22,8 @@ pub struct State {
     pub(super) localsend: bool,
     /// None: no laptop battery whose charge can be limited
     pub(super) battery_limit: Option<bool>,
-    /// None: no NVIDIA graphics card. Some(true): the NVIDIA edition runs
-    pub(super) nvidia: Option<bool>,
+    /// None: no NVIDIA graphics card
+    pub(super) nvidia: Option<NvidiaCard>,
     /// The NVIDIA edition with Secure Boot on: its driver key, when it is
     /// not enrolled yet
     pub(super) driver_key: Option<DriverKey>,
@@ -90,9 +90,9 @@ impl Present {
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),
             disks: !crate::disks::read().is_empty(),
             nvidia: match crate::edition::nvidia() {
-                Some(true) => driver_key() == Some(DriverKey::Missing),
-                Some(false) => true,
-                None => false,
+                Some(NvidiaCard::InUse) => driver_key() == Some(DriverKey::Missing),
+                Some(NvidiaCard::Offered) => true,
+                Some(NvidiaCard::Older) | None => false,
             },
             tablet: !devices::Tablets::read().is_empty() || devices::driver_installed(),
             bluetooth: std::fs::read_dir("/sys/class/bluetooth")
@@ -240,7 +240,7 @@ pub fn read_state() -> State {
         localsend: has(LOCALSEND),
         battery_limit,
         nvidia,
-        driver_key: if nvidia == Some(true) {
+        driver_key: if nvidia == Some(NvidiaCard::InUse) {
             driver_key()
         } else {
             None

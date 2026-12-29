@@ -172,6 +172,77 @@ fn set_up_refuses_what_it_cannot_do() {
     assert!(crate::config().is_none());
 }
 
+/// Another drive chosen while a copy goes to the first one: that copy
+/// stops, so that its end is not taken for a copy on the new drive
+#[test]
+fn another_drive_chosen_during_a_copy() {
+    const OTHER: &str = "5678-ef01";
+    let host = backup_host("set-up-copying");
+    let first = set_up_backup(&host, true);
+    host.write(&format!("/dev/disk/by-uuid/{OTHER}"), "");
+    let under_way = State {
+        copying: true,
+        ..State::default()
+    };
+    host.write(backup_files::COPYING, "");
+    crate::save(&under_way);
+    // It cannot be stopped: nothing changes
+    host.program("systemctl", "exit 1");
+    host.set_input("new one\n");
+    assert_eq!(set_up(OTHER, true, true, &[]), 1);
+    assert_eq!(crate::config(), Some(first));
+    assert_eq!(crate::state(), under_way);
+    let password = || std::fs::read_to_string(host.path(PASSWORD)).unwrap();
+    assert_eq!(password(), "correct horse");
+    assert!(!host.exists(NEW_PASSWORD));
+    // As the copy's service ends once stopped (backup_copy::ended)
+    host.program(
+        "systemctl",
+        r#"[ "$1" != stop ] || rm "$ROOT/run/sterenn-backup/copying""#,
+    );
+    host.set_input("new one\n");
+    assert_eq!(set_up(OTHER, true, true, &[]), 0);
+    assert_eq!(crate::config().unwrap().disk, OTHER);
+    assert_eq!(crate::state(), State::default());
+    assert_eq!(password(), "new one");
+    let calls = host.calls();
+    let service: Vec<&String> = calls
+        .iter()
+        .filter(|call| call.ends_with(" sterenn-backup.service"))
+        .skip(1)
+        .collect();
+    assert_eq!(
+        service,
+        [
+            "systemctl stop sterenn-backup.service",
+            "systemctl start --no-block sterenn-backup.service"
+        ]
+    );
+}
+
+/// Cut between restic's first files and its "config": set up again, a new
+/// folder takes the place of that one, which stays beside it
+#[test]
+fn a_set_up_cut_short_starts_again() {
+    let host = backup_host("set-up-cut");
+    let at = host.path(SETTING_UP);
+    let folder = at.join(backup_files::FOLDER);
+    std::fs::create_dir_all(folder.join("keys")).unwrap();
+    std::fs::write(folder.join("keys/1a2b"), "key").unwrap();
+    // (restic makes no copies in a folder that has a key)
+    host.write(
+        "/restic/init.sh",
+        r#"[ ! -e "$repo/keys" ] || { rm "$repo/config"; exit 1; }"#,
+    );
+    host.set_env("PKEXEC_UID", "1000");
+    assert_eq!(set_up(DISK, false, true, &[]), 0);
+    assert!(folder.join("config").is_file() && !folder.join("keys").exists());
+    let aside = at.join(format!("{} - set aside 2026-12-17", backup_files::FOLDER));
+    assert!(aside.join("keys/1a2b").is_file());
+    let given = format!("chown -R --no-dereference 1000 {}", aside.display());
+    assert!(changes(&host).contains(&given));
+}
+
 #[test]
 fn copies_made_with_another_password_are_left_as_they_are() {
     let host = backup_host("other-password");
@@ -400,6 +471,42 @@ fn a_new_backup_sets_the_damaged_copies_aside() {
     assert!(third.symlink_metadata().unwrap().file_type().is_symlink());
 }
 
+/// Nothing of the copies there moves until the new folder is ready and its
+/// id kept: the next copies go on with them
+#[test]
+fn a_new_backup_that_fails_leaves_the_copies_there() {
+    let host = backup_host("renew-fails");
+    set_up_backup(&host, false);
+    let at = host.path(SETTING_UP);
+    let folder = at.join(backup_files::FOLDER);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("config"), "the old one").unwrap();
+    let on_the_drive = || std::fs::read_dir(&at).unwrap().count();
+    let old = || std::fs::read_to_string(folder.join("config")).unwrap() == "the old one";
+    // (a full drive: restic wrote a part)
+    host.write("/restic/init.sh", r#"rm "$repo/config"; exit 1"#);
+    assert_eq!(renew(1000), 1);
+    assert!(old() && on_the_drive() == 1);
+    std::fs::remove_file(host.path("/restic/init.sh")).unwrap();
+    std::fs::write(at.join(NEW), "a file of someone").unwrap();
+    // The id cannot be written
+    let id = host.path(REPOSITORY);
+    std::fs::remove_file(&id).unwrap();
+    std::fs::create_dir_all(id.join("in the way")).unwrap();
+    assert_eq!(renew(1000), 1);
+    assert!(old() && on_the_drive() == 1);
+    std::fs::remove_dir_all(&id).unwrap();
+    assert!(!at.join(NEW).exists());
+    // The computer went off while the new one was made, a link has the name
+    // for the old one
+    std::fs::create_dir_all(at.join(NEW).join("keys")).unwrap();
+    let aside = format!("{} - set aside 2026-12-17", backup_files::FOLDER);
+    std::os::unix::fs::symlink("nothing", at.join(aside)).unwrap();
+    assert_eq!(renew(1000), 0);
+    assert!(!old() && !at.join(NEW).exists());
+    assert_eq!(std::fs::read_to_string(id).unwrap().trim(), ID);
+}
+
 #[test]
 fn a_new_backup_waits_for_the_drive_and_the_copy() {
     let host = backup_host("renew-refused");
@@ -416,9 +523,31 @@ fn a_new_backup_waits_for_the_drive_and_the_copy() {
     std::fs::remove_file(host.path(backup_files::COPYING)).unwrap();
     host.program("mount", "exit 32");
     assert_eq!(renew(1000), 1);
+    // No room for a new one: the copies are back in their place, still
+    // root's, without what restic could write
     host.program("mount", r#"touch "$4/.mounted""#);
+    let at = host.path(SETTING_UP);
+    let folder = at.join(backup_files::FOLDER);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("config"), "old").unwrap();
     restic_answers(&host, "init", "", 1);
+    host.write("/restic/init.sh", r#"mkdir -p "$repo/keys""#);
     assert_eq!(renew(1000), 1);
+    let there = |folder: &Path| -> Vec<String> {
+        let entries = std::fs::read_dir(folder).unwrap().flatten();
+        let mut names: Vec<String> = entries
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(there(&folder), ["config"]);
+    assert_eq!(
+        std::fs::read_to_string(folder.join("config")).unwrap(),
+        "old"
+    );
+    assert_eq!(there(&at), [backup_files::FOLDER]);
+    assert!(!host.calls().iter().any(|call| call.starts_with("chown ")));
 }
 
 /// Without a password, set up where none was kept before

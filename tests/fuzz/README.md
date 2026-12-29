@@ -13,6 +13,8 @@ what must hold whatever the input:
 | `parental_files` | Rules, a child's requests, time used and given, the focus file | Rules, requests and time used are written back as read |
 | `filter_log` | A child's filter log, the sites a parent types | A site belongs to its own base site |
 | `download_links` | Links given to Downloads, the engine's list | |
+| `browser_messages` | Everything a browser's extension sends to the downloads' engine | A line of the list has a web link or none, a browser's own download is a file of a folder, a line reads the same once written again |
+| `video_answers` | What the video tool prints of a page: formats, a list, why it gave up | A list has only web links, a title gives a plain file name |
 | `login_module` | The account and the way in that someone types at a login, and what the parental controls' check prints | A refusal always refuses, no name reads the rules of another account |
 
 `.github/workflows/fuzz.yml` runs each target for a minute on pull

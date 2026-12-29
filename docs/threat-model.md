@@ -27,7 +27,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 
 | Data | Where | Who can read it | Kept |
 | --- | --- | --- | --- |
-| Each person's files | Their home folder (mode 700) | That person | Until they delete them |
+| Each person's files | Their home folder (mode 700) | That person | Until they delete them. A removed account's folder stays, root's alone: the next account made gets its user id (`family_folder.rs`). What it left in the Family folder stays the family's |
 | A child's rules | `/var/lib/sterenn/parental-rules/<user>.json` (640, root and `wheel`, an ACL for the child) | The parents and that child | Until the account stops being a child or is deleted (`sterenn-parental-daemon forget`) |
 | A child's screen time today | `/var/lib/sterenn/parental-controls/<user>.json` | The parents and that child | The day |
 | A child's history (time and hours of each day, time per app) | `/var/lib/sterenn/parental-controls/<user>.history/`, one file a month | The parents | A year of days |
@@ -38,7 +38,13 @@ The parent's password is the boundary: whoever knows it is a parent.
 | Names a child's account asks for while sites are blocked for them | Memory of `sterenn-parental-daemon` | root | Seconds, never written to the disk |
 | Keys of the linked computers | `/var/lib/sterenn/family-link/` | root | Until unlinked |
 | What a linked computer knows of the children here (name, picture, time rules, today's time, requests) | `/var/lib/sterenn/family-link/remote/` of that computer | Its parents | Until unlinked |
-| The family backup | A USB drive a parent chose, restic copies encrypted with a password unless the parent chose none | Whoever has that password, or the drive when there is none. Each person opens their own copies, an administrator everyone's | One a day for a week, one a week for a month, one a month for a year. Those of a removed account stay on the drive, for an administrator alone: a new account with the same name does not get them |
+| The family backup | A USB drive a parent chose, restic copies encrypted with a password unless the parent chose none | Whoever has that password, or the drive when there is none. Each person opens their own copies, an administrator everyone's | One a day for a week, one a week for a month, one a month for a year. Those of a removed account stay on the drive until someone erases them there, for an administrator alone: a new account with the same name does not get them |
+| Notes of the family board | `/var/lib/sterenn/board/<user>/`: a box for each account, which the others cannot list | The person they are for, and their author. Another account that knew a note's name (32 random hex digits) | 30 days once read, or until the account is removed. What a removed account left for others goes when their session looks at their box, unless another account got its user id before: the note is then shown as that one's |
+| Whose family board a parent turned off, and since when | `/var/lib/sterenn/board-off/<user>.<user id>`, an empty file | Every account: the others' boards do not offer to write to that person | Until the board is on again, or the account is removed |
+| The accounts there are or were (name, user id, dates, former names) | `/var/lib/sterenn/accounts.json` and its copy (640, root and `wheel`) | The parents | 180 days after an account is removed: the earlier version of the system may still have it (`accounts_seen.rs`) |
+| What a person's programs wrote in the journal, and the memory of those that crashed | `/var/log/journal/<machine>/user-<user id>*.journal`, `/var/lib/systemd/coredump/` | That person and the administrators | The journal until newer lines need its room, the crashes 5 days. Both go when the account is removed (`family_folder.rs`): the next account made gets its user id |
+| The system's own journal, which names the accounts | `/var/log/journal/<machine>/system*.journal` | The administrators | Until newer lines need its room, a removed account's too |
+| Passwords | `/etc/shadow` (yescrypt) and `/etc/shadow-`, as it was before the last change | root | A removed account's: until the next change of an account or a password. The earlier version of the system keeps its own `/etc` until an update takes its place |
 | What the computer runs | The signed image (`cosign.pub`, `/etc/containers/policy.json`) | Everyone | Until the next update |
 
 ## What is decided on the computer, and what by others
@@ -85,7 +91,7 @@ The parent's password is the boundary: whoever knows it is a parent.
 | An answer for today reaches the child's computer on a later day | It is dropped, and the request shows again to the parents | Tested: unit tests (`family_answers.rs`, `parental_links.rs`) |
 | The link service, which talks to the network, is taken over | It has an account of its own and no key that grants anything. Root takes only regular files from its folders, of a limited size, and follows no link there. A device that holds its connections open does not keep the linked computers out | Tested: unit tests (`family_keys.rs`, `family_answers.rs`) |
 | Someone on another network, in a school or a station, recognizes a linked computer | It announces a fixed number and answers on its port on every network. The handshake refuses anyone but the linked computers | Out of scope beyond that (guide, privacy page) |
-| Someone edits an entry of the boot menu to get a root shell | While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it, or when the menu reads other files: the family check-up says so | Tested: unit tests, boot test, update and ISO install tests (the locked menu starts) |
+| Someone edits an entry of the boot menu to get a root shell | The rescue mode opens one without a password, as root has none (`sterenn-rescue-shell`). While an account has rules, GRUB asks for a password that nobody has to edit an entry, and for none to start one (`parental_boot.rs`). Not done when another system's entry would then ask for it, or when the menu reads other files: the family check-up says so | Tested: unit tests, boot test, update and ISO install tests (the locked menu starts) |
 | Someone starts the computer from a USB stick | Another system ignores the rules | Out of scope (guide: firmware password, no USB start) |
 
 ### The system

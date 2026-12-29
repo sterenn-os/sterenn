@@ -4,7 +4,9 @@
 # run in the boot test, so an app gone would only show when a person runs one.
 #
 # Reads the image's files: the first-boot apps, the Brewfiles, and the app
-# ids, formulas and casks of the ujust recipes. A Flatpak or its runtime at its end of life only warns.
+# ids, formulas and casks of the ujust recipes. A Flatpak or its runtime at its
+# end of life only warns. What the first-boot apps reach beyond their own
+# folders must be what tests/app-permissions.txt says.
 #
 # Usage: tests/check-app-sources.sh <folder with the image's /usr/share>
 # Needs: flatpak with the flathub remote (--user), brew.
@@ -23,9 +25,13 @@ flatpak_ids() {
     grep -ohE '\b[a-z][a-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_.-]*[A-Za-z0-9]\b' \
         | grep -vE '^com\.system76\.Cosmic|\.(desktop|service|json|sh|conf|list|toml|flatpakrepo|filter)$' || true
 }
-{
+# The apps of the first boot
+first_boot() {
     awk '/^\[Flatpak Preinstall / { app = substr($3, 1, length($3) - 1) }
-        /^IsRuntime=false/ { print app }' "${share}"/flatpak/preinstall.d/*.preinstall
+        /^IsRuntime=false/ { print app }' "$1"/usr/share/flatpak/preinstall.d/*.preinstall
+}
+{
+    first_boot "$1"
     sed -n 's/^flatpak "\([^"]*\)".*/\1/p' "${brewfiles[@]}" 2>/dev/null
     grep -hE 'flatpak +(install|info|run|uninstall)|apps=\(|\|flatpak\|' "${just_dir}"/*.just | flatpak_ids
 } | sort -u > flatpaks.txt
@@ -56,6 +62,31 @@ while IFS= read -r runtime; do
     ended="$(end_of_life "${info}")"
     [[ -z "${ended}" ]] || echo "::warning::The runtime ${runtime} of $(sed -n "s|^${runtime} ||p" runtimes.txt | xargs) is end-of-life on Flathub: ${ended}"
 done < <(cut -d ' ' -f 1 runtimes.txt | sort -u)
+
+# What the first-boot apps of this repository reach, from their metadata
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+: > reached.new
+places='(host|host-[a-z]+|home|xdg-config|xdg-data|xdg-data/flatpak(/.*)?)(:[a-z]+)?|[~/].*'
+while IFS= read -r app; do
+    metadata="$(flatpak remote-info --user --show-metadata flathub "app/${app}/x86_64/stable")" \
+        || { problem "Flathub does not say what ${app} reaches"; continue; }
+    awk -F= -v app="${app}" '/^\[/ { context = ($0 == "[Context]") }
+        context && $1 ~ /^(devices|filesystems|sockets)$/ {
+            n = split($2, kinds, ";")
+            for (i = 1; i <= n; i++) print app, $1 "=" kinds[i]
+        }
+        /^org\.freedesktop\.(Flatpak|systemd1)=/ { print app, $0 }' <<<"${metadata}" \
+        | grep -E " (devices=all|sockets=(session|system)-bus|filesystems=(${places})|org\..*)$" >> reached.new
+done < <(first_boot "${here}/../system_files")
+LC_ALL=C sort reached.new > reached.txt
+sed -n 's/^\([^#].*\) # .*/\1/p' "${here}/app-permissions.txt" | LC_ALL=C sort > known.txt
+echo "What the first-boot apps reach: $(wc -l < reached.txt) lines"
+while IFS= read -r line; do
+    problem "tests/app-permissions.txt lacks: ${line}"
+done < <(LC_ALL=C comm -23 reached.txt known.txt)
+while IFS= read -r line; do
+    problem "tests/app-permissions.txt has, and Flathub no longer: ${line}"
+done < <(LC_ALL=C comm -13 reached.txt known.txt)
 
 # Homebrew: taps first, so their formulas and casks are known
 { echo ublue-os/tap; sed -n 's/^tap "\([^"]*\)".*/\1/p' "${brewfiles[@]}" 2>/dev/null; } | sort -u > taps.txt
@@ -98,7 +129,7 @@ while read -r kind name; do
 done < brew.txt
 
 if (( problems > 0 )); then
-    echo "::error::${problems} app or tool sources are gone: update the recipes or lists that name them"
+    echo "::error::${problems} app or tool sources are gone or changed: update the recipes or lists that name them"
     exit 1
 fi
 echo "All $(wc -l < flatpaks.txt) Flatpak refs and $(wc -l < brew.txt) Homebrew formulas and casks exist"

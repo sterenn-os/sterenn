@@ -10,7 +10,7 @@
 # - upload-iso.sh (CI) counts both ISOs of a run, and tries an upload again.
 # - english_only.py (image build) names COSMIC's texts without a translation.
 # - 06-kernel.sh (image build) takes the newest kernel that fits the image.
-# - pick-parts.sh (CI) picks the parts of the system test for a change.
+# - pick-parts.sh (CI) picks test parts, vm-lib.sh tells a new SELinux refusal.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -256,6 +256,21 @@ etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
 grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
     && ok || fail "reset password: the list of accounts (${output})"
 grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"
+# A session that cannot give new files the label of the system's: written in
+# place. The old one stays beside, in the shadow- that has it already, or not
+# at all: the account tools could not write over one with another label
+stub stat '[[ "$2" != %C ]] || { [[ "$3" == */etc/shadow || -s "$3.label" ]] && echo shadow_t || echo other; exit; }
+exec /usr/bin/stat "$@"'
+echo shadow_t > "${etc}/shadow-.label"
+rm "${etc/aaa.0/bbb.1}/shadow-"
+before="$(cat "${etc}/shadow")"
+file="$(stat -c %i "${etc}/shadow")"
+reset_password $'secret\n1\nother pass\nother pass' PASSPHRASE=secret
+{ [[ "${status}" == 0 && "$(cat "${etc}/shadow-")" == "${before}" && "$(cat "${etc}/shadow")" != "${before}" ]] \
+    && [[ "$(stat -c %i "${etc}/shadow")" == "${file}" && ! -e "${etc}/.shadow.sterenn" ]] \
+    && [[ ! -e "${etc/aaa.0/bbb.1}/shadow-" ]]; } \
+    && ok || fail "reset password without the label: ${output} ($(ls -la "${etc}"))"
+rm "${STUBS}/stat" "${etc}/shadow-.label"
 # Three wrong passphrases: nothing found, nothing changed
 cp "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow" "${T}/shadow-before"
 reset_password $'a\nb\nc' PASSPHRASE=secret
@@ -289,7 +304,8 @@ run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
 [[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
 
 # --- sterenn-report-bug: no account or person's name in the report ---------
-sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|" \
+# (no /etc/hostname, as on a computer that has no name yet)
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|; s|/var/lib/sterenn/family-link|${T}/family-link|; s|/etc/hostname|${T}/hostname|" \
     "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
 mkdir -p "${T}/family-link/remote"
 echo '{"name": "Salon Dupond", "children": [{"user": "zoe", "name": "Zoé"}, {"user": "max", "name": "Max"}]}' \
@@ -308,6 +324,20 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
     && [[ "${report}" == *"https://files.example.org/r.pdf"* ]] \
     && ! grep -qiE "lea|léa|marie|dupon|\btom\b|zo[eé]|salon|attic|secret|pw@" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name or a token: ${report}"
+run HOME=/home/marie STERENN_REPORT_ERROR="cp: '/home/marie/Documents/Fiche de paie.pdf': No space left
+/run/media/marie/Clé de Mamie Jeanne/photos: Read-only
+/var/home/lea/Musique/chanson.mp3: gone, /home/marie/.config/cosmic/theme: Permission denied
+/home/marie/Lettre d'Amélie.pdf: gone, '/home/marie/L’été.odt': gone" "${T}/sterenn-report-bug" url
+report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).split("Error:\n")[1])' "${output}")"
+[[ "${report}" == "cp: '~/…': No space left
+/run/media/<user>/…: Read-only
+/var/home/<user>/…: gone, ~/.config/cosmic/theme: Permission denied
+~/…: gone, '~/…': gone"* ]] \
+    && ok || fail "report-bug keeps the name of a file or a drive: ${report}"
+# (a home folder that starts like another one)
+run HOME=/home/a STERENN_REPORT_ERROR="/home/alex/Notes.txt: gone" "${T}/sterenn-report-bug" url
+[[ "$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")" == *$'\n/home/alex/…: gone'* ]] \
+    && ok || fail "report-bug takes a home folder for another one: ${output}"
 
 # --- sterenn-system-info: a unit's name can hold an account's or a drive's --
 mkdir -p "${T}/units/system" "${T}/units/user"
@@ -320,6 +350,13 @@ run bash "${T}/sterenn-system-info"
     && grep -qxF "Failed user services: none" <<<"${output}"; } \
     && ok || fail "system-info: $(grep Failed <<<"${output}")"
 stub systemctl
+# A real computer: the program says "none", and fails
+stub systemd-detect-virt 'echo "${VIRT:-none}"; [[ -n "${VIRT:-}" ]]'
+for virtual in "" kvm; do
+    run VIRT="${virtual}" bash "${T}/sterenn-system-info"
+    [[ "$(grep -A1 "^Virtual machine" <<<"${output}" | head -n 2 | cut -d, -f1)" == "Virtual machine: ${virtual:-no}
+Firmware: "* ]] && ok || fail "system-info, virtual machine: ${output}"
+done
 
 # --- sterenn-ai-assistant: the AI assistant, in the account only -----------
 # Homebrew in a folder of its own. Llmman's API answers through curl's stub:
@@ -524,6 +561,48 @@ echo '{"auths": {"registry.example": {}}, "cliPluginsExtraDirs": ["/opt/plugins"
 chmod 600 "${T}/docker-own/.docker/config.json"
 docker_has docker-own '. == {auths: {"registry.example": {}}, cliPluginsExtraDirs: ["/opt/plugins", $plugins]}' \
     "an account's own settings"
+
+# --- 20-framework.sh: Framework's tool and wallpapers, by the account that has
+# Homebrew, and the sound of the Framework Desktop in each one
+brew="${T}/linuxbrew/.linuxbrew"
+sed -e "s|^source .*|source ${T}/libsetup.sh|; s|/sys/devices/virtual/dmi/id/|${T}/dmi/|" \
+    -e "s|=/home/|=${T}/|; s|=/usr/share/|=${PWD}/system_files/usr/share/|" \
+    system_files/usr/share/ublue-os/user-setup.hooks.d/20-framework.sh > "${T}/framework.sh"
+mkdir -p "${T}/dmi" "${brew}/bin"
+printf '#!/usr/bin/bash\n%s\n' 'if [[ "$1" == shellenv ]]; then echo "export PATH=\"${0%/*}:${PATH}\""; exit; fi' \
+    'echo "brew $*" >> "${LOG}"' '[[ -z "${OFFLINE:-}" && -f "${2#--file=}" ]]' > "${brew}/bin/brew"
+chmod +x "${brew}/bin/brew"
+# Usage: framework <account> <what it is> <exit status> <what Homebrew installs>
+framework() {
+    mkdir -p "${T}/$1"
+    run HOME="${T}/$1" bash "${T}/framework.sh"
+    [[ "${status}" == "$3" && "$(cat "${LOG}")" == "$4" ]] && ok || fail "framework hook, $2: ${status}, ${output}, $(cat "${LOG}")"
+}
+sound() { [[ -f "${T}/$1/.config/wireplumber/wireplumber.conf.d/51-framework-desktop.conf" ]]; }
+bundle="brew bundle --file=${PWD}/system_files/usr/share/ublue-os/oem/Framework/packages.Brewfile"
+framework fw-other "no maker" 0 ""
+echo "Framework Desktop" > "${T}/dmi/product_name"
+echo LENOVO > "${T}/dmi/chassis_vendor"
+framework fw-other "another maker" 0 ""
+! sound fw-other && ok || fail "framework hook: another maker gets its sound"
+echo Framework > "${T}/dmi/chassis_vendor"
+OFFLINE=1 framework fw-owner "without a network" 1 "${bundle}"
+framework fw-owner "at the next login" 0 "${bundle}"
+sound fw-owner && ok || fail "framework hook: no sound setting for the Framework Desktop"
+framework fw-owner "once done" 0 ""
+echo "Laptop 13" > "${T}/dmi/product_name"
+framework fw-laptop "a laptop" 0 "${bundle}"
+! sound fw-laptop && ok || fail "framework hook: a laptop gets the Desktop's sound"
+# Root writes everywhere: only checked as someone else, as on GitHub
+if ((EUID != 0)); then
+    chmod a-w "${brew}"
+    framework fw-child "an account that does not have Homebrew" 0 ""
+    chmod u+w "${brew}"
+else
+    echo "framework hook: an account without Homebrew is not checked as root"
+fi
+mv "${brew}" "${brew}.aside"
+framework fw-child "before Homebrew is there" 0 ""
 
 # --- sterenn-games-folder: the Games folder, and the launchers sent there ----
 # xdg-user-dirs-update --set records a folder. Flatpak keeps in the app's
@@ -769,6 +848,19 @@ installed "ch fr" "" fr_CH.UTF-8
 run REFUSED=marie "${T}/sterenn-user-defaults"
 [[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
     && ok || fail "defaults, an account refused: ${output}"
+# An account cannot keep the login screen waiting: not with a pipe in place of
+# the file that is written, nor for ever in another way
+installed "ch fr" "" fr_CH.UTF-8
+mkdir -p "${U}/home/marie/${CLOCK}"
+mkfifo "${U}/home/marie/${CLOCK}/military_time.tmp"
+run timeout 5 "${T}/sterenn-user-defaults"
+defaults "a pipe" '"ch" "fr" None |true|0'
+stub runuser '[[ "$2" != "${WAITS:-}" ]] || exec tail -f /dev/null; shift 3; exec "$@"'
+installed "ch fr" "" fr_CH.UTF-8
+sed -i 's/timeout 30 /timeout 1 /' "${T}/sterenn-user-defaults"
+run WAITS=marie timeout 5 "${T}/sterenn-user-defaults"
+[[ "${status}" == 0 && "${output}" == *"Account marie: could not apply"* && "$(layout "${U}/home/paul")" == '"ch" "fr" None ' ]] \
+    && ok || fail "defaults, an account that never ends: ${status}, ${output}"
 
 # --- sterenn-clean: only what nothing uses, and the space freed --------------
 stub flatpak
@@ -1047,6 +1139,27 @@ tests/system/windows.py [${every}]
 PARTS
 run "${PWD}/.github/scripts/pick-parts.sh" "looks loks"
 [[ "${status}" == 1 && "${output}" == *'no part "loks"'* ]] && ok || fail "pick-parts.sh, no such part: ${output}"
+
+# --- vm-lib.sh: an SELinux refusal nobody explained ---
+refusal() { # <program> <what> <on what>
+    echo "avc:  denied  { $2 } for  pid=812 comm=\"$1\" capability=33 scontext=system_u:system_r:a_t:s0 tcontext=b tclass=$3 permissive=0"
+}
+unexplained() { # the refusals on the input
+    # shellcheck source=/dev/null
+    (export TESTS_DIR=tests && source <(sed -n '/^selinux_.*() {$/,/^}$/p' tests/vm-lib.sh) && selinux_unknown)
+}
+output="$(sed -n 's/^\([^ #]*\) { \(.*\) } \([^ ]*\) # .*/\1|\2|\3/p' tests/selinux-refusals.txt \
+    | while IFS='|' read -r program what on; do refusal "${program}" "${what}" "${on}"; done | tee "${T}/explained" | unexplained)"
+[[ -s "${T}/explained" && -z "${output}" ]] && ok || fail "SELinux: explained, yet told: ${output}"
+for other in "chcon mac_admin capability" "bootupctl write file" "mandb read file"; do
+    # shellcheck disable=SC2086
+    output="$({ cat "${T}/explained"; refusal ${other}; } | unexplained)"
+    # shellcheck disable=SC2086
+    [[ "${output}" == "$(refusal ${other})" ]] && ok || fail "SELinux: ${other} gives: ${output}"
+done
+# (a program whose name has a space comes in hexadecimal, without quotes)
+output="$(refusal x read file | sed 's/"x"/6120622E7368/' | tee "${T}/spaced" | unexplained)"
+[[ "${output}" == "$(< "${T}/spaced")" ]] && ok || fail "SELinux: a program with a space gives: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

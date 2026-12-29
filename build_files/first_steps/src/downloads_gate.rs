@@ -95,7 +95,7 @@ fn browser_socket(runtime: &Path, id: &str) -> PathBuf {
 
 /// A browser's message: its length (4 bytes, in the computer's order),
 /// then a JSON object. None once the browser goes or says too much.
-fn read_message(from: &mut impl Read) -> Option<Value> {
+pub fn read_message(from: &mut impl Read) -> Option<Value> {
     let mut length = [0u8; 4];
     from.read_exact(&mut length).ok()?;
     let length = u32::from_ne_bytes(length);

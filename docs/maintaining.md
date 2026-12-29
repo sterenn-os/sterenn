@@ -15,7 +15,7 @@ together, [architecture.md](architecture.md).
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds and attests the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks (`build-helpers.yml`), so that pull requests and `main`'s builds find them instead of building them |
 | Every day, 09:47 | `fedora-fixes.yml` | Lists the security fixes, Fedora's and those of the crates in our programs, that `stable` and `testing` lack, in both editions, and keeps the "Security fixes waiting for stable" issue open while one needs a person (below). Then compares the last build of each image we build from, and the kernel of `stable` and `testing` with Fedora's, against the days they may take, and keeps the "Upstreams that stopped moving" issue open while one is late ("An upstream that stopped") |
 | Mondays, 02:41 | `test-journeys.yml` | Uses the published `testing` as a family does, in a virtual machine: it reads the screen, clicks and types, from the first login to a child's day, in every language of the apps (in English and in French on pull requests that change the test, on `dev`) |
-| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, and that the first-boot ones reach no more of the computer than `tests/app-permissions.txt` says, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), that the files copied from other projects are still the same there ("Copied files"), and that `stable` is at most 15 days old and the NVIDIA edition still about 2 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 3 days before that Tuesday (however late GitHub starts the run), once its update tests, journeys and live ISOs pass, then publishes those ISOs |
 | Wednesdays, 05:23 | `check-cosmic-patches.yml` | Tries the login screen's, the panel's and the password dialog's patches on the main branch of COSMIC's code, which the next release comes from, and keeps the "COSMIC patches to adapt before its next release" issue open while one no longer applies. Tests the keys and passwords of the patched login and lock screens on Fedora's code (`tests/greeter`, also on pull requests that change them) |
 | Wednesdays, 05:13 | `check-site.yml` | Looks at the website and the downloads as they are online (`tests/check-live-site.py`): certificates, pages, search, browser extensions, the live ISOs against their signed checksum, links to other sites. Then at `stable` from outside, its signatures, provenance and versions, and at what others say of the project (OpenSSF, the domain's mail records, internet.nl) against the last values (`tests/published-state.json`) |
@@ -270,10 +270,14 @@ build or the tests is not listed. The Full Changelog link covers it.
 `build-live-iso.yml` builds one ISO per image (with the live session files,
 `iso_files/`, of the commit the image was built from) and installs each in
 a virtual machine. `promote-stable.yml` runs it on the image about to become
-`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved. Run
-by hand, it rebuilds the ISOs of the current `stable` and uploads them if
-the installed systems start.
+`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved.
 
+- **By hand on `main`**, it rebuilds the ISOs of the current `stable` and
+  puts them online if the installed systems start.
+- **By hand on another branch**, made from `main`, it puts the `testing`
+  image in the ISOs, with the branch's `iso_files/`, installs them the same
+  way and publishes nothing. They stay for a week in the run's artifacts, to
+  try them on a computer: `gh workflow run build-live-iso.yml --ref <branch>`.
 - Both ISOs together must stay under **10 GB**, R2's free tier. Over
   9.5 GB in the bucket, the upload warns and opens an issue. Over 10 GB, the
   new ISOs are not published. Each upload counts both ISOs of the run at
@@ -453,10 +457,12 @@ the login screen's `sterenn-vm-display`.
 `check-cosmic-version.yml` follows the Fedora release of Fedora's `latest`
 bootable image, once Universal Blue builds NVIDIA's modules for it. Its pull
 request for a new Fedora release is **merged by hand**: the
-pull request build only boot-tests the image, not the ISO install. Before
-merging, run `build-live-iso.yml` by hand on the branch (or right after the
-merge) and check the install test. A Fedora release that ships an older
-COSMIC than the pinned one is never proposed.
+pull request build only boot-tests the image, not the ISO install, which
+needs a published image. Once the merged commit is in `testing`, run
+`build-live-iso.yml` by hand on a branch ("Live ISOs", above) and check the
+install test: the next promotion stops there if the installer is broken.
+A Fedora release that ships an older COSMIC than the pinned one is never
+proposed.
 What that release breaks shows months before: see the "What the next Fedora
 breaks" issue, which `check-next-fedora.yml` writes again each week.
 
@@ -531,9 +537,19 @@ does most of its work there, right after `ostree-finalize-staged.service`.
   step. A `.conf.new` file left there is read by nothing, and goes with the
   next update.
 - **What happened**: `journalctl -u sterenn-boot-names`, with each name
-  written. "The boot menu keeps its names" comes with its reason.
+  written. "The boot menu stays as it is" comes with its reason.
 - **To have libostree's names back**: `sudo systemctl disable --now
   sterenn-boot-names`. They come with the next update.
+- **A kernel option to take away**: `sudo unshare --mount
+  /usr/libexec/sterenn-boot-names --without <option>` takes it from the
+  version that runs, in the same way and for good: the next updates take
+  their options from that version. An update that already waits for the
+  restart has its options: restart first. The hooks that run at start
+  (`system-setup.hooks.d`) use it. `rpm-ostree kargs` would write the version
+  that runs a second time, and the earlier one would leave the disk, with "Go
+  back". The image's tests refuse it in a hook. With a `/boot` on another file
+  system than ext4 or btrfs, which only the installer's manual choices give,
+  the option stays and the hook fails at each start.
 
 ### The return to the earlier version
 
@@ -578,17 +594,21 @@ step. The usual causes:
 | "Check the details": a word "is not in the dictionary" | A mistake, or a word that the dictionary lacks | Fix the text, or add the word to `tests/spelling` |
 | "Check the published site": a value of `tests/published-state.json` went down | A score or a record changed outside the repository | Set it right where it is published. Raise the value in the file once it is better |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
+| A virtual machine test: "SELinux refused what tests/selinux-refusals.txt does not explain" | A program of the image, or a new one of Fedora's, does what the policy does not let it | The log has the whole refusal: `scontext` is the program's domain, `path` or `name` the file. Correct the program or its label. When nothing is lost by the refusal, write its line with the reason |
+| "Check app sources": `tests/app-permissions.txt` lacks a line, or has one that Flathub no longer has | A first-boot app reaches more of the computer than before, or less | Look at what it does with it. Write the line with its reason, or remove the app from the first-boot list. Take out a line that is gone |
 | "Copied files" (weekly, in "Check app sources") | A project changed, or no longer has, a file that we copied from it (`build_files/copied-files.txt`) | Read its change (the log has the path), take what is useful into our file, then write the hash of the log in the list. The image does not wait for it: ours goes on working |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or "Dependencies" in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names. An accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Development container" (weekly) | A package of `.devcontainer/Containerfile` left Fedora or changed its name, or a check needs a tool that the container lacks | Fix the package list there. The lint names a tool whose version differs from its workflow's |
 | Image build: "No NVIDIA modules yet for the kernel …" (a warning) | Fedora has a kernel that Universal Blue has not built NVIDIA's modules for yet: `sterenn-nvidia` takes the one before | Nothing for some days. After that, the "Upstreams that stopped moving" issue names it (see "An upstream that stopped" below) |
+| Image build: "NVIDIA's driver does not start at the card …" | A new version of NVIDIA's driver no longer supports its oldest cards, or takes older ones | Write the smallest `devid` without a `legacybranch` of `/usr/share/doc/nvidia-driver/supported-gpus.json` in `system_files/usr/share/sterenn/nvidia-oldest-card` and in the test of `edition.rs`. Change "GTX 16" wherever it is written: Tools, its translations, the guide, the website and `README.md`. People whose card left the list get the open driver at the next start: say so in the release note |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 2 GB more to download | Change "about 2 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once. If it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 | "Sign-off" | A commit without a `Signed-off-by:` line, or signed off by neither its author nor the pull request's author | `git rebase --signoff origin/main`, then push with `--force-with-lease` (CONTRIBUTING.md, "Sign your work") |
-| "All checks" | Another workflow of the same commit failed (the log names it), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks" | Another workflow of the same commit failed (the log names the first one, while others can still run), or was still running after 6 hours | Fix that one: "All checks" runs again with the next push. After a re-run of the other workflow alone, re-run "All checks" too |
+| "All checks": "Did not start on …" | GitHub missed the pull request (`lint.yml`), or its change from a draft to ready for review (the others) | Push the next commit. For the others, making it a draft and ready again is enough |
 | "All checks": "screen(s) changed that the description does not name" | The pull request changes how a screen of our apps looks | See "The screens of our apps" below |
 | "All checks": "GitHub did not start CodeQL" | GitHub missed the pull request | Merge `main` into the branch, or push the next commit: each push starts an analysis |
 | "All checks": "CodeQL did not pass" | CodeQL found a problem in the changed code, or GitHub lacks the result of a language ("configuration not found") | Fix the problem. For a false alarm, dismiss the alert with its reason, then re-run "All checks". For a missing result, merge `main` into the branch |
@@ -624,6 +644,14 @@ image goes through what people do with it:
   changed test, or for a line "No test: ..." in the Tests section that says
   why there is none (`tests/check-fix-has-test.py`).
 
+On a draft, the image build leaves out the journeys and the update from
+stable, and its boot test is the short one. The update test
+(`test-update.yml`) waits too. Marking the pull request as ready for review
+builds its last commit again with all of them, and only then does it get the
+check that the rule on `main` asks for. A draft suits a change that still
+moves, with its review before the long tests. A change that is ready from the
+start is merged sooner without one.
+
 These jobs run beside the boot test, which takes longer. Each one builds the
 image for itself: waiting for a shared copy would take longer than that. A
 defect that got past them all needs a new check in the one that could have
@@ -636,7 +664,8 @@ The apps' unit tests draw every screen they lay out (`fits_check.rs`), and
 each pull request compares them to the pixel with those of `main`
 (`tests/app-screens.py`, the job "Screens of our apps" of the image build).
 A change that only one page needed can move another one: "All checks" fails
-until the description names each screen that changed.
+until the description names each screen that changed, as soon as that job has
+their list.
 
 1. Open the run "Build container image" of the pull request. Its summary
    lists the screens, and its `changed-screens` artifact shows each one
@@ -728,11 +757,11 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 
 Unit tests run at least 90% of the lines of the code the root programs are
 built from (`build_files/first_steps/core`, `keys` and `pam`: the parental
-service, the family folder, the family backup, the torrent gate and the
-login checks, with the shared library), and 70% of the apps' other
-windowless code. The tests' own lines do not count. No module goes under
-50%, or under the share `tests/coverage.py` gives it: what starts programs
-or talks to the network is checked in a virtual machine instead. The
+service, the family folder, the family backup, the boot menu's names, the
+torrent gate and the login checks, with the shared library), and 70% of the
+apps' other windowless code. The tests' own lines do not count. No module goes
+under 50%, or under the share `tests/coverage.py` gives it: what starts
+programs or talks to the network is checked in a virtual machine instead. The
 whole code, windows included, stays above 80%. The share of each app is given
 too, without a floor.
 
@@ -743,22 +772,27 @@ computers' service (`link`).
 The same goes for the Shell scripts that run as root: at least 90% of the
 small faults put in each make a check fail (`tests/shell-mutants.py`).
 `tests/shell-mutants.toml` names their tests. The lint fails when a setup
-hook, or a script that a system service, a polkit action or a udev rule starts,
-is missing there.
+hook, a script that a system service, a polkit action or a udev rule starts, or
+a file that one of these reads with `source` is missing there.
 
 `just coverage`, `just mutants` and `just shell-mutants` measure them
 (`tests/coverage.py`, `tests/mutants.py`), and so does the weekly
 [test measures](../.github/workflows/test-measures.yml) run, which opens an
-issue when a measure falls below its floor. After a change to a root
-program, `just mutants 3 main` shows what its tests miss in what changed
-since `main`, and after one to a script, `just shell-mutants <script>`. A
+issue when a measure falls below its floor. Started by hand on a branch, that
+run opens no issue. Of the mutants, it takes those of the code that the branch
+changes, and names the ones missed, without a floor. With `all_mutants`, it
+takes them all, with their floor. The lines covered and the scripts always
+keep theirs. After a change to a root program, `just mutants 3 main`
+shows what its tests miss in what changed since `main`, and after one to a
+script, `just shell-mutants <script>`. A
 mutant of the programs that no test can notice (only what is logged changes,
 an endless loop) goes in `build_files/first_steps/.cargo/mutants.toml` with
 its reason. The lint fails when a line of that file names no mutant any more.
 
 The code that reads what another person or computer wrote (a linked
 computer's messages, list and answers, the parental controls' files and
-filter log, the links given to Downloads) is fuzzed as well:
+filter log, the links given to Downloads, what browsers and the video tool
+tell it) is fuzzed as well:
 [tests/fuzz](../tests/fuzz/README.md) tells how to run a target and replay a
 failure.
 
@@ -1165,8 +1199,9 @@ directly, force a push or delete it, maintainers included. "All checks"
 waits for CodeQL's result and for every other workflow run of the commit, so
 it is the only check the rule names. The others run only when their files
 change, and a check the rule names but that does not run keeps a pull
-request waiting forever. GitHub does not run CodeQL on the pull requests of
-forks, so theirs are merged without its result.
+request waiting forever. On a draft, it has another name ("Checks of the
+draft"), which the rule does not count. GitHub does not run CodeQL on the pull
+requests of forks, so theirs are merged without its result.
 
 A branch pushed with the workflow token starts no workflow, and the runs of
 a pull request opened with it wait for a person's approval ("All checks"

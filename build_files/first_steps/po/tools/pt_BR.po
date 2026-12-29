@@ -1783,6 +1783,9 @@ msgstr "O driver do próprio Linux funciona com esta placa."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Nenhuma placa de vídeo NVIDIA neste computador: o driver livre dele já é o certo."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "O certo para esta placa: o da NVIDIA começa na série GTX 16."
+
 
 
 
@@ -2874,8 +2877,8 @@ msgstr "Cópias dos últimos dias, semanas e meses."
 msgid "The copy is made again each time it is plugged in."
 msgstr "A cópia é refeita sempre que ele é conectado."
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
-msgstr "Os documentos, as fotos, as configurações e o progresso salvo dos jogos de cada conta. Não os jogos em si, a pasta Jogos nem a lixeira."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
+msgstr "Documentos, fotos, configurações e progresso salvo dos jogos de cada conta. Não os jogos, o resto da pasta Jogos, as máquinas virtuais nem a lixeira."
 
 msgid "The drive is not plugged in."
 msgstr "O disco não está conectado."

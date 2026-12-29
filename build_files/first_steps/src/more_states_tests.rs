@@ -113,7 +113,10 @@ pub fn pages() -> Vec<(Tool, &'static str, State)> {
         ),
     ];
     let inside = [
-        ("an NVIDIA card", with(&|state| state.nvidia = Some(true))),
+        (
+            "an NVIDIA card",
+            with(&|state| state.nvidia = Some(NvidiaCard::InUse)),
+        ),
         ("an ASUS laptop", with(&|state| state.asus = Some(false))),
         (
             "an ASUS laptop, its app installed",
@@ -162,12 +165,19 @@ pub fn pages() -> Vec<(Tool, &'static str, State)> {
     ];
     let key = |key| {
         with(&|state| {
-            state.nvidia = Some(true);
+            state.nvidia = Some(NvidiaCard::InUse);
             state.driver_key = key;
         })
     };
     let nvidia = [
-        ("the open driver", with(&|state| state.nvidia = Some(false))),
+        (
+            "the open driver",
+            with(&|state| state.nvidia = Some(NvidiaCard::Offered)),
+        ),
+        (
+            "an older card",
+            with(&|state| state.nvidia = Some(NvidiaCard::Older)),
+        ),
         ("in use", key(None)),
         ("waits", key(Some(DriverKey::Missing))),
         ("at the next restart", key(Some(DriverKey::Queued))),

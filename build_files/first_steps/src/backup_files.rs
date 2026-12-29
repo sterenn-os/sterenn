@@ -6,6 +6,8 @@
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
+use crate::state_files;
+
 /// The backup's folder: what was chosen and where the copy stands, that
 /// everyone may read. The password, root's alone
 pub const DIR: &str = "/var/lib/sterenn/backup";
@@ -154,9 +156,31 @@ impl Config {
         })
     }
 
+    /// Written for everyone to read, with what a newer version of the system
+    /// added to it
+    pub fn save(&self) -> std::io::Result<()> {
+        let path = crate::host::file(CONFIG);
+        let text = state_files::with_unknown_keys(&path, self.to_json()).to_string();
+        state_files::write_whole(&path, &text)
+    }
+
     pub fn includes(&self, user: &str) -> bool {
         !self.left_out.iter().any(|out| out == user)
     }
+}
+
+/// Takes the accounts that are gone out of those left out: one made later
+/// under the same name is in the copy, as any new one
+pub fn forget_left_out(gone: impl Fn(&str) -> bool) -> std::io::Result<()> {
+    let Some(mut config) = Config::load() else {
+        return Ok(());
+    };
+    let before = config.left_out.len();
+    config.left_out.retain(|user| !gone(user));
+    if config.left_out.len() == before {
+        return Ok(());
+    }
+    config.save()
 }
 
 /// Why the last copy did not end
@@ -166,8 +190,10 @@ pub enum Problem {
     Full,
     /// The disk went away in the middle
     Gone,
-    /// Someone pressed Stop, or the computer went off in the middle
+    /// Someone pressed Stop
     Stopped,
+    /// The computer went off in the middle
+    Cut,
     Failed,
     /// The drive holds no copies of this backup: their folder is gone, or
     /// they are other copies (a new backup starts only when a parent asks)
@@ -180,6 +206,7 @@ impl Problem {
             Problem::Full => "full",
             Problem::Gone => "gone",
             Problem::Stopped => "stopped",
+            Problem::Cut => "cut",
             Problem::Failed => "failed",
             Problem::Other => "other",
         }
@@ -190,6 +217,7 @@ impl Problem {
             Problem::Full,
             Problem::Gone,
             Problem::Stopped,
+            Problem::Cut,
             Problem::Failed,
             Problem::Other,
         ]
@@ -244,14 +272,14 @@ impl State {
             .settled(crate::host::file(COPYING).exists())
     }
 
-    /// A copy said to be under way when none runs (the computer went off
-    /// in the middle) is one that stopped
+    /// A copy said to be under way when none runs is one that the computer
+    /// cut short, going off in the middle
     pub fn settled(mut self, running: bool) -> State {
         if self.copying && !running {
             self.copying = false;
             self.checking = false;
             self.left = None;
-            self.problem = self.problem.or(Some(Problem::Stopped));
+            self.problem = Some(Problem::Cut);
         }
         self
     }
@@ -367,6 +395,29 @@ mod tests {
         assert!(Config::lost());
     }
 
+    /// Someone left out, removed since: the next account of that name is in
+    #[test]
+    fn a_removed_account_is_no_longer_left_out() {
+        let host = crate::host::Host::new("backup-left-out");
+        forget_left_out(|_| true).unwrap();
+        assert!(!host.exists(CONFIG));
+        let text = r#"{"disk":"1b2c-3d4e","left_out":["paul","tom"],"newer":[1]}"#;
+        host.write(CONFIG, text);
+        forget_left_out(|_| false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(host.path(CONFIG)).unwrap(),
+            text,
+            "nobody gone: not written again"
+        );
+        forget_left_out(|user| user == "tom").unwrap();
+        let config = Config::load().unwrap();
+        assert!(config.includes("tom") && !config.includes("paul"));
+        // (what a newer version added stays, and everyone may read it)
+        let text = std::fs::read_to_string(host.path(CONFIG)).unwrap();
+        let value: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["newer"], json!([1]));
+    }
+
     #[test]
     fn where_the_copy_stands_is_read_back() {
         let state = State {
@@ -402,7 +453,7 @@ mod tests {
         assert_eq!(state.clone().settled(true), state);
         let after = state.settled(false);
         assert!(!after.copying && after.left.is_none());
-        assert_eq!(after.problem, Some(Problem::Stopped));
+        assert_eq!(after.problem, Some(Problem::Cut));
     }
 
     #[test]

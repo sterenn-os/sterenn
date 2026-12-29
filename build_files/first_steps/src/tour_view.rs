@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::i18n::tr_n;
+use sterenn_apps::edition::NvidiaCard;
 
 pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
     // Accessibility, from the first page: what COSMIC's first-run assistant
@@ -431,7 +432,7 @@ impl<T: Tour> App<T> {
             ));
         }
         match (computer.nvidia, &self.nvidia) {
-            (Some(false), Nvidia::Switched) => {
+            (Some(NvidiaCard::Offered), Nvidia::Switched) => {
                 let mut caption = tr("The NVIDIA edition starts at the next restart.").to_owned();
                 if computer.driver_key {
                     caption.push(' ');
@@ -448,7 +449,7 @@ impl<T: Tour> App<T> {
                     ),
                 ));
             }
-            (Some(false), state) => {
+            (Some(NvidiaCard::Offered), state) => {
                 let switching = *state == Nvidia::Switching;
                 rows.push((
                     "NVIDIA graphics card",

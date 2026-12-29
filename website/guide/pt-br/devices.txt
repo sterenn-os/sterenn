@@ -61,10 +61,10 @@ Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth:
 
 Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Notebook-da-Lea`.
 
-**O que há dentro**, em **Seu computador**, mostra do que o computador é feito. Em um notebook ASUS, essa página também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
+**O que há dentro**, em **Seu computador**, mostra do que o computador é feito. Em um notebook ROG ou TUF da ASUS, essa página também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
 
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
-Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
+Com uma placa NVIDIA (GTX 16xx, RTX 20xx e mais recentes), jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS. Para uma placa mais antiga, o driver livre é o certo: não há nada a fazer.
 
 1. Abra a **Central de controle**, depois **Driver NVIDIA** em **Seu computador**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
 2. Reinicie quando ela estiver pronta.

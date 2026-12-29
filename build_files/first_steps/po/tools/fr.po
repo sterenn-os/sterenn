@@ -1783,6 +1783,9 @@ msgstr "Le pilote de Linux fonctionne avec cette carte."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Pas de carte graphique NVIDIA dans cet ordinateur : son pilote libre est déjà le bon."
 
+msgid "The right one for this card: NVIDIA’s own starts at the GTX 16 series."
+msgstr "Le bon pour cette carte : celui de NVIDIA commence aux GTX 16."
+
 
 
 
@@ -2874,8 +2877,8 @@ msgstr "Des copies des derniers jours, semaines et mois."
 msgid "The copy is made again each time it is plugged in."
 msgstr "La copie se refait chaque fois qu’il est branché."
 
-msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
-msgstr "Les documents, les photos, les réglages et les parties enregistrées de chaque compte. Pas les jeux eux-mêmes, le dossier Jeux ni la corbeille."
+msgid "Documents, photos, settings and game saves of each account. Not the games, the rest of the Games folder, virtual machines or the trash."
+msgstr "Documents, photos, réglages et parties enregistrées de chaque compte. Pas les jeux, le reste du dossier Jeux, les machines virtuelles ni la corbeille."
 
 msgid "The drive is not plugged in."
 msgstr "Le disque n’est pas branché."

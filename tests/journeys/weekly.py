@@ -11,6 +11,28 @@ from screen import Missing
 BLOCKED_SITE = "example.com"
 
 
+# --- Nobody at the computer
+
+
+def away_from_the_computer(person):
+    """Nobody is there any more: the screen goes off and the session locks by
+    itself. Its password opens it again."""
+    screen, computer = person.screen, person.computer
+    session = computer.does(f"loginctl show-user {PARENT} -p Display --value")
+    locked = f"loginctl show-session {session} -p LockedHint --value | grep -qx"
+    # (half a minute, in place of a quarter of an hour)
+    settings = f"/home/{PARENT}/.config/cosmic/com.system76.CosmicIdle/v1"
+    computer.does(f"runuser -u {PARENT} -- sh -c 'mkdir -p {settings} && echo \"Some(30000)\" > {settings}/screen_off_time'")
+    computer.expects("the session does not lock by itself", f"{locked} yes", 120)
+    computer.does(f"rm {settings}/screen_off_time")
+    screen.press("shift")
+    screen.see(PARENT_NAME)
+    screen.shot("locked-by-itself")
+    screen.type(PARENT_PASSWORD)
+    screen.press("ret")
+    computer.expects("the password does not open the session again", f"{locked} no")
+
+
 # --- A child's evening
 
 
@@ -56,6 +78,7 @@ def blocked_site(person):
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     # (what its filter is asked is erased as soon as it is read)
     computer.does("systemd-run --quiet --unit=asked sh -c 'exec tail -q -F /run/sterenn/parental-dns/*.log > /run/asked 2>&1'")
+    person.opens("org.mozilla.firefox")
     person.goes_to(BLOCKED_SITE)
     # (letters told from what is around them: beside the browser's dark page,
     # those of the notification are lost)
@@ -89,6 +112,7 @@ def blocked_site(person):
     person.switches_user()
     person.logs_in(CHILD_NAME, CHILD, CHILD_PASSWORD)
     screen.shot("child-told")
+    person.opens("org.mozilla.firefox")
     person.goes_to(BLOCKED_SITE)
     screen.see("Example Domain", within=60)
     screen.shot("site-opens")
@@ -251,7 +275,8 @@ def nvidia_edition(person):
     """The edition with NVIDIA's driver, on a computer that has such a card
     in its list of devices."""
     screen, computer, t = person.screen, person.computer, person.t
-    computer.does("d=/run/journeys-pci/0000:07:00.0 && mkdir -p $d && echo 0x10de > $d/vendor && echo 0x030000 > $d/class"
+    computer.does("d=/run/journeys-pci/0000:07:00.0 && mkdir -p $d && echo 0x10de > $d/vendor"
+                  " && echo 0x030000 > $d/class && echo 0x2786 > $d/device"
                   " && mount --bind /run/journeys-pci /sys/bus/pci/devices")
     tool(person, t("NVIDIA driver"))
     screen.shot("nvidia")
@@ -270,7 +295,7 @@ def nvidia_edition(person):
 
 
 PARTS = {
-    "evening": [blocked_site, end_of_screen_time, bedtime],
+    "evening": [away_from_the_computer, blocked_site, end_of_screen_time, bedtime],
     "versions": [family_moves_in, new_features_early, back_from_early, nvidia_edition, back_from_nvidia],
 }
 NEEDS = {
