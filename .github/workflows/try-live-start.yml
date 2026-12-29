@@ -1,6 +1,6 @@
 # Trial, on this branch only: starts the live session of a trial ISO several
-# times, up to the desktop, and prints the journal of a start that stays on
-# the language screen.
+# times, up to the desktop. A start that stays on the language screen gets one
+# key press, to see whether the desktop then comes.
 name: Try the live start of a trial ISO
 
 on:
@@ -33,8 +33,6 @@ jobs:
             run: "52543201007"
           - kind: titanoboa-both
             run: "52543201007"
-          - kind: stock
-            run: "52533993527"
     steps:
       - name: Maximize build space
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -68,30 +66,43 @@ jobs:
           python3 - <<'PY'
           path = "tests/vm-iso-install-test.sh"
           text = open(path).read()
-          old = '''    warning "The live session did not start a COSMIC desktop"
+          old = """if wait_for 300 'pgrep -x cosmic-panel'; then
+              sleep 30
+          else
+              warning "The live session did not start a COSMIC desktop"
           fi
-          '''.replace("\n          ", "\n")
-          new = '''    warning "The live session did not start a COSMIC desktop"
-              screenshot "${SHOTS}/00-live-session"
-              vm 'ps -eo pid,etime,stat,args | grep -E "cosmic|sterenn|greetd|localectl|gsettings|pkexec" | grep -v grep
-                  journalctl -b --no-pager | grep -a -i -E "greetd|cosmic|sterenn|localed|polkit|panic|dumped|segfault|oom" | tail -n 150' || true
-              exit 1
+          """.replace("\n          ", "\n")
+          new = """if wait_for 45 'pgrep -x cosmic-panel'; then
+              exit 0
           fi
-          exit 0
-          '''.replace("\n          ", "\n")
+          warning "No desktop 45 s after the language screen"
+          screenshot "${SHOTS}/00-live-session"
+          vm 'ps -eo pid,etime,stat,args | grep -E "cosmic-comp|sterenn-tour|sterenn-live-start|start-cosmic" | grep -v grep' || true
+          # The compositor of the language screen looks at its program only
+          # when something wakes it: one key, as a person would press
+          monitor "sendkey shift"
+          if wait_for 45 'pgrep -x cosmic-panel'; then
+              exit 2
+          fi
+          exit 1
+          """.replace("\n          ", "\n")
           assert old in text
           open("tests/vm-live-start-try.sh", "w").write(text.replace(old, new, 1))
           PY
           chmod +x tests/vm-live-start-try.sh
           failed=0
+          woken=0
           for n in $(seq 1 "${STARTS}"); do
               began="${SECONDS}"
-              if tests/vm-live-start-try.sh output/sterenn-live.iso \
-                  "ghcr.io/sterenn-os/sterenn:${IMAGE_TAG}" "${RUNNER_TEMP}/live-start-${n}"; then
-                  echo "== Live start ${n}: desktop up, $(( SECONDS - began )) s"
-              else
-                  failed=$(( failed + 1 ))
-                  echo "::warning::Live start ${n}: no desktop after $(( SECONDS - began )) s"
-              fi
+              result=0
+              tests/vm-live-start-try.sh output/sterenn-live.iso \
+                  "ghcr.io/sterenn-os/sterenn:${IMAGE_TAG}" "${RUNNER_TEMP}/live-start-${n}" || result=$?
+              case "${result}" in
+                  0) echo "== Live start ${n}: desktop up, $(( SECONDS - began )) s" ;;
+                  2) woken=$(( woken + 1 ))
+                     echo "::warning::Live start ${n}: no desktop, then the desktop after one key press" ;;
+                  *) failed=$(( failed + 1 ))
+                     echo "::warning::Live start ${n}: no desktop, even after one key press" ;;
+              esac
           done
-          echo "::notice::${failed} of ${STARTS} live starts gave no desktop"
+          echo "::notice::${STARTS} live starts: ${woken} needed a key press, ${failed} gave no desktop at all"
