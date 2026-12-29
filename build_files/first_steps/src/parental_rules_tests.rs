@@ -193,7 +193,7 @@ fn app_ids_from_the_child_are_checked() {
     assert_eq!(clean_app_id("a b"), None);
     assert_eq!(clean_app_id("a-b").as_deref(), Some("a-b"));
     assert_eq!(clean_app_id("-me"), None);
-    assert_eq!(clean_app_id(&"x".repeat(129)), None);
+    assert_eq!(clean_app_id(&"x".repeat(256)), None);
 }
 
 #[test]

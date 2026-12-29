@@ -66,7 +66,7 @@ pub(super) fn turn(
         // The same time for the application in front, as the child's
         // session says (only its name comes from the child)
         if let Some(app) = focused() {
-            *usage.today.apps.entry(app).or_default() += elapsed;
+            usage.today.add_app(&app, elapsed);
         }
         // With only a warning, the time past the limit is counted apart
         // too, for the parent's history

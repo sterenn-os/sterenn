@@ -81,6 +81,9 @@ impl Awaited {
     }
 }
 
+/// See Accounts::mark
+pub type Mark = (Option<i64>, String);
+
 /// The accounts seen, by name
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Accounts(BTreeMap<String, Seen>);
@@ -98,7 +101,7 @@ fn folder_id(path: &Path) -> Option<String> {
 }
 
 /// When a folder was made, in seconds since 1970
-fn made(path: &Path) -> Option<i64> {
+pub fn made(path: &Path) -> Option<i64> {
     let made = std::fs::metadata(path).ok()?.created().ok()?;
     i64::try_from(made.duration_since(UNIX_EPOCH).ok()?.as_secs()).ok()
 }
@@ -320,6 +323,13 @@ impl Accounts {
     /// under that name is another account's
     pub fn since(&self, user: &str) -> Option<i64> {
         self.0.get(user).and_then(|seen| seen.since)
+    }
+
+    /// What tells an account from the next one with its name: when the name
+    /// was last free, and the home folder. None while they are not there
+    pub fn mark(&self, user: &str) -> Option<Mark> {
+        let seen = self.0.get(user).filter(|seen| seen.missing.is_none())?;
+        Some((seen.since, seen.home.clone()?))
     }
 
     /// The user id of an account, there or not
