@@ -157,7 +157,7 @@ write_note() { # file "digest version [why]"
 
 # The note of the version set aside, put aside for another image or not: "Go
 # back" drops the version of that image
-set_aside() { cat "${HOLD}" 2>/dev/null || cat "${LEFT}/${HOLD##*/}" 2>/dev/null || true; }
+set_aside() { cat "${HOLD}" 2>/dev/null || cat "${LEFT}/${HOLD##*/}" 2>/dev/null; }
 
 # Goes back to the other version (turn_back) and sets the one left
 # aside, so that the automatic updates do not install it again
@@ -169,7 +169,7 @@ set_aside() { cat "${HOLD}" 2>/dev/null || cat "${LEFT}/${HOLD##*/}" 2>/dev/null
 rollback_and_hold() { # digest version, digest that starts next [by-itself]
     local before="" held="" version="" waiting aside=false code=0
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    read -r held version _ <<<"$(set_aside)" || true
+    read -r held version _ <<<"$(set_aside)"
     if [[ -n "${held}" && "${held}" == "$3" ]]; then
         write_note "${HOLD}" "${held} ${version} again" || true
     elif [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2${4:+ $4}"; then
@@ -231,8 +231,7 @@ case "$1" in
     rollback)
         if [[ "$(jq -r '.status.rollbackQueued // false' <<<"${status}")" == true ]]; then
             if jq -e .status.staged <<<"${status}" >/dev/null; then
-                echo "Another version starts at the next restart, before the previous one:" \
-                    "turn the change of channel back, or restart first." >&2
+                echo "Another version starts at the next restart, before the previous one: restart first." >&2
                 exit 1
             fi
             echo "The previous version already starts at the next restart."
@@ -244,7 +243,7 @@ case "$1" in
             exit 1
         fi
         # The one this computer went back from by itself (sterenn-start-watch)
-        read -r held _ why _ <<<"$(set_aside)" || held=""
+        read -r held _ why _ <<<"$(set_aside)"
         if [[ "${held}" == "${previous}" && "${why:-}" == by-itself ]] \
             || grep -qF -- "${previous} " "${NEVER_SHOWN}" 2>/dev/null; then
             version="$(jq -r '.status.rollback.image.version // "unknown"' <<<"${status}")"

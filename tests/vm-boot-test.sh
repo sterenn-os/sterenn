@@ -211,11 +211,9 @@ echo "Older stable versions: ${older//$'\n'/ }"
 grep -qE '^stable-[0-9]{8}$' <<<"${older}" \
     || warning "sterenn-updates --older lists no older stable version (${older})"
 # Its root helper only does what it is meant to: no rollback without a
-# previous version, no dev channel (ujust only), no tag other than stable-YYYYMMDD
+# previous version, no tag other than stable-YYYYMMDD
 vm "/usr/libexec/sterenn-updates-helper rollback" 2>/dev/null \
     && { echo "::error::sterenn-updates-helper rolled back without a previous version"; errors=1; }
-vm "/usr/libexec/sterenn-updates-helper channel dev" 2>/dev/null \
-    && { echo "::error::sterenn-updates-helper accepted the dev channel"; errors=1; }
 vm "/usr/libexec/sterenn-updates-helper pin testing" 2>/dev/null \
     && { echo "::error::sterenn-updates-helper pinned something else than a stable-YYYYMMDD tag"; errors=1; }
 # The login screen showed: this version is one to go back to

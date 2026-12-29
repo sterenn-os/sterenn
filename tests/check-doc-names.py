@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the documents name exists: the files and folders of the repository
 (`docs/...`, `.github/...`), the workflows, the relative links with their
-heading, the recipes of `just`, and the `ujust` commands, those of the guide
+heading, the recipes of `just`, and the `ujust` commands, those of the website
 too: a recipe of the repository, or one that the image's own test
 (build_files/99-tests.sh) looks for.
 
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODE = re.compile(r"```.*?```|`[^`\n]+`", re.S)
+CODE = re.compile(r"```.*?```|`[^`\n]+`|<code>[^<\n]+</code>", re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.M)
 RECIPE = re.compile(r"^@?([a-z][a-z0-9_-]*)(?: .*)?:(?!=)", re.M)
@@ -44,7 +44,7 @@ def main():
     problems = checked = 0
     for file in tracked:
         document = file.endswith(".md")
-        if not document and not re.fullmatch(r"website/(guide/[a-z-]+/.+\.txt|templates/.+)", file):
+        if not document and not re.fullmatch(r"website/(guide/[a-z-]+/.+\.txt|templates/.+|i18n/.+\.po)", file):
             continue
         text = Path(file).read_text(encoding="utf-8")
         names = []
