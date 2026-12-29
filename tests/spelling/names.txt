@@ -76,7 +76,6 @@ Continue
 Control
 cosign
 COSMIC
-cosmic
 Crate
 Creative
 Crux
@@ -206,7 +205,6 @@ magnet
 Math
 mcp
 Microsoft
-microsoft
 Minecraft
 Mission
 Mizar
@@ -305,13 +303,11 @@ TB
 Teams
 TeamViewer
 Telegram
-testing
 The
 theme
 Thunderbird
 TikTok
 Times
-toggle
 Tor
 Torrent
 torrent

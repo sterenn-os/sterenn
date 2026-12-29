@@ -27,7 +27,7 @@ ENTRY = re.compile(r'^msgid "(.*)"\n((?:".*"\n)*)msgstr "(.*)"\n?((?:".*"\n?)*)'
 # What is not a language's own words: commands and code, addresses, files,
 # names of variables, tags, the marks of a page's sections
 NOT_WORDS = [re.compile(pattern, re.S | re.M) for pattern in (
-    r"```.*?```", r"`[^`]*`", r"\{\{.*?\}\}", r"\{%.*?%\}", r"\{#[^}|]*", r"\{[a-z_]*\}", r"<[^>]*>", r"&[a-z]+;", r"&#?\w+;",
+    r"```.*?```", r"`[^`]*`", r"<code>.*?</code>", r"\{\{.*?\}\}", r"\{%.*?%\}", r"\{#[^}|]*", r"\{[a-z_]*\}", r"<[^>]*>", r"&[a-z]+;", r"&#?\w+;",
     r"\bhttps?://[^\s)]+", r"\]\([^)]*\)", r"[\w.+-]+@[\w.-]+", r"\b(?:[\w-]+\.)+(?:org|com|net|gov|edu|io|dev|de|fr|nl|md|txt|pub|iso|exe|msi)\b(?:/[\w./-]*)?",
     r"(?<![\w])[~/][\w.~-]+(?:/[\w.~-]+)+/?", r"\b\w*[_\d]\w*\b", r"^!shot \S+", r"\bsterenn-[a-z-]+",
     r"^(?:related:.*|[a-z]+:|::: \w+|> \w+:|[a-z]+ \|)")]
