@@ -180,6 +180,9 @@ changed '.web_filter = false | .bedtime.enabled = true' '.phone = false' \
     '.web_filter == false and .bedtime.enabled and .phone == false'
 changed '.limit.days = [10,60,60,60,60,60,60]' '.limit.days = [60,60,60,60,60,60,90]' \
     '.limit.days == [10,60,60,60,60,60,90]'
+# (what happens once the time is up is one choice)
+changed '.limit.warn_only = true' '.school.enabled = true' '.school.enabled and (.limit.warn_only | not)'
+changed '.limit.warn_only = true' '.phone = false' '.limit.warn_only and .phone == false'
 # (the same one changed by both: the last parent's)
 changed '.bedtime.end = 400' '.bedtime.end = 440' '.bedtime.end == 440'
 changed '.later = true' '.phone = false' '.later == true and .phone == false'
@@ -686,5 +689,29 @@ NAME_1000=marie PKEXEC_UID=1000 \
 run sterenn-parental-helper answer-remote-undo 1111222233334444
 { [[ "${status}" == 0 ]] && logged "sterenn-family-keys undo 1111222233334444"; } \
     && ok || fail "answer-remote-undo: ${output}"
+
+# KDE Connect's daemon, in a child's session: not when a parent turned linking
+# a phone off, nor with rules that cannot be read. Without Python, whose typed
+# in code is stopped for a child (parental_policy.rs)
+copy sterenn-phone-daemon -e "s|/var/lib/sterenn/parental-rules/\$(id -un)|${T}/rules/kid|" \
+    -e "s|/usr/bin/kdeconnectd|${STUBS}/kdeconnectd|"
+stub kdeconnectd
+stub python3 'exit 1'
+phone() { # rules ("": not a child) [option]: whether it starts
+    if [[ -n "$1" ]]; then echo "$1" > "${T}/rules/kid.json"; else rm -f "${T}/rules/kid.json"; fi
+    XDG_CONFIG_HOME="${T}/phones" run sterenn-phone-daemon ${2:+"$2"}
+    [[ "${status}" == 0 && -z "${output}" ]] && logged "kdeconnectd "
+}
+for rules in "" '{"phone":true}' '{}'; do
+    phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': ${output}"
+    ! phone "${rules}" && ok || fail "phone-daemon, rules '${rules}': started without a phone"
+done
+for rules in '{"phone":false}' 'damaged'; do
+    ! phone "${rules}" --activated && ok || fail "phone-daemon, rules '${rules}': started"
+done
+mkdir -p "${T}/phones/kdeconnect"
+echo '[0123_abcd]' > "${T}/phones/kdeconnect/trusted_devices"
+phone '{}' && ok || fail "phone-daemon, a phone linked: ${output}"
+! phone '{"phone":false}' && ok || fail "phone-daemon, a phone linked, turned off since"
 
 finish

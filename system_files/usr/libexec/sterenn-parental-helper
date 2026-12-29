@@ -286,7 +286,10 @@ changed_rules() { # <user> <rules> <rules read before>
                 [range(length) as $day | .[$day] | over($before[$day]; $now[$day])]
             elif type == "array" then $now - ($before - $mine) + ($mine - $before)
             else . end;
-        .[1] as $before | .[2] as $now | .[0] | over($before; $now)' <<<"$2 ${read_before} ${now}")"
+        # (one choice in the window: what happens once the time is up)
+        def time_up: {limit: {warn_only: .limit.warn_only}, school: {enabled: .school.enabled}};
+        .[1] as $before | .[2] as $now | .[0] | time_up as $chosen
+        | over($before; $now) * (if $chosen == ($before | time_up) then {} else $chosen end)' <<<"$2 ${read_before} ${now}")"
 }
 
 # Writes the rules of an account (as read_rules printed them), after
