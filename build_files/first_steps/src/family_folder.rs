@@ -97,15 +97,17 @@ fn command(name: Option<&str>) -> u8 {
 /// account or a child's rules change (the sterenn-family-folder path units).
 /// A change reaches a session at its next login.
 fn sync() -> io::Result<()> {
-    // Again when the accounts changed meanwhile (see share)
+    let mut done = Ok(());
+    // Again when the accounts changed meanwhile (see share), which can also
+    // make it fail
     for _ in 0..3 {
         let passwd = getent(&["passwd"])?;
-        follow(&passwd)?;
+        done = follow(&passwd);
         if getent(&["passwd"])? == passwd {
             break;
         }
     }
-    Ok(())
+    done
 }
 
 /// Everything that follows the accounts: the folder, what removed ones
@@ -130,7 +132,7 @@ fn follow(passwd: &str) -> io::Result<()> {
     };
     // (before they are noted: a uid given again is told from there)
     open_homes(&people);
-    close_homes(&gone, &people, exists);
+    close_homes(&gone, exists);
     if now.is_some_and(|now| note_accounts(&before, &seen, &people, now)) {
         // (the rules that came back say whether their child may write there)
         share()?;
@@ -188,12 +190,7 @@ fn forget_gone(gone: &[Gone], exists: impl Fn(u32) -> bool) {
 /// The home folder of a removed account stays, as Settings leaves it, and
 /// becomes root's alone. Its group is then the account's uid, which tells
 /// whose it was (see open_homes)
-fn close_homes(gone: &[Gone], people: &[Person], exists: impl Fn(u32) -> bool) {
-    let number = |folder: &Path| fs::metadata(folder).map(|of| (of.dev(), of.ino())).ok();
-    let homes: Vec<_> = people
-        .iter()
-        .map(|person| number(&host::file(&person.home)))
-        .collect();
+fn close_homes(gone: &[Gone], exists: impl Fn(u32) -> bool) {
     for entry in fs::read_dir(host::file(HOMES))
         .into_iter()
         .flatten()
@@ -207,9 +204,7 @@ fn close_homes(gone: &[Gone], people: &[Person], exists: impl Fn(u32) -> bool) {
         let theirs = |gone: &Gone| {
             gone.uid == found.uid() && gone.lived_in(&path) && (gone.taken || !exists(gone.uid))
         };
-        // (an account that usermod is giving another uid still lives there)
-        let lived_in = homes.contains(&Some((found.dev(), found.ino())));
-        if !found.is_dir() || lived_in || !gone.iter().any(theirs) {
+        if !found.is_dir() || !gone.iter().any(theirs) {
             continue;
         }
         let closed = fs::set_permissions(&path, Permissions::from_mode(CLOSED))

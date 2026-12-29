@@ -551,11 +551,11 @@ fn a_removed_account_s_home_is_closed() {
         owners.cloned().collect::<Vec<_>>()
     };
     // There, or known to the system in another way
-    close_homes(&gone(&[lea.clone(), paul.clone()]), &[], |_| false);
-    close_homes(&gone(from_ref(&paul)), &[], |_| true);
+    close_homes(&gone(&[lea.clone(), paul.clone()]), |_| false);
+    close_homes(&gone(from_ref(&paul)), |_| true);
     open_homes(&[lea, paul.clone()]);
     assert_eq!((modes(), changes()), ([0o750; 3], vec![]));
-    close_homes(&gone(from_ref(&paul)), from_ref(&paul), |_| false);
+    close_homes(&gone(from_ref(&paul)), |_| false);
     assert_eq!(modes(), [CLOSED, 0o750, 0o750]);
     let closed = format!("lchown 0:{} /var/home/lea", me.uid());
     assert_eq!(changes(), from_ref(&closed));
@@ -571,9 +571,9 @@ fn a_removed_account_s_home_is_closed() {
     fs::create_dir_all(host.path("/var/home/max")).unwrap();
     let all = [max, person("lea", 1003)];
     // (unless usermod is giving her account another one)
-    close_homes(&gone(&all), &all, |_| true);
+    close_homes(&gone(&all), |_| true);
     assert_eq!(changes().len(), 2);
-    close_homes(&gone(&all[..1]), &all[..1], |_| true);
+    close_homes(&gone(&all[..1]), |_| true);
     assert_eq!(changes().len(), 3);
     assert_ne!(mode(&host, "/var/home/max"), CLOSED);
 }
@@ -621,6 +621,25 @@ fn an_account_removed_meanwhile_is_seen() {
     assert_eq!(command(Some("sync")), 0);
     let board = |user: &str| host.exists(&format!("{}/{user}", family_board::BOXES));
     assert!(board("marie") && board("paul") && !board("lea"));
+}
+
+/// The accounts change each time they are read: three rounds and no more,
+/// the login screen waits
+#[test]
+fn sync_follows_the_accounts_three_times() {
+    let host = family_host("family-restless");
+    host.write("/group", "sterenn-family:x:977:marie,paul,lea\n");
+    host.program(
+        "getent",
+        r#"[ "$1" = passwd ] || exec cat "$ROOT/group"
+        [ -z "$2" ] || exit 2
+        echo >> "$ROOT/reads"
+        cat "$ROOT/passwd"
+        echo "gone:x:$(wc -l < "$ROOT/reads"):1::/:/usr/sbin/nologin""#,
+    );
+    assert_eq!(command(Some("sync")), 0);
+    let locks = host.calls().iter().filter(|c| *c == "lckpwdf").count();
+    assert_eq!(locks, 3);
 }
 
 /// useradd makes the home folder of an account after the account: it is

@@ -85,7 +85,7 @@ impl Awaited {
 pub struct Gone<'a> {
     pub user: &'a str,
     pub uid: u32,
-    /// Its home folder (see folder_id)
+    /// Its home folder (see folder_id). None: not known, or someone's
     home: Option<&'a str>,
     /// Whether another account has its user id now
     pub taken: bool,
@@ -330,6 +330,9 @@ impl Accounts {
         self.0
             .iter()
             .filter_map(|(user, seen)| {
+                // (usermod gives an account another user id, then its files)
+                let lives_there = |p: &Person| seen.home.is_some() && home_id(p) == seen.home;
+                let lived_in = people.iter().any(lives_there);
                 let mut theirs = people.iter().filter(|p| p.uid == seen.uid).peekable();
                 let taken = theirs.peek().is_some();
                 let gone = if taken {
@@ -342,15 +345,12 @@ impl Accounts {
                     };
                     theirs.all(another)
                 } else {
-                    // (usermod gives an account another user id, then its
-                    // files)
-                    let lives_there = |p: &Person| seen.home.is_some() && home_id(p) == seen.home;
-                    !people.iter().any(lives_there) && !now.waiting().any(|(name, _)| name == user)
+                    !lived_in && !now.waiting().any(|(name, _)| name == user)
                 };
                 gone.then(|| Gone {
                     user,
                     uid: seen.uid,
-                    home: seen.home.as_deref(),
+                    home: seen.home.as_deref().filter(|_| !lived_in),
                     taken,
                 })
             })

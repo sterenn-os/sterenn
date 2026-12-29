@@ -57,7 +57,7 @@ exclude_re = [
     'family_link_wire\.rs:\d+:\d+: replace > with >= in keep$',
     'parental_watch\.rs:\d+:\d+: replace < with <= in Watcher::(scan|decide)$',
     'parental_web_filter\.rs:\d+:\d+: replace < with <= in read_log$',
-    'family_folder\.rs:731:34: replace \| with \^ in wanted_mode$',
+    'family_folder\.rs:726:34: replace \| with \^ in wanted_mode$',
     'family_folder\.rs:\d+:\d+: replace \| with \^ in (fix|Watcher::add_watch)$',
     'family_board\.rs:\d+:\d+: replace \| with \^ in check$',
     'state_files\.rs:\d+:\d+: replace \| with \^ in read_theirs$',
@@ -86,7 +86,7 @@ exclude_re = [
     # and one constellation so far
     'family_folder\.rs:\d+:\d+: replace match guard error\.kind\(\) .* in make_folder$',
     'family_folder\.rs:\d+:\d+: replace match guard kind\.is_file\(\) with true in Watcher::scan$',
-    'family_folder\.rs:879:32: replace & with [|^] in Watcher::handle$',
+    'family_folder\.rs:874:32: replace & with [|^] in Watcher::handle$',
     'parental_usage\.rs:\d+:\d+: replace - with / in Usage::clock_went_back$',
     'parental_code\.rs:\d+:\d+: replace \+ with \* in wrong_since$',
     'parental_verdict\.rs:\d+:\d+: replace < with <= in next_bedtime$',
